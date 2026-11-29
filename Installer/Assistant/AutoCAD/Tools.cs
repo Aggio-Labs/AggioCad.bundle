@@ -1,4 +1,4 @@
-// Tools.cs - DynALisp.Assistant: the tools Claude has on the drawing, and those that read it
+// Tools.cs - DynALisp.Assistant: the tools Claude has on the drawing of AutoCAD, and those that read it
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,15 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The tools of the server "dynalisp" (mcp__dynalisp__<name> for Claude Code):
-//   read, allowed without asking (Chat.ReadTools, --allowedTools):
-//     drawing_info, get_selection, list_objects, get_object, list_layers, list_blocks;
-//     get_materials, get_assembly, list_presets (what DynALisp knows), capture_view (Materials.cs)
-//   write, each one approved by the user in the palette first (Writes.cs):
-//     create_entities, modify_entities, erase_entities, set_layers, run_command;
-//     dynalisp_action (a material given, a Quick Draw preset), run_lisp (behind Allow Lisp)
-//   approve, called by Claude Code itself before a write (--permission-prompt-tool), never by
-//     Claude: it shows the approval card and waits for the answer of the user.
+// The tools of AutoCAD (mcp__<server>__<name> for Claude Code), for any drawing, with or
+// without DynALisp:
+//   read, allowed without asking (--allowedTools):
+//     drawing_info, get_selection, list_objects, get_object, list_layers, list_blocks,
+//     capture_view (View.cs)
+//   write, each one approved by the user in the palette first (Writes.cs, Core\Approvals.cs):
+//     create_entities, modify_entities, erase_entities, set_layers, run_command,
+//     run_lisp (behind Allow Lisp)
+// The tools of an extension (DynALisp: its materials, assemblies, presets and actions) are
+// added to them while it is loaded (Extensions.cs). approve, called by Claude Code itself
+// before a write, is the core's (Core\Approvals.cs).
 // A tool answers a text of JSON (capture_view: an image and a text); a list gives 200 objects a page at most (Claude Code takes
 // 25 000 tokens of a tool at most). Coordinates are in the units of the drawing, angles in
 // degrees, rounded to 6 decimals.
@@ -43,23 +45,33 @@ namespace DynALisp.Assistant
 {
     static partial class Tools
     {
-        public const string Prefix = "mcp__dynalisp__";
         public const int Page = 200;
 
-        public static readonly string[] Reads =
+        public static readonly string[] Writes = { "create_entities", "modify_entities", "erase_entities", "set_layers", "run_command", "run_lisp" };
+
+        // What the palette says while each tool runs:
+        static readonly Dictionary<string, string> Activity = new Dictionary<string, string>
         {
-            "drawing_info", "get_selection", "list_objects", "get_object", "list_layers", "list_blocks",
-            "get_materials", "get_assembly", "list_presets", "capture_view",
+            ["drawing_info"] = "Reading the drawing", ["get_selection"] = "Reading the selection",
+            ["list_objects"] = "Listing objects", ["get_object"] = "Reading objects",
+            ["list_layers"] = "Reading the layers", ["list_blocks"] = "Reading the blocks",
+            ["capture_view"] = "Looking at the view",
+            ["create_entities"] = "Creating objects", ["modify_entities"] = "Changing objects",
+            ["erase_entities"] = "Erasing objects", ["set_layers"] = "Changing layers",
+            ["run_command"] = "Running a command", ["run_lisp"] = "Running AutoLISP",
         };
-        public static readonly string[] Writes = { "create_entities", "modify_entities", "erase_entities", "set_layers", "run_command", "dynalisp_action", "run_lisp" };
 
         // ---- the list of tools ------------------------------------------------------
 
-        public static List<object> List()
+        static List<ToolSpec> _list;
+
+        public static List<ToolSpec> List() => _list ?? (_list = Make());
+
+        static List<ToolSpec> Make()
         {
             var handles = Arr(Str("A handle, as given by the other tools (\"2F1\")"), "The handles of the objects");
             var pt = Arr(Num(), "A point [x, y] or [x, y, z], in drawing units");
-            var l = new List<object>
+            var l = new List<ToolSpec>
             {
                 Tool("drawing_info", "The active drawing: its name, units (INSUNITS, MEASUREMENT), annotation scale, current layer and layout, extents and the number of objects of each type in the current space.",
                     Obj()),
@@ -75,7 +87,7 @@ namespace DynALisp.Assistant
                         ["offset"] = Int("The first object of the page (0 by default)"),
                         ["limit"] = Int("The number of objects of the page, 200 at most (100 by default)"),
                     })),
-                Tool("get_object", "Every property of objects given by their handles (50 at most): layer, color, linetype, geometry (points, vertices and bulges, radius, angles, length, area), text, block and attributes, hatch pattern and loops, and the DynALisp data (material, role).",
+                Tool("get_object", "Every property of objects given by their handles (50 at most): layer, color, linetype, geometry (points, vertices and bulges, radius, angles, length, area), text, block and attributes, hatch pattern and loops, and the extended data of each application (xdata).",
                     Obj(new Dictionary<string, object> { ["handles"] = handles }, "handles")),
                 Tool("list_layers", "The layers of the drawing and their properties (color, linetype, lineweight, on, frozen, locked, plot, description), the current one marked.",
                     Obj(new Dictionary<string, object>
@@ -89,25 +101,6 @@ namespace DynALisp.Assistant
                         ["names"] = Str("Block names, divided by commas, * and ? allowed. Empty: every block but the anonymous ones."),
                         ["offset"] = Int("The first block of the page (0 by default)"),
                     })),
-                Tool("get_materials", "The regions of a 2D detail and what they are made of: the hatches and closed curves that carry a DynALisp material (the objects given, else the selection, else the current space), with their area (drawing units and m2) and DynALisp data (material, tool, preset, assembly, layer, role, climate), the total area of each material, and the data of the materials in SI (thermal conductivity, density, fixed resistance, hatch). The base of a thermal resistance or a simulation of the detail.",
-                    Obj(new Dictionary<string, object>
-                    {
-                        ["handles"] = handles,
-                        ["space"] = Str("Read this space (\"current\", \"model\" or a layout) even when objects are selected"),
-                        ["window"] = Arr(Num(), "[xmin, ymin, xmax, ymax]: only the regions whose bounding box touches it"),
-                        ["untagged"] = Bool("Also the hatches and closed curves without a material (default: true for the objects given or selected, false for a space)"),
-                        ["offset"] = Int("The first region of the page (0 by default)"),
-                    })),
-                Tool("get_assembly", "An assembly of Quick Draw (a wall, floor or roof of layers, the NBC 2020 assemblies W1a, F4c... and those of the user): its layers (material, thickness in drawing units and mm, load-bearing, framing and its share, low permeance), its thermal resistance and mass per area (the air films not counted), the resistance of its continuous layers, its low permeance ratio, its fire-resistance ratings, STC and IIC.",
-                    Obj(new Dictionary<string, object> { ["id"] = Str("The id of the assembly (list_presets, kind assemblies)") }, "id")),
-                Tool("list_presets", "Lists what DynALisp draws with, filtered, a page of 200 at a time: the Quick Draw presets, the Quick Shape presets, the materials (with their data in SI), the hatch presets, the layer keys, or the assemblies.",
-                    Obj(new Dictionary<string, object>
-                    {
-                        ["kind"] = Str("quick_draw, quick_shape, materials, hatch_presets, layer_keys or assemblies"),
-                        ["search"] = Str("Words that every item listed has (in its id, name, group...), case ignored"),
-                        ["group"] = Str("Only the items of this group"),
-                        ["offset"] = Int("The first item of the page (0 by default)"),
-                    }, "kind")),
                 Tool("capture_view", "A picture (PNG) of the current view of the active drawing, as it is on the screen, with the extent of the view in drawing units. Use it to see how the drawing looks; read the objects with the other tools.",
                     Obj(new Dictionary<string, object> { ["width"] = Int("The width of the picture in pixels, 200 to 1568 (1280 by default)") })),
 
@@ -180,28 +173,16 @@ namespace DynALisp.Assistant
                     {
                         ["command"] = Arr(Str(), "The command, then its answers in order: [\"_.CHPROP\", \"2F1\", \"\", \"_C\", \"1\", \"\"]"),
                     }, "command")),
-                Tool("dynalisp_action", "Runs a tool of DynALisp on objects, in one change the user approves first and undoes with one U: assign_material gives a material to hatches and closed curves (as Pst-MaterialAssign; material \"\" takes it off), quick_draw hatches closed outlines with a Quick Draw preset, its material, hatch and border (as its method Select closed objects; draw the outline first with create_entities).",
-                    Obj(new Dictionary<string, object>
-                    {
-                        ["action"] = Str("assign_material or quick_draw"),
-                        ["handles"] = handles,
-                        ["material"] = Str("assign_material: the id of the material (list_presets, kind materials)"),
-                        ["preset"] = Str("quick_draw: the id of the Quick Draw preset (list_presets, kind quick_draw)"),
-                    }, "action", "handles")),
-                Tool("run_lisp", "Evaluates AutoLISP code in the active drawing and returns its value, only when the user turned on Allow Lisp in Dyl-Settings, after the user approves the code (every time); one U undoes what it changes. Use the other tools first: this one is for what they cannot do.",
-                    Obj(new Dictionary<string, object> { ["code"] = Str("The AutoLISP code, one or more expressions") }, "code")),
-
-                Tool("approve", "Asks the user to approve a change of the drawing (called by Claude Code before a tool that writes).",
-                    Obj(new Dictionary<string, object>
-                    {
-                        ["tool_name"] = Str(), ["input"] = new Dictionary<string, object> { ["type"] = "object" }, ["tool_use_id"] = Str(),
-                    }, "tool_name", "input")),
-            };
+                Tool("run_lisp", "Evaluates AutoLISP code in the active drawing and returns its value, only when the user turned on Allow Lisp in the menu of the palette, after the user approves the code (every time); one U undoes what it changes. Use the other tools first: this one is for what they cannot do.",
+                    Obj(new Dictionary<string, object> { ["code"] = Str("The AutoLISP code, one or more expressions") }, "code")),            };
             return l;
         }
 
-        static Dictionary<string, object> Tool(string name, string description, Dictionary<string, object> schema) =>
-            new Dictionary<string, object> { ["name"] = name, ["description"] = description, ["inputSchema"] = schema };
+        static ToolSpec Tool(string name, string description, Dictionary<string, object> schema) => new ToolSpec
+        {
+            Name = name, Description = description, Schema = schema,
+            Writes = Writes.Contains(name), Activity = Activity.TryGetValue(name, out var a) ? a : null,
+        };
 
         static Dictionary<string, object> Obj(Dictionary<string, object> props = null, params string[] required)
         {
@@ -235,9 +216,6 @@ namespace DynALisp.Assistant
         {
             switch (name)
             {
-                case "get_materials": return GetMaterials(a);
-                case "get_assembly": return GetAssembly(a);
-                case "list_presets": return ListPresets(a);
                 case "capture_view": return CaptureView(a);
                 case "drawing_info": return Host.Read(DrawingInfo);
                 case "get_selection": return GetSelection();
@@ -245,7 +223,6 @@ namespace DynALisp.Assistant
                 case "get_object": return Host.Read((d, t) => GetObject(d, t, a));
                 case "list_layers": return Host.Read((d, t) => ListLayers(d, t, a));
                 case "list_blocks": return Host.Read((d, t) => ListBlocks(d, t, a));
-                case "approve": return Approve(a);
                 default:
                     if (Writes.Contains(name)) return Write(name, a, useId);
                     throw new ToolError("Unknown tool: " + name);
@@ -557,21 +534,48 @@ namespace DynALisp.Assistant
                     d["area"] = R(rg.Area);
                     break;
             }
-            // the DynALisp data of the object: Material=..., Role=...
-            var xd = e.GetXDataForApplication("DYNALISP");
+            // the extended data of each application: its values, the strings "Key=value" of
+            // DYNALISP read as a table as well (dynalisp: material, role...)
+            var xd = e.XData;
             if (xd != null)
             {
-                var tags = new Dictionary<string, object>();
-                foreach (TypedValue tv in xd)
-                    if (tv.TypeCode == (int)DxfCode.ExtendedDataAsciiString && tv.Value is string s)
+                var apps = new Dictionary<string, object>();
+                List<object> cur = null;
+                using (xd)
+                    foreach (TypedValue tv in xd)
                     {
-                        int k = s.IndexOf('=');
-                        if (k > 0) tags[s.Substring(0, k)] = s.Substring(k + 1);
+                        if (tv.TypeCode == (int)DxfCode.ExtendedDataRegAppName)
+                        {
+                            cur = new List<object>();
+                            apps[Convert.ToString(tv.Value, CultureInfo.InvariantCulture)] = cur;
+                        }
+                        else if (cur != null && cur.Count < Page) cur.Add(XValue(tv));
                     }
-                xd.Dispose();
-                if (tags.Count > 0) d["dynalisp"] = tags;
+                if (apps.Count > 0) d["xdata"] = apps;
+                if (apps.TryGetValue("DYNALISP", out var dl))
+                {
+                    var tags = new Dictionary<string, object>();
+                    foreach (var x in (List<object>)dl)
+                        if (x is string s2 && s2.IndexOf('=') > 0) tags[s2.Substring(0, s2.IndexOf('='))] = s2.Substring(s2.IndexOf('=') + 1);
+                    if (tags.Count > 0) d["dynalisp"] = tags;
+                }
             }
             return d;
+        }
+
+        // A value of extended data: a string, a number, a point, a handle; { and } of a list
+        // kept as such.
+        static object XValue(TypedValue tv)
+        {
+            switch (tv.Value)
+            {
+                case Point3d p: return P(p);
+                case double v: return R(v);
+                case short v: return (int)v;
+                case int v: return v;
+                case byte[] b: return "(" + b.Length + " bytes)";
+                default: return Convert.ToString(tv.Value, CultureInfo.InvariantCulture);
+            }
         }
 
         static List<object> Vertices(Curve pl, Transaction tr)

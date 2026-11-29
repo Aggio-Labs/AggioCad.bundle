@@ -22,6 +22,10 @@ The interface look of Dyl-Settings > Display > Interface is now called DynALisp 
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)
 [Open the docs](Contents/Modules/Dynalisp/Docs/Core/Dyl-Settings.htm#display)
 
+### Allow Lisp moves to the Assistant palette
+Allow Lisp is now in the ... menu of the Assistant palette, no longer in Dyl-Settings: the Assistant is becoming a plug-in of its own. It stays on if you had turned it on. The palette also opens with AGLBASSISTANT.
+[Open the docs](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
+
 ### Shorter docs
 Every page of the docs now says only what you do and what you see, in a few lines. The pictures show the windows at their true size, in DynALisp Dark.
 [Open the docs](Contents/Modules/Dynalisp/Docs/index.htm)

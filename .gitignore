@@ -46,6 +46,8 @@ Installer/Ribbon/Plugin/bin/
 Installer/Ribbon/Plugin/obj/
 Installer/Assistant/bin/
 Installer/Assistant/obj/
+Installer/Assistant/Core/bin/
+Installer/Assistant/Core/obj/
 Installer/Startup/bin/
 Installer/Startup/obj/
 # Build output of the windows plugin (Installer\Windows, its DLLs committed in

@@ -1,4 +1,4 @@
-// Lisp.cs - DynALisp.Assistant: the calls of the tools to the Lisp side of DynALisp
+// Lisp.cs - DynALisp.Assistant: the calls of the tools to Lisp
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,13 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// What DynALisp knows (its materials, assemblies and presets) and what it does (Quick Draw,
-// the material of an object) is in its Lisp: a tool asks it through (Remote>>Dyl:AssistantCall
-// op args) of Modules\Dynalisp\Remote\Dyl-Assistant.lsp, made callable by vl-acad-defun,
-// called with Application.Invoke on the main thread, in the command context of AutoCAD
-// (Host.InCommand), so never while a command runs.
+// The Lisp functions a tool calls, made callable by vl-acad-defun, called with
+// Application.Invoke on the main thread, in the command context of AutoCAD (Host.InCommand),
+// so never while a command runs:
+//   - the function of an extension (Extensions.cs), (fn op args): DynALisp gives
+//     Remote>>Dyl:AssistantCall of Modules\Dynalisp\Remote\Dyl-Assistant.lsp;
+//   - (AggioLabs:Eval code) of AggioLabs.Assistant.lsp, loaded in each drawing with the
+//     plugin, for run_lisp (Eval).
 //
-//   arguments  a string, a number, true / false (T / nil), null (nil), a list (a Lisp list)
+//   arguments  a string, a number, true / false (T / nil), null (nil), a list (a Lisp list),
+//              an object (Dictionary) a list of pairs (("key" . value) ...), a value that is a
+//              list or an object as ("key" item ...), so (cdr (assoc "key" args)) reads it
 //   answer     a list of pairs (("key" . value) ...) is a JSON object, any other list an array,
 //              T true, nil null; (("error" . message)) a ToolError with that message
 
@@ -37,23 +41,59 @@ namespace DynALisp.Assistant
 {
     static class Lisp
     {
-        const string Function = "REMOTE>>DYL:ASSISTANTCALL";   // the symbol, as AutoLISP keeps it
+        const string EvalFunction = "AGGIOLABS:EVAL";
 
-        // (Remote>>Dyl:AssistantCall op args), in the command context only (Host.InCommand).
-        public static object Call(string op, params object[] args)
+        // (fn op args) of an extension, in the command context or a Lisp function only; who
+        // names the extension in the error when it does not answer.
+        public static object Call(string fn, string who, string op, object args)
         {
             ResultBuffer res;
             using (var rb = new ResultBuffer())
             {
-                rb.Add(new TypedValue((int)LispDataType.Text, Function));
+                rb.Add(new TypedValue((int)LispDataType.Text, fn.ToUpperInvariant()));
                 rb.Add(new TypedValue((int)LispDataType.Text, op));
-                Add(rb, new List<object>(args));
+                Add(rb, args);
                 try { res = CoreApp.Invoke(rb); }
                 catch (System.Exception e)
                 {
-                    throw new ToolError("The Lisp side of DynALisp did not answer (" + e.Message + "): DynALisp may not be loaded in this drawing.");
+                    throw new ToolError("The Lisp side of " + who + " did not answer (" + e.Message + "): it may not be loaded in this drawing.");
                 }
             }
+            return Answer(res);
+        }
+
+        // (AggioLabs:Eval code): the value of the AutoLISP code, as ("value" . text), in the
+        // command context only.
+        public static object Eval(string code)
+        {
+            ResultBuffer res;
+            using (var rb = new ResultBuffer())
+            {
+                rb.Add(new TypedValue((int)LispDataType.Text, EvalFunction));
+                rb.Add(new TypedValue((int)LispDataType.Text, code ?? ""));
+                try { res = CoreApp.Invoke(rb); }
+                catch (System.Exception e)
+                {
+                    throw new ToolError("AutoLISP could not be run (" + e.Message + "): AggioLabs.Assistant.lsp is not loaded in this drawing.");
+                }
+            }
+            return Answer(res);
+        }
+
+        // The arguments of a Lisp function, each one read as a value (a list of pairs an
+        // object): a list, empty without arguments.
+        public static List<object> Args(ResultBuffer rb)
+        {
+            if (rb == null) return new List<object>();
+            var a = rb.AsArray();
+            int i = 0;
+            var l = new List<object>();
+            while (i < a.Length) l.Add(Shape(Item(a, ref i)));
+            return l;
+        }
+
+        static object Answer(ResultBuffer res)
+        {
             object v;
             using (res) v = res == null ? null : Read(res.AsArray());
             if (v is Dictionary<string, object> d && d.Count == 1 && d.TryGetValue("error", out var err))
@@ -73,6 +113,12 @@ namespace DynALisp.Assistant
                 case int i: rb.Add(new TypedValue((int)LispDataType.Int32, i)); break;
                 case long l: rb.Add(new TypedValue((int)LispDataType.Int32, (int)l)); break;
                 case double d: rb.Add(new TypedValue((int)LispDataType.Double, d)); break;
+                case Dictionary<string, object> o:
+                    if (o.Count == 0) { rb.Add(new TypedValue((int)LispDataType.Nil)); break; }
+                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                    foreach (var kv in o) Pair(rb, kv.Key, kv.Value);
+                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                    break;
                 case IEnumerable e:
                     var items = new List<object>();
                     foreach (var x in e) items.Add(x);
@@ -82,6 +128,31 @@ namespace DynALisp.Assistant
                     rb.Add(new TypedValue((int)LispDataType.ListEnd));
                     break;
                 default: rb.Add(new TypedValue((int)LispDataType.Text, Convert.ToString(v, CultureInfo.InvariantCulture))); break;
+            }
+        }
+
+        // A pair of an object: ("key" . value), ("key" item ...) for a list, ("key" (k . v) ...)
+        // for an object, ("key") for null or false.
+        static void Pair(ResultBuffer rb, string key, object v)
+        {
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            rb.Add(new TypedValue((int)LispDataType.Text, key));
+            if (v is Dictionary<string, object> o)
+            {
+                foreach (var kv in o) Pair(rb, kv.Key, kv.Value);
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            }
+            else if (v is IEnumerable e && !(v is string))
+            {
+                foreach (var x in e) Add(rb, x);
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            }
+            else if (v == null || (v is bool f && !f))
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            else
+            {
+                Add(rb, v);
+                rb.Add(new TypedValue((int)LispDataType.DottedPair));
             }
         }
 
