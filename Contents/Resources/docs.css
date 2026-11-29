@@ -185,6 +185,15 @@ figure.shot img, p.shot img {
     box-shadow: var(--shadow);
 }
 
+/* A window drawn in both themes of DynALisp: its light picture in light mode, the one of
+   DynALisp Dark in dark mode. */
+figure.shot img.dark { display: none; }
+
+@media (prefers-color-scheme: dark) {
+    figure.shot img.light { display: none; }
+    figure.shot img.dark { display: block; }
+}
+
 p.shot img {
     margin: 0;
     border: 0;

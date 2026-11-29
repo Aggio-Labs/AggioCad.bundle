@@ -28,8 +28,8 @@
 # The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
 # their file is in the images folder beside the page, at their true size: a PNG drawn at
 # 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
-# column (a picture wider than the column is scaled down to fit). One picture, in DynALisp Dark, in light
-# mode as in dark mode.
+# column (a picture wider than the column is scaled down to fit). A window is drawn in DynALisp Dark,
+# shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
 #
 # A page already in <folder> is kept, even when the docs no longer have it (renamed, moved,
 # deleted): an installed DynALisp opens the pages of its own version, which stay on the
@@ -204,7 +204,17 @@ def show_pictures(text_, src):
         what = 'sample use' if name.lower().endswith('.gif') else 'window'
         size = true_size(os.path.join(os.path.dirname(src), *name.split('/')))
         wh = ' width="%d" height="%d"' % size if size else ''
-        img = '<img src="%s"%s alt="%s">' % (html.escape(name), wh, html.escape('%s: %s' % (title, what)))
+        alt = html.escape('%s: %s' % (title, what))
+        img = '<img src="%s"%s alt="%s">' % (html.escape(name), wh, alt)
+        # a window drawn in the light theme too (<Page>-window-light.png, by Shots): that one in
+        # light mode, the one of DynALisp Dark in dark mode (docs.css)
+        light = re.sub(r'(\.png)$', r'-light\1', name, flags=re.I)
+        lpath = os.path.join(os.path.dirname(src), *light.split('/'))
+        if light != name and os.path.exists(lpath):
+            lsize = true_size(lpath)
+            lwh = ' width="%d" height="%d"' % lsize if lsize else ''
+            img = ('<img class="light" src="%s"%s alt="%s" loading="lazy">' % (html.escape(light), lwh, alt)
+                   + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1))
         return '<figure class="shot">%s</figure>' % img
     return BuildDocs.PICTURE.sub(sub, text_)
 

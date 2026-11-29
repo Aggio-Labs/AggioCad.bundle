@@ -32,8 +32,9 @@
 // button enabled. Its content is drawn without the title bar of the window and without a frame,
 // at twice its size (192 dpi, shown at its true size by the website), into the PNG its docs
 // page names (<!-- picture: images/<Page>-window.png -->), in DynALisp Dark,
-// the default look of DynALisp (the dark theme of AutoCAD, in its neutral greys): one picture
-// for every page, in light mode as in dark mode. Nothing is shown on the screen.
+// the default look of DynALisp (the dark theme of AutoCAD, in its neutral greys), shown by the
+// website in dark mode, and again in the light theme of DynALisp beside it (<Page>-window-light.png),
+// shown in light mode. Nothing is shown on the screen.
 //
 // A large window of several sections gets a picture per section, its page describing each one
 // in a section of its own: the Section column names the part of the window drawn, the rest cut
@@ -76,7 +77,7 @@ namespace DynALisp.Windows
                 else only.Add(args[i]);
             }
             if (fit && only.Contains("-trace")) { only.Remove("-trace"); Fit.Trace = Console.WriteLine; }
-            // Every picture in DynALisp Dark (the neutral greys of Theme):
+            // The dark pictures in DynALisp Dark (the neutral greys of Theme):
             Theme.LookOf = () => "DynALisp Dark";
             if (fit) Console.WriteLine("Work area " + Sz(SystemParameters.WorkArea.Size) + ", screen " + SystemParameters.PrimaryScreenWidth + "x" + SystemParameters.PrimaryScreenHeight);
             int errors = 0, done = 0;
@@ -99,6 +100,8 @@ namespace DynALisp.Windows
                 try
                 {
                     Shot(xaml, sample, png, true, section, rows);
+                    // and in the light theme, for the light mode of the website:
+                    Shot(xaml, sample, Light(png), false, section, rows);
                     Console.WriteLine("Drawn " + f[2]);
                     done++;
                 }
@@ -264,6 +267,9 @@ namespace DynALisp.Windows
                 foreach (var d in Below<T>(c)) yield return d;
             }
         }
+
+        // The picture of the light theme beside the one of DynALisp Dark: <Page>-window-light.png.
+        static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
 
         // The margin of the window kept around a section:
         const double SectionPad = 12;
