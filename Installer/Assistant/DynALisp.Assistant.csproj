@@ -14,14 +14,19 @@
   Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both (on Linux, add
   -p:EnableWindowsTargeting=true).
 
-  Plugin.cs is the Lisp side (the Lisp functions), Cli.cs finds and runs Claude Code,
-  Chat.cs drives the conversation of the palette, Palette.cs is the palette itself (built in
-  code: a conversation is not a window file of Res), Json.cs reads and writes its messages.
-  Server.cs is the MCP server of the tools of the drawing (local HTTP, a token), Tools.cs
-  lists them and reads the drawing, Writes.cs changes it once the user approves, Host.cs
-  runs them on the thread of AutoCAD, each change in one undo group. Materials.cs reads the
-  materials of the regions, the assemblies, the presets and a picture of the view, Lisp.cs
-  asks the Lisp side of DynALisp (Remote\Dyl-Assistant.lsp) what it knows and does.
+  Core\ is what knows no application of Autodesk: Claude Code (Cli.cs), the conversation
+  (Chat.cs, Json.cs), the MCP server (Server.cs), the approval of each change (Approvals.cs),
+  the view of the conversation (ChatView.cs) and what the application gives it (Contract.cs,
+  IHost). It is built alone by Core\DynALisp.Assistant.Core.csproj, with no reference to
+  AutoCAD, so nothing of AutoCAD can slip in: it becomes the core shared by the plugins of
+  AutoCAD and Revit.
+
+  AutoCAD\ is the rest: the Lisp functions and the commands (Plugin.cs), the IHost of AutoCAD
+  (AutoCadHost.cs), its settings (Settings.cs), the palette (Palette.cs), the tools of the
+  drawing (Tools.cs reads it, Writes.cs changes it once the user approves, View.cs a picture of
+  the view), the thread of AutoCAD and its undo groups (Host.cs), the calls to Lisp (Lisp.cs),
+  the tools of the extensions (Extensions.cs: DynALisp, Remote\Dyl-Assistant.lsp), and the
+  instructions of the Assistant (Prompt.txt, in the DLL).
 -->
 <Project Sdk="Microsoft.NET.Sdk">
 
@@ -44,6 +49,12 @@
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Core\bin\**;Core\obj\**" />
+    <None Remove="Core\bin\**;Core\obj\**;AutoCAD\Prompt.txt" />
+    <EmbeddedResource Include="AutoCAD\Prompt.txt" LogicalName="DynALisp.Assistant.Prompt.txt" />
+  </ItemGroup>
 
   <!-- Compile only: AutoCAD gives its own assemblies at run time. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">

@@ -304,13 +304,14 @@
   (dg:try 'dg:dyl-sheetsets)
 )
 
-;;  The Assistant (Dyl-Assistant, DynALisp.Assistant.dll) and Text
-;;  Fix (Dyl-TextFix, through Dyl:ClaudeRun) run Claude Code, installed and signed in by the
+;;  The Assistant (Dyl-Assistant, its plugin DynALisp.Assistant.dll) and Text
+;;  Fix (Dyl-TextFix, through AggioLabs:Run) run Claude Code, installed and signed in by the
 ;;  user: checked only when one of their commands is turned on in the Startup Suite
-;;  (Dyl:ClaudeInfo runs Claude Code twice, a second or two).
+;;  (AggioLabs:Info runs Claude Code twice, a second or two).
 ;;  Never the account or a token: whether it is signed in, and how, and whether the server of
-;;  the tools of the drawing listens (its port, never its token).
-;;  A value of Dyl:ClaudeInfo, "" when missing (an older DynALisp.Assistant.dll, or
+;;  the tools of the drawing listens (its port, never its token); Allow Lisp, the setting of
+;;  the plugin; whether DynALisp gave it its tools (the extension dynalisp).
+;;  A value of AggioLabs:Info, "" when missing (an older DynALisp.Assistant.dll, or
 ;;  an empty text that reached the Lisp as nil):
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
@@ -319,10 +320,10 @@
     (progn
       (dg:sub "Assistant")
       (cond
-        ((not Dyl:ClaudeInfo)
+        ((not AggioLabs:Info)
          (dg:bad (strcat "Dyl-Assistant or Dyl-TextFix is turned on, but " (dg:dll "DynALisp.Assistant.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
         )
-        ((= "" (dg:ci "path" (setq info (Dyl:ClaudeInfo))))
+        ((= "" (dg:ci "path" (setq info (AggioLabs:Info))))
          (dg:note "Claude Code is not installed: Dyl-Assistant offers to install it")
         )
         (T
@@ -343,11 +344,22 @@
            (dg:kv "Drawing tools" (strcat "listening on 127.0.0.1:" v))
            (dg:kv "Drawing tools" "not started (the palette starts them with its first message)")
          )
-         ;;  the Lisp side of the tools (Remote\Dyl-Assistant.lsp: the materials, presets, actions):
-         (if (not Remote>>Dyl:AssistantCall)
-           (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
+         ;;  the extension of DynALisp (Remote\Dyl-Assistant.lsp: the materials, presets, actions),
+         ;;  announced to the plugin:
+         (cond
+           ((not Remote>>Dyl:AssistantCall)
+            (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
+           )
+           ((not (member "dynalisp" (Remote>>Dyl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
+            (dg:note "The tools of DynALisp are not given to the Assistant yet: Dyl-Assistant gives them")
+           )
+           ((dg:kv "DynALisp tools" "given to the Assistant"))
          )
-         (dg:kv "Allow Lisp" (if (= "1" (getenv "DynalispAssistantLisp")) "on (run_lisp asks for each code)" "off"))
+         (dg:kv "Allow Lisp" (if (= "1" (dg:ci "lisp" info)) "on (run_lisp asks for each code)" "off"))
+         ;;  the Lisp side of the plugin (AggioLabs.Assistant.lsp, loaded in each drawing):
+         (if (not AggioLabs:Eval)
+           (dg:bad "AggioLabs.Assistant.lsp is not loaded in this drawing: the Assistant cannot run AutoLISP (run_lisp)")
+         )
         )
       )
       ;;  Claude Code bills ANTHROPIC_API_KEY instead of the subscription when it is set:

@@ -1,4 +1,4 @@
-// Writes.cs - DynALisp.Assistant: the tools that change the drawing, and their approval
+// Writes.cs - DynALisp.Assistant: the tools that change the drawing, and their approval card
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,17 +14,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Nothing changes the drawing without a click of the user:
-//   1. Claude Code calls approve (--permission-prompt-tool) with the tool and its input;
-//      approve checks the input, says in one sentence what it will do (Summary), and shows
-//      the approval card of the palette (Allow, Deny, Allow for this chat), the objects it
-//      changes highlighted in the drawing while the card is open. Allow for this chat answers
-//      the next calls of the same tool without a card, until New chat; never for
-//      run_command, asked every time.
-//   2. approve keeps the drawing approved for that call (its tool_use_id) and answers
-//      {"behavior":"allow","updatedInput":...} or {"behavior":"deny","message":...}.
-//   3. the tool runs (its _meta gives the same tool_use_id), in the drawing approved only,
-//      in one undo group (Host.Write): one U undoes it.
+// Nothing changes the drawing without a click of the user (Core\Approvals.cs): Summary says in
+// one sentence what a call will do, in which drawing, the objects it changes highlighted while
+// its card is open (Palette.Ask); once allowed, the tool runs in the drawing approved only
+// (Approvals.Take), in one undo group (Host.Write): one U undoes it. Allow for this chat is
+// never offered for run_command and run_lisp, asked every time.
 
 using System;
 using System.Collections.Generic;
@@ -68,56 +62,12 @@ namespace DynALisp.Assistant
             "DATALINK", "-DATALINK", "DATALINKUPDATE",
         };
 
-        // tool_use_id -> the drawing approved for that call
-        static readonly Dictionary<string, Document> _approved = new Dictionary<string, Document>();
-        // the tools allowed for this chat (Allow for this chat), until New chat
-        static readonly HashSet<string> _always = new HashSet<string>();
-
-        public static void ForgetApprovals()
+        // The card of a write of AutoCAD (a ToolError refuses it): its sentence, the drawing,
+        // the objects it changes (Objects: their ObjectIds, highlighted while it waits).
+        public static Card Summary(string tool, Dictionary<string, object> a, Document doc, Transaction tr)
         {
-            lock (_approved) { _approved.Clear(); _always.Clear(); }
-        }
-
-        // ---- approve ----------------------------------------------------------------
-
-        static string Approve(Dictionary<string, object> a)
-        {
-            var full = Json.Text(a, "tool_name") ?? "";
-            var input = Json.Get(a, "input") as Dictionary<string, object> ?? new Dictionary<string, object>();
-            var useId = Json.Text(a, "tool_use_id");
-            var tool = full.StartsWith(Prefix, StringComparison.Ordinal) ? full.Substring(Prefix.Length) : null;
-            if (tool == null || !Writes.Contains(tool))
-                return Deny("Only the tools of the drawing are allowed here.");
-            if (tool == "run_lisp" && !Host.Setting(LispSetting))
-                return Deny("Allow Lisp is off in Dyl-Settings (Assistant): the Assistant does not run AutoLISP. Tell the user, who can turn it on; do not try another way.");
-            Card card;
-            try { card = Host.Read((doc, tr) => Summary(tool, input, doc, tr)); }
-            catch (ToolError e) { return Deny(e.Message); }
-            Document target = Host.OnMain(() => Host.Doc());
-            bool always;
-            lock (_approved) always = _always.Contains(tool);
-            string answer = always ? "allow" : Palette.Ask(card);
-            if (answer == "always" && card.AllowAlways) { lock (_approved) _always.Add(tool); answer = "allow"; }
-            else if (answer == "always") answer = "allow";
-            if (answer != "allow") return Deny(answer == "busy" ? "The palette is not open: nothing was changed." : "The user refused this change. Do not try it again unless they ask.");
-            lock (_approved) _approved[useId ?? ("tool:" + tool)] = target;
-            return Json.Write(new Dictionary<string, object> { ["behavior"] = "allow", ["updatedInput"] = input });
-        }
-
-        static string Deny(string why) => Json.Write(new Dictionary<string, object> { ["behavior"] = "deny", ["message"] = why });
-
-        // What the approval card shows: one sentence, the drawing, the objects highlighted, and
-        // the command itself for run_command.
-        public sealed class Card
-        {
-            public string Tool, Title, Drawing, Code;
-            public List<ObjectId> Objects = new List<ObjectId>();
-            public bool AllowAlways => Tool != "run_command" && Tool != "run_lisp";
-        }
-
-        static Card Summary(string tool, Dictionary<string, object> a, Document doc, Transaction tr)
-        {
-            var c = new Card { Tool = tool, Drawing = System.IO.Path.GetFileName(doc.Name) };
+            var objs = new List<ObjectId>();
+            var c = new Card { Tool = tool, Objects = objs, AllowAlways = tool != "run_command" && tool != "run_lisp" };
             var db = doc.Database;
             switch (tool)
             {
@@ -164,25 +114,6 @@ namespace DynALisp.Assistant
                     c.Title = s.Length > 0 ? char.ToUpperInvariant(s[0]) + s.Substring(1) : "Change layers";
                     break;
                 }
-                case "dynalisp_action":
-                {
-                    var act = Action(a);
-                    var hs = Strings(Json.Get(a, "handles"));
-                    if (hs.Count == 0) throw new ToolError("handles: give the objects.");
-                    if (hs.Count > MaxItems) throw new ToolError("handles: " + MaxItems + " at most a call.");
-                    foreach (var h in hs) AddObject(c, db, h);
-                    if (act == "assign_material")
-                    {
-                        var m = Json.Text(a, "material") ?? throw new ToolError("material: give the id of a material (\"\" takes it off).");
-                        c.Title = m == "" ? "Take the material off " + Count(hs.Count, "object") : "Give the material " + m + " to " + Count(hs.Count, "object");
-                    }
-                    else
-                    {
-                        var pr = Json.Text(a, "preset") ?? throw new ToolError("preset: give the id of a Quick Draw preset.");
-                        c.Title = "Hatch " + Count(hs.Count, "outline") + " with the Quick Draw preset " + pr;
-                    }
-                    break;
-                }
                 case "run_lisp":
                 {
                     var code = Json.Text(a, "code");
@@ -199,14 +130,21 @@ namespace DynALisp.Assistant
                     break;
                 }
             }
+            c.Highlighted = objs.Count > 0;
+            c.Where = Where(doc, c.Highlighted);
             return c;
         }
 
-        static void AddObject(Card c, Database db, string h)
+        // Where a change happens, as the card says it:
+        public static string Where(Document doc, bool highlighted) =>
+            "In " + System.IO.Path.GetFileName(doc.Name) + (highlighted ? ", highlighted in the drawing" : "") + ". One U undoes it.";
+
+        internal static void AddObject(Card c, Database db, string h)
         {
             var id = Id(db, h);
             if (id.IsNull || id.IsErased) throw new ToolError("No object has the handle " + h + ".");
-            if (c.Objects.Count < MaxItems) c.Objects.Add(id);
+            var l = (List<ObjectId>)c.Objects;
+            if (l.Count < MaxItems) l.Add(id);
         }
 
         static string Noun(string type)
@@ -247,15 +185,6 @@ namespace DynALisp.Assistant
         // An answer to a command that names a file: a path, a file name, ~ (the file dialog).
         static bool NamesFile(string x) => FileAnswer.IsMatch((x ?? "").Trim().Trim('"'));
 
-        // The setting of Dyl-Settings that lets the Assistant run AutoLISP (off: run_lisp denied):
-        public const string LispSetting = "DynalispAssistantLisp";
-
-        static string Action(Dictionary<string, object> a)
-        {
-            var act = (Json.Text(a, "action") ?? "").Trim().ToLowerInvariant();
-            if (act != "assign_material" && act != "quick_draw") throw new ToolError("action: assign_material or quick_draw.");
-            return act;
-        }
 
         static List<string> CommandArgs(Dictionary<string, object> a)
         {
@@ -276,14 +205,7 @@ namespace DynALisp.Assistant
 
         static string Write(string tool, Dictionary<string, object> a, string useId)
         {
-            Document doc;
-            lock (_approved)
-            {
-                var key = useId != null && _approved.ContainsKey(useId) ? useId : "tool:" + tool;
-                if (!_approved.TryGetValue(key, out doc))
-                    throw new ToolError("This change was not approved by the user: nothing was changed.");
-                _approved.Remove(key);
-            }
+            var doc = (Document)Approvals.Take(tool, useId);
             switch (tool)
             {
                 case "create_entities": return Host.Write(doc, (d, tr) => Create(d, tr, a));
@@ -291,13 +213,9 @@ namespace DynALisp.Assistant
                 case "erase_entities": return Host.Write(doc, (d, tr) => Erase(d, tr, a));
                 case "set_layers": return Host.Write(doc, (d, tr) => SetLayers(d, tr, a));
                 case "run_command": return RunCommand(doc, a);
-                case "dynalisp_action":
-                    return Host.WriteAsync(doc, (d, ed) => Task.FromResult(Action(a) == "assign_material"
-                        ? Json.Write(Lisp.Call("Assign", Json.Text(a, "material") ?? "", Strings(Json.Get(a, "handles"))))
-                        : Json.Write(Lisp.Call("QuickDraw", Json.Text(a, "preset") ?? "", Strings(Json.Get(a, "handles"))))));
                 case "run_lisp":
-                    if (!Host.Setting(LispSetting)) throw new ToolError("Allow Lisp is off in Dyl-Settings: nothing was run.");
-                    return Host.WriteAsync(doc, (d, ed) => Task.FromResult(Json.Write(Lisp.Call("Lisp", Json.Text(a, "code") ?? ""))));
+                    if (!Settings.AllowLisp) throw new ToolError("Allow Lisp is off in the menu of the palette: nothing was run.");
+                    return Host.WriteAsync(doc, (d, ed) => Task.FromResult(Json.Write(Lisp.Eval(Json.Text(a, "code") ?? ""))));
             }
             throw new ToolError("Unknown tool: " + tool);
         }

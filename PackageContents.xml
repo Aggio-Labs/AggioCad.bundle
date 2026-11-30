@@ -126,8 +126,9 @@
         />
     </Components>
 
-    <!-- The Assistant (Installer\Assistant): the palette of Dyl-Assistant and the requests of
-         (Dyl:ClaudeRun ...), through Claude Code. -->
+    <!-- The Assistant (Installer\Assistant): its palette (AGLBASSISTANT, or Dyl-Assistant)
+         and the requests of (AggioLabs:Run ...), through Claude Code; its Lisp side
+         (AggioLabs.Assistant.lsp, run_lisp) in each drawing. -->
     <Components Description="Assistant">
         <RuntimeRequirements
             OS="Win64"
@@ -151,6 +152,20 @@
             AppName="DynALisp assistant (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Assistant.dll"
             LoadOnAutoCADStartup="True"
+        />
+    </Components>
+
+    <Components Description="Assistant (Lisp)">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R25.0"
+        />
+        <ComponentEntry
+            AppName="DynALisp assistant (Lisp)"
+            ModuleName="./Contents/Resources/AggioLabs.Assistant.lsp"
+            LoadOnAutoCADStartup="True"
+            PerDocument="True"
         />
     </Components>
 

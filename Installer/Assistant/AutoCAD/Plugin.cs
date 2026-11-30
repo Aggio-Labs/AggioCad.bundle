@@ -14,24 +14,38 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// (Dyl:AssistantShow docs prompt)   shows the Assistant palette: docs, what its Open Docs
-//                                   button opens; prompt, the file of the instructions
-//                                   added to those of Claude Code (Res\Assistant\Prompt.txt).
-//                                   T, or nil when it could not be shown.
-// (Dyl:ClaudeRun input system model schema timeout)
+// The Lisp functions of the Assistant (the prefix of the plugin of its own, AggioLabs):
+// (AggioLabs:Show docs)             shows the Assistant palette: docs, what its Open Docs
+//                                   button opens (nil: the docs of the Assistant). T, or nil
+//                                   when it could not be shown.
+// (AggioLabs:Run input system model schema timeout)
 //                                   one request, without the palette: input, the text sent;
 //                                   system, the instructions (a text, or nil); model
 //                                   ("haiku", "sonnet"...); schema, a JSON Schema the answer
 //                                   follows (a text, or nil); timeout in seconds (nil: 120).
 //                                   (T text) or (nil error): the text of the answer, or the
 //                                   JSON of the answer that follows the schema.
-// (Dyl:ClaudeInfo)                  what the Diagnostics report: (("path" . p) ("version" . v)
+// (AggioLabs:Info)                  what the Diagnostics report: (("path" . p) ("version" . v)
 //                                   ("loggedIn" . "1"|"0") ("authMethod" . m) ("apiKey" .
-//                                   "1"|"0") ("server" . port)), only path when Claude Code is
-//                                   not found; server, the port of the server of the tools of
-//                                   the drawing, empty until the palette starts a conversation.
+//                                   "1"|"0") ("server" . port) ("lisp" . "1"|"0")
+//                                   ("extensions" . "dynalisp,...") ("plugin" . version)), only
+//                                   path, apiKey, server, lisp, extensions and plugin when
+//                                   Claude Code is not found; server, the port of the server of
+//                                   the tools, empty until the palette starts a conversation.
+// (AggioLabs:Extension name fn tools prompt)
+//                                   a program adds its tools to the Assistant (Extensions.cs):
+//                                   T, or nil when it did not answer.
+// (AggioLabs:Selection)             the handles of the objects selected in the active drawing,
+//                                   as the Assistant keeps them (the palette has the focus when
+//                                   a tool asks), nil when none.
 //
-// The Lisp checks (if Dyl:ClaudeRun ...) first: the plugin loads in AutoCAD 2025 and later.
+// The names of DynALisp before (Dyl:AssistantShow docs prompt), (Dyl:ClaudeRun ...) and
+// (Dyl:ClaudeInfo) are kept for one version, for an older DynALisp.
+//
+// The commands: AGLBASSISTANT shows the palette, AGLBINFO says on the command line what
+// AggioLabs:Info gives. AGLB is the prefix registered with Autodesk for the plugin.
+//
+// The Lisp checks (if AggioLabs:Run ...) first: the plugin loads in AutoCAD 2025 and later.
 
 using System;
 using System.Collections.Generic;
@@ -53,6 +67,8 @@ namespace DynALisp.Assistant
         // (Host.cs), and the selection of each drawing is kept as it changes (Tools.cs).
         public void Initialize()
         {
+            Assistant.Host = new AutoCadHost();
+            Settings.Migrate();
             Host.Main = System.Windows.Threading.Dispatcher.CurrentDispatcher;
             try { Selection.Watch(); } catch { }
         }
@@ -67,13 +83,52 @@ namespace DynALisp.Assistant
 
     public class Bridge
     {
+        [CommandMethod("AGLBASSISTANT")]
+        public void ShowCommand()
+        {
+            try { Palette.Show(null); }
+            catch (System.Exception e) { Say("\n--> Unable to show the Assistant: " + e.Message); }
+        }
+
+        [CommandMethod("AGLBINFO")]
+        public void InfoCommand()
+        {
+            var i = InfoPairs().ToDictionary(kv => kv.Key, kv => kv.Value);
+            string V(string k) => i.TryGetValue(k, out var v) ? v : "";
+            Say("\nAssistant " + V("plugin")
+                + "\n  Claude Code: " + (V("path") == "" ? "not installed (AGLBASSISTANT installs it)" : V("path") + " " + V("version")
+                    + (V("loggedIn") == "1" ? ", signed in (" + V("authMethod") + ")" : V("loggedIn") == "0" ? ", not signed in" : ""))
+                + (V("apiKey") == "1" ? "\n  ANTHROPIC_API_KEY is set: Claude Code bills that key, not the subscription" : "")
+                + "\n  Allow Lisp: " + (V("lisp") == "1" ? "on" : "off")
+                + "\n  Extensions: " + (V("extensions") == "" ? "none" : V("extensions"))
+                + "\n  Server: " + (V("server") == "" ? "not started" : "127.0.0.1:" + V("server")) + "\n");
+        }
+
+        [LispFunction("AggioLabs:Show")]
+        public object Show(ResultBuffer args)
+        {
+            try
+            {
+                var a = Read(args);
+                Palette.Show(Arg(a, 0));
+                return true;
+            }
+            catch (System.Exception e)
+            {
+                Say("\n--> Unable to show the Assistant: " + e.Message);
+                return null;
+            }
+        }
+
+        // The name of DynALisp before: (Dyl:AssistantShow docs prompt), prompt no longer read
+        // (the instructions of DynALisp come with its extension).
         [LispFunction("Dyl:AssistantShow")]
         public object AssistantShow(ResultBuffer args)
         {
             try
             {
                 var a = Read(args);
-                Palette.Show(Arg(a, 0), Arg(a, 1));
+                Palette.Show(Arg(a, 0));
                 return true;
             }
             catch (System.Exception e)
@@ -84,7 +139,10 @@ namespace DynALisp.Assistant
         }
 
         [LispFunction("Dyl:ClaudeRun")]
-        public object ClaudeRun(ResultBuffer args)
+        public object ClaudeRun(ResultBuffer args) => Run(args);
+
+        [LispFunction("AggioLabs:Run")]
+        public object Run(ResultBuffer args)
         {
             string tmp = null;
             try
@@ -96,7 +154,7 @@ namespace DynALisp.Assistant
                     timeout = Math.Max(5, (int)Convert.ToDouble(a[4], CultureInfo.InvariantCulture));
                 if (string.IsNullOrEmpty(input)) return Answer(false, "Nothing to send.");
                 var exe = Cli.Find();
-                if (exe == null) return Answer(false, "Claude Code is not installed: open Dyl-Assistant to install it.");
+                if (exe == null) return Answer(false, "Claude Code is not installed: open the Assistant (AGLBASSISTANT) to install it.");
                 var cmd = new List<string> { "-p", "--output-format", "json", "--model", string.IsNullOrEmpty(model) ? "haiku" : model };
                 cmd.AddRange(Cli.Isolated);
                 cmd.Add("--no-session-persistence");
@@ -136,7 +194,53 @@ namespace DynALisp.Assistant
         }
 
         [LispFunction("Dyl:ClaudeInfo")]
-        public object ClaudeInfo(ResultBuffer args)
+        public object ClaudeInfo(ResultBuffer args) => Info(args);
+
+        [LispFunction("AggioLabs:Info")]
+        public object Info(ResultBuffer args)
+        {
+            var rb = new ResultBuffer();
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            foreach (var kv in InfoPairs())
+            {
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                rb.Add(new TypedValue((int)LispDataType.Text, kv.Key));
+                rb.Add(new TypedValue((int)LispDataType.Text, kv.Value));
+                rb.Add(new TypedValue((int)LispDataType.DottedPair));
+            }
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return rb;
+        }
+
+        [LispFunction("AggioLabs:Extension")]
+        public object Extension(ResultBuffer args)
+        {
+            try
+            {
+                return Extensions.Register(Lisp.Args(args)) ? (object)true : null;
+            }
+            catch (System.Exception e)
+            {
+                Say("\n--> The Assistant could not add the tools of " + (args == null ? "an extension" : Convert.ToString(Read(args).FirstOrDefault(), CultureInfo.InvariantCulture)) + ": " + e.Message);
+                return null;
+            }
+        }
+
+        [LispFunction("AggioLabs:Selection")]
+        public object SelectionOf(ResultBuffer args)
+        {
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            var ids = doc == null ? null : Selection.Of(doc);
+            if (ids == null || ids.Length == 0) return null;
+            var rb = new ResultBuffer();
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            foreach (var id in ids)
+                if (!id.IsErased && id.Database == doc.Database) rb.Add(new TypedValue((int)LispDataType.Text, id.Handle.ToString()));
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return rb;
+        }
+
+        static List<KeyValuePair<string, string>> InfoPairs()
         {
             var pairs = new List<KeyValuePair<string, string>>();
             var exe = Cli.Find();
@@ -153,17 +257,10 @@ namespace DynALisp.Assistant
             }
             pairs.Add(new KeyValuePair<string, string>("apiKey", Cli.ApiKeySet() ? "1" : "0"));
             pairs.Add(new KeyValuePair<string, string>("server", Server.Running ? Server.Port.ToString(CultureInfo.InvariantCulture) : ""));
-            var rb = new ResultBuffer();
-            rb.Add(new TypedValue((int)LispDataType.ListBegin));
-            foreach (var kv in pairs)
-            {
-                rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                rb.Add(new TypedValue((int)LispDataType.Text, kv.Key));
-                rb.Add(new TypedValue((int)LispDataType.Text, kv.Value));
-                rb.Add(new TypedValue((int)LispDataType.DottedPair));
-            }
-            rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            return rb;
+            pairs.Add(new KeyValuePair<string, string>("lisp", Settings.AllowLisp ? "1" : "0"));
+            pairs.Add(new KeyValuePair<string, string>("extensions", string.Join(",", Extensions.Names())));
+            pairs.Add(new KeyValuePair<string, string>("plugin", typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? ""));
+            return pairs;
         }
 
         static ResultBuffer Answer(bool ok, string text)
