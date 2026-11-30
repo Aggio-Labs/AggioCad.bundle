@@ -9,7 +9,7 @@ n'y est pas encore est montrée en anglais. En UTF-8.
 ## Next
 
 ### L'aire et la longueur dans l'unité de votre choix
-Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés montre deux lignes de plus dans Géométrie, Aire convertie et Longueur convertie, dans les unités choisies (mètres carrés, hectares, pieds carrés, acres, mètres, pieds...), quelles que soient les unités du dessin.
+Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés montre deux lignes de plus dans Géométrie, l'aire et la longueur dans les unités choisies (mètres carrés, hectares, pieds carrés, acres, mètres, pieds...), quelles que soient les unités du dessin. Cliquez sur une valeur pour copier le nombre.
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
 [Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/ConvertedUnits.htm)
 

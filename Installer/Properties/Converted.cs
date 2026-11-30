@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Two read-only rows in the Geometry category of the Properties palette, under the Area and
-// the Length of AutoCAD: the same values in the unit chosen in Dyl-Settings (Converted units),
-// whatever the units of the drawing (INSUNITS), as a text with its unit ("724.238 m²").
+// Two rows in the Geometry category of the Properties palette, under the Area and the Length
+// of AutoCAD: the same values in the unit chosen in Dyl-Settings (Converted units), whatever
+// the units of the drawing (INSUNITS), the number alone ("724.238"), its unit in the name of
+// the row ("Aire (m²)"). The rows are not read only, so a click in the value selects it to be
+// copied (Ctrl+C); what is typed there is ignored, the value shown again.
 //
-//   - Converted length: every curve but the infinite ones (lines, arcs, circles, polylines,
+//   - The length row: every curve but the infinite ones (lines, arcs, circles, polylines,
 //     ellipses, splines), its length from start to end (as the Length of AutoCAD);
-//   - Converted area: the curves that have an area (not the lines, rays and leaders), the
+//   - The area row: the curves that have an area (not the lines, rays and leaders), the
 //     hatches and the regions (as the Area of AutoCAD).
 //   - A row is hidden while the setting is off (IsPropertyEnabled, read for each object), so
 //     turning it off needs no restart. In a drawing without units (INSUNITS 0), the value says
@@ -50,9 +52,10 @@ namespace DynALisp.Properties
 
         public int GetDisplayName(out string name)
         {
-            name = Settings.Fr
-                ? (_area ? "Aire convertie" : "Longueur convertie")
-                : (_area ? "Converted area" : "Converted length");
+            string unit = "";
+            try { unit = " (" + Units.Symbol(_area) + ")"; }
+            catch { }
+            name = (Settings.Fr ? (_area ? "Aire" : "Longueur") : (_area ? "Area" : "Length")) + unit;
             return Opm.SOk;
         }
 
@@ -64,15 +67,17 @@ namespace DynALisp.Properties
             return Opm.SOk;
         }
 
-        public int IsPropertyReadOnly(out int readOnly) { readOnly = 1; return Opm.SOk; }
+        // Not read only: a read-only row of the palette cannot be clicked, so its value could not be
+        // selected and copied. SetCurrentValueData ignores what is typed.
+        public int IsPropertyReadOnly(out int readOnly) { readOnly = 0; return Opm.SOk; }
 
         public int GetDescription(out string description)
         {
             description = Settings.Fr
-                ? (_area ? "L'aire dans l'unité choisie dans Dyl-Settings (Converted units)."
-                         : "La longueur dans l'unité choisie dans Dyl-Settings (Converted units).")
-                : (_area ? "The area in the unit chosen in Dyl-Settings (Converted units)."
-                         : "The length in the unit chosen in Dyl-Settings (Converted units).");
+                ? (_area ? "L'aire dans l'unité choisie dans Dyl-Settings (Converted units). Cliquez pour la copier."
+                         : "La longueur dans l'unité choisie dans Dyl-Settings (Converted units). Cliquez pour la copier.")
+                : (_area ? "The area in the unit chosen in Dyl-Settings (Converted units). Click to copy it."
+                         : "The length in the unit chosen in Dyl-Settings (Converted units). Click to copy it.");
             return Opm.SOk;
         }
 
@@ -88,7 +93,8 @@ namespace DynALisp.Properties
             return Opm.SOk;
         }
 
-        public int SetCurrentValueData(object pUnk, object value) => Opm.ENotImpl;
+        // What is typed is ignored: the palette shows the value again.
+        public int SetCurrentValueData(object pUnk, object value) => Opm.SOk;
 
         public int Connect(object sink) { _sink = sink; return Opm.SOk; }
 

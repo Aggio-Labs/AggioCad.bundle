@@ -17,7 +17,7 @@
 
   Opened over the Settings window by the open button of Converted units (dyl:Win.Open of
   Dyl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
-  The units of the Converted length and Converted area rows of the Properties palette
+  The units of the converted length and area rows of the Properties palette
   (DynALisp.Properties.dll, Installer\Properties) and their precision, first item of the
   precision: the one of the drawing (*dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec*,
   Dyl:SetConvVals, Dyl:SetWinGet).

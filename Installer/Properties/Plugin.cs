@@ -184,7 +184,8 @@ namespace DynALisp.Properties
         public static bool IsLength(string code) => code != null && Lengths.ContainsKey(code);
         public static bool IsArea(string code) => code != null && Areas.ContainsKey(code);
 
-        // The text of a value in the units of the drawing db, in the unit chosen:
+        // The text of a value in the units of the drawing db, in the unit chosen, the number alone
+        // (copied as it is):
         public static string Text(Database db, double value, bool area)
         {
             if (db.Insunits == UnitsValue.Undefined)
@@ -193,7 +194,10 @@ namespace DynALisp.Properties
             var u = area ? Areas[Settings.AreaUnit] : Lengths[Settings.LengthUnit];
             double v = area ? value * m * m / u.Meters : value * m / u.Meters;
             int prec = Settings.Precision >= 0 ? Settings.Precision : Math.Max(0, Math.Min(8, (int)db.Luprec));
-            return v.ToString("F" + prec, CultureInfo.InvariantCulture) + " " + u.Symbol;
+            return v.ToString("F" + prec, CultureInfo.InvariantCulture);
         }
+
+        // The symbol of the unit chosen (m, m²...), shown in the name of the row:
+        public static string Symbol(bool area) => area ? Areas[Settings.AreaUnit].Symbol : Lengths[Settings.LengthUnit].Symbol;
     }
 }
