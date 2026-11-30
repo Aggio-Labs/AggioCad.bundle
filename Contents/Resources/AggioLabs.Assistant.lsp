@@ -18,7 +18,8 @@
 
 ;;  Loaded in each drawing with the plugin of the Assistant (PackageContents.xml, the component
 ;;  Assistant (Lisp)), with or without DynALisp: what the plugin cannot do in .NET, made
-;;  callable by vl-acad-defun for Application.Invoke (Installer\Assistant\AutoCAD\Lisp.cs).
+;;  callable by vl-acad-defun for Application.Invoke (Installer\Assistant\AutoCAD\Lisp.cs):
+;;  run_lisp (AggioLabs:Eval) and the calls of the extensions (AggioLabs:Call).
 
 ;;  The value of the AutoLISP code (a string of one or more expressions) of the tool run_lisp,
 ;;  run by the plugin in the command context of the drawing, once the user turned on Allow
@@ -37,5 +38,31 @@
   )
 )
 (vl-acad-defun 'AggioLabs:Eval)
+
+;;  The call (fn op args) of an extension (Installer\Assistant\AutoCAD\Extensions.cs): fn the
+;;  name of its function (a string, "Remote>>Dyl:AssistantCall"), op the call, args the text
+;;  of its arguments as AutoLISP reads them, a list of pairs for an object
+;;  ((("kind" . "quick_draw"))): the plugin cannot give AutoLISP a dotted pair inside the
+;;  arguments of Application.Invoke. The answer of fn, or (("error" . message)):
+(defun AggioLabs:Call (fn op args / f a r)
+  (cond
+    ((not (and (= 'STR (type fn))
+               (not (vl-catch-all-error-p (setq f (vl-catch-all-apply 'read (list fn)))))
+               (= 'SYM (type f))
+               (member (type (eval f)) '(SUBR USUBR EXRXSUBR))
+          )
+     )
+     (list (cons "error" (strcat "The function " (vl-princ-to-string fn) " is not defined in this drawing.")))
+    )
+    ((vl-catch-all-error-p (setq a (vl-catch-all-apply 'read (list (if (= 'STR (type args)) args "nil")))))
+     (list (cons "error" (strcat "AutoLISP could not read the arguments: " (vl-catch-all-error-message a))))
+    )
+    ((vl-catch-all-error-p (setq r (vl-catch-all-apply f (list op a))))
+     (list (cons "error" (strcat "Lisp error: " (vl-catch-all-error-message r))))
+    )
+    (r)
+  )
+)
+(vl-acad-defun 'AggioLabs:Call)
 
 (princ)

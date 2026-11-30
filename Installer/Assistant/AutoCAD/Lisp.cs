@@ -17,8 +17,10 @@
 // The Lisp functions a tool calls, made callable by vl-acad-defun, called with
 // Application.Invoke on the main thread, in the command context of AutoCAD (Host.InCommand),
 // so never while a command runs:
-//   - the function of an extension (Extensions.cs), (fn op args): DynALisp gives
-//     Remote>>Dyl:AssistantCall of Modules\Dynalisp\Remote\Dyl-Assistant.lsp;
+//   - the function of an extension (Extensions.cs), (fn op args), through
+//     (AggioLabs:Call fn op text) of AggioLabs.Assistant.lsp, the arguments given as the text
+//     of a Lisp expression (AutoLISP refuses a dotted pair inside the arguments of Invoke):
+//     DynALisp gives Remote>>Dyl:AssistantCall of Modules\Dynalisp\Remote\Dyl-Assistant.lsp;
 //   - (AggioLabs:Eval code) of AggioLabs.Assistant.lsp, loaded in each drawing with the
 //     plugin, for run_lisp (Eval).
 //
@@ -32,6 +34,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
@@ -41,24 +44,30 @@ namespace DynALisp.Assistant
 {
     static class Lisp
     {
-        const string EvalFunction = "AGGIOLABS:EVAL";
+        const string EvalFunction = "AGGIOLABS:EVAL", CallFunction = "AGGIOLABS:CALL";
 
         // (fn op args) of an extension, in the command context or a Lisp function only; who
-        // names the extension in the error when it does not answer.
+        // names the extension in the error when it does not answer. The arguments go as the
+        // text of a Lisp expression, read by (AggioLabs:Call fn op text) of
+        // AggioLabs.Assistant.lsp: AutoLISP refuses a dotted pair inside the arguments of
+        // Application.Invoke ("extra :LE element in reslist").
         public static object Call(string fn, string who, string op, object args)
         {
             ResultBuffer res;
             using (var rb = new ResultBuffer())
             {
-                rb.Add(new TypedValue((int)LispDataType.Text, fn.ToUpperInvariant()));
+                rb.Add(new TypedValue((int)LispDataType.Text, CallFunction));
+                rb.Add(new TypedValue((int)LispDataType.Text, fn));
                 rb.Add(new TypedValue((int)LispDataType.Text, op));
-                Add(rb, args);
+                rb.Add(new TypedValue((int)LispDataType.Text, Text(args)));
                 try { res = CoreApp.Invoke(rb); }
                 catch (System.Exception e)
                 {
                     throw new ToolError("The Lisp side of " + who + " did not answer (" + e.Message + "): it may not be loaded in this drawing.");
                 }
             }
+            if (res == null)
+                throw new ToolError("The Lisp side of " + who + " gave no answer: an AutoLISP error, written on the command line of AutoCAD.");
             return Answer(res);
         }
 
@@ -103,57 +112,91 @@ namespace DynALisp.Assistant
 
         // ---- to Lisp ----------------------------------------------------------------
 
-        static void Add(ResultBuffer rb, object v)
+        // The text of a value as AutoLISP reads it: a string, a number, T or nil, a list
+        // (item ...), an object (("key" . value) ...), a value of an object that is a list or
+        // an object ("key" item ...), null or false ("key").
+        public static string Text(object v)
+        {
+            var sb = new StringBuilder();
+            Write(sb, v);
+            return sb.ToString();
+        }
+
+        static void Write(StringBuilder sb, object v)
         {
             switch (v)
             {
-                case null: rb.Add(new TypedValue((int)LispDataType.Nil)); break;
-                case string s: rb.Add(new TypedValue((int)LispDataType.Text, s)); break;
-                case bool b: rb.Add(new TypedValue((int)(b ? LispDataType.T_atom : LispDataType.Nil))); break;
-                case int i: rb.Add(new TypedValue((int)LispDataType.Int32, i)); break;
-                case long l: rb.Add(new TypedValue((int)LispDataType.Int32, (int)l)); break;
-                case double d: rb.Add(new TypedValue((int)LispDataType.Double, d)); break;
+                case null: sb.Append("nil"); break;
+                case string s: Quote(sb, s); break;
+                case bool b: sb.Append(b ? "T" : "nil"); break;
+                case int i: sb.Append(i.ToString(CultureInfo.InvariantCulture)); break;
+                case long l:
+                    if (l >= int.MinValue && l <= int.MaxValue) sb.Append(l.ToString(CultureInfo.InvariantCulture));
+                    else Real(sb, l);
+                    break;
+                case double d: Real(sb, d); break;
+                case float f: Real(sb, f); break;
+                case decimal m: Real(sb, (double)m); break;
                 case Dictionary<string, object> o:
-                    if (o.Count == 0) { rb.Add(new TypedValue((int)LispDataType.Nil)); break; }
-                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                    foreach (var kv in o) Pair(rb, kv.Key, kv.Value);
-                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                    if (o.Count == 0) { sb.Append("nil"); break; }
+                    sb.Append('(');
+                    foreach (var kv in o) Pair(sb, kv.Key, kv.Value);
+                    sb.Append(')');
                     break;
                 case IEnumerable e:
                     var items = new List<object>();
                     foreach (var x in e) items.Add(x);
-                    if (items.Count == 0) { rb.Add(new TypedValue((int)LispDataType.Nil)); break; }
-                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                    foreach (var x in items) Add(rb, x);
-                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                    if (items.Count == 0) { sb.Append("nil"); break; }
+                    sb.Append('(');
+                    for (int k = 0; k < items.Count; k++)
+                    {
+                        if (k > 0) sb.Append(' ');
+                        Write(sb, items[k]);
+                    }
+                    sb.Append(')');
                     break;
-                default: rb.Add(new TypedValue((int)LispDataType.Text, Convert.ToString(v, CultureInfo.InvariantCulture))); break;
+                default: Quote(sb, Convert.ToString(v, CultureInfo.InvariantCulture)); break;
             }
         }
 
-        // A pair of an object: ("key" . value), ("key" item ...) for a list, ("key" (k . v) ...)
-        // for an object, ("key") for null or false.
-        static void Pair(ResultBuffer rb, string key, object v)
+        static void Pair(StringBuilder sb, string key, object v)
         {
-            rb.Add(new TypedValue((int)LispDataType.ListBegin));
-            rb.Add(new TypedValue((int)LispDataType.Text, key));
+            sb.Append('(');
+            Quote(sb, key);
             if (v is Dictionary<string, object> o)
-            {
-                foreach (var kv in o) Pair(rb, kv.Key, kv.Value);
-                rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            }
+                foreach (var kv in o) { sb.Append(' '); Pair(sb, kv.Key, kv.Value); }
             else if (v is IEnumerable e && !(v is string))
+                foreach (var x in e) { sb.Append(' '); Write(sb, x); }
+            else if (v == null || (v is bool f && !f)) { }
+            else { sb.Append(" . "); Write(sb, v); }
+            sb.Append(')');
+        }
+
+        // A real with its point, never an exponent (1.0, 0.000015).
+        static void Real(StringBuilder sb, double d)
+        {
+            if (double.IsNaN(d) || double.IsInfinity(d)) { sb.Append("nil"); return; }
+            var t = d.ToString("0.0###############", CultureInfo.InvariantCulture);
+            sb.Append(t);
+        }
+
+        static void Quote(StringBuilder sb, string s)
+        {
+            sb.Append('"');
+            foreach (var c in s)
             {
-                foreach (var x in e) Add(rb, x);
-                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    case '\x1b': sb.Append("\\e"); break;
+                    default: sb.Append(c); break;
+                }
             }
-            else if (v == null || (v is bool f && !f))
-                rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            else
-            {
-                Add(rb, v);
-                rb.Add(new TypedValue((int)LispDataType.DottedPair));
-            }
+            sb.Append('"');
         }
 
         // ---- from Lisp --------------------------------------------------------------
@@ -194,9 +237,17 @@ namespace DynALisp.Assistant
                         if (c == LispDataType.ListEnd) { i++; break; }
                         if (c == LispDataType.DottedPair)
                         {
-                            // the last item read is the cdr
+                            // (a . b) as AutoLISP writes it, a then the dot then b and the end
+                            // of the list; or as .NET writes it, a, b then the dot (the last
+                            // item read is the cdr)
                             i++;
-                            if (l.Items.Count > 0)
+                            if (l.Items.Count == 1 && i < a.Length && (LispDataType)a[i].TypeCode != LispDataType.ListEnd)
+                            {
+                                l.Tail = Item(a, ref i);
+                                l.Dotted = true;
+                                if (i < a.Length && (LispDataType)a[i].TypeCode == LispDataType.ListEnd) i++;
+                            }
+                            else if (l.Items.Count > 0)
                             {
                                 l.Tail = l.Items[l.Items.Count - 1];
                                 l.Items.RemoveAt(l.Items.Count - 1);
