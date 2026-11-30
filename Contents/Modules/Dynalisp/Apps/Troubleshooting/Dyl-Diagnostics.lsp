@@ -302,6 +302,7 @@
   (dg:try 'dg:dyl-modules)
   (dg:try 'dg:dyl-assistant)
   (dg:try 'dg:dyl-sheetsets)
+  (dg:try 'dg:dyl-convunits)
 )
 
 ;;  The Assistant (Dyl-Assistant, its plugin DynALisp.Assistant.dll) and Text
@@ -365,6 +366,29 @@
       ;;  Claude Code bills ANTHROPIC_API_KEY instead of the subscription when it is set:
       (if (= "1" (dg:ci "apiKey" info))
         (dg:note "ANTHROPIC_API_KEY is set: Claude Code uses that API key (billed by the API), not the Claude subscription")
+      )
+    )
+  )
+)
+
+;;  Converted units (Dyl-Settings, DynalispConvertedUnits, DynALisp.Properties.dll): what the
+;;  plugin did, the rows of the Properties palette not added as a problem:
+(defun dg:dyl-convunits (/ st)
+  (if (= "1" (getenv "DynalispConvertedUnits"))
+    (progn
+      (dg:sub "Converted units")
+      (if (not Dyl:ConvertedUnits)
+        (dg:bad (strcat "Converted units is on, but " (dg:dll "DynALisp.Properties.dll") " is not loaded: the Properties palette shows no converted area or length"))
+        (progn
+          (setq st (vl-catch-all-apply 'Dyl:ConvertedUnits nil))
+          (cond
+            ((vl-catch-all-error-p st) (dg:bad (strcat "Converted units: " (vl-catch-all-error-message st))))
+            ((wcmatch st "on:*") (dg:kv "Rows" (substr st 5)))
+            ((dg:bad (strcat "Converted units: the rows of the Properties palette were " st)))
+          )
+          (setq st (Dyl:ConvertedUnitsRead))
+          (dg:kv "Units" (strcat (cadr st) ", " (caddr st) ", precision " (if (= "" (cadddr st)) "of the drawing" (cadddr st))))
+        )
       )
     )
   )

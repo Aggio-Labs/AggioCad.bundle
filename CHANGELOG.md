@@ -17,6 +17,11 @@ from the website when this computer does not have it. Plain ASCII.
 
 ## Next
 
+### Area and length in the unit of your choice
+Turn on Dyl-Settings > Overrides > Converted units: the Properties palette shows two more rows in Geometry, Converted area and Converted length, in the units you pick (square meters, hectares, square feet, acres, meters, feet...), whatever the units of the drawing.
+![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
+[Open the docs](Contents/Modules/Dynalisp/Docs/Plugins/ConvertedUnits.htm)
+
 ### DynALisp Dark, and five more looks
 The interface look of Dyl-Settings > Display > Interface is now called DynALisp Dark, the default: a neutral dark grey. The former blue-grey is Midnight, a little darker. Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join them. A look chosen before keeps its colors under its new name.
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)

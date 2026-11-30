@@ -8,6 +8,11 @@ n'y est pas encore est montrée en anglais. En UTF-8.
 
 ## Next
 
+### L'aire et la longueur dans l'unité de votre choix
+Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés montre deux lignes de plus dans Géométrie, Aire convertie et Longueur convertie, dans les unités choisies (mètres carrés, hectares, pieds carrés, acres, mètres, pieds...), quelles que soient les unités du dessin.
+![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/ConvertedUnits.htm)
+
 ### DynALisp Dark, et cinq autres apparences
 L'apparence de Dyl-Settings > Display > Interface s'appelle maintenant DynALisp Dark, par défaut : un gris foncé neutre. L'ancien gris-bleu devient Midnight, un peu plus foncé. Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) s'y ajoutent. Une apparence déjà choisie garde ses couleurs sous son nouveau nom.
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)
