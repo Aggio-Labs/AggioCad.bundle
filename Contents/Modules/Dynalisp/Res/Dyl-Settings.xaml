@@ -126,6 +126,12 @@
           <CheckBox x:Name="csu" Content="Clean startup"/>
           <!-- Reopen sheet sets (DynalispSheetSetReopen, SheetSets.cs of DynALisp.Startup.dll): -->
           <CheckBox x:Name="ssr" Content="Reopen sheet sets"/>
+          <!-- Converted units (DynalispConvertedUnits, DynALisp.Properties.dll): the area and the
+               length in the Properties palette, their units in the Converted units window: -->
+          <DockPanel>
+            <dyl:OpenButton x:Name="cvm" DockPanel.Dock="Right" dyl:Win.Open="Dyl-Settings-ConvertedUnits.xaml" dyl:Win.EnabledBy="cvo"/>
+            <CheckBox x:Name="cvo" Content="Converted units"/>
+          </DockPanel>
           <!-- Start page (DynalispStartPage, StartPage.cs of DynALisp.Windows.dll): -->
           <CheckBox x:Name="stp" Content="Start page"/>
           <!-- Active time (DynalispActivity, Activity.cs of DynALisp.Windows.dll), shown on the Start page: -->

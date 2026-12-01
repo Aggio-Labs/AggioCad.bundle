@@ -50,6 +50,9 @@ Installer/Assistant/Core/bin/
 Installer/Assistant/Core/obj/
 Installer/Startup/bin/
 Installer/Startup/obj/
+# ... and of the properties plugin (Installer\Properties):
+Installer/Properties/bin/
+Installer/Properties/obj/
 # Build output of the windows plugin (Installer\Windows, its DLLs committed in
 # Contents\Resources) and of its pictures tool (Installer\Windows\Shots):
 Installer/Windows/bin/
