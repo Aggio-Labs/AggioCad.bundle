@@ -40,6 +40,10 @@ Allow Lisp is now in the ... menu of the Assistant palette, no longer in Dyl-Set
 Every page of the docs now says only what you do and what you see, in a few lines. The pictures show the windows at their true size, in DynALisp Dark.
 [Open the docs](Contents/Modules/Dynalisp/Docs/index.htm)
 
+### A new docs website
+The docs website has a new look, light or dark like your screen, with the pictures of the windows in the same theme. A column on the left lists every tool by group, with its windows under it, and the logo leads back home. The head of each page shows its commands apart from their default aliases, the tools it works with and its windows; the licence has a page of its own.
+[Open the docs](Contents/Modules/Dynalisp/Docs/index.htm)
+
 ## 2.1 - 2026-11-27
 
 ### A Start page of your own
