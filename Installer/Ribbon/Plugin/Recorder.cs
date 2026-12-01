@@ -327,6 +327,9 @@ namespace DynALisp.Ribbon
 
         static void Drain()
         {
+            while (Guard.Stops.TryDequeue(out var g))
+                Line("the WPF queue of AutoCAD stopped for " + g.Ms + " ms (ribbon, palettes, tabs): "
+                     + (g.Helped ? "started again by the guard (its message posted " + g.Posts + " x)" : g.Posts > 0 ? "the guard posted its message " + g.Posts + " x, it went on later" : "it went on by itself"));
             while (Stalls.TryDequeue(out var st))
             {
                 _stallsMinute++; _stallsWhole++;
