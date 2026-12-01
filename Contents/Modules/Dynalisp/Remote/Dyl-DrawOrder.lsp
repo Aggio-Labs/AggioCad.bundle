@@ -294,11 +294,24 @@
   )
 )
 
+;;  (ssget "_X" flt) that leaves the selection of the user as it was. Run from the reactors
+;;  of auto draw order when a command ends, ssget left the objects it found selected, too
+;;  many to show grips (GRIPOBJLIMIT): the next object clicked was added to them, and a layer
+;;  picked in the Layer drop-down of the ribbon went to most of the drawing. The selection
+;;  before is given back (nothing, most often):
+(defun Remote>>Dyl:DrawOrderSsX (flt / pf ss)
+  (setq pf (ssgetfirst)
+        ss (ssget "_X" flt)
+  )
+  (vl-catch-all-apply 'sssetfirst (list (car pf) (cadr pf)))
+  ss
+)
+
 ;;  Objects of the space tab whose order is between lo and hi, grouped by order:
 ;;  ((order ename ...) ...)
 (defun Remote>>Dyl:DrawOrderLevels (tab lo hi rules / sel ss i e o lst grp)
   (setq sel (vl-remove-if-not '(lambda (r) (Remote>>Dyl:DrawOrderIn-p (cadr r) lo hi)) rules))
-  (if (and sel (setq ss (ssget "_X" (Remote>>Dyl:DrawOrderFilter tab sel))))
+  (if (and sel (setq ss (Remote>>Dyl:DrawOrderSsX (Remote>>Dyl:DrawOrderFilter tab sel))))
     (repeat (setq i (sslength ss))
       (setq e (ssname ss (setq i (1- i)))
             o (Remote>>Dyl:DrawOrderOf (entget e) rules)
@@ -469,7 +482,7 @@
     )
     ((< o 0))
     ((setq sel (vl-remove-if-not '(lambda (r) (< o (cadr r))) rules))
-     (ssget "_X" (Remote>>Dyl:DrawOrderFilter tab sel))
+     (Remote>>Dyl:DrawOrderSsX (Remote>>Dyl:DrawOrderFilter tab sel))
     )
   )
 )
