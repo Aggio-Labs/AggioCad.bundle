@@ -20,22 +20,21 @@
 <div class="programs">
 <table>
 <tr class="alt">
-<td>Function Syntax</td>
-<td><span class="fixw">DYL-QUICKDRAW</span> (Quick Draw window) + 35 preset commands &ndash; see <a href="#commands">Commands</a></td>
+<td>Commands</td>
+<td><span class="fixw">Dyl-QuickDraw</span> and 36 others &ndash; see the <a href="#aliases">commands</a></td>
 </tr>
 <tr>
-<td>Requires</td>
-<td>AutoCAD 2025 or later for Windows</td>
+<td>Default aliases</td>
+<td><span class="fixw alias">QDG</span>, <span class="fixw alias">QD-DEMO</span>, <span class="fixw alias">QD-XNOT</span>, <span class="fixw alias">QD-EXST</span>, <span class="fixw alias">QD-CONCRETE</span>, <span class="fixw alias">QD-LIGHTCONCRETE</span> and 30 others &ndash; see the <a href="#aliases">commands</a></td>
 </tr>
 <tr class="alt">
-<td>Licence</td>
-<td>GNU General Public License v3</td>
+<td>Windows</td>
+<td><a href="#window-assemblypresets">Assembly Presets</a>, <a href="#window-quickdrawbandsettings">Band Settings</a>, <a href="#window-quickdrawbordersettings">Border Settings</a>, <a href="#window-quickdrawhatchsettings">Hatch Settings</a>, <a href="#window-quickdrawgallery">Quick Draw Gallery</a>, <a href="#window-presetgroups">Preset Groups</a></td>
 </tr>
 </table>
 </div>
 <h2>Program Description</h2>
 <p>Draw and hatch in one go: the outline, its layer and its hatch at the right scale. Thirty-five presets come ready, concrete, brick, insulation, the phase screens, and you make your own.</p>
-<!-- picture: images/Dyl-QuickDraw-window.png -->
 <!-- picture: images/Dyl-QuickDraw-use.gif -->
 <h2>How To Use</h2>
 <div class="spacedbullets">
@@ -45,30 +44,119 @@
 <li>To change or add a preset, type <span class="fixw">Dyl-QuickDraw</span>.</li>
 </ol>
 </div>
-<h2 id="window">Quick Draw Window</h2>
+<h2 id="workswith">Works With</h2>
 <div class="spacedbullets">
 <ul>
-<li><strong>The list</strong> &ndash; your presets. Filter, sort, or show one group. Select several to change them together.</li>
-<li><strong>Name</strong> and <strong>Group</strong> &ndash; at the top; the preview under them.</li>
-<li><strong>Parameters</strong> &ndash; what it is made of and how it is drawn (below).</li>
-<li><strong>Aliases</strong> &ndash; the short names that draw it.</li>
-<li><strong>New</strong>, <strong>Copy</strong>, <strong>Delete</strong>, <strong>Reset Selected</strong>, <strong>Reset All</strong>.</li>
-<li><strong>Draw</strong> saves and draws, <strong>Save</strong> saves, <strong>Cancel</strong> drops the changes.</li>
+<li><a href="Dyl-Materials.htm">Materials</a> &ndash; what each preset is made of</li>
+<li><a href="Dyl-HatchPresets.htm">Hatch Presets</a> &ndash; the hatch of each material</li>
+<li><a href="../Layer/Dyl-LayerKeys.htm">Layer Keys</a> &ndash; the layers it draws on</li>
+<li><a href="../Navigate/Dyl-SwitchDrawingScale.htm">Switch Drawing Scale</a> &ndash; the scale of its hatches</li>
+<li><a href="Dyl-Shrinkwrap.htm">Shrinkwrap</a> &ndash; the outline of its Shrinkwrap method</li>
+<li><a href="../Analysis/Dyl-Simulation.htm">Simulation</a> &ndash; simulates the details it draws</li>
+<li><a href="Dyl-Manager.htm">Manager</a> &ndash; sets it up in a tab</li>
 </ul>
 </div>
-<!-- picture: images/Dyl-QuickDraw-assembly.png -->
-<h2 id="behaviors">Parameters</h2>
+<h2 id="window">Quick Draw Window</h2>
+<p>Type <span class="fixw">Dyl-QuickDraw</span> to open it.</p>
+<h3 id="presets">Presets</h3>
+<!-- picture: images/Dyl-QuickDraw-presets.png -->
 <div class="spacedbullets">
 <ul>
-<li id="materials"><strong>Material</strong> &ndash; what it is made of, which gives its hatch. <strong>View</strong>: <em>Cut</em> in a plan or section, <em>Surface</em> in an elevation. See <a href="Dyl-Materials.htm">Materials</a>.</li>
+<li><strong>Filter</strong> &ndash; type part of a name to shorten the list. The list beside it sorts by name or by group.</li>
+<li><strong>Show</strong> &ndash; every preset, or one group. <strong>Set default</strong> opens the window on that group next time.</li>
+<li><strong>The list</strong> &ndash; click a preset to see it. Select several to change them together.</li>
+<li><strong>New</strong>, <strong>Copy</strong>, <strong>Delete</strong> &ndash; add a preset, copy the one selected, delete one of yours.</li>
+</ul>
+</div>
+<h3 id="name">Name and Group</h3>
+<!-- picture: images/Dyl-QuickDraw-name.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Name</strong> &ndash; as the list and the gallery show it.</li>
+<li><strong>Group</strong> &ndash; where it is filed. The button beside it opens <a href="Dyl-PresetGroups.htm">Preset Groups</a>.</li>
+<li>Under them: whether the preset is as shipped, modified or yours, and the command that draws it.</li>
+</ul>
+</div>
+<h3 id="preview">Preview</h3>
+<!-- picture: images/Dyl-QuickDraw-preview.png -->
+<p>The hatch as it will be drawn, or the layers of an assembly with its thickness.</p>
+<h3 id="behaviors">Parameters</h3>
+<!-- picture: images/Dyl-QuickDraw-parameters.png -->
+<div class="spacedbullets">
+<ul>
+<li id="materials"><strong>Material</strong> &ndash; what it is made of, which gives its hatch. <strong>Material group</strong> shortens the list; the button opens <a href="Dyl-Materials.htm">Materials</a>. <strong>View</strong>: <em>Cut</em> in a plan or section, <em>Surface</em> in an elevation.</li>
 <li><strong>Default method</strong> &ndash; how it is drawn (below), or asked each time.</li>
+<li><strong>Sides</strong> &ndash; for a polygon, its number of sides. <strong>Gap override</strong> &ndash; for Shrinkwrap, the largest gap it closes. Empty, asked when drawn.</li>
 <li><strong>Width</strong> and <strong>Justification</strong> &ndash; for a band: <span class="fixw">100</span>, or <span class="fixw">100,150,200</span> to choose each time.</li>
-<li><strong>Assembly</strong> &ndash; a band of several layers, like a wall (below).</li>
+<li><strong>Assembly</strong> &ndash; a band of several layers, like a wall (<a href="#assembly">below</a>).</li>
 <li><strong>Custom band settings</strong> &ndash; the ends and corners of a band: <a href="Dyl-QuickDrawBandSettings.htm">Band Settings</a>.</li>
 <li><strong>Has a hatch</strong> &ndash; its layer and look: <a href="Dyl-QuickDrawHatchSettings.htm">Hatch Settings</a>.</li>
 <li id="border"><strong>Has a border</strong> &ndash; keeps the outline: <a href="Dyl-QuickDrawBorderSettings.htm">Border Settings</a>.</li>
+<li id="aliases-box"><strong>Aliases</strong> &ndash; the short names that draw it. Type one and click <strong>Add</strong>; pick one to <strong>Rename</strong> or <strong>Remove</strong> it.</li>
 </ul>
 </div>
+<h3 id="buttons">Buttons</h3>
+<!-- picture: images/Dyl-QuickDraw-buttons.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Reset Selected</strong> &ndash; puts the selected presets back as shipped. <strong>Reset All</strong> does it for every preset shipped; yours are kept.</li>
+<li><strong>Draw</strong> saves and draws the preset shown, <strong>Save</strong> saves, <strong>Cancel</strong> drops the changes.</li>
+<li><strong>Open Docs</strong> &ndash; this page.</li>
+</ul>
+</div>
+<!-- dyl:windows -->
+<h2 id="windows">Its Windows</h2>
+<h3 id="window-assemblypresets">Assembly Presets</h3>
+<p>Make the walls, floors and roofs that <a href="#assembly">Quick Draw</a> draws as one band of several layers. The assemblies of the building code are ready, with their fire and sound ratings, and the window adds up their thermal resistance.</p>
+<!-- picture: images/Dyl-AssemblyPresets-window.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Assemblies</strong> &ndash; filter, sort, or show one group.</li>
+<li><strong>Name</strong>, <strong>Group</strong>, <strong>Description</strong> &ndash; of the assembly.</li>
+<li><strong>Border lines</strong> and <strong>Dividing lines</strong> &ndash; the lines of its faces, and between its layers.</li>
+<li><strong>Variant</strong> &ndash; its versions, each with its own layers and ratings. <strong>New variant</strong> adds one.</li>
+<li><strong>Fire-resistance rating</strong>, <strong>Sound</strong> &ndash; as the code gives them.</li>
+<li><strong>Exterior</strong> &ndash; which end of the layers is outside.</li>
+<li><strong>Layers</strong> &ndash; each layer: its <strong>Material</strong>, <strong>Thickness</strong>, and whether it is <strong>Load-bearing</strong>, has a <strong>Framing</strong> (studs with insulation between), a <strong>Variable thickness</strong> or a <strong>Low permeance</strong>.</li>
+<li><strong>Add</strong>, <strong>Remove</strong>, <strong>Move up</strong>, <strong>Move down</strong>, <strong>Flip</strong> &ndash; edit the layers. Select several to change them together.</li>
+<li><strong>Preview</strong> &ndash; the assembly as it draws.</li>
+<li><strong>Reset Selected</strong>, <strong>Reset All</strong> &ndash; give the assemblies of the code back.</li>
+</ul>
+</div>
+<p class="more"><a href="Dyl-AssemblyPresets.htm">Assembly Presets &rarr;</a></p>
+<h3 id="window-quickdrawbandsettings">Band Settings</h3>
+<p>Choose how the bands of a Quick Draw preset end, turn their corners and line up their hatch. A sketch shows each choice.</p>
+<!-- picture: images/Dyl-QuickDrawBandSettings-window.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Scale by width</strong> &ndash; the hatch grows with the width of the band.</li>
+<li><strong>Origin on line</strong> &ndash; where the pattern starts on the line; <strong>Pick...</strong> finds it on a sample.</li>
+<li><strong>Hatch aligned to</strong> &ndash; the line, or the drawing for a pattern that runs on across the corners.</li>
+<li><strong>Ends</strong> &ndash; <em>Square</em>, <em>Open</em>, <em>Extended</em>, <em>Round</em> or <em>Angled</em>.</li>
+<li><strong>Corners</strong> &ndash; <em>Mitered</em>, <em>Beveled</em>, <em>Round</em> or <em>Lapped</em>.</li>
+<li><strong>Joints</strong> &ndash; a line between segments, or none.</li>
+</ul>
+</div>
+<p>See the sketches in <a href="#endscorners">Quick Draw &ndash; Ends and Corners</a>.</p>
+<p class="more"><a href="Dyl-QuickDrawBandSettings.htm">Band Settings &rarr;</a></p>
+<h3 id="window-quickdrawbordersettings">Border Settings</h3>
+<p>Choose the layer, color, linetype, lineweight and transparency of the border of a Quick Draw preset, or of a layer of an assembly.</p>
+<!-- picture: images/Dyl-QuickDrawBorderSettings-window.png -->
+<p class="more"><a href="Dyl-QuickDrawBorderSettings.htm">Border Settings &rarr;</a></p>
+<h3 id="window-quickdrawhatchsettings">Hatch Settings</h3>
+<p>Choose the layer, color, linetype, lineweight and transparency of the hatch of a Quick Draw preset, or of a layer of an assembly. The material itself does not change.</p>
+<!-- picture: images/Dyl-QuickDrawHatchSettings-window.png -->
+<p class="more"><a href="Dyl-QuickDrawHatchSettings.htm">Hatch Settings &rarr;</a></p>
+<h3 id="window-quickdrawgallery">Quick Draw Gallery</h3>
+<p>Pick a Quick Draw preset by its look: a tile for each one, its hatch as it plots.</p>
+<!-- picture: images/Dyl-QuickDrawGallery-window.png -->
+<p class="more"><a href="Dyl-QuickDrawGallery.htm">Quick Draw Gallery &rarr;</a></p>
+<h3 id="window-presetgroups">Preset Groups</h3>
+<p>Sort your presets and materials into groups: <em>Wall</em>, <em>Section</em>, <em>Phase</em> for the presets, <em>Masonry</em>, <em>Wood</em>, <em>Insulation</em> for the materials.</p>
+<!-- picture: images/Dyl-PresetGroups-window.png -->
+<!-- picture: images/Dyl-PresetGroups-materials.png -->
+<p class="more"><a href="Dyl-PresetGroups.htm">Preset Groups &rarr;</a></p>
+<!-- /dyl:windows -->
 <h2 id="drawscale">Drawing Scale</h2>
 <p>A hatch is set for 1:1. With <em>Adaptive scaling</em>, it grows with the scale of the drawing: x50 at 1:50. Set the scale with <a href="../Navigate/Dyl-SwitchDrawingScale.htm">Switch Drawing Scale</a>. A hatch already drawn keeps its scale.</p>
 <h2 id="defaultmethod">Default Method</h2>
@@ -179,6 +267,7 @@
       </svg><figcaption><strong>Uninterrupted, drawing origin</strong> One outline and one hatch for the whole band, as if it were drawn as a single closed polyline.</figcaption></figure></div>
 <h2 id="assembly">Assemblies</h2>
 <p>An assembly draws a band of several layers side by side, like a wall: gypsum, studs and insulation, sheathing, air space, brick. Check <em>Assembly</em> and pick it; make it in <a href="Dyl-AssemblyPresets.htm">Assembly Presets</a>.</p>
+<!-- picture: images/Dyl-QuickDraw-assembly.png -->
 <div class="sketches"><figure><svg viewBox="0 0 320 160" role="img" aria-label="An assembly: five layers side by side along a straight line">
         <rect class="sk-hC" x="30" y="30" width="200" height="10"/>
         <rect class="sk-hB" x="30" y="40" width="200" height="36"/>

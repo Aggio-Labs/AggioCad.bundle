@@ -31,6 +31,10 @@ Allow Lisp est maintenant dans le menu ... de la palette de l'Assistant, et non 
 Chaque page de la documentation dit maintenant seulement ce que vous faites et ce que vous voyez, en quelques lignes. Les images montrent les fenêtres à leur taille réelle, en DynALisp Dark.
 [Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/index.htm)
 
+### Un nouveau site de documentation
+Le site de la documentation a une nouvelle allure, clair ou foncé selon votre écran, avec les images des fenêtres dans le même thème. Une colonne à gauche liste chaque outil par groupe, avec ses fenêtres sous lui, et le logo ramène à l'accueil. L'en-tête de chaque page montre ses commandes à part de leurs alias par défaut, les outils avec lesquels il fonctionne et ses fenêtres ; la licence a sa propre page.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/index.fr.htm)
+
 ## 2.1 - 2026-11-27
 
 ### Une page Début bien à vous

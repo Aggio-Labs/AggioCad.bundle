@@ -27,9 +27,18 @@
 # page of the other set for the same tool when it has one, else to the home of that set.
 # The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
 # their file is in the images folder beside the page, at their true size: a PNG drawn at
-# 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never stretched or shrunk to
-# the column (a picture wider than the column scrolls). One picture, in DynALisp Dark, in light
-# mode as in dark mode.
+# 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
+# column (a picture wider than the column is scaled down to fit). A window is drawn in DynALisp Dark,
+# shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
+#
+# Every page has the same frame (docs.css): the header (the logo, which leads to the home of
+# its set, and the two switches), the navigation column of its module (every page of the module
+# index by group, the windows of a program under it, the page shown picked; the other modules,
+# the conventions in the Developer docs and the Licence under it), the path of the page above its
+# title (module / group / program of a window) and the same footer, which links the Licence (the
+# credits of a page of Lee Mac are kept as they are). The link back to the index at the end of a
+# page is dropped: the column and the path lead there. The User Guide home is the banner, what
+# DynALisp is, the search box, what it does (a tile per kind of tool) and the modules.
 #
 # A page already in <folder> is kept, even when the docs no longer have it (renamed, moved,
 # deleted): an installed DynALisp opens the pages of its own version, which stay on the
@@ -46,6 +55,7 @@ import re
 import shutil
 import struct
 import sys
+import unicodedata
 
 import BuildDocs
 
@@ -59,8 +69,17 @@ MODULES = BuildDocs.MODULES
 PAGES = BuildDocs.PAGES
 RESOURCES = os.path.join(REPO, 'Contents', 'Resources')
 URL = 'https://samagior.github.io/DynALisp.docs/'
-RELEASES = 'https://github.com/samagior/DynALisp.release/releases/latest'
+RELEASES = 'https://github.com/samagior/DynALisp/releases/latest'
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+# The fonts of the website (docs.css falls back to Segoe UI and Consolas without them):
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+         '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+         '    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700'
+         '&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">\n    ')
+# The logo in the header: the logo of Installer\Logo\BuildLogo.py, its ring the colour of the text
+LOGO = os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'dynalisp-logo.svg')
+# The page of the licence, in the Dynalisp module, linked from the column and the footer:
+LICENCE = 'Dynalisp/Licence.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
 MARKDOWN = [('README.md', 'dev/index.html', 'DynALisp for Developers'),
@@ -85,16 +104,57 @@ OUTSIDE = {'CHANGELOG.MD': RELEASES,
            'LICENCES/LEE-MAC-LICENCE.MD': 'dev/licences/LEE-MAC-LICENCE.html'}
 
 # The texts of the site in each language of BuildDocs.LANGS (English for another one):
-TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers',
-                'footer': 'DynALisp &ndash; released under the GNU General Public License v3',
+TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'home': 'Home', 'menu': 'Tools', 'pages': 'Pages',
+                'basics': 'Basics', 'licence': 'Licence', 'conventions': 'Conventions',
+                'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
+                          '<a href="{licence}">Licence</a>',
                 'search': 'Search the tools', 'hint': 'Name, command, alias or keyword',
                 'tool': 'Tool', 'desc': 'Description',
-                'found': ['No tool found', '1 tool found', '{n} tools found']},
-         'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs',
-                'footer': 'DynALisp &ndash; publi&eacute; sous la licence publique g&eacute;n&eacute;rale GNU v3',
+                'found': ['No tool found', '1 tool found', '{n} tools found'],
+                'lead': 'A free plugin for AutoCAD 2025 and later, on Windows: tools to draw, keep layers in order, '
+                        'clean up and prepare drawings for output, plus over 100 programs by Lee Mac. Every tool has '
+                        'its page here, in English and French.',
+                'download': 'Download', 'all': 'All the tools', 'what': 'What it does', 'modules': 'Modules',
+                'tiles': [('Draw/Dyl-QuickDraw.htm', 'Draw faster',
+                           'A hatch, its outline and its layer in one command, from presets you pick in a gallery.'),
+                          ('Layer/Dyl-LayerKeys.htm', 'Keep layers in order',
+                           'Layer keys, phases, filters, groups, transfers and draw order.'),
+                          ('Cleaning/Dyl-ColorByLayer.htm', 'Clean up', 'Colors ByLayer, blocks ByBlock, data links.'),
+                          ('Output/Dyl-PrepDrawing.htm', 'Get ready to print',
+                           'Layers, hidden objects, xrefs and draw order checked before you save, plot or publish.'),
+                          ('Setup/Dyl-SetUnits.htm', 'Set up every drawing alike',
+                           'Units, grid, file preferences and system variables, checked as each drawing opens.'),
+                          ('Analysis/Dyl-Simulation.htm', 'Check a detail',
+                           'Heat, vapour and condensation in a 2D detail, by the methods of the ISO standards.')]},
+         'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs', 'home': 'Accueil', 'menu': 'Outils',
+                'pages': 'Pages', 'basics': 'Bases', 'licence': 'Licence', 'conventions': 'Conventions',
+                'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
+                          '<a href="{licence}">Licence</a>',
                 'search': 'Rechercher un outil', 'hint': 'Nom, commande, alias ou mot-clé',
                 'tool': 'Outil', 'desc': 'Description',
-                'found': ['Aucun outil trouvé', '1 outil trouvé', '{n} outils trouvés']}}
+                'found': ['Aucun outil trouvé', '1 outil trouvé', '{n} outils trouvés'],
+                'lead': 'Un plug-in gratuit pour AutoCAD 2025 et plus récent, sous Windows : des outils pour dessiner, '
+                        'garder les calques en ordre, nettoyer et préparer les dessins pour la sortie, et plus de 100 '
+                        'programmes de Lee Mac. Chaque outil a sa page ici, en français et en anglais.',
+                'download': 'Télécharger', 'all': 'Tous les outils', 'what': 'Ce qu\'il fait', 'modules': 'Modules',
+                'tiles': [('Draw/Dyl-QuickDraw.htm', 'Dessiner plus vite',
+                           'Une hachure, son contour et son calque en une commande, à partir de préréglages choisis '
+                           'dans une galerie.'),
+                          ('Layer/Dyl-LayerKeys.htm', 'Garder les calques en ordre',
+                           'Clés de calques, phases, filtres, groupes, transferts et ordre de tracé.'),
+                          ('Cleaning/Dyl-ColorByLayer.htm', 'Nettoyer',
+                           'Couleurs DuCalque, blocs DuBloc, liaisons de données.'),
+                          ('Output/Dyl-PrepDrawing.htm', 'Préparer l\'impression',
+                           'Calques, objets cachés, xréfs et ordre de tracé vérifiés avant d\'enregistrer, de tracer '
+                           'ou de publier.'),
+                          ('Setup/Dyl-SetUnits.htm', 'Régler chaque dessin de la même façon',
+                           'Unités, grille, préférences de fichiers et variables système, vérifiées à l\'ouverture '
+                           'de chaque dessin.'),
+                          ('Analysis/Dyl-Simulation.htm', 'Vérifier un détail',
+                           'Chaleur, vapeur et condensation dans un détail 2D, selon les méthodes des normes ISO.')]}}
+# The short name of a module in the column and on the home (its index title for another one):
+LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
+          'LeeMac': {'en': 'Lee Mac samples', 'fr': 'Exemples Lee Mac'}}
 HEADER = '<p>DynALisp <span>Docs</span></p>'
 LINK = re.compile(r'((?:href|src)=")([^"#:]*)((?:#[^"]*)?")')
 
@@ -170,6 +230,218 @@ def add_nav(text_, nav):
     return text_[:at] + '\n' + nav + text_[at:]
 
 
+# ---- The frame of every page: the header, the navigation column, the path, the footer ----
+
+# What the frame needs of the whole site, set by main(): the modules (the Dynalisp module first)
+# and the files of their docs known to git
+SITE = {'mods': [], 'have': set()}
+TREES = {}
+TOKEN = re.compile(r'<h2[^>]*>(.*?)</h2>|<h3[^>]*>(.*?)</h3>'
+                   r'|<tr( class="window")?[^>]*><td><a href="([^"#:]+\.htm)[^"]*">(.*?)</a>', re.S)
+
+
+def slug(fragment):
+    """The id of a heading of a module index, from its text (accents dropped)."""
+    t = unicodedata.normalize('NFD', plain(fragment))
+    return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in t if not unicodedata.combining(c)).lower()).strip('-')
+
+
+def short(fragment):
+    """A heading of a module index in the column: its text without the English name in
+    parentheses of a French group (Dessin (Draw))."""
+    return html.escape(re.sub(r'\s*\([^)]*\)$', '', plain(fragment)))
+
+
+def mark():
+    """The logo as inline SVG, its ring the colour of the text (docs.css: #home .mark)."""
+    with open(LOGO, encoding='utf-8') as f:
+        svg = f.read().strip()
+    svg = re.sub(r'(<g id="ring" fill=")[^"]*', r'\1currentColor', svg)
+    svg = re.sub(r'<title>.*?</title>|\s(?:id|width|height)="[^"]*"', '', svg)
+    return svg.replace('<svg ', '<svg class="mark" aria-hidden="true" focusable="false" ', 1)
+
+
+def index_of(mod, kind, code):
+    """The source of the index of a module in a set and a language (the English one when it has
+    none in that language), None when the website does not have it."""
+    folder = os.path.join(MODULES, mod, 'Docs' if kind == 'guide' else 'DevDocs')
+    for name in ([BuildDocs.in_lang('index.htm', code)] if kind == 'guide' else []) + ['index.htm']:
+        src = os.path.join(folder, name)
+        if norm(src) in SITE['have']:
+            return src
+    return None
+
+
+def tree(src):
+    """The pages of a module index by group: [(section, labelled, [(group, id, [(name, place,
+    window, program)])])]. A group is an h3 of a section (h2), labelled in the column; a section
+    whose rows have no h3 is a group itself. program: the place of the program of a window."""
+    if src in TREES:
+        return TREES[src]
+    with open(src, encoding='utf-8') as f:
+        index = f.read()
+    secs = []
+    for h2, h3, win, href, name in TOKEN.findall(index):
+        if h2:
+            secs.append([h2, False, []])
+        elif h3:
+            if not secs:
+                secs.append(['', False, []])
+            secs[-1][1] = True
+            secs[-1][2].append([h3, slug(h3), []])
+        else:
+            if not secs:
+                secs.append(['', False, []])
+            if not secs[-1][2]:
+                secs[-1][2].append([secs[-1][0], slug(secs[-1][0]), []])
+            place = site_of(os.path.normpath(os.path.join(os.path.dirname(src), href)))
+            items = secs[-1][2][-1][2]
+            if place:
+                program = next((i[1] for i in reversed(items) if not i[2]), None) if win else None
+                items.append([name, place, bool(win), program])
+    TREES[src] = secs
+    return secs
+
+
+def label(mod, kind, code, src):
+    """The short name of a module: LABELS in the User Guide, the title of its index otherwise."""
+    if kind == 'guide' and mod in LABELS:
+        return LABELS[mod].get(code, LABELS[mod]['en'])
+    with open(src, encoding='utf-8') as f:
+        h1 = re.search(r'<h1>(.*?)</h1>', f.read(), re.S)
+    t = plain(h1.group(1)) if h1 else mod
+    return html.escape(re.sub(r'\s*\u2013\s*Developer docs$', '', t))
+
+
+def mod_link(dst, place, name, cur=False):
+    on = ' on' if cur else ''
+    return '<a class="mod%s" href="%s"%s>%s</a>' % (on, relative(place, dst), ' aria-current="page"' if cur else '', name)
+
+
+def nav_column(dst, code, kind, mod):
+    """The navigation column of the page dst: the pages of its module, then the other modules,
+    the conventions (Developer docs) and the Licence."""
+    out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages')]
+    src = index_of(mod, kind, code) if mod else None
+    if src:
+        place = site_of(src)
+        out.append(mod_link(dst, place, label(mod, kind, code, src), place == dst))
+        for sec, labelled, groups in tree(src):
+            if labelled and sec:
+                name = text(code, 'basics') if plain(sec) == 'DynALisp' else short(sec)
+                out.append('<p class="sec">%s</p>' % name)
+            for g, _, items in groups:
+                here = any(p == dst for _, p, *_ in items)
+                out.append('<details%s><summary>%s</summary><ul>' % (' open' if here else '', short(g)))
+                for n, p, w, _ in items:
+                    cls = ' '.join((['window'] if w else []) + (['on'] if p == dst else []))
+                    out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="%s"' % cls if cls else '', relative(p, dst),
+                                                                    ' aria-current="page"' if p == dst else '', n))
+                out.append('</ul></details>')
+    elif kind == 'dev':
+        # a page made from Markdown: the Developer home, the conventions of every topic
+        out.append(mod_link(dst, 'dev/index.html', text(code, 'dev'), dst == 'dev/index.html'))
+        conv = [(t, d) for s, d, t in MARKDOWN if d.startswith('dev/conventions')]
+        here = any(d == dst for _, d in conv)
+        out.append('<details%s><summary>%s</summary><ul>' % (' open' if here else '', text(code, 'conventions')))
+        for t, d in conv:
+            name = 'Core' if d == 'dev/conventions.html' else html.escape(re.sub(r' Conventions$', '', t))
+            out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
+                                                            ' aria-current="page"' if d == dst else '', name))
+        out.append('</ul></details>')
+    for m in SITE['mods']:
+        if m != mod:
+            other = index_of(m, kind, code)
+            if other:
+                out.append(mod_link(dst, site_of(other), label(m, kind, code, other)))
+    if kind == 'dev' and mod:
+        out.append(mod_link(dst, 'dev/conventions.html', text(code, 'conventions')))
+    out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)))
+    out.append('</nav>')
+    return '\n'.join('    ' + x for x in out)
+
+
+def licence_of(code):
+    lic = BuildDocs.in_lang(LICENCE, code)
+    return lic if norm(os.path.join(MODULES, *lic.split('/')[:1], 'Docs', *lic.split('/')[1:])) in SITE['have'] else LICENCE
+
+
+def crumbs(dst, code, kind, mod):
+    """The path of the page dst above its title: its module, its group, the program of a window
+    (none on a home)."""
+    if dst in [home_file(c) for c, *_ in BuildDocs.LANGS]:
+        return ''
+    if mod is None:
+        if dst == 'dev/index.html':
+            return ''
+        parts = [('dev/index.html', text(code, 'dev'))]
+        if dst.startswith('dev/conventions/'):
+            parts.append(('dev/conventions.html', text(code, 'conventions')))
+    else:
+        src = index_of(mod, kind, code)
+        if not src or site_of(src) == dst:
+            return ''
+        idx = site_of(src)
+        parts = [(idx, label(mod, kind, code, src))]
+        for sec, labelled, groups in tree(src):
+            for g, gid, items in groups:
+                for n, p, w, prog in items:
+                    if p == dst:
+                        parts.append((idx + '#' + gid, short(g)))
+                        if prog:
+                            parts.append((prog, next(x[0] for x in items if x[1] == prog)))
+                        break
+                else:
+                    continue
+                break
+            else:
+                continue
+            break
+    return ('<p class="crumbs">' + '<span>/</span>'.join('<a href="%s">%s</a>' % (relative(p, dst), n) for p, n in parts)
+            + '</p>\n')
+
+
+def footer(code, dst, year='2026'):
+    return text(code, 'footer').format(year=year, licence=relative(licence_of(code), dst))
+
+
+def header_home(dst, code, kind):
+    """The logo of the header, a link to the home of the set, and the link to the column on a phone."""
+    home = home_file(code) if kind == 'guide' else 'dev/index.html'
+    return ('<a id="home" href="%s" title="%s">%sDynALisp <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
+            % (relative(home, dst), text(code, 'home'), mark(), text(code, 'menu' if kind == 'guide' else 'pages')))
+
+
+def frame(text_, dst, code, kind, mod):
+    """A page of the docs in the frame of the website: the logo in its header, the path above its
+    title, the column after it, the footer of the site; the link back to the index dropped."""
+    text_ = text_.replace(HEADER, header_home(dst, code, kind), 1)
+    if 'fonts.googleapis.com' not in text_:
+        text_ = text_.replace('<link rel="stylesheet"', FONTS + '<link rel="stylesheet"', 1)
+    text_ = re.sub(r'[ \t]*<p><a href="[^"]*">&larr;[^<]*</a></p>[ \t]*\r?\n', '', text_)
+    if mod and kind and site_of(index_of(mod, kind, code) or '') == dst:
+        # the headings of a module index get the ids the path of its pages links to
+        text_ = re.sub(r'<h([23])>(.*?)</h\1>', lambda m: '<h%s id="%s">%s</h%s>' % (m.group(1), slug(m.group(2)),
+                                                                                    m.group(2), m.group(1)), text_)
+    c = crumbs(dst, code, kind, mod)
+    if c:
+        text_ = re.sub(r'(<div id="content"[^>]*>\s*)', lambda m: m.group(1) + c, text_, count=1)
+
+    def foot(m):
+        if 'Samuel Martineau' not in m.group(1):
+            return m.group(0)
+        year = re.search(r'&copy; (\d{4})', m.group(1))
+        return '<div id="footer">\n        <p>%s</p>\n    </div>' % footer(code, dst, year.group(1) if year else '2026')
+    text_ = re.sub(r'<div id="footer">(.*?)</div>', foot, text_, count=1, flags=re.S)
+    i = text_.rfind('<div id="footer">')
+    nav = nav_column(dst, code, kind, mod)
+    if i < 0:
+        i = text_.rfind('</body>')
+        return text_[:i] + nav + '\n' + text_[i:]
+    j = text_.rfind('\n', 0, i) + 1
+    return text_[:j] + nav + '\n\n' + text_[j:]
+
+
 def true_size(path):
     """(width, height) of a picture in CSS pixels: a PNG at 96 dpi per pixel of its pHYs (192 dpi:
     half its pixels), a GIF at its pixels; None when it cannot be read."""
@@ -204,7 +476,17 @@ def show_pictures(text_, src):
         what = 'sample use' if name.lower().endswith('.gif') else 'window'
         size = true_size(os.path.join(os.path.dirname(src), *name.split('/')))
         wh = ' width="%d" height="%d"' % size if size else ''
-        img = '<img src="%s"%s alt="%s">' % (html.escape(name), wh, html.escape('%s: %s' % (title, what)))
+        alt = html.escape('%s: %s' % (title, what))
+        img = '<img src="%s"%s alt="%s">' % (html.escape(name), wh, alt)
+        # a window drawn in the light theme too (<Page>-window-light.png, by Shots): that one in
+        # light mode, the one of DynALisp Dark in dark mode (docs.css)
+        light = re.sub(r'(\.png)$', r'-light\1', name, flags=re.I)
+        lpath = os.path.join(os.path.dirname(src), *light.split('/'))
+        if light != name and os.path.exists(lpath):
+            lsize = true_size(lpath)
+            lwh = ' width="%d" height="%d"' % lsize if lsize else ''
+            img = ('<img class="light" src="%s"%s alt="%s" loading="lazy">' % (html.escape(light), lwh, alt)
+                   + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1))
         return '<figure class="shot">%s</figure>' % img
     return BuildDocs.PICTURE.sub(sub, text_)
 
@@ -219,34 +501,36 @@ def page(text_, src, dst, kind, twin, missing):
     text_ = add_nav(text_, set_nav(dst, code, kind, twin, m.group(1) if m else '        '))
     if 'name="viewport"' not in text_:
         text_ = text_.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + VIEWPORT, 1)
-    return text_
+    return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0])
 
 
-def template(dst, code, kind, title, body, twin=None, langs=True):
-    """A page of the website made here (the homes, the Markdown files)."""
+def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home=False):
+    """A page of the website made here (the homes, the Markdown files), in the frame of the
+    others: mod, the module whose column it shows."""
     nav = ''
     if langs:
         if kind == 'guide':
             nav = ('\n        <nav class="lang" aria-label="Language">'
-                   + ''.join('<span class="on" title="%s">%s</span>' % (name, label) if c == code
+                   + ''.join('<span class="on" title="%s">%s</span>' % (name, label_) if c == code
                              else '<a href="%s" hreflang="%s" lang="%s" title="%s">%s</a>'
-                             % (home_file(c), c, c, name, label)
-                             for c, _, label, name, _ in BuildDocs.LANGS)
+                             % (home_file(c), c, c, name, label_)
+                             for c, _, label_, name, _ in BuildDocs.LANGS)
                    + '</nav>')
         else:
             nav = ('\n        <nav class="lang" aria-label="Language">'
-                   + ''.join('<span class="on" title="%s">%s</span>' % (name, label) if c == 'en'
-                             else '<span class="off" title="The developer docs are in English only">%s</span>' % label
-                             for c, _, label, name, _ in BuildDocs.LANGS)
+                   + ''.join('<span class="on" title="%s">%s</span>' % (name, label_) if c == 'en'
+                             else '<span class="off" title="The developer docs are in English only">%s</span>' % label_
+                             for c, _, label_, name, _ in BuildDocs.LANGS)
                    + '</nav>')
-    return ('<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
-            '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body>\n'
-            '    <div id="header">\n        %s%s\n%s\n    </div>\n'
-            '    <div id="content"%s>\n%s\n    </div>\n'
-            '    <div id="footer"><p>%s</p></div>\n</body>\n</html>\n'
-            % (code, VIEWPORT, html.escape(title), relative('docs.css', dst), HEADER, nav,
-               set_nav(dst, code, kind, twin, '        '), ' class="md"' if kind == 'dev' else '', body,
-               text(code, 'footer')))
+    page_ = ('<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
+             '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body%s>\n'
+             '    <div id="header">\n        %s%s\n%s\n    </div>\n'
+             '    <div id="content"%s>\n%s\n    </div>\n'
+             '    <div id="footer">\n        <p>%s</p>\n    </div>\n</body>\n</html>\n'
+             % (code, VIEWPORT, html.escape(title), relative('docs.css', dst), ' class="home"' if home else '',
+                HEADER, nav, set_nav(dst, code, kind, twin, '        '), ' class="md"' if kind == 'dev' else '', body,
+                footer(code, dst)))
+    return frame(page_, dst, code, kind, mod)
 
 
 def module_indexes(pages, code):
@@ -265,7 +549,7 @@ def module_indexes(pages, code):
 
 ROW = re.compile(r'<tr[^>]*><td><a href="([^"#:]+\.htm)[^"]*">(.*?)</a></td>(.*?)</tr>', re.S)
 HEADING = re.compile(r'<h([23])>(.*?)</h\1>', re.S)
-FIXW = re.compile(r'<span class="fixw">(.*?)</span>', re.S)
+FIXW = re.compile(r'<span class="fixw[^"]*">(.*?)</span>', re.S)
 
 
 def plain(fragment):
@@ -288,7 +572,7 @@ def tools(pages, code):
     """The tools of every module for the search box of the home in the language code:
     [title, link, module, group, commands, description, words], read from the rows of the
     module indexes (the group: their h3, else their h2) and from each page: its h1, its
-    commands and aliases (the syntax of its index row, its Function Syntax and its table of
+    commands and aliases (the syntax of its index row, its rows Command and Default aliases, its table of
     command names and aliases, whose names go in words), and its description (the paragraphs
     of its first h2; the first paragraph after its h1 when it has no h2)."""
     out, seen = [], set()
@@ -312,10 +596,11 @@ def tools(pages, code):
                 text_ = f.read()
             h1 = re.search(r'<h1>(.*?)</h1>', text_, re.S)
             title = plain(h1.group(1)) if h1 else plain(m.group(2))
-            syntax = re.search(r'<td>Function Syntax</td>\s*<td>(.*?)</td>', text_, re.S)
+            labels = '|'.join(re.escape(l) for l in BuildDocs.command_labels())
+            syntax = ' '.join(re.findall(r'<td>(?:%s)</td>\s*<td>(.*?)</td>' % labels, text_, re.S))
             block = re.search(r'<!-- dyl:aliases -->(.*?)<!-- /dyl:aliases -->', text_, re.S)
             rows = re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', block.group(1), re.S) if block else []
-            names = command_names([m.group(3), syntax.group(1) if syntax else ''] + [r[0] + r[1] for r in rows])
+            names = command_names([m.group(3), syntax] + [r[0] + r[1] for r in rows])
             h2 = re.search(r'<h2[^>]*>.*?</h2>(.*?)(?=<h2|$)', text_, re.S)
             paras = [plain(x) for x in re.findall(r'<p>(.*?)</p>', h2.group(1) if h2 else '', re.S)]
             if not paras:
@@ -415,19 +700,40 @@ def search_box(pages, code):
 
 
 def guide_home(pages, code):
-    """The User Guide home in the language code: the search box of the tools, then the
-    modules, the Dynalisp module first, each one its index in that language when it has one."""
+    """The User Guide home in the language code: the banner, what DynALisp is, the search box of
+    the tools, what it does (a tile per kind of tool, its group from the index of the Dynalisp
+    module) and the modules, the Dynalisp module first, each one its index in that language when
+    it has one."""
+    dst = home_file(code)
     idx = module_indexes(pages, code)
     mods = sorted(idx, key=lambda m: (m.upper() != 'DYNALISP', m.upper()))
-    rows = ''.join('<tr><td><a href="%s">%s</a></td><td>%s</td></tr>\n' % (html.escape(idx[m][0]), idx[m][1] or m, idx[m][2])
-                   for m in mods)
+    src = index_of('Dynalisp', 'guide', code)
+    groups = {}
+    for _, _, gs in tree(src) if src else []:
+        for g, _, items in gs:
+            for _, p, *_ in items:
+                groups[p] = short(g)
+    tiles = []
+    for base, title, desc in text(code, 'tiles'):
+        place = 'Dynalisp/' + BuildDocs.in_lang(base, code)
+        if norm(os.path.join(MODULES, 'Dynalisp', 'Docs', *place.split('/')[1:])) not in SITE['have']:
+            place = 'Dynalisp/' + base
+        tiles.append('<a href="%s"><em>%s</em><strong>%s</strong><span>%s</span></a>'
+                     % (place, groups.get(place, ''), html.escape(title), html.escape(desc)))
+    cards = ''.join('<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
+                    % (html.escape(idx[m][0]), LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
+                       idx[m][2]) for m in mods)
     box, script = search_box(pages, code)
-    body = ('        <h1>DynALisp Docs</h1>\n%s<div class="programs commands wide" id="modules">\n<table>\n'
-            '<tr><th>Module</th><th>Description</th></tr>\n%s</table>\n</div>%s' % (box, rows, script))
-    return template(home_file(code), code, 'guide', 'DynALisp Docs', body)
+    first = idx[mods[0]][0] if mods else dst
+    body = ('<div class="hero"><h1><img src="images/dynalisp-banner.svg" width="975" height="325" alt="DynALisp"></h1></div>\n'
+            '<p class="lead">%s</p>\n<p class="cta"><a class="primary" href="%s">%s</a><a href="%s">%s</a></p>\n%s'
+            '<div id="modules">\n<h2>%s</h2>\n<div class="tiles">\n%s\n</div>\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
+            % (html.escape(text(code, 'lead')), RELEASES, text(code, 'download'), html.escape(first), text(code, 'all'), box,
+               text(code, 'what'), '\n'.join(tiles), text(code, 'modules'), cards, script))
+    return template(dst, code, 'guide', 'DynALisp Docs', body, mod='Dynalisp', home=True)
 
 
-def render_md(src, dst, title, devmods, missing):
+def render_md(src, dst, title, missing):
     """A Markdown file of the repository as a page of the Developer docs."""
     with open(os.path.join(REPO, src), encoding='utf-8') as f:
         md = f.read()
@@ -449,20 +755,14 @@ def render_md(src, dst, title, devmods, missing):
     body = LINK.sub(sub, body)
     # A link to nothing on the website keeps its text only:
     body = re.sub(r'<a href="#">(.*?)</a>', r'\1', body)
-    box = ('<p class="devnav"><strong>Developer docs</strong> &ndash; <a href="%s">Conventions</a>%s'
-           ' &middot; <a href="%s">User Guide</a></p>\n'
-           % (relative('dev/conventions.html', dst),
-              ''.join(' &middot; <a href="%s">%s</a>' % (relative(p, dst), html.escape(t)) for p, t in devmods),
-              relative('index.html', dst)))
     if not body.lstrip().startswith('<h1'):
         body = '<h1>%s</h1>\n%s' % (html.escape(title), body)
-    i = body.find('</h1>') + len('</h1>')
-    return template(dst, 'en', 'dev', title, body[:i] + '\n' + box + body[i:])
+    return template(dst, 'en', 'dev', title, body)
 
 
 README = """# DynALisp Docs
 
-The documentation of [DynALisp](https://github.com/samagior/DynALisp.release), published at
+The documentation of [DynALisp](https://github.com/samagior/DynALisp), published at
 {url}: the **User Guide** (what each tool does and how to use it) and the **Developer docs**
 (`dev/`: how the code works).
 
@@ -521,6 +821,8 @@ def main():
                     if norm(s) in known:
                         files.append((s, kind))
     have = {norm(s) for s, _ in files}
+    SITE['have'] = have
+    SITE['mods'] = sorted(mods, key=lambda m: (m.upper() != 'DYNALISP', m.upper()))
     for s, kind in files:
         dst = site_of(s)
         d = os.path.join(out, *dst.split('/'))
@@ -546,16 +848,8 @@ def main():
         shutil.copyfile(os.path.join(REPO, s), d)
     for code, *_ in BuildDocs.LANGS:
         write(out, home_file(code), guide_home(pages, code))
-    # The dev index of each module, linked from the box of the dev home:
-    devmods = []
-    for mod in mods:
-        idx = os.path.join(MODULES, mod, 'DevDocs', 'index.htm')
-        if norm(idx) in have:
-            with open(idx, encoding='utf-8') as f:
-                h1 = re.search(r'<h1>(.*?)</h1>', f.read(), re.S)
-            devmods.append((site_of(idx), html.unescape(BuildDocs.text_of(h1.group(1))) if h1 else mod))
     for src, dst, title in MARKDOWN:
-        write(out, dst, render_md(src, dst, title, devmods, missing))
+        write(out, dst, render_md(src, dst, title, missing))
     write(out, 'README.md', README.format(url=URL))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:

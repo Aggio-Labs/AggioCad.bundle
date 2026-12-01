@@ -23,17 +23,28 @@
 //                                         and those of its lists (the Windows workflow)
 //   ... -- -fit -trace <window>           the same, with each step of the fit of its lists
 //
-// Each row of Shots.csv (Window;Sample;Picture, paths from the root of the repository) is a
-// window file opened as the plugin opens it (Session.Open: the same engine, the same theme),
+// Each row of Shots.csv (Window;Sample;Picture[;Section[;Rows]], paths from the root of the
+// repository) is a window file opened as the plugin opens it (Session.Open: the same engine, the same theme),
 // on the values of its sample file (Samples\, as the Lisp gives them: key=value,
 // key/list=item|item, key/vals=value|value, key/off=1, +key=field\\tfield a row of the table
 // key (the presets of a preset window: +pst/rows=...); {samples} the folder of the samples,
 // \\t a tab, \\T a tab inside a field of a row, \\n a new line), its Open Docs
-// button enabled. Its content is drawn under a
-// plain title bar, at twice its size (192 dpi, shown at its true size by the website), into
-// the PNG its docs page names (<!-- picture: images/<Page>-window.png -->), in DynALisp Dark,
-// the default look of DynALisp (the dark theme of AutoCAD, in its neutral greys): one picture
-// for every page, in light mode as in dark mode. Nothing is shown on the screen.
+// button enabled. Its content is drawn without the title bar of the window and without a frame,
+// at twice its size (192 dpi, shown at its true size by the website), into the PNG its docs
+// page names (<!-- picture: images/<Page>-window.png -->), in DynALisp Dark,
+// the default look of DynALisp (the dark theme of AutoCAD, in its neutral greys), shown by the
+// website in dark mode, and again in the light theme of DynALisp beside it (<Page>-window-light.png),
+// shown in light mode. Nothing is shown on the screen.
+//
+// A large window of several sections gets a picture per section, its page describing each one
+// in a section of its own: the Section column names the part of the window drawn, the rest cut
+// away (a margin of the window around it):
+//   Presets          the GroupBox of that header, else the element of that x:Name
+//   GroupBox:nam     the nearest GroupBox (or any type) that holds the element named nam
+//   Presets+Preview  the parts joined, and what lies between them
+// and the Rows column, when it has a number, keeps that many rows of each long list of the
+// section, the section as high as what it then holds: a list of repeated rows shows what it is
+// in a few of them, and the page stays short.
 
 using System;
 using System.Collections.Generic;
@@ -66,7 +77,7 @@ namespace DynALisp.Windows
                 else only.Add(args[i]);
             }
             if (fit && only.Contains("-trace")) { only.Remove("-trace"); Fit.Trace = Console.WriteLine; }
-            // Every picture in DynALisp Dark (the neutral greys of Theme):
+            // The dark pictures in DynALisp Dark (the neutral greys of Theme):
             Theme.LookOf = () => "DynALisp Dark";
             if (fit) Console.WriteLine("Work area " + Sz(SystemParameters.WorkArea.Size) + ", screen " + SystemParameters.PrimaryScreenWidth + "x" + SystemParameters.PrimaryScreenHeight);
             int errors = 0, done = 0;
@@ -75,6 +86,8 @@ namespace DynALisp.Windows
                 if (line.Trim() == "" || line.TrimStart().StartsWith("#")) continue;
                 var f = line.Split(';').Select(x => x.Trim()).ToArray();
                 if (f.Length < 3) continue;
+                string section = f.Length > 3 ? f[3] : "";
+                int rows = f.Length > 4 && int.TryParse(f[4], out var n) ? n : 0;
                 if (only.Count > 0 && !only.Any(o => f[0].Contains(o) || f[2].Contains(o))) continue;
                 string xaml = Path.Combine(root, f[0]), sample = Path.Combine(here, "Samples", f[1]);
                 string png = outDir != null ? Path.Combine(outDir, f[2]) : Path.Combine(root, f[2]);
@@ -86,7 +99,9 @@ namespace DynALisp.Windows
                 }
                 try
                 {
-                    Shot(xaml, sample, png, true);
+                    Shot(xaml, sample, png, true, section, rows);
+                    // and in the light theme, for the light mode of the website:
+                    Shot(xaml, sample, Light(png), false, section, rows);
                     Console.WriteLine("Drawn " + f[2]);
                     done++;
                 }
@@ -216,7 +231,50 @@ namespace DynALisp.Windows
             }
         }
 
-        static void Shot(string xaml, string sample, string png, bool dark)
+        // The part of a window a Section names (see the top of this file):
+        static FrameworkElement Part(DependencyObject root, string spec)
+        {
+            int colon = spec.IndexOf(':');
+            string type = colon > 0 ? spec.Substring(0, colon) : null, name = colon > 0 ? spec.Substring(colon + 1) : spec;
+            FrameworkElement First(Func<FrameworkElement, bool> match)
+            {
+                FrameworkElement found = null;
+                void Walk(DependencyObject o)
+                {
+                    if (found != null) return;
+                    if (o is FrameworkElement fe && match(fe)) { found = fe; return; }
+                    foreach (var c in LogicalTreeHelper.GetChildren(o)) if (c is DependencyObject d) Walk(d);
+                }
+                Walk(root);
+                return found;
+            }
+            // A header first, then a name:
+            var el = (type == null ? First(fe => fe is GroupBox gb && gb.Header is string h && h == name) : null)
+                     ?? First(fe => fe.Name == name);
+            if (el == null || type == null) return el;
+            for (DependencyObject o = el; o != null; o = LogicalTreeHelper.GetParent(o) ?? VisualTreeHelper.GetParent(o))
+                if (o.GetType().Name == type && o is FrameworkElement up) return up;
+            return null;
+        }
+
+        // Every element of a type below root, in the visual tree:
+        static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var c = VisualTreeHelper.GetChild(root, i);
+                if (c is T t) yield return t;
+                foreach (var d in Below<T>(c)) yield return d;
+            }
+        }
+
+        // The picture of the light theme beside the one of DynALisp Dark: <Page>-window-light.png.
+        static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
+
+        // The margin of the window kept around a section:
+        const double SectionPad = 12;
+
+        static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
         {
             var s = new Session { Dark = dark };
             Read(s, sample);
@@ -225,26 +283,13 @@ namespace DynALisp.Windows
             s.Values[Session.DocsKey(Win.GetDocs(w))] = "https://samagior.github.io/DynALisp.docs/";
             view.Fill();
 
-            // The content of the window under a title bar, with the resources and the text
-            // settings of the window (its styles, its theme):
+            // The content of the window, without its title bar nor a frame, with the resources and
+            // the text settings of the window (its styles, its theme):
             var content = (UIElement)w.Content;
             w.Content = null;
-            var title = new Grid { Height = 32 };
-            title.SetResourceReference(Panel.BackgroundProperty, "Dyl.TitleBar");
-            var caption = new TextBlock { Text = w.Title, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            caption.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.TitleText");
-            var close = new TextBlock { Text = "\u2715", Margin = new Thickness(0, 0, 14, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
-            close.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
-            title.Children.Add(caption);
-            title.Children.Add(close);
-            var dock = new DockPanel();
-            DockPanel.SetDock(title, Dock.Top);
-            dock.Children.Add(title);
-            dock.Children.Add(content);
             var frame = new Border
             {
-                Child = dock,
-                BorderThickness = new Thickness(1),
+                Child = content,
                 UseLayoutRounding = true,
                 SnapsToDevicePixels = true,
             };
@@ -253,7 +298,6 @@ namespace DynALisp.Windows
             TextElement.SetFontFamily(frame, w.FontFamily);
             TextElement.SetFontSize(frame, w.FontSize);
             frame.SetResourceReference(Border.BackgroundProperty, "Dyl.Back");
-            frame.SetResourceReference(Border.BorderBrushProperty, "Dyl.BorderStrong");
             frame.SetResourceReference(TextElement.ForegroundProperty, "Dyl.Text");
 
             frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -262,14 +306,66 @@ namespace DynALisp.Windows
             // the bindings and the templates done:
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             frame.UpdateLayout();
+            if (section != "" && rows > 0)
+            {
+                // A long list shows its first rows only, the section as high as what it holds:
+                foreach (var spec in section.Split('+').Select(x => x.Trim()))
+                {
+                    var part = Part(frame, spec);
+                    if (part == null) continue;
+                    foreach (var list in Below<ItemsControl>(part).Where(l => !(l is ComboBox) && !(l is System.Windows.Controls.Primitives.MenuBase) && l.Items.Count > rows))
+                    {
+                        var first = list.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
+                        if (first == null || first.ActualHeight <= 0) continue;
+                        double top = first.TransformToAncestor(list).Transform(new Point(0, 0)).Y;
+                        var height = top + rows * first.ActualHeight + Math.Max(top, 2);
+                        if (height < list.ActualHeight) list.Height = height;
+                    }
+                    part.VerticalAlignment = VerticalAlignment.Top;
+                }
+                frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                frame.Arrange(new Rect(frame.DesiredSize));
+                frame.UpdateLayout();
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                frame.UpdateLayout();
+            }
 
             const double scale = 2;
             var size = frame.RenderSize;
             var bmp = new RenderTargetBitmap((int)Math.Ceiling(size.Width * scale), (int)Math.Ceiling(size.Height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
             bmp.Render(frame);
+            BitmapSource picture = bmp;
+            if (section != "")
+            {
+                // Only the section, with a margin around it:
+                Rect? r = null;
+                foreach (var spec in section.Split('+').Select(x => x.Trim()))
+                {
+                    var part = Part(frame, spec) ?? throw new InvalidOperationException("Section not found in " + Path.GetFileName(xaml) + ": " + spec);
+                    var b = part.TransformToAncestor(frame).TransformBounds(new Rect(part.RenderSize));
+                    r = r == null ? b : Rect.Union(r.Value, b);
+                }
+                // the section alone, set on the background of the window: a margin taken from the
+                // window would show the edges of the sections beside it.
+                var cut = r.Value;
+                cut.Intersect(new Rect(size));
+                int x = (int)Math.Floor(cut.X * scale), y = (int)Math.Floor(cut.Y * scale);
+                int cw = Math.Min(bmp.PixelWidth - x, (int)Math.Ceiling(cut.Width * scale)), ch = Math.Min(bmp.PixelHeight - y, (int)Math.Ceiling(cut.Height * scale));
+                var crop = new CroppedBitmap(bmp, new Int32Rect(x, y, cw, ch));
+                int pad = (int)Math.Round(SectionPad * scale);
+                var dv = new DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    dc.DrawRectangle(frame.Background, null, new Rect(0, 0, (cw + 2 * pad) / scale, (ch + 2 * pad) / scale));
+                    dc.DrawImage(crop, new Rect(pad / scale, pad / scale, cw / scale, ch / scale));
+                }
+                var shot = new RenderTargetBitmap(cw + 2 * pad, ch + 2 * pad, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+                shot.Render(dv);
+                picture = shot;
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(png));
             var enc = new PngBitmapEncoder();
-            enc.Frames.Add(BitmapFrame.Create(bmp));
+            enc.Frames.Add(BitmapFrame.Create(picture));
             using (var fs = File.Create(png)) enc.Save(fs);
         }
     }
