@@ -8,6 +8,11 @@ n'y est pas encore est montrée en anglais. En UTF-8.
 
 ## Next
 
+### Fini le ruban gelé dans un deuxième dessin
+Le ruban, les palettes et les onglets de fichiers pouvaient cesser de répondre pendant des minutes dans un deuxième dessin, après avoir modifié un texte ou une cote. Ils fonctionnent maintenant normalement.
+Pour un problème qui va et vient, tapez DIAG-RECORD : une pastille rouge REC montre que l'enregistrement se fait en arrière-plan. Cliquez Bug now quand il arrive, puis Stop, et envoyez le rapport.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Troubleshooting/Dyl-Diagnostics.htm)
+
 ### L'aire et la longueur dans l'unité de votre choix
 Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés montre deux lignes de plus dans Géométrie, l'aire et la longueur dans les unités choisies (mètres carrés, hectares, pieds carrés, acres, mètres, pieds...), quelles que soient les unités du dessin. Cliquez sur une valeur pour copier le nombre.
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)

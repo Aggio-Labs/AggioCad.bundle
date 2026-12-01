@@ -17,6 +17,11 @@ from the website when this computer does not have it. Plain ASCII.
 
 ## Next
 
+### No more frozen ribbon in a second drawing
+The ribbon, the palettes and the file tabs could stop answering for minutes in a second drawing, after editing a text or a dimension. They now go on as they should.
+For a bug that comes and goes, type DIAG-RECORD: a red REC badge shows it records in the background. Click Bug now when it happens, then Stop, and send the report.
+[Open the docs](Contents/Modules/Dynalisp/Docs/Troubleshooting/Dyl-Diagnostics.htm)
+
 ### Area and length in the unit of your choice
 Turn on Dyl-Settings > Overrides > Converted units: the Properties palette shows two more rows in Geometry, the area and the length in the units you pick (square meters, hectares, square feet, acres, meters, feet...), whatever the units of the drawing. Click a value to copy the number.
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
