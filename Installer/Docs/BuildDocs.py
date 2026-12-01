@@ -40,6 +40,15 @@
 # program (else before its aliases), then kept where it is; the row Windows of the program
 # table links to each window.
 #
+# The commands of a program are the first rows of its program table, written here from the
+# Startup Suite and the aliases of DynALisp (StartupSuite.csv, Aliases.csv, the defaults, never
+# the copies of the user): Command, its main command then its child commands as their Lisp file
+# spells them (the main one and "and N others" past three), and Default aliases, the short names
+# of all of them, outlined apart from the commands (six and "and N others" past eight, "None" when it has none), each "see the
+# commands" leading to its table of command names and aliases (#aliases) when it has one. A page
+# whose Lisp file the Startup Suite does not index (a window, the core) keeps the rows written
+# by hand.
+#
 # A page is written only when it changed, its line endings kept. --check writes nothing: it
 # fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
 # credit to Lee Mac (the docs workflow and Build.ps1 run it).
@@ -70,6 +79,15 @@ WINDOWS = re.compile(r'[ \t]*<!-- dyl:windows -->.*?<!-- /dyl:windows -->[ \t]*\
 WINDOW_H2 = re.compile(r'<h2[^>]*>(?:[^<]+ Window|(?:La )?[Ff]en\u00eatre[^<]*)</h2>')
 WINDOW_TEXTS = {'en': ('Its Windows', 'Windows'), 'fr': ('Ses fen\u00eatres', 'Fen\u00eatres')}
 _windows = None
+# The rows of the commands of a program table (see above), and the label they replace:
+SUITE = os.path.join(REPO, 'Contents', 'Resources', 'StartupSuite.csv')
+ALIASES = os.path.join(REPO, 'Contents', 'Resources', 'Aliases.csv')
+COMMAND_TEXTS = {'en': {'cmd': ('Command', 'Commands'), 'alias': ('Default alias', 'Default aliases'), 'none': 'None',
+                        'others': 'and {n} others', 'see': 'see the <a href="#aliases">commands</a>'},
+                 'fr': {'cmd': ('Commande', 'Commandes'), 'alias': ('Alias par d\u00e9faut', 'Alias par d\u00e9faut'),
+                        'none': 'Aucun', 'others': 'et {n} autres', 'see': 'voir les <a href="#aliases">commandes</a>'}}
+OLD_SYNTAX = ('Function Syntax', 'Syntaxe')
+_suite = None
 
 
 def lang_of(path):
@@ -239,12 +257,97 @@ def show_windows(text, path, eol):
         rows = [r for r in re.findall(r'<tr[^>]*>.*?</tr>', m.group(2), re.S)
                 if not re.search(r'<td>%s</td>' % re.escape(label), r)]
         cells = [re.findall(r'<td>(.*?)</td>', r, re.S) for r in rows]
-        at = 1 if cells and cells[0] and cells[0][0] in ('Function Syntax', 'Syntaxe') else 0
+        labels = command_labels()
+        at = 0
+        while at < len(cells) and cells[at] and cells[at][0] in labels:
+            at += 1
         cells[at:at] = [[label, links]]
         inner = eol + eol.join(('<tr class="alt">' if i % 2 == 0 else '<tr>') + eol + eol.join('<td>%s</td>' % c for c in r) + eol + '</tr>'
                                for i, r in enumerate(cells)) + eol
         text = text[:m.start()] + m.group(1) + inner + m.group(3) + text[m.end():]
     return text
+
+
+def suite():
+    """({(module, file in lower case): [commands]}, {command: [aliases]}, {command: its spelling})
+    of the default Startup Suite: the commands in upper case, without C:."""
+    global _suite
+    if _suite is None:
+        files, aliases, spelled = {}, {}, {}
+        paths = {}
+        with open(SUITE, encoding='utf-8') as f:
+            head = f.readline().rstrip('\r\n').split(';')
+            for line in f:
+                row = dict(zip(head, line.rstrip('\r\n').split(';')))
+                cmd = row.get('Command', '')[2:].upper()
+                if cmd:
+                    files.setdefault((row['Module'].lower(), row['File'].lower()), []).append(cmd)
+                    paths[row['Path']] = True
+        with open(ALIASES, encoding='utf-8') as f:
+            f.readline()
+            for line in f:
+                a, _, c = line.rstrip('\r\n').partition(';')
+                if a and c:
+                    aliases.setdefault(c[2:].upper(), []).append(a[2:])
+        for path in paths:
+            try:
+                with open(os.path.join(MODULES, *path.split('\\')), encoding='utf-8', errors='replace') as f:
+                    for name in re.findall(r'\(defun\s+c:([^\s()]+)', f.read(), re.I):
+                        spelled.setdefault(name.upper(), name)
+            except OSError:
+                pass
+        _suite = files, aliases, spelled
+    return _suite
+
+
+def table_rows(text):
+    """(match, [[label, value]]) of the program table of a page, None when it has none."""
+    m = re.search(r'(<div class="programs">\s*<table>)(.*?)(</table>)', text, re.S)
+    if not m:
+        return None, []
+    rows = re.findall(r'<tr[^>]*>(.*?)</tr>', m.group(2), re.S)
+    return m, [re.findall(r'<td>(.*?)</td>', r, re.S) for r in rows]
+
+
+def write_rows(text, m, cells, eol):
+    inner = eol + eol.join(('<tr class="alt">' if i % 2 == 0 else '<tr>') + eol + eol.join('<td>%s</td>' % c for c in r)
+                           + eol + '</tr>' for i, r in enumerate(cells)) + eol
+    return text[:m.start()] + m.group(1) + inner + m.group(3) + text[m.end():]
+
+
+def command_labels():
+    return {l for t in COMMAND_TEXTS.values() for k in ('cmd', 'alias') for l in t[k]} | set(OLD_SYNTAX)
+
+
+def show_commands(text, path, eol):
+    """The page with the rows Command and Default aliases of its program table (see the top of
+    this file)."""
+    if os.sep + 'Docs' + os.sep not in path:
+        return text
+    code, base = lang_of(path)
+    mod = kind_of(path)[0]
+    files, aliases, spelled = suite()
+    stem = os.path.basename(base)[:-4]
+    cmds = files.get((mod.lower(), stem.lower() + '.lsp'))
+    if not cmds or stem.upper() not in cmds:
+        return text
+    m, cells = table_rows(text)
+    labels = command_labels()
+    at = next((i for i, c in enumerate(cells) if c and c[0] in labels), None)
+    # (a page of Lee Mac whose syntax is a function, (Steal [dwg] [lst]), keeps it)
+    if at is None or (cells[at][0] in OLD_SYNTAX and cells[at][1].lstrip().startswith('(')):
+        return text
+    t = COMMAND_TEXTS.get(code, COMMAND_TEXTS['en'])
+    see = (' &ndash; ' + t['see']) if 'id="aliases"' in text else ''
+    cmds = [stem.upper()] + [c for c in cmds if c != stem.upper()]
+    names = ['<span class="fixw">%s</span>' % spelled.get(c, c) for c in cmds]
+    cmd = ', '.join(names) if len(names) <= 3 else names[0] + ' ' + t['others'].format(n=len(names) - 1) + see
+    als = ['<span class="fixw alias">%s</span>' % a for c in cmds for a in aliases.get(c, [])]
+    alias = (', '.join(als) if len(als) <= 8 else ', '.join(als[:6]) + ' ' + t['others'].format(n=len(als) - 6) + see) or t['none']
+    new = [[t['cmd'][len(names) > 1], cmd], [t['alias'][len(als) > 1], alias]]
+    cells = [c for c in cells if not (c and c[0] in labels)]
+    cells[at:at] = new
+    return write_rows(text, m, cells, eol)
 
 
 def git_files():
@@ -261,7 +364,7 @@ def build_page(path, write=True):
         old = f.read()
     eol = '\r\n' if '\r\n' in old else '\n'
     # the links first, the switch after (its links lead to the other languages on purpose):
-    text = fix_links(show_windows(NAV.sub('', old), path, eol), path)
+    text = fix_links(show_windows(show_commands(NAV.sub('', old), path, eol), path, eol), path)
     i = text.find(HEADER)
     if i >= 0:
         line_start = text.rfind('\n', 0, i) + 1

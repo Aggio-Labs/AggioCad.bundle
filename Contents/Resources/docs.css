@@ -144,6 +144,8 @@ body:has(> #nav) {
     border-radius: var(--chip-radius); white-space: nowrap;
 }
 .code .fixw, pre .fixw { background: none; padding: 0; }
+/* A default alias, in the header of a program: outlined, apart from its commands */
+.fixw.alias { color: var(--link); background: none; box-shadow: inset 0 0 0 1px var(--link-line); }
 kbd {
     display: inline-block; padding: .05em .45em; color: var(--text);
     background: var(--surface-alt); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 3px;

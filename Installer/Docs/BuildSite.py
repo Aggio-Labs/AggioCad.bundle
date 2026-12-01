@@ -549,7 +549,7 @@ def module_indexes(pages, code):
 
 ROW = re.compile(r'<tr[^>]*><td><a href="([^"#:]+\.htm)[^"]*">(.*?)</a></td>(.*?)</tr>', re.S)
 HEADING = re.compile(r'<h([23])>(.*?)</h\1>', re.S)
-FIXW = re.compile(r'<span class="fixw">(.*?)</span>', re.S)
+FIXW = re.compile(r'<span class="fixw[^"]*">(.*?)</span>', re.S)
 
 
 def plain(fragment):
@@ -572,7 +572,7 @@ def tools(pages, code):
     """The tools of every module for the search box of the home in the language code:
     [title, link, module, group, commands, description, words], read from the rows of the
     module indexes (the group: their h3, else their h2) and from each page: its h1, its
-    commands and aliases (the syntax of its index row, its Function Syntax and its table of
+    commands and aliases (the syntax of its index row, its rows Command and Default aliases, its table of
     command names and aliases, whose names go in words), and its description (the paragraphs
     of its first h2; the first paragraph after its h1 when it has no h2)."""
     out, seen = [], set()
@@ -596,10 +596,11 @@ def tools(pages, code):
                 text_ = f.read()
             h1 = re.search(r'<h1>(.*?)</h1>', text_, re.S)
             title = plain(h1.group(1)) if h1 else plain(m.group(2))
-            syntax = re.search(r'<td>Function Syntax</td>\s*<td>(.*?)</td>', text_, re.S)
+            labels = '|'.join(re.escape(l) for l in BuildDocs.command_labels())
+            syntax = ' '.join(re.findall(r'<td>(?:%s)</td>\s*<td>(.*?)</td>' % labels, text_, re.S))
             block = re.search(r'<!-- dyl:aliases -->(.*?)<!-- /dyl:aliases -->', text_, re.S)
             rows = re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', block.group(1), re.S) if block else []
-            names = command_names([m.group(3), syntax.group(1) if syntax else ''] + [r[0] + r[1] for r in rows])
+            names = command_names([m.group(3), syntax] + [r[0] + r[1] for r in rows])
             h2 = re.search(r'<h2[^>]*>.*?</h2>(.*?)(?=<h2|$)', text_, re.S)
             paras = [plain(x) for x in re.findall(r'<p>(.*?)</p>', h2.group(1) if h2 else '', re.S)]
             if not paras:
