@@ -3618,16 +3618,6 @@
     (if (and res (vl-string-search "-->" res)) res)
   )
 
-  ;;; Allow Lisp (Assistant in Dyl-Settings, DynalispAssistantLisp, off by default): the
-  ;;; Assistant may run AutoLISP (its tool run_lisp), each code approved in its palette; the
-  ;;; plugin reads the setting itself at each call (Host.Setting of Installer\Assistant):
-  (defun Dyl:AssistantLispOn-p () (= "1" (getenv "DynalispAssistantLisp")))
-
-  (defun Dyl:AssistantLispSet (on)
-    (setenv "DynalispAssistantLisp" (if on "1" "0"))
-    (princ (if on "\nAllow Lisp on: the Assistant may run AutoLISP, each code approved in its palette." "\nAllow Lisp off."))
-  )
-
   ;;; Automatic updates on (Updates in Dyl-Settings, off by default):
   (defun Dyl:UpdAutoOn-p () (= "1" (getenv "DynalispAutoUpdate")))
 
@@ -4600,6 +4590,61 @@
     )
   )
 
+  ;;; Converted units (Overrides in Dyl-Settings, DynalispConvertedUnits, off by default): two
+  ;;; rows in the Geometry of the Properties palette of AutoCAD, the area and the length of the
+  ;;; objects selected in the unit chosen in its window (Dyl-Settings-ConvertedUnits.xaml),
+  ;;; whatever the units of the drawing. Done by Resources\DynALisp.Properties.dll
+  ;;; (Installer\Properties), which defines Dyl:ConvertedUnits and reads the settings itself:
+  ;;; DynalispConvertedLength and DynalispConvertedArea (the code of a unit, the first of
+  ;;; *dyl:cvlength* and *dyl:cvarea* when not set) and DynalispConvertedPrecision (a number
+  ;;; of decimals, "" for the one of the drawing). Turned on, the plugin adds the rows at once
+  ;;; (Dyl:ConvertedUnits "On"); turned off, they hide themselves.
+  ;;; The choices offered, (code label): the code saved, the label shown in the window:
+  (setq *dyl:cvlength* '(("m" "Meters") ("mm" "Millimeters") ("cm" "Centimeters") ("km" "Kilometers")
+                         ("in" "Inches") ("ft" "Feet") ("yd" "Yards") ("mi" "Miles")
+                        )
+        *dyl:cvarea*   '(("m2" "Square meters") ("mm2" "Square millimeters") ("cm2" "Square centimeters")
+                         ("ha" "Hectares") ("km2" "Square kilometers") ("in2" "Square inches")
+                         ("ft2" "Square feet") ("yd2" "Square yards") ("ac" "Acres") ("mi2" "Square miles")
+                        )
+        *dyl:cvprec*   '(("" "As the drawing") ("0" "0") ("1" "0.0") ("2" "0.00") ("3" "0.000") ("4" "0.0000")
+                         ("5" "0.00000") ("6" "0.000000") ("7" "0.0000000") ("8" "0.00000000")
+                        )
+  )
+  ;;; The settings: (on length area precision), codes of *dyl:cvlength*, *dyl:cvarea* and
+  ;;; *dyl:cvprec*, the first of each when not set or unknown:
+  (defun Dyl:ConvertedUnitsRead ()
+    (cons (= "1" (getenv "DynalispConvertedUnits"))
+          (mapcar '(lambda (name lst / v)
+                     (setq v (getenv name))
+                     (if (assoc v lst) v (caar lst))
+                   )
+                  '("DynalispConvertedLength" "DynalispConvertedArea" "DynalispConvertedPrecision")
+                  (list *dyl:cvlength* *dyl:cvarea* *dyl:cvprec*)
+          )
+    )
+  )
+  (defun Dyl:ConvertedUnitsSet (vals)
+    (setenv "DynalispConvertedUnits" (if (car vals) "1" "0"))
+    (mapcar 'setenv
+            '("DynalispConvertedLength" "DynalispConvertedArea" "DynalispConvertedPrecision")
+            (cdr vals)
+    )
+    (if (and (car vals) Dyl:ConvertedUnits) (vl-catch-all-apply 'Dyl:ConvertedUnits '("On")))
+    (princ (strcat "\nConverted units "
+                   (if (car vals)
+                     (strcat "on: the Properties palette shows the area in "
+                             (strcase (cadr (assoc (caddr vals) *dyl:cvarea*)) T)
+                             " and the length in "
+                             (strcase (cadr (assoc (cadr vals) *dyl:cvlength*)) T)
+                     )
+                     "off"
+                   )
+                   "."
+           )
+    )
+  )
+
   ;;; Start page (Overrides in Dyl-Settings, DynalispStartPage, off by default): the page of
   ;;; the Start tab of AutoCAD gives way to the Start page of DynALisp (what is pinned, the
   ;;; active time of each day, the recent drawings, DynALisp in a line at its foot). Done by
@@ -4737,6 +4782,10 @@
 ;;;   - Reopen sheet sets (Overrides, DynalispSheetSetReopen, see Dyl:SheetSetsSet): the
   ;;;     sheet sets open in the Sheet Set Manager opened again at each startup; greyed
   ;;;     out without Resources\DynALisp.Startup.dll (Dyl:SheetSets not defined)
+;;;   - Converted units (Overrides, DynalispConvertedUnits, see Dyl:ConvertedUnitsSet) and its
+  ;;;     open button, the Converted units window (Dyl-Settings-ConvertedUnits.xaml): the unit
+  ;;;     of the area and of the length and their precision, shown in the Properties palette;
+  ;;;     greyed out without Resources\DynALisp.Properties.dll (Dyl:ConvertedUnits not defined)
 ;;;   - Start page (Overrides, DynalispStartPage, see Dyl:StartPageSet): the Start tab shows
   ;;;     the Start page of DynALisp; greyed out without Resources\DynALisp.Windows.dll
   ;;;     (Dyl:StartPage not defined)
@@ -4747,9 +4796,6 @@
   ;;;     language the docs of DynALisp open in (the ribbon is in the language of the
   ;;;     AutoCAD installed); the language of AutoCAD until it is set. Not the Language
   ;;;     of the File Preferences
-;;;   - Allow Lisp (Assistant, DynalispAssistantLisp, see Dyl:AssistantLispSet): the
-  ;;;     Assistant may run AutoLISP, each code approved in its palette; greyed out
-  ;;;     without DynALisp.Assistant.dll (Dyl:AssistantShow not defined)
 ;;;   - Install updates automatically (Updates, DynalispAutoUpdate, see
   ;;;     Dyl:UpdAuto in the Info region): checked once a day, the setup of a new
   ;;;     version started (installed when AutoCAD closes); greyed out for a git clone
@@ -4840,12 +4886,12 @@
             (Dyl:WinTog "rvo" st:rvo)
             (Dyl:WinTog "csu" st:csu)
             (Dyl:WinTog "ssr" st:ssr)
+            (Dyl:WinTog "cvo" (car st:cvu))
             (Dyl:WinTog "stp" st:stp)
             (Dyl:WinTog "act" st:act)
             (Dyl:WinTog "lku" (= "Update" st:lkm))
             (Dyl:WinTog "lkk" (= "Keep" st:lkm))
             (Dyl:WinTog "aup" st:aup)
-            (Dyl:WinTog "asl" st:asl)
       )
       ;; The reactor settings, when their Remote file is not loaded; their open buttons
       ;; when their command is turned off in Dyl-Suite:
@@ -4872,6 +4918,8 @@
       (Dyl:WinOff "csu" (not Dyl:CleanStartup))
       ;; Reopen sheet sets: without the plugin that does it (the same one):
       (Dyl:WinOff "ssr" (not Dyl:SheetSets))
+      ;; Converted units: without the plugin that shows them:
+      (Dyl:WinOff '("cvo" "cvm") (not Dyl:ConvertedUnits))
       ;; Start page: without the plugin that shows it:
       (Dyl:WinOff "stp" (not Dyl:StartPage))
       (Dyl:WinOff "act" (not Dyl:Activity))
@@ -4879,11 +4927,10 @@
       (Dyl:WinOff '("lku" "lkk") (not Remote>>Dyl:LayerKeyMatchSet))
       ;; Automatic updates: greyed out for a git clone (updated with git pull):
       (if (Dyl:InfoGit-p) (cons '("aud" . "Git clone: update it with git pull.") (Dyl:WinOff "aup" T)))
-      ;; Allow Lisp: without the plugin of the Assistant (not loaded):
-      (Dyl:WinOff "asl" (not Dyl:AssistantShow))
       ;; The sub-windows:
       (Dyl:SetDefsVals)
       (Dyl:SetDisplayVals)
+      (Dyl:SetConvVals)
       (Dyl:SetPrefsVals)
       (MAJ:PrepWinVals st:cfg)
     )
@@ -4902,9 +4949,14 @@
           st:dpo (Dyl:WinOn-p res "dpo")
           st:svo (Dyl:WinOn-p res "svo")
           st:aup (Dyl:WinOn-p res "aup")
-          st:asl (Dyl:WinOn-p res "asl")
           st:csu (Dyl:WinOn-p res "csu")
           st:ssr (Dyl:WinOn-p res "ssr")
+          st:cvu (cons (Dyl:WinOn-p res "cvo")
+                       (mapcar '(lambda (k lst) (car (nth (Dyl:WinIdx res k) lst)))
+                               '("cvl" "cva" "cvp")
+                               (list *dyl:cvlength* *dyl:cvarea* *dyl:cvprec*)
+                       )
+                 )
           st:stp (Dyl:WinOn-p res "stp")
           st:act (Dyl:WinOn-p res "act")
           st:rvo (Dyl:WinOn-p res "rvo")
@@ -4986,6 +5038,20 @@
       (Dyl:WinOff (mapcar 'car *dyl:setdisplay*) (not Remote>>Dyl:DisplayPrefSet))
       ;; The file tabs, by the plugin (DynALisp.Ribbon.dll, FileTabs.cs):
       (Dyl:WinOff '("ftb") (not Dyl:RibbonFileTabs))
+    )
+  )
+
+  ;;; Converted units window (Res\Dyl-Settings-ConvertedUnits.xaml): the unit of the
+  ;;; length, of the area and the precision (st:cvu, see Dyl:ConvertedUnitsRead):
+  (defun Dyl:SetConvVals ()
+    (apply 'append
+           (mapcar '(lambda (k code lst)
+                      (Dyl:WinList k (mapcar 'cadr lst) (cond ((vl-position (assoc code lst) lst)) (0)))
+                    )
+                   '("cvl" "cva" "cvp")
+                   (cdr st:cvu)
+                   (list *dyl:cvlength* *dyl:cvarea* *dyl:cvprec*)
+           )
     )
   )
 
@@ -5099,11 +5165,11 @@
     (if (not (eq st:syn (nth 8 old))) (Dyl:SettingsSyncSet st:syn))
     (if (not (eq st:prp (nth 2 old))) (MAJ:RedefineSet st:prp))
     (if (not (eq st:aup (nth 13 old))) (Dyl:UpdAutoSet st:aup))
-    (if (not (eq st:asl (nth 19 old))) (Dyl:AssistantLispSet st:asl))
     (if (not (eq st:csu (nth 16 old))) (Dyl:CleanStartupSet st:csu))
-    (if (not (eq st:ssr (nth 20 old))) (Dyl:SheetSetsSet st:ssr))
-    (if (not (eq st:stp (nth 21 old))) (Dyl:StartPageSet st:stp))
-    (if (not (eq st:act (nth 22 old))) (Dyl:ActivitySet st:act))
+    (if (not (eq st:ssr (nth 19 old))) (Dyl:SheetSetsSet st:ssr))
+    (if (not (equal st:cvu (nth 22 old))) (Dyl:ConvertedUnitsSet st:cvu))
+    (if (not (eq st:stp (nth 20 old))) (Dyl:StartPageSet st:stp))
+    (if (not (eq st:act (nth 21 old))) (Dyl:ActivitySet st:act))
     (if (/= st:lng (nth 17 old)) (Dyl:LangSet st:lng))
     ;; Revisions: turned on, this drawing updated right away when it is a sheet of a project:
     (if (and Remote>>Dyl:RevSyncSet (not (eq st:rvo (nth 18 old))))
@@ -5203,7 +5269,7 @@
     )
   )
 
-  (defun c:Dyl-Settings (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:asl st:ssr st:stp st:act st:old st:res st:sta)
+  (defun c:Dyl-Settings (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:old st:res st:sta)
     (setq st:defs (Dyl:SetDefsRead)
           st:aph  (and Remote>>Dyl:PhaseAuto-p (Remote>>Dyl:PhaseAuto-p) T)
           st:ado  (and Remote>>Dyl:DrawOrderAuto-p (Remote>>Dyl:DrawOrderAuto-p) T)
@@ -5223,11 +5289,11 @@
           st:csu  (Dyl:CleanStartupOn-p)
           st:lng  (Dyl:Lang)
           st:rvo  (and Remote>>Dyl:RevSyncOn-p (Remote>>Dyl:RevSyncOn-p) T)
-          st:asl  (Dyl:AssistantLispOn-p)
           st:ssr  (Dyl:SheetSetsOn-p)
           st:stp  (Dyl:StartPageOn-p)
           st:act  (Dyl:ActivityOn-p)
-          st:old  (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:asl st:ssr st:stp st:act)
+          st:cvu  (Dyl:ConvertedUnitsRead)
+          st:old  (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
           st:sta  2
     )
     ;; An open button that runs a command closes the window with its number (dyl:Win.Close
@@ -5235,7 +5301,7 @@
     ;; being edited: ... of Auto-phase (4) runs Dyl-LayerPhase, of Auto draw order (5)
     ;; Dyl-DrawOrder, of System variables (6) Dyl-SysVars, of Auto layer keys (7)
     ;; Dyl-ObjectLayerKeys, of Revisions (8) Pst-RevisionTitleBlocks. The sub-windows
-    ;; (Drawing Settings, Commands, File Preferences, Display) open over it on the same
+    ;; (Drawing Settings, Commands, File Preferences, Display, Converted units) open over it on the same
     ;; values, saved with the others by Save:
     (while (and (< 1 st:sta) (setq st:res (Dyl:WinShow "Dyl-Settings.xaml" (Dyl:SetWinVals))))
       (setq st:sta (car st:res))

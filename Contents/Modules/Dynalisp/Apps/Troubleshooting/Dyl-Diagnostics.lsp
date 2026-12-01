@@ -302,15 +302,17 @@
   (dg:try 'dg:dyl-modules)
   (dg:try 'dg:dyl-assistant)
   (dg:try 'dg:dyl-sheetsets)
+  (dg:try 'dg:dyl-convunits)
 )
 
-;;  The Assistant (Dyl-Assistant, DynALisp.Assistant.dll) and Text
-;;  Fix (Dyl-TextFix, through Dyl:ClaudeRun) run Claude Code, installed and signed in by the
+;;  The Assistant (Dyl-Assistant, its plugin DynALisp.Assistant.dll) and Text
+;;  Fix (Dyl-TextFix, through AggioLabs:Run) run Claude Code, installed and signed in by the
 ;;  user: checked only when one of their commands is turned on in the Startup Suite
-;;  (Dyl:ClaudeInfo runs Claude Code twice, a second or two).
+;;  (AggioLabs:Info runs Claude Code twice, a second or two).
 ;;  Never the account or a token: whether it is signed in, and how, and whether the server of
-;;  the tools of the drawing listens (its port, never its token).
-;;  A value of Dyl:ClaudeInfo, "" when missing (an older DynALisp.Assistant.dll, or
+;;  the tools of the drawing listens (its port, never its token); Allow Lisp, the setting of
+;;  the plugin; whether DynALisp gave it its tools (the extension dynalisp).
+;;  A value of AggioLabs:Info, "" when missing (an older DynALisp.Assistant.dll, or
 ;;  an empty text that reached the Lisp as nil):
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
@@ -319,10 +321,10 @@
     (progn
       (dg:sub "Assistant")
       (cond
-        ((not Dyl:ClaudeInfo)
+        ((not AggioLabs:Info)
          (dg:bad (strcat "Dyl-Assistant or Dyl-TextFix is turned on, but " (dg:dll "DynALisp.Assistant.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
         )
-        ((= "" (dg:ci "path" (setq info (Dyl:ClaudeInfo))))
+        ((= "" (dg:ci "path" (setq info (AggioLabs:Info))))
          (dg:note "Claude Code is not installed: Dyl-Assistant offers to install it")
         )
         (T
@@ -343,16 +345,50 @@
            (dg:kv "Drawing tools" (strcat "listening on 127.0.0.1:" v))
            (dg:kv "Drawing tools" "not started (the palette starts them with its first message)")
          )
-         ;;  the Lisp side of the tools (Remote\Dyl-Assistant.lsp: the materials, presets, actions):
-         (if (not Remote>>Dyl:AssistantCall)
-           (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
+         ;;  the extension of DynALisp (Remote\Dyl-Assistant.lsp: the materials, presets, actions),
+         ;;  announced to the plugin:
+         (cond
+           ((not Remote>>Dyl:AssistantCall)
+            (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
+           )
+           ((not (member "dynalisp" (Remote>>Dyl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
+            (dg:note "The tools of DynALisp are not given to the Assistant yet: Dyl-Assistant gives them")
+           )
+           ((dg:kv "DynALisp tools" "given to the Assistant"))
          )
-         (dg:kv "Allow Lisp" (if (= "1" (getenv "DynalispAssistantLisp")) "on (run_lisp asks for each code)" "off"))
+         (dg:kv "Allow Lisp" (if (= "1" (dg:ci "lisp" info)) "on (run_lisp asks for each code)" "off"))
+         ;;  the Lisp side of the plugin (AggioLabs.Assistant.lsp, loaded in each drawing):
+         (if (not AggioLabs:Eval)
+           (dg:bad "AggioLabs.Assistant.lsp is not loaded in this drawing: the Assistant cannot run AutoLISP (run_lisp)")
+         )
         )
       )
       ;;  Claude Code bills ANTHROPIC_API_KEY instead of the subscription when it is set:
       (if (= "1" (dg:ci "apiKey" info))
         (dg:note "ANTHROPIC_API_KEY is set: Claude Code uses that API key (billed by the API), not the Claude subscription")
+      )
+    )
+  )
+)
+
+;;  Converted units (Dyl-Settings, DynalispConvertedUnits, DynALisp.Properties.dll): what the
+;;  plugin did, the rows of the Properties palette not added as a problem:
+(defun dg:dyl-convunits (/ st)
+  (if (= "1" (getenv "DynalispConvertedUnits"))
+    (progn
+      (dg:sub "Converted units")
+      (if (not Dyl:ConvertedUnits)
+        (dg:bad (strcat "Converted units is on, but " (dg:dll "DynALisp.Properties.dll") " is not loaded: the Properties palette shows no converted area or length"))
+        (progn
+          (setq st (vl-catch-all-apply 'Dyl:ConvertedUnits nil))
+          (cond
+            ((vl-catch-all-error-p st) (dg:bad (strcat "Converted units: " (vl-catch-all-error-message st))))
+            ((wcmatch st "on:*") (dg:kv "Rows" (substr st 5)))
+            ((dg:bad (strcat "Converted units: the rows of the Properties palette were " st)))
+          )
+          (setq st (Dyl:ConvertedUnitsRead))
+          (dg:kv "Units" (strcat (cadr st) ", " (caddr st) ", precision " (if (= "" (cadddr st)) "of the drawing" (cadddr st))))
+        )
       )
     )
   )
@@ -1511,6 +1547,8 @@
       (if (and Dyl:RibbonWork (/= (setq prt (Dyl:RibbonWork "Parts")) "none off"))
         (dg:note (strcat "Parts of DynALisp.Ribbon.dll turned off for a test: " prt " (DynalispRibbonOff; (Dyl:RibbonWork \"On\" \"all\") turns them on)"))
       )
+      ;; The guard of the WPF queue (Guard.cs): the stops of the ribbon and the palettes it saw:
+      (if Dyl:RibbonWork (dg:kv "WPF queue" (Dyl:RibbonWork "Guard")))
       ;; A recording running (Pst-DiagnosticsRecord):
       (if (and Dyl:RibbonRecord (Dyl:RibbonRecord))
         (dg:note "A recording is running (Pst-DiagnosticsRecord, the red REC badge): DIAG-RECORD again ends it")

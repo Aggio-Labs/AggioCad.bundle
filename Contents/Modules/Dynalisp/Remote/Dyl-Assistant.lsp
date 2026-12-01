@@ -1,4 +1,4 @@
-;; Dyl-Assistant.lsp - the Lisp side of the tools of the Assistant
+;; Dyl-Assistant.lsp - the extension of DynALisp to the Assistant
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -16,22 +16,37 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The tools of the Assistant (DynALisp.Assistant.dll, Installer\Assistant) that read or
-;;  change what DynALisp knows: the materials, the assemblies and the presets, an action of
-;;  DynALisp, a Lisp expression. The plugin calls (Remote>>Dyl:AssistantCall op args) with
-;;  Application.Invoke, in the command context of AutoCAD (Installer\Assistant\Lisp.cs), never
-;;  while a command runs; a change in one undo group of the plugin. It is defined in every
-;;  drawing (a Remote file), so the active drawing always answers.
+;;  The extension of DynALisp to the Assistant (Installer\Assistant, Extensions.cs): what
+;;  DynALisp knows (the materials of the regions of a detail, the assemblies, the presets) and
+;;  what it does (a material given, a Quick Draw preset), as tools of the Assistant while
+;;  DynALisp is loaded. The Assistant itself knows AutoCAD only.
+;;
+;;  Each drawing announces it (at the end of this file, and Dyl-Assistant again):
+;;    (AggioLabs:Extension "dynalisp" "Remote>>Dyl:AssistantCall" tools prompt)
+;;  then the plugin calls (Remote>>Dyl:AssistantCall op args) with Application.Invoke, in the
+;;  command context of AutoCAD (Installer\Assistant\AutoCAD\Lisp.cs), never while a command
+;;  runs; a write in one undo group of the plugin, once the user approved its card:
+;;    "Tools"   nil            the tools: their name, description, JSON Schema, write or read
+;;    "Prompt"  nil            the instructions of DynALisp (Res\Assistant\Extension.txt)
+;;    "Card"    (tool input)   the card of a write: its sentence and the objects it changes
+;;    "Call"    (tool input)   the tool
+;;  input is the input of the tool, a list of pairs: (cdr (assoc "handles" input)).
 ;;
 ;;  An answer is a list of pairs (("key" . value) ...), read by the plugin as a JSON object:
 ;;  a value is a string, a number, T, nil (null), a list of values, or such a list of pairs
 ;;  (an object); (("error" . message)) when the call failed, the message given to Claude.
+;;
+;;  The Assistant keeps the rules (a read allowed, a write approved, one U); this file only
+;;  answers. It loads an App only when it is turned on (Quick Draw), never turns one on, and
+;;  says a value it does not have unknown, never made up.
 
-;;  The call op (letters only: the function Remote>>Dyl:Assistant<op>) on its arguments args,
-;;  its errors caught:
+;;  The call op on its arguments args, its errors caught:
 (defun Remote>>Dyl:AssistantCall (op args / f r)
-  (setq f (if (and (= 'STR (type op)) (/= "" op) (not (wcmatch op "*[~A-Za-z]*")))
-            (eval (read (strcat "Remote>>Dyl:Assistant" op)))
+  (setq f (cond
+            ((= op "Tools") 'Remote>>Dyl:AssistantTools)
+            ((= op "Prompt") 'Remote>>Dyl:AssistantPrompt)
+            ((= op "Card") 'Remote>>Dyl:AssistantCard)
+            ((= op "Call") 'Remote>>Dyl:AssistantTool)
           )
   )
   (cond
@@ -44,6 +59,154 @@
   )
 )
 (vl-acad-defun 'Remote>>Dyl:AssistantCall)
+
+;;---------------------------=={ The tools }==---------------------------;;
+
+;;  A tool: its name, description, JSON Schema (a text), write (T: approved on a card first)
+;;  and what the palette says while it runs:
+(defun Remote>>Dyl:AssistantSpec (name desc schema write activity)
+  (list (cons "name" name) (cons "description" desc) (cons "schema" schema) (cons "write" write) (cons "activity" activity))
+)
+
+;;  The JSON of the handles given to a tool:
+(setq *dyl:asthandles* "{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"A handle, as given by the other tools (\\\"2F1\\\")\"},\"description\":\"The handles of the objects\"}")
+
+(defun Remote>>Dyl:AssistantTools (args)
+  (list
+    (cons "tools"
+          (list
+            (Remote>>Dyl:AssistantSpec
+              "get_materials"
+              "The regions of a 2D detail and what they are made of: the hatches and closed curves that carry a DynALisp material (the objects given, else the selection, else the current space), with their area (drawing units and m2) and DynALisp data (material, tool, preset, assembly, layer, role, climate), the total area of each material, and the data of the materials in SI (thermal conductivity, density, fixed resistance, hatch). The base of a thermal resistance or a simulation of the detail."
+              (strcat "{\"type\":\"object\",\"properties\":{\"handles\":" *dyl:asthandles*
+                      ",\"space\":{\"type\":\"string\",\"description\":\"Read this space (\\\"current\\\", \\\"model\\\" or a layout) even when objects are selected\"}"
+                      ",\"window\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"description\":\"[xmin, ymin, xmax, ymax]: only the regions whose bounding box touches it\"}"
+                      ",\"untagged\":{\"type\":\"boolean\",\"description\":\"Also the hatches and closed curves without a material (default: true for the objects given or selected, false for a space)\"}"
+                      ",\"offset\":{\"type\":\"integer\",\"description\":\"The first region of the page (0 by default)\"}}}"
+              )
+              nil
+              "Reading the materials"
+            )
+            (Remote>>Dyl:AssistantSpec
+              "get_assembly"
+              "An assembly of Quick Draw (a wall, floor or roof of layers, the NBC 2020 assemblies W1a, F4c... and those of the user): its layers (material, thickness in drawing units and mm, load-bearing, framing and its share, low permeance), its thermal resistance and mass per area (the air films not counted), the resistance of its continuous layers, its low permeance ratio, its fire-resistance ratings, STC and IIC."
+              "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"description\":\"The id of the assembly (list_presets, kind assemblies)\"}},\"required\":[\"id\"]}"
+              nil
+              "Reading an assembly"
+            )
+            (Remote>>Dyl:AssistantSpec
+              "list_presets"
+              "Lists what DynALisp draws with, filtered, a page of 200 at a time: the Quick Draw presets, the Quick Shape presets, the materials (with their data in SI), the hatch presets, the layer keys, or the assemblies."
+              (strcat "{\"type\":\"object\",\"properties\":{"
+                      "\"kind\":{\"type\":\"string\",\"description\":\"quick_draw, quick_shape, materials, hatch_presets, layer_keys or assemblies\"}"
+                      ",\"search\":{\"type\":\"string\",\"description\":\"Words that every item listed has (in its id, name, group...), case ignored\"}"
+                      ",\"group\":{\"type\":\"string\",\"description\":\"Only the items of this group\"}"
+                      ",\"offset\":{\"type\":\"integer\",\"description\":\"The first item of the page (0 by default)\"}},\"required\":[\"kind\"]}"
+              )
+              nil
+              "Reading the presets"
+            )
+            (Remote>>Dyl:AssistantSpec
+              "dynalisp_action"
+              "Runs a tool of DynALisp on objects, in one change the user approves first and undoes with one U: assign_material gives a material to hatches and closed curves (as Pst-MaterialAssign; material \"\" takes it off), quick_draw hatches closed outlines with a Quick Draw preset, its material, hatch and border (as its method Select closed objects; draw the outline first with create_entities)."
+              (strcat "{\"type\":\"object\",\"properties\":{"
+                      "\"action\":{\"type\":\"string\",\"description\":\"assign_material or quick_draw\"}"
+                      ",\"handles\":" *dyl:asthandles*
+                      ",\"material\":{\"type\":\"string\",\"description\":\"assign_material: the id of the material (list_presets, kind materials)\"}"
+                      ",\"preset\":{\"type\":\"string\",\"description\":\"quick_draw: the id of the Quick Draw preset (list_presets, kind quick_draw)\"}},\"required\":[\"action\",\"handles\"]}"
+              )
+              T
+              "Running a tool of DynALisp"
+            )
+          )
+    )
+  )
+)
+
+;;  The instructions of DynALisp added to those of the Assistant (Extension.txt, or its User
+;;  copy):
+(defun Remote>>Dyl:AssistantPrompt (args / f)
+  (if (setq f (findfile (Dyl:UserFile (strcat (cond (*dyl:dylres) ((strcat *dyl:dyl "\\Res"))) "\\Assistant\\Extension.txt"))))
+    (list (cons "file" f))
+  )
+)
+
+;;  The value of key of the input of a tool:
+(defun Remote>>Dyl:AssistantIn (key input)
+  (cdr (assoc key input))
+)
+
+;;  The tool (car args) on its input (cadr args):
+(defun Remote>>Dyl:AssistantTool (args / tool in)
+  (setq tool (car args)
+        in   (cadr args)
+  )
+  (cond
+    ((= tool "get_materials") (Remote>>Dyl:AssistantGetMaterials in))
+    ((= tool "get_assembly") (Remote>>Dyl:AssistantAssembly (list (Remote>>Dyl:AssistantIn "id" in))))
+    ((= tool "list_presets") (Remote>>Dyl:AssistantListPresets in))
+    ((= tool "dynalisp_action") (Remote>>Dyl:AssistantAction in))
+    ((list (cons "error" (strcat "Unknown tool of DynALisp: " (vl-princ-to-string tool)))))
+  )
+)
+
+;;  n objects (the plural with s), as a card says it:
+(defun Remote>>Dyl:AssistantCount (n noun)
+  (strcat (itoa n) " " noun (if (= 1 n) "" "s"))
+)
+
+;;  The action of the input of dynalisp_action, or an error: (action handles) or (("error" . m)):
+(defun Remote>>Dyl:AssistantActionOf (in / act hs)
+  (setq act (strcase (vl-princ-to-string (Remote>>Dyl:AssistantIn "action" in)) T)
+        hs  (Remote>>Dyl:AssistantHandles in)
+  )
+  (cond
+    ((not (member act '("assign_material" "quick_draw"))) (list (cons "error" "action: assign_material or quick_draw.")))
+    ((not hs) (list (cons "error" "handles: give the objects.")))
+    ((> (length hs) 500) (list (cons "error" "handles: 500 at most a call.")))
+    ((and (= act "assign_material") (not (= 'STR (type (Remote>>Dyl:AssistantIn "material" in)))))
+     (list (cons "error" "material: give the id of a material (\"\" takes it off)."))
+    )
+    ((and (= act "quick_draw") (not (= 'STR (type (Remote>>Dyl:AssistantIn "preset" in)))))
+     (list (cons "error" "preset: give the id of a Quick Draw preset."))
+    )
+    ((list act hs))
+  )
+)
+
+;;  The card of a write (dynalisp_action): its sentence and the objects it changes:
+(defun Remote>>Dyl:AssistantCard (args / in a m)
+  (setq in (cadr args))
+  (cond
+    ((/= (car args) "dynalisp_action") (list (cons "error" (strcat "Not a write of DynALisp: " (vl-princ-to-string (car args))))))
+    ((= 'STR (type (car (setq a (Remote>>Dyl:AssistantActionOf in)))))
+     (list (cons "title"
+                 (cond
+                   ((= (car a) "quick_draw")
+                    (strcat "Hatch " (Remote>>Dyl:AssistantCount (length (cadr a)) "outline") " with the Quick Draw preset " (Remote>>Dyl:AssistantIn "preset" in))
+                   )
+                   ((= "" (setq m (Remote>>Dyl:AssistantIn "material" in)))
+                    (strcat "Take the material off " (Remote>>Dyl:AssistantCount (length (cadr a)) "object"))
+                   )
+                   ((strcat "Give the material " m " to " (Remote>>Dyl:AssistantCount (length (cadr a)) "object")))
+                 )
+           )
+           (cons "handles" (cadr a))
+     )
+    )
+    (a)
+  )
+)
+
+;;  dynalisp_action, once approved:
+(defun Remote>>Dyl:AssistantAction (in / a)
+  (setq a (Remote>>Dyl:AssistantActionOf in))
+  (cond
+    ((not (= 'STR (type (car a)))) a)
+    ((= (car a) "assign_material") (Remote>>Dyl:AssistantAssign (list (Remote>>Dyl:AssistantIn "material" in) (cadr a))))
+    ((Remote>>Dyl:AssistantQuickDraw (list (Remote>>Dyl:AssistantIn "preset" in) (cadr a))))
+  )
+)
 
 ;;---------------------------=={ Helpers }==-----------------------------;;
 
@@ -392,20 +555,273 @@
   )
 )
 
-;;  Evaluate the AutoLISP code of args (the first), once the user turned on Allow Lisp in
-;;  Dyl-Settings (DynalispAssistantLisp, off on a new installation) and allowed this call:
-;;  its value, as read back by AutoLISP:
-(defun Remote>>Dyl:AssistantLisp (args / r)
+;;--------------------------=={ Regions }==------------------------------;;
+
+;;  The handles of the input of a tool: a list of strings, or a text "2F1,2F2" or "2F1 2F2":
+(defun Remote>>Dyl:AssistantHandles (in / v)
+  (setq v (Remote>>Dyl:AssistantIn "handles" in))
+  (if (= 'STR (type v)) (setq v (Remote>>Dyl:AssistantSplit (vl-string-translate "," " " v))))
+  (vl-remove-if-not '(lambda (h) (and (= 'STR (type h)) (/= "" h))) (if (listp v) v))
+)
+
+;;  The name of the layout of the space s of a tool ("current" or nil, "model", a layout),
+;;  "Model" for the model space, or (("error" . m)):
+(defun Remote>>Dyl:AssistantLayout (s / u)
   (cond
-    ((/= "1" (getenv "DynalispAssistantLisp"))
-     (list (cons "error" "Allow Lisp is off in Dyl-Settings (Assistant): the Assistant does not run AutoLISP. Ask the user to turn it on."))
+    ((or (not (= 'STR (type s))) (= "" s) (= "CURRENT" (strcase s)))
+     (if (or (= 1 (getvar "TILEMODE")) (/= 1 (getvar "CVPORT"))) "Model" (getvar "CTAB"))
     )
-    ((not (= 'STR (type (car args)))) (list (cons "error" "code: give the AutoLISP code.")))
-    ((vl-catch-all-error-p (setq r (vl-catch-all-apply 'eval (list (read (strcat "(progn " (car args) "\n)"))))))
-     (list (cons "error" (strcat "AutoLISP error: " (vl-catch-all-error-message r))))
-    )
-    ((list (cons "value" (vl-prin1-to-string r))))
+    ((= "MODEL" (strcase s)) "Model")
+    ((setq u (vl-some '(lambda (l) (if (= (strcase l) (strcase s)) l)) (layoutlist))) u)
+    ((list (cons "error" (strcat "space: no layout named " s "."))))
   )
 )
+
+;;  The bounding box of the entity e: (xmin ymin xmax ymax), nil when it has none:
+(defun Remote>>Dyl:AssistantBox (e / mn mx r)
+  (setq r (vl-catch-all-apply 'vla-GetBoundingBox (list (vlax-ename->vla-object e) 'mn 'mx)))
+  (if (not (vl-catch-all-error-p r))
+    (progn
+      (setq mn (vlax-safearray->list mn)
+            mx (vlax-safearray->list mx)
+      )
+      (list (car mn) (cadr mn) (car mx) (cadr mx))
+    )
+  )
+)
+
+;;  The area of the region e (a hatch, or a closed curve), nil when it is not one or its
+;;  area cannot be read; 'open for a curve that is not closed:
+(defun Remote>>Dyl:AssistantArea (e typ / a c)
+  (cond
+    ((= typ "HATCH")
+     (if (not (vl-catch-all-error-p (setq a (vl-catch-all-apply 'vla-get-Area (list (vlax-ename->vla-object e)))))) a)
+    )
+    ((vl-catch-all-error-p (setq c (vl-catch-all-apply 'vlax-curve-isClosed (list e)))) 'open)
+    ((not (or c (equal (vlax-curve-getStartPoint e) (vlax-curve-getEndPoint e) 1e-9))) 'open)
+    ((not (vl-catch-all-error-p (setq a (vl-catch-all-apply 'vlax-curve-getArea (list e))))) a)
+  )
+)
+
+;;  The regions of a detail (get_materials): the hatches and closed curves of the handles of
+;;  in, else of the selection (AggioLabs:Selection, kept by the plugin), else of the space;
+;;  those with a material or a role unless untagged; a page of 200, their area in drawing
+;;  units and m2, the area of each material, and the data of their materials (in SI):
+(defun Remote>>Dyl:AssistantGetMaterials (in / hs sel sp from lay ents ss i w untagged offset m
+                                               lst bymat total without e ed typ area tags mat role box r x ids res)
+  (setq hs     (Remote>>Dyl:AssistantHandles in)
+        sp     (Remote>>Dyl:AssistantIn "space" in)
+        sel    (if (and (not hs) (not (= 'STR (type sp))) AggioLabs:Selection) (AggioLabs:Selection))
+        w      (Remote>>Dyl:AssistantIn "window" in)
+        offset (fix (cond ((numberp (Remote>>Dyl:AssistantIn "offset" in)) (Remote>>Dyl:AssistantIn "offset" in)) (0)))
+        m      (Remote>>Dyl:MaterialUnitMetres)
+  )
+  (cond
+    (hs (setq from "handles" ents (vl-remove nil (mapcar 'handent hs))))
+    (sel (setq from "selection" ents (vl-remove nil (mapcar 'handent sel))))
+    (T
+     (setq from "space" lay (Remote>>Dyl:AssistantLayout sp))
+     (if (= 'STR (type lay))
+       (if (setq ss (ssget "_X" (list (cons 0 *mt:tagtypes*) (cons 410 lay))))
+         (repeat (setq i (sslength ss)) (setq ents (cons (ssname ss (setq i (1- i))) ents)))
+       )
+     )
+    )
+  )
+  (setq untagged (if (assoc "untagged" in) (Remote>>Dyl:AssistantIn "untagged" in) (/= from "space"))
+        total    0
+        without  0
+  )
+  (cond
+    ((and lay (not (= 'STR (type lay)))) lay)
+    ((and w (or (/= 4 (length w)) (vl-some '(lambda (v) (not (numberp v))) w)))
+     (list (cons "error" "window: [xmin, ymin, xmax, ymax]"))
+    )
+    (T
+     (foreach e ents
+       (if (and (setq ed (entget e))
+                (wcmatch (setq typ (cdr (assoc 0 ed))) *mt:tagtypes*)
+                (/= 'open (setq area (Remote>>Dyl:AssistantArea e typ)))
+                (progn
+                  (setq tags (Remote>>Dyl:MaterialTags e)
+                        mat  (Remote>>Dyl:MaterialTag e "Material")
+                        role (Remote>>Dyl:MaterialTag e "Role")
+                  )
+                  T
+                )
+                (or untagged mat role)
+                (or (not w)
+                    (and (setq box (Remote>>Dyl:AssistantBox e))
+                         (not (or (< (nth 2 box) (min (nth 0 w) (nth 2 w))) (> (nth 0 box) (max (nth 0 w) (nth 2 w)))
+                                  (< (nth 3 box) (min (nth 1 w) (nth 3 w))) (> (nth 1 box) (max (nth 1 w) (nth 3 w)))
+                              )
+                         )
+                    )
+                )
+           )
+         (progn
+           (setq total (1+ total))
+           (if (not (or mat role)) (setq without (1+ without)))
+           (if (and mat area)
+             (if (setq x (assoc mat bymat))
+               (setq bymat (subst (cons mat (+ (cdr x) area)) x bymat))
+               (setq bymat (cons (cons mat area) bymat))
+             )
+           )
+           (if (and (> total offset) (< (length lst) 200))
+             (setq r   (list (cons "handle" (cdr (assoc 5 ed)))
+                             (cons "type" typ)
+                             (cons "layer" (cdr (assoc 8 ed)))
+                             (cons "material" mat)
+                             (cons "area" area)
+                             (cons "area_m2" (if area (* area m m)))
+                             (cons "box" (cond (box) ((Remote>>Dyl:AssistantBox e))))
+                       )
+                   r   (append r
+                               (mapcar '(lambda (tg) (cons (strcase (car tg) T) (cdr tg)))
+                                       (vl-remove-if '(lambda (tg) (member (strcase (car tg)) '("MATERIAL" "FORMAT"))) tags)
+                               )
+                       )
+                   lst (cons r lst)
+             )
+           )
+           (setq box nil)
+         )
+       )
+     )
+     (setq lst (reverse lst)
+           ids (mapcar 'car bymat)
+           res (list (cons "from" from)
+                     (cons "count" total)
+                     (cons "offset" offset)
+                     (cons "next_offset" (if (< (+ offset (length lst)) total) (+ offset (length lst))))
+                     (cons "metres_per_drawing_unit" m)
+                     (cons "without_material" without)
+                     (cons "area_by_material" (reverse bymat))
+                     (cons "regions" lst)
+                     (cons "note"
+                           (cond
+                             ((and (= 0 total) (= from "space")) "No hatch or closed curve of this space carries a material: give untagged true to list them all.")
+                             ((= 0 total) "None of these objects is a hatch or a closed curve.")
+                             ((> without 0) (strcat (itoa without) " of them carry no material: a simulation refuses them (Pst-MaterialAssign gives one, or dynalisp_action assign_material)."))
+                           )
+                     )
+               )
+     )
+     (if ids
+       (progn
+         (setq x (vl-catch-all-apply 'Remote>>Dyl:AssistantMaterials (list ids)))
+         (append res
+                 (if (vl-catch-all-error-p x)
+                   (list (cons "materials" nil) (cons "materials_note" (strcat "The data of the materials could not be read: " (vl-catch-all-error-message x))))
+                   (list (cons "materials" (cdr (assoc "materials" x))) (cons "material_units" (cdr (assoc "units" x))))
+                 )
+         )
+       )
+       res
+     )
+    )
+  )
+)
+
+;;-------------------------=={ List presets }==--------------------------;;
+
+;;  The kinds of list_presets: (kind call key), call the function and its argument:
+(setq *dyl:astkinds*
+       '(("quick_draw" (Remote>>Dyl:AssistantPresets '("QuickDraw")) "presets")
+         ("quick_shape" (Remote>>Dyl:AssistantPresets '("QuickShape")) "presets")
+         ("materials" (Remote>>Dyl:AssistantPresets '("Material")) "materials")
+         ("hatch_presets" (Remote>>Dyl:AssistantPresets '("HatchPreset")) "hatch_presets")
+         ("layer_keys" (Remote>>Dyl:AssistantPresets '("LayerKey")) "layer_keys")
+         ("assemblies" (Remote>>Dyl:AssistantAssemblies nil) "assemblies")
+        )
+)
+
+;;  The words of the text s (divided by spaces), in lower case:
+(defun Remote>>Dyl:AssistantWords (s)
+  (Remote>>Dyl:AssistantSplit (strcase s T))
+)
+
+;;  The words of the text s, divided by spaces:
+(defun Remote>>Dyl:AssistantSplit (s / i res)
+  (setq s (vl-string-trim " " s))
+  (while (/= "" s)
+    (if (setq i (vl-string-search " " s))
+      (setq res (cons (substr s 1 i) res) s (vl-string-left-trim " " (substr s (1+ i))))
+      (setq res (cons s res) s "")
+    )
+  )
+  (reverse res)
+)
+
+;;  The presets of a kind (list_presets), filtered by the words of search and by group, a
+;;  page of 200, with the groups of them all:
+(defun Remote>>Dyl:AssistantListPresets (in / kind k v all words grp hits offset page groups)
+  (setq kind (strcase (vl-princ-to-string (Remote>>Dyl:AssistantIn "kind" in)) T))
+  (cond
+    ((not (setq k (assoc kind *dyl:astkinds*)))
+     (list (cons "error" "kind: quick_draw, quick_shape, materials, hatch_presets, layer_keys or assemblies."))
+    )
+    ((assoc "error" (setq v (eval (cadr k)))) v)
+    (T
+     (setq all    (cdr (assoc (caddr k) v))
+           words  (if (= 'STR (type (Remote>>Dyl:AssistantIn "search" in))) (Remote>>Dyl:AssistantWords (Remote>>Dyl:AssistantIn "search" in)))
+           grp    (Remote>>Dyl:AssistantIn "group" in)
+           offset (fix (cond ((numberp (Remote>>Dyl:AssistantIn "offset" in)) (Remote>>Dyl:AssistantIn "offset" in)) (0)))
+     )
+     (foreach x all
+       (if (and (= 'STR (type (cdr (assoc "group" x)))) (/= "" (cdr (assoc "group" x))) (not (member (cdr (assoc "group" x)) groups)))
+         (setq groups (cons (cdr (assoc "group" x)) groups))
+       )
+       (if (and (or (not (= 'STR (type grp))) (= "" grp) (= (strcase grp) (strcase (vl-princ-to-string (cdr (assoc "group" x))))))
+                (or (not words)
+                    ((lambda (txt) (vl-every '(lambda (wd) (vl-string-search wd txt)) words))
+                      (strcase (apply 'strcat (mapcar '(lambda (p) (if (= 'STR (type (cdr p))) (strcat (cdr p) " ") "")) x)) T)
+                    )
+                )
+           )
+         (setq hits (cons x hits))
+       )
+     )
+     (setq hits (reverse hits)
+           page (if (< offset (length hits)) (Remote>>Dyl:AssistantTake (Remote>>Dyl:AssistantDrop hits offset) 200))
+     )
+     (append (list (cons "kind" kind)
+                   (cons "count" (length hits))
+                   (cons "offset" offset)
+                   (cons "next_offset" (if (< (+ offset (length page)) (length hits)) (+ offset (length page))))
+                   (cons "groups" (reverse groups))
+                   (cons (caddr k) page)
+             )
+             (if (assoc "units" v) (list (assoc "units" v)))
+     )
+    )
+  )
+)
+
+;;  The list lst without its first n items, and its first n items:
+(defun Remote>>Dyl:AssistantDrop (lst n)
+  (repeat n (setq lst (cdr lst)))
+  lst
+)
+(defun Remote>>Dyl:AssistantTake (lst n / res)
+  (while (and lst (> n 0)) (setq res (cons (car lst) res) lst (cdr lst) n (1- n)))
+  (reverse res)
+)
+
+;;--------------------------=={ Announce }==-----------------------------;;
+
+;;  Tell the Assistant (its plugin loaded: AggioLabs:Extension defined) that DynALisp adds its
+;;  tools, with them and its instructions; quietly nothing without it. Dyl-Assistant does it
+;;  again before it shows the palette (the plugin may load after this drawing):
+(defun Remote>>Dyl:AssistantAnnounce ()
+  (if AggioLabs:Extension
+    (vl-catch-all-apply
+      'AggioLabs:Extension
+      (list "dynalisp" "Remote>>Dyl:AssistantCall" (Remote>>Dyl:AssistantTools nil) (Remote>>Dyl:AssistantPrompt nil))
+    )
+  )
+)
+(Remote>>Dyl:AssistantAnnounce)
 
 (princ)

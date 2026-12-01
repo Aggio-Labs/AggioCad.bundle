@@ -110,7 +110,14 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                     // The browsers of AcWebView, often: a page shows its own colours until the
                     // script has run in it.
                     _timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Fast) };
-                    _timer.Tick += (s, e) => { try { Work.Time("colours: script of the web pages (timer)", () => Native(Script)); } catch (System.Exception ex) { _nFail = ex.Message; } };
+                    _timer.Tick += (s, e) =>
+                    {
+                        try { Work.Time("colours: script of the web pages (timer)", () => Native(Script)); } catch (System.Exception ex) { _nFail = ex.Message; }
+                        // Often only while the colours settle or just after a browser was made;
+                        // every 2 s after that (it ran 13 times a second in 3 browsers, forever):
+                        int every = Skin.Settling || Environment.TickCount - _fastUntil < 0 ? Fast : Slow;
+                        if (s is System.Windows.Threading.DispatcherTimer tm && (int)tm.Interval.TotalMilliseconds != every) tm.Interval = TimeSpan.FromMilliseconds(every);
+                    };
                     _timer.Start();
                     Native(Script);
                 }
@@ -232,7 +239,8 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
         // How often the script is run in the browsers of AcWebView (it does nothing a second time
         // in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
-        const int Fast = 150, LookEvery = 1000;
+        const int Fast = 150, Slow = 2000, LookEvery = 1000;
+        static int _fastUntil = Environment.TickCount;
         static int _nextFind = Environment.TickCount, _nextLook = Environment.TickCount;
         static string _chrome = "";
 
@@ -293,7 +301,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             {
                 _nextLook = Environment.TickCount + LookEvery;
                 string chrome = string.Join(",", Children(AcApp.MainWindow.Handle).Where(h => Class(h) == "Chrome_WidgetWin_0").Select(h => h.ToInt64()));
-                if (chrome != _chrome) { _chrome = chrome; relist = true; }
+                if (chrome != _chrome) { _chrome = chrome; relist = true; _fastUntil = Environment.TickCount + 5000; }
             }
             if (relist)
             {

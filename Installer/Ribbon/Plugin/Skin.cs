@@ -359,7 +359,11 @@ namespace DynALisp.Ribbon
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
-        public static void Settle() => _fastUntil = Environment.TickCount + Fast;
+        public static void Settle()
+        {
+            _fastUntil = Environment.TickCount + Fast;
+            if (_timer != null && !_timer.IsEnabled && !Work.IsOff("timers")) _timer.Start();
+        }
 
         // The timer stopped or started again (Dyl:RibbonWork "Off" "timers"):
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
@@ -380,7 +384,14 @@ namespace DynALisp.Ribbon
             {
                 _timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal)
                 { Interval = TimeSpan.FromMilliseconds(100) };
-                _timer.Tick += (s, e) => { if (Settling) { Work.Count("colours: timer of the first 20 s"); Tick("timer"); } };
+                // Stopped once settled (it ticked 10 times a second for nothing after that), started
+                // again by Settle:
+                _timer.Tick += (s, e) =>
+                {
+                    if (!Settling) { _timer.Stop(); return; }
+                    Work.Count("colours: timer of the first 20 s");
+                    Tick("timer");
+                };
                 _timer.Start();
             }
             catch (System.Exception ex) { Mark("timer: " + ex.Message); }

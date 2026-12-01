@@ -98,6 +98,34 @@
         />
     </Components>
 
+    <!-- Converted units of Dyl-Settings (Installer\Properties): the area and the length of
+         the objects selected in the unit of one's choice, rows of the Properties palette. -->
+    <Components Description="Properties">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R25.0"
+            SeriesMax="R25.1"
+        />
+        <ComponentEntry
+            AppName="DynALisp properties"
+            ModuleName="./Contents/Resources/DynALisp.Properties.dll"
+            LoadOnAutoCADStartup="True"
+        />
+    </Components>
+    <Components Description="Properties (.NET 10)">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R26.0"
+        />
+        <ComponentEntry
+            AppName="DynALisp properties (.NET 10)"
+            ModuleName="./Contents/Resources/Net10/DynALisp.Properties.dll"
+            LoadOnAutoCADStartup="True"
+        />
+    </Components>
+
     <!-- The windows of DynALisp (Installer\Windows): WPF windows described by the .xaml files
          of the Res folders, shown from Lisp by (Dyl:Window file values). -->
     <Components Description="Windows">
@@ -126,8 +154,9 @@
         />
     </Components>
 
-    <!-- The Assistant (Installer\Assistant): the palette of Dyl-Assistant and the requests of
-         (Dyl:ClaudeRun ...), through Claude Code. -->
+    <!-- The Assistant (Installer\Assistant): its palette (AGLBASSISTANT, or Dyl-Assistant)
+         and the requests of (AggioLabs:Run ...), through Claude Code; its Lisp side
+         (AggioLabs.Assistant.lsp, run_lisp) in each drawing. -->
     <Components Description="Assistant">
         <RuntimeRequirements
             OS="Win64"
@@ -151,6 +180,20 @@
             AppName="DynALisp assistant (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Assistant.dll"
             LoadOnAutoCADStartup="True"
+        />
+    </Components>
+
+    <Components Description="Assistant (Lisp)">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R25.0"
+        />
+        <ComponentEntry
+            AppName="DynALisp assistant (Lisp)"
+            ModuleName="./Contents/Resources/AggioLabs.Assistant.lsp"
+            LoadOnAutoCADStartup="True"
+            PerDocument="True"
         />
     </Components>
 

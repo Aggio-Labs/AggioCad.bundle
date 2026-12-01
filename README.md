@@ -109,6 +109,7 @@ Each module has the same folders:
 | `Windows` | `DynALisp.Windows.dll`: shows the WPF windows of the `Res` folders (`Dyl:WinShow`); `Shots`: their pictures for the docs |
 | `Ribbon` | `DynALisp.cuix` and its icons (`BuildRibbon.py`), and `DynALisp.Ribbon.dll` (translations, drop-downs) |
 | `Startup` | `DynALisp.Startup.dll`: the clean startup of the command line |
+| `Properties` | `DynALisp.Properties.dll`: the converted area and length of the Properties palette |
 | `Assistant` | `DynALisp.Assistant.dll`: the Assistant palette and its tools, through Claude Code |
 | `Simulation` | `DynALisp.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
 | `Assemblies` | The assemblies of Quick Draw, from `Walls.txt` and `Floors.txt` |

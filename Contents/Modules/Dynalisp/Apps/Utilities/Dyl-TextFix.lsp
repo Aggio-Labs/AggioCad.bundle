@@ -31,7 +31,7 @@
 ;;;                 menu) or asks for a selection if nothing is selected.
 ;;;
 ;;; Requirements :
-;;;   - DynALisp.Assistant.dll: (Dyl:ClaudeRun ...).
+;;;   - The plugin of the Assistant (DynALisp.Assistant.dll): (AggioLabs:Run ...).
 ;;;   - Claude Code installed and signed in with the user's own Claude
 ;;;     account (Dyl-Assistant installs it and signs it in): no API key.
 ;;;
@@ -246,8 +246,8 @@
 
 ;;; --------------------------------------------------------------------------
 ;;; ctf:correct-texts
-;;;   Sends TEXTS (strings) to Claude in one request (Dyl:ClaudeRun of
-;;;   DynALisp.Assistant.dll, which runs Claude Code signed in with the
+;;;   Sends TEXTS (strings) to Claude in one request (AggioLabs:Run of the
+;;;   plugin of the Assistant, which runs Claude Code signed in with the
 ;;;   user's account). Returns (T corrected ...), one per text in the same
 ;;;   order, or (nil error-message).
 ;;; --------------------------------------------------------------------------
@@ -263,7 +263,7 @@
                       )
                       "]}"
               )
-        res   (vl-catch-all-apply 'Dyl:ClaudeRun (list input *ctf:system-prompt* *ctf:model* *ctf:schema* *ctf:timeout*))
+        res   (vl-catch-all-apply 'AggioLabs:Run (list input *ctf:system-prompt* *ctf:model* *ctf:schema* *ctf:timeout*))
   )
   (cond
     ((vl-catch-all-error-p res) (list nil (vl-catch-all-error-message res)))
@@ -447,8 +447,8 @@
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
 
   (cond
-    ((not Dyl:ClaudeRun)
-     (princ "\n--> Text Fix needs DynALisp.Assistant.dll (not blocked by SECURELOAD).")
+    ((not AggioLabs:Run)
+     (princ "\n--> Text Fix needs the plugin of the Assistant, DynALisp.Assistant.dll (not blocked by SECURELOAD).")
     )
 
     ((not (setq ss (ctf:get-selection)))

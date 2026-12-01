@@ -1,0 +1,56 @@
+<!--
+  Dyl-Settings-ConvertedUnits.xaml - the Converted units window of Dyl-Settings
+  Copyright (C) 2026  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Opened over the Settings window by the open button of Converted units (dyl:Win.Open of
+  Dyl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
+  The units of the converted length and area rows of the Properties palette
+  (DynALisp.Properties.dll, Installer\Properties) and their precision, first item of the
+  precision: the one of the drawing (*dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec*,
+  Dyl:SetConvVals, Dyl:SetWinGet).
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        Title="DynALisp - Converted units" dyl:Win.Docs="Plugins\ConvertedUnits.htm">
+  <StackPanel Margin="16,16,16,14" Width="380">
+    <GroupBox Header="Converted units" Margin="0">
+      <StackPanel>
+        <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Shown in the Properties palette."/>
+        <DockPanel Margin="0,0,0,6">
+          <ComboBox x:Name="cvl" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Length"/>
+        </DockPanel>
+        <DockPanel Margin="0,0,0,6">
+          <ComboBox x:Name="cva" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Area"/>
+        </DockPanel>
+        <DockPanel>
+          <ComboBox x:Name="cvp" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Precision"/>
+        </DockPanel>
+      </StackPanel>
+    </GroupBox>
+    <DockPanel Margin="0,14,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+      <Button Content="OK" IsDefault="True"/>
+      <Button Content="_Cancel" IsCancel="True"/>
+      <Button x:Name="docs" Content="Open Docs"/>
+      </StackPanel>
+      <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,0,0,0" VerticalAlignment="Center" Text="Saved when Settings is saved."/>
+    </DockPanel>
+  </StackPanel>
+</Window>

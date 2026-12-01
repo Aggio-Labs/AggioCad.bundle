@@ -88,6 +88,8 @@ Dynalisp/Output/Dyl-Revisions.fr.htm
 Dynalisp/Output/Dyl-Revisions.htm
 Dynalisp/Plugins/CleanStartup.fr.htm
 Dynalisp/Plugins/CleanStartup.htm
+Dynalisp/Plugins/ConvertedUnits.fr.htm
+Dynalisp/Plugins/ConvertedUnits.htm
 Dynalisp/Plugins/Core.fr.htm
 Dynalisp/Plugins/Core.htm
 Dynalisp/Plugins/Ribbon.fr.htm

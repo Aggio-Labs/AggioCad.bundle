@@ -22,8 +22,9 @@
 //           AutoCAD 2016), between _.UNDO _Begin and _.UNDO _End: one U undoes it. Refused
 //           while a command runs (CMDACTIVE: a command waiting for a point, a window of
 //           DynALisp open), or when the active drawing is not the one the user approved.
-//   LispRead  a reading through the Lisp side of DynALisp (Lisp.cs), in the command context
-//           too (Application.Invoke), without an undo group: refused while a command runs.
+//   LispRead  a reading through Lisp (Lisp.cs: a tool of an extension), in the command
+//           context too (Application.Invoke), without an undo group: refused while a command
+//           runs.
 
 using System;
 using System.Threading;
@@ -36,11 +37,6 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace DynALisp.Assistant
 {
-    sealed class ToolError : Exception
-    {
-        public ToolError(string msg) : base(msg) { }
-    }
-
     static class Host
     {
         public static Dispatcher Main;
@@ -83,19 +79,6 @@ namespace DynALisp.Assistant
             }
         });
 
-        // A Dynalisp* setting on (getenv / setenv: the FixedProfile\General key of the profile),
-        // read each time: Dyl-Settings may change it while the palette is open.
-        public static bool Setting(string name)
-        {
-            try
-            {
-                var root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
-                    return key != null && (key.GetValue(name) as string) == "1";
-            }
-            catch { return false; }
-        }
-
         public static bool CommandActive()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")) != 0; }
@@ -120,14 +103,14 @@ namespace DynALisp.Assistant
         public static string WriteAsync(Document doc, Func<Document, Editor, Task<string>> f) =>
             InCommand(doc, true, f);
 
-        // A reading through the Lisp side of DynALisp (Lisp.cs): in the command context of the
-        // active drawing, with no undo group; refused while a command runs.
-        public static object LispRead(string op, params object[] args)
+        // A reading through Lisp (Lisp.cs: an extension), in the command context of the active
+        // drawing, with no undo group; refused while a command runs.
+        public static object LispRead(Func<object> f)
         {
             object r = null;
             InCommand(null, false, (d, ed) =>
             {
-                r = Lisp.Call(op, args);
+                r = f();
                 return Task.FromResult("");
             }, ReadTimeout);
             return r;

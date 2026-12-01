@@ -69,6 +69,7 @@ namespace DynALisp.Ribbon
                     return Work.Switch(part, string.Equals(which, "Off", StringComparison.OrdinalIgnoreCase));
                 }
                 if (string.Equals(which, "Parts", StringComparison.OrdinalIgnoreCase)) return Work.PartsOff();
+                if (string.Equals(which, "Guard", StringComparison.OrdinalIgnoreCase)) return Guard.Status();
                 var lines = Work.End();
                 if (lines == null) return null;
                 var rb = new ResultBuffer();
@@ -97,7 +98,7 @@ namespace DynALisp.Ribbon
         // ---- the parts turned off for a test ----
 
         public static readonly string[] Colours = { "themes", "native", "cpp", "hosted", "web" };
-        public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands" };
+        public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands", "guard" };
         static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
         const string Setting = "DynalispRibbonOff";
 
@@ -141,6 +142,7 @@ namespace DynALisp.Ribbon
                 if (off) Off.Add(p); else Off.Remove(p);
                 if (p == "idle") Host.Listen(!off);
                 if (p == "timers") { Skin.Timer(!off); WebPages.Timer(!off); }
+                if (p == "guard") { if (off) Guard.Stop(); else Guard.Start(); }
             }
             WriteOff();
             // The colours put on or given back at the next idle:

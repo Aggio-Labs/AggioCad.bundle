@@ -8,10 +8,24 @@ n'y est pas encore est montrée en anglais. En UTF-8.
 
 ## Next
 
+### Fini le ruban gelé dans un deuxième dessin
+Le ruban, les palettes et les onglets de fichiers pouvaient cesser de répondre pendant des minutes dans un deuxième dessin, après avoir modifié un texte ou une cote. Ils fonctionnent maintenant normalement.
+Pour un problème qui va et vient, tapez DIAG-RECORD : une pastille rouge REC montre que l'enregistrement se fait en arrière-plan. Cliquez Bug now quand il arrive, puis Stop, et envoyez le rapport.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Troubleshooting/Dyl-Diagnostics.htm)
+
+### L'aire et la longueur dans l'unité de votre choix
+Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés montre deux lignes de plus dans Géométrie, l'aire et la longueur dans les unités choisies (mètres carrés, hectares, pieds carrés, acres, mètres, pieds...), quelles que soient les unités du dessin. Cliquez sur une valeur pour copier le nombre.
+![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/ConvertedUnits.htm)
+
 ### DynALisp Dark, et cinq autres apparences
 L'apparence de Dyl-Settings > Display > Interface s'appelle maintenant DynALisp Dark, par défaut : un gris foncé neutre. L'ancien gris-bleu devient Midnight, un peu plus foncé. Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) s'y ajoutent. Une apparence déjà choisie garde ses couleurs sous son nouveau nom.
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)
 [Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Settings.htm#display)
+
+### Allow Lisp passe dans la palette de l'Assistant
+Allow Lisp est maintenant dans le menu ... de la palette de l'Assistant, et non plus dans Dyl-Settings : l'Assistant devient un plug-in à part. Il reste activé si vous l'aviez activé. La palette s'ouvre aussi avec AGLBASSISTANT.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
 
 ### Une documentation plus courte
 Chaque page de la documentation dit maintenant seulement ce que vous faites et ce que vous voyez, en quelques lignes. Les images montrent les fenêtres à leur taille réelle, en DynALisp Dark.

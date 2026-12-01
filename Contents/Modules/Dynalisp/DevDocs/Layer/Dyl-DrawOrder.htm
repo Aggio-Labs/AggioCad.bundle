@@ -57,6 +57,7 @@ Hatch objects;-4;;HATCH;Hatches on any layer;20</pre></div>
 <li><span class="fixw">Remote&gt;&gt;Dyl:DrawOrderApply</span> stacks one space, or model space, every layout and every block of <span class="fixw">Remote&gt;&gt;Dyl:DrawOrderBlocks</span> (not the xrefs, nor the anonymous blocks AutoCAD remakes itself, but the <span class="fixw">*U</span> of dynamic blocks).</li>
 <li><span class="fixw">Remote&gt;&gt;Dyl:DrawOrderRebuild</span> deletes the tables first, then stacks again from the creation order.</li>
 <li><span class="fixw">Remote&gt;&gt;Dyl:DrawOrderPlace</span>, used by auto draw order, moves only the new objects: right below the lowest object of the levels that must stay above them (<span class="fixw">DrawOrderAbove</span>, <span class="fixw">DrawOrderLowest</span>), or the levels around them when the table cannot be read (<span class="fixw">DrawOrderBounds</span>). <span class="fixw">DrawOrderPlaceSafe</span> catches its errors.</li>
+<li>The objects of a space are found with <span class="fixw">Remote&gt;&gt;Dyl:DrawOrderSsX</span>, an <span class="fixw">(ssget "_X")</span> that gives the selection of the user back as it was (<span class="fixw">ssgetfirst</span> / <span class="fixw">sssetfirst</span>): run by the reactors when a command ended, <span class="fixw">ssget</span> left the objects it found selected, too many to show grips (<span class="fixw">GRIPOBJLIMIT</span>), and a layer picked in the Layer drop-down of the ribbon went to most of the drawing.</li>
 </ul>
 </div>
 
