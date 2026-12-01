@@ -65,6 +65,9 @@ namespace DynALisp.Ribbon
             catch (System.Exception ex) { Host.Log("file tabs: " + ex.Message); }
             // The parts left off for a test by a former session (Work.cs):
             try { Work.Started(); } catch { }
+            // The queue of the WPF dispatcher started again when a message loop of AutoCAD took
+            // its message (Guard.cs):
+            try { Guard.Start(); } catch { }
         }
 
         public void Terminate() { }

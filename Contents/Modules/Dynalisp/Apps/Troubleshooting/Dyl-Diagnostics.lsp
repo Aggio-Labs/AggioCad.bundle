@@ -1547,6 +1547,8 @@
       (if (and Dyl:RibbonWork (/= (setq prt (Dyl:RibbonWork "Parts")) "none off"))
         (dg:note (strcat "Parts of DynALisp.Ribbon.dll turned off for a test: " prt " (DynalispRibbonOff; (Dyl:RibbonWork \"On\" \"all\") turns them on)"))
       )
+      ;; The guard of the WPF queue (Guard.cs): the stops of the ribbon and the palettes it saw:
+      (if Dyl:RibbonWork (dg:kv "WPF queue" (Dyl:RibbonWork "Guard")))
       ;; A recording running (Pst-DiagnosticsRecord):
       (if (and Dyl:RibbonRecord (Dyl:RibbonRecord))
         (dg:note "A recording is running (Pst-DiagnosticsRecord, the red REC badge): DIAG-RECORD again ends it")

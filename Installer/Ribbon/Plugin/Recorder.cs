@@ -27,7 +27,8 @@
 //     gives none while nothing happens, so it is no sign of a bug alone);
 //   - each time the user clicks Bug now: a mark, with what the last 15 s were made of.
 // While it records, a red badge stays over AutoCAD (top right, it can be dragged): REC, the
-// time it has recorded, Bug now and Stop. Stop (or DIAG-RECORD again) ends it, writes the
+// time it has recorded, Bug now, Colours (a menu that turns each part of the colours off or on
+// at once, to find the one that makes the bug, each change written in the file) and Stop. Stop (or DIAG-RECORD again) ends it, writes the
 // summary of the whole recording and opens the file. AutoCAD closed ends it too. The file
 // names the drawings by their file name only, never their folder (it may be sent in a public
 // GitHub issue, as the reports of Dyl-Diagnostics).
@@ -326,6 +327,9 @@ namespace DynALisp.Ribbon
 
         static void Drain()
         {
+            while (Guard.Stops.TryDequeue(out var g))
+                Line("the WPF queue of AutoCAD stopped for " + g.Ms + " ms (ribbon, palettes, tabs): "
+                     + (g.Helped ? "started again by the guard (its message posted " + g.Posts + " x)" : g.Posts > 0 ? "the guard posted its message " + g.Posts + " x, it went on later" : "it went on by itself"));
             while (Stalls.TryDequeue(out var st))
             {
                 _stallsMinute++; _stallsWhole++;
@@ -362,7 +366,7 @@ namespace DynALisp.Ribbon
                             .Select(g => (g.Key, Ms(g.Sum(x => x.Ticks)), g.Count())).OrderByDescending(x => x.Item2).ToList();
             Line("");
             Line("*** BUG NOW #" + _marks + " (marked by you) in " + NameOf(AcApp.DocumentManager.MdiActiveDocument) + ", " + Docs() + " drawing(s) open"
-                 + (_command != null ? ", command " + _command : "") + " ***");
+                 + (_command != null ? ", command " + _command : "") + ", parts of the plugin " + Work.PartsOff() + " ***");
             Line("    the last 15 s: " + _idlesMinute + " Idle this minute, the longest without " + Ms(_noIdleMinute) + " ms, cursor changed "
                  + _cursorMinute + " x this minute; steps of the plugin:");
             foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString().PadLeft(6) + " x  " + name);
@@ -370,6 +374,18 @@ namespace DynALisp.Ribbon
             Line("");
             Flush();
             Badge.Marked();
+        }
+
+        // A part of the colours turned off or on from the badge, while the bug shows or not:
+        public static void Switch(string part, bool off, string label)
+        {
+            if (!On) return;
+            string now = Work.Switch(part, off);
+            Line("");
+            Line(">>> you turned " + (off ? "OFF" : "ON") + ": " + part + " (" + label + "); parts of the plugin now " + now
+                 + (_command != null ? ", during " + _command : ""));
+            Line("");
+            Flush();
         }
 
         public static string Stop(bool open)
@@ -445,6 +461,7 @@ namespace DynALisp.Ribbon
     <TextBlock Name='time' Text='0:00:00' VerticalAlignment='Center' Margin='0,0,4,0'/>
     <TextBlock Name='note' VerticalAlignment='Center' Margin='4,0,0,0'/>
     <Button Name='mark'/>
+    <Button Name='parts'/>
     <Button Name='stop'/>
   </StackPanel>
 </Border>";
@@ -463,6 +480,11 @@ namespace DynALisp.Ribbon
                     _note = (TextBlock)root.FindName("note");
                     var mark = (Button)root.FindName("mark");
                     var stop = (Button)root.FindName("stop");
+                    var parts = (Button)root.FindName("parts");
+                    parts.Content = S("Colours ▾", "Couleurs ▾");
+                    parts.ToolTip = S("Turn a part of the colours off while the bug shows: if it stops, that part is the cause.",
+                                      "Désactivez une partie des couleurs pendant que le bogue se produit : s'il cesse, c'est cette partie.");
+                    parts.Click += (s, e) => { try { var m = Menu(); m.PlacementTarget = parts; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true; } catch { } };
                     mark.Content = S("Bug now", "Bogue maintenant");
                     stop.Content = S("Stop", "Arrêter");
                     mark.Click += (s, e) => { try { Recorder.Mark(); } catch { } };
@@ -502,6 +524,33 @@ namespace DynALisp.Ribbon
                     _w = w;
                 }
                 catch (System.Exception ex) { Host.Log("recording badge: " + ex.Message); }
+            }
+
+            // The parts of the colours, each turned off or on at once (Work.Switch, kept in
+            // DynalispRibbonOff for the next sessions too), each change written in the file:
+            static readonly (string Part, string En, string Fr)[] Colours =
+            {
+                ("cpp", "Lists, buttons and title bar", "Listes, boutons et barre de titre"),
+                ("hosted", "File and layout tabs", "Onglets de fichiers et de présentations"),
+                ("native", "Properties and native palettes", "Propriétés et palettes natives"),
+                ("themes", "Ribbon and palettes", "Ruban et palettes"),
+                ("web", "Start page", "Page Start"),
+            };
+
+            static ContextMenu Menu()
+            {
+                var m = new ContextMenu();
+                foreach (var (part, en, fr) in Colours)
+                {
+                    var it = new MenuItem { Header = S(en, fr), IsCheckable = true, IsChecked = !Work.IsOff(part), StaysOpenOnClick = false };
+                    it.Click += (s, e) => Recorder.Switch(part, !it.IsChecked, S(en, fr));
+                    m.Items.Add(it);
+                }
+                m.Items.Add(new Separator());
+                var all = new MenuItem { Header = S("Turn them all back on", "Tout réactiver"), IsEnabled = Work.Colours.Any(Work.IsOff) };
+                all.Click += (s, e) => Recorder.Switch("colours", false, S("all the colours", "toutes les couleurs"));
+                m.Items.Add(all);
+                return m;
             }
 
             static bool Inside<TParent>(DependencyObject o) where TParent : DependencyObject
