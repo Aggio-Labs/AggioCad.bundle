@@ -24,6 +24,13 @@
 //   Materials.RowDefs    Remote>>Dyl:MaterialRowDefs     the default materials
 //   Materials.OldP       Remote>>Dyl:MaterialOld-p       a materials file of DynALisp 1.1
 //   Materials.Both       Remote>>Dyl:MaterialBoth        the hatch presets and the materials
+//   Materials.GetAs      Remote>>Dyl:MaterialGetAs       a material joined to a hatch preset
+//   Materials.Defs       Remote>>Dyl:MaterialDefs        the default materials, joined
+//   Materials.View       Remote>>Dyl:MaterialView        the view of a preset, Cut or Surface
+//   Materials.MovedOf    Remote>>Dyl:MaterialMoved       a material renamed or folded
+//   Materials.BorderPut  Remote>>Dyl:MaterialBorderPut   the border of a preset in a material
+//   Materials.BorderOf   Remote>>Dyl:MaterialBorderOf    the border of a material in a preset
+//   Materials.DlgCheck   Remote>>Dyl:MaterialDlgCheck    why a value of a preset window is not valid
 // What the Lisp has in its code and the C# does not is left to the Lisp, which then reads the
 // files itself (null): the defaults of the code (*hp:defaults*, *mt:defaults*) when a default
 // file is missing, the split of a materials file of DynALisp 1.1 (Remote>>Dyl:MaterialMigrate,
@@ -271,6 +278,157 @@ namespace DynALisp.Core.Data
             }
             b.Reads["Materials"] = new Kept { Stamp = stamp, Both = res };
             return res;
+        }
+
+        // *mt:new*: a new material (the optional settings off, associative), and the material of
+        // a preset whose material no longer exists (the border and behaviors of a new preset):
+        public static readonly string[] New =
+            new[] { "", "", "New material", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Extra).ToArray();
+
+        // (Remote>>Dyl:MaterialGetAs id v): the material id (as written) joined to its hatch preset
+        // for the view v, among the materials read, else the default ones; null when it no longer
+        // exists, or when the Lisp reads the materials:
+        public static string[] GetAs(Bundle b, int dimzin, string id, string v)
+        {
+            var both = Both(b, dimzin);
+            if (both == null) return null;
+            var m = Presets.Assoc(id, both.Value.Rows) ?? Presets.Assoc(id, RowDefs(b) ?? new List<string[]>());
+            return m == null ? null : Shows.JoinAs(m, both.Value.Hatches, v);
+        }
+
+        // (Remote>>Dyl:MaterialDefs): the default materials joined to the default hatch presets
+        // (their Cut); null when a default file is missing:
+        public static List<string[]> Defs(Bundle b, int dimzin)
+        {
+            var hps = HatchDefs(b, dimzin);
+            var rows = RowDefs(b);
+            return hps == null || rows == null ? null : rows.Select(m => Shows.Join(m, hps)).ToList();
+        }
+
+        // (Remote>>Dyl:MaterialView v grp): the view of a preset, "Cut" or "Surface" (any case,
+        // spaces around); an older preset without it, "Surface" in the group Elevation:
+        public static string View(string v, string grp)
+        {
+            v = Lisp.StrCase((v ?? "").Trim(' '));
+            if (v == "SURFACE") return "Surface";
+            if (v == "CUT") return "Cut";
+            return Lisp.StrCase(grp ?? "") == "ELEVATION" ? "Surface" : "Cut";
+        }
+
+        // *mt:moved*: the materials renamed or folded into another one (old id, new id, view):
+        public static readonly (string Old, string New, string View)[] Moved = { ("cu-ModularBrick", "mt-Brick", "Surface") };
+
+        // (Remote>>Dyl:MaterialMoved id v): the material and the view of a preset after Moved, the
+        // same when its material still exists:
+        public static (string Id, string View) MovedOf(Bundle b, int dimzin, string id, string v)
+        {
+            foreach (var x in Moved)
+                if (x.Old == id) return GetAs(b, dimzin, id, "Cut") == null ? (x.New, x.View) : (id, v);
+            return (id, v);
+        }
+
+        // *mt:bordertiles*: the controls of the border of a preset and the column of their value in
+        // a material (No border, 31, is not one of them):
+        public static readonly (string Key, int Col)[] BorderTiles =
+        {
+            ("out", 7), ("bco", 12), ("bcv", 13), ("blo", 14), ("blt", 15), ("bso", 16), ("bsc", 17), ("bwo", 18), ("bwt", 19),
+            ("bto", 20), ("btr", 21),
+        };
+
+        // (Remote>>Dyl:MaterialBorderTiles start): the same controls, their columns those of a
+        // preset whose border starts at start:
+        public static (string Key, int Col)[] BorderTilesAt(int start) => BorderTiles.Select((x, i) => (x.Key, start + i)).ToArray();
+
+        // (Remote>>Dyl:MaterialBorderPut mat r start nob): the material mat with the border of the
+        // preset r (from its column start; its No border at nob, null: always a border):
+        public static string[] BorderPut(string[] mat, string[] r, int start, int? nob)
+        {
+            var res = (string[])mat.Clone();
+            for (int i = 0; i < BorderTiles.Length; i++)
+                if (BorderTiles[i].Col < res.Length) res[BorderTiles[i].Col] = Lisp.Nth(r, start + i);
+            if (31 < res.Length) res[31] = nob is int n ? Lisp.Nth(r, n) : "0";
+            return res;
+        }
+
+        // (Remote>>Dyl:MaterialBorderOf r mat start nob): the preset r with the border of mat:
+        public static string[] BorderOf(string[] r, string[] mat, int start, int? nob)
+        {
+            var res = (string[])r.Clone();
+            for (int i = 0; i < BorderTiles.Length; i++)
+                if (start + i < res.Length) res[start + i] = Lisp.Nth(mat, BorderTiles[i].Col);
+            if (nob is int n && n < res.Length) res[n] = Lisp.Nth(mat, 31);
+            return res;
+        }
+
+        // (Remote>>Dyl:MaterialDlgCheck key val): why the value val of the control key of a
+        // preset window (the border, the hatch, the behaviors) is not valid, null when it is:
+        public static string DlgCheck(string key, string val)
+        {
+            val ??= "";
+            bool Is(Func<double, bool> ok) => Lisp.Distof(val) is double d && ok(d);
+            switch (key)
+            {
+                case "out":
+                case "hat":
+                    if (val == "") return "The layer key cannot be empty.";
+                    break;
+                case "simp":
+                    if (!Is(d => 0 < d)) return "The scale must be a number greater than 0.";
+                    break;
+                case "bcv":
+                case "hcl":
+                case "hbg":
+                case "hxb":
+                    if (PresetTab.ColorParse(val) == null)
+                        return "A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.";
+                    break;
+                case "blt":
+                case "hlt":
+                    if (val == "") return "The linetype cannot be empty.";
+                    break;
+                case "bsc":
+                case "hsc":
+                    if (!Assemblies.ScaleP(val)) return "The linetype scale must be a number greater than 0.";
+                    break;
+                case "btr":
+                case "htr":
+                    if (!(val.Length >= 1 && val.Length <= 2 && val.All(c => c >= '0' && c <= '9') && int.Parse(val) <= 90))
+                        return "The transparency must be a whole number from 0 to 90.";
+                    break;
+                case "mwd":
+                    if (val != "" && Widths(val) == null)
+                        return "Widths must be numbers greater than 0, divided by commas (empty: the last width used).";
+                    break;
+                case "mfc":
+                    if (!Assemblies.ScaleP(val)) return "The width factor must be a number greater than 0.";
+                    break;
+                case "mgp":
+                    if (val != "" && !Is(d => 0 <= d)) return "The gap tolerance must be a number, 0 or more (empty: asked when drawn).";
+                    break;
+                case "mof":
+                    if (!Is(d => true)) return "The origin Y offset must be a number (0: on the line).";
+                    break;
+                case "moa":
+                    if (!Is(d => true)) return "The origin X offset must be a number (0: at the start of the segment).";
+                    break;
+                case "msd":
+                    if (val != "" && !(Digits4(val) && int.Parse(val) is int n && 3 <= n && n <= 1024))
+                        return "The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).";
+                    break;
+                case "ang":
+                    if (!Is(d => true)) return "The angle must be a number.";
+                    break;
+                case "mex":
+                    if (val != "" && !Is(d => 0 <= d)) return "The extension must be a number, 0 or more (empty: half the width).";
+                    break;
+                case "mea":
+                    if (!Is(d => -80 <= d && d <= 80)) return "The end angle must be a number from -80 to 80 (0: square).";
+                    break;
+                case "mml":
+                    if (!Is(d => 1 <= d)) return "The miter limit must be a number, 1 or more (x the width).";
+                    break;
+            }
+            return null;
         }
 
         // (Remote>>Dyl:PresetRead key defs fix) on rows already fixed:
