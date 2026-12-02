@@ -17,6 +17,10 @@ from the website when this computer does not have it. Plain ASCII.
 
 ## Next
 
+### The Assistant, installed on its own
+The Assistant is now the Aggio Labs Assistant for AutoCAD, installed with a setup of its own. Type AICHAT (or click Assistant on the ribbon): without it, DynALisp offers to open its download page. Your last conversation and Allow Lisp come along, and it still knows the materials, assemblies and presets of DynALisp. Text Fix needs it too.
+[Open the docs](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
+
 ### No more frozen ribbon in a second drawing
 The ribbon, the palettes and the file tabs could stop answering for minutes in a second drawing, after editing a text or a dimension. They now go on as they should.
 For a bug that comes and goes, type DIAG-RECORD: a red REC badge shows it records in the background. Click Bug now when it happens, then Stop, and send the report.

@@ -571,7 +571,8 @@ begin
     end;
 end;
 
-// The Assistant (Dyl-Assistant): its working folder (%LOCALAPPDATA%\DynALisp\Assistant) and
+// The former Assistant of DynALisp (2.1, now the Aggio Labs Assistant for AutoCAD, which takes
+// its last conversation once): its working folder (%LOCALAPPDATA%\DynALisp\Assistant) and
 // the conversations Claude Code kept for it, in its own folder of projects, named after that
 // working folder (C--Users-<user>-AppData-Local-DynALisp-Assistant). Claude Code itself, its
 // sign-in and its other projects are the user's: they stay.

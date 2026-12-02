@@ -8,6 +8,10 @@ n'y est pas encore est montrée en anglais. En UTF-8.
 
 ## Next
 
+### L'Assistant, installé à part
+L'Assistant est maintenant l'Assistant Aggio Labs pour AutoCAD, installé par son propre setup. Tapez AICHAT (ou cliquez sur Assistant dans le ruban) : sans lui, DynALisp propose d'ouvrir sa page de téléchargement. Votre dernière conversation et Allow Lisp le suivent, et il connaît toujours les matériaux, assemblages et préréglages de DynALisp. Text Fix en a besoin aussi.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
+
 ### Fini le ruban gelé dans un deuxième dessin
 Le ruban, les palettes et les onglets de fichiers pouvaient cesser de répondre pendant des minutes dans un deuxième dessin, après avoir modifié un texte ou une cote. Ils fonctionnent maintenant normalement.
 Pour un problème qui va et vient, tapez DIAG-RECORD : une pastille rouge REC montre que l'enregistrement se fait en arrière-plan. Cliquez Bug now quand il arrive, puis Stop, et envoyez le rapport.
