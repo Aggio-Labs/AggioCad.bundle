@@ -20,7 +20,9 @@
 // DynALisp.Windows.dll (Dyl:ShapeWindow) without the Lisp. What every preset window does is in
 // PresetTab (with the aliases of a tool whose presets are commands); here the App part, each
 // step named after the Lisp function it gives what of, checked by the witness files (sections
-// qstab):
+// qstab). The Lisp of the window (Dyl:QuickShapeDlg, Dyl:QuickShapeWinPrep,
+// Dyl:QuickShapeWinVals, Dyl:QuickShapeDlgCheck) is gone, git keeps its code; the fix and the
+// defaults stay in the Lisp, for the commands that draw a preset:
 //   ShapeTab.Fix         Dyl:QuickShapeFix                 a preset read, fixed
 //   ShapeTab.Default     Dyl:QuickShapeDefault             a default preset (DefsOf: *qs:defaults*)
 //   ShapeTab.Open        Remote>>Dyl:PresetDialog          the presets read, the one shown

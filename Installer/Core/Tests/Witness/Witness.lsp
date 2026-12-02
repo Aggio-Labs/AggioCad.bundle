@@ -50,7 +50,7 @@
 ;;                  wt:factors and back); the hatch presets and the materials (defaults,
 ;;                  read and fixed); what the Quick Draw window shows of each assembly (in
 ;;                  each drawing of wt:setups); the presets of Quick Shape read with their
-;;                  fix and what its window is given and gives back (qstab); then whether
+;;                  fix (qstab); then whether
 ;;                  each one was written
 ;;    <case>\User\  the files written (Remote>>Dyl:PresetWrite, Remote>>Dyl:GroupsWriteOf,
 ;;                  Dyl:AliasWrite), as they are on disk
@@ -309,39 +309,6 @@
   (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *qd:asmdefs* nil *qd:asmcache* nil *mt:patunits* nil *mt:oldstamp* nil)
 )
 
-;;  The units of the patterns of lst (upper case, none left out) as wt:pat gives them, for the
-;;  drawing of MEASUREMENT set (*mt:patunits*, see Remote>>Dyl:MaterialPatUnits):
-(defun wt:patsfor (lst)
-  (foreach p lst
-    (if (and (= 'STR (type p)) (/= "" p))
-      (setq *mt:patunits* (cons (cons (strcat (strcase p) "|" (itoa (getvar "MEASUREMENT"))) (wt:pat (strcase p)))
-                                *mt:patunits*
-                          )
-      )
-    )
-  )
-)
-
-;;  A value v of a window ((key . value) as the Lisp gives it to Dyl:WinShow), on one line: the
-;;  key, then S and its text, L and its items (nil: none), or R and the cells of each of its
-;;  rows (a line each):
-(defun wt:val (v / x)
-  (setq x (cdr v))
-  (cond
-    ((= 'STR (type x)) (wt:put (wt:line (list (car v) "S" (wt:nl x)))))
-    ((and x (listp (car x)))
-     (foreach r x (wt:put (wt:line (cons (car v) (cons "R" (mapcar 'wt:nl r))))))
-    )
-    ((wt:put (wt:line (cons (car v) (cons "L" (mapcar 'wt:nl x))))))
-  )
-)
-
-;;  A row r with the cells of pairs ((i . value) ...):
-(defun wt:cells (r pairs)
-  (foreach p pairs (setq r (Remote>>Dyl:ListSubst r (car p) (cdr p))))
-  r
-)
-
 ;;  The shapes the witness finds in the libraries (Dyl:QuickShapeList, "Library|Block"), never
 ;;  those of this computer: two libraries, names with "-", "." and a space; Stud-2x8 and
 ;;  HSS-4x4-0.25 of the defaults in none (missing):
@@ -350,63 +317,22 @@
                  )
 )
 
-;;  The edits made in the Quick Shape window to the first rows sent (rs, 3 at most): (name .
-;;  function), the rows given back by the window, nil when the edit cannot be made on them.
-;;  Each value the checks read: the name, the scale, the shape, the view, the material, the
-;;  border (its layer key, color, linetype and its scale, lineweight, transparency), a preset
-;;  added, deleted, moved:
-(setq wt:qsedits
-  '(("same" lambda (rs) rs)
-    ("name" lambda (rs) (cons (wt:cells (car rs) '((2 . "Edited name") (1 . " section "))) (cdr rs)))
-    ("scalebad" lambda (rs) (cons (wt:cells (car rs) '((5 . "0"))) (cdr rs)))
-    ("scaletext" lambda (rs) (cons (wt:cells (car rs) '((5 . "1,5"))) (cdr rs)))
-    ("scalefine" lambda (rs) (cons (wt:cells (car rs) '((5 . " .5 "))) (cdr rs)))
-    ("shape" lambda (rs) (cons (wt:cells (car rs) '((4 . "Other|Block A"))) (cdr rs)))
-    ("shapebad" lambda (rs) (cons (wt:cells (car rs) '((4 . "Shapes|Stud-2x8"))) (cdr rs)))
-    ("view" lambda (rs) (cons (wt:cells (car rs) '((17 . "Surface"))) (cdr rs)))
-    ("material" lambda (rs) (cons (wt:cells (car rs) '((3 . "mt-NoSuchMaterial"))) (cdr rs)))
-    ("keyempty" lambda (rs) (cons (wt:cells (car rs) '((6 . ""))) (cdr rs)))
-    ("key" lambda (rs) (cons (wt:cells (car rs) '((6 . "hatch"))) (cdr rs)))
-    ("colorbad" lambda (rs) (cons (wt:cells (car rs) '((7 . "1") (8 . "300"))) (cdr rs)))
-    ("coloroff" lambda (rs) (cons (wt:cells (car rs) '((7 . "0") (8 . "abc"))) (cdr rs)))
-    ("color" lambda (rs) (cons (wt:cells (car rs) '((7 . "1") (8 . " 10, 20 ,30 "))) (cdr rs)))
-    ("linetype" lambda (rs) (cons (wt:cells (car rs) '((9 . "1") (10 . "dashed") (11 . "1") (12 . "2.5"))) (cdr rs)))
-    ("ltempty" lambda (rs) (cons (wt:cells (car rs) '((10 . ""))) (cdr rs)))
-    ("ltscalebad" lambda (rs) (cons (wt:cells (car rs) '((12 . "0"))) (cdr rs)))
-    ("weight" lambda (rs) (cons (wt:cells (car rs) '((13 . "1") (14 . "35"))) (cdr rs)))
-    ("transbad" lambda (rs) (cons (wt:cells (car rs) '((15 . "1") (16 . "95"))) (cdr rs)))
-    ("transtext" lambda (rs) (cons (wt:cells (car rs) '((16 . "5.5"))) (cdr rs)))
-    ("new" lambda (rs) (append rs (list (wt:cells (Remote>>Dyl:PresetWinRow (cdr (assoc 'new pst:dlg))) '((2 . "Added") (4 . "Other|Block A"))))))
-    ("newempty" lambda (rs) (append rs (list (Remote>>Dyl:PresetWinRow (cdr (assoc 'new pst:dlg))))))
-    ("delete" lambda (rs) (if (cdr rs) (cons (car rs) (cddr rs))))
-    ("move" lambda (rs) (if (cdr rs) (cons (cadr rs) (cons (car rs) (cddr rs)))))
-   )
-)
-
 ;;  Quick Shape (Apps\Draw\Dyl-QuickShape.lsp) in each drawing of wt:setups, at the drawing
-;;  scale 1:50, with the layer keys of the case, the shapes of wt:shapes and the units of the
-;;  patterns of wt:pat: its default presets (*qs:defaults*, made again from *qs:defrows* on
-;;  the materials of the case) and its presets read (Dyl:QuickShapeRead, through its fix),
-;;  then its window as the preset engine shows it (Remote>>Dyl:PresetDialog on the App part of
-;;  Dyl:QuickShapeDlg): its values (Remote>>Dyl:PresetWinVals, each one by wt:val, but the
-;;  names an alias cannot take, pst/taken, which are those of this AutoCAD), opened on no
-;;  preset (manager), on the second one read (select: its preset shown only) and on one that
-;;  does not exist (unknown, the same); then, opened on no preset, each edit of wt:qsedits on
-;;  the first rows sent: the rows given back (in), the presets got from them
-;;  (Remote>>Dyl:PresetWinBack, given their ids: out) and why they are not valid
-;;  (Remote>>Dyl:PresetWinCheck: check, nil when they are). Section qstab; nothing without
-;;  Quick Shape (turned off in the Startup Suite); not for a materials file of DynALisp 1.1
-;;  (split by the Lisp alone) nor a default file missing (the defaults of the code: the Core
-;;  reads none):
-(defun wt:qstab (/ saved *lk:file* *lk:readcache* *pst:rowcache* *pst:winsent* e)
-  (if Dyl:QuickShapeDlg
+;;  scale 1:50, with the layer keys of the case and the shapes of wt:shapes: its default
+;;  presets (*qs:defaults*, made again from *qs:defrows* on the materials of the case) and its
+;;  presets read (Dyl:QuickShapeRead, through its fix). Section qstab; nothing without Quick
+;;  Shape (turned off in the Startup Suite); not for a materials file of DynALisp 1.1 (split by
+;;  the Lisp alone) nor a default file missing (the defaults of the code: the Core reads
+;;  none). Its window is in .NET (Dyl:ShapeWindow): the sections of what the preset engine
+;;  gave it and got back (qstab vals, qstab edit) are kept in Witness\Kept, taken on
+;;  2026-12-02 before its Lisp was removed, and the layer keys and shapes written here are
+;;  those they were taken with:
+(defun wt:qstab (/ saved *lk:file* *lk:readcache* *pst:rowcache*)
+  (if Dyl:QuickShapeRead
     (progn
-      (setq saved      (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
-            *lk:file*  (strcat *dyl:dylres "\\LayerKeys.csv")
-            ;;  (the libraries of the witness for a moment, given back below and by wt:run)
-            wt:qslist  Dyl:QuickShapeList
+      (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
+            *lk:file* (strcat *dyl:dylres "\\LayerKeys.csv")
       )
-      (defun Dyl:QuickShapeList () wt:shapes)
       (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
       (setvar "DIMZIN" 0)
       (wt:put (strcat "#qstab scale" (chr 31) (wt:cell (wt:num (getvar "CANNOSCALEVALUE")))))
@@ -427,92 +353,11 @@
           )
           (wt:rows (strcat "qstab defs " (car s)) *qs:defaults*)
           (wt:rows (strcat "qstab read " (car s)) (Dyl:QuickShapeRead))
-          (foreach v (list (list "manager" nil) (list "select" 1) (list "unknown" "zz-NoSuchPreset"))
-            (setq *pst:readcache* nil
-                  *mt:defcache*   nil
-                  *hp:defcache*   nil
-                  *mt:patunits*   nil
-                  *pst:rowcache*  nil
-                  wt:at           nil
-            )
-            (if (vl-catch-all-error-p (setq e (vl-catch-all-apply 'wt:qsof (list (car s) (car v) (cadr v)))))
-              (wt:put (wt:line (list (strcat "#qstab stopped " (car s) " " (car v)) wt:at (vl-catch-all-error-message e))))
-            )
-          )
         )
       )
       (mapcar '(lambda (v x) (vl-catch-all-apply 'setvar (list v x))) '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE") saved)
       (setvar "DIMZIN" wt:dimzin)
-      (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *mt:patunits* nil *mt:oldstamp* nil)
-      (setq Dyl:QuickShapeList wt:qslist)
-    )
-  )
-)
-
-;;  The window of wt:qstab in the drawing setup, opened as name on the preset sel (nil: none,
-;;  1: the second one read, else its id), the shapes of the libraries those of wt:shapes:
-(defun wt:qsof (setup name sel / pst:key pst:dlg pst:lst pst:lst0 pst:idx pst:sel pst:als0 pst:als pst:grps pst:gren
-                pst:mats pst:smats pst:matids pst:mgr pst:mgrs pst:flt pst:srt pst:shw pst:sent pst:sentof pst:prep
-                qs:shapes qs:refs mt:keys id vals rs n in msg
-               )
-  (setq wt:at    "read"
-        pst:key  "QuickShape"
-        pst:lst  (Dyl:QuickShapeRead)
-        ;;  (nth on nil fails in AutoCAD: a case with one preset or none)
-        id       (cond ((/= 1 sel) sel) ((cdr pst:lst) (car (cadr pst:lst))) (pst:lst (car (car pst:lst))))
-        wt:at    "dlg"
-        pst:dlg  (Dyl:QuickShapeDlg)
-        pst:srt  "Name"
-        pst:flt  ""
-        pst:shw  ""
-        pst:idx  (max 0 (min (cond ((if id (vl-position (assoc id pst:lst) pst:lst))) (0)) (1- (length pst:lst))))
-        pst:sel  (list pst:idx)
-        pst:lst0 pst:lst
-        pst:als0 (Dyl:AliasRead)
-        pst:als  pst:als0
-        pst:gren (length *grp:renames*)
-        wt:at    "prep"
-  )
-  (setq *mt:patunits* nil)
-  (wt:patsfor (mapcar 'cadddr (car (Remote>>Dyl:MaterialBoth))))
-  (Remote>>Dyl:PresetWinPrep)
-  (setq wt:at "vals"
-        vals  (Remote>>Dyl:PresetWinVals nil)
-  )
-  (wt:sec (strcat "qstab vals " setup " " name))
-  (foreach v vals
-    (if (and (/= "pst/taken" (car v)) (or (= "manager" name) (member (car v) '("pst.idx" "pst.sel"))))
-      (progn (setq wt:at (strcat "val " (vl-princ-to-string (car v)))) (wt:val v))
-    )
-  )
-  (setq wt:at "sent")
-  (if (= "manager" name)
-    (progn
-      (setq rs         (Remote>>LM:sublst pst:sent 0 3)
-            pst:sent   rs
-            pst:sentof (Remote>>LM:sublst pst:sentof 0 3)
-            pst:lst0   pst:sentof
-            n          (Remote>>Dyl:PresetWinCols)
-      )
-      (foreach e wt:qsedits
-        ;;  (without rows sent, only the rows added: a row edited would be nil)
-        (if (and (or rs (member (car e) '("new" "newempty")))
-                 (progn (setq wt:at (strcat "edit " (car e))) (setq in (apply (cdr e) (list rs))))
-            )
-          (progn
-            (setq wt:at   (strcat "edit " (car e) " back")
-                  pst:lst (Remote>>Dyl:PresetWinBack in n)
-                  wt:at   (strcat "edit " (car e) " check")
-                  msg     (Remote>>Dyl:PresetWinCheck)
-            )
-            (wt:rows (strcat "qstab edit " setup " " (car e) " in") (mapcar '(lambda (x) (mapcar 'wt:nl x)) in))
-            (wt:rows (strcat "qstab edit " setup " " (car e) " out")
-                     (mapcar '(lambda (x) (mapcar 'wt:nl x)) (Remote>>Dyl:PresetIds pst:lst))
-            )
-            (wt:put (strcat "#qstab edit " setup " " (car e) " check" (chr 31) (wt:cell msg)))
-          )
-        )
-      )
+      (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *mt:oldstamp* nil)
     )
   )
 )
@@ -623,9 +468,8 @@
   (if (and (not Dyl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickDraw" 'path)))
     (Dyl:SuiteFileLoad (Remote>>Dyl:PresetProp "QuickDraw" 'path))
   )
-  ;;  (Quick Shape the same, for its window, section qstab; a file loaded before it had
-  ;;  Dyl:QuickShapeDlg is loaded again:)
-  (if (and (not Dyl:QuickShapeDlg) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickShape" 'path)))
+  ;;  (Quick Shape the same, for its presets, section qstab:)
+  (if (and (not Dyl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickShape" 'path)))
     (Dyl:SuiteFileLoad (Remote>>Dyl:PresetProp "QuickShape" 'path))
   )
   (cond
@@ -674,9 +518,7 @@
             wt:reads        nil
             wt:als          nil
       )
-      ;;  (the libraries of Quick Shape given back, its default presets made again on the files
-      ;;  of DynALisp:)
-      (if wt:qslist (setq Dyl:QuickShapeList wt:qslist))
+      ;;  (the default presets of Quick Shape made again on the files of DynALisp:)
       (if (and Dyl:QuickShapeDefault *qs:defrows*) (setq *qs:defaults* (mapcar 'Dyl:QuickShapeDefault *qs:defrows*)))
       (cond
         ((vl-catch-all-error-p err)
