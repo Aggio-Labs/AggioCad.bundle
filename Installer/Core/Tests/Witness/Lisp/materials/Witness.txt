@@ -253,6 +253,708 @@ mt-ShortMasonryShorthp-Short
 #shows scale0.020000000000000
 #shows metric
 #shows imperial
+#qstab scale0.020000000000000
+#qstab layerkeys
+FINE
+THIN
+MED
+WIDE
+XLINE
+HATCH
+G-DS-ANNO-STD-BACKGROUND_SCREEN
+MATREGION
+SIMZONE
+SIMCLIMATE
+SIMISOTHERM
+SIMDEWPOINT
+SIMCONDENSATION
+ANNDTOBJ
+ANNELKEY
+ANNELOBJ
+ANNMASK
+ANNMATCH
+ANNOBJ
+ANNREV
+ANNSXKEY
+ANNSXOBJ
+ANNSYMOBJ
+APPL
+CASE
+CASENO
+CEILGRID
+CEILOBJ
+CHASE
+COGO
+COLUMN
+COMMUN
+CONTROL
+CWLAYOUT
+CWUNIT
+DIMLINE
+DIMMAN
+DISPTHEME
+DOOR
+DOORNO
+DRAINAGE
+ELEC
+ELECNO
+ELEV
+ELEVAT
+ELEVHIDE
+EQUIP
+EQUIPNO
+FINCEIL
+FINFLOOR
+FIRE
+FURN
+FURNNO
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS_SCREEN
+GRIDBUB
+GRIDLINE
+HIDDEN
+LAYGRID
+LIGHTCLG
+LIGHTW
+MASS ELEM
+MASSGRPS
+MASSSLCE
+OPENING
+PEOPLE
+PFIXT
+PLANTS
+PLANTSI
+POLYGON
+POWER
+PRCL
+PRK-SYM
+RBFINISHID
+RBQUANTITYID
+ROOF
+ROOFSLAB
+ROOMNO
+SCHEDOBJ
+SEATNO
+SECT
+SECTHIDE
+SITE
+SLAB
+SPACENO
+SPACEOBJ
+STAIR
+STAIRH
+STRUCTBEAM
+STRUCTBEAMIDEN
+STRUCTBRACE
+STRUCTBRACEIDEN
+STRUCTCOLS
+STRUCTCOLSIDEN
+SWITCH
+TINN
+TITSCALE
+TITTEXT
+TITTEXT-DWG
+TOILACC
+TOILNO
+TOPO
+UTIL
+VEHICLES
+VIEWPORT
+WALL
+WALLFIRE
+WALLNO
+WIND
+WINDASSEM
+WINDNO
+ZONE
+ZONENO
+#qstab shapes
+Shapes|Stud-2x4
+Shapes|Stud-2x6
+Shapes|Brick-Modular
+Shapes|CMU-8
+Other|Block A
+Other|HSS-4x4-0.5
+#qstab defs metric
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+#qstab read metric
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+#qstab vals metric manager
+pst/rowsRqs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+pst/defsRqs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+pst/defsRqs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+pst/defsRqs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+pst/defsRqs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+pst/defsRqs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+pst/defsRqs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+pst/newRNew shapemt-BrickShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+pst/ncolsS18
+pst/tilesSnam:2,grp:1,scl:5,shp:4,mvw:17,out:6:up,bco:7,bcv:8,blo:9,blt:10:up,bso:11,bsc:12,bwo:13,bwt:14,bto:15,btr:16,mat:3
+pst.idxS0
+pst.selS0
+pst.shwS
+fltS
+pst/titleSQuick Shape
+pst/nounSpresets
+errorS
+srt/listLNameGroup
+srtS0
+grp/listLSectionElevationWallGeneric
+pst/cmdsS1
+pst/baseSPst-QuickShape
+pst/cmdSPst-QuickShapeCustom
+pst/alsL
+pst/prefixS4|*=QS-
+pst/matS3
+pst/matnounSmaterial
+pst/matfreeS0
+pst/matsRmt-AConcreteConcrete A changedP?1?ANSI33?C:\Pat\acad.pat?0.333333?0?1?DraftingANSI33P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRcu-WallMasonryWallP?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38P?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38
+pst/matsRcu-NewMaterialGenericNew materialS?1S?1
+pst/matsRcu-NotADefaultOtherNot a defaultP?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRmt-BBÉTONBéton BP?1?ANSI32?C:\Pat\acad.pat?0.5?0?1?DraftingANSI32P?1?BRICK?C:\Pat\acad.pat?5?0?1?DraftingBRICK
+pst/matsRmt-CInsulationInsulation CS?1S?1
+pst/matsRmt-ShortMasonryShortF?1SOLIDF?1SOLID
+pst/matviewS17
+mgr/listLConcreteMasonryInsulationBÉTONGenericOther
+pst/outlineSscl!=
+shp/listLShapes: Stud-2x4Shapes: Stud-2x6Shapes: Brick-ModularShapes: CMU-8Other: Block AOther: HSS-4x4-0.5Shapes: Stud-2x8   (missing shape)Shapes: HSS-4x4-0.25   (missing shape)
+shp/valsLShapes|Stud-2x4Shapes|Stud-2x6Shapes|Brick-ModularShapes|CMU-8Other|Block AOther|HSS-4x4-0.5Shapes|Stud-2x8Shapes|HSS-4x4-0.25
+mvw/listLCutSurface
+mvw/valsLCutSurface
+out/listLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+out/valsLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+bwt/listL0.00 mm0.05 mm0.09 mm0.13 mm0.15 mm0.18 mm0.20 mm0.25 mm0.30 mm0.35 mm0.40 mm0.50 mm0.53 mm0.60 mm0.70 mm0.80 mm0.90 mm1.00 mm1.06 mm1.20 mm1.40 mm1.58 mm2.00 mm2.11 mm
+bwt/valsL0591315182025303540505360708090100106120140158200211
+#qstab edit metric same in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric same out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric same check
+#qstab edit metric name in
+qs-Stud2x4 section Edited namemt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric name out
+qs-Stud2x4 section Edited namemt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric name check
+#qstab edit metric scalebad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x40THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric scalebad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x40THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric scalebad checkStud 2x4: The scale must be a number greater than 0.
+#qstab edit metric scaletext in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41,5THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric scaletext out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41,5THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric scaletext checkStud 2x4: The scale must be a number greater than 0.
+#qstab edit metric scalefine in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x4 .5 THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric scalefine out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x4 .5 THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric scalefine check
+#qstab edit metric shape in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameOther|Block A1THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric shape out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameOther|Block A1THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric shape check
+#qstab edit metric shapebad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric shapebad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric shapebad checkStud 2x4: This shape is not in the libraries: pick another one.
+#qstab edit metric view in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Surface
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric view out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Surface
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric view check
+#qstab edit metric material in
+qs-Stud2x4SectionStud 2x4mt-NoSuchMaterialShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric material out
+qs-Stud2x4SectionStud 2x4mt-NoSuchMaterialShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric material check
+#qstab edit metric keyempty in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric keyempty out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric keyempty checkStud 2x4: The layer key cannot be empty.
+#qstab edit metric key in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41hatch070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric key out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41hatch070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric key check
+#qstab edit metric colorbad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN13000CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric colorbad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN13000CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric colorbad checkStud 2x4: A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.
+#qstab edit metric coloroff in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN0abc0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric coloroff out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN0abc0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric coloroff checkStud 2x4: A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.
+#qstab edit metric color in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN1 10, 20 ,30 0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric color out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN1 10, 20 ,30 0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric color check
+#qstab edit metric linetype in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN071dashed12.5025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric linetype out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN071dashed12.5025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric linetype check
+#qstab edit metric ltempty in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN07001025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric ltempty out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN07001025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric ltempty checkStud 2x4: The linetype cannot be empty.
+#qstab edit metric ltscalebad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS00025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric ltscalebad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS00025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric ltscalebad checkStud 2x4: The linetype scale must be a number greater than 0.
+#qstab edit metric weight in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01135050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric weight out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01135050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric weight check
+#qstab edit metric transbad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025195Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric transbad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025195Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric transbad checkStud 2x4: The transparency must be a whole number from 0 to 90.
+#qstab edit metric transtext in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS0102505.5Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric transtext out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS0102505.5Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric transtext checkStud 2x4: The transparency must be a whole number from 0 to 90.
+#qstab edit metric new in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+Addedmt-BrickOther|Block A1THIN070CONTINUOUS01025050Cut
+#qstab edit metric new out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+cu-AddedAddedmt-BrickOther|Block A1THIN070CONTINUOUS01025050Cut
+#qstab edit metric new check
+#qstab edit metric newempty in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+New shapemt-BrickShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+#qstab edit metric newempty out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+cu-NewShapeNew shapemt-BrickShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+#qstab edit metric newempty check
+#qstab edit metric delete in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric delete out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric delete check
+#qstab edit metric move in
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric move out
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit metric move check
+#qstab vals metric select
+pst.idxS1
+pst.selS1
+#qstab vals metric unknown
+pst.idxS0
+pst.selS0
+#qstab defs imperial
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+#qstab read imperial
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+#qstab vals imperial manager
+pst/rowsRqs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+pst/rowsRqs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+pst/defsRqs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+pst/defsRqs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+pst/defsRqs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+pst/defsRqs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
+pst/defsRqs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
+pst/defsRqs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+pst/newRNew shapemt-BrickShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+pst/ncolsS18
+pst/tilesSnam:2,grp:1,scl:5,shp:4,mvw:17,out:6:up,bco:7,bcv:8,blo:9,blt:10:up,bso:11,bsc:12,bwo:13,bwt:14,bto:15,btr:16,mat:3
+pst.idxS0
+pst.selS0
+pst.shwS
+fltS
+pst/titleSQuick Shape
+pst/nounSpresets
+errorS
+srt/listLNameGroup
+srtS0
+grp/listLSectionElevationWallGeneric
+pst/cmdsS1
+pst/baseSPst-QuickShape
+pst/cmdSPst-QuickShapeCustom
+pst/alsL
+pst/prefixS4|*=QS-
+pst/matS3
+pst/matnounSmaterial
+pst/matfreeS0
+pst/matsRmt-AConcreteConcrete A changedP?1?ANSI33?C:\Pat\acad.pat?0.333333?0?1?DraftingANSI33P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRcu-WallMasonryWallP?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38P?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38
+pst/matsRcu-NewMaterialGenericNew materialS?1S?1
+pst/matsRcu-NotADefaultOtherNot a defaultP?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRmt-BBÉTONBéton BP?1?ANSI32?C:\Pat\acad.pat?0.5?0?1?DraftingANSI32P?1?BRICK?C:\Pat\acad.pat?5?0?1?DraftingBRICK
+pst/matsRmt-CInsulationInsulation CS?1S?1
+pst/matsRmt-ShortMasonryShortF?1SOLIDF?1SOLID
+pst/matviewS17
+mgr/listLConcreteMasonryInsulationBÉTONGenericOther
+pst/outlineSscl!=
+shp/listLShapes: Stud-2x4Shapes: Stud-2x6Shapes: Brick-ModularShapes: CMU-8Other: Block AOther: HSS-4x4-0.5Shapes: Stud-2x8   (missing shape)Shapes: HSS-4x4-0.25   (missing shape)
+shp/valsLShapes|Stud-2x4Shapes|Stud-2x6Shapes|Brick-ModularShapes|CMU-8Other|Block AOther|HSS-4x4-0.5Shapes|Stud-2x8Shapes|HSS-4x4-0.25
+mvw/listLCutSurface
+mvw/valsLCutSurface
+out/listLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+out/valsLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+bwt/listL0 mm0.05 mm0.09 mm0.13 mm0.15 mm0.18 mm0.2 mm0.25 mm0.3 mm0.35 mm0.4 mm0.5 mm0.53 mm0.6 mm0.7 mm0.8 mm0.9 mm1 mm1.06 mm1.2 mm1.4 mm1.58 mm2 mm2.11 mm
+bwt/valsL0591315182025303540505360708090100106120140158200211
+#qstab edit imperial same in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial same out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial same check
+#qstab edit imperial name in
+qs-Stud2x4 section Edited namemt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial name out
+qs-Stud2x4 section Edited namemt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial name check
+#qstab edit imperial scalebad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x40THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial scalebad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x40THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial scalebad checkStud 2x4: The scale must be a number greater than 0.
+#qstab edit imperial scaletext in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41,5THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial scaletext out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41,5THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial scaletext checkStud 2x4: The scale must be a number greater than 0.
+#qstab edit imperial scalefine in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x4 .5 THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial scalefine out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x4 .5 THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial scalefine check
+#qstab edit imperial shape in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameOther|Block A1THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial shape out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameOther|Block A1THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial shape check
+#qstab edit imperial shapebad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial shapebad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial shapebad checkStud 2x4: This shape is not in the libraries: pick another one.
+#qstab edit imperial view in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Surface
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial view out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Surface
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial view check
+#qstab edit imperial material in
+qs-Stud2x4SectionStud 2x4mt-NoSuchMaterialShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial material out
+qs-Stud2x4SectionStud 2x4mt-NoSuchMaterialShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial material check
+#qstab edit imperial keyempty in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial keyempty out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial keyempty checkStud 2x4: The layer key cannot be empty.
+#qstab edit imperial key in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41hatch070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial key out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41hatch070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial key check
+#qstab edit imperial colorbad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN13000CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial colorbad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN13000CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial colorbad checkStud 2x4: A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.
+#qstab edit imperial coloroff in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN0abc0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial coloroff out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN0abc0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial coloroff checkStud 2x4: A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.
+#qstab edit imperial color in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN1 10, 20 ,30 0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial color out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN1 10, 20 ,30 0CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial color check
+#qstab edit imperial linetype in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN071dashed12.5025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial linetype out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN071dashed12.5025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial linetype check
+#qstab edit imperial ltempty in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN07001025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial ltempty out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN07001025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial ltempty checkStud 2x4: The linetype cannot be empty.
+#qstab edit imperial ltscalebad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS00025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial ltscalebad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS00025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial ltscalebad checkStud 2x4: The linetype scale must be a number greater than 0.
+#qstab edit imperial weight in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01135050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial weight out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01135050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial weight check
+#qstab edit imperial transbad in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025195Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial transbad out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025195Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial transbad checkStud 2x4: The transparency must be a whole number from 0 to 90.
+#qstab edit imperial transtext in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS0102505.5Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial transtext out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS0102505.5Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial transtext checkStud 2x4: The transparency must be a whole number from 0 to 90.
+#qstab edit imperial new in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+Addedmt-BrickOther|Block A1THIN070CONTINUOUS01025050Cut
+#qstab edit imperial new out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+cu-AddedAddedmt-BrickOther|Block A1THIN070CONTINUOUS01025050Cut
+#qstab edit imperial new check
+#qstab edit imperial newempty in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+New shapemt-BrickShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+#qstab edit imperial newempty out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+cu-NewShapeNew shapemt-BrickShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+#qstab edit imperial newempty check
+#qstab edit imperial delete in
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial delete out
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial delete check
+#qstab edit imperial move in
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial move out
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61THIN070CONTINUOUS01025050Cut
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41THIN070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS01025050Cut
+#qstab edit imperial move check
+#qstab vals imperial select
+pst.idxS1
+pst.selS1
+#qstab vals imperial unknown
+pst.idxS0
+pst.selS0
 #QuickShape writeT
 #QuickDrawAssembly writeT
 #QuickDraw writeT

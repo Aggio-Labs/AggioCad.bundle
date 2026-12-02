@@ -455,14 +455,15 @@ namespace DynALisp.Core.Tests
             if (lisp != null && !witnessed) return;
             string scale = witnessed ? sc[0] : "0.020000000000000";
             o.Put("#qstab scale" + Us + scale);
-            var keys = secs.TryGetValue("qstab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
-            o.Rows("qstab layerkeys", keys.Select(k => new[] { k }));
-            o.Rows("qstab shapes", Shapes.Select(x => new[] { x }));
+            // (the Lisp gives its layer keys and shapes too: left out with its other sections)
             if (Materials.Both(b, 0) == null)
             {
                 o.Sec(QsTabLisp);
                 return;
             }
+            var keys = secs.TryGetValue("qstab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
+            o.Rows("qstab layerkeys", keys.Select(k => new[] { k }));
+            o.Rows("qstab shapes", Shapes.Select(x => new[] { x }));
             foreach (var (setup, v) in Setups)
             {
                 var u = new Units
@@ -698,7 +699,7 @@ namespace DynALisp.Core.Tests
             (AsmTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "asmtab ", "asmtab scale"),
             (HpTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "hptab ", "hptab scale"),
             (MatTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "mattab ", "mattab scale"),
-            (QsTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "qstab ", "qstab shapes"),
+            (QsTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "qstab ", "qstab scale"),
         };
 
         // ----- the witness of the Lisp -----
