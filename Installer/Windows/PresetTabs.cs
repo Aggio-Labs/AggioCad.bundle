@@ -21,11 +21,13 @@
 //   (Dyl:AsmWindow file ctx)     the Assembly Presets (AsmTab, Res\Dyl-AssemblyPresets.xaml)
 //   (Dyl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Dyl-HatchPresets.xaml)
 //   (Dyl:MatWindow file ctx)     the Materials (MatTab, Res\Dyl-Materials.xaml)
+//   (Dyl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Dyl-QuickShape.xaml)
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
 // Dyl:Window, took most of the time of the tab. The Lisp (Dyl:QuickDrawAsmDialog of
-// Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Dyl:MaterialTab of Remote\Dyl-Materials.lsp) gives what
-// only it has, ctx ((key . value) ...):
+// Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Dyl:MaterialTab of Remote\Dyl-Materials.lsp,
+// Dyl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp) gives what only it has, ctx
+// ((key . value) ...):
 //
 //   ("contents" . path)          the Contents folder of DynALisp (*dyl:contents)
 //   ("vars" cannoscale measurement insunits lunits luprec dimzin)   the system variables
@@ -36,6 +38,12 @@
 //                                Dyl:PresetTabPats ("" when no file has it)
 //   ("found" pattern ...)        the Hatch Presets: the patterns of the .pat files of the
 //                                support path (Remote>>Dyl:SupportDefs)
+//   ("shapes" shape ...)         Quick Shape: the shapes of the libraries (Dyl:QuickShapeList),
+//                                given again when a shape was added
+//   ("taken" (NAME what) ...)    a tool with commands: the names an alias cannot take
+//                                (Remote>>Dyl:PresetCmdsTaken)
+//   ("cmdnames" name ...)        a tool with commands, after status -4: those of the new
+//                                aliases that are commands of AutoCAD (getcname)
 //   ("border" . key)             the Assembly Presets: the layer key of the border of the Quick
 //                                Draw preset the window is opened from (absent: from no preset)
 //   ("rows" (preset) ...)        the Assembly Presets: the assemblies, when the Lisp reads them
@@ -49,15 +57,21 @@
 //                                Open Docs buttons
 //
 // and gets (status ("tab" . "i") ("id" . id) ("written" . "1") ("counts" (GROUP . n) ...)
-// ("shown" cell ...) ("sel" (cell ...) ...)):
+// ("shown" cell ...) ("sel" (cell ...) ...) ("names" alias ...)):
 //
 //   nil   the window is shown modeless (the tab of the Manager), nothing to do yet
 //   -1    the Lisp reads the assemblies: called again with ("rows" ...)
 //   -2    the materials cannot be read (a default file missing)
-//   -3    called again with the units of the patterns (pats) and the patterns found (found):
-//         asked only when the window opens, so a click of the Manager is answered at once
+//   -3    called again with the units of the patterns (pats) and the patterns found (found),
+//         Quick Shape its shapes (shapes) and the names an alias cannot take (taken): asked
+//         only when the window opens, so a click of the Manager is answered at once
+//   -4    a tool with commands, saving: called again (resume) with those of the new aliases
+//         (names) that are commands of AutoCAD (cmdnames); none, the presets are saved,
+//         else the first one is removed and the window shown again with why
 //   0     Cancel
-//   1, 2  OK (the preset selected: id, shown), Save; written when the presets were saved
+//   1, 2  OK or Draw (the preset selected: id, shown), Save; written when the presets were
+//         saved (and the aliases, a tool with commands)
+//   4     Quick Shape, Open library: saved, as Save (shown: the library of its shape to open)
 //   8     the Preset Groups window to show (counts: the presets of each group), then this
 //         window again (resume)
 //   90    another tab of the Manager picked (tab): saved, as Save
@@ -95,6 +109,9 @@ namespace DynALisp.Windows
         [LispFunction("Dyl:MatWindow")]
         public object Mat(ResultBuffer args) => Show(args, "Dyl:MatWindow", () => TabRun.Mat);
 
+        [LispFunction("Dyl:ShapeWindow")]
+        public object Shape(ResultBuffer args) => Show(args, "Dyl:ShapeWindow", () => TabRun.Shape);
+
         static object Show(ResultBuffer args, string name, Func<TabKind> kind)
         {
             string what = "the window";
@@ -123,6 +140,12 @@ namespace DynALisp.Windows
         public PresetTab Tab;
         public string Srt = "Name";
         public int? Last;
+
+        // A tool with commands: the names an alias cannot take (given with the patterns), the
+        // status and the tab picked of a save waiting for the check of the new aliases (-4):
+        public List<string[]> Taken = new List<string[]>();
+        public int? Pending;
+        public string PendingTab;
         public readonly Dictionary<string, (string Units, string File)?> Pats =
             new Dictionary<string, (string Units, string File)?>(StringComparer.Ordinal);
 
@@ -154,6 +177,9 @@ namespace DynALisp.Windows
 
         // The presets selected, given with the code (sel):
         public virtual bool WantsSel(int status) => false;
+
+        // The codes that save the presets first, then go to the Lisp (Quick Shape, Open library):
+        public virtual bool SavesFirst(int status) => false;
 
         public Shows.PatUnits PatUnits => p => Pats.TryGetValue(p, out var x) ? x : null;
     }
@@ -224,9 +250,35 @@ namespace DynALisp.Windows
         public override bool ForLisp(int status) => status >= 8 && status <= 10;
     }
 
+    sealed class ShapeKind : TabKind
+    {
+        public override string What => "Quick Shape";
+        public override string ShowSetting => "DynalispPresetShowQuickShape";
+
+        public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
+        {
+            var t = ShapeTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
+                                  TabRun.Strs(TabRun.Get(ctx, "keys")), TabRun.Strs(TabRun.Get(ctx, "shapes")), PatUnits);
+            status = t != null ? 0 : -2;
+            return t;
+        }
+
+        // 3 Add shape from selection, 6 the Layer Keys window, 8 the Preset Groups window, 9 the
+        // Materials window, 11 the color window of AutoCAD (the codes of Dyl:QuickShapeTabCode):
+        public override bool ForLisp(int status) => status == 3 || status == 6 || status == 8 || status == 9 || status == 11;
+
+        public override bool SavesFirst(int status) => status == 4;
+
+        public override void Resume(PresetTab t, Lisp.List ctx)
+        {
+            base.Resume(t, ctx);
+            if (TabRun.Get(ctx, "shapes") is Lisp.List l) ((ShapeTab)t).ShapesAre(TabRun.Strs(l));
+        }
+    }
+
     static class TabRun
     {
-        public static readonly TabKind Asm = new AsmKind(), Hatch = new HatchKind(), Mat = new MatKind();
+        public static readonly TabKind Asm = new AsmKind(), Hatch = new HatchKind(), Mat = new MatKind(), Shape = new ShapeKind();
 
         public static Lisp.List Get(Lisp.List ctx, string key)
         {
@@ -304,25 +356,38 @@ namespace DynALisp.Windows
             PresetTab t = null;
             Session got = null;
             int st = 0;
+            string err = null;
             if (!resume && tabs && k.Tab != null && (got = Modeless.Take(file, out st)) != null) t = k.Tab;
             else if (resume && k.Tab != null)
             {
                 t = k.Tab;
                 PatsOf(k, ctx);
+                TakenOf(k, ctx);
                 k.Resume(t, ctx);
+                t.Taken = k.Taken;
+                // The new aliases checked by the Lisp (-4): none a command, the save goes on:
+                var cn = Get(ctx, "cmdnames");
+                if (cn != null && k.Pending is int ps)
+                {
+                    k.Pending = null;
+                    if ((err = t.AliasCheck(Strs(cn))) == null) return Save(k, b, t, ps, k.PendingTab);
+                }
             }
             else
             {
                 if (k.NeedsPats && Get(ctx, "pats") == null) return Code(-3);
                 k.Pats.Clear();
                 PatsOf(k, ctx);
+                k.Taken = new List<string[]>();
+                TakenOf(k, ctx);
+                k.Pending = null;
                 string select = One(ctx, "select") as string;
                 if (select == "") select = null;
                 t = k.Open(b, u, ctx, select, out int status);
                 if (t == null) return Code(status);
+                t.Taken = k.Taken;
             }
 
-            string err = null;
             while (true)
             {
                 if (got == null)
@@ -352,18 +417,63 @@ namespace DynALisp.Windows
                     k.Tab = t;
                     return Result(k, st, t, null, null);
                 }
-                if (st >= 3 && st != 90) continue;
-                k.Last = t.Idx;
-                var written = t.Write();
-                if (written == false)
-                    try
-                    {
-                        AcApp.ShowAlertDialog("Error: the presets could not be saved to\n" + Presets.FileW(b, t.Tool) + "\n(is it open in Excel?)");
-                    }
-                    catch { }
-                k.Tab = null;
-                return Result(k, st, t, tab, written == true);
+                if (st >= 3 && st != 90 && !k.SavesFirst(st)) continue;
+                // (the new aliases are checked by the Lisp first: getcname)
+                var na = t.NewAliases();
+                if (na.Count > 0)
+                {
+                    k.Tab = t;
+                    k.Pending = st;
+                    k.PendingTab = tab;
+                    return Names(na);
+                }
+                return Save(k, b, t, st, tab);
             }
+        }
+
+        // The end of Remote>>Dyl:PresetDialog on OK, Draw or Save: the presets (and the aliases)
+        // written when they changed, the window given up:
+        static ResultBuffer Save(TabKind k, Bundle b, PresetTab t, int st, string tab)
+        {
+            k.Last = t.Idx;
+            var written = t.Write();
+            if (written == false)
+                try
+                {
+                    AcApp.ShowAlertDialog("Error: the presets could not be saved to\n" + Presets.FileW(b, t.Tool) + "\n(is it open in Excel?)");
+                }
+                catch { }
+            if (t.AliasesFailed)
+                try
+                {
+                    AcApp.ShowAlertDialog("Error: the aliases could not be saved to\n" + b.UserFileW(Aliases.File(b)) + "\n(is it open in Excel?)");
+                }
+                catch { }
+            k.Tab = null;
+            return Result(k, st, t, tab, written == true);
+        }
+
+        // The names an alias cannot take of ctx (taken) into those of the tab:
+        static void TakenOf(TabKind k, Lisp.List ctx)
+        {
+            var tl = Get(ctx, "taken");
+            if (tl == null) return;
+            k.Taken = tl.Skip(1).OfType<Lisp.List>().Where(p => p.Count > 0)
+                        .Select(p => p.Select(Lisp.Str).ToArray()).ToList();
+        }
+
+        // (-4 ("names" alias ...)):
+        static ResultBuffer Names(List<string> names)
+        {
+            var rb = new ResultBuffer();
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            rb.Add(new TypedValue((int)LispDataType.Int16, (short)-4));
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            rb.Add(new TypedValue((int)LispDataType.Text, "names"));
+            foreach (var n in names) rb.Add(new TypedValue((int)LispDataType.Text, n));
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return rb;
         }
 
         static Session NewSession() =>
@@ -390,7 +500,8 @@ namespace DynALisp.Windows
         static string Back(TabKind k, PresetTab t, Session s)
         {
             string V(string key) => s.Values.TryGetValue(key, out var x) ? x : null;
-            t.Get(s.Rows.TryGetValue("pst/rows", out var rows) ? rows : null, V("pst.idx"), V("pst.sel"), V("flt"), V("pst.shw"), V("srt"));
+            t.Get(s.Rows.TryGetValue("pst/rows", out var rows) ? rows : null, V("pst.idx"), V("pst.sel"), V("flt"), V("pst.shw"), V("srt"),
+                  s.Rows.TryGetValue("pst/als", out var als) ? als : null);
             k.Srt = t.Srt;
             if (V("pst.shd") == "1") SetEnv(k.ShowSetting, t.Shw);
             return V("tab");
