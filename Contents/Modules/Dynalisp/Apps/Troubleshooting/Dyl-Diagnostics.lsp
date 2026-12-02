@@ -305,14 +305,14 @@
   (dg:try 'dg:dyl-convunits)
 )
 
-;;  The Assistant (Dyl-Assistant, its plugin DynALisp.Assistant.dll) and Text
+;;  The Assistant (Dyl-Assistant, its plugin the Aggio Labs Assistant for AutoCAD) and Text
 ;;  Fix (Dyl-TextFix, through AggioLabs:Run) run Claude Code, installed and signed in by the
 ;;  user: checked only when one of their commands is turned on in the Startup Suite
 ;;  (AggioLabs:Info runs Claude Code twice, a second or two).
 ;;  Never the account or a token: whether it is signed in, and how, and whether the server of
 ;;  the tools of the drawing listens (its port, never its token); Allow Lisp, the setting of
 ;;  the plugin; whether DynALisp gave it its tools (the extension dynalisp).
-;;  A value of AggioLabs:Info, "" when missing (an older DynALisp.Assistant.dll, or
+;;  A value of AggioLabs:Info, "" when missing (an older plugin, or
 ;;  an empty text that reached the Lisp as nil):
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
@@ -322,7 +322,7 @@
       (dg:sub "Assistant")
       (cond
         ((not AggioLabs:Info)
-         (dg:bad (strcat "Dyl-Assistant or Dyl-TextFix is turned on, but " (dg:dll "DynALisp.Assistant.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
+         (dg:bad "Dyl-Assistant or Dyl-TextFix is turned on, but the Aggio Labs Assistant for AutoCAD is not loaded: install it (Dyl-Assistant opens its download page), or see the command line at startup when it is installed")
         )
         ((= "" (dg:ci "path" (setq info (AggioLabs:Info))))
          (dg:note "Claude Code is not installed: Dyl-Assistant offers to install it")

@@ -16,7 +16,8 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The extension of DynALisp to the Assistant (Installer\Assistant, Extensions.cs): what
+;;  The extension of DynALisp to the Assistant, the Aggio Labs Assistant for AutoCAD, a plugin
+;;  installed on its own (Aggio-Labs/Assistant-forAutocad, Extensions.cs): what
 ;;  DynALisp knows (the materials of the regions of a detail, the assemblies, the presets) and
 ;;  what it does (a material given, a Quick Draw preset), as tools of the Assistant while
 ;;  DynALisp is loaded. The Assistant itself knows AutoCAD only.
@@ -24,7 +25,7 @@
 ;;  Each drawing announces it (at the end of this file, and Dyl-Assistant again):
 ;;    (AggioLabs:Extension "dynalisp" "Remote>>Dyl:AssistantCall" tools prompt)
 ;;  then the plugin calls (Remote>>Dyl:AssistantCall op args) with Application.Invoke, in the
-;;  command context of AutoCAD (Installer\Assistant\AutoCAD\Lisp.cs), never while a command
+;;  command context of AutoCAD (Lisp.cs of the plugin), never while a command
 ;;  runs; a write in one undo group of the plugin, once the user approved its card:
 ;;    "Tools"   nil            the tools: their name, description, JSON Schema, write or read
 ;;    "Prompt"  nil            the instructions of DynALisp (Res\Assistant\Extension.txt)
@@ -39,6 +40,32 @@
 ;;  The Assistant keeps the rules (a read allowed, a write approved, one U); this file only
 ;;  answers. It loads an App only when it is turned on (Quick Draw), never turns one on, and
 ;;  says a value it does not have unknown, never made up.
+
+;;  Where the plugin of the Assistant is downloaded (its latest release, with its setup):
+(setq *dyl:assistanturl* "https://github.com/Aggio-Labs/Assistant-forAutocad/releases/latest")
+
+;;  Say that what (Dyl-Assistant, Text Fix) needs the plugin of the Assistant, not loaded
+;;  (not installed, or blocked by SECURELOAD), and offer to open its download page:
+(defun Remote>>Dyl:AssistantMissing (what / shl)
+  (princ (strcat "\n--> " what " needs the Aggio Labs Assistant for AutoCAD, installed on its own: " *dyl:assistanturl*))
+  (if (Dyl:Ask (list (strcat what " needs the Aggio Labs Assistant for AutoCAD.")
+                     "It is a plugin of its own: install it, then start AutoCAD again."
+               )
+               "Download"
+               "Close"
+      )
+    (progn
+      (setq shl (vl-catch-all-apply 'vla-getinterfaceobject (list (vlax-get-acad-object) "Shell.Application")))
+      (if (not (vl-catch-all-error-p shl))
+        (progn
+          (vl-catch-all-apply 'vlax-invoke-method (list shl 'ShellExecute *dyl:assistanturl* "" "" "open" 1))
+          (vlax-release-object shl)
+        )
+      )
+    )
+  )
+  (princ)
+)
 
 ;;  The call op on its arguments args, its errors caught:
 (defun Remote>>Dyl:AssistantCall (op args / f r)

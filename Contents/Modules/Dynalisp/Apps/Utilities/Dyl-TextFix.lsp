@@ -31,9 +31,10 @@
 ;;;                 menu) or asks for a selection if nothing is selected.
 ;;;
 ;;; Requirements :
-;;;   - The plugin of the Assistant (DynALisp.Assistant.dll): (AggioLabs:Run ...).
+;;;   - The Aggio Labs Assistant for AutoCAD, a plugin installed on its own:
+;;;     (AggioLabs:Run ...).
 ;;;   - Claude Code installed and signed in with the user's own Claude
-;;;     account (Dyl-Assistant installs it and signs it in): no API key.
+;;;     account (the Assistant installs it and signs it in): no API key.
 ;;;
 ;;; Notes :
 ;;;   - The texts of the objects selected are sent to Anthropic through
@@ -448,7 +449,7 @@
 
   (cond
     ((not AggioLabs:Run)
-     (princ "\n--> Text Fix needs the plugin of the Assistant, DynALisp.Assistant.dll (not blocked by SECURELOAD).")
+     (Remote>>Dyl:AssistantMissing "Text Fix")
     )
 
     ((not (setq ss (ctf:get-selection)))

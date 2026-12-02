@@ -19,8 +19,9 @@
 ;; Assistant
 ;; Shows the Assistant palette: a conversation with Claude, through Claude Code, the command
 ;; line of Anthropic, installed by the user and signed in with their own Claude account (no
-;; API key). The palette is the plugin of the Assistant (DynALisp.Assistant.dll, Installer\Assistant,
-;; its own command AGLBASSISTANT): (AggioLabs:Show docs), docs the page its Open Docs button
+;; API key). The palette is the Aggio Labs Assistant for AutoCAD, a plugin installed on its own
+;; (Aggio-Labs/Assistant-forAutocad, its own command AGLBASSISTANT): (AggioLabs:Show docs), docs
+;; the page its Open Docs button
 ;; opens. Claude reads the active drawing through the tools of the plugin, and changes it or
 ;; runs an AutoCAD command once the user allows it in the palette (one U undoes each change);
 ;; DynALisp adds its own tools (its materials, assemblies, presets and actions) and its
@@ -30,7 +31,7 @@
 (defun c:Dyl-Assistant (/ page)
   (cond
     ((not AggioLabs:Show)
-     (princ "\n--> The Assistant needs its plugin, DynALisp.Assistant.dll (not blocked by SECURELOAD).")
+     (Remote>>Dyl:AssistantMissing "The Assistant")
     )
     (T
      (if Remote>>Dyl:AssistantAnnounce (Remote>>Dyl:AssistantAnnounce))
