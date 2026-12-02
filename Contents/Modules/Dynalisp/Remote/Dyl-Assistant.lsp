@@ -16,15 +16,16 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The extension of DynALisp to the Assistant (Installer\Assistant, Extensions.cs): what
+;;  The extension of DynALisp to the Assistant, the Aggio Labs Assistant for AutoCAD, a plugin
+;;  installed on its own (Aggio-Labs/Assistant-forAutocad, Extensions.cs): what
 ;;  DynALisp knows (the materials of the regions of a detail, the assemblies, the presets) and
 ;;  what it does (a material given, a Quick Draw preset), as tools of the Assistant while
 ;;  DynALisp is loaded. The Assistant itself knows AutoCAD only.
 ;;
-;;  Each drawing announces it (at the end of this file, and Dyl-Assistant again):
+;;  Each drawing announces it (at the end of this file), when the plugin is loaded:
 ;;    (AggioLabs:Extension "dynalisp" "Remote>>Dyl:AssistantCall" tools prompt)
 ;;  then the plugin calls (Remote>>Dyl:AssistantCall op args) with Application.Invoke, in the
-;;  command context of AutoCAD (Installer\Assistant\AutoCAD\Lisp.cs), never while a command
+;;  command context of AutoCAD (Lisp.cs of the plugin), never while a command
 ;;  runs; a write in one undo group of the plugin, once the user approved its card:
 ;;    "Tools"   nil            the tools: their name, description, JSON Schema, write or read
 ;;    "Prompt"  nil            the instructions of DynALisp (Res\Assistant\Extension.txt)
@@ -812,8 +813,8 @@
 ;;--------------------------=={ Announce }==-----------------------------;;
 
 ;;  Tell the Assistant (its plugin loaded: AggioLabs:Extension defined) that DynALisp adds its
-;;  tools, with them and its instructions; quietly nothing without it. Dyl-Assistant does it
-;;  again before it shows the palette (the plugin may load after this drawing):
+;;  tools, with them and its instructions; quietly nothing without it. DynALisp has no command
+;;  of the Assistant: a plugin loaded after this drawing gets the tools in the next one.
 (defun Remote>>Dyl:AssistantAnnounce ()
   (if AggioLabs:Extension
     (vl-catch-all-apply

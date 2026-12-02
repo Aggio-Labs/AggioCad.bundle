@@ -8,6 +8,10 @@ n'y est pas encore est montrée en anglais. En UTF-8.
 
 ## Next
 
+### L'Assistant, installé à part
+L'Assistant est maintenant l'Assistant Aggio Labs pour AutoCAD, avec son propre setup, son propre ruban et ses propres commandes : les commandes Assistant et Text Fix et leur panneau du ruban quittent DynALisp. Une fois installé, Claude connaît toujours les matériaux, assemblages et préréglages de DynALisp. Votre dernière conversation et Allow Lisp le suivent.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
+
 ### Fini le ruban gelé dans un deuxième dessin
 Le ruban, les palettes et les onglets de fichiers pouvaient cesser de répondre pendant des minutes dans un deuxième dessin, après avoir modifié un texte ou une cote. Ils fonctionnent maintenant normalement.
 Pour un problème qui va et vient, tapez DIAG-RECORD : une pastille rouge REC montre que l'enregistrement se fait en arrière-plan. Cliquez Bug now quand il arrive, puis Stop, et envoyez le rapport.
@@ -22,10 +26,6 @@ Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés mon
 L'apparence de Dyl-Settings > Display > Interface s'appelle maintenant DynALisp Dark, par défaut : un gris foncé neutre. L'ancien gris-bleu devient Midnight, un peu plus foncé. Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) s'y ajoutent. Une apparence déjà choisie garde ses couleurs sous son nouveau nom.
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)
 [Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Settings.htm#display)
-
-### Allow Lisp passe dans la palette de l'Assistant
-Allow Lisp est maintenant dans le menu ... de la palette de l'Assistant, et non plus dans Dyl-Settings : l'Assistant devient un plug-in à part. Il reste activé si vous l'aviez activé. La palette s'ouvre aussi avec AGLBASSISTANT.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
 
 ### Une documentation plus courte
 Chaque page de la documentation dit maintenant seulement ce que vous faites et ce que vous voyez, en quelques lignes. Les images montrent les fenêtres à leur taille réelle, en DynALisp Dark.
@@ -92,7 +92,7 @@ Dyl-Simulation calcule le flux de chaleur, la vapeur, le risque de condensation 
 
 ### Posez vos questions à Claude sur le dessin
 L'assistant (Dyl-Assistant) répond aux questions sur le dessin et le modifie une fois que vous avez approuvé. Text Fix corrige les textes d'un dessin avec Claude Code. Désactivé tant que vous ne l'activez pas.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
 
 ### Des matériaux sur vos objets
 Donnez un matériau aux objets que vous dessinez, copiez-le d'un objet à un autre et voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment viennent avec leur résistance au feu et leur indice de transmission du son.

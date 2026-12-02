@@ -2,6 +2,7 @@
 <ApplicationPackage
     SchemaVersion="1.0"
     AppVersion="2.1"
+    Name="DynALisp"
     ProductCode="[C481FFC8-87C5-4BB3-8529-5CA7B41EB8E6]"
 >
 
@@ -151,49 +152,6 @@
             AppName="DynALisp windows (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Windows.dll"
             LoadOnAutoCADStartup="True"
-        />
-    </Components>
-
-    <!-- The Assistant (Installer\Assistant): its palette (AGLBASSISTANT, or Dyl-Assistant)
-         and the requests of (AggioLabs:Run ...), through Claude Code; its Lisp side
-         (AggioLabs.Assistant.lsp, run_lisp) in each drawing. -->
-    <Components Description="Assistant">
-        <RuntimeRequirements
-            OS="Win64"
-            Platform="AutoCAD|AutoCAD*"
-            SeriesMin="R25.0"
-            SeriesMax="R25.1"
-        />
-        <ComponentEntry
-            AppName="DynALisp assistant"
-            ModuleName="./Contents/Resources/DynALisp.Assistant.dll"
-            LoadOnAutoCADStartup="True"
-        />
-    </Components>
-    <Components Description="Assistant (.NET 10)">
-        <RuntimeRequirements
-            OS="Win64"
-            Platform="AutoCAD|AutoCAD*"
-            SeriesMin="R26.0"
-        />
-        <ComponentEntry
-            AppName="DynALisp assistant (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Assistant.dll"
-            LoadOnAutoCADStartup="True"
-        />
-    </Components>
-
-    <Components Description="Assistant (Lisp)">
-        <RuntimeRequirements
-            OS="Win64"
-            Platform="AutoCAD|AutoCAD*"
-            SeriesMin="R25.0"
-        />
-        <ComponentEntry
-            AppName="DynALisp assistant (Lisp)"
-            ModuleName="./Contents/Resources/AggioLabs.Assistant.lsp"
-            LoadOnAutoCADStartup="True"
-            PerDocument="True"
         />
     </Components>
 

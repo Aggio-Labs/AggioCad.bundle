@@ -17,6 +17,10 @@ from the website when this computer does not have it. Plain ASCII.
 
 ## Next
 
+### The Assistant, installed on its own
+The Assistant is now the Aggio Labs Assistant for AutoCAD, with its own setup, its own ribbon and its own commands: the Assistant and Text Fix commands and their ribbon panel leave DynALisp. With it installed, Claude still knows the materials, assemblies and presets of DynALisp. Your last conversation and Allow Lisp come along.
+[Open the docs](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
+
 ### No more frozen ribbon in a second drawing
 The ribbon, the palettes and the file tabs could stop answering for minutes in a second drawing, after editing a text or a dimension. They now go on as they should.
 For a bug that comes and goes, type DIAG-RECORD: a red REC badge shows it records in the background. Click Bug now when it happens, then Stop, and send the report.
@@ -34,7 +38,7 @@ The interface look of Dyl-Settings > Display > Interface is now called DynALisp 
 
 ### Allow Lisp moves to the Assistant palette
 Allow Lisp is now in the ... menu of the Assistant palette, no longer in Dyl-Settings: the Assistant is becoming a plug-in of its own. It stays on if you had turned it on. The palette also opens with AGLBASSISTANT.
-[Open the docs](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
+[Open the docs](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
 
 ### Shorter docs
 Every page of the docs now says only what you do and what you see, in a few lines. The pictures show the windows at their true size, in DynALisp Dark.
@@ -101,7 +105,7 @@ Dyl-Simulation finds the heat flow, the vapour, the risk of condensation and the
 
 ### Ask Claude about your drawing
 The Assistant (Dyl-Assistant) answers questions about the drawing and changes it once you approve. Text Fix corrects the text of a drawing through Claude Code. Off until you turn it on.
-[Open the docs](Contents/Modules/Dynalisp/Docs/Utilities/Dyl-Assistant.htm)
+[Open the docs](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
 
 ### Materials on your objects
 Assign a material to the objects you draw, match it from one object to another and show what each object is made of. The assemblies of the building code come with their fire and sound ratings.

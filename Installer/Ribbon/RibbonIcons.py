@@ -982,28 +982,6 @@ def i_batchinsert(c):
     c.rect(3, 22, 29, 30, TEAL_L, INK)
 
 
-def sparkle(c, cx, cy, r, color=ORANGE):
-    ps = []
-    for i in range(8):
-        a = math.radians(i * 45 - 90)
-        rr = r if i % 2 == 0 else r * 0.32
-        ps.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
-    c.poly(ps, color, INK, 0.8 if c.small else 1)
-
-
-def i_assistant(c):
-    # a speech bubble, its lines of text, and the sparkle of Text Fix
-    c.poly([(2, 4), (24, 4), (24, 20), (12, 20), (6, 27), (7, 20), (2, 20)], PAPER, INK)
-    text_lines(c, 5.5, 9, 20, 2 if c.small else 3, 5 if c.small else 4)
-    sparkle(c, 24, 21, 8)
-
-
-def i_textfix(c):
-    sheet(c, 2, 2, 22, 28)
-    text_lines(c, 5.5, 11, 18, 3 if c.small else 4, 4.5 if not c.small else 6)
-    sparkle(c, 23, 21, 9)
-
-
 def i_countbylayers(c):
     c.text(12, 14, '\u03a3', 24 if not c.small else 28, TEAL)
     layers(c, 13, 27, 17, 8, 4, (GRAY_L, ORANGE_L), 2)
@@ -1227,8 +1205,6 @@ ICONS = {
     'DYL-ADDPREFIXSUFFIX': i_addprefixsuffix,
     'DYL-QUICKADDPREFIXSUFFIX': i_quickaddprefixsuffix,
     'DYL-BATCHINSERT': i_batchinsert,
-    'DYL-ASSISTANT': i_assistant,
-    'DYL-TEXTFIX': i_textfix,
     'DYL-COUNTBYLAYERS': i_countbylayers,
     'DYL-DICTIONARY': i_dictionary,
     'DYL-GROUPCLUSTER': i_groupcluster,

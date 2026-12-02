@@ -23,7 +23,8 @@ DynALisp ships as an Autodesk plugin bundle (`DynALisp.bundle`): AutoCAD loads i
 - **A sample module** - the LeeMac module turns over 100 existing programs by Lee Mac into DynALisp tools (main and child commands, aliases, shared subfunctions, a docs page each) without changing their code: the model for a module of your own.
 - **Settings and data that stay yours** - the defaults of the data files (presets, aliases, layer keys...) are committed; every edit goes to a copy in a `User` folder that git ignores and every update keeps.
 - **A subfunction library** - LeeMac and gileCAD, over 11,000 lines, loaded only when a tool needs them, and available in VS Code as snippets.
-- **.NET where it counts** - the windows (WPF), the ribbon, the reading of the data files, the Assistant and the simulation are .NET plugins; the Lisp side checks they are loaded before calling them.
+- **.NET where it counts** - the windows (WPF), the ribbon, the reading of the data files and the simulation are .NET plugins; the Lisp side checks they are loaded before calling them.
+- **An extension of the Assistant** - with the [Aggio Labs Assistant for AutoCAD](https://github.com/Aggio-Labs/Assistant-forAutocad), installed apart, Claude knows the materials, assemblies and presets of DynALisp and can use them in the drawing, each change approved first.
 
 &nbsp;
 
@@ -59,7 +60,7 @@ Type `Dyl` in the command line to list the main commands. Those that customize D
 | Command | What it does |
 | --- | --- |
 | `Dyl-Suite` | Turn each command on or off, edit its aliases, open its docs |
-| `Dyl-Settings` | Every setting: environment, reactors, Assistant, overrides, layer keys, updates |
+| `Dyl-Settings` | Every setting: environment, reactors, overrides, layer keys, updates |
 | `Dyl-UserFiles` | Your edited data files: open, reset, make one the committed default; export and import settings |
 | `Dyl-PrepSuite` | Output prep: the steps run before saves, prints and REGEN |
 | `Dyl-Reload` | Load the module commands again, as turned on in Dyl-Suite |
@@ -110,7 +111,6 @@ Each module has the same folders:
 | `Ribbon` | `DynALisp.cuix` and its icons (`BuildRibbon.py`), and `DynALisp.Ribbon.dll` (translations, drop-downs) |
 | `Startup` | `DynALisp.Startup.dll`: the clean startup of the command line |
 | `Properties` | `DynALisp.Properties.dll`: the converted area and length of the Properties palette |
-| `Assistant` | `DynALisp.Assistant.dll`: the Assistant palette and its tools, through Claude Code |
 | `Simulation` | `DynALisp.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
 | `Assemblies` | The assemblies of Quick Draw, from `Walls.txt` and `Floors.txt` |
 | `Docs` | The docs switch and index (`BuildDocs.py`) and the docs website (`BuildSite.py`) |
