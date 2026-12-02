@@ -86,6 +86,8 @@ Dynalisp/Output/Dyl-PrepDrawing.fr.htm
 Dynalisp/Output/Dyl-PrepDrawing.htm
 Dynalisp/Output/Dyl-Revisions.fr.htm
 Dynalisp/Output/Dyl-Revisions.htm
+Dynalisp/Plugins/AssistantExtension.fr.htm
+Dynalisp/Plugins/AssistantExtension.htm
 Dynalisp/Plugins/CleanStartup.fr.htm
 Dynalisp/Plugins/CleanStartup.htm
 Dynalisp/Plugins/ConvertedUnits.fr.htm
@@ -110,8 +112,6 @@ Dynalisp/Troubleshooting/Dyl-Diagnostics.fr.htm
 Dynalisp/Troubleshooting/Dyl-Diagnostics.htm
 Dynalisp/Utilities/Dyl-AddPrefixSuffix.fr.htm
 Dynalisp/Utilities/Dyl-AddPrefixSuffix.htm
-Dynalisp/Utilities/Dyl-Assistant.fr.htm
-Dynalisp/Utilities/Dyl-Assistant.htm
 Dynalisp/Utilities/Dyl-BatchInsert.fr.htm
 Dynalisp/Utilities/Dyl-BatchInsert.htm
 Dynalisp/Utilities/Dyl-CountByLayers.fr.htm
@@ -136,8 +136,6 @@ Dynalisp/Utilities/Dyl-RebuildPat.fr.htm
 Dynalisp/Utilities/Dyl-RebuildPat.htm
 Dynalisp/Utilities/Dyl-ResetLinetypeScale.fr.htm
 Dynalisp/Utilities/Dyl-ResetLinetypeScale.htm
-Dynalisp/Utilities/Dyl-TextFix.fr.htm
-Dynalisp/Utilities/Dyl-TextFix.htm
 Dynalisp/Utilities/Dyl-UngroupNext.fr.htm
 Dynalisp/Utilities/Dyl-UngroupNext.htm
 Dynalisp/Utilities/Dyl-ViewportToPaperSpace.fr.htm
