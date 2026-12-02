@@ -4,88 +4,38 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Assistant</title>
+    <title>Extension de l'Assistant</title>
     <link rel="stylesheet" href="../../../../Resources/docs.css">
 </head>
 
 <body>
     <div id="header">
         <p>DynALisp <span>Docs</span></p>
-        <nav class="lang" aria-label="Language"><a href="Dyl-Assistant.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+        <nav class="lang" aria-label="Language"><a href="AssistantExtension.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
     </div>
 
     <div id="content">
-        <h1>Assistant</h1>
+        <h1>Extension de l'Assistant</h1>
 
-<div class="programs">
-<table>
-<tr class="alt">
-<td>Commande</td>
-<td><span class="fixw">Dyl-Assistant</span></td>
-</tr>
-<tr>
-<td>Alias par défaut</td>
-<td><span class="fixw alias">AICHAT</span></td>
-</tr>
-<tr class="alt">
-<td>Requis</td>
-<td>L'Assistant Aggio Labs pour AutoCAD, installé à part ; Claude Code connecté à votre propre compte Claude ; une connexion Internet</td>
-</tr>
-</table>
-</div>
 <h2>Description</h2>
-<p>Posez vos questions à Claude sur AutoCAD, DynALisp et votre dessin, dans une palette à côté. Il lit le dessin et peut dessiner pour vous, une fois que vous dites oui.</p>
-<p class="note">Ce que vous tapez est envoyé à Anthropic. Ne collez rien qui doit rester sur votre ordinateur.</p>
-<!-- picture: images/Dyl-Assistant-window.png -->
-<!-- picture: images/Dyl-Assistant-use.gif -->
+<p>Avec l'<a href="https://github.com/Aggio-Labs/Assistant-forAutocad">Assistant Aggio Labs pour AutoCAD</a> installé, Claude connaît aussi DynALisp : les matériaux d'un détail, les assemblages et préréglages de Quick Draw, et il peut donner un matériau ou dessiner un préréglage de Quick Draw, une fois que vous avez dit oui.</p>
 <h2>Utilisation</h2>
-<div class="spacedbullets">
 <ol>
-<li><strong>Une fois</strong> &ndash; installez l'<a href="https://github.com/Aggio-Labs/Assistant-forAutocad/releases/latest">Assistant Aggio Labs pour AutoCAD</a> (sans lui, <span class="fixw">AICHAT</span> propose d'ouvrir sa page de téléchargement), activez <em>Assistant</em> dans <span class="fixw">Dyl-Suite</span>, tapez <span class="fixw">AICHAT</span>, puis cliquez <em>Install Claude Code</em> et <em>Sign in</em> si la palette le demande.</li>
-<li>Tapez votre question et appuyez sur <strong>Entrée</strong>. Sélectionnez d'abord des objets pour poser une question sur eux.</li>
-<li>Pour changer le dessin, il montre une carte : cliquez <em>Allow</em> ou <em>Deny</em>. Un <span class="fixw">U</span> annule chaque changement.</li>
-<li><em>New chat</em> recommence ; <em>Resume last chat</em> reprend la dernière conversation.</li>
+<li>Installez l'Assistant Aggio Labs pour AutoCAD depuis <a href="https://github.com/Aggio-Labs/Assistant-forAutocad/releases/latest">sa page de téléchargement</a>.</li>
+<li>Ouvrez-le par son propre bouton ou sa commande (<span class="fixw">AGLBASSISTANT</span>), et posez vos questions sur votre détail ou vos préréglages.</li>
 </ol>
-</div>
-<h2 id="workswith">Fonctionne avec</h2>
-<div class="spacedbullets">
-<ul>
-<li><a href="Dyl-TextFix.fr.htm">Correction de texte</a> &ndash; corrige les textes, avec la même connexion</li>
-</ul>
-</div>
 <h2>Bon à savoir</h2>
-<div class="spacedbullets">
 <ul>
-<li>Il utilise votre propre forfait Claude. <em>Sonnet</em> est rapide, <em>Opus</em> sert aux questions plus difficiles.</li>
-<li>Il connaît les matériaux et les assemblages de DynALisp, et dit quand une valeur est inconnue.</li>
-<li>Il travaille dans le dessin seulement : il n'enregistre, ne trace et n'ouvre jamais de fichiers.</li>
-<li>Il répond dans la langue où vous écrivez.</li>
-<li>Le bouton <em>&hellip;</em> de la palette contient <em>Allow Lisp</em> : activé, l'Assistant peut en faire plus dans votre dessin. Vous approuvez chaque action avant, et <span class="fixw">U</span> l'annule.</li>
-<li>La palette est l'Assistant Aggio Labs pour AutoCAD : elle s'ouvre aussi avec <span class="fixw">AGLBASSISTANT</span>, et son aide avec <span class="fixw">AGLBHELP</span>. DynALisp y ajoute ce qu'il connaît.</li>
+<li>Rien à activer dans DynALisp : cela fonctionne dès que l'Assistant est installé.</li>
+<li>Quick Draw doit être activé dans <span class="fixw">Dyl-Suite</span> pour ses préréglages et assemblages ; l'Assistant le dit quand il ne l'est pas.</li>
+<li>Une valeur que DynALisp n'a pas est dite inconnue, jamais inventée.</li>
+<li>L'Assistant a sa propre aide (<span class="fixw">AGLBHELP</span>).</li>
 </ul>
-</div>
-<h2>Limites connues</h2>
-<div class="spacedbullets">
-<ul>
-<li>Un changement attend pendant qu'une commande tourne ou qu'une fenêtre DynALisp est ouverte.</li>
-<li>La palette est en anglais.</li>
-</ul>
-</div>
-<!-- dyl:aliases -->
-<h2 id="aliases">Noms des commandes et alias</h2>
-<p>Les noms courts sont des alias de la commande : modifiez-les dans <span class="fixw">Dyl-Suite</span>.</p>
-<div class="programs commands wide">
-<table>
-<tr><th>Commande</th><th>Alias</th><th>Nom</th></tr>
-<tr><td><span class="fixw">Dyl-Assistant</span></td><td><span class="fixw">AICHAT</span></td><td>Assistant</td></tr>
-</table>
-</div>
-<!-- /dyl:aliases -->
 <p><a href="../index.fr.htm">&larr; Index des docs du module Dynalisp</a></p>
     </div>
 
     <div id="footer">
-        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
     </div>
 </body>
 

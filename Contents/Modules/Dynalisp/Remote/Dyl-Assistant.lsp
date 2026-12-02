@@ -22,7 +22,7 @@
 ;;  what it does (a material given, a Quick Draw preset), as tools of the Assistant while
 ;;  DynALisp is loaded. The Assistant itself knows AutoCAD only.
 ;;
-;;  Each drawing announces it (at the end of this file, and Dyl-Assistant again):
+;;  Each drawing announces it (at the end of this file), when the plugin is loaded:
 ;;    (AggioLabs:Extension "dynalisp" "Remote>>Dyl:AssistantCall" tools prompt)
 ;;  then the plugin calls (Remote>>Dyl:AssistantCall op args) with Application.Invoke, in the
 ;;  command context of AutoCAD (Lisp.cs of the plugin), never while a command
@@ -40,32 +40,6 @@
 ;;  The Assistant keeps the rules (a read allowed, a write approved, one U); this file only
 ;;  answers. It loads an App only when it is turned on (Quick Draw), never turns one on, and
 ;;  says a value it does not have unknown, never made up.
-
-;;  Where the plugin of the Assistant is downloaded (its latest release, with its setup):
-(setq *dyl:assistanturl* "https://github.com/Aggio-Labs/Assistant-forAutocad/releases/latest")
-
-;;  Say that what (Dyl-Assistant, Text Fix) needs the plugin of the Assistant, not loaded
-;;  (not installed, or blocked by SECURELOAD), and offer to open its download page:
-(defun Remote>>Dyl:AssistantMissing (what / shl)
-  (princ (strcat "\n--> " what " needs the Aggio Labs Assistant for AutoCAD, installed on its own: " *dyl:assistanturl*))
-  (if (Dyl:Ask (list (strcat what " needs the Aggio Labs Assistant for AutoCAD.")
-                     "It is a plugin of its own: install it, then start AutoCAD again."
-               )
-               "Download"
-               "Close"
-      )
-    (progn
-      (setq shl (vl-catch-all-apply 'vla-getinterfaceobject (list (vlax-get-acad-object) "Shell.Application")))
-      (if (not (vl-catch-all-error-p shl))
-        (progn
-          (vl-catch-all-apply 'vlax-invoke-method (list shl 'ShellExecute *dyl:assistanturl* "" "" "open" 1))
-          (vlax-release-object shl)
-        )
-      )
-    )
-  )
-  (princ)
-)
 
 ;;  The call op on its arguments args, its errors caught:
 (defun Remote>>Dyl:AssistantCall (op args / f r)
@@ -839,8 +813,8 @@
 ;;--------------------------=={ Announce }==-----------------------------;;
 
 ;;  Tell the Assistant (its plugin loaded: AggioLabs:Extension defined) that DynALisp adds its
-;;  tools, with them and its instructions; quietly nothing without it. Dyl-Assistant does it
-;;  again before it shows the palette (the plugin may load after this drawing):
+;;  tools, with them and its instructions; quietly nothing without it. DynALisp has no command
+;;  of the Assistant: a plugin loaded after this drawing gets the tools in the next one.
 (defun Remote>>Dyl:AssistantAnnounce ()
   (if AggioLabs:Extension
     (vl-catch-all-apply

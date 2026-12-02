@@ -305,10 +305,10 @@
   (dg:try 'dg:dyl-convunits)
 )
 
-;;  The Assistant (Dyl-Assistant, its plugin the Aggio Labs Assistant for AutoCAD) and Text
-;;  Fix (Dyl-TextFix, through AggioLabs:Run) run Claude Code, installed and signed in by the
-;;  user: checked only when one of their commands is turned on in the Startup Suite
-;;  (AggioLabs:Info runs Claude Code twice, a second or two).
+;;  The Assistant, the Aggio Labs Assistant for AutoCAD, a plugin installed on its own, runs
+;;  Claude Code, installed and signed in by the user; DynALisp is its extension (Remote\Dyl-
+;;  Assistant.lsp) and has no command of its own for it. Checked only when the plugin is
+;;  loaded (AggioLabs:Info runs Claude Code twice, a second or two).
 ;;  Never the account or a token: whether it is signed in, and how, and whether the server of
 ;;  the tools of the drawing listens (its port, never its token); Allow Lisp, the setting of
 ;;  the plugin; whether DynALisp gave it its tools (the extension dynalisp).
@@ -317,20 +317,17 @@
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
 (defun dg:dyl-assistant (/ info v)
-  (if (or c:Dyl-Assistant c:Dyl-TextFix)
+  (if AggioLabs:Info
     (progn
       (dg:sub "Assistant")
       (cond
-        ((not AggioLabs:Info)
-         (dg:bad "Dyl-Assistant or Dyl-TextFix is turned on, but the Aggio Labs Assistant for AutoCAD is not loaded: install it (Dyl-Assistant opens its download page), or see the command line at startup when it is installed")
-        )
         ((= "" (dg:ci "path" (setq info (AggioLabs:Info))))
-         (dg:note "Claude Code is not installed: Dyl-Assistant offers to install it")
+         (dg:note "Claude Code is not installed: the Assistant palette (AGLBASSISTANT) offers to install it")
         )
         (T
          (dg:kv "Claude Code" (dg:ci "path" info))
          (if (= "" (setq v (dg:ci "version" info)))
-           (dg:bad "Claude Code does not run: install it again (Dyl-Assistant)")
+           (dg:bad "Claude Code does not run: install it again (AGLBASSISTANT)")
            (dg:kv "Claude Code version" v)
          )
          (cond
@@ -352,7 +349,7 @@
             (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
            )
            ((not (member "dynalisp" (Remote>>Dyl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
-            (dg:note "The tools of DynALisp are not given to the Assistant yet: Dyl-Assistant gives them")
+            (dg:note "The tools of DynALisp are not given to the Assistant yet: the next drawing opened gives them")
            )
            ((dg:kv "DynALisp tools" "given to the Assistant"))
          )
