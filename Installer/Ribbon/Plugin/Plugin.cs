@@ -227,7 +227,7 @@ namespace DynALisp.Ribbon
         {
             var ribbon = ComponentManager.Ribbon;
             var tab = ribbon?.Tabs.FirstOrDefault(t => IdIs(t.Id, TabId))
-                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "DynALisp");
+                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
             var panel = tab?.Panels.FirstOrDefault(p => p.Source != null && IdIs(p.Source.Id, part.PanelId))
                         ?? tab?.Panels.FirstOrDefault(p => p.Source != null && (p.Source.Title == part.PanelTitle || T.OriginalTitle(p.Source) == part.PanelTitle));
             return panel?.Source;

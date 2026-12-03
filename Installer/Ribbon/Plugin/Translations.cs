@@ -245,7 +245,7 @@ namespace DynALisp.Ribbon
         {
             var ribbon = ComponentManager.Ribbon;
             var tab = ribbon?.Tabs.FirstOrDefault(t => Bare(t.Id) == "RBN_DYL_TAB")
-                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "DynALisp");
+                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
             _tab = tab != null;
             if (tab == null) return false;
             _panels = _panelsDone = _items = _itemsDone = _byId = _byMacro = _byText = 0;
