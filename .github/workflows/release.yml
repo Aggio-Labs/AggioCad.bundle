@@ -65,13 +65,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          $exe = (Get-ChildItem Releases/DynALisp-Setup-*.exe).FullName
+          $exe = (Get-ChildItem Releases/AggioCad-Setup-*.exe).FullName
           gh release view $env:TAG --repo $env:RELEASE_REPO *> $null
           if ($LASTEXITCODE -eq 0) {
             # Published again: same tag, new files and notes.
             gh release upload $env:TAG $exe CHANGELOG.md CHANGELOG.fr.md --repo $env:RELEASE_REPO --clobber
             gh release edit $env:TAG --repo $env:RELEASE_REPO --notes-file Releases/build/notes.md
           } else {
-            gh release create $env:TAG $exe CHANGELOG.md CHANGELOG.fr.md --repo $env:RELEASE_REPO --title "DynALisp $env:TAG" --notes-file Releases/build/notes.md
+            gh release create $env:TAG $exe CHANGELOG.md CHANGELOG.fr.md --repo $env:RELEASE_REPO --title "AggioCad $env:TAG" --notes-file Releases/build/notes.md
           }
           if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }

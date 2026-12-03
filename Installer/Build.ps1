@@ -1,4 +1,4 @@
-# Build.ps1 - build the DynALisp setup: Releases\DynALisp-Setup-<version>.exe
+# Build.ps1 - build the AggioCad setup: Releases\AggioCad-Setup-<version>.exe
 # Copyright (C) 2023  Samuel Martineau, GNU General Public License v3
 #
 #   powershell -ExecutionPolicy Bypass -File Installer\Build.ps1 [-Iscc <path of ISCC.exe>]
@@ -84,7 +84,7 @@ $modules = $shipped | ForEach-Object { 'Type: filesandordirs; Name: "{app}\Conte
 Set-Content -LiteralPath (Join-Path $build 'Modules.iss') -Value $modules -Encoding ASCII
 Set-Content -LiteralPath (Join-Path $build 'notes.md') -Value ($notes -join "`n").Trim() -Encoding UTF8
 
-Write-Host "DynALisp $version : $count files staged, building the setup..."
+Write-Host "AggioCad $version : $count files staged, building the setup..."
 & $Iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/DBuildDir=$build" "/DShippedModules=$($shipped -join ';')" "/DOutDir=$out" (Join-Path $PSScriptRoot 'AggioCad.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)." }
-Write-Host "Built: $(Join-Path $out "DynALisp-Setup-$version.exe")"
+Write-Host "Built: $(Join-Path $out "AggioCad-Setup-$version.exe")"
