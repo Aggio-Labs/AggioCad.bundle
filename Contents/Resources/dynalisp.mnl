@@ -3199,15 +3199,18 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; What's New: what each version brings to the user, CHANGELOG.md (its format is
-  ;;; at its top: a "### <title>" heading for each change of a "## <version> - <date>"
-  ;;; section, its text, a picture and a link to its docs page), in the language of
+  ;;; at its top: a "### <kind>: <title>" heading for each change of a "## <version> -
+  ;;; <date>" section, its kind New, Change or Fix (Nouveau, Modification, Correction in
+  ;;; the French copy), its text, a picture and a link to its docs page), in the language of
   ;;; DynALisp when this folder has its copy (CHANGELOG.fr.md; a version the copy does
   ;;; not have is shown in English). "## Next", what is merged and not released yet, is
   ;;; shown by a git clone only. Each change is a row of the list of
   ;;; Res\Dyl-WhatsNew.xaml, its columns divided by tabs: the heading of its version
   ;;; (on the first change of a version only), its title, its text, its picture (a file
   ;;; of this computer, or its address on the docs website) and what opens its link (as
-  ;;; Dyl:DocsTarget finds it), then the label of the link.
+  ;;; Dyl:DocsTarget finds it), the label of the link, then the heading of its kind (New
+  ;;; features, Changes, Bug fixes: on the first change of each kind of a version only).
+  ;;; The changes of a version are shown by kind, in that order, then those without one.
   ;;; ---------------------------------------------------------------------------
 
   ;;; Lines of a text file read as UTF-8 (in the code page of Windows when it cannot
@@ -3233,17 +3236,46 @@
     str
   )
 
+  ;;; The kind of a change from the title of its heading, and the title without it:
+  ;;; "New: Area..." -> (0 . "Area..."), 0 New (Nouveau), 1 Change (Modification), 2 Fix
+  ;;; (Correction); (nil . title) when it names none:
+  (defun Dyl:InfoKind (tit / i k sp)
+    (setq sp (strcat " " (chr 160)))
+    (if (and (setq i (vl-string-search ":" tit))
+             (setq k (cdr (assoc (strcase (vl-string-trim sp (substr tit 1 i)))
+                                 '(("NEW" . 0) ("NOUVEAU" . 0) ("CHANGE" . 1) ("MODIFICATION" . 1)
+                                   ("FIX" . 2) ("CORRECTION" . 2)
+                                  )
+                          )
+                     )
+             )
+        )
+      (cons k (vl-string-trim sp (substr tit (+ i 2))))
+      (cons nil tit)
+    )
+  )
+
+  ;;; The heading of the changes of kind k (Dyl:InfoKind) in the language of DynALisp:
+  (defun Dyl:InfoKindHead (k)
+    (nth k
+         (if (= "fr" (Dyl:LangCode))
+           (list (strcat "Nouveaut" (chr 233) "s") "Modifications" "Corrections de bogues")
+           '("New features" "Changes" "Bug fixes")
+         )
+    )
+  )
+
   ;;; The changes of the What's New lines lst, by version, in the order of the file:
-  ;;; (("2.0 - 2026-11-25" (title text picture link label) ...) ("1.2 - ..." ...) ...),
-  ;;; the paths as the file gives them, nil when it has none. The lines before the first
-  ;;; version (what the file is) are left out; a text line starting with "- " is a line
-  ;;; of its own, the others are joined:
-  (defun Dyl:InfoParse (lst / end done vers head chgs tit txt pic lnk lbl bul s i)
+  ;;; (("2.0 - 2026-11-25" (title text picture link label kind) ...) ("1.2 - ..." ...)
+  ;;; ...), the paths as the file gives them, nil when it has none, the kind as
+  ;;; Dyl:InfoKind gives it. The lines before the first version (what the file is) are
+  ;;; left out; a text line starting with "- " is a line of its own, the others are joined:
+  (defun Dyl:InfoParse (lst / end done vers head chgs tit txt pic lnk lbl knd bul s i)
     (setq end  '(lambda ()
                   (if (or tit txt)
-                    (setq chgs (cons (list (cond (tit) ("")) (cond (txt) ("")) pic lnk lbl) chgs))
+                    (setq chgs (cons (list (cond (tit) ("")) (cond (txt) ("")) pic lnk lbl knd) chgs))
                   )
-                  (setq tit nil txt nil pic nil lnk nil lbl nil bul nil)
+                  (setq tit nil txt nil pic nil lnk nil lbl nil knd nil bul nil)
                 )
           done '(lambda ()
                   (apply end nil)
@@ -3258,7 +3290,12 @@
       (cond
         ((= "### " (substr s 1 4))
          (apply end nil)
-         (if head (setq tit (Dyl:InfoMd (vl-string-trim " " (substr s 5)))))
+         (if head
+           (setq tit (Dyl:InfoKind (Dyl:InfoMd (vl-string-trim " " (substr s 5))))
+                 knd (car tit)
+                 tit (cdr tit)
+           )
+         )
         )
         ((= "## " (substr s 1 3))
          (apply done nil)
@@ -3377,25 +3414,41 @@
     )
   )
 
+  ;;; The changes chgs of a version (Dyl:InfoParse) by kind: New, Change, Fix, then
+  ;;; those without one, each in the order of the file:
+  (defun Dyl:InfoByKind (chgs)
+    (apply 'append
+           (mapcar '(lambda (k) (vl-remove-if-not '(lambda (c) (equal k (nth 5 c))) chgs))
+                   '(0 1 2 nil)
+           )
+    )
+  )
+
   ;;; The rows of the window for the versions vers (see above):
-  (defun Dyl:InfoRows (vers / res head)
+  (defun Dyl:InfoRows (vers / res head grp)
     (foreach v vers
       (setq head (if (= "NEXT" (Dyl:InfoVerOf (car v)))
                    (if (= "fr" (Dyl:LangCode)) "Prochaine version" "Next version")
                    (strcat "Version " (car v))
                  )
+            grp  nil
       )
-      (foreach c (cond ((cdr v)) ('(("" "" nil nil nil))))
+      (foreach c (cond ((Dyl:InfoByKind (cdr v))) ('(("" "" nil nil nil nil))))
         (setq res  (cons (strcat head
                                  "\t" (nth 0 c)
                                  "\t" (nth 1 c)
                                  "\t" (cond ((Dyl:InfoPic (nth 2 c))) (""))
                                  "\t" (cond ((Dyl:InfoLink (nth 3 c))) (""))
                                  "\t" (cond ((nth 4 c)) ("Open the docs"))
+                                 "\t" (if (and (nth 5 c) (not (equal grp (nth 5 c))))
+                                        (Dyl:InfoKindHead (nth 5 c))
+                                        ""
+                                      )
                          )
                          res
                    )
               head ""
+              grp  (nth 5 c)
         )
       )
     )
