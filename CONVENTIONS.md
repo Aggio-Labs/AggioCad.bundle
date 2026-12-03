@@ -1,6 +1,6 @@
-# DynALisp Conventions
+# AggioCad Conventions
 
-The rules every program, window and data file of DynALisp follows. This file is the core, read for every change: the rules of the smaller topics in full, and for each larger topic its main rules and the file of `Conventions` that holds all of them, to read before changing what it covers. When a new convention is agreed, add it here or to the file of its topic, in its section, with the reason for it.
+The rules every program, window and data file of AggioCad (formerly DynALisp) follows. This file is the core, read for every change: the rules of the smaller topics in full, and for each larger topic its main rules and the file of `Conventions` that holds all of them, to read before changing what it covers. When a new convention is agreed, add it here or to the file of its topic, in its section, with the reason for it.
 
 *Why: this file is read for every change, so it holds only what every change must know; the rules of a topic are read when work on it starts, and a session carries only the rules of its work.*
 
@@ -15,6 +15,15 @@ The rules every program, window and data file of DynALisp follows. This file is 
 | [Docs](Conventions/Docs.md) | A docs page, the docs website or their translation |
 | [Claude](Conventions/Claude.md) | The extension of the Assistant or anything that asks Claude |
 | [Spell Dictionaries](Conventions/SpellDictionaries.md) | A spell dictionary |
+
+## AggioCad And DynALisp
+
+- The product is **AggioCad**, by Aggio Labs (repositories `Aggio-Labs/AggioCad.bundle`, `AggioCad`, `AggioCad.docs`; installed as `AggioCad.bundle`). It is the frame: `Contents\Resources` (the ribbon, `dynalisp.mnl`, the Startup Suite, the .NET plugins), the Settings, the Manager, the updates. Its tools come in modules; **DynALisp** is the module `Modules\Dynalisp`, beside LeeMac and gileCAD.
+- What the user sees names the product AggioCad: the ribbon tab and its core panel, the window titles (`AggioCad - <window>`), the messages of the core, the setup, the releases, the docs website. A tool of the DynALisp module keeps its name and its commands (`Dyl-*`, `Pst-*`, their aliases).
+- The names inside the code keep DynALisp for now, and are renamed one at a time, each with what it needs to carry over: the `Dyl:` functions, the `Dynalisp*` settings, the `DynALisp.*.dll` plugins, `dynalisp.mnl`, `DYLB.txt`, the menu group `DYNALISP` and the UIDs `RBN_DYL_*` of the ribbon, the saved settings (`DynALisp Settings <date>`, `DynALisp-Settings.txt`) and the profile `DynALisp`. A line of the core that other code reads keeps reading its former name too (`DynALisp loaded` in the clean startup, the title `DynALisp` of the tab).
+- The branch `release/1.x` (AutoCAD 2015 to 2024) stays DynALisp 1.x.
+
+*Why: DynALisp moved to Aggio Labs as AggioCad (Samuel, 2026-12-03) to hold more modules than the tools of DynALisp; renaming only what the user sees first keeps every command, setting and file of a user working, and lets each internal name be renamed with its own migration and test.*
 
 ## Folders
 

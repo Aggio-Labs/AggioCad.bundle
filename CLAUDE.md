@@ -1,6 +1,6 @@
-# DynALisp
+# AggioCad (formerly DynALisp)
 
-Follow the conventions of DynALisp:
+Follow the conventions of AggioCad:
 
 @CONVENTIONS.md
 

@@ -17,6 +17,10 @@ from the website when this computer does not have it. Plain ASCII.
 
 ## Next
 
+### DynALisp becomes AggioCad
+DynALisp is now AggioCad, by Aggio Labs: the ribbon tab, the windows and the setup are named AggioCad, and its tools come in modules. The tools of DynALisp are its DynALisp module, with the same commands, aliases and settings. The setup and the docs moved to their new home.
+[Open the docs](Contents/Modules/Dynalisp/Docs/Core/Dyl-Info.htm)
+
 ### The Assistant, installed on its own
 The Assistant is now the Aggio Labs Assistant for AutoCAD, with its own setup, its own ribbon and its own commands: the Assistant and Text Fix commands and their ribbon panel leave DynALisp. With it installed, Claude still knows the materials, assemblies and presets of DynALisp. Your last conversation and Allow Lisp come along.
 [Open the docs](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)

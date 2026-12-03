@@ -1,4 +1,4 @@
-# ![DynALisp Banner](Contents/Resources/Icons/dynalisp-banner-readme.svg "DynALisp Banner")
+# ![AggioCad](Contents/Resources/Icons/dynalisp-banner-readme.svg "AggioCad, formerly DynALisp")
 
 [![Discord Server](https://img.shields.io/discord/1181042941859467284?logo=discord&logoColor=white)](https://discord.gg/hP2UEVpK)
 [![Licence](https://img.shields.io/badge/License-GPL%20v3-blue.svg?)](http://www.gnu.org/licenses/gpl-3.0)
@@ -6,17 +6,17 @@
 
 &nbsp;
 
-The source of DynALisp, an open source AutoCAD plugin and development platform written in AutoLISP / Visual LISP, with .NET plugins where Lisp falls short. This page is for **programmers and power users**: how DynALisp is built, how to run it from a git clone, how to add your own tools, build its plugins and contribute.
+The source of **AggioCad** (formerly DynALisp), the open source AutoCAD plugin and development platform of Aggio Labs, written in AutoLISP / Visual LISP, with .NET plugins where Lisp falls short. AggioCad is the frame (the ribbon, the settings, the Startup Suite, the updates, the .NET plugins) and its tools come in modules: **DynALisp**, the tools that made DynALisp, is now one of them, beside LeeMac and gileCAD. This page is for **programmers and power users**: how AggioCad is built, how to run it from a git clone, how to add your own tools, build its plugins and contribute.
 
-To install DynALisp and use its tools, go to **[DynALisp](https://github.com/Aggio-Labs/AggioCad)** (the setup and the releases) and the **[User Guide](https://aggio-labs.github.io/AggioCad.docs/)**.
+To install AggioCad and use its tools, go to **[AggioCad](https://github.com/Aggio-Labs/AggioCad)** (the setup and the releases) and the **[User Guide](https://aggio-labs.github.io/AggioCad.docs/)**.
 
-> **Warning: DynALisp is under heavy development.** Installing it is not recommended in its current state: commands, settings, data files and the APIs of its modules still change without notice, and `main` can break what you built on it. If you install it or build on it anyway, you do so at your own risk.
+> **Warning: AggioCad is under heavy development.** Installing it is not recommended in its current state: commands, settings, data files and the APIs of its modules still change without notice, and `main` can break what you built on it. If you install it or build on it anyway, you do so at your own risk.
 
 &nbsp;
 
 ## Overview
 
-DynALisp ships as an Autodesk plugin bundle (`DynALisp.bundle`): AutoCAD loads it from its plugins folder, with its ribbon, its .NET plugins and `dynalisp.mnl`, which loads every module. On top of the tools it ships, it is a frame for your own:
+AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads it from its plugins folder, with its ribbon, its .NET plugins and `dynalisp.mnl`, which loads every module. On top of the tools it ships, it is a frame for your own:
 
 - **Modules** - each collection of tools is a module folder under `Contents\Modules`, loaded and indexed the same way. Add yours beside the others.
 - **The Startup Suite** - an index of every command, built from the Lisp files: each tool can be turned on or off, renamed with aliases and given a docs page, without touching its code (`Dyl-Suite`).
@@ -41,15 +41,26 @@ DynALisp ships as an Autodesk plugin bundle (`DynALisp.bundle`): AutoCAD loads i
 ## Install From Source
 
 1. Close AutoCAD.
-2. Clone the repository into the AutoCAD plugins folder, as `DynALisp.bundle`:
+2. Clone the repository into the AutoCAD plugins folder, as `AggioCad.bundle`:
 
    ```powershell
-   git clone https://github.com/Aggio-Labs/AggioCad.bundle.git "$env:APPDATA\Autodesk\ApplicationPlugins\DynALisp.bundle"
+   git clone https://github.com/Aggio-Labs/AggioCad.bundle.git "$env:APPDATA\Autodesk\ApplicationPlugins\AggioCad.bundle"
    ```
 
-3. Start AutoCAD and accept the security prompt if it asks to load DynALisp.
+3. Start AutoCAD and accept the security prompt if it asks to load AggioCad.
 
 **Updates:** `git pull`, then restart AutoCAD. The setup never installs over a git clone, and the automatic updates are off for one. A clone holds what the setup leaves out: the `Docs` and `DevDocs` folders, the `Installer` sources and the VS Code workspace.
+
+### Moving From DynALisp
+
+The repositories moved from `samagior` to Aggio-Labs (`DynALisp.bundle` is now `AggioCad.bundle`), and the folder of a git clone is now `AggioCad.bundle`. To move a clone of DynALisp:
+
+1. Close AutoCAD, and check that the old clone has nothing left to commit or push (`git status`).
+2. Clone `AggioCad.bundle` as above.
+3. Copy your own files from the old `DynALisp.bundle` into the new folder: the `User` folder, and `Contents\Modules\MyTools` if you have one (git ignores both).
+4. Move the old `DynALisp.bundle` out of `ApplicationPlugins`: AutoCAD would load both, with the same ribbon and commands. Delete it once AggioCad works.
+
+The commands keep their names (`Dyl-*`, `Pst-*` and their aliases), and so do your settings.
 
 &nbsp;
 
