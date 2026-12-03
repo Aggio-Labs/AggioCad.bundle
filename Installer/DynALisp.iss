@@ -57,9 +57,9 @@ AppName=DynALisp
 AppVersion={#AppVersion}
 AppVerName=DynALisp {#AppVersion}
 AppPublisher=Samuel Martineau
-AppPublisherURL=https://github.com/samagior/DynALisp.release
-AppSupportURL=https://github.com/samagior/DynALisp.release/issues
-AppUpdatesURL=https://github.com/samagior/DynALisp.release/releases
+AppPublisherURL=https://github.com/Aggio-Labs/AggioCad
+AppSupportURL=https://github.com/Aggio-Labs/AggioCad/issues
+AppUpdatesURL=https://github.com/Aggio-Labs/AggioCad/releases
 AppCopyright=Copyright (C) 2023 Samuel Martineau, GNU General Public License v3
 DefaultDirName={userappdata}\Autodesk\ApplicationPlugins\DynALisp.bundle
 DisableDirPage=yes
@@ -328,7 +328,7 @@ begin
   begin
     Result := 'DynALisp {#AppVersion} needs AutoCAD 2025 or later, and none was found on this computer.' + #13#10#13#10 +
               'For AutoCAD 2015 to 2024, install DynALisp 1.x:' + #13#10 +
-              'https://github.com/samagior/DynALisp.release/releases';
+              'https://github.com/Aggio-Labs/AggioCad/releases';
     Exit;
   end;
   if DirExists(ExpandConstant('{app}\.git')) then

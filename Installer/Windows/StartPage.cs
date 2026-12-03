@@ -774,7 +774,7 @@ namespace DynALisp.Windows
 
         // ---- report a problem ----
 
-        const string IssueRepo = "samagior/DynALisp.bundle";   // *dyl:gitrepo* of dynalisp.mnl
+        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *dyl:gitrepo* of dynalisp.mnl
         static string _issueText;
 
         static void ReportPanel(bool show)
@@ -1049,7 +1049,7 @@ namespace DynALisp.Windows
             return string.IsNullOrEmpty(name) ? "AutoCAD " + AcApp.Version.ToString(2) : name;
         }
 
-        const string DocsWeb = "https://samagior.github.io/DynALisp.docs/";
+        const string DocsWeb = "https://aggio-labs.github.io/AggioCad.docs/";
 
         // The language of DynALisp is French (DynalispLanguage, else that of AutoCAD):
         static bool French()

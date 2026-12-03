@@ -4,9 +4,9 @@
 #   python Installer\Docs\BuildSite.py <folder>
 #
 # Builds the docs website in <folder>, published on GitHub Pages
-# (https://samagior.github.io/DynALisp.docs/) by .github/workflows/docs.yml, which pushes it
-# to the public repository samagior/DynALisp.docs. The docs are edited only here: the
-# website is a copy of them, made again on every push to main, never edited in DynALisp.docs.
+# (https://aggio-labs.github.io/AggioCad.docs/) by .github/workflows/docs.yml, which pushes it
+# to the public repository Aggio-Labs/AggioCad.docs. The docs are edited only here: the
+# website is a copy of them, made again on every push to main, never edited in AggioCad.docs.
 # Needs the markdown package (pip install markdown).
 #
 # Two sets, a switch between them in the header of every page (User Guide | Developers):
@@ -68,8 +68,8 @@ REPO = BuildDocs.REPO
 MODULES = BuildDocs.MODULES
 PAGES = BuildDocs.PAGES
 RESOURCES = os.path.join(REPO, 'Contents', 'Resources')
-URL = 'https://samagior.github.io/DynALisp.docs/'
-RELEASES = 'https://github.com/samagior/DynALisp/releases/latest'
+URL = 'https://aggio-labs.github.io/AggioCad.docs/'
+RELEASES = 'https://github.com/Aggio-Labs/AggioCad/releases/latest'
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
 # The fonts of the website (docs.css falls back to Segoe UI and Consolas without them):
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -762,7 +762,7 @@ def render_md(src, dst, title, missing):
 
 README = """# DynALisp Docs
 
-The documentation of [DynALisp](https://github.com/samagior/DynALisp), published at
+The documentation of [DynALisp](https://github.com/Aggio-Labs/AggioCad), published at
 {url}: the **User Guide** (what each tool does and how to use it) and the **Developer docs**
 (`dev/`: how the code works).
 

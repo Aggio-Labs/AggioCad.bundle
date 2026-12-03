@@ -8,7 +8,7 @@
 
 The source of DynALisp, an open source AutoCAD plugin and development platform written in AutoLISP / Visual LISP, with .NET plugins where Lisp falls short. This page is for **programmers and power users**: how DynALisp is built, how to run it from a git clone, how to add your own tools, build its plugins and contribute.
 
-To install DynALisp and use its tools, go to **[DynALisp](https://github.com/samagior/DynALisp)** (the setup and the releases) and the **[User Guide](https://samagior.github.io/DynALisp.docs/)**.
+To install DynALisp and use its tools, go to **[DynALisp](https://github.com/Aggio-Labs/AggioCad)** (the setup and the releases) and the **[User Guide](https://aggio-labs.github.io/AggioCad.docs/)**.
 
 > **Warning: DynALisp is under heavy development.** Installing it is not recommended in its current state: commands, settings, data files and the APIs of its modules still change without notice, and `main` can break what you built on it. If you install it or build on it anyway, you do so at your own risk.
 
@@ -44,7 +44,7 @@ DynALisp ships as an Autodesk plugin bundle (`DynALisp.bundle`): AutoCAD loads i
 2. Clone the repository into the AutoCAD plugins folder, as `DynALisp.bundle`:
 
    ```powershell
-   git clone https://github.com/samagior/DynALisp.bundle.git "$env:APPDATA\Autodesk\ApplicationPlugins\DynALisp.bundle"
+   git clone https://github.com/Aggio-Labs/AggioCad.bundle.git "$env:APPDATA\Autodesk\ApplicationPlugins\DynALisp.bundle"
    ```
 
 3. Start AutoCAD and accept the security prompt if it asks to load DynALisp.
@@ -160,7 +160,7 @@ Run `python Installer\Ribbon\BuildRibbon.py` after adding, renaming or removing 
 
 ### The Docs
 
-The docs are edited here, in the `Docs` (User Guide) and `DevDocs` (Developer docs) folders of each module; [Conventions/Docs.md](Conventions/Docs.md) says what goes in each. After editing a page, run `python Installer\Docs\BuildDocs.py`: it writes the language switch, links each page to the pages of its language, reports the broken links and writes `Contents\Resources\DocsPages.txt`. A push publishes them: `.github/workflows/docs.yml` builds the website with `BuildSite.py` and pushes it to the public repository [DynALisp.docs](https://github.com/samagior/DynALisp.docs), served at **https://samagior.github.io/DynALisp.docs/**. This README and the conventions are its developer home.
+The docs are edited here, in the `Docs` (User Guide) and `DevDocs` (Developer docs) folders of each module; [Conventions/Docs.md](Conventions/Docs.md) says what goes in each. After editing a page, run `python Installer\Docs\BuildDocs.py`: it writes the language switch, links each page to the pages of its language, reports the broken links and writes `Contents\Resources\DocsPages.txt`. A push publishes them: `.github/workflows/docs.yml` builds the website with `BuildSite.py` and pushes it to the public repository [DynALisp.docs](https://github.com/Aggio-Labs/AggioCad.docs), served at **https://aggio-labs.github.io/AggioCad.docs/**. This README and the conventions are its developer home.
 
 The pictures of the windows are drawn without AutoCAD by `Installer\Windows\Shots` (a row of `Shots.csv` each), on Windows or by the `windows.yml` workflow.
 
@@ -176,14 +176,14 @@ To build it on your computer: `powershell -ExecutionPolicy Bypass -File Installe
 - **Branches.** `main` always loads in AutoCAD. Work of several steps goes on a branch made from `main`: `feature/<name>`, `fix/<name>` or `refactor/<name>`. The changes of a period of work are tried in AutoCAD together, then merged into `main` as one pull request.
 - **Commits.** One commit per step that is done and leaves DynALisp loading, staged by path (never `git add -A`). A tool is committed whole: its Lisp file, its docs pages, its rows of `StartupSuite.csv` and `Aliases.csv`, its ribbon row. A rename is a commit of its own.
 - **Diagnostics.** A tool that adds a startup step, a reactor, a data file or a setting adds its check to `Dyl-Diagnostics`.
-- **Problems.** Users report them on the [issues of DynALisp](https://github.com/samagior/DynALisp/issues), with the report of `Dyl-Diagnostics`.
+- **Problems.** Users report them on the [issues of DynALisp](https://github.com/Aggio-Labs/AggioCad/issues), with the report of `Dyl-Diagnostics`.
 
 ### Releasing a Version
 
 1. Raise `AppVersion` in `PackageContents.xml` and turn the `## Next` section of `CHANGELOG.md` and `CHANGELOG.fr.md` into its `## <version> - <date>` section, in a commit of its own. A change that users see adds its `### <title>` to `## Next` (both files) when it is merged: what they can do now and where to find it, with a picture and a link to its docs page (the format is at the top of `CHANGELOG.md`).
 2. Push a tag of that version: `git tag v2.1`, then `git push origin v2.1` (1.x versions are tagged on `release/1.x`).
 
-The [release workflow](.github/workflows/release.yml) checks the tag against `AppVersion`, builds the setup and publishes the release to the public [DynALisp](https://github.com/samagior/DynALisp) repository: the setup, `CHANGELOG.md` and `CHANGELOG.fr.md` as files, the section of the version as notes (its pictures and links pointed to the docs website). Dyl-Info and the automatic updates read that release without signing in to GitHub. The workflow needs the `RELEASE_TOKEN` secret: a fine-grained token with **Contents: Read and write** on the releases repository only (renew it when it expires, then run the workflow by hand with the tag).
+The [release workflow](.github/workflows/release.yml) checks the tag against `AppVersion`, builds the setup and publishes the release to the public [DynALisp](https://github.com/Aggio-Labs/AggioCad) repository: the setup, `CHANGELOG.md` and `CHANGELOG.fr.md` as files, the section of the version as notes (its pictures and links pointed to the docs website). Dyl-Info and the automatic updates read that release without signing in to GitHub. The workflow needs the `RELEASE_TOKEN` secret: a fine-grained token with **Contents: Read and write** on the releases repository only (renew it when it expires, then run the workflow by hand with the tag).
 
 &nbsp;
 

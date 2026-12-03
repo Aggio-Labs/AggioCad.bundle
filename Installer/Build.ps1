@@ -38,7 +38,7 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $repo 'CHANGELOG.md') -Enc
 if (-not ($notes -match '\S')) { throw "CHANGELOG.md has no notes for version $version (a '## $version' section)." }
 # Its paths are from the root of the repository (Contents/Modules/Dynalisp/Docs/Core/...):
 # on the release page, the pictures and the pages of the docs website.
-$notes = $notes | ForEach-Object { $_ -replace '\]\(Contents/Modules/([^/)]+)/Docs/', '](https://samagior.github.io/DynALisp.docs/$1/' }
+$notes = $notes | ForEach-Object { $_ -replace '\]\(Contents/Modules/([^/)]+)/Docs/', '](https://aggio-labs.github.io/AggioCad.docs/$1/' }
 
 # The list of the pages of the docs website, installed in place of the Docs folders, must
 # have every page (BuildDocs.py run and committed), or their Open Docs buttons are greyed out:

@@ -2440,7 +2440,7 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; The docs website. The docs are published on GitHub Pages (*dyl:docsweb*, the
-  ;;; public repository samagior/DynALisp.docs, built by Installer\Docs\BuildSite.py
+  ;;; public repository Aggio-Labs/AggioCad.docs, built by Installer\Docs\BuildSite.py
   ;;; on every push to main). The setup does not install the Docs folders, only the
   ;;; list of the pages of the website, Resources\DocsPages.txt (written by
   ;;; Installer\Docs\BuildDocs.py); a git clone has the folders, to edit them. A docs
@@ -2448,7 +2448,7 @@
   ;;; opens on the website, whether this computer has it or not; another one (the docs
   ;;; of a module of one's own, MyTools) opens from this computer.
   ;;; ---------------------------------------------------------------------------
-  (setq *dyl:docsweb* "https://samagior.github.io/DynALisp.docs/")
+  (setq *dyl:docsweb* "https://aggio-labs.github.io/AggioCad.docs/")
 
   ;;  The pages of the website, read once: (("DYNALISP/DRAW/DYL-QUICKDRAW.HTM"
   ;;  "Dynalisp/Draw/Dyl-QuickDraw.htm") ...), a module index with its title and first
@@ -3048,8 +3048,8 @@
   ;;; and installs the new version (see Updates below), What's new shows what
   ;;; each version up to this one brings (CHANGELOG.md).
   ;;; ============================================================================
-  (setq *dyl:gitrepo*   "samagior/DynALisp.bundle"
-        *dyl:relrepo*   "samagior/DynALisp.release"
+  (setq *dyl:gitrepo*   "Aggio-Labs/AggioCad.bundle"
+        *dyl:relrepo*   "Aggio-Labs/AggioCad"
         *dyl:github*    (strcat "https://github.com/" *dyl:gitrepo*)
         *dyl:releases*  (strcat "https://github.com/" *dyl:relrepo* "/releases")
         ;; Core commands: (command what it does), listed when defined:
