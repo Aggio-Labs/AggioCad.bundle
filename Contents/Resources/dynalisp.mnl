@@ -352,7 +352,7 @@
   ;;; The settings of this computer (stamps, profile names, paths: *dyl:setslocal*)
   ;;; are never saved or imported. The setup of a new installation copies the
   ;;; folders and leaves the settings file as Import-Settings.txt next to Contents,
-  ;;; applied by the next startup (Dyl:SetsPending). Installer\DynALisp.iss does the
+  ;;; applied by the next startup (Dyl:SetsPending). Installer\AggioCad.iss does the
   ;;; same in Pascal: change both together.
   ;;; ---------------------------------------------------------------------------
   (setq *dyl:setsfile*  "DynALisp-Settings.txt"

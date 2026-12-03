@@ -114,7 +114,7 @@ Each module has the same folders:
 | `Simulation` | `DynALisp.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
 | `Assemblies` | The assemblies of Quick Draw, from `Walls.txt` and `Floors.txt` |
 | `Docs` | The docs switch and index (`BuildDocs.py`) and the docs website (`BuildSite.py`) |
-| `DynALisp.iss`, `Build.ps1` | The setup (Inno Setup) and its build script |
+| `AggioCad.iss`, `Build.ps1` | The setup (Inno Setup) and its build script |
 
 &nbsp;
 

@@ -85,6 +85,6 @@ Set-Content -LiteralPath (Join-Path $build 'Modules.iss') -Value $modules -Encod
 Set-Content -LiteralPath (Join-Path $build 'notes.md') -Value ($notes -join "`n").Trim() -Encoding UTF8
 
 Write-Host "DynALisp $version : $count files staged, building the setup..."
-& $Iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/DBuildDir=$build" "/DShippedModules=$($shipped -join ';')" "/DOutDir=$out" (Join-Path $PSScriptRoot 'DynALisp.iss')
+& $Iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/DBuildDir=$build" "/DShippedModules=$($shipped -join ';')" "/DOutDir=$out" (Join-Path $PSScriptRoot 'AggioCad.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)." }
 Write-Host "Built: $(Join-Path $out "DynALisp-Setup-$version.exe")"

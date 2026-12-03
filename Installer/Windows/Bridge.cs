@@ -278,7 +278,7 @@ namespace DynALisp.Windows
     // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
     // "Dyl-Suite:left,top,width,height,maximized|Dyl-Info:...". A setting of this computer
     // (its screens): never saved with the settings (*dyl:setslocal* of dynalisp.mnl,
-    // LocalSettings of DynALisp.iss), removed by the uninstall as every Dynalisp* setting.
+    // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
     sealed class Places : IPlaces
     {
         const string Setting = "DynalispWindowPlaces";

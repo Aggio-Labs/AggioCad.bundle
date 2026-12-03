@@ -1,4 +1,4 @@
-; DynALisp.iss - DynALisp setup (Inno Setup 6)
+; AggioCad.iss - DynALisp setup (Inno Setup 6)
 ; Copyright (C) 2023  Samuel Martineau
 ;
 ; This program is free software: you can redistribute it and/or modify
