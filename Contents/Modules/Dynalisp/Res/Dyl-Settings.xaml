@@ -30,7 +30,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Settings" dyl:Win.Docs="Core\Dyl-Settings.htm">
+        Title="AggioCad - Settings" dyl:Win.Docs="Core\Dyl-Settings.htm">
   <Grid Margin="14,14,14,14">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="320"/>
@@ -60,7 +60,7 @@
       <GroupBox Header="Reactors">
         <StackPanel>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Act on new objects as you draw."/>
-          <CheckBox x:Name="rea" Content="DynALisp reactors"/>
+          <CheckBox x:Name="rea" Content="AggioCad reactors"/>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Off: no reactor runs."/>
           <!-- runs Dyl-LayerPhase (4), then opens this window again: -->
           <DockPanel>
@@ -154,7 +154,7 @@
            description says so (aud, given by Dyl:SetWinVals): -->
       <GroupBox Header="Updates" Margin="0">
         <StackPanel>
-          <TextBlock Style="{DynamicResource Dyl.Desc}" Text="New versions of DynALisp."/>
+          <TextBlock Style="{DynamicResource Dyl.Desc}" Text="New versions of AggioCad."/>
           <CheckBox x:Name="aup" Content="Install updates automatically"/>
           <TextBlock x:Name="aud" Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Checks daily, installs as AutoCAD closes."/>
         </StackPanel>

@@ -744,7 +744,7 @@
   )
   (foreach line
     (append
-      (list (strcat "dyl_pst : dialog { label = \"DynALisp - " title "\";")
+      (list (strcat "dyl_pst : dialog { label = \"AggioCad - " title "\";")
             "  : row {"
             "    : column {"
             ;;  Filter and sort of the list (see Remote>>Dyl:PresetDlgView), kept narrow: the
@@ -855,7 +855,7 @@
             "  }"
             "  errtile;"
             "}"
-            (strcat "dyl_pst_ask : dialog { label = \"DynALisp - " title "\";")
+            (strcat "dyl_pst_ask : dialog { label = \"AggioCad - " title "\";")
             "  : text { key = \"msg\"; width = 64; }"
             "  ok_cancel;"
             "}"

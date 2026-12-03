@@ -22,7 +22,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp">
+        Title="AggioCad">
   <StackPanel Margin="14" Width="460">
     <GroupBox Margin="0">
       <StackPanel>

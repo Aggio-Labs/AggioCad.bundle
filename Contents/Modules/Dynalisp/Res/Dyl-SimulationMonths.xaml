@@ -26,7 +26,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Months" dyl:Win.Docs="Analysis\Dyl-SimulationMonths.htm">
+        Title="AggioCad - Months" dyl:Win.Docs="Analysis\Dyl-SimulationMonths.htm">
   <StackPanel Margin="14" Width="380">
     <GroupBox Header="Months" Margin="0">
       <Grid>

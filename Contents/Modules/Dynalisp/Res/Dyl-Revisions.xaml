@@ -29,7 +29,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Revisions" dyl:Win.Docs="Output\Dyl-Revisions.htm">
+        Title="AggioCad - Revisions" dyl:Win.Docs="Output\Dyl-Revisions.htm">
   <Window.Resources>
     <GridLength x:Key="ColSeq">44</GridLength>
     <GridLength x:Key="ColNum">70</GridLength>

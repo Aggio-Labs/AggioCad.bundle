@@ -26,7 +26,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Startup Suite" dyl:Win.Docs="Core\Dyl-Suite.htm">
+        Title="AggioCad - Startup Suite" dyl:Win.Docs="Core\Dyl-Suite.htm">
   <Window.Resources>
     <!-- The columns of the list, the same for its titles and its lines: -->
     <GridLength x:Key="ColLoad">34</GridLength>

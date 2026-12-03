@@ -245,7 +245,7 @@
         file (open path "w")
   )
   (foreach line
-    '("dyl_ldo : dialog { label = \"DynALisp - Draw Order\";"
+    '("dyl_ldo : dialog { label = \"AggioCad - Draw Order\";"
       "  : text { label = \"Objects are stacked by level: the highest level on top, the lowest at the bottom, the objects no rule matches at 0.\"; }"
       "  : text { label = \"When several rules match an object, the rule with the lowest order gives it its level.\"; }"
       "  : boxed_column { label = \"Presets\";"
@@ -317,7 +317,7 @@
       "  }"
       "  errtile;"
       "}"
-      "dyl_ldo_ask : dialog { label = \"DynALisp - Draw Order\";"
+      "dyl_ldo_ask : dialog { label = \"AggioCad - Draw Order\";"
       "  : text { key = \"msg\"; width = 72; }"
       "  : text { label = \"The changes made to the draw order rules are not saved yet.\"; }"
       "  : row { fixed_width = true; alignment = centered;"

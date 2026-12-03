@@ -24,7 +24,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Assign Material" dyl:Win.Docs="Draw\Dyl-MaterialAssign.htm">
+        Title="AggioCad - Assign Material" dyl:Win.Docs="Draw\Dyl-MaterialAssign.htm">
   <StackPanel Margin="14" Width="460">
     <GroupBox Header="Material" Margin="0">
       <StackPanel>

@@ -156,7 +156,7 @@
     (setenv "DynalispSettingsSync" (if on "1" "0"))
     (princ (strcat "\nSettings sync "
                    (if on "on" "off")
-                   (if (and on (not (Dyl:ReactorsOn-p))) ", but the DynALisp reactors are off" "")
+                   (if (and on (not (Dyl:ReactorsOn-p))) ", but the AggioCad reactors are off" "")
                    "."
            )
     )
@@ -320,7 +320,7 @@
        (if (vl-file-directory-p dir) (Dyl:UserCopyDir dir usr) (Dyl:UserMkdir usr))
        (if (setq des (open (strcat usr "\\" *dyl:userdirmark*) "w"))
          (progn
-           (write-line "DynALisp user folder: used instead of its default under Contents (see Dyl-UserFiles)." des)
+           (write-line "AggioCad user folder: used instead of its default under Contents (see Dyl-UserFiles)." des)
            (close des)
          )
        )
@@ -563,7 +563,7 @@
   ;;  Export settings button of Dyl-UserFiles: a folder picked, the settings saved in it.
   ;;  Returns the line shown under the list:
   (defun Dyl:UserWinExport (/ dir)
-    (if (setq dir (Remote>>LM:browseforfolder "Save the DynALisp settings in:" 0 81))
+    (if (setq dir (Remote>>LM:browseforfolder "Save the AggioCad settings in:" 0 81))
       (Dyl:SetsExport dir)
       ""
     )
@@ -797,11 +797,11 @@
         (setvar 'secureload 0)
         (Dyl:LoadDirs (Dyl:moddirs "Reactor"))
         (setvar 'secureload scr)
-        (princ "\nDynALisp reactors on in this drawing, in the other open drawings once opened again (or Dyl-Reload).")
+        (princ "\nAggioCad reactors on in this drawing, in the other open drawings once opened again (or Dyl-Reload).")
       )
       (progn
         (Dyl:ReactorsStop)
-        (princ "\nDynALisp reactors off: removed from this drawing, from the other open drawings when you switch to them, and not loaded at startup.")
+        (princ "\nAggioCad reactors off: removed from this drawing, from the other open drawings when you switch to them, and not loaded at startup.")
       )
     )
     ;; The status bar shows auto-phase only while it runs:
@@ -1370,7 +1370,7 @@
   (defun Dyl:AliasTaken (a / r)
     (cond
       ((setq r (vl-some '(lambda (x) (if (= (strcase a) (nth 1 x)) x)) (cdr (Dyl:SuiteRead))))
-       (strcat "a DynALisp command (Modules\\" (nth 3 r) ")")
+       (strcat "an AggioCad command (Modules\\" (nth 3 r) ")")
       )
       ((Dyl:AliasTakenOther a))
     )
@@ -1468,7 +1468,7 @@
       ((setq idx (cond ((vl-position (eval last) (mapcar 'cadr lst))) (0))
              doc (Dyl:DocsOfFile fle)
              res (Dyl:WinShow "Dyl-ChildPicker.xaml"
-                              (append (list (cons "win/title" (strcat "DynALisp - " title))
+                              (append (list (cons "win/title" (strcat "AggioCad - " title))
                                             (cons "hnt" hint)
                                       )
                                       (if doc (list (cons "docs/child" (Dyl:DocsTarget doc))))
@@ -2062,13 +2062,13 @@
   ;; Startup Suite, with the labels of its two buttons (asked on the command line
   ;; if the window cannot be shown). Returns T for the first button:
   (defun Dyl:SuiteAsk (lines yes no)
-    (Dyl:AskIn "DynALisp - Startup Suite" lines yes no)
+    (Dyl:AskIn "AggioCad - Startup Suite" lines yes no)
   )
 
   ;; The same question titled DynALisp, for a question that is not about the
   ;; Startup Suite:
   (defun Dyl:Ask (lines yes no)
-    (Dyl:AskIn "DynALisp" lines yes no)
+    (Dyl:AskIn "AggioCad" lines yes no)
   )
 
   ;; The question in the window Dyl-Ask.xaml titled title, its lines one under the
@@ -2355,14 +2355,14 @@
                                                   " --accept-package-agreements --accept-source-agreements"
                                           )
                          )
-                       "Installing in the black window: wait for Successfully installed, close it, then click Open DynALisp."
+                       "Installing in the black window: wait for Successfully installed, close it, then click Open AggioCad."
                        "Unable to start winget: use Download page."
                      )
            )
           )
           ((= 3 (car res))
            (setq msg (if (Dyl:VSCodeShell "https://code.visualstudio.com/download" "")
-                       "Download the Windows User Installer, run it, then click Open DynALisp."
+                       "Download the Windows User Installer, run it, then click Open AggioCad."
                        "Unable to open the browser: go to code.visualstudio.com/download"
                      )
            )
@@ -2378,7 +2378,7 @@
         (strcat "\nVisual Studio Code was not found. To install it:"
                 "\n  1. Run in a command prompt: winget install --id Microsoft.VisualStudioCode -e --scope user"
                 "\n     or download the Windows User Installer from https://code.visualstudio.com/download"
-                "\n  2. Run Dyl-VSCode again to open the DynALisp.bundle folder."
+                "\n  2. Run Dyl-VSCode again to open the AggioCad.bundle folder."
                 "\n  3. In VS Code, trust the folder and install the recommended AutoLISP extension."
         )
       )
@@ -2634,7 +2634,7 @@
                            )
                          )
                )
-          out  (strcat (getvar "TEMPPREFIX") "DynALisp-Docs.htm")
+          out  (strcat (getvar "TEMPPREFIX") "AggioCad-Docs.htm")
     )
     (if (setq des (open out "w"))
       (progn
@@ -2644,13 +2644,13 @@
                 "<head>"
                 "    <meta charset=\"utf-8\">"
                 "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-                "    <title>DynALisp Docs</title>"
+                "    <title>AggioCad Docs</title>"
                 (strcat "    <link rel=\"stylesheet\" href=\"" (Dyl:DocsUrl (strcat *dyl:res "\\docs.css")) "\">")
                 "</head>"
                 "<body>"
-                "    <div id=\"header\"><p>DynALisp <span>Docs</span></p></div>"
+                "    <div id=\"header\"><p>AggioCad <span>Docs</span></p></div>"
                 "    <div id=\"content\">"
-                "        <h1>DynALisp Docs</h1>"
+                "        <h1>AggioCad Docs</h1>"
                 "<div class=\"programs commands wide\">"
                 "<table>"
                 "<tr><th>Module</th><th>Description</th></tr>"
@@ -2671,8 +2671,8 @@
                 "</div>"
                 "    </div>"
                 (if (= "fr" (Dyl:DocsLang))
-                  "    <div id=\"footer\"><p>DynALisp &ndash; publi&eacute; sous la licence publique g&eacute;n&eacute;rale GNU v3</p></div>"
-                  "    <div id=\"footer\"><p>DynALisp &ndash; released under the GNU General Public License v3</p></div>"
+                  "    <div id=\"footer\"><p>AggioCad &ndash; publi&eacute; sous la licence publique g&eacute;n&eacute;rale GNU v3</p></div>"
+                  "    <div id=\"footer\"><p>AggioCad &ndash; released under the GNU General Public License v3</p></div>"
                 )
                 "</body>"
                 "</html>"
@@ -3062,7 +3062,7 @@
                           ("LM-Docs" "Open the docs of the LeeMac sample module")
                           ("Dyl-Reload" "Load the module commands again, as turned on in Dyl-Suite")
                           ("Dyl-SuiteUpdate" "Rebuild the command index (StartupSuite.csv) from the Lisp files")
-                          ("Dyl-VSCode" "Open the DynALisp folder in Visual Studio Code to read or edit it")
+                          ("Dyl-VSCode" "Open the AggioCad folder in Visual Studio Code to read or edit it")
                           ("CMDINDEX" "Export the commands of a Lisp folder to a CSV file")
                           ("Dyl-RestoreCommands" "Use the native save, plot, publish, preview and regen commands this session")
                           ("TBLFIX" "Fit every table row of the drawing to its text height now")
@@ -3122,7 +3122,7 @@
   (defun Dyl:InfoGet (req url)
     (vlax-invoke-method req 'SetTimeouts 3000 3000 3000 5000)
     (vlax-invoke-method req 'Open "GET" url :vlax-false)
-    (vlax-invoke-method req 'SetRequestHeader "User-Agent" "DynALisp")
+    (vlax-invoke-method req 'SetRequestHeader "User-Agent" "AggioCad")
     (vlax-invoke-method req 'Send)
     (if (= 200 (vlax-get-property req 'Status)) (vlax-get-property req 'ResponseText))
   )
@@ -3174,7 +3174,7 @@
   ;;; Check the latest version: *dyl:latest* is (VERSION PAGE-URL SETUP-URL NOTES-URL), or
   ;;; NONE when it could not be read:
   (defun Dyl:InfoCheck ()
-    (princ "\nChecking for a new version of DynALisp...")
+    (princ "\nChecking for a new version of AggioCad...")
     (setq *dyl:latest* (cond ((Dyl:InfoLatest)) ('NONE)))
   )
 
@@ -3450,7 +3450,7 @@
   ;;; folder), and what is not released yet in a git clone:
   (defun Dyl:InfoWhatsNew (/ fls)
     (setq fls (Dyl:InfoFiles))
-    (Dyl:InfoNotesDlg (strcat "What's new in DynALisp, up to version " (Dyl:InfoVersion) " (this one):")
+    (Dyl:InfoNotesDlg (strcat "What's new in AggioCad, up to version " (Dyl:InfoVersion) " (this one):")
                       (Dyl:InfoNotes (car fls) (cadr fls) nil (Dyl:InfoVersion) (Dyl:InfoGit-p))
                       nil
                       nil
@@ -3460,7 +3460,7 @@
   ;;; The What's New file url of a release, downloaded to the temp folder as name: its
   ;;; path, nil when url is nil or it could not be downloaded:
   (defun Dyl:InfoFetch (url name / dir)
-    (setq dir (strcat (getenv "TEMP") "\\DynALisp"))
+    (setq dir (strcat (getenv "TEMP") "\\AggioCad"))
     (vl-mkdir dir)
     (if (and url (Dyl:InfoDownload url (strcat dir "\\" name))) (strcat dir "\\" name))
   )
@@ -3473,7 +3473,7 @@
                     '(lambda ()
                        (vlax-invoke-method req 'SetTimeouts 5000 5000 10000 60000)
                        (vlax-invoke-method req 'Open "GET" url :vlax-false)
-                       (vlax-invoke-method req 'SetRequestHeader "User-Agent" "DynALisp")
+                       (vlax-invoke-method req 'SetRequestHeader "User-Agent" "AggioCad")
                        (vlax-invoke-method req 'Send)
                        (if (= 200 (vlax-get-property req 'Status))
                          (progn
@@ -3521,17 +3521,17 @@
   ;;; folder and start it. Returns a status line ("-->" when it failed). Once started,
   ;;; the version is kept on the blackboard (*dyl:installing*, every drawing):
   (defun Dyl:InfoInstall (lat / dir exe)
-    (setq dir (strcat (getenv "TEMP") "\\DynALisp")
-          exe (strcat dir "\\DynALisp-Setup-" (car lat) ".exe")
+    (setq dir (strcat (getenv "TEMP") "\\AggioCad")
+          exe (strcat dir "\\AggioCad-Setup-" (car lat) ".exe")
     )
     (vl-mkdir dir)
-    (princ (strcat "\nDownloading DynALisp " (car lat) "..."))
+    (princ (strcat "\nDownloading AggioCad " (car lat) "..."))
     (cond
-      ((not (Dyl:InfoDownload (caddr lat) exe)) (strcat "--> Unable to download the setup of DynALisp " (car lat) "."))
+      ((not (Dyl:InfoDownload (caddr lat) exe)) (strcat "--> Unable to download the setup of AggioCad " (car lat) "."))
       ((not (Dyl:InfoRun exe)) (strcat "--> Unable to start " exe "."))
       (T
        (vl-bb-set '*dyl:installing* (car lat))
-       (strcat "DynALisp " (car lat) " downloaded: it installs when you close AutoCAD (every AutoCAD window).")
+       (strcat "AggioCad " (car lat) " downloaded: it installs when you close AutoCAD (every AutoCAD window).")
       )
     )
   )
@@ -3564,7 +3564,7 @@
       (list
         (cons "upd"
               (cond
-                ((eq how 'WAIT) (strcat "DynALisp " (vl-bb-ref '*dyl:installing*) " downloaded: it installs when you close AutoCAD."))
+                ((eq how 'WAIT) (strcat "AggioCad " (vl-bb-ref '*dyl:installing*) " downloaded: it installs when you close AutoCAD."))
                 ((not ver) "Unable to check for a new version (offline or no public release).")
                 ((eq how 'GIT) (strcat "New version available: " ver " (git clone: update it with git pull)."))
                 ((not (eq how 'NONE)) (strcat "New version available: " ver))
@@ -3673,14 +3673,14 @@
       (progn
         (if (= 0 (logand 4 (getvar "CMDACTIVE")))
           (Dyl:StartupWait 'Dyl:InfoNotesDlg
-                           (list (strcat "DynALisp is updated: what's new from version " old " to " cur ":")
+                           (list (strcat "AggioCad is updated: what's new from version " old " to " cur ":")
                                  (progn (setq fls (Dyl:InfoFiles)) (Dyl:InfoNotes (car fls) (cadr fls) old cur nil))
                                  "Dyl-Info shows them again (What's new)."
                                  nil
                            )
           )
         )
-        (strcat "DynALisp updated to " cur " (Dyl-Info: What's new).")
+        (strcat "AggioCad updated to " cur " (Dyl-Info: What's new).")
       )
     )
   )
@@ -4510,7 +4510,7 @@
   ;;;   --> File preferences: run Dyl-SetFilePrefs ...
   ;;; ---------------------------------------------------------------------------
   (defun Dyl:StartupSummary ()
-    (princ (strcat "\n\nDynALisp loaded ("
+    (princ (strcat "\n\nAggioCad loaded ("
                    (itoa (cond (*dyl:cmdcount*) (0)))
                    " commands/"
                    (itoa (cond (*dyl:aliascount*) (0)))
@@ -4558,7 +4558,7 @@
     (setenv "DynalispCleanStartup" (if on "1" "0"))
     (princ (strcat "\nClean startup "
                    (if on
-                     "on: from the next startup, the command line keeps only the drawing created, DynALisp and the errors"
+                     "on: from the next startup, the command line keeps only the drawing created, AggioCad and the errors"
                      "off: from the next startup, the command line keeps every line"
                    )
                    "."
@@ -4659,7 +4659,7 @@
     (if Dyl:StartPage (vl-catch-all-apply 'Dyl:StartPage '("Apply")))
     (princ (strcat "\nStart page "
                    (if on
-                     "on: the Start tab shows the Start page of DynALisp"
+                     "on: the Start tab shows the Start page of AggioCad"
                      "off: the Start tab shows the page of AutoCAD"
                    )
                    "."
@@ -4689,7 +4689,7 @@
 
   (defun Dyl:LangSet (key)
     (setenv "DynalispLanguage" key)
-    (princ (strcat "\nLanguage of DynALisp: " key ". The docs open in it from now on."))
+    (princ (strcat "\nLanguage of AggioCad: " key ". The docs open in it from now on."))
   )
 
   ;;  The ribbon in the language of the AutoCAD installed: given to DynALisp.Ribbon.dll

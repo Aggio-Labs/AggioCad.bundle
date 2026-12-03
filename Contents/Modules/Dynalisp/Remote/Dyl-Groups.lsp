@@ -242,7 +242,7 @@
                  )
                  ;;  The groups of the materials: the window is titled so (win/title, see
                  ;;  Installer\Windows\Engine\Session.cs):
-                 (if k (list (cons "win/title" "DynALisp - Material Groups")))
+                 (if k (list (cons "win/title" "AggioCad - Material Groups")))
                )
              )
       )
