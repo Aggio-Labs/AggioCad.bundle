@@ -1,4 +1,4 @@
-; DynALisp.iss - DynALisp setup (Inno Setup 6)
+; AggioCad.iss - AggioCad setup (Inno Setup 6)
 ; Copyright (C) 2023  Samuel Martineau
 ;
 ; This program is free software: you can redistribute it and/or modify
@@ -23,9 +23,9 @@
 ;   /DOutDir=...                           where the setup goes (Releases)
 ;
 ; Install: for the current user only (no admin rights), into the AutoCAD plugins
-; folder, as DynALisp.bundle. Never over a git clone (updated with git pull). An
+; folder, as AggioCad.bundle. Never over a git clone (updated with git pull). An
 ; update removes the shipped folders before copying the new ones (a file deleted
-; from DynALisp is not loaded any more) and keeps the User folder (the user's edits)
+; from AggioCad is not loaded any more) and keeps the User folder (the user's edits)
 ; and the modules not shipped (MyTools...). It waits for AutoCAD to close: silent
 ; (/VERYSILENT, started by Dyl-Info or the automatic updates), in the background;
 ; otherwise it asks.
@@ -51,39 +51,39 @@
 
 [Setup]
 ; The ProductCode of PackageContents.xml: never change it, Windows tells the
-; versions of DynALisp apart by it.
+; versions of AggioCad (formerly DynALisp) apart by it.
 AppId={{C481FFC8-87C5-4BB3-8529-5CA7B41EB8E6}
-AppName=DynALisp
+AppName=AggioCad
 AppVersion={#AppVersion}
-AppVerName=DynALisp {#AppVersion}
-AppPublisher=Samuel Martineau
-AppPublisherURL=https://github.com/samagior/DynALisp.release
-AppSupportURL=https://github.com/samagior/DynALisp.release/issues
-AppUpdatesURL=https://github.com/samagior/DynALisp.release/releases
+AppVerName=AggioCad {#AppVersion}
+AppPublisher=Aggio Labs
+AppPublisherURL=https://github.com/Aggio-Labs/AggioCad
+AppSupportURL=https://github.com/Aggio-Labs/AggioCad/issues
+AppUpdatesURL=https://github.com/Aggio-Labs/AggioCad/releases
 AppCopyright=Copyright (C) 2023 Samuel Martineau, GNU General Public License v3
-DefaultDirName={userappdata}\Autodesk\ApplicationPlugins\DynALisp.bundle
+DefaultDirName={userappdata}\Autodesk\ApplicationPlugins\AggioCad.bundle
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 LicenseFile={#StageDir}\LICENSE
 OutputDir={#OutDir}
-OutputBaseFilename=DynALisp-Setup-{#AppVersion}
+OutputBaseFilename=AggioCad-Setup-{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 UninstallFilesDir={app}\Uninstall
-UninstallDisplayName=DynALisp {#AppVersion}
+UninstallDisplayName=AggioCad {#AppVersion}
 ; AutoCAD is waited for by the code below: the Restart Manager would close it (and
 ; the drawings open) in a silent update.
 CloseApplications=no
 RestartApplications=no
 ; One setup at a time (Dyl-Info started in two drawings):
-SetupMutex=DynALispSetup
+SetupMutex=AggioCadSetup
 SetupLogging=yes
 
 [InstallDelete]
 ; The shipped folders, removed before the new ones are copied (files deleted from
-; DynALisp). The user's files are not in them: User is next to Contents.
+; AggioCad). The user's files are not in them: User is next to Contents.
 Type: filesandordirs; Name: "{app}\Contents\Resources"
 #include BuildDir + "\Modules.iss"
 
@@ -91,13 +91,13 @@ Type: filesandordirs; Name: "{app}\Contents\Resources"
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [UninstallDelete]
-; Everything: the folder with what DynALisp made in it (User, MyTools, Import-Settings.txt...),
+; Everything: the folder with what AggioCad made in it (User, MyTools, Import-Settings.txt...),
 ; and the setups downloaded by the updates (Dyl:InfoInstall):
 Type: filesandordirs; Name: "{app}"
-Type: filesandordirs; Name: "{%TEMP}\DynALisp"
+Type: filesandordirs; Name: "{%TEMP}\AggioCad"
 
 [Messages]
-FinishedLabel=DynALisp is installed. Start AutoCAD to use it: type Dyl-Info for help.
+FinishedLabel=AggioCad is installed. Start AutoCAD to use it: type Dyl-Info for help.
 
 [Code]
 const
@@ -132,7 +132,7 @@ begin
   end;
 end;
 
-// T when Name is a module shipped with DynALisp:
+// T when Name is a module shipped with AggioCad:
 function IsShippedModule(Name: String): Boolean;
 begin
   Result := Pos(';' + Uppercase(Name) + ';', Uppercase(';{#ShippedModules};')) > 0;
@@ -300,7 +300,7 @@ end;
 procedure InitializeWizard();
 begin
   ImportPage := CreateInputFilePage(wpLicense, 'Import Saved Settings',
-    'Do you have DynALisp settings saved from another installation?',
+    'Do you have AggioCad settings saved from another installation?',
     'To import them (your edited files, the options of Dyl-Settings and your own modules), pick the ' +
     SettingsFile + ' file of the "DynALisp Settings" folder saved by the uninstall or by Dyl-UserFiles > ' +
     'Export settings. Leave it empty to start with the default settings.');
@@ -326,14 +326,14 @@ begin
   Result := '';
   if not HasAcad2025() then
   begin
-    Result := 'DynALisp {#AppVersion} needs AutoCAD 2025 or later, and none was found on this computer.' + #13#10#13#10 +
+    Result := 'AggioCad {#AppVersion} needs AutoCAD 2025 or later, and none was found on this computer.' + #13#10#13#10 +
               'For AutoCAD 2015 to 2024, install DynALisp 1.x:' + #13#10 +
-              'https://github.com/samagior/DynALisp.release/releases';
+              'https://github.com/Aggio-Labs/AggioCad/releases';
     Exit;
   end;
   if DirExists(ExpandConstant('{app}\.git')) then
   begin
-    Result := 'This DynALisp folder is a git clone:' + #13#10 + ExpandConstant('{app}') + #13#10#13#10 +
+    Result := 'This AggioCad folder is a git clone:' + #13#10 + ExpandConstant('{app}') + #13#10#13#10 +
               'Update it with git pull instead.';
     Exit;
   end;
@@ -341,7 +341,7 @@ begin
   begin
     if WizardSilent() then
       Sleep(3000)
-    else if MsgBox('Close AutoCAD (every AutoCAD window) to install DynALisp, then click OK.',
+    else if MsgBox('Close AutoCAD (every AutoCAD window) to install AggioCad, then click OK.',
                    mbInformation, MB_OKCANCEL) = IDCANCEL then
     begin
       Result := 'Close AutoCAD, then run the setup again.';
@@ -420,11 +420,11 @@ var
 begin
   Result := True;
   while Result and AcadRunning() do
-    Result := MsgBox('Close AutoCAD (every AutoCAD window) to uninstall DynALisp, then click OK.',
+    Result := MsgBox('Close AutoCAD (every AutoCAD window) to uninstall AggioCad, then click OK.',
                      mbInformation, MB_OKCANCEL) = IDOK;
   if not Result or UninstallSilent() or not HasSettings() then
     Exit;
-  Answer := MsgBox('Save your DynALisp settings before uninstalling?' + #13#10#13#10 +
+  Answer := MsgBox('Save your AggioCad settings before uninstalling?' + #13#10#13#10 +
                    'Your edited files (User folder), the options of Dyl-Settings and your own modules (MyTools) ' +
                    'are saved in a folder you choose. The setup of a new installation, or Dyl-UserFiles > ' +
                    'Import settings, imports them.' + #13#10#13#10 +
@@ -433,10 +433,10 @@ begin
     Result := False
   else if Answer = IDYES then
   begin
-    Dir := BrowseFolder('Save the DynALisp settings in:');
+    Dir := BrowseFolder('Save the AggioCad settings in:');
     if Dir = '' then
     begin
-      MsgBox('No folder chosen: DynALisp is not uninstalled.', mbInformation, MB_OK);
+      MsgBox('No folder chosen: AggioCad is not uninstalled.', mbInformation, MB_OK);
       Result := False;
     end
     else if SaveSettings(Dir) then

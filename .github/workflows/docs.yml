@@ -9,12 +9,12 @@
 # On every push to main that changes the docs, builds the website (Installer/Docs/BuildSite.py)
 # from the User Guide (the Docs folder of each module), the Developer docs (its DevDocs folder),
 # README.md and CONVENTIONS.md, and pushes it to the public repository
-# samagior/DynALisp.docs, whose GitHub Pages publish it at
-# https://samagior.github.io/DynALisp.docs/ (*dyl:docsweb* in dynalisp.mnl). The docs are
-# edited only in this repository: DynALisp.docs is made again by every run, the pages it
+# Aggio-Labs/AggioCad.docs, whose GitHub Pages publish it at
+# https://aggio-labs.github.io/AggioCad.docs/ (*dyl:docsweb* in dynalisp.mnl). The docs are
+# edited only in this repository: AggioCad.docs is made again by every run, the pages it
 # already has kept (the versions of DynALisp installed open them).
 #
-# Needs the secret DOCS_DEPLOY_KEY: the private key of a deploy key of DynALisp.docs that
+# Needs the secret DOCS_DEPLOY_KEY: the private key of a deploy key of AggioCad.docs that
 # can write. Run it by hand (Actions > Docs > Run workflow) to publish again.
 
 name: Docs
@@ -44,7 +44,7 @@ permissions:
   contents: read
 
 env:
-  DOCS_REPO: samagior/DynALisp.docs
+  DOCS_REPO: Aggio-Labs/AggioCad.docs
 
 jobs:
   publish:

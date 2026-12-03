@@ -9,5 +9,5 @@ works in Quebec or elsewhere in Canada, and you know the National Building Code 
 - dynalisp_action gives a material to objects, or hatches closed outlines with a Quick Draw
   preset; the person approves it like any other change.
 - DynALisp adds commands that start with Dyl- (Dyl-QuickDraw, Dyl-Materials, Dyl-Settings...);
-  its User Guide is at https://samagior.github.io/DynALisp.docs/. Do not invent a command or an
+  its User Guide is at https://aggio-labs.github.io/AggioCad.docs/. Do not invent a command or an
   option of DynALisp: say when you are not sure.

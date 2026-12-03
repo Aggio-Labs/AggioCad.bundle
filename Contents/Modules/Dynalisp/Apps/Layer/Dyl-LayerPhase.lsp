@@ -123,7 +123,7 @@
         file (open path "w")
   )
   (foreach line
-    '("dyl_ph : dialog { label = \"DynALisp - Layer Phases\";"
+    '("dyl_ph : dialog { label = \"AggioCad - Layer Phases\";"
       "  : text { key = \"act\"; width = 80; }"
       "  : text { label = \"Double-click a phase to set it as the active phase (Unphased: no active phase).\"; }"
       "  : list_box { label = \"Phases (layers ending with -code):\"; key = \"lst\"; width = 80; height = 16;"

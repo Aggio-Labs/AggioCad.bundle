@@ -25,7 +25,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - System Variables" dyl:Win.Docs="Setup\Dyl-SysVars.htm">
+        Title="AggioCad - System Variables" dyl:Win.Docs="Setup\Dyl-SysVars.htm">
   <Window.Resources>
     <GridLength x:Key="ColVar">220</GridLength>
     <GridLength x:Key="ColCur">150</GridLength>

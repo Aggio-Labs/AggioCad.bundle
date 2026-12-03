@@ -34,7 +34,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Materials" dyl:Win.Docs="Draw\Dyl-Materials.htm">
+        Title="AggioCad - Materials" dyl:Win.Docs="Draw\Dyl-Materials.htm">
   <Window.Resources>
     <!-- A row of a value: its label on the left, its box at the right of the column: -->
     <Style x:Key="Row" TargetType="DockPanel">

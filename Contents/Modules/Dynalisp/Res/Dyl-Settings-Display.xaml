@@ -27,7 +27,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Display" dyl:Win.Docs="Core\Dyl-Settings.htm">
+        Title="AggioCad - Display" dyl:Win.Docs="Core\Dyl-Settings.htm">
   <StackPanel Margin="16,16,16,14" Width="380">
     <GroupBox Header="Display" Margin="0">
       <StackPanel>

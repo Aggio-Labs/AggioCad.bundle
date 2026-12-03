@@ -28,7 +28,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Dictionary" dyl:Win.Docs="Utilities\Dyl-Dictionary.htm">
+        Title="AggioCad - Dictionary" dyl:Win.Docs="Utilities\Dyl-Dictionary.htm">
   <Window.Resources>
     <GridLength x:Key="ColWord">260</GridLength>
     <GridLength x:Key="ColType">110</GridLength>

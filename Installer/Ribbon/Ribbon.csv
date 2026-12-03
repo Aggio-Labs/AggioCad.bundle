@@ -49,9 +49,9 @@ Utilities;>2;DYL-REBUILDPAT;*;;
 Utilities;>2;DYL-OPENFOLDER;;;
 Analysis;;DYL-SIMULATION;*;;
 Troubleshooting;;DYL-DIAGNOSTICS;*;;
-DynALisp;;DYL-SETTINGS;;Settings;Opens the DynALisp settings: the language, the reactors, the overrides and the updates.
-DynALisp;;DYL-SUITE;;Suite;Turns each command on or off, edits its aliases and opens its docs.
-DynALisp;1;DYL-USERFILES;;User Files;Lists your copies of the data files, resets them, and exports or imports your settings.
-DynALisp;1;DYL-INFO;;Info;Shows the version of DynALisp and what changed, and checks for updates.
-DynALisp;1;DYL-DOCS;;Docs;Opens the docs of every module installed.
-DynALisp;>1;DYL-RELOAD;;Reload;Loads every module of DynALisp again.
+AggioCad;;DYL-SETTINGS;;Settings;Opens the AggioCad settings: the language, the reactors, the overrides and the updates.
+AggioCad;;DYL-SUITE;;Suite;Turns each command on or off, edits its aliases and opens its docs.
+AggioCad;1;DYL-USERFILES;;User Files;Lists your copies of the data files, resets them, and exports or imports your settings.
+AggioCad;1;DYL-INFO;;Info;Shows the version of AggioCad and what changed, and checks for updates.
+AggioCad;1;DYL-DOCS;;Docs;Opens the docs of every module installed.
+AggioCad;>1;DYL-RELOAD;;Reload;Loads every module of AggioCad again.

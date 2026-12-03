@@ -2,7 +2,7 @@
 <ApplicationPackage
     SchemaVersion="1.0"
     AppVersion="2.1"
-    Name="DynALisp"
+    Name="AggioCad"
     ProductCode="[C481FFC8-87C5-4BB3-8529-5CA7B41EB8E6]"
 >
 
@@ -24,7 +24,7 @@
             SeriesMax="R25.1"
         />
         <ComponentEntry
-            AppName="DynALisp core"
+            AppName="AggioCad core"
             ModuleName="./Contents/Resources/DynALisp.Core.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -36,7 +36,7 @@
             SeriesMin="R26.0"
         />
         <ComponentEntry
-            AppName="DynALisp core (.NET 10)"
+            AppName="AggioCad core (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Core.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -54,7 +54,7 @@
             SeriesMax="R25.1"
         />
         <ComponentEntry
-            AppName="DynALisp ribbon drop-downs"
+            AppName="AggioCad ribbon drop-downs"
             ModuleName="./Contents/Resources/DynALisp.Ribbon.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -66,7 +66,7 @@
             SeriesMin="R26.0"
         />
         <ComponentEntry
-            AppName="DynALisp ribbon drop-downs (.NET 10)"
+            AppName="AggioCad ribbon drop-downs (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Ribbon.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -81,7 +81,7 @@
             SeriesMax="R25.1"
         />
         <ComponentEntry
-            AppName="DynALisp clean startup"
+            AppName="AggioCad clean startup"
             ModuleName="./Contents/Resources/DynALisp.Startup.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -93,7 +93,7 @@
             SeriesMin="R26.0"
         />
         <ComponentEntry
-            AppName="DynALisp clean startup (.NET 10)"
+            AppName="AggioCad clean startup (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Startup.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -109,7 +109,7 @@
             SeriesMax="R25.1"
         />
         <ComponentEntry
-            AppName="DynALisp properties"
+            AppName="AggioCad properties"
             ModuleName="./Contents/Resources/DynALisp.Properties.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -121,7 +121,7 @@
             SeriesMin="R26.0"
         />
         <ComponentEntry
-            AppName="DynALisp properties (.NET 10)"
+            AppName="AggioCad properties (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Properties.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -137,7 +137,7 @@
             SeriesMax="R25.1"
         />
         <ComponentEntry
-            AppName="DynALisp windows"
+            AppName="AggioCad windows"
             ModuleName="./Contents/Resources/DynALisp.Windows.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -149,7 +149,7 @@
             SeriesMin="R26.0"
         />
         <ComponentEntry
-            AppName="DynALisp windows (.NET 10)"
+            AppName="AggioCad windows (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Windows.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -166,7 +166,7 @@
             SeriesMax="R25.1"
         />
         <ComponentEntry
-            AppName="DynALisp simulation"
+            AppName="AggioCad simulation"
             ModuleName="./Contents/Resources/DynALisp.Simulation.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -178,7 +178,7 @@
             SeriesMin="R26.0"
         />
         <ComponentEntry
-            AppName="DynALisp simulation (.NET 10)"
+            AppName="AggioCad simulation (.NET 10)"
             ModuleName="./Contents/Resources/Net10/DynALisp.Simulation.dll"
             LoadOnAutoCADStartup="True"
         />
@@ -192,7 +192,7 @@
             SupportPath="./Contents/Resources"
         />
         <ComponentEntry
-            AppName="DynALisp ribbon and startup"
+            AppName="AggioCad ribbon and startup"
             ModuleName="./Contents/Resources/DynALisp.cuix"
         />
     </Components>

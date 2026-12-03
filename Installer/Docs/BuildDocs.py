@@ -22,7 +22,7 @@
 # is in the images folder beside the page.
 #
 # It also writes Contents\Resources\DocsPages.txt, the pages of the User Guide on the docs website
-# (https://samagior.github.io/DynALisp.docs/, built by BuildSite.py and published by
+# (https://aggio-labs.github.io/AggioCad.docs/, built by BuildSite.py and published by
 # .github/workflows/docs.yml): <Module>/<path> of each page, a module index followed by its
 # title and the first sentence of its first paragraph (tabs between them). The setup ships
 # that list, not the Docs folders: DynALisp opens a page on the website when the list has it

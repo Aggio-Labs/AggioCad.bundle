@@ -73,7 +73,7 @@ import RibbonIcons  # noqa: E402
 import RibbonPanels  # noqa: E402
 
 MENUGROUP = 'DYNALISP'
-TAB = 'DynALisp'
+TAB = 'AggioCad'
 MODULE = 'Dynalisp'
 REV = '<ModifiedRev MajorVersion="24" MinorVersion="1" UserVersion="1" />'
 WARNING = '''<!--
@@ -385,7 +385,7 @@ def build():
         cmd = (r.get('Command') or '').strip().upper()
         if not cmd:
             continue
-        panel = (r.get('Panel') or '').strip() or 'DynALisp'
+        panel = (r.get('Panel') or '').strip() or 'AggioCad'
         if cmd == '|':
             # a dividing line (not stacked: it ends the stack before it)
             if panels and panels[-1][0] == panel:

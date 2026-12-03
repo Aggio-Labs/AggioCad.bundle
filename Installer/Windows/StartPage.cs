@@ -652,7 +652,7 @@ namespace DynALisp.Windows
         static string Foot()
         {
             var info = StartPageLisp.Last ?? StartPageLisp.ReadLast();
-            return "DynALisp " + Version() + "  \u00b7  " + Product()
+            return "AggioCad " + Version() + "  \u00b7  " + Product()
                    + (info != null ? "  \u00b7  started in " + info.Ms.ToString(CultureInfo.InvariantCulture) + " ms" : "");
         }
 
@@ -774,7 +774,7 @@ namespace DynALisp.Windows
 
         // ---- report a problem ----
 
-        const string IssueRepo = "samagior/DynALisp.bundle";   // *dyl:gitrepo* of dynalisp.mnl
+        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *dyl:gitrepo* of dynalisp.mnl
         static string _issueText;
 
         static void ReportPanel(bool show)
@@ -826,7 +826,7 @@ namespace DynALisp.Windows
             var head = new StringBuilder();
             head.Append("**What happened:**\n\n").Append(text).Append("\n\n");
             if (zip != null) head.Append("**Report:** `").Append(Path.GetFileName(zip)).Append("` is on the clipboard: paste it here (Ctrl+V) to attach it.\n\n");
-            head.Append("### Summary\n- DynALisp ").Append(Version()).Append("\n- ").Append(Product()).Append(", .NET ").Append(Environment.Version.ToString(2)).Append('\n');
+            head.Append("### Summary\n- AggioCad ").Append(Version()).Append("\n- ").Append(Product()).Append(", .NET ").Append(Environment.Version.ToString(2)).Append('\n');
             if (rep == null) head.Append("- No report of Dyl-Diagnostics yet\n");
             else if (!fresh) head.Append("- The last report of Dyl-Diagnostics (no drawing was open): ").Append(Path.GetFileName(Path.GetDirectoryName(rep))).Append('\n');
             var probText = new StringBuilder("\n### Problems found (" + probs.Count + ")\n");
@@ -1049,7 +1049,7 @@ namespace DynALisp.Windows
             return string.IsNullOrEmpty(name) ? "AutoCAD " + AcApp.Version.ToString(2) : name;
         }
 
-        const string DocsWeb = "https://samagior.github.io/DynALisp.docs/";
+        const string DocsWeb = "https://aggio-labs.github.io/AggioCad.docs/";
 
         // The language of DynALisp is French (DynalispLanguage, else that of AutoCAD):
         static bool French()
