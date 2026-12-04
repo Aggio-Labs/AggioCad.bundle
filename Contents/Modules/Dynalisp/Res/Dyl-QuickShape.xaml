@@ -15,13 +15,13 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows) through the preset engine
-  (Remote>>Dyl:PresetWin of Remote\Dyl-Presets.lsp, for Dyl:QuickShapeDialog of
+  Shown by DynALisp.Windows.dll (Installer\Windows) with Dyl:ShapeWindow, its values made by
+  DynALisp.Core.dll (ShapeTab, the values the preset engine gave; Dyl:QuickShapeDialog of
   Apps\Draw\Dyl-QuickShape.lsp), a tab of the Manager. A preset window: its list is "lst", the
   presets are edited in the window itself by the preset editor (Installer\Windows\Engine\Presets.cs:
-  the list, New, Copy, Delete, the resets, the aliases), the Lisp saves them on Draw (1) and
+  the list, New, Copy, Delete, the resets, the aliases), the plugin saves them on Draw (1) and
   Save (2). The controls of the values are named as the tiles of the presets (pst/tiles, the
-  column of each one in a preset, see *qs:tiles*): mat the material (mgr the group of the
+  column of each one in a preset, see ShapeTab.Tiles): mat the material (mgr the group of the
   materials it lists, mgr/list), mvw the view (Cut or Surface: the hatch preset of its material
   the shape is filled with, pst/matview), shp the shape (shp/list "Library: Block", a shape no
   longer found marked missing; shp/vals "Library|Block"), scl the scale, then the border of
@@ -30,7 +30,7 @@
   bsc the linetype scale, bwo bwt the lineweight, bwt/vals in hundredths of a millimeter, bto
   btr the transparency). A shape always has its border: no Has a border. mpv is the preview of
   the preset shown (the hatch of its material). The buttons close the window with the code of
-  what they do, the Lisp opens it again once it is done: 3 Add shape from selection, 4 Open
+  what they do, shown again once the Lisp has done it: 3 Add shape from selection, 4 Open
   library (the presets saved, the window closed), 6 Layer Keys, 8 Preset Groups, 9 Materials,
   11 the color window of AutoCAD.
 -->

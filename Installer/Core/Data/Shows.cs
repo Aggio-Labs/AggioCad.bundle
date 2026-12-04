@@ -83,6 +83,17 @@ namespace DynALisp.Core.Data
             return new[] { m[0], m[1], m[2] }.Concat(hp.Skip(3)).ToArray();
         }
 
+        // (Remote>>Dyl:MaterialJoinAs m hps v): the material row m joined to its hatch preset for
+        // the view v ("Surface": its Surface, the same as Cut when left empty; any other: its
+        // Cut), without hatch (HpNone) when it has none or it no longer exists:
+        public static string[] JoinAs(string[] m, List<string[]> hps, string v)
+        {
+            string[] hp;
+            if (Lisp.StrCase(v ?? "") == "SURFACE" && (Lisp.Nth(m, 4) ?? "") != "") hp = Presets.Assoc(m[4], hps);
+            else hp = m[3] != "" ? Presets.Assoc(m[3], hps) : null;
+            return new[] { m[0], m[1], m[2] }.Concat((hp ?? HpNone).Skip(3)).ToArray();
+        }
+
         // What a material is looked for in (Dyl:QuickDrawGalleryMat): the materials joined
         // (pst:mats), by id as written, else in any case:
         sealed class Mats

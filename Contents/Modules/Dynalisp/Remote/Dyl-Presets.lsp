@@ -1735,8 +1735,9 @@
 ;;  The names an alias cannot take: ((NAME what-has-it) ...), the Lisp commands defined
 ;;  (not the aliases of DynALisp: they are aliases) and the aliases of acad.pgp. The
 ;;  commands of AutoCAD are checked once the window is closed (see
-;;  Remote>>Dyl:PresetWinCheck):
-(defun Remote>>Dyl:PresetWinTaken (/ defs res v)
+;;  Remote>>Dyl:PresetWinCheck). Named apart from Remote>>Dyl:PresetWinTaken below, which
+;;  took its name and so gave the window no name at all:
+(defun Remote>>Dyl:PresetCmdsTaken (/ defs res v)
   (setq defs (mapcar 'strcase *dyl:aliasdefs*))
   (foreach a (atoms-family 1)
     (if (and (wcmatch (strcase a) "C:?*")
@@ -1784,7 +1785,7 @@
             (cons "pst/base" (Remote>>Dyl:PresetProp pst:key 'base))
             (cons "pst/cmd" (Remote>>Dyl:PresetProp pst:key 'cmd))
             (cons "pst/als" (mapcar '(lambda (p) (list (car p) (cdr p))) pst:als))
-            (cons "pst/taken" (Remote>>Dyl:ManagerTimed "Commands taken" 'Remote>>Dyl:PresetWinTaken nil))
+            (cons "pst/taken" (Remote>>Dyl:ManagerTimed "Commands taken" 'Remote>>Dyl:PresetCmdsTaken nil))
             (cons "pst/prefix" (cond ((cdr (assoc 'wprefix pst:dlg))) ("")))
       )
     )

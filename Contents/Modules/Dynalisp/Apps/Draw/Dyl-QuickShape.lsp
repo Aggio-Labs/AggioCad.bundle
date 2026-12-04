@@ -418,9 +418,9 @@
   )
 )
 
-;;  Default presets, restored by the Reset Selected and Reset All buttons:
-(setq *qs:defaults*
-  (mapcar 'Dyl:QuickShapeDefault
+;;  Default presets, restored by the Reset Selected and Reset All buttons: those of
+;;  *qs:defrows* given their border (the same list as DefRows in Installer\Core\Data\ShapeTab.cs):
+(setq *qs:defrows*
   '(("qs-Stud2x4" "Section" "Stud 2x4" "mt-WoodFrame" "Shapes|Stud-2x4" "1")
     ("qs-Stud2x6" "Section" "Stud 2x6" "mt-WoodFrame" "Shapes|Stud-2x6" "1")
     ("qs-Stud2x8" "Section" "Stud 2x8" "mt-WoodFrame" "Shapes|Stud-2x8" "1")
@@ -428,8 +428,8 @@
     ("qs-CMU8" "Section" "CMU 8 in" "mt-CMU" "Shapes|CMU-8" "1")
     ("qs-HSS4x4" "Section" "HSS 4x4x1/4" "mt-Steel" "Shapes|HSS-4x4-0.25" "1")
    )
-  )
 )
+(setq *qs:defaults* (mapcar 'Dyl:QuickShapeDefault *qs:defrows*))
 
 ;;  Read the presets file. Default presets missing from the file are added with their default values:
 (defun Dyl:QuickShapeRead ()
@@ -443,129 +443,144 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The Quick Shape window (Res\Dyl-QuickShape.xaml, shown by DynALisp.Windows.dll, a tab of
-;;  the Manager, Remote\Dyl-Manager.lsp) is a window of the preset engine
-;;  (Remote>>Dyl:PresetDialog, (window . "Dyl-QuickShape.xaml"), see Remote\Dyl-Presets.lsp):
-;;  the presets are edited in the window itself, the Lisp gives them and saves them. Its
-;;  Parameters: the shape, its scale, the material and its view, then the border of the preset
-;;  (the tiles of *mt:bordertiles*: a shape always has its border, no Has a border). The
-;;  functions below run inside it and use its local variables pst:lst and pst:idx, and the
-;;  local variables of Dyl:QuickShapeDialog: qs:shapes (shapes of the libraries), qs:refs
-;;  (shapes of the Shape list), mt:keys (layer keys of the border list).
-
-;;  Tiles of Quick Shape and index of their value in a preset, then those of the border:
-(setq *qs:tiles* (append (list '("scl" . 5) '("shp" . 4) (cons "mvw" *qs:view*)) (Remote>>Dyl:MaterialBorderTiles *qs:border*)))
-
-;;  The views of a preset (the View list):
-(setq *qs:views* '("Cut" "Surface"))
-
-;;  Error message of an invalid value, nil when it is valid:
-(defun Dyl:QuickShapeDlgCheck (key val)
+;;  Show the Quick Shape window (Res\Dyl-QuickShape.xaml, a tab of the Manager). Shown by
+;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:ShapeWindow:
+;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
+;;  preset engine gave, checked by the witness files, section qstab). The Lisp gives it what
+;;  only the Lisp has (Dyl:QuickShapeTabCtx): the layer keys, then, asked once when the window
+;;  opens (status -3, so a click of the Manager is answered at once), the units of the
+;;  patterns of the previews, the names an alias cannot take and the shapes of the libraries
+;;  (Dyl:QuickShapeTabOnce); it tells which new aliases are commands of AutoCAD (status -4:
+;;  getcname, their names given) and runs the buttons that need it (Dyl:QuickShapeTabCode), the
+;;  window then shown again on the presets being edited. Code 4 (Open library): the presets
+;;  saved, the library of the shape shown is opened. A materials file of DynALisp 1.1 is
+;;  split first (the Core reads the files written). Draw and Save write the presets file and
+;;  the aliases; returns the preset to draw on Draw (its row), nil on Save and Cancel:
+(defun Dyl:QuickShapeDialog (/ file path tabs more res sta add once)
+  (setq file "Dyl-QuickShape.xaml"
+        path (Dyl:WinFile file)
+        tabs (Dyl:WinTab-p file)
+        more T
+  )
+  (Remote>>Dyl:MaterialMigrate)
   (cond
-    ((and (= "scl" key) (not (and (distof val) (< 0 (distof val))))) "The scale must be a number greater than 0.")
-    ((and (= "shp" key) (not (member val qs:shapes))) "This shape is not in the libraries: pick another one.")
-    ((assoc key *mt:bordertiles*) (Remote>>Dyl:MaterialDlgCheck key val))
-  )
-)
-
-;;  Before the window is shown (each time: a shape may have been added): the shapes of the
-;;  libraries, then the shapes used by a preset but not found (the Shape list, qs:refs), and
-;;  the layer keys of the border list (mt:keys):
-(defun Dyl:QuickShapeWinPrep ()
-  (setq qs:shapes (Dyl:QuickShapeList)
-        qs:refs   qs:shapes
-  )
-  (foreach r pst:lst
-    (if (not (member (nth 4 r) qs:refs)) (setq qs:refs (append qs:refs (list (nth 4 r)))))
-  )
-  (Remote>>Dyl:MaterialDlgKeys nil (mapcar '(lambda (r) (nth *qs:border* r)) (append *qs:defaults* pst:lst)))
-)
-
-;;  The lists of the window: the labels of their items (key/list) and the values they store
-;;  (key/vals): the shapes ("Library: Block", one no longer found marked missing), the views,
-;;  the layer keys (marked when they are not defined), the lineweights:
-(defun Dyl:QuickShapeWinVals (/ lks)
-  (setq lks (Remote>>Dyl:LayerKeyRead))
-  (list (cons "shp/list"
-              (mapcar '(lambda (s)
-                         (if (member s qs:shapes)
-                           (vl-string-subst ": " "|" s)
-                           (strcat (vl-string-subst ": " "|" s) "   (missing shape)")
-                         )
-                       )
-                      qs:refs
-              )
-        )
-        (cons "shp/vals" qs:refs)
-        (cons "mvw/list" *qs:views*)
-        (cons "mvw/vals" *qs:views*)
-        (cons "out/list" (mapcar '(lambda (k) (if (assoc k lks) k (strcat k "   (not defined)"))) mt:keys))
-        (cons "out/vals" mt:keys)
-        (cons "bwt/list" (mapcar '(lambda (w) (strcat (rtos (/ (atoi w) 100.0) 2 2) " mm")) *mt:weights*))
-        (cons "bwt/vals" *mt:weights*)
-  )
-)
-
-;;  Code 3 = Add shape from selection: the new shape goes to the library of the shape of the
-;;  preset and is given to the presets selected, then the window is shown again. Code 4 = Open
-;;  library: the presets are saved and the window closed, then the library of the shape is
-;;  opened. The open button of the border layer key: the Layer Keys window (see
-;;  Remote>>Dyl:MaterialDlgBorderStatus); of the border color: the color window of AutoCAD,
-;;  the color picked given to the presets selected, its override checked:
-(defun Dyl:QuickShapeDlgStatus (sta r / ref v)
-  (cond
-    ((= *mt:borderkeypick* sta) (Remote>>Dyl:MaterialDlgBorderStatus sta r *qs:border*) nil)
-    ((= *mt:colorpick* sta)
-     (if (setq v (Remote>>Dyl:MaterialColorPick (nth (+ *qs:border* 2) r)))
-       (progn
-         (Remote>>Dyl:PresetDlgPut (+ *qs:border* 2) v)
-         (Remote>>Dyl:PresetDlgPut (+ *qs:border* 1) "1")
+    ((not (and Dyl:ShapeWindow Dyl:PresetTabPats))
+     (princ "\n--> Quick Shape needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     nil
+    )
+    ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
+    (T
+     (if tabs (setq *dyl:wintab* nil))
+     (while more
+       (setq res  (Remote>>Dyl:ManagerTimed "Window shown (Core)" 'Dyl:ShapeWindow (list path (Dyl:QuickShapeTabCtx path tabs (if add add once))))
+             sta  (car res)
+             more nil
+             add  nil
+       )
+       (cond
+         ((= -3 sta) (setq once (Dyl:QuickShapeTabOnce) more T))
+         ((= -4 sta)
+          (setq add  (list '("resume" . T) (cons "cmdnames" (vl-remove-if-not 'getcname (cdr (assoc "names" (cdr res))))))
+                more T
+          )
+         )
+         ((and sta (<= 3 sta) (/= 4 sta) (/= *dyl:wintabcode* sta))
+          (setq add  (cons '("resume" . T) (Dyl:QuickShapeTabCode sta res))
+                more T
+          )
+         )
        )
      )
-     nil
-    )
-    ((= 3 sta)
-     ;;  To every preset selected (see Remote>>Dyl:PresetDlgPut):
-     (if (setq ref (Dyl:QuickShapeAdd (car (Dyl:QuickShapeSplit (nth 4 r)))))
-       (Remote>>Dyl:PresetDlgPut 4 ref)
+     (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
+     ;;  Another tab of the Manager picked (see Dyl:WinTabPicked):
+     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite), the
+     ;;  commands of the custom presets and the aliases follow the files saved:
+     (if (assoc "written" (cdr res))
+       (progn
+         (setq *pst:readcache* nil *pst:rowcache* nil)
+         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (if Dyl:DynApply (progn (Dyl:DynApply) (Dyl:AliasApply)))
+       )
      )
-     nil
-    )
-    ((= 4 sta)
-     (Dyl:QuickShapeOpen (car (Dyl:QuickShapeSplit (nth 4 r))))
-     'save
+     (if (= 4 sta) (Dyl:QuickShapeOpen (car (Dyl:QuickShapeSplit (nth 4 (cdr (assoc "shown" (cdr res))))))))
+     (if (= 1 sta) (cdr (assoc "shown" (cdr res))))
     )
   )
 )
 
-;;  Show the Quick Shape window. Draw and Save write the presets file and the aliases.
-;;  Returns the preset to draw, or nil on Save / Cancel:
-(defun Dyl:QuickShapeDialog (/ qs:shapes qs:refs mt:keys)
-  (Remote>>Dyl:PresetDialog
-    "QuickShape"
-    (list (cons 'defs *qs:defaults*)
-          (cons 'fix 'Dyl:QuickShapeFix)
-          (cons 'tiles *qs:tiles*)
-          ;;  The Group list of the presets (the other groups used by a preset are added to
-          ;;  it); the Material list lists the materials of the group picked in the Material
-          ;;  group list above it (the groups of the materials, by what they are made of):
-          '(groups . T)
-          '(material . 3)
-          '(matgroups . T)
-          ;;  The view of a preset: its material joined to its Cut or Surface hatch preset:
-          (cons 'mview *qs:view*)
-          '(upper "out" "blt")
-          '(window . "Dyl-QuickShape.xaml")
-          ;;  The preview of a material: its hatch, as it plots:
-          '(mspec . Remote>>Dyl:MaterialWinSpec)
-          ;;  The preview always outlined (a shape always has its border; scl is never empty):
-          '(outline . "scl!=")
-          '(wprefix . "4|*=QS-")
-          '(wprep . Dyl:QuickShapeWinPrep)
-          '(wvals . Dyl:QuickShapeWinVals)
-          (cons 'new (Dyl:QuickShapeDefault '("" "" "New shape" "mt-Brick" "Shapes|Stud-2x4" "1")))
-          '(check . Dyl:QuickShapeDlgCheck)
-          '(status . Dyl:QuickShapeDlgStatus)
+;;  What the Quick Shape window gets from the Lisp at each call (see
+;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
+;;  (tabs T), and more (what Dyl:QuickShapeTabOnce gives, what a button gives the window shown
+;;  again): the system variables, the default Show group, the layer keys, the tabs and the
+;;  Open Docs buttons:
+(defun Dyl:QuickShapeTabCtx (path tabs more)
+  (append
+    (list (cons "contents" *dyl:contents)
+          (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+          (cons "shw" (cond ((getenv "DynalispPresetShowQuickShape")) ("")))
+          (cons "keys" (mapcar 'car (Remote>>Dyl:LayerKeyRead)))
+    )
+    more
+    (list (cons "vals"
+                (append (if tabs
+                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
+                                (cons "tab/title" (nth 3 *dyl:wintabs*))
+                                (cons "tab/place" (nth 4 *dyl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          )
+                        )
+                        (Dyl:WinDocs path)
+                )
+          )
+    )
+  )
+)
+
+;;  What the window asks for when it opens (status -3): the units of the patterns of the
+;;  materials (their previews, Remote>>Dyl:MaterialTabUnits), the names an alias cannot take
+;;  (Remote>>Dyl:PresetCmdsTaken) and the shapes of the libraries (Dyl:QuickShapeList):
+(defun Dyl:QuickShapeTabOnce ()
+  (list (cons "pats" (mapcar 'Remote>>Dyl:MaterialTabUnits (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickShape")))
+        (cons "taken" (Remote>>Dyl:PresetCmdsTaken))
+        (cons "shapes" (Dyl:QuickShapeList))
+  )
+)
+
+;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
+;;  r), run here; what the window shown again is given ((key . value) ...: the groups renamed,
+;;  the values given to the presets selected, the shapes read again):
+;;  8 the Preset Groups window; 9 the Materials window on the material of r, the material
+;;  selected on OK given to column 3; 3 Add shape from selection, the new shape added to the
+;;  library of the shape of r and given to column 4; *mt:borderkeypick* the Layer Keys window
+;;  on the layer key of the border, the key double-clicked there given to it; *mt:colorpick*
+;;  the color window of AutoCAD on the color of the border, the color picked given, its
+;;  checkbox checked:
+(defun Dyl:QuickShapeTabCode (sta res / r ren v)
+  (setq r (cdr (assoc "shown" (cdr res))))
+  (cond
+    ((= 8 sta)
+     (setq ren (Remote>>Dyl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil))
+     (list (cons "renames" (if (listp ren) ren)))
+    )
+    ((not r) nil)
+    ((= 9 sta)
+     (if (setq v (Remote>>Dyl:MaterialDialog (nth 3 r))) (list (cons "put" (list (cons 3 (car v))))))
+    )
+    ((= 3 sta)
+     (if (setq v (Dyl:QuickShapeAdd (car (Dyl:QuickShapeSplit (nth 4 r)))))
+       (list (cons "put" (list (cons 4 v))) (cons "shapes" (Dyl:QuickShapeList)))
+     )
+    )
+    ((= *mt:borderkeypick* sta)
+     (if (setq v (Remote>>Dyl:LayerKeyPick (nth *qs:border* r))) (list (cons "put" (list (cons *qs:border* v)))))
+    )
+    ((= *mt:colorpick* sta)
+     (if (setq v (Remote>>Dyl:MaterialColorPick (nth (+ *qs:border* 2) r)))
+       (list (cons "put" (list (cons (+ *qs:border* 2) v) (cons (+ *qs:border* 1) "1"))))
+     )
     )
   )
 )

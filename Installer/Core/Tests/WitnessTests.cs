@@ -172,6 +172,7 @@ namespace DynALisp.Core.Tests
             AsmTabs(b, o, lisp);
             PresetTabs(b, o, lisp, "hptab", HpEdits, HpTabLisp);
             PresetTabs(b, o, lisp, "mattab", MatEdits, MatTabLisp);
+            QsTab(b, o, lisp);
             foreach (var key in Keys)
                 o.Put("#" + key + " write" + Us + Cell(Presets.Write(b, Presets.Spec(key), reads[key])));
             o.Put("#groups write" + Us + Cell(Groups.Write(b, Groups.Of(b, null), null)));
@@ -433,6 +434,103 @@ namespace DynALisp.Core.Tests
             }
         }
 
+        // The shapes the witness finds in the libraries (wt:shapes):
+        static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Shapes|Brick-Modular", "Shapes|CMU-8", "Other|Block A",
+                                            "Other|HSS-4x4-0.5" };
+
+        // Quick Shape (wt:qstab), in each drawing of Setups at the drawing scale and with the layer
+        // keys of the witness, the shapes of Shapes and the units of Pat: its default presets and
+        // its presets read, then its window opened on no preset (manager), on the second one read
+        // (select) and on one that does not exist (unknown: its preset shown only, for both),
+        // without the names an alias cannot take (pst/taken: those of the AutoCAD the witness was
+        // taken in); then, from no preset, each edit of QsEdits on the first rows sent: the rows
+        // given back (in), the presets got from them (out) and why they are not valid (check). A
+        // case the Lisp makes (a materials file of DynALisp 1.1, a default file missing) has a
+        // line #qstab lisp in place of them; a witness taken before them has none of them, and
+        // the C# gives none either. The Lisp of the window is gone: its sections (qstab vals,
+        // qstab edit) are those of Witness\Kept, taken on 2026-12-02:
+        static void QsTab(Bundle b, Out o, List<string> lisp)
+        {
+            var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
+            bool witnessed = secs.TryGetValue("qstab scale", out var sc) && sc.Count > 0;
+            if (lisp != null && !witnessed) return;
+            string scale = witnessed ? sc[0] : "0.020000000000000";
+            o.Put("#qstab scale" + Us + scale);
+            // (the Lisp gives its layer keys and shapes too: left out with its other sections)
+            if (Materials.Both(b, 0) == null)
+            {
+                o.Sec(QsTabLisp);
+                return;
+            }
+            var keys = secs.TryGetValue("qstab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
+            o.Rows("qstab layerkeys", keys.Select(k => new[] { k }));
+            o.Rows("qstab shapes", Shapes.Select(x => new[] { x }));
+            foreach (var (setup, v) in Setups)
+            {
+                var u = new Units
+                {
+                    CannoScale = Lisp.Distof(scale), Measurement = v[0], Insunits = v[1], Lunits = v[2], Luprec = v[3], Dimzin = v[4],
+                };
+                o.Rows("qstab defs " + setup, ShapeTab.DefsOf(b, u.Dimzin));
+                o.Rows("qstab read " + setup, ShapeTab.Read(b, u.Dimzin));
+                foreach (var (name, sel) in new[] { ("manager", (string)null), ("select", "1"), ("unknown", "zz-NoSuchPreset") })
+                {
+                    ShapeTab Of(string id) => ShapeTab.Open(b, u, id, null, "", "Name", keys, Shapes, p => Pat(p));
+                    var t = Of(null);
+                    string id0 = sel == "1" ? (t.Lst.Count > 1 ? t.Lst[1][0] : t.Lst.Count > 0 ? t.Lst[0][0] : null) : sel;
+                    if (id0 != null) t = Of(id0);
+                    t.Prep();
+                    var vals = t.Vals(null);
+                    o.Sec("qstab vals " + setup + " " + name);
+                    foreach (var x in vals)
+                        if (x.Key != "pst/taken" && (name == "manager" || x.Key == "pst.idx" || x.Key == "pst.sel")) Val(o, x, false);
+                    if (name != "manager") continue;
+                    var rs = t.Sent.Take(3).ToList();
+                    t.Sent = rs;
+                    t.SentOf = t.SentOf.Take(3).ToList();
+                    t.Lst0 = t.SentOf;
+                    foreach (var (edit, f) in QsEdits)
+                    {
+                        if (rs.Count == 0 && edit != "new" && edit != "newempty") continue;
+                        var input = f(t, rs);
+                        if (input == null) continue;
+                        t.Lst = t.Back(input);
+                        var msg = t.Check();
+                        o.Rows("qstab edit " + setup + " " + edit + " in", input.Select(r => r.Select(Nl)));
+                        o.Rows("qstab edit " + setup + " " + edit + " out", Presets.Ids(t.Lst).Select(r => r.Select(Nl)));
+                        o.Put("#qstab edit " + setup + " " + edit + " check" + Us + Cell(msg));
+                    }
+                }
+            }
+        }
+
+        // wt:qsedits:
+        static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QsEdits = Common(
+            new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
+            {
+                ("same", (t, rs) => rs),
+                ("name", First((2, "Edited name"), (1, " section "))),
+                ("scalebad", First((5, "0"))),
+                ("scaletext", First((5, "1,5"))),
+                ("scalefine", First((5, " .5 "))),
+                ("shape", First((4, "Other|Block A"))),
+                ("shapebad", First((4, "Shapes|Stud-2x8"))),
+                ("view", First((17, "Surface"))),
+                ("material", First((3, "mt-NoSuchMaterial"))),
+                ("keyempty", First((6, ""))),
+                ("key", First((6, "hatch"))),
+                ("colorbad", First((7, "1"), (8, "300"))),
+                ("coloroff", First((7, "0"), (8, "abc"))),
+                ("color", First((7, "1"), (8, " 10, 20 ,30 "))),
+                ("linetype", First((9, "1"), (10, "dashed"), (11, "1"), (12, "2.5"))),
+                ("ltempty", First((10, ""))),
+                ("ltscalebad", First((12, "0"))),
+                ("weight", First((13, "1"), (14, "35"))),
+                ("transbad", First((15, "1"), (16, "95"))),
+                ("transtext", First((16, "5.5"))),
+            },
+            (2, "Added"), (4, "Other|Block A"));
+
         // wt:hpedits, wt:matedits: the edits made in each window to the first rows sent (rs),
         // null when an edit cannot be made on them:
         static Func<PresetTab, List<string[]>, List<string[]>> First(params (int, string)[] pairs) =>
@@ -588,7 +686,7 @@ namespace DynALisp.Core.Tests
         }
 
         const string LispRead = "assemblies lisp", MatLisp = "materials lisp", ShowLisp = "shows lisp", AsmWinLisp = "asmwin lisp",
-                     AsmTabLisp = "asmtab lisp", HpTabLisp = "hptab lisp", MatTabLisp = "mattab lisp";
+                     AsmTabLisp = "asmtab lisp", HpTabLisp = "hptab lisp", MatTabLisp = "mattab lisp", QsTabLisp = "qstab lisp";
 
         // The cases whose assemblies or materials the Lisp reads, the C# giving null: the
         // marker, the cases, the sections of the Lisp then left out (those of its prefix, but
@@ -602,6 +700,7 @@ namespace DynALisp.Core.Tests
             (AsmTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "asmtab ", "asmtab scale"),
             (HpTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "hptab ", "hptab scale"),
             (MatTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "mattab ", "mattab scale"),
+            (QsTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "qstab ", "qstab scale"),
         };
 
         // ----- the witness of the Lisp -----
