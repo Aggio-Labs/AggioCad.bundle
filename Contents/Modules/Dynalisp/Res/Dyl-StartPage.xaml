@@ -49,7 +49,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Start" dyl:Win.Docs="Core\Dyl-StartPage.htm">
+        Title="AggioCad - Start" dyl:Win.Docs="Core\Dyl-StartPage.htm">
   <Window.Resources>
     <!-- A heading of the page: -->
     <Style x:Key="Head" TargetType="TextBlock">

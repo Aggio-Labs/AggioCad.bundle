@@ -480,8 +480,8 @@
                 (append
                   (list (cons "win/title"
                               (if (= mode 'keep)
-                                "DynALisp - System Variables: add to the protected variables"
-                                (strcat "DynALisp - System Variables: add to the profile " (car (nth sv:pst sv:sets)))
+                                "AggioCad - System Variables: add to the protected variables"
+                                (strcat "AggioCad - System Variables: add to the profile " (car (nth sv:pst sv:sets)))
                               )
                         )
                         (cons "flt" flt)
@@ -568,7 +568,7 @@
 (defun sv:dlgname (ttl nam skip / res err ret)
   (while
     (and (setq res (Dyl:WinShow "Dyl-Name.xaml"
-                                (list (cons "win/title" (strcat "DynALisp - " ttl))
+                                (list (cons "win/title" (strcat "AggioCad - " ttl))
                                       (cons "lbl" "Profile name")
                                       (cons "nam" nam)
                                       (cons "error" (cond (err) ("")))

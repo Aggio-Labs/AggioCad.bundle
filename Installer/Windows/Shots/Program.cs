@@ -280,7 +280,7 @@ namespace DynALisp.Windows
             Read(s, sample);
             var view = s.Open(xaml);
             var w = view.Window;
-            s.Values[Session.DocsKey(Win.GetDocs(w))] = "https://samagior.github.io/DynALisp.docs/";
+            s.Values[Session.DocsKey(Win.GetDocs(w))] = "https://aggio-labs.github.io/AggioCad.docs/";
             view.Fill();
 
             // The content of the window, without its title bar nor a frame, with the resources and

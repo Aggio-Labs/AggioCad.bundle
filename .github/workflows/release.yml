@@ -1,13 +1,13 @@
 # Release: pushing a tag v<AppVersion> (git tag v1.1 && git push origin v1.1) builds
 # the setup (Installer\Build.ps1) and publishes the release to the public releases
-# repository (samagior/DynALisp.release), with the setup and What's New (CHANGELOG.md
+# repository (Aggio-Labs/AggioCad), with the setup and What's New (CHANGELOG.md
 # and its French copy CHANGELOG.fr.md) as assets, and the section of the version as
 # notes. Dyl-Info and the automatic
 # updates read that release (*dyl:relrepo* in dynalisp.mnl).
 #
 # The source repository is private: publishing to the other repository needs the
-# RELEASE_TOKEN secret, a fine-grained token of samagior with Contents: Read and write
-# on DynALisp.release only. Run it by hand (Actions > Release > Run workflow) to
+# RELEASE_TOKEN secret, a fine-grained token of Aggio-Labs with Contents: Read and write
+# on Aggio-Labs/AggioCad only. Run it by hand (Actions > Release > Run workflow) to
 # publish a tag again, e.g. after the token was renewed.
 name: Release
 
@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 env:
-  RELEASE_REPO: samagior/DynALisp.release
+  RELEASE_REPO: Aggio-Labs/AggioCad
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
@@ -65,13 +65,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          $exe = (Get-ChildItem Releases/DynALisp-Setup-*.exe).FullName
+          $exe = (Get-ChildItem Releases/AggioCad-Setup-*.exe).FullName
           gh release view $env:TAG --repo $env:RELEASE_REPO *> $null
           if ($LASTEXITCODE -eq 0) {
             # Published again: same tag, new files and notes.
             gh release upload $env:TAG $exe CHANGELOG.md CHANGELOG.fr.md --repo $env:RELEASE_REPO --clobber
             gh release edit $env:TAG --repo $env:RELEASE_REPO --notes-file Releases/build/notes.md
           } else {
-            gh release create $env:TAG $exe CHANGELOG.md CHANGELOG.fr.md --repo $env:RELEASE_REPO --title "DynALisp $env:TAG" --notes-file Releases/build/notes.md
+            gh release create $env:TAG $exe CHANGELOG.md CHANGELOG.fr.md --repo $env:RELEASE_REPO --title "AggioCad $env:TAG" --notes-file Releases/build/notes.md
           }
           if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }

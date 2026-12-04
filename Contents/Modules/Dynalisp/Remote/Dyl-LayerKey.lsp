@@ -458,7 +458,7 @@
         file (open path "w")
   )
   (foreach line
-    '("dyl_lkdiff : dialog { label = \"DynALisp - Layer Key\";"
+    '("dyl_lkdiff : dialog { label = \"AggioCad - Layer Key\";"
       "  : text { key = \"m0\"; width = 76; }"
       "  : paragraph {"
       "    : text_part { key = \"d1\"; width = 76; }"
@@ -819,7 +819,7 @@
         file (open path "w")
   )
   (foreach line
-    '("dyl_lk : dialog { label = \"DynALisp - Layer Keys\";"
+    '("dyl_lk : dialog { label = \"AggioCad - Layer Keys\";"
       ;;  The list, one column per value (the key column fits the longest default key,
       ;;  G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS_SCREEN); its column titles: a disabled one-line
       ;;  list with the same tabs, so they line up with the list:
@@ -880,7 +880,7 @@
       "  }"
       "  errtile;"
       "}"
-      "dyl_lk_ask : dialog { label = \"DynALisp - Layer Keys\";"
+      "dyl_lk_ask : dialog { label = \"AggioCad - Layer Keys\";"
       "  : text { key = \"msg\"; width = 72; }"
       "  ok_cancel;"
       "}"

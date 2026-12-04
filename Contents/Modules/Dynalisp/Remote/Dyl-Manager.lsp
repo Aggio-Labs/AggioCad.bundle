@@ -62,7 +62,7 @@
 )
 
 ;;  The title of the window, and where it is kept (DynalispWindowPlaces, whatever its tab):
-(setq *dyl:mgrtitle* "DynALisp - Manager"
+(setq *dyl:mgrtitle* "AggioCad - Manager"
       *dyl:mgrplace* "Dyl-Manager"
 )
 

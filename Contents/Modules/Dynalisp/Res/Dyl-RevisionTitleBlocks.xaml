@@ -25,7 +25,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Revision Title Blocks" dyl:Win.Docs="Output\Dyl-Revisions.htm">
+        Title="AggioCad - Revision Title Blocks" dyl:Win.Docs="Output\Dyl-Revisions.htm">
   <Window.Resources>
     <GridLength x:Key="ColRows">50</GridLength>
     <GridLength x:Key="ColFirst">130</GridLength>

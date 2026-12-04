@@ -33,7 +33,7 @@
         file (open path "w")
   )
   (foreach line
-    '("dyl_olk : dialog { label = \"DynALisp - Object Layer Keys\";"
+    '("dyl_olk : dialog { label = \"AggioCad - Object Layer Keys\";"
       "  : text { label = \"The layer key of the new objects of each kind (several can be selected):\"; }"
       ;;  Its column titles: a disabled one-line list with the same tabs:
       "  : list_box { key = \"hdr\"; width = 96; height = 2; fixed_height = true; tabs = \"26 48\"; is_enabled = false; }"

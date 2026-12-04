@@ -1,4 +1,4 @@
-# Build.ps1 - build the DynALisp setup: Releases\DynALisp-Setup-<version>.exe
+# Build.ps1 - build the AggioCad setup: Releases\AggioCad-Setup-<version>.exe
 # Copyright (C) 2023  Samuel Martineau, GNU General Public License v3
 #
 #   powershell -ExecutionPolicy Bypass -File Installer\Build.ps1 [-Iscc <path of ISCC.exe>]
@@ -38,7 +38,7 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $repo 'CHANGELOG.md') -Enc
 if (-not ($notes -match '\S')) { throw "CHANGELOG.md has no notes for version $version (a '## $version' section)." }
 # Its paths are from the root of the repository (Contents/Modules/Dynalisp/Docs/Core/...):
 # on the release page, the pictures and the pages of the docs website.
-$notes = $notes | ForEach-Object { $_ -replace '\]\(Contents/Modules/([^/)]+)/Docs/', '](https://samagior.github.io/DynALisp.docs/$1/' }
+$notes = $notes | ForEach-Object { $_ -replace '\]\(Contents/Modules/([^/)]+)/Docs/', '](https://aggio-labs.github.io/AggioCad.docs/$1/' }
 
 # The list of the pages of the docs website, installed in place of the Docs folders, must
 # have every page (BuildDocs.py run and committed), or their Open Docs buttons are greyed out:
@@ -84,7 +84,7 @@ $modules = $shipped | ForEach-Object { 'Type: filesandordirs; Name: "{app}\Conte
 Set-Content -LiteralPath (Join-Path $build 'Modules.iss') -Value $modules -Encoding ASCII
 Set-Content -LiteralPath (Join-Path $build 'notes.md') -Value ($notes -join "`n").Trim() -Encoding UTF8
 
-Write-Host "DynALisp $version : $count files staged, building the setup..."
-& $Iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/DBuildDir=$build" "/DShippedModules=$($shipped -join ';')" "/DOutDir=$out" (Join-Path $PSScriptRoot 'DynALisp.iss')
+Write-Host "AggioCad $version : $count files staged, building the setup..."
+& $Iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/DBuildDir=$build" "/DShippedModules=$($shipped -join ';')" "/DOutDir=$out" (Join-Path $PSScriptRoot 'AggioCad.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)." }
-Write-Host "Built: $(Join-Path $out "DynALisp-Setup-$version.exe")"
+Write-Host "Built: $(Join-Path $out "AggioCad-Setup-$version.exe")"

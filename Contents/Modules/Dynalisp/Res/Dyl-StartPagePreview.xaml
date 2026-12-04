@@ -23,7 +23,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="DynALisp - Preview Picture"
+        Title="AggioCad - Preview Picture"
         dyl:Win.Docs="Core\Dyl-StartPagePreview.htm">
   <StackPanel Margin="14">
     <GroupBox Header="Frame the preview" Margin="0">

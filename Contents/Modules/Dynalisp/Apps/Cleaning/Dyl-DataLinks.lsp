@@ -197,7 +197,7 @@
         file (open path "w")
   )
   (foreach line
-    '("dyl_dl : dialog { label = \"DynALisp - Data Links\";"
+    '("dyl_dl : dialog { label = \"AggioCad - Data Links\";"
       "  : list_box { label = \"Data links (name, status, tables, source file):\"; key = \"lst\";"
       "               width = 110; height = 16; multiple_select = true; tabs = \"32 46 54\"; }"
       "  : text { key = \"src\"; width = 110; }"
@@ -213,7 +213,7 @@
       "  }"
       "  errtile;"
       "}"
-      "dyl_dl_ask : dialog { label = \"DynALisp - Data Links\";"
+      "dyl_dl_ask : dialog { label = \"AggioCad - Data Links\";"
       "  : paragraph {"
       "    : text_part { key = \"msg\"; width = 80; }"
       "    : text_part { key = \"msg2\"; width = 80; }"

@@ -489,8 +489,8 @@ namespace DynALisp.Ribbon
                     stop.Content = S("Stop", "Arrêter");
                     mark.Click += (s, e) => { try { Recorder.Mark(); } catch { } };
                     stop.Click += (s, e) => { try { Recorder.Stop(true); } catch { } };
-                    root.ToolTip = S("DynALisp is recording what AutoCAD and DynALisp do, to find a bug that comes and goes. Click Bug now when you feel it. Stop (or DIAG-RECORD) ends the recording and opens its file.",
-                                     "DynALisp enregistre ce que font AutoCAD et DynALisp, pour trouver un bogue intermittent. Cliquez Bogue maintenant quand vous le sentez. Arrêter (ou DIAG-RECORD) termine l'enregistrement et ouvre son fichier.");
+                    root.ToolTip = S("AggioCad is recording what AutoCAD and AggioCad do, to find a bug that comes and goes. Click Bug now when you feel it. Stop (or DIAG-RECORD) ends the recording and opens its file.",
+                                     "AggioCad enregistre ce que font AutoCAD et AggioCad, pour trouver un bogue intermittent. Cliquez Bogue maintenant quand vous le sentez. Arrêter (ou DIAG-RECORD) termine l'enregistrement et ouvre son fichier.");
                     var dot = (System.Windows.Shapes.Ellipse)root.FindName("dot");
                     dot.BeginAnimation(UIElement.OpacityProperty,
                         new DoubleAnimation(1, 0.2, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });

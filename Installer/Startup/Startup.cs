@@ -113,7 +113,7 @@ namespace DynALisp.Startup
                 // the startup goes on while lines come or a command runs:
                 if (!quiet || hist.Count != _count) { _count = hist.Count; _changed = now; return; }
                 if (now - _changed < Quiet) return;
-                bool loaded = hist.Cast<object>().Any(it => Text(it).TrimStart().StartsWith("DynALisp loaded", StringComparison.OrdinalIgnoreCase));
+                bool loaded = hist.Cast<object>().Any(it => Text(it).TrimStart().StartsWith("AggioCad loaded", StringComparison.OrdinalIgnoreCase) || Text(it).TrimStart().StartsWith("DynALisp loaded", StringComparison.OrdinalIgnoreCase));
                 if (!loaded && now - _start < WaitDynALisp) return;
                 Stop();
                 Clean(hist, temp);
@@ -160,7 +160,7 @@ namespace DynALisp.Startup
             if (l.StartsWith("command:")) l = l.Substring(8).Trim();
             if (l == "") return false;
             return l.Contains("drawing created using")
-                   || l.StartsWith("dynalisp") || l.StartsWith("dyl-settings to change") || l.StartsWith("-->")
+                   || l.StartsWith("aggiocad") || l.StartsWith("dynalisp") || l.StartsWith("dyl-settings to change") || l.StartsWith("-->")
                    || Reports.Any(r => l.Contains(r));
         }
 
