@@ -18,7 +18,8 @@
   Shown by Dyl:InfoNotesDlg (Info region of Resources\dynalisp.mnl): before an update, after
   one (the first startup of a new version) or on What's new of Dyl-Info, one version each
   time (and Next in a git clone). hed is the line above the changes, lst what the version
-  brings (CHANGELOG.md, read by Dyl:InfoNotes), msg the line under them. Each item of lst is a change, its columns divided
+  brings (CHANGELOG.md, read by Dyl:InfoNotes), sum its contents above it (the title of each
+  change, clicked to scroll lst to it: dyl:Win.Jump), msg the line under them. Each item of lst is a change, its columns divided
   by tabs: the heading of its version (on the first change of each version), its title, its
   text, its picture (a file, or an address of the docs website, at its true size and made
   smaller to fit) and the heading of its kind (New features, Changes, Bug fixes: on the first
@@ -37,6 +38,30 @@
     <GroupBox Header="What's new" Margin="0">
       <StackPanel>
         <TextBlock x:Name="hed" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <ListBox x:Name="sum" dyl:Win.Jump="lst" dyl:Win.Grow="0" MaxHeight="170" BorderThickness="0"
+                 Background="Transparent" Margin="0,0,0,10" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="Cursor" Value="Hand"/>
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="ListBoxItem">
+                    <Border Background="Transparent" Padding="2,1,8,1">
+                      <ContentPresenter/>
+                    </Border>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock TextWrapping="Wrap">
+                <Run Text="&#x2022;  "/><Run Foreground="{DynamicResource Dyl.Accent}" Text="{Binding Mode=OneWay}"/>
+              </TextBlock>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
         <ListBox x:Name="lst" Height="460" ScrollViewer.CanContentScroll="False" ItemContainerStyle="{DynamicResource Dyl.Note}">
           <ListBox.ItemTemplate>
             <DataTemplate>

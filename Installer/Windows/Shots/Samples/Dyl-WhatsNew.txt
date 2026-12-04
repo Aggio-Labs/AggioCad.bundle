@@ -1,7 +1,8 @@
 # The values of the What's New window (Res\Dyl-WhatsNew.xaml) for its picture in the docs, as
 # Dyl:InfoUpdate gives them before an update from 2.0 to 2.1 (the changes of CHANGELOG.md,
-# one item each: version, title, text, picture, heading of its kind):
+# one item each: version, title, text, picture, heading of its kind; sum their titles):
 hed=What's new from version 2.0 (this one) to 2.1:
+sum/list=A Start page made for your work|Know at a glance which project a drawing belongs to|A Manager that keeps up with you|The ribbon no longer freezes in a second drawing
 msg=Installed when you close AutoCAD (every AutoCAD window). Your edits (User folder) are kept.
 ins=Install 2.1 when AutoCAD closes
 lst=-1

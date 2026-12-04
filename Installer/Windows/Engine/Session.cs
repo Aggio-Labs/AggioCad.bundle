@@ -417,6 +417,15 @@ namespace DynALisp.Windows
                         Changed(l.Name, ListValue(l), l);
                         Follow(l);
                     };
+                    // An item clicked scrolls another list to the same item (Win.Jump):
+                    if (Win.GetJump(l) != null)
+                        l.SelectionChanged += (a, b) =>
+                        {
+                            int i = l.SelectedIndex;
+                            if (i < 0) return;
+                            Jump(Win.GetJump(l), i);
+                            l.Dispatcher.BeginInvoke(new Action(() => l.SelectedIndex = -1));
+                        };
                     // An item double-clicked closes the window (Win.Close: Run, OK):
                     if (Win.GetClose(l) != null)
                         l.MouseDoubleClick += (a, e) =>
@@ -475,6 +484,28 @@ namespace DynALisp.Windows
             if (l.SelectionMode == SelectionMode.Single) { l.SelectedItem = items.Count > 0 ? items[0] : null; return; }
             l.SelectedItems.Clear();
             foreach (var o in items) l.SelectedItems.Add(o);
+        }
+
+        // The list key scrolled to its item i, at its top (Win.Jump):
+        void Jump(string key, int i)
+        {
+            if (!(Find(key) is ListBox t) || i < 0 || i >= t.Items.Count) return;
+            t.ScrollIntoView(t.Items[i]);
+            t.UpdateLayout();
+            if (t.ItemContainerGenerator.ContainerFromIndex(i) is FrameworkElement c && ScrollerOf(t) is ScrollViewer sv)
+            {
+                if (sv.CanContentScroll) { sv.ScrollToVerticalOffset(i); return; }
+                double y = c.TransformToAncestor(sv).Transform(new Point(0, 0)).Y;
+                sv.ScrollToVerticalOffset(sv.VerticalOffset + y);
+            }
+        }
+
+        static ScrollViewer ScrollerOf(DependencyObject d)
+        {
+            if (d is ScrollViewer sv) return sv;
+            for (int k = 0; k < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); k++)
+                if (ScrollerOf(System.Windows.Media.VisualTreeHelper.GetChild(d, k)) is ScrollViewer s) return s;
+            return null;
         }
 
         // The text boxes a list fills with the columns of its item picked (Win.Fills="var:0,

@@ -3466,12 +3466,16 @@
 
   ;;; The What's New window (Res\Dyl-WhatsNew.xaml): head (the line above the changes),
   ;;; rows (the changes, Dyl:InfoNotes), msg (the line under them), ins (the label of the
-  ;;; Install button, nil: greyed out). All releases opens the releases page and shows it
+  ;;; Install button, nil: greyed out). Its contents (sum) list the title of each change,
+  ;;; one per row, a title clicked showing its change. All releases opens the releases page and shows it
   ;;; again. T when Install was picked:
-  (defun Dyl:InfoNotesDlg (head rows msg ins / res)
+  (defun Dyl:InfoNotesDlg (head rows msg ins / res sum)
+    (setq sum (mapcar '(lambda (r) (cadr (Remote>>LM:str->lst r "\t"))) rows))
+    (if (vl-some '(lambda (x) (or (not x) (= "" x))) sum) (setq sum nil))
     (while
       (and (setq res (Dyl:WinShow "Dyl-WhatsNew.xaml"
                                   (append (list (cons "hed" head)
+                                                (cons "sum/list" sum)
                                                 (cons "msg" (cond (msg) ("")))
                                                 (cons "ins" (cond (ins) ("Install")))
                                                 (cons "lst/list"

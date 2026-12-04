@@ -41,6 +41,9 @@
 //                                           while the item i is the first one selected (the
 //                                           indexes selected are kept); a text followed can
 //                                           be a rule ("1": dyl:Win.EnabledBy="pfl")
+//   dyl:Win.Jump="lst"                      on a ListBox: its item i clicked scrolls the list lst
+//                                           to its item i, at the top (the contents of What's
+//                                           New), and is picked no more
 //   dyl:Win.Open="Dyl-Settings-Display.xaml" on a button: opens that window over this one,
 //                                           beside this file; its OK keeps its values,
 //                                           its Cancel puts them back
@@ -134,6 +137,9 @@ namespace DynALisp.Windows
         public static string GetItemsBy(DependencyObject o) => (string)o.GetValue(ItemsByProperty);
         public static void SetItemsBy(DependencyObject o, string v) => o.SetValue(ItemsByProperty, v);
         public static readonly DependencyProperty ItemsByProperty = Prop("ItemsBy");
+        public static string GetJump(DependencyObject o) => (string)o.GetValue(JumpProperty);
+        public static void SetJump(DependencyObject o, string v) => o.SetValue(JumpProperty, v);
+        public static readonly DependencyProperty JumpProperty = Prop("Jump");
         public static string GetClose(DependencyObject o) => (string)o.GetValue(CloseProperty);
         public static void SetClose(DependencyObject o, string v) => o.SetValue(CloseProperty, v);
 
