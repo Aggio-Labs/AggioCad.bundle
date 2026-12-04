@@ -16,16 +16,17 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Shown by Dyl:InfoNotesDlg (Info region of Resources\dynalisp.mnl): before an update, after
-  one (the first startup of a new version) or all of them (What's new of Dyl-Info). hed is
-  the line above the changes, lst what each version brings (CHANGELOG.md, read by
-  Dyl:InfoNotes), msg the line under them. Each item of lst is a change, its columns divided
+  one (the first startup of a new version) or on What's new of Dyl-Info, one version each
+  time (and Next in a git clone). hed is the line above the changes, lst what the version
+  brings (CHANGELOG.md, read by Dyl:InfoNotes), msg the line under them. Each item of lst is a change, its columns divided
   by tabs: the heading of its version (on the first change of each version), its title, its
   text, its picture (a file, or an address of the docs website, at its true size and made
   smaller to fit) and the heading of its kind (New features, Changes, Bug fixes: on the first
   change of each kind of a version, above its title); dyl:Cell gives each column as its
   target needs it (a text, a picture, hidden when empty).
   Install (2, its label from the Lisp, greyed out when there is nothing to install) starts
-  the setup; All releases (3) opens the releases page, and the Lisp shows the window again.
+  the setup; All releases (3) opens the page of the docs that lists every version
+  (Dyl:InfoReleases), and the Lisp shows the window again.
   It has no Open Docs button: it is itself what each version brings, read and closed.
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

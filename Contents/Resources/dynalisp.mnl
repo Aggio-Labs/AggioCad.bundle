@@ -3436,13 +3436,23 @@
     (reverse res)
   )
 
-  ;;; The rows of What's New for the versions newer than from up to to, and Next when
-  ;;; next is T (see Dyl:InfoPick), of the What's New file en and of its copy loc in the
-  ;;; language of DynALisp (nil: none):
-  (defun Dyl:InfoNotes (en loc from to next)
-    (Dyl:InfoRows (Dyl:InfoLocal (Dyl:InfoPick (Dyl:InfoParse (Dyl:InfoLines en)) from to next)
-                                 (if loc (Dyl:InfoParse (Dyl:InfoLines loc)))
-                  )
+  ;;; The rows of What's New for the newest version newer than from up to to, and Next
+  ;;; when next is T (see Dyl:InfoPick), of the What's New file en and of its copy loc in
+  ;;; the language of DynALisp (nil: none). Only that version: the versions before it are
+  ;;; on the page of the docs that All releases opens (Dyl:InfoReleases):
+  (defun Dyl:InfoNotes (en loc from to next / one)
+    (Dyl:InfoRows
+      (Dyl:InfoLocal
+        (vl-remove-if-not
+          '(lambda (v)
+             (or (= "NEXT" (Dyl:InfoVerOf (car v)))
+                 (and (not one) (setq one T))
+             )
+           )
+          (Dyl:InfoPick (Dyl:InfoParse (Dyl:InfoLines en)) from to next)
+        )
+        (if loc (Dyl:InfoParse (Dyl:InfoLines loc)))
+      )
     )
   )
 
@@ -3475,16 +3485,23 @@
            )
            (= 3 (car res))
       )
-      (Dyl:SuiteDlgShell (list *dyl:releases*))
+      (Dyl:InfoReleases)
     )
     (= 2 (car res))
   )
 
-  ;;; What's new button of Dyl-Info: every version up to this one (CHANGELOG.md of this
-  ;;; folder), and what is not released yet in a git clone:
+  ;;; All releases of What's New: the page of the docs that lists every version, What's
+  ;;; New (Core\Dyl-WhatsNew.htm, in the language of DynALisp, on the website), else the
+  ;;; releases page:
+  (defun Dyl:InfoReleases (/ f)
+    (Dyl:SuiteDlgShell (list (cond ((setq f (Dyl:DocsPage "Core\\Dyl-WhatsNew.htm"))) (*dyl:releases*))))
+  )
+
+  ;;; What's new button of Dyl-Info: this version (CHANGELOG.md of this folder), and what
+  ;;; is not released yet in a git clone:
   (defun Dyl:InfoWhatsNew (/ fls)
     (setq fls (Dyl:InfoFiles))
-    (Dyl:InfoNotesDlg (strcat "What's new in AggioCad, up to version " (Dyl:InfoVersion) " (this one):")
+    (Dyl:InfoNotesDlg (strcat "What's new in AggioCad " (Dyl:InfoVersion) " (this version):")
                       (Dyl:InfoNotes (car fls) (cadr fls) nil (Dyl:InfoVersion) (Dyl:InfoGit-p))
                       nil
                       nil
@@ -3631,7 +3648,7 @@
       ((eq how 'PAGE) (Dyl:SuiteDlgShell (list (cadr *dyl:latest*))))
       ((and (member how '(SETUP GIT))
             (Dyl:InfoNotesDlg
-              (strcat "What's new from version " (Dyl:InfoVersion) " (this one) to " ver ":")
+              (strcat "What's new in AggioCad " ver " (you have " (Dyl:InfoVersion) "):")
               (Dyl:InfoNotes
                 (Dyl:InfoFetch (cadddr *dyl:latest*) (strcat "CHANGELOG-" ver ".md"))
                 (if (nth 4 *dyl:latest*) (Dyl:InfoFetch (nth 4 *dyl:latest*) (strcat "CHANGELOG-" ver "." (Dyl:DocsLang) ".md")))
@@ -3707,7 +3724,7 @@
       (progn
         (if (= 0 (logand 4 (getvar "CMDACTIVE")))
           (Dyl:StartupWait 'Dyl:InfoNotesDlg
-                           (list (strcat "AggioCad is updated: what's new from version " old " to " cur ":")
+                           (list (strcat "AggioCad is updated to " cur ". What's new:")
                                  (progn (setq fls (Dyl:InfoFiles)) (Dyl:InfoNotes (car fls) (cadr fls) old cur nil))
                                  "Dyl-Info shows them again (What's new)."
                                  nil
