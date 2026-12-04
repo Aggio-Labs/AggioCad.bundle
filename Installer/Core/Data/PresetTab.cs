@@ -27,7 +27,10 @@
 //   Get         Remote>>Dyl:PresetWinGet          the presets, the list, the Show group
 //   Check       Remote>>Dyl:PresetWinCheck        why a preset changed is not valid (RowCheck)
 //   Put         Remote>>Dyl:PresetDlgPut          a value given to the presets selected
-//   Write       the end of Remote>>Dyl:PresetDialog  the presets written when they changed
+//   AliasCheck  the end of Remote>>Dyl:PresetWinCheck  a new alias that is an AutoCAD command
+//   Write       the end of Remote>>Dyl:PresetDialog  the presets (and aliases) written when they changed
+// A tool whose presets are commands (cmd in its spec: Quick Shape, Quick Draw) has its aliases
+// in the window too: those of Aliases.csv, edited there, written with the presets.
 
 using System;
 using System.Collections.Generic;
@@ -87,6 +90,19 @@ namespace DynALisp.Core.Data
         public string Flt = "", Srt = "Name", Shw = "";
         public List<string> Grps;
 
+        // A tool with commands (pst:als, pst:als0): the aliases being edited and as read, (alias
+        // command) each; the names an alias cannot take, (NAME what-has-it) each, that only the
+        // Lisp knows (Remote>>Dyl:PresetCmdsTaken); true when the aliases could not be written:
+        public List<string[]> Als, Als0;
+        public List<string[]> Taken = new List<string[]>();
+        public bool AliasesFailed;
+
+        // (Remote>>Dyl:PresetDlgCmds-p): the presets are commands (aliases, Draw):
+        public bool Cmds => Tool.Cmd != null;
+
+        // (wprefix . "4|*=QS-"): the text of a new alias, by the value of a column:
+        protected virtual string Prefix => "";
+
         protected PresetTab(Bundle b, Units u, List<string> defined)
         {
             B = b;
@@ -108,6 +124,11 @@ namespace DynALisp.Core.Data
             int pos = select != null ? lst.FindIndex(r => r[0] == select) : -1;
             Idx = Math.Max(0, Math.Min(pos >= 0 ? pos : last ?? 0, lst.Count - 1));
             Sel = new List<int> { Idx };
+            if (Cmds)
+            {
+                Als0 = Aliases.Read(B).Select(p => new[] { p.Key, p.Value }).ToList();
+                Als = Als0;
+            }
             Shw = shw ?? "";
             if (!lst.Any(InShow)) Shw = "";
             if (select == null && Idx < lst.Count && !InShow(lst[Idx]))
@@ -212,6 +233,15 @@ namespace DynALisp.Core.Data
                 WinVal.S("srt", (srt < 0 ? 0 : srt).ToString()),
             };
             if (Grps != null && Grps.Count > 0) res.Add(WinVal.L("grp/list", Grps));
+            if (Cmds)
+            {
+                res.Add(WinVal.S("pst/cmds", "1"));
+                res.Add(WinVal.S("pst/base", Tool.Base));
+                res.Add(WinVal.S("pst/cmd", Tool.Cmd));
+                res.Add(WinVal.R("pst/als", Als ?? new List<string[]>()));
+                res.Add(WinVal.R("pst/taken", Taken ?? new List<string[]>()));
+                res.Add(WinVal.S("pst/prefix", Prefix ?? ""));
+            }
             More(res);
             return res;
         }
@@ -266,13 +296,14 @@ namespace DynALisp.Core.Data
         protected virtual string[] WinGet(string[] r) => r;
 
         // (Remote>>Dyl:PresetWinGet res): the presets of the rows got back (null: the window
-        // gave no table), the preset shown and those selected, the filter, the Show group and
-        // the sort:
-        public void Get(List<string[]> rows, string idx, string sel, string flt, string shw, string srt)
+        // gave no table), the aliases (a tool with commands), the preset shown and those
+        // selected, the filter, the Show group and the sort:
+        public void Get(List<string[]> rows, string idx, string sel, string flt, string shw, string srt, List<string[]> als = null)
         {
             if (rows != null)
             {
                 Lst = Back(rows);
+                if (Cmds && als != null) Als = als.Where(p => p.Length > 1).Select(p => new[] { p[0], p[1] }).ToList();
                 int.TryParse(idx ?? "0", out int i);
                 Idx = Math.Max(0, Math.Min(i, Lst.Count - 1));
                 var s = new List<int>();
@@ -321,6 +352,27 @@ namespace DynALisp.Core.Data
             return null;
         }
 
+        // The aliases added since the window opened (not among those read, the same alias of the
+        // same command), whose names the Lisp checks are not commands of AutoCAD (getcname):
+        public List<string> NewAliases() =>
+            !Cmds || Als == null ? new List<string>()
+            : Als.Where(p => !(Als0 ?? new List<string[]>()).Any(q => Same(p, q))).Select(p => p[0]).ToList();
+
+        // The end of (Remote>>Dyl:PresetWinCheck): the first alias added whose name is a command
+        // of AutoCAD (cmds, those the Lisp found) removed, and why (null: none is):
+        public string AliasCheck(IEnumerable<string> cmds)
+        {
+            var bad = new HashSet<string>(cmds ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
+            if (Als == null) return null;
+            foreach (var p in Als)
+                if (bad.Contains(p[0]) && !(Als0 ?? new List<string[]>()).Any(q => Same(p, q)))
+                {
+                    Als = Als.Where(x => !ReferenceEquals(x, p)).ToList();
+                    return p[0] + " is an AutoCAD command: the alias would never run.";
+                }
+            return null;
+        }
+
         // (Remote>>Dyl:PresetDlgPut i val): the value val given to the column i of every preset
         // selected:
         public void Put(int i, string val)
@@ -358,14 +410,20 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // The presets given their ids (Remote>>Dyl:PresetIds), written when they changed (the
-        // end of Remote>>Dyl:PresetDialog on OK or Save): true once written, false when they
+        // The presets given their ids (Remote>>Dyl:PresetIds), written when they or the aliases
+        // changed (the end of Remote>>Dyl:PresetDialog on OK, Draw or Save), then the aliases when
+        // they changed (AliasesFailed when they cannot be): true once written, false when they
         // cannot be (open in Excel), null when nothing changed:
         public bool? Write()
         {
             Lst = Presets.Ids(Lst);
-            if (Lst.Count == Lst0.Count && Lst.Zip(Lst0, Same).All(x => x)) return null;
-            return Presets.Write(B, Tool, Lst);
+            bool alsSame = Als == null || Als0 == null || (Als.Count == Als0.Count && Als.Zip(Als0, Same).All(x => x));
+            AliasesFailed = false;
+            if (Lst.Count == Lst0.Count && Lst.Zip(Lst0, Same).All(x => x) && alsSame) return null;
+            if (!Presets.Write(B, Tool, Lst)) return false;
+            if (!alsSame && !Aliases.Write(B, Als.Select(p => new KeyValuePair<string, string>(p[0], p[1]))))
+                AliasesFailed = true;
+            return true;
         }
 
         // The preset shown (null: none):

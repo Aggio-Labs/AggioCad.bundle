@@ -49,7 +49,9 @@
 ;;                  aliases; the assemblies (defaults, read and fixed, in the units of
 ;;                  wt:factors and back); the hatch presets and the materials (defaults,
 ;;                  read and fixed); what the Quick Draw window shows of each assembly (in
-;;                  each drawing of wt:setups); then whether each one was written
+;;                  each drawing of wt:setups); the presets of Quick Shape read with their
+;;                  fix (qstab); then whether
+;;                  each one was written
 ;;    <case>\User\  the files written (Remote>>Dyl:PresetWrite, Remote>>Dyl:GroupsWriteOf,
 ;;                  Dyl:AliasWrite), as they are on disk
 
@@ -307,6 +309,59 @@
   (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *qd:asmdefs* nil *qd:asmcache* nil *mt:patunits* nil *mt:oldstamp* nil)
 )
 
+;;  The shapes the witness finds in the libraries (Dyl:QuickShapeList, "Library|Block"), never
+;;  those of this computer: two libraries, names with "-", "." and a space; Stud-2x8 and
+;;  HSS-4x4-0.25 of the defaults in none (missing):
+(setq wt:shapes '("Shapes|Stud-2x4" "Shapes|Stud-2x6" "Shapes|Brick-Modular" "Shapes|CMU-8" "Other|Block A"
+                  "Other|HSS-4x4-0.5"
+                 )
+)
+
+;;  Quick Shape (Apps\Draw\Dyl-QuickShape.lsp) in each drawing of wt:setups, at the drawing
+;;  scale 1:50, with the layer keys of the case and the shapes of wt:shapes: its default
+;;  presets (*qs:defaults*, made again from *qs:defrows* on the materials of the case) and its
+;;  presets read (Dyl:QuickShapeRead, through its fix). Section qstab; nothing without Quick
+;;  Shape (turned off in the Startup Suite); not for a materials file of DynALisp 1.1 (split by
+;;  the Lisp alone) nor a default file missing (the defaults of the code: the Core reads
+;;  none). Its window is in .NET (Dyl:ShapeWindow): the sections of what the preset engine
+;;  gave it and got back (qstab vals, qstab edit) are kept in Witness\Kept, taken on
+;;  2026-12-02 before its Lisp was removed, and the layer keys and shapes written here are
+;;  those they were taken with:
+(defun wt:qstab (/ saved *lk:file* *lk:readcache* *pst:rowcache*)
+  (if Dyl:QuickShapeRead
+    (progn
+      (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
+            *lk:file* (strcat *dyl:dylres "\\LayerKeys.csv")
+      )
+      (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
+      (setvar "DIMZIN" 0)
+      (wt:put (strcat "#qstab scale" (chr 31) (wt:cell (wt:num (getvar "CANNOSCALEVALUE")))))
+      (wt:rows "qstab layerkeys" (mapcar '(lambda (k) (list (car k))) (Remote>>Dyl:LayerKeyRead)))
+      (wt:rows "qstab shapes" (mapcar 'list wt:shapes))
+      (setq *mt:oldstamp* nil *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil)
+      (if (or (Remote>>Dyl:MaterialOld-p)
+              (not (findfile (Remote>>Dyl:PresetDefault "HatchPreset")))
+              (not (findfile (Remote>>Dyl:PresetDefault "Material")))
+          )
+        (wt:sec "qstab lisp")
+        (foreach s wt:setups
+          (mapcar 'setvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN") (cdr s))
+          (setq *pst:readcache* nil
+                *mt:defcache*   nil
+                *hp:defcache*   nil
+                *qs:defaults*   (mapcar 'Dyl:QuickShapeDefault *qs:defrows*)
+          )
+          (wt:rows (strcat "qstab defs " (car s)) *qs:defaults*)
+          (wt:rows (strcat "qstab read " (car s)) (Dyl:QuickShapeRead))
+        )
+      )
+      (mapcar '(lambda (v x) (vl-catch-all-apply 'setvar (list v x))) '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE") saved)
+      (setvar "DIMZIN" wt:dimzin)
+      (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *mt:oldstamp* nil)
+    )
+  )
+)
+
 ;;  The groups of the case, and the case of the names of the probes in them:
 (defun wt:groups ()
   (wt:rows "groups preset" (mapcar 'list (Remote>>Dyl:GroupsOf nil)))
@@ -354,6 +409,7 @@
   (wt:assemblies)
   (wt:materials)
   (wt:shows)
+  (wt:qstab)
   (foreach key wt:keys
     (wt:put (strcat "#" key " write" (chr 31) (wt:cell (Remote>>Dyl:PresetWrite key (cdr (assoc key wt:reads))))))
   )
@@ -412,6 +468,10 @@
   (if (and (not Dyl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickDraw" 'path)))
     (Dyl:SuiteFileLoad (Remote>>Dyl:PresetProp "QuickDraw" 'path))
   )
+  ;;  (Quick Shape the same, for its presets, section qstab:)
+  (if (and (not Dyl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickShape" 'path)))
+    (Dyl:SuiteFileLoad (Remote>>Dyl:PresetProp "QuickShape" 'path))
+  )
   (cond
     ((not (vl-file-directory-p wt:in))
      (princ (strcat "\nWitness: no folder " wt:in " (only a git clone of DynALisp has it)."))
@@ -458,6 +518,8 @@
             wt:reads        nil
             wt:als          nil
       )
+      ;;  (the default presets of Quick Shape made again on the files of DynALisp:)
+      (if (and Dyl:QuickShapeDefault *qs:defrows*) (setq *qs:defaults* (mapcar 'Dyl:QuickShapeDefault *qs:defrows*)))
       (cond
         ((vl-catch-all-error-p err)
          ;;  The lines of the case it stopped in, written all the same, so the section it

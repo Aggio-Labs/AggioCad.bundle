@@ -17363,6 +17363,156 @@ as-F61l6 layers12.1024O*P?1.968504?CONCRETE_C?C:\Pat\acad.pat?1?0?1?Drafting*
 as-R12 layers12.437O*S?11.811024*L?0*P?0.625984?GENERAL_TEXTURE?C:\Pat\acad.pat?0.5?0?1?DraftingTotal thickness  12.437Void  11.811  (load-bearing)Gypsum Board Type X  0.626Thermal resistance  R 0.5509  (1 layer unknown)Mass  0 lb/ft2  (2 layers unknown)Fire-resistance rating 45 minWood roof trusses at not more than 600 mm o.c. (depth not set by the table: 300 here). Ceiling of 1 layer of 15.9 mm Type X gypsum board. NBC Table 9.10.3.1.-B.
 as-M12 layers12.437O*S?11.811024*L?0*P?0.625984?GENERAL_TEXTURE?C:\Pat\acad.pat?0.5?0?1?DraftingTotal thickness  12.437Void  11.811  (load-bearing)Gypsum Board Type X  0.626Thermal resistance  R 0.5509  (1 layer unknown)Mass  0 lb/ft2  (2 layers unknown)Fire-resistance rating 30 minSupports of the membrane at not more than 600 mm o.c. (depth not set by the table: 300 here). Ceiling of 1 layer of 15.9 mm Type X gypsum board. NBC Table 9.10.3.1.-B.
 as-M23 layers13.063O*S?11.811024*L?0*P?0.625984?GENERAL_TEXTURE?C:\Pat\acad.pat?0.5?0?1?Drafting*L?0*P?0.625984?GENERAL_TEXTURE?C:\Pat\acad.pat?0.5?0?1?DraftingTotal thickness  13.063Void  11.811  (load-bearing)Gypsum Board Type X  0.626Gypsum Board Type X  0.626Thermal resistance  R 1.102  (1 layer unknown)Mass  0 lb/ft2  (3 layers unknown)Fire-resistance rating 1 hSupports of the membrane at not more than 600 mm o.c. (depth not set by the table: 300 here). Ceiling of 2 layers of 15.9 mm Type X gypsum board. NBC Table 9.10.3.1.-B.
+#qstab scale0.020000000000000
+#qstab layerkeys
+FINE
+THIN
+MED
+WIDE
+XLINE
+HATCH
+G-DS-ANNO-STD-BACKGROUND_SCREEN
+MATREGION
+SIMZONE
+SIMCLIMATE
+SIMISOTHERM
+SIMDEWPOINT
+SIMCONDENSATION
+ANNDTOBJ
+ANNELKEY
+ANNELOBJ
+ANNMASK
+ANNMATCH
+ANNOBJ
+ANNREV
+ANNSXKEY
+ANNSXOBJ
+ANNSYMOBJ
+APPL
+CASE
+CASENO
+CEILGRID
+CEILOBJ
+CHASE
+COGO
+COLUMN
+COMMUN
+CONTROL
+CWLAYOUT
+CWUNIT
+DIMLINE
+DIMMAN
+DISPTHEME
+DOOR
+DOORNO
+DRAINAGE
+ELEC
+ELECNO
+ELEV
+ELEVAT
+ELEVHIDE
+EQUIP
+EQUIPNO
+FINCEIL
+FINFLOOR
+FIRE
+FURN
+FURNNO
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS_SCREEN
+GRIDBUB
+GRIDLINE
+HIDDEN
+LAYGRID
+LIGHTCLG
+LIGHTW
+MASS ELEM
+MASSGRPS
+MASSSLCE
+OPENING
+PEOPLE
+PFIXT
+PLANTS
+PLANTSI
+POLYGON
+POWER
+PRCL
+PRK-SYM
+RBFINISHID
+RBQUANTITYID
+ROOF
+ROOFSLAB
+ROOMNO
+SCHEDOBJ
+SEATNO
+SECT
+SECTHIDE
+SITE
+SLAB
+SPACENO
+SPACEOBJ
+STAIR
+STAIRH
+STRUCTBEAM
+STRUCTBEAMIDEN
+STRUCTBRACE
+STRUCTBRACEIDEN
+STRUCTCOLS
+STRUCTCOLSIDEN
+SWITCH
+TINN
+TITSCALE
+TITTEXT
+TITTEXT-DWG
+TOILACC
+TOILNO
+TOPO
+UTIL
+VEHICLES
+VIEWPORT
+WALL
+WALLFIRE
+WALLNO
+WIND
+WINDASSEM
+WINDNO
+ZONE
+ZONENO
+#qstab shapes
+Shapes|Stud-2x4
+Shapes|Stud-2x6
+Shapes|Brick-Modular
+Shapes|CMU-8
+Other|Block A
+Other|HSS-4x4-0.5
+#qstab defs metric
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41MED070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61MED070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81MED070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1MED070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81WIDE070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251MED070CONTINUOUS01025050Cut
+#qstab read metric
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41MED070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61MED070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81MED070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1MED070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81WIDE070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251MED070CONTINUOUS01025050Cut
+#qstab defs imperial
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41MED070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61MED070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81MED070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1MED070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81WIDE070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251MED070CONTINUOUS01025050Cut
+#qstab read imperial
+qs-Stud2x4SectionStud 2x4mt-WoodFrameShapes|Stud-2x41MED070CONTINUOUS01025050Cut
+qs-Stud2x6SectionStud 2x6mt-WoodFrameShapes|Stud-2x61MED070CONTINUOUS01025050Cut
+qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81MED070CONTINUOUS01025050Cut
+qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1MED070CONTINUOUS01025050Cut
+qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81WIDE070CONTINUOUS01025050Cut
+qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251MED070CONTINUOUS01025050Cut
 #QuickShape writeT
 #QuickDrawAssembly writeT
 #QuickDraw writeT
