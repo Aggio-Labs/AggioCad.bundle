@@ -3394,23 +3394,25 @@
     )
   )
 
-  ;;; The picture p of a change: the file of this computer (its -dark copy in the dark
-  ;;; theme of AutoCAD), else its address on the docs website (a picture of the docs,
-  ;;; which the setup does not install), nil when it is neither:
-  (defun Dyl:InfoPic (p / f d r)
+  ;;; The picture p of a change (drawn in DynALisp Dark): its -light copy in the light
+  ;;; theme of AutoCAD when there is one, the file of this computer, else its address on
+  ;;; the docs website (a picture of the docs, which the setup does not install), nil when
+  ;;; it is neither:
+  (defun Dyl:InfoPic (p / f r)
     (cond
       ((or (not p) (= "" p)) nil)
       ((wcmatch (strcase p) "HTTP*") p)
-      ((findfile (setq f (Dyl:InfoFull p)))
-       (if (and (= 0 (getvar "COLORTHEME"))
-                (wcmatch (strcase f) "*.PNG")
-                (findfile (setq d (strcat (substr f 1 (- (strlen f) 4)) "-dark.png")))
-           )
-         d
-         f
+      (T
+       (setq f (Dyl:InfoFull p))
+       (if (and (= 1 (getvar "COLORTHEME")) (wcmatch (strcase f) "*.PNG"))
+         (setq f (strcat (substr f 1 (- (strlen f) 4)) "-light.png"))
+       )
+       (cond
+         ((findfile f))
+         ((findfile (setq f (Dyl:InfoFull p))))
+         ((setq r (Dyl:DocsRel f)) (strcat *dyl:docsweb* (Dyl:DocsSpaces r)))
        )
       )
-      ((setq r (Dyl:DocsRel f)) (strcat *dyl:docsweb* (Dyl:DocsSpaces r)))
     )
   )
 
