@@ -10,9 +10,8 @@
   named "error"), Dyl.OpenButton (set by OpenButton itself), Dyl.Tile (set by Gallery
   itself), Dyl.Chip (the items of a list of names), Dyl.Search (a search box), Dyl.Pill (a
   group of a gallery, set by Gallery itself, and Dyl.PillSmall its methods), Dyl.Note,
-  Dyl.NoteVersion, Dyl.NoteTitle and Dyl.NotePicture (the changes of What's New), Dyl.Link (a
-  Hyperlink). A TextBox
-  shows its Tag as a hint while it is empty. GroupBox, Button, CheckBox, ComboBox, ListBox
+  Dyl.NoteVersion, Dyl.NoteKind, Dyl.NoteTitle and Dyl.NotePicture (the changes of What's
+  New), Dyl.Link (a Hyperlink). A TextBox shows its Tag as a hint while it is empty. GroupBox, Button, CheckBox, ComboBox, ListBox
   and TextBox take theirs on their own.
   Windows are minimal (Windows convention): no colour or box that does not say something.
 -->
@@ -374,13 +373,23 @@
     </Setter>
   </Style>
 
-  <!-- Its parts: the heading of a version, the title of a change, its picture: -->
+  <!-- Its parts, from the largest: the heading of a version, the heading of a kind of
+       change (New features, Changes, Bug fixes), the title of a change (all larger than
+       the text, 12.5), its picture: -->
   <Style x:Key="Dyl.NoteVersion" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource Dyl.Muted}"/>
-    <Setter Property="FontSize" Value="11.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource Dyl.Heading}"/>
+    <Setter Property="FontSize" Value="21"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
-    <Setter Property="Margin" Value="0,4,0,8"/>
+    <Setter Property="Margin" Value="0,8,0,6"/>
+  </Style>
+
+  <Style x:Key="Dyl.NoteKind" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Dyl.Accent}"/>
+    <Setter Property="FontSize" Value="17"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="Margin" Value="0,6,0,8"/>
   </Style>
 
   <Style x:Key="Dyl.NoteTitle" TargetType="TextBlock">

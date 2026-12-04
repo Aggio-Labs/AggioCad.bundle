@@ -43,7 +43,7 @@
                 <TextBlock Style="{DynamicResource Dyl.NoteVersion}"
                            Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=0}"
                            Visibility="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=0}"/>
-                <TextBlock Foreground="{DynamicResource Dyl.Accent}" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,6"
+                <TextBlock Style="{DynamicResource Dyl.NoteKind}"
                            Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=4}"
                            Visibility="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=4}"/>
                 <TextBlock Style="{DynamicResource Dyl.NoteTitle}"
