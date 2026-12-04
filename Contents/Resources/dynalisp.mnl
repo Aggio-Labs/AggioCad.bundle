@@ -3201,15 +3201,16 @@
   ;;; What's New: what each version brings to the user, CHANGELOG.md (its format is
   ;;; at its top: a "### <kind>: <title>" heading for each change of a "## <version> -
   ;;; <date>" section, its kind New, Change or Fix (Nouveau, Modification, Correction in
-  ;;; the French copy), its text, a picture and a link to its docs page), in the language of
+  ;;; the French copy), its text and a picture), in the language of
   ;;; DynALisp when this folder has its copy (CHANGELOG.fr.md; a version the copy does
   ;;; not have is shown in English). "## Next", what is merged and not released yet, is
   ;;; shown by a git clone only. Each change is a row of the list of
   ;;; Res\Dyl-WhatsNew.xaml, its columns divided by tabs: the heading of its version
   ;;; (on the first change of a version only), its title, its text, its picture (a file
-  ;;; of this computer, or its address on the docs website) and what opens its link (as
-  ;;; Dyl:DocsTarget finds it), the label of the link, then the heading of its kind (New
-  ;;; features, Changes, Bug fixes: on the first change of each kind of a version only).
+  ;;; of this computer, or its address on the docs website), then the heading of its kind
+  ;;; (New features, Changes, Bug fixes: on the first change of each kind of a version
+  ;;; only). A link line of a change ("[Open the docs](path)", which What's New had until
+  ;;; 2.1) is read and not shown.
   ;;; The changes of a version are shown by kind, in that order, then those without one.
   ;;; ---------------------------------------------------------------------------
 
@@ -3374,26 +3375,6 @@
     )
   )
 
-  ;;; What opens the link p of a change (a docs page, #anchor allowed, or an address):
-  ;;; the page in the language of DynALisp, on the website when it has it (Dyl:DocsTarget),
-  ;;; nil when neither the website nor this computer has it:
-  (defun Dyl:InfoLink (p / i anc f r)
-    (cond
-      ((or (not p) (= "" p)) nil)
-      ((wcmatch (strcase p) "HTTP*") p)
-      (T
-       (if (setq i (vl-string-search "#" p))
-         (setq anc (substr p (1+ i))
-               p   (substr p 1 i)
-         )
-       )
-       (if (Dyl:DocsFind (setq f (Dyl:InfoFull p)))
-         (if (and anc (wcmatch (strcase (setq r (Dyl:DocsTarget f))) "HTTP*")) (strcat r anc) (Dyl:DocsTarget f))
-       )
-      )
-    )
-  )
-
   ;;; The picture p of a change (drawn in DynALisp Dark): its -light copy in the light
   ;;; theme of AutoCAD when there is one, the file of this computer, else its address on
   ;;; the docs website (a picture of the docs, which the setup does not install), nil when
@@ -3440,8 +3421,6 @@
                                  "\t" (nth 0 c)
                                  "\t" (nth 1 c)
                                  "\t" (cond ((Dyl:InfoPic (nth 2 c))) (""))
-                                 "\t" (cond ((Dyl:InfoLink (nth 3 c))) (""))
-                                 "\t" (cond ((nth 4 c)) ("Open the docs"))
                                  "\t" (if (and (nth 5 c) (not (equal grp (nth 5 c))))
                                         (Dyl:InfoKindHead (nth 5 c))
                                         ""
