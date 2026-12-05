@@ -427,7 +427,7 @@
 ;;  2027 and later, Resources\<name> in 2025 and 2026 (PackageContents.xml):
 (defun dg:dll (name) (strcat "Resources\\" (if (dg:net10-p) "Net10\\" "") name))
 
-(defun dg:dyl-install (/ git ver lst res wnf wnv)
+(defun dg:dyl-install (/ git ver lst res wnf wnv wnk)
   (setq ver (Dyl:InfoVersion))
   (dg:kv "Version" ver)
   (dg:kv "Latest release"
@@ -469,6 +469,21 @@
       )
       ((dg:kv "What's New" (strcat (itoa (length wnv)) " versions" (if (cadr wnf) (strcat ", in " (Dyl:Lang)) ""))))
     )
+  )
+  ;;  Each change of What's New names its kind (### New:, Change: or Fix:, Dyl:InfoKind),
+  ;;  which the window shows it under:
+  (if (and Dyl:InfoKind
+           (car wnf)
+           (< 0
+              (setq wnk (apply '+
+                               (mapcar '(lambda (v) (length (vl-remove-if '(lambda (c) (nth 5 c)) (cdr v))))
+                                       (Dyl:InfoParse (Dyl:InfoLines (car wnf)))
+                               )
+                        )
+              )
+           )
+      )
+    (dg:note (strcat "What's New (CHANGELOG.md) has " (itoa wnk) " changes without their kind (New, Change or Fix): shown last"))
   )
   ;;  DynALisp 2.0 runs in AutoCAD 2025 and later (1.x in an older one), with the .NET 8
   ;;  plugins in AutoCAD 2025 and 2026 and the .NET 10 ones (Net10) from 2027 (dg:dll):

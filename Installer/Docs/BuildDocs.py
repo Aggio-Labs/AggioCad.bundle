@@ -49,6 +49,13 @@
 # whose Lisp file the Startup Suite does not index (a window, the core) keeps the rows written
 # by hand.
 #
+# The page of the What's New window (Docs\Core\Dyl-WhatsNew.htm and its French copy) lists every
+# version released, written here between <!-- dyl:releases --> and <!-- /dyl:releases --> from
+# What's New (CHANGELOG.md, CHANGELOG.fr.md for the French page, a version it lacks in English),
+# newest first, never Next: a heading per version, its changes by kind (New features, Changes,
+# Bug fixes), each its title, its text and its picture, the path of the picture made relative to
+# the page. The window shows one version; its All releases button opens that page.
+#
 # A page is written only when it changed, its line endings kept. --check writes nothing: it
 # fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
 # credit to Lee Mac (the docs workflow and Build.ps1 run it).
@@ -188,6 +195,7 @@ def window_block(prog, wins, code, eol):
         name = h1.group(1).strip() if h1 else os.path.basename(w)[:-4]
         body = body[h1.end():] if h1 else body
         body = re.sub(r'<div class="programs">.*?</div>', '', body, count=1, flags=re.S)
+        body = RELEASES.sub('', body)  # the versions of What's New stay on its page
 
         def move(fragment):
             """The links of a fragment of w pointed from the page prog, without its ids."""
@@ -359,12 +367,106 @@ def git_files():
     return {os.path.normcase(os.path.normpath(os.path.join(REPO, f))) for f in out.splitlines() if f}
 
 
+RELEASES = re.compile(r'<!-- dyl:releases -->.*?<!-- /dyl:releases -->', re.S)
+KINDS = {'NEW': 0, 'NOUVEAU': 0, 'CHANGE': 1, 'MODIFICATION': 1, 'FIX': 2, 'CORRECTION': 2}
+KIND_HEADS = {'en': ('New features', 'Changes', 'Bug fixes'),
+              'fr': ('Nouveaut\u00e9s', 'Modifications', 'Corrections de bogues')}
+
+
+def changelog(code):
+    """The versions released of What's New in the language code: [(heading, [(kind, title,
+    lines, picture)])], newest first, the picture from the root of the repository."""
+    name = 'CHANGELOG.md' if code == 'en' else 'CHANGELOG.%s.md' % code
+    path = os.path.join(REPO, name)
+    if not os.path.exists(path):
+        return []
+    vers, head, chg = [], None, None
+    with open(path, encoding='utf-8') as f:
+        for line in f.read().splitlines():
+            s = line.strip()
+            if s.startswith('## '):
+                head = s[3:].strip()
+                vers.append((head, []))
+                chg = None
+            elif head is None or head.upper().startswith('NEXT'):
+                continue
+            elif s.startswith('### '):
+                title = s[4:].replace('`', '').replace('**', '').strip()
+                kind = None
+                k, sep, rest = title.partition(':')
+                if sep and k.strip(' \u00a0').upper() in KINDS:
+                    kind, title = KINDS[k.strip(' \u00a0').upper()], rest.strip(' \u00a0')
+                chg = [kind, title, [], None]
+                vers[-1][1].append(chg)
+            elif chg is None or not s:
+                continue
+            elif re.match(r'!\[[^]]*\]\(([^)]+)\)$', s):
+                chg[3] = re.match(r'!\[[^]]*\]\(([^)]+)\)$', s).group(1)
+            elif re.match(r'\[[^]]*\]\([^)]+\)$', s):
+                continue
+            else:
+                chg[2].append(s.replace('`', '').replace('**', ''))
+    return [v for v in vers if not v[0].upper().startswith('NEXT')]
+
+
+def releases_block(path, eol):
+    """The block of the versions released, for the page path in its language."""
+    code, _ = lang_of(path)
+    mine = {h.split(' ')[0]: c for h, c in changelog(code)} if code != 'en' else {}
+    heads = KIND_HEADS.get(code, KIND_HEADS['en'])
+    out = ['<!-- dyl:releases -->']
+    for head, chgs in changelog('en'):
+        ver = head.split(' ')[0]
+        chgs = mine.get(ver) or chgs
+        out.append('<h2 id="v%s">Version %s</h2>' % (re.sub(r'[^0-9A-Za-z]+', '-', ver), html_text(head)))
+        last = -1
+        for kind in (0, 1, 2, None):
+            for k, title, lines, pic in chgs:
+                if k != kind:
+                    continue
+                if kind is not None and kind != last:
+                    out.append('<h3>%s</h3>' % heads[kind])
+                    last = kind
+                out.append('<h4>%s</h4>' % html_text(title))
+                para, items = [], []
+                for l in lines:
+                    if l.startswith('- '):
+                        items.append(l[2:])
+                    elif items:
+                        items[-1] += ' ' + l
+                    else:
+                        para.append(l)
+                if para:
+                    out.append('<p>%s</p>' % html_text(' '.join(para)))
+                if items:
+                    out.append('<ul>')
+                    out += ['<li>%s</li>' % html_text(i) for i in items]
+                    out.append('</ul>')
+                if pic:
+                    rel = os.path.relpath(os.path.join(REPO, *pic.split('/')), os.path.dirname(path))
+                    out.append('<!-- picture: %s -->' % rel.replace(os.sep, '/'))
+    out.append('<!-- /dyl:releases -->')
+    return eol.join(out)
+
+
+def html_text(t):
+    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def show_releases(text, path, eol):
+    """The versions released, in the page that has the block (the What's New window)."""
+    if '<!-- dyl:releases -->' not in text:
+        return text
+    block = releases_block(path, eol)
+    return RELEASES.sub(lambda m: block, text, count=1)
+
+
 def build_page(path, write=True):
     with open(path, encoding='utf-8', newline='') as f:
         old = f.read()
     eol = '\r\n' if '\r\n' in old else '\n'
     # the links first, the switch after (its links lead to the other languages on purpose):
-    text = fix_links(show_windows(show_commands(NAV.sub('', old), path, eol), path, eol), path)
+    text = fix_links(show_releases(show_windows(show_commands(NAV.sub('', old), path, eol), path, eol), path, eol), path)
     i = text.find(HEADER)
     if i >= 0:
         line_start = text.rfind('\n', 0, i) + 1

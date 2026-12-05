@@ -41,6 +41,9 @@
 //                                           while the item i is the first one selected (the
 //                                           indexes selected are kept); a text followed can
 //                                           be a rule ("1": dyl:Win.EnabledBy="pfl")
+//   dyl:Win.Jump="lst"                      on a ListBox: its item i clicked scrolls the list lst
+//                                           to its item i, at the top (the contents of What's
+//                                           New), and is picked no more
 //   dyl:Win.Open="Dyl-Settings-Display.xaml" on a button: opens that window over this one,
 //                                           beside this file; its OK keeps its values,
 //                                           its Cancel puts them back
@@ -134,6 +137,9 @@ namespace DynALisp.Windows
         public static string GetItemsBy(DependencyObject o) => (string)o.GetValue(ItemsByProperty);
         public static void SetItemsBy(DependencyObject o, string v) => o.SetValue(ItemsByProperty, v);
         public static readonly DependencyProperty ItemsByProperty = Prop("ItemsBy");
+        public static string GetJump(DependencyObject o) => (string)o.GetValue(JumpProperty);
+        public static void SetJump(DependencyObject o, string v) => o.SetValue(JumpProperty, v);
+        public static readonly DependencyProperty JumpProperty = Prop("Jump");
         public static string GetClose(DependencyObject o) => (string)o.GetValue(CloseProperty);
         public static void SetClose(DependencyObject o, string v) => o.SetValue(CloseProperty, v);
 
@@ -234,22 +240,48 @@ namespace DynALisp.Windows
             return s;
         }
 
-        // The picture of a file or an address (loaded as the window shows), at most 1400
-        // pixels wide (the pictures of the docs are drawn at twice their size), null when
-        // it cannot be read:
+        // The picture of a file or an address (loaded as the window shows) at its true size:
+        // its pixels at its dpi (the pictures of the docs are drawn at 192 dpi, twice their
+        // size), never enlarged; the Image makes it smaller to fit (MaxWidth, MaxHeight,
+        // StretchDirection DownOnly of Dyl.NotePicture). A file wider than MaxPixels is read
+        // at that width, its dpi lowered as much, so it keeps its true size. Null when it
+        // cannot be read:
+        const int MaxPixels = 1400;
         static System.Windows.Media.ImageSource Picture(string s)
         {
             if (!System.Uri.TryCreate(s.Trim(), System.UriKind.Absolute, out var u)) return null;
             try
             {
+                // Its size, from its header (a file only: an address is read whole):
+                int dec = 0;
+                double dip = 0;
+                if (u.IsFile)
+                {
+                    using (var fs = System.IO.File.OpenRead(u.LocalPath))
+                    {
+                        var f = System.Windows.Media.Imaging.BitmapDecoder.Create(fs,
+                            System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile | System.Windows.Media.Imaging.BitmapCreateOptions.DelayCreation,
+                            System.Windows.Media.Imaging.BitmapCacheOption.None).Frames[0];
+                        dip = f.PixelWidth * 96.0 / (f.DpiX > 1 ? f.DpiX : 96.0);
+                        if (f.PixelWidth > MaxPixels) dec = MaxPixels;
+                    }
+                }
                 var b = new System.Windows.Media.Imaging.BitmapImage();
                 b.BeginInit();
                 b.UriSource = u;
                 b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
                 b.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile;
-                b.DecodePixelWidth = 1400;
+                if (dec > 0) b.DecodePixelWidth = dec;
                 b.EndInit();
-                return b;
+                if (dec == 0) return b;
+                // Read smaller: the same pixels at the dpi that keeps its true width:
+                double dpi = b.PixelWidth * 96.0 / dip;
+                int stride = (b.PixelWidth * b.Format.BitsPerPixel + 7) / 8;
+                var px = new byte[stride * b.PixelHeight];
+                b.CopyPixels(px, stride, 0);
+                var r = System.Windows.Media.Imaging.BitmapSource.Create(b.PixelWidth, b.PixelHeight, dpi, dpi, b.Format, b.Palette, px, stride);
+                r.Freeze();
+                return r;
             }
             catch { return null; }
         }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What's New &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../../../Resources/docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>DynALisp <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>What's New</h1>
+
+<p class="note">The developer docs of the What's New window of Dyl-Info: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Core/Dyl-WhatsNew.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Res\Dyl-WhatsNew.xaml</span> (the window), the Info region of <span class="fixw">Resources\dynalisp.mnl</span> (<span class="fixw">Dyl:InfoNotes</span>, <span class="fixw">Dyl:InfoNotesDlg</span>, <span class="fixw">Dyl:InfoReleases</span>), <span class="fixw">CHANGELOG.md</span> and <span class="fixw">CHANGELOG.fr.md</span> (What's New), <span class="fixw">Installer\Docs\BuildDocs.py</span> (the versions of the User Guide page)</td></tr>
+</table>
+</div>
+<h2>The Window</h2>
+<p>It shows one version: <span class="fixw">Dyl:InfoNotes</span> keeps the newest version that <span class="fixw">Dyl:InfoPick</span> gives (and <span class="fixw">## Next</span> in a git clone), whether it is opened by <em>What's new</em> (this version, <span class="fixw">Dyl:InfoWhatsNew</span>), by <em>Update to&hellip;</em> (the latest release, <span class="fixw">Dyl:InfoUpdate</span>) or after an update (<span class="fixw">Dyl:UpdWhatsNew</span>). How What's New is read and its rows made is on the <a href="Dyl-Info.htm">Info</a> page.</p>
+<p>Its contents open it: <span class="fixw">Dyl:InfoNotesDlg</span> gives the title of each change (column 1 of its row) as the list <span class="fixw">sum</span>, and a title clicked scrolls <span class="fixw">lst</span> to its change, at the top (<span class="fixw">dyl:Win.Jump="lst"</span>, <span class="fixw">Session.Jump</span>), the title picked no more. A change without a title leaves the contents empty.</p>
+<p><em>All releases</em> (3) runs <span class="fixw">Dyl:InfoReleases</span>: the User Guide page of this window, <span class="fixw">Core\Dyl-WhatsNew.htm</span>, in the language of DynALisp on the docs website (the releases page of GitHub when it cannot be found), then the window opens again. It has no Open Docs button (see <a href="../../../../../Conventions/Windows.md">Windows</a>).</p>
+<h2>The Page Of Every Version</h2>
+<p>The User Guide page lists every version released, newest first, never <span class="fixw">## Next</span>: <span class="fixw">BuildDocs.py</span> writes it between <span class="fixw">&lt;!-- dyl:releases --&gt;</span> and <span class="fixw">&lt;!-- /dyl:releases --&gt;</span> (<span class="fixw">changelog</span>, <span class="fixw">releases_block</span>) from <span class="fixw">CHANGELOG.md</span>, and the French page from <span class="fixw">CHANGELOG.fr.md</span> (a version it lacks in English): a heading per version (<span class="fixw">id="v2-1"</span>), its changes by kind (<span class="fixw">h3</span>: New features, Changes, Bug fixes), each its title (<span class="fixw">h4</span>), its text and its picture, its path made relative to the page. Run <span class="fixw">BuildDocs.py</span> after changing What's New; <span class="fixw">--check</span> fails while the page is not up to date.</p>
+<p><a href="Dyl-Info.htm">&larr; Info And User Files</a> &nbsp; <a href="../index.htm">&larr; Dynalisp developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>
