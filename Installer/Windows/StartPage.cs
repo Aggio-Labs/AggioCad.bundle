@@ -312,7 +312,13 @@ namespace DynALisp.Windows
                 pin.Preview += (f, how) => Do(() => Preview(f, how));
                 pin.HasPreview = Previews.Has;
             }
-            if (_view.Find("act") is ActivityGraph act) act.Opened += (f, ro) => Do(() => Open(f, ro));
+            if (_view.Find("act") is ActivityGraph act)
+            {
+                act.Opened += (f, ro) => Do(() => Open(f, ro));
+                // the measure shown, kept for the next time (a view choice of the page, as the columns):
+                act.Measure = Env(MeasureSetting);
+                act.MeasurePicked += m => Do(() => SetEnv(MeasureSetting, m));
+            }
             // the columns picked for the pins and the recent drawings, kept for the next time:
             foreach (var (key, setting) in Columns)
                 if (_view.Find(key) is ColumnChoice cc)
@@ -326,6 +332,8 @@ namespace DynALisp.Windows
 
         // The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
         // as fit) until the user picks one: a view choice of the page, never in Dyl-Settings.
+        const string MeasureSetting = "DynalispStartActivityMeasure";
+
         static readonly (string Key, string Setting)[] Columns =
         {
             ("pnc", "DynalispStartPinnedColumns"), ("rcc", "DynalispStartRecentColumns"),
@@ -761,6 +769,7 @@ namespace DynALisp.Windows
                         if (pin != null) _s.Rows["pin" + StartUi.RowsSuffix] = pin;
                         if (tpl != null) _s.Rows["tpl" + StartUi.RowsSuffix] = tpl;
                         if (tsk != null) _s.Rows["tsk" + StartUi.RowsSuffix] = tsk;
+                        if (_view.Find("act") is ActivityGraph g) g.SessionEdits = Activity.SessionEdits;
                         _view.Fill();
                     }
                     if (_readAgain) ReadRows();
