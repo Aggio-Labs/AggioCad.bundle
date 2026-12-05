@@ -17,6 +17,9 @@ Fini les conversions à la main : sélectionnez un objet et la palette Propriét
 ### Nouveau : Cinq nouvelles apparences pour AutoCAD
 Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. Chaque apparence colore à la fois le ruban, les palettes, les onglets de fichiers et les fenêtres de DynALisp. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
 
+### Nouveau : Votre temps vu de cinq façons sur la page Start
+Choisissez ce que montre le graphe de la page Start : Active, le temps où vos mains sont sur la souris ou le clavier ; Working, le temps passé sur un dessin, sa lecture comprise ; Active editing et Editing, ce temps entre une modification et son enregistrement ; ou Edits, le nombre de commandes qui ont modifié vos dessins, compté à l'enregistrement, en tout et pour cette session. Comparez le temps qu'un projet a vraiment pris à la part passée à dessiner.
+
 ### Modification : Des nouveautés plus faciles à parcourir
 Vous les lisez : une version à la fois, avec la liste de ses changements en haut, classés en nouveautés, modifications et corrections. All releases montre toutes les versions.
 
@@ -37,6 +40,9 @@ La documentation suit votre écran, clair ou foncé, liste chaque outil par grou
 
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
+
+### Correction : La page Start compte maintenant votre temps actif
+Elle restait à No active time : votre temps dans chaque dessin enregistré s'affiche chaque fois que vous revenez à la page Start.
 
 ## 2.1 - 2026-11-27
 

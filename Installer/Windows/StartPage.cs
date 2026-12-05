@@ -26,8 +26,10 @@
 // in a browser window (Chrome_WidgetWin_*, CefSharp or WebView2) inside a window of the tab,
 // a child of the MDIClient of AutoCAD (a drawing is another child, without a browser). The
 // page of DynALisp is a WPF HwndSource made a child of that window of the tab, over its whole
-// area, the browser window under it hidden; hidden with the tab (AutoCAD hides the window of
-// a tab not shown), destroyed with it. A timer (on the thread of AutoCAD, nothing in a
+// area, the browser window under it hidden; hidden with the tab, destroyed with it. The Start
+// tab is in front when its window is visible and no window of the current drawing is above it
+// (Front: AutoCAD may leave the window of a tab not shown visible, under the drawing shown);
+// the active time counts nothing while it is. A timer (on the thread of AutoCAD, nothing in a
 // command) keeps it the size of the tab and reads the setting every second; the values of
 // the page are read again each time the tab is shown, the recent drawings on another thread
 // (a drawing on a network drive can be slow to answer). What it does not find leaves the
@@ -107,7 +109,34 @@ namespace DynALisp.Windows
         internal static void Apply() => _nextSetting = Environment.TickCount;
 
         // The page is shown (the Start tab is the tab in front): no drawing is worked on.
-        internal static bool Showing() => _src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame);
+        internal static bool Showing() => _src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame) && Front(_frame);
+
+        // How the tab in front was last told, for (Dyl:StartPage) and (Dyl:Activity):
+        static string _front;
+        internal static string FrontHow => _front;
+
+        // The window of the Start tab is the tab in front: visible is not enough, as AutoCAD
+        // may leave the window of a tab not shown visible, under the drawing shown. The window
+        // of the current drawing (its child of the MDIClient) is looked for in the order of the
+        // windows of the MDIClient, the first one shown on top: the Start tab is in front when
+        // it comes first. No drawing, or its window not found: the Start tab, as it is visible.
+        static bool Front(IntPtr frame)
+        {
+            IntPtr mdi = GetParent(frame), dwg = IntPtr.Zero;
+            try { dwg = AcApp.DocumentManager.MdiActiveDocument?.Window?.Handle ?? IntPtr.Zero; } catch { }
+            if (dwg == IntPtr.Zero) { _front = "Start tab (no drawing)"; return true; }
+            IntPtr top = dwg;
+            while (top != IntPtr.Zero && GetParent(top) != mdi) top = GetParent(top);
+            if (top == IntPtr.Zero) { _front = "Start tab (the window of the drawing is not in the MDIClient)"; return true; }
+            if (top == frame) { _front = "Start tab (the drawing is in the window of the Start tab)"; return true; }
+            for (IntPtr h = GetWindow(mdi, GW_CHILD); h != IntPtr.Zero; h = GetWindow(h, GW_HWNDNEXT))
+            {
+                if (h == frame) { _front = "Start tab (above the drawing)"; return true; }
+                if (h == top && IsWindowVisible(top)) { _front = "drawing (above the Start tab)"; return false; }
+            }
+            _front = "Start tab (not found among the windows of the MDIClient)";
+            return true;
+        }
 
         static void Tick()
         {
@@ -125,8 +154,10 @@ namespace DynALisp.Windows
                     _shown = false;
                 }
                 bool vis = IsWindowVisible(_frame);
+                // (the tab in front: its window may stay visible under a drawing)
+                bool front = vis && Front(_frame);
                 // The theme of AutoCAD changed: the page made again in it.
-                if (_src != null && vis && !_shown && (Dark() != _dark || Theme.Look() != _look)) Destroy();
+                if (_src != null && front && !_shown && (Dark() != _dark || Theme.Look() != _look)) Destroy();
                 if (_src == null)
                 {
                     // (a page that cannot be made, its file missing: tried again in 10 s)
@@ -134,8 +165,9 @@ namespace DynALisp.Windows
                     catch (System.Exception e) { _fail = "the page: " + e.Message; Forget(); _nextFind = now + 10000; return; }
                     if (_src == null) return;
                 }
-                if (vis && !_shown) Refresh();
-                _shown = vis;
+                // shown again (the time counted since it was last read too):
+                if (front && !_shown) Refresh();
+                _shown = front;
                 if (!vis) return;
                 if (_host != IntPtr.Zero && IsWindowVisible(_host)) ShowWindow(_host, SW_HIDE);
                 GetClientRect(_frame, out RECT fr);
@@ -280,7 +312,13 @@ namespace DynALisp.Windows
                 pin.Preview += (f, how) => Do(() => Preview(f, how));
                 pin.HasPreview = Previews.Has;
             }
-            if (_view.Find("act") is ActivityGraph act) act.Opened += (f, ro) => Do(() => Open(f, ro));
+            if (_view.Find("act") is ActivityGraph act)
+            {
+                act.Opened += (f, ro) => Do(() => Open(f, ro));
+                // the measure shown, kept for the next time (a view choice of the page, as the columns):
+                act.Measure = Env(MeasureSetting);
+                act.MeasurePicked += m => Do(() => SetEnv(MeasureSetting, m));
+            }
             // the columns picked for the pins and the recent drawings, kept for the next time:
             foreach (var (key, setting) in Columns)
                 if (_view.Find(key) is ColumnChoice cc)
@@ -294,6 +332,8 @@ namespace DynALisp.Windows
 
         // The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
         // as fit) until the user picks one: a view choice of the page, never in Dyl-Settings.
+        const string MeasureSetting = "DynalispStartActivityMeasure";
+
         static readonly (string Key, string Setting)[] Columns =
         {
             ("pnc", "DynalispStartPinnedColumns"), ("rcc", "DynalispStartRecentColumns"),
@@ -729,6 +769,7 @@ namespace DynALisp.Windows
                         if (pin != null) _s.Rows["pin" + StartUi.RowsSuffix] = pin;
                         if (tpl != null) _s.Rows["tpl" + StartUi.RowsSuffix] = tpl;
                         if (tsk != null) _s.Rows["tsk" + StartUi.RowsSuffix] = tsk;
+                        if (_view.Find("act") is ActivityGraph g) g.SessionEdits = Activity.SessionEdits;
                         _view.Fill();
                     }
                     if (_readAgain) ReadRows();
@@ -1107,6 +1148,7 @@ namespace DynALisp.Windows
                 "found: " + (_found ?? "not looked for yet"),
                 "page: " + (_src != null ? (IsWindowVisible(_frame) ? "shown" : "made, the Start tab hidden") : "not made"),
             };
+            if (_src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame)) { Front(_frame); r.Add("in front: " + _front); }
             try { r.Add("STARTMODE: " + AcApp.GetSystemVariable("STARTMODE")); } catch { }
             if (_recentCount >= 0) r.Add("recent drawings: " + _recentCount + (_recentKey != null ? " (" + _recentKey + ")" : ""));
             if (_fail != null) r.Add("error: " + _fail);
@@ -1153,7 +1195,7 @@ namespace DynALisp.Windows
         // ---- Win32 ----
 
         const int WS_CHILD = 0x40000000, WS_VISIBLE = 0x10000000, WS_CLIPCHILDREN = 0x02000000, WS_CLIPSIBLINGS = 0x04000000;
-        const int SW_HIDE = 0, SW_SHOW = 5, GW_CHILD = 5;
+        const int SW_HIDE = 0, SW_SHOW = 5, GW_CHILD = 5, GW_HWNDNEXT = 2;
         const uint SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
         static readonly IntPtr HWND_TOP = IntPtr.Zero;
 
