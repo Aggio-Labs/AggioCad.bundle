@@ -1622,6 +1622,10 @@
        ((and on (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "error:*"))) lst))
         (dg:bad "Active time could not count or write its time: see the error above")
        )
+       ;; the timer ran, nothing counted: the test that held it back is in the ticks line
+       ((and on (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "ticks: *, counted 0;*"))) lst))
+        (dg:note "Active time counted nothing this session: the ticks line above says why (work a few minutes in a saved drawing first)")
+       )
      )
      (if (and (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "previews error:*,previews without*"))) lst))
        (dg:note "A preview chosen on the Start page lost its picture or could not be made: see above; right-click the drawing and choose it again")

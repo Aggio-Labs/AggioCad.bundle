@@ -63,6 +63,9 @@ namespace DynALisp.Windows
         static string _fail, _lastDrawing;
         static DateTime _lastWrite;
         static double _session;
+        // The ticks of this session, counted or not and why (for (Dyl:Activity): the time
+        // counted nowhere tells which test held it back):
+        static int _ticks, _counted, _offTicks, _startTicks, _noDwgTicks, _backTicks, _idleTicks;
         // The seconds not written yet, by day and drawing:
         static readonly Dictionary<(string Day, string Path), double> _pending = new Dictionary<(string, string), double>();
 
@@ -93,11 +96,17 @@ namespace DynALisp.Windows
                 int step = now - _last;
                 _last = now;
                 _on = On();
-                if (!_on) { Flush(); return; }
+                _ticks++;
+                if (!_on) { _offTicks++; Flush(); return; }
                 if (step <= 0 || step > MaxStep) step = TickMs;
-                string dwg = ActiveDrawing();
-                if (dwg != null && Foreground() && Idle() < IdleMs)
+                string dwg = null;
+                if (StartPage.Showing()) _startTicks++;
+                else if ((dwg = ActiveDrawing()) == null) _noDwgTicks++;
+                else if (!Foreground()) { _backTicks++; dwg = null; }
+                else if (Idle() >= IdleMs) { _idleTicks++; dwg = null; }
+                if (dwg != null)
                 {
+                    _counted++;
                     var key = (DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), dwg);
                     _pending.TryGetValue(key, out double s);
                     _pending[key] = s + step / 1000.0;
@@ -109,10 +118,10 @@ namespace DynALisp.Windows
             catch (System.Exception e) { _fail = e.Message; }
         }
 
-        // The current drawing, saved in a folder; null on the Start tab or a drawing never saved:
+        // The current drawing, saved in a folder; null without one or a drawing never saved (the
+        // Start tab in front is told by StartPage.Showing first):
         static string ActiveDrawing()
         {
-            if (StartPage.Showing()) return null;
             Document doc = null;
             try { doc = AcApp.DocumentManager.MdiActiveDocument; } catch { }
             string name = null;
@@ -286,6 +295,9 @@ namespace DynALisp.Windows
                 "setting: " + (StartPage.Env(Setting) == "1" ? "on" : "off") + (StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") != "1" ? " (not counted: the Start page is off)" : ""),
                 "timer: " + (_timer != null && _timer.IsEnabled ? "running" : "not running"),
                 "this session: " + Dur(_session) + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
+                "ticks: " + _ticks + ", counted " + _counted + "; not counted: setting off " + _offTicks + ", Start tab in front " + _startTicks
+                    + ", no drawing saved " + _noDwgTicks + ", AutoCAD not in front " + _backTicks + ", idle " + _idleTicks,
+                "Start tab: " + (StartPage.FrontHow ?? "not looked at yet"),
                 "written: " + (_lastWrite == DateTime.MinValue ? "not yet this session" : _lastWrite.ToString("HH:mm:ss", CultureInfo.InvariantCulture)),
             };
             try

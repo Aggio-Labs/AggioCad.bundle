@@ -39,6 +39,10 @@ Chaque page de la documentation dit maintenant seulement ce que vous faites et c
 Le site de la documentation a une nouvelle allure, clair ou foncé selon votre écran, avec les images des fenêtres dans le même thème. Une colonne à gauche liste chaque outil par groupe, avec ses fenêtres sous lui, et le logo ramène à l'accueil. L'en-tête de chaque page montre ses commandes à part de leurs alias par défaut, les outils avec lesquels il fonctionne et ses fenêtres ; la licence a sa propre page.
 [Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/index.fr.htm)
 
+### Le temps actif compté de nouveau
+Le temps actif de la page Start restait à No active time : AutoCAD 2027 laisse l'onglet Start derrière le dessin montré, et le temps n'était jamais compté. Il compte maintenant le temps passé dans chaque dessin enregistré, et la page Start le montre chaque fois que vous y revenez.
+[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-StartPage.htm#activetime)
+
 ## 2.1 - 2026-11-27
 
 ### Une page Début bien à vous

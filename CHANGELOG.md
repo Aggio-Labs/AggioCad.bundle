@@ -52,6 +52,10 @@ Every page of the docs now says only what you do and what you see, in a few line
 The docs website has a new look, light or dark like your screen, with the pictures of the windows in the same theme. A column on the left lists every tool by group, with its windows under it, and the logo leads back home. The head of each page shows its commands apart from their default aliases, the tools it works with and its windows; the licence has a page of its own.
 [Open the docs](Contents/Modules/Dynalisp/Docs/index.htm)
 
+### Active time counted again
+The Active time of the Start page stayed at No active time: AutoCAD 2027 leaves the Start tab behind the drawing shown, and the time was never counted. It now counts the time spent in each saved drawing, and the Start page shows it each time you come back to it.
+[Open the docs](Contents/Modules/Dynalisp/Docs/Core/Dyl-StartPage.htm#activetime)
+
 ## 2.1 - 2026-11-27
 
 ### A Start page of your own
