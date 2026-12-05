@@ -3199,15 +3199,19 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; What's New: what each version brings to the user, CHANGELOG.md (its format is
-  ;;; at its top: a "### <title>" heading for each change of a "## <version> - <date>"
-  ;;; section, its text, a picture and a link to its docs page), in the language of
+  ;;; at its top: a "### <kind>: <title>" heading for each change of a "## <version> -
+  ;;; <date>" section, its kind New, Change or Fix (Nouveau, Modification, Correction in
+  ;;; the French copy), its text and a picture), in the language of
   ;;; DynALisp when this folder has its copy (CHANGELOG.fr.md; a version the copy does
   ;;; not have is shown in English). "## Next", what is merged and not released yet, is
   ;;; shown by a git clone only. Each change is a row of the list of
   ;;; Res\Dyl-WhatsNew.xaml, its columns divided by tabs: the heading of its version
   ;;; (on the first change of a version only), its title, its text, its picture (a file
-  ;;; of this computer, or its address on the docs website) and what opens its link (as
-  ;;; Dyl:DocsTarget finds it), then the label of the link.
+  ;;; of this computer, or its address on the docs website), then the heading of its kind
+  ;;; (New features, Changes, Bug fixes: on the first change of each kind of a version
+  ;;; only). A link line of a change ("[Open the docs](path)", which What's New had until
+  ;;; 2.1) is read and not shown.
+  ;;; The changes of a version are shown by kind, in that order, then those without one.
   ;;; ---------------------------------------------------------------------------
 
   ;;; Lines of a text file read as UTF-8 (in the code page of Windows when it cannot
@@ -3233,17 +3237,46 @@
     str
   )
 
+  ;;; The kind of a change from the title of its heading, and the title without it:
+  ;;; "New: Area..." -> (0 . "Area..."), 0 New (Nouveau), 1 Change (Modification), 2 Fix
+  ;;; (Correction); (nil . title) when it names none:
+  (defun Dyl:InfoKind (tit / i k sp)
+    (setq sp (strcat " " (chr 160)))
+    (if (and (setq i (vl-string-search ":" tit))
+             (setq k (cdr (assoc (strcase (vl-string-trim sp (substr tit 1 i)))
+                                 '(("NEW" . 0) ("NOUVEAU" . 0) ("CHANGE" . 1) ("MODIFICATION" . 1)
+                                   ("FIX" . 2) ("CORRECTION" . 2)
+                                  )
+                          )
+                     )
+             )
+        )
+      (cons k (vl-string-trim sp (substr tit (+ i 2))))
+      (cons nil tit)
+    )
+  )
+
+  ;;; The heading of the changes of kind k (Dyl:InfoKind) in the language of DynALisp:
+  (defun Dyl:InfoKindHead (k)
+    (nth k
+         (if (= "fr" (Dyl:LangCode))
+           (list (strcat "Nouveaut" (chr 233) "s") "Modifications" "Corrections de bogues")
+           '("New features" "Changes" "Bug fixes")
+         )
+    )
+  )
+
   ;;; The changes of the What's New lines lst, by version, in the order of the file:
-  ;;; (("2.0 - 2026-11-25" (title text picture link label) ...) ("1.2 - ..." ...) ...),
-  ;;; the paths as the file gives them, nil when it has none. The lines before the first
-  ;;; version (what the file is) are left out; a text line starting with "- " is a line
-  ;;; of its own, the others are joined:
-  (defun Dyl:InfoParse (lst / end done vers head chgs tit txt pic lnk lbl bul s i)
+  ;;; (("2.0 - 2026-11-25" (title text picture link label kind) ...) ("1.2 - ..." ...)
+  ;;; ...), the paths as the file gives them, nil when it has none, the kind as
+  ;;; Dyl:InfoKind gives it. The lines before the first version (what the file is) are
+  ;;; left out; a text line starting with "- " is a line of its own, the others are joined:
+  (defun Dyl:InfoParse (lst / end done vers head chgs tit txt pic lnk lbl knd bul s i)
     (setq end  '(lambda ()
                   (if (or tit txt)
-                    (setq chgs (cons (list (cond (tit) ("")) (cond (txt) ("")) pic lnk lbl) chgs))
+                    (setq chgs (cons (list (cond (tit) ("")) (cond (txt) ("")) pic lnk lbl knd) chgs))
                   )
-                  (setq tit nil txt nil pic nil lnk nil lbl nil bul nil)
+                  (setq tit nil txt nil pic nil lnk nil lbl nil knd nil bul nil)
                 )
           done '(lambda ()
                   (apply end nil)
@@ -3258,7 +3291,12 @@
       (cond
         ((= "### " (substr s 1 4))
          (apply end nil)
-         (if head (setq tit (Dyl:InfoMd (vl-string-trim " " (substr s 5)))))
+         (if head
+           (setq tit (Dyl:InfoKind (Dyl:InfoMd (vl-string-trim " " (substr s 5))))
+                 knd (car tit)
+                 tit (cdr tit)
+           )
+         )
         )
         ((= "## " (substr s 1 3))
          (apply done nil)
@@ -3337,78 +3375,84 @@
     )
   )
 
-  ;;; What opens the link p of a change (a docs page, #anchor allowed, or an address):
-  ;;; the page in the language of DynALisp, on the website when it has it (Dyl:DocsTarget),
-  ;;; nil when neither the website nor this computer has it:
-  (defun Dyl:InfoLink (p / i anc f r)
+  ;;; The picture p of a change (drawn in DynALisp Dark): its -light copy in the light
+  ;;; theme of AutoCAD when there is one, the file of this computer, else its address on
+  ;;; the docs website (a picture of the docs, which the setup does not install), nil when
+  ;;; it is neither:
+  (defun Dyl:InfoPic (p / f r)
     (cond
       ((or (not p) (= "" p)) nil)
       ((wcmatch (strcase p) "HTTP*") p)
       (T
-       (if (setq i (vl-string-search "#" p))
-         (setq anc (substr p (1+ i))
-               p   (substr p 1 i)
-         )
+       (setq f (Dyl:InfoFull p))
+       (if (and (= 1 (getvar "COLORTHEME")) (wcmatch (strcase f) "*.PNG"))
+         (setq f (strcat (substr f 1 (- (strlen f) 4)) "-light.png"))
        )
-       (if (Dyl:DocsFind (setq f (Dyl:InfoFull p)))
-         (if (and anc (wcmatch (strcase (setq r (Dyl:DocsTarget f))) "HTTP*")) (strcat r anc) (Dyl:DocsTarget f))
+       (cond
+         ((findfile f))
+         ((findfile (setq f (Dyl:InfoFull p))))
+         ((setq r (Dyl:DocsRel f)) (strcat *dyl:docsweb* (Dyl:DocsSpaces r)))
        )
       )
     )
   )
 
-  ;;; The picture p of a change: the file of this computer (its -dark copy in the dark
-  ;;; theme of AutoCAD), else its address on the docs website (a picture of the docs,
-  ;;; which the setup does not install), nil when it is neither:
-  (defun Dyl:InfoPic (p / f d r)
-    (cond
-      ((or (not p) (= "" p)) nil)
-      ((wcmatch (strcase p) "HTTP*") p)
-      ((findfile (setq f (Dyl:InfoFull p)))
-       (if (and (= 0 (getvar "COLORTHEME"))
-                (wcmatch (strcase f) "*.PNG")
-                (findfile (setq d (strcat (substr f 1 (- (strlen f) 4)) "-dark.png")))
+  ;;; The changes chgs of a version (Dyl:InfoParse) by kind: New, Change, Fix, then
+  ;;; those without one, each in the order of the file:
+  (defun Dyl:InfoByKind (chgs)
+    (apply 'append
+           (mapcar '(lambda (k) (vl-remove-if-not '(lambda (c) (equal k (nth 5 c))) chgs))
+                   '(0 1 2 nil)
            )
-         d
-         f
-       )
-      )
-      ((setq r (Dyl:DocsRel f)) (strcat *dyl:docsweb* (Dyl:DocsSpaces r)))
     )
   )
 
   ;;; The rows of the window for the versions vers (see above):
-  (defun Dyl:InfoRows (vers / res head)
+  (defun Dyl:InfoRows (vers / res head grp)
     (foreach v vers
       (setq head (if (= "NEXT" (Dyl:InfoVerOf (car v)))
                    (if (= "fr" (Dyl:LangCode)) "Prochaine version" "Next version")
                    (strcat "Version " (car v))
                  )
+            grp  nil
       )
-      (foreach c (cond ((cdr v)) ('(("" "" nil nil nil))))
+      (foreach c (cond ((Dyl:InfoByKind (cdr v))) ('(("" "" nil nil nil nil))))
         (setq res  (cons (strcat head
                                  "\t" (nth 0 c)
                                  "\t" (nth 1 c)
                                  "\t" (cond ((Dyl:InfoPic (nth 2 c))) (""))
-                                 "\t" (cond ((Dyl:InfoLink (nth 3 c))) (""))
-                                 "\t" (cond ((nth 4 c)) ("Open the docs"))
+                                 "\t" (if (and (nth 5 c) (not (equal grp (nth 5 c))))
+                                        (Dyl:InfoKindHead (nth 5 c))
+                                        ""
+                                      )
                          )
                          res
                    )
               head ""
+              grp  (nth 5 c)
         )
       )
     )
     (reverse res)
   )
 
-  ;;; The rows of What's New for the versions newer than from up to to, and Next when
-  ;;; next is T (see Dyl:InfoPick), of the What's New file en and of its copy loc in the
-  ;;; language of DynALisp (nil: none):
-  (defun Dyl:InfoNotes (en loc from to next)
-    (Dyl:InfoRows (Dyl:InfoLocal (Dyl:InfoPick (Dyl:InfoParse (Dyl:InfoLines en)) from to next)
-                                 (if loc (Dyl:InfoParse (Dyl:InfoLines loc)))
-                  )
+  ;;; The rows of What's New for the newest version newer than from up to to, and Next
+  ;;; when next is T (see Dyl:InfoPick), of the What's New file en and of its copy loc in
+  ;;; the language of DynALisp (nil: none). Only that version: the versions before it are
+  ;;; on the page of the docs that All releases opens (Dyl:InfoReleases):
+  (defun Dyl:InfoNotes (en loc from to next / one)
+    (Dyl:InfoRows
+      (Dyl:InfoLocal
+        (vl-remove-if-not
+          '(lambda (v)
+             (or (= "NEXT" (Dyl:InfoVerOf (car v)))
+                 (and (not one) (setq one T))
+             )
+           )
+          (Dyl:InfoPick (Dyl:InfoParse (Dyl:InfoLines en)) from to next)
+        )
+        (if loc (Dyl:InfoParse (Dyl:InfoLines loc)))
+      )
     )
   )
 
@@ -3422,12 +3466,16 @@
 
   ;;; The What's New window (Res\Dyl-WhatsNew.xaml): head (the line above the changes),
   ;;; rows (the changes, Dyl:InfoNotes), msg (the line under them), ins (the label of the
-  ;;; Install button, nil: greyed out). All releases opens the releases page and shows it
+  ;;; Install button, nil: greyed out). Its contents (sum) list the title of each change,
+  ;;; one per row, a title clicked showing its change. All releases opens the releases page and shows it
   ;;; again. T when Install was picked:
-  (defun Dyl:InfoNotesDlg (head rows msg ins / res)
+  (defun Dyl:InfoNotesDlg (head rows msg ins / res sum)
+    (setq sum (mapcar '(lambda (r) (cadr (Remote>>LM:str->lst r "\t"))) rows))
+    (if (vl-some '(lambda (x) (or (not x) (= "" x))) sum) (setq sum nil))
     (while
       (and (setq res (Dyl:WinShow "Dyl-WhatsNew.xaml"
                                   (append (list (cons "hed" head)
+                                                (cons "sum/list" sum)
                                                 (cons "msg" (cond (msg) ("")))
                                                 (cons "ins" (cond (ins) ("Install")))
                                                 (cons "lst/list"
@@ -3441,16 +3489,23 @@
            )
            (= 3 (car res))
       )
-      (Dyl:SuiteDlgShell (list *dyl:releases*))
+      (Dyl:InfoReleases)
     )
     (= 2 (car res))
   )
 
-  ;;; What's new button of Dyl-Info: every version up to this one (CHANGELOG.md of this
-  ;;; folder), and what is not released yet in a git clone:
+  ;;; All releases of What's New: the page of the docs that lists every version, What's
+  ;;; New (Core\Dyl-WhatsNew.htm, in the language of DynALisp, on the website), else the
+  ;;; releases page:
+  (defun Dyl:InfoReleases (/ f)
+    (Dyl:SuiteDlgShell (list (cond ((setq f (Dyl:DocsPage "Core\\Dyl-WhatsNew.htm"))) (*dyl:releases*))))
+  )
+
+  ;;; What's new button of Dyl-Info: this version (CHANGELOG.md of this folder), and what
+  ;;; is not released yet in a git clone:
   (defun Dyl:InfoWhatsNew (/ fls)
     (setq fls (Dyl:InfoFiles))
-    (Dyl:InfoNotesDlg (strcat "What's new in AggioCad, up to version " (Dyl:InfoVersion) " (this one):")
+    (Dyl:InfoNotesDlg (strcat "What's new in AggioCad " (Dyl:InfoVersion) " (this version):")
                       (Dyl:InfoNotes (car fls) (cadr fls) nil (Dyl:InfoVersion) (Dyl:InfoGit-p))
                       nil
                       nil
@@ -3597,7 +3652,7 @@
       ((eq how 'PAGE) (Dyl:SuiteDlgShell (list (cadr *dyl:latest*))))
       ((and (member how '(SETUP GIT))
             (Dyl:InfoNotesDlg
-              (strcat "What's new from version " (Dyl:InfoVersion) " (this one) to " ver ":")
+              (strcat "What's new in AggioCad " ver " (you have " (Dyl:InfoVersion) "):")
               (Dyl:InfoNotes
                 (Dyl:InfoFetch (cadddr *dyl:latest*) (strcat "CHANGELOG-" ver ".md"))
                 (if (nth 4 *dyl:latest*) (Dyl:InfoFetch (nth 4 *dyl:latest*) (strcat "CHANGELOG-" ver "." (Dyl:DocsLang) ".md")))
@@ -3673,7 +3728,7 @@
       (progn
         (if (= 0 (logand 4 (getvar "CMDACTIVE")))
           (Dyl:StartupWait 'Dyl:InfoNotesDlg
-                           (list (strcat "AggioCad is updated: what's new from version " old " to " cur ":")
+                           (list (strcat "AggioCad is updated to " cur ". What's new:")
                                  (progn (setq fls (Dyl:InfoFiles)) (Dyl:InfoNotes (car fls) (cadr fls) old cur nil))
                                  "Dyl-Info shows them again (What's new)."
                                  nil

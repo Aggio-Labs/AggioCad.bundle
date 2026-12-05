@@ -3,160 +3,141 @@
 Ce que chaque version de DynALisp apporte à ceux qui dessinent avec lui, la plus
 récente d'abord : la copie française de CHANGELOG.md (son format y est décrit), montrée
 par la fenêtre What's New quand DynALisp est en français (Dyl-Settings > Environment >
-Language). Mêmes versions, mêmes changements, mêmes images et liens ; une version qui
-n'y est pas encore est montrée en anglais. En UTF-8.
+Language). Mêmes versions, mêmes changements, mêmes images ; une version qui
+n'y est pas encore est montrée en anglais. Le type de chaque changement est en
+français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
+`### Correction : <titre>`, dans cet ordre. En UTF-8.
 
 ## Next
 
-### DynALisp devient AggioCad
-DynALisp est maintenant AggioCad, par Aggio Labs : l'onglet du ruban, les fenêtres et le setup s'appellent AggioCad, et ses outils viennent en modules. Les outils de DynALisp forment son module DynALisp, avec les mêmes commandes, alias et paramètres. Le setup et la documentation ont déménagé à leur nouvelle adresse.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Info.htm)
-
-### L'Assistant, installé à part
-L'Assistant est maintenant l'Assistant Aggio Labs pour AutoCAD, avec son propre setup, son propre ruban et ses propres commandes : les commandes Assistant et Text Fix et leur panneau du ruban quittent DynALisp. Une fois installé, Claude connaît toujours les matériaux, assemblages et préréglages de DynALisp. Votre dernière conversation et Allow Lisp le suivent.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
-
-### Fini le ruban gelé dans un deuxième dessin
-Le ruban, les palettes et les onglets de fichiers pouvaient cesser de répondre pendant des minutes dans un deuxième dessin, après avoir modifié un texte ou une cote. Ils fonctionnent maintenant normalement.
-Pour un problème qui va et vient, tapez DIAG-RECORD : une pastille rouge REC montre que l'enregistrement se fait en arrière-plan. Cliquez Bug now quand il arrive, puis Stop, et envoyez le rapport.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Troubleshooting/Dyl-Diagnostics.htm)
-
-### L'aire et la longueur dans l'unité de votre choix
-Activez Dyl-Settings > Overrides > Converted units : la palette Propriétés montre deux lignes de plus dans Géométrie, l'aire et la longueur dans les unités choisies (mètres carrés, hectares, pieds carrés, acres, mètres, pieds...), quelles que soient les unités du dessin. Cliquez sur une valeur pour copier le nombre.
+### Nouveau : L'aire et la longueur dans l'unité qu'il vous faut
+Fini les conversions à la main : sélectionnez un objet et la palette Propriétés donne aussi son aire et sa longueur dans l'unité de votre choix, mètres carrés, hectares, pieds carrés, acres, mètres ou pieds, quelles que soient les unités du dessin. Cliquez sur une valeur pour la copier dans un rapport ou un courriel. À activer dans Dyl-Settings > Overrides > Converted units.
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/ConvertedUnits.htm)
 
-### DynALisp Dark, et cinq autres apparences
-L'apparence de Dyl-Settings > Display > Interface s'appelle maintenant DynALisp Dark, par défaut : un gris foncé neutre. L'ancien gris-bleu devient Midnight, un peu plus foncé. Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) s'y ajoutent. Une apparence déjà choisie garde ses couleurs sous son nouveau nom.
-![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Settings.htm#display)
+### Nouveau : Cinq nouvelles apparences pour AutoCAD
+Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. Chaque apparence colore à la fois le ruban, les palettes, les onglets de fichiers et les fenêtres de DynALisp. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
 
-### Une documentation plus courte
-Chaque page de la documentation dit maintenant seulement ce que vous faites et ce que vous voyez, en quelques lignes. Les images montrent les fenêtres à leur taille réelle, en DynALisp Dark.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/index.htm)
+### Modification : Des nouveautés plus faciles à parcourir
+Vous les lisez : une version à la fois, avec la liste de ses changements en haut, classés en nouveautés, modifications et corrections. All releases montre toutes les versions.
 
-### Un nouveau site de documentation
-Le site de la documentation a une nouvelle allure, clair ou foncé selon votre écran, avec les images des fenêtres dans le même thème. Une colonne à gauche liste chaque outil par groupe, avec ses fenêtres sous lui, et le logo ramène à l'accueil. L'en-tête de chaque page montre ses commandes à part de leurs alias par défaut, les outils avec lesquels il fonctionne et ses fenêtres ; la licence a sa propre page.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/index.fr.htm)
+### Modification : DynALisp devient AggioCad
+Mêmes outils, nouveau nom : DynALisp devient AggioCad, par Aggio Labs. Vos commandes, alias et réglages fonctionnent comme avant.
 
-### Le temps actif compté de nouveau
-Le temps actif de la page Start restait à No active time : AutoCAD 2027 laisse l'onglet Start derrière le dessin montré, et le temps n'était jamais compté. Il compte maintenant le temps passé dans chaque dessin enregistré, et la page Start le montre chaque fois que vous y revenez.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-StartPage.htm#activetime)
+### Modification : L'Assistant a son propre programme d'installation
+Installez l'Assistant Aggio Labs pour AutoCAD seulement si vous voulez Claude dans vos dessins. Il connaît toujours vos matériaux et préréglages, et reprend votre dernière conversation.
+
+### Modification : Allow Lisp, directement dans la palette de l'Assistant
+Allow Lisp est maintenant dans le menu ... de la palette de l'Assistant, et reste activé si vous l'aviez activé.
+
+### Modification : Une documentation qui se lit en une minute
+Chaque page de la documentation dit ce que vous faites et ce que vous voyez, en quelques lignes, avec les fenêtres à leur taille réelle.
+
+### Modification : Un site de documentation où l'on se retrouve mieux
+La documentation suit votre écran, clair ou foncé, liste chaque outil par groupe à gauche et montre d'un coup d'œil les commandes et alias de chaque outil.
+
+### Correction : Le ruban ne gèle plus dans un deuxième dessin
+Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
+
+### Correction : La page Start compte maintenant votre temps actif
+Elle restait à No active time : votre temps dans chaque dessin enregistré s'affiche chaque fois que vous revenez à la page Start.
 
 ## 2.1 - 2026-11-27
 
-### Une page Début bien à vous
-Dyl-Settings > Overrides > Start page affiche la page de DynALisp dans l'onglet Début : New, Open et vos gabarits à gauche ; vos dessins, jeux de feuilles et projets épinglés, le temps passé dans chaque dessin jour par jour et vos dessins récents au centre ; les tâches de chaque projet à droite. Cliquez sur un dessin pour voir ses jours, double-cliquez pour l'ouvrir. Un clic droit sur un dessin lui donne l'image de votre choix, ou une zone du dessin refaite à chaque enregistrement. Report a problem ouvre un ticket où le diagnostic est déjà joint.
+### Nouveau : Une page Début faite pour votre travail
+Ouvrez AutoCAD sur ce qui compte pour vous : vos gabarits, vos dessins, jeux de feuilles et projets épinglés, vos dessins récents avec leur image, le temps passé sur chaque dessin jour par jour et les tâches de chaque projet. Double-cliquez sur un dessin pour l'ouvrir. À activer dans Dyl-Settings > Overrides > Start page.
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-StartPage-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-StartPage.htm)
 
-### Interface sombre aux couleurs de DynALisp
-Dyl-Settings > Display > Interface colore tout AutoCAD, dans son thème sombre, comme les fenêtres de DynALisp : le ruban, les palettes, Propriétés, la barre d'état, les onglets de fichiers, la barre de titre et l'onglet Début. DynALisp Neutral fait de même dans un gris neutre, plus foncé. L'espace objet, le papier des présentations et le fond autour suivent, ou gardent une couleur à eux. Une expérience qu'Autodesk ne prend pas en charge.
-![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-Display.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Settings.htm#display)
+### Nouveau : Un AutoCAD sombre de haut en bas
+Le ruban, les palettes, Propriétés, la barre d'état, les onglets de fichiers, la barre de titre et l'onglet Début prennent les mêmes couleurs sombres que les fenêtres de DynALisp, et la zone de dessin peut suivre : plus reposant pour les yeux au long d'une journée de dessin. À choisir dans Dyl-Settings > Display > Interface. Une expérience qu'Autodesk ne prend pas en charge.
 
-### Une couleur par projet sur les onglets de fichiers
-Dyl-Settings > Display > File tabs met une fine barre de couleur sur l'onglet de chaque dessin, la même pour tous les dessins d'un projet (le projet du Project Navigator, ou le jeu de feuilles) : les dessins de chaque projet se repèrent d'un coup d'œil.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Settings.htm#display)
+### Nouveau : Le projet de chaque dessin d'un coup d'œil
+Une fine barre de couleur sur chaque onglet de fichier, la même pour tous les dessins d'un projet ou d'un jeu de feuilles : les dessins de chaque projet se repèrent parmi ceux qui sont ouverts. Pratique quand plusieurs projets sont ouverts à la fois. À activer dans Dyl-Settings > Display > File tabs.
 
-### Vos jeux de feuilles rouverts à chaque démarrage
-AutoCAD oublie les jeux de feuilles du Gestionnaire du jeu de feuilles quand il se ferme. Avec Reopen sheet sets activé (Dyl-Settings > Overrides), DynALisp les rouvre à chaque démarrage d'AutoCAD, jusqu'à ce que vous les fermiez dans le gestionnaire.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/SheetSets.htm)
+### Nouveau : Vos jeux de feuilles reviennent au démarrage
+AutoCAD oublie les jeux de feuilles du Gestionnaire du jeu de feuilles quand il se ferme. Avec Reopen sheet sets activé, ils se rouvrent à chaque démarrage, jusqu'à ce que vous les fermiez vous-même : fini de les rouvrir un à un chaque matin. À activer dans Dyl-Settings > Overrides.
 
-### Les assemblages du code listés une fois, avec leurs variantes
-Dans la fenêtre Assembly Presets, les assemblages qui ne diffèrent que par leurs panneaux, leur isolant ou leur espacement sont listés une fois (B6), et leurs variantes (B6a à B6e) se choisissent dans la liste Variant de la boîte Layers.
-![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-AssemblyPresets-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Draw/Dyl-AssemblyPresets.htm)
+### Modification : Les assemblages du code, sans la longue liste
+Dans Assembly Presets, chaque assemblage du code apparaît une seule fois (B6), et vous choisissez sa variante (B6a à B6e) dans la liste Variant de la boîte Layers.
 
-### Un Manager plus rapide
-Les onglets du Manager s'ouvrent en une demi-seconde environ, Assembly Presets compris, et ne clignotent plus quand vous changez d'onglet.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Draw/Dyl-Manager.htm)
+### Modification : Un Manager qui suit votre rythme
+Chaque onglet du Manager s'ouvre en une demi-seconde environ, Assembly Presets compris, sans clignoter.
 
-### Enregistrer un bogue intermittent
-DIAG-RECORD enregistre en arrière-plan ce que font AutoCAD et DynALisp, pour un bogue trop rare pour être pris d'un coup (un zoom qui saute, un panoramique qui reste bloqué). Une pastille rouge REC montre qu'il est actif : cliquez Bogue maintenant chaque fois que vous le sentez, puis Arrêter, et le fichier de l'enregistrement s'ouvre, prêt à joindre à un rapport.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Troubleshooting/Dyl-Diagnostics.htm#sending)
+### Modification : Des nouveautés pour vous
+Cette fenêtre raconte maintenant ce que chaque version vous apporte, avec des images.
 
-### Des nouveautés pour vous
-Cette fenêtre montre maintenant ce que chaque version vous apporte, avec des images et un lien vers la documentation de chaque changement.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Info.htm#updates)
+### Correction : Un zoom ou un panoramique qui gèle de temps en temps peut être attrapé
+Tapez DIAG-RECORD, cliquez Bug now quand il arrive, puis Stop, et envoyez l'enregistrement avec votre rapport.
 
 ## 2.0 - 2026-11-25
 
-### DynALisp 2.0 pour AutoCAD 2025 et plus récent
-DynALisp 2.0 fonctionne dans AutoCAD 2025, 2026 et 2027. Pour AutoCAD 2015 à 2024, gardez DynALisp 1.2 : il reçoit encore des correctifs, et son programme d'installation est sur la page des versions. Le programme d'installation de 2.0 le dit quand il ne trouve pas d'AutoCAD 2025 ou plus récent.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Info.htm#updates)
+### Modification : Prêt pour AutoCAD 2025, 2026 et 2027
+DynALisp 2.0 est fait pour AutoCAD 2025 et plus récent. Encore sur AutoCAD 2015 à 2024 ? Gardez DynALisp 1.2 : il reçoit encore des correctifs, et son programme d'installation est sur la page des versions.
 
 ## 1.2 - 2026-11-25
 
-### Le Manager : toutes les fenêtres de préréglages en une
-Quick Draw, Assembly Presets, Quick Shape, Materials et Hatch Presets sont les onglets d'une seule fenêtre : passez d'un préréglage à son assemblage, à son matériau et à sa hachure d'un clic. Elle reste ouverte pendant que vous dessinez.
+### Nouveau : Le Manager, tous vos préréglages dans une fenêtre
+Quick Draw, Assembly Presets, Quick Shape, Materials et Hatch Presets deviennent les onglets d'une seule fenêtre : passez d'un préréglage à son assemblage, à son matériau et à sa hachure d'un clic, et gardez-la ouverte pendant que vous dessinez.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-Manager-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Draw/Dyl-Manager.htm)
 
-### Simulation d'un détail 2D
-Dyl-Simulation calcule le flux de chaleur, la vapeur, le risque de condensation et le bilan d'humidité mensuel d'un détail dessiné avec des matériaux, selon les méthodes des normes ISO 10211, 6946 et 13788.
+### Nouveau : Voir comment votre détail se comporte face à la chaleur et à l'humidité
+Dyl-Simulation montre par où la chaleur s'échappe d'un détail 2D dessiné avec des matériaux, où la vapeur risque de condenser et comment l'humidité s'accumule mois par mois, selon les méthodes des normes ISO 10211, 6946 et 13788. Repérez les points faibles d'un détail pendant qu'il est encore sur papier.
 ![](Contents/Modules/Dynalisp/Docs/Analysis/images/Dyl-Simulation-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Analysis/Dyl-Simulation.htm)
 
-### Posez vos questions à Claude sur le dessin
-L'assistant (Dyl-Assistant) répond aux questions sur le dessin et le modifie une fois que vous avez approuvé. Text Fix corrige les textes d'un dessin avec Claude Code. Désactivé tant que vous ne l'activez pas.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/AssistantExtension.htm)
+### Nouveau : Posez vos questions à Claude sur le dessin
+Posez une question sur le dessin en mots simples, ou demandez une modification : l'Assistant la fait une fois que vous l'approuvez. Text Fix corrige d'un coup les textes d'un dessin. Désactivé tant que vous ne l'activez pas.
 
-### Des matériaux sur vos objets
-Donnez un matériau aux objets que vous dessinez, copiez-le d'un objet à un autre et voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment viennent avec leur résistance au feu et leur indice de transmission du son.
+### Nouveau : Savoir de quoi chaque objet est fait
+Donnez un matériau à ce que vous dessinez, copiez-le d'un objet à un autre et voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment viennent avec leur résistance au feu et leur indice de transmission du son, prêts à vérifier selon le code.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-MaterialAssign-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Draw/Dyl-MaterialAssign.htm)
 
-### Des fenêtres à la taille de votre écran
-Chaque fenêtre de DynALisp tient dans l'écran, se redimensionne et s'ouvre de nouveau là où vous l'avez laissée. La fenêtre Hatch Presets est nouvelle, ses aperçus Drafting toujours à 1:1.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Draw/Dyl-HatchPresets.htm)
+### Modification : Des fenêtres à la taille de votre écran
+Chaque fenêtre tient dans votre écran, se redimensionne et se rouvre là où vous l'avez laissée. Les aperçus de hachures montrent les motifs Drafting à 1:1.
 
-### Des dessins plus rapides
-Un dessin s'ouvre avec DynALisp en 0,4 s environ.
+### Modification : Des dessins qui s'ouvrent plus vite
+DynALisp n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
 
-### Correctifs
-- SAVE et SAVEAS pouvaient répondre Commande inconnue.
-- Make Layers et Batch Insert fonctionnent de nouveau.
+### Correction : SAVE et SAVEAS ne répondent plus Commande inconnue
+
+### Correction : Make Layers et Batch Insert fonctionnent de nouveau
 
 ## 1.1 - 2026-11-20
 
-### La documentation sur le Web, en anglais et en français
-Chaque bouton Open Docs ouvre le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment : un guide de l'utilisateur pour chaque outil, et une documentation pour qui modifie DynALisp.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/index.htm)
+### Nouveau : La documentation sur le Web, en anglais et en français
+Chaque bouton Open Docs ouvre la page de son outil sur le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment. Lisez-la sur n'importe quel ordinateur, même sans DynALisp.
 
-### Fonctionne dans toutes les langues d'AutoCAD
-DynALisp fonctionne dans un AutoCAD français (ou de toute autre langue). Le ruban est dans la langue de votre AutoCAD.
+### Nouveau : Le ruban parle votre langue
+Le ruban de DynALisp est dans la langue de votre AutoCAD, ses groupes comme ses boutons. Rien à régler : il suit l'AutoCAD que vous ouvrez.
 
-### Les révisions d'un projet
-Les révisions d'un projet du Project Navigator et de ses feuilles, partagées par toute l'équipe.
+### Nouveau : Des révisions partagées par toute l'équipe
+Gardez les révisions d'un projet du Project Navigator et de ses feuilles au même endroit, rangées avec le projet : tous ceux qui y travaillent voient la même liste.
 ![](Contents/Modules/Dynalisp/Docs/Output/images/Dyl-Revisions-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Output/Dyl-Revisions.htm)
 
-### Hatch Presets et Preset Groups
-Les préréglages de hachures (autrefois Materials), des groupes partagés par tous les outils de préréglages, et les couches d'un assemblage. Pick hatch... reconstruit un motif manquant à partir d'une hachure du dessin.
+### Nouveau : Préréglages de hachures et groupes
+Enregistrez vos hachures comme préréglages, rangez tous les outils de préréglages dans les mêmes groupes, et reconstruisez un motif manquant à partir d'une hachure du dessin avec Pick hatch.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-HatchPresets-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Draw/Dyl-HatchPresets.htm)
 
-### Des listes déroulantes dans le ruban et une ligne de commande propre
-Auto-phase, Phase et les niveaux de Layer Transfer se choisissent dans le ruban. Clean startup (Dyl-Settings > Overrides) ne garde que les lignes utiles sur la ligne de commande une fois AutoCAD démarré.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Plugins/Ribbon.htm)
+### Nouveau : Moins de clics, une ligne de commande plus propre
+Choisissez Auto-phase, Phase et les niveaux de Layer Transfer directement dans le ruban. Avec Clean startup (Dyl-Settings > Overrides), la ligne de commande ne garde que les lignes utiles une fois AutoCAD démarré.
 
-### Un rapport à envoyer quand quelque chose ne va pas
-Dyl-Diagnostics écrit un rapport de votre installation, de vos réglages et du dessin, à envoyer dans un signalement.
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Troubleshooting/Dyl-Diagnostics.htm)
+### Nouveau : Un rapport à envoyer quand quelque chose ne va pas
+Dyl-Diagnostics écrit en un clic un rapport de votre installation, de vos réglages et du dessin. Lisez-le, puis joignez-le à un signalement : rien n'est envoyé sans vous.
 
-### Correctifs
-- AutoCAD Architecture se figeait au premier dessin avec auto-phase activé.
-- La galerie Quick Draw liste tous les groupes, même les vides.
-- De nouveaux mots dans le dictionnaire français.
+### Modification : Plus de mots connus du dictionnaire français
+Le dictionnaire orthographique français connaît plus de mots.
+
+### Correction : Fonctionne dans AutoCAD en français et dans d'autres langues
+
+### Correction : AutoCAD Architecture ne gèle plus avec auto-phase activé
+Il pouvait geler au premier dessin ouvert.
+
+### Correction : La galerie Quick Draw montre tous les groupes
+Même les vides.
 
 ## 1.0 - 2026-11-09
 
-### La première version
-Une quarantaine d'outils DynALisp et plus de 100 outils de Lee Mac, chacun avec sa page de documentation, installés avec DynALisp-Setup-1.0.exe.
-- Dyl-Suite : activez ou désactivez chaque commande, modifiez ses alias, ouvrez sa documentation.
-- Dyl-Settings : réacteurs, réglages des dessins, commandes, préférences de fichiers, variables système, affichage.
-- Dyl-UserFiles : vos modifications gardées par chaque mise à jour ; Export et Import settings pour les déplacer.
-- Dyl-Info : vérifie les nouvelles versions, montre ce qui a changé, installe la mise à jour à la fermeture d'AutoCAD.
-![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-Settings-window.png)
-[Ouvrir la documentation](Contents/Modules/Dynalisp/Docs/Core/Dyl-Info.htm)
+### Nouveau : La première version
+Une quarantaine d'outils DynALisp et plus de 100 outils de Lee Mac, chacun avec sa page de documentation, dans un seul programme d'installation.
+- Dyl-Suite : activez ou désactivez chaque commande, choisissez ses alias, ouvrez sa documentation.
+- Dyl-Settings : tous les réglages au même endroit, des dessins à l'affichage.
+- Dyl-UserFiles : vos modifications survivent à chaque mise à jour, et passent à un autre ordinateur avec Export et Import settings.
+- Dyl-Info : vous dit quand une nouvelle version est sortie et l'installe à la fermeture d'AutoCAD.

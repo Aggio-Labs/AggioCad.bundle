@@ -9,7 +9,8 @@
 # website is a copy of them, made again on every push to main, never edited in AggioCad.docs.
 # Needs the markdown package (pip install markdown).
 #
-# Two sets, a switch between them in the header of every page (User Guide | Developers):
+# Two sets, a switch between them in the header of every page (User Guide | Developers), and a
+# third tab, What's New: the page of every version released (Dynalisp\Docs\Core\Dyl-WhatsNew.htm):
 #
 #   <folder>\index.html             the User Guide home: the modules (index.fr.html in French,
 #                                   index.<code>.html for each language of BuildDocs.LANGS),
@@ -80,6 +81,9 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 LOGO = os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'dynalisp-logo.svg')
 # The page of the licence, in the Dynalisp module, linked from the column and the footer:
 LICENCE = 'Dynalisp/Licence.htm'
+# The page of What's New, every version released (BuildDocs.py writes it from CHANGELOG.md),
+# the third tab of the header:
+NEWS = 'Dynalisp/Core/Dyl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
 MARKDOWN = [('README.md', 'dev/index.html', 'DynALisp for Developers'),
@@ -104,7 +108,7 @@ OUTSIDE = {'CHANGELOG.MD': RELEASES,
            'LICENCES/LEE-MAC-LICENCE.MD': 'dev/licences/LEE-MAC-LICENCE.html'}
 
 # The texts of the site in each language of BuildDocs.LANGS (English for another one):
-TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'home': 'Home', 'menu': 'Tools', 'pages': 'Pages',
+TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New", 'home': 'Home', 'menu': 'Tools', 'pages': 'Pages',
                 'basics': 'Basics', 'licence': 'Licence', 'conventions': 'Conventions',
                 'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
                           '<a href="{licence}">Licence</a>',
@@ -126,7 +130,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'home': 'Home', 'men
                            'Units, grid, file preferences and system variables, checked as each drawing opens.'),
                           ('Analysis/Dyl-Simulation.htm', 'Check a detail',
                            'Heat, vapour and condensation in a 2D detail, by the methods of the ISO standards.')]},
-         'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs', 'home': 'Accueil', 'menu': 'Outils',
+         'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs', 'news': 'Nouveaut&eacute;s', 'home': 'Accueil', 'menu': 'Outils',
                 'pages': 'Pages', 'basics': 'Bases', 'licence': 'Licence', 'conventions': 'Conventions',
                 'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
                           '<a href="{licence}">Licence</a>',
@@ -205,17 +209,32 @@ def fix_links(text_, src, dst, missing):
     return LINK.sub(sub, text_)
 
 
+def news_of(code):
+    """The What's New page in the language code (in English when it has no copy yet)."""
+    page_ = BuildDocs.in_lang(NEWS, code)
+    have = norm(os.path.join(MODULES, 'Dynalisp', 'Docs', *page_.split('/')[1:])) in SITE['have']
+    return page_ if have or not SITE['have'] else NEWS
+
+
 def set_nav(dst, code, kind, twin, indent):
-    """The switch User Guide | Developers of the page dst (on the website): the page of the
-    other set for the same tool (twin, a place on the website or None), else its home."""
-    other = twin or ('dev/index.html' if kind == 'guide' else home_file(code))
+    """The tabs User Guide | Developers | What's New of the page dst (on the website): the page
+    of the other set for the same tool (twin, a place on the website or None), else its home;
+    What's New, the page of every version, in the language of the page."""
+    news = news_of(code)
+    on = 'news' if dst in (NEWS, news) else kind
     items = []
-    for k in ('guide', 'dev'):
+    for k in ('guide', 'dev', 'news'):
         label = text(code, k)
-        if k == kind:
+        if k == on:
             items.append('<span class="on">%s</span>' % label)
         else:
-            items.append('<a href="%s">%s</a>' % (relative(other, dst), label))
+            if k == 'news':
+                target = news
+            elif on == 'news':
+                target = home_file(code) if k == 'guide' else twin or 'dev/index.html'
+            else:
+                target = twin or ('dev/index.html' if kind == 'guide' else home_file(code))
+            items.append('<a href="%s">%s</a>' % (relative(target, dst), label))
     return indent + '<nav class="set" aria-label="Docs">' + ''.join(items) + '</nav>'
 
 
