@@ -7,36 +7,51 @@ only: what they can do now and where to find it, never how the code changed (the
 history of the code is in git). CHANGELOG.fr.md is the same in French.
 
 Each version is a `## <version> - <date>` heading (the AppVersion of
-PackageContents.xml); `## Next
+PackageContents.xml); `## Next` holds what is merged and not released yet (a git clone
+shows it). Each change is a `### <kind>: <title>` heading, its kind `New` (a new tool,
+window or setting), `Change` (something that already existed works or looks
+otherwise) or `Fix` (a bug fixed, or a way to track one down), the changes of a version
+in that order: What's New shows them under New features, Changes and Bug fixes. Then a
+few lines of text (a line starting with `- ` is a bullet), the more for the more it
+brings: a new feature says what it lets you do, why it helps and where to turn it on
+(two to four sentences); a change says what is different (one or two sentences); a fix
+names what was wrong in its title, and adds one sentence at most. At most one picture
+`![](<path>)` on its own line, no link. A picture only when it shows what the text
+cannot say as well (a new window, a new look), never a window whose change it does not
+show; What's New shows it at its true size, smaller when it does not fit. Its path is
+from the root of this repository
+(`Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png`): DynALisp
+shows the picture from the website when this computer does not have it. Plain ASCII.
+
+## Next
 
 ### New: Read areas and lengths in the unit you need
-No more converting by hand: select an object and the Properties palette also gives its area and its length in the unit of your choice, square meters, hectares, square feet, acres, meters or feet, whatever the units of the drawing. Click a value to copy it. Turn it on in Dyl-Settings > Overrides > Converted units.
+No more converting by hand: select an object and the Properties palette also gives its area and its length in the unit of your choice, square meters, hectares, square feet, acres, meters or feet, whatever the units of the drawing. Click a value to copy it into a report or an email. Turn it on in Dyl-Settings > Overrides > Converted units.
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
 
 ### New: Five more looks for AutoCAD
-Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
+Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the DynALisp windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
 
 ### Change: What's New, easier to scan
-You are reading it: each version now lists what is new, then what changed, then what was fixed, with the pictures at their true size.
+You are reading it: one version at a time, with the list of its changes at the top, sorted into what is new, what changed and what was fixed. All releases shows every version.
 
 ### Change: DynALisp becomes AggioCad
-Same tools, new name: DynALisp is now AggioCad, by Aggio Labs, and its tools become its DynALisp module. Your commands, aliases and settings work as before; only the ribbon tab, the windows and the setup say AggioCad.
+Same tools, new name: DynALisp is now AggioCad, by Aggio Labs. Your commands, aliases and settings work as before.
 
 ### Change: The Assistant gets its own installer
-Install the Aggio Labs Assistant for AutoCAD only if you want Claude in your drawings: it now comes with its own setup, ribbon and commands. Installed, it still knows your materials, assemblies and presets, and picks up your last conversation and your Allow Lisp choice.
+Install the Aggio Labs Assistant for AutoCAD only if you want Claude in your drawings. It still knows your materials and presets, and picks up your last conversation.
 
 ### Change: Allow Lisp, right in the Assistant palette
-Allow Lisp is now where you use it, in the ... menu of the Assistant palette (also opened with AGLBASSISTANT). It stays on if you had turned it on.
+Allow Lisp is now in the ... menu of the Assistant palette, and stays on if you had turned it on.
 
 ### Change: Docs you read in a minute
-Each page of the docs now says what you do and what you see, in a few lines, with the windows at their true size.
+Each page of the docs says what you do and what you see, in a few lines, with the windows at their true size.
 
 ### Change: A docs website easier to find your way in
-The docs follow your screen, light or dark. A column on the left lists every tool by group with its windows, and each page shows at a glance its commands, its aliases and the tools it works with.
+The docs follow your screen, light or dark, list every tool by group on the left, and show the commands and aliases of each tool at a glance.
 
 ### Fix: The ribbon no longer freezes in a second drawing
-After editing a text or a dimension in a second drawing, the ribbon, the palettes and the file tabs could stop answering for minutes. They now stay responsive.
-A bug that comes and goes? Type DIAG-RECORD, click Bug now when it happens, then Stop, and send the report.
+After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 
 ## 2.1 - 2026-11-27
 
@@ -45,25 +60,25 @@ Open AutoCAD on what matters to you: your templates, your pinned drawings, sheet
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-StartPage-window.png)
 
 ### New: A dark AutoCAD from top to bottom
-The ribbon, the palettes, Properties, the status bar, the file tabs, the title bar and the Start tab all take the same dark colors as the DynALisp windows, and the drawing area can follow. Pick it in Dyl-Settings > Display > Interface. An experiment that Autodesk does not support.
+The ribbon, the palettes, Properties, the status bar, the file tabs, the title bar and the Start tab all take the same dark colors as the DynALisp windows, and the drawing area can follow: easier on the eyes over a long day of drawing. Pick it in Dyl-Settings > Display > Interface. An experiment that Autodesk does not support.
 
 ### New: Know at a glance which project a drawing belongs to
-A thin bar of color on each file tab, the same for every drawing of a project or a sheet set, so the drawings of each project stand out among the open ones. Turn it on in Dyl-Settings > Display > File tabs.
+A thin bar of color on each file tab, the same for every drawing of a project or a sheet set, so the drawings of each project stand out among the open ones. Handy when several projects are open at once. Turn it on in Dyl-Settings > Display > File tabs.
 
 ### New: Your sheet sets are back when AutoCAD starts
-AutoCAD forgets the sheet sets of the Sheet Set Manager when it closes. With Reopen sheet sets on (Dyl-Settings > Overrides), they open again at each start, until you close them yourself.
-
-### New: Catch a bug that comes and goes
-For a zoom that jumps or a pan that sticks now and then: type DIAG-RECORD, keep working, click Bug now each time it happens, then Stop. The recording opens, ready to attach to a report.
+AutoCAD forgets the sheet sets of the Sheet Set Manager when it closes. With Reopen sheet sets on, they open again at each start, until you close them yourself: no more opening each one by hand every morning. Turn it on in Dyl-Settings > Overrides.
 
 ### Change: Assemblies of the code, without the long list
-In the Assembly Presets window, each assembly of the code appears once (B6), and you pick its variant (B6a to B6e: other boards, insulation or spacing) in the Variant list of the Layers box.
+In Assembly Presets, each assembly of the code appears once (B6), and you pick its variant (B6a to B6e) in the Variant list of the Layers box.
 
 ### Change: A Manager that keeps up with you
 Each tab of the Manager opens in about half a second, Assembly Presets included, without flickering.
 
 ### Change: What's New for you
 This window now tells what each version brings you, with pictures.
+
+### Fix: A zoom or pan that freezes now and then can be caught
+Type DIAG-RECORD, click Bug now when it happens, then Stop, and send the recording with your report.
 
 ## 2.0 - 2026-11-25
 
@@ -77,14 +92,14 @@ Quick Draw, Assembly Presets, Quick Shape, Materials and Hatch Presets become th
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-Manager-window.png)
 
 ### New: See how your detail behaves with heat and moisture
-Dyl-Simulation shows where heat escapes from a 2D detail drawn with materials, where vapour may condense, and how moisture builds up month by month, by the methods of ISO 10211, 6946 and 13788.
+Dyl-Simulation shows where heat escapes from a 2D detail drawn with materials, where vapour may condense, and how moisture builds up month by month, by the methods of ISO 10211, 6946 and 13788. Find the weak spots of a detail while it is still on paper.
 ![](Contents/Modules/Dynalisp/Docs/Analysis/images/Dyl-Simulation-window.png)
 
 ### New: Ask Claude about your drawing
-Ask a question about the drawing in plain words, or ask for a change: the Assistant does it once you approve. Text Fix corrects the texts of a drawing. Off until you turn it on.
+Ask a question about the drawing in plain words, or ask for a change: the Assistant makes it once you approve. Text Fix corrects the texts of a drawing in one go. Off until you turn it on.
 
 ### New: Know what each object is made of
-Give a material to what you draw, copy it from one object to another, and show what each object is made of. The assemblies of the building code come with their fire and sound ratings.
+Give a material to what you draw, copy it from one object to another, and show what each object is made of. The assemblies of the building code come with their fire and sound ratings, ready to check against the code.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-MaterialAssign-window.png)
 
 ### Change: Windows that fit your screen
@@ -100,13 +115,13 @@ DynALisp now adds only about 0.4 s when a drawing opens.
 ## 1.1 - 2026-11-20
 
 ### New: The docs on the web, in English and French
-Every Open Docs button opens the page of its tool on the docs website, in the language you chose in Dyl-Settings > Environment.
+Every Open Docs button opens the page of its tool on the docs website, in the language you chose in Dyl-Settings > Environment. Read them on any computer, even one without DynALisp.
 
 ### New: The ribbon speaks your language
-The DynALisp ribbon is in the language of your AutoCAD.
+The DynALisp ribbon is in the language of your AutoCAD, its panels and buttons alike. Nothing to set: it follows the AutoCAD you open.
 
 ### New: Revisions shared by the whole team
-Keep the revisions of a Project Navigator project and of its sheets in one place, the same for everyone working on it.
+Keep the revisions of a Project Navigator project and of its sheets in one place, stored with the project, so everyone working on it sees the same list.
 ![](Contents/Modules/Dynalisp/Docs/Output/images/Dyl-Revisions-window.png)
 
 ### New: Hatch presets and groups
@@ -117,12 +132,12 @@ Save your hatches as presets, sort every preset tool into the same groups, and r
 Pick Auto-phase, Phase and the levels of Layer Transfer right on the ribbon. With Clean startup (Dyl-Settings > Overrides), the command line keeps only the useful lines once AutoCAD has started.
 
 ### New: A report to send when something goes wrong
-Dyl-Diagnostics writes in one click a report of your setup, your settings and the drawing, ready to send.
+Dyl-Diagnostics writes in one click a report of your setup, your settings and the drawing. Read it, then attach it to a report: nothing is sent without you.
 
 ### Change: More words known by the French dictionary
+The French spell dictionary knows more words.
 
 ### Fix: Works in AutoCAD in French and other languages
-The tools now work in an AutoCAD in any language.
 
 ### Fix: AutoCAD Architecture no longer freezes with auto-phase on
 It could freeze on the first drawing opened.

@@ -11,33 +11,32 @@ français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
 ## Next
 
 ### Nouveau : L'aire et la longueur dans l'unité qu'il vous faut
-Fini les conversions à la main : sélectionnez un objet et la palette Propriétés donne aussi son aire et sa longueur dans l'unité de votre choix, mètres carrés, hectares, pieds carrés, acres, mètres ou pieds, quelles que soient les unités du dessin. Cliquez sur une valeur pour la copier. À activer dans Dyl-Settings > Overrides > Converted units.
+Fini les conversions à la main : sélectionnez un objet et la palette Propriétés donne aussi son aire et sa longueur dans l'unité de votre choix, mètres carrés, hectares, pieds carrés, acres, mètres ou pieds, quelles que soient les unités du dessin. Cliquez sur une valeur pour la copier dans un rapport ou un courriel. À activer dans Dyl-Settings > Overrides > Converted units.
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
 
 ### Nouveau : Cinq nouvelles apparences pour AutoCAD
-Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
+Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. Chaque apparence colore à la fois le ruban, les palettes, les onglets de fichiers et les fenêtres de DynALisp. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
 
 ### Modification : Des nouveautés plus faciles à parcourir
-Vous les lisez : chaque version liste maintenant ce qui est nouveau, puis ce qui a changé, puis ce qui a été corrigé, avec les images à leur taille réelle.
+Vous les lisez : une version à la fois, avec la liste de ses changements en haut, classés en nouveautés, modifications et corrections. All releases montre toutes les versions.
 
 ### Modification : DynALisp devient AggioCad
-Mêmes outils, nouveau nom : DynALisp devient AggioCad, par Aggio Labs, et ses outils forment son module DynALisp. Vos commandes, alias et réglages fonctionnent comme avant ; seuls l'onglet du ruban, les fenêtres et le setup disent AggioCad.
+Mêmes outils, nouveau nom : DynALisp devient AggioCad, par Aggio Labs. Vos commandes, alias et réglages fonctionnent comme avant.
 
 ### Modification : L'Assistant a son propre programme d'installation
-Installez l'Assistant Aggio Labs pour AutoCAD seulement si vous voulez Claude dans vos dessins : il vient maintenant avec son propre setup, son ruban et ses commandes. Une fois installé, il connaît toujours vos matériaux, assemblages et préréglages, et reprend votre dernière conversation et votre choix pour Allow Lisp.
+Installez l'Assistant Aggio Labs pour AutoCAD seulement si vous voulez Claude dans vos dessins. Il connaît toujours vos matériaux et préréglages, et reprend votre dernière conversation.
 
 ### Modification : Allow Lisp, directement dans la palette de l'Assistant
-Allow Lisp est maintenant là où vous l'utilisez, dans le menu ... de la palette de l'Assistant (qui s'ouvre aussi avec AGLBASSISTANT). Il reste activé si vous l'aviez activé.
+Allow Lisp est maintenant dans le menu ... de la palette de l'Assistant, et reste activé si vous l'aviez activé.
 
 ### Modification : Une documentation qui se lit en une minute
 Chaque page de la documentation dit ce que vous faites et ce que vous voyez, en quelques lignes, avec les fenêtres à leur taille réelle.
 
 ### Modification : Un site de documentation où l'on se retrouve mieux
-La documentation suit votre écran, clair ou foncé. Une colonne à gauche liste chaque outil par groupe avec ses fenêtres, et chaque page montre d'un coup d'œil ses commandes, ses alias et les outils avec lesquels il fonctionne.
+La documentation suit votre écran, clair ou foncé, liste chaque outil par groupe à gauche et montre d'un coup d'œil les commandes et alias de chaque outil.
 
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
-Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban, les palettes et les onglets de fichiers pouvaient cesser de répondre pendant des minutes. Ils restent maintenant réactifs.
-Un problème qui va et vient ? Tapez DIAG-RECORD, cliquez Bug now quand il arrive, puis Stop, et envoyez le rapport.
+Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 
 ## 2.1 - 2026-11-27
 
@@ -46,25 +45,25 @@ Ouvrez AutoCAD sur ce qui compte pour vous : vos gabarits, vos dessins, jeux de 
 ![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-StartPage-window.png)
 
 ### Nouveau : Un AutoCAD sombre de haut en bas
-Le ruban, les palettes, Propriétés, la barre d'état, les onglets de fichiers, la barre de titre et l'onglet Début prennent les mêmes couleurs sombres que les fenêtres de DynALisp, et la zone de dessin peut suivre. À choisir dans Dyl-Settings > Display > Interface. Une expérience qu'Autodesk ne prend pas en charge.
+Le ruban, les palettes, Propriétés, la barre d'état, les onglets de fichiers, la barre de titre et l'onglet Début prennent les mêmes couleurs sombres que les fenêtres de DynALisp, et la zone de dessin peut suivre : plus reposant pour les yeux au long d'une journée de dessin. À choisir dans Dyl-Settings > Display > Interface. Une expérience qu'Autodesk ne prend pas en charge.
 
 ### Nouveau : Le projet de chaque dessin d'un coup d'œil
-Une fine barre de couleur sur chaque onglet de fichier, la même pour tous les dessins d'un projet ou d'un jeu de feuilles : les dessins de chaque projet se repèrent parmi ceux qui sont ouverts. À activer dans Dyl-Settings > Display > File tabs.
+Une fine barre de couleur sur chaque onglet de fichier, la même pour tous les dessins d'un projet ou d'un jeu de feuilles : les dessins de chaque projet se repèrent parmi ceux qui sont ouverts. Pratique quand plusieurs projets sont ouverts à la fois. À activer dans Dyl-Settings > Display > File tabs.
 
 ### Nouveau : Vos jeux de feuilles reviennent au démarrage
-AutoCAD oublie les jeux de feuilles du Gestionnaire du jeu de feuilles quand il se ferme. Avec Reopen sheet sets activé (Dyl-Settings > Overrides), ils se rouvrent à chaque démarrage, jusqu'à ce que vous les fermiez vous-même.
-
-### Nouveau : Attraper un bogue qui va et vient
-Pour un zoom qui saute ou un panoramique qui bloque de temps en temps : tapez DIAG-RECORD, continuez à travailler, cliquez Bogue maintenant chaque fois qu'il arrive, puis Arrêter. L'enregistrement s'ouvre, prêt à joindre à un rapport.
+AutoCAD oublie les jeux de feuilles du Gestionnaire du jeu de feuilles quand il se ferme. Avec Reopen sheet sets activé, ils se rouvrent à chaque démarrage, jusqu'à ce que vous les fermiez vous-même : fini de les rouvrir un à un chaque matin. À activer dans Dyl-Settings > Overrides.
 
 ### Modification : Les assemblages du code, sans la longue liste
-Dans la fenêtre Assembly Presets, chaque assemblage du code apparaît une seule fois (B6), et vous choisissez sa variante (B6a à B6e : autres panneaux, isolant ou espacement) dans la liste Variant de la boîte Layers.
+Dans Assembly Presets, chaque assemblage du code apparaît une seule fois (B6), et vous choisissez sa variante (B6a à B6e) dans la liste Variant de la boîte Layers.
 
 ### Modification : Un Manager qui suit votre rythme
 Chaque onglet du Manager s'ouvre en une demi-seconde environ, Assembly Presets compris, sans clignoter.
 
 ### Modification : Des nouveautés pour vous
 Cette fenêtre raconte maintenant ce que chaque version vous apporte, avec des images.
+
+### Correction : Un zoom ou un panoramique qui gèle de temps en temps peut être attrapé
+Tapez DIAG-RECORD, cliquez Bug now quand il arrive, puis Stop, et envoyez l'enregistrement avec votre rapport.
 
 ## 2.0 - 2026-11-25
 
@@ -78,14 +77,14 @@ Quick Draw, Assembly Presets, Quick Shape, Materials et Hatch Presets deviennent
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-Manager-window.png)
 
 ### Nouveau : Voir comment votre détail se comporte face à la chaleur et à l'humidité
-Dyl-Simulation montre par où la chaleur s'échappe d'un détail 2D dessiné avec des matériaux, où la vapeur risque de condenser et comment l'humidité s'accumule mois par mois, selon les méthodes des normes ISO 10211, 6946 et 13788.
+Dyl-Simulation montre par où la chaleur s'échappe d'un détail 2D dessiné avec des matériaux, où la vapeur risque de condenser et comment l'humidité s'accumule mois par mois, selon les méthodes des normes ISO 10211, 6946 et 13788. Repérez les points faibles d'un détail pendant qu'il est encore sur papier.
 ![](Contents/Modules/Dynalisp/Docs/Analysis/images/Dyl-Simulation-window.png)
 
 ### Nouveau : Posez vos questions à Claude sur le dessin
-Posez une question sur le dessin en mots simples, ou demandez une modification : l'Assistant la fait une fois que vous l'approuvez. Text Fix corrige les textes d'un dessin. Désactivé tant que vous ne l'activez pas.
+Posez une question sur le dessin en mots simples, ou demandez une modification : l'Assistant la fait une fois que vous l'approuvez. Text Fix corrige d'un coup les textes d'un dessin. Désactivé tant que vous ne l'activez pas.
 
 ### Nouveau : Savoir de quoi chaque objet est fait
-Donnez un matériau à ce que vous dessinez, copiez-le d'un objet à un autre et voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment viennent avec leur résistance au feu et leur indice de transmission du son.
+Donnez un matériau à ce que vous dessinez, copiez-le d'un objet à un autre et voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment viennent avec leur résistance au feu et leur indice de transmission du son, prêts à vérifier selon le code.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-MaterialAssign-window.png)
 
 ### Modification : Des fenêtres à la taille de votre écran
@@ -101,13 +100,13 @@ DynALisp n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
 ## 1.1 - 2026-11-20
 
 ### Nouveau : La documentation sur le Web, en anglais et en français
-Chaque bouton Open Docs ouvre la page de son outil sur le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment.
+Chaque bouton Open Docs ouvre la page de son outil sur le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment. Lisez-la sur n'importe quel ordinateur, même sans DynALisp.
 
 ### Nouveau : Le ruban parle votre langue
-Le ruban de DynALisp est dans la langue de votre AutoCAD.
+Le ruban de DynALisp est dans la langue de votre AutoCAD, ses groupes comme ses boutons. Rien à régler : il suit l'AutoCAD que vous ouvrez.
 
 ### Nouveau : Des révisions partagées par toute l'équipe
-Gardez les révisions d'un projet du Project Navigator et de ses feuilles au même endroit, les mêmes pour tous ceux qui y travaillent.
+Gardez les révisions d'un projet du Project Navigator et de ses feuilles au même endroit, rangées avec le projet : tous ceux qui y travaillent voient la même liste.
 ![](Contents/Modules/Dynalisp/Docs/Output/images/Dyl-Revisions-window.png)
 
 ### Nouveau : Préréglages de hachures et groupes
@@ -118,12 +117,12 @@ Enregistrez vos hachures comme préréglages, rangez tous les outils de prérég
 Choisissez Auto-phase, Phase et les niveaux de Layer Transfer directement dans le ruban. Avec Clean startup (Dyl-Settings > Overrides), la ligne de commande ne garde que les lignes utiles une fois AutoCAD démarré.
 
 ### Nouveau : Un rapport à envoyer quand quelque chose ne va pas
-Dyl-Diagnostics écrit en un clic un rapport de votre installation, de vos réglages et du dessin, prêt à envoyer.
+Dyl-Diagnostics écrit en un clic un rapport de votre installation, de vos réglages et du dessin. Lisez-le, puis joignez-le à un signalement : rien n'est envoyé sans vous.
 
 ### Modification : Plus de mots connus du dictionnaire français
+Le dictionnaire orthographique français connaît plus de mots.
 
 ### Correction : Fonctionne dans AutoCAD en français et dans d'autres langues
-Les outils fonctionnent maintenant dans un AutoCAD de n'importe quelle langue.
 
 ### Correction : AutoCAD Architecture ne gèle plus avec auto-phase activé
 Il pouvait geler au premier dessin ouvert.
