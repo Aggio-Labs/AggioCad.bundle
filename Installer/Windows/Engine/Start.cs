@@ -36,7 +36,7 @@
 // drawing, Active seconds, Editing seconds, Active editing seconds, edits (a row of 3 fields:
 // Working only). The measure shown is picked in the pills over it (Measure: Active, Working,
 // Active editing, Editing or Edits;
-// MeasurePicked raised when the user picks one, to keep it), the edits of this session
+// MeasurePicked raised when the user picks one, to keep it), the edits saved this session
 // (SessionEdits) beside the total of Edits. The last 12 months, or a year picked over it; a day clicked lists the drawings
 // worked on that day under it (a month clicked over the grid: that month), the most recent
 // month with time until then, by name (the path in its tip); a drawing of that list clicked
@@ -633,7 +633,7 @@ namespace DynALisp.Windows
             m == "Active" ? "The mouse or the keyboard used in the last 15 seconds, each day. Counted even without a change or a save: see Active editing."
             : m == "Active editing" ? "Active time from a change to its save, kept when the drawing is saved, each day."
             : m == "Editing" ? "Working time from a change to its save, reading included, kept when the drawing is saved, each day."
-            : m == "Edits" ? "The commands that changed a drawing, kept when it is saved, each day."
+            : m == "Edits" ? "The commands that changed a drawing, counted only when it is saved, each day."
             : "Includes reading: the probable time spent on the drawing, each day. Counted even without a change or a save: see Editing.";
 
         public event Action<string, bool> Opened;
@@ -829,7 +829,7 @@ namespace DynALisp.Windows
                 ? (total > 0 ? Count(total) + " " : "No edits ")
                 : (total > 0 ? StartUi.Dur(total) + " of " + Of(_measure) + " " : "No " + Of(_measure) + " ");
             _total.Text = what + when + (_scope != null ? " in " + _scopeName : "")
-                + (IsEdits && _scope == null ? " (" + Count(_sessionEdits) + " this session)" : "");
+                + (IsEdits && _scope == null ? " (" + Count(_sessionEdits) + " saved this session)" : "");
             _legend.Text = Note(_measure);
             _all.Visibility = _scope != null ? Visibility.Visible : Visibility.Collapsed;
             DrawGrid(from, to, days);

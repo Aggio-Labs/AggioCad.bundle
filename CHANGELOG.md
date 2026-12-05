@@ -33,7 +33,7 @@ No more converting by hand: select an object and the Properties palette also giv
 Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the DynALisp windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
 
 ### New: See your time five ways on the Start page
-Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; or Edits, how many commands changed your drawings, with the count of this session. Compare how long a project really took with how much of it was drawing.
+Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; or Edits, how many commands changed your drawings, counted when you save, in all and this session. Compare how long a project really took with how much of it was drawing.
 
 ### Change: What's New, easier to scan
 You are reading it: one version at a time, with the list of its changes at the top, sorted into what is new, what changed and what was fixed. All releases shows every version.

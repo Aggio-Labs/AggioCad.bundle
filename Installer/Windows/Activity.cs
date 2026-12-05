@@ -28,8 +28,8 @@
 //     (Database.SaveComplete, to a .dwg, .dwt or .dxf: never the autosave), under the name it
 //     is saved as (a drawing never saved too); closed without saving, it is dropped;
 //   - Edits: the commands (and Lisp commands) that changed an object of the drawing (a view
-//     only, an undo, a redo or a save are not counted), kept at the save like Editing; the
-//     edits of this session (since AutoCAD started) are counted too, saved or not.
+//     only, an undo, a redo or a save are not counted), kept only at the save like Editing;
+//     the edits saved this session (since AutoCAD started) are counted too.
 // A timer of 5 s adds the time since its last tick (at most a minute: AutoCAD busy or asleep
 // is not counted twice); the time is written every 2 minutes, when a drawing is saved or
 // closes and when AutoCAD quits. The objects changed are watched only while a command runs.
@@ -221,7 +221,6 @@ namespace DynALisp.Windows
                 if (_skip.Remove(doc)) return;
                 Watch(doc, false);
                 if (!c.Changed) return;
-                _sessionEdits++;
                 Add(_unsaved, doc.Database, Today(), new Counts { Edits = 1 });
             }
             catch { }
@@ -278,7 +277,7 @@ namespace DynALisp.Windows
                 _unsaved.Remove(db);
                 if (!Path.IsPathRooted(e.FileName)) return;
                 string path = Path.GetFullPath(e.FileName);
-                foreach (var kv in days) Add(_pending, (kv.Key, path), kv.Value);
+                foreach (var kv in days) { Add(_pending, (kv.Key, path), kv.Value); _sessionEdits += (int)kv.Value.Edits; }
                 Flush();
             }
             catch (System.Exception x) { _fail = "a save: " + x.Message; }
@@ -507,7 +506,7 @@ namespace DynALisp.Windows
 
         internal static Dictionary<(string Day, string Path), Counts> Pending() => new Dictionary<(string, string), Counts>(_pending);
 
-        // The edits of this session (since AutoCAD started), saved or not:
+        // The edits saved this session (since AutoCAD started):
         internal static int SessionEdits => _sessionEdits;
 
         // ---- the pins ----
@@ -549,7 +548,7 @@ namespace DynALisp.Windows
                 "setting: " + (StartPage.Env(Setting) == "1" ? "on" : "off") + (StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") != "1" ? " (not counted: the Start page is off)" : ""),
                 "timer: " + (_timer != null && _timer.IsEnabled ? "running" : "not running"),
                 "this session: working " + Dur(_session) + ", active " + Dur(_sessionActive) + ", editing " + Dur(_sessionEditing) + ", active editing " + Dur(_sessionActiveEditing) + ", "
-                    + _sessionEdits + (_sessionEdits == 1 ? " edit" : " edits") + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
+                    + _sessionEdits + (_sessionEdits == 1 ? " edit saved" : " edits saved") + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
                 "ticks: " + _ticks + ", counted " + _counted + " (active " + _activeTicks + ", editing " + _editTicks + "); not counted: setting off " + _offTicks
                     + ", Start tab in front " + _startTicks + ", no drawing " + _noDocTicks + ", no drawing saved " + _noDwgTicks + ", AutoCAD not in front " + _backTicks + ", idle " + _idleTicks,
                 "not saved yet: " + _unsaved.Count + (_unsaved.Count == 1 ? " drawing" : " drawings") + " with changes",
