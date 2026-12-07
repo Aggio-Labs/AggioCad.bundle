@@ -34,7 +34,8 @@
 // <dyl:ActivityGraph x:Name="act"/>: the active time of each day, as a grid of the weeks of
 // the year (a square a day, darker for more), the rows: date (yyyy-MM-dd), Working seconds,
 // drawing, Active seconds, Editing seconds, Active editing seconds, edits (a row of 3 fields:
-// Working only). The measure shown is picked in the pills over it (Measure: Active, Working,
+// Working only), group and colour (the sheet set or project of the drawing and its dot, as for
+// the pins: the drawings of one listed under its line, with its total). The measure shown is picked in the pills over it (Measure: Active, Working,
 // Active editing, Editing or Edits;
 // MeasurePicked raised when the user picks one, to keep it), the edits saved this session
 // (SessionEdits) beside the total of Edits. The last 12 months, or a year picked over it; a day clicked lists the drawings
@@ -639,7 +640,7 @@ namespace DynALisp.Windows
         public event Action<string, bool> Opened;
         public event Action<string> MeasurePicked;
 
-        struct Row { public DateTime Day; public double Working, Active, Editing, ActiveEditing, Edits; public string Path; }
+        struct Row { public DateTime Day; public double Working, Active, Editing, ActiveEditing, Edits; public string Path, Group, Colour; }
 
         string _measure = "Working";
         int _sessionEdits;
@@ -776,7 +777,8 @@ namespace DynALisp.Windows
             foreach (var r in rows)
             {
                 if (!DateTime.TryParseExact(StartUi.F(r, 0), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) continue;
-                var row = new Row { Day = d, Working = Num(r, 1), Path = StartUi.F(r, 2), Active = Num(r, 3), Editing = Num(r, 4), ActiveEditing = Num(r, 5), Edits = Num(r, 6) };
+                var row = new Row { Day = d, Working = Num(r, 1), Path = StartUi.F(r, 2), Active = Num(r, 3), Editing = Num(r, 4), ActiveEditing = Num(r, 5), Edits = Num(r, 6),
+                                   Group = StartUi.F(r, 7), Colour = StartUi.F(r, 8) };
                 if (row.Working > 0 || row.Active > 0 || row.Editing > 0 || row.ActiveEditing > 0 || row.Edits > 0) _rows.Add(row);
             }
             Draw();
@@ -955,35 +957,86 @@ namespace DynALisp.Windows
             }
             _details.Visibility = Visibility.Visible;
             var by = rows.Where(r => r.Day >= a && r.Day <= b && Value(r) > 0).GroupBy(r => r.Path, StringComparer.OrdinalIgnoreCase)
-                         .Select(g => (Path: g.Key, Seconds: g.Sum(r => Value(r)), Days: g.Select(r => r.Day).Distinct().Count()))
-                         .OrderByDescending(x => x.Seconds).ToList();
+                         .Select(g => (Path: g.Key, Seconds: g.Sum(r => Value(r)), Days: g.Select(r => r.Day).Distinct().Count(),
+                                       Group: g.First().Group ?? "", Colour: g.First().Colour ?? ""))
+                         .ToList();
             double total = by.Sum(x => x.Seconds);
             _summary.Text = by.Count == 0
                 ? (IsEdits ? "No edits." : "No " + Of(_measure) + ".")
                 : Say(total) + " in " + by.Count + (by.Count == 1 ? " drawing" : " drawings");
-            double most = by.Count > 0 ? by[0].Seconds : 1;
-            foreach (var x in by.Take(8))
+            // the drawings of a sheet set or a project under one line, its total (clicked: its
+            // drawings shown under it), the others on their own, the most first:
+            var items = by.GroupBy(x => x.Group, StringComparer.OrdinalIgnoreCase)
+                          .SelectMany(g => g.Key.Length == 0
+                              ? g.Select(x => (Group: "", Colour: "", Seconds: x.Seconds, Days: x.Days, Drawings: new[] { (x.Path, x.Seconds, x.Days) }.ToList()))
+                              : new[] { (Group: g.Key, Colour: g.First().Colour, Seconds: g.Sum(x => x.Seconds),
+                                         Days: rows.Where(r => r.Day >= a && r.Day <= b && Value(r) > 0 && string.Equals(r.Group, g.Key, StringComparison.OrdinalIgnoreCase)).Select(r => r.Day).Distinct().Count(),
+                                         Drawings: g.OrderByDescending(x => x.Seconds).Select(x => (x.Path, x.Seconds, x.Days)).ToList()) })
+                          .OrderByDescending(x => x.Seconds).ToList();
+            double most = items.Count > 0 ? items[0].Seconds : 1;
+            foreach (var it in items.Take(8))
             {
-                var line = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-                var bar = new Border { Width = 90, Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-                bar.SetResourceReference(Border.BackgroundProperty, "Dyl.Hover");
-                var fill = new Border { Width = Math.Max(4, 90 * x.Seconds / most), HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(3) };
-                fill.SetResourceReference(Border.BackgroundProperty, "Dyl.Accent");
-                bar.Child = fill;
-                var time = StartUi.Text(Say(x.Seconds) + (_month || _day == null ? (x.Days > 1 ? ", " + x.Days + " days" : ", 1 day") : ""), "Dyl.Muted", 12);
-                time.Width = 120;
-                time.TextAlignment = TextAlignment.Right;
-                DockPanel.SetDock(bar, Dock.Right);
-                DockPanel.SetDock(time, Dock.Right);
-                line.Children.Add(bar);
-                line.Children.Add(time);
-                var path = x.Path;
+                if (it.Group.Length == 0) { _list.Children.Add(Line(it.Drawings[0].Path, it.Seconds, it.Days, most, 0)); continue; }
+                // (open when it is all the list holds: the graph scoped to it)
+                bool single = items.Count == 1;
+                bool open = single || _open.Contains(it.Group);
+                var head = Line(null, it.Seconds, it.Days, most, 0);
+                var key = it.Group;
+                var title = new StackPanel { Orientation = Orientation.Horizontal, Cursor = Cursors.Hand, Background = Brushes.Transparent };
+                var arrow = StartUi.Text(open ? "\u25BE" : "\u25B8", "Dyl.Muted", 11);
+                arrow.Width = 12;
+                arrow.VerticalAlignment = VerticalAlignment.Center;
+                title.Children.Add(arrow);
+                if (StartUi.Group(it.Group, it.Colour) is FrameworkElement grp)
+                {
+                    grp.Margin = new Thickness(0);
+                    grp.VerticalAlignment = VerticalAlignment.Center;
+                    if (grp is DockPanel dp) foreach (var t in dp.Children.OfType<TextBlock>()) { t.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Text"); t.FontSize = 12.5; t.FontWeight = FontWeights.SemiBold; }
+                    title.Children.Add(grp);
+                }
+                title.Children.Add(Small("  " + it.Drawings.Count + (it.Drawings.Count == 1 ? " drawing" : " drawings"), new Thickness(0)));
+                if (!single)
+                {
+                    title.ToolTip = open ? "Hide its drawings" : "Show its drawings";
+                    title.MouseLeftButtonUp += (o, e) => { if (!_open.Remove(key)) _open.Add(key); Draw(); };
+                }
+                head.Children.Add(title);
+                _list.Children.Add(head);
+                if (open)
+                    foreach (var dw in it.Drawings) _list.Children.Add(Line(dw.Path, dw.Seconds, dw.Days, most, 26));
+            }
+            if (items.Count > 8) _list.Children.Add(Small("... and " + (items.Count - 8) + " more", new Thickness(0, 4, 0, 0)));
+        }
+
+        // The sheet sets and projects whose drawings are shown (by their name):
+        readonly HashSet<string> _open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // A line of the list: its time (and days), a bar against the most, and the drawing
+        // (a link that opens it), indented under its sheet set or project; no drawing: the
+        // caller adds its title.
+        DockPanel Line(string path, double value, int days, double most, double indent)
+        {
+            var line = new DockPanel { Margin = new Thickness(indent, 4, 0, 0) };
+            var bar = new Border { Width = 90, Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            bar.SetResourceReference(Border.BackgroundProperty, "Dyl.Hover");
+            var fill = new Border { Width = Math.Max(4, 90 * value / Math.Max(1, most)), HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(3) };
+            fill.SetResourceReference(Border.BackgroundProperty, "Dyl.Accent");
+            if (indent > 0) fill.Opacity = 0.6;
+            bar.Child = fill;
+            var time = StartUi.Text(Say(value) + (_month || _day == null ? (days > 1 ? ", " + days + " days" : ", 1 day") : ""), "Dyl.Muted", 12);
+            time.Width = 120;
+            time.TextAlignment = TextAlignment.Right;
+            DockPanel.SetDock(bar, Dock.Right);
+            DockPanel.SetDock(time, Dock.Right);
+            line.Children.Add(bar);
+            line.Children.Add(time);
+            if (path != null)
+            {
                 var name = StartUi.Link(StartUi.Name(path), () => Opened?.Invoke(path, false));
                 name.ToolTip = path;
                 line.Children.Add(name);
-                _list.Children.Add(line);
             }
-            if (by.Count > 8) _list.Children.Add(Small("... and " + (by.Count - 8) + " more", new Thickness(0, 4, 0, 0)));
+            return line;
         }
     }
 

@@ -756,12 +756,15 @@ namespace DynALisp.Windows
                 var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 try { if (rec != null) foreach (var r in rec) r[6] = GroupOf(r[0], mode, folders); } catch { }
                 try { if (pin != null) foreach (var r in pin) if (r[2] == "Drawing") r[7] = GroupOf(r[0], mode, folders); } catch { }
+                // (the active time too: its drawings listed under their sheet set or project)
+                try { if (act != null) for (int k = 0; k < act.Count; k++) { var r = act[k]; Array.Resize(ref r, 9); r[7] = GroupOf(r[2], mode, folders); act[k] = r; } } catch { }
                 disp.BeginInvoke(new Action(() =>
                 {
                     _reading = false;
                     if (err != null) _fail = err;
                     if (rec != null) Groups(rec, 6);
                     if (pin != null) Groups(pin, 7);
+                    if (act != null) Groups(act, 7);
                     if (_s != null && _view != null)
                     {
                         if (rec != null) _s.Rows["rec" + StartUi.RowsSuffix] = rec;
