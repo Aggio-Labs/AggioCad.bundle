@@ -50,6 +50,9 @@ La bande de couleur d'un dessin ouvert en lecture seule ou verrouillé par quelq
 ### Correction : Chaque projet garde une couleur à lui
 Deux projets ne partagent plus une couleur tant que d'autres sont libres, et la pastille d'un dessin sur la page Start a la couleur de ses onglets.
 
+### Correction : Une version plus ancienne n'écrase plus votre temps, vos tâches et vos couleurs
+Une version d'AggioCad plus ancienne que celle qui a enregistré votre temps actif, vos tâches, vos aperçus ou les couleurs de vos projets les laisse maintenant tels quels et le dit, au lieu de les réécrire sans ce qu'elle ne connaît pas.
+
 ## 2.1 - 2026-11-27
 
 ### Nouveau : Une page Début faite pour votre travail

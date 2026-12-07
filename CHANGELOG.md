@@ -65,6 +65,9 @@ The colored band of a drawing opened read-only or locked by someone else now sta
 ### Fix: Each project keeps a color of its own
 Two projects no longer share a color while others are free, and the dot of a drawing on the Start page has the color of its file tabs.
 
+### Fix: An older AggioCad no longer overwrites your time, tasks and colors
+A version older than the one that saved your active time, your tasks, your previews or your project colors now leaves them as they are and says so, instead of writing them back without what it does not know.
+
 ## 2.1 - 2026-11-27
 
 ### New: A Start page made for your work

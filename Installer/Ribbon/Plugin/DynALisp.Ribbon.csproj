@@ -33,6 +33,12 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 
+  <!-- The data files of the user rewritten only in a format known, shared with DynALisp.Windows
+       (the colours of the projects): -->
+  <ItemGroup>
+    <Compile Include="..\..\Windows\Engine\KeptFile.cs" Link="KeptFile.cs" />
+  </ItemGroup>
+
   <!-- Compile only: AutoCAD gives its own assemblies at run time. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
     <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" PrivateAssets="all" />
