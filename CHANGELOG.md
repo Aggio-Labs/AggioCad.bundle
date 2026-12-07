@@ -62,6 +62,9 @@ It stayed at No active time: your time in each saved drawing now shows each time
 ### Fix: The project band of a locked drawing's tab in its place
 The colored band of a drawing opened read-only or locked by someone else now stands before its padlock, as on the other tabs, not between the padlock and the name.
 
+### Fix: Each project keeps a color of its own
+Two projects no longer share a color while others are free, and the dot of a drawing on the Start page has the color of its file tabs.
+
 ## 2.1 - 2026-11-27
 
 ### New: A Start page made for your work

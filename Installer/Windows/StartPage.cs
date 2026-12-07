@@ -484,10 +484,11 @@ namespace DynALisp.Windows
         {
             try
             {
-                // the colour the file tabs gave it this session (another project took its own):
+                // the colour of its file tabs while it is open, else its own colour, kept on this
+                // computer (FileTabs.ColourIndex of the ribbon plugin, User\Start\Colours.csv):
                 var t = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "DynALisp.Ribbon")?.GetType("DynALisp.Ribbon.FileTabs");
-                if (t?.GetField("Colours", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null) is Dictionary<string, int> kept
-                    && kept.TryGetValue(group, out int k) && k >= 0 && k < Palette.Length)
+                if (t?.GetMethod("ColourIndex", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.Invoke(null, new object[] { group }) is int k
+                    && k >= 0 && k < Palette.Length)
                     return Palette[k];
             }
             catch { }

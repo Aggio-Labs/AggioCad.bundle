@@ -47,6 +47,9 @@ Elle restait à No active time : votre temps dans chaque dessin enregistré s'af
 ### Correction : La bande de projet d'un dessin verrouillé à sa place
 La bande de couleur d'un dessin ouvert en lecture seule ou verrouillé par quelqu'un d'autre se place maintenant avant son cadenas, comme sur les autres onglets, et non entre le cadenas et le nom.
 
+### Correction : Chaque projet garde une couleur à lui
+Deux projets ne partagent plus une couleur tant que d'autres sont libres, et la pastille d'un dessin sur la page Start a la couleur de ses onglets.
+
 ## 2.1 - 2026-11-27
 
 ### Nouveau : Une page Début faite pour votre travail

@@ -90,8 +90,8 @@ namespace DynALisp.Ribbon
     {
         // The colours of the projects: saturated, readable on the dark and the light tabs, the
         // orange and the teal of the logo first.
-        // Also in StartPage.cs of DynALisp.Windows.dll (the dots of the Start page), which reads
-        // Colours by reflection: change them together.
+        // Also in StartPage.cs of DynALisp.Windows.dll (the dots of the Start page), which calls
+        // ColourIndex by reflection: change them together.
         static readonly Color[] Palette =
         {
             Color.FromRgb(0xF2, 0x8C, 0x28),  // orange
@@ -270,8 +270,8 @@ namespace DynALisp.Ribbon
         static HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
 
         // The colours of the projects open, in the order of their tabs: a project already open
-        // keeps its colour; one that appears takes the colour it had this session, else the
-        // colour of its name, or the next one free when another project open has it.
+        // keeps its colour; one that appears takes the colour it had this session, else its own
+        // colour (Kept), or the next one free when another project open has it.
         static Dictionary<string, int> Assign(List<string> projects)
         {
             var res = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -280,7 +280,7 @@ namespace DynALisp.Ribbon
             foreach (var p in projects.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 if (res.ContainsKey(p)) continue;
-                int want = Colours.TryGetValue(p, out int had) ? had : (int)(Hash(Path.GetFileNameWithoutExtension(p)) % (uint)Palette.Length);
+                int want = Colours.TryGetValue(p, out int had) ? had : Kept(p);
                 int pick = want;
                 for (int i = 0; i < Palette.Length; i++)
                 {
@@ -292,6 +292,81 @@ namespace DynALisp.Ribbon
             }
             _open = new HashSet<string>(res.Keys, StringComparer.OrdinalIgnoreCase);
             return res;
+        }
+
+        // The colour of a project (its index in Palette) for the Start page of DynALisp.Windows.dll,
+        // which calls it by reflection: the colour of its tabs while it is open, else its own.
+        public static int ColourIndex(string project)
+        {
+            if (string.IsNullOrEmpty(project)) return -1;
+            if (_open.Contains(project) && Colours.TryGetValue(project, out int k)) return k;
+            return Kept(project);
+        }
+
+        // The own colour of each project, kept on this computer (User\Start\Colours.csv,
+        // "Colour;File", the index in Palette and the .apj or .dst), so a project keeps it from
+        // one session to the next and the Start page shows it too. A project seen the first time
+        // takes the colour the fewest projects have, the colour of its name first among them:
+        // two projects take the same colour only once each colour is taken. Read again when the
+        // file changed (another session of AutoCAD).
+        static readonly Dictionary<string, int> Own = new(StringComparer.OrdinalIgnoreCase);
+        static DateTime _ownStamp = DateTime.MinValue;
+
+        static string OwnFile()
+        {
+            string dir = Path.GetDirectoryName(typeof(FileTabs).Assembly.Location) ?? ".";
+            for (var d = new DirectoryInfo(dir); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "PackageContents.xml")))
+                    return Path.Combine(d.FullName, "User", "Start", "Colours.csv");
+            return null;
+        }
+
+        static int Kept(string project)
+        {
+            int hash = (int)(Hash(Path.GetFileNameWithoutExtension(project ?? "")) % (uint)Palette.Length);
+            string file = null;
+            try
+            {
+                file = OwnFile();
+                var stamp = file != null && File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue;
+                if (stamp != _ownStamp)
+                {
+                    Own.Clear();
+                    if (stamp != DateTime.MinValue)
+                        foreach (var line in File.ReadAllLines(file).Skip(1))
+                        {
+                            int i = line.IndexOf(';');
+                            if (i > 0 && int.TryParse(line.Substring(0, i), out int c) && c >= 0 && c < Palette.Length)
+                                Own[line.Substring(i + 1)] = c;
+                        }
+                    _ownStamp = stamp;
+                }
+            }
+            catch { }
+            if (string.IsNullOrEmpty(project)) return -1;     // the file read only (the report)
+            if (Own.TryGetValue(project, out int had)) return had;
+            var used = new int[Palette.Length];
+            foreach (var c in Own.Values) used[c]++;
+            int pick = hash;
+            for (int i = 0; i < Palette.Length; i++)
+            {
+                int c = (hash + i) % Palette.Length;
+                if (used[c] < used[pick]) pick = c;
+            }
+            Own[project] = pick;
+            try
+            {
+                if (file != null)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(file));
+                    var lines = new List<string> { "Colour;File" };
+                    lines.AddRange(Own.OrderBy(o => o.Key, StringComparer.OrdinalIgnoreCase).Select(o => o.Value + ";" + o.Key));
+                    File.WriteAllLines(file, lines);
+                    _ownStamp = File.GetLastWriteTimeUtc(file);
+                }
+            }
+            catch { }
+            return pick;
         }
 
         // FNV-1a of the name in lower case: the same on every computer and in every session.
@@ -643,6 +718,7 @@ namespace DynALisp.Ribbon
                 "AutoCAD: " + Safe(() => AcApp.GetSystemVariable("ACADVER")) + ", FILETAB " + Safe(() => AcApp.GetSystemVariable("FILETABSTATE")),
             };
             _nextFind = Environment.TickCount;
+            lines.Add("Own colours: " + Safe(() => { Kept(""); return Own.Count + " projects in " + OwnFile(); }));
             var ctl = Control();
             int sources = 0;
             foreach (PresentationSource src in PresentationSource.CurrentSources)
