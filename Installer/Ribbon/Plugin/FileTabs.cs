@@ -535,17 +535,55 @@ namespace DynALisp.Ribbon
             return best ?? (0, 0, 0, size.Height);
         }
 
-        // The left of the title of the tab in the coordinates of on, NaN when it has none:
+        // The left of the title of the tab in the coordinates of on, NaN when it has none, or of
+        // what is shown just before it: the padlock of a drawing opened read-only or locked by
+        // another user (an Image beside the title), so that the band goes before the padlock, as
+        // before the title of the other tabs, never between them. Only what stands left of the
+        // title and right of the side of the tab, never the close button (a ButtonBase).
         public static double TextLeft(FrameworkElement on, FrameworkElement tab)
         {
             try
             {
+                TextBlock title = null;
                 foreach (var v in Below(tab))
-                    if (v is TextBlock t && t.IsVisible && !string.IsNullOrWhiteSpace(t.Text) && t.ActualWidth > 0)
-                        return t.TransformToVisual(on).Transform(new Point(0, 0)).X;
+                    if (v is TextBlock t && t.IsVisible && !string.IsNullOrWhiteSpace(t.Text) && t.ActualWidth > 0) { title = t; break; }
+                if (title == null) return double.NaN;
+                double tx = title.TransformToVisual(on).Transform(new Point(0, 0)).X;
+                var (xt, xb, _, _) = LeftEdge(on, tab, on.RenderSize);
+                double side = Math.Min(xt, xb);
+                double left = tx;
+                foreach (var e in Before(title, tab))
+                {
+                    double x = e.TransformToVisual(on).Transform(new Point(0, 0)).X;
+                    if (x + e.ActualWidth <= tx + 1 && x >= side - 1 && x < left) left = x;
+                }
+                return left;
             }
             catch { }
             return double.NaN;
+        }
+
+        // What may stand before the title: the images of the tab, and the other elements of the
+        // panel of the title, shown and not empty, never a button or what it holds.
+        static IEnumerable<FrameworkElement> Before(TextBlock title, FrameworkElement tab)
+        {
+            var seen = new HashSet<FrameworkElement>();
+            var list = new List<FrameworkElement>();
+            foreach (var v in Below(tab))
+                if (v is System.Windows.Controls.Image im) list.Add(im);
+            if (VisualTreeHelper.GetParent(title) is Panel panel)
+                foreach (UIElement c in panel.Children)
+                    if (c is FrameworkElement fe && !ReferenceEquals(fe, title)) list.Add(fe);
+            foreach (var e in list)
+                if (e.IsVisible && e.ActualWidth > 0 && e.ActualHeight > 0 && !InButton(e, tab) && seen.Add(e))
+                    yield return e;
+        }
+
+        static bool InButton(DependencyObject node, FrameworkElement tab)
+        {
+            for (var n = node; n != null && !ReferenceEquals(n, tab); n = VisualTreeHelper.GetParent(n))
+                if (n is System.Windows.Controls.Primitives.ButtonBase) return true;
+            return false;
         }
 
         // The elements of the tab, from the tab down (never the bands of DynALisp):

@@ -38,6 +38,9 @@ La documentation suit votre écran, clair ou foncé, liste chaque outil par grou
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 
+### Correction : La bande de projet d'un dessin verrouillé à sa place
+La bande de couleur d'un dessin ouvert en lecture seule ou verrouillé par quelqu'un d'autre se place maintenant avant son cadenas, comme sur les autres onglets, et non entre le cadenas et le nom.
+
 ## 2.1 - 2026-11-27
 
 ### Nouveau : Une page Début faite pour votre travail

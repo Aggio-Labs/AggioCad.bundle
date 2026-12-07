@@ -53,6 +53,9 @@ The docs follow your screen, light or dark, list every tool by group on the left
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 
+### Fix: The project band of a locked drawing's tab in its place
+The colored band of a drawing opened read-only or locked by someone else now stands before its padlock, as on the other tabs, not between the padlock and the name.
+
 ## 2.1 - 2026-11-27
 
 ### New: A Start page made for your work
