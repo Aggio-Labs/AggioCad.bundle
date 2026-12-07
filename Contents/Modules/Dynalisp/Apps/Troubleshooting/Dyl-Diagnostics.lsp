@@ -1543,7 +1543,7 @@
 ;;  the browsers of AutoCAD ((Dyl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
   (dg:sub "Settings")
-  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns")
+  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
     (dg:kv k (getenv k))
   )
   (dg:kv "COLORTHEME" (getvar "COLORTHEME"))
@@ -1636,6 +1636,10 @@
        )
        ((and on (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "error:*"))) lst))
         (dg:bad "Active time could not count or write its time: see the error above")
+       )
+       ;; the timer ran, nothing counted: the test that held it back is in the ticks line
+       ((and on (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "ticks: *, counted 0;*"))) lst))
+        (dg:note "Active time counted nothing this session: the ticks line above says why (work a few minutes in a saved drawing first)")
        )
      )
      (if (and (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "previews error:*,previews without*"))) lst))
