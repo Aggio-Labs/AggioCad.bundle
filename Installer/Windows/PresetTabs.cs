@@ -22,11 +22,13 @@
 //   (Dyl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Dyl-HatchPresets.xaml)
 //   (Dyl:MatWindow file ctx)     the Materials (MatTab, Res\Dyl-Materials.xaml)
 //   (Dyl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Dyl-QuickShape.xaml)
+//   (Dyl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Dyl-QuickDraw.xaml)
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
 // Dyl:Window, took most of the time of the tab. The Lisp (Dyl:QuickDrawAsmDialog of
 // Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Dyl:MaterialTab of Remote\Dyl-Materials.lsp,
-// Dyl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp) gives what only it has, ctx
+// Dyl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp, Dyl:QuickDrawDialog of
+// Apps\Draw\Dyl-QuickDraw.lsp) gives what only it has, ctx
 // ((key . value) ...):
 //
 //   ("contents" . path)          the Contents folder of DynALisp (*dyl:contents)
@@ -47,6 +49,10 @@
 //   ("border" . key)             the Assembly Presets: the layer key of the border of the Quick
 //                                Draw preset the window is opened from (absent: from no preset)
 //   ("rows" (preset) ...)        the Assembly Presets: the assemblies, when the Lisp reads them
+//   ("asms" (id name bearing layers width preview description) ...)   Quick Draw: the
+//                                assemblies sorted and what is shown of each one, when the Lisp
+//                                makes them (Dyl:QuickDrawTabAsms), given again after the
+//                                Assembly Presets window
 //   ("resume" . T)               the window shown again after a status for the Lisp (see
 //                                below), on the presets being edited, with what it gives them:
 //                                ("renames" (old . new) ...) the groups renamed in the Preset
@@ -60,7 +66,8 @@
 // ("shown" cell ...) ("sel" (cell ...) ...) ("names" alias ...)):
 //
 //   nil   the window is shown modeless (the tab of the Manager), nothing to do yet
-//   -1    the Lisp reads the assemblies: called again with ("rows" ...)
+//   -1    the Lisp reads the assemblies: called again with ("rows" ...) (Quick Draw: with
+//         what is shown of them, ("asms" ...))
 //   -2    the materials cannot be read (a default file missing)
 //   -3    called again with the units of the patterns (pats) and the patterns found (found),
 //         Quick Shape its shapes (shapes) and the names an alias cannot take (taken): asked
@@ -111,6 +118,9 @@ namespace DynALisp.Windows
 
         [LispFunction("Dyl:ShapeWindow")]
         public object Shape(ResultBuffer args) => Show(args, "Dyl:ShapeWindow", () => TabRun.Shape);
+
+        [LispFunction("Dyl:QuickDrawWindow")]
+        public object QuickDraw(ResultBuffer args) => Show(args, "Dyl:QuickDrawWindow", () => TabRun.QuickDraw);
 
         static object Show(ResultBuffer args, string name, Func<TabKind> kind)
         {
@@ -276,9 +286,51 @@ namespace DynALisp.Windows
         }
     }
 
+    sealed class QuickDrawKind : TabKind
+    {
+        public override string What => "Quick Draw";
+        public override string ShowSetting => "DynalispPresetShowQuickDraw";
+
+        // (the assemblies given by the Lisp: rows of AsmsFrom)
+        static List<string[]> Asms(Lisp.List ctx) =>
+            TabRun.Get(ctx, "asms")?.Skip(1).OfType<Lisp.List>().Select(r => r.Select(Lisp.Str).ToArray()).ToList();
+
+        public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
+        {
+            if (Materials.Both(b, u.Dimzin) == null)
+            {
+                status = -2;
+                return null;
+            }
+            var asms = Asms(ctx);
+            if (asms == null && !QuickDrawTab.AsmsByCore(b, u, PatUnits))
+            {
+                status = -1;
+                return null;
+            }
+            var t = QuickDrawTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
+                                      TabRun.Strs(TabRun.Get(ctx, "keys")), PatUnits, asms);
+            status = t != null ? 0 : -2;
+            return t;
+        }
+
+        // 3 the Band Settings window, 5 the Assembly Presets window, 8 the Preset Groups window,
+        // 9 the Materials window, 12 the Border Settings window, 13 the Hatch Settings window
+        // (the codes of Dyl:QuickDrawTabCode):
+        public override bool ForLisp(int status) => status == 3 || status == 5 || status == 8 || status == 9 || status == 12 || status == 13;
+
+        public override void Resume(PresetTab t, Lisp.List ctx)
+        {
+            base.Resume(t, ctx);
+            var asms = Asms(ctx);
+            if (asms != null) ((QuickDrawTab)t).AsmsAre(asms);
+        }
+    }
+
     static class TabRun
     {
-        public static readonly TabKind Asm = new AsmKind(), Hatch = new HatchKind(), Mat = new MatKind(), Shape = new ShapeKind();
+        public static readonly TabKind Asm = new AsmKind(), Hatch = new HatchKind(), Mat = new MatKind(), Shape = new ShapeKind(),
+                                       QuickDraw = new QuickDrawKind();
 
         public static Lisp.List Get(Lisp.List ctx, string key)
         {

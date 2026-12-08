@@ -50,8 +50,8 @@
 ;;                  wt:factors and back); the hatch presets and the materials (defaults,
 ;;                  read and fixed); what the Quick Draw window shows of each assembly (in
 ;;                  each drawing of wt:setups); the presets of Quick Shape read with their
-;;                  fix (qstab); then whether
-;;                  each one was written
+;;                  fix (qstab); the presets of Quick Draw read with their fix (qdtab);
+;;                  then whether each one was written
 ;;    <case>\User\  the files written (Remote>>Dyl:PresetWrite, Remote>>Dyl:GroupsWriteOf,
 ;;                  Dyl:AliasWrite), as they are on disk
 
@@ -362,6 +362,60 @@
   )
 )
 
+;;  What Quick Draw keeps of the assemblies dropped, for the session too (Remote>>Dyl:SessionKept):
+(defun wt:qdfresh ()
+  (setq *qd:asmdefs* nil *qd:asmcache* nil *qd:asmsorted* nil *qd:asmshows* nil)
+  (vl-bb-set '*dyl:sessionkeys*
+             (vl-remove-if '(lambda (x) (member (car x) '(*qd:asmreadbb* *qd:asmshowsbb*))) (vl-bb-ref '*dyl:sessionkeys*))
+  )
+)
+
+;;  Quick Draw (Apps\Draw\Dyl-QuickDraw.lsp) in each drawing of wt:setups, at the drawing
+;;  scale 1:50, with the layer keys of the case and the units of the patterns of wt:pat: its
+;;  default presets (*qd:defaults*, made again from *qd:defrows* on the materials of the case)
+;;  and its presets read (Dyl:QuickDrawRead, through its fix). Section qdtab; nothing without
+;;  Quick Draw (turned off in the Startup Suite); not for a materials file of DynALisp 1.1
+;;  (split by the Lisp alone) nor a default file missing (the defaults of the code: the Core
+;;  reads none). Its window is in .NET (Dyl:QuickDrawWindow): the sections of what the preset
+;;  engine gave it and got back (qdtab vals, qdtab edit) are kept in Witness\Kept, taken on
+;;  2026-12-08 before its Lisp was removed, and the layer keys written here are those they
+;;  were taken with:
+(defun wt:qdtab (/ saved *lk:file* *lk:readcache* *pst:rowcache*)
+  (if Dyl:QuickDrawRead
+    (progn
+      (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
+            *lk:file* (strcat *dyl:dylres "\\LayerKeys.csv")
+      )
+      (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
+      (setvar "DIMZIN" 0)
+      (wt:put (strcat "#qdtab scale" (chr 31) (wt:cell (wt:num (getvar "CANNOSCALEVALUE")))))
+      (wt:rows "qdtab layerkeys" (mapcar '(lambda (k) (list (car k))) (Remote>>Dyl:LayerKeyRead)))
+      (setq *mt:oldstamp* nil *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil)
+      (if (or (Remote>>Dyl:MaterialOld-p)
+              (not (findfile (Remote>>Dyl:PresetDefault "HatchPreset")))
+              (not (findfile (Remote>>Dyl:PresetDefault "Material")))
+          )
+        (wt:sec "qdtab lisp")
+        (foreach s wt:setups
+          (mapcar 'setvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN") (cdr s))
+          (setq *pst:readcache* nil
+                *mt:defcache*   nil
+                *hp:defcache*   nil
+                *qd:defaults*   (mapcar 'Dyl:QuickDrawDefault *qd:defrows*)
+          )
+          (wt:qdfresh)
+          (wt:rows (strcat "qdtab defs " (car s)) *qd:defaults*)
+          (wt:rows (strcat "qdtab read " (car s)) (Dyl:QuickDrawRead))
+        )
+      )
+      (mapcar '(lambda (v x) (vl-catch-all-apply 'setvar (list v x))) '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE") saved)
+      (setvar "DIMZIN" wt:dimzin)
+      (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *mt:oldstamp* nil)
+      (wt:qdfresh)
+    )
+  )
+)
+
 ;;  The groups of the case, and the case of the names of the probes in them:
 (defun wt:groups ()
   (wt:rows "groups preset" (mapcar 'list (Remote>>Dyl:GroupsOf nil)))
@@ -410,6 +464,7 @@
   (wt:materials)
   (wt:shows)
   (wt:qstab)
+  (wt:qdtab)
   (foreach key wt:keys
     (wt:put (strcat "#" key " write" (chr 31) (wt:cell (Remote>>Dyl:PresetWrite key (cdr (assoc key wt:reads))))))
   )
@@ -520,6 +575,9 @@
       )
       ;;  (the default presets of Quick Shape made again on the files of DynALisp:)
       (if (and Dyl:QuickShapeDefault *qs:defrows*) (setq *qs:defaults* (mapcar 'Dyl:QuickShapeDefault *qs:defrows*)))
+      ;;  (and those of Quick Draw, what it keeps of the assemblies dropped:)
+      (if (and Dyl:QuickDrawDefault *qd:defrows*) (setq *qd:defaults* (mapcar 'Dyl:QuickDrawDefault *qd:defrows*)))
+      (wt:qdfresh)
       (cond
         ((vl-catch-all-error-p err)
          ;;  The lines of the case it stopped in, written all the same, so the section it

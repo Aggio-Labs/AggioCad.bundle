@@ -15,28 +15,26 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows) through the preset engine
-  (Remote>>Dyl:PresetWin of Remote\Dyl-Presets.lsp, for Dyl:QuickDrawDialog of
-  Apps\Draw\Dyl-QuickDraw.lsp). A preset window: its list is "lst", the presets are edited
-  in the window itself by the preset editor (Installer\Windows\Engine\Presets.cs: the list,
-  New, Copy, Delete, the resets, the aliases, at the bottom of Parameters), the Lisp saves them on Draw (1) and Save (2).
-  The controls of the values are named as the tiles of the presets (pst/tiles, the column
-  of each one in a preset, see *qd:tiles*); mbs is Custom band settings, mak the assembly
+  Shown by DynALisp.Windows.dll (Installer\Windows) with Dyl:QuickDrawWindow, its values made by
+  DynALisp.Core.dll (QuickDrawTab, the values the preset engine gave; Dyl:QuickDrawDialog of
+  Apps\Draw\Dyl-QuickDraw.lsp), a tab of the Manager. A preset window: its list is "lst", the
+  presets are edited in the window itself by the preset editor (Installer\Windows\Engine\Presets.cs:
+  the list, New, Copy, Delete, the resets, the aliases, at the bottom of Parameters), the plugin
+  saves them on Draw (1) and Save (2). The controls of the values are named as the tiles of the
+  presets (pst/tiles, the column of each one in a preset, see QuickDrawTab.Tiles); mbs is Custom band settings, mak the assembly
   preset of an assembly (its id), hbr Has a border and hha Has a hatch (the border and the
   hatch themselves, their layer key and the properties they override, are columns of the
   preset with no control here: they are edited in the Border Settings and Hatch Settings
   windows); mgr the group of the materials the Material list lists (mgr/list, not a column:
   see Presets.cs); mvw the view of the preset (Cut or Surface: the hatch preset of its material it is
-  drawn with, pst/matview); mei, mwl, mld, hbi and hhi show the columns the Lisp adds for the window (the own
+  drawn with, pst/matview); mei, mwl, mld, hbi and hhi show the columns the plugin adds for the window (the own
   ends and corners of the bands, the width of the layers of the assembly, its description
   beside the preview: those of the assembly picked in mak, pst/follow; the summaries of the
   border and of the hatch); mpv is the
   preview of the preset shown (pst/spec, pst/outline). The open
   buttons close the window with the code of what they open, as the DCL window did: 3 Band
   Settings, 5 Assembly Presets, 8 Preset Groups, 9 Materials, 12 Border Settings, 13 Hatch
-  Settings; the
-  Lisp opens the
-  window again once it is done. What each control greys out, as Remote>>Dyl:MaterialDlgBehaviors
+  Settings; the window is shown again once the Lisp has done it. What each control greys out, as Remote>>Dyl:MaterialDlgBehaviors
   did: its dyl:Win.EnabledBy (the method, an assembly, a solid hatch: pst/solid).
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

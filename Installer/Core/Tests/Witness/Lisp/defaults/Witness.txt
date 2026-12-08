@@ -17513,6 +17513,269 @@ qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81MED070CONTINUOUS
 qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1MED070CONTINUOUS01025050Cut
 qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81WIDE070CONTINUOUS01025050Cut
 qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251MED070CONTINUOUS01025050Cut
+#qdtab scale0.020000000000000
+#qdtab layerkeys
+FINE
+THIN
+MED
+WIDE
+XLINE
+HATCH
+G-DS-ANNO-STD-BACKGROUND_SCREEN
+MATREGION
+SIMZONE
+SIMCLIMATE
+SIMISOTHERM
+SIMDEWPOINT
+SIMCONDENSATION
+ANNDTOBJ
+ANNELKEY
+ANNELOBJ
+ANNMASK
+ANNMATCH
+ANNOBJ
+ANNREV
+ANNSXKEY
+ANNSXOBJ
+ANNSYMOBJ
+APPL
+CASE
+CASENO
+CEILGRID
+CEILOBJ
+CHASE
+COGO
+COLUMN
+COMMUN
+CONTROL
+CWLAYOUT
+CWUNIT
+DIMLINE
+DIMMAN
+DISPTHEME
+DOOR
+DOORNO
+DRAINAGE
+ELEC
+ELECNO
+ELEV
+ELEVAT
+ELEVHIDE
+EQUIP
+EQUIPNO
+FINCEIL
+FINFLOOR
+FIRE
+FURN
+FURNNO
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS_SCREEN
+GRIDBUB
+GRIDLINE
+HIDDEN
+LAYGRID
+LIGHTCLG
+LIGHTW
+MASS ELEM
+MASSGRPS
+MASSSLCE
+OPENING
+PEOPLE
+PFIXT
+PLANTS
+PLANTSI
+POLYGON
+POWER
+PRCL
+PRK-SYM
+RBFINISHID
+RBQUANTITYID
+ROOF
+ROOFSLAB
+ROOMNO
+SCHEDOBJ
+SEATNO
+SECT
+SECTHIDE
+SITE
+SLAB
+SPACENO
+SPACEOBJ
+STAIR
+STAIRH
+STRUCTBEAM
+STRUCTBEAMIDEN
+STRUCTBRACE
+STRUCTBRACEIDEN
+STRUCTCOLS
+STRUCTCOLSIDEN
+SWITCH
+TINN
+TITSCALE
+TITTEXT
+TITTEXT-DWG
+TOILACC
+TOILNO
+TOPO
+UTIL
+VEHICLES
+VIEWPORT
+WALL
+WALLFIRE
+WALLNO
+WIND
+WINDASSEM
+WINDNO
+ZONE
+ZONENO
+#qdtab defs metric
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LeadSectionLeadmt-Lead1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulationLinear125,50,75,100Ask110000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0111070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab read metric
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-TestSectionTestcu-Test1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-ModularBrickElevationModular Brickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Surface
+qd-LeadSectionLeadmt-Lead1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulationLinear125,50,75,100Ask110000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0111070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab defs imperial
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LeadSectionLeadmt-Lead1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulationLinear125,50,75,100Ask110000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0111070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab read imperial
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000WIDE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-TestSectionTestcu-Test1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-ModularBrickElevationModular Brickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Surface
+qd-LeadSectionLeadmt-Lead1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000HATCH070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulationLinear125,50,75,100Ask110000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0111070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000XLINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000MED070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000FINE070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
 #QuickShape writeT
 #QuickDrawAssembly writeT
 #QuickDraw writeT
