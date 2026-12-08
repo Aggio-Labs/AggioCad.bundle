@@ -20,6 +20,7 @@
 //   ("rea" . "1")                 the value of a key, a string as set_tile takes it
 //   ("lng/list" "English" ...)    the items of a list
 //   ("csu/off" . "1")             the key greyed out (mode_tile 1)
+//   ("lph/tip" . "Open a ...")    the tooltip of its control (shown while greyed out too)
 //   ("mth/vals" "" "Polyline" ...) the values stored for the items of a list (its rules,
 //                                 a preset window)
 //   ("pst/rows" ("a" "b") ...)    rows of strings, a table (the presets of a preset window,
@@ -245,6 +246,8 @@ namespace DynALisp.Windows
                 // a table without rows (no presets yet, no layers): a table all the same
                 else if (p.Count == 1 && (key.EndsWith("/rows", StringComparison.Ordinal) || key.EndsWith("/defs", StringComparison.Ordinal) || key.EndsWith("/als", StringComparison.Ordinal)))
                     s.Rows[key] = new List<string[]>();
+                else if (key.EndsWith("/tip", StringComparison.Ordinal))
+                    s.Tips[key.Substring(0, key.Length - 4)] = p.Count > 1 ? Lisp.Str(p[1]) : "";
                 else if (key.EndsWith("/off", StringComparison.Ordinal))
                 {
                     if (p.Count > 1 && Lisp.True(p[1])) s.Off.Add(key.Substring(0, key.Length - 4));

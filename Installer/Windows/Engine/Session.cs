@@ -21,6 +21,7 @@
 //           index of the item picked for a list ("0"), the text of a text box or a text
 //   Lists   key -> the items of a list (start_list / add_list)
 //   Off     the keys greyed out by the Lisp (mode_tile 1), whatever their rules
+//   Tips    key -> the tooltip of its control (key/tip), shown while it is greyed out too
 //   Rows    key -> rows of strings (a table: the presets of a preset window, see Presets.cs,
 //           the rows of a list edited in the window, see Rows.cs);
 //           those named in OutRows are given back to the Lisp with the values
@@ -60,6 +61,9 @@ namespace DynALisp.Windows
         public readonly HashSet<string> Off = new HashSet<string>(StringComparer.Ordinal);
         public readonly Dictionary<string, List<string[]>> Rows = new Dictionary<string, List<string[]>>(StringComparer.Ordinal);
         public readonly HashSet<string> OutRows = new HashSet<string>(StringComparer.Ordinal);
+        // key -> the tooltip of its control (key/tip of the Lisp), shown even while it is greyed
+        // out (why it is: a button of the Settings window without a drawing):
+        public readonly Dictionary<string, string> Tips = new Dictionary<string, string>(StringComparer.Ordinal);
 
         // The dark theme of AutoCAD (COLORTHEME 0), the light one else:
         public bool Dark;
@@ -756,6 +760,12 @@ namespace DynALisp.Windows
                 }
             }
             finally { _filling = false; }
+            foreach (var fe in _all.Where(Named))
+                if (_s.Tips.TryGetValue(fe.Name, out string tip))
+                {
+                    fe.ToolTip = tip;
+                    ToolTipService.SetShowOnDisabled(fe, true);
+                }
             // The lists filtered by a text given (Win.Filter), once both are filled:
             var before = _all.OfType<ListBox>().ToDictionary(b => b, b => b.SelectedItem);
             Quiet(() =>

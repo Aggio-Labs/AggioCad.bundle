@@ -358,6 +358,7 @@
   (setq *dyl:setsfile*  "DynALisp-Settings.txt"
         *dyl:setslocal* '("DYNALISPLASTVERSION" "DYNALISPUPDATECHECKED" "DYNALISPPREFAPPLIED" "DYNALISPPREFBASE"
                           "DYNALISPPREFCUSTOMBASE" "DYNALISPSYSVARSTAMP" "DYNALISPWINDOWPLACES" "DYNALISPSHEETSETS" "DYNALISPRIBBONOFF"
+                          "DYNALISPSETTINGSPENDING"
                          )
   )
 
@@ -4781,7 +4782,7 @@
   ;;;     or a name (DynalispInterface, DynalispBackground, DynalispLayoutBackground,
   ;;;     DynalispFileTabColors, see
   ;;;     Modules\Dynalisp\Remote\Dyl-EnvColor.lsp). st:bkg holds them, in the order of
-  ;;;     *ec:prefs*; more display settings go in that window (Dyl:SetDisplayVals) and
+  ;;;     *ec:prefs*; more display settings go in that window (Settings.Vals of the Core) and
   ;;;     in that list
   ;;;   - Layer keys: the answer remembered to "update this layer to its layer key?"
 ;;;     (Remote>>Dyl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
@@ -4831,9 +4832,11 @@
   ;;; startup. While the DynALisp reactors are off, the other drawings already open
   ;;; follow them only once opened again.
   ;;;
-  ;;; The helpers below work on the locals of c:Dyl-Settings (st:*) by dynamic
-  ;;; scoping, prefixed so the commands run from the window (open buttons) cannot
-  ;;; change them by using the same global names.
+  ;;; The window is made in .NET (Dyl:SettingsWindow of DynALisp.Windows.dll, see
+  ;;; Dyl:SettingsNet), on the settings read by DynALisp.Core.dll as Dyl:SetRead reads
+  ;;; them. The helpers below work on the locals of Dyl:SetPending (st:*) by dynamic
+  ;;; scoping, prefixed so the commands it runs cannot change them by using the same
+  ;;; global names.
   ;;; ============================================================================
 
   ;;; Drawing default popups: (what kind tile), what and kind as given to
@@ -4844,9 +4847,6 @@
                         ("Grid" "Metric" "gmt")
                        )
   )
-
-  ;;; Presets of what ("Units" or "Grid"): ((key label ...) ...)
-  (defun Dyl:SetPresets (what) (if (= "Units" what) *ds:units* *ds:grids*))
 
   ;;; Default preset keys of the user, in the *dyl:setdefs* order (nil: not checked):
   (defun Dyl:SetDefsRead ()
@@ -4874,152 +4874,6 @@
   ;;; Dyl-EnvColor.lsp): (KEY CONTEXT):
   (setq *dyl:setdisplay* '(("ifc" interface) ("bkg" model) ("lbk" layout) ("ftb" tabs)))
 
-  ;;; Items of a popup of the display window: nil, shown as (Not set), then the names
-  ;;; of the choices of its context (interface, model or layout):
-  (defun Dyl:SetBkgs (ctx)
-    (cons nil (if Remote>>Dyl:DisplayNames (Remote>>Dyl:DisplayNames ctx)))
-  )
-
-  ;;; The values of the Settings window (Res\Dyl-Settings.xaml, see the Windows region)
-  ;;; and of its sub-windows, from the values being edited (st:*). A setting whose
-  ;;; Remote file or command is not loaded is greyed out (its key /off); the window
-  ;;; greys out itself the reactor settings while the DynALisp reactors are off, and
-  ;;; an open button while its checkbox is off (dyl:Win.EnabledBy):
-  (defun Dyl:SetWinVals ()
-    (append
-      ;; Language of DynALisp (Environment): the languages of *dyl:langs*:
-      (Dyl:WinList "lng" (mapcar 'car *dyl:langs*) (cond ((vl-position (assoc st:lng *dyl:langs*) *dyl:langs*)) (0)))
-      (list (Dyl:WinTog "rea" st:rea)
-            (Dyl:WinTog "aph" st:aph)
-            (Dyl:WinTog "ado" st:ado)
-            (Dyl:WinTog "alk" st:alk)
-            (Dyl:WinTog "syn" st:syn)
-            (Dyl:WinTog "dso" st:dso)
-            (Dyl:WinTog "prp" st:prp)
-            (Dyl:WinTog "pfo" (car st:pfp))
-            (Dyl:WinTog "svo" st:svo)
-            (Dyl:WinTog "dpo" st:dpo)
-            (Dyl:WinTog "rvo" st:rvo)
-            (Dyl:WinTog "csu" st:csu)
-            (Dyl:WinTog "ssr" st:ssr)
-            (Dyl:WinTog "cvo" (car st:cvu))
-            (Dyl:WinTog "stp" st:stp)
-            (Dyl:WinTog "act" st:act)
-            (Dyl:WinTog "lku" (= "Update" st:lkm))
-            (Dyl:WinTog "lkk" (= "Keep" st:lkm))
-            (Dyl:WinTog "aup" st:aup)
-      )
-      ;; The reactor settings, when their Remote file is not loaded; their open buttons
-      ;; when their command is turned off in Dyl-Suite:
-      (Dyl:WinOff "aph" (not Remote>>Dyl:PhaseAutoSet))
-      (Dyl:WinOff "ado" (not Remote>>Dyl:DrawOrderAutoSet))
-      (Dyl:WinOff "alk" (not Remote>>Dyl:ObjectKeysAutoSet))
-      (Dyl:WinOff "lph" (not c:Dyl-LayerPhase))
-      (Dyl:WinOff "ldo" (not c:Dyl-DrawOrder))
-      (Dyl:WinOff "lol" (not c:Dyl-ObjectLayerKeys))
-      ;; Drawing Settings: its open button (the Drawing Settings window) available even
-      ;; while the check is off (the Shrinkwrap gap step of that window is used anyway):
-      (Dyl:WinOff "dso" (not Remote>>Dyl:SetupOnSet))
-      (Dyl:WinOff "dsm" (not Remote>>Dyl:SetupDefaultSet))
-      ;; File Preferences, Display, System variables: greyed out with their open button
-      ;; when their Remote file is not loaded:
-      (Dyl:WinOff '("pfo" "pfm") (not st:pfp))
-      (Dyl:WinOff '("dpo" "dpm") (not Remote>>Dyl:DisplayOnSet))
-      (Dyl:WinOff "svo" (not Remote>>Dyl:SysVarOnSet))
-      (Dyl:WinOff "svm" (not c:Dyl-SysVars))
-      ;; Revisions: its open button (the title blocks) available while off:
-      (Dyl:WinOff "rvo" (not Remote>>Dyl:RevSyncSet))
-      (Dyl:WinOff "rvm" (not (and Remote>>Dyl:RevSyncSet c:Pst-RevisionTitleBlocks)))
-      ;; Clean startup: without the plugin that does it:
-      (Dyl:WinOff "csu" (not Dyl:CleanStartup))
-      ;; Reopen sheet sets: without the plugin that does it (the same one):
-      (Dyl:WinOff "ssr" (not Dyl:SheetSets))
-      ;; Converted units: without the plugin that shows them:
-      (Dyl:WinOff '("cvo" "cvm") (not Dyl:ConvertedUnits))
-      ;; Start page: without the plugin that shows it:
-      (Dyl:WinOff "stp" (not Dyl:StartPage))
-      (Dyl:WinOff "act" (not Dyl:Activity))
-      ;; Layer keys: the answer remembered, when Dyl-LayerKey.lsp is not loaded:
-      (Dyl:WinOff '("lku" "lkk") (not Remote>>Dyl:LayerKeyMatchSet))
-      ;; Automatic updates: greyed out for a git clone (updated with git pull):
-      (if (Dyl:InfoGit-p) (cons '("aud" . "Git clone: update it with git pull.") (Dyl:WinOff "aup" T)))
-      ;; The sub-windows:
-      (Dyl:SetDefsVals)
-      (Dyl:SetDisplayVals)
-      (Dyl:SetConvVals)
-      (Dyl:SetPrefsVals)
-      (MAJ:PrepWinVals st:cfg)
-    )
-  )
-
-  ;;; Read the values got back into the values being edited (st:*), those of the
-  ;;; sub-windows too (their OK kept them, their Cancel put them back):
-  (defun Dyl:SetWinGet (res / gaps)
-    (setq st:dso (Dyl:WinOn-p res "dso")
-          st:aph (Dyl:WinOn-p res "aph")
-          st:ado (Dyl:WinOn-p res "ado")
-          st:alk (Dyl:WinOn-p res "alk")
-          st:rea (Dyl:WinOn-p res "rea")
-          st:syn (Dyl:WinOn-p res "syn")
-          st:prp (Dyl:WinOn-p res "prp")
-          st:dpo (Dyl:WinOn-p res "dpo")
-          st:svo (Dyl:WinOn-p res "svo")
-          st:aup (Dyl:WinOn-p res "aup")
-          st:csu (Dyl:WinOn-p res "csu")
-          st:ssr (Dyl:WinOn-p res "ssr")
-          st:cvu (cons (Dyl:WinOn-p res "cvo")
-                       (mapcar '(lambda (k lst) (car (nth (Dyl:WinIdx res k) lst)))
-                               '("cvl" "cva" "cvp")
-                               (list *dyl:cvlength* *dyl:cvarea* *dyl:cvprec*)
-                       )
-                 )
-          st:stp (Dyl:WinOn-p res "stp")
-          st:act (Dyl:WinOn-p res "act")
-          st:rvo (Dyl:WinOn-p res "rvo")
-          st:lng (car (nth (Dyl:WinIdx res "lng") *dyl:langs*))
-          st:lkm (cond ((Dyl:WinOn-p res "lku") "Update") ((Dyl:WinOn-p res "lkk") "Keep"))
-          st:defs (Dyl:SetDefsWinGet res)
-          st:bkg (mapcar '(lambda (d) (nth (Dyl:WinIdx res (car d)) (Dyl:SetBkgs (cadr d)))) *dyl:setdisplay*)
-          st:cfg (MAJ:PrepWinGet res)
-          st:pfp (if st:pfp (cons (Dyl:WinOn-p res "pfo") (Dyl:SetPrefsWinGet res)))
-    )
-    ;; The window checked them (a number greater than 0); kept as they were otherwise:
-    (setq gaps (mapcar '(lambda (k) (vl-string-trim " " (cond ((Dyl:WinGet res k)) ("")))) '("gpi" "gpm")))
-    (if (vl-every '(lambda (s / v) (and (setq v (distof s 2)) (< 0 v))) gaps) (setq st:gaps gaps))
-  )
-
-  ;;; Drawing Settings window (Res\Dyl-Settings-DrawingSettings.xaml): the lists of the
-  ;;; drawing defaults, first item: not checked, and the Shrinkwrap gap steps:
-  (defun Dyl:SetDefsVals ()
-    (append
-      (apply 'append
-             (mapcar '(lambda (d key / pos)
-                        (setq pos (vl-position key (mapcar 'car (Dyl:SetPresets (car d)))))
-                        (Dyl:WinList (caddr d)
-                                     (cons "(Not checked)" (mapcar 'cadr (Dyl:SetPresets (car d))))
-                                     (if pos (1+ pos) 0)
-                        )
-                      )
-                     *dyl:setdefs*
-                     st:defs
-             )
-      )
-      (list (cons "gpi" (car st:gaps)) (cons "gpm" (cadr st:gaps)))
-      (Dyl:WinOff '("gpi" "gpm") (not Remote>>Dyl:ShrinkwrapStep))
-    )
-  )
-
-  ;;; Preset keys picked in the Drawing Settings window, in the *dyl:setdefs* order
-  ;;; (nil: not checked):
-  (defun Dyl:SetDefsWinGet (res)
-    (mapcar '(lambda (d / i)
-               (setq i (Dyl:WinIdx res (caddr d)))
-               (if (< 0 i) (car (nth (1- i) (Dyl:SetPresets (car d)))))
-             )
-            *dyl:setdefs*
-    )
-  )
-
   ;;; Shrinkwrap gap steps of the imperial and metric drawings (texts, see
   ;;; Remote>>Dyl:ShrinkwrapStep):
   (defun Dyl:SetGapsRead ()
@@ -5033,74 +4887,6 @@
   ;;; (DS:synced, see Dyl:SetSync): (on default ...):
   (defun Dyl:SetDefsSync ()
     (cons (and Remote>>Dyl:SetupOn-p (Remote>>Dyl:SetupOn-p) T) (Dyl:SetDefsRead))
-  )
-
-  ;;; Display window (Res\Dyl-Settings-Display.xaml): the interface, the model space and
-  ;;; the layouts, first item of each: not set. More display
-  ;;; settings: give and read their values here too (*dyl:setdisplay*):
-  (defun Dyl:SetDisplayVals ()
-    (append
-      (apply 'append
-             (mapcar '(lambda (d / val)
-                        (setq val (nth (vl-position d *dyl:setdisplay*) st:bkg))
-                        (Dyl:WinList (car d)
-                                     (mapcar '(lambda (b) (cond (b) ("(Not set)"))) (Dyl:SetBkgs (cadr d)))
-                                     (cond ((vl-position val (Dyl:SetBkgs (cadr d)))) (0))
-                        )
-                      )
-                     *dyl:setdisplay*
-             )
-      )
-      (Dyl:WinOff (mapcar 'car *dyl:setdisplay*) (not Remote>>Dyl:DisplayPrefSet))
-      ;; The file tabs, by the plugin (DynALisp.Ribbon.dll, FileTabs.cs):
-      (Dyl:WinOff '("ftb") (not Dyl:RibbonFileTabs))
-    )
-  )
-
-  ;;; Converted units window (Res\Dyl-Settings-ConvertedUnits.xaml): the unit of the
-  ;;; length, of the area and the precision (st:cvu, see Dyl:ConvertedUnitsRead):
-  (defun Dyl:SetConvVals ()
-    (apply 'append
-           (mapcar '(lambda (k code lst)
-                      (Dyl:WinList k (mapcar 'cadr lst) (cond ((vl-position (assoc code lst) lst)) (0)))
-                    )
-                   '("cvl" "cva" "cvp")
-                   (cdr st:cvu)
-                   (list *dyl:cvlength* *dyl:cvarea* *dyl:cvprec*)
-           )
-    )
-  )
-
-  ;;; File Preferences window (Res\Dyl-Settings-FilePreferences.xaml), when
-  ;;; Dyl-FilePrefs.lsp is loaded: its lists in the *fp:prefs* order, the custom
-  ;;; dictionary checkbox and the current profile:
-  (defun Dyl:SetPrefsVals ()
-    (if st:pfp
-      (append
-        (apply 'append
-               (mapcar '(lambda (p key tile)
-                          (Dyl:WinList tile
-                                       (mapcar 'cadr (caddr p))
-                                       (cond ((vl-position key (mapcar 'car (caddr p)))) (0))
-                          )
-                        )
-                       *fp:prefs*
-                       (cdr st:pfp)
-                       *dyl:setprefs*
-               )
-        )
-        (list (Dyl:WinTog "pcd" (last st:pfp))
-              (cons "pfs" (strcat "Current profile: " (vla-get-ActiveProfile (vla-get-Profiles *acad:pref))))
-        )
-      )
-    )
-  )
-
-  ;;; Values of the File Preferences window: (class units language custom):
-  (defun Dyl:SetPrefsWinGet (res)
-    (append (mapcar '(lambda (p tile) (car (nth (Dyl:WinIdx res tile) (caddr p)))) *fp:prefs* *dyl:setprefs*)
-            (list (Dyl:WinOn-p res "pcd"))
-    )
   )
 
   ;;; Run the command of a open button: (NAME SYMBOL nil). An error or a cancel in
@@ -5122,23 +4908,6 @@
   ;;; Open button of Auto layer keys: the Object Layer Keys window (Dyl-ObjectLayerKeys):
   (defun Dyl:SetObjectKeys () (Dyl:SetRun (list "Object Layer Keys" 'c:Dyl-ObjectLayerKeys nil)))
 
-  ;;; Open button of Auto draw order: the Draw Order window (Dyl-DrawOrder), which sets auto
-  ;;; draw order itself and chooses the presets. The Auto draw order checkbox
-  ;;; changed here is applied first, so that window shows it. When this one opens
-  ;;; again, it shows the auto draw order that window leaves, also kept as the
-  ;;; value to compare on Save (st:old: aph ado ...):
-  (defun Dyl:SetDrawOrder ()
-    (if (and Remote>>Dyl:DrawOrderAutoSet (not (eq st:ado (cadr st:old))))
-      (Remote>>Dyl:DrawOrderAutoSet st:ado)
-    )
-    (Dyl:SetRun (list "Draw Order" 'c:Dyl-DrawOrder nil))
-    (if Remote>>Dyl:DrawOrderAuto-p
-      (setq st:ado (and (Remote>>Dyl:DrawOrderAuto-p) T)
-            st:old (cons (car st:old) (cons st:ado (cddr st:old)))
-      )
-    )
-  )
-
   ;;; Open button of System variables: the profiles window (Dyl-SysVars), which saves its
   ;;; profiles itself:
   (defun Dyl:SetSysVars () (Dyl:SetRun (list "System Variables" 'c:Dyl-SysVars nil)))
@@ -5148,7 +4917,7 @@
   (defun Dyl:SetRevBlocks () (Dyl:SetRun (list "Revision Title Blocks" 'c:Pst-RevisionTitleBlocks nil)))
 
   ;;; Apply the values saved, only the ones changed (old: the values when the
-  ;;; window opened, see st:old in c:Dyl-Settings):
+  ;;; window opened, see Dyl:SetPending):
   (defun Dyl:SetApply (old / res)
     ;;  Shrinkwrap gap steps (drawing settings window):
     (if (and Remote>>Dyl:ShrinkwrapStepSet (not (equal st:gaps (nth 12 old))))
@@ -5285,7 +5054,10 @@
     )
   )
 
-  (defun c:Dyl-Settings (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:old st:res st:sta)
+  ;;; The settings read into the values (st:*, locals of the caller: Dyl:SetPending, and the
+  ;;; witness of the Core, Installer\Core\Tests\Witness\Witness.lsp); DynALisp.Core reads
+  ;;; them the same way, Settings.cs, checked by the witness:
+  (defun Dyl:SetRead ()
     (setq st:defs (Dyl:SetDefsRead)
           st:aph  (and Remote>>Dyl:PhaseAuto-p (Remote>>Dyl:PhaseAuto-p) T)
           st:ado  (and Remote>>Dyl:DrawOrderAuto-p (Remote>>Dyl:DrawOrderAuto-p) T)
@@ -5309,29 +5081,119 @@
           st:stp  (Dyl:StartPageOn-p)
           st:act  (Dyl:ActivityOn-p)
           st:cvu  (Dyl:ConvertedUnitsRead)
-          st:old  (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
-          st:sta  2
     )
-    ;; An open button that runs a command closes the window with its number (dyl:Win.Close
-    ;; of Dyl-Settings.xaml), the command runs, and the window opens again on the values
-    ;; being edited: ... of Auto-phase (4) runs Dyl-LayerPhase, of Auto draw order (5)
-    ;; Dyl-DrawOrder, of System variables (6) Dyl-SysVars, of Auto layer keys (7)
-    ;; Dyl-ObjectLayerKeys, of Revisions (8) Pst-RevisionTitleBlocks. The sub-windows
-    ;; (Drawing Settings, Commands, File Preferences, Display, Converted units) open over it on the same
-    ;; values, saved with the others by Save:
-    (while (and (< 1 st:sta) (setq st:res (Dyl:WinShow "Dyl-Settings.xaml" (Dyl:SetWinVals))))
-      (setq st:sta (car st:res))
-      (if (/= 0 st:sta) (Dyl:SetWinGet st:res))
-      (cond
-        ((= 4 st:sta) (Dyl:SetPhases))
-        ((= 5 st:sta) (Dyl:SetDrawOrder))
-        ((= 6 st:sta) (Dyl:SetSysVars))
-        ((= 7 st:sta) (Dyl:SetObjectKeys))
-        ((= 8 st:sta) (Dyl:SetRevBlocks))
+  )
+
+  ;;; The Settings window made in .NET (Dyl:SettingsWindow of DynALisp.Windows.dll,
+  ;;; Installer\Windows\SettingsWindow.cs, on the settings read by DynALisp.Core, Settings.cs),
+  ;;; shown by c:Dyl-Settings; the Start page opens it without a drawing too.
+  ;;; *dyl:setslots*: the names of the values given to Dyl:SetApply, as it names them (Settings.Slots) in
+  ;;; DynalispSettingsPending. *dyl:sethave*: the parts it shows when this drawing has loaded
+  ;;; them (SettingsHave, the same groups as wt:sethave in the witness):
+  (setq *dyl:setslots* '("aph" "ado" "prp" "cfg" "defs" "bkg" "pfp" "rea" "syn" "dso" "dpo" "svo" "gaps" "aup" "lkm" "alk"
+                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu"
+                        )
+        *dyl:sethave*  '(("setup" Remote>>Dyl:SetupDefault Remote>>Dyl:SetupDefaultSet Remote>>Dyl:SetupOn-p Remote>>Dyl:SetupOnSet)
+                         ("phase" Remote>>Dyl:PhaseAuto-p Remote>>Dyl:PhaseAutoSet)
+                         ("draworder" Remote>>Dyl:DrawOrderAuto-p Remote>>Dyl:DrawOrderAutoSet)
+                         ("layerkey" Remote>>Dyl:ObjectKeysAuto-p Remote>>Dyl:ObjectKeysAutoSet Remote>>Dyl:LayerKeyMatch
+                          Remote>>Dyl:LayerKeyMatchSet
+                         )
+                         ("display" Remote>>Dyl:DisplayPref Remote>>Dyl:DisplayOn-p Remote>>Dyl:DisplayOnSet
+                          Remote>>Dyl:DisplayPrefSet Remote>>Dyl:DisplayNames
+                         )
+                         ("prefs" Remote>>Dyl:PrefGet Remote>>Dyl:PrefOn-p Remote>>Dyl:PrefCustomOn-p)
+                         ("sysvar" Remote>>Dyl:SysVarOn-p Remote>>Dyl:SysVarOnSet)
+                         ("revisions" Remote>>Dyl:RevSyncOn-p Remote>>Dyl:RevSyncSet)
+                         ("shrinkwrap" Remote>>Dyl:ShrinkwrapStep)
+                         ("cmdphase" c:Dyl-LayerPhase)
+                         ("cmddraworder" c:Dyl-DrawOrder)
+                         ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
+                         ("cmdsysvars" c:Dyl-SysVars)
+                         ("cmdrevblocks" c:Pst-RevisionTitleBlocks)
+                         ("cleanstartup" Dyl:CleanStartup)
+                         ("sheetsets" Dyl:SheetSets)
+                         ("converted" Dyl:ConvertedUnits)
+                         ("startpage" Dyl:StartPage)
+                         ("activity" Dyl:Activity)
+                         ("filetabs" Dyl:RibbonFileTabs)
+                        )
+  )
+
+  ;;; The names of the parts this drawing has loaded (each function of its group defined):
+  (defun Dyl:SetHave ()
+    (mapcar 'car (vl-remove-if-not '(lambda (g) (vl-every 'eval (cdr g))) *dyl:sethave*))
+  )
+
+  ;;; The values saved by the Settings window of .NET applied: it wrote the user settings
+  ;;; itself, and the names of the values changed in DynalispSettingsPending; Dyl:SetApply
+  ;;; does the rest of what their setters do (reactors loaded, commands redefined, display
+  ;;; applied...) for those values only. Right away when a drawing opened the window, at the
+  ;;; next drawing that opens when the Start page opened it without one (its startup step):
+  (defun Dyl:SetPending-p () (/= "" (cond ((getenv "DynalispSettingsPending")) (""))))
+  (defun Dyl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+    (setq names (Remote>>LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
+    (setenv "DynalispSettingsPending" "")
+    (Dyl:SetRead)
+    ;; A value changed is compared to a value it never has, so Dyl:SetApply applies it:
+    (Dyl:SetApply
+      (mapcar '(lambda (slot v) (cond ((not (member slot names)) v) ((= "lng" slot) "") ('dyl:changed)))
+              *dyl:setslots*
+              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
       )
     )
-    ;; Not shown (Dyl:WinShow said why), or Cancel:
-    (if (and st:res (= 1 st:sta)) (Dyl:SetApply st:old) (princ "\nSettings unchanged."))
+    (if (vl-remove "" names) (strcat "applied: " (Remote>>LM:lst->str (vl-remove "" names) ", ")))
+  )
+
+  ;;; Open button of Auto draw order, in the window of .NET: the Auto draw order it gives
+  ;;; (on) applied first when it changed, then the Draw Order window (the window shows again
+  ;;; the Auto draw order it leaves, read again):
+  (defun Dyl:SetDrawOrderNet (on)
+    (if (and Remote>>Dyl:DrawOrderAutoSet Remote>>Dyl:DrawOrderAuto-p (not (eq on (and (Remote>>Dyl:DrawOrderAuto-p) T))))
+      (Remote>>Dyl:DrawOrderAutoSet on)
+    )
+    (Dyl:SetRun (list "Draw Order" 'c:Dyl-DrawOrder nil))
+  )
+
+  ;;; c:Dyl-Settings: an open button that runs a command closes the window with its number
+  ;;; (4 Auto-phase: Dyl-LayerPhase, 5 Auto draw order: Dyl-DrawOrder, 6 System variables:
+  ;;; Dyl-SysVars, 7 Auto layer keys: Dyl-ObjectLayerKeys, 8 Revisions:
+  ;;; Pst-RevisionTitleBlocks), the command runs, and the window opens again on the values
+  ;;; being edited ("resume"). Save: Dyl:SetPending. The sub-windows (Drawing Settings,
+  ;;; Commands, File Preferences, Display, Converted units) open over it on the same values:
+  (defun Dyl:SettingsNet (/ res sta arg)
+    (setq arg "open" sta 2)
+    (while
+      (and (< 1 sta)
+           (setq res (vl-catch-all-apply 'Dyl:SettingsWindow (list arg (Dyl:SetHave))))
+           (not (vl-catch-all-error-p res))
+      )
+      (setq sta (car res) arg "resume")
+      (cond
+        ((= 4 sta) (Dyl:SetPhases))
+        ((= 5 sta) (Dyl:SetDrawOrderNet (Dyl:WinOn-p res "ado")))
+        ((= 6 sta) (Dyl:SetSysVars))
+        ((= 7 sta) (Dyl:SetObjectKeys))
+        ((= 8 sta) (Dyl:SetRevBlocks))
+      )
+    )
+    (cond
+      ((vl-catch-all-error-p res) (princ (strcat "\n--> Unable to show the Settings: " (vl-catch-all-error-message res))))
+      ;; (not shown: the plugin said why)
+      ((= "open" arg))
+      ((= 1 sta) (Dyl:SetPending))
+      ((princ "\nSettings unchanged."))
+    )
+  )
+
+  ;;; The Settings window, made in .NET (Dyl:SettingsNet): its window of Lisp was removed once
+  ;;; the witness matched (the window needs DynALisp.Windows.dll, loaded in every AutoCAD that
+  ;;; AggioCad runs in):
+  (defun c:Dyl-Settings ()
+    (if Dyl:SettingsWindow
+      (Dyl:SettingsNet)
+      (princ "\n--> The Settings window needs DynALisp.Windows.dll, not loaded: run Dyl-Diagnostics.")
+    )
     (princ)
   )
 
@@ -5378,6 +5240,10 @@
     (princ)
   )
   (setq DS:synced (Dyl:SetDefsSync))
+
+  ;; The settings saved by the Settings window opened from the Start page without a drawing
+  ;; (see Dyl:SetPending), applied in the first drawing that opens:
+  (if (Dyl:SetPending-p) (Dyl:StartupStep "Settings saved" 'Dyl:SetPending nil))
 
   ;#endregion
 )

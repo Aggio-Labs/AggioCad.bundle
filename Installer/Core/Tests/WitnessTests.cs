@@ -952,6 +952,173 @@ namespace DynALisp.Core.Tests
             }
         }
 
+        // ----- Settings.txt: the settings of Dyl-Settings (Settings.cs) -----
+
+        // The section "set lists": the lists of the choices, as Witness.lsp writes them:
+        static List<string> SettingsLists()
+        {
+            var o = new Out();
+            o.Sec("set lists");
+            void Rows(string name, IEnumerable<IEnumerable<string>> rows) { foreach (var r in rows) o.Put(Line(new[] { name }.Concat(r))); }
+            Rows("units", Settings.Units.Select(u => new[] { u.Key, u.Label }));
+            Rows("grids", Settings.Grids.Select(u => new[] { u.Key, u.Label }));
+            Rows("cvlength", Settings.CvLength.Select(u => new[] { u.Key, u.Label }));
+            Rows("cvarea", Settings.CvArea.Select(u => new[] { u.Key, u.Label }));
+            Rows("cvprec", Settings.CvPrec.Select(u => new[] { u.Key, u.Label }));
+            Rows("langs", Settings.Langs.Select(l => new[] { l.Key, l.Code, l.Lcid }));
+            Rows("fplangs", Settings.FpLangs.Select(l => new[] { l.Key, l.Code, l.Lcid }));
+            Rows("steps", Settings.PrepSteps.Select(u => new[] { u.Key, u.Label }));
+            Rows("groups", Settings.PrepGroups);
+            Rows("setdefs", Settings.SetDefs.Select(d => new[] { d.What, d.Kind, d.Tile }));
+            Rows("setprefs", new[] { Settings.SetPrefs });
+            Rows("setdisplay", Settings.SetDisplay.Select(d => new[] { d.Tile, d.Context }));
+            Rows("fpprefs", Settings.FpPrefs.Select(p => new[] { p.What, p.Label }));
+            Rows("lookwas", Settings.LookWas.Select(w => new[] { w.Former, w.Name }));
+            foreach (var p in Settings.FpPrefs)
+                foreach (var c in p.Choices) o.Put(Line(new[] { "fpchoice", p.What, c.Key, c.Label }));
+            foreach (var ctx in new[] { "INTERFACE", "MODEL", "LAYOUT", "TABS" })
+                o.Put(Line(new[] { "names", ctx }.Concat(Settings.DisplayNames(ctx))));
+            return o.Lines;
+        }
+
+        // The files of PrepSuite.csv of Witness.lsp (wt:setpreps), In\Prep-<name>.csv:
+        static readonly string[] Preps = { "default", "comma", "tab", "quoted", "missing" };
+        static Table Prep(string name, Encoding enc) => Csv.ReadFile(Path.Combine(In, "Prep-" + name + ".csv"), enc);
+
+        // The sections "set prep <name>" and "set prepvals <name>":
+        static List<string> SettingsPreps(Encoding enc)
+        {
+            var o = new Out();
+            foreach (var p in Preps)
+            {
+                var cfg = Settings.PrepRead(Prep(p, enc));
+                o.Rows("set prep " + p, cfg.Select(c => new[] { c.Cmd }.Concat(c.Steps)));
+                o.Sec("set prepvals " + p);
+                foreach (var v in Settings.PrepVals(cfg)) Val(o, v);
+            }
+            return o.Lines;
+        }
+
+        // The values of the window in a state "<env> <have> <dimzin> <prep>", from what the Lisp
+        // was given (its section "set in"): the user settings (env) and the groups loaded (have):
+        static List<string> SettingsVals(string state, Dictionary<string, string> env, Dictionary<string, bool> have,
+                                         Dictionary<string, string> inputs, Encoding enc)
+        {
+            var parts = state.Split(' ');
+            var s = Settings.Read(n => env.TryGetValue(n, out var x) ? x : null, g => have[g], Prep(parts[3], enc),
+                                  inputs["productkey"], int.Parse(parts[2]));
+            var o = new Out();
+            o.Sec("set vals " + state);
+            foreach (var v in Settings.Vals(s, g => have[g], inputs["git"] == "T", inputs["profile"])) Val(o, v);
+            return o.Lines;
+        }
+
+        [Fact]
+        public void TheSettingsGiveWhatTheLispGives()
+        {
+            var file = Path.Combine(LispDir, "Settings.txt");
+            if (!File.Exists(file))
+            {
+                // (not taken yet: the C# run on every state all the same, so it never fails on one)
+                var enc0 = CodePage(null);
+                Assert.NotEmpty(SettingsLists());
+                Assert.NotEmpty(SettingsPreps(enc0));
+                var none = new Dictionary<string, string>();
+                foreach (bool h in new[] { true, false })
+                {
+                    var have = SettingsHave.All.ToDictionary(g => g, g => h);
+                    Assert.NotEmpty(SettingsVals("empty all 0 default", none, have,
+                        new Dictionary<string, string> { ["productkey"] = "x:40C", ["git"] = "T", ["profile"] = "p" }, enc0));
+                }
+                return;
+            }
+            var enc = CodePage(Info()["codepage"]);
+            var lisp = Sections(ReadLines(file));
+            // The values the window of Lisp gave (set vals) were taken before it was removed, on
+            // 2026-12-08: Witness\Kept\Settings.txt, for the states of the witness taken then:
+            var keptFile = Path.Combine(KeptDir, "Settings.txt");
+            Assert.True(File.Exists(keptFile), "No kept witness of the settings (Witness\\Kept\\Settings.txt).");
+            var kept = Sections(ReadLines(keptFile));
+            Assert.False(lisp.Keys.Any(k => k.StartsWith("set stopped")), "The witness stopped: " + string.Join(", ", lisp.Keys.Where(k => k.StartsWith("set stopped"))));
+            var inputs = lisp["set inputs"].Select(l => l.Split(Us)).ToDictionary(c => c[0], c => c.Length > 1 && c[1] != Nil.ToString() ? c[1] : null);
+            var cs = new List<string>();
+            cs.AddRange(SettingsLists());
+            cs.AddRange(SettingsPreps(enc));
+            var vals = new List<string>();
+            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ")))
+            {
+                var state = key.Substring("set in ".Length);
+                Assert.True(kept.ContainsKey("set vals " + state), "No kept values of the state " + state + " (Witness\\Kept\\Settings.txt): a state added after the window of Lisp was removed cannot be taken.");
+                vals.Add("#set vals " + state);
+                vals.AddRange(kept["set vals " + state]);
+                var env = new Dictionary<string, string>();
+                var have = new Dictionary<string, bool>();
+                foreach (var c in lisp[key].Select(l => l.Split(Us)))
+                {
+                    string val = c.Length > 2 && c[2] != Nil.ToString() ? c[2] : null;
+                    if (c[0] == "env") env[c[1]] = val;
+                    else if (c[0] == "have") have[c[1]] = val == "T";
+                }
+                Assert.Equal(SettingsHave.All.OrderBy(x => x), have.Keys.OrderBy(x => x));
+                cs.AddRange(SettingsVals(state, env, have, inputs, enc));
+            }
+            var keep = lisp.Where(x => x.Key != "set inputs" && !x.Key.StartsWith("set in ") && !x.Key.StartsWith("set vals "));
+            Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).Concat(vals).ToList(), cs);
+        }
+
+        // The window given back as it was shown gives the values it was shown on (Get), and the
+        // values edited, written (Writes), are read back as they were edited, in each state of
+        // the witness:
+        [Fact]
+        public void TheSettingsEditedAreWrittenAndReadBack()
+        {
+            var file = Path.Combine(LispDir, "Settings.txt");
+            if (!File.Exists(file)) return;
+            var enc = CodePage(Info()["codepage"]);
+            var lisp = Sections(ReadLines(file));
+            var inputs = lisp["set inputs"].Select(l => l.Split(Us)).ToDictionary(c => c[0], c => c.Length > 1 && c[1] != Nil.ToString() ? c[1] : null);
+            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ")))
+            {
+                var parts = key.Substring("set in ".Length).Split(' ');
+                var env = new Dictionary<string, string>();
+                var have = new Dictionary<string, bool>();
+                foreach (var c in lisp[key].Select(l => l.Split(Us)))
+                {
+                    string val = c.Length > 2 && c[2] != Nil.ToString() ? c[2] : null;
+                    if (c[0] == "env") env[c[1]] = val;
+                    else if (c[0] == "have") have[c[1]] = val == "T";
+                }
+                string Env(string n) => env.TryGetValue(n, out var x) ? x : null;
+                int dz = int.Parse(parts[2]);
+                var prep = Prep(parts[3], enc);
+                var s = Settings.Read(Env, g => have[g], prep, inputs["productkey"], dz);
+                Dictionary<string, string> Shown(SettingsValues v) => Settings.Vals(v, g => have[g], false, "p")
+                    .Where(w => w.Text != null && !w.Key.Contains('/')).GroupBy(w => w.Key).ToDictionary(g => g.Key, g => g.First().Text);
+                var back = Settings.Get(s, Shown(s), g => have[g]);
+                Assert.True(Settings.Changed(s, back).Count == 0, key + ": " + string.Join(", ", Settings.Changed(s, back)));
+                // every toggle turned over, every list on its last item, the gap steps changed:
+                var vals = Shown(s);
+                // (not what the window greys out: it cannot be changed)
+                var off = Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/off")).Select(w => w.Key.Substring(0, w.Key.Length - 4)).ToHashSet();
+                foreach (var k in vals.Keys.Where(k => !off.Contains(k)).ToList())
+                {
+                    if (vals[k] == "1") vals[k] = "0";
+                    else if (vals[k] == "0" && !k.StartsWith("t_")) vals[k] = "1";
+                }
+                foreach (var w in Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/list") && !off.Contains(w.Key.Substring(0, w.Key.Length - 5))))
+                    vals[w.Key.Substring(0, w.Key.Length - 5)] = (w.List.Count - 1).ToString();
+                if (!off.Contains("lku")) { vals["lku"] = "1"; vals["lkk"] = "0"; }
+                if (!off.Contains("gpi")) { vals["gpi"] = " 2.5 "; vals["gpm"] = "40"; }
+                var cur = Settings.Get(s, vals, g => have[g]);
+                var changed = Settings.Changed(s, cur);
+                foreach (var (n, v) in Settings.Writes(cur, changed, Env)) env[n] = v;
+                var again = Settings.Read(Env, g => have[g], Csv.Parse(Csv.Text(Settings.PrepRows(cur.Cfg), ";")), inputs["productkey"], dz);
+                // (the gap steps read back are written by rtos)
+                again.Gaps = cur.Gaps;
+                Assert.True(Settings.Changed(cur, again).Count == 0, key + " written: " + string.Join(", ", Settings.Changed(cur, again)));
+            }
+        }
+
         // Where the C# lines go when asked (DYL_WITNESS_CS=<folder>), to read them beside the Lisp:
         [Fact]
         public void TheLinesOfTheCSharpCanBeWritten()

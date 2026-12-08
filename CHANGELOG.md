@@ -53,6 +53,9 @@ Each page of the docs says what you do and what you see, in a few lines, with th
 ### Change: A docs website easier to find your way in
 The docs follow your screen, light or dark, list every tool by group on the left, and show the commands and aliases of each tool at a glance.
 
+### Change: Settings open from the Start page, no drawing needed
+Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
+
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 

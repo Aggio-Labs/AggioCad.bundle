@@ -1057,6 +1057,17 @@
 (defun dg:set-values ()
   (dg:sub "DynALisp settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
+  ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
+  ;; applied (Dyl:SetPending: the startup step of each drawing does):
+  (if (not Dyl:SettingsWindow)
+    (dg:bad "Settings window not available: DynALisp.Windows.dll is not loaded (Dyl-Settings cannot open).")
+  )
+  (if (and Dyl:SetPending-p (Dyl:SetPending-p))
+    (dg:bad (strcat "Settings saved but not applied in a drawing yet: " (getenv "DynalispSettingsPending")
+                    ". Open a drawing again, or run Dyl-Settings and Save."
+            )
+    )
+  )
 )
 
 ;;  The user copies, and whether an update brought a newer default:
@@ -1961,7 +1972,7 @@
 
 ;;  The witness files of DynALisp.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
 ;;  header): the Lisp code the C# of the core replaces run on the test files of the git clone,
-;;  what it gives zipped in %TEMP% and shown in the Explorer, to be added to the tests. Only a
+;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
 ;;  git clone has the Installer folder (the setup does not install it):
 (defun dg:witness (/ f)
   (setq f (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
