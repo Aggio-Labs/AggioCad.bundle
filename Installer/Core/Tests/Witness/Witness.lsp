@@ -327,7 +327,7 @@
 ;;  gave it and got back (qstab vals, qstab edit) are kept in Witness\Kept, taken on
 ;;  2026-12-02 before its Lisp was removed, and the layer keys and shapes written here are
 ;;  those they were taken with:
-(defun wt:qstab (/ saved *lk:file* *lk:readcache* *pst:rowcache*)
+(defun wt:qstab (/ saved *lk:file* *lk:readcache*)
   (if Dyl:QuickShapeRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
@@ -380,7 +380,7 @@
 ;;  engine gave it and got back (qdtab vals, qdtab edit) are kept in Witness\Kept, taken on
 ;;  2026-12-08 before its Lisp was removed, and the layer keys written here are those they
 ;;  were taken with:
-(defun wt:qdtab (/ saved *lk:file* *lk:readcache* *pst:rowcache*)
+(defun wt:qdtab (/ saved *lk:file* *lk:readcache*)
   (if Dyl:QuickDrawRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))

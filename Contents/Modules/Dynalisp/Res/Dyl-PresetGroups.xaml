@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button beside the Group list of a preset window (it closes with 8, the
-  Lisp shows this one: Remote>>Dyl:GroupsDialog of Remote\Dyl-Groups.lsp). A list of rows
+  Lisp shows this one: Remote>>Dyl:GroupsDialogOf of Remote\Dyl-Groups.lsp). A list of rows
   edited in the window (Installer\Windows\Engine\Rows.cs): gl/rows, a row per group, its
   columns (name presets original): its name, how many presets use it (shown, never saved),
   its name in the file ("" for a group added: the Lisp renames the others in the presets).
