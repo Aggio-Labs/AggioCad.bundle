@@ -61,6 +61,10 @@ using DynALisp.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using L = DynALisp.Core.Data.Lisp;
 
+// Its Lisp functions (Dyl:ReactorsPhase, Dyl:ReactorsDrawOrder, Dyl:Reactors, Dyl:ReactorEvents)
+// are defined only for a class named here:
+[assembly: CommandClass(typeof(DynALisp.Windows.Reactors))]
+
 namespace DynALisp.Windows
 {
     public class Reactors
