@@ -173,6 +173,7 @@ namespace DynALisp.Core.Tests
             PresetTabs(b, o, lisp, "hptab", HpEdits, HpTabLisp);
             PresetTabs(b, o, lisp, "mattab", MatEdits, MatTabLisp);
             QsTab(b, o, lisp);
+            QdTab(b, o, lisp);
             foreach (var key in Keys)
                 o.Put("#" + key + " write" + Us + Cell(Presets.Write(b, Presets.Spec(key), reads[key])));
             o.Put("#groups write" + Us + Cell(Groups.Write(b, Groups.Of(b, null), null)));
@@ -504,6 +505,106 @@ namespace DynALisp.Core.Tests
             }
         }
 
+        // Quick Draw (wt:qdtab), in each drawing of Setups at the drawing scale and with the layer
+        // keys of the witness and the units of Pat: its default presets and its presets read, then
+        // its window opened on no preset (manager), on the second one read (select) and on one that
+        // does not exist (unknown: its preset shown only, for both), without the names an alias
+        // cannot take (pst/taken); then, from no preset, each edit of QdEdits on the first rows
+        // sent: the rows given back (in), the presets got from them (out) and why they are not
+        // valid (check). A case the Lisp makes (a materials file of DynALisp 1.1, a default file
+        // missing, the assemblies read by the Lisp) has a line #qdtab lisp in place of them; a
+        // witness taken before them has none of them, and the C# gives none either:
+        static void QdTab(Bundle b, Out o, List<string> lisp)
+        {
+            var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
+            bool witnessed = secs.TryGetValue("qdtab scale", out var sc) && sc.Count > 0;
+            if (lisp != null && !witnessed) return;
+            string scale = witnessed ? sc[0] : "0.020000000000000";
+            o.Put("#qdtab scale" + Us + scale);
+            // (the Lisp gives its layer keys too: left out with its other sections)
+            if (Materials.Both(b, 0) == null || Assemblies.Read(b, 1.0, 0) == null)
+            {
+                o.Sec(QdTabLisp);
+                return;
+            }
+            var keys = secs.TryGetValue("qdtab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
+            o.Rows("qdtab layerkeys", keys.Select(k => new[] { k }));
+            foreach (var (setup, v) in Setups)
+            {
+                var u = new Units
+                {
+                    CannoScale = Lisp.Distof(scale), Measurement = v[0], Insunits = v[1], Lunits = v[2], Luprec = v[3], Dimzin = v[4],
+                };
+                o.Rows("qdtab defs " + setup, QuickDrawTab.DefsOf(b, u.Dimzin));
+                o.Rows("qdtab read " + setup, QuickDrawTab.Read(b, u.Dimzin));
+                foreach (var (name, sel) in new[] { ("manager", (string)null), ("select", "1"), ("unknown", "zz-NoSuchPreset") })
+                {
+                    QuickDrawTab Of(string id) => QuickDrawTab.Open(b, u, id, null, "", "Name", keys, p => Pat(p));
+                    var t = Of(null);
+                    string id0 = sel == "1" ? (t.Lst.Count > 1 ? t.Lst[1][0] : t.Lst.Count > 0 ? t.Lst[0][0] : null) : sel;
+                    if (id0 != null) t = Of(id0);
+                    t.Prep();
+                    var vals = t.Vals(null);
+                    o.Sec("qdtab vals " + setup + " " + name);
+                    foreach (var x in vals)
+                        if (x.Key != "pst/taken" && (name == "manager" || x.Key == "pst.idx" || x.Key == "pst.sel")) Val(o, x, false);
+                    if (name != "manager") continue;
+                    var rs = t.Sent.Take(3).ToList();
+                    t.Sent = rs;
+                    t.SentOf = t.SentOf.Take(3).ToList();
+                    t.Lst0 = t.SentOf;
+                    foreach (var (edit, f) in QdEdits)
+                    {
+                        if (rs.Count == 0 && edit != "new" && edit != "newempty") continue;
+                        var input = f(t, rs);
+                        if (input == null) continue;
+                        t.Lst = t.Back(input);
+                        var msg = t.Check();
+                        o.Rows("qdtab edit " + setup + " " + edit + " in", input.Select(r => r.Select(Nl)));
+                        o.Rows("qdtab edit " + setup + " " + edit + " out", Presets.Ids(t.Lst).Select(r => r.Select(Nl)));
+                        o.Put("#qdtab edit " + setup + " " + edit + " check" + Us + Cell(msg));
+                    }
+                }
+            }
+        }
+
+        // wt:qdedits: each value the checks read (the name, the material, the method, the width,
+        // the sides, the gap, the justification with and without an assembly, an assembly
+        // missing, neither a hatch nor a border, the view, the border), the columns the window
+        // adds edited, a preset added, deleted, moved:
+        static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QdEdits = Common(
+            new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
+            {
+                ("same", (t, rs) => rs),
+                ("name", First((2, "Edited name"), (1, " section "))),
+                ("material", First((3, "mt-NoSuchMaterial"))),
+                ("method", First((4, "Offset"))),
+                ("widthbad", First((4, "Linear"), (6, "abc"))),
+                ("widthzero", First((4, "Linear"), (6, "0"))),
+                ("widthfine", First((4, "Linear"), (6, " 2.5 "))),
+                ("sidesbad", First((4, "Polygon"), (8, "2"))),
+                ("sides", First((4, "Polygon"), (8, " 6 "))),
+                ("gapbad", First((4, "Shrinkwrap"), (13, "-1"))),
+                ("structural", First((4, "Linear"), (7, "Structural"), (37, "0"))),
+                ("structasm", First((4, "Linear"), (7, "Structural"), (37, "1"), (38, "as-B"))),
+                ("structnobear", First((4, "Linear"), (7, "Structural"), (37, "1"), (38, "cu-C"))),
+                ("structoffset", First((4, "Offset"), (7, "Structural"), (37, "0"))),
+                ("asmmissing", First((4, "Linear"), (37, "1"), (38, "as-Gone"))),
+                ("bare", First((4, "Polyline"), (28, "1"), (53, "1"), (37, "0"))),
+                ("bareasm", First((4, "Linear"), (28, "1"), (53, "1"), (37, "1"), (38, "as-A"))),
+                ("barereplace", First((4, "Replace"), (28, "1"), (53, "1"))),
+                ("view", First((54, "Surface"))),
+                ("viewbad", First((54, "Side"))),
+                ("keyempty", First((17, ""))),
+                ("key", First((17, "hatch"))),
+                ("colorbad", First((18, "1"), (19, "300"))),
+                ("linetype", First((20, "1"), (21, "dashed"), (22, "1"), (23, "2.5"))),
+                ("weight", First((24, "1"), (25, "35"))),
+                ("transbad", First((26, "1"), (27, "95"))),
+                ("extras", First((55, "Edited layers"), (60, "Edited border"))),
+            },
+            (2, "Added"), (3, "mt-Ins"));
+
         // wt:qsedits:
         static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QsEdits = Common(
             new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
@@ -686,7 +787,8 @@ namespace DynALisp.Core.Tests
         }
 
         const string LispRead = "assemblies lisp", MatLisp = "materials lisp", ShowLisp = "shows lisp", AsmWinLisp = "asmwin lisp",
-                     AsmTabLisp = "asmtab lisp", HpTabLisp = "hptab lisp", MatTabLisp = "mattab lisp", QsTabLisp = "qstab lisp";
+                     AsmTabLisp = "asmtab lisp", HpTabLisp = "hptab lisp", MatTabLisp = "mattab lisp", QsTabLisp = "qstab lisp",
+                     QdTabLisp = "qdtab lisp";
 
         // The cases whose assemblies or materials the Lisp reads, the C# giving null: the
         // marker, the cases, the sections of the Lisp then left out (those of its prefix, but
@@ -701,6 +803,7 @@ namespace DynALisp.Core.Tests
             (HpTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "hptab ", "hptab scale"),
             (MatTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "mattab ", "mattab scale"),
             (QsTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "qstab ", "qstab scale"),
+            (QdTabLisp, new[] { "assemblies", "assemblies-preset", "edges", "empty" }, "qdtab ", "qdtab scale"),
         };
 
         // ----- the witness of the Lisp -----
