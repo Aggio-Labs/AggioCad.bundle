@@ -1,4 +1,4 @@
-# Sample values of the Settings window and its sub-windows (Dyl:SetWinVals in dynalisp.mnl),
+# Sample values of the Settings window and its sub-windows (Settings.Vals of Installer\Core\Data\Settings.cs),
 # as the Lisp gives them: key=value, key/list=item|item, key/off=1.
 lng/list=English|French
 lng=0

@@ -22,7 +22,7 @@
   model space and layouts), then the model space background and the paper of the layouts in
   place of those of the interface, and the band of colour of the file tabs by project or sheet
   set (the same plugin), first item of each: not set. More display settings go in
-  this box, one row each (*dyl:setdisplay*, Dyl:SetDisplayVals, Dyl:SetWinGet).
+  this box, one row each (*dyl:setdisplay*, Settings.Vals, Settings.Get).
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

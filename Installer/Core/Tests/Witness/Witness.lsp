@@ -47,9 +47,10 @@
 ;;                  the presets, strcase, <, acad_strlsort, vl-sort; distof on the texts of
 ;;                  wt:nums, rtos and Remote>>Dyl:MaterialNumP on the numbers of wt:reals
 ;;                  with each DIMZIN of wt:dimzins
-;;    Settings.txt  what Dyl-Settings reads (Dyl:SetRead) and gives its window (Dyl:SetWinVals)
-;;                  in each state of wt:setstates: its user settings, the parts loaded (the
-;;                  groups of wt:sethave), DIMZIN and the file of PrepSuite.csv (In\Prep-*.csv);
+;;    Settings.txt  each state of wt:setstates, read by Dyl-Settings (Dyl:SetRead): its user
+;;                  settings, the parts loaded (the groups of wt:sethave), DIMZIN and the file
+;;                  of PrepSuite.csv (In\Prep-*.csv); what the window of Lisp gave in each
+;;                  (Dyl:SetWinVals, removed with it) is kept in Kept\Settings.txt;
 ;;                  with the lists of the choices, the inputs of this AutoCAD (git clone,
 ;;                  profile, product key) and each file of PrepSuite.csv read (MAJ:PrepRead)
 ;;    <case>\Witness.txt   for each preset tool: its file, header, rows, defaults, rows
@@ -577,8 +578,9 @@
 
 ;;  One state (ENV HAVE DIMZIN PREP): its user settings set, the functions and lists of the
 ;;  groups hidden made locals of a function made for it (so they come back when it ends, even
-;;  on an error), then what Dyl-Settings reads (Dyl:SetRead) and gives its window
-;;  (Dyl:SetWinVals): section "set in <state>", what it was given, and "set vals <state>":
+;;  on an error), then read by Dyl-Settings (Dyl:SetRead): section "set in <state>", what
+;;  it was given (the values its window was given, "set vals <state>", are in Kept, taken
+;;  before the window of Lisp was removed):
 (defun wt:setstate (s / name hide)
   (setq name (strcat (car s) " " (cadr s) " " (itoa (caddr s)) " " (cadddr s))
         hide (apply 'append (mapcar 'cdr (wt:sethidden (cadr s))))
@@ -588,14 +590,11 @@
   (setq *dyl:prep (strcat wt:in "\\Prep-" (cadddr s) ".csv"))
   (wt:sec (strcat "set in " name))
   (foreach n wt:setnames (wt:put (wt:line (list "env" n (getenv n)))))
-  (eval (list 'defun 'wt:sethid (if hide (cons '/ hide)) '(wt:setin) '(wt:setvals)))
+  (eval (list 'defun 'wt:sethid (if hide (cons '/ hide)) '(wt:setin) '(wt:setread)))
   (wt:sethid)
-  (wt:sec (strcat "set vals " name))
-  (foreach v wt:setout (wt:val v))
-  (setq wt:setout nil)
 )
 
-;;  What the window has, the groups hidden (the checks of each one, as Dyl:SetWinVals makes
+;;  What the window has, the groups hidden (the checks of each one, as Dyl:SetHave makes
 ;;  them):
 (defun wt:setin ()
   (foreach g wt:sethave
@@ -603,12 +602,11 @@
   )
 )
 
-;;  The values read, then given to the window, kept in wt:setout:
-(defun wt:setvals (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup
+;;  The values read (an error stops the witness: "set stopped"):
+(defun wt:setread (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup
                    st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu
                   )
   (Dyl:SetRead)
-  (setq wt:setout (Dyl:SetWinVals))
 )
 
 ;;  Settings.txt: what this AutoCAD gives (the lists of the choices, the git clone, the profile,

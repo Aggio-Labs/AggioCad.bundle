@@ -15,9 +15,9 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows): (Dyl:WinShow "Dyl-Settings.xaml" ...) in
-  c:Dyl-Settings (Settings region of dynalisp.mnl), its values given by Dyl:SetWinVals and
-  read back by Dyl:SetWinGet. The x:Name of a control is its key; the dyl:Win.* properties
+  Shown by DynALisp.Windows.dll (Installer\Windows\SettingsWindow.cs): (Dyl:SettingsWindow ...)
+  in c:Dyl-Settings (Settings region of dynalisp.mnl) and from the Start page, its values given
+  by Settings.Vals and read back by Settings.Get (Installer\Core\Data\Settings.cs). The x:Name of a control is its key; the dyl:Win.* properties
   are explained in Installer\Windows\Engine\Win.cs. Its sub-windows are the
   Dyl-Settings-*.xaml files beside it (dyl:Win.Open), on the same values: Save keeps
   what they changed. An open button that runs a command closes this window with its number
@@ -151,7 +151,7 @@
       </GroupBox>
 
       <!-- New versions of DynALisp (DynalispAutoUpdate); for a git clone, greyed out and its
-           description says so (aud, given by Dyl:SetWinVals): -->
+           description says so (aud, given by Settings.Vals): -->
       <GroupBox Header="Updates" Margin="0">
         <StackPanel>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Text="New versions of AggioCad."/>

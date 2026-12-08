@@ -1034,14 +1034,23 @@ namespace DynALisp.Core.Tests
             }
             var enc = CodePage(Info()["codepage"]);
             var lisp = Sections(ReadLines(file));
+            // The values the window of Lisp gave (set vals) were taken before it was removed, on
+            // 2026-12-08: Witness\Kept\Settings.txt, for the states of the witness taken then:
+            var keptFile = Path.Combine(KeptDir, "Settings.txt");
+            Assert.True(File.Exists(keptFile), "No kept witness of the settings (Witness\\Kept\\Settings.txt).");
+            var kept = Sections(ReadLines(keptFile));
             Assert.False(lisp.Keys.Any(k => k.StartsWith("set stopped")), "The witness stopped: " + string.Join(", ", lisp.Keys.Where(k => k.StartsWith("set stopped"))));
             var inputs = lisp["set inputs"].Select(l => l.Split(Us)).ToDictionary(c => c[0], c => c.Length > 1 && c[1] != Nil.ToString() ? c[1] : null);
             var cs = new List<string>();
             cs.AddRange(SettingsLists());
             cs.AddRange(SettingsPreps(enc));
+            var vals = new List<string>();
             foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ")))
             {
                 var state = key.Substring("set in ".Length);
+                Assert.True(kept.ContainsKey("set vals " + state), "No kept values of the state " + state + " (Witness\\Kept\\Settings.txt): a state added after the window of Lisp was removed cannot be taken.");
+                vals.Add("#set vals " + state);
+                vals.AddRange(kept["set vals " + state]);
                 var env = new Dictionary<string, string>();
                 var have = new Dictionary<string, bool>();
                 foreach (var c in lisp[key].Select(l => l.Split(Us)))
@@ -1053,8 +1062,8 @@ namespace DynALisp.Core.Tests
                 Assert.Equal(SettingsHave.All.OrderBy(x => x), have.Keys.OrderBy(x => x));
                 cs.AddRange(SettingsVals(state, env, have, inputs, enc));
             }
-            var keep = lisp.Where(x => x.Key != "set inputs" && !x.Key.StartsWith("set in "));
-            Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).ToList(), cs);
+            var keep = lisp.Where(x => x.Key != "set inputs" && !x.Key.StartsWith("set in ") && !x.Key.StartsWith("set vals "));
+            Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).Concat(vals).ToList(), cs);
         }
 
         // The window given back as it was shown gives the values it was shown on (Get), and the

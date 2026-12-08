@@ -15,10 +15,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The Settings window (Modules\Dynalisp\Res\Dyl-Settings.xaml and its Dyl-Settings-*.xaml
-// sub-windows) without the Lisp, as the Settings region of dynalisp.mnl runs it. Each step
+// sub-windows) without the Lisp, shown by DynALisp.Windows.dll (SettingsWindow.cs). Each step
 // gives what the Lisp function it is named after gives, checked by the witness files
-// (Settings.txt):
-//   Read      Dyl:SetRead          the Dynalisp* user settings read (st:* of c:Dyl-Settings)
+// (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
+// matched: what it gave is kept in Witness\Kept\Settings.txt):
+//   Read      Dyl:SetRead          the Dynalisp* user settings read (st:* of Dyl:SetPending)
 //   Vals      Dyl:SetWinVals       the values of the window and of its sub-windows
 //   PrepRead  MAJ:PrepRead         the steps of the output prep (PrepSuite.csv)
 //   PrepVals  MAJ:PrepWinVals      the checkboxes of the output prep window
@@ -443,7 +444,7 @@ namespace DynALisp.Core.Data
             return s;
         }
 
-        // The values of Dyl:SetApply, named as the slots of st:old (c:Dyl-Settings), in its order:
+        // The values of Dyl:SetApply, named as *dyl:setslots* of dynalisp.mnl, in its order:
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
