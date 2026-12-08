@@ -19,6 +19,7 @@
 // function it is named after gives, step for step:
 //   Shows.Show           Dyl:QuickDrawAsmShow             what is shown of an assembly
 //   Shows.All            Dyl:QuickDrawAsmShows            the same for every assembly read
+//   Shows.Of             Dyl:QuickDrawAsmShow             the same for an assembly of no file
 //   Shows.Desc           Dyl:QuickDrawLayersDesc          the description of its layers
 //   Shows.Ratings        Dyl:QuickDrawAsmRatingsText      its ratings
 //   Shows.Preview        Dyl:QuickDrawGalleryLayers       its preview
@@ -133,7 +134,7 @@ namespace DynALisp.Core.Data
         static string Rtos(double v, Units u) => Lisp.Rtos(v, u.Luprec, u.Dimzin);
 
         // (atoi s) of C: its leading spaces, a sign, its digits:
-        static int Atoi(string s)
+        internal static int Atoi(string s)
         {
             int i = 0, sign = 1;
             long n = 0;
@@ -356,6 +357,18 @@ namespace DynALisp.Core.Data
                 n > 0 ? Preview(ls, Assemblies.Lines(a[4]), Assemblies.Lines(a[5]), mats, u, pats) : "",
                 d,
             };
+        }
+
+        // (Dyl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
+        // file with the layers of its assembly in its own column, fixed: Assemblies.Fix): its
+        // layers, width, preview and description; null when the Lisp makes it (the materials read
+        // by the Lisp, a drawing whose lengths are not decimal, a layer that is not a P layer):
+        public static string[] Of(Bundle b, Units u, PatUnits pats, string[] a)
+        {
+            var both = u.Lunits == 2 ? Materials.Both(b, u.Dimzin) : null;
+            if (both == null) return null;
+            var s = Show(Csv.Fit(a, 15), new Mats(both.Value.Hatches, both.Value.Rows), u, pats ?? (p => null));
+            return s?.Skip(1).ToArray();
         }
 
         // The patterns of the hatched layers of the assemblies (upper case, without SOLID),
