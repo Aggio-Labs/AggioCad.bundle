@@ -1057,6 +1057,15 @@
 (defun dg:set-values ()
   (dg:sub "DynALisp settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
+  ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
+  ;; applied (Dyl:SetPending: the startup step of each drawing does):
+  (dg:note (strcat "Settings window: " (if Dyl:SettingsWindow ".NET" "Lisp (DynALisp.Windows.dll not loaded)")))
+  (if (and Dyl:SetPending-p (Dyl:SetPending-p))
+    (dg:bad (strcat "Settings saved but not applied in a drawing yet: " (getenv "DynalispSettingsPending")
+                    ". Open a drawing again, or run Dyl-Settings and Save."
+            )
+    )
+  )
 )
 
 ;;  The user copies, and whether an update brought a newer default:

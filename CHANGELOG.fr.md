@@ -38,6 +38,9 @@ Chaque page de la documentation dit ce que vous faites et ce que vous voyez, en 
 ### Modification : Un site de documentation où l'on se retrouve mieux
 La documentation suit votre écran, clair ou foncé, liste chaque outil par groupe à gauche et montre d'un coup d'œil les commandes et alias de chaque outil.
 
+### Modification : Les paramètres s'ouvrent depuis la page Start, sans dessin
+Cliquez Settings au pied de la page Start : la fenêtre des paramètres s'ouvre aussitôt, sans ouvrir d'abord un dessin vide. Le prochain dessin ouvert applique ce que vous avez enregistré.
+
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 
