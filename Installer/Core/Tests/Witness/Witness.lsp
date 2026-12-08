@@ -50,9 +50,8 @@
 ;;                  wt:factors and back); the hatch presets and the materials (defaults,
 ;;                  read and fixed); what the Quick Draw window shows of each assembly (in
 ;;                  each drawing of wt:setups); the presets of Quick Shape read with their
-;;                  fix (qstab); the presets of Quick Draw read with their fix and what its
-;;                  window is given and gives back (qdtab); then whether each one was
-;;                  written
+;;                  fix (qstab); the presets of Quick Draw read with their fix (qdtab);
+;;                  then whether each one was written
 ;;    <case>\User\  the files written (Remote>>Dyl:PresetWrite, Remote>>Dyl:GroupsWriteOf,
 ;;                  Dyl:AliasWrite), as they are on disk
 
@@ -363,80 +362,6 @@
   )
 )
 
-;;  The units of the patterns of lst (upper case, none left out) as wt:pat gives them, for the
-;;  drawing of MEASUREMENT set (*mt:patunits*, see Remote>>Dyl:MaterialPatUnits):
-(defun wt:patsfor (lst)
-  (foreach p lst
-    (if (and (= 'STR (type p)) (/= "" p))
-      (setq *mt:patunits* (cons (cons (strcat (strcase p) "|" (itoa (getvar "MEASUREMENT"))) (wt:pat (strcase p)))
-                                *mt:patunits*
-                          )
-      )
-    )
-  )
-)
-
-;;  A value v of a window ((key . value) as the Lisp gives it to Dyl:WinShow), on one line: the
-;;  key, then S and its text, L and its items (nil: none), or R and the cells of each of its
-;;  rows (a line each):
-(defun wt:val (v / x)
-  (setq x (cdr v))
-  (cond
-    ((= 'STR (type x)) (wt:put (wt:line (list (car v) "S" (wt:nl x)))))
-    ((and x (listp (car x)))
-     (foreach r x (wt:put (wt:line (cons (car v) (cons "R" (mapcar 'wt:nl r))))))
-    )
-    ((wt:put (wt:line (cons (car v) (cons "L" (mapcar 'wt:nl x))))))
-  )
-)
-
-;;  A row r with the cells of pairs ((i . value) ...):
-(defun wt:cells (r pairs)
-  (foreach p pairs (setq r (Remote>>Dyl:ListSubst r (car p) (cdr p))))
-  r
-)
-
-;;  The edits made in the Quick Draw window to the first rows sent (rs, 3 at most): (name .
-;;  function), the rows given back by the window, nil when the edit cannot be made on them.
-;;  Each value the checks read: the name, the material, the method, the width, the sides, the
-;;  gap, the justification with and without an assembly, an assembly missing, neither a hatch
-;;  nor a border, the view, the border; the columns the window adds edited; a preset added,
-;;  deleted, moved:
-(setq wt:qdedits
-  '(("same" lambda (rs) rs)
-    ("name" lambda (rs) (cons (wt:cells (car rs) '((2 . "Edited name") (1 . " section "))) (cdr rs)))
-    ("material" lambda (rs) (cons (wt:cells (car rs) '((3 . "mt-NoSuchMaterial"))) (cdr rs)))
-    ("method" lambda (rs) (cons (wt:cells (car rs) '((4 . "Offset"))) (cdr rs)))
-    ("widthbad" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (6 . "abc"))) (cdr rs)))
-    ("widthzero" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (6 . "0"))) (cdr rs)))
-    ("widthfine" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (6 . " 2.5 "))) (cdr rs)))
-    ("sidesbad" lambda (rs) (cons (wt:cells (car rs) '((4 . "Polygon") (8 . "2"))) (cdr rs)))
-    ("sides" lambda (rs) (cons (wt:cells (car rs) '((4 . "Polygon") (8 . " 6 "))) (cdr rs)))
-    ("gapbad" lambda (rs) (cons (wt:cells (car rs) '((4 . "Shrinkwrap") (13 . "-1"))) (cdr rs)))
-    ("structural" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (7 . "Structural") (37 . "0"))) (cdr rs)))
-    ("structasm" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (7 . "Structural") (37 . "1") (38 . "as-B"))) (cdr rs)))
-    ("structnobear" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (7 . "Structural") (37 . "1") (38 . "cu-C"))) (cdr rs)))
-    ("structoffset" lambda (rs) (cons (wt:cells (car rs) '((4 . "Offset") (7 . "Structural") (37 . "0"))) (cdr rs)))
-    ("asmmissing" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (37 . "1") (38 . "as-Gone"))) (cdr rs)))
-    ("bare" lambda (rs) (cons (wt:cells (car rs) '((4 . "Polyline") (28 . "1") (53 . "1") (37 . "0"))) (cdr rs)))
-    ("bareasm" lambda (rs) (cons (wt:cells (car rs) '((4 . "Linear") (28 . "1") (53 . "1") (37 . "1") (38 . "as-A"))) (cdr rs)))
-    ("barereplace" lambda (rs) (cons (wt:cells (car rs) '((4 . "Replace") (28 . "1") (53 . "1"))) (cdr rs)))
-    ("view" lambda (rs) (cons (wt:cells (car rs) '((54 . "Surface"))) (cdr rs)))
-    ("viewbad" lambda (rs) (cons (wt:cells (car rs) '((54 . "Side"))) (cdr rs)))
-    ("keyempty" lambda (rs) (cons (wt:cells (car rs) '((17 . ""))) (cdr rs)))
-    ("key" lambda (rs) (cons (wt:cells (car rs) '((17 . "hatch"))) (cdr rs)))
-    ("colorbad" lambda (rs) (cons (wt:cells (car rs) '((18 . "1") (19 . "300"))) (cdr rs)))
-    ("linetype" lambda (rs) (cons (wt:cells (car rs) '((20 . "1") (21 . "dashed") (22 . "1") (23 . "2.5"))) (cdr rs)))
-    ("weight" lambda (rs) (cons (wt:cells (car rs) '((24 . "1") (25 . "35"))) (cdr rs)))
-    ("transbad" lambda (rs) (cons (wt:cells (car rs) '((26 . "1") (27 . "95"))) (cdr rs)))
-    ("extras" lambda (rs) (cons (wt:cells (car rs) '((55 . "Edited layers") (60 . "Edited border"))) (cdr rs)))
-    ("new" lambda (rs) (append rs (list (wt:cells (Remote>>Dyl:PresetWinRow (cdr (assoc 'new pst:dlg))) '((2 . "Added") (3 . "mt-Ins"))))))
-    ("newempty" lambda (rs) (append rs (list (Remote>>Dyl:PresetWinRow (cdr (assoc 'new pst:dlg))))))
-    ("delete" lambda (rs) (if (cdr rs) (cons (car rs) (cddr rs))))
-    ("move" lambda (rs) (if (cdr rs) (cons (cadr rs) (cons (car rs) (cddr rs)))))
-   )
-)
-
 ;;  What Quick Draw keeps of the assemblies dropped, for the session too (Remote>>Dyl:SessionKept):
 (defun wt:qdfresh ()
   (setq *qd:asmdefs* nil *qd:asmcache* nil *qd:asmsorted* nil *qd:asmshows* nil)
@@ -445,21 +370,18 @@
   )
 )
 
-;;  Quick Draw (Apps\Draw\Dyl-QuickDraw.lsp) in each drawing of wt:setups, at the drawing scale
-;;  1:50, with the layer keys of the case and the units of the patterns of wt:pat: its default
-;;  presets (*qd:defaults*, made again from *qd:defrows* on the materials of the case) and its
-;;  presets read (Dyl:QuickDrawRead, through its fix), then its window as the preset engine
-;;  shows it (Remote>>Dyl:PresetDialog on the App part of Dyl:QuickDrawDlg): its values
-;;  (Remote>>Dyl:PresetWinVals, each one by wt:val, but the names an alias cannot take,
-;;  pst/taken, which are those of this AutoCAD), opened on no preset (manager), on the second
-;;  one read (select: its preset shown only) and on one that does not exist (unknown, the
-;;  same); then, opened on no preset, each edit of wt:qdedits on the first rows sent: the rows
-;;  given back (in), the presets got from them (Remote>>Dyl:PresetWinBack, given their ids:
-;;  out) and why they are not valid (Remote>>Dyl:PresetWinCheck: check, nil when they are).
-;;  Section qdtab; not for a materials file of DynALisp 1.1 (split by the Lisp alone) nor a
-;;  default file missing (the defaults of the code: the Core reads none):
-(defun wt:qdtab (/ saved *lk:file* *lk:readcache* *pst:rowcache* *pst:winsent* e)
-  (if Dyl:QuickDrawDlg
+;;  Quick Draw (Apps\Draw\Dyl-QuickDraw.lsp) in each drawing of wt:setups, at the drawing
+;;  scale 1:50, with the layer keys of the case and the units of the patterns of wt:pat: its
+;;  default presets (*qd:defaults*, made again from *qd:defrows* on the materials of the case)
+;;  and its presets read (Dyl:QuickDrawRead, through its fix). Section qdtab; nothing without
+;;  Quick Draw (turned off in the Startup Suite); not for a materials file of DynALisp 1.1
+;;  (split by the Lisp alone) nor a default file missing (the defaults of the code: the Core
+;;  reads none). Its window is in .NET (Dyl:QuickDrawWindow): the sections of what the preset
+;;  engine gave it and got back (qdtab vals, qdtab edit) are kept in Witness\Kept, taken on
+;;  2026-12-08 before its Lisp was removed, and the layer keys written here are those they
+;;  were taken with:
+(defun wt:qdtab (/ saved *lk:file* *lk:readcache* *pst:rowcache*)
+  (if Dyl:QuickDrawRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
             *lk:file* (strcat *dyl:dylres "\\LayerKeys.csv")
@@ -484,93 +406,12 @@
           (wt:qdfresh)
           (wt:rows (strcat "qdtab defs " (car s)) *qd:defaults*)
           (wt:rows (strcat "qdtab read " (car s)) (Dyl:QuickDrawRead))
-          (foreach v (list (list "manager" nil) (list "select" 1) (list "unknown" "zz-NoSuchPreset"))
-            (setq *pst:readcache* nil
-                  *mt:defcache*   nil
-                  *hp:defcache*   nil
-                  *mt:patunits*   nil
-                  *pst:rowcache*  nil
-                  wt:at           nil
-            )
-            (wt:qdfresh)
-            (if (vl-catch-all-error-p (setq e (vl-catch-all-apply 'wt:qdof (list (car s) (car v) (cadr v)))))
-              (wt:put (wt:line (list (strcat "#qdtab stopped " (car s) " " (car v)) wt:at (vl-catch-all-error-message e))))
-            )
-          )
         )
       )
       (mapcar '(lambda (v x) (vl-catch-all-apply 'setvar (list v x))) '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE") saved)
       (setvar "DIMZIN" wt:dimzin)
-      (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *mt:patunits* nil *mt:oldstamp* nil)
+      (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *mt:oldstamp* nil)
       (wt:qdfresh)
-    )
-  )
-)
-
-;;  The window of wt:qdtab in the drawing setup, opened as name on the preset sel (nil: none,
-;;  1: the second one read, else its id):
-(defun wt:qdof (setup name sel / pst:key pst:dlg pst:lst pst:lst0 pst:idx pst:sel pst:als0 pst:als pst:grps pst:gren
-                pst:mats pst:smats pst:matids pst:mgr pst:mgrs pst:flt pst:srt pst:shw pst:sent pst:sentof pst:prep
-                mt:keys qg:all qd:mrows id vals rs n in msg
-               )
-  (setq wt:at    "read"
-        pst:key  "QuickDraw"
-        pst:lst  (Dyl:QuickDrawRead)
-        ;;  (nth on nil fails in AutoCAD: a case with one preset or none)
-        id       (cond ((/= 1 sel) sel) ((cdr pst:lst) (car (cadr pst:lst))) (pst:lst (car (car pst:lst))))
-        wt:at    "dlg"
-        pst:dlg  (Dyl:QuickDrawDlg)
-        pst:srt  "Name"
-        pst:flt  ""
-        pst:shw  ""
-        pst:idx  (max 0 (min (cond ((if id (vl-position (assoc id pst:lst) pst:lst))) (0)) (1- (length pst:lst))))
-        pst:sel  (list pst:idx)
-        pst:lst0 pst:lst
-        pst:als0 (Dyl:AliasRead)
-        pst:als  pst:als0
-        pst:gren (length *grp:renames*)
-        wt:at    "prep"
-  )
-  (setq *mt:patunits* nil)
-  (wt:patsfor (mapcar 'cadddr (car (Remote>>Dyl:MaterialBoth))))
-  (Remote>>Dyl:PresetWinPrep)
-  (setq wt:at "vals"
-        vals  (Remote>>Dyl:PresetWinVals nil)
-  )
-  (wt:sec (strcat "qdtab vals " setup " " name))
-  (foreach v vals
-    (if (and (/= "pst/taken" (car v)) (or (= "manager" name) (member (car v) '("pst.idx" "pst.sel"))))
-      (progn (setq wt:at (strcat "val " (vl-princ-to-string (car v)))) (wt:val v))
-    )
-  )
-  (setq wt:at "sent")
-  (if (= "manager" name)
-    (progn
-      (setq rs         (Remote>>LM:sublst pst:sent 0 3)
-            pst:sent   rs
-            pst:sentof (Remote>>LM:sublst pst:sentof 0 3)
-            pst:lst0   pst:sentof
-            n          (Remote>>Dyl:PresetWinCols)
-      )
-      (foreach e wt:qdedits
-        ;;  (without rows sent, only the rows added: a row edited would be nil)
-        (if (and (or rs (member (car e) '("new" "newempty")))
-                 (progn (setq wt:at (strcat "edit " (car e))) (setq in (apply (cdr e) (list rs))))
-            )
-          (progn
-            (setq wt:at   (strcat "edit " (car e) " back")
-                  pst:lst (Remote>>Dyl:PresetWinBack in n)
-                  wt:at   (strcat "edit " (car e) " check")
-                  msg     (Remote>>Dyl:PresetWinCheck)
-            )
-            (wt:rows (strcat "qdtab edit " setup " " (car e) " in") (mapcar '(lambda (x) (mapcar 'wt:nl x)) in))
-            (wt:rows (strcat "qdtab edit " setup " " (car e) " out")
-                     (mapcar '(lambda (x) (mapcar 'wt:nl x)) (Remote>>Dyl:PresetIds pst:lst))
-            )
-            (wt:put (strcat "#qdtab edit " setup " " (car e) " check" (chr 31) (wt:cell msg)))
-          )
-        )
-      )
     )
   )
 )

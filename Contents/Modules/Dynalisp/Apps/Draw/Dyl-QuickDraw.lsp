@@ -2277,7 +2277,7 @@
 ;;  id is the id of a default preset (e.g. "qd-Demolition", run by Pst-QuickDrawDemolition), or
 ;;  a custom id (cu-...). material is the id of a material (see Remote\Dyl-Materials.lsp), so
 ;;  several presets can share it (e.g. QD-BRICK and PL-BRICK). The behaviors (method, then
-;;  the columns after override, see *qd:tiles*) are those of the preset: override is always
+;;  the columns after override, see *qd:behaviors*) are those of the preset: override is always
 ;;  "1" (a preset of an older file with "0", drawn with the behaviors of its material, gets
 ;;  them, see Dyl:QuickDrawFix). The border (outline-key, its optional settings, no-border,
 ;;  index 17 to 28: the values of the border columns of a material, see *mt:bordertiles*) is
@@ -2301,12 +2301,6 @@
                        ("meo" . 39) ("mcn" . 40)
                       )
 )
-
-;;  The behaviors set in the Band Settings window (see Dyl:QuickDrawBandDialog), not tiles
-;;  of the Quick Draw window: the hatch alignment of the band, its ends and corners, the scale
-;;  and the origin of its hatch (the justification, the line drawn, is a tile of the Behaviors
-;;  box):
-(setq *qd:subtiles* '("mht" "men" "mex" "mea" "mco" "mml" "mlt" "mjo" "meo" "mcn" "msw" "mfc" "mor" "moa" "mof"))
 
 ;;  The assembly preset of a preset (its id, see Dyl:QuickDrawAsmLayers):
 (setq *qd:layerscol* 38)
@@ -2343,13 +2337,6 @@
 ;;  The hatch of a preset of an older file, without it: the key of its material, the
 ;;  properties of the material, a hatch:
 (setq *qd:hatchnew* (append '("") (Remote>>LM:sublst *mt:new* 12 10) '("0")))
-
-;;  Tiles of the Quick Draw window: the behaviors, the border and the view:
-(setq *qd:tiles* (append (vl-remove-if '(lambda (x) (member (car x) *qd:subtiles*)) *qd:behaviors*)
-                         (Remote>>Dyl:MaterialBorderTiles *qd:border*)
-                         (list (cons "mvw" *qd:view*))
-                 )
-)
 
 ;;  The defaults of a new preset (its behaviors and border), the material of a preset whose
 ;;  material no longer exists:
@@ -2614,60 +2601,18 @@
 ;;  The Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager) is shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
 ;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:QuickDrawWindow, see
-;;  Dyl:QuickDrawDialog). The App part of the preset engine below (Dyl:QuickDrawDlg, for
-;;  Remote>>Dyl:PresetDialog, see Remote\Dyl-Presets.lsp) is what the C# gives the same
-;;  values as (Installer\Core\Data\QuickDrawTab.cs), checked by the witness files (section
-;;  qdtab): its list and its buttons are those of every preset window; its values are the
-;;  material of the preset, its behaviors and its border, tiles *qd:tiles*. The functions of
-;;  the App part use the local variables of Remote>>Dyl:PresetDialog (pst:lst, pst:idx,
-;;  pst:mats) and mt:keys (the layer keys of the border list), qg:all (the presets with their
-;;  material) and qd:mrows (the material rows). The open buttons of the window close it with
-;;  their code (the Band Settings window, the Assembly Presets window, the Border Settings and
-;;  Hatch Settings windows), see Dyl:QuickDrawTabCode; then it opens again.
+;;  Dyl:QuickDrawDialog; Installer\Core\Data\QuickDrawTab.cs). The Lisp of the window it
+;;  replaced (Dyl:QuickDrawDlg, the App part of the preset engine, and the functions it ran)
+;;  was removed once the witness files confirmed the plugin gives the same values (section
+;;  qdtab, 2026-12-08); git keeps its code. What stays here: the windows opened from it (see
+;;  Dyl:QuickDrawTabCode) and what is shown of the assemblies when the plugin cannot make it
+;;  (Dyl:QuickDrawTabAsms).
 
-;;  Error message of an invalid behavior, nil when it is valid (as in the Materials
-;;  window): the values got back from the window are checked again before they are saved:
-(defun Dyl:QuickDrawDlgCheck (key val)
-  (if (assoc key *qd:tiles*) (Remote>>Dyl:MaterialDlgCheck key val))
-)
-
-;;  Why the preset r is not valid (nil: it is): a preset draws a hatch or a border (but an
-;;  assembly, its layers have their own); Load-bearing layers is the line of an assembly that
-;;  has a load-bearing layer (Linear, see Dyl:QuickDrawLayersCore):
-(defun Dyl:QuickDrawDlgRowCheck (r)
-  (if (and (Dyl:QuickDrawNoHatch-p r) (= "1" (nth *qd:noborder* r)) (not (Dyl:QuickDrawDlgAssembly-p r)))
-    "it has neither a hatch nor a border: check Has a hatch or Has a border."
-    (Dyl:QuickDrawDlgRowCheckJus r)
-  )
-)
-
-;;  Why the justification of the preset r is not valid (nil: it is):
-(defun Dyl:QuickDrawDlgRowCheckJus (r)
-  (if (and (= "Structural" (nth (cdr (assoc "mjs" *qd:behaviors*)) r))
-           (member (nth 4 r) '("Linear" ""))
-           (not (and (Dyl:QuickDrawDlgAssembly-p r)
-                     (vl-some '(lambda (l) (= "1" (nth 6 l))) (Remote>>Dyl:MaterialLayers (Dyl:QuickDrawAsmLayers (nth *qd:layerscol* r))))
-                )
-           )
-      )
-    (if (Dyl:QuickDrawDlgAssembly-p r)
-      "its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification."
-      "Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification."
-    )
-  )
-)
-
-;;  Material of the preset r in the window, joined to the hatch preset of its view (see
-;;  Remote>>Dyl:PresetDlgMatOf in the preset engine, else Remote>>Dyl:MaterialGetAs), the
-;;  defaults when it no longer exists:
+;;  Material of the preset r, joined to the hatch preset of its view (see
+;;  Remote>>Dyl:MaterialGetAs), the defaults when it no longer exists:
 (defun Dyl:QuickDrawDlgMat (r)
-  (cond
-    ((if pst:mats
-       (Remote>>Dyl:PresetDlgMatOf r)
-       (Remote>>Dyl:MaterialGetAs (nth 3 r) (Remote>>Dyl:MaterialView (nth *qd:view* r) (nth 1 r)))
-     )
-    )
-    (*qd:matnew*)
+  (cond ((Remote>>Dyl:MaterialGetAs (nth 3 r) (Remote>>Dyl:MaterialView (nth *qd:view* r) (nth 1 r))))
+        (*qd:matnew*)
   )
 )
 
@@ -2695,65 +2640,6 @@
 ;;  T when the preset r is drawn as an assembly (Linear, Offset, or a method asked when drawn):
 (defun Dyl:QuickDrawDlgAssembly-p (r)
   (and (member (nth 4 r) '("Linear" "Offset" "")) (= "1" (nth 37 r)))
-)
-
-;;  The columns the window shows after those of a preset r (55 to 61, read only, never saved):
-;;  what the layers of its assembly preset are, its own ends and corners (under Custom band
-;;  settings, shown while it is on), the width of its layers (Width, for an assembly), the
-;;  preview of its layers side by side (as an assembly even while Assembly is off: the window
-;;  shows it once it is on; its outline added by the window, Has a border as it is:
-;;  pst/outline), and the description of the assembly under the preview (see
-;;  Dyl:QuickDrawAsmShow), then the summary of its border under Has a border (60, see
-;;  Dyl:QuickDrawBorderText) and of its hatch under Has a hatch (61, see
-;;  Dyl:QuickDrawHatchText). The window gives the columns 55, 57, 58 and 59 those of the
-;;  assembly picked in its list (pst/follow, see Dyl:QuickDrawWinVals):
-(defun Dyl:QuickDrawWinExtra (r / a)
-  (setq a (Dyl:QuickDrawAsmShow (Dyl:QuickDrawAsmRow (nth *qd:layerscol* r))))
-  (list (car a)
-        (Remote>>Dyl:MaterialBandText (Dyl:QuickDrawMat (Dyl:QuickDrawDlgMat r) (Remote>>Dyl:ListSubst r *qd:bandon* "1")))
-        (cadr a)
-        (caddr a)
-        (cadddr a)
-        (Dyl:QuickDrawBorderText r)
-        (Dyl:QuickDrawHatchText r)
-  )
-)
-
-;;  The summary of the border of the preset r (its border columns from *qd:border*, see
-;;  Remote>>Dyl:MaterialBorderTiles): its layer key, then each property it overrides
-;;  (MED, Color 1, Lineweight 0.35 mm, see Dyl:QuickDrawPropsText):
-(defun Dyl:QuickDrawBorderText (r)
-  (Dyl:QuickDrawPropsText (cond ((nth *qd:border* r)) ("")) (Remote>>LM:sublst r (1+ *qd:border*) 10))
-)
-
-;;  The summary of the hatch of the preset r (its hatch columns from *qd:hatch*): its layer
-;;  key (From material when it has none: the material can change in the window), then
-;;  each property it overrides:
-(defun Dyl:QuickDrawHatchText (r)
-  (Dyl:QuickDrawPropsText (cond ((/= "" (cond ((nth *qd:hatch* r)) (""))) (nth *qd:hatch* r)) ("From material"))
-                          (Remote>>LM:sublst r (1+ *qd:hatch*) 10)
-  )
-)
-
-;;  A layer key k and the properties of it overridden v (10 values: color on, color, linetype
-;;  on, linetype, linetype scale on, scale, lineweight on, lineweight, transparency on,
-;;  transparency) as a summary: MED, Color 1, Lineweight 0.35 mm:
-(defun Dyl:QuickDrawPropsText (k v / res)
-  (setq res (list k))
-  (foreach x '((0 "Color ") (2 "Linetype ") (4 "Linetype scale ") (6 "Lineweight ") (8 "Transparency "))
-    (if (= "1" (nth (car x) v))
-      (setq res (cons (strcat (cadr x)
-                              (if (= 6 (car x))
-                                (strcat (rtos (/ (atoi (cond ((nth 7 v)) ("0"))) 100.0) 2 2) " mm")
-                                (cond ((nth (1+ (car x)) v)) (""))
-                              )
-                      )
-                      res
-                )
-      )
-    )
-  )
-  (Remote>>LM:lst->str (reverse res) ", ")
 )
 
 ;;  The description of the assembly of the layers ls (see Remote>>Dyl:MaterialLayers) under
@@ -2797,25 +2683,6 @@
     )
     ""
   )
-)
-
-;;  The preview of a material mat, as it plots (see Dyl:QuickDrawGalleryBand):
-(defun Dyl:QuickDrawWinMatSpec (mat)
-  (Dyl:QuickDrawGalleryBand "P" mat 1.0)
-)
-
-;;  Before the window is shown: the presets with their material (qg:all, for the previews of
-;;  the layers of an assembly; joined to the hatch preset of their view), the material rows
-;;  (qd:mrows, their data for the description of an assembly) and the layer keys of the border list (mt:keys):
-(defun Dyl:QuickDrawWinPrep (/ mat)
-  (setq qg:all   nil
-        qd:mrows (cadr (Remote>>Dyl:ManagerTimed "Materials read" 'Remote>>Dyl:MaterialBoth nil))
-  )
-  (foreach r pst:lst
-    (if (setq mat (Remote>>Dyl:PresetDlgMatOf r)) (setq qg:all (cons (cons r (Dyl:QuickDrawMat mat r)) qg:all)))
-  )
-  (setq qg:all (reverse qg:all))
-  (Remote>>Dyl:MaterialDlgKeys nil (mapcar '(lambda (r) (nth *qd:border* r)) (append *qd:defaults* pst:lst)))
 )
 
 ;;  The assembly presets (Dyl:QuickDrawAsmRead) sorted by group and name (Dyl:QuickDrawNatKey),
@@ -2904,117 +2771,6 @@
 ;;  Both made again when DynALisp loads:
 (setq *qd:asmsorted* nil
       *qd:asmshows*  nil
-)
-
-;;  The lists of the window: the labels of their items (key/list) and the values they store
-;;  (key/vals): the methods, the justifications (the line drawn), the assembly presets (by
-;;  name; one a preset has that no longer exists marked missing) with what the window shows of
-;;  each one (pst/follow: the columns 55, 57, 58 and 59, see Dyl:QuickDrawWinExtra), the layer
-;;  keys (marked when they are not defined), the lineweights, the views:
-(defun Dyl:QuickDrawWinVals (/ lks asms ids miss ups)
-  (setq lks  (Remote>>Dyl:LayerKeyRead)
-        asms (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies read and sorted" 'Dyl:QuickDrawAsmSorted nil)
-        ids  (mapcar 'car asms)
-        ups  (mapcar 'strcase ids)
-  )
-  (foreach r pst:lst
-    (if (and (/= "" (nth *qd:layerscol* r))
-             (not (vl-string-search ":" (nth *qd:layerscol* r)))
-             (not (member (strcase (nth *qd:layerscol* r)) ups))
-        )
-      (setq ids  (append ids (list (nth *qd:layerscol* r)))
-            ups  (cons (strcase (nth *qd:layerscol* r)) ups)
-            miss (append miss (list (list (nth *qd:layerscol* r) "" (strcat (nth *qd:layerscol* r) "   (missing assembly)") "")))
-      )
-    )
-  )
-  (list (cons "mak/list" (mapcar 'caddr (append asms miss)))
-        (cons "mak/vals" ids)
-        (cons "pst/follow" "38:55,57,58,59")
-        (cons "pst/follow/rows" (append (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies shown" 'Dyl:QuickDrawAsmShows (list asms)) (mapcar '(lambda (a) (cons (car a) (Dyl:QuickDrawAsmShow a))) miss)))
-        (cons "mth/list" (mapcar 'cadr (cons '("" "Ask when drawn") *mt:methods*)))
-        (cons "mth/vals" (cons "" (mapcar 'car *mt:methods*)))
-        (cons "mjs/list" (mapcar 'cadr *mt:justify*))
-        (cons "mjs/vals" (mapcar 'car *mt:justify*))
-        (cons "out/list" (mapcar '(lambda (k) (if (assoc k lks) k (strcat k "   (not defined)"))) mt:keys))
-        (cons "out/vals" mt:keys)
-        (cons "bwt/list" (mapcar '(lambda (w) (strcat (rtos (/ (atoi w) 100.0) 2 2) " mm")) *mt:weights*))
-        (cons "bwt/vals" *mt:weights*)
-        (cons "mvw/list" '("Cut" "Surface"))
-        (cons "mvw/vals" '("Cut" "Surface"))
-  )
-)
-
-;;  The open buttons of the window (code sta, the preset shown r). The open button of the
-;;  assembly: the Assembly Presets window, the assembly selected there on OK given to every
-;;  preset selected (see Remote>>Dyl:PresetDlgPut):
-(defun Dyl:QuickDrawDlgStatus (sta r / v i)
-  (if (and (= *mt:layerspick* sta) (setq v (Dyl:QuickDrawAsmDialog pst:lst r)))
-    (Remote>>Dyl:PresetDlgPut *qd:layerscol* (car v))
-  )
-  ;;  The open button of Custom band settings: its window, its values given to every preset
-  ;;  selected on OK:
-  (if (and (= *mt:bandpick* sta) (setq v (Dyl:QuickDrawBandDialog r)))
-    (foreach p v (Remote>>Dyl:PresetDlgPut (cdr (assoc (car p) *qd:behaviors*)) (cdr p)))
-  )
-  ;;  The open button of Has a border: the Border Settings window, its values given to every
-  ;;  preset selected on OK:
-  (if (and (= *mt:borderpick* sta) (setq v (Dyl:QuickDrawBorderDialog r)))
-    (foreach p v (Remote>>Dyl:PresetDlgPut (car p) (cdr p)))
-  )
-  ;;  The open button of Has a hatch: the Hatch Settings window, the same way:
-  (if (and (= *mt:hatchsetpick* sta) (setq v (Dyl:QuickDrawHatchDialog r)))
-    (foreach p v (Remote>>Dyl:PresetDlgPut (car p) (cdr p)))
-  )
-  nil
-)
-
-;;  The App part of the Quick Draw window for the preset engine (Remote>>Dyl:PresetDialog
-;;  "QuickDraw"), what the C# gives the same values as (see the top of this region), kept
-;;  for the witness files until the window is witnessed:
-(defun Dyl:QuickDrawDlg ()
-  (list (cons 'defs *qd:defaults*)
-        (cons 'fix 'Dyl:QuickDrawFix)
-        (cons 'tiles *qd:tiles*)
-        ;;  The Group list of the Materials window (the other groups used by a preset are
-        ;;  added to it):
-        '(groups . T)
-        '(material . 3)
-        ;;  The Material list lists the materials of the group picked in the Group list above
-        ;;  it (mgr: the groups of the materials, by what they are made of):
-        '(matgroups . T)
-        ;;  The view of a preset: its material joined to its Cut or Surface hatch preset:
-        (cons 'mview *qd:view*)
-        '(upper "out" "blt")
-        '(window . "Dyl-QuickDraw.xaml")
-        ;;  Has a border (No border, inverted), Has a hatch (No hatch, inverted), Custom band
-        ;;  settings, the assembly preset, the columns of Dyl:QuickDrawWinExtra:
-        '(wtiles . "hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61")
-        '(extra . Dyl:QuickDrawWinExtra)
-        ;;  The preview of an assembly: its layers side by side:
-        '(spec 58 . "mas,mth=Linear|Offset|")
-        ;;  The preview of a preset without Has a hatch (not Replace hatches): a space:
-        '(blank . "!hha,mth!=Replace")
-        ;;  The preview outlined while Has a border is checked, as in the gallery (an assembly
-        ;;  never: its layers have their own):
-        '(outline . "hbr,!mas;hbr,mth!=Linear|Offset|")
-        '(mspec . Dyl:QuickDrawWinMatSpec)
-        ;;  The text put in the new alias box: PL- for a preset drawn with a polyline, QD- for
-        ;;  the others (see CONVENTIONS.md, Preset aliases):
-        '(wprefix . "4|Polyline=PL-|*=QD-")
-        '(wprep . Dyl:QuickDrawWinPrep)
-        '(wvals . Dyl:QuickDrawWinVals)
-        ;;  A new preset: the defaults of a new preset for its behaviors:
-        (cons 'new
-              (Remote>>Dyl:ManagerTimed "Quick Draw: new preset"
-                                        'Dyl:QuickDrawFix
-                                        (list (Dyl:QuickDrawOverride (Dyl:QuickDrawPad '("" "" "New preset" "mt-Brick" "")) T nil))
-              )
-        )
-        '(check . Dyl:QuickDrawDlgCheck)
-        '(rowcheck . Dyl:QuickDrawDlgRowCheck)
-        '(status . Dyl:QuickDrawDlgStatus)
-  )
 )
 
 ;;  Show the Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager). Shown by
@@ -3219,7 +2975,7 @@
 ;;  behaviors as stored (Dyl:QuickDrawMatRaw; the button is greyed out while Custom band
 ;;  settings is off). The window greys out the values what is picked does not use, checks the
 ;;  numbers and sketches the ends and the corners; OK gives them to every preset selected (see
-;;  Dyl:QuickDrawDlgStatus).
+;;  Dyl:QuickDrawTabCode).
 
 ;;  The values of the window for the tiles of a band window, the material m: a popup its
 ;;  labels, the keys of its items and the index of the one picked, an edit box its text:
@@ -3310,7 +3066,7 @@
 ;;  hatch layer key of its material, From material in the window). The open buttons of
 ;;  those windows close them (the layer key: the Layer Keys window, *mt:borderkeypick*; the
 ;;  color: the color window of AutoCAD, *mt:colorpick*), and they open again on what was
-;;  picked. OK gives the values to every preset selected (see Dyl:QuickDrawDlgStatus). The same
+;;  picked. OK gives the values to every preset selected (see Dyl:QuickDrawTabCode). The same
 ;;  windows edit the border and the hatch of a Hatch layer of an assembly, opened by the
 ;;  Assembly Presets window itself (sub "1").
 
@@ -3743,7 +3499,7 @@
 
 ;;  What the Quick Draw window shows of the assembly a (an assembly preset, see
 ;;  Dyl:QuickDrawAsmRow; nil: none), the columns 55, 57, 58 and 59 of a preset (see
-;;  Dyl:QuickDrawWinExtra): what its layers are, their width, its preview (its layers side by
+;;  QuickDrawTab.cs of the Core): what its layers are, their width, its preview (its layers side by
 ;;  side, with its lines, see Dyl:QuickDrawGalleryLayers; "" without layers) and its
 ;;  description (see Dyl:QuickDrawLayersDesc), then its ratings (see
 ;;  Dyl:QuickDrawAsmRatingsText) and the description of the assembly itself:

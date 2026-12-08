@@ -513,7 +513,9 @@ namespace DynALisp.Core.Tests
         // sent: the rows given back (in), the presets got from them (out) and why they are not
         // valid (check). A case the Lisp makes (a materials file of DynALisp 1.1, a default file
         // missing, the assemblies read by the Lisp) has a line #qdtab lisp in place of them; a
-        // witness taken before them has none of them, and the C# gives none either:
+        // witness taken before them has none of them, and the C# gives none either. The Lisp of the
+        // window is gone: its sections (qdtab vals, qdtab edit) are those of Witness\Kept, taken on
+        // 2026-12-08:
         static void QdTab(Bundle b, Out o, List<string> lisp)
         {
             var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
