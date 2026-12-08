@@ -1,4 +1,4 @@
-# BuildSite.py - the DynALisp docs website
+# BuildSite.py - the AggioCad docs website
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
 #   python Installer\Docs\BuildSite.py <folder>
@@ -86,8 +86,8 @@ LICENCE = 'Dynalisp/Licence.htm'
 NEWS = 'Dynalisp/Core/Dyl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
-MARKDOWN = [('README.md', 'dev/index.html', 'DynALisp for Developers'),
-            ('CONVENTIONS.md', 'dev/conventions.html', 'DynALisp Conventions'),
+MARKDOWN = [('README.md', 'dev/index.html', 'AggioCad for Developers'),
+            ('CONVENTIONS.md', 'dev/conventions.html', 'AggioCad Conventions'),
             (os.path.join('Contents', 'Modules', 'LeeMac', 'LEE-MAC-LICENCE.md'), 'dev/licences/LEE-MAC-LICENCE.html',
              'Lee Mac Licence')]
 # The conventions of each larger topic, Conventions\<Topic>.md, titled by their first heading:
@@ -427,7 +427,7 @@ def footer(code, dst, year='2026'):
 def header_home(dst, code, kind):
     """The logo of the header, a link to the home of the set, and the link to the column on a phone."""
     home = home_file(code) if kind == 'guide' else 'dev/index.html'
-    return ('<a id="home" href="%s" title="%s">%sDynALisp <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
+    return ('<a id="home" href="%s" title="%s">%sAggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
             % (relative(home, dst), text(code, 'home'), mark(), text(code, 'menu' if kind == 'guide' else 'pages')))
 
 
@@ -744,12 +744,12 @@ def guide_home(pages, code):
                        idx[m][2]) for m in mods)
     box, script = search_box(pages, code)
     first = idx[mods[0]][0] if mods else dst
-    body = ('<div class="hero"><h1><img src="images/dynalisp-banner.svg" width="975" height="325" alt="DynALisp"></h1></div>\n'
+    body = ('<div class="hero"><h1><img src="images/dynalisp-banner.svg" width="975" height="325" alt="AggioCad"></h1></div>\n'
             '<p class="lead">%s</p>\n<p class="cta"><a class="primary" href="%s">%s</a><a href="%s">%s</a></p>\n%s'
             '<div id="modules">\n<h2>%s</h2>\n<div class="tiles">\n%s\n</div>\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
             % (html.escape(text(code, 'lead')), RELEASES, text(code, 'download'), html.escape(first), text(code, 'all'), box,
                text(code, 'what'), '\n'.join(tiles), text(code, 'modules'), cards, script))
-    return template(dst, code, 'guide', 'DynALisp Docs', body, mod='Dynalisp', home=True)
+    return template(dst, code, 'guide', 'AggioCad Docs', body, mod='Dynalisp', home=True)
 
 
 def render_md(src, dst, title, missing):
@@ -779,16 +779,17 @@ def render_md(src, dst, title, missing):
     return template(dst, 'en', 'dev', title, body)
 
 
-README = """# DynALisp Docs
+README = """# AggioCad Docs
 
-The documentation of [DynALisp](https://github.com/Aggio-Labs/AggioCad), published at
-{url}: the **User Guide** (what each tool does and how to use it) and the **Developer docs**
-(`dev/`: how the code works).
+The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad) (formerly
+DynALisp), published at {url}: the **User Guide** (what each tool does and how to use
+it) and the **Developer docs** (`dev/`: how the code works).
 
-This repository is **generated**: every push to the main branch of the DynALisp source
-rebuilds it (`Installer/Docs/BuildSite.py`, `.github/workflows/docs.yml`). Do not edit it
-here: a change made here is overwritten by the next publication. A page the docs no longer
-have is kept, for the versions of DynALisp installed that still open it.
+This repository is **generated**: every push to the main branch of the source,
+[AggioCad.bundle](https://github.com/Aggio-Labs/AggioCad.bundle), rebuilds it
+(`Installer/Docs/BuildSite.py`, `.github/workflows/docs.yml`). Do not edit it here: a
+change made here is overwritten by the next publication. A page the docs no longer have
+is kept, for the versions of AggioCad and DynALisp installed that still open it.
 
 The pages of the LeeMac sample module are copies of the help pages of Lee Mac's programs,
 delivered for consistency purposes only: the programs and their descriptions are the work

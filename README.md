@@ -20,7 +20,7 @@ AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads i
 
 - **Modules** - each collection of tools is a module folder under `Contents\Modules`, loaded and indexed the same way. Add yours beside the others.
 - **The Startup Suite** - an index of every command, built from the Lisp files: each tool can be turned on or off, renamed with aliases and given a docs page, without touching its code (`Dyl-Suite`).
-- **A sample module** - the LeeMac module turns over 100 existing programs by Lee Mac into DynALisp tools (main and child commands, aliases, shared subfunctions, a docs page each) without changing their code: the model for a module of your own.
+- **A sample module** - the LeeMac module turns over 100 existing programs by Lee Mac into AggioCad tools (main and child commands, aliases, shared subfunctions, a docs page each) without changing their code: the model for a module of your own.
 - **Settings and data that stay yours** - the defaults of the data files (presets, aliases, layer keys...) are committed; every edit goes to a copy in a `User` folder that git ignores and every update keeps.
 - **A subfunction library** - LeeMac and gileCAD, over 11,000 lines, loaded only when a tool needs them, and available in VS Code as snippets.
 - **.NET where it counts** - the windows (WPF), the ribbon, the reading of the data files and the simulation are .NET plugins; the Lisp side checks they are loaded before calling them.
@@ -66,7 +66,7 @@ The commands keep their names (`Dyl-*`, `Pst-*` and their aliases), and so do yo
 
 ## Commands For Power Users
 
-Type `Dyl` in the command line to list the main commands. Those that customize DynALisp or help work on it:
+Type `Dyl` in the command line to list the main commands. Those that customize AggioCad or help work on it:
 
 | Command | What it does |
 | --- | --- |
@@ -77,7 +77,7 @@ Type `Dyl` in the command line to list the main commands. Those that customize D
 | `Dyl-Reload` | Load the module commands again, as turned on in Dyl-Suite |
 | `Dyl-SuiteUpdate` | Rebuild the command index (`StartupSuite.csv`) from every Lisp file |
 | `Dyl-Diagnostics` | A report of the setup, the settings, the reactors and the drawing |
-| `Dyl-VSCode` | Open the DynALisp folder in VS Code |
+| `Dyl-VSCode` | Open the AggioCad folder in VS Code |
 | `Dyl-RestoreCommands` | Use the native save, plot, publish, preview and regen commands this session |
 
 &nbsp;
@@ -85,15 +85,15 @@ Type `Dyl` in the command line to list the main commands. Those that customize D
 ## Structure
 
 ```text
-DynALisp.bundle
-├─ PackageContents.xml       Autodesk bundle manifest (its AppVersion is the version of DynALisp)
+AggioCad.bundle
+├─ PackageContents.xml       Autodesk bundle manifest (its AppVersion is the version of AggioCad)
 ├─ CHANGELOG.md              What's New: what each version brings to its users, shown by Dyl-Info
 ├─ CHANGELOG.fr.md           Its French copy
 ├─ CONVENTIONS.md            The rules every change follows; Conventions\: those of each topic
 ├─ Contents
 │  ├─ Resources              Core: dynalisp.mnl, Startup Suite, aliases, ribbon, plugins (Net10\: .NET 10 builds), docs.css
 │  └─ Modules
-│     ├─ Dynalisp            The DynALisp tools
+│     ├─ Dynalisp            The DynALisp module: the tools that made DynALisp
 │     ├─ LeeMac              The sample module: the Lee Mac tools and subfunctions
 │     ├─ gileCAD             The gileCAD subfunctions
 │     └─ MyTools             Your own module (not in git)
@@ -108,7 +108,7 @@ Each module has the same folders:
 
 - **Apps** - one Lisp file per tool, named as its main command, in a group folder (`Apps\Draw`, `Apps\Layer`...), indexed by the Startup Suite.
 - **Remote** - shared code loaded at startup for every tool (subfunctions, settings readers). The Remote of the library modules (LeeMac, gileCAD) loads on demand, just before the first of their programs runs.
-- **Reactor** - every reactor, loaded only while the DynALisp reactors are on.
+- **Reactor** - every reactor, loaded only while the reactors are on (Dyl-Settings).
 - **Res** - the data files (CSV) and the windows (WPF `.xaml`, older DCL) of the module.
 - **Docs** - the User Guide, one page per tool: what it does and how to use it (English and French).
 - **DevDocs** - the Developer docs, one page per tool: how its code works (English).
@@ -125,6 +125,7 @@ Each module has the same folders:
 | `Simulation` | `DynALisp.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
 | `Assemblies` | The assemblies of Quick Draw, from `Walls.txt` and `Floors.txt` |
 | `Docs` | The docs switch and index (`BuildDocs.py`) and the docs website (`BuildSite.py`) |
+| `Logo` | The logo and the banner of the README (`BuildLogo.py`) |
 | `AggioCad.iss`, `Build.ps1` | The setup (Inno Setup) and its build script |
 
 &nbsp;
@@ -171,7 +172,7 @@ Run `python Installer\Ribbon\BuildRibbon.py` after adding, renaming or removing 
 
 ### The Docs
 
-The docs are edited here, in the `Docs` (User Guide) and `DevDocs` (Developer docs) folders of each module; [Conventions/Docs.md](Conventions/Docs.md) says what goes in each. After editing a page, run `python Installer\Docs\BuildDocs.py`: it writes the language switch, links each page to the pages of its language, reports the broken links and writes `Contents\Resources\DocsPages.txt`. A push publishes them: `.github/workflows/docs.yml` builds the website with `BuildSite.py` and pushes it to the public repository [DynALisp.docs](https://github.com/Aggio-Labs/AggioCad.docs), served at **https://aggio-labs.github.io/AggioCad.docs/**. This README and the conventions are its developer home.
+The docs are edited here, in the `Docs` (User Guide) and `DevDocs` (Developer docs) folders of each module; [Conventions/Docs.md](Conventions/Docs.md) says what goes in each. After editing a page, run `python Installer\Docs\BuildDocs.py`: it writes the language switch, links each page to the pages of its language, reports the broken links and writes `Contents\Resources\DocsPages.txt`. A push publishes them: `.github/workflows/docs.yml` builds the website with `BuildSite.py` and pushes it to the public repository [AggioCad.docs](https://github.com/Aggio-Labs/AggioCad.docs), served at **https://aggio-labs.github.io/AggioCad.docs/**. This README and the conventions are its developer home.
 
 The pictures of the windows are drawn without AutoCAD by `Installer\Windows\Shots` (a row of `Shots.csv` each), on Windows or by the `windows.yml` workflow.
 
@@ -185,16 +186,16 @@ To build it on your computer: `powershell -ExecutionPolicy Bypass -File Installe
 
 - **Read the conventions first.** [CONVENTIONS.md](CONVENTIONS.md) is the core, read for every change; the larger topics (presets and materials, windows, docs, ribbon, versions, Claude, simulation...) have their file in `Conventions`, read before changing what they cover. A new rule goes there, with its reason, in the same change.
 - **Branches.** `main` always loads in AutoCAD. Work of several steps goes on a branch made from `main`: `feature/<name>`, `fix/<name>` or `refactor/<name>`. The changes of a period of work are tried in AutoCAD together, then merged into `main` as one pull request.
-- **Commits.** One commit per step that is done and leaves DynALisp loading, staged by path (never `git add -A`). A tool is committed whole: its Lisp file, its docs pages, its rows of `StartupSuite.csv` and `Aliases.csv`, its ribbon row. A rename is a commit of its own.
+- **Commits.** One commit per step that is done and leaves AggioCad loading, staged by path (never `git add -A`). A tool is committed whole: its Lisp file, its docs pages, its rows of `StartupSuite.csv` and `Aliases.csv`, its ribbon row. A rename is a commit of its own.
 - **Diagnostics.** A tool that adds a startup step, a reactor, a data file or a setting adds its check to `Dyl-Diagnostics`.
-- **Problems.** Users report them on the [issues of DynALisp](https://github.com/Aggio-Labs/AggioCad/issues), with the report of `Dyl-Diagnostics`.
+- **Problems.** Users report them on the [issues of AggioCad](https://github.com/Aggio-Labs/AggioCad/issues), with the report of `Dyl-Diagnostics`.
 
 ### Releasing a Version
 
 1. Raise `AppVersion` in `PackageContents.xml` and turn the `## Next` section of `CHANGELOG.md` and `CHANGELOG.fr.md` into its `## <version> - <date>` section, in a commit of its own. A change that users see adds its `### <title>` to `## Next` (both files) when it is merged: what they can do now and where to find it, with a picture and a link to its docs page (the format is at the top of `CHANGELOG.md`).
 2. Push a tag of that version: `git tag v2.1`, then `git push origin v2.1` (1.x versions are tagged on `release/1.x`).
 
-The [release workflow](.github/workflows/release.yml) checks the tag against `AppVersion`, builds the setup and publishes the release to the public [DynALisp](https://github.com/Aggio-Labs/AggioCad) repository: the setup, `CHANGELOG.md` and `CHANGELOG.fr.md` as files, the section of the version as notes (its pictures and links pointed to the docs website). Dyl-Info and the automatic updates read that release without signing in to GitHub. The workflow needs the `RELEASE_TOKEN` secret: a fine-grained token with **Contents: Read and write** on the releases repository only (renew it when it expires, then run the workflow by hand with the tag).
+The [release workflow](.github/workflows/release.yml) checks the tag against `AppVersion`, builds the setup and publishes the release to the public [AggioCad](https://github.com/Aggio-Labs/AggioCad) repository: the setup, `CHANGELOG.md` and `CHANGELOG.fr.md` as files, the section of the version as notes (its pictures and links pointed to the docs website). Dyl-Info and the automatic updates read that release without signing in to GitHub. The workflow needs the `RELEASE_TOKEN` secret: a fine-grained token with **Contents: Read and write** on the releases repository only (renew it when it expires, then run the workflow by hand with the tag).
 
 &nbsp;
 
@@ -202,11 +203,11 @@ The [release workflow](.github/workflows/release.yml) checks the tag against `Ap
 
 [![Claude](https://img.shields.io/badge/Claude-Anthropic-D97757?logo=claude&logoColor=white&style=for-the-badge)](https://claude.com/claude-code)
 
-DynALisp is developed with [Claude Code](https://claude.com/claude-code), Anthropic's coding assistant: the ribbon and its icons, the windows, the Quick Draw gallery and assemblies, the layer keys, the .NET plugins, the docs and the [conventions](CONVENTIONS.md) were written with it. The **Assistant** (`Dyl-Assistant`) and **Text Fix** (`Dyl-TextFix`) ask Claude itself, through the user's own Claude Code ([Conventions/Claude.md](Conventions/Claude.md)).
+AggioCad is developed with [Claude Code](https://claude.com/claude-code), Anthropic's coding assistant: the ribbon and its icons, the windows, the Quick Draw gallery and assemblies, the layer keys, the .NET plugins, the docs and the [conventions](CONVENTIONS.md) were written with it. AggioCad itself never asks Claude: the [Aggio Labs Assistant for AutoCAD](https://github.com/Aggio-Labs/Assistant-forAutocad), a plugin of its own, does, and AggioCad is one of its extensions ([Conventions/Claude.md](Conventions/Claude.md)).
 
-### Working on DynALisp with Claude Code
+### Working on AggioCad with Claude Code
 
-- **Start it in the bundle folder.** [CLAUDE.md](CLAUDE.md) loads [CONVENTIONS.md](CONVENTIONS.md) in every session, so each change follows the DynALisp rules without repeating them; Claude reads the file of `Conventions` of a topic before changing what it covers.
+- **Start it in the bundle folder.** [CLAUDE.md](CLAUDE.md) loads [CONVENTIONS.md](CONVENTIONS.md) in every session, so each change follows the AggioCad rules without repeating them; Claude reads the file of `Conventions` of a topic before changing what it covers.
 - **Ask for the result, one change at a time.** Name the tool and the window, say what should happen ("in Quick Draw, grey out the material when Assembly is checked"); a short request reviewed and tested beats a long one.
 - **Plan the large changes first.** For a new tool or a window redesign, ask for a plan and answer its questions before any code is written.
 - **Make new rules conventions.** When you agree on how something should always be done, ask Claude to add it to the conventions, with its reason: the next sessions will follow it.
@@ -227,7 +228,7 @@ DynALisp is developed with [Claude Code](https://claude.com/claude-code), Anthro
 
 - Needs the built-in interpreter, not available in AutoCAD LT (you may want to take a look at the [CADSTA](https://www.cadsta.com/) plugin).
 - No Visual LISP IDE or ActiveX (`vla-*`) functions on Mac.
-- No access to the full AutoCAD .NET API: DynALisp adds .NET plugins where it needs it (windows, ribbon, data files).
+- No access to the full AutoCAD .NET API: AggioCad adds .NET plugins where it needs them (windows, ribbon, data files).
 - Only usable in AutoCAD products.
 - Some dislike, or have a hard time reading, its parenthesis-heavy syntax that reads from the inside out.
 
@@ -235,7 +236,7 @@ DynALisp is developed with [Claude Code](https://claude.com/claude-code), Anthro
 
 ## Licence
 
-DynALisp is released under the [GNU GPL v3](LICENSE). The Lee Mac tools keep their own licence: see [LEE-MAC-LICENCE](Licences/LEE-MAC-LICENCE.md).
+AggioCad is released under the [GNU GPL v3](LICENSE). The Lee Mac tools keep their own licence: see [LEE-MAC-LICENCE](Licences/LEE-MAC-LICENCE.md).
 
 ## Credit
 
@@ -243,5 +244,5 @@ DynALisp is released under the [GNU GPL v3](LICENSE). The Lee Mac tools keep the
 - **Gilles Chanteau** ; founder of [gileCAD](https://gilecad.azurewebsites.net/Default.aspx) and yet another very helpful resource in the community, publisher of my AutoLISP bible: [Introduction à AutoLISP](https://apps.autodesk.com/ACD/en/Detail/Index?id=6145646386361353211&appLang=fr&os=Win32_64) (French only).
 - **Jimmy Bergmark** ; founder of [JTB World](https://jtbworld.com/), creator of many plug-ins on the Autodesk App Store.
 - **Arnold Higuit** ; maker of a very extensive course on Udemy: [Practical AutoLISP Programming - Beginner to Advanced](https://www.udemy.com/course/practical-autolisp-programming-beginner-to-advanced/). A sample is available on [YouTube](https://www.youtube.com/watch?v=OqD9iW_bp4U&list=PLQKJ4G-oY3jOZV0x8K3dlR--wGwaHPT1D) as well. Not recommended as a full play-through, as it is not the most entertaining, but very well structured and a good reference to keep on hand.
-- **Claude** ; Anthropic's AI assistant, through [Claude Code](https://claude.com/claude-code): a partner for the code, the icons, the docs and the conventions of DynALisp (see [Powered By Claude](#powered-by-claude)).
+- **Claude** ; Anthropic's AI assistant, through [Claude Code](https://claude.com/claude-code): a partner for the code, the icons, the docs and the conventions of AggioCad (see [Powered By Claude](#powered-by-claude)).
 - **Nikolay Raspopov** ; founder of [CADSTA](https://www.cadsta.com/) and creator of the [AutoCAD AutoLISP Extension](https://marketplace.visualstudio.com/items?itemName=NikolayRaspopov.AutoCAD-AutoLISP) for VS Code.
