@@ -77,7 +77,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // One sign of a pattern: its kind ('*', '?', '#', '@', '.', '[' a set, 'c' a character),
+        // One sign of a pattern: its kind ('*', '?', '#', '@', '.', '[' a set, '!' a set never closed, 'c' a character),
         // the character, the set (its characters and ranges) and whether it is the opposite:
         sealed class Tok
         {
@@ -116,7 +116,8 @@ namespace DynALisp.Core.Data
                             j++;
                         }
                     }
-                    if (j >= p.Length) res.Add(new Tok { Kind = 'c', Char = c });
+                    // a set never closed matches nothing (the witness: (wcmatch "[bc" "[bc") is nil):
+                    if (j >= p.Length) { res.Add(new Tok { Kind = '!' }); i = j; }
                     else
                     {
                         res.Add(new Tok { Kind = '[', Set = set, Not = not });
@@ -133,6 +134,7 @@ namespace DynALisp.Core.Data
             switch (t.Kind)
             {
                 case '?': return true;
+                case '!': return false;
                 case '#': return c >= '0' && c <= '9';
                 case '@': return char.IsLetter(c);
                 case '.': return !char.IsLetterOrDigit(c);
@@ -177,7 +179,8 @@ namespace DynALisp.Core.Data
                 if (v > 2147483648L) break;
             }
             if (neg) v = -v;
-            return v > int.MaxValue ? int.MaxValue : v < int.MinValue ? int.MinValue : (int)v;
+            // clamped to +-2147483647 (the witness: (atoi "-99999999999") is -2147483647):
+            return v > int.MaxValue ? int.MaxValue : v < -int.MaxValue ? -int.MaxValue : (int)v;
         }
 
         // (snvalid s), EXTNAMES 1: a name of a symbol table (a layer...): 1 to 255 characters,
