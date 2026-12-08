@@ -22,6 +22,10 @@
 //   Vals      Dyl:SetWinVals       the values of the window and of its sub-windows
 //   PrepRead  MAJ:PrepRead         the steps of the output prep (PrepSuite.csv)
 //   PrepVals  MAJ:PrepWinVals      the checkboxes of the output prep window
+//   Get       Dyl:SetWinGet        the values got back from the window (PrepGet: MAJ:PrepWinGet)
+//   Changed   the comparisons of Dyl:SetApply: the values that changed (named as Slots)
+//   Writes    the setenv of the setters Dyl:SetApply calls: the user settings to write
+//   PrepRows  MAJ:PrepWrite        the rows of PrepSuite.csv to write
 // The user settings come from env (getenv: null when not set); what is loaded, which the
 // window greys out when it is not, from Have (the groups of the witness, wt:sethave).
 
@@ -369,6 +373,198 @@ namespace DynALisp.Core.Data
                 foreach (var stp in PrepSteps) res.Add(Tog("t_" + stp.Key + "_" + PrepCol(cmd), on.Contains(stp.Key)));
             }
             return res;
+        }
+
+        // ----- what the window gives back -----
+
+        // (Dyl:WinIdx res key): the index picked in a list, 0 when none or not a number:
+        static int Idx(IDictionary<string, string> v, string key)
+        {
+            if (!v.TryGetValue(key, out var s) || s == null) return 0;
+            int i = 0, n = 0;
+            // (atoi s): the digits at its start, after its spaces and sign:
+            s = s.TrimStart(' ', '\t');
+            bool neg = s.StartsWith("-");
+            if (s.StartsWith("-") || s.StartsWith("+")) i = 1;
+            for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = n * 10 + (s[i] - '0');
+            return Math.Max(0, neg ? -n : n);
+        }
+
+        static bool OnOf(IDictionary<string, string> v, string key) => v.TryGetValue(key, out var s) && s == "1";
+
+        static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
+
+        // (MAJ:PrepWinGet res):
+        public static List<(string Cmd, List<string> Steps)> PrepGet(IDictionary<string, string> v) =>
+            PrepCmds.Select(cmd => (cmd, PrepSteps.Select(s => s.Key).Where(stp => OnOf(v, "t_" + stp + "_" + PrepCol(cmd))).ToList())).ToList();
+
+        // (Dyl:SetWinGet res): the values being edited from those of the window v (the values of
+        // its sub-windows too), what the window does not have kept from was (the file
+        // preferences when not loaded, the gap steps when one is not a number greater than 0):
+        public static SettingsValues Get(SettingsValues was, IDictionary<string, string> v, Func<string, bool> have)
+        {
+            var s = new SettingsValues
+            {
+                Dso = OnOf(v, "dso"), Aph = OnOf(v, "aph"), Ado = OnOf(v, "ado"), Alk = OnOf(v, "alk"), Rea = OnOf(v, "rea"),
+                Syn = OnOf(v, "syn"), Prp = OnOf(v, "prp"), Dpo = OnOf(v, "dpo"), Svo = OnOf(v, "svo"), Aup = OnOf(v, "aup"),
+                Csu = OnOf(v, "csu"), Ssr = OnOf(v, "ssr"), Stp = OnOf(v, "stp"), Act = OnOf(v, "act"), Rvo = OnOf(v, "rvo"),
+                Cvu = new ConvertedUnits
+                {
+                    On = OnOf(v, "cvo"),
+                    Length = NthOf(CvLength.Select(c => c.Key).ToList(), Idx(v, "cvl")),
+                    Area = NthOf(CvArea.Select(c => c.Key).ToList(), Idx(v, "cva")),
+                    Precision = NthOf(CvPrec.Select(c => c.Key).ToList(), Idx(v, "cvp")),
+                },
+                Lng = NthOf(Langs.Select(l => l.Key).ToList(), Idx(v, "lng")),
+                Lkm = OnOf(v, "lku") ? "Update" : OnOf(v, "lkk") ? "Keep" : null,
+                Cfg = PrepGet(v),
+                Gaps = was.Gaps,
+            };
+            for (int i = 0; i < SetDefs.Length; i++)
+            {
+                var presets = have(SettingsHave.Setup) ? (SetDefs[i].What == "Units" ? Units : Grids) : new (string, string)[0];
+                int k = Idx(v, SetDefs[i].Tile);
+                s.Defs[i] = k > 0 ? NthOf(presets.Select(p => p.Item1).ToList(), k - 1) : null;
+            }
+            for (int i = 0; i < SetDisplay.Length; i++)
+            {
+                var items = new string[] { null }.Concat(have(SettingsHave.Display) ? DisplayNames(SetDisplay[i].Context) : new string[0]).ToList();
+                s.Bkg[i] = NthOf(items, Idx(v, SetDisplay[i].Tile));
+            }
+            if (was.Pfp != null)
+                s.Pfp = new FilePrefs
+                {
+                    On = OnOf(v, "pfo"),
+                    Keys = FpPrefs.Select((p, i) => NthOf(p.Choices.Select(c => c.Key).ToList(), Idx(v, SetPrefs[i]))).ToArray(),
+                    Custom = OnOf(v, "pcd"),
+                };
+            var gaps = new[] { "gpi", "gpm" }.Select(k => (v.TryGetValue(k, out var t) ? t ?? "" : "").Trim(' ')).ToArray();
+            if (gaps.All(t => Lisp.Distof(t) is double d && 0 < d)) s.Gaps = gaps;
+            return s;
+        }
+
+        // The values of Dyl:SetApply, named as the slots of st:old (c:Dyl-Settings), in its order:
+        public static readonly string[] Slots =
+        {
+            "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu",
+        };
+
+        static string Key(SettingsValues s, string slot)
+        {
+            string J(IEnumerable<string> x) => string.Join("\u001f", x.Select(c => c ?? "\u001e"));
+            switch (slot)
+            {
+                case "aph": return s.Aph ? "1" : "0";
+                case "ado": return s.Ado ? "1" : "0";
+                case "prp": return s.Prp ? "1" : "0";
+                case "cfg": return J(s.Cfg.Select(c => c.Cmd + ":" + string.Join(",", c.Steps)));
+                case "defs": return J(s.Defs);
+                case "bkg": return J(s.Bkg);
+                case "pfp": return s.Pfp == null ? null : J(new[] { s.Pfp.On ? "1" : "0", s.Pfp.Custom ? "1" : "0" }.Concat(s.Pfp.Keys));
+                case "rea": return s.Rea ? "1" : "0";
+                case "syn": return s.Syn ? "1" : "0";
+                case "dso": return s.Dso ? "1" : "0";
+                case "dpo": return s.Dpo ? "1" : "0";
+                case "svo": return s.Svo ? "1" : "0";
+                case "gaps": return J(s.Gaps);
+                case "aup": return s.Aup ? "1" : "0";
+                case "lkm": return s.Lkm;
+                case "alk": return s.Alk ? "1" : "0";
+                case "csu": return s.Csu ? "1" : "0";
+                case "lng": return s.Lng;
+                case "rvo": return s.Rvo ? "1" : "0";
+                case "ssr": return s.Ssr ? "1" : "0";
+                case "stp": return s.Stp ? "1" : "0";
+                case "act": return s.Act ? "1" : "0";
+                case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
+            }
+            throw new ArgumentException(slot);
+        }
+
+        // The slots whose value changed from old to cur (Dyl:SetApply applies only those):
+        public static List<string> Changed(SettingsValues old, SettingsValues cur) =>
+            Slots.Where(k => Key(old, k) != Key(cur, k)).ToList();
+
+        // The user settings the setters of Dyl:SetApply write for the slots changed (setenv),
+        // in their order: (name value), value "" to clear one. legacy: the former display
+        // settings that are set (DynalispPaletteColors, DynalispRibbonColors, DynalispColorTheme),
+        // cleared by Remote>>Dyl:DisplayPrefSet:
+        public static List<(string Name, string Value)> Writes(SettingsValues cur, IEnumerable<string> changed, Func<string, string> env)
+        {
+            var w = new List<(string, string)>();
+            string B(bool on) => on ? "1" : "0";
+            foreach (var k in changed)
+            {
+                switch (k)
+                {
+                    case "gaps":
+                        w.Add(("DynalispShrinkGapImperial", cur.Gaps[0]));
+                        w.Add(("DynalispShrinkGapMetric", cur.Gaps[1]));
+                        break;
+                    case "defs":
+                    case "dso":
+                        for (int i = 0; i < SetDefs.Length; i++) w.Add(("Dynalisp" + SetDefs[i].What + SetDefs[i].Kind, cur.Defs[i] ?? ""));
+                        w.Add(("DynalispSetupOn", B(cur.Dso)));
+                        break;
+                    case "rea": w.Add(("DynalispReactors", B(cur.Rea))); break;
+                    case "aph": w.Add(("DynalispPhaseAuto", B(cur.Aph))); break;
+                    case "ado": w.Add(("DynalispDrawOrderAuto", B(cur.Ado))); break;
+                    case "alk": w.Add(("DynalispObjectKeys", B(cur.Alk))); break;
+                    case "syn": w.Add(("DynalispSettingsSync", B(cur.Syn))); break;
+                    case "prp": w.Add(("DynalispPrepRedefine", B(cur.Prp))); break;
+                    case "aup":
+                        w.Add(("DynalispAutoUpdate", B(cur.Aup)));
+                        if (cur.Aup) w.Add(("DynalispUpdateChecked", ""));
+                        break;
+                    case "csu": w.Add(("DynalispCleanStartup", B(cur.Csu))); break;
+                    case "ssr":
+                        w.Add(("DynalispSheetSetReopen", B(cur.Ssr)));
+                        if (!cur.Ssr) w.Add(("DynalispSheetSets", ""));
+                        break;
+                    case "cvu":
+                        w.Add(("DynalispConvertedUnits", B(cur.Cvu.On)));
+                        w.Add(("DynalispConvertedLength", cur.Cvu.Length ?? ""));
+                        w.Add(("DynalispConvertedArea", cur.Cvu.Area ?? ""));
+                        w.Add(("DynalispConvertedPrecision", cur.Cvu.Precision ?? ""));
+                        break;
+                    case "stp": w.Add(("DynalispStartPage", B(cur.Stp))); break;
+                    case "act": w.Add(("DynalispActivity", B(cur.Act))); break;
+                    case "lng": w.Add(("DynalispLanguage", cur.Lng ?? "")); break;
+                    case "rvo": w.Add(("DynalispRevisionSync", B(cur.Rvo))); break;
+                    case "lkm":
+                        w.Add(("DynalispLayerKeyUpdate", B(cur.Lkm == "Update")));
+                        w.Add(("DynalispLayerKeyKeep", B(cur.Lkm == "Keep")));
+                        break;
+                    case "svo": w.Add(("DynalispSysVarOn", B(cur.Svo))); break;
+                    case "bkg":
+                    case "dpo":
+                        for (int i = 0; i < SetDisplay.Length; i++) w.Add((SetDisplay[i].Env, cur.Bkg[i] ?? ""));
+                        foreach (var n in new[] { "DynalispPaletteColors", "DynalispRibbonColors", "DynalispColorTheme" })
+                            if (env(n) != null) w.Add((n, ""));
+                        w.Add(("DynalispDisplayOn", B(cur.Dpo)));
+                        break;
+                    case "pfp":
+                        if (cur.Pfp == null) break;
+                        for (int i = 0; i < FpPrefs.Length; i++) w.Add(("DynalispPref" + FpPrefs[i].What, cur.Pfp.Keys[i] ?? ""));
+                        w.Add(("DynalispPrefCustomDict", B(cur.Pfp.Custom)));
+                        w.Add(("DynalispPrefProfile", B(cur.Pfp.On)));
+                        break;
+                }
+            }
+            // (a setting written twice, by defs and dso or bkg and dpo, once:)
+            return w.Distinct().ToList();
+        }
+
+        // (MAJ:PrepWrite cfg): the rows of PrepSuite.csv, its header first:
+        public static List<string[]> PrepRows(List<(string Cmd, List<string> Steps)> cfg)
+        {
+            var cols = PrepGroups.Select(g => g[0]).ToList();
+            var rows = new List<string[]> { new[] { "Step", "Description" }.Concat(cols).ToArray() };
+            foreach (var stp in PrepSteps)
+                rows.Add(new[] { stp.Key, stp.Label }
+                    .Concat(cols.Select(c => cfg.Where(x => x.Cmd == c).Any(x => x.Steps.Contains(stp.Key)) ? "1" : "0")).ToArray());
+            return rows;
         }
 
         // ----- the values of the window -----

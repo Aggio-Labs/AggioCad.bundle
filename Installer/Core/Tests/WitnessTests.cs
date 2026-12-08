@@ -1057,6 +1057,59 @@ namespace DynALisp.Core.Tests
             Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).ToList(), cs);
         }
 
+        // The window given back as it was shown gives the values it was shown on (Get), and the
+        // values edited, written (Writes), are read back as they were edited, in each state of
+        // the witness:
+        [Fact]
+        public void TheSettingsEditedAreWrittenAndReadBack()
+        {
+            var file = Path.Combine(LispDir, "Settings.txt");
+            if (!File.Exists(file)) return;
+            var enc = CodePage(Info()["codepage"]);
+            var lisp = Sections(ReadLines(file));
+            var inputs = lisp["set inputs"].Select(l => l.Split(Us)).ToDictionary(c => c[0], c => c.Length > 1 && c[1] != Nil.ToString() ? c[1] : null);
+            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ")))
+            {
+                var parts = key.Substring("set in ".Length).Split(' ');
+                var env = new Dictionary<string, string>();
+                var have = new Dictionary<string, bool>();
+                foreach (var c in lisp[key].Select(l => l.Split(Us)))
+                {
+                    string val = c.Length > 2 && c[2] != Nil.ToString() ? c[2] : null;
+                    if (c[0] == "env") env[c[1]] = val;
+                    else if (c[0] == "have") have[c[1]] = val == "T";
+                }
+                string Env(string n) => env.TryGetValue(n, out var x) ? x : null;
+                int dz = int.Parse(parts[2]);
+                var prep = Prep(parts[3], enc);
+                var s = Settings.Read(Env, g => have[g], prep, inputs["productkey"], dz);
+                Dictionary<string, string> Shown(SettingsValues v) => Settings.Vals(v, g => have[g], false, "p")
+                    .Where(w => w.Text != null && !w.Key.Contains('/')).GroupBy(w => w.Key).ToDictionary(g => g.Key, g => g.First().Text);
+                var back = Settings.Get(s, Shown(s), g => have[g]);
+                Assert.True(Settings.Changed(s, back).Count == 0, key + ": " + string.Join(", ", Settings.Changed(s, back)));
+                // every toggle turned over, every list on its last item, the gap steps changed:
+                var vals = Shown(s);
+                // (not what the window greys out: it cannot be changed)
+                var off = Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/off")).Select(w => w.Key.Substring(0, w.Key.Length - 4)).ToHashSet();
+                foreach (var k in vals.Keys.Where(k => !off.Contains(k)).ToList())
+                {
+                    if (vals[k] == "1") vals[k] = "0";
+                    else if (vals[k] == "0" && !k.StartsWith("t_")) vals[k] = "1";
+                }
+                foreach (var w in Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/list") && !off.Contains(w.Key.Substring(0, w.Key.Length - 5))))
+                    vals[w.Key.Substring(0, w.Key.Length - 5)] = (w.List.Count - 1).ToString();
+                if (!off.Contains("lku")) { vals["lku"] = "1"; vals["lkk"] = "0"; }
+                if (!off.Contains("gpi")) { vals["gpi"] = " 2.5 "; vals["gpm"] = "40"; }
+                var cur = Settings.Get(s, vals, g => have[g]);
+                var changed = Settings.Changed(s, cur);
+                foreach (var (n, v) in Settings.Writes(cur, changed, Env)) env[n] = v;
+                var again = Settings.Read(Env, g => have[g], Csv.Parse(Csv.Text(Settings.PrepRows(cur.Cfg), ";")), inputs["productkey"], dz);
+                // (the gap steps read back are written by rtos)
+                again.Gaps = cur.Gaps;
+                Assert.True(Settings.Changed(cur, again).Count == 0, key + " written: " + string.Join(", ", Settings.Changed(cur, again)));
+            }
+        }
+
         // Where the C# lines go when asked (DYL_WITNESS_CS=<folder>), to read them beside the Lisp:
         [Fact]
         public void TheLinesOfTheCSharpCanBeWritten()
