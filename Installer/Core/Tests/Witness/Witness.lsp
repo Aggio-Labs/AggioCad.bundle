@@ -27,7 +27,8 @@
 ;;
 ;;    (load (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
 ;;
-;;  It writes %TEMP%\DynALisp Witness <date>.zip and shows it in the Explorer: that zip, its
+;;  It writes %TEMP%\DynALisp Witness <date>.zip and puts it on the clipboard, to paste where
+;;  it goes (Ctrl+V; the Explorer opens on the folder only when it could not be zipped): that zip, its
 ;;  files put in Installer\Core\Tests\Witness\Lisp, is the witness. Nothing of the drawing or
 ;;  the files of DynALisp is read or changed, and the settings are given back as they were (the
 ;;  Dynalisp* user settings of Dyl-Settings are set for a moment to each state of wt:setenvs,
@@ -703,6 +704,20 @@
   )
 )
 
+;;  The file f put on the clipboard of Windows as a file (PowerShell, Set-Clipboard -Path), to
+;;  paste it where it goes (Ctrl+V in the conversation with Claude):
+(defun wt:clip (f / sh)
+  (if (setq sh (vlax-create-object "WScript.Shell"))
+    (progn
+      (vl-catch-all-apply
+        'vlax-invoke-method
+        (list sh 'Run (strcat "powershell -NoProfile -STA -Command \"Set-Clipboard -Path '" f "'\"") 0 :vlax-true)
+      )
+      (vlax-release-object sh)
+    )
+  )
+)
+
 ;;  The witness folder zipped beside it (PowerShell). Returns the zip, nil when not made:
 (defun wt:zip (/ sh zip)
   (setq zip (strcat wt:outdir ".zip"))
@@ -805,8 +820,8 @@
          (princ (strcat "\nWitness: stopped, " (vl-catch-all-error-message err) ". What was written is in " wt:outdir "."))
         )
         ((setq zip (wt:zip))
-         (startapp "explorer" (strcat "/select,\"" zip "\""))
-         (princ (strcat "\nWitness: written to " zip "."))
+         (wt:clip zip)
+         (princ (strcat "\nWitness: written to " zip ", and put on the clipboard: paste it (Ctrl+V)."))
         )
         ((princ (strcat "\nWitness: written to " wt:outdir " (not zipped)."))
          (startapp "explorer" (strcat "\"" wt:outdir "\""))

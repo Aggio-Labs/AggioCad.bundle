@@ -1961,7 +1961,7 @@
 
 ;;  The witness files of DynALisp.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
 ;;  header): the Lisp code the C# of the core replaces run on the test files of the git clone,
-;;  what it gives zipped in %TEMP% and shown in the Explorer, to be added to the tests. Only a
+;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
 ;;  git clone has the Installer folder (the setup does not install it):
 (defun dg:witness (/ f)
   (setq f (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
