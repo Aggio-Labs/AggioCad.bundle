@@ -83,7 +83,7 @@ The **LeeMac** module is the **sample module**: in its docs index, its pages, th
 
 ## Presets And Materials
 
-- The preset tools (Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets) share the preset engine (`Remote\Dyl-Presets.lsp`): one window, the same list and buttons for every tool.
+- The preset tools (Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets) share one preset window, in .NET (`Installer\Core\Data\PresetTab.cs`, shown by `Installer\Windows\Engine\Presets.cs`): the same list and buttons for every tool. `Remote\Dyl-Presets.lsp` reads and writes their presets and runs them as commands.
 - What an object is made of is a **material** (`mt-*`, `Materials.csv`), how it is hatched a **hatch preset** (`hp-*`, `HatchPresets.csv`), each shared by id; how a preset draws it (its method, border, hatch, band settings) belongs to the preset, never to its material.
 - An object made of a material carries the id of its material (the `DYNALISP` extended data), never its values; the data of a material are in SI units, never made up.
 

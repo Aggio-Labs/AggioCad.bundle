@@ -493,13 +493,13 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
-     ;;  Another tab of the Manager picked (see Dyl:WinTabPicked):
+     ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:
      (if (assoc "written" (cdr res))
        (progn
-         (setq *pst:readcache* nil *pst:rowcache* nil)
+         (setq *pst:readcache* nil)
          (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
          (if Dyl:DynApply (progn (Dyl:DynApply) (Dyl:AliasApply)))
        )

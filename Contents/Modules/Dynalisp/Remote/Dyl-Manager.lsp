@@ -15,13 +15,14 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;  The Manager: the preset windows of the drawing tools (Quick Draw, Assembly Presets, Quick
-;;  Shape, Materials, Hatch Presets) as the tabs of one window, DynALisp - Manager. Each tab
-;;  is the window of its tool as it is, run by its own Lisp (Remote>>Dyl:PresetDialog): the
-;;  Manager shows the window of the tab picked with the tabs above it (*dyl:wintabs*, see
-;;  the Windows region of dynalisp.mnl and Installer\Windows\Engine\Tabs.cs). Another tab
-;;  picked closes the window with *dyl:wintabcode*: the tool saves what was edited in its
-;;  tab, as Save (Remote>>Dyl:PresetWin), and the Manager shows the window of the tab picked,
-;;  at the same place. Cancel or OK of a tab ends the Manager; Draw draws the preset of Quick
+;;  Shape, Materials, Hatch Presets) as the tabs of one window, AggioCad - Manager. Each tab
+;;  is the window of its tool as it is, shown by its function of DynALisp.Windows.dll
+;;  (Dyl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by DynALisp.Core.dll,
+;;  the Lisp of the tool giving it what only the Lisp has: the Manager shows the window of
+;;  the tab picked with the tabs above it (*dyl:wintabs*, see the Windows region of
+;;  dynalisp.mnl and Installer\Windows\Engine\Tabs.cs). Another tab picked closes the window
+;;  with *dyl:wintabcode*: the tool saves what was edited in its tab, as Save, and the
+;;  Manager shows the window of the tab picked, at the same place. Cancel or OK of a tab ends the Manager; Draw draws the preset of Quick
 ;;  Draw or Quick Shape, then shows the Manager again.
 ;;
 ;;  The window is modeless, so the user draws while it is open (Modeless of

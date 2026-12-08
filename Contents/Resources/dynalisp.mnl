@@ -2875,22 +2875,22 @@
   ;;; it got (see c:Dyl-Settings). The helpers below build and read the values.
   ;;;
   ;;; A window of several tools under tabs (the Manager, Remote\Dyl-Manager.lsp) binds
-  ;;; *dyl:wintabs* while it runs: (file titles index title place), the window file of
-  ;;; the tab shown and its tabs. Dyl:WinShow gives them to that window only (never to
-  ;;; a window opened from it: a sub-window), and when another tab is picked the window
-  ;;; closes with *dyl:wintabcode* (90, Installer\Windows\Engine\Tabs.cs) and
-  ;;; *dyl:wintab* is the index of the tab picked (nil else): the tool saves what it
-  ;;; edits, as Save, and the Manager shows the window of that tab.
+  ;;; *dyl:wintabs* while it runs: (file titles index title place event), the window
+  ;;; file of the tab shown and its tabs. The tool of the tab gives them to its window,
+  ;;; shown by its function of DynALisp.Windows.dll (Dyl:QuickDrawWindow...,
+  ;;; Installer\Windows\PresetTabs.cs), never to a window opened from it (a
+  ;;; sub-window, shown by Dyl:WinShow): when another tab is picked the window closes
+  ;;; with *dyl:wintabcode* (90, Installer\Windows\Engine\Tabs.cs), the tool sets
+  ;;; *dyl:wintab* to the index of the tab picked (nil else) and saves what it edits,
+  ;;; as Save, and the Manager shows the window of that tab.
   ;;;
-  ;;; With an event, (file titles index title place event), the window is modeless, so
-  ;;; the user draws while it is open: Dyl:Window shows it and returns nil at once (the
-  ;;; tool ends as on Cancel). A button that needs the Lisp (a tab, Save, Draw, an open
-  ;;; button) leaves the window open, disabled, and runs event (a Lisp expression) at
-  ;;; the command line: the tool runs again, and its Dyl:WinShow of that window gets the
+  ;;; The window is modeless, so the user draws while it is open: it is shown and the
+  ;;; tool ends at once, as on Cancel. A button that needs the Lisp (a tab, Save, Draw,
+  ;;; an open button) leaves the window open, disabled, and runs event (a Lisp
+  ;;; expression) at the command line: the tool runs again and its window gives it the
   ;;; button and the values of the window, as a modal window would give them. The
   ;;; window it shows next replaces it in place; (Dyl:WindowDone) closes it when the
-  ;;; Lisp shows nothing more (see Remote>>Dyl:ManagerEvent). (Dyl:WinTaken file) gives
-  ;;; that button before the tool makes the values of its window, which it may not show.
+  ;;; Lisp shows nothing more (see Remote>>Dyl:ManagerEvent).
   ;;; ============================================================================
 
   (setq *dyl:wintabcode* 90)
@@ -2947,47 +2947,8 @@
     (and *dyl:wintabs* (= (strcase (vl-filename-base file)) (strcase (vl-filename-base (car *dyl:wintabs*)))))
   )
 
-  ;;  The tab picked when the window of the tabs res closed with *dyl:wintabcode*:
-  (defun Dyl:WinTabPicked (res)
-    (setq *dyl:wintab* (if (= *dyl:wintabcode* (car res)) (atoi (cond ((Dyl:WinGet res "tab")) ("0")))))
-  )
-
-  ;;  The button clicked in the modeless window of file and its values, as Dyl:WinShow gives
-  ;;  them, when this call of the Lisp was run by its event (see above); nil else, and the
-  ;;  window is shown as usual. A tool asks for it before it makes the values of its window
-  ;;  (Remote>>Dyl:PresetWin): run again by a click, it makes none of the values of a
-  ;;  window it would not show (the 860 assemblies of the Quick Draw tab took seconds):
-  (defun Dyl:WinTaken (file / path res)
-    (if (and Dyl:WindowTake
-             (Dyl:WinTab-p file)
-             (nth 5 *dyl:wintabs*)
-             (setq path (Dyl:WinFile file))
-             (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Dyl:WindowTake (list path)))))
-             res
-        )
-      (progn (Dyl:WinTabPicked res) res)
-    )
-  )
-
-  (defun Dyl:WinShow (file vals / path res tabs)
-    ;;  The tabs, when file is the window of the tab shown (see *dyl:wintabs* above):
-    (if (Dyl:WinTab-p file)
-      (setq tabs        (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                              (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                              (cons "tab/title" (nth 3 *dyl:wintabs*))
-                              (cons "tab/place" (nth 4 *dyl:wintabs*))
-                              (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
-                        )
-            *dyl:wintab* nil
-      )
-    )
-    (setq res (Dyl:WinShowFile file (append vals tabs)))
-    (if tabs (Dyl:WinTabPicked res))
-    res
-  )
-
-  ;;  The window file shown on vals (see Dyl:WinShow):
-  (defun Dyl:WinShowFile (file vals / path res)
+  ;;  The window file shown on vals (see the top of this region):
+  (defun Dyl:WinShow (file vals / path res)
     (cond
       ((not Dyl:Window)
        (princ (strcat "\n--> This window needs DynALisp.Windows.dll (not blocked by SECURELOAD): " file))
