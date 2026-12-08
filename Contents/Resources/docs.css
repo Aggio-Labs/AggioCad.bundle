@@ -17,7 +17,7 @@
     --accent: #177A78; --accent-soft: rgba(30,149,146,.22); --on-accent: #FFFFFF;
     --link: #135D5C; --link-line: rgba(30,149,146,.55); --link-hov: #7A4210; --code-ink: #7A4210;
     --inline-bg: #DEE5EC; --code-bg: #1C1C1C; --code-text: #E6E6E6; --row-hover: rgba(17,24,32,.04);
-    --sketch-bg: #FFFFFF; --input-bg: #FFFFFF; --table-rule: #B9C1CB; --hero: #1A1A1A;
+    --sketch-bg: #FFFFFF; --input-bg: #FFFFFF; --table-rule: #B9C1CB;
     --font-sans: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SF Mono", monospace;
     --nav-w: 236px; --measure: 700px; --wide: 1200px; --indent: 100px; --chip-radius: 2px;
@@ -29,7 +29,7 @@
         --accent: #1E9592; --accent-soft: rgba(30,149,146,.25);
         --link: #2AABA8; --link-line: rgba(30,149,146,.7); --link-hov: #E07A1F; --code-ink: #E07A1F;
         --inline-bg: #343434; --code-bg: #171717; --row-hover: rgba(255,255,255,.03);
-        --sketch-bg: #1E1E1E; --input-bg: #1E1E1E; --table-rule: #6E6E6E; --hero: #171717;
+        --sketch-bg: #1E1E1E; --input-bg: #1E1E1E; --table-rule: #6E6E6E;
         color-scheme: dark;
     }
 }
@@ -65,7 +65,8 @@ body:has(> #nav) {
     font: 700 19px/1 var(--font-sans); letter-spacing: -.02em; color: var(--heading);
 }
 #header #home span, #header > p span { font-weight: 400; color: var(--muted); margin-left: 2px; }
-#header #home .mark { width: 24px; height: 24px; flex: none; color: var(--heading); }
+#header #home .mark { display: flex; flex: none; }
+#header #home .mark img { width: 23px; height: 24px; }
 #header .menu { display: none; }
 #header .set { order: 1; margin-right: 28px; }
 #header .lang { order: 2; }
@@ -260,9 +261,9 @@ details.bundled pre { font: 12px/1.5 var(--font-mono); padding: 14px 16px; overf
 
 /* ---- The home of the User Guide: the banner, what it is, where to start ---- */
 body.home #header #home { visibility: hidden; }
-#content .hero { background: var(--hero); overflow: hidden; padding: 18px 0; margin: 10px 0 36px; }
+#content .hero { overflow: hidden; padding: 18px 0; margin: 10px 0 36px; }
 #content .hero h1 { margin: 0; line-height: 0; }
-#content .hero img { display: block; margin: 0 auto; max-width: 100%; }
+#content .hero img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 #content p.lead { font: 500 26px/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--heading); max-width: 800px; }
 #content p.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 30px; }
 #content p.cta a { text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 18px; border: 1px solid var(--border-strong); color: var(--heading); }

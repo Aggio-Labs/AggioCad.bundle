@@ -5,13 +5,11 @@
 #
 # Needs the shapely package (pip install shapely).
 #
-# Writes the logo and the banner in Contents\Resources\Icons, never edited by hand:
+# Writes the logo of the DynALisp module in Contents\Resources\Icons, never edited by hand:
 #
 #   dynalisp-logo.svg          the logo in its colours, its ring dark: on a light background
 #   dynalisp-logo-white.svg    the same, its ring white: on a dark background
 #   dynalisp-logo-mono.svg     one colour, the colour of the text (currentColor)
-#   dynalisp-banner-readme.svg the banner of the README and of the home of the docs website:
-#                              the logo over the name (the letters of Wordmark.txt), on navy
 #
 # The logo: a disc cut on the slant by a ring (a stadium turned 45 degrees). The disc is left as
 # two crescents, thick in their middle and thin toward the ring; inside the ring, a lining that
@@ -19,14 +17,14 @@
 # up left, teal down right, outside as inside: tones deep enough to stand out on a light page
 # as on a dark one (the ribbon icons use the same orange and teal, RibbonIcons.py).
 #
-# The banner is the head of README.md and of the home of the docs website (BuildSite.py).
+# The logo and the banner of AggioCad (the README, the docs website) are not drawn here: they are
+# copies of the brand kit of Aggio Labs (Aggio-Labs/.github, assets/brand/produits).
 
 import os
 
 ORANGE = '#E07A1F'
 TEAL = '#1E9592'
 INK = '#1A1A1A'
-NAVY = '#18283D'
 
 R = 48          # the disc
 L = 24          # half the distance between the centres of the ends of the ring
@@ -198,16 +196,6 @@ def logo(ring, colors=(ORANGE, TEAL)):
             '<title>DynALisp</title>%s</svg>\n') % mark(ring, colors)
 
 
-def banner(here):
-    words = [l.strip() for l in open(os.path.join(here, 'Wordmark.txt'), encoding='utf-8')
-             if l.strip() and not l.startswith('#')]
-    letters = ''.join('<path d="%s"/>' % d for d in words)
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 325" width="975" height="325">'
-            '<title>DynALisp</title><rect id="background" x="3" y="2" width="973" height="324.6" fill="%s"/>'
-            '<g id="logo" transform="translate(476.5 135) scale(1.57)">%s</g><g id="name" fill="#FFFFFF">%s</g></svg>\n') % (
-        NAVY, mark('#FFFFFF'), letters)
-
-
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     icons = os.path.join(here, '..', '..', 'Contents', 'Resources', 'Icons')
@@ -215,7 +203,6 @@ def main():
         'dynalisp-logo.svg': logo(INK),
         'dynalisp-logo-white.svg': logo('#FFFFFF'),
         'dynalisp-logo-mono.svg': logo('currentColor', ('currentColor', 'currentColor')),
-        'dynalisp-banner-readme.svg': banner(here),
     }
     for name, text in files.items():
         with open(os.path.join(icons, name), 'w', encoding='utf-8', newline='\n') as f:

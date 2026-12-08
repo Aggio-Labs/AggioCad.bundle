@@ -1,4 +1,4 @@
-# ![AggioCad](Contents/Resources/Icons/dynalisp-banner-readme.svg "AggioCad, formerly DynALisp")
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="Contents/Resources/Icons/aggiocad-banner-dark.svg"><img src="Contents/Resources/Icons/aggiocad-banner.svg" width="720" alt="AggioCad, formerly DynALisp"></picture></h1>
 
 [![Discord Server](https://img.shields.io/discord/1181042941859467284?logo=discord&logoColor=white)](https://discord.gg/hP2UEVpK)
 [![Licence](https://img.shields.io/badge/License-GPL%20v3-blue.svg?)](http://www.gnu.org/licenses/gpl-3.0)
