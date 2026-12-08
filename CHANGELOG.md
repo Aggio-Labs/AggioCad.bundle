@@ -56,6 +56,9 @@ The docs follow your screen, light or dark, list every tool by group on the left
 ### Change: Settings open from the Start page, no drawing needed
 Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
 
+### Change: Auto layer keys, Auto-phase and Auto draw order keep up with big commands
+Paste or explode thousands of objects and they land on their layer key, in the active phase and at their draw order level in one go, without the pause you had before, always in that order. A setting changed in Dyl-Settings applies to every open drawing at once.
+
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 

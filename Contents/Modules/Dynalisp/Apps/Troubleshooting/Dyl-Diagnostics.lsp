@@ -1244,8 +1244,8 @@
     (dg:kv v (getenv v))
   )
   (dg:kv "Counter fix (Dyl:CmdTop-p)" (if Dyl:CmdTop-p "loaded" "not loaded"))
-  ;;  Auto layer keys, Auto-phase and Auto draw order are done by the reactors of
-  ;;  DynALisp.Windows.dll (Reactors.cs): what they did, the error they kept:
+  ;;  Auto layer keys, Auto-phase, Auto draw order and Settings sync are done by the
+  ;;  reactors of DynALisp.Windows.dll (Reactors.cs): what they did, the error they kept:
   (if Dyl:Reactors
     (progn
       (setq net (Dyl:Reactors))
@@ -1255,8 +1255,8 @@
         (dg:bad "The C# reactors count a command running while none is: their count is stuck")
       )
     )
-    (if (and on (vl-some '(lambda (v) (= "1" (getenv v))) '("DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto")))
-      (dg:bad "Auto-phase, Auto layer keys or Auto draw order is on, but DynALisp.Windows.dll, which does them, is not loaded")
+    (if (and on (vl-some '(lambda (v) (= "1" (getenv v))) '("DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")))
+      (dg:bad "Auto-phase, Auto layer keys, Auto draw order or Settings sync is on, but DynALisp.Windows.dll, which does them, is not loaded")
     )
   )
   (dg:kv "MODEMACRO" (getvar "MODEMACRO"))
@@ -1858,21 +1858,21 @@
 
 ;;-------------------------=={ Reactor events }==------------------------;;
 
-;;  Count the events of the drawing (the DynALisp reactors run only on these events), and
+;;  Count the events of the drawing (the reactors of AggioCad run only on these events), and
 ;;  time the work of the .NET plugins of DynALisp (on the idle of AutoCAD and on timers,
 ;;  which no reactor sees), between two runs of Pst-DiagnosticsReactorEvents in the same
-;;  drawing, to see what makes a zoom or a pan slow. The counting reactors are in
-;;  Modules\Dynalisp\Reactor\Dyl-Diagnostics.lsp, loaded only while the DynALisp reactors
-;;  are on; the plugins time their steps themselves ((Dyl:RibbonWork), (Dyl:SheetSets "Work")),
+;;  drawing, to see what makes a zoom or a pan slow. The events are counted by
+;;  Reactors.cs of DynALisp.Windows.dll ((Dyl:ReactorEvents "Start"), then "Stop"), with
+;;  the reactors on or off; the plugins time their steps themselves ((Dyl:RibbonWork), (Dyl:SheetSets "Work")),
 ;;  and the ribbon plugin also says each time AutoCAD did not answer for 100 ms or more.
 ;;  *dg:worktest* is T while the plugins time a test started in this drawing.
 (defun dg:events (/ res dir pth lines rbn sht)
   (cond
-    ((or *dg:worktest* (and Reactor>>Dyl:DiagEventsOn-p (Reactor>>Dyl:DiagEventsOn-p)))
+    ((or *dg:worktest* (and Dyl:ReactorEvents (Dyl:ReactorEvents)))
      (setq lines (list (strcat "DynALisp reactor events and plugin work - " (dg:now) " - " (getvar "DWGNAME")) ""))
      (cond
-       ((and Reactor>>Dyl:DiagEventsOn-p (Reactor>>Dyl:DiagEventsOn-p))
-        (setq res   (Reactor>>Dyl:DiagEventsStop)
+       ((and Dyl:ReactorEvents (Dyl:ReactorEvents))
+        (setq res   (Dyl:ReactorEvents "Stop")
               lines (append lines
                             (list (strcat "Reactor events during the test (" (rtos (/ (car res) 1000.0) 2 1) " s), the most frequent first:")
                                   "(the lispWillStart of this command is counted too)"
@@ -1882,7 +1882,7 @@
         (foreach e (cdr res) (setq lines (append lines (list (strcat "  " (itoa (cdr e)) "  " (car e))))))
         (if (not (cdr res)) (setq lines (append lines (list "  none: no reactor ran while you worked"))))
        )
-       ((setq lines (append lines (list "Reactor events: the DynALisp reactors are off (Dyl-Settings), none ran."))))
+       ((setq lines (append lines (list "Reactor events: not counted (DynALisp.Windows.dll not loaded, or the count started in another drawing)."))))
      )
      (setq lines (append lines (list "")))
      (if *dg:worktest*
@@ -1914,10 +1914,7 @@
      )
     )
     (T
-     (if (and Reactor>>Dyl:DiagEventsStart (Dyl:ReactorsOn-p))
-       (Reactor>>Dyl:DiagEventsStart)
-       (if Reactor>>Dyl:DiagEventsStop (Reactor>>Dyl:DiagEventsStop))
-     )
+     (if Dyl:ReactorEvents (vl-catch-all-apply 'Dyl:ReactorEvents (list "Start")))
      (if Dyl:RibbonWork (vl-catch-all-apply 'Dyl:RibbonWork (list "Start")))
      (if Dyl:SheetSets (vl-catch-all-apply 'Dyl:SheetSets (list "Work" "Start")))
      (setq *dg:worktest* t)

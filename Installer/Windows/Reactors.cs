@@ -1,4 +1,5 @@
-// Reactors.cs - DynALisp.Windows: the reactors of DynALisp, in C# (Auto layer keys, Auto-phase)
+// Reactors.cs - DynALisp.Windows: the reactors of AggioCad, in C# (Auto layer keys, Auto-phase,
+// Auto draw order, Settings sync, the count of Pst-DiagnosticsReactorEvents)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -28,14 +29,25 @@
 //      key go to the active phase of the drawing (the phase layer made from its source), the
 //      attributes of a block reference with it; the objects of a Lisp command when it ends;
 //      not those of the commands of DynalispPhaseSkip (Phases.Skip when not set);
-// both only while the DynALisp reactors are on (DynalispReactors, the master switch of
+//   3. Auto draw order (DynalispDrawOrderAuto): the new objects go to the level of their rule
+//      in the draw order preset of the drawing (DrawOrder.Rules), in a block edited too; the
+//      objects of a Lisp command when it ends; not those of DynalispDrawOrderSkip;
+// all only while the DynALisp reactors are on (DynalispReactors, the master switch of
 // Dyl-Settings). The settings are read as each command starts: a change in Dyl-Settings
-// applies to every open drawing at once. What they read (the keys, the phases) is the data of
-// DynALisp.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs), checked against the Lisp by its
-// witness. The active phase is kept in the drawing by the Lisp (vlax-ldata "dyl-layer"
-// "phase"), which gives it here each time it shows it (Remote>>Dyl:PhaseStatus calls
-// Dyl:ReactorsPhase). An error never stops the commands: it is kept for Dyl-Diagnostics
-// ((Dyl:Reactors)).
+// applies to every open drawing at once. What they read (the keys, the phases, the rules) is
+// the data of DynALisp.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
+// against the Lisp by its witness. The active phase and the draw order preset are kept in the
+// drawing by the Lisp (vlax-ldata "dyl-layer"), which gives them here when they change
+// (Dyl:ReactorsPhase, Dyl:ReactorsDrawOrder).
+//
+// Settings sync (DynalispSettingsSync): a drawing made current whose settings changed since it
+// was last in front (in another drawing, or in the Settings window of the Start page) asks the
+// Lisp to apply them (Dyl:SetSync, sent to its command line once AutoCAD waits for a command);
+// a drawing made current while Settings sync is off applies, once it is turned on, what
+// changed meanwhile. The count of the events of a drawing for Pst-DiagnosticsReactorEvents
+// (Dyl:ReactorEvents) is made here too, for a moment.
+//
+// An error never stops the commands: it is kept for Dyl-Diagnostics ((Dyl:Reactors)).
 
 using System;
 using System.Collections.Generic;
@@ -66,6 +78,9 @@ namespace DynALisp.Windows
             public bool Watching;
             public readonly List<ObjectId> Keys = new List<ObjectId>(), Phase = new List<ObjectId>(), Order = new List<ObjectId>();
             public readonly HashSet<string> Checked = new HashSet<string>(StringComparer.Ordinal);
+            public string Stamp;         // the settings when the drawing was last in front (Settings sync)
+            public bool Behind;          // made current with settings changed and Settings sync off
+            public bool Pending;         // Dyl:SetSync to send once AutoCAD waits
         }
 
         static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
@@ -83,6 +98,8 @@ namespace DynALisp.Windows
                 var dm = AcApp.DocumentManager;
                 dm.DocumentCreated += (a, b) => Hook(b.Document);
                 dm.DocumentToBeDestroyed += (a, b) => Unhook(b.Document);
+                dm.DocumentBecameCurrent += (a, b) => Guard(() => SyncCurrent(b.Document));
+                dm.DocumentToBeDeactivated += (a, b) => Guard(() => SyncLeave(b.Document));
                 foreach (Document d in dm) Hook(d);
             }
             catch (System.Exception e) { _fail = "starting: " + e.Message; }
@@ -97,7 +114,7 @@ namespace DynALisp.Windows
             try
             {
                 if (doc == null || _docs.ContainsKey(doc)) return;
-                _docs[doc] = new State();
+                _docs[doc] = new State { Stamp = Stamp() };
                 doc.CommandWillStart += (a, e) => Guard(() => CmdStart(doc, e.GlobalCommandName));
                 doc.CommandEnded += (a, e) => Guard(() => CmdEnd(doc));
                 doc.CommandCancelled += (a, e) => Guard(() => CmdEnd(doc));
@@ -693,6 +710,176 @@ namespace DynALisp.Windows
             return (top, bot);
         }
 
+        // ---- Settings sync ----
+
+        // Every Dynalisp* user setting, as one text: it changes with any of them.
+        static string Stamp()
+        {
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General"))
+                {
+                    if (key == null) return "";
+                    return string.Join("\n", key.GetValueNames()
+                        .Where(n => n.StartsWith("Dynalisp", StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                        .Select(n => n + "=" + key.GetValue(n)));
+                }
+            }
+            catch { return null; }
+        }
+
+        // A drawing made current: settings changed since it was last in front are applied by
+        // the Lisp, when Settings sync is on (else it is behind until they are):
+        static void SyncCurrent(Document doc)
+        {
+            if (doc == null || !_docs.TryGetValue(doc, out var st)) return;
+            var now = Stamp();
+            if (now == null || now == st.Stamp) { st.Behind = false; return; }
+            if (ReactorsOn() && On("DynalispSettingsSync"))
+            {
+                st.Pending = true;
+                IdleOn(true);
+            }
+            else st.Behind = true;
+        }
+
+        // A drawing that leaves the front: what changed while it was in front was its own
+        // (saved there), unless it is behind:
+        static void SyncLeave(Document doc)
+        {
+            if (doc == null || !_docs.TryGetValue(doc, out var st) || st.Behind || st.Pending) return;
+            st.Stamp = Stamp() ?? st.Stamp;
+        }
+
+        // Once AutoCAD waits for a command in the drawing in front, its Dyl:SetSync runs (only
+        // what changed is applied: DS:synced, SV:synced, MAJ:synced of dynalisp.mnl):
+        static bool _idle;
+        static void IdleOn(bool on)
+        {
+            if (on == _idle) return;
+            if (on) AcApp.Idle += SyncIdle; else AcApp.Idle -= SyncIdle;
+            _idle = on;
+        }
+
+        static void SyncIdle(object sender, EventArgs e)
+        {
+            Guard(() =>
+            {
+                var doc = AcApp.DocumentManager.MdiActiveDocument;
+                if (doc == null || !_docs.TryGetValue(doc, out var st) || !st.Pending)
+                {
+                    // a drawing left before AutoCAD waited asks again when it comes back:
+                    foreach (var s in _docs.Values) if (s.Pending) { s.Pending = false; s.Behind = true; }
+                    IdleOn(false);
+                    return;
+                }
+                if (!doc.Editor.IsQuiescent) return;
+                IdleOn(false);
+                st.Pending = false;
+                st.Behind = false;
+                st.Stamp = Stamp() ?? st.Stamp;
+                doc.SendStringToExecute("(if Dyl:SetSync (Dyl:SetSync))\n", false, false, false);
+            });
+        }
+
+        // ---- the count of Pst-DiagnosticsReactorEvents ----
+
+        static Document _evDoc;
+        static Dictionary<string, int> _evCounts;
+        static DateTime _evT0;
+
+        static void EvInc(string key)
+        {
+            if (_evCounts == null) return;
+            _evCounts.TryGetValue(key, out var n);
+            _evCounts[key] = n + 1;
+        }
+
+        static string EvType(DBObject o)
+        {
+            try { var n = o?.GetRXClass()?.DxfName; return string.IsNullOrEmpty(n) ? "?" : n; }
+            catch { return "?"; }
+        }
+
+        static void EvAppended(object s, ObjectEventArgs e) => EvInc("objectAppended " + EvType(e.DBObject));
+        static void EvModified(object s, ObjectEventArgs e) => EvInc("objectModified " + EvType(e.DBObject));
+        static void EvErased(object s, ObjectErasedEventArgs e) { if (e.Erased) EvInc("objectErased"); }
+        static void EvCommand(object s, CommandEventArgs e) => EvInc("commandWillStart " + e.GlobalCommandName);
+        static void EvLisp(object s, LispWillStartEventArgs e) => EvInc("lispWillStart");
+        static void EvSysVar(object s, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e) => EvInc("sysVarChanged " + e.Name);
+
+        static void EvStart(Document doc)
+        {
+            EvStop();
+            _evDoc = doc;
+            _evCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+            _evT0 = DateTime.UtcNow;
+            var db = doc.Database;
+            db.ObjectAppended += EvAppended;
+            db.ObjectModified += EvModified;
+            db.ObjectErased += EvErased;
+            doc.CommandWillStart += EvCommand;
+            doc.LispWillStart += EvLisp;
+            AcApp.SystemVariableChanged += EvSysVar;
+        }
+
+        // The time and the counts, the most frequent first (null: no count ran):
+        static (int, List<KeyValuePair<string, int>>)? EvStop()
+        {
+            if (_evDoc == null) return null;
+            var res = ((int)(DateTime.UtcNow - _evT0).TotalMilliseconds,
+                       _evCounts.OrderByDescending(p => p.Value).ToList());
+            try
+            {
+                var db = _evDoc.Database;
+                db.ObjectAppended -= EvAppended;
+                db.ObjectModified -= EvModified;
+                db.ObjectErased -= EvErased;
+                _evDoc.CommandWillStart -= EvCommand;
+                _evDoc.LispWillStart -= EvLisp;
+            }
+            catch { }
+            AcApp.SystemVariableChanged -= EvSysVar;
+            _evDoc = null;
+            _evCounts = null;
+            return res;
+        }
+
+        // (Dyl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
+        // (Dyl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
+        // (Dyl:ReactorEvents): T while a count runs in the drawing in front.
+        [LispFunction("Dyl:ReactorEvents")]
+        public object ReactorEvents(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null) foreach (var v in args.AsArray()) { what = v.Value as string; break; }
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            switch ((what ?? "").ToUpperInvariant())
+            {
+                case "START":
+                    if (doc == null) return null;
+                    EvStart(doc);
+                    return true;
+                case "STOP":
+                    var r = EvStop();
+                    if (r == null) return null;
+                    var rb = new ResultBuffer(new TypedValue((int)LispDataType.ListBegin),
+                                              new TypedValue((int)LispDataType.Int32, r.Value.Item1));
+                    foreach (var p in r.Value.Item2)
+                    {
+                        rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                        rb.Add(new TypedValue((int)LispDataType.Text, p.Key));
+                        rb.Add(new TypedValue((int)LispDataType.Int32, p.Value));
+                        rb.Add(new TypedValue((int)LispDataType.DottedPair));
+                    }
+                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                    return rb;
+                default:
+                    return _evDoc != null && _evDoc == doc ? (object)true : null;
+            }
+        }
+
         // ---- the Lisp side ----
 
         // The active phase of the drawing of db (null: none):
@@ -724,7 +911,8 @@ namespace DynALisp.Windows
         }
 
         // (Dyl:Reactors): what the observer did, for Dyl-Diagnostics: ("drawings" n) ("runs" n)
-        // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("error" text):
+        // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
+        // ("error" text):
         [LispFunction("Dyl:Reactors")]
         public ResultBuffer State_(ResultBuffer args)
         {
@@ -748,6 +936,7 @@ namespace DynALisp.Windows
             Pair("collected", (st?.Keys.Count ?? 0) + (st?.Phase.Count ?? 0) + (st?.Order.Count ?? 0));
             Pair("phase", doc != null ? Phase(doc.Database) : null);
             Pair("preset", doc != null && _preset.TryGetValue(doc.Database, out var pr) ? pr : null);
+            Pair("sync", st == null ? null : st.Pending ? "pending" : st.Behind ? "behind" : "up to date");
             Pair("error", _fail);
             return rb;
         }
