@@ -2556,10 +2556,10 @@
   (Dyl:QuickDrawFix (Dyl:QuickDrawOverride (Dyl:QuickDrawPad row) T (assoc (nth 3 row) (Remote>>Dyl:MaterialDefs))))
 )
 
-;;  Default presets, restored by the Reset Selected and Reset All buttons (the behaviors and
-;;  border of their default material, see Dyl:QuickDrawDefault):
-(setq *qd:defaults*
-  (mapcar 'Dyl:QuickDrawDefault
+;;  Default presets, restored by the Reset Selected and Reset All buttons: those of
+;;  *qd:defrows* given the behaviors and the border of their default material (see
+;;  Dyl:QuickDrawDefault; the same list as DefRows in Installer\Core\Data\QuickDrawTab.cs):
+(setq *qd:defrows*
   '(("qd-Demolition" "Phase" "Demolition" "mt-Demolition" "")
     ("qd-NotInContract" "Phase" "Not In Contract" "mt-NotInContract" "")
     ("qd-Existing" "Phase" "Existing" "mt-Existing" "")
@@ -2596,8 +2596,8 @@
     ("qd-Gravel" "Section" "Gravel" "mt-Gravel" "")
     ("qd-CrushedStone" "Section" "Crushed Stone" "mt-CrushedStone" "")
    )
-  )
 )
+(setq *qd:defaults* (mapcar 'Dyl:QuickDrawDefault *qd:defrows*))
 
 ;;  Read the presets file. Default presets missing from the file are added with their default values:
 (defun Dyl:QuickDrawRead ()
@@ -2611,17 +2611,19 @@
 
 ;;-------------------------=={ Dialog }==------------------------;;
 
-;;  The Quick Draw window (Res\Dyl-QuickDraw.xaml, shown by DynALisp.Windows.dll) is a window
-;;  of the preset engine (Remote>>Dyl:PresetDialog, (window . "Dyl-QuickDraw.xaml"), see
-;;  Remote\Dyl-Presets.lsp): its list and its buttons are those of every preset window; its
-;;  values are the material of the preset, its behaviors (the Behaviors box) and its border
-;;  (the Border box), tiles *qd:tiles*, edited in the window itself. Its open buttons close it
-;;  with their code (the Band Settings window, Pick..., the Assembly Presets window, the
-;;  Layer Keys window, the color of AutoCAD), see Dyl:QuickDrawDlgStatus; then it opens again.
-;;  The functions below use the local variables of Remote>>Dyl:PresetDialog (pst:lst,
-;;  pst:idx, pst:mats) and those of Dyl:QuickDrawDialog: mt:keys (the layer keys of the
-;;  border list), qg:all (the presets with their material, for the previews, as in the
-;;  Gallery, see Dyl:QuickDrawGallerySpec).
+;;  The Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager) is shown by
+;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:QuickDrawWindow, see
+;;  Dyl:QuickDrawDialog). The App part of the preset engine below (Dyl:QuickDrawDlg, for
+;;  Remote>>Dyl:PresetDialog, see Remote\Dyl-Presets.lsp) is what the C# gives the same
+;;  values as (Installer\Core\Data\QuickDrawTab.cs), checked by the witness files (section
+;;  qdtab): its list and its buttons are those of every preset window; its values are the
+;;  material of the preset, its behaviors and its border, tiles *qd:tiles*. The functions of
+;;  the App part use the local variables of Remote>>Dyl:PresetDialog (pst:lst, pst:idx,
+;;  pst:mats) and mt:keys (the layer keys of the border list), qg:all (the presets with their
+;;  material) and qd:mrows (the material rows). The open buttons of the window close it with
+;;  their code (the Band Settings window, the Assembly Presets window, the Border Settings and
+;;  Hatch Settings windows), see Dyl:QuickDrawTabCode; then it opens again.
 
 ;;  Error message of an invalid behavior, nil when it is valid (as in the Materials
 ;;  window): the values got back from the window are checked again before they are saved:
@@ -2656,9 +2658,17 @@
 )
 
 ;;  Material of the preset r in the window, joined to the hatch preset of its view (see
-;;  Remote>>Dyl:PresetDlgMatOf), the defaults when it no longer exists:
+;;  Remote>>Dyl:PresetDlgMatOf in the preset engine, else Remote>>Dyl:MaterialGetAs), the
+;;  defaults when it no longer exists:
 (defun Dyl:QuickDrawDlgMat (r)
-  (cond ((Remote>>Dyl:PresetDlgMatOf r)) (*qd:matnew*))
+  (cond
+    ((if pst:mats
+       (Remote>>Dyl:PresetDlgMatOf r)
+       (Remote>>Dyl:MaterialGetAs (nth 3 r) (Remote>>Dyl:MaterialView (nth *qd:view* r) (nth 1 r)))
+     )
+    )
+    (*qd:matnew*)
+  )
 )
 
 ;;  A name as it is sorted: in upper case, its numbers padded with zeros, so W2a comes before
@@ -2959,53 +2969,244 @@
   nil
 )
 
-;;  Show the Quick Draw window. Draw and Save write the presets file and the aliases.
-;;  Returns the preset to draw, or nil on Save / Cancel:
-(defun Dyl:QuickDrawDialog (/ mt:keys qg:all qd:mrows)
-  (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies migrated" 'Dyl:QuickDrawAsmMigrate nil)
-  (Remote>>Dyl:PresetDialog
-    "QuickDraw"
-    (list (cons 'defs *qd:defaults*)
-          (cons 'fix 'Dyl:QuickDrawFix)
-          (cons 'tiles *qd:tiles*)
-          ;;  The Group list of the Materials window (the other groups used by a preset are
-          ;;  added to it):
-          '(groups . T)
-          '(material . 3)
-          ;;  The Material list lists the materials of the group picked in the Group list above
-          ;;  it (mgr: the groups of the materials, by what they are made of):
-          '(matgroups . T)
-          ;;  The view of a preset: its material joined to its Cut or Surface hatch preset:
-          (cons 'mview *qd:view*)
-          '(upper "out" "blt")
-          '(window . "Dyl-QuickDraw.xaml")
-          ;;  Has a border (No border, inverted), Has a hatch (No hatch, inverted), Custom band
-          ;;  settings, the assembly preset, the columns of Dyl:QuickDrawWinExtra:
-          '(wtiles . "hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61")
-          '(extra . Dyl:QuickDrawWinExtra)
-          ;;  The preview of an assembly: its layers side by side:
-          '(spec 58 . "mas,mth=Linear|Offset|")
-          ;;  The preview of a preset without Has a hatch (not Replace hatches): a space:
-          '(blank . "!hha,mth!=Replace")
-          ;;  The preview outlined while Has a border is checked, as in the gallery (an assembly
-          ;;  never: its layers have their own):
-          '(outline . "hbr,!mas;hbr,mth!=Linear|Offset|")
-          '(mspec . Dyl:QuickDrawWinMatSpec)
-          ;;  The text put in the new alias box: PL- for a preset drawn with a polyline, QD- for
-          ;;  the others (see CONVENTIONS.md, Preset aliases):
-          '(wprefix . "4|Polyline=PL-|*=QD-")
-          '(wprep . Dyl:QuickDrawWinPrep)
-          '(wvals . Dyl:QuickDrawWinVals)
-          ;;  A new preset: the defaults of a new preset for its behaviors:
-          (cons 'new
-                (Remote>>Dyl:ManagerTimed "Quick Draw: new preset"
-                                          'Dyl:QuickDrawFix
-                                          (list (Dyl:QuickDrawOverride (Dyl:QuickDrawPad '("" "" "New preset" "mt-Brick" "")) T nil))
+;;  The App part of the Quick Draw window for the preset engine (Remote>>Dyl:PresetDialog
+;;  "QuickDraw"), what the C# gives the same values as (see the top of this region), kept
+;;  for the witness files until the window is witnessed:
+(defun Dyl:QuickDrawDlg ()
+  (list (cons 'defs *qd:defaults*)
+        (cons 'fix 'Dyl:QuickDrawFix)
+        (cons 'tiles *qd:tiles*)
+        ;;  The Group list of the Materials window (the other groups used by a preset are
+        ;;  added to it):
+        '(groups . T)
+        '(material . 3)
+        ;;  The Material list lists the materials of the group picked in the Group list above
+        ;;  it (mgr: the groups of the materials, by what they are made of):
+        '(matgroups . T)
+        ;;  The view of a preset: its material joined to its Cut or Surface hatch preset:
+        (cons 'mview *qd:view*)
+        '(upper "out" "blt")
+        '(window . "Dyl-QuickDraw.xaml")
+        ;;  Has a border (No border, inverted), Has a hatch (No hatch, inverted), Custom band
+        ;;  settings, the assembly preset, the columns of Dyl:QuickDrawWinExtra:
+        '(wtiles . "hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61")
+        '(extra . Dyl:QuickDrawWinExtra)
+        ;;  The preview of an assembly: its layers side by side:
+        '(spec 58 . "mas,mth=Linear|Offset|")
+        ;;  The preview of a preset without Has a hatch (not Replace hatches): a space:
+        '(blank . "!hha,mth!=Replace")
+        ;;  The preview outlined while Has a border is checked, as in the gallery (an assembly
+        ;;  never: its layers have their own):
+        '(outline . "hbr,!mas;hbr,mth!=Linear|Offset|")
+        '(mspec . Dyl:QuickDrawWinMatSpec)
+        ;;  The text put in the new alias box: PL- for a preset drawn with a polyline, QD- for
+        ;;  the others (see CONVENTIONS.md, Preset aliases):
+        '(wprefix . "4|Polyline=PL-|*=QD-")
+        '(wprep . Dyl:QuickDrawWinPrep)
+        '(wvals . Dyl:QuickDrawWinVals)
+        ;;  A new preset: the defaults of a new preset for its behaviors:
+        (cons 'new
+              (Remote>>Dyl:ManagerTimed "Quick Draw: new preset"
+                                        'Dyl:QuickDrawFix
+                                        (list (Dyl:QuickDrawOverride (Dyl:QuickDrawPad '("" "" "New preset" "mt-Brick" "")) T nil))
+              )
+        )
+        '(check . Dyl:QuickDrawDlgCheck)
+        '(rowcheck . Dyl:QuickDrawDlgRowCheck)
+        '(status . Dyl:QuickDrawDlgStatus)
+  )
+)
+
+;;  Show the Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager). Shown by
+;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:QuickDrawWindow:
+;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
+;;  the preset engine gave, checked by the witness files, section qdtab). The Lisp gives it
+;;  what only the Lisp has (Dyl:QuickDrawTabCtx): the layer keys, then, asked once when the
+;;  window opens (status -3, so a click of the Manager is answered at once), the units of the
+;;  patterns of the previews and the names an alias cannot take (Dyl:QuickDrawTabOnce); what
+;;  is shown of the assemblies when the C# cannot make it (status -1: a drawing whose lengths
+;;  are not decimal, the assemblies read by the Lisp; Dyl:QuickDrawTabAsms, given again after
+;;  the Assembly Presets window); it tells which new aliases are commands of AutoCAD (status
+;;  -4: getcname, their names given) and runs the buttons that need it (Dyl:QuickDrawTabCode),
+;;  the window then shown again on the presets being edited. The assemblies of an older file
+;;  are migrated first (Dyl:QuickDrawAsmMigrate, only when a preset still has its layers), a
+;;  materials file of DynALisp 1.1 split (the Core reads the files written). Draw and Save
+;;  write the presets file and the aliases; returns the preset to draw on Draw (its row), nil
+;;  on Save and Cancel:
+(defun Dyl:QuickDrawDialog (/ file path tabs more res sta add once lasm asms)
+  (setq file "Dyl-QuickDraw.xaml"
+        path (Dyl:WinFile file)
+        tabs (Dyl:WinTab-p file)
+        more T
+  )
+  (Remote>>Dyl:MaterialMigrate)
+  (if (vl-some '(lambda (r) (vl-string-search ":" (cond ((nth *qd:layerscol* r)) (""))))
+               (Remote>>Dyl:PresetCsv "QuickDraw")
+      )
+    (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies migrated" 'Dyl:QuickDrawAsmMigrate nil)
+  )
+  (cond
+    ((not (and Dyl:QuickDrawWindow Dyl:PresetTabPats Dyl:AsmPats))
+     (princ "\n--> Quick Draw needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     nil
+    )
+    ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
+    (T
+     (if tabs (setq *dyl:wintab* nil))
+     (while more
+       (setq res  (Remote>>Dyl:ManagerTimed "Window shown (Core)"
+                                            'Dyl:QuickDrawWindow
+                                            (list path
+                                                  (Dyl:QuickDrawTabCtx path tabs (append (if add add once) (if lasm (list (cons "asms" asms)))))
+                                            )
+                  )
+             sta  (car res)
+             more nil
+             add  nil
+       )
+       (cond
+         ((= -3 sta) (setq once (Dyl:QuickDrawTabOnce) more T))
+         ;;  (asked once: none, the window shows no assembly)
+         ((and (= -1 sta) (not lasm))
+          (setq asms (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies shown by the Lisp" 'Dyl:QuickDrawTabAsms nil)
+                lasm T
+                more T
+          )
+         )
+         ((= -4 sta)
+          (setq add  (list '("resume" . T) (cons "cmdnames" (vl-remove-if-not 'getcname (cdr (assoc "names" (cdr res))))))
+                more T
+          )
+         )
+         ((and sta (<= 3 sta) (/= *dyl:wintabcode* sta))
+          (setq add  (cons '("resume" . T) (Dyl:QuickDrawTabCode sta res))
+                more T
+          )
+          ;;  (the assemblies shown by the Lisp made again: they may have been edited in the
+          ;;  Assembly Presets window)
+          (if (and lasm (= *mt:layerspick* sta)) (setq asms (Dyl:QuickDrawTabAsms)))
+         )
+       )
+     )
+     (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
+     ;;  Another tab of the Manager picked (see Dyl:WinTabPicked):
+     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite), the
+     ;;  commands of the custom presets and the aliases follow the files saved:
+     (if (assoc "written" (cdr res))
+       (progn
+         (setq *pst:readcache* nil *pst:rowcache* nil)
+         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (if Dyl:DynApply (progn (Dyl:DynApply) (Dyl:AliasApply)))
+       )
+     )
+     (if (= 1 sta) (cdr (assoc "shown" (cdr res))))
+    )
+  )
+)
+
+;;  What the Quick Draw window gets from the Lisp at each call (see
+;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
+;;  (tabs T), and more (what Dyl:QuickDrawTabOnce gives, what a button gives the window shown
+;;  again, the assemblies shown by the Lisp): the system variables, the default Show group, the
+;;  layer keys, the tabs and the Open Docs buttons:
+(defun Dyl:QuickDrawTabCtx (path tabs more)
+  (append
+    (list (cons "contents" *dyl:contents)
+          (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+          (cons "shw" (cond ((getenv "DynalispPresetShowQuickDraw")) ("")))
+          (cons "keys" (mapcar 'car (Remote>>Dyl:LayerKeyRead)))
+    )
+    more
+    (list (cons "vals"
+                (append (if tabs
+                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
+                                (cons "tab/title" (nth 3 *dyl:wintabs*))
+                                (cons "tab/place" (nth 4 *dyl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          )
+                        )
+                        (Dyl:WinDocs path)
                 )
           )
-          '(check . Dyl:QuickDrawDlgCheck)
-          '(rowcheck . Dyl:QuickDrawDlgRowCheck)
-          '(status . Dyl:QuickDrawDlgStatus)
+    )
+  )
+)
+
+;;  What the window asks for when it opens (status -3): the units of the patterns of the
+;;  materials (the previews of the Material list) and of the assemblies (Dyl:AsmPats, their
+;;  previews), see Remote>>Dyl:MaterialTabUnits, and the names an alias cannot take
+;;  (Remote>>Dyl:PresetCmdsTaken):
+(defun Dyl:QuickDrawTabOnce (/ pats)
+  (foreach p (append (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickDraw")
+                     (apply 'Dyl:AsmPats
+                            (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+                     )
+             )
+    (if (not (member p pats)) (setq pats (cons p pats)))
+  )
+  (list (cons "pats" (mapcar 'Remote>>Dyl:MaterialTabUnits (reverse pats)))
+        (cons "taken" (Remote>>Dyl:PresetCmdsTaken))
+  )
+)
+
+;;  The assemblies of the window when the C# cannot show them (status -1): sorted by group and
+;;  name (Dyl:QuickDrawAsmSorted), each one (id name bearing layers width preview description),
+;;  bearing "1" when a layer of it is load-bearing, what is shown of it made by the Lisp
+;;  (Dyl:QuickDrawAsmShows, on the materials read as the window reads them):
+(defun Dyl:QuickDrawTabAsms (/ pst:mats qd:mrows asms)
+  (setq pst:mats (Remote>>Dyl:MaterialRead)
+        qd:mrows (cadr (Remote>>Dyl:MaterialBoth))
+        asms     (Dyl:QuickDrawAsmSorted)
+  )
+  (mapcar '(lambda (a s)
+             (append (list (car a)
+                           (nth 2 a)
+                           (if (vl-some '(lambda (l) (= "1" (nth 6 l))) (Remote>>Dyl:MaterialLayers (nth 3 a))) "1" "0")
+                     )
+                     (cdr s)
+             )
+           )
+          asms
+          (Dyl:QuickDrawAsmShows asms)
+  )
+)
+
+;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
+;;  r), run here; what the window shown again is given ((key . value) ...: the groups renamed,
+;;  the values given to the presets selected): 8 the Preset Groups window; 9 the Materials
+;;  window on the material of r, the material selected on OK given to column 3;
+;;  *mt:layerspick* the Assembly Presets window on the assembly of r, the one selected on OK
+;;  given to its column; *mt:bandpick* the Band Settings window, *mt:borderpick* the Border
+;;  Settings window, *mt:hatchsetpick* the Hatch Settings window, their values given on OK:
+(defun Dyl:QuickDrawTabCode (sta res / r ren v mt:keys)
+  (setq r (cdr (assoc "shown" (cdr res))))
+  (cond
+    ((= 8 sta)
+     (setq ren (Remote>>Dyl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil))
+     (list (cons "renames" (if (listp ren) ren)))
+    )
+    ((not r) nil)
+    ((= 9 sta)
+     (if (setq v (Remote>>Dyl:MaterialDialog (nth 3 r))) (list (cons "put" (list (cons 3 (car v))))))
+    )
+    ((= *mt:layerspick* sta)
+     (if (setq v (Dyl:QuickDrawAsmDialog nil r)) (list (cons "put" (list (cons *qd:layerscol* (car v))))))
+    )
+    ((= *mt:bandpick* sta)
+     (if (setq v (Dyl:QuickDrawBandDialog r))
+       (list (cons "put" (mapcar '(lambda (p) (cons (cdr (assoc (car p) *qd:behaviors*)) (cdr p))) v)))
+     )
+    )
+    ((member sta (list *mt:borderpick* *mt:hatchsetpick*))
+     ;;  (the layer keys of their list: those of the materials, of the borders of the defaults
+     ;;  and of the preset, see Remote>>Dyl:MaterialDlgKeys)
+     (Remote>>Dyl:MaterialDlgKeys nil (mapcar '(lambda (x) (nth *qd:border* x)) (cons r *qd:defaults*)))
+     (if (setq v (if (= *mt:borderpick* sta) (Dyl:QuickDrawBorderDialog r) (Dyl:QuickDrawHatchDialog r)))
+       (list (cons "put" v))
+     )
     )
   )
 )
