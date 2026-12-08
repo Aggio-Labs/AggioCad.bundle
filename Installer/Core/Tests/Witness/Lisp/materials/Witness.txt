@@ -403,6 +403,1077 @@ qs-Stud2x8SectionStud 2x8mt-WoodFrameShapes|Stud-2x81THIN070CONTINUOUS
 qs-BrickModularSectionBrick Modularmt-BrickShapes|Brick-Modular1THIN070CONTINUOUS01025050Cut
 qs-CMU8SectionCMU 8 inmt-CMUShapes|CMU-81THIN070CONTINUOUS01025050Cut
 qs-HSS4x4SectionHSS 4x4x1/4mt-SteelShapes|HSS-4x4-0.251THIN070CONTINUOUS01025050Cut
+#qdtab scale0.020000000000000
+#qdtab layerkeys
+FINE
+THIN
+MED
+WIDE
+XLINE
+HATCH
+G-DS-ANNO-STD-BACKGROUND_SCREEN
+MATREGION
+SIMZONE
+SIMCLIMATE
+SIMISOTHERM
+SIMDEWPOINT
+SIMCONDENSATION
+ANNDTOBJ
+ANNELKEY
+ANNELOBJ
+ANNMASK
+ANNMATCH
+ANNOBJ
+ANNREV
+ANNSXKEY
+ANNSXOBJ
+ANNSYMOBJ
+APPL
+CASE
+CASENO
+CEILGRID
+CEILOBJ
+CHASE
+COGO
+COLUMN
+COMMUN
+CONTROL
+CWLAYOUT
+CWUNIT
+DIMLINE
+DIMMAN
+DISPTHEME
+DOOR
+DOORNO
+DRAINAGE
+ELEC
+ELECNO
+ELEV
+ELEVAT
+ELEVHIDE
+EQUIP
+EQUIPNO
+FINCEIL
+FINFLOOR
+FIRE
+FURN
+FURNNO
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS
+G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS_SCREEN
+GRIDBUB
+GRIDLINE
+HIDDEN
+LAYGRID
+LIGHTCLG
+LIGHTW
+MASS ELEM
+MASSGRPS
+MASSSLCE
+OPENING
+PEOPLE
+PFIXT
+PLANTS
+PLANTSI
+POLYGON
+POWER
+PRCL
+PRK-SYM
+RBFINISHID
+RBQUANTITYID
+ROOF
+ROOFSLAB
+ROOMNO
+SCHEDOBJ
+SEATNO
+SECT
+SECTHIDE
+SITE
+SLAB
+SPACENO
+SPACEOBJ
+STAIR
+STAIRH
+STRUCTBEAM
+STRUCTBEAMIDEN
+STRUCTBRACE
+STRUCTBRACEIDEN
+STRUCTCOLS
+STRUCTCOLSIDEN
+SWITCH
+TINN
+TITSCALE
+TITTEXT
+TITTEXT-DWG
+TOILACC
+TOILNO
+TOPO
+UTIL
+VEHICLES
+VIEWPORT
+WALL
+WALLFIRE
+WALLNO
+WIND
+WINDASSEM
+WINDNO
+ZONE
+ZONENO
+#qdtab defs metric
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab read metric
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab vals metric manager
+pst/rowsRqd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/newRNew presetmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/ncolsS55
+pst/tilesSnam:2,grp:1,mth:4,mwd:6,mjs:7,msd:8,mgp:13,mgo:14,mas:37,out:17:up,bco:18,bcv:19,blo:20,blt:21:up,bso:22,bsc:23,bwo:24,bwt:25,bto:26,btr:27,mvw:54,mat:3,hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61
+pst.idxS0
+pst.selS0
+pst.shwS
+fltS
+pst/titleSQuick Draw
+pst/nounSpresets
+errorS
+srt/listLNameGroup
+srtS0
+grp/listLSectionElevationWallGenericPhase
+pst/cmdsS1
+pst/baseSPst-QuickDraw
+pst/cmdSPst-QuickDrawCustom
+pst/alsL
+pst/prefixS4|Polyline=PL-|*=QD-
+pst/matS3
+pst/matnounSmaterial
+pst/matfreeS0
+pst/matsRmt-AConcreteConcrete A changedP?1?ANSI33?C:\Pat\acad.pat?0.333333?0?1?DraftingANSI33P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRcu-WallMasonryWallP?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38P?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38
+pst/matsRcu-NewMaterialGenericNew materialS?1S?1
+pst/matsRcu-NotADefaultOtherNot a defaultP?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRmt-BBÉTONBéton BP?1?ANSI32?C:\Pat\acad.pat?0.5?0?1?DraftingANSI32P?1?BRICK?C:\Pat\acad.pat?5?0?1?DraftingBRICK
+pst/matsRmt-CInsulationInsulation CS?1S?1
+pst/matsRmt-ShortMasonryShortF?1SOLIDF?1SOLID
+pst/matviewS54
+mgr/listLConcreteMasonryInsulationBÉTONGenericOther
+pst/specS58
+pst/specbySmas,mth=Linear|Offset|
+pst/outlineShbr,!mas;hbr,mth!=Linear|Offset|
+pst/blankS!hha,mth!=Replace
+mak/listL
+mak/valsL
+pst/followS38:55,57,58,59
+pst/follow/rowsL
+mth/listLAsk when drawnPolylineRectangleCirclePolygonEllipseShrinkwrapPick internal pointsSelect closed objectsLinearOffsetReplace hatches
+mth/valsLPolylineRectangleCirclePolygonEllipseShrinkwrapPickSelectLinearOffsetReplace
+mjs/listLAsk when drawnCenterEdgeLoad-bearing layers
+mjs/valsLAskCenterEdgeStructural
+out/listLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+out/valsLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+bwt/listL0.00 mm0.05 mm0.09 mm0.13 mm0.15 mm0.18 mm0.20 mm0.25 mm0.30 mm0.35 mm0.40 mm0.50 mm0.53 mm0.60 mm0.70 mm0.80 mm0.90 mm1.00 mm1.06 mm1.20 mm1.40 mm1.58 mm2.00 mm2.11 mm
+bwt/valsL0591315182025303540505360708090100106120140158200211
+mvw/listLCutSurface
+mvw/valsLCutSurface
+#qdtab edit metric same in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric same out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric same check
+#qdtab edit metric name in
+qd-Demolition section Edited namemt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric name out
+qd-Demolition section Edited namemt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric name check
+#qdtab edit metric material in
+qd-DemolitionPhaseDemolitionmt-NoSuchMaterial1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric material out
+qd-DemolitionPhaseDemolitionmt-NoSuchMaterial1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric material check
+#qdtab edit metric method in
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric method out
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric method check
+#qdtab edit metric widthbad in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1abcCenter010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric widthbad out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1abcCenter010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric widthbad checkDemolition: Widths must be numbers greater than 0, divided by commas (empty: the last width used).
+#qdtab edit metric widthzero in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear10Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric widthzero out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear10Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric widthzero checkDemolition: Widths must be numbers greater than 0, divided by commas (empty: the last width used).
+#qdtab edit metric widthfine in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1 2.5 Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric widthfine out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1 2.5 Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric widthfine check
+#qdtab edit metric sidesbad in
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center2010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric sidesbad out
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center2010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric sidesbad checkDemolition: The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).
+#qdtab edit metric sides in
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center 6 010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric sides out
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center 6 010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric sides checkDemolition: The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).
+#qdtab edit metric gapbad in
+qd-DemolitionPhaseDemolitionmt-DemolitionShrinkwrap1Center0100-100THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric gapbad out
+qd-DemolitionPhaseDemolitionmt-DemolitionShrinkwrap1Center0100-100THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric gapbad checkDemolition: The gap tolerance must be a number, 0 or more (empty: asked when drawn).
+#qdtab edit metric structural in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric structural out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric structural checkDemolition: Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification.
+#qdtab edit metric structasm in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-B000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric structasm out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-B000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric structasm checkDemolition: its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification.
+#qdtab edit metric structnobear in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1cu-C000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric structnobear out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1cu-C000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric structnobear checkDemolition: its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification.
+#qdtab edit metric structoffset in
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric structoffset out
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric structoffset check
+#qdtab edit metric asmmissing in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-Gone000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric asmmissing out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-Gone000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric asmmissing check
+#qdtab edit metric bare in
+qd-DemolitionPhaseDemolitionmt-DemolitionPolyline1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric bare out
+qd-DemolitionPhaseDemolitionmt-DemolitionPolyline1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric bare checkDemolition: it has neither a hatch nor a border: check Has a hatch or Has a border.
+#qdtab edit metric bareasm in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine1as-A000070CONTINUOUS010250501CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric bareasm out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine1as-A000070CONTINUOUS010250501Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric bareasm check
+#qdtab edit metric barereplace in
+qd-DemolitionPhaseDemolitionmt-DemolitionReplace1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric barereplace out
+qd-DemolitionPhaseDemolitionmt-DemolitionReplace1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric barereplace check
+#qdtab edit metric view in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500SurfaceNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric view out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Surface
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric view check
+#qdtab edit metric viewbad in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500SideNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric viewbad out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Side
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric viewbad check
+#qdtab edit metric keyempty in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric keyempty out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric keyempty checkDemolition: The layer key cannot be empty.
+#qdtab edit metric key in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000hatch070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric key out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000hatch070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric key check
+#qdtab edit metric colorbad in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN13000CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric colorbad out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN13000CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric colorbad checkDemolition: A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.
+#qdtab edit metric linetype in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN071dashed12.50250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric linetype out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN071dashed12.50250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric linetype check
+#qdtab edit metric weight in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS011350500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric weight out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS011350500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric weight check
+#qdtab edit metric transbad in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010251950Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric transbad out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010251950Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric transbad checkDemolition: The transparency must be a whole number from 0 to 90.
+#qdtab edit metric extras in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutEdited layersSquare, Mitered0Edited borderFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric extras out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric extras check
+#qdtab edit metric new in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+Addedmt-Ins1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric new out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-AddedAddedmt-Ins1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric new check
+#qdtab edit metric newempty in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+New presetmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric newempty out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-NewPresetNew presetmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric newempty check
+#qdtab edit metric delete in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric delete out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric delete check
+#qdtab edit metric move in
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit metric move out
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit metric move check
+#qdtab vals metric select
+pst.idxS1
+pst.selS1
+#qdtab vals metric unknown
+pst.idxS0
+pst.selS0
+#qdtab defs imperial
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab read imperial
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab vals imperial manager
+pst/rowsRqd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/rowsRqd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-ConcreteSectionConcretemt-Concrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-LightweightConcreteSectionLightweight Concretemt-LightweightConcrete1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-MortarSectionMortarmt-Mortar1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-BrickSectionBrickmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-StoneSectionStonemt-Stone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-CMUSectionCMUmt-CMU1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-FirebrickSectionFirebrickmt-Firebrick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-MarbleSectionMarblemt-Marble1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-GroutSectionGroutmt-Grout1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-IronSectionIronmt-Iron1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-SteelSectionSteelmt-Steel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-BronzeSectionBronzemt-Bronze1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-LeadSectionLeadmt-Lead1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-AluminiumSectionAluminiummt-Aluminium1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-PlywoodSectionPlywoodmt-Plywood1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-WoodPlankSectionWood Plankmt-WoodPlank1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-WoodFrameSectionWood Framemt-WoodFrame1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-ParticleboardSectionParticleboardmt-Particleboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-HardboardSectionHardboardmt-Hardboard1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-PlasticSectionPlasticmt-Plastic1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-LooseInsulationSectionLoose Insulationmt-LooseInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-SprayInsulationSectionSpray Insulationmt-SprayInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-RigidInsulationSectionRigid Insulationmt-RigidInsulation1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-GypsumSectionGypsummt-Gypsum1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-PlasterSectionPlastermt-Plaster1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-CompactedSoilSectionCompacted Soilmt-CompactedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-TopsoilSectionTopsoilmt-Topsoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-UndisturbedSoilSectionUndisturbed Soilmt-UndisturbedSoil1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-SandSectionSandmt-Sand1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-AsphaltSectionAsphaltmt-Asphalt1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-GravelSectionGravelmt-Gravel1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/defsRqd-CrushedStoneSectionCrushed Stonemt-CrushedStone1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/newRNew presetmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+pst/ncolsS55
+pst/tilesSnam:2,grp:1,mth:4,mwd:6,mjs:7,msd:8,mgp:13,mgo:14,mas:37,out:17:up,bco:18,bcv:19,blo:20,blt:21:up,bso:22,bsc:23,bwo:24,bwt:25,bto:26,btr:27,mvw:54,mat:3,hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61
+pst.idxS0
+pst.selS0
+pst.shwS
+fltS
+pst/titleSQuick Draw
+pst/nounSpresets
+errorS
+srt/listLNameGroup
+srtS0
+grp/listLSectionElevationWallGenericPhase
+pst/cmdsS1
+pst/baseSPst-QuickDraw
+pst/cmdSPst-QuickDrawCustom
+pst/alsL
+pst/prefixS4|Polyline=PL-|*=QD-
+pst/matS3
+pst/matnounSmaterial
+pst/matfreeS0
+pst/matsRmt-AConcreteConcrete A changedP?1?ANSI33?C:\Pat\acad.pat?0.333333?0?1?DraftingANSI33P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRcu-WallMasonryWallP?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38P?1?ANSI38?C:\Pat\acad.pat?0.5?0?1?DraftingANSI38
+pst/matsRcu-NewMaterialGenericNew materialS?1S?1
+pst/matsRcu-NotADefaultOtherNot a defaultP?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37P?1?ANSI37?C:\Pat\acad.pat?0.06?15?50?DraftingANSI37
+pst/matsRmt-BBÉTONBéton BP?1?ANSI32?C:\Pat\acad.pat?0.5?0?1?DraftingANSI32P?1?BRICK?C:\Pat\acad.pat?5?0?1?DraftingBRICK
+pst/matsRmt-CInsulationInsulation CS?1S?1
+pst/matsRmt-ShortMasonryShortF?1SOLIDF?1SOLID
+pst/matviewS54
+mgr/listLConcreteMasonryInsulationBÉTONGenericOther
+pst/specS58
+pst/specbySmas,mth=Linear|Offset|
+pst/outlineShbr,!mas;hbr,mth!=Linear|Offset|
+pst/blankS!hha,mth!=Replace
+mak/listL
+mak/valsL
+pst/followS38:55,57,58,59
+pst/follow/rowsL
+mth/listLAsk when drawnPolylineRectangleCirclePolygonEllipseShrinkwrapPick internal pointsSelect closed objectsLinearOffsetReplace hatches
+mth/valsLPolylineRectangleCirclePolygonEllipseShrinkwrapPickSelectLinearOffsetReplace
+mjs/listLAsk when drawnCenterEdgeLoad-bearing layers
+mjs/valsLAskCenterEdgeStructural
+out/listLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+out/valsLANNDTOBJANNELKEYANNELOBJANNMASKANNMATCHANNOBJANNREVANNSXKEYANNSXOBJANNSYMOBJAPPLCASECASENOCEILGRIDCEILOBJCHASECOGOCOLUMNCOMMUNCONTROLCWLAYOUTCWUNITDIMLINEDIMMANDISPTHEMEDOORDOORNODRAINAGEELECELECNOELEVELEVATELEVHIDEEQUIPEQUIPNOFINCEILFINEFINFLOORFIREFURNFURNNOGRIDBUBGRIDLINEHATCHHIDDENLAYGRIDLIGHTCLGLIGHTWMASS ELEMMASSGRPSMASSSLCEMATREGIONMEDOPENINGPEOPLEPFIXTPLANTSPLANTSIPOLYGONPOWERPRCLPRK-SYMRBFINISHIDRBQUANTITYIDROOFROOFSLABROOMNOSCHEDOBJSEATNOSECTSECTHIDESIMCLIMATESIMCONDENSATIONSIMDEWPOINTSIMISOTHERMSIMZONESITESLABSPACENOSPACEOBJSTAIRSTAIRHSTRUCTBEAMSTRUCTBEAMIDENSTRUCTBRACESTRUCTBRACEIDENSTRUCTCOLSSTRUCTCOLSIDENSWITCHTHINTINNTITSCALETITTEXTTITTEXT-DWGTOILACCTOILNOTOPOUTILVEHICLESVIEWPORTWALLWALLFIREWALLNOWIDEWINDWINDASSEMWINDNOXLINEZONEZONENO
+bwt/listL0 mm0.05 mm0.09 mm0.13 mm0.15 mm0.18 mm0.2 mm0.25 mm0.3 mm0.35 mm0.4 mm0.5 mm0.53 mm0.6 mm0.7 mm0.8 mm0.9 mm1 mm1.06 mm1.2 mm1.4 mm1.58 mm2 mm2.11 mm
+bwt/valsL0591315182025303540505360708090100106120140158200211
+mvw/listLCutSurface
+mvw/valsLCutSurface
+#qdtab edit imperial same in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial same out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial same check
+#qdtab edit imperial name in
+qd-Demolition section Edited namemt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial name out
+qd-Demolition section Edited namemt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial name check
+#qdtab edit imperial material in
+qd-DemolitionPhaseDemolitionmt-NoSuchMaterial1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial material out
+qd-DemolitionPhaseDemolitionmt-NoSuchMaterial1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial material check
+#qdtab edit imperial method in
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial method out
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial method check
+#qdtab edit imperial widthbad in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1abcCenter010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial widthbad out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1abcCenter010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial widthbad checkDemolition: Widths must be numbers greater than 0, divided by commas (empty: the last width used).
+#qdtab edit imperial widthzero in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear10Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial widthzero out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear10Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial widthzero checkDemolition: Widths must be numbers greater than 0, divided by commas (empty: the last width used).
+#qdtab edit imperial widthfine in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1 2.5 Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial widthfine out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1 2.5 Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial widthfine check
+#qdtab edit imperial sidesbad in
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center2010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial sidesbad out
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center2010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial sidesbad checkDemolition: The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).
+#qdtab edit imperial sides in
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center 6 010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial sides out
+qd-DemolitionPhaseDemolitionmt-DemolitionPolygon1Center 6 010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial sides checkDemolition: The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).
+#qdtab edit imperial gapbad in
+qd-DemolitionPhaseDemolitionmt-DemolitionShrinkwrap1Center0100-100THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial gapbad out
+qd-DemolitionPhaseDemolitionmt-DemolitionShrinkwrap1Center0100-100THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial gapbad checkDemolition: The gap tolerance must be a number, 0 or more (empty: asked when drawn).
+#qdtab edit imperial structural in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial structural out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial structural checkDemolition: Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification.
+#qdtab edit imperial structasm in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-B000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial structasm out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-B000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial structasm checkDemolition: its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification.
+#qdtab edit imperial structnobear in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1cu-C000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial structnobear out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1cu-C000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial structnobear checkDemolition: its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification.
+#qdtab edit imperial structoffset in
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial structoffset out
+qd-DemolitionPhaseDemolitionmt-DemolitionOffset1Structural010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial structoffset check
+#qdtab edit imperial asmmissing in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-Gone000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial asmmissing out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine1as-Gone000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial asmmissing check
+#qdtab edit imperial bare in
+qd-DemolitionPhaseDemolitionmt-DemolitionPolyline1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial bare out
+qd-DemolitionPhaseDemolitionmt-DemolitionPolyline1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial bare checkDemolition: it has neither a hatch nor a border: check Has a hatch or Has a border.
+#qdtab edit imperial bareasm in
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine1as-A000070CONTINUOUS010250501CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial bareasm out
+qd-DemolitionPhaseDemolitionmt-DemolitionLinear1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine1as-A000070CONTINUOUS010250501Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial bareasm check
+#qdtab edit imperial barereplace in
+qd-DemolitionPhaseDemolitionmt-DemolitionReplace1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial barereplace out
+qd-DemolitionPhaseDemolitionmt-DemolitionReplace1Center010000THIN070CONTINUOUS010250501Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250501Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial barereplace check
+#qdtab edit imperial view in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500SurfaceNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial view out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Surface
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial view check
+#qdtab edit imperial viewbad in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500SideNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial viewbad out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Side
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial viewbad check
+#qdtab edit imperial keyempty in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial keyempty out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial keyempty checkDemolition: The layer key cannot be empty.
+#qdtab edit imperial key in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000hatch070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial key out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000hatch070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial key check
+#qdtab edit imperial colorbad in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN13000CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial colorbad out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN13000CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial colorbad checkDemolition: A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it.
+#qdtab edit imperial linetype in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN071dashed12.50250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial linetype out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN071dashed12.50250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial linetype check
+#qdtab edit imperial weight in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS011350500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial weight out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS011350500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial weight check
+#qdtab edit imperial transbad in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010251950Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial transbad out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010251950Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial transbad checkDemolition: The transparency must be a whole number from 0 to 90.
+#qdtab edit imperial extras in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutEdited layersSquare, Mitered0Edited borderFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial extras out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial extras check
+#qdtab edit imperial new in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+Addedmt-Ins1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial new out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-AddedAddedmt-Ins1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial new check
+#qdtab edit imperial newempty in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+New presetmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial newempty out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+cu-NewPresetNew presetmt-Brick1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial newempty check
+#qdtab edit imperial delete in
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial delete out
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial delete check
+#qdtab edit imperial move in
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500CutNo layersSquare, Mitered0THINFrom material
+#qdtab edit imperial move out
+qd-NotInContractPhaseNot In Contractmt-NotInContract1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-DemolitionPhaseDemolitionmt-Demolition1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+qd-ExistingPhaseExistingmt-Existing1Center010000THIN070CONTINUOUS010250500Square45Mitered4FirstInterruptedLine0000070CONTINUOUS010250500Cut
+#qdtab edit imperial move check
+#qdtab vals imperial select
+pst.idxS1
+pst.selS1
+#qdtab vals imperial unknown
+pst.idxS0
+pst.selS0
 #QuickShape writeT
 #QuickDrawAssembly writeT
 #QuickDraw writeT
