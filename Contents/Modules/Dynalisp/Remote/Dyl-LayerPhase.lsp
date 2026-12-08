@@ -29,7 +29,9 @@
 ;;      created on A-Wall-Full-E, or on the layer of a phased layer key, goes to
 ;;      A-Wall-Full-N. Objects on other layers are not changed. Auto-phase is a user
 ;;      setting (DynalispPhaseAuto, off by default, see Dyl-Settings): on or off in every
-;;      drawing, a drawing already open follows a change when it is made current.
+;;      drawing, from the next command. The objects are moved by the reactors of
+;;      DynALisp.Windows.dll (Installer\Windows\Reactors.cs), with what Phases.cs of
+;;      DynALisp.Core.dll gives as the functions below (checked by its witness).
 ;;  A missing phase layer is created from its source layer (see Remote>>Dyl:PhaseMake).
 ;;  The active phase is shown in the status bar (MODEMACRO) when MODEMACRO is not used
 ;;  by something else.
@@ -59,7 +61,9 @@
       ;;  Layers never phased (wcmatch pattern, upper case):
       *ph:never*    "0,DEFPOINTS,*|*"
       ;;  Commands whose new objects are left on their layer: they edit or split existing
-      ;;  objects, or bring objects in (replaced by the DynalispPhaseSkip environment variable):
+      ;;  objects, or bring objects in (replaced by the DynalispPhaseSkip environment variable;
+      ;;  the same list is Phases.Skip of Installer\Core\Data\Phases.cs, which the reactors
+      ;;  read: change both):
       *ph:skip*     (strcat "U,UNDO,REDO,MREDO,OOPS,EXPLODE,XPLODE,BURST,BREAK,BREAKATPOINT,TRIM,EXTEND,"
                             "FILLET,CHAMFER,JOIN,PEDIT,SPLINEDIT,CONVERTPOLY,OVERKILL,-OVERKILL,HATCHEDIT,"
                             "-HATCHEDIT,REVCLOUD,PASTE*,COPYTOLAYER,-COPYTOLAYER,LAYMRG,-LAYMRG,XBIND,-XBIND,"
@@ -227,8 +231,8 @@
   (= "1" (getenv "DynalispPhaseAuto"))
 )
 
-;;  T when auto-phase runs: on, and the DynALisp reactors on too (Dyl-Settings), since its
-;;  reactors are in Modules\Dynalisp\Reactor\Dyl-LayerPhase.lsp:
+;;  T when auto-phase runs: on, and the DynALisp reactors on too (Dyl-Settings), since it is
+;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Dyl:PhaseAutoOn-p ()
   (and (Remote>>Dyl:PhaseAuto-p) (Dyl:ReactorsOn-p))
 )
@@ -252,10 +256,9 @@
   (Remote>>Dyl:PhaseStatus)
 )
 
-;;  Turn auto-phase on or off (every drawing, from the next one made current):
+;;  Turn auto-phase on or off (every drawing, from the next command):
 (defun Remote>>Dyl:PhaseAutoSet (on)
   (setenv "DynalispPhaseAuto" (if on "1" "0"))
-  (if Reactor>>Dyl:PhaseReactors (vl-catch-all-apply 'Reactor>>Dyl:PhaseReactors (list on)))
   (Remote>>Dyl:PhaseStatus)
   (princ (strcat "\nAuto-phase "
                  (if on "on" "off")
@@ -268,7 +271,9 @@
 ;;  Show the active phase in the status bar (MODEMACRO), only when MODEMACRO is empty or
 ;;  already shows the phase, and in the Auto-phase and Phase drop-downs of the ribbon
 ;;  (Dyl:RibbonPhase of Resources\DynALisp.Ribbon.dll, AutoCAD 2025 and later). Run on
-;;  every change of the phase or of auto-phase, so that both always show the current state:
+;;  every change of the phase or of auto-phase, so that both always show the current state.
+;;  The reactors of DynALisp.Windows.dll get the phase too (Dyl:ReactorsPhase): it is kept in
+;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Dyl:PhaseStatus (/ mm code auto)
   (setq mm   (getvar "MODEMACRO")
         code (Remote>>Dyl:PhaseGet)
@@ -285,6 +290,7 @@
                         )
     )
   )
+  (if Dyl:ReactorsPhase (vl-catch-all-apply 'Dyl:ReactorsPhase (list code)))
   (if Dyl:RibbonPhase
     (vl-catch-all-apply 'Dyl:RibbonPhase
                         (list code
@@ -300,9 +306,6 @@
   )
   (princ)
 )
-
-;;  The auto-phase reactors are in Modules\Dynalisp\Reactor\Dyl-LayerPhase.lsp, loaded only
-;;  while the DynALisp reactors are on (Dyl-Settings).
 
 ;;  Each drawing opened shows its phase (again once every Remote file is loaded, see
 ;;  Dyl:load: the ribbon then gets the phases of Phase.csv, read by Dyl-Sub.lsp):

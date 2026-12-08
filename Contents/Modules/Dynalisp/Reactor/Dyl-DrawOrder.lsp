@@ -39,7 +39,7 @@
 ;;  *do:off*   - T while the command running is one of the skipped commands
 ;;  *do:busy*  - T while the objects are restacked (the draw order tables created are not collected)
 ;;  *do:append* - the reactor of the objects added: active only while a command or a Lisp command runs
-;;               (Reactor>>Dyl:DrawOrderWatch), see Reactor\Dyl-LayerPhase.lsp (objects added with no command
+;;               (Reactor>>Dyl:DrawOrderWatch), see Watch of Installer\Windows\Reactors.cs (objects added with no command
 ;;               running, by the palettes of AutoCAD Architecture, froze AutoCAD)
 
 ;;  Commands whose new objects are left where they are (wcmatch pattern):
