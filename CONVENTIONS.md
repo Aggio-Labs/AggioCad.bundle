@@ -44,7 +44,9 @@ Each module is a folder of `Contents\Modules\<Module>` (Dynalisp, LeeMac...), wi
 
 `Contents\Resources` is kept for the core of DynALisp itself: `dynalisp.mnl`, the Startup Suite (`StartupSuite.csv`, `Aliases.csv`), the ribbon (`DynALisp.cuix`, `DynALisp.Ribbon.dll`), the core dialogs and `docs.css`. A file that belongs to a module never goes there.
 
-The **logo** (`Contents\Resources\Icons\dynalisp-logo.svg`, `-white`, `-mono`) and the banner of the README (`dynalisp-banner-readme.svg`) are drawn by `Installer\Logo\BuildLogo.py`, never edited by hand: its orange and teal are the colours of DynALisp, in the docs website and the ribbon icons as well.
+The **logo and banner of AggioCad** (`Contents\Resources\Icons\aggiocad-logo.svg`, `aggiocad-banner.svg`, each with its `-dark` copy for a dark background and the banner with its `.fr` copy) are copies of the brand kit of Aggio Labs (`Aggio-Labs/.github`, `assets/brand/produits`, drawn by its `build.py`), never edited here: a change is made in the kit and copied again. They head the README and the docs website (the banner on its home, the logo in its header), the `-dark` copy shown in dark mode. The **logo of the DynALisp module** (`dynalisp-logo.svg`, `-white`, `-mono`) is drawn by `Installer\Logo\BuildLogo.py`, never edited by hand: its orange and teal are the colours of DynALisp, in the docs website and the ribbon icons as well.
+
+*Why: every product of Aggio Labs (AggioCad, the Assistant, the plugin for Revit) takes its logo and banner from the same kit, drawn by one program, so they stay alike; a copy edited here would drift from it.*
 
 The **LeeMac** module is the **sample module**: in its docs index, its pages, the README and the core windows it is described as a sample that showcases what DynALisp does with existing AutoLISP programs (indexed in the Startup Suite, main and child commands, aliases, shared subfunctions, a docs page per program), and the model for a module of one's own. Its programs keep their author and licence.
 

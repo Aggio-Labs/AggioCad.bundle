@@ -78,7 +78,6 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700'
          '&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">\n    ')
 # The logo in the header: the logo of Installer\Logo\BuildLogo.py, its ring the colour of the text
-LOGO = os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'dynalisp-logo.svg')
 # The page of the licence, in the Dynalisp module, linked from the column and the footer:
 LICENCE = 'Dynalisp/Licence.htm'
 # The page of What's New, every version released (BuildDocs.py writes it from CHANGELOG.md),
@@ -99,8 +98,10 @@ for _name in sorted(os.listdir(CONVENTIONS)) if os.path.isdir(CONVENTIONS) else 
         MARKDOWN.append((os.path.join('Conventions', _name), 'dev/conventions/%s.html' % _name[:-3],
                          '%s Conventions' % (_h1.group(1).strip() if _h1 else _name[:-3])))
 # Other files the pages link to, copied to the website:
-FILES = [(os.path.join('Contents', 'Resources', 'docs.css'), 'docs.css'),
-         (os.path.join('Contents', 'Resources', 'Icons', 'dynalisp-banner-readme.svg'), 'images/dynalisp-banner.svg')]
+FILES = [(os.path.join('Contents', 'Resources', 'docs.css'), 'docs.css')] + [
+    (os.path.join('Contents', 'Resources', 'Icons', _b), 'images/' + _b)
+    for _b in ('aggiocad-logo.svg', 'aggiocad-logo-dark.svg', 'aggiocad-banner.svg', 'aggiocad-banner-dark.svg',
+               'aggiocad-banner.fr.svg', 'aggiocad-banner-dark.fr.svg')]
 # The links of the Markdown files to what is not on the website: their address (or None:
 # the text is kept, without its link):
 OUTSIDE = {'CHANGELOG.MD': RELEASES,
@@ -160,7 +161,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
 LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
           'LeeMac': {'en': 'Lee Mac samples', 'fr': 'Exemples Lee Mac'}}
 HEADER = '<p>DynALisp <span>Docs</span></p>'
-LINK = re.compile(r'((?:href|src)=")([^"#:]*)((?:#[^"]*)?")')
+LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
 
 
 def text(code, key):
@@ -271,13 +272,12 @@ def short(fragment):
     return html.escape(re.sub(r'\s*\([^)]*\)$', '', plain(fragment)))
 
 
-def mark():
-    """The logo as inline SVG, its ring the colour of the text (docs.css: #home .mark)."""
-    with open(LOGO, encoding='utf-8') as f:
-        svg = f.read().strip()
-    svg = re.sub(r'(<g id="ring" fill=")[^"]*', r'\1currentColor', svg)
-    svg = re.sub(r'<title>.*?</title>|\s(?:id|width|height)="[^"]*"', '', svg)
-    return svg.replace('<svg ', '<svg class="mark" aria-hidden="true" focusable="false" ', 1)
+def mark(dst):
+    """The logo of AggioCad on the page dst, its dark version in the dark mode of the browser
+    (docs.css: #home .mark)."""
+    logo = relative('images/aggiocad-logo.svg', dst)
+    return ('<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="%s">'
+            '<img src="%s" width="23" height="24" alt=""></picture>' % (logo[:-4] + '-dark.svg', logo))
 
 
 def index_of(mod, kind, code):
@@ -428,7 +428,7 @@ def header_home(dst, code, kind):
     """The logo of the header, a link to the home of the set, and the link to the column on a phone."""
     home = home_file(code) if kind == 'guide' else 'dev/index.html'
     return ('<a id="home" href="%s" title="%s">%sAggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
-            % (relative(home, dst), text(code, 'home'), mark(), text(code, 'menu' if kind == 'guide' else 'pages')))
+            % (relative(home, dst), text(code, 'home'), mark(dst), text(code, 'menu' if kind == 'guide' else 'pages')))
 
 
 def frame(text_, dst, code, kind, mod):
@@ -718,6 +718,18 @@ def search_box(pages, code):
             '\n<script type="application/json" id="tools">%s</script>\n<script>\n%s\n</script>' % (data, SEARCH_JS))
 
 
+def banner(code):
+    """The banner of the User Guide home in the language code (English for a language it does not
+    have), its dark version in the dark mode of the browser: copies of the AggioCad banner of the
+    brand kit (Aggio-Labs/.github, assets/brand/produits), shown 760 px wide at most."""
+    ext = '.fr' if code == 'fr' else ''
+    with open(os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner%s.svg' % ext), encoding='utf-8') as f:
+        w, h = (float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', f.read()).groups())
+    return ('<div class="hero"><h1><picture><source media="(prefers-color-scheme: dark)" srcset="images/aggiocad-banner-dark%s.svg">'
+            '<img src="images/aggiocad-banner%s.svg" width="760" height="%d" alt="AggioCad"></picture></h1></div>\n'
+            % (ext, ext, round(760 * h / w)))
+
+
 def guide_home(pages, code):
     """The User Guide home in the language code: the banner, what DynALisp is, the search box of
     the tools, what it does (a tile per kind of tool, its group from the index of the Dynalisp
@@ -744,7 +756,7 @@ def guide_home(pages, code):
                        idx[m][2]) for m in mods)
     box, script = search_box(pages, code)
     first = idx[mods[0]][0] if mods else dst
-    body = ('<div class="hero"><h1><img src="images/dynalisp-banner.svg" width="975" height="325" alt="AggioCad"></h1></div>\n'
+    body = (banner(code) +
             '<p class="lead">%s</p>\n<p class="cta"><a class="primary" href="%s">%s</a><a href="%s">%s</a></p>\n%s'
             '<div id="modules">\n<h2>%s</h2>\n<div class="tiles">\n%s\n</div>\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
             % (html.escape(text(code, 'lead')), RELEASES, text(code, 'download'), html.escape(first), text(code, 'all'), box,
