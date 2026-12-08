@@ -794,6 +794,10 @@
                    )
            )
           )
+          ;; the colours of the projects in a file of a newer format (a branch made after this one):
+          ((wcmatch st "*newer format*")
+           (dg:bad (strcat "Display: file tabs " st " (on a git clone, switch back to main or to a branch up to date with it)"))
+          )
           ((dg:note (strcat "Display: file tabs " st)))
         )
       )
@@ -1633,6 +1637,10 @@
      (cond
        ((and on (/= "1" (getenv "DynalispStartPage")))
         (dg:note "Active time is on, but the Start page is off: no time is counted until it is on")
+       )
+       ;; a file of a newer format (a branch made after this one, a newer AggioCad): left as it is
+       ((and (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "Left as it is*"))) lst))
+        (dg:bad "A file of the Start page was written by a newer AggioCad: it is left as it is (on a git clone, switch back to main or to a branch up to date with it)")
        )
        ((and on (listp lst) (vl-some '(lambda (l) (and (= 'STR (type l)) (wcmatch l "error:*"))) lst))
         (dg:bad "Active time could not count or write its time: see the error above")

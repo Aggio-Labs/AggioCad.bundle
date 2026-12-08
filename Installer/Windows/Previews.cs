@@ -42,6 +42,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Media.Imaging;
+using DynALisp.Shared;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -130,7 +131,9 @@ namespace DynALisp.Windows
                 using (var fs = Activity.Lock(Index))
                 {
                     var rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var r in Parse(new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd())) rows[r.Drawing] = r;
+                    string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
+                    KeptFile.Check(Index, text, Head);
+                    foreach (var r in Parse(text)) rows[r.Drawing] = r;
                     change(rows);
                     var sb = new StringBuilder(Head + "\r\n");
                     foreach (var r in rows.Values.OrderBy(r => r.Drawing, StringComparer.OrdinalIgnoreCase))
@@ -202,6 +205,7 @@ namespace DynALisp.Windows
         // The picture of a drawing written, with its area (null: a picture chosen, no area):
         static void Save(string path, byte[] png, Row area)
         {
+            KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
             string name = Key(path) + "-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + ".png";
             Directory.CreateDirectory(Dir);
             File.WriteAllBytes(Path.Combine(Dir, name), png);

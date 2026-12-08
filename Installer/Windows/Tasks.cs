@@ -33,6 +33,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using DynALisp.Shared;
 
 namespace DynALisp.Windows
 {
@@ -146,7 +147,11 @@ namespace DynALisp.Windows
                 {
                     using (var fs = new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
                     {
-                        var items = Parse(new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd());
+                        // A file of a newer format (an AggioCad made after this one, the tasks kept
+                        // with a project shared with others) is left as it is:
+                        string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
+                        KeptFile.Check(file, text, Head);
+                        var items = Parse(text);
                         change(items);
                         var sb = new StringBuilder(Head + "\r\n");
                         foreach (var t in items)

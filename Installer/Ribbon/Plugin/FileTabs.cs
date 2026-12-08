@@ -52,6 +52,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using DynALisp.Shared;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
@@ -150,7 +151,8 @@ namespace DynALisp.Ribbon
             if (_fail != null) return "not found: " + _fail;
             if (_waiting) return Mode + " (on the next idle)";
             if (_hidden) return Mode + " (the file tabs are hidden: FILETAB shows them)";
-            return Mode + " (" + _tabs + " tabs, " + _colours + " colours)";
+            return Mode + " (" + _tabs + " tabs, " + _colours + " colours)"
+                + (KeptFile.Refused.Count > 0 ? "; colours of the projects not kept: Colours.csv of a newer format, left as it is" : "");
         }
 
         // AutoCAD idle: the bands shown again, twice a second at most (the tabs change with no
@@ -356,7 +358,9 @@ namespace DynALisp.Ribbon
             Own[project] = pick;
             try
             {
-                if (file != null)
+                // Written only in a format this code knows (a newer one is left as it is: the
+                // colour then kept for this session):
+                if (file != null && KeptFile.Writable(file, "Colour;File"))
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(file));
                     var lines = new List<string> { "Colour;File" };
@@ -719,6 +723,7 @@ namespace DynALisp.Ribbon
             };
             _nextFind = Environment.TickCount;
             lines.Add("Own colours: " + Safe(() => { Kept(""); return Own.Count + " projects in " + OwnFile(); }));
+            lines.AddRange(KeptFile.Report());
             var ctl = Control();
             int sources = 0;
             foreach (PresentationSource src in PresentationSource.CurrentSources)

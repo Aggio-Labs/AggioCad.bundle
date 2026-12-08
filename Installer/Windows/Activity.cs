@@ -54,6 +54,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Threading;
+using DynALisp.Shared;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
@@ -391,7 +392,11 @@ namespace DynALisp.Windows
                     string file = Path.Combine(Dir, month.Key + ".csv");
                     using (var fs = Lock(file))
                     {
-                        var rows = Parse(new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd());
+                        string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
+                        // A month of a newer format (a branch or an AutoCAD made after this
+                        // code) is left as it is, its time kept to write later:
+                        if (!V1Row(KeptFile.Head(text))) KeptFile.Check(file, text, Header, "Date;Seconds;Drawing");
+                        var rows = Parse(text);
                         foreach (var kv in month)
                         {
                             var add = kv.Value.Whole;
@@ -418,6 +423,9 @@ namespace DynALisp.Windows
         }
 
         static string N(double v) => ((long)v).ToString(CultureInfo.InvariantCulture);
+
+        // A row of the first version, which had no header ("2026-11-28;120;C:\\...dwg"):
+        static bool V1Row(string line) => line.Length > 11 && line[10] == ';' && char.IsDigit(line[0]);
 
         // The file opened alone (another AutoCAD writing it: tried again for 2 s):
         internal static FileStream Lock(string file)
@@ -563,6 +571,7 @@ namespace DynALisp.Windows
             catch { }
             r.Add("pinned: " + Pins().Count);
             r.AddRange(Previews.Report());
+            r.AddRange(KeptFile.Report());
             if (_fail != null) r.Add("error: " + _fail);
             return r;
         }
