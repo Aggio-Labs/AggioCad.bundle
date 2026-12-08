@@ -53,6 +53,11 @@
 ;;                  (Dyl:SetWinVals, removed with it) is kept in Kept\Settings.txt;
 ;;                  with the lists of the choices, the inputs of this AutoCAD (git clone,
 ;;                  profile, product key) and each file of PrepSuite.csv read (MAJ:PrepRead)
+;;    Reactors.txt  what the reactors read and make of it (wt:reactors): wcmatch, atoi and
+;;                  snvalid on the probes of In, the layer keys of In\LayerKeys-*.csv read and
+;;                  what each gives in the drawing in each phase, the keys of the kinds of
+;;                  objects, the phases of In\Phase-*.csv in each language, what a layer
+;;                  becomes in a phase, the rules of In\DrawOrder-*.csv and the level they give
 ;;    <case>\Witness.txt   for each preset tool: its file, header, rows, defaults, rows
 ;;                  cleaned, presets read and their commands; the groups and their case; the
 ;;                  aliases; the assemblies (defaults, read and fixed, in the units of
@@ -649,6 +654,172 @@
   (wt:write (strcat wt:outdir "\\Settings.txt"))
 )
 
+;;-------------------------=={ Reactors }==------------------------;;
+
+;;  The inputs of Reactors.txt, files of In (never a folder: each folder is a case): the names
+;;  of In\Layers.csv, In\Types.csv and In\Commands.csv, the rows of In\Wcmatch.csv (a text
+;;  and a pattern), and each In\LayerKeys-*.csv, ObjectLayerKeys-*.csv, Phase-*.csv and
+;;  DrawOrder-*.csv read as the file of its kind ("missing": no file); with them the texts of
+;;  wt:ints read by atoi, the phases codes and colours of wt:acis:
+(setq wt:ints  '("99999999999" "-99999999999" "2147483647" "2147483648" "-2147483648" " +7x" "0x1A" "12abc" "  -0012"
+                 "1000" "999" "05" "+0"
+                )
+      wt:acis  '(0 1 5 7 10 25 99 200 205 249 255)
+      wt:froms '(nil "E" "D" "N")
+      wt:bases '("A-DETL-THIN" "A-WALL-FULL" "A-ANNO")
+      wt:langs '("en" "fr" "es")
+)
+
+;;  The first column of In\<name>.csv:
+(defun wt:incol (name) (mapcar 'car (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\" name ".csv") 1)))
+
+;;  The names of the files In\<pre>-*.csv (what follows "<pre>-"), sorted, then "missing":
+(defun wt:infiles (pre)
+  (append (vl-sort (mapcar '(lambda (f) (substr (vl-filename-base f) (+ 2 (strlen pre))))
+                           (vl-directory-files wt:in (strcat pre "-*.csv") 1)
+                   )
+                   '<
+          )
+          '("missing")
+  )
+)
+
+;;  The keys rec as the drawing has them (Remote>>Dyl:LayerKeyInDrawing) while auto-phase is
+;;  auto and the active phase pha, both given for a moment (locals of a function made for it):
+(defun wt:lkin (auto pha recs)
+  (eval (list 'defun 'wt:lkst '(/ Remote>>Dyl:PhaseAuto-p Remote>>Dyl:PhaseGet)
+              (list 'defun 'Remote>>Dyl:PhaseAuto-p nil auto)
+              (list 'defun 'Remote>>Dyl:PhaseGet nil pha)
+              (list 'mapcar ''Remote>>Dyl:LayerKeyInDrawing (list 'quote recs))
+        )
+  )
+  (wt:lkst)
+)
+
+;;  The phases of the file In\Phase-<name>.csv in the language lang (Dyl:LangAcad given for
+;;  a moment), read where Remote>>Dyl:PhaseList reads it (*dyl:dylres pointed at a copy):
+(defun wt:phlist (name lang / dir)
+  (setq dir (strcat wt:work "\\phase-" name))
+  (if (not (vl-file-directory-p (strcat dir "\\AEC\\Standard")))
+    (progn
+      (Dyl:UserMkdir (strcat dir "\\AEC\\Standard"))
+      (if (findfile (strcat wt:in "\\Phase-" name ".csv"))
+        (vl-file-copy (strcat wt:in "\\Phase-" name ".csv") (strcat dir "\\AEC\\Standard\\Phase.csv"))
+      )
+    )
+  )
+  (eval (list 'defun 'wt:phst '(/ Dyl:LangAcad *dyl:dylres)
+              (list 'setq '*dyl:dylres dir)
+              (list 'defun 'Dyl:LangAcad nil lang)
+              '(Remote>>Dyl:PhaseList)
+        )
+  )
+  (wt:phst)
+)
+
+;;  Reactors.txt: what the reactors (Auto layer keys, Auto-phase, Auto draw order) read and
+;;  make of it: the lists of the code, wcmatch, atoi and snvalid, the layer keys read and
+;;  what each gives in the drawing, the keys of the kinds of objects, the phases, the rules of
+;;  the draw order and the level they give:
+(defun wt:reactors (/ *lk:file* *lk:readcache* *olk:file* lays typs cmds keys rules wt:r)
+  (setq lays (wt:incol "Layers")
+        typs (wt:incol "Types")
+        cmds (wt:incol "Commands")
+  )
+  (wt:sec "rx lists")
+  (foreach r *ph:defaults* (wt:put (wt:line (cons "phdefault" r))))
+  (foreach r (list (list "phnever" *ph:never*) (list "phskip" *ph:skip*) (list "olkskip" *olk:skip*)
+                   (list "olkskipall" (Remote>>Dyl:ObjectKeysSkip)) (list "doskip" *do:skip*) (list "dorefresh" *do:refresh*)
+                   (cons "lkweights" *lk:weights*) (cons "lkremoved" *lk:removed*) (cons "lkheader" *lk:header*)
+                   (cons "olkheader" *olk:header*)
+             )
+    (wt:put (wt:line r))
+  )
+  (foreach r *lk:defaults* (wt:put (wt:line (cons "lkdefault" r))))
+  (foreach r *olk:objects* (wt:put (wt:line (cons "olkobject" r))))
+  (foreach r *do:defaults* (wt:put (wt:line (cons "dodefault" r))))
+  (wt:put (wt:line (list "extnames" (getvar "EXTNAMES"))))
+  (wt:sec "rx wcmatch")
+  (foreach r (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\Wcmatch.csv") 2)
+    (setq wt:r (vl-catch-all-apply 'wcmatch r))
+    (wt:put (wt:line (list (car r) (cadr r) (if (vl-catch-all-error-p wt:r) "ERR" wt:r))))
+  )
+  (wt:sec "rx atoi")
+  (foreach s (append wt:nums wt:ints) (wt:put (wt:line (list s (itoa (atoi s))))))
+  (wt:sec "rx snvalid")
+  (foreach s (append lays wt:names) (wt:put (wt:line (list s (snvalid s)))))
+  (wt:sec "lk weight")
+  (foreach s (append wt:nums *lk:weights*) (wt:put (wt:line (list s (Remote>>Dyl:LayerKeyWeight s)))))
+  (foreach n (wt:infiles "LayerKeys")
+    (setq *lk:file*      (strcat wt:in "\\LayerKeys-" n ".csv")
+          *lk:readcache* nil
+          keys           (Remote>>Dyl:LayerKeyRead)
+    )
+    (wt:rows (strcat "lk read " n) keys)
+    (wt:sec (strcat "lk lw " n))
+    (foreach r keys (wt:put (wt:line (list (car r) (itoa (Remote>>Dyl:LayerKeyLw r))))))
+    (wt:sec (strcat "lk indrawing " n))
+    (foreach auto '(nil T)
+      (foreach pha '(nil "E" "N" "D")
+        (foreach r (wt:lkin auto pha keys) (wt:put (wt:line (cons (wt:cell auto) (cons (wt:cell pha) r)))))
+      )
+    )
+    (wt:sec (strcat "lk layer " n))
+    (foreach l (append lays (mapcar 'cadr keys))
+      (wt:put (wt:line (cons l (cons (Remote>>Dyl:LayerKeyKeepColor l) (Remote>>Dyl:LayerKeyOfLayer l)))))
+    )
+    (wt:rows (strcat "lk phased " n) (list (Remote>>Dyl:LayerKeyPhased)))
+  )
+  (foreach n (wt:infiles "ObjectLayerKeys")
+    (setq *olk:file* (strcat wt:in "\\ObjectLayerKeys-" n ".csv"))
+    (wt:rows (strcat "olk read " n) (Remote>>Dyl:ObjectKeysRead))
+  )
+  (wt:sec "olk kind")
+  (foreach typ typs
+    (foreach cmd cmds (wt:put (wt:line (list typ cmd (car (Remote>>Dyl:ObjectKeysKind typ cmd))))))
+  )
+  (foreach n (wt:infiles "Phase")
+    (foreach lang wt:langs (wt:rows (strcat "ph list " n " " lang) (wt:phlist n lang)))
+  )
+  (wt:sec "ph of")
+  (foreach l lays
+    (wt:put (wt:line (list l (Remote>>Dyl:PhaseOf l *ph:defaults*) (Remote>>Dyl:PhaseBase l *ph:defaults*))))
+  )
+  (wt:sec "ph target")
+  (foreach l lays
+    (foreach c '("E" "N" "D")
+      (wt:put (wt:line (list l c (Remote>>Dyl:PhaseTarget l c *ph:defaults* wt:bases))))
+    )
+  )
+  (wt:sec "ph color")
+  (foreach a wt:acis
+    (foreach f wt:froms
+      (foreach to wt:froms (wt:put (wt:line (list (itoa a) f to (itoa (Remote>>Dyl:PhaseColor a f to))))))
+    )
+  )
+  (wt:sec "do orderp")
+  (foreach s (append wt:nums wt:ints) (wt:put (wt:line (list s (Remote>>Dyl:DrawOrderOrder-p s)))))
+  (foreach n (wt:infiles "DrawOrder")
+    (setq rules (if (= n "missing")
+                  *do:defaults*
+                  (Remote>>Dyl:DrawOrderParse (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\DrawOrder-" n ".csv") 6))
+                )
+    )
+    (wt:rows (strcat "do parse " n) rules)
+    (wt:sec (strcat "do rule " n))
+    (foreach l lays
+      (foreach typ typs
+        (wt:put (wt:line (list l typ (itoa (Remote>>Dyl:DrawOrderOf (list (cons 0 typ) (cons 8 l)) rules))
+                               (car (Remote>>Dyl:DrawOrderRule (strcase l) typ rules))
+                         )
+                )
+        )
+      )
+    )
+  )
+  (wt:write (strcat wt:outdir "\\Reactors.txt"))
+)
+
 ;;  The case name: its folder copied to the work folder, the Lisp pointed at it, everything
 ;;  read, then written, in this order:
 (defun wt:case (name / root)
@@ -697,6 +868,7 @@
   (wt:info core)
   (wt:probes)
   (wt:settings)
+  (wt:reactors)
   (foreach c (vl-sort (vl-remove-if '(lambda (d) (member d '("." ".."))) (vl-directory-files wt:in nil -1)) '<)
     (wt:case c)
   )

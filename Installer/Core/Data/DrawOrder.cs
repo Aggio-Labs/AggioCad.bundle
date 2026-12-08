@@ -1,0 +1,131 @@
+// DrawOrder.cs - DynALisp.Core.Data: the rules of the draw order, as Remote\Dyl-DrawOrder.lsp gives them
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// The rules of a preset of the draw order (Modules\Dynalisp\Res\DrawOrder\<preset>.csv, the
+// user copy of the folder), read as Remote>>Dyl:DrawOrderRules reads them, and the level they
+// give an object (Remote>>Dyl:DrawOrderRule), for Auto draw order in C#. Checked by the
+// witness (Reactors.txt).
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DynALisp.Core.Data
+{
+    public static class DrawOrder
+    {
+        // A rule: (name level layers objects description order), layers and objects wildcards
+        // in capitals ("" matches anything):
+        public sealed class Rule
+        {
+            public readonly string Name, Layers, Objects, Description;
+            public readonly int Level, Order;
+
+            public Rule(string name, int level, string layers, string objects, string description, int order)
+            {
+                Name = name;
+                Level = level;
+                Layers = layers;
+                Objects = objects;
+                Description = description;
+                Order = order;
+            }
+
+            // As the witness writes it:
+            public string[] Cells() => new[] { Name, Level.ToString(), Layers, Objects, Description, Order.ToString() };
+        }
+
+        public static readonly string[] Header = { "Name", "Level", "Layers", "Objects", "Description", "Order" };
+
+        // *do:defaults*: the rules when there is no preset file:
+        public static readonly Rule[] Defaults =
+        {
+            new Rule("Redlines", 9, "*-ANNO-REDL*,*-ANNO-REVC*,*-ANNO-REVS*,*-ANNO-RDME*,*-ANNO-NPLT*,*-NPLT,*-NPLT-*", "", "Redlines, revisions and non-plotting information: above everything", 10),
+            new Rule("References", -9, "*-ANNO-REFR*", "", "External references and attached files: below everything", 80),
+            new Rule("Annotation", 8, "*-ANNO,*-ANNO-[~R]*,*-TAGS,*-TAGS-*", "", "Annotation layers: text, dimensions, tags, symbols, titles", 20),
+            new Rule("Annotation objects", 7, "", "TEXT,MTEXT,ARCALIGNEDTEXT,*DIMENSION,*LEADER,TOLERANCE,ACAD_TABLE,ATTDEF", "Text, dimensions, leaders and tables on any other layer", 30),
+            new Rule("Images", -8, "", "IMAGE,*UNDERLAY,POINTCLOUD*", "Images and underlays (PDF, DWF, DGN) on any other layer", 70),
+            new Rule("Background", -7, "*-SCRN,*-SCRN-*,*-BGRD,*-BGRD-*,*-EXST,*-EXST-?", "", "Screened coordination lines and background solid fills", 60),
+            new Rule("Hatch layers", -4, "*-PATT,*-PATT-*", "", "Texture and hatch pattern layers", 40),
+            new Rule("Hatch objects", -4, "", "HATCH,MPOLYGON", "Hatches and gradients on any other layer", 50),
+        };
+
+        // *do:skip*: the commands whose new objects are left where they are (replaced by the
+        // DynalispDrawOrderSkip user setting):
+        public const string Skip = "U,UNDO,REDO,MREDO,OOPS";
+
+        // *do:refresh*: the commands that change the layer of objects, the space restacked when
+        // they end (replaced by the DynalispDrawOrderRefresh user setting):
+        public const string Refresh = "LAYMCH,-LAYMCH,MATCHPROP,PAINTER,CHPROP,-CHPROP,CHANGE,-CHANGE,LAYMRG,-LAYMRG,LAYDEL,-LAYDEL,LAYCUR,-LAYCUR,LAYTRANS,-LAYTRANS";
+
+        // (Remote>>Dyl:DrawOrderOrder-p str): a whole number from 1 to 999:
+        public static bool OrderP(string str)
+        {
+            if (str == null || !Lisp.Wcmatch(str, "#,##,###")) return false;
+            int n = Lisp.Atoi(str);
+            return n >= 1 && n <= 999;
+        }
+
+        // (Remote>>Dyl:DrawOrderFill rows): the rows (6 cells) without a valid Order numbered
+        // after the others, 10 apart, the highest level first (the first row on a tie):
+        public static List<string[]> Fill(List<string[]> rows)
+        {
+            int top = 0;
+            var prs = new List<(int I, int Level)>();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (OrderP(Lisp.Nth(rows[i], 5))) top = Math.Max(top, Lisp.Atoi(rows[i][5]));
+                else prs.Add((i, Lisp.Atoi(Lisp.Nth(rows[i], 1))));
+            }
+            var order = new Dictionary<int, int>();
+            int k = 0;
+            foreach (var p in prs.OrderByDescending(p => p.Level).ThenBy(p => p.I))
+                order[p.I] = Math.Min(999, top + 10 * ++k);
+            return rows.Select((r, i) => order.TryGetValue(i, out var o)
+                ? new[] { Lisp.Nth(r, 0), Lisp.Nth(r, 1), Lisp.Nth(r, 2), Lisp.Nth(r, 3), Lisp.Nth(r, 4), o.ToString() }
+                : r).ToList();
+        }
+
+        // (Remote>>Dyl:DrawOrderParse rows): the rules of the rows of a preset file (6 cells),
+        // the rows without a name left out, in their order:
+        public static List<Rule> Parse(List<string[]> rows) =>
+            Fill(rows).Where(r => r[0] != "")
+                      .Select(r => new Rule(r[0], Lisp.Atoi(r[1]), Lisp.StrCase(r[2]), Lisp.StrCase(r[3]), r[4], Lisp.Atoi(r[5])))
+                      .ToList();
+
+        // The rules of the preset file at path (null: none, the defaults):
+        public static List<Rule> Read(Bundle b, string path) =>
+            path == null || !System.IO.File.Exists(path) ? Defaults.ToList() : Parse(b.Rows(path, 6));
+
+        // (Remote>>Dyl:DrawOrderRule lay typ rules): of the rules matching a layer and a DXF
+        // type (both in capitals), the one with the lowest order (the first on a tie); null:
+        public static Rule RuleOf(string lay, string typ, IEnumerable<Rule> rules)
+        {
+            Rule res = null;
+            foreach (var r in rules)
+                if ((res == null || r.Order < res.Order)
+                    && (r.Layers == "" || Lisp.Wcmatch(lay, r.Layers))
+                    && (r.Objects == "" || Lisp.Wcmatch(typ, r.Objects)))
+                    res = r;
+            return res;
+        }
+
+        // (Remote>>Dyl:DrawOrderOf ed rules): the level of an object on the layer lay (any case)
+        // of the DXF type typ, 0 when no rule matches it:
+        public static int LevelOf(string lay, string typ, IEnumerable<Rule> rules) =>
+            RuleOf(Lisp.StrCase(lay), typ, rules)?.Level ?? 0;
+    }
+}
