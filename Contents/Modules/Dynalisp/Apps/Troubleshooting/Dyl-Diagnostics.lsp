@@ -1238,19 +1238,14 @@
   (dg:try 'dg:rea-list)
 )
 
-;;  The reactors of type typ named nam in this drawing:
-(defun dg:rea-count (typ nam)
-  (length (vl-remove-if-not '(lambda (r) (= nam (vlr-data r))) (cdr (assoc typ (vlr-reactors)))))
-)
-
-(defun dg:rea-state (/ on n net)
+(defun dg:rea-state (/ on net)
   (setq on (= "1" (getenv "DynalispReactors")))
   (foreach v '("DynalispReactors" "DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")
     (dg:kv v (getenv v))
   )
   (dg:kv "Counter fix (Dyl:CmdTop-p)" (if Dyl:CmdTop-p "loaded" "not loaded"))
-  ;;  Auto-phase and Auto layer keys are done by the reactors of DynALisp.Windows.dll
-  ;;  (Reactors.cs): what they did, the error they kept:
+  ;;  Auto layer keys, Auto-phase and Auto draw order are done by the reactors of
+  ;;  DynALisp.Windows.dll (Reactors.cs): what they did, the error they kept:
   (if Dyl:Reactors
     (progn
       (setq net (Dyl:Reactors))
@@ -1260,26 +1255,9 @@
         (dg:bad "The C# reactors count a command running while none is: their count is stuck")
       )
     )
-    (if (and on (or (= "1" (getenv "DynalispPhaseAuto")) (= "1" (getenv "DynalispObjectKeys"))))
-      (dg:bad "Auto-phase or Auto layer keys is on, but DynALisp.Windows.dll, which does them, is not loaded")
+    (if (and on (vl-some '(lambda (v) (= "1" (getenv v))) '("DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto")))
+      (dg:bad "Auto-phase, Auto layer keys or Auto draw order is on, but DynALisp.Windows.dll, which does them, is not loaded")
     )
-  )
-  ;;  Each reactor of Lisp turned on has its database reactor in this drawing, once:
-  (foreach x '(("DynalispDrawOrderAuto" "Dyl-DrawOrder" "Auto draw order"))
-    (setq n (dg:rea-count :VLR-AcDb-Reactor (cadr x)))
-    (cond
-      ((and on (= "1" (getenv (car x))) (= 0 n)) (dg:bad (strcat (caddr x) " is on but has no reactor in this drawing")))
-      ((and (not on) (< 0 n)) (dg:bad (strcat (caddr x) " has reactors while the DynALisp reactors are off")))
-      ((< 1 n) (dg:bad (strcat (caddr x) " has " (itoa n) " database reactors in this drawing (made twice)")))
-    )
-  )
-  (dg:kv "Depth  order" *do:depth*)
-  (dg:kv "Pending order" (if (listp *do:new*) (length *do:new*) *do:new*))
-  (if (and (= "" (getvar "CMDNAMES")) *do:depth* (< 0 *do:depth*))
-    (dg:bad "A reactor counts a command running while none is: its count is stuck")
-  )
-  (if (< 1000 (length *do:new*))
-    (dg:bad "A reactor keeps more than 1000 objects to handle: it no longer runs")
   )
   (dg:kv "MODEMACRO" (getvar "MODEMACRO"))
 )

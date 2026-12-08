@@ -59,17 +59,20 @@ namespace DynALisp.Windows
             public int Depth;            // commands running (a transparent one nested)
             public bool Lisp;            // a Lisp command runs
             public string Cmd = "";      // the outer command (capitals)
-            public bool KeysAuto, PhaseAuto; // the settings, read as the outer command starts
-            public bool KeysOff, PhaseOff;   // the outer command is one they skip
+            public bool KeysAuto, PhaseAuto, OrderAuto; // the settings, read as the outer command starts
+            public bool KeysOff, PhaseOff, OrderOff;    // the outer command is one they skip
+            public bool OrderRef;                       // a command that changes layers ran: restack
             public bool Busy;            // the objects are moved: what is added is not collected
             public bool Watching;
-            public readonly List<ObjectId> Keys = new List<ObjectId>(), Phase = new List<ObjectId>();
+            public readonly List<ObjectId> Keys = new List<ObjectId>(), Phase = new List<ObjectId>(), Order = new List<ObjectId>();
             public readonly HashSet<string> Checked = new HashSet<string>(StringComparer.Ordinal);
         }
 
         static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
         // The active phase of each drawing, as the Lisp gave it (null: none):
         static readonly Dictionary<Database, string> _phase = new Dictionary<Database, string>();
+        // The draw order preset saved in each drawing, as the Lisp gave it (null: none):
+        static readonly Dictionary<Database, string> _preset = new Dictionary<Database, string>();
         static string _fail;
         static int _runs, _moved;
 
@@ -114,6 +117,7 @@ namespace DynALisp.Windows
                 Watch(doc, st, false);
                 _docs.Remove(doc);
                 _phase.Remove(doc.Database);
+                _preset.Remove(doc.Database);
             }
             catch { }
         }
@@ -145,10 +149,12 @@ namespace DynALisp.Windows
                 st.Cmd = L.StrCase(name ?? "");
                 st.KeysOff = L.Wcmatch(st.Cmd, L.StrCase(ObjectKeys.SkipAll()));
                 st.PhaseOff = L.Wcmatch(st.Cmd, L.StrCase(Env("DynalispPhaseSkip") ?? Phases.Skip));
+                st.OrderOff = L.Wcmatch(st.Cmd, L.StrCase(Env("DynalispDrawOrderSkip") ?? DrawOrder.Skip));
+                st.OrderRef |= L.Wcmatch(st.Cmd, L.StrCase(Env("DynalispDrawOrderRefresh") ?? DrawOrder.Refresh));
                 st.Keys.Clear();
             }
             st.Depth++;
-            Watch(doc, st, st.KeysAuto || st.PhaseAuto);
+            Watch(doc, st, st.KeysAuto || st.PhaseAuto || st.OrderAuto);
         }
 
         static void CmdEnd(Document doc)
@@ -157,7 +163,7 @@ namespace DynALisp.Windows
             st.Depth--;
             if (st.Depth > 0) return;
             bool keys = !st.KeysOff && !st.Lisp;
-            st.KeysOff = st.PhaseOff = false;
+            st.KeysOff = st.PhaseOff = st.OrderOff = false;
             if (st.Lisp) return;
             Watch(doc, st, false);
             Run(doc, st, keys);
@@ -169,6 +175,7 @@ namespace DynALisp.Windows
             bool on = ReactorsOn();
             st.KeysAuto = on && On("DynalispObjectKeys");
             st.PhaseAuto = on && On("DynalispPhaseAuto");
+            st.OrderAuto = on && On("DynalispDrawOrderAuto");
         }
 
         // A Lisp command: its objects are left to the Apps by Auto layer keys, and go to their
@@ -178,7 +185,7 @@ namespace DynALisp.Windows
             if (!_docs.TryGetValue(doc, out var st)) return;
             st.Lisp = true;
             ReadSettings(st);
-            Watch(doc, st, st.PhaseAuto);
+            Watch(doc, st, st.PhaseAuto || st.OrderAuto);
         }
 
         static void LispEnd(Document doc)
@@ -186,7 +193,7 @@ namespace DynALisp.Windows
             if (!_docs.TryGetValue(doc, out var st)) return;
             st.Lisp = false;
             st.Depth = 0;
-            st.KeysOff = st.PhaseOff = false;
+            st.KeysOff = st.PhaseOff = st.OrderOff = false;
             st.Keys.Clear();
             Watch(doc, st, false);
             Run(doc, st, false);
@@ -215,6 +222,7 @@ namespace DynALisp.Windows
                     if (st.Busy) return;
                     if (st.KeysAuto && !st.KeysOff && !st.Lisp && st.Depth > 0) st.Keys.Add(e.DBObject.ObjectId);
                     if (st.PhaseAuto && !st.PhaseOff) st.Phase.Add(e.DBObject.ObjectId);
+                    if (st.OrderAuto && !st.OrderOff) st.Order.Add(e.DBObject.ObjectId);
                     return;
                 }
             }
@@ -227,11 +235,15 @@ namespace DynALisp.Windows
         {
             var keyIds = keys && st.KeysAuto ? st.Keys.ToList() : new List<ObjectId>();
             var phaseIds = st.PhaseAuto ? st.Phase.ToList() : new List<ObjectId>();
+            var orderIds = st.OrderAuto ? st.Order.ToList() : new List<ObjectId>();
+            bool orderRef = st.OrderAuto && st.OrderRef;
             st.Keys.Clear();
             st.Phase.Clear();
-            if (keyIds.Count == 0 && phaseIds.Count == 0) return;
+            st.Order.Clear();
+            st.OrderRef = false;
             string code = Phase(doc.Database);
-            if (keyIds.Count == 0 && code == null) return;
+            if (keyIds.Count == 0 && (phaseIds.Count == 0 || code == null) && orderIds.Count == 0 && !orderRef) return;
+            bool regen = false;
             var msgs = new List<string>();
             st.Busy = true;
             try
@@ -246,8 +258,14 @@ namespace DynALisp.Windows
                     if (keyIds.Count > 0) ObjectKeysRun(ctx, keyIds, ObjectKeys.Read(b));
                     if (code != null && phaseIds.Count > 0)
                         PhaseRun(ctx, phaseIds, Phases.List(b, DynALisp.Core.Data.Settings.LangAcad(HostApplicationServices.Current.UserRegistryProductRootKey)));
+                    if (orderIds.Count > 0 || orderRef)
+                    {
+                        _preset.TryGetValue(doc.Database, out var dwg);
+                        regen = DrawOrderRun(ctx, orderIds, orderRef, DrawOrder.Rules(b, dwg, Env("DynalispDrawOrderPreset")));
+                    }
                     tr.Commit();
                 }
+                if (regen) doc.Editor.Regen();
                 _runs++;
             }
             catch (System.Exception e) { _fail = "the end of " + st.Cmd + ": " + e.Message; }
@@ -505,6 +523,176 @@ namespace DynALisp.Windows
             return Layer(c, name) != null;
         }
 
+        // ---- Auto draw order (was Reactor>>Dyl:DrawOrderRun) ----
+
+        // The new objects go to their level in their space (a layout, or a block definition
+        // restacked: Remote>>Dyl:DrawOrderBlock-p) without moving the objects already stacked
+        // (Remote>>Dyl:DrawOrderPlace), the levels of their side stacked again when they cannot
+        // be placed; after a command that changes layers, the current space is stacked again.
+        // True when a block definition changed (the drawing is regenerated):
+        static bool DrawOrderRun(Ctx c, List<ObjectId> ids, bool refresh, List<DrawOrder.Rule> rules)
+        {
+            var spaces = new List<(ObjectId Btr, List<ObjectId> Ids)>();
+            // (newest first, as the Lisp kept them)
+            for (int i = ids.Count - 1; i >= 0; i--)
+            {
+                var id = ids[i];
+                if (id.IsNull || id.IsErased || !id.IsValid) continue;
+                var ent = c.Tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                if (ent == null || ent is Viewport) continue;
+                var own = c.Tr.GetObject(ent.OwnerId, OpenMode.ForRead, false) as BlockTableRecord;
+                if (own == null || !(Layout(own) || BlockP(own))) continue;
+                int k = spaces.FindIndex(s => s.Btr == own.ObjectId);
+                if (k < 0) spaces.Add((own.ObjectId, new List<ObjectId> { id }));
+                else spaces[k].Ids.Add(id);
+            }
+            ObjectId cur = ObjectId.Null;
+            if (refresh)
+            {
+                try
+                {
+                    var lm = LayoutManager.Current;
+                    var lo = (Autodesk.AutoCAD.DatabaseServices.Layout)c.Tr.GetObject(lm.GetLayoutId(lm.CurrentLayout), OpenMode.ForRead);
+                    cur = lo.BlockTableRecordId;
+                    if (!spaces.Any(s => s.Btr == cur)) spaces.Insert(0, (cur, new List<ObjectId>()));
+                }
+                catch { }
+            }
+            bool blk = false;
+            foreach (var (btr, lst) in spaces)
+            {
+                var space = (BlockTableRecord)c.Tr.GetObject(btr, OpenMode.ForRead);
+                int n;
+                if (refresh && btr == cur) n = Stack(c, space, 0, -1, rules);
+                else
+                {
+                    try { n = Place(c, space, lst, rules); }
+                    catch
+                    {
+                        var (top, bot) = Bounds(c, lst, rules);
+                        n = Stack(c, space, top, bot, rules);
+                    }
+                }
+                if (n > 0 && !Layout(space)) blk = true;
+            }
+            return blk;
+        }
+
+        static bool Layout(BlockTableRecord b) => L.Wcmatch(L.StrCase(b.Name), "`*MODEL_SPACE,`*PAPER_SPACE*");
+
+        // (Remote>>Dyl:DrawOrderBlock-p blk): a block definition restacked: not a layout, an
+        // xref or a block of one, nor an anonymous block but those of the dynamic blocks (*U):
+        static bool BlockP(BlockTableRecord b)
+        {
+            string nam = L.StrCase(b.Name);
+            return !b.IsLayout && !b.IsFromExternalReference && !L.Wcmatch(nam, "*|*") && (!L.Wcmatch(nam, "`**") || L.Wcmatch(nam, "`*U*"));
+        }
+
+        static int LevelOf(Entity e, List<DrawOrder.Rule> rules) => DrawOrder.LevelOf(e.Layer, Dxf(e), rules);
+
+        static bool In(int o, int? lo, int? hi) => (lo == null || lo <= o) && (hi == null || o <= hi);
+
+        // The objects of the space whose level is between lo and hi, by level
+        // (Remote>>Dyl:DrawOrderLevels, Remote>>Dyl:DrawOrderBlockLevels; the viewports of a
+        // layout left out):
+        static Dictionary<int, ObjectIdCollection> Levels(Ctx c, BlockTableRecord space, int? lo, int? hi, List<DrawOrder.Rule> rules)
+        {
+            var res = new Dictionary<int, ObjectIdCollection>();
+            if (!rules.Any(r => In(r.Level, lo, hi))) return res;
+            bool layout = Layout(space);
+            foreach (ObjectId id in space)
+            {
+                if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || layout && e is Viewport) continue;
+                int o = LevelOf(e, rules);
+                if (!In(o, lo, hi)) continue;
+                if (!res.TryGetValue(o, out var g)) res[o] = g = new ObjectIdCollection();
+                g.Add(id);
+            }
+            return res;
+        }
+
+        // The draw order table of the space, made when missing:
+        static DrawOrderTable Table(Ctx c, BlockTableRecord space)
+        {
+            if (!space.IsWriteEnabled) space.UpgradeOpen();
+            return (DrawOrderTable)c.Tr.GetObject(space.DrawOrderTableId, OpenMode.ForWrite);
+        }
+
+        // (Remote>>Dyl:DrawOrderStack tab top bot rules): the levels above top moved to the top
+        // (the lowest first), those at bot and below to the bottom (the highest first); null:
+        // that side left. The number of objects moved:
+        static int Stack(Ctx c, BlockTableRecord space, int? top, int? bot, List<DrawOrder.Rule> rules)
+        {
+            int n = 0;
+            DrawOrderTable dot = null;
+            if (top != null)
+            {
+                var g = Levels(c, space, top + 1, null, rules);
+                foreach (var kv in g.OrderBy(x => x.Key))
+                {
+                    try { (dot ??= Table(c, space)).MoveToTop(kv.Value); n += kv.Value.Count; } catch { }
+                }
+            }
+            if (bot != null)
+            {
+                var g = Levels(c, space, null, bot, rules);
+                foreach (var kv in g.OrderByDescending(x => x.Key))
+                {
+                    try { (dot ??= Table(c, space)).MoveToBottom(kv.Value); n += kv.Value.Count; } catch { }
+                }
+            }
+            return n;
+        }
+
+        // (Remote>>Dyl:DrawOrderPlace tab lst rules): the new objects of each level, the highest
+        // first, put right below the lowest object of the levels above it (left on top when
+        // there is none). The number of objects moved; an error is thrown to the caller:
+        static int Place(Ctx c, BlockTableRecord space, List<ObjectId> lst, List<DrawOrder.Rule> rules)
+        {
+            var groups = new Dictionary<int, ObjectIdCollection>();
+            foreach (var id in lst)
+            {
+                int o = LevelOf((Entity)c.Tr.GetObject(id, OpenMode.ForRead, false), rules);
+                if (!groups.TryGetValue(o, out var g)) groups[o] = g = new ObjectIdCollection();
+                g.Add(id);
+            }
+            bool layout = Layout(space);
+            DrawOrderTable dot = null;
+            int n = 0;
+            foreach (var kv in groups.OrderByDescending(x => x.Key))
+            {
+                int o = kv.Key;
+                // nothing can be above: no rule gives a higher level
+                if (!rules.Any(r => r.Level > o) && (o >= 0 || !layout)) continue;
+                dot ??= Table(c, space);
+                ObjectId low = ObjectId.Null;
+                foreach (ObjectId id in dot.GetFullDrawOrder(0))
+                {
+                    if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || layout && e is Viewport) continue;
+                    if (LevelOf(e, rules) > o) { low = id; break; }
+                }
+                if (low.IsNull) continue;
+                dot.MoveBelow(kv.Value, low);
+                n += kv.Value.Count;
+            }
+            return n;
+        }
+
+        // (Remote>>Dyl:DrawOrderBounds lst rules): the lowest level >= 0 of the new objects, and
+        // the highest below 0 (null: none on that side):
+        static (int?, int?) Bounds(Ctx c, List<ObjectId> lst, List<DrawOrder.Rule> rules)
+        {
+            int? top = null, bot = null;
+            foreach (var id in lst)
+            {
+                if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e)) continue;
+                int o = LevelOf(e, rules);
+                if (o >= 0) top = top == null ? o : Math.Min(o, top.Value);
+                else bot = bot == null ? o : Math.Max(o, bot.Value);
+            }
+            return (top, bot);
+        }
+
         // ---- the Lisp side ----
 
         // The active phase of the drawing of db (null: none):
@@ -519,6 +707,19 @@ namespace DynALisp.Windows
             string code = null;
             if (args != null) foreach (var v in args.AsArray()) { code = v.Value as string; break; }
             if (db != null) _phase[db] = string.IsNullOrEmpty(code) ? null : code;
+            return true;
+        }
+
+        // (Dyl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
+        // in (nil or "": none), given when a drawing starts and when it changes
+        // (Remote>>Dyl:DrawOrderPresetSet):
+        [LispFunction("Dyl:ReactorsDrawOrder")]
+        public object ReactorsDrawOrder(ResultBuffer args)
+        {
+            var db = HostApplicationServices.WorkingDatabase;
+            string name = null;
+            if (args != null) foreach (var v in args.AsArray()) { name = v.Value as string; break; }
+            if (db != null) _preset[db] = string.IsNullOrEmpty(name) ? null : name;
             return true;
         }
 
@@ -544,8 +745,9 @@ namespace DynALisp.Windows
             Pair("runs", _runs);
             Pair("moved", _moved);
             Pair("depth", st?.Depth ?? 0);
-            Pair("collected", (st?.Keys.Count ?? 0) + (st?.Phase.Count ?? 0));
+            Pair("collected", (st?.Keys.Count ?? 0) + (st?.Phase.Count ?? 0) + (st?.Order.Count ?? 0));
             Pair("phase", doc != null ? Phase(doc.Database) : null);
+            Pair("preset", doc != null && _preset.TryGetValue(doc.Database, out var pr) ? pr : null);
             Pair("error", _fail);
             return rb;
         }

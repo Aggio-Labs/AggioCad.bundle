@@ -106,6 +106,45 @@ namespace DynALisp.Core.Data
                       .Select(r => new Rule(r[0], Lisp.Atoi(r[1]), Lisp.StrCase(r[2]), Lisp.StrCase(r[3]), r[4], Lisp.Atoi(r[5])))
                       .ToList();
 
+        // (Remote>>Dyl:DrawOrderDir): the folder of the presets, its user copy once saved:
+        public static string Dir(Bundle b)
+        {
+            string def = System.IO.Path.Combine(b.Res, "DrawOrder"), usr = b.UserPath(def);
+            return usr != null && System.IO.Directory.Exists(usr) ? usr : def;
+        }
+
+        // (Remote>>Dyl:DrawOrderPresetFile name):
+        public static string PresetFile(Bundle b, string name) => System.IO.Path.Combine(Dir(b), name + ".csv");
+
+        // (Remote>>Dyl:DrawOrderPresets): the names of the presets, sorted as acad_strlsort:
+        public static List<string> Presets(Bundle b)
+        {
+            try
+            {
+                return System.IO.Directory.GetFiles(Dir(b), "*.csv").Select(System.IO.Path.GetFileNameWithoutExtension)
+                                .OrderBy(x => x, Aliases.Order).ToList();
+            }
+            catch (System.IO.IOException) { return new List<string>(); }
+            catch (UnauthorizedAccessException) { return new List<string>(); }
+        }
+
+        // (Remote>>Dyl:DrawOrderPresetValid p): p when it is a preset with a file:
+        public static string Valid(Bundle b, string p) =>
+            !string.IsNullOrEmpty(p) && System.IO.File.Exists(PresetFile(b, p)) ? p : null;
+
+        // (Remote>>Dyl:DrawOrderPreset): the preset of the drawing (dwg, its vlax-ldata), else
+        // the preferred one of the user (env, DynalispDrawOrderPreset), else Default, else the
+        // first one; null: none, the defaults are used:
+        public static string Preset(Bundle b, string dwg, string env) =>
+            Valid(b, dwg) ?? Valid(b, env) ?? Valid(b, "Default") ?? Presets(b).FirstOrDefault();
+
+        // (Remote>>Dyl:DrawOrderRules): the rules of that preset:
+        public static List<Rule> Rules(Bundle b, string dwg, string env)
+        {
+            string p = Preset(b, dwg, env);
+            return Read(b, p == null ? null : PresetFile(b, p));
+        }
+
         // The rules of the preset file at path (null: none, the defaults):
         public static List<Rule> Read(Bundle b, string path) =>
             path == null || !System.IO.File.Exists(path) ? Defaults.ToList() : Parse(b.Rows(path, 6));

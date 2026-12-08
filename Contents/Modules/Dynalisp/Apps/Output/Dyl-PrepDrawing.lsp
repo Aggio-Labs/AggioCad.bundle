@@ -259,7 +259,6 @@
       ;;    is on (Modules\Dynalisp\Remote\Dyl-DrawOrder.lsp), in one undo step.
       ;;    DRAWORDERCLEAN rebuilds it instead: the draw order tables are deleted
       ;;    first, so the entries piled up since the last time are dropped.
-      ;;    *do:busy* left on by an error would stop auto draw order.
       (if
         (and (or (member "DRAWORDER" steps) (member "DRAWORDERCLEAN" steps))
              Remote>>Dyl:DrawOrderAuto-p
@@ -278,7 +277,6 @@
                     '(nil nil)
                   )
           )
-          (setq *do:busy* nil)
           (vla-EndUndoMark doc)
           (if (vl-catch-all-error-p n)
             (princ (strcat "\n--> Draw order not applied: " (vl-catch-all-error-message n)))
