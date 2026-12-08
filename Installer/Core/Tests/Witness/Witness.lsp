@@ -28,8 +28,10 @@
 ;;    (load (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
 ;;
 ;;  It writes %TEMP%\DynALisp Witness <date>.zip and shows it in the Explorer: that zip, its
-;;  files put in Installer\Core\Tests\Witness\Lisp, is the witness. Nothing of the drawing, the
-;;  settings or the files of DynALisp is read or changed: each case is a copy of its folder in
+;;  files put in Installer\Core\Tests\Witness\Lisp, is the witness. Nothing of the drawing or
+;;  the files of DynALisp is read or changed, and the settings are given back as they were (the
+;;  Dynalisp* user settings of Dyl-Settings are set for a moment to each state of wt:setenvs,
+;;  then each one put back, or deleted again when it was not there): each case is a copy of its folder in
 ;;  %TEMP%, the Lisp pointed at it for a moment (*dyl:contents, *dyl:user, *dyl:dylres,
 ;;  *dyl:res, *dyl:alias) and given back its own folders after, the reads kept dropped. The
 ;;  files are read by the Lisp itself (Dyl:Data, Dyl:DataHead, Dyl:AsmDefs, Dyl:AsmRead,
@@ -44,6 +46,11 @@
 ;;                  the presets, strcase, <, acad_strlsort, vl-sort; distof on the texts of
 ;;                  wt:nums, rtos and Remote>>Dyl:MaterialNumP on the numbers of wt:reals
 ;;                  with each DIMZIN of wt:dimzins
+;;    Settings.txt  what Dyl-Settings reads (Dyl:SetRead) and gives its window (Dyl:SetWinVals)
+;;                  in each state of wt:setstates: its user settings, the parts loaded (the
+;;                  groups of wt:sethave), DIMZIN and the file of PrepSuite.csv (In\Prep-*.csv);
+;;                  with the lists of the choices, the inputs of this AutoCAD (git clone,
+;;                  profile, product key) and each file of PrepSuite.csv read (MAJ:PrepRead)
 ;;    <case>\Witness.txt   for each preset tool: its file, header, rows, defaults, rows
 ;;                  cleaned, presets read and their commands; the groups and their case; the
 ;;                  aliases; the assemblies (defaults, read and fixed, in the units of
@@ -437,6 +444,212 @@
   (foreach c (reverse cmds) (wt:put (wt:line (cons c (Dyl:AliasesOf c wt:als)))))
 )
 
+;;  The settings of Dyl-Settings (Settings region of dynalisp.mnl): the Dynalisp* user settings
+;;  it reads, set for a moment to each state of wt:setenvs (nil: none), then given back as they
+;;  were (a setting that was not there deleted again):
+(setq wt:setnames '("DynalispUnitsImperial" "DynalispUnitsMetric" "DynalispGridImperial" "DynalispGridMetric"
+                    "DynalispPhaseAuto" "DynalispDrawOrderAuto" "DynalispPrepRedefine" "DynalispInterface"
+                    "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors"
+                    "DynalispPaletteColors" "DynalispRibbonColors" "DynalispDisplayOn" "DynalispPrefProfile"
+                    "DynalispPrefClass" "DynalispPrefUnits" "DynalispPrefLanguage" "DynalispPrefCustomDict"
+                    "DynalispReactors" "DynalispSettingsSync" "DynalispSetupOn" "DynalispSysVarOn"
+                    "DynalispShrinkGapImperial" "DynalispShrinkGapMetric" "DynalispAutoUpdate"
+                    "DynalispLayerKeyUpdate" "DynalispLayerKeyKeep" "DynalispObjectKeys" "DynalispCleanStartup"
+                    "DynalispLanguage" "DynalispRevisionSync" "DynalispSheetSetReopen" "DynalispStartPage"
+                    "DynalispActivity" "DynalispConvertedUnits" "DynalispConvertedLength"
+                    "DynalispConvertedArea" "DynalispConvertedPrecision"
+                   )
+      wt:setenvs  '(("empty")
+                    ("on" ("DynalispUnitsImperial" . "ImperialSixteenthIn") ("DynalispUnitsMetric" . "MetricTenthMm")
+                     ("DynalispGridImperial" . "Foot") ("DynalispGridMetric" . "Meter") ("DynalispPhaseAuto" . "1")
+                     ("DynalispDrawOrderAuto" . "1") ("DynalispPrepRedefine" . "1") ("DynalispInterface" . "Midnight")
+                     ("DynalispBackground" . "White") ("DynalispLayoutBackground" . "Black")
+                     ("DynalispFileTabColors" . "Sheet set") ("DynalispDisplayOn" . "1") ("DynalispPrefProfile" . "1")
+                     ("DynalispPrefClass" . "OmniClass") ("DynalispPrefUnits" . "Imperial")
+                     ("DynalispPrefLanguage" . "German") ("DynalispPrefCustomDict" . "1") ("DynalispReactors" . "1")
+                     ("DynalispSettingsSync" . "1") ("DynalispSetupOn" . "1") ("DynalispSysVarOn" . "1")
+                     ("DynalispShrinkGapImperial" . "0.5") ("DynalispShrinkGapMetric" . "10")
+                     ("DynalispAutoUpdate" . "1") ("DynalispLayerKeyUpdate" . "1") ("DynalispLayerKeyKeep" . "1")
+                     ("DynalispObjectKeys" . "1") ("DynalispCleanStartup" . "1") ("DynalispLanguage" . "French")
+                     ("DynalispRevisionSync" . "1") ("DynalispSheetSetReopen" . "1") ("DynalispStartPage" . "1")
+                     ("DynalispActivity" . "1") ("DynalispConvertedUnits" . "1") ("DynalispConvertedLength" . "ft")
+                     ("DynalispConvertedArea" . "ac") ("DynalispConvertedPrecision" . "3")
+                    )
+                    ("odd" ("DynalispUnitsImperial" . "metricmm") ("DynalispUnitsMetric" . "Nope")
+                     ("DynalispGridImperial" . "") ("DynalispGridMetric" . "Centimeter") ("DynalispPhaseAuto" . "0")
+                     ("DynalispDrawOrderAuto" . "yes") ("DynalispPrepRedefine" . "1 ")
+                     ("DynalispInterface" . "DynALisp Neutral") ("DynalispBackground" . "Default")
+                     ("DynalispLayoutBackground" . "Default") ("DynalispFileTabColors" . "project")
+                     ("DynalispDisplayOn" . "1") ("DynalispPrefProfile" . "0") ("DynalispPrefClass" . "Uniformat")
+                     ("DynalispPrefUnits" . "Metric") ("DynalispPrefLanguage" . "") ("DynalispPrefCustomDict" . "1")
+                     ("DynalispReactors" . "1") ("DynalispSettingsSync" . "0") ("DynalispShrinkGapImperial" . "1/2")
+                     ("DynalispShrinkGapMetric" . "-5") ("DynalispLayerKeyKeep" . "1") ("DynalispLanguage" . "Klingon")
+                     ("DynalispConvertedLength" . "M") ("DynalispConvertedArea" . "m2")
+                     ("DynalispConvertedPrecision" . "9") ("DynalispStartPage" . "1") ("DynalispActivity" . "0")
+                    )
+                    ("legacy" ("DynalispPaletteColors" . "Nope") ("DynalispRibbonColors" . "DynALisp")
+                     ("DynalispBackground" . "Black") ("DynalispLayoutBackground" . "White")
+                     ("DynalispFileTabColors" . "Project") ("DynalispPrefLanguage" . "French")
+                     ("DynalispPrefClass" . "MasterFormat") ("DynalispLanguage" . "English")
+                     ("DynalispShrinkGapImperial" . "1e3") ("DynalispShrinkGapMetric" . "0.004")
+                     ("DynalispConvertedPrecision" . "") ("DynalispConvertedLength" . "mi")
+                     ("DynalispLayerKeyUpdate" . "0") ("DynalispLayerKeyKeep" . "0")
+                    )
+                    ("legacy2" ("DynalispInterface" . "") ("DynalispPaletteColors" . "DynALisp Neutral")
+                     ("DynalispRibbonColors" . "Forest") ("DynalispShrinkGapImperial" . "2.675")
+                     ("DynalispShrinkGapMetric" . "123456.789")
+                    )
+                   )
+      ;;  What the window greys out when it is not loaded, by group: the functions it checks
+      ;;  (a Remote file of Modules\Dynalisp, a command turned off in Dyl-Suite, a .NET plugin)
+      ;;  and the lists of that file, hidden together for the states that do not have the group:
+      wt:sethave  '(("setup" Remote>>Dyl:SetupDefault Remote>>Dyl:SetupDefaultSet Remote>>Dyl:SetupOn-p
+                     Remote>>Dyl:SetupOnSet *ds:units* *ds:grids*
+                    )
+                    ("phase" Remote>>Dyl:PhaseAuto-p Remote>>Dyl:PhaseAutoSet)
+                    ("draworder" Remote>>Dyl:DrawOrderAuto-p Remote>>Dyl:DrawOrderAutoSet)
+                    ("layerkey" Remote>>Dyl:ObjectKeysAuto-p Remote>>Dyl:ObjectKeysAutoSet Remote>>Dyl:LayerKeyMatch
+                     Remote>>Dyl:LayerKeyMatchSet
+                    )
+                    ("display" Remote>>Dyl:DisplayPref Remote>>Dyl:DisplayOn-p Remote>>Dyl:DisplayOnSet
+                     Remote>>Dyl:DisplayPrefSet Remote>>Dyl:DisplayNames
+                    )
+                    ("prefs" Remote>>Dyl:PrefGet Remote>>Dyl:PrefOn-p Remote>>Dyl:PrefCustomOn-p *fp:prefs*)
+                    ("sysvar" Remote>>Dyl:SysVarOn-p Remote>>Dyl:SysVarOnSet)
+                    ("revisions" Remote>>Dyl:RevSyncOn-p Remote>>Dyl:RevSyncSet)
+                    ("shrinkwrap" Remote>>Dyl:ShrinkwrapStep)
+                    ("cmdphase" c:Dyl-LayerPhase)
+                    ("cmddraworder" c:Dyl-DrawOrder)
+                    ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
+                    ("cmdsysvars" c:Dyl-SysVars)
+                    ("cmdrevblocks" c:Pst-RevisionTitleBlocks)
+                    ("cleanstartup" Dyl:CleanStartup)
+                    ("sheetsets" Dyl:SheetSets)
+                    ("converted" Dyl:ConvertedUnits)
+                    ("startpage" Dyl:StartPage)
+                    ("activity" Dyl:Activity)
+                    ("filetabs" Dyl:RibbonFileTabs)
+                   )
+      ;;  Each state taken: (ENV HAVE DIMZIN PREP), HAVE all (as this AutoCAD has them), none, or
+      ;;  half (every other group of wt:sethave hidden), PREP the file In\Prep-<PREP>.csv:
+      wt:setstates '(("empty" "all" 0 "default") ("empty" "none" 0 "default") ("on" "all" 0 "default")
+                     ("on" "none" 0 "default") ("on" "half" 0 "comma") ("on" "all" 8 "default")
+                     ("odd" "all" 0 "tab") ("odd" "half" 4 "default") ("odd" "none" 0 "missing")
+                     ("legacy" "all" 0 "default") ("legacy" "all" 8 "quoted") ("legacy2" "all" 3 "default")
+                     ("legacy2" "half" 0 "default")
+                    )
+      ;;  The files of PrepSuite.csv read (In\Prep-<name>.csv; missing: there is none):
+      wt:setpreps  '("default" "comma" "tab" "quoted" "missing")
+)
+
+;;  The key and the label of a choice (key label ...):
+(defun wt:two (r) (list (car r) (cadr r)))
+
+;;  A value of a window on one line: S and its text, L and its items:
+(defun wt:val (v / x)
+  (setq x (cdr v))
+  (if (= 'STR (type x))
+    (wt:put (wt:line (list (car v) "S" (wt:nl x))))
+    (wt:put (wt:line (cons (car v) (cons "L" (mapcar 'wt:nl x)))))
+  )
+)
+
+;;  The user setting name set to val; nil: deleted (where setenv keeps it), "" when it cannot be:
+(defun wt:setenv (name val)
+  (if val
+    (setenv name val)
+    (progn
+      (vl-registry-delete (strcat "HKEY_CURRENT_USER\\" (vlax-product-key) "\\FixedProfile\\General") name)
+      (if (getenv name) (setenv name ""))
+    )
+  )
+)
+
+;;  The groups of wt:sethave the state have hides:
+(defun wt:sethidden (have / i)
+  (setq i -1)
+  (cond
+    ((= "none" have) wt:sethave)
+    ((= "half" have) (vl-remove-if '(lambda (g) (= 0 (rem (setq i (1+ i)) 2))) wt:sethave))
+  )
+)
+
+;;  One state (ENV HAVE DIMZIN PREP): its user settings set, the functions and lists of the
+;;  groups hidden made locals of a function made for it (so they come back when it ends, even
+;;  on an error), then what Dyl-Settings reads (Dyl:SetRead) and gives its window
+;;  (Dyl:SetWinVals): section "set in <state>", what it was given, and "set vals <state>":
+(defun wt:setstate (s / name hide)
+  (setq name (strcat (car s) " " (cadr s) " " (itoa (caddr s)) " " (cadddr s))
+        hide (apply 'append (mapcar 'cdr (wt:sethidden (cadr s))))
+  )
+  (foreach n wt:setnames (wt:setenv n (cdr (assoc n (cdr (assoc (car s) wt:setenvs))))))
+  (setvar "DIMZIN" (caddr s))
+  (setq *dyl:prep (strcat wt:in "\\Prep-" (cadddr s) ".csv"))
+  (wt:sec (strcat "set in " name))
+  (foreach n wt:setnames (wt:put (wt:line (list "env" n (getenv n)))))
+  (eval (list 'defun 'wt:sethid (if hide (cons '/ hide)) '(wt:setin) '(wt:setvals)))
+  (wt:sethid)
+  (wt:sec (strcat "set vals " name))
+  (foreach v wt:setout (wt:val v))
+  (setq wt:setout nil)
+)
+
+;;  What the window has, the groups hidden (the checks of each one, as Dyl:SetWinVals makes
+;;  them):
+(defun wt:setin ()
+  (foreach g wt:sethave
+    (wt:put (wt:line (list "have" (car g) (vl-every '(lambda (f) (or (wcmatch (vl-symbol-name f) "`**") (eval f))) (cdr g)))))
+  )
+)
+
+;;  The values read, then given to the window, kept in wt:setout:
+(defun wt:setvals (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup
+                   st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu
+                  )
+  (Dyl:SetRead)
+  (setq wt:setout (Dyl:SetWinVals))
+)
+
+;;  Settings.txt: what this AutoCAD gives (the lists of the choices, the git clone, the profile,
+;;  the product key), the files of PrepSuite.csv read (MAJ:PrepRead, MAJ:PrepWinVals), then
+;;  each state of wt:setstates:
+(defun wt:settings (/ saved *dyl:prep err)
+  (setq saved (mapcar 'getenv wt:setnames))
+  (wt:sec "set lists")
+  (foreach l (list (cons "units" (mapcar 'wt:two *ds:units*)) (cons "grids" (mapcar 'wt:two *ds:grids*)) (cons "cvlength" *dyl:cvlength*)
+                   (cons "cvarea" *dyl:cvarea*) (cons "cvprec" *dyl:cvprec*) (cons "langs" *dyl:langs*)
+                   (cons "fplangs" *fp:langs*) (cons "steps" MAJ:steps) (cons "groups" MAJ:groups)
+                   (cons "setdefs" *dyl:setdefs*) (cons "setprefs" (list *dyl:setprefs*))
+                   (cons "setdisplay" (mapcar '(lambda (d) (list (car d) (vl-symbol-name (cadr d)))) *dyl:setdisplay*))
+                   (cons "fpprefs" (mapcar '(lambda (p) (list (car p) (cadr p))) *fp:prefs*))
+                   (cons "lookwas" (mapcar '(lambda (p) (list (car p) (cdr p))) *ec:lookwas*))
+             )
+    (foreach r (cdr l) (wt:put (wt:line (cons (car l) r))))
+  )
+  (foreach p *fp:prefs*
+    (foreach c (caddr p) (wt:put (wt:line (list "fpchoice" (car p) (car c) (cadr c)))))
+  )
+  (foreach ctx '(interface model layout tabs)
+    (wt:put (wt:line (cons "names" (cons (vl-symbol-name ctx) (if Remote>>Dyl:DisplayNames (Remote>>Dyl:DisplayNames ctx))))))
+  )
+  (wt:sec "set inputs")
+  (wt:put (wt:line (list "git" (Dyl:InfoGit-p))))
+  (wt:put (wt:line (list "profile" (vla-get-ActiveProfile (vla-get-Profiles *acad:pref)))))
+  (wt:put (wt:line (list "productkey" (vlax-product-key))))
+  (foreach p wt:setpreps
+    (setq *dyl:prep (strcat wt:in "\\Prep-" p ".csv"))
+    (wt:rows (strcat "set prep " p) (MAJ:PrepRead))
+    (wt:sec (strcat "set prepvals " p))
+    (foreach v (MAJ:PrepWinVals (MAJ:PrepRead)) (wt:val v))
+  )
+  (setq err (vl-catch-all-apply '(lambda () (foreach s wt:setstates (wt:setstate s)))))
+  ;;  The user settings given back as they were, whatever happened:
+  (mapcar 'wt:setenv wt:setnames saved)
+  (setvar "DIMZIN" wt:dimzin)
+  (if (vl-catch-all-error-p err) (wt:sec (strcat "set stopped " (vl-catch-all-error-message err))))
+  (wt:write (strcat wt:outdir "\\Settings.txt"))
+)
+
 ;;  The case name: its folder copied to the work folder, the Lisp pointed at it, everything
 ;;  read, then written, in this order:
 (defun wt:case (name / root)
@@ -484,6 +697,7 @@
   (setq wt:names (mapcar 'car (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\Probes.csv") 1)))
   (wt:info core)
   (wt:probes)
+  (wt:settings)
   (foreach c (vl-sort (vl-remove-if '(lambda (d) (member d '("." ".."))) (vl-directory-files wt:in nil -1)) '<)
     (wt:case c)
   )

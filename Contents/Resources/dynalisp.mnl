@@ -5324,7 +5324,10 @@
     )
   )
 
-  (defun c:Dyl-Settings (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:old st:res st:sta)
+  ;;; The settings read into the values being edited (st:*, locals of the caller: c:Dyl-Settings,
+  ;;; and the witness of the Core, Installer\Core\Tests\Witness\Witness.lsp, which gives
+  ;;; Dyl:SetWinVals what this gives; DynALisp.Core reads them the same way, Settings.cs):
+  (defun Dyl:SetRead ()
     (setq st:defs (Dyl:SetDefsRead)
           st:aph  (and Remote>>Dyl:PhaseAuto-p (Remote>>Dyl:PhaseAuto-p) T)
           st:ado  (and Remote>>Dyl:DrawOrderAuto-p (Remote>>Dyl:DrawOrderAuto-p) T)
@@ -5348,7 +5351,12 @@
           st:stp  (Dyl:StartPageOn-p)
           st:act  (Dyl:ActivityOn-p)
           st:cvu  (Dyl:ConvertedUnitsRead)
-          st:old  (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+    )
+  )
+
+  (defun c:Dyl-Settings (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:old st:res st:sta)
+    (Dyl:SetRead)
+    (setq st:old  (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
           st:sta  2
     )
     ;; An open button that runs a command closes the window with its number (dyl:Win.Close
