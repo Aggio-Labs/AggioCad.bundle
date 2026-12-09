@@ -59,6 +59,7 @@ import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import unicodedata
 
@@ -136,6 +137,8 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
                 'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.'}}
 # The texts of the Developer home (in English only, as the Developer docs):
 DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
+# The What's New of the Developer docs: every change merged, from the history of git (dev_news):
+DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
 LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
           'LeeMac': {'en': 'Lee Mac samples', 'fr': 'Exemples Lee Mac'}}
@@ -196,14 +199,12 @@ def news_of(code):
     return page_ if have or not SITE['have'] else NEWS
 
 
-def set_nav(dst, code, kind, twin, indent):
-    """The What's New tab of the page dst (on the website): the page of every version, in the
-    language of the page. The User Guide and the Developer docs are switched from the column."""
-    news = news_of(code)
-    label = text(code, 'news')
-    item = ('<span class="on">%s</span>' % label if dst in (NEWS, news)
-            else '<a href="%s">%s</a>' % (relative(news, dst), label))
-    return indent + '<nav class="set" aria-label="Docs">' + item + '</nav>'
+def news_link(dst, code, kind):
+    """The What's New link of the column: in the User Guide, the page of every version for the
+    users, in the language of the page; in the Developer docs, every change merged (dev_news)."""
+    target = news_of(code) if kind == 'guide' else DEV_NEWS
+    on = dst in ((NEWS, target) if kind == 'guide' else (DEV_NEWS,))
+    return mod_link(dst, target, text(code, 'news'), on).replace('class="mod', 'class="mod news', 1)
 
 
 def space_link(dst, code, kind, twin):
@@ -213,17 +214,6 @@ def space_link(dst, code, kind, twin):
     if kind == 'guide':
         return '<a class="space" href="%s">%s &rarr;</a>' % (relative(twin or 'dev/index.html', dst), text(code, 'to_dev'))
     return '<a class="space" href="%s">&larr; %s</a>' % (relative(twin or home_file(code), dst), text(code, 'to_guide'))
-
-
-def add_nav(text_, nav):
-    """The switch in the header of the page, after its language switch."""
-    i = text_.find(HEADER)
-    if i < 0:
-        return text_
-    j = text_.find('</nav>', i)
-    k = text_.find('</div>', i)
-    at = j + len('</nav>') if 0 <= j < k else i + len(HEADER)
-    return text_[:at] + '\n' + nav + text_[at:]
 
 
 # ---- The frame of every page: the header, the navigation column, the path, the footer ----
@@ -354,7 +344,8 @@ def nav_column(dst, code, kind, mod, twin=None):
     if kind == 'dev' and mod:
         out.append(mod_link(dst, 'dev/readme.html', DEV['readme']))
         out.append(mod_link(dst, 'dev/conventions.html', text(code, 'conventions')))
-    out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)).replace('class="mod', 'class="mod licence', 1))
+    out.append(news_link(dst, code, kind))
+    out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)))
     out.append('</nav>')
     return '\n'.join('    ' + x for x in out)
 
@@ -495,8 +486,6 @@ def page(text_, src, dst, kind, twin, missing):
     text_ = fix_links(text_, src, dst, missing)
     if kind == 'guide':
         text_ = show_pictures(text_, src)
-    m = re.search(r'\n([ \t]*)' + re.escape(HEADER), text_)
-    text_ = add_nav(text_, set_nav(dst, code, kind, twin, m.group(1) if m else '        '))
     if 'name="viewport"' not in text_:
         text_ = text_.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + VIEWPORT, 1)
     return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0], twin)
@@ -522,11 +511,11 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
                    + '</nav>')
     page_ = ('<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
              '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body%s>\n'
-             '    <div id="header">\n        %s%s\n%s\n    </div>\n'
+             '    <div id="header">\n        %s%s\n    </div>\n'
              '    <div id="content"%s>\n%s\n    </div>\n'
              '    <div id="footer">\n        <p>%s</p>\n    </div>\n</body>\n</html>\n'
              % (code, VIEWPORT, html.escape(title), relative('docs.css', dst), ' class="home"' if home else '',
-                HEADER, nav, set_nav(dst, code, kind, twin, '        '), ' class="md"' if kind == 'dev' and not home else '', body,
+                HEADER, nav, ' class="md"' if kind == 'dev' and not home else '', body,
                 footer(code, dst)))
     return frame(page_, dst, code, kind, mod, twin)
 
@@ -766,6 +755,72 @@ def dev_home(pages):
     return template(dst, 'en', 'dev', 'AggioCad for Developers', body, mod='Dynalisp', home=True)
 
 
+def git(*args):
+    """The output of a git command in the repository, None when git cannot run it."""
+    try:
+        return subprocess.run(['git', '-C', REPO] + list(args), capture_output=True, text=True,
+                              encoding='utf-8', check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def commits(rng, *opts):
+    """[(hash, date, subject, body)] of the commits of the range rng, newest first."""
+    out = git('log', *opts, '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', rng) or ''
+    return [tuple(c.strip('\n').split('\x1f')) for c in out.split('\x1e') if c.strip()]
+
+
+def dev_news():
+    """What's New of the Developer docs: every change merged into the branch built, newest first,
+    as git records it, by version (the tags v<version> it holds; Next before the last one): each
+    pull request merged, its title and number, then each of its commits; each commit made on the
+    branch itself alone. Needs the whole history (fetch-depth: 0 in docs.yml)."""
+    dst = DEV_NEWS
+    sha = lambda h: '<a class="sha" href="%s/commit/%s">%s</a>' % (SOURCE, h, h[:7])
+    tags = [t for t in (git('tag', '--merged', 'HEAD', '--sort=-creatordate', 'v*') or '').split() if t]
+    ranges, top = [], 'HEAD'
+    for t in tags:
+        ranges.append(('Next' if top == 'HEAD' else top, top, t))
+        top = t
+    ranges.append(('Next' if top == 'HEAD' else top, top, None))
+    parts = []
+    for name, hi, lo in ranges:
+        rows = commits(hi if lo is None else '%s..%s' % (lo, hi), '--first-parent')
+        if not rows:
+            continue
+        if name == 'Next':
+            head, when = 'Next', 'Not released yet'
+        else:
+            head = '<a href="https://github.com/Aggio-Labs/AggioCad/releases/tag/%s">%s</a>' % (name, name[1:])
+            when = 'Released ' + (git('log', '-1', '--format=%cs', name) or '').strip()
+            if lo is None:
+                when += ', with what came before'
+        items = []
+        for h, date, subject, body in rows:
+            parents = (git('rev-list', '--parents', '-n', '1', h) or '').split()[1:]
+            if len(parents) > 1:
+                pr = re.search(r'#(\d+)', subject)
+                lines = [l.strip() for l in body.splitlines() if l.strip() and not l.startswith('Co-Authored')]
+                title = lines[0] if lines else re.sub(r'^Merge pull request #\d+:?\s*(from \S+)?', '', subject).strip()
+                title = title or subject
+                inner = commits('%s..%s' % (parents[0], parents[1]), '--no-merges')
+                items.append('<li class="pr"><p>%s %s <span class="when">%s</span> %s</p>\n<ul>\n%s</ul></li>' % (
+                    '<a class="num" href="%s/pull/%s">#%s</a>' % (SOURCE, pr.group(1), pr.group(1)) if pr else '',
+                    html.escape(title), date, sha(h),
+                    ''.join('<li>%s %s <span class="when">%s</span></li>\n' % (sha(c), html.escape(t), d)
+                            for c, d, t, _ in inner)))
+            else:
+                items.append('<li class="one"><p>%s %s <span class="when">%s</span></p></li>' % (sha(h), html.escape(subject), date))
+        parts.append('<h2>%s</h2>\n<p class="released">%s</p>\n<ul class="log">\n%s\n</ul>' % (head, when, '\n'.join(items)))
+    if not parts:
+        parts = ['<p>The history of git is not available where the website was built.</p>']
+    body = ('<h1>What\'s New for Developers</h1>\n<p>Every change merged, newest first, as git records it: '
+            'each pull request with its commits, by version. What the users see of them is in the '
+            '<a href="%s">What\'s New</a> of the User Guide.</p>\n%s'
+            % (relative(NEWS, dst), '\n'.join(parts)))
+    return template(dst, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
+
+
 def render_md(src, dst, title, missing):
     """A Markdown file of the repository as a page of the Developer docs."""
     with open(os.path.join(REPO, src), encoding='utf-8') as f:
@@ -867,6 +922,8 @@ def main():
             continue
         t = BuildDocs.twin(s)
         twin = site_of(t) if norm(t) in have else None
+        if dst in (NEWS, BuildDocs.in_lang(NEWS, 'fr')):
+            twin = DEV_NEWS
         if twin is None:
             # no page of the other set for this tool: the index of its module in that set
             mod = BuildDocs.kind_of(s)[0]
@@ -886,6 +943,7 @@ def main():
     for src, dst, title in MARKDOWN:
         write(out, dst, render_md(src, dst, title, missing))
     write(out, 'dev/index.html', dev_home(pages))
+    write(out, DEV_NEWS, dev_news())
     write(out, 'README.md', README.format(url=URL))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:
