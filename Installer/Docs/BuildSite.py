@@ -277,7 +277,7 @@ def mark(dst):
     (docs.css: #home .mark)."""
     logo = relative('images/aggiocad-logo.svg', dst)
     return ('<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="%s">'
-            '<img src="%s" width="23" height="24" alt=""></picture>' % (logo[:-4] + '-dark.svg', logo))
+            '<img src="%s" width="26" height="24" alt=""></picture>' % (logo[:-4] + '-dark.svg', logo))
 
 
 def index_of(mod, kind, code):
