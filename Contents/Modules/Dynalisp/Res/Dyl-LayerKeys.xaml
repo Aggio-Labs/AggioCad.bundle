@@ -79,8 +79,8 @@
           <TextBlock Grid.Row="2" Grid.Column="3" Style="{DynamicResource Dyl.Label}" Text="Lineweight" VerticalAlignment="Center"/>
           <ComboBox x:Name="lwt" Grid.Row="2" Grid.Column="4" Margin="0,3" dyl:Win.Column="4"/>
           <StackPanel Grid.Row="3" Grid.Column="4" Orientation="Horizontal" Margin="0,6,0,0">
-            <CheckBox x:Name="plt" Content="Plot" dyl:Win.Column="5"/>
-            <CheckBox x:Name="kpc" Content="Keep this color in every phase" Margin="18,0,0,0" dyl:Win.Column="8"/>
+            <CheckBox x:Name="plt" Style="{DynamicResource Dyl.Check}" Content="Plot" dyl:Win.Column="5"/>
+            <CheckBox x:Name="kpc" Style="{DynamicResource Dyl.Check}" Content="Keep this color in every phase" Margin="18,0,0,0" dyl:Win.Column="8"/>
           </StackPanel>
         </Grid>
         <TextBlock Margin="2,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Dyl.Muted}" Text="{Binding SelectedItem[10], ElementName=keys}"/>
@@ -127,7 +127,7 @@
           <TextBlock Grid.Column="6" Foreground="{DynamicResource Dyl.Muted}" Text="Same color"/>
           <TextBlock Grid.Column="7" Foreground="{DynamicResource Dyl.Muted}" Text="Description"/>
         </Grid>
-        <ListBox x:Name="keys" Height="300" SelectionMode="Extended" dyl:Win.Rows="1" dyl:Win.Close="4" dyl:Win.CloseBy="pick">
+        <ListBox x:Name="keys" Height="300" SelectionMode="Extended" ItemContainerStyle="{DynamicResource Dyl.Dense}" dyl:Win.Rows="1" dyl:Win.Close="4" dyl:Win.CloseBy="pick">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>
@@ -150,8 +150,8 @@
                 </StackPanel>
                 <TextBlock Grid.Column="3" Text="{Binding [3]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                 <TextBlock Grid.Column="4" Text="{Binding [4]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
-                <CheckBox Grid.Column="5" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[5], Converter={x:Static dyl:On.Converter}, Mode=OneWay}"/>
-                <CheckBox Grid.Column="6" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[8], Converter={x:Static dyl:On.Converter}, Mode=OneWay}"/>
+                <CheckBox Grid.Column="5" Style="{DynamicResource Dyl.Check}" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[5], Converter={x:Static dyl:On.Converter}, Mode=OneWay}"/>
+                <CheckBox Grid.Column="6" Style="{DynamicResource Dyl.Check}" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[8], Converter={x:Static dyl:On.Converter}, Mode=OneWay}"/>
                 <TextBlock Grid.Column="7" Text="{Binding [6]}" Foreground="{DynamicResource Dyl.Muted}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
               </Grid>
             </DataTemplate>
