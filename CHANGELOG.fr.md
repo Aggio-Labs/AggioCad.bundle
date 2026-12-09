@@ -41,6 +41,9 @@ La documentation suit votre écran, clair ou foncé, liste chaque outil par grou
 ### Modification : Les paramètres s'ouvrent depuis la page Start, sans dessin
 Cliquez Settings au pied de la page Start : la fenêtre des paramètres s'ouvre aussitôt, sans ouvrir d'abord un dessin vide. Le prochain dessin ouvert applique ce que vous avez enregistré.
 
+### Modification : Des hachures à la bonne taille
+Les préréglages de hachures livrés s'affichent maintenant à une taille qui se lit bien sur papier : le béton, le contreplaqué, le bois, le gypse, le mortier, le gravier et les autres motifs d'AutoCAD Architecture ne sont plus beaucoup trop gros. Aucun n'est plus annotatif : ils suivent l'échelle du dessin (Adaptive scaling) et gardent leur taille sur papier à toutes les échelles. Si vous avez modifié vos préréglages de hachures, les vôtres sont gardés : Reset Selected ou Reset All dans Dyl-HatchPresets vous donne les nouveaux.
+
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 

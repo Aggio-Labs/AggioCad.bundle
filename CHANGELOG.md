@@ -56,6 +56,9 @@ The docs follow your screen, light or dark, list every tool by group on the left
 ### Change: Settings open from the Start page, no drawing needed
 Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
 
+### Change: Hatches at a true-to-life size
+The hatch presets shipped now draw at a size that reads right on paper: concrete, plywood, wood, gypsum, mortar, gravel and the other patterns of AutoCAD Architecture are no longer far too large. None is annotative anymore: they follow the drawing scale (Adaptive scaling), and keep their size on paper at every scale. If you changed your hatch presets, yours are kept: Reset Selected or Reset All in Dyl-HatchPresets gives you the new ones.
+
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 
