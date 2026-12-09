@@ -19,7 +19,8 @@
 // its items are the list of its key (gal/list), one a tile, its fields divided by tabs:
 //   name, group, spec (see HatchTile), rank (optional: 1 for the item used last, 2 the one
 //   before...), kind (a pill of Kinds), methods (the values of the methods it can be drawn
-//   with, divided by commas, "" for Ask when drawn), default (its method)
+//   with, divided by commas, "" for Ask when drawn), default (its method), edit (what its
+//   right-click menu edits, see EditText: "" none)
 // The tiles shown are filtered in the window itself, with no call to the Lisp:
 //   Group   the ComboBox of the groups (its first item, All: every group), the value the Lisp
 //           gets back; it may be hidden (Visibility="Collapsed") when the pills show it
@@ -35,7 +36,12 @@
 // Methods a pill for each method of the tile (the list <key>/methods, given as
 // "gal/methods/list": "value<TAB>label<TAB>tooltip", in their order), its default method picked; the method picked is the value of the key
 // "<key>.method". A tile double-clicked closes the window with its index and its method: the
-// status 1, or the Win.Close of the gallery.
+// status 1, or the Win.Close of the gallery; with DrawOnMethod="True", a pill of a method
+// clicked does the same (the Quick Draw Gallery: picking a method draws).
+// EditText="Edit hatch preset" EditClose="3": a tile right-clicked has a menu of that one
+// item, greyed out when its edit field is empty; clicked, it closes the window with the index
+// of the tile and the status EditClose (the Quick Draw Gallery: the Manager opened on the
+// hatch preset of the tile).
 
 using System;
 using System.Collections.Generic;
@@ -58,6 +64,12 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty MethodsProperty = DependencyProperty.Register("Methods", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(Gallery));
+        public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
+        public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
+        public static readonly DependencyProperty EditTextProperty = DependencyProperty.Register("EditText", typeof(string), typeof(Gallery));
+        public string EditText { get => (string)GetValue(EditTextProperty); set => SetValue(EditTextProperty, value); }
+        public static readonly DependencyProperty EditCloseProperty = DependencyProperty.Register("EditClose", typeof(int), typeof(Gallery), new PropertyMetadata(3));
+        public int EditClose { get => (int)GetValue(EditCloseProperty); set => SetValue(EditCloseProperty, value); }
         public static readonly DependencyProperty TileWidthProperty = DependencyProperty.Register("TileWidth", typeof(double), typeof(Gallery), new PropertyMetadata(150.0));
 
         public string Group { get => (string)GetValue(GroupProperty); set => SetValue(GroupProperty, value); }
@@ -73,11 +85,13 @@ namespace DynALisp.Windows
         public event Action<int, string> Selected;
         // A tile double-clicked: its index and its method:
         public event Action<int, string> Picked;
+        // The item of the right-click menu of a tile clicked: its index:
+        public event Action<int> Edit;
 
         sealed class Item
         {
             public Button Tile;
-            public string Name, Group, Kind, Default;
+            public string Name, Group, Kind, Default, Edit;
             public string[] Methods;
             public int Index, Rank;
         }
@@ -126,7 +140,7 @@ namespace DynALisp.Windows
                 var it = new Item
                 {
                     Name = F(0), Group = F(1), Index = i, Rank = rank > 0 ? rank : 0, Kind = F(4),
-                    Methods = f.Length > 5 ? f[5].Split(',') : new string[0], Default = F(6),
+                    Methods = f.Length > 5 ? f[5].Split(',') : new string[0], Default = F(6), Edit = F(7),
                 };
                 it.Tile = Tile(it, F(2));
                 _items.Add(it);
@@ -219,6 +233,15 @@ namespace DynALisp.Windows
             b.SetResourceReference(StyleProperty, "Dyl.Tile");
             b.Click += (s, e) => Select(it);
             b.MouseDoubleClick += (s, e) => { if (e.ChangedButton == MouseButton.Left) { Select(it); Picked?.Invoke(it.Index, _method); } };
+            if (!string.IsNullOrEmpty(EditText))
+            {
+                var m = new MenuItem { Header = EditText, IsEnabled = !string.IsNullOrEmpty(it.Edit) };
+                m.Click += (s, e) => { Select(it); Edit?.Invoke(it.Index); };
+                b.ContextMenu = new ContextMenu();
+                b.ContextMenu.Items.Add(m);
+                // the tile right-clicked is the one selected, as in a list:
+                b.ContextMenuOpening += (s, e) => Select(it);
+            }
             return b;
         }
 
@@ -253,6 +276,8 @@ namespace DynALisp.Windows
                     Selected?.Invoke(_sel?.Index ?? -1, _method);
                 }, m.Length > 2 ? m[2] : null, "Dyl.PillSmall");
                 p.IsChecked = val == _method;
+                // a method clicked draws the tile with it (its pill checked or not):
+                if (DrawOnMethod) p.Click += (s, e) => { var it = _sel; if (it == null) return; _method = val; Picked?.Invoke(it.Index, val); };
                 _mths.Children.Add(p);
             }
         }

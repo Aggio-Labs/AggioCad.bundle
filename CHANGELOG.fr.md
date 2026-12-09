@@ -47,6 +47,12 @@ Les préréglages de hachures livrés s'affichent maintenant à une taille qui s
 ### Modification : Auto layer keys, Auto-phase et Auto draw order suivent les grosses commandes
 Collez ou décomposez des milliers d'objets : ils vont sur leur clé de calque, dans la phase active et à leur niveau d'ordre de tracé d'un seul coup, sans la pause d'avant, toujours dans cet ordre. Un réglage changé dans Dyl-Settings s'applique tout de suite à tous les dessins ouverts.
 
+### Modification : Layer Keys, Draw Order et quatre autres outils dans de nouvelles fenêtres
+Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys et Quick Select Similar s'ouvrent dans des fenêtres comme le reste d'AggioCad : à vos couleurs, redimensionnables, et modifiées sur place, sans petite boîte de dialogue pour chaque ligne. Filtrez et triez les clés de calque, voyez leur couleur et ne remettez à zéro que celles que vous avez changées. Draw Order ajoute Select Unmatched, pour choisir les objets qu'aucune règle n'ordonne. Quick Select Similar parle maintenant anglais.
+
+### Modification : La galerie Quick Draw ne fait que dessiner
+La galerie est maintenant une commande à part, Dyl-QuickDrawGallery (toujours QDG, ou le bouton Quick Draw du ruban), et un panneau léger et translucide, sans barre de titre ni boutons : cliquez un préréglage, puis une méthode, et le dessin commence. Déplacez-la par n'importe quel espace vide, fermez-la avec la croix ou Échap. Les réglages restent dans le Manager : cliquez une tuile avec le bouton droit et choisissez Edit hatch preset pour ouvrir sa hachure dans Hatch Presets.
+
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 

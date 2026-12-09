@@ -43,6 +43,8 @@
 ;;
 ;;    (Remote>>Dyl:Manager key)   -> the Manager on the tab key ("QuickDraw", "Materials"...;
 ;;                                   nil: the tab shown last)
+;;    (Remote>>Dyl:ManagerOn key id) -> the same, its tab showing the preset id (the hatch
+;;                                   preset of a tile of the Quick Draw Gallery)
 
 ;;  The tabs, in their order: (key title window app dialog run):
 ;;    key     the tab, as the commands name it
@@ -181,8 +183,24 @@
   (princ)
 )
 
+;;  The Manager on the tab key showing the preset id: the tab gets it once, as it is first
+;;  shown (*dyl:mgrselect*, (key . id), see Remote>>Dyl:ManagerSelect); shown again (a button,
+;;  another tab), it shows the preset it was on:
+(defun Remote>>Dyl:ManagerOn (key id)
+  (setq *dyl:mgrselect* (cons key id))
+  (Remote>>Dyl:Manager key)
+)
+
+;;  The preset the tab key is asked to show (see Remote>>Dyl:ManagerOn), nil: the one shown
+;;  last. Asked once:
+(defun Remote>>Dyl:ManagerSelect (key / id)
+  (if (= key (car *dyl:mgrselect*)) (setq id (cdr *dyl:mgrselect*)))
+  (setq *dyl:mgrselect* nil)
+  id
+)
+
 ;;  The tabs of the tools whose windows are in Remote (no App to load):
-(defun Remote>>Dyl:ManagerMaterials () (Remote>>Dyl:MaterialDialog nil) nil)
-(defun Remote>>Dyl:ManagerHatchPresets () (Remote>>Dyl:HatchPresetDialog nil) nil)
+(defun Remote>>Dyl:ManagerMaterials () (Remote>>Dyl:MaterialDialog (Remote>>Dyl:ManagerSelect "Materials")) nil)
+(defun Remote>>Dyl:ManagerHatchPresets () (Remote>>Dyl:HatchPresetDialog (Remote>>Dyl:ManagerSelect "HatchPresets")) nil)
 
 (princ)

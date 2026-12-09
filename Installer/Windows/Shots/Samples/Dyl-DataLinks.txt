@@ -1,0 +1,16 @@
+# The values of the Data Links window (Res\Dyl-DataLinks.xaml) for its picture in the docs, as
+# c:Dyl-DataLinks gives them for a drawing with four links, the first one selected:
+# +key=field a row of the table key (src/by, use/by: one row per link).
+lst/list=Door Schedule\tOK\t2\tC:\Projects\Schedules.xlsx|Room Finishes\tOK\t1\tC:\Projects\Finishes.xlsx|Old Areas\tMissing file\t0\tC:\Old\Areas.xlsx|Window Types\tOK\t0\tC:\Projects\Schedules.xlsx
+lst=0
+src=4 data link(s): 2 unused, 1 with a missing file.
+use=Select one or more links.
++src/by=Source: C:\Projects\Schedules.xlsx!Doors
++src/by=Source: C:\Projects\Finishes.xlsx!Rooms
++src/by=Source: C:\Old\Areas.xlsx!Sheet1
++src/by=Source: C:\Projects\Schedules.xlsx!Windows
++use/by=Used by 2 table(s) in: A-101, A-102
++use/by=Used by 1 table(s) in: A-201
++use/by=Not used by any table: it can be deleted safely.
++use/by=Not used by any table: it can be deleted safely.
+error=

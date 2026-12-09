@@ -3653,52 +3653,10 @@
 
 ;;-------------------------=={ Gallery }==------------------------;;
 
-;;  The Quick Draw Gallery window (Pst-QuickDrawGallery, Res\Dyl-QuickDrawGallery.xaml,
-;;  shown by DynALisp.Windows.dll): a tile for each preset, the preview of its hatch as it
-;;  plots (drawn by the plugin from its pattern, see Dyl:QuickDrawGalleryBand), its name and
-;;  its group under it. The group picked and the text searched filter the tiles in the window
-;;  itself. A click draws the preset.
-;;  *qd:gallerygroup*: the group to open on, set by the ribbon (the groups under the arrow of
-;;  the Quick Draw button run (setq *qd:gallerygroup* "Section") Pst-QuickDrawGallery), used
-;;  once; else the group shown last (*qd:gallerylast*, for the session).
-;;  The functions below use the local variables of Dyl:QuickDrawGallery: qg:all, the presets
-;;  ((rec . mat) ...), mat: the material of the preset with its behaviors and border (see
-;;  Dyl:QuickDrawMat), and qg:mats, the materials (those of the layers of the assemblies).
-
-;;  The group of the groups gs matching g (the ribbon gives a default group): the same name
-;;  (any case), else one starting with it or that it starts with ("Floor" -> "Floors"):
-(defun Dyl:QuickDrawGalleryMatch (g gs / u)
-  (setq u (strcase g))
-  (cond
-    ((vl-some '(lambda (x) (if (= u (strcase x)) x)) gs))
-    ((vl-some '(lambda (x) (if (or (wcmatch (strcase x) (strcat u "*")) (wcmatch u (strcat (strcase x) "*"))) x)) gs))
-  )
-)
-
-;;  The items of the Group list: All, then every group (see Remote>>Dyl:Groups), also the
-;;  ones without a preset (the gallery shows a pill only for a group with presets), a group
-;;  typed in the presets file that is not one of them, then Recent:
-(defun Dyl:QuickDrawGalleryGroups (/ res)
-  (setq res (reverse (Remote>>Dyl:Groups)))
-  (foreach x qg:all
-    (if (not (member (strcase (nth 1 (car x))) (mapcar 'strcase res))) (setq res (cons (nth 1 (car x)) res)))
-  )
-  ;;  Recent last, when presets of the gallery were drawn in this session:
-  (setq res (cons "All" (reverse res)))
-  (if (vl-some '(lambda (x) (Dyl:QuickDrawGalleryRank (car x))) qg:all)
-    (append res (list "Recent"))
-    res
-  )
-)
-
-;;  The rank of the preset rec among the presets drawn last ("1": the last one), "" when it
-;;  is not one of them:
-(defun Dyl:QuickDrawGalleryRank (rec / u i)
-  (setq u (strcase (car rec))
-        i (vl-position u (mapcar 'strcase (Dyl:QuickDrawRecent)))
-  )
-  (if i (itoa (1+ i)))
-)
+;;  The previews of the presets, shown by the Quick Draw window and by the Quick Draw Gallery
+;;  (Apps\Draw\Dyl-QuickDrawGallery.lsp, which uses the functions of this file): a tile for
+;;  each preset, the preview of its hatch as it plots (drawn by the plugin from its pattern).
+;;  qg:mats: the materials read by the gallery (those of the layers of the assemblies).
 
 ;;  The material id of a Hatch layer of an assembly (any case), nil when it no longer exists:
 ;;  among the materials read by the window (pst:mats) or the gallery (qg:mats), else read:
@@ -3770,94 +3728,6 @@
   )
 )
 
-;;  The kind of the preset x ((rec . mat), see qg:all), for the kind pills of the gallery:
-;;  Assembly, else the type of its material (Drafting, Model, see *mt:types*):
-(defun Dyl:QuickDrawGalleryKind (x)
-  (cond
-    ((Dyl:QuickDrawDlgAssembly-p (car x)) "Assembly")
-    ((= "Model" (nth 63 (cdr x))) "Model")
-    ("Drafting")
-  )
-)
-
-;;  The methods the preset rec can be drawn with, for the method pills of the gallery: Linear
-;;  and Offset for an assembly (its layers are bands), else Ask when drawn ("") and every
-;;  method of *qd:modes*:
-(defun Dyl:QuickDrawGalleryMethods (rec)
-  (if (Dyl:QuickDrawDlgAssembly-p rec)
-    '("Linear" "Offset")
-    (cons "" (mapcar 'car *qd:modes*))
-  )
-)
-
-;;  The Quick Draw Gallery window. Returns the preset double-clicked (or selected on Draw),
-;;  its method the one picked in the gallery (drawn by the caller), nil when closed; the Quick
-;;  Draw Manager button opens the Quick Draw window in its place:
-(defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats g mat mats res sta i m)
-  ;;  The materials read once (Remote>>Dyl:MaterialGet would read the file for each preset),
-  ;;  joined to their Cut and to their Surface (each preset its view; the layers of the
-  ;;  assemblies their Cut, qg:mats):
-  (setq mats    (Remote>>Dyl:MaterialReadViews)
-        qg:mats (car mats)
-  )
-  (foreach r (Dyl:QuickDrawRead)
-    (if (setq mat (assoc (nth 3 r) (if (= "Surface" (nth *qd:view* r)) (cadr mats) (car mats))))
-      (setq qg:all (cons (cons r (Dyl:QuickDrawMat mat r)) qg:all))
-    )
-  )
-  (setq qg:all  (reverse qg:all)
-        qg:grps (Dyl:QuickDrawGalleryGroups)
-        g       *qd:gallerygroup*
-  )
-  ;;  The group asked by the ribbon (once), else the one shown last:
-  (setq *qd:gallerygroup* nil
-        g                 (cond
-                            ((not g) (cond ((Dyl:QuickDrawGalleryMatch (cond (*qd:gallerylast*) ("All")) qg:grps)) ("All")))
-                            ((Dyl:QuickDrawGalleryMatch g qg:grps))
-                            (T (princ (strcat "\nNo Quick Draw group " g ": all the presets are shown.")) "All")
-                          )
-        res               (Dyl:WinShow "Dyl-QuickDrawGallery.xaml"
-                                       (append (Dyl:WinList "grp" qg:grps (cond ((vl-position g qg:grps)) (0)))
-                                               (list (cons "gal/kinds/list" '("Drafting" "Model" "Assembly"))
-                                                     ;;  The methods: value, label, tooltip:
-                                                     (cons "gal/methods/list"
-                                                           (cons "\tAsk\tAsk when drawn"
-                                                                 (mapcar '(lambda (x) (strcat (car x) "\t" (car x) "\t" (cadr x))) *qd:modes*)
-                                                           )
-                                                     )
-                                                     (cons "gal/list"
-                                                           (mapcar '(lambda (x) (strcat (nth 2 (car x)) "\t" (nth 1 (car x)) "\t" (Dyl:QuickDrawGallerySpec x)
-                                                                                   "\t" (cond ((Dyl:QuickDrawGalleryRank (car x))) (""))
-                                                                                   "\t" (Dyl:QuickDrawGalleryKind x)
-                                                                                   "\t" (Remote>>LM:lst->str (Dyl:QuickDrawGalleryMethods (car x)) ",")
-                                                                                   "\t" (nth 4 (car x))))
-                                                                   qg:all
-                                                           )
-                                                     )
-                                               )
-                                       )
-                          )
-  )
-  (if res
-    (setq sta               (car res)
-          *qd:gallerylast*  (nth (Dyl:WinIdx res "grp") qg:grps)
-          i                 (atoi (cond ((Dyl:WinGet res "gal")) ("-1")))
-          m                 (Dyl:WinGet res "gal.method")
-    )
-  )
-  (cond
-    ;;  Manager: the Manager on the Quick Draw tab, which draws what Draw picks there:
-    ((= 2 sta) (Remote>>Dyl:Manager "QuickDraw") nil)
-    ((and (= 1 sta) (<= 0 i) (< i (length qg:all)))
-     ;;  The method picked, when the preset can be drawn with it (else its own):
-     (if (and m (member m (Dyl:QuickDrawGalleryMethods (car (nth i qg:all)))))
-       (Remote>>Dyl:ListSubst (car (nth i qg:all)) 4 m)
-       (car (nth i qg:all))
-     )
-    )
-  )
-)
-
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Quick Draw
@@ -3865,15 +3735,6 @@
 
 (defun c:Dyl-QuickDraw ()
   (Remote>>Dyl:Manager "QuickDraw")
-  (princ)
-)
-
-;; Quick Draw Gallery
-;; Opens the gallery of the quick draw presets by group and kind, and draws the one
-;; double-clicked with the method picked.
-
-(defun c:Pst-QuickDrawGallery (/ rec)
-  (if (setq rec (Dyl:QuickDrawGallery)) (Dyl:QuickDrawRun rec))
   (princ)
 )
 

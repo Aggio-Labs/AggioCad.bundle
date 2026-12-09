@@ -1,0 +1,32 @@
+# The values of the Object Layer Keys window (Res\Dyl-ObjectLayerKeys.xaml) for its picture in the
+# docs, as Dyl:ObjectKeysDialog gives them for the default keys, Dimensions selected:
+# +key=field\tfield a row of the table key (ol/rows: id kind key layer); \t is a tab.
++ol/rows=Dimension\tDimensions\tDIMLINE\tG-Anno-Dims
++ol/rows=Tolerance\tGeometric tolerances\tDIMLINE\tG-Anno-Dims
++ol/rows=Leader\tLeaders\tANNOBJ\tG-Anno-Note
++ol/rows=Multileader\tMultileaders\tANNOBJ\tG-Anno-Note
++ol/rows=Text\tText\tANNOBJ\tG-Anno-Note
++ol/rows=Mtext\tMtext\tANNOBJ\tG-Anno-Note
++ol/rows=Table\tTables\tSCHEDOBJ\tG-Schd (created when used)
++ol/rows=RevisionCloud\tRevision clouds\tANNREV\tG-Anno-Revs (created when used)
++ol/rows=Hatch\tHatches\tHATCH\tA-Detl-Patt
++ol/rows=Wipeout\tWipeouts\tANNMASK\tG-Anno-Mask (created when used)
++ol/rows=Viewport\tViewports\tVIEWPORT\tG-View-Nplt
++ol/rows=Image\tRaster images\t\tCurrent layer
++ol/defs=Dimension\tDimensions\tDIMLINE\tG-Anno-Dims
++ol/defs=Tolerance\tGeometric tolerances\tDIMLINE\tG-Anno-Dims
++ol/defs=Leader\tLeaders\tANNOBJ\tG-Anno-Note
++ol/defs=Multileader\tMultileaders\tANNOBJ\tG-Anno-Note
++ol/defs=Text\tText\tANNOBJ\tG-Anno-Note
++ol/defs=Mtext\tMtext\tANNOBJ\tG-Anno-Note
++ol/defs=Table\tTables\tSCHEDOBJ\tG-Schd (created when used)
++ol/defs=RevisionCloud\tRevision clouds\tANNREV\tG-Anno-Revs (created when used)
++ol/defs=Hatch\tHatches\tHATCH\tA-Detl-Patt
++ol/defs=Wipeout\tWipeouts\tANNMASK\tG-Anno-Mask (created when used)
++ol/defs=Viewport\tViewports\tVIEWPORT\tG-View-Nplt
++ol/defs=Image\tRaster images\t\tCurrent layer
+ol.sel=0
+okk/list=(None: the current layer)|ANNMASK|ANNOBJ|ANNREV|DIMLINE|HATCH|SCHEDOBJ|VIEWPORT
+okk/vals=|ANNMASK|ANNOBJ|ANNREV|DIMLINE|HATCH|SCHEDOBJ|VIEWPORT
+okk/lays=Current layer|G-Anno-Mask (created when used)|G-Anno-Note|G-Anno-Revs (created when used)|G-Anno-Dims|A-Detl-Patt|G-Schd (created when used)|G-View-Nplt
+ons=Auto layer keys is on: the objects made by a command go to these layer keys when it ends.

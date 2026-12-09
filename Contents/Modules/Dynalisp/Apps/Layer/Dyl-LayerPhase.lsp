@@ -115,146 +115,65 @@
   (princ)
 )
 
-;;-------------------------=={ Dialog }==------------------------;;
+;;-------------------------=={ Window }==------------------------;;
 
-;;  Write the dialog definition to a temporary DCL file and return its path:
-(defun ph:dcl (/ path file)
-  (setq path (vl-filename-mktemp "ph" nil ".dcl")
-        file (open path "w")
-  )
-  (foreach line
-    '("dyl_ph : dialog { label = \"AggioCad - Layer Phases\";"
-      "  : text { key = \"act\"; width = 80; }"
-      "  : text { label = \"Double-click a phase to set it as the active phase (Unphased: no active phase).\"; }"
-      "  : list_box { label = \"Phases (layers ending with -code):\"; key = \"lst\"; width = 80; height = 16;"
-      "               tabs = \"6 36 48 60\"; multiple_select = true; }"
-      "  : row {"
-      "    : row { fixed_width = true;"
-      "      : button { key = \"vis\"; label = \"Show\"; width = 10; fixed_width = true; }"
-      "      : button { key = \"hid\"; label = \"Hide\"; width = 10; fixed_width = true; }"
-      "    }"
-      "    : button { key = \"iso\"; label = \"Isolate phase\"; }"
-      "  }"
-      "  : row { fixed_width = true;"
-      "    : button { key = \"lks\"; label = \"Layer keys Editor\"; }"
-      "  }"
-      "  : row { fixed_width = true; alignment = centered;"
-      "    : button { key = \"accept\"; label = \"Close\"; is_default = true; is_cancel = true; width = 12; }"
-      "    : button { key = \"docs\"; label = \"Open Docs\"; width = 12; fixed_width = true; }"
-      "  }"
-      "}"
-     )
-    (write-line line file)
-  )
-  (close file)
-  path
-)
+;;  The window is Res\Dyl-LayerPhase.xaml. The functions below run inside c:Dyl-LayerPhase
+;;  and use its local variables: ph:codes (phases of Phase.csv, after ("" "Unphased") for the
+;;  unphased layers), ph:sel (codes of the selected phases), ph:stat (phases of the drawing,
+;;  see ph:stats).
 
-;;  The functions below run inside c:Dyl-LayerPhase and use its local variables:
-;;  ph:codes (phases of Phase.csv, after ("" "Unphased") for the unphased layers), ph:sel (codes of the selected phases), ph:stat (phases of
-;;  the drawing, see ph:stats), ph:regen (T when the drawing could not be regenerated while
-;;  the dialog was open).
-
-;;  Codes of the phases selected in the list:
-(defun ph:dlgsel (/ str pos lst)
-  (setq str (get_tile "lst"))
-  (while (/= "" (setq str (vl-string-left-trim " " str)))
-    (setq pos (cond ((vl-string-search " " str)) ((strlen str)))
-          lst (cons (car (nth (atoi (substr str 1 pos)) ph:codes)) lst)
-          str (substr str (1+ pos))
-    )
+;;  The values of the window: the active phase, the phases of the drawing, those selected:
+(defun ph:winvals (/ code sel i)
+  (setq code    (Remote>>Dyl:PhaseGet)
+        ph:stat (ph:stats ph:codes)
   )
-  (reverse lst)
-)
-
-;;  Fill the dialog with the phases of the drawing, the selected ones kept selected:
-(defun ph:dlgfill (/ code sel i)
-  (setq code (Remote>>Dyl:PhaseGet)
-        i    -1
-  )
-  (set_tile "act"
-            (strcat "Active phase: "
-                    (if code (strcat code " - " (Remote>>Dyl:PhaseName code)) "none")
-                    "      Current layer: "
-                    (getvar "CLAYER")
-            )
-  )
-  (setq ph:stat (ph:stats ph:codes))
-  (start_list "lst")
-  (foreach r ph:stat
-    (add_list
-      (strcat (if (= (cond (code) ("")) (car r)) "> " "   ")
-              (car r)
-              "\t"
-              (nth 1 r)
-              "\t"
-              (itoa (nth 2 r))
-              " layer(s)\t"
-              (itoa (nth 3 r))
-              " object(s)\t"
-              (nth 4 r)
-      )
-    )
-  )
-  (end_list)
   (foreach c ph:sel
     (if (setq i (vl-position (assoc c ph:codes) ph:codes)) (setq sel (cons (itoa i) sel)))
   )
-  (if sel (set_tile "lst" (Remote>>LM:lst->str (reverse sel) " ")))
-  (ph:dlgvis)
-)
-
-;;  Double-click: the phase clicked, Unphased ("") clears the active phase:
-(defun ph:dlgset (code)
-  (ph:switch (if (/= "" code) code))
-  (ph:dlgfill)
-)
-
-;;  T when every selected phase that has layers is shown (the Show / Hide button hides them):
-(defun ph:dlgshown-p (/ lst)
-  (setq lst (vl-remove-if '(lambda (r) (or (not (member (car r) ph:sel)) (= "-" (nth 4 r)))) ph:stat))
-  (and lst (vl-every '(lambda (r) (= "Shown" (nth 4 r))) lst))
-)
-
-;;  Label of the Show / Hide button for the selected phases (disabled when none has layers).
-;;  Hide is disabled when none of them is shown, even partly:
-(defun ph:dlgvis (/ on)
-  (set_tile "vis" (if (ph:dlgshown-p) "Hide" "Show"))
-  (setq on (if (vl-some '(lambda (r) (and (member (car r) ph:sel) (/= "-" (nth 4 r)))) ph:stat) 0 1))
-  (mode_tile "vis" on)
-  (mode_tile "hid"
-             (if (vl-some '(lambda (r) (and (member (car r) ph:sel) (wcmatch (nth 4 r) "Shown,Partial"))) ph:stat) 0 1)
-  )
-)
-
-;;  Regenerate the drawing at once, so the change shows behind the dialog (done when the
-;;  dialog closes if it cannot be done now):
-(defun ph:dlgregen ()
-  (if
-    (vl-catch-all-error-p
-      (vl-catch-all-apply 'vla-Regen (list (vla-get-ActiveDocument (vlax-get-acad-object)) acAllViewports))
-    )
-    (setq ph:regen t)
-  )
-)
-
-;;  Show / Hide ('toggle), hide ('hide) or isolate ('only) the selected phases:
-(defun ph:dlgshow (mode)
-  (if (setq ph:sel (ph:dlgsel))
-    (progn
-      (cond
-        ((= 'only mode)
-         ;;  The other phases are hidden, never the unphased layers (shown when Unphased is selected):
-         (ph:show (vl-remove-if '(lambda (c) (or (= "" c) (member c ph:sel))) (mapcar 'car ph:codes)) nil ph:codes)
-         (ph:show ph:sel t ph:codes)
+  (list (cons "act"
+              (strcat "Active phase: "
+                      (if code (strcat code " - " (Remote>>Dyl:PhaseName code)) "none")
+                      "      Current layer: "
+                      (getvar "CLAYER")
+              )
         )
-        ((= 'hide mode) (ph:show ph:sel nil ph:codes))
-        ((ph:show ph:sel (not (ph:dlgshown-p)) ph:codes))
-      )
-      (ph:dlgregen)
-      (ph:dlgfill)
-    )
+        (cons "lst/list"
+              (mapcar '(lambda (r)
+                         (strcat (if (= (cond (code) ("")) (car r)) "> " "   ")
+                                 (car r)
+                                 "\t"
+                                 (nth 1 r)
+                                 "\t"
+                                 (itoa (nth 2 r))
+                                 "\t"
+                                 (itoa (nth 3 r))
+                                 "\t"
+                                 (nth 4 r)
+                         )
+                       )
+                      ph:stat
+              )
+        )
+        (cons "lst" (cond ((Remote>>LM:lst->str (reverse sel) " ")) ("")))
   )
+)
+
+;;  Codes of the phases at the indexes str ("0 3") of the list:
+(defun ph:winsel (str)
+  (mapcar '(lambda (i) (car (nth i ph:codes))) (read (strcat "(" (cond (str) ("")) ")")))
+)
+
+;;  Show ('show), hide ('hide) or isolate ('only) the selected phases:
+(defun ph:winshow (mode)
+  (cond
+    ((= 'only mode)
+     ;;  The other phases are hidden, never the unphased layers (shown when Unphased is selected):
+     (ph:show (vl-remove-if '(lambda (c) (or (= "" c) (member c ph:sel))) (mapcar 'car ph:codes)) nil ph:codes)
+     (ph:show ph:sel t ph:codes)
+    )
+    ((ph:show ph:sel (= 'show mode) ph:codes))
+  )
+  (vl-catch-all-apply 'vla-Regen (list (vla-get-ActiveDocument (vlax-get-acad-object)) acAllViewports))
 )
 
 ;;-------------------------=={ Commands }==------------------------;;
@@ -265,29 +184,27 @@
 ;; Layer Phase
 ;; Lists the phases of the drawing to set the active phase and show or hide them.
 
-(defun c:Dyl-LayerPhase (/ dcl:pth dcl:id sta ph:codes ph:sel ph:stat ph:regen)
+(defun c:Dyl-LayerPhase (/ ph:codes ph:sel ph:stat res sta)
   (setq ph:codes (cons '("" "Unphased") (Remote>>Dyl:PhaseList))
         ph:sel   (list (cond ((Remote>>Dyl:PhaseGet)) ("")))
-        dcl:pth  (ph:dcl)
-        dcl:id   (load_dialog dcl:pth)
         sta      2
   )
-  ;;  Layer keys Editor closes the dialog (3), it opens again once the keys are edited:
-  (while (and (< 1 sta) (<= 0 dcl:id) (new_dialog "dyl_ph" dcl:id))
-    (ph:dlgfill)
-    (action_tile "lst" "(setq ph:sel (ph:dlgsel)) (if (= 4 $reason) (ph:dlgset (car ph:sel)) (ph:dlgvis))")
-    (action_tile "vis" "(ph:dlgshow 'toggle)")
-    (action_tile "hid" "(ph:dlgshow 'hide)")
-    (action_tile "iso" "(ph:dlgshow 'only)")
-    (action_tile "lks" "(setq ph:sel (ph:dlgsel)) (done_dialog 3)")
-    (Dyl:DocsTile "Layer\\Dyl-LayerPhase.htm")
-    (setq sta (start_dialog))
-    (if (= 3 sta) (Remote>>Dyl:LayerKeyDialog nil))
+  ;;  Each button changes the drawing: it closes the window, the Lisp does it, and the window
+  ;;  shows again on the phases selected:
+  (while (and sta (< 1 sta))
+    (setq res (Dyl:WinShow "Dyl-LayerPhase.xaml" (ph:winvals))
+          sta (car res)
+    )
+    (if (and sta (< 1 sta)) (setq ph:sel (ph:winsel (cdr (assoc "lst" (cdr res))))))
+    (cond
+      ((= 3 sta) (Remote>>Dyl:LayerKeyDialog nil))
+      ;;  Double-click: the phase clicked, Unphased ("") clears the active phase:
+      ((= 4 sta) (if ph:sel (ph:switch (if (/= "" (car ph:sel)) (car ph:sel)))))
+      ((= 5 sta) (ph:winshow 'show))
+      ((= 6 sta) (ph:winshow 'hide))
+      ((= 7 sta) (ph:winshow 'only))
+    )
   )
-  (if (> 0 dcl:id) (princ "\n--> Unable to load the Layer Phases dialog."))
-  (if (<= 0 dcl:id) (unload_dialog dcl:id))
-  (vl-file-delete dcl:pth)
-  (if ph:regen (vla-Regen (vla-get-ActiveDocument (vlax-get-acad-object)) acAllViewports))
   (princ)
 )
 

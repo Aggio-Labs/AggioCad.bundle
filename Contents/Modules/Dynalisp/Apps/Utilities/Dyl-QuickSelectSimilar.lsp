@@ -20,7 +20,7 @@
 ;;; Customizable "Select Similar" for AutoCAD / AutoCAD Architecture.
 ;;;
 ;;; Selects every visible object of the current space that matches criteria
-;;; chosen on the fly in a dialog box:
+;;; chosen on the fly in a window:
 ;;;   - one or many object types (DXF names, shown with live counts);
 ;;;   - optional property filters, combined with a logical AND:
 ;;;       Layer, Color, Linetype, Lineweight,
@@ -41,11 +41,11 @@
 ;;;
 ;;; Workflow:
 ;;;   1. Pre-select reference object(s), or pick them at the prompt
-;;;      (press Enter to skip and open the dialog with the last settings).
-;;;   2. The dialog is pre-filled with the reference types and properties.
+;;;      (press Enter to skip and open the window with the last settings).
+;;;   2. The window is pre-filled with the reference types and properties.
 ;;;      Check the filters to apply, edit values as needed.
-;;;   3. "Choisir reference <" lets you pick new reference objects without
-;;;      losing the dialog settings.
+;;;   3. "Pick reference <" lets you pick new reference objects without
+;;;      losing the settings of the window.
 ;;;   4. OK: the result is gripped (PICKFIRST) and stored as "Previous".
 ;;;
 ;;; Notes:
@@ -53,9 +53,8 @@
 ;;;     Layers frozen only in a paper space viewport (VP freeze) are not
 ;;;     detected.
 ;;;   - The color filter compares ACI values (true colors use their ACI).
-;;;   - Dialog settings are remembered for the current drawing session.
-;;;   - The dialog definition (DCL) is generated at run time, so this single
-;;;     .lsp file is all that is needed.
+;;;   - The settings of the window are remembered for the current drawing session.
+;;;   - The window is Res\Dyl-QuickSelectSimilar.xaml, shown by Dyl:WinShow.
 ;;; ==========================================================================
 
 (vl-load-com)
@@ -67,29 +66,30 @@
 
 ;;; --------------------------------------------------------------------------
 ;;; *qss:properties*
-;;;   Data-driven table of the property filters. Adding a filter here adds a
-;;;   row to the dialog automatically (a reader must also be added in
-;;;   qss:prop-string).
+;;;   Data-driven table of the property filters. A filter added here needs
+;;;   its row in Res\Dyl-QuickSelectSimilar.xaml and a reader in
+;;;   qss:prop-string.
 ;;;
 ;;;   Entry format: (key label applicable-types)
-;;;     key              -> suffix of the dialog tiles ("t_<key>", "v_<key>")
-;;;     label            -> text displayed in the dialog
+;;;     key              -> suffix of the keys of its row in the window
+;;;                         ("t_<key>", "v_<key>"), which has a row per entry
+;;;     label            -> its name
 ;;;     applicable-types -> wcmatch pattern of the DXF types the filter
 ;;;                         applies to, or nil if it applies to every type.
 ;;; --------------------------------------------------------------------------
-(setq *qss:properties* '(("layer" "Calque" nil)
-                         ("color" "Couleur (ACI)" nil)
-                         ("ltype" "Type de ligne" nil)
-                         ("lweight" "Epaisseur (mm)" nil)
-                         ("tstyle" "Style de texte" "TEXT,MTEXT,ATTDEF")
-                         ("dstyle" "Style de cote" "*DIMENSION")
-                         ("block" "Nom de bloc" "INSERT")
+(setq *qss:properties* '(("layer" "Layer" nil)
+                         ("color" "Color (ACI)" nil)
+                         ("ltype" "Linetype" nil)
+                         ("lweight" "Lineweight (mm)" nil)
+                         ("tstyle" "Text style" "TEXT,MTEXT,ATTDEF")
+                         ("dstyle" "Dim style" "*DIMENSION")
+                         ("block" "Block name" "INSERT")
                         )
 )
 
 ;;; --------------------------------------------------------------------------
 ;;; Session state (global variables, prefixed *qss:)
-;;;   *qss:settings*    -> association list of the dialog values, kept for
+;;;   *qss:settings*    -> association list of the values of the window, kept for
 ;;;                        the whole session (see Section 5).
 ;;;   *qss:ref-types*   -> object types of the current reference objects.
 ;;;   *qss:type-names*  -> DXF type names, in the order shown in the list box.
@@ -138,7 +138,7 @@
 ;;; --------------------------------------------------------------------------
 ;;; qss:tokens
 ;;;   Splits a comma-separated field into trimmed, non-empty tokens.
-;;;   Arguments : str - raw text typed in a dialog field
+;;;   Arguments : str - raw text typed in a field of the window
 ;;;   Returns   : list of tokens
 ;;; --------------------------------------------------------------------------
 (defun qss:tokens (str) 
@@ -336,7 +336,7 @@
 
 ;;; --------------------------------------------------------------------------
 ;;; qss:default-settings
-;;;   Builds the initial settings. Keys match the dialog tile keys:
+;;;   Builds the initial settings. Keys match the keys of the window:
 ;;;     "types"           -> list of selected DXF types
 ;;;     "t_<key>"         -> "1"/"0" filter toggle (Layer is on by default)
 ;;;     "v_<key>"         -> filter value string
@@ -551,7 +551,7 @@
 ;;;   Returns   : selection set, or nil if the user pressed Enter
 ;;; --------------------------------------------------------------------------
 (defun qss:prompt-reference () 
-  (princ "\nChoisissez le ou les objets de reference <Entree = aucun> : ")
+  (princ "\nSelect the reference objects <Enter = none>: ")
   (ssget)
 )
 
@@ -640,7 +640,7 @@
 ;;;   Arguments : ss - result selection set
 ;;; --------------------------------------------------------------------------
 (defun qss:report (ss) 
-  (princ (strcat "\nQSS : " (itoa (sslength ss)) " objet(s) selectionne(s)"))
+  (princ (strcat "\nQuick Select Similar: " (itoa (sslength ss)) " object(s) selected"))
   (if (> (sslength ss) 0) 
     (princ 
       (strcat " : " 
@@ -658,73 +658,7 @@
 
 
 ;;; ==========================================================================
-;;; SECTION 9 - DIALOG DEFINITION (DCL GENERATED AT RUN TIME)
-;;; ==========================================================================
-
-;;; --------------------------------------------------------------------------
-;;; qss:dcl-lines
-;;;   Returns the DCL source as a list of lines. The property filter rows
-;;;   are generated from *qss:properties*.
-;;; --------------------------------------------------------------------------
-(defun qss:dcl-lines () 
-  (append 
-    ;; Header and object type list (left column)
-    (list "qss_dialog : dialog {" "  label = \"Selection rapide d'objets similaires\";" "  : row {" 
-          "    : boxed_column {" "      label = \"Types d'objets visibles (espace courant)\";" 
-          "      : list_box { key = \"types\"; multiple_select = true;" 
-          "                   width = 40; height = 18; fixed_width = true; }" "      : row {" 
-          "        : button { key = \"all\";  label = \"Tous\"; }" "        : button { key = \"none\"; label = \"Aucun\"; }" 
-          "        : button { key = \"ref\";  label = \"Reference\"; }" "      }" "    }" "    : column {" 
-          "      : boxed_column {" "        label = \"Filtres de proprietes (ET logique)\";"
-    )
-    ;; One row per property filter: toggle + edit box
-    (mapcar 
-      '(lambda (prop) 
-         (strcat "        : row { : toggle { key = \"t_" 
-                 (car prop)
-                 "\"; label = \""
-                 (cadr prop)
-                 "\"; width = 18; fixed_width = true; }"
-                 " : edit_box { key = \"v_"
-                 (car prop)
-                 "\"; edit_width = 28; edit_limit = 256; } }"
-         )
-       )
-      *qss:properties*
-    )
-    ;; Help text, scope, options and buttons
-    (list "        : text { label = \"Valeurs separees par des virgules, jokers * et ? permis.\"; }" 
-          "        : text { label = \"Styles et nom de bloc ne filtrent que leurs propres types.\"; }" "      }" 
-          "      : boxed_radio_column {" "        label = \"Portee\"; key = \"scope\";" 
-          "        : radio_button { key = \"sc_space\"; label = \"Tout l'espace courant\"; }" 
-          "        : radio_button { key = \"sc_view\";  label = \"Vue courante seulement\"; }" "      }" 
-          "      : boxed_column {" "        label = \"Options\";" 
-          "        : toggle { key = \"o_locked\"; label = \"Exclure les calques verrouilles\"; }" 
-          "        : toggle { key = \"o_add\";    label = \"Ajouter a la selection courante\"; }" "      }" "    }" "  }" 
-          "  : row {" "    fixed_width = true; alignment = centered;" 
-          "    : button { key = \"pick\"; label = \"Choisir reference <\"; width = 22; }" "    ok_button;" 
-          "    cancel_button;" "    : button { key = \"docs\"; label = \"Open Docs\"; width = 12; fixed_width = true; }" "  }" "  errtile;" "}"
-    )
-  )
-)
-
-;;; --------------------------------------------------------------------------
-;;; qss:write-dcl
-;;;   Writes the DCL source to a temporary file.
-;;;   Returns   : full path of the file
-;;; --------------------------------------------------------------------------
-(defun qss:write-dcl (/ path file) 
-  (setq path (vl-filename-mktemp "qss" nil ".dcl")
-        file (open path "w")
-  )
-  (foreach line (qss:dcl-lines) (write-line line file))
-  (close file)
-  path
-)
-
-
-;;; ==========================================================================
-;;; SECTION 10 - DIALOG HANDLERS
+;;; SECTION 9 - WINDOW (Res\Dyl-QuickSelectSimilar.xaml)
 ;;; ==========================================================================
 
 ;;; --------------------------------------------------------------------------
@@ -764,91 +698,61 @@
 )
 
 ;;; --------------------------------------------------------------------------
-;;; qss:dlg-init
-;;;   Fills every tile of the dialog from the settings.
+;;; qss:win-vals
+;;;   The values of the window, from the settings.
 ;;;   Arguments : type-counts - association list ((type . count) ...)
+;;;   Returns   : ((key . value) ...), as Dyl:WinShow takes them
 ;;; --------------------------------------------------------------------------
-(defun qss:dlg-init (type-counts / key) 
-  ;; Object type list
+(defun qss:win-vals (type-counts) 
   (setq *qss:type-names* (mapcar 'car type-counts))
-  (start_list "types")
-  (foreach pair type-counts 
-    (add_list (strcat (car pair) "   (" (itoa (cdr pair)) ")"))
-  )
-  (end_list)
-  (set_tile "types" (qss:types->indices (qss:get "types") *qss:type-names*))
-  (mode_tile "ref" (if *qss:ref-types* 0 1))
-
-  ;; Property filters (value field disabled when its toggle is off)
-  (foreach prop *qss:properties* 
-    (setq key (car prop))
-    (set_tile (strcat "t_" key) (qss:get (strcat "t_" key)))
-    (set_tile (strcat "v_" key) (qss:get (strcat "v_" key)))
-    (mode_tile (strcat "v_" key) (if (= (qss:get (strcat "t_" key)) "1") 0 1))
-  )
-
-  ;; Scope and options
-  (set_tile "scope" (qss:get "scope"))
-  (set_tile "o_locked" (qss:get "o_locked"))
-  (set_tile "o_add" (qss:get "o_add"))
-)
-
-;;; --------------------------------------------------------------------------
-;;; qss:dlg-set-actions
-;;;   Binds the dialog callbacks.
-;;;   Return codes of start_dialog: 0 = cancel, 1 = OK, 2 = pick reference.
-;;; --------------------------------------------------------------------------
-(defun qss:dlg-set-actions () 
-  (action_tile "all" "(set_tile \"types\" (qss:types->indices *qss:type-names* *qss:type-names*))")
-  (action_tile "none" "(set_tile \"types\" \"\")")
-  (action_tile "ref" "(set_tile \"types\" (qss:types->indices *qss:ref-types* *qss:type-names*))")
-  (foreach prop *qss:properties* 
-    (action_tile (strcat "t_" (car prop)) "(qss:dlg-toggle-field $key $value)")
-  )
-  (action_tile "pick" "(qss:dlg-save) (done_dialog 2)")
-  (action_tile "accept" "(qss:dlg-accept)")
-  (action_tile "cancel" "(done_dialog 0)")
-)
-
-;;; --------------------------------------------------------------------------
-;;; qss:dlg-toggle-field
-;;;   Enables or disables the value field linked to a filter toggle and
-;;;   gives it the focus when enabled.
-;;;   Arguments : key   - toggle key ("t_<prop>")
-;;;               value - "1" or "0"
-;;; --------------------------------------------------------------------------
-(defun qss:dlg-toggle-field (key value / field) 
-  (setq field (strcat "v_" (substr key 3)))
-  (mode_tile field (if (= value "1") 0 1))
-  (if (= value "1") (mode_tile field 2))
-)
-
-;;; --------------------------------------------------------------------------
-;;; qss:dlg-save
-;;;   Copies every tile value into the settings.
-;;; --------------------------------------------------------------------------
-(defun qss:dlg-save () 
-  (qss:put "types" (qss:indices->types (get_tile "types") *qss:type-names*))
-  (foreach prop *qss:properties* 
-    (foreach prefix '("t_" "v_") 
-      (qss:put (strcat prefix (car prop)) (get_tile (strcat prefix (car prop))))
+  (append 
+    (list (cons "types/list" 
+                (mapcar '(lambda (pair) (strcat (car pair) "\t" (itoa (cdr pair)))) type-counts)
+          )
+          (cons "types" (qss:types->indices (qss:get "types") *qss:type-names*))
+          (cons "ref/sel" (qss:types->indices *qss:ref-types* *qss:type-names*))
+          (list "scope/list" "Whole current space" "Current view only")
+          (cons "scope" (if (= (qss:get "scope") "sc_view") "1" "0"))
+          (cons "o_locked" (qss:get "o_locked"))
+          (cons "o_add" (qss:get "o_add"))
+    )
+    ;; Reference is greyed out while there is no reference object:
+    (if (not *qss:ref-types*) (list (cons "ref/off" "1")))
+    (apply 'append 
+           (mapcar 
+             '(lambda (prop / key) 
+                (setq key (car prop))
+                (list (cons (strcat "t_" key) (qss:get (strcat "t_" key))) 
+                      (cons (strcat "v_" key) (qss:get (strcat "v_" key)))
+                )
+              )
+             *qss:properties*
+           )
     )
   )
-  (foreach key '("scope" "o_locked" "o_add") 
-    (qss:put key (get_tile key))
-  )
 )
 
 ;;; --------------------------------------------------------------------------
-;;; qss:dlg-accept
-;;;   OK button: saves the values and closes the dialog, unless no object
-;;;   type is selected.
+;;; qss:win-save
+;;;   Copies the values of the window into the settings.
+;;;   Arguments : vals - ((key . value) ...), as Dyl:WinShow returns them
 ;;; --------------------------------------------------------------------------
-(defun qss:dlg-accept () 
-  (qss:dlg-save)
-  (if (null (qss:get "types")) 
-    (set_tile "error" "Selectionnez au moins un type d'objet.")
-    (done_dialog 1)
+(defun qss:win-save (vals / value) 
+  (qss:put "types" 
+           (vl-remove nil 
+                      (qss:indices->types (cond ((cdr (assoc "types" vals))) ("")) *qss:type-names*)
+           )
+  )
+  (foreach prop *qss:properties* 
+    (foreach prefix '("t_" "v_") 
+      (if (setq value (cdr (assoc (strcat prefix (car prop)) vals))) 
+        (qss:put (strcat prefix (car prop)) value)
+      )
+    )
+  )
+  (qss:put "scope" (if (= "1" (cdr (assoc "scope" vals))) "sc_view" "sc_space"))
+  (foreach key '("o_locked" "o_add") 
+    (if (setq value (cdr (assoc key vals))) (qss:put key value))
   )
 )
 
@@ -859,24 +763,21 @@
 
 ;;; --------------------------------------------------------------------------
 ;;; C:Dyl-QuickSelectSimilar
-;;;   Main command: reference -> dialog loop -> selection -> grips.
+;;;   Main command: reference -> window loop -> selection -> grips.
 ;;; --------------------------------------------------------------------------
 
 ;; Quick Select Similar
-;; Selects the visible objects matching the types and properties chosen in a dialog.
+;; Selects the visible objects matching the types and properties chosen in a window.
 
-(defun c:Dyl-QuickSelectSimilar (/ *error* old-cmdecho space pre-ss type-counts dcl-path dcl-id status excluded result) 
+(defun c:Dyl-QuickSelectSimilar (/ *error* old-cmdecho space pre-ss type-counts res status excluded result) 
 
   ;; ------------------------------------------------------------------------
-  ;; Error handler: unloads the dialog, deletes the temporary DCL file and
-  ;; restores system variables.
+  ;; Error handler: restores system variables.
   ;; ------------------------------------------------------------------------
   (defun *error* (msg) 
-    (if dcl-id (unload_dialog dcl-id))
-    (if (and dcl-path (findfile dcl-path)) (vl-file-delete dcl-path))
     (if old-cmdecho (setvar "CMDECHO" old-cmdecho))
     (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*"))) 
-      (princ (strcat "\nErreur : " msg))
+      (princ (strcat "\nError: " msg))
     )
     (princ)
   )
@@ -904,40 +805,28 @@
   (setq type-counts (qss:count-by-type (qss:visible-entities space (qss:excluded-layers nil))))
 
   ;; ------------------------------------------------------------------------
-  ;; Dialog loop: status 2 hides the dialog to pick new reference objects,
-  ;; then reopens it with the settings preserved.
+  ;; Window loop: Pick reference (2) closes the window to pick new reference
+  ;; objects, then shows it again with its values kept.
   ;; ------------------------------------------------------------------------
-  (setq dcl-path (qss:write-dcl)
-        dcl-id   (load_dialog dcl-path)
-        status   2
-  )
-  (if (< dcl-id 0) (progn (setq dcl-id nil) (exit)))
-
+  (setq status 2)
   (while (= status 2) 
-    (if (not (new_dialog "qss_dialog" dcl-id)) (exit))
-    (qss:dlg-init 
-      (qss:merge-types 
-        type-counts
-        (append *qss:ref-types* (qss:get "types"))
-      )
+    (setq res    (Dyl:WinShow 
+                   "Dyl-QuickSelectSimilar.xaml"
+                   (qss:win-vals 
+                     (qss:merge-types type-counts (append *qss:ref-types* (qss:get "types")))
+                   )
+                 )
+          status (car res)
     )
-    (qss:dlg-set-actions)
-    (Dyl:DocsTile "Utilities\\Dyl-QuickSelectSimilar.htm")
-    (setq status (start_dialog))
+    (if (member status '(1 2)) (qss:win-save (cdr res)))
     (if (= status 2) (qss:set-reference (qss:prompt-reference)))
-  )
-
-  (unload_dialog dcl-id)
-  (vl-file-delete dcl-path)
-  (setq dcl-id   nil
-        dcl-path nil
   )
 
   ;; ------------------------------------------------------------------------
   ;; Selection: build, optionally merge with the pre-selection, grip it and
   ;; store it as the "Previous" selection.
   ;; ------------------------------------------------------------------------
-  (if (= status 1) 
+  (if (and (= status 1) (qss:get "types")) 
     (progn 
       (setq excluded (qss:excluded-layers (= (qss:get "o_locked") "1"))
             result   (qss:build-selection space excluded)
@@ -954,12 +843,11 @@
         (sssetfirst nil nil)
       )
     )
-    (princ "\nQSS : annule.")
+    (princ "\nQuick Select Similar: cancelled.")
   )
 
   (setvar "CMDECHO" old-cmdecho)
   (princ)
 )
 
-(princ "\nQuickSelectSimilar.lsp charge. Tapez Dyl-QuickSelectSimilar pour executer.")
 (princ)

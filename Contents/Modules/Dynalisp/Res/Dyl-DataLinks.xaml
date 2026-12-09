@@ -1,0 +1,83 @@
+<!--
+  Dyl-DataLinks.xaml - the Data Links window: the data links of the drawing, their status and
+  tables
+  Copyright (C) 2026  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Shown by c:Dyl-DataLinks (Apps\Cleaning\Dyl-DataLinks.lsp): lst/list the links (name,
+  status, tables, source file, divided by tabs), lst those selected ("0 3"), src/by and use/by
+  the source and the tables of each link (they follow the first link selected; src and use
+  while none is: the count of the links), error what the last button did. Every button closes the window with its number and
+  the Lisp shows it again: 5 Select unused, 6 Select missing file, 4 Delete selected (asked
+  first), 3 Update tables, 2 Data Link Manager (the window stays closed).
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        Title="AggioCad - Data Links" dyl:Win.Docs="Cleaning\Dyl-DataLinks.htm">
+  <DockPanel Margin="14" Width="820">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button Content="Close" IsDefault="True" IsCancel="True"/>
+      <Button x:Name="docs" Content="Open Docs"/>
+    </StackPanel>
+    <TextBlock x:Name="error" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Error}" TextWrapping="Wrap" Margin="2,10,0,0"/>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+      <Button x:Name="unu" Margin="0" Content="Select unused" dyl:Win.Close="5"/>
+      <Button x:Name="mis" Content="Select missing file" dyl:Win.Close="6"/>
+      <Button x:Name="del" Content="Delete selected" dyl:Win.Close="4" dyl:Win.EnabledBy="lst!="/>
+      <Button x:Name="upd" Content="Update tables" dyl:Win.Close="3" dyl:Win.EnabledBy="lst!="/>
+      <Button x:Name="mgr" Content="Data Link Manager..." dyl:Win.Close="2"/>
+    </StackPanel>
+
+    <!-- The links of the drawing; the source and the tables of the one picked: -->
+    <GroupBox Header="Data links" Margin="0">
+      <StackPanel>
+        <Grid Margin="6,0,0,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="110"/>
+            <ColumnDefinition Width="60"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Foreground="{DynamicResource Dyl.Muted}" Text="Name"/>
+          <TextBlock Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" Text="Status"/>
+          <TextBlock Grid.Column="2" Foreground="{DynamicResource Dyl.Muted}" Text="Tables"/>
+          <TextBlock Grid.Column="3" Foreground="{DynamicResource Dyl.Muted}" Text="Source file"/>
+        </Grid>
+        <ListBox x:Name="lst" Height="300" SelectionMode="Extended">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="230"/>
+                  <ColumnDefinition Width="110"/>
+                  <ColumnDefinition Width="60"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock TextTrimming="CharacterEllipsis" Margin="0,0,8,0" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=0}"/>
+                <TextBlock Grid.Column="1" Margin="0,0,8,0" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=1}"/>
+                <TextBlock Grid.Column="2" Margin="0,0,8,0" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=2}"/>
+                <TextBlock Grid.Column="3" Foreground="{DynamicResource Dyl.Muted}" TextTrimming="CharacterEllipsis"
+                           Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=3}"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="src" Margin="2,8,0,0" TextTrimming="CharacterEllipsis" dyl:Win.ItemsBy="lst"/>
+        <TextBlock x:Name="use" Margin="2,2,0,0" TextWrapping="Wrap" dyl:Win.ItemsBy="lst"/>
+      </StackPanel>
+    </GroupBox>
+  </DockPanel>
+</Window>

@@ -27,6 +27,8 @@
 //   dyl:Win.Close="4"                       on a button: closes the window, the Lisp gets 4;
 //                                           on a ListBox: an item double-clicked closes it;
 //                                           on a ComboBox: an item picked closes it
+//   dyl:Win.CloseBy="pick"                  on that ListBox: only while the rule holds (a
+//                                           key the Lisp gives "1")
 //   dyl:Win.Fills="var:0,val:1"             on a ListBox: the item picked (divided by tabs)
 //                                           puts its column 0 in the box var, 1 in val
 //   dyl:Win.Filter="lst:0,2"                on a TextBox: lists only the items of lst whose
@@ -49,6 +51,9 @@
 //                                           its Cancel puts them back
 //   dyl:Win.SetAll="1"                      on a button: every checkbox of the window on
 //                                           ("1") or off ("0")
+//   dyl:Win.Selects="lst:*"                 on a button: selects every item of the list lst;
+//                                           "lst:" none, "lst:@ref/sel" the items whose
+//                                           indexes are the value of ref/sel ("0 3")
 //   dyl:Win.Check="positive"                on a text box: checked before the window closes
 //                                           (number, positive, integer)
 //   dyl:Win.CheckMessage="..."              what is shown when it fails, in the text named
@@ -61,6 +66,8 @@
 //                                           those of the column 4 of the preset shown
 //   dyl:Win.Column="2"                      on a field: the column of the row shown it edits
 //   dyl:Win.Unique="message"                on a field: its column unique (any case)
+//   dyl:Win.Suffix="-#"                     on that field: what makes a row added unique
+//                                           (# its number; " (#)" without it)
 //   dyl:Win.Exclusive="1"                   on a checkbox field: on in one row at most
 //   dyl:Win.Toggle="46"                     on a checkbox in the template of the rows: checking
 //                                           it sets the column 46 of its row ("1" / "0"), its
@@ -70,7 +77,8 @@
 //                                           field lp changes
 //   dyl:Win.ListBy="lg"                     on a list field: lists only its items whose
 //                                           key/by is the value of the field lg (a group)
-//   dyl:Win.Do="add"                        on a button: add, remove, up, down, flip, reset
+//   dyl:Win.Do="add"                        on a button: add, new, copy, remove, up, down,
+//                                           flip, reset, resetsel, resetall (Rows.cs)
 //   dyl:Win.Columns="men:7,mex:8"           on a button with Win.Open: the window it opens
 //                                           edits those columns of the rows selected (in a
 //                                           preset window, of the presets selected), as
@@ -87,6 +95,10 @@
 //                                           on a ColumnDefinition: that column of its Grid
 //                                           takes the extra width (in place of the column
 //                                           of the list); "0": a list that never grows
+//
+// A rule (Win.EnabledBy, Win.VisibleBy) reads the column n of the row shown of a list of rows
+// k as the key k#n ("!keys#9": greyed out in a default layer key; on a button remove, it must
+// hold for every row selected).
 //
 // The items of a list given by the Lisp (key/list) may hold columns divided by a tab: its
 // template shows one with {Binding Converter={x:Static dyl:Cell.Converter},
@@ -122,6 +134,12 @@ namespace DynALisp.Windows
         public static void SetExcludes(DependencyObject o, string v) => o.SetValue(ExcludesProperty, v);
 
         public static readonly DependencyProperty CloseProperty = Prop("Close");
+        public static readonly DependencyProperty CloseByProperty = Prop("CloseBy");
+        public static string GetCloseBy(DependencyObject o) => (string)o.GetValue(CloseByProperty);
+        public static void SetCloseBy(DependencyObject o, string v) => o.SetValue(CloseByProperty, v);
+        public static readonly DependencyProperty SuffixProperty = Prop("Suffix");
+        public static string GetSuffix(DependencyObject o) => (string)o.GetValue(SuffixProperty);
+        public static void SetSuffix(DependencyObject o, string v) => o.SetValue(SuffixProperty, v);
         public static string GetFills(DependencyObject o) => (string)o.GetValue(FillsProperty);
         public static void SetFills(DependencyObject o, string v) => o.SetValue(FillsProperty, v);
         public static readonly DependencyProperty FillsProperty = Prop("Fills");
@@ -150,6 +168,10 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty OpenProperty = Prop("Open");
         public static string GetOpen(DependencyObject o) => (string)o.GetValue(OpenProperty);
         public static void SetOpen(DependencyObject o, string v) => o.SetValue(OpenProperty, v);
+
+        public static readonly DependencyProperty SelectsProperty = Prop("Selects");
+        public static string GetSelects(DependencyObject o) => (string)o.GetValue(SelectsProperty);
+        public static void SetSelects(DependencyObject o, string v) => o.SetValue(SelectsProperty, v);
 
         public static readonly DependencyProperty SetAllProperty = Prop("SetAll");
         public static string GetSetAll(DependencyObject o) => (string)o.GetValue(SetAllProperty);
@@ -219,6 +241,55 @@ namespace DynALisp.Windows
         public static readonly On Converter = new On();
         public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c) => (value as string) == "1";
         public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => value is bool b && b ? "1" : "0";
+    }
+
+    // The color of an AutoCAD Color Index ("1" to "255", as a layer key keeps it), for the
+    // Background of a swatch: {Binding Text, ElementName=col, Converter={x:Static
+    // dyl:Aci.Converter}}; transparent for anything else. 7 is white, as on a dark
+    // background:
+    public sealed class Aci : System.Windows.Data.IValueConverter
+    {
+        public static readonly Aci Converter = new Aci();
+        public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c)
+        {
+            if (!int.TryParse((value as string ?? "").Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
+                || n < 1 || n > 255) return System.Windows.Media.Brushes.Transparent;
+            var b = new System.Windows.Media.SolidColorBrush(Rgb(n));
+            b.Freeze();
+            return b;
+        }
+        public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => Binding.DoNothing;
+
+        static readonly int[] Low = { 0, 0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFFFFFF, 0x808080, 0xC0C0C0 };
+        static readonly int[] Grays = { 0x333333, 0x505050, 0x696969, 0x828282, 0xBEBEBE, 0xFFFFFF };
+        static readonly double[] Values = { 1.0, 0.8, 0.6, 0.5, 0.3 };
+
+        // The ACI table: 1 to 9 named, 10 to 249 a hue every 15 degrees (n / 10 - 1) at five
+        // values, full or half saturation (n mod 10), 250 to 255 grays:
+        internal static System.Windows.Media.Color Rgb(int n)
+        {
+            int rgb;
+            if (n < 10) rgb = Low[n];
+            else if (n >= 250) rgb = Grays[n - 250];
+            else
+            {
+                double h = (n / 10 - 1) * 15.0, v = Values[(n % 10) / 2] * 255, s = n % 2 == 0 ? 1.0 : 0.5;
+                double f = h / 60 - System.Math.Floor(h / 60);
+                double pp = v * (1 - s), q = v * (1 - s * f), tt = v * (1 - s * (1 - f));
+                double r, g, b;
+                switch ((int)(h / 60) % 6)
+                {
+                    case 0: r = v; g = tt; b = pp; break;
+                    case 1: r = q; g = v; b = pp; break;
+                    case 2: r = pp; g = v; b = tt; break;
+                    case 3: r = pp; g = q; b = v; break;
+                    case 4: r = tt; g = pp; b = v; break;
+                    default: r = v; g = pp; b = q; break;
+                }
+                rgb = ((int)r << 16) | ((int)g << 8) | (int)b;
+            }
+            return System.Windows.Media.Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        }
     }
 
     // The column n (ConverterParameter, from 0) of an item divided by tabs ("CC\tChange

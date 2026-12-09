@@ -308,7 +308,7 @@ def slug(name):
 
 def doc_link(cmd, cmds):
     """The page of cmd relative to Docs\\Plugins: the page named as the command (a Pst-* child
-    with a page of its own, Dyl-QuickDrawGallery.htm), else the page of its file."""
+    with a page of its own), else the page of its file."""
     if cmd in CORE:
         return CORE[cmd]
     r = cmds.get(cmd)

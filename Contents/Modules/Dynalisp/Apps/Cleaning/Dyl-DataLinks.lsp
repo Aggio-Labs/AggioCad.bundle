@@ -189,202 +189,107 @@
   (Remote>>LM:lst->str (cdar res) ", ")
 )
 
-;;-------------------------=={ Dialog }==------------------------;;
+;;-------------------------=={ Window }==------------------------;;
 
-;;  Write the dialog definition to a temporary DCL file and return its path:
-(defun Dyl:DataLinkDcl (/ path file)
-  (setq path (vl-filename-mktemp "dl" nil ".dcl")
-        file (open path "w")
-  )
-  (foreach line
-    '("dyl_dl : dialog { label = \"AggioCad - Data Links\";"
-      "  : list_box { label = \"Data links (name, status, tables, source file):\"; key = \"lst\";"
-      "               width = 110; height = 16; multiple_select = true; tabs = \"32 46 54\"; }"
-      "  : text { key = \"src\"; width = 110; }"
-      "  : text { key = \"use\"; width = 110; }"
-      "  : row {"
-      "    : button { key = \"unu\"; label = \"Select unused\"; }"
-      "    : button { key = \"mis\"; label = \"Select missing file\"; }"
-      "    : button { key = \"del\"; label = \"Delete selected\"; }"
-      "    : button { key = \"upd\"; label = \"Update tables\"; }"
-      "    : button { key = \"mgr\"; label = \"Data Link Manager...\"; }"
-      "    : button { key = \"cancel\"; label = \"Close\"; is_cancel = true; is_default = true; }"
-      "    : button { key = \"docs\"; label = \"Open Docs\"; width = 12; fixed_width = true; }"
-      "  }"
-      "  errtile;"
-      "}"
-      "dyl_dl_ask : dialog { label = \"AggioCad - Data Links\";"
-      "  : paragraph {"
-      "    : text_part { key = \"msg\"; width = 80; }"
-      "    : text_part { key = \"msg2\"; width = 80; }"
-      "  }"
-      "  ok_cancel;"
-      "}"
-     )
-    (write-line line file)
-  )
-  (close file)
-  path
-)
+;;  The window is Res\Dyl-DataLinks.xaml. The functions below run inside c:Dyl-DataLinks and
+;;  use its local variables: dl:lst (link records), dl:sel (names of the selected links),
+;;  dl:msg (what the last button did, shown under the list).
 
-;;  The functions below run inside c:Dyl-DataLinks and use its local variables:
-;;  dl:dcl (dialog id), dl:lst (link records), dl:sel (names of the selected links),
-;;  dl:upd (tables to update after the dialog closes).
-
-;;  Ask a yes/no question in a nested dialog (msg2: second line or ""), returns T on OK:
-(defun Dyl:DataLinkDlgAsk (msg msg2)
-  (if (new_dialog "dyl_dl_ask" dl:dcl)
-    (progn
-      (set_tile "msg" msg)
-      (set_tile "msg2" msg2)
-      (= 1 (start_dialog))
-    )
-  )
-)
-
-;;  Fill the list, select the links of dl:sel and show their details:
-(defun Dyl:DataLinkDlgShow ()
-  (start_list "lst")
-  (foreach r dl:lst
-    (add_list (strcat (car r) "\t" (caddr r) "\t" (itoa (length (cadddr r))) "\t" (nth 4 r)))
-  )
-  (end_list)
-  (Dyl:DataLinkDlgSetSel)
-)
-
-;;  Select the links of dl:sel in the list:
-(defun Dyl:DataLinkDlgSetSel (/ names)
+;;  The values of the window:
+(defun Dyl:DataLinkWinVals (/ names)
   (setq names (mapcar 'car dl:lst))
-  (set_tile "lst"
-            (cond
-              ((Remote>>LM:lst->str
-                 (mapcar 'itoa (vl-remove nil (mapcar '(lambda (n) (vl-position n names)) dl:sel)))
-                 " "
-               )
+  (list (cons "lst/list"
+              (mapcar '(lambda (r) (strcat (car r) "\t" (caddr r) "\t" (itoa (length (cadddr r))) "\t" (nth 4 r))) dl:lst)
+        )
+        (cons "lst"
+              (cond
+                ((Remote>>LM:lst->str (mapcar 'itoa (vl-remove nil (mapcar '(lambda (n) (vl-position n names)) dl:sel))) " "))
+                ("")
               )
-              ("")
-            )
+        )
+        ;;  While no link is selected: how many, unused, with a missing file:
+        (cons "src"
+              (strcat (itoa (length dl:lst)) " data link(s): "
+                      (itoa (length (vl-remove-if 'cadddr dl:lst))) " unused, "
+                      (itoa (length (vl-remove-if-not '(lambda (r) (= "Missing file" (caddr r))) dl:lst)))
+                      " with a missing file."
+              )
+        )
+        (cons "use" "Select one or more links.")
+        ;;  The link picked: its source and its tables:
+        (cons "src/by" (mapcar '(lambda (r) (list (strcat "Source: " (if (= "" (nth 5 r)) "(none)" (nth 5 r))))) dl:lst))
+        (cons "use/by"
+              (mapcar '(lambda (r)
+                         (list (if (cadddr r)
+                                 (strcat "Used by " (itoa (length (cadddr r))) " table(s) in: " (Dyl:DataLinkWhere (cadddr r)))
+                                 "Not used by any table: it can be deleted safely."
+                               )
+                         )
+                       )
+                      dl:lst
+              )
+        )
+        (cons "error" (cond (dl:msg) ("")))
   )
-  (Dyl:DataLinkDlgDetails)
 )
 
-;;  Read the selection of the list into dl:sel:
-(defun Dyl:DataLinkDlgPick (/ str)
-  (setq str    (get_tile "lst")
-        dl:sel (if (/= "" str)
-                 (mapcar '(lambda (i) (car (nth i dl:lst))) (read (strcat "(" str ")")))
-               )
-  )
-  (set_tile "error" "")
-  (Dyl:DataLinkDlgDetails)
-)
-
-;;  Details of the selected links and state of the buttons:
-(defun Dyl:DataLinkDlgDetails (/ sel r)
-  (setq sel (vl-remove-if-not '(lambda (r) (member (car r) dl:sel)) dl:lst))
-  (cond
-    ((not sel)
-     (set_tile "src" (strcat (itoa (length dl:lst)) " data link(s): "
-                             (itoa (length (vl-remove-if 'cadddr dl:lst))) " unused, "
-                             (itoa (length (vl-remove-if-not '(lambda (r) (= "Missing file" (caddr r))) dl:lst)))
-                             " with a missing file."
-                     )
-     )
-     (set_tile "use" "Select one or more links.")
-    )
-    ((= 1 (length sel))
-     (setq r (car sel))
-     (set_tile "src" (strcat "Source: " (if (= "" (nth 5 r)) "(none)" (nth 5 r))))
-     (set_tile "use"
-               (if (cadddr r)
-                 (strcat "Used by " (itoa (length (cadddr r))) " table(s) in: " (Dyl:DataLinkWhere (cadddr r)))
-                 "Not used by any table: it can be deleted safely."
-               )
-     )
-    )
-    (T
-     (set_tile "src" (strcat (itoa (length sel)) " data links selected."))
-     (set_tile "use" (strcat (itoa (length (vl-remove-if-not 'cadddr sel))) " of them used by tables."))
-    )
-  )
-  (mode_tile "del" (if sel 0 1))
-  (mode_tile "upd" (if (vl-some 'cadddr sel) 0 1))
-)
-
-;;  Select every link that matches a test (applied to a link record):
-(defun Dyl:DataLinkDlgSelect (test msg)
+;;  Select every link that matches a test (applied to a link record), msg when none does:
+(defun Dyl:DataLinkWinSelect (test msg)
   (setq dl:sel (mapcar 'car (vl-remove-if-not test dl:lst)))
-  (Dyl:DataLinkDlgSetSel)
-  (if (not dl:sel) (set_tile "error" msg))
+  (if (not dl:sel) (setq dl:msg msg))
 )
 
-;;  Delete the selected links, after a confirmation:
-(defun Dyl:DataLinkDlgDelete (/ sel use n)
+;;  Delete the selected links, after a question:
+(defun Dyl:DataLinkWinDelete (/ sel use n)
   (setq sel (vl-remove-if-not '(lambda (r) (member (car r) dl:sel)) dl:lst)
         use (vl-remove-if-not 'cadddr sel)
   )
   (if
     (and sel
-         (Dyl:DataLinkDlgAsk
-           (strcat "Delete " (itoa (length sel)) " data link(s)? This can be undone with U.")
-           (if use
-             (strcat (itoa (length use)) " of them are used by tables: the tables are kept, but no longer linked to Excel.")
-             ""
+         (Dyl:Ask
+           (vl-remove nil
+                      (list (strcat "Delete " (itoa (length sel)) " data link(s)? This can be undone with U.")
+                            (if use
+                              (strcat (itoa (length use)) " of them are used by tables: the tables are kept, but no longer linked to Excel.")
+                            )
+                      )
            )
+           "Delete"
+           "Cancel"
          )
     )
-    (progn
-      (setq n      (Dyl:DataLinkDeleteAll sel)
-            dl:lst (Dyl:DataLinkInfo)
-            dl:sel nil
-      )
-      (Dyl:DataLinkDlgShow)
-      (set_tile "error"
-                (strcat (itoa n) " data link(s) deleted"
-                        (if (< n (length sel)) (strcat ", " (itoa (- (length sel) n)) " could not be deleted.") ".")
-                )
-      )
+    (setq n      (Dyl:DataLinkDeleteAll sel)
+          dl:sel nil
+          dl:msg (strcat (itoa n) " data link(s) deleted"
+                         (if (< n (length sel)) (strcat ", " (itoa (- (length sel) n)) " could not be deleted.") ".")
+                 )
     )
   )
 )
 
-;;  Close the dialog to update the tables of the selected links (tables in a layout only,
-;;  the ones a selection set can hold):
-(defun Dyl:DataLinkDlgUpdate ()
-  (setq dl:upd nil)
+;;  The tables of the selected links in a layout (the ones a selection set can hold), updated
+;;  by DATALINKUPDATE; the window says when they are all in block definitions:
+(defun Dyl:DataLinkWinUpdate (/ upd ss)
   (foreach r dl:lst
     (if (member (car r) dl:sel)
       (foreach e (cadddr r)
-        (if (and (assoc 410 (entget e)) (not (member e dl:upd))) (setq dl:upd (cons e dl:upd)))
+        (if (and (assoc 410 (entget e)) (not (member e upd))) (setq upd (cons e upd)))
       )
     )
   )
-  (if dl:upd
-    (done_dialog 3)
-    (set_tile "error" "The tables of these links are in block definitions: update them from the Data Link Manager.")
-  )
-)
-
-;;  Body of c:Dyl-DataLinks (uses its local variables). Returns the done_dialog status:
-;;  0 close, 2 open the Data Link Manager, 3 update the tables of dl:upd and reopen.
-(defun Dyl:DataLinkDlgRun ()
-  (cond
-    ((not (new_dialog "dyl_dl" dl:dcl))
-     (princ "\n--> Unable to show the Data Links dialog.")
-     0
+  (if upd
+    (progn
+      (setq ss (ssadd))
+      (foreach e upd (ssadd e ss))
+      (princ (strcat "\nUpdating " (itoa (sslength ss)) " table(s) from their data links..."))
+      ;;  MAJ:cmd-silent (dynalisp.mnl) never leaves the command waiting for input:
+      (MAJ:cmd-silent (list "_.DATALINKUPDATE" "_U" ss ""))
+      (setq dl:msg (strcat (itoa (sslength ss)) " table(s) updated."))
     )
-    (T
-     (setq dl:lst (Dyl:DataLinkInfo))
-     (Dyl:DataLinkDlgShow)
-     (action_tile "lst" "(Dyl:DataLinkDlgPick)")
-     (action_tile "unu" "(Dyl:DataLinkDlgSelect '(lambda (r) (not (cadddr r))) \"Every data link is used by a table.\")")
-     (action_tile "mis" "(Dyl:DataLinkDlgSelect '(lambda (r) (= \"Missing file\" (caddr r))) \"Every source file was found.\")")
-     (action_tile "del" "(Dyl:DataLinkDlgDelete)")
-     (action_tile "upd" "(Dyl:DataLinkDlgUpdate)")
-     (action_tile "mgr" "(done_dialog 2)")
-     (action_tile "cancel" "(done_dialog 0)")
-     (Dyl:DocsTile "Cleaning\\Dyl-DataLinks.htm")
-     (start_dialog)
+    (setq dl:msg (if (vl-some 'cadddr (vl-remove-if-not '(lambda (r) (member (car r) dl:sel)) dl:lst))
+                   "The tables of these links are in block definitions: update them from the Data Link Manager."
+                   "These links are not used by any table."
+                 )
     )
   )
 )
@@ -394,44 +299,34 @@
 ;; Data Links
 ;; Lists the data links of the drawing with their status and tables, and deletes the unused or broken ones.
 
-(defun c:Dyl-DataLinks (/ dcl:pth dl:dcl dl:lst dl:sel dl:upd sta ss)
-  (cond
-    ((not (Dyl:DataLinkList)) (princ "\nNo data links in this drawing."))
-    ((> 0 (setq dl:dcl (load_dialog (setq dcl:pth (Dyl:DataLinkDcl)))))
-     (princ "\n--> Unable to load the Data Links dialog.")
-    )
-    (T
-     ;;  "Update tables" closes the dialog, runs DATALINKUPDATE, then reopens it:
-     (while
-       (progn
-         ;;  Any error closes the dialog cleanly and is reported on the command line:
-         (setq sta (vl-catch-all-apply 'Dyl:DataLinkDlgRun nil))
-         (if (vl-catch-all-error-p sta)
-           (progn
-             (term_dialog)
-             (princ (strcat "\nData Links dialog error: " (vl-catch-all-error-message sta)))
-             (setq sta 0)
-           )
-         )
-         (if (= 3 sta)
-           (progn
-             (setq ss (ssadd))
-             (foreach e dl:upd (ssadd e ss))
-             (princ (strcat "\nUpdating " (itoa (sslength ss)) " table(s) from their data links..."))
-             ;;  MAJ:cmd-silent (dynalisp.mnl) never leaves the command waiting for input:
-             (MAJ:cmd-silent (list "_.DATALINKUPDATE" "_U" ss ""))
-           )
-         )
-         (= 3 sta)
-       )
-     )
-     (if (= 2 sta)
-       (vla-SendCommand (vla-get-ActiveDocument (vlax-get-acad-object)) "_.DATALINK ")
-     )
+(defun c:Dyl-DataLinks (/ dl:lst dl:sel dl:msg res sta)
+  (if (not (Dyl:DataLinkList))
+    (princ "\nNo data links in this drawing.")
+    ;;  Every button closes the window; the Lisp does what it asks and shows it again, but the
+    ;;  Data Link Manager (2), run once the window is closed:
+    (while
+      (progn
+        (setq dl:lst (Dyl:DataLinkInfo)
+              res    (Dyl:WinShow "Dyl-DataLinks.xaml" (Dyl:DataLinkWinVals))
+              sta    (car res)
+              dl:msg nil
+        )
+        (if (and sta (< 2 sta))
+          (setq dl:sel (mapcar '(lambda (i) (car (nth i dl:lst))) (read (strcat "(" (cond ((cdr (assoc "lst" (cdr res)))) ("")) ")"))))
+        )
+        (cond
+          ((= 3 sta) (Dyl:DataLinkWinUpdate))
+          ((= 4 sta) (Dyl:DataLinkWinDelete))
+          ((= 5 sta) (Dyl:DataLinkWinSelect '(lambda (r) (not (cadddr r))) "Every data link is used by a table."))
+          ((= 6 sta) (Dyl:DataLinkWinSelect '(lambda (r) (= "Missing file" (caddr r))) "Every source file was found."))
+        )
+        (and sta (< 2 sta) (Dyl:DataLinkList))
+      )
     )
   )
-  (if (and dl:dcl (<= 0 dl:dcl)) (unload_dialog dl:dcl))
-  (if dcl:pth (vl-file-delete dcl:pth))
+  ;;  The last link deleted closes the window: what was done is said here:
+  (if (and dl:msg (not (Dyl:DataLinkList))) (princ (strcat "\n" dl:msg)))
+  (if (= 2 sta) (vla-SendCommand (vla-get-ActiveDocument (vlax-get-acad-object)) "_.DATALINK "))
   (princ)
 )
 

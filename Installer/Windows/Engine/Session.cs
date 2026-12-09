@@ -321,7 +321,10 @@ namespace DynALisp.Windows
         {
             w.Resources.MergedDictionaries.Insert(0, Styles());
             w.Resources.MergedDictionaries.Insert(0, Brushes(dark));
-            w.SetResourceReference(Control.BackgroundProperty, "Dyl.Back");
+            // a window without title bar, see through (AllowsTransparency: the Quick Draw
+            // Gallery): its own content paints its background:
+            if (w.AllowsTransparency) w.Background = System.Windows.Media.Brushes.Transparent;
+            else w.SetResourceReference(Control.BackgroundProperty, "Dyl.Back");
             w.SetResourceReference(Control.ForegroundProperty, "Dyl.Text");
             w.FontFamily = new FontFamily("Segoe UI");
             w.FontSize = 12.5;
@@ -380,6 +383,16 @@ namespace DynALisp.Windows
             foreach (var fe in _all) Wire(fe);
             w.AddHandler(System.Windows.Documents.Hyperlink.RequestNavigateEvent, new System.Windows.Navigation.RequestNavigateEventHandler(Navigate));
             w.Closed += (a, b) => _closed = true;
+            // F1 opens its docs page, as Open Docs (a window without buttons has it too):
+            w.PreviewKeyDown += (a, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.F1 || Docs() == null) return;
+                e.Handled = true;
+                try { Session.OpenTarget(Docs()); } catch (Exception x) { Error("Unable to open the docs: " + x.Message); }
+            };
+            // a window without title bar is moved by dragging its background:
+            if (w.WindowStyle == WindowStyle.None)
+                w.MouseLeftButtonDown += (a, e) => { try { w.DragMove(); } catch (InvalidOperationException) { } };
         }
 
         // A link of the window (a Hyperlink and its NavigateUri, in the template of a list:
@@ -435,6 +448,7 @@ namespace DynALisp.Windows
                         l.MouseDoubleClick += (a, e) =>
                         {
                             if (!(Item(e.OriginalSource as DependencyObject) is ListBoxItem)) return;
+                            if (Win.GetCloseBy(l) is string cb && !Holds(cb)) return;
                             int.TryParse(Win.GetClose(l), NumberStyles.Integer, CultureInfo.InvariantCulture, out int st);
                             e.Handled = true;
                             CloseWith(st);
@@ -449,6 +463,7 @@ namespace DynALisp.Windows
                 case Gallery g when Named(g):
                     g.Selected += (i, m) => { _s.Values[g.Name + ".method"] = m; Changed(g.Name, i.ToString(CultureInfo.InvariantCulture), g); };
                     g.Picked += (i, m) => { _s.Values[g.Name + ".method"] = m; Pick(g, i); };
+                    g.Edit += i => Pick(g, i, g.EditClose);
                     break;
             }
         }
@@ -488,6 +503,25 @@ namespace DynALisp.Windows
             if (l.SelectionMode == SelectionMode.Single) { l.SelectedItem = items.Count > 0 ? items[0] : null; return; }
             l.SelectedItems.Clear();
             foreach (var o in items) l.SelectedItems.Add(o);
+        }
+
+        // A button that selects items of a list (Win.Selects): "lst:*" all of them, "lst:"
+        // none, "lst:@key" the indexes held by the value of key:
+        void Selects(string s)
+        {
+            int c = s.IndexOf(':');
+            if (c < 0 || !(Find(s.Substring(0, c)) is ListBox l)) return;
+            string what = s.Substring(c + 1);
+            string v;
+            if (what == "*")
+            {
+                var all = l.ItemsSource as System.Collections.IList ?? l.Items;
+                v = string.Join(" ", Enumerable.Range(0, all.Count).Select(i => i.ToString(CultureInfo.InvariantCulture)));
+            }
+            else if (what.StartsWith("@")) _s.Values.TryGetValue(what.Substring(1), out v);
+            else v = what;
+            SelectList(l, v);
+            l.Focus();
         }
 
         // The list key scrolled to its item i, at its top (Win.Jump):
@@ -566,7 +600,8 @@ namespace DynALisp.Windows
             if (words.Length == 0) view.Filter = null;
             else view.Filter = o =>
             {
-                string s = o as string ?? "";
+                // (a list of rows, Rows.cs: its columns as the list shows them)
+                string s = o as string ?? (o is RowItem ri ? string.Join("\t", Enumerable.Range(0, ri.V.Length).Select(n => ri[n])) : "");
                 string hay = idx == null ? Fold(s) : string.Join("\n", idx.Select(n => { var f = s.Split('\t'); return n < f.Length ? Fold(f[n]) : ""; }));
                 return words.All(w => hay.IndexOf(w, StringComparison.Ordinal) >= 0);
             };
@@ -623,12 +658,15 @@ namespace DynALisp.Windows
 
         // A tile of a gallery double-clicked: its index, then the window closes (status 1, or
         // the Win.Close of the gallery):
-        void Pick(Gallery g, int index)
+        // A tile of the gallery g picked: the window closed with its index and the status of
+        // the Win.Close of the gallery (1 without), or edit (the item of its right-click menu):
+        void Pick(Gallery g, int index, int edit = 0)
         {
             _s.Values[g.Name] = index.ToString(CultureInfo.InvariantCulture);
             int status = 1;
             string close = Win.GetClose(g);
-            if (close != null) int.TryParse(close, NumberStyles.Integer, CultureInfo.InvariantCulture, out status);
+            if (edit != 0) status = edit;
+            else if (close != null) int.TryParse(close, NumberStyles.Integer, CultureInfo.InvariantCulture, out status);
             Status = status;
             if (Intercept != null && Intercept(status)) return;
             if (!_closed) Window.Close();
@@ -904,6 +942,8 @@ namespace DynALisp.Windows
             if (Presets != null && Presets.Click(b)) { Refresh(); return; }
             if (Rows != null && Rows.Click(b)) { Refresh(); return; }
             if (Suite != null && Suite.Click(b)) { Refresh(); return; }
+            string sel = Win.GetSelects(b);
+            if (sel != null) { Selects(sel); return; }
             string all = Win.GetSetAll(b);
             if (all != null)
             {
@@ -983,6 +1023,8 @@ namespace DynALisp.Windows
                     case "empty": break;
                     case "text": if (text.Length == 0) return false; break;
                     case "plain": if (text.IndexOfAny(new[] { ';', ',', '"' }) >= 0) return false; break;
+                    // a name of a symbol table (a layer, a layer key), as snvalid takes it:
+                    case "name": if (text.Length == 0 || text.Length > 255 || text.IndexOfAny("<>/\\\":;?*|,=`".ToCharArray()) >= 0) return false; break;
                     case "integer": if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return false; break;
                     case "number": if (!num) return false; break;
                     case "positive": if (!num || d <= 0) return false; break;

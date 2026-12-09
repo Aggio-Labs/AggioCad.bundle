@@ -1,0 +1,24 @@
+# The values of the Quick Select Similar window (Res\Dyl-QuickSelectSimilar.xaml) for its picture
+# in the docs, as c:Dyl-QuickSelectSimilar gives them for a block reference picked as reference:
+types/list=ARC\t48|CIRCLE\t12|DIMENSION\t36|HATCH\t21|INSERT\t64|LINE\t412|LWPOLYLINE\t157|MTEXT\t29|TEXT\t8
+types=4
+ref/sel=4
+scope/list=Whole current space|Current view only
+scope=0
+t_layer=1
+v_layer=A-Door
+t_color=0
+v_color=BYLAYER
+t_ltype=0
+v_ltype=BYLAYER
+t_lweight=0
+v_lweight=BYLAYER
+t_tstyle=0
+v_tstyle=
+t_dstyle=0
+v_dstyle=
+t_block=1
+v_block=Door-Single
+o_locked=1
+o_add=0
+error=

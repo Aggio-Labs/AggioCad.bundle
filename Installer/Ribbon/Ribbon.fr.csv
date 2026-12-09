@@ -12,22 +12,22 @@ Panel:Utilities;Utilitaires;
 Panel:Analysis;Analyse;
 Panel:Troubleshooting;Dépannage;
 Panel:AggioCad;AggioCad;
-PST-QUICKDRAWGALLERY;Dessin rapide;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-PST-QUICKDRAWGALLERY=All;Tous;
-PST-QUICKDRAWGALLERY=Phase;Phase;
-PST-QUICKDRAWGALLERY=Section;Coupe;
-PST-QUICKDRAWGALLERY=Detail;Détail;
-PST-QUICKDRAWGALLERY=Elevation;Élévation;
-PST-QUICKDRAWGALLERY=Wall;Mur;
-PST-QUICKDRAWGALLERY=Floor;Plancher;
-PST-QUICKDRAWGALLERY=Ceiling;Plafond;
-PST-QUICKDRAWGALLERY=Roof;Toiture;
-PST-QUICKDRAWGALLERY=Finish;Fini;
-PST-QUICKDRAWGALLERY=Structural;Structure;
-PST-QUICKDRAWGALLERY=Site;Site;
-PST-QUICKDRAWGALLERY=Area;Superficie;
-PST-QUICKDRAWGALLERY=Annotation;Annotation;
-PST-QUICKDRAWGALLERY=Generic;Générique;
+DYL-QUICKDRAWGALLERY;Dessin rapide;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+DYL-QUICKDRAWGALLERY=All;Tous;
+DYL-QUICKDRAWGALLERY=Phase;Phase;
+DYL-QUICKDRAWGALLERY=Section;Coupe;
+DYL-QUICKDRAWGALLERY=Detail;Détail;
+DYL-QUICKDRAWGALLERY=Elevation;Élévation;
+DYL-QUICKDRAWGALLERY=Wall;Mur;
+DYL-QUICKDRAWGALLERY=Floor;Plancher;
+DYL-QUICKDRAWGALLERY=Ceiling;Plafond;
+DYL-QUICKDRAWGALLERY=Roof;Toiture;
+DYL-QUICKDRAWGALLERY=Finish;Fini;
+DYL-QUICKDRAWGALLERY=Structural;Structure;
+DYL-QUICKDRAWGALLERY=Site;Site;
+DYL-QUICKDRAWGALLERY=Area;Superficie;
+DYL-QUICKDRAWGALLERY=Annotation;Annotation;
+DYL-QUICKDRAWGALLERY=Generic;Générique;
 DYL-QUICKSHAPE;Forme rapide;Ouvre une fenêtre pour modifier, créer et dessiner les préréglages de forme rapide.
 PST-QUICKSHAPESTUD2X4;Forme rapide Montant 2x4;Insère des montants 2x4 en coupe, remplis de la hachure d'ossature de bois.
 PST-QUICKSHAPESTUD2X6;Forme rapide Montant 2x6;Insère des montants 2x6 en coupe, remplis de la hachure d'ossature de bois.

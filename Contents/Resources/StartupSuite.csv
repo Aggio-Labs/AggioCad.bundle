@@ -6,7 +6,7 @@ Load;Command;Name;Description;File;Module;Group;Duplicate;Path
 1;C:DYL-SETBYBLOCK;Fix Blocks ByBlock;Moves the entities of the selected block definitions to layer 0 with ByBlock color, linetype and lineweight.;Dyl-SetByBlock.lsp;Dynalisp;Cleaning;;Dynalisp\Apps\Cleaning\Dyl-SetByBlock.lsp
 1;C:PST-SELECTALLBLOCKS;Select All Blocks;Selects every block reference in the drawing.;Dyl-SetByBlock.lsp;Dynalisp;Cleaning;;Dynalisp\Apps\Cleaning\Dyl-SetByBlock.lsp
 1;C:DYL-QUICKDRAW;Quick Draw;Opens a dialog to edit, create and draw the quick draw presets.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
-1;C:PST-QUICKDRAWGALLERY;Quick Draw Gallery;Opens the gallery of the quick draw presets by group, and draws the one clicked.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
+1;C:DYL-QUICKDRAWGALLERY;Quick Draw Gallery;Opens the gallery of the quick draw presets by group and kind, and draws the one whose method is clicked.;Dyl-QuickDrawGallery.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDrawGallery.lsp
 1;C:PST-QUICKDRAWDEMOLITION;Quick Draw Demolition;Draws a closed outline and fills it with the demolition phase hatch.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
 1;C:PST-QUICKDRAWNOTINCONTRACT;Quick Draw Not In Contract;Draws a closed outline and fills it with the not in contract phase hatch.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
 1;C:PST-QUICKDRAWEXISTING;Quick Draw Existing;Draws a closed outline and fills it with the existing phase background screen.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
@@ -122,7 +122,7 @@ Load;Command;Name;Description;File;Module;Group;Duplicate;Path
 1;C:PST-PLUMBINGFLOORPLANLAYERS;Plumbing Floor Plan Layers;Imports the plumbing floor plan layers from their preset CSV and saves a layer state.;Dyl-LayerImportFromCsv.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerImportFromCsv.lsp
 1;C:PST-MECHANICALFLOORPLANLAYERS;Mechanical Floor Plan Layers;Imports the mechanical floor plan layers from their preset CSV and saves a layer state.;Dyl-LayerImportFromCsv.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerImportFromCsv.lsp
 1;C:DYL-LAYERIMPORTFROMCSV;Import Layers From CSV;Imports layers from a browsed CSV file without saving a layer state.;Dyl-LayerImportFromCsv.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerImportFromCsv.lsp
-1;C:DYL-LAYERKEYS;Layer Keys;Opens a dialog to create and edit the layer keys used by the Dynalisp Apps.;Dyl-LayerKeys.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerKeys.lsp
+1;C:DYL-LAYERKEYS;Layer Keys;Opens a window to create and edit the layer keys used by the Dynalisp Apps.;Dyl-LayerKeys.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerKeys.lsp
 1;C:DYL-OBJECTLAYERKEYS;Object Layer Keys;Opens a window to assign a layer key to the new dimensions, leaders, text and other common objects.;Dyl-ObjectLayerKeys.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-ObjectLayerKeys.lsp
 1;C:DYL-LAYERLIST;Layer Drawing List;Draws a line and a label with the description of each layer of the drawing or of the selection.;Dyl-LayerList.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerList.lsp
 1;C:DYL-LAYERMAKE;Make Layers;Lists the layer sets with their aliases and creates the layers of the one picked.;Dyl-LayerMake.lsp;Dynalisp;Layer;;Dynalisp\Apps\Layer\Dyl-LayerMake.lsp
@@ -323,7 +323,7 @@ Load;Command;Name;Description;File;Module;Group;Duplicate;Path
 1;C:PST-DIMENSIONTEXTTYPICAL;Dimension Text Typical;Toggles the (TYP) suffix on the text of the selected dimension.;Dyl-QuickAddPrefixSuffix.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickAddPrefixSuffix.lsp
 1;C:PST-DIMENSIONTEXTOB;Dimension Text OB;Toggles the (OB) suffix on the text of the selected dimension.;Dyl-QuickAddPrefixSuffix.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickAddPrefixSuffix.lsp
 1;C:PST-DIMENSIONTEXTOL;Dimension Text OL;Toggles the (OL) suffix on the text of the selected dimension.;Dyl-QuickAddPrefixSuffix.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickAddPrefixSuffix.lsp
-1;C:DYL-QUICKSELECTSIMILAR;Quick Select Similar;Selects the visible objects matching the types and properties chosen in a dialog.;Dyl-QuickSelectSimilar.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickSelectSimilar.lsp
+1;C:DYL-QUICKSELECTSIMILAR;Quick Select Similar;Selects the visible objects matching the types and properties chosen in a window.;Dyl-QuickSelectSimilar.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickSelectSimilar.lsp
 1;C:DYL-REBUILDPAT;Rebuild Patterns;Rebuilds the .pat files of the hatch patterns missing from the support path.;Dyl-RebuildPat.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-RebuildPat.lsp
 1;C:PST-OPENPATS;Open Patterns Folder;Opens the pattern folder used by Dyl-RebuildPat in Windows Explorer.;Dyl-RebuildPat.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-RebuildPat.lsp
 1;C:DYL-RESETLINETYPESCALE;Reset Linetype Scale;Resets the linetype scale of every object in model space and all layouts to 1.0.;Dyl-ResetLinetypeScale.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-ResetLinetypeScale.lsp
