@@ -23,6 +23,7 @@ commits.
 - Docs website: the two homes built alike (banner, two buttons, search box, modules), no lead text or tiles
 - Docs website: README.md becomes the Read me page of the Developer docs (`dev/readme.html`)
 - Docs website: What's New for Developers, written from `CHANGELOG.dev.md` (new), kept by each pull request; 1.1 to 2.1 filled in once from git
+- docs.css: page titles smaller (60 px at most, from 88)
 - Conventions: Docs and Versions And Updates say how the column, the homes and this file work
 
 ### #86 Use the origami ag logo of AggioCad

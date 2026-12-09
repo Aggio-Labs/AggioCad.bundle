@@ -116,7 +116,7 @@ body:has(> #nav) {
 #content p.crumbs a:hover { color: var(--heading); }
 
 #content h1, #content h2, #content h3, #content h4 { color: var(--heading); text-wrap: balance; }
-#content h1 { font: 600 clamp(44px, 6vw, 88px)/.98 var(--font-sans); letter-spacing: -.045em; margin: 22px 0 40px; overflow-wrap: anywhere; }
+#content h1 { font: 600 clamp(34px, 4.2vw, 60px)/1.02 var(--font-sans); letter-spacing: -.035em; margin: 18px 0 32px; overflow-wrap: anywhere; }
 #content h1 img { max-width: 100%; }
 /* A section: its rule and its number in the margin, its heading and all that follows it on the
    axis of the text, 100 px further in */
