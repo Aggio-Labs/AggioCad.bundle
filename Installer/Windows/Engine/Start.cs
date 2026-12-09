@@ -33,12 +33,12 @@
 //
 // <dyl:ActivityGraph x:Name="act"/>: the active time of each day, as a grid of the weeks of
 // the year (a square a day, darker for more), the rows: date (yyyy-MM-dd), Working seconds,
-// drawing, Active seconds, Editing seconds, Active editing seconds, edits (a row of 3 fields:
-// Working only), group and colour (the sheet set or project of the drawing and its dot, as for
-// the pins: the drawings of one listed under its line, with its total). The measure shown is picked in the pills over it (Measure: Active, Working,
-// Active editing, Editing or Edits;
-// MeasurePicked raised when the user picks one, to keep it), the edits saved this session
-// (SessionEdits) beside the total of Edits. The last 12 months, or a year picked over it; a day clicked lists the drawings
+// drawing, Active seconds, Editing seconds, Active editing seconds, edits, plugin edits,
+// objects added, objects erased (a row of 3 fields: Working only), group and colour (the sheet
+// set or project of the drawing and its dot, as for the pins: the drawings of one listed under
+// its line, with its total). The measure shown is picked in the pills over it (Measure, one of
+// Measures; MeasurePicked raised when the user picks one, to keep it), the count saved this
+// session (SessionSaved, by measure) beside the total of a count. The last 12 months, or a year picked over it; a day clicked lists the drawings
 // worked on that day under it (a month clicked over the grid: that month), the most recent
 // month with time until then, by name (the path in its tip); a drawing of that list clicked
 // raises Opened. It takes the width it is given, its squares as large as the card lets them
@@ -624,26 +624,39 @@ namespace DynALisp.Windows
         double _avail;
         static readonly double[] Levels = { 1, 3600, 3 * 3600, 6 * 3600 };       // the seconds of a level 1 to 4
         static readonly double[] EditLevels = { 1, 25, 100, 250 };              // the edits of a level 1 to 4
+        static readonly double[] ObjectLevels = { 1, 50, 250, 1000 };           // the objects of a level 1 to 4
         static readonly double[] Opacities = { 0.32, 0.55, 0.78, 1.0 };
 
         // The measures, in the order of their pills: name, what its total is of, what it counts.
-        public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits" };
+        public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits", "Plugin edits", "Added", "Erased" };
+        // the field of each measure in a row:
+        static readonly int[] Fields = { 3, 1, 5, 4, 6, 7, 8, 9 };
+        const int GroupField = 10;
+        // a count, not a time; its unit (one, many):
+        static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
+        static (string One, string Many) Unit(string m) =>
+            m == "Plugin edits" ? ("plugin edit", "plugin edits") : m == "Added" ? ("object added", "objects added")
+            : m == "Erased" ? ("object erased", "objects erased") : ("edit", "edits");
         static string Of(string m) =>
             m == "Active" ? "active time" : m == "Editing" ? "editing time" : m == "Active editing" ? "active editing time" : "working time";
         static string Note(string m) =>
             m == "Active" ? "The mouse or the keyboard used in the last 15 seconds, each day. Counted even without a change or a save: see Active editing."
             : m == "Active editing" ? "Active time from a change to its save, kept when the drawing is saved, each day."
             : m == "Editing" ? "Working time from a change to its save, reading included, kept when the drawing is saved, each day."
-            : m == "Edits" ? "The commands that changed a drawing, counted only when it is saved, each day."
+            : m == "Edits" ? "The commands that changed a drawing, counted only when it is saved, each day. Plugin edits: the changes made without a command."
+            : m == "Plugin edits" ? "The changes a plugin (the Assistant, a palette) made without a command, counted only when the drawing is saved, each day."
+            : m == "Added" ? "The objects drawn, copied or inserted, counted only when the drawing is saved, each day."
+            : m == "Erased" ? "The objects erased, counted only when the drawing is saved, each day."
             : "Includes reading: the probable time spent on the drawing, each day. Counted even without a change or a save: see Editing.";
 
         public event Action<string, bool> Opened;
         public event Action<string> MeasurePicked;
 
-        struct Row { public DateTime Day; public double Working, Active, Editing, ActiveEditing, Edits; public string Path, Group, Colour; }
+        // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
+        struct Row { public DateTime Day; public double[] V; public string Path, Group, Colour; }
 
         string _measure = "Working";
-        int _sessionEdits;
+        Dictionary<string, double> _session = new Dictionary<string, double>();
 
         // The measure shown (Working when unknown):
         public string Measure
@@ -659,23 +672,32 @@ namespace DynALisp.Windows
             }
         }
 
-        // The edits of this session, beside the total of Edits:
-        public int SessionEdits
+        // The counts saved this session, by measure, beside the total of a count:
+        public Dictionary<string, double> SessionSaved
         {
-            get => _sessionEdits;
-            set { if (value == _sessionEdits) return; _sessionEdits = value; if (_measure == "Edits") Draw(); }
+            get => _session;
+            set
+            {
+                value = value ?? new Dictionary<string, double>();
+                bool same = value.Count == _session.Count && value.All(kv => _session.TryGetValue(kv.Key, out var v) && v == kv.Value);
+                _session = value;
+                if (!same && IsEdits) Draw();
+            }
         }
 
-        bool IsEdits => _measure == "Edits";
+        bool IsEdits => IsCount(_measure);
 
-        double Value(Row r) =>
-            _measure == "Active" ? r.Active : _measure == "Editing" ? r.Editing : _measure == "Active editing" ? r.ActiveEditing
-            : _measure == "Edits" ? r.Edits : r.Working;
+        double Value(Row r) => r.V[Fields[Math.Max(0, Array.IndexOf(Measures, _measure))]];
 
-        // A value as it is read: a time, or a count of edits:
+        // A value as it is read: a time, or a count:
         string Say(double v) => IsEdits ? Count(v) : StartUi.Dur(v);
 
-        static string Count(double v) { long n = (long)v; return n.ToString("N0", CultureInfo.InvariantCulture) + (n == 1 ? " edit" : " edits"); }
+        string Count(double v)
+        {
+            long n = (long)v;
+            var u = Unit(_measure);
+            return n.ToString("N0", CultureInfo.InvariantCulture) + " " + (n == 1 ? u.One : u.Many);
+        }
 
         readonly TextBlock _total = StartUi.Text("", "Dyl.Heading", 14.5);
         readonly TextBlock _legend;
@@ -777,9 +799,10 @@ namespace DynALisp.Windows
             foreach (var r in rows)
             {
                 if (!DateTime.TryParseExact(StartUi.F(r, 0), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) continue;
-                var row = new Row { Day = d, Working = Num(r, 1), Path = StartUi.F(r, 2), Active = Num(r, 3), Editing = Num(r, 4), ActiveEditing = Num(r, 5), Edits = Num(r, 6),
-                                   Group = StartUi.F(r, 7), Colour = StartUi.F(r, 8) };
-                if (row.Working > 0 || row.Active > 0 || row.Editing > 0 || row.ActiveEditing > 0 || row.Edits > 0) _rows.Add(row);
+                var v = new double[GroupField];
+                foreach (int f in Fields) v[f] = Num(r, f);
+                var row = new Row { Day = d, V = v, Path = StartUi.F(r, 2), Group = StartUi.F(r, GroupField), Colour = StartUi.F(r, GroupField + 1) };
+                if (v.Any(x => x > 0)) _rows.Add(row);
             }
             Draw();
         }
@@ -828,10 +851,10 @@ namespace DynALisp.Windows
             double total = days.Values.Sum();
             string when = _year == 0 ? "in the last year" : "in " + _year.ToString(CultureInfo.InvariantCulture);
             string what = IsEdits
-                ? (total > 0 ? Count(total) + " " : "No edits ")
+                ? (total > 0 ? Count(total) + " " : "No " + Unit(_measure).Many + " ")
                 : (total > 0 ? StartUi.Dur(total) + " of " + Of(_measure) + " " : "No " + Of(_measure) + " ");
             _total.Text = what + when + (_scope != null ? " in " + _scopeName : "")
-                + (IsEdits && _scope == null ? " (" + Count(_sessionEdits) + " saved this session)" : "");
+                + (IsEdits && _scope == null ? " (" + Count(_session.TryGetValue(_measure, out var ss) ? ss : 0) + " saved this session)" : "");
             _legend.Text = Note(_measure);
             _all.Visibility = _scope != null ? Visibility.Visible : Visibility.Collapsed;
             DrawGrid(from, to, days);
@@ -872,8 +895,8 @@ namespace DynALisp.Windows
                     if (d < from || d > end) continue;
                     if (d > to) continue;
                     days.TryGetValue(d, out double s);
-                    var sq = Square(Level(s, IsEdits ? EditLevels : Levels), new Thickness(0), cell);
-                    sq.ToolTip = (s > 0 ? Say(s) + " on " : (IsEdits ? "No edits on " : "No " + Of(_measure) + " on ")) + d.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture);
+                    var sq = Square(Level(s, _measure == "Added" || _measure == "Erased" ? ObjectLevels : IsEdits ? EditLevels : Levels), new Thickness(0), cell);
+                    sq.ToolTip = (s > 0 ? Say(s) + " on " : (IsEdits ? "No " + Unit(_measure).Many + " on " : "No " + Of(_measure) + " on ")) + d.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture);
                     sq.Cursor = Cursors.Hand;
                     var day = d;
                     sq.MouseLeftButtonUp += (a, b) => Pick(day, false);
@@ -962,7 +985,7 @@ namespace DynALisp.Windows
                          .ToList();
             double total = by.Sum(x => x.Seconds);
             _summary.Text = by.Count == 0
-                ? (IsEdits ? "No edits." : "No " + Of(_measure) + ".")
+                ? (IsEdits ? "No " + Unit(_measure).Many + "." : "No " + Of(_measure) + ".")
                 : Say(total) + " in " + by.Count + (by.Count == 1 ? " drawing" : " drawings");
             // the drawings of a sheet set or a project under one line, its total (clicked: its
             // drawings shown under it), the others on their own, the most first:
