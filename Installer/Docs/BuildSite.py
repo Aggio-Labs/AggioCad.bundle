@@ -9,8 +9,9 @@
 # website is a copy of them, made again on every push to main, never edited in AggioCad.docs.
 # Needs the markdown package (pip install markdown).
 #
-# Two sets, a switch between them in the header of every page (User Guide | Developers), and a
-# third tab, What's New: the page of every version released (Dynalisp\Docs\Core\Dyl-WhatsNew.htm):
+# Two sets, the User Guide and the Developer docs, each with its home: the navigation column of every
+# page leads to the other set (Developer docs, Back to the User Guide), and the header has one tab,
+# What's New: the page of every version released (Dynalisp\Docs\Core\Dyl-WhatsNew.htm):
 #
 #   <folder>\index.html             the User Guide home: the modules (index.fr.html in French,
 #                                   index.<code>.html for each language of BuildDocs.LANGS),
@@ -24,8 +25,8 @@
 #   <folder>\docs.css, images\, README.md, .nojekyll
 #
 # Every relative link of a page is pointed to the place of its target on the website (a
-# guide page linking to its dev page, the stylesheet...). The switch of a page leads to the
-# page of the other set for the same tool when it has one, else to the home of that set.
+# guide page linking to its dev page, the stylesheet...). The link of the column to the other set
+# leads to the page of the same tool there when it has one, else to the home of that set.
 # The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
 # their file is in the images folder beside the page, at their true size: a PNG drawn at
 # 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
@@ -33,8 +34,9 @@
 # shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
 #
 # Every page has the same frame (docs.css): the header (the logo, which leads to the home of
-# its set, and the two switches), the navigation column of its module (every page of the module
-# index by group, the windows of a program under it, the page shown picked; the other modules,
+# its set, the language switch and What's New), the navigation column (the link to the other set, first,
+# then every page of its module index by group, the windows of a program under it, the page
+# shown picked; the other modules,
 # the conventions in the Developer docs and the Licence under it), the path of the page above its
 # title (module / group / program of a window) and the same footer, which links the Licence (the
 # credits of a page of Lee Mac are kept as they are). The link back to the index at the end of a
@@ -111,6 +113,7 @@ OUTSIDE = {'CHANGELOG.MD': RELEASES,
 # The texts of the site in each language of BuildDocs.LANGS (English for another one):
 TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New", 'home': 'Home', 'menu': 'Tools', 'pages': 'Pages',
                 'basics': 'Basics', 'licence': 'Licence', 'conventions': 'Conventions',
+                'to_dev': 'Developer docs', 'to_guide': 'Back to the User Guide',
                 'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
                           '<a href="{licence}">Licence</a>',
                 'search': 'Search the tools', 'hint': 'Name, command, alias or keyword',
@@ -133,6 +136,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
                            'Heat, vapour and condensation in a 2D detail, by the methods of the ISO standards.')]},
          'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs', 'news': 'Nouveaut&eacute;s', 'home': 'Accueil', 'menu': 'Outils',
                 'pages': 'Pages', 'basics': 'Bases', 'licence': 'Licence', 'conventions': 'Conventions',
+                'to_dev': 'Docs d&eacute;veloppeur', 'to_guide': 'Retour au guide d\'utilisation',
                 'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
                           '<a href="{licence}">Licence</a>',
                 'search': 'Rechercher un outil', 'hint': 'Nom, commande, alias ou mot-clé',
@@ -218,25 +222,22 @@ def news_of(code):
 
 
 def set_nav(dst, code, kind, twin, indent):
-    """The tabs User Guide | Developers | What's New of the page dst (on the website): the page
-    of the other set for the same tool (twin, a place on the website or None), else its home;
-    What's New, the page of every version, in the language of the page."""
+    """The What's New tab of the page dst (on the website): the page of every version, in the
+    language of the page. The User Guide and the Developer docs are switched from the column."""
     news = news_of(code)
-    on = 'news' if dst in (NEWS, news) else kind
-    items = []
-    for k in ('guide', 'dev', 'news'):
-        label = text(code, k)
-        if k == on:
-            items.append('<span class="on">%s</span>' % label)
-        else:
-            if k == 'news':
-                target = news
-            elif on == 'news':
-                target = home_file(code) if k == 'guide' else twin or 'dev/index.html'
-            else:
-                target = twin or ('dev/index.html' if kind == 'guide' else home_file(code))
-            items.append('<a href="%s">%s</a>' % (relative(target, dst), label))
-    return indent + '<nav class="set" aria-label="Docs">' + ''.join(items) + '</nav>'
+    label = text(code, 'news')
+    item = ('<span class="on">%s</span>' % label if dst in (NEWS, news)
+            else '<a href="%s">%s</a>' % (relative(news, dst), label))
+    return indent + '<nav class="set" aria-label="Docs">' + item + '</nav>'
+
+
+def space_link(dst, code, kind, twin):
+    """The link of the column to the other set: Developer docs from the User Guide, back to the
+    User Guide from the Developer docs; to the same tool there (twin, a place on the website or
+    None), else to the home of that set."""
+    if kind == 'guide':
+        return '<a class="space" href="%s">%s &rarr;</a>' % (relative(twin or 'dev/index.html', dst), text(code, 'to_dev'))
+    return '<a class="space" href="%s">&larr; %s</a>' % (relative(twin or home_file(code), dst), text(code, 'to_guide'))
 
 
 def add_nav(text_, nav):
@@ -337,10 +338,11 @@ def mod_link(dst, place, name, cur=False):
     return '<a class="mod%s" href="%s"%s>%s</a>' % (on, relative(place, dst), ' aria-current="page"' if cur else '', name)
 
 
-def nav_column(dst, code, kind, mod):
-    """The navigation column of the page dst: the pages of its module, then the other modules,
-    the conventions (Developer docs) and the Licence."""
-    out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages')]
+def nav_column(dst, code, kind, mod, twin=None):
+    """The navigation column of the page dst: the link to the other set (space_link), the pages of
+    its module, then the other modules, the conventions (Developer docs) and the Licence."""
+    out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
+           space_link(dst, code, kind, twin)]
     src = index_of(mod, kind, code) if mod else None
     if src:
         place = site_of(src)
@@ -375,7 +377,7 @@ def nav_column(dst, code, kind, mod):
                 out.append(mod_link(dst, site_of(other), label(m, kind, code, other)))
     if kind == 'dev' and mod:
         out.append(mod_link(dst, 'dev/conventions.html', text(code, 'conventions')))
-    out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)))
+    out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)).replace('class="mod', 'class="mod licence', 1))
     out.append('</nav>')
     return '\n'.join('    ' + x for x in out)
 
@@ -431,7 +433,7 @@ def header_home(dst, code, kind):
             % (relative(home, dst), text(code, 'home'), mark(dst), text(code, 'menu' if kind == 'guide' else 'pages')))
 
 
-def frame(text_, dst, code, kind, mod):
+def frame(text_, dst, code, kind, mod, twin=None):
     """A page of the docs in the frame of the website: the logo in its header, the path above its
     title, the column after it, the footer of the site; the link back to the index dropped."""
     text_ = text_.replace(HEADER, header_home(dst, code, kind), 1)
@@ -453,7 +455,7 @@ def frame(text_, dst, code, kind, mod):
         return '<div id="footer">\n        <p>%s</p>\n    </div>' % footer(code, dst, year.group(1) if year else '2026')
     text_ = re.sub(r'<div id="footer">(.*?)</div>', foot, text_, count=1, flags=re.S)
     i = text_.rfind('<div id="footer">')
-    nav = nav_column(dst, code, kind, mod)
+    nav = nav_column(dst, code, kind, mod, twin)
     if i < 0:
         i = text_.rfind('</body>')
         return text_[:i] + nav + '\n' + text_[i:]
@@ -520,7 +522,7 @@ def page(text_, src, dst, kind, twin, missing):
     text_ = add_nav(text_, set_nav(dst, code, kind, twin, m.group(1) if m else '        '))
     if 'name="viewport"' not in text_:
         text_ = text_.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + VIEWPORT, 1)
-    return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0])
+    return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0], twin)
 
 
 def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home=False):
@@ -549,7 +551,7 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
              % (code, VIEWPORT, html.escape(title), relative('docs.css', dst), ' class="home"' if home else '',
                 HEADER, nav, set_nav(dst, code, kind, twin, '        '), ' class="md"' if kind == 'dev' else '', body,
                 footer(code, dst)))
-    return frame(page_, dst, code, kind, mod)
+    return frame(page_, dst, code, kind, mod, twin)
 
 
 def module_indexes(pages, code):
