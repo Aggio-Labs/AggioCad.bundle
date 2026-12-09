@@ -1215,6 +1215,12 @@
   ;;; ---------------------------------------------------------------------------
   (setq *dyl:alias (strcat *dyl:res "\\Aliases.csv"))
 
+  ;; The commands renamed, (FORMER . NEW) in upper case without "C:": an alias of
+  ;; a user copy of Aliases.csv saved before the rename is read as an alias of
+  ;; the new name, and saved so by the next Dyl-Suite (a command that became the
+  ;; main command of a file of its own keeps the aliases the user gave it):
+  (setq *dyl:cmdrenamed* '(("PST-QUICKDRAWGALLERY" . "DYL-QUICKDRAWGALLERY")))
+
   ;; T if str (upper case) can be a command name: letters, digits, "-" and "_":
   (defun Dyl:AliasName-p (str)
     (and (/= "" str)
@@ -1235,6 +1241,7 @@
       (foreach row (cdr csv)
         (setq ali (Dyl:SuiteCmd (nth ial row))
               cmd (Dyl:SuiteCmd (nth icm row))
+              cmd (cond ((cdr (assoc cmd *dyl:cmdrenamed*))) (cmd))
         )
         (if (and (Dyl:AliasName-p ali) (/= "" cmd) (/= ali cmd) (not (assoc ali lst)))
           (setq lst (cons (cons ali cmd) lst))

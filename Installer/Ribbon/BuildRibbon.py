@@ -308,7 +308,7 @@ class Builder:
 def translations():
     """{lang: {key: (name, tooltip)}} of each Ribbon.<lang>.csv of this folder (Ribbon.fr.csv).
     Key: a command (DYL-QUICKDRAW, PST-DRAWINGSCALE1-100), an item of a variable
-    (PST-QUICKDRAWGALLERY=Section) or Panel:<title>. Name: the label of the button (for a
+    (DYL-QUICKDRAWGALLERY=Section) or Panel:<title>. Name: the label of the button (for a
     command whose label is set by the Name of Ribbon.csv, that label: Quick Draw Manager), the
     full name of a child (its label is made the same way as in English, see short_names), the
     label of an item of a variable; tooltip: its description."""

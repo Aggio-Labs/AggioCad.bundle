@@ -541,7 +541,7 @@ def i_quickdrawgallery(c):
 
 # ---------------------------------------------------------------- gallery groups
 # The items under the arrow of the Quick Draw button (the groups of the gallery, see the
-# @ items of Ribbon.csv): their key is PST-QUICKDRAWGALLERY=<group>.
+# @ items of Ribbon.csv): their key is DYL-QUICKDRAWGALLERY=<group>.
 
 def g_all(c):
     # every preset: a grid of nine tiles
@@ -1165,7 +1165,7 @@ ICONS = {
     'DYL-RELOAD': i_reload,
     # draw
     'DYL-QUICKDRAW': i_quickdraw,
-    'PST-QUICKDRAWGALLERY': i_quickdrawgallery,
+    'DYL-QUICKDRAWGALLERY': i_quickdrawgallery,
     'DYL-QUICKSHAPE': i_quickshape,
     'DYL-SHRINKWRAP': i_shrinkwrap,
     'DYL-MATERIALS': i_materials,
@@ -1232,7 +1232,7 @@ for _g, _f in (('All', g_all), ('Phase', g_phase), ('Section', g_section), ('Det
                ('Elevation', g_elevation), ('Floor', g_floor), ('Ceiling', g_ceiling), ('Roof', g_roof),
                ('Finish', g_finish), ('Structural', g_structural), ('Site', g_site), ('Wall', g_wall),
                ('Area', g_area), ('Annotation', g_annotation), ('Generic', g_generic)):
-    ICONS['PST-QUICKDRAWGALLERY=' + _g] = _f
+    ICONS['DYL-QUICKDRAWGALLERY=' + _g] = _f
 for _p in PHASES:
     ICONS['PST-PHASE' + _p] = phase_icon(_p)
 for _cmd, _mode in (('PST-SHOWALLLAYERS', 'open'), ('PST-HIDEALLLAYERS', 'closed'),

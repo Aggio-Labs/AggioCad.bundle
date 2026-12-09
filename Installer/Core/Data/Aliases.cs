@@ -48,6 +48,13 @@ namespace DynALisp.Core.Data
         public static bool NameOk(string s) =>
             !string.IsNullOrEmpty(s) && s.All(c => (c > 47 && c < 58) || (c > 64 && c < 91) || c == 45 || c == 95);
 
+        // *dyl:cmdrenamed*: the commands renamed (former, new): an alias of a user copy saved
+        // before the rename is read as an alias of the new name:
+        public static readonly Dictionary<string, string> Renamed = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["PST-QUICKDRAWGALLERY"] = "DYL-QUICKDRAWGALLERY",
+        };
+
         // (Dyl:AliasRead): the aliases of the file in its order; an alias that is not a name, of
         // no command, of itself, or given again is left out; none without the file or its columns:
         public static List<KeyValuePair<string, string>> Read(Bundle b)
@@ -63,6 +70,7 @@ namespace DynALisp.Core.Data
             {
                 var row = Csv.Fit(r, keys.Count);
                 string ali = Cmd(row[ial]), cmd = Cmd(row[icm]);
+                if (Renamed.TryGetValue(cmd, out var now)) cmd = now;
                 if (NameOk(ali) && cmd != "" && ali != cmd && seen.Add(ali))
                     res.Add(new KeyValuePair<string, string>(ali, cmd));
             }

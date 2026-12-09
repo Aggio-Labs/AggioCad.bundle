@@ -20,8 +20,8 @@
 <p class="note">The developer docs of Quick Draw Gallery: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Draw/Dyl-QuickDrawGallery.htm">User Guide</a> page.</p>
 <div class="programs">
 <table>
-<tr class="alt"><td>Source Files</td><td><span class="fixw">Modules\Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp</span> (Gallery region), the window <span class="fixw">Modules\Dynalisp\Res\Dyl-QuickDrawGallery.xaml</span>, its tiles drawn by the <a href="../Plugins/Windows.htm">Windows</a> plugin (<span class="fixw">Installer\Windows\Engine\Gallery.cs</span>, <span class="fixw">Engine\Hatch.cs</span>)</td></tr>
-<tr><td>Command</td><td><span class="fixw">c:Pst-QuickDrawGallery</span>, a child of <a href="Dyl-QuickDraw.htm">Quick Draw</a></td></tr>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Modules\Dynalisp\Apps\Draw\Dyl-QuickDrawGallery.lsp</span>, with the previews and the drawing of <span class="fixw">Modules\Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp</span> (Gallery region), the window <span class="fixw">Modules\Dynalisp\Res\Dyl-QuickDrawGallery.xaml</span>, its tiles drawn by the <a href="../Plugins/Windows.htm">Windows</a> plugin (<span class="fixw">Installer\Windows\Engine\Gallery.cs</span>, <span class="fixw">Engine\Hatch.cs</span>)</td></tr>
+<tr><td>Command</td><td><span class="fixw">c:Dyl-QuickDrawGallery</span>, a main command of its own, apart from the Manager (<a href="Dyl-QuickDraw.htm">Quick Draw</a>): it uses the functions of Quick Draw, loaded first (<span class="fixw">Dyl:QuickDrawGalleryNeeds</span>: Quick Draw turned on in the Startup Suite, asked when it is off, then loaded)</td></tr>
 <tr class="alt"><td>Picture</td><td>Its row of <span class="fixw">Installer\Windows\Shots\Shots.csv</span>, its sample values <span class="fixw">Samples\Dyl-QuickDrawGallery.txt</span> (its patterns in <span class="fixw">Samples\Sample.pat</span>, at a drawing scale of 1:48)</td></tr>
 </table>
 </div>
