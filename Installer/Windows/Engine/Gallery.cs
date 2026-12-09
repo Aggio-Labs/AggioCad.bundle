@@ -32,6 +32,10 @@
 //           (given as "gal/kinds/list"); it filters the tiles with the group
 //   Search  the TextBox of the text typed (in the name or the group, any case)
 //   Count   the TextBlock saying how many are shown (its Tag: "preset,presets")
+//   Scale   the ComboBox of the drawing scales the tiles are shown at, its drawing scale
+//           for each of its items in the list <key>/scales (given as "gal/scales/list":
+//           1:50 -> "50"): the hatches that follow the drawing scale are shown at the one
+//           picked (HatchTile.DrawScale), as soon as it is picked, with no call to the Lisp
 // A tile clicked is selected: the key gets its index ("-1": none), and the Panel named by
 // Methods a pill for each method of the tile (the list <key>/methods, given as
 // "gal/methods/list": "value<TAB>label<TAB>tooltip", in their order), its default method picked; the method picked is the value of the key
@@ -64,6 +68,8 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty MethodsProperty = DependencyProperty.Register("Methods", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(Gallery));
+        public static readonly DependencyProperty ScaleProperty = DependencyProperty.Register("Scale", typeof(string), typeof(Gallery));
+        public string Scale { get => (string)GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
         public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
         public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
         public static readonly DependencyProperty EditTextProperty = DependencyProperty.Register("EditText", typeof(string), typeof(Gallery));
@@ -91,6 +97,7 @@ namespace DynALisp.Windows
         sealed class Item
         {
             public Button Tile;
+            public HatchTile Hatch;
             public string Name, Group, Kind, Default, Edit;
             public string[] Methods;
             public int Index, Rank;
@@ -101,7 +108,8 @@ namespace DynALisp.Windows
         readonly List<Item> _items = new List<Item>();
         readonly List<RadioButton> _pills = new List<RadioButton>(), _kinds = new List<RadioButton>();
         List<string[]> _methods = new List<string[]>();
-        ComboBox _group;
+        ComboBox _group, _scale;
+        List<double> _scales = new List<double>();
         TextBox _search;
         TextBlock _count;
         Panel _mths;
@@ -143,11 +151,18 @@ namespace DynALisp.Windows
                     Methods = f.Length > 5 ? f[5].Split(',') : new string[0], Default = F(6), Edit = F(7),
                 };
                 it.Tile = Tile(it, F(2));
+                it.Hatch = (HatchTile)((StackPanel)it.Tile.Content).Children[0];
                 _items.Add(it);
                 _panel.Children.Add(it.Tile);
             }
             _methods = (list(Name + "/methods") ?? new List<string>()).Select(m => (m ?? "").Split('\t')).ToList();
             if (_group != null) _group.SelectionChanged -= OnFilter;
+            if (_scale != null) _scale.SelectionChanged -= OnScale;
+            _scale = find(Scale ?? "") as ComboBox;
+            _scales = (list(Name + "/scales") ?? new List<string>())
+                .Select(s => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : 0).ToList();
+            if (_scale != null) _scale.SelectionChanged += OnScale;
+            OnScale(null, null);
             if (_search != null) _search.TextChanged -= OnFilter;
             _group = find(Group ?? "") as ComboBox;
             _search = find(Search ?? "") as TextBox;
@@ -283,6 +298,14 @@ namespace DynALisp.Windows
         }
 
         void OnFilter(object sender, EventArgs e) => Filter();
+
+        // The tiles shown at the drawing scale picked (none: as their Spec says):
+        void OnScale(object sender, EventArgs e)
+        {
+            int i = _scale?.SelectedIndex ?? -1;
+            double ds = i >= 0 && i < _scales.Count ? _scales[i] : 0;
+            foreach (var it in _items) it.Hatch.DrawScale = ds > 0 ? ds : 0;
+        }
 
         void Filter()
         {

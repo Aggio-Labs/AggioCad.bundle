@@ -131,6 +131,7 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty LabelBackProperty = Reg("LabelBack", typeof(Brush), Brushes.White);
         public static readonly DependencyProperty RadiusProperty = Reg("Radius", typeof(double), 5.0);
         public static readonly DependencyProperty ShowScaleProperty = Reg("ShowScale", typeof(bool), true);
+        public static readonly DependencyProperty DrawScaleProperty = Reg("DrawScale", typeof(double), 0.0);
 
         static DependencyProperty Reg(string n, Type t, object def) =>
             DependencyProperty.Register(n, t, typeof(HatchTile), new FrameworkPropertyMetadata(def, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -142,6 +143,11 @@ namespace DynALisp.Windows
         public double Radius { get => (double)GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
         // The scale of a tile zoomed out in its corner (false: a thumbnail too small for it):
         public bool ShowScale { get => (bool)GetValue(ShowScaleProperty); set => SetValue(ShowScaleProperty, value); }
+        // The drawing scale it is shown at (1:50 -> 50; 0: as its Spec says): each hatch that
+        // follows the drawing scale (a scale other than 1 in its band) is shown at this one,
+        // those that keep their size on paper as they are (the Scale list of the Quick Draw
+        // Gallery, see Gallery.cs):
+        public double DrawScale { get => (double)GetValue(DrawScaleProperty); set => SetValue(DrawScaleProperty, value); }
 
         internal const double Dpi = 96;       // WPF units an inch
         internal const double Repeats = 3;    // repeats of a Model pattern at least, in the height of the tile
@@ -160,7 +166,7 @@ namespace DynALisp.Windows
         internal static double Num(string[] f, int i, double def) =>
             i < f.Length && double.TryParse(f[i], NumberStyles.Float, Inv, out double d) ? d : def;
 
-        internal static List<Band> Bands(string spec)
+        internal static List<Band> Bands(string spec, double drawScale = 0)
         {
             var res = new List<Band>();
             foreach (var part in (spec ?? "").Split('*'))
@@ -176,6 +182,13 @@ namespace DynALisp.Windows
                     b.Angle = Num(f, 5, 0);
                     b.Scale = Math.Max(1e-9, Num(f, 6, 1));
                     b.Model = f.Length > 7 && string.Equals(f[7].Trim(), "Model", StringComparison.OrdinalIgnoreCase);
+                    // At another drawing scale (DrawScale): its size on paper divided by that
+                    // scale, unless it keeps it (scale 1):
+                    if (drawScale > 0 && Math.Abs(b.Scale - 1) > 1e-9)
+                    {
+                        b.Ppu *= b.Scale / drawScale;
+                        b.Scale = drawScale;
+                    }
                     b.Fams = Pat.Read(b.File, b.Pattern);
                     if (b.Fams == null || b.Fams.Count == 0 || b.Ppu <= 0) b.Kind = "X";
                 }
@@ -188,7 +201,7 @@ namespace DynALisp.Windows
         {
             var r = new Rect(0, 0, ActualWidth, ActualHeight);
             if (r.Width < 2 || r.Height < 2) return;
-            var bands = Bands(Spec);
+            var bands = Bands(Spec, DrawScale);
             bool outline = bands.RemoveAll(b => b.Kind == "O") > 0;
             var pen = new Pen(Ink, 1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
             pen.Freeze();

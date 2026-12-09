@@ -133,12 +133,51 @@
   )
 )
 
+;;  The scales of the Scale list of the gallery: those of the scale list of the drawing
+;;  (ACAD_SCALELIST, in its order, without the scales of the xrefs), each (name . drawing
+;;  scale), 1:50 -> ("1:50" . 50.0); the annotation scale of the drawing (CANNOSCALE) added
+;;  when it is not one of them:
+(defun Dyl:QuickDrawGalleryScales (/ d e res nm p u)
+  (if (setq d (dictsearch (namedobjdict) "ACAD_SCALELIST"))
+    (foreach x d
+      (if (and (= 350 (car x))
+               (setq e (entget (cdr x)))
+               (setq nm (cdr (assoc 300 e)))
+               (not (wcmatch (strcase nm) "*_XREF*"))
+               (setq p (cdr (assoc 140 e)) u (cdr (assoc 141 e)))
+               (< 0 p) (< 0 u)
+               (not (assoc nm res))
+          )
+        (setq res (cons (cons nm (/ u (float p))) res))
+      )
+    )
+  )
+  (setq res (reverse res)
+        nm  (getvar "CANNOSCALE")
+  )
+  (if (and nm (not (assoc nm res)))
+    (setq res (cons (cons nm (Remote>>Dyl:MaterialDrawScale)) res))
+  )
+  res
+)
+
+;;  The previews of the presets qg:all (see Dyl:QuickDrawGallerySpec), made at a drawing scale
+;;  other than 1 (*mt:drawscaleat*, see Remote>>Dyl:MaterialDrawScale): that of the drawing,
+;;  or 2 in a drawing at 1:1. The window shows them at the scale picked in its Scale list
+;;  (Scale of Installer\Windows\Engine\Gallery.cs), the hatches that keep their size on
+;;  paper (scale 1 in their band) as they are:
+(defun Dyl:QuickDrawGallerySpecs (ds)
+  ((lambda (*mt:drawscaleat*) (mapcar 'Dyl:QuickDrawGallerySpec qg:all))
+    (if (equal ds 1.0 1e-9) 2.0 ds)
+  )
+)
+
 ;;  The Quick Draw Gallery window, only to draw (the presets are set in the Quick Draw window
 ;;  of the Manager). Returns the preset whose method was clicked (or double-clicked: its
 ;;  default method), with that method (drawn by the caller), nil when closed. Edit hatch
 ;;  preset, in the right-click menu of a tile (status 3), opens the Manager on the hatch
 ;;  preset of that preset (Remote>>Dyl:ManagerOn) and returns nil:
-(defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats qg:hids g mat mats res sta i m)
+(defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats qg:hids g mat mats res sta i m scl ds)
   ;;  The materials read once (Remote>>Dyl:MaterialGet would read the file for each preset),
   ;;  joined to their Cut and to their Surface (each preset its view; the layers of the
   ;;  assemblies their Cut, qg:mats):
@@ -155,6 +194,9 @@
         g       *qd:gallerygroup*
         mats    (Remote>>Dyl:MaterialBoth)
         qg:hids (mapcar '(lambda (x) (Dyl:QuickDrawGalleryHatch (car x) mats)) qg:all)
+        ;;  The Scale list, on the scale of the drawing:
+        scl     (Dyl:QuickDrawGalleryScales)
+        ds      (Remote>>Dyl:MaterialDrawScale)
   )
   ;;  The group asked by the ribbon (once), else the one shown last:
   (setq *qd:gallerygroup* nil
@@ -165,6 +207,8 @@
                           )
         res               (Dyl:WinShow "Dyl-QuickDrawGallery.xaml"
                                        (append (Dyl:WinList "grp" qg:grps (cond ((vl-position g qg:grps)) (0)))
+                                               (Dyl:WinList "scl" (mapcar 'car scl) (cond ((vl-position (assoc (getvar "CANNOSCALE") scl) scl)) (0)))
+                                               (list (cons "gal/scales/list" (mapcar '(lambda (s) (Remote>>Dyl:MaterialNumP (cdr s) 8)) scl)))
                                                (list (cons "gal/kinds/list" '("Drafting" "Model" "Assembly"))
                                                      ;;  The methods: value, label, tooltip:
                                                      (cons "gal/methods/list"
@@ -173,7 +217,7 @@
                                                            )
                                                      )
                                                      (cons "gal/list"
-                                                           (mapcar '(lambda (x h) (strcat (nth 2 (car x)) "\t" (nth 1 (car x)) "\t" (Dyl:QuickDrawGallerySpec x)
+                                                           (mapcar '(lambda (x h s) (strcat (nth 2 (car x)) "\t" (nth 1 (car x)) "\t" s
                                                                                    "\t" (cond ((Dyl:QuickDrawGalleryRank (car x))) (""))
                                                                                    "\t" (Dyl:QuickDrawGalleryKind x)
                                                                                    "\t" (Remote>>LM:lst->str (Dyl:QuickDrawGalleryMethods (car x)) ",")
@@ -181,6 +225,7 @@
                                                                                    "\t" h))
                                                                    qg:all
                                                                    qg:hids
+                                                                   (Dyl:QuickDrawGallerySpecs ds)
                                                            )
                                                      )
                                                )

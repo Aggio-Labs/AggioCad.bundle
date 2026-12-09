@@ -20,7 +20,9 @@
   the kinds (gal/kinds), the methods (gal/methods) and a tile for each preset (gal/list: its
   name, its group, the preview of its hatch, see Installer\Windows\Engine\Hatch.cs, its rank
   among the presets drawn last, its kind, the methods it can be drawn with and its default
-  method, and the hatch preset of its material). The pills of the groups (All first, Recent last when presets were drawn) and of the
+  method, and the hatch preset of its material), the scales of the drawing (scl, on its
+  scale, and gal/scales: the drawing scale of each one; the tiles shown at the scale picked,
+  in the window itself). The pills of the groups (All first, Recent last when presets were drawn) and of the
   kinds, and the search, filter the tiles in the window itself (Gallery.cs); the group pills
   pick the group of the hidden list grp, which the Lisp gets back. A tile clicked is selected
   and shows the pills of its methods, its default method lit; a method clicked
@@ -53,6 +55,8 @@
         <Button DockPanel.Dock="Right" Content="&#x2715;" IsCancel="True" ToolTip="Close (Esc)" Padding="8,2" MinWidth="0" Margin="12,0,0,0"/>
         <TextBlock x:Name="cnt" DockPanel.Dock="Right" Tag="preset,presets" VerticalAlignment="Center" Margin="12,0,4,0"
                    Foreground="{DynamicResource Dyl.Muted}"/>
+        <ComboBox x:Name="scl" DockPanel.Dock="Right" Width="150" Margin="8,0,0,0" ToolTip="The drawing scale the hatches are shown at"/>
+        <TextBlock DockPanel.Dock="Right" Text="Scale" Style="{DynamicResource Dyl.Label}" VerticalAlignment="Center" Margin="12,0,0,0"/>
         <TextBox x:Name="find" Style="{DynamicResource Dyl.Search}" Tag="Search presets" Width="340" HorizontalAlignment="Left"/>
       </DockPanel>
 
@@ -62,7 +66,7 @@
 
       <!-- Six tiles a row, four rows shown, the others under them (scroll): -->
       <dyl:Gallery x:Name="gal" Grid.Row="3" HorizontalAlignment="Left" Group="grp" Pills="pills" Recent="Recent" Kinds="kinds" Methods="mths"
-                   Search="find" Count="cnt" DrawOnMethod="True" EditText="Edit hatch preset" EditClose="3"
+                   Search="find" Count="cnt" Scale="scl" DrawOnMethod="True" EditText="Edit hatch preset" EditClose="3"
                    Width="976" Height="568"/>
 
       <!-- The methods of the preset selected, filled by the gallery: one clicked draws it: -->
