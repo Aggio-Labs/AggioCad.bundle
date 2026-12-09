@@ -2,7 +2,7 @@ Id;Group;Name;Pattern;Scale;ScaleMetric;Angle;OutlineKey;HatchKey;Annotative;Sca
 hp-Demolition;Phase;Demolition;ANSI31;0.5;;90.0;THIN;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
 hp-NotInContract;Phase;Not In Contract;ANSI31;1.5;;90.0;XLINE;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
 hp-Existing;Phase;Existing;SOLID;1.0;;0;XLINE;HATCH;0;0;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
-hp-Concrete;Section;Concrete;CONCRETE_C;1.0;;0;WIDE;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
+hp-Concrete;Section;Concrete;CONCRETE_C;2.5;;0;WIDE;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
 hp-LightweightConcrete;Section;Lightweight Concrete;CONCRETE;6.0;;0;THIN;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
 hp-Mortar;Section;Mortar;GENERAL_STIPPLE;6.0;;0;FINE;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;
 hp-Brick;Section;Brick;ANSI31;1.0;;0;MED;HATCH;0;1;1;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;7;0;254;0;13;0;50;0;0;0;;;Center;;0;1;0;0;0;253;;0;;0;0;CONTINUOUS;0;1;;;;;;;;;;;;;

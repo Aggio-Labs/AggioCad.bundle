@@ -178,7 +178,7 @@
   '(("hp-Demolition" "Phase" "Demolition" "ANSI31" "0.5" "0.5" "90.0" "THIN" "HATCH" "0" "1")
     ("hp-NotInContract" "Phase" "Not In Contract" "ANSI31" "1.5" "1.5" "90.0" "XLINE" "HATCH" "0" "1")
     ("hp-Existing" "Phase" "Existing" "SOLID" "1.0" "1.0" "0" "XLINE" "HATCH" "0")
-    ("hp-Concrete" "Section" "Concrete" "CONCRETE_C" "1.0" "2.5" "0" "WIDE" "HATCH" "0" "1")
+    ("hp-Concrete" "Section" "Concrete" "CONCRETE_C" "2.5" "2.5" "0" "WIDE" "HATCH" "0" "1")
     ("hp-LightweightConcrete" "Section" "Lightweight Concrete" "CONCRETE" "6.0" "2.5" "0" "THIN" "HATCH" "0" "1")
     ("hp-Mortar" "Section" "Mortar" "GENERAL_STIPPLE" "6.0" "2.54" "0" "FINE" "HATCH" "0" "1")
     ("hp-Brick" "Section" "Brick" "ANSI31" "1.0" "1.0" "0" "MED" "HATCH" "0" "1")
