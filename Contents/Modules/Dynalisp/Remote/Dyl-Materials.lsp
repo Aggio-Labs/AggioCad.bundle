@@ -1551,7 +1551,8 @@
 ;;  HPLAYER layer never stops -HATCH), its background color once it is made (its BackgroundColor,
 ;;  see Remote>>Dyl:MaterialBackgroundPut). With No border, the
 ;;  hatch is not associative and the outlines are erased once it is made, but those the user
-;;  selected (mt:keepouts T, set by the caller, e.g. Quick Draw Select closed objects). The
+;;  selected (mt:keepouts T, set by the caller, e.g. Quick Draw Select closed objects), left on
+;;  their layer as they are. The
 ;;  boxes of a legend (mt:legend T, see Remote>>Dyl:MaterialLegend) are kept as drawn: no
 ;;  layer key, no border settings. With No hatch (see *mt:nohatch*), the outlines are only
 ;;  put on their layer key with their border settings, and no hatch is made. Each hatch made
@@ -1565,8 +1566,10 @@
   )
   ;;  A material without pattern (Pattern None: Void) has no hatch either:
   (if (or (= "1" (nth *mt:nohatch* mat)) (= "" (nth 3 mat))) (setq ss nil))
+  ;;  The outlines the user selected, kept without border (Quick Draw Select), stay on their
+  ;;  layer: no border is added to them:
   (foreach e outs
-    (if (not mt:legend)
+    (if (not (or mt:legend (and nob mt:keepouts)))
       (progn
         (Remote>>Dyl:LayerKeyApply e (nth 7 mat))
         (if (not nob) (Remote>>Dyl:MaterialProps e mat 'border))

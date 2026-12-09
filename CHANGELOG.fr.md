@@ -52,6 +52,9 @@ La galerie réunit maintenant Quick Draw et Quick Shape, dans deux onglets : un 
 Le panneau Dessin du ruban suit : Galerie et Gestionnaire remplacent les boutons de Quick Draw, Quick Shape, Materials et Hatch Presets et leurs listes, à côté d'Attribuer, Copier et Afficher le matériau. Le panneau AggioCad, avec Paramètres et Info, passe tout à gauche de l'onglet.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
 
+### Modification : Hachurer ce qui est dessiné sans seconde bordure
+Pick, Select et Replace ne dessinent plus la bordure du préréglage par-dessus les lignes déjà là. Quand le préréglage a une bordure, Quick Draw demande si elle remplace la bordure existante : répondez Yes et les lignes autour de la zone sont effacées et la bordure du préréglage est dessinée à leur place, dans la phase active quand Auto-phase est activé.
+
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 

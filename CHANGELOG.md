@@ -67,6 +67,9 @@ The Gallery now holds Quick Draw and Quick Shape, in two tabs: a light, see-thro
 The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of Quick Draw, Quick Shape, Materials and Hatch Presets and their lists, beside Assign, Match and Show Material. The AggioCad panel, with Settings and Info, moves to the left end of the tab.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
 
+### Change: Hatch what is drawn without a second border
+Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
+
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 
