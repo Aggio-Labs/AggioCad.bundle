@@ -142,8 +142,8 @@ Dynalisp/Utilities/Dyl-UngroupNext.fr.htm
 Dynalisp/Utilities/Dyl-UngroupNext.htm
 Dynalisp/Utilities/Dyl-ViewportToPaperSpace.fr.htm
 Dynalisp/Utilities/Dyl-ViewportToPaperSpace.htm
-Dynalisp/index.fr.htm	Module Dynalisp	Les outils de DynALisp : dessin et hachures, calques et phases, unités, grilles et échelles, configuration, utilitaires et diagnostics.
-Dynalisp/index.htm	Dynalisp Module	The tools of DynALisp: draw and hatch, layers and phases, units, grids and scales, setup, utilities and diagnostics.
+Dynalisp/index.fr.htm	Module Dynalisp	Les outils d'AggioCad : dessin et hachures, calques et phases, unités, grilles et échelles, configuration, utilitaires et diagnostics.
+Dynalisp/index.htm	Dynalisp Module	The tools of AggioCad: draw and hatch, layers and phases, units, grids and scales, setup, utilities and diagnostics.
 LeeMac/General/LM-2DProjection.htm
 LeeMac/General/LM-AddObjectsToBlock.htm
 LeeMac/General/LM-AddPolylineVertex.htm
@@ -256,4 +256,4 @@ LeeMac/General/LM-TotalLength.htm
 LeeMac/General/LM-TotalLengthPolyline.htm
 LeeMac/General/LM-UpdateTitleblock.htm
 LeeMac/General/LM-ViewportOutline.htm
-LeeMac/index.htm	LeeMac Sample Module	The LeeMac module is a sample module: it showcases what DynALisp does with a collection of existing AutoLISP programs, here programs by Lee Mac (www.lee-mac.com).
+LeeMac/index.htm	LeeMac Sample Module	The LeeMac module is a sample module: it showcases what AggioCad does with a collection of existing AutoLISP programs, here programs by Lee Mac (www.lee-mac.com).

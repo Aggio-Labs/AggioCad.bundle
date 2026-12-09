@@ -10,7 +10,7 @@
 
 <body>
     <div id="header">
-        <p>DynALisp <span>Docs</span></p>
+        <p>AggioCad <span>Docs</span></p>
         <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
     </div>
 
@@ -54,7 +54,7 @@
 <li><span class="fixw">Remote&gt;&gt;Dyl:PrefTargets</span> reads <span class="fixw">FilePrefs.csv</span> (the user copy first) and keeps, per setting, the first row that matches the preferences (<span class="fixw">Remote&gt;&gt;Dyl:PrefMatch-p</span>: the key, <span class="fixw">*</span> or empty) and whose path exists, after <span class="fixw">Remote&gt;&gt;Dyl:PrefExpand</span> (the tokens) and <span class="fixw">Remote&gt;&gt;Dyl:PrefResolve</span> (the wildcards). It returns the targets and the settings not found.</li>
 <li>The <span class="fixw">Reg:</span> rows are written under the key of the profile and the <span class="fixw">Aec:</span> rows under <span class="fixw">AEC\&lt;version&gt;</span> (<span class="fixw">Remote&gt;&gt;Dyl:PrefWrite</span>); a <span class="fixw">Db:</span> row gets the id of its database (<span class="fixw">Remote&gt;&gt;Dyl:PrefDbGuid</span>: the id of a database already registered, else the one written inside the file, read with PowerShell, the database then added to the list) and becomes <span class="fixw">Current</span> under <span class="fixw">Defaults\AecRcpBase80\Databases</span>.</li>
 <li>The DynALisp profile is made current; then the <span class="fixw">Files:</span> rows are put on <span class="fixw">(vla-get-Files (vla-get-Preferences acad))</span>, the custom dictionary aside.</li>
-<li><span class="fixw">Remote&gt;&gt;Dyl:PrefDictionarySet</span> sets <span class="fixw">DCTMAIN</span> to the dictionary of the language (<span class="fixw">enu</span> when AutoCAD has none) and the custom dictionary of the language when it is on and DynALisp has one (<span class="fixw">{DYLU}</span>: the user copy, made from its default), or, when a DynALisp one was current, the one it replaced (<span class="fixw">DynalispPrefCustomBase</span>, else the <span class="fixw">sample.cus</span> of AutoCAD).</li>
+<li><span class="fixw">Remote&gt;&gt;Dyl:PrefDictionarySet</span> sets <span class="fixw">DCTMAIN</span> to the dictionary of the language (<span class="fixw">enu</span> when AutoCAD has none) and the custom dictionary of the language when it is on and AggioCad has one (<span class="fixw">{DYLU}</span>: the user copy, made from its default), or, when an AggioCad one was current, the one it replaced (<span class="fixw">DynalispPrefCustomBase</span>, else the <span class="fixw">sample.cus</span> of AutoCAD).</li>
 <li><span class="fixw">DynalispPrefApplied</span> takes the stamp of the preferences and the file, and a status line is returned (paths set, dictionaries, what was not found).</li>
 </ol>
 </div>
@@ -76,7 +76,7 @@
 <li><strong>Value</strong> is a path (several paths are separated by <span class="fixw">;</span>). <span class="fixw">{ACA}</span> is the AutoCAD Architecture content folder of the language (<span class="fixw">C:\ProgramData\Autodesk\ACA 2027\enu</span>, <span class="fixw">fra</span>, <span class="fixw">deu</span>..., found from the AEC content folder of the profile). <span class="fixw">{ACA*}</span> tries the content folder of each installed language, the chosen one first, so a database missing from that content is found in the other language's. <span class="fixw">{DYL}</span> is <span class="fixw">Modules\Dynalisp\Res</span>. <span class="fixw">{DYLU}</span> is its user copy under <span class="fixw">User\</span>: the file is copied there from its default the first time, for a file AutoCAD writes to, such as a custom dictionary that gets the words you add while checking spelling. A file name can use <span class="fixw">*</span> and <span class="fixw">?</span> (<span class="fixw">AecDtlComponents*.mdb</span>): the first matching file of the folder is used.</li>
 </ul>
 </div>
-<p>The default rows set the DynALisp template folder and QNEW template, the French custom dictionary, and set the AEC content, style, IFC and project template folders and the tool catalog content root path by units and language. They also set the current detail component and keynote databases (<em>Configure Detail Component / Keynote Databases</em>), searched in the installed content and added to AutoCAD Architecture's list when missing:</p>
+<p>The default rows set the AggioCad template folder and QNEW template, the French custom dictionary, and set the AEC content, style, IFC and project template folders and the tool catalog content root path by units and language. They also set the current detail component and keynote databases (<em>Configure Detail Component / Keynote Databases</em>), searched in the installed content and added to AutoCAD Architecture's list when missing:</p>
 <div class="unspacedbullets">
 <ul>
 <li><strong>NBS CAWS:</strong> <span class="fixw">Details (Global)</span> for Metric (falling back to <span class="fixw">Details (UK)</span>), <span class="fixw">Details (UK)</span> for Imperial (falling back to Global). Both use the CAWS groups (D - Groundwork, E - In Situ Concrete...).</li>

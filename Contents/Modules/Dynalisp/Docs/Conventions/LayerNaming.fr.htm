@@ -10,7 +10,7 @@
 
 <body>
     <div id="header">
-        <p>DynALisp <span>Docs</span></p>
+        <p>AggioCad <span>Docs</span></p>
         <nav class="lang" aria-label="Language"><a href="LayerNaming.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
     </div>
 
@@ -22,13 +22,13 @@
 <ul>
 <li class="outer"><a class="outer" href="#desc">Description</a></li>
 <li class="outer"><a class="outer" href="#format">Format d'un nom de calque</a></li>
-<li class="inner"><a class="inner" href="#spelling">Graphie dans DynALisp</a></li>
+<li class="inner"><a class="inner" href="#spelling">Graphie dans AggioCad</a></li>
 <li class="outer"><a class="outer" href="#discipline">Désignation de discipline</a></li>
 <li class="outer"><a class="outer" href="#major">Groupe principal</a></li>
 <li class="outer"><a class="outer" href="#minor">Groupes secondaires</a></li>
 <li class="inner"><a class="inner" href="#annotation">Annotation</a></li>
 <li class="inner"><a class="inner" href="#view">Vues de dessin</a></li>
-<li class="inner"><a class="inner" href="#dylminor">Groupes secondaires de DynALisp</a></li>
+<li class="inner"><a class="inner" href="#dylminor">Groupes secondaires d'AggioCad</a></li>
 <li class="outer"><a class="outer" href="#status">Statut (phase)</a></li>
 <li class="outer"><a class="outer" href="#other">Autres noms</a></li>
 <li class="outer"><a class="outer" href="#iso">ISO 13567</a></li>
@@ -37,7 +37,7 @@
 </div>
 
 <h2 id="desc">Description</h2>
-<p>DynALisp nomme ses calques comme le font les <strong>AIA CAD Layer Guidelines</strong> du <strong>United States National CAD Standard</strong> (NCS), version 5. Un nom de calque est fait de champs séparés par des tirets : à qui appartient le contenu (la discipline), ce qu'il est (les groupes principal et secondaires) et sa phase (le statut). <span class="fixw">A-Wall-Full-E</span> est un mur d'architecture, pleine hauteur, existant à conserver.</p>
+<p>AggioCad nomme ses calques comme le font les <strong>AIA CAD Layer Guidelines</strong> du <strong>United States National CAD Standard</strong> (NCS), version 5. Un nom de calque est fait de champs séparés par des tirets : à qui appartient le contenu (la discipline), ce qu'il est (les groupes principal et secondaires) et sa phase (le statut). <span class="fixw">A-Wall-Full-E</span> est un mur d'architecture, pleine hauteur, existant à conserver.</p>
 <p>Les outils de calques lisent les noms de cette façon : <a href="../Layer/Dyl-LayerTransfer.fr.htm">Layer Transfer</a> remplace un champ d'un nom, <a href="../Layer/Dyl-LayerPhase.fr.htm">Layer Phase</a> lit et change le statut, les <a href="../Layer/Dyl-LayerKeys.fr.htm">clés de calque</a> ajoutent la phase active à leur calque, les <a href="../Layer/Dyl-LayerFilter.fr.htm">filtres de calques</a> regroupent les calques par champ, et <a href="../Layer/Dyl-LayerMake.fr.htm">Make Layers</a> construit les noms à partir de leurs champs. Un calque nommé autrement fonctionne toujours dans AutoCAD, mais ces outils le laissent tel quel.</p>
 
 <h2 id="format">Format d'un nom de calque</h2>
@@ -71,11 +71,11 @@
 </ul>
 </div>
 
-<h3 id="spelling">Graphie dans DynALisp</h3>
+<h3 id="spelling">Graphie dans AggioCad</h3>
 <div class="spacedbullets">
 <ul>
-<li>Le NCS écrit ses noms en majuscules (<span class="fixw">A-WALL-FULL-N</span>). DynALisp écrit la désignation de discipline en majuscules et chaque groupe avec une majuscule suivie de minuscules : <span class="fixw">A-Wall-Full-N</span>, <span class="fixw">AS-Ctrl</span>, <span class="fixw">A-Detl-Thin</span>. C'est plus lisible dans la liste des calques et à la ligne de commande.</li>
-<li>AutoCAD ne distingue pas la casse d'un nom de calque : <span class="fixw">A-WALL-FULL-N</span> et <span class="fixw">A-Wall-Full-N</span> sont le même calque, et les outils de DynALisp comparent les champs sans tenir compte de leur casse. Un dessin nommé en majuscules fonctionne tel quel.</li>
+<li>Le NCS écrit ses noms en majuscules (<span class="fixw">A-WALL-FULL-N</span>). AggioCad écrit la désignation de discipline en majuscules et chaque groupe avec une majuscule suivie de minuscules : <span class="fixw">A-Wall-Full-N</span>, <span class="fixw">AS-Ctrl</span>, <span class="fixw">A-Detl-Thin</span>. C'est plus lisible dans la liste des calques et à la ligne de commande.</li>
+<li>AutoCAD ne distingue pas la casse d'un nom de calque : <span class="fixw">A-WALL-FULL-N</span> et <span class="fixw">A-Wall-Full-N</span> sont le même calque, et les outils d'AggioCad comparent les champs sans tenir compte de leur casse. Un dessin nommé en majuscules fonctionne tel quel.</li>
 <li>Un groupe a toujours 4 caractères. Un code plus court est complété par <span class="fixw">~</span> (<span class="fixw">Air~</span>, <span class="fixw">Gas~</span>, <span class="fixw">Top~</span>), jamais par des espaces.</li>
 <li>Un code à vous (absent des listes) a 4 lettres, chiffres ou <span class="fixw">~</span>, et ne doit pas prendre un sens que les listes donnent déjà à un autre code. Notez-le dans les normes du projet.</li>
 </ul>
@@ -114,7 +114,7 @@
 <p>Les désignations de niveau 2 des autres disciplines sont dans le NCS (voir <a href="#source">Source</a>).</p>
 
 <h2 id="major">Groupe principal</h2>
-<p>Quatre caractères qui nomment un système du bâtiment ou un élément important. Les plus utilisés dans DynALisp :</p>
+<p>Quatre caractères qui nomment un système du bâtiment ou un élément important. Les plus utilisés dans AggioCad :</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Code</th><th>Sens</th><th>Code</th><th>Sens</th></tr>
@@ -166,8 +166,8 @@
 </table>
 </div>
 
-<h3 id="dylminor">Groupes secondaires de DynALisp</h3>
-<p>DynALisp dessine ses détails sur des groupes secondaires qui donnent l'épaisseur des lignes. <span class="fixw">Fine</span> et <span class="fixw">Medm</span> sont des codes du NCS; les autres sont ajoutés par DynALisp (<span class="fixw">Crak</span> lignes de fissuration, <span class="fixw">Thrm</span> thermique, <span class="fixw">Vapr</span> vapeur, <span class="fixw">Rfrc</span> armature...).</p>
+<h3 id="dylminor">Groupes secondaires d'AggioCad</h3>
+<p>AggioCad dessine ses détails sur des groupes secondaires qui donnent l'épaisseur des lignes. <span class="fixw">Fine</span> et <span class="fixw">Medm</span> sont des codes du NCS; les autres sont ajoutés par AggioCad (<span class="fixw">Crak</span> lignes de fissuration, <span class="fixw">Thrm</span> thermique, <span class="fixw">Vapr</span> vapeur, <span class="fixw">Rfrc</span> armature...).</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Calque</th><th>Lignes</th><th>Clé de calque</th></tr>
@@ -183,7 +183,7 @@
 <p>Les empilements (les élévations ou les étages dessinés dans le même fichier) sont numérotés avec les groupes secondaires <span class="fixw">0001</span> à <span class="fixw">0009</span> : <span class="fixw">A-Wall-0002-N</span>. Make Layers demande l'empilement, et les filtres de calques les affichent ou les masquent.</p>
 
 <h2 id="status">Statut (phase)</h2>
-<p>Le dernier champ, d'un caractère, donne la phase des travaux. Un calque qui ne l'a pas est <em>sans phase</em>. Les codes que connaît DynALisp :</p>
+<p>Le dernier champ, d'un caractère, donne la phase des travaux. Un calque qui ne l'a pas est <em>sans phase</em>. Les codes que connaît AggioCad :</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Code</th><th>Phase</th><th>Origine</th></tr>
@@ -196,15 +196,15 @@
 <tr><td><span class="fixw">F</span></td><td>Travaux futurs</td><td>NCS</td></tr>
 <tr><td><span class="fixw">X</span></td><td>Hors contrat</td><td>NCS</td></tr>
 <tr><td><span class="fixw">1</span> &hellip; <span class="fixw">9</span></td><td>Numéros de phase 1 à 9</td><td>NCS</td></tr>
-<tr><td><span class="fixw">S</span></td><td>Existant à récupérer</td><td>DynALisp</td></tr>
-<tr><td><span class="fixw">R</span></td><td>Existant à remettre à neuf</td><td>DynALisp</td></tr>
-<tr><td><span class="fixw">P</span></td><td>Travaux proposés</td><td>DynALisp</td></tr>
+<tr><td><span class="fixw">S</span></td><td>Existant à récupérer</td><td>AggioCad</td></tr>
+<tr><td><span class="fixw">R</span></td><td>Existant à remettre à neuf</td><td>AggioCad</td></tr>
+<tr><td><span class="fixw">P</span></td><td>Travaux proposés</td><td>AggioCad</td></tr>
 </table>
 </div>
 <div class="spacedbullets">
 <ul>
 <li>Un même objet garde son nom dans chaque phase, seul le statut change : <span class="fixw">A-Wall-Full-E</span>, <span class="fixw">A-Wall-Full-D</span>, <span class="fixw">A-Wall-Full-N</span>. C'est ce qui permet à <a href="../Layer/Dyl-LayerTransfer.fr.htm">Layer Transfer</a> de déplacer des objets d'une phase à l'autre, et à l'<a href="../Layer/Dyl-LayerPhase.fr.htm">auto-phase</a> de placer les nouveaux objets dans la phase active.</li>
-<li>Un calque de phase que crée DynALisp reçoit la couleur de la phase : <span class="fixw">2#</span> pour existant à démolir, <span class="fixw">20#</span> pour existant à conserver (le dernier chiffre de la couleur du calque sans phase, qui donne l'épaisseur de ligne de la table de plumes, est conservé).</li>
+<li>Un calque de phase que crée AggioCad reçoit la couleur de la phase : <span class="fixw">2#</span> pour existant à démolir, <span class="fixw">20#</span> pour existant à conserver (le dernier chiffre de la couleur du calque sans phase, qui donne l'épaisseur de ligne de la table de plumes, est conservé).</li>
 <li>Utilisez les lettres ou les numéros dans un projet, pas les deux.</li>
 </ul>
 </div>
@@ -213,13 +213,13 @@
 <div class="spacedbullets">
 <ul>
 <li><span class="fixw">0</span>, <span class="fixw">Defpoints</span> et les calques des xréfs (<span class="fixw">Plan|A-Wall</span>) ne sont jamais mis en phase ni transférés.</li>
-<li>Certains calques du style de clés de calque d'AutoCAD Architecture que suit DynALisp ont trois groupes secondaires (<span class="fixw">G-Anno-Stnd-Nplt-Scrn</span>, voir <a href="../Layer/Dyl-LayerKeys.fr.htm#aec">AEC Layer Overrides</a>). Le NCS en permet deux, mais les outils les lisent quand même : chaque champ de 4 caractères entre le groupe principal et le statut est un groupe secondaire.</li>
+<li>Certains calques du style de clés de calque d'AutoCAD Architecture que suit AggioCad ont trois groupes secondaires (<span class="fixw">G-Anno-Stnd-Nplt-Scrn</span>, voir <a href="../Layer/Dyl-LayerKeys.fr.htm#aec">AEC Layer Overrides</a>). Le NCS en permet deux, mais les outils les lisent quand même : chaque champ de 4 caractères entre le groupe principal et le statut est un groupe secondaire.</li>
 <li>Un nom dont un champ a une autre longueur (<span class="fixw">A-Walls</span>, <span class="fixw">Hatch</span>) n'est pas lu comme un nom NCS : les transferts par niveau de Layer Transfer le laissent tel quel, et les caractères génériques des filtres de calques peuvent le manquer.</li>
 </ul>
 </div>
 
 <h2 id="iso">ISO 13567</h2>
-<p>Le NCS peut s'utiliser en <em>conformité conceptuelle</em> avec ISO 13567 (<em>Organisation et dénomination des couches de CAO</em>). DynALisp ne le vérifie pas; un projet qui en a besoin suit aussi ces règles :</p>
+<p>Le NCS peut s'utiliser en <em>conformité conceptuelle</em> avec ISO 13567 (<em>Organisation et dénomination des couches de CAO</em>). AggioCad ne le vérifie pas; un projet qui en a besoin suit aussi ces règles :</p>
 <div class="spacedbullets">
 <ul>
 <li>Pas de groupe principal <span class="fixw">Anno</span> : l'annotation va dans un groupe secondaire réservé aux seuls codes d'annotation (<span class="fixw">A-Wall-Text-N</span>).</li>

@@ -10,7 +10,7 @@
 
 <body>
     <div id="header">
-        <p>DynALisp <span>Docs</span></p>
+        <p>AggioCad <span>Docs</span></p>
         <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
     </div>
 
@@ -79,7 +79,7 @@
 </div>
 
 <h2>The Status Bar And The Ribbon</h2>
-<p><span class="fixw">Remote&gt;&gt;Dyl:PhaseStatus</span> shows the state in both places, and runs after every change of the phase or of auto-phase, when a drawing becomes current and when DynALisp loads:</p>
+<p><span class="fixw">Remote&gt;&gt;Dyl:PhaseStatus</span> shows the state in both places, and runs after every change of the phase or of auto-phase, when a drawing becomes current and when AggioCad loads:</p>
 <div class="spacedbullets">
 <ul>
 <li><strong>Status bar</strong> &ndash; <span class="fixw">MODEMACRO</span> is set to <span class="fixw">Phase: N - New Work [Auto]</span> (or <span class="fixw">Phase: none [Auto]</span>, or <span class="fixw">""</span>), only when it is empty or already starts with <span class="fixw">Phase: </span>: a <span class="fixw">MODEMACRO</span> set by something else is left alone.</li>
@@ -88,7 +88,7 @@
 </div>
 
 <h2>Auto-phase</h2>
-<p>A user setting, <span class="fixw">DynalispPhaseAuto</span> (<span class="fixw">"1"</span> on, off on a new installation), the same in every drawing. <span class="fixw">Remote&gt;&gt;Dyl:PhaseAuto-p</span> reads it; <span class="fixw">Remote&gt;&gt;Dyl:PhaseAutoOn-p</span> is T when it is on and the DynALisp reactors are on too, the only case where it runs. <span class="fixw">(Remote&gt;&gt;Dyl:PhaseAutoSet on)</span> writes it (the reactors read it as each command starts) and updates the status; it is called by <span class="fixw">PH-AUTO</span>, the Auto-phase drop-down and the <em>Auto-phase new objects</em> toggle of <span class="fixw">Dyl-Settings</span>.</p>
+<p>A user setting, <span class="fixw">DynalispPhaseAuto</span> (<span class="fixw">"1"</span> on, off on a new installation), the same in every drawing. <span class="fixw">Remote&gt;&gt;Dyl:PhaseAuto-p</span> reads it; <span class="fixw">Remote&gt;&gt;Dyl:PhaseAutoOn-p</span> is T when it is on and the AggioCad reactors are on too, the only case where it runs. <span class="fixw">(Remote&gt;&gt;Dyl:PhaseAutoSet on)</span> writes it (the reactors read it as each command starts) and updates the status; it is called by <span class="fixw">PH-AUTO</span>, the Auto-phase drop-down and the <em>Auto-phase new objects</em> toggle of <span class="fixw">Dyl-Settings</span>.</p>
 <h3>The reactors</h3>
 <p>Auto-phase is done in C#, by the observer of <span class="fixw">DynALisp.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), with what <span class="fixw">Installer\Core\Data\Phases.cs</span> of <span class="fixw">DynALisp.Core.dll</span> gives as the functions of the Remote file (<span class="fixw">PhaseList</span>, <span class="fixw">PhaseOf</span>, <span class="fixw">PhaseTarget</span>, <span class="fixw">PhaseColor</span>), checked against them by the witness (<span class="fixw">Reactors.txt</span>). Change both together: <span class="fixw">*ph:defaults*</span> and <span class="fixw">*ph:skip*</span> are constants there too.</p>
 <h3>One command, step by step</h3>

@@ -160,7 +160,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
 # The short name of a module in the column and on the home (its index title for another one):
 LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
           'LeeMac': {'en': 'Lee Mac samples', 'fr': 'Exemples Lee Mac'}}
-HEADER = '<p>DynALisp <span>Docs</span></p>'
+HEADER = '<p>AggioCad <span>Docs</span></p>'
 LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
 
 
@@ -347,7 +347,7 @@ def nav_column(dst, code, kind, mod):
         out.append(mod_link(dst, place, label(mod, kind, code, src), place == dst))
         for sec, labelled, groups in tree(src):
             if labelled and sec:
-                name = text(code, 'basics') if plain(sec) == 'DynALisp' else short(sec)
+                name = text(code, 'basics') if plain(sec) == 'AggioCad' else short(sec)
                 out.append('<p class="sec">%s</p>' % name)
             for g, _, items in groups:
                 here = any(p == dst for _, p, *_ in items)
@@ -793,15 +793,16 @@ def render_md(src, dst, title, missing):
 
 README = """# AggioCad Docs
 
-The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad) (formerly
-DynALisp), published at {url}: the **User Guide** (what each tool does and how to use
-it) and the **Developer docs** (`dev/`: how the code works).
+The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad), published at
+{url}:
+the **User Guide** (what each tool does and how to use it) and the **Developer docs**
+(`dev/`: how the code works).
 
 This repository is **generated**: every push to the main branch of the source,
 [AggioCad.bundle](https://github.com/Aggio-Labs/AggioCad.bundle), rebuilds it
 (`Installer/Docs/BuildSite.py`, `.github/workflows/docs.yml`). Do not edit it here: a
 change made here is overwritten by the next publication. A page the docs no longer have
-is kept, for the versions of AggioCad and DynALisp installed that still open it.
+is kept, for the versions of AggioCad installed that still open it.
 
 The pages of the LeeMac sample module are copies of the help pages of Lee Mac's programs,
 delivered for consistency purposes only: the programs and their descriptions are the work
