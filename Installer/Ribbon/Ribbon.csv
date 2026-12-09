@@ -1,11 +1,16 @@
 Panel;Stack;Command;Children;Name;Description;Selection
-Draw;;DYL-QUICKDRAWGALLERY;@*qd:gallerygroup*=All|Phase|Section|Detail|Elevation|Wall|Floor|Ceiling|Roof|Finish|Structural|Site|Area|Annotation|Generic;Quick Draw;
-Draw;;DYL-QUICKSHAPE;*;;
-Draw;;DYL-MANAGER;;;
-Draw;1;DYL-QUICKDRAW;;Quick Draw Manager;
-Draw;1;DYL-MATERIALS;*;;
-Draw;1;DYL-HATCHPRESETS;;;
-Draw;1;DYL-SHRINKWRAP;;;
+AggioCad;;DYL-SETTINGS;;Settings;Opens the AggioCad settings: the language, the reactors, the overrides and the updates.
+AggioCad;;DYL-SUITE;;Suite;Turns each command on or off, edits its aliases and opens its docs.
+AggioCad;1;DYL-USERFILES;;User Files;Lists your copies of the data files, resets them, and exports or imports your settings.
+AggioCad;1;DYL-INFO;;Info;Shows the version of AggioCad and what changed, and checks for updates.
+AggioCad;1;DYL-DOCS;;Docs;Opens the docs of every module installed.
+AggioCad;>1;DYL-RELOAD;;Reload;Loads every module of AggioCad again.
+Draw;;DYL-QUICKDRAWGALLERY;;Gallery;Opens the gallery of the Quick Draw and Quick Shape presets, and draws the one clicked.;
+Draw;;DYL-MANAGER;;Manager;
+Draw;1;PST-MATERIALASSIGN;;Assign Material;;1
+Draw;1;PST-MATERIALMATCH;;Match Material;
+Draw;1;PST-MATERIALSHOW;;Show Material;;1
+Draw;;DYL-SHRINKWRAP;;;
 Drawing Behaviors;;DYL-LAYERPHASE;;;
 Drawing Behaviors;1;DYL-OBJECTLAYERKEYS;;;
 Drawing Behaviors;1;DYL-DRAWORDER;*;;
@@ -49,9 +54,3 @@ Utilities;>2;DYL-REBUILDPAT;*;;
 Utilities;>2;DYL-OPENFOLDER;;;
 Analysis;;DYL-SIMULATION;*;;
 Troubleshooting;;DYL-DIAGNOSTICS;*;;
-AggioCad;;DYL-SETTINGS;;Settings;Opens the AggioCad settings: the language, the reactors, the overrides and the updates.
-AggioCad;;DYL-SUITE;;Suite;Turns each command on or off, edits its aliases and opens its docs.
-AggioCad;1;DYL-USERFILES;;User Files;Lists your copies of the data files, resets them, and exports or imports your settings.
-AggioCad;1;DYL-INFO;;Info;Shows the version of AggioCad and what changed, and checks for updates.
-AggioCad;1;DYL-DOCS;;Docs;Opens the docs of every module installed.
-AggioCad;>1;DYL-RELOAD;;Reload;Loads every module of AggioCad again.

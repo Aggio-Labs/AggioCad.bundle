@@ -1169,6 +1169,11 @@ ICONS = {
     'DYL-QUICKSHAPE': i_quickshape,
     'DYL-SHRINKWRAP': i_shrinkwrap,
     'DYL-MATERIALS': i_materials,
+    # the material tools that work on objects, buttons of their own (the Materials window
+    # is a tab of the Manager):
+    'PST-MATERIALASSIGN': i_materials,
+    'PST-MATERIALMATCH': i_materials,
+    'PST-MATERIALSHOW': i_materials,
     'DYL-HATCHPRESETS': i_hatchpresets,
     'DYL-MANAGER': i_manager,
     # layers
