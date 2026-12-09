@@ -1,0 +1,816 @@
+# What's New for Developers
+
+Every change merged into `main`, newest first, for the people who read or change the code:
+each pull request under its number and title, then a line for each thing it changed. The
+docs website shows it as the What's New of the Developer docs (`dev/whats-new.html`, written
+by `Installer/Docs/BuildSite.py`); the What's New of the users is `CHANGELOG.md`. English only.
+
+A pull request adds its `### #<number> <title>` section at the top of `## Next` when it is
+merged (its number is known once it is opened), with a `- ` line for each change: the part it
+touches first (a tool, a window, a plugin, a file, the docs), then what changed, in a few words.
+Changes made on `main` directly go under `### Commits on main`. A release renames `## Next`
+to `## <version> - <date>`, as in `CHANGELOG.md`, and starts a new `## Next`. The versions up
+to 2.1 were filled in once from the history of git: their lines are the summary lines of the
+commits.
+
+## Next
+
+### #88 Name the product AggioCad in the docs, switch sets from the column
+- Docs pages (User Guide and Developer docs, EN and FR): "DynALisp" as the product becomes "AggioCad"; the module and the technical names keep DynALisp
+- README, README of AggioCad.docs, What's New: no "formerly DynALisp", no note on the name
+- Docs website: the User Guide | Developers switch moves from the header to the top of the navigation column
+- Docs website: What's New moves from the header to the foot of the column, above the Licence
+- Docs website: the two homes built alike (banner, two buttons, search box, modules), no lead text or tiles
+- Docs website: README.md becomes the Read me page of the Developer docs (`dev/readme.html`)
+- Docs website: What's New for Developers, written from `CHANGELOG.dev.md` (new), kept by each pull request; 1.1 to 2.1 filled in once from git
+- Conventions: Docs and Versions And Updates say how the column, the homes and this file work
+
+### #86 Use the origami ag logo of AggioCad
+- Use the origami ag logo of AggioCad from the brand kit
+
+### #85 Read the patterns of AutoCAD Architecture as metric
+- Set the default concrete hatch to 2.5
+- Read the patterns of AutoCAD Architecture as metric
+
+### #83 Move the last DCL windows to WPF
+- Draw the pictures of the windows
+- Make the Layer Keys list denser, with small check boxes
+- Build the ribbon
+- Make the Quick Draw Gallery a main command
+- Edit the hatch preset of a gallery tile from its menu
+- Escape the count text of Layer Keys
+- Add the new windows to What's New
+- Document the new actions of a list of rows
+- Move the Draw Order window to WPF
+- Make the Quick Draw Gallery only draw
+- Move the Layer Keys window to WPF
+- Move the Quick Select Similar window to WPF
+- Move the Data Links window to WPF
+- Move the Layer Phases window to WPF
+- Move the Object Layer Keys window to WPF
+
+### #84 Set the default hatch presets to a true-to-life scale
+- Start a new hatch preset with Adaptive scaling
+- Set the default hatch presets to a true-to-life scale
+
+### #78 Count plugin edits and objects added and erased on the Start page
+- Draw the pictures of the windows
+- Count plugin edits and objects added and erased on the Start page
+
+### #82 Move the reactors to C#
+- Draw the pictures of the windows
+- List Reactors in CommandClass
+- Take the witness of the reactors
+- Do Settings sync and the event count in C#
+- Do Auto draw order in C#
+- Do Auto layer keys and Auto-phase in C#
+- Read the data of the reactors in the Core
+
+### #81 Settings window in .NET
+- Remove the Lisp code of the Settings window
+- Show the Settings window in .NET
+- Read back and write the settings in the Core
+- Put the witness zip on the clipboard
+- Take the witness of the settings
+- Read the settings of Dyl-Settings in the core
+
+### #80 Remove the Lisp of the Manager windows
+- Remove the Lisp of the Manager windows
+
+### #79 Quick Draw window in .NET
+- Remove the Lisp of the Quick Draw window
+- Take the witness of the Quick Draw window
+- Draw the pictures of the windows
+- Witness the Quick Draw window (section qdtab)
+- Show the Quick Draw window in .NET
+- Make the data of the Quick Draw window in the Core
+
+### #77 Use the AggioCad banner and logo from the brand kit
+- Remove the DynALisp banner, replaced by the AggioCad one
+- Use the AggioCad banner and logo from the Aggio Labs brand kit
+
+### #75 Never rewrite a user's file of a newer format
+- Add the conventions of kept files and up-to-date branches
+- Never rewrite a user's file of a newer format
+
+### #76 Rename DynALisp to AggioCad in the README and the docs website
+- Name the docs website AggioCad
+- Rename DynALisp to AggioCad in the README
+
+### #74 Locked tab band and project colours
+- Give each project a colour of its own, kept on this computer
+- Put the file tab band before the padlock of a locked drawing
+
+### #73 Start page active time in five measures
+- Draw the pictures of the windows
+- Group the time of the drawings by sheet set or project
+- Count the edits of the session only once saved
+- Show five measures of the time on the Start page
+- Count the active time when the Start tab stays behind a drawing
+
+### #72 What's New sorted by kind
+- Add a What's New tab to the header of the docs website
+- Draw the pictures of the windows
+- Check the kind of each change and tell new features the most
+- Start What's New with a list of its changes
+- Show one version in What's New, every version in the docs
+- Show the new wording in the picture of What's New
+- Rewrite What's New to tell what each change brings
+- Make the headings of What's New stand out
+- Remove the Open Docs links and button of What's New
+- Show the pictures of What's New at their true size
+- Show the three kinds in the picture of What's New
+- Sort What's New by kind and keep only telling pictures
+- Show the changes of What's New by kind
+
+### #70 Quick Shape window in .NET
+- Draw the pictures of the windows
+- Build the ribbon
+- Remove the Lisp of the Quick Shape window
+- Take the witness of the Quick Shape window again
+- Witness the Quick Shape window (section qstab)
+- Show the Quick Shape window in .NET (Dyl:ShapeWindow)
+- Read the Quick Shape presets and make its window in the core
+- Fix the names an alias cannot take in the preset windows
+
+### #71 DynALisp becomes AggioCad
+- Draw the pictures of the windows
+- Build the ribbon
+- Describe AggioCad and its DynALisp module
+- Show AggioCad in the windows and messages of the core
+- Name the ribbon tab and its core panel AggioCad
+- Name the product and its setup AggioCad
+- Rename the setup script to AggioCad.iss
+- Point to the Aggio-Labs repositories of AggioCad
+
+### #69 The Assistant leaves DynALisp
+- Build the ribbon
+- Say that DynALisp has no command of the Assistant
+- Keep only the extension dynalisp of the Assistant
+- Remove Dyl-Assistant and Text Fix from DynALisp
+- Move the Assistant pages to Plugins as AssistantExtension
+- Write down that the Assistant is a plugin of its own
+- Say in the docs that the Assistant is installed on its own
+- Point Dyl-Assistant and Text Fix to the Aggio Labs Assistant
+- Drop the Assistant from PackageContents.xml and .gitignore
+- Remove the Assistant plugin, now Aggio Labs Assistant for AutoCAD
+
+### #68 Redesign the docs website
+- Add the new docs website to What's New
+- Draw the pictures of the windows
+- Show the commands and default aliases apart in the docs
+- Give every docs page the new frame and style
+- Give the light docs website the colours of the light windows
+- Draw the docs pictures in the light theme too
+- Move Works With under How To Use
+- Show related tools and windows on each docs page
+- Keep the docs pictures short and inside the column
+- Write the logo as plain paths, to edit it by hand
+- Draw the new logo of DynALisp
+- Set a section picture on the window background
+- Describe the Quick Draw window section by section
+- Draw the docs pictures without the title bar, section by section
+
+### #66 Start the WPF queue again when it stops, and find the colour part that freezes
+- Add the frozen ribbon fix to What's New
+- Start the WPF queue again when a message loop takes its message
+- Turn a part of the colours off from the recording badge
+
+### #67 Give the selection back after auto draw order
+- Give the selection back after auto draw order finds the objects
+
+### #65 Converted area and length in the Properties palette
+- Draw the pictures of the windows
+- Let the converted values be clicked and copied
+- Add Converted units to the Properties palette
+
+### #64 The Assistant as a core and an AutoCAD plugin
+- Give the tools of an extension their input as Lisp text
+- Draw the pictures of the windows
+- Split the Assistant into a core and an AutoCAD plugin
+- Rename the instructions of the Assistant to Extension.txt
+- Move the Assistant sources into Core and AutoCAD folders
+
+### #62 Shorter docs, DynALisp Dark and new looks
+- Add the looks and the shorter docs to What's New
+- Write down the short user guide and the looks in the conventions
+- Drop the technical rows of the program tables
+- Shorten the docs index of the Dynalisp module
+- Shorten the user guide of the simulation, the revisions and Layer Naming
+- Keep the hatch settings anchor of Hatch Presets
+- Shorten the user guide of the assemblies, hatch presets and materials
+- Shorten the user guide of Quick Draw
+- Shorten the user guide of the drawing windows
+- Shorten the user guide of the layer tools
+- Shorten the user guide of the utilities
+- Draw the pictures of the windows
+- Add the Blueprint, Forest, Ember and Plum looks; darken Midnight
+- Shorten the user guide of the setup, output, cleaning and navigation tools
+- Shorten the user guide of the core and the plugins
+- Build the ribbon
+- Show the docs pictures at true size, in DynALisp Dark only
+- Rename the interface looks: DynALisp Dark and Midnight
+
+## 2.1 - 2026-11-27
+
+### #61 DynALisp 2.1
+- Raise the version to 2.1
+- Add DIAG-RECORD to What's New
+
+### #60 Previews and tasks of the Start page
+- Draw the pictures of the windows
+- Keep the tasks of the Start page in the user's folder
+- Fill the frames of the Start page with every picture
+- Add the Start page to What's New
+- Let the user choose the preview of a drawing of the Start page
+
+### #59 The Hatch Presets and Materials tabs in .NET
+- Draw the pictures of the windows
+- Remove the Lisp window code of the Hatch Presets and Materials
+- Retake the witness with the Hatch Presets and Materials tabs
+- Document the Hatch Presets and Materials tabs in .NET
+- Show the Hatch Presets and Materials tabs in .NET
+- Rename AsmPresets.cs to PresetTabs.cs
+- Add the data of the Hatch Presets and Materials tabs to the Core
+
+### #56 The Start page of DynALisp
+- Draw the pictures of the windows
+- Build the ribbon
+- Show the sheet set or project of each drawing of the Start page
+- Show the sheet sets of Recent by their title
+- Set the middle column to 900 pixels, the graph filling it
+- Widen the middle column of the Start page to 1000 pixels
+- Show the days of a card on click, open it on double click
+- Let the user pick the columns of Pinned and Recent
+- Wrap the long titles of the Start page on a second line
+- Show no active time on the pinned cards of the Start page
+- Drop the red problems line from the foot of the Start page
+- Widen the side columns of the Start page, off the edges
+- Keep the middle column of the Start page at 800 pixels
+- Anchor the side columns of the Start page to the edges of the tab
+- Document the three columns, the tasks and Report a problem
+- Lay the Start page out in three centered columns
+- Give the diagnostics report to Report a problem of the Start page
+- Keep the empty notes of the Start page out of its layout
+- Add pins and active time to the Start page
+- Name the teal button style Dyl.AccentButton
+- Add the Start page of DynALisp
+
+### #57 Make What's New speak to the users
+- Draw the pictures of the windows
+- Make What's New speak to the users
+- Show pictures and links in the lists of the windows
+
+### #58 Diagnostics of the lag and DIAG-RECORD
+- Build the ribbon
+- Keep the semicolon out of the description of Diagnostics Record
+- Record in the background for a bug that comes and goes
+- Turn each part of the colours off for a whole session
+- Turn the parts of the ribbon plugin off one by one for a test
+- Draw the band of a file tab again only when it changed
+- Follow the mouse cursor in the reactor events test
+- Time the work of the plugins in the reactor events test
+
+### #55 Add Reopen sheet sets
+- Find the sheet sets of the palette by their sheet set object
+- Remember only the sheet sets the palette shows
+- Write what the plugin finds of the Sheet Set Manager palette
+- Call the sheet set manager through its type library
+- Draw the pictures of the windows
+- Add Reopen sheet sets
+
+### #54 Show the Assembly Presets tab in .NET
+- Draw the pictures of the windows
+- Name the C# of the Assembly Presets in the docs left
+- Remove the Lisp window code of the Assembly Presets
+- Retake the witness with the Assembly Presets window
+- Open the witness window from a preset on a case without assemblies
+- Say where the witness of the Assembly Presets tab stops
+- Fix the witness of the Assembly Presets tab on a case without rows
+- Document the Assembly Presets window in .NET
+- Keep the assemblies read for each factor
+- Show the Assembly Presets window from .NET
+- Make the Assembly Presets window in the Core
+- Witness the values and the edits of the Assembly Presets window
+
+### #53 An Interface section in Dyl-Diagnostics for the colour diagnostics
+- Build the ribbon
+- Add the Interface section to Dyl-Diagnostics
+
+### #51 Give the Assembly Presets window its data from the Core
+- Read materials of the group Section in the Core
+- Time the calls to the Core of the Assembly Presets window
+- Read the assemblies of the window through the Core
+- Retake the witness with the sections asmwin
+- Give the Assembly Presets window its data from the Core
+
+### #50 One Interface setting for the colours of AutoCAD
+- Cover AutoCAD while the interface takes its colours at startup
+- Wait for the ribbon theme again: a copy draws the toolbar light
+- Copy the frozen ribbon theme part by part at startup
+- Wait for the ribbon theme instead of rebuilding it
+- Copy the frozen ribbon theme into its own type at startup
+- Apply the interface colours on a timer while AutoCAD starts
+- Check the interface colours every 100 ms while AutoCAD settles
+- Give CAcColorTheme to the native themes automatically
+- Push the current CAcColorTheme to the native themes by hand
+- Report the copies of the colour table of CAcColorTheme
+- Draw the pictures of the windows
+- Show the DynALisp windows in neutral greys under DynALisp Neutral
+- Recolour the C++ colour themes of the title bar and native lists
+- Report the colour themes of AutoCAD in C++
+- Recolour the shapes of the tabs, not their Background
+- Recolour the file and layout tabs as AutoCAD sets them
+- Find the file tab themes, make the themes current as copies
+- Colour the file tabs and title bar, report what stays blue
+- Make Display one Interface setting with backgrounds as overrides
+- Add DynALisp Neutral, a darker neutral grey look
+
+### #52 Colour the file tabs by project or sheet set
+- Show the file tab band always, slanted left of the title
+- Draw the pictures of the windows
+- Colour the file tabs by project or sheet set
+
+### #49 What Quick Draw shows of each assembly, made by DynALisp.Core
+- Retake the witness with the case shows
+- Make in the Core what Quick Draw shows of each assembly
+
+### #48 Read the materials and hatch presets in the Core
+- Take the witness of the materials, never change a row read
+- Read the materials and hatch presets in the Core
+
+### #47 Read the assemblies in the .NET core, add Pst-DiagnosticsWitness
+- Say in the Core docs how distof and rtos work
+- Take the witness of the assemblies, read and write numbers as AutoCAD
+- Give the rows of the core, not T, to Quick Draw
+- Build the ribbon
+- Read the assemblies in the .NET core
+- Add Pst-DiagnosticsWitness
+
+### #46 Take the witness again with the short descriptions
+- Take the witness again with the short descriptions
+
+### #44 Ribbon, palettes, Properties and Start page colours
+- Document the Start page and the native colours set together
+- Run the Start page script every 150 ms, on a timer
+- Run the colour script in the browsers of AcWebView
+- Report what AcWebView and AppHomeInterop give for the Start page
+- Try the colours of DynALisp on the Start page
+- Apply the colours as the plugin loads, before the palettes show
+- Set the colours of a native theme with one notification
+- Give up a theme AutoCAD keeps setting again, and report it
+- Filter each native theme once, by the names known
+- Search every native theme name, and report them
+- Put the native palettes (Properties) in the colours of DynALisp
+- Draw the pictures of the windows
+- Add the palettes in the colours of DynALisp (experiment)
+- Add the ribbon in the colours of DynALisp (experiment)
+
+### #45 List the assemblies once each, their variants picked under Layers
+- Draw the pictures of the windows
+- Call them assemblies, with short descriptions
+- Take the witness again with the families of assemblies
+- Document the families of assemblies
+- List the assemblies by family, their variants picked under Layers
+- Give the assemblies their family and its short description
+
+### #40 Show every window only once it is drawn (no white Manager, no tab flicker)
+- Draw the pictures of the windows
+- Show every window only once it is drawn
+- Keep the Manager hidden until drawn when it opens too
+- Show the next tab once its layout has settled
+- Show the next tab of the Manager once it is drawn
+
+### #43 Display settings: layouts, theme and DynALisp dark
+- Draw the pictures of the windows
+- Darken DynALisp model space and set the background around the paper
+- Add layouts, theme and DynALisp dark to Display settings
+
+### #42 DynALisp.Core: the presets, groups and aliases in C#
+- Add the first witness of the Lisp and sort aliases as acad_strlsort
+- Check the presets of the core against witness files of the Lisp
+- Add the presets, groups and aliases to DynALisp.Core.Data
+
+### #41 Rewrite the README for programmers and power users
+- Rewrite the README for programmers and power users
+
+### #39 DynALisp.Core: read the Startup Suite and the aliases
+- Read the Startup Suite once for the tabs of the Manager
+- Time the rest of the Quick Draw tab of the Manager
+- Give the Startup Suite to the Lisp faster
+- Read the Startup Suite and the aliases with DynALisp.Core
+
+### #38 DynALisp.Core: read the data files once per session
+- Keep the assemblies read by Quick Draw for the session
+- Keep the assemblies shown by Quick Draw for the session
+- Time each step of the Manager for Dyl-Diagnostics
+- Read and write the data files through DynALisp.Core
+- Add DynALisp.Core: the data files read once per session
+
+## 2.0 - 2026-11-25
+
+### #37 DynALisp 2.0 for AutoCAD 2025 and later
+- Leave the time What's new stays open out of the startup time
+- Define the language before the startup shows What's new
+- Raise the version to 2.0
+- Need AutoCAD 2025 or later
+- Draw the pictures of the windows
+- Build the plugins for .NET 8 and .NET 10, not .NET Framework
+
+### #34 Keep the Manager one window, and make its tabs fast
+- Speed up opening and changing tabs of the Manager
+- Keep one size and place for every tab of the Manager
+
+### #35 A core of conventions and topic files
+- Batch changes and try them once before a merge
+- Split CONVENTIONS.md into a core and topic files
+
+### #33 Start a drawing in 0.4 s
+- Undefine the output commands once per session, not per drawing
+- Index again only the Apps files changed since the index
+- Time the Startup Suite index apart from the commands
+- Time each step of the startup for the diagnostics
+- Give 2D Projection its own Lee Mac subfunctions
+- Read a missing value of Dyl:ClaudeInfo as empty
+- Load the LeeMac and gileCAD libraries on demand
+
+### #32 The Drafting hatch previews at 1:1
+- Draw the pictures of the windows
+- Draw every Drafting hatch preview at the same 1:1 scale
+
+### #31 Draw while the Manager is open
+- Make the Manager modeless so the user can draw while it is open
+
+### #30 The rows sent to preset windows fix
+- Send the rows to preset windows, not the presets
+
+### #29 The Manager speed fix and SAVE / SAVEAS kept working
+- Keep SAVE and SAVEAS working when the startup or a prep step fails
+- Make the Manager tabs fast: save only what changed
+
+### #28 The Assembly Presets tab fix and the Manager kept open
+- Keep the Manager window open between two tabs
+- Open the Assembly Presets tab of the Manager
+
+### #25 The simulation: heat, vapour, condensation and monthly balance
+- Build the ribbon
+- Draw the pictures of the windows
+- Widen the Simulation window for the Monthly button
+- Add the monthly balance of ISO 13788 to Dyl-Simulation
+- Add Keep and Report to Dyl-Simulation
+- Add the vapour and the condensation to the simulation
+- Add the vapour permeability and permeance of the materials
+- Give the default exterior climate the Montreal design temperature
+- Give the default interior climate its sourced values
+- Add Play and Probe to Dyl-Simulation
+- Show the temperatures of a simulation zone
+- Add the steady heat solver of the simulation
+
+### #24 The Assistant: read the drawing, change it, materials, AutoLISP
+- Draw the pictures of the windows
+- Build the ribbon
+- Give the Assistant the materials, Quick Draw, AutoLISP and resume
+- Put the tools that ask Claude in an Assistant panel of the ribbon
+- Refuse the commands that write or bring in files in run_command
+- Give the Assistant the tools of the drawing
+
+### #27 The Manager: the preset windows as tabs of one window
+- Draw the pictures of the windows
+- Show the shape in the picture of the Quick Shape window
+- Build the ribbon
+- Move the Quick Shape window to WPF, a tab of the Manager
+- Add the Manager: the preset windows as tabs of one window
+
+### #26 Assembly Presets fit through Claude Code
+- Draw the pictures of the windows
+- Let the three columns of Assembly Presets get narrower
+- Fit the Assembly Presets window to the screen
+
+### #23 Text Fix through Claude Code
+- Build the ribbon
+- Send Text Fix through Claude Code
+- Rename Claude Text Fix to Text Fix
+
+### Hatch Presets window in WPF
+- Draw the pictures of the windows
+- Build DynALisp.Windows.dll for the Hatch Presets window
+- Move the Hatch Presets window to WPF
+
+### Dyl-Simulation
+- Draw the pictures of the windows
+- Build the ribbon
+- Add Dyl-Simulation: simulation zones, climates and checks
+- Add the DynALisp.Simulation plugin
+- Add the simulation calculation library and its tests
+
+### Windows fitted to the screen and resizable
+- Fit: a bar under a content wider than the room the other bar leaves
+- Draw the pictures of the windows
+- Fit: again while the content does not fit, back when a list holds no room
+- Trace the fit of a window in Shots -fit -trace
+- Fit: measure the content again, share what lists at their least leave
+- Document the size, resizing and place of the windows
+- Fit the windows to the screen and let them be resized
+
+### #21 Assistant palette and Dyl:ClaudeRun
+- Build the ribbon
+- Check and uninstall the Assistant
+- Add Dyl-Assistant
+- Add the Assistant plugin
+
+### Material Assign, Match and Show
+- Draw the pictures of the windows
+- Build the ribbon
+- Add Material Assign, Match and Show
+- Write the material on the hatches it is made of
+
+### Code assemblies with fire and sound ratings
+- Update the code assemblies to NBC 2020
+- Add the Gypsum Concrete and Steel Deck materials
+- Draw the pictures of the windows
+- Ship the assemblies of the code with fire and sound ratings
+- Add the materials of the code assemblies
+
+### Claude Text Fix argument fix
+- Fix "too few arguments" in Claude Text Fix
+
+### The WPF windows into main
+- Open the Quick Draw window with presets without assembly
+- Fix the kind of the material groups
+- Draw the pictures of the windows
+- Select the item given by its index in all the items of a list
+- Keep the item picked when a search still lists it
+- Move the Revisions windows to WPF
+- Keep the description of Dyl-Dictionary above its command
+- Add the WPF Dictionary window
+- Add the WPF System Variables windows
+- Move the System Variables windows to WPF
+- Show every core command in the Info window
+- Move Info, User Files and the child picker to WPF
+- Line up the Module and Group columns of the Startup Suite
+- Align the columns of the Startup Suite list
+- Move the Startup Suite window to WPF
+
+### Make Layers and Batch Insert fixes
+- Fix Batch Insert
+- Fix Make Layers
+
+### Commits on main
+- Build the ribbon
+- Open the Quick Draw window with presets without assembly
+- Fix the kind of the material groups
+- List the windows of Quick Draw in the docs index
+- Draw the pictures of the windows
+- Lighten the checkbox columns of the layers
+- Draw the pictures of the windows
+- Treat every layer without a framing as continuous
+- Draw the pictures of the windows
+- Break the Load-bearing heading and list the ratio last
+- Draw the pictures of the windows
+- Order the totals under the layers and line up their headings
+- Draw the pictures of the windows
+- Escape the summaries that start with a token
+- Add load-bearing, framing and code checks to assembly layers
+- Draw the pictures of the windows
+- Show the thermal resistance and the mass of each layer
+- Open the docs of the output prep window on its page
+- Draw the pictures of the windows
+- Give the materials groups of their own
+- Draw the pictures of the windows
+- Add the thermal resistance and the mass of an assembly
+- Draw the pictures of the windows
+- Draw the Cut or the Surface of a material per preset
+- Draw the pictures of the windows
+- Fix review findings of the hatch presets branch
+- Add the materials of the Novoclimat table
+- Draw the pictures of the windows
+- Give the insulation materials their thermal conductivity
+- Say how the Cut list of the Materials window shows its items
+- Draw the pictures of the windows
+- Add the WPF Materials window and the insulation materials
+- Add the Hatch Presets window and its command
+- Keep the example Modular Brick a custom hatch preset
+- Split the materials from their hatch presets
+- Draw the pictures of the windows
+- Shorten the labels of the Output Prep window
+- Fix empty preset tables and the lists of assembly layers
+- Fix the review findings of the Quick Draw windows
+- Fix the review findings of the assembly lines
+- Draw the pictures of the windows
+- Group the materials of assemblies and give them their lines
+- Filter lists by group and open sub-windows on presets
+- Draw the pictures of the windows
+- Hatch the layers of an assembly with a material
+- Draw the pictures of the windows
+- Put the material back in the Quick Draw window
+- Draw the pictures of the windows
+- Pull before pushing the window pictures again
+- Pick the material in the Hatch Settings window
+- Name hatch presets materials in the windows and docs
+- Build the ribbon in a workflow
+- Rename Hatch Presets to Materials
+- Draw the pictures of the windows
+- Add Has a hatch to Quick Draw and its assembly layers
+- Draw the pictures of the windows
+- End the preset list of Quick Draw with the Parameters box
+- Draw the pictures of the windows
+- Lay the Preview and Parameters of Quick Draw across the window
+- Draw the pictures of the windows
+- Draw a greyed-out switch as turned off
+- Draw the pictures of the windows
+- Move the border of Quick Draw into a Border Settings window
+- Draw the pictures of the windows
+- Put the preview of Assembly Presets after its parameters
+- Draw the pictures of the windows
+- Centre the preview of Assembly Presets under its parameters
+- Draw the pictures of the windows
+- Stretch the name of Assembly Presets over the window
+- Draw the pictures of the windows
+- Put the preview of Assembly Presets above its parameters
+- Draw the pictures of the windows
+- Give the layers of Assembly Presets their width back
+- Draw the pictures of the windows
+- Widen the assembly list of the Assembly Presets window
+- Draw the pictures of the windows
+- Set the selection mode of a list of rows at once
+- Make the assemblies presets of their own
+- Draw the pictures of the windows
+- Edit the rows of the preset shown in a preset window
+- Rename the Assembly Layers window Assembly Presets
+- Draw the pictures of the windows
+- Make the justification the line of the whole band
+- Draw the line of an assembly in its preview
+- Document the Preview section and per-layer justification
+- Draw the pictures of the windows
+- Rework the Quick Draw window: Preview section, Assembly
+- Outline previews with a border, turn layer ends on their line
+- Draw the pictures of the windows
+- Hatch the preview of an assembly in pieces
+- Draw the pictures of the windows
+- Give each layer of an assembly its own band and border
+- Open a window on the rows selected and preview an assembly
+- Draw the pictures of the windows
+- Sum up the band settings under their checkbox
+- Draw the pictures of the windows
+- Add Custom band settings to the Quick Draw window
+- Draw the pictures of the windows
+- Merge the Ends and Corners windows into Band Settings
+- Rename the Ends and Corners page to Band Settings
+- Draw the pictures of the windows
+- Sketch the ends and corners picked in their windows
+- Draw the pictures of the windows
+- Show the new row while no row is selected in a list of rows
+- Widen Assembly Layers and Preset Groups so their buttons fit
+- Document the Quick Draw sub-windows in WPF
+- Draw the pictures of the windows
+- Move the sub-windows of Quick Draw to WPF
+- Add lists of rows edited in a window to the windows plugin
+- Rename the Draw With section of Quick Draw to Default Method
+- Draw the pictures of the windows
+- Fit the method pills of the gallery in its width
+- Document the kinds and the methods of the Quick Draw Gallery
+- Draw the pictures of the windows
+- Pick a preset and its method in the Quick Draw Gallery
+- Draw the pictures of the windows
+- Document the pills and Recent of the Quick Draw Gallery
+- Add the group pills and Recent to the Quick Draw Gallery
+- Draw the pictures of the windows
+- Document the Quick Draw window in WPF
+- Widen the border override boxes of Quick Draw
+- Draw the pictures of the windows
+- Show the Quick Draw window in WPF
+- Add the preset editor to the windows plugin
+- Draw the pictures of the windows
+- Bring the Settings docs up to the new windows
+- Draw the pictures of the windows
+- Zoom the hatch previews on the spacing of their lines
+- Draw the pictures of the windows
+- Move the Quick Draw Gallery to a WPF window
+- Add the Drafting and Model types of the hatch presets
+- Draw the pictures of the windows
+- Give the windows switches and borderless cards
+- Draw the pictures of the windows
+- Give the windows the colours of the theme of AutoCAD
+- Draw the pictures of the windows
+- Document the windows plugin and its convention
+- Fix the theme of the windows: one key for two resources
+- Add Shots, the pictures of the windows drawn without AutoCAD
+- Show the Settings window with DynALisp.Windows
+- Add DynALisp.Windows, the plugin that shows WPF windows
+- Publish the docs on every push, temporarily
+- Push each commit as the work goes
+- Add a search box to the User Guide home
+
+## 1.1 - 2026-11-20 (and earlier)
+
+### Docs website, User Guide and Developer docs
+- Rewrite the Core, Plugins and Conventions docs in both sets
+- Rewrite the Utilities docs in both sets
+- Rewrite the Draw docs in both sets
+- Rewrite the other Layer docs in both sets
+- Rewrite eight Layer docs in both sets
+- Point the French pages to the French Revisions page
+- Rewrite the Output docs in both sets
+- Rewrite the Setup docs in both sets
+- Rewrite the Navigate and Troubleshooting docs in both sets
+- Rewrite the Cleaning docs in both sets
+- Add the two doc sets to the conventions and the README
+- Rewrite Layer Phase as the model of both doc sets
+- Split the docs into the User Guide and the Developer docs
+- Lead a page without a twin to its module index in the other set
+- Build the docs website in two sets
+- Keep old pages on the docs website, check the page list
+- Fix the docs buttons found by the review
+- Open the docs on the website, leave them out of the setup
+- Build and publish the docs website
+- Credit Lee Mac on every page of the LeeMac docs
+
+### Saving and numbering of the Revisions window
+- Move the Revisions windows to Res\Dyl-Revisions.dcl
+- Fix saving and numbering of the Revisions window
+
+### Ribbon in the language of AutoCAD
+- Rebuild DynALisp.Ribbon.dll
+- Say the phases follow the language of AutoCAD
+- Keep the ribbon in the language of AutoCAD
+
+### Revisions of a project
+- Update the sheets of a project when they open
+- Add Revisions
+
+### English and French docs, Language setting
+- Translate the Draw docs pages to French
+- Point the French docs to the new Layer pages
+- Translate the remaining Layer docs pages to French
+- Translate nine Layer docs pages to French
+- Translate the Utilities docs pages to French
+- Translate the Setup docs pages to French
+- Translate the Navigate, Output and Troubleshooting docs pages to French
+- Translate the Cleaning docs pages to French
+- Show the phase names in the language of DynALisp
+- Fix the build of the quoted CSV reader of the ribbon plugin
+- Add French descriptions to the AEC lists of Layer Transfer
+- Fix the review findings of the ribbon translation
+- Show the phases of the ribbon in the language of DynALisp
+- Add the French descriptions of the phases to Phase.csv
+- Note that the plugins may load after the MNL
+- Read the ribbon language in the plugin when it loads
+- Find the ribbon items to translate by macro and label too
+- Show the ribbon in the language of DynALisp
+- Add the Language of DynALisp to Dyl-Settings
+- Translate the index and the DynALisp section of the docs to French
+- Add the EN | FR switch and the docs language
+- Draw the pictures of the Ribbon docs page with BuildRibbon
+- Fix the Layer Keys link of the Assembly Layers page
+- Split the docs index into DynALisp and Apps sections
+- Update the links to the Layer Naming page
+- Move the Layer Naming docs page to Docs\Conventions
+
+### Clean startup
+- Add Clean startup: keep only the useful startup lines
+
+### Diagnostics
+- Rename the DO and CL aliases, drop the LISP Styler leftovers
+- Refuse acad.pgp alias names and fix the alias checks
+- Add Diagnostics
+- Keep the startup's errors and times for the diagnostics
+
+### Live ribbon drop-downs
+- Change the ribbon only at idle time, never in a loop
+- Rename Layers to Drawing Behaviors, move layer tools to Layer Tools
+- Move Layer Transfer to a panel of its own: Transfer, Manager
+- Show Select replacement... in the empty To drop-down
+- Act only on drop-down picks of the user, match transfer widths
+- Group Layer Transfer with its Manager between dividing lines
+- Give the Layer Transfer drop-downs 1.5 times the phase width
+- Run Layer Transfer from its button, add labels and a Manager button
+- Add Field, From and To drop-downs for Layer Transfer
+- Fit the phase drop-downs to their longest item
+- Add live Auto-phase and Phase drop-downs to the ribbon
+
+### Hatch preset from hatch
+- Rebuild a missing pattern when a hatch is picked
+- Add Pick hatch to the Hatch Presets window
+
+### Reactor command depth
+- Reset the reactors' command count at each top-level command
+
+### Commits on main
+- Raise the version to 1.1
+- Call AutoCAD commands by their international names
+- Add isopropylique and other alcohols and solvents to the dictionary
+- Add the Layer Naming docs page
+- Add multifonctionnel and geolocalisation to the French dictionary
+- Add -abilite nouns and courriel to the French dictionary
+- Add modeling and parametric terms to the French dictionary
+- Add prefixes and online terms to the French dictionary
+- Watch added objects only during commands in every reactor
+- Add French dictionary words
+- Watch added objects only during commands (auto-phase freeze)
+- List every group in the Quick Draw Gallery, also the empty ones
+- Keep the Quick Draw Gallery open on its last and first pages
+- Add the Git conventions
+- Hatch presets, preset groups, ribbon and PascalCase names
+- Ignore AutoCAD temporary and backup files
+- Publish releases to the public DynALisp.release repository
+- DynALisp 1.0

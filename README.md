@@ -78,6 +78,7 @@ AggioCad.bundle
 ├─ PackageContents.xml       Autodesk bundle manifest (its AppVersion is the version of AggioCad)
 ├─ CHANGELOG.md              What's New: what each version brings to its users, shown by Dyl-Info
 ├─ CHANGELOG.fr.md           Its French copy
+├─ CHANGELOG.dev.md          What's New for Developers: what each pull request changed
 ├─ CONVENTIONS.md            The rules every change follows; Conventions\: those of each topic
 ├─ Contents
 │  ├─ Resources              Core: dynalisp.mnl, Startup Suite, aliases, ribbon, plugins (Net10\: .NET 10 builds), docs.css

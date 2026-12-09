@@ -59,7 +59,6 @@ import os
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import unicodedata
 
@@ -137,7 +136,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
                 'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.'}}
 # The texts of the Developer home (in English only, as the Developer docs):
 DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
-# The What's New of the Developer docs: every change merged, from the history of git (dev_news):
+# The What's New of the Developer docs: every change merged, from CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
 LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
@@ -755,70 +754,22 @@ def dev_home(pages):
     return template(dst, 'en', 'dev', 'AggioCad for Developers', body, mod='Dynalisp', home=True)
 
 
-def git(*args):
-    """The output of a git command in the repository, None when git cannot run it."""
-    try:
-        return subprocess.run(['git', '-C', REPO] + list(args), capture_output=True, text=True,
-                              encoding='utf-8', check=True).stdout
-    except (OSError, subprocess.CalledProcessError):
-        return None
-
-
-def commits(rng, *opts):
-    """[(hash, date, subject, body)] of the commits of the range rng, newest first."""
-    out = git('log', *opts, '--format=%H%x1f%cs%x1f%s%x1f%b%x1e', rng) or ''
-    return [tuple(c.strip('\n').split('\x1f')) for c in out.split('\x1e') if c.strip()]
-
-
 def dev_news():
-    """What's New of the Developer docs: every change merged into the branch built, newest first,
-    as git records it, by version (the tags v<version> it holds; Next before the last one): each
-    pull request merged, its title and number, then each of its commits; each commit made on the
-    branch itself alone. Needs the whole history (fetch-depth: 0 in docs.yml)."""
-    dst = DEV_NEWS
-    sha = lambda h: '<a class="sha" href="%s/commit/%s">%s</a>' % (SOURCE, h, h[:7])
-    tags = [t for t in (git('tag', '--merged', 'HEAD', '--sort=-creatordate', 'v*') or '').split() if t]
-    ranges, top = [], 'HEAD'
-    for t in tags:
-        ranges.append(('Next' if top == 'HEAD' else top, top, t))
-        top = t
-    ranges.append(('Next' if top == 'HEAD' else top, top, None))
-    parts = []
-    for name, hi, lo in ranges:
-        rows = commits(hi if lo is None else '%s..%s' % (lo, hi), '--first-parent')
-        if not rows:
-            continue
-        if name == 'Next':
-            head, when = 'Next', 'Not released yet'
-        else:
-            head = '<a href="https://github.com/Aggio-Labs/AggioCad/releases/tag/%s">%s</a>' % (name, name[1:])
-            when = 'Released ' + (git('log', '-1', '--format=%cs', name) or '').strip()
-            if lo is None:
-                when += ', with what came before'
-        items = []
-        for h, date, subject, body in rows:
-            parents = (git('rev-list', '--parents', '-n', '1', h) or '').split()[1:]
-            if len(parents) > 1:
-                pr = re.search(r'#(\d+)', subject)
-                lines = [l.strip() for l in body.splitlines() if l.strip() and not l.startswith('Co-Authored')]
-                title = lines[0] if lines else re.sub(r'^Merge pull request #\d+:?\s*(from \S+)?', '', subject).strip()
-                title = title or subject
-                inner = commits('%s..%s' % (parents[0], parents[1]), '--no-merges')
-                items.append('<li class="pr"><p>%s %s <span class="when">%s</span> %s</p>\n<ul>\n%s</ul></li>' % (
-                    '<a class="num" href="%s/pull/%s">#%s</a>' % (SOURCE, pr.group(1), pr.group(1)) if pr else '',
-                    html.escape(title), date, sha(h),
-                    ''.join('<li>%s %s <span class="when">%s</span></li>\n' % (sha(c), html.escape(t), d)
-                            for c, d, t, _ in inner)))
-            else:
-                items.append('<li class="one"><p>%s %s <span class="when">%s</span></p></li>' % (sha(h), html.escape(subject), date))
-        parts.append('<h2>%s</h2>\n<p class="released">%s</p>\n<ul class="log">\n%s\n</ul>' % (head, when, '\n'.join(items)))
-    if not parts:
-        parts = ['<p>The history of git is not available where the website was built.</p>']
-    body = ('<h1>What\'s New for Developers</h1>\n<p>Every change merged, newest first, as git records it: '
-            'each pull request with its commits, by version. What the users see of them is in the '
-            '<a href="%s">What\'s New</a> of the User Guide.</p>\n%s'
-            % (relative(NEWS, dst), '\n'.join(parts)))
-    return template(dst, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
+    """What's New of the Developer docs, from CHANGELOG.dev.md (kept by each pull request when it is
+    merged): its versions, each pull request (its number linked to GitHub) and its lines; the
+    version of a release linked to its page; the explanation above the first version left out."""
+    with open(os.path.join(REPO, 'CHANGELOG.dev.md'), encoding='utf-8') as f:
+        md = f.read()
+    md = md[md.find('\n## ') + 1:] if '\n## ' in md else md
+    body = markdown.markdown(md, extensions=['sane_lists'])
+    body = re.sub(r'<h2>(\d+(?:\.\d+)+)(.*?)</h2>', lambda m: '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
+                  'releases/tag/v%s">%s</a>%s</h2>' % (m.group(1), m.group(1), m.group(2)), body)
+    body = re.sub(r'<h3>#(\d+) ', lambda m: '<h3><a class="num" href="%s/pull/%s">#%s</a> ' % (SOURCE, m.group(1), m.group(1)),
+                  body)
+    body = ('<h1>What\'s New for Developers</h1>\n<p>Every change merged, newest first: each pull request '
+            'and what it changed. What the users see of them is in the <a href="%s">What\'s New</a> of the '
+            'User Guide.</p>\n<div class="devnews">\n%s\n</div>' % (relative(NEWS, DEV_NEWS), body))
+    return template(DEV_NEWS, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
 
 
 def render_md(src, dst, title, missing):

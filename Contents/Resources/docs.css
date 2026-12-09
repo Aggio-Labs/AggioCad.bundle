@@ -280,17 +280,10 @@ body.home #content > h2 ~ :not(h2), body.home #modules > * { margin-left: 0; }
 #content .modcards a span { display: block; font-size: 15px; color: var(--muted); }
 #content .modcards a:hover { border-color: var(--border-strong); }
 
-/* What's New for Developers: each pull request with its commits, as git records them */
-#content p.released { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
-#content ul.log { list-style: none; margin: 8px 0 24px; padding: 0; }
-#content ul.log > li { padding: 10px 0; border-top: 1px solid var(--border); }
-#content ul.log > li > p { margin: 0; color: var(--heading); }
-#content ul.log li.pr > p { font-weight: 600; }
-#content ul.log ul { list-style: none; margin: 6px 0 0 18px; padding: 0; font-size: 14px; }
-#content ul.log ul li { padding: 2px 0; }
-#content ul.log .sha { font: 12px/1 var(--font-mono); margin-right: 6px; }
-#content ul.log .num { margin-right: 4px; }
-#content .when { font: 400 12px/1 var(--font-mono); color: var(--muted); margin-left: 6px; }
+/* What's New for Developers: each pull request and its lines */
+#content .devnews h3 { font: 600 17px/1.35 var(--font-sans); text-transform: none; letter-spacing: normal; color: var(--heading); margin: 24px 0 6px; }
+#content .devnews h3 .num { margin-right: 4px; }
+#content .devnews ul { margin-top: 4px; font-size: 15px; }
 
 /* The search of the home */
 .search { margin: 8px 0 24px 0; }

@@ -30,6 +30,7 @@ on:
       - 'Contents/Resources/Icons/aggiocad-logo*.svg'
       - 'README.md'
       - 'CONVENTIONS.md'
+      - 'CHANGELOG.dev.md'
       - 'Conventions/**'
       - 'Contents/Resources/docs.css'
       - 'Contents/Resources/DocsPages.txt'
@@ -51,10 +52,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      # The whole history and its tags: What's New for Developers lists every change merged.
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
