@@ -24,17 +24,14 @@
 ;;  DynALisp reactors are on, see Dyl-Settings), so that it works in every drawing without
 ;;  running a command first.
 
-;;  Edit boxes of the dialog and index of their value in a rule row (the Layers cell, index
-;;  2, is edited one wildcard per line in the lay list, the Objects cell, index 3, is
-;;  picked in the obj popup from *ldo:catalog*):
-(setq *ldo:tiles*   '(("lvl" . 0) ("ord" . 1) ("dsc" . 4) ("pri" . 5))
-      *ldo:header*  '("Name" "Level" "Layers" "Objects" "Description" "Order")
+;;  The header of a preset file, the types of the rules and the sorts of the window:
+(setq *ldo:header*  '("Name" "Level" "Layers" "Objects" "Description" "Order")
       ;;  Rule types, from the cells used to match objects (see ldo:type):
       *ldo:types*   '("Layers" "Objects" "Layers + objects" "All objects")
-      ;;  Sorts of the rule list (see ldo:before), the move buttons work in the first two:
+      ;;  Sorts of the rule list (see ldo:before), Move Up / Down work in the first two:
       *ldo:sorts*   '("Level" "Order" "Type" "Name")
-      ;;  Objects of the obj popup, by product (the Product popup), followed by the product
-      ;;  "In this drawing" (the object types the drawing has, see ldo:dwgitems):
+      ;;  Objects of the Objects list, by product (the Product list), followed by the product
+      ;;  "In this drawing" (the object types the drawing has, see ldo:winproducts):
       ;;  ((product (label . DXF object types wildcard) ...) ...)
       ;;  Only the objects whose stacking shows in a 2D view are listed: annotation, linework,
       ;;  fills and masks, images, blocks (construction lines, cameras, lights, section planes
@@ -169,7 +166,7 @@
   )
 )
 
-;;  Write the presets: the files of the presets old (names when the dialog opened) that
+;;  Write the presets: the files of the presets old (names when the window opened) that
 ;;  were deleted or renamed are deleted, every preset of sets ((name . rows) ...) is
 ;;  written. Returns the names of the files that could not be written (open in Excel):
 (defun ldo:save (sets old / err)
@@ -198,26 +195,8 @@
   )
 )
 
-;;  Objects of the drawing each rule gives its level to: ((count ...) . others), others
-;;  being the objects no rule matches (they stay at 0):
-(defun ldo:counts (rules / cnt ss i ed r n all)
-  (setq cnt (mapcar '(lambda (r) 0) rules))
-  (if (and rules (setq ss (ssget "_X" (Remote>>Dyl:DrawOrderFilter "*" rules))))
-    (repeat (setq i (sslength ss))
-      (setq ed (entget (ssname ss (setq i (1- i)))))
-      (if (setq r (Remote>>Dyl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules))
-        (setq n   (vl-position r rules)
-              cnt (Remote>>Dyl:ListSubst cnt n (1+ (nth n cnt)))
-        )
-      )
-    )
-  )
-  (setq all (if (setq ss (ssget "_X" '((-4 . "<NOT") (0 . "VIEWPORT") (-4 . "NOT>")))) (sslength ss) 0))
-  (cons cnt (max 0 (- all (apply '+ cnt))))
-)
-
 ;;  Restack model space and every layout with rules (nil: the rules of the active preset) as
-;;  one undo step. The drawing is regenerated so the new order shows (when the dialog is
+;;  one undo step. The drawing is regenerated so the new order shows (when the window is
 ;;  open and it cannot be done, ldo:regen is set). Returns the message to show:
 (defun ldo:apply (rules / doc n)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
@@ -237,332 +216,425 @@
   )
 )
 
-;;-------------------------=={ Dialog }==------------------------;;
+;;-------------------------=={ Window }==------------------------;;
 
-;;  Write the dialog definition to a temporary DCL file and return its path:
-(defun ldo:dcl (/ path file)
-  (setq path (vl-filename-mktemp "ldo" nil ".dcl")
-        file (open path "w")
-  )
-  (foreach line
-    '("dyl_ldo : dialog { label = \"AggioCad - Draw Order\";"
-      "  : text { label = \"Objects are stacked by level: the highest level on top, the lowest at the bottom, the objects no rule matches at 0.\"; }"
-      "  : text { label = \"When several rules match an object, the rule with the lowest order gives it its level.\"; }"
-      "  : boxed_column { label = \"Presets\";"
-      "    : row { fixed_width = true;"
-      "      : popup_list { key = \"pst\"; label = \"Edit:\"; edit_width = 40; }"
-      "      : button { key = \"pnw\"; label = \"New...\"; }"
-      "      : button { key = \"prn\"; label = \"Rename...\"; }"
-      "      : button { key = \"pdl\"; label = \"Delete\"; }"
-      "    }"
-      "    : row { fixed_width = true;"
-      "      : popup_list { key = \"pdf\"; label = \"Preferred (every drawing):\"; edit_width = 30; }"
-      "      : popup_list { key = \"pdw\"; label = \"This drawing:\"; edit_width = 40; }"
-      "    }"
-      "  }"
-      "  : row {"
-      "    : column {"
-      "      : row { fixed_width = true;"
-      "        : popup_list { key = \"srt\"; label = \"Sort by:\"; edit_width = 16; }"
-      "      }"
-      "      : list_box { key = \"hdr\"; width = 118; height = 2; fixed_height = true; tabs = \"6 12 29 49 65\"; is_enabled = false; }"
-      "      : list_box { key = \"lst\"; width = 118; height = 16; tabs = \"6 12 29 49 65\"; multiple_select = true; }"
-      "      : row { fixed_width = true;"
-      "        : button { key = \"new\"; label = \"New\"; }"
-      "        : button { key = \"cpy\"; label = \"Copy\"; }"
-      "        : button { key = \"del\"; label = \"Delete\"; }"
-      "        : button { key = \"mup\"; label = \"Move up\"; }"
-      "        : button { key = \"mdn\"; label = \"Move down\"; }"
-     "        : button { key = \"def\"; label = \"Restore defaults\"; }"
-      "      }"
-      "    }"
-      "    : column {"
-      "      : boxed_column { key = \"rbx\"; label = \"Rule (999 selected)\";"
-      "        : edit_box { key = \"lvl\"; label = \"Name:\"; edit_width = 36; edit_limit = 64; }"
-      "        : edit_box { key = \"dsc\"; label = \"Description:\"; edit_width = 36; edit_limit = 255; }"
-      "        : edit_box { key = \"ord\"; label = \"Level (-99 to 99):\"; edit_width = 5; edit_limit = 3; }"
-      "        : edit_box { key = \"pri\"; label = \"Order (1 to 999, lowest wins):\"; edit_width = 5; edit_limit = 3; }"
-      "        : popup_list { key = \"typ\"; label = \"Type:\"; edit_width = 36; }"
-      "        : list_box { key = \"lay\"; label = \"Layers:\"; width = 56; height = 5; }"
-      "        : row {"
-      "          : edit_box { key = \"lyi\"; edit_width = 24; edit_limit = 255; }"
-      "          : button { key = \"lya\"; label = \"Add\"; }"
-      "          : button { key = \"lyr\"; label = \"Replace\"; }"
-      "          : button { key = \"lyd\"; label = \"Remove\"; }"
-      "        }"
-      "        : popup_list { key = \"prd\"; label = \"Product:\"; edit_width = 36; }"
-      "        : popup_list { key = \"obj\"; label = \"Objects:\"; edit_width = 36; }"
-      "        : text { key = \"obn\"; width = 56; }"
-      "      }"
-      "      : boxed_column { label = \"Content\";"
-      "        : text { key = \"cnh\"; width = 56; }"
-      "        : edit_box { key = \"cfl\"; label = \"Search:\"; edit_width = 44; edit_limit = 128; }"
-      "        : list_box { key = \"cnd\"; width = 56; height = 2; fixed_height = true; tabs = \"44\"; is_enabled = false; }"
-      "        : list_box { key = \"cnt\"; width = 56; height = 8; tabs = \"44\"; multiple_select = true; }"
-      "        : row { fixed_width = true;"
-      "          : button { key = \"czm\"; label = \"Select and zoom\"; }"
-      "        }"
-      "      }"
-      "    }"
-      "  }"
-      "  : toggle { key = \"aut\"; label = \"Auto draw order (objects created by a command are put in their level when it ends, in every drawing)\"; }"
-      "  : row {"
-      "    : button { key = \"app\"; label = \"Apply to drawing\"; fixed_width = true; }"
-      "    : text { key = \"msg\"; width = 100; }"
-      "  }"
-      "  : row { fixed_width = true; alignment = right;"
-      "    : button { key = \"accept\"; label = \"OK\"; is_default = true; width = 12; fixed_width = true; }"
-      "    : button { key = \"cancel\"; label = \"Cancel\"; is_cancel = true; width = 12; fixed_width = true; }"
-      "    : button { key = \"docs\"; label = \"Open Docs\"; width = 12; fixed_width = true; }"
-      "  }"
-      "  errtile;"
-      "}"
-      "dyl_ldo_ask : dialog { label = \"AggioCad - Draw Order\";"
-      "  : text { key = \"msg\"; width = 72; }"
-      "  : text { label = \"The changes made to the draw order rules are not saved yet.\"; }"
-      "  : row { fixed_width = true; alignment = centered;"
-      "    : button { key = \"sav\"; label = \"Save and close\"; is_default = true; }"
-      "    : button { key = \"dis\"; label = \"Close without saving\"; }"
-      "    : button { key = \"cancel\"; label = \"Cancel\"; is_cancel = true; }"
-      "  }"
-      "}"
-      "dyl_ldo_name : dialog { key = \"ttl\";"
-      "  : edit_box { key = \"nam\"; label = \"Preset name:\"; edit_width = 40; edit_limit = 64; allow_accept = true; }"
-      "  ok_cancel;"
-      "  errtile;"
-      "}"
-     )
-    (write-line line file)
-  )
-  (close file)
-  path
-)
+;;  The Draw Order window, Res\Dyl-DrawOrder.xaml. The rules of the preset shown are the rows
+;;  of its list "rules", edited in the window (Installer\Windows\Engine\Rows.cs): the 6 cells
+;;  of a rule (name level layers objects description order), then 6 the number of objects of
+;;  the drawing it gives its level to, 7 the product of its objects (the Product list, which
+;;  lists the objects of that product), 8 those objects by type and layer, 9 its place in the
+;;  preset file (kept when the list is sorted; "" for a rule added). Several rules can be
+;;  selected and edited at once (see CONVENTIONS.md, Windows): a value changed goes to every
+;;  rule selected, the name and Copy for one rule only. Every other button closes the window
+;;  with its number; c:Dyl-DrawOrder does what it asks and shows it again.
+;;
+;;  The functions below use the local variables of c:Dyl-DrawOrder: ldo:sets (every preset
+;;  being edited: ((name . rows) ...), its rows the 6 cells), ldo:pst (index of the preset
+;;  shown), ldo:lst (the rows of the window of the preset shown), ldo:sel (indexes of the
+;;  rows selected, the one shown first), ldo:sort (the sort, index in *ldo:sorts*),
+;;  ldo:pref / ldo:dwg (the preferred preset and the preset of the drawing, nil: it uses the
+;;  preferred one), ldo:scan (what the rules give their level to, see ldo:scan),
+;;  ldo:dwgtypes (the object types of the drawing, see ldo:dwgitems), ldo:ents (the objects
+;;  of each rule, see ldo:scan), ldo:defs (the default rules, counted once), ldo:msg /
+;;  ldo:err (what the window says).
 
-;;  The functions below run inside c:Dyl-DrawOrder and use its local variables:
-;;  ldo:sets (every preset being edited: ((name . rows) ...)), ldo:pst (index of the
-;;  selected preset), ldo:old (names of the presets when the dialog opened),
-;;  ldo:lst (rows of the selected preset, in the file order), ldo:idx (index of the row shown),
-;;  ldo:sel (indexes of the rules selected, ldo:idx included: several can be selected, see
-;;  ldo:sel-of),
-;;  ldo:cnt (result of ldo:counts for the rows ldo:cntof), ldo:objs (items of the obj popup),
-;;  ldo:layi (selected line of the Layers list), ldo:sort (sort of the rule list, index in
-;;  *ldo:sorts*), ldo:viewl (index in ldo:lst of the rule on each line of the list),
-;;  ldo:oth (T when the line of the other objects is selected instead of a rule),
-;;  ldo:cntkey / ldo:cntres / ldo:cntents (state, result and objects of the last
-;;  ldo:dlgcontent), ldo:sets0 (the presets when the dialog opened, to find unsaved
-;;  changes), ldo:pref / ldo:dwg (the preferred preset and the preset of the drawing, nil:
-;;  it uses the preferred one, as chosen in the dialog; ldo:pref0 / ldo:dwg0 when it
-;;  opened), ldo:active (the active preset: ldo:dwg, else ldo:pref),
-;;  ldo:zoom (objects to select once the dialog is closed, see ldo:dlgzoom),
-;;  ldo:cntfilter (search text of the Content section), ldo:cntview (its lines shown),
-;;  ldo:prd (product shown in the Product popup, index in ldo:products), ldo:dwgtypes
-;;  (object types of the drawing, see ldo:dwgitems),
-;;  ldo:regen (T when the drawing could not be regenerated while the dialog was open).
-
-;;  Row of the selected rule, nil when the line of the other objects is selected:
-(defun ldo:rule ()
-  (if (not ldo:oth) (nth ldo:idx ldo:lst))
-)
-
-;;  Several rules can be selected in the list (Ctrl / Shift click) and edited at once (see
-;;  CONVENTIONS.md, Windows): the fields show the rule ldo:idx; Description, Level, Order and
-;;  Type changed are given to every rule selected (see ldo:put); the name, the Layers and
-;;  Objects lists (edited line by line), Copy and Move up / down are for one rule only;
-;;  Delete removes them all. The line of the other objects is selected alone.
-
-;;  Indexes of the rules selected, the one shown (ldo:idx) included (nil: the line of the
-;;  other objects is selected):
-(defun ldo:sel-of ()
-  (cond
-    (ldo:oth nil)
-    ((member ldo:idx ldo:sel) ldo:sel)
-    ((list ldo:idx))
+;;  The 6 cells of a rule, as a preset file keeps them, of a row of the window:
+(defun ldo:six (r)
+  (list (vl-string-trim " \t" (car r))
+        (itoa (atoi (vl-string-left-trim "+" (cadr r))))
+        (vl-string-trim " \t" (nth 2 r))
+        (strcase (vl-string-trim " \t" (nth 3 r)))
+        (nth 4 r)
+        (itoa (atoi (vl-string-left-trim "+" (nth 5 r))))
   )
 )
 
-;;  Give the value val to the cell i of every rule selected (ldo:one T, see ldo:dlgcommit:
-;;  to the rule shown only):
-(defun ldo:put (i val)
-  (foreach j (if ldo:one (list ldo:idx) (ldo:sel-of))
-    (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst j (Remote>>Dyl:ListSubst (nth j ldo:lst) i val)))
-  )
+;;  The rows of a preset as the window compares them (their 6 cells):
+(defun ldo:norm (rows)
+  (mapcar 'ldo:six (Remote>>Dyl:DrawOrderFill rows))
 )
 
-;;  Select the lines of the rules selected, or of the other objects, in the rule list:
-(defun ldo:dlgsel (/ l)
-  (setq l (vl-remove nil (mapcar '(lambda (i) (vl-position i ldo:viewl)) (ldo:sel-of))))
-  (cond
-    (ldo:oth (set_tile "lst" (itoa (vl-position -1 ldo:viewl))))
-    (l (set_tile "lst" (Remote>>LM:lst->str (mapcar 'itoa (vl-sort l '<)) " ")))
-    ((set_tile "lst" ""))
+;;  The products of the Product list: ((product (label . wildcard) ...) ...): Any object, the
+;;  products of *ldo:catalog* (without its separators, a wildcard listed already left out),
+;;  In this drawing (the object types of the drawing no item names) and Custom (the objects of
+;;  a rule of a preset, typed in its file, that no item names), so a wildcard is in one item:
+(defun ldo:winproducts (/ seen res items)
+  (setq seen '("")
+        res  (list (list "Any object" (cons "(Any object)" "")))
   )
-)
-
-;;-------------------------=={ Content }==------------------------;;
-
-;;  Object types and layers of the objects of the selection set ss for which test returns T
-;;  (nil: every object): (count (type layer count) ...), one line per object type and layer,
-;;  sorted by type then layer. The objects counted are kept in ldo:cntents:
-;;  (((type . layer) . ename) ...), to select them from the Content section:
-(defun ldo:tally (ss test / i e ed key p prs)
-  (setq ldo:cntents nil)
-  (if ss
-    (repeat (setq i (sslength ss))
-      (setq ed (entget (setq e (ssname ss (setq i (1- i))))))
-      (if (or (not test) (apply test (list ed)))
-        (setq key         (cons (cdr (assoc 0 ed)) (cdr (assoc 8 ed)))
-              prs         (if (setq p (assoc key prs)) (subst (cons key (1+ (cdr p))) p prs) (cons (cons key 1) prs))
-              ldo:cntents (cons (cons key e) ldo:cntents)
+  (foreach c *ldo:catalog*
+    (setq items nil)
+    (foreach it (cdr c)
+      (if (and (cdr it) (not (member (strcase (cdr it)) seen)))
+        (setq items (cons (cons (car it) (strcase (cdr it))) items)
+              seen  (cons (strcase (cdr it)) seen)
+        )
+      )
+    )
+    (setq res (cons (cons (car c) (reverse items)) res))
+  )
+  (setq items nil)
+  (foreach it (ldo:dwgitems)
+    (if (not (member (cdr it) seen)) (setq items (cons it items) seen (cons (cdr it) seen)))
+  )
+  (if items (setq res (cons (cons "In this drawing" (reverse items)) res)))
+  (setq items nil)
+  (foreach s ldo:sets
+    (foreach r (cdr s)
+      (if (not (member (strcase (nth 3 r)) seen))
+        (setq items (cons (cons (strcat "Custom: " (nth 3 r)) (strcase (nth 3 r))) items)
+              seen  (cons (strcase (nth 3 r)) seen)
         )
       )
     )
   )
-  (cons (apply '+ (mapcar 'cdr prs))
-        (mapcar '(lambda (p) (list (caar p) (cdar p) (cdr p)))
-                (vl-sort prs
-                         '(lambda (a b)
-                            (if (= (caar a) (caar b))
-                              (< (strcase (cdar a)) (strcase (cdar b)))
-                              (< (caar a) (caar b))
-                            )
-                          )
-                )
-        )
+  (if items (setq res (cons (cons "Custom" (reverse items)) res)))
+  (reverse res)
+)
+
+;;  The product of the objects val (the first one that names them):
+(defun ldo:winprd (val prods)
+  (cond
+    ((vl-some '(lambda (p) (if (member (strcase val) (mapcar 'cdr (cdr p))) (car p))) prods))
+    ("Any object")
   )
 )
 
-;;  Text of a line of the Content section ("MTEXT / A-Anno-Text"), l being (type layer count):
-(defun ldo:cntname (l)
-  (strcat (car l) " / " (cadr l))
+;;  Object types of the drawing, one item each (TYPE . TYPE), sorted. The drawing is read
+;;  once per window (ldo:dwgtypes: (T type ...)). Viewports and the objects whose stacking
+;;  does not show in a 2D view (cameras, lights, section planes, construction lines,
+;;  points...) are left out:
+(defun ldo:dwgitems (/ ss i typ lst)
+  (if (not ldo:dwgtypes)
+    (progn
+      (if (setq ss (ssget "_X" '((-4 . "<NOT") (0 . "VIEWPORT") (-4 . "NOT>"))))
+        (repeat (setq i (sslength ss))
+          (if
+            (not (or (member (setq typ (cdr (assoc 0 (entget (ssname ss (setq i (1- i))))))) lst)
+                     (wcmatch typ "CAMERA,LIGHT,SECTION,GEOPOSITIONMARKER,HELIX,XLINE,RAY,POINT")
+                 )
+            )
+            (setq lst (cons typ lst))
+          )
+        )
+      )
+      (setq ldo:dwgtypes (cons t (acad_strlsort lst)))
+    )
+  )
+  (mapcar '(lambda (s) (cons s s)) (cdr ldo:dwgtypes))
 )
 
-;;  T when the line l of the Content section matches the search text (any part of the line,
-;;  * and ? wildcards allowed; an empty search matches every line):
-(defun ldo:cntmatch (l / res)
-  (or (= "" ldo:cntfilter)
-      (and (not (vl-catch-all-error-p
-                  (setq res (vl-catch-all-apply 'wcmatch
-                                                (list (strcase (ldo:cntname l)) (strcat "*" (strcase ldo:cntfilter) "*"))
-                            )
+;;  What the rules of the rows give their level to: ((k count ((type . layer) . count) ...)
+;;  ...), k the index of a row, -1 for the objects no rule matches, and their objects kept
+;;  in ldo:ents: ((k ename ...) ...), to select them:
+(defun ldo:scan (rows / i rules ss n e ed k p q res)
+  (setq i -1)
+  (foreach r (Remote>>Dyl:DrawOrderFill (mapcar 'ldo:six rows))
+    (setq i (1+ i))
+    (if (/= "" (car r))
+      (setq rules (cons (list (car r) (atoi (cadr r)) (strcase (nth 2 r)) (strcase (nth 3 r)) (nth 4 r) (atoi (nth 5 r)) i)
+                        rules
+                  )
+      )
+    )
+  )
+  (setq rules   (reverse rules)
+        ldo:ents nil
+  )
+  (if (setq ss (ssget "_X" '((-4 . "<NOT") (0 . "VIEWPORT") (-4 . "NOT>"))))
+    (repeat (setq n (sslength ss))
+      (setq e  (ssname ss (setq n (1- n)))
+            ed (entget e)
+            k  (cond ((nth 6 (Remote>>Dyl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules))) (-1))
+            p  (cons (cdr (assoc 0 ed)) (cdr (assoc 8 ed)))
+      )
+      (if (setq q (assoc k res))
+        (setq res (subst (list k
+                               (1+ (cadr q))
+                               (if (assoc p (caddr q))
+                                 (subst (cons p (1+ (cdr (assoc p (caddr q))))) (assoc p (caddr q)) (caddr q))
+                                 (cons (cons p 1) (caddr q))
+                               )
+                         )
+                         q
+                         res
+                  )
+        )
+        (setq res (cons (list k 1 (list (cons p 1))) res))
+      )
+      (setq ldo:ents (if (assoc k ldo:ents)
+                       (subst (cons k (cons e (cdr (assoc k ldo:ents)))) (assoc k ldo:ents) ldo:ents)
+                       (cons (list k e) ldo:ents)
+                     )
+      )
+    )
+  )
+  res
+)
+
+;;  The text of the Content section for what a rule gives its level to (q: an item of
+;;  ldo:scan), a line per object type and layer:
+(defun ldo:content (q)
+  (if q
+    (Remote>>LM:lst->str
+      (mapcar '(lambda (p) (strcat (caar p) " / " (cdar p) ": " (itoa (cdr p))))
+              (vl-sort (caddr q)
+                       '(lambda (a b)
+                          (if (= (caar a) (caar b)) (< (strcase (cdar a)) (strcase (cdar b))) (< (caar a) (caar b)))
+                        )
+              )
+      )
+      "\n"
+    )
+    "No object of this drawing."
+  )
+)
+
+;;  The rows of the window with what the drawing has of each rule (columns 6 to 8), scan
+;;  being what ldo:scan found for them:
+(defun ldo:winfill (rows prods scan / i)
+  (setq i -1)
+  (mapcar '(lambda (r / q)
+             (setq i (1+ i)
+                   q (assoc i scan)
+             )
+             (list (car r) (cadr r) (nth 2 r) (strcase (nth 3 r)) (nth 4 r) (nth 5 r)
+                   (itoa (if q (cadr q) 0))
+                   (ldo:winprd (nth 3 r) prods)
+                   (ldo:content q)
+                   (cond ((nth 9 r)) (""))
+             )
+           )
+          rows
+  )
+)
+
+;;  The rows of the window of the preset i, each with its place in the file:
+(defun ldo:winload (i / n)
+  (setq ldo:pst i
+        n       -1
+        ldo:lst (mapcar '(lambda (r) (append r (list "0" "" "" (itoa (setq n (1+ n)))))) (cdr (nth i ldo:sets)))
+        ldo:sel (if ldo:lst '(0))
+  )
+)
+
+;;  Keep the rules of the window in their preset, in the order of the file (a rule added
+;;  after them, in the order of the list):
+(defun ldo:winstore (/ n prs)
+  (setq n   -1
+        prs (mapcar '(lambda (r) (cons (+ (* 10000 (if (= "" (nth 9 r)) 9999 (atoi (nth 9 r)))) (setq n (1+ n))) r)) ldo:lst)
+        prs (vl-sort prs '(lambda (a b) (< (car a) (car b))))
+  )
+  (setq ldo:sets (Remote>>Dyl:ListSubst ldo:sets ldo:pst (cons (car (nth ldo:pst ldo:sets)) (mapcar '(lambda (p) (ldo:six (cdr p))) prs))))
+)
+
+;;  T when the row a comes before the row b in the list sorted by ldo:sort (index in
+;;  *ldo:sorts*). Level: highest first; Order: lowest first (the rule that wins first); Type:
+;;  in the order of *ldo:types*, then by level; Name: alphabetical. Ties keep the order of
+;;  the file:
+(defun ldo:before (ra rb / la lb pa pb)
+  (setq la (atoi (cadr ra))
+        lb (atoi (cadr rb))
+        pa (atoi (nth 5 ra))
+        pb (atoi (nth 5 rb))
+  )
+  (cond
+    ((and (= 1 ldo:sort) (/= pa pb)) (< pa pb))
+    ((and (= 2 ldo:sort) (/= (ldo:type ra) (ldo:type rb))) (< (ldo:type ra) (ldo:type rb)))
+    ((and (= 3 ldo:sort) (/= (strcase (car ra)) (strcase (car rb)))) (< (strcase (car ra)) (strcase (car rb))))
+    ((and (member ldo:sort '(0 2)) (/= la lb)) (> la lb))
+    ((< (if (= "" (nth 9 ra)) 9999 (atoi (nth 9 ra))) (if (= "" (nth 9 rb)) 9999 (atoi (nth 9 rb)))))
+  )
+)
+
+;;  Sort the rows of the window by ldo:sort, the rows selected selected again:
+(defun ldo:winsort (/ i prs)
+  (setq i   -1
+        prs (mapcar '(lambda (r) (cons (member (setq i (1+ i)) ldo:sel) r)) ldo:lst)
+        prs (vl-sort prs '(lambda (a b) (ldo:before (cdr a) (cdr b))))
+        i   -1
+        ldo:lst (mapcar 'cdr prs)
+        ldo:sel (vl-remove nil (mapcar '(lambda (p) (setq i (1+ i)) (if (car p) i)) prs))
+  )
+)
+
+;;  Move up (dir -1) or down (dir 1) the rule selected, in the list sorted by Level (it trades
+;;  its level with the rule above or under it, up: a higher level) or by Order (its order, up:
+;;  a lower order, the rule wins first). When both have the same value, the rule moved
+;;  changes by one (the other one when it is at its limit). Returns the message, nil when it
+;;  moved:
+(defun ldo:winmove (dir / p nb c step lo hi a b)
+  (ldo:winsort)
+  (cond
+    ((not (member ldo:sort '(0 1))) "Sort by Level or Order to move a rule.")
+    ((or (not ldo:sel) (cdr ldo:sel)) "Select one rule to move.")
+    ((< (+ (setq p (car ldo:sel)) dir) 0) "The rule is at the top.")
+    ((not (setq nb (nth (+ p dir) ldo:lst))) "The rule is at the bottom.")
+    (t
+     (if (= 0 ldo:sort)
+       (setq c 1 step (- dir) lo -99 hi 99)
+       (setq c 5 step dir lo 1 hi 999)
+     )
+     (setq a (atoi (nth c (nth p ldo:lst)))
+           b (atoi (nth c nb))
+     )
+     (cond
+       ((/= a b) (ldo:wincell p c b) (ldo:wincell (+ p dir) c a))
+       ((<= lo (+ a step) hi) (ldo:wincell p c (+ a step)))
+       ((<= lo (- b step) hi) (ldo:wincell (+ p dir) c (- b step)))
+     )
+     (ldo:winsort)
+     nil
+    )
+  )
+)
+
+;;  Store the whole number val in the cell c of the row j of the window:
+(defun ldo:wincell (j c val)
+  (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst j (Remote>>Dyl:ListSubst (nth j ldo:lst) c (itoa val))))
+)
+
+;;  Why the rows of the window cannot be kept, with the row at fault: (msg . i), nil when they
+;;  can (the window checks the rule shown; the Lisp checks them all):
+(defun ldo:problem (rows / i res)
+  (setq i -1)
+  (foreach r rows
+    (setq i (1+ i))
+    (if (not res)
+      (setq res
+             (cond
+               ((= "" (vl-string-trim " \t" (car r))) (cons "A rule has no name." i))
+               ((not (wcmatch (vl-string-left-trim "+" (vl-string-trim " " (cadr r))) "#,##,-#,-##"))
+                (cons (strcat "The level of the rule " (car r) " must be a whole number from -99 to 99.") i)
+               )
+               ((not (Remote>>Dyl:DrawOrderOrder-p (vl-string-left-trim "+" (vl-string-trim " " (nth 5 r)))))
+                (cons (strcat "The order of the rule " (car r) " must be a whole number from 1 to 999.") i)
+               )
+             )
+      )
+    )
+  )
+  res
+)
+
+;;  T when the presets or the preferred preset or the preset of the drawing changed since the
+;;  window opened:
+(defun ldo:changed ()
+  (or (not (equal ldo:sets ldo:sets0))
+      (/= (strcase (cond (ldo:pref) (""))) (strcase (cond (ldo:pref0) (""))))
+      (/= (strcase (cond (ldo:dwg) (""))) (strcase (cond (ldo:dwg0) (""))))
+  )
+)
+
+;;  Index in ldo:sets of the preset named nam (nil: none):
+(defun ldo:nameidx (nam)
+  (if nam (vl-position (strcase nam) (mapcar '(lambda (s) (strcase (car s))) ldo:sets)))
+)
+
+;;  nam, followed by " 2", " 3"... when a preset already has it:
+(defun ldo:unique (nam / i new)
+  (setq i   1
+        new nam
+  )
+  (while (ldo:nameidx new)
+    (setq new (strcat nam " " (itoa (setq i (1+ i)))))
+  )
+  new
+)
+
+;;  Why the preset name nam cannot be used, nil when it can (skip: index of the preset being
+;;  renamed, its own name allowed):
+(defun ldo:nameerr (nam skip / n)
+  (setq n -1)
+  (cond
+    ((= "" nam) "The preset name cannot be empty.")
+    ((vl-some '(lambda (c) (vl-string-search c nam)) '("\\" "/" ":" "*" "?" "\"" "<" ">" "|"))
+     "A preset name cannot contain \\ / : * ? \" < > |"
+    )
+    ((vl-some '(lambda (s) (and (/= skip (setq n (1+ n))) (= (strcase nam) (strcase (car s))))) ldo:sets)
+     "Another preset already has this name."
+    )
+  )
+)
+
+;;  Ask a preset name (Res\Dyl-Name.xaml; ttl: title of the window, nam: the name proposed,
+;;  skip: see ldo:nameerr). A name refused shows the window again with why. Returns the name,
+;;  nil on Cancel:
+(defun ldo:askname (ttl nam skip / res err)
+  (while
+    (and (setq res (Dyl:WinShow "Dyl-Name.xaml"
+                                (list (cons "win/title" (strcat "AggioCad - " ttl))
+                                      (cons "lbl" "Preset name")
+                                      (cons "nam" nam)
+                                      (cons "error" (cond (err) ("")))
+                                )
+                   )
+         )
+         (= 1 (car res))
+         (setq nam (vl-string-trim " \t." (cond ((Dyl:WinGet res "nam")) (""))))
+         (setq err (ldo:nameerr nam skip))
+    )
+  )
+  (if (and res (= 1 (car res)) (not err)) nam)
+)
+
+;;  The values of the window:
+(defun ldo:winvals (/ prods active oth defs)
+  (setq prods   (ldo:winproducts)
+        ;;  the default rules counted too (Restore Defaults), the objects of the rules shown
+        ;;  kept to select them:
+        defs    (cond
+                  (ldo:defs)
+                  ((setq defs     (mapcar '(lambda (r) (append r (list "0" "" "" ""))) (ldo:defaults))
+                         ldo:defs (ldo:winfill defs prods (ldo:scan defs))
+                   )
                   )
                 )
-           )
-           res
-      )
+        ldo:scan (ldo:scan ldo:lst)
+        ldo:lst (ldo:winfill ldo:lst prods ldo:scan)
+        active  (cond (ldo:dwg) (ldo:pref))
+        oth     (assoc -1 ldo:scan)
+  )
+  (append
+    (list (cons "rules/rows" ldo:lst)
+          (list "rules/new" (list "New rule" "1" "*-Name,*-Name-*" "" "" (ldo:nextorder) "0" "Any object" "" ""))
+          (cons "rules/defs" defs)
+          (cons "rules.sel" (Remote>>LM:lst->str (mapcar 'itoa ldo:sel) " "))
+          (cons "prd/list" (mapcar 'car prods))
+          (cons "obj/list" (apply 'append (mapcar '(lambda (p) (mapcar 'car (cdr p))) prods)))
+          (cons "obj/vals" (apply 'append (mapcar '(lambda (p) (mapcar 'cdr (cdr p))) prods)))
+          (cons "obj/by" (apply 'append (mapcar '(lambda (p) (mapcar '(lambda (x) (car p)) (cdr p))) prods)))
+          (cons "pst/list"
+                (mapcar '(lambda (s) (strcat (car s) (if (= (strcase (car s)) (strcase (cond (active) ("")))) "   (active)" "")))
+                        ldo:sets
+                )
+          )
+          (cons "pst" (itoa ldo:pst))
+          (cons "pdf/list" (mapcar 'car ldo:sets))
+          (cons "pdf" (itoa (cond ((ldo:nameidx ldo:pref)) (0))))
+          (cons "pdw/list" (cons (strcat "Preferred preset (" (cond (ldo:pref) ("none")) ")") (mapcar 'car ldo:sets)))
+          (cons "pdw" (itoa (if (ldo:nameidx ldo:dwg) (1+ (ldo:nameidx ldo:dwg)) 0)))
+          (cons "srt/list" *ldo:sorts*)
+          (cons "srt" (itoa ldo:sort))
+          (cons "oth" (strcat (itoa (if oth (cadr oth) 0)) " object(s) match no rule: they stay at level 0."))
+          (cons "aut" (if (Remote>>Dyl:DrawOrderAuto-p) "1" "0"))
+          (cons "msg" (cond (ldo:msg) ("")))
+          (cons "error" (cond (ldo:err) ("")))
+    )
+    (Dyl:WinOff "pdl" (not (cdr ldo:sets)))
+    (Dyl:WinOff "unm" (not oth))
   )
 )
 
-;;  Fill the Content section with the layers and object types of the drawing that the
-;;  selected rule gives its level to, or of the other objects (no rule matches them).
-;;  Counted again only when the rules or the selected line changed:
-(defun ldo:dlgcontent (/ key rules rule f)
-  (setq key (list ldo:lst ldo:oth ldo:idx))
-  (if (not (equal key ldo:cntkey))
-    (setq rules       (Remote>>Dyl:DrawOrderParse ldo:lst)
-          ldo:cntkey  key
-          ldo:cntents nil
-          ldo:cntres  (cond
-                       (ldo:oth
-                        ;;  The objects that none of the rules matches, viewports left out:
-                        (setq f (Remote>>Dyl:DrawOrderFilter "*" rules))
-                        (cons "Other objects (level 0, no rule matches them)"
-                              (ldo:tally (ssget "_X"
-                                                (if rules
-                                                  (append '((-4 . "<NOT") (0 . "VIEWPORT") (-4 . "NOT>") (-4 . "<NOT"))
-                                                          (member '(-4 . "<OR") f)
-                                                          '((-4 . "NOT>"))
-                                                  )
-                                                  '((-4 . "<NOT") (0 . "VIEWPORT") (-4 . "NOT>"))
-                                                )
-                                         )
-                                         nil
-                              )
-                        )
-                       )
-                       ((setq rule (nth ldo:idx rules))
-                        ;;  The objects the rule matches that take their level from it (no
-                        ;;  rule with a lower order matches them):
-                        (cons (strcat (car rule) " (level " (itoa (cadr rule)) ")")
-                              (ldo:tally (ssget "_X" (Remote>>Dyl:DrawOrderFilter "*" (list rule)))
-                                         '(lambda (ed)
-                                            (= ldo:idx
-                                               (vl-position (Remote>>Dyl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules)
-                                                            rules
-                                               )
-                                            )
-                                          )
-                              )
-                        )
-                       )
-                     )
-    )
-  )
-  ;;  ldo:cntview: the lines shown, those matching the search text:
-  (setq ldo:cntview (vl-remove-if-not 'ldo:cntmatch (cddr ldo:cntres)))
-  (set_tile "cnh"
-            (if ldo:cntres
-              (strcat (car ldo:cntres)
-                      ": "
-                      (itoa (cadr ldo:cntres))
-                      " object(s)"
-                      (if (/= "" ldo:cntfilter)
-                        (strcat ", " (itoa (length ldo:cntview)) " of " (itoa (length (cddr ldo:cntres))) " lines shown")
-                        ""
-                      )
-              )
-              ""
-            )
-  )
-  (start_list "cnt")
-  (foreach l ldo:cntview
-    (add_list (strcat (ldo:cntname l) "\t" (itoa (caddr l))))
-  )
-  (end_list)
+;;  Order of a new rule: 10 after the highest order of the rules (999 at most):
+(defun ldo:nextorder ()
+  (itoa (min 999 (+ 10 (apply 'max (cons 0 (mapcar '(lambda (r) (atoi (nth 5 r))) ldo:lst))))))
 )
 
-;;  Select and zoom: the dialog closes to select the objects of the lines selected in the
-;;  Content section and zoom on them (ldo:zoom: the objects, see ldo:zoomto). Unsaved
-;;  changes are asked about first: saved (dialog status 4), discarded (5) or the dialog
-;;  kept open:
-(defun ldo:dlgzoom (/ sel keys ans)
-  (setq sel  (mapcar '(lambda (i) (nth i ldo:cntview)) (read (strcat "(" (get_tile "cnt") ")")))
-        keys (mapcar '(lambda (l) (cons (car l) (cadr l))) sel)
-  )
-  (cond
-    ((not sel) (set_tile "error" "Select one or more lines of the Content list first."))
-    ((ldo:dlgcommit)
-     (ldo:dlgstore)
-     (setq ans (if (and (equal ldo:sets ldo:sets0) (not (ldo:usechanged)))
-                 5
-                 (ldo:dlgask (strcat "The window closes to select "
-                                     (itoa (apply '+ (mapcar 'caddr sel)))
-                                     " object(s) and zoom on them."
-                             )
-                 )
-               )
-     )
-     (if (member ans '(4 5))
-       (progn
-         (setq ldo:zoom (mapcar 'cdr (vl-remove-if-not '(lambda (p) (member (car p) keys)) ldo:cntents)))
-         (done_dialog ans)
-       )
-     )
-    )
-  )
-)
-
-;;  Ask what to do with the unsaved changes before the dialog closes (msg: why it closes).
-;;  Returns 4 to save them, 5 to discard them, nil to keep the dialog open:
-(defun ldo:dlgask (msg / sta)
-  (if (new_dialog "dyl_ldo_ask" dcl:id)
-    (progn
-      (set_tile "msg" msg)
-      (action_tile "sav" "(done_dialog 4)")
-      (action_tile "dis" "(done_dialog 5)")
-      (setq sta (start_dialog))
-      (if (member sta '(4 5)) sta)
-    )
-  )
+;;  The objects of the rows k (indexes in ldo:lst, -1 the objects no rule matches) counted
+;;  last:
+(defun ldo:entsof (ks)
+  (apply 'append (mapcar '(lambda (k) (cdr (assoc k ldo:ents))) ks))
 )
 
 ;;  Select the objects of the list of enames lst and zoom on them, in the current space
@@ -609,816 +681,144 @@
   )
 )
 
-;;  T when the rule a comes before the rule b in the list sorted by ldo:sort (index in
-;;  *ldo:sorts*), a and b being (index . row). Level: highest first; Order: lowest first
-;;  (the rule that wins first); Type: in the order of *ldo:types*, then by level; Name:
-;;  alphabetical. Ties keep the file order:
-(defun ldo:before (a b / ra rb la lb pa pb)
-  (setq ra (cdr a)
-        rb (cdr b)
-        la (atoi (cadr ra))
-        lb (atoi (cadr rb))
-        pa (atoi (nth 5 ra))
-        pb (atoi (nth 5 rb))
-  )
-  (cond
-    ((and (= 1 ldo:sort) (/= pa pb)) (< pa pb))
-    ((and (= 2 ldo:sort) (/= (ldo:type ra) (ldo:type rb))) (< (ldo:type ra) (ldo:type rb)))
-    ((and (= 3 ldo:sort) (/= (strcase (car ra)) (strcase (car rb)))) (< (strcase (car ra)) (strcase (car rb))))
-    ((and (member ldo:sort '(0 2)) (/= la lb)) (> la lb))
-    ((< (car a) (car b)))
-  )
-)
-
-;;  Indexes of the rules in the order they are listed, -1 standing for the line of the
-;;  other objects (level 0, no rule matches them): between the positive levels and the
-;;  others when sorted by level, at the end otherwise:
-(defun ldo:view (/ n prs lst)
-  (setq n   -1
-        prs (mapcar '(lambda (r) (cons (setq n (1+ n)) r)) ldo:lst)
-        lst (mapcar 'car (vl-sort prs 'ldo:before))
-  )
-  (if (= 0 ldo:sort)
-    (append (vl-remove-if-not '(lambda (i) (< 0 (atoi (cadr (nth i ldo:lst))))) lst)
-            '(-1)
-            (vl-remove-if '(lambda (i) (< 0 (atoi (cadr (nth i ldo:lst))))) lst)
-    )
-    (append lst '(-1))
-  )
-)
-
-;;  Fill the rule list, sorted by ldo:sort (ldo:viewl: index of the rule on each line),
-;;  with the objects of the drawing each rule gives its level to (counted again only when
-;;  the rules changed). The line of the other objects is always shown, in capitals between
-;;  markers so it stands out (a list box cannot color a line):
-(defun ldo:dlglist (/ r)
-  (if (not (equal ldo:lst ldo:cntof))
-    (setq ldo:cnt   (ldo:counts (Remote>>Dyl:DrawOrderParse ldo:lst))
-          ldo:cntof ldo:lst
-    )
-  )
-  (setq ldo:viewl (ldo:view))
-  (start_list "lst")
-  (foreach i ldo:viewl
-    (if (= -1 i)
-      (add_list (strcat "-\t0\t----------------\t=== OTHER OBJECTS ===\t"
-                        (itoa (cdr ldo:cnt))
-                        " object(s)\t=== NO RULE MATCHES THEM ==="
-                )
-      )
-      (progn
-        (setq r (nth i ldo:lst))
-        (add_list (strcat (nth 5 r)
-                          "\t"
-                          (cadr r)
-                          "\t"
-                          (nth (ldo:type r) *ldo:types*)
-                          "\t"
-                          (car r)
-                          "\t"
-                          (itoa (nth i (car ldo:cnt)))
-                          " object(s)\t"
-                          (nth 4 r)
-                  )
-        )
-      )
-    )
-  )
-  (end_list)
-  (ldo:dlgsel)
-  (ldo:dlgmoves)
-  (ldo:dlgcontent)
-)
-
-;;-------------------------=={ Move up / down }==------------------------;;
-
-;;  Line next to the line p of the rule list (dir -1: above, 1: below): the index of its rule
-;;  in ldo:lst, -1 for the line of the other objects (a neighbour sorted by level only, at
-;;  level 0). nil when there is none:
-(defun ldo:neighbor (p dir / nb)
-  (if
-    (and (<= 0 (+ p dir))
-         (setq nb (nth (+ p dir) ldo:viewl))
-         (or (/= -1 nb) (= 0 ldo:sort))
-    )
-    nb
-  )
-)
-
-;;  Enable the move buttons when the selected rule can move that way, in the Level and Order
-;;  sorts only:
-(defun ldo:dlgmoves (/ p)
-  (setq p (if (and (ldo:rule) (not (cdr (ldo:sel-of))) (member ldo:sort '(0 1))) (vl-position ldo:idx ldo:viewl)))
-  (mode_tile "mup" (if (and p (ldo:neighbor p -1)) 0 1))
-  (mode_tile "mdn" (if (and p (ldo:neighbor p 1)) 0 1))
-)
-
-;;  Store the whole number val in the cell i of the rule j:
-(defun ldo:setcell (j i val)
-  (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst j (Remote>>Dyl:ListSubst (nth j ldo:lst) i (itoa val))))
-)
-
-;;  Move the selected rule past its neighbour nb (see ldo:neighbor) by the cell i (1: Level,
-;;  5: Order), step being the change that moves it that way (+1 / -1), kept from lo to hi:
-;;    - the two rules trade their values;
-;;    - when they are equal, the selected rule's value changes by step (the neighbour's by
-;;      -step when the selected one is at the limit);
-;;    - past the line of the other objects (level 0): the level goes to 1 moving up, 0
-;;      moving down.
-(defun ldo:trade (i nb step lo hi / a b)
-  (setq a (atoi (nth i (nth ldo:idx ldo:lst))))
-  (cond
-    ((= -1 nb) (ldo:setcell ldo:idx i (if (< 0 step) 1 0)))
-    ((/= a (setq b (atoi (nth i (nth nb ldo:lst)))))
-     (ldo:setcell ldo:idx i b)
-     (ldo:setcell nb i a)
-    )
-    ((<= lo (+ a step) hi) (ldo:setcell ldo:idx i (+ a step)))
-    ((<= lo (- b step) hi) (ldo:setcell nb i (- b step)))
-  )
-)
-
-;;  Move up (dir -1) or down (dir 1) the selected rule in the list: sorted by Level, it trades
-;;  its level with the rule shown next to it (up: a higher level); sorted by Order, its order
-;;  (up: a lower order, the rule wins first). The rule being edited must be valid first:
-(defun ldo:dlgmove (dir / p nb)
-  (if
-    (and (ldo:rule)
-         (ldo:dlgcommit)
-         (setq p (vl-position ldo:idx ldo:viewl))
-         (setq nb (ldo:neighbor p dir))
-    )
-    (progn
-      (if (= 0 ldo:sort)
-        (ldo:trade 1 nb (- dir) -99 99)
-        (ldo:trade 5 nb dir 1 999)
-      )
-      (ldo:dlgshow)
-    )
-  )
-)
-
-;;  Show the values of the selected rule and the state of the buttons. The Rule section is
-;;  disabled while the line of the other objects is selected:
-(defun ldo:dlgshow (/ r)
-  (setq r (ldo:rule))
-  (foreach x *ldo:tiles* (set_tile (car x) (if r (nth (cdr x) r) "")))
-  (foreach k '("lvl" "ord" "pri" "typ" "dsc" "cpy" "del") (mode_tile k (if r 0 1)))
-  ;;  Several rules selected: their number in the heading, the name and Copy greyed out:
-  (set_tile "rbx" (if (cdr (ldo:sel-of)) (strcat "Rule (" (itoa (length (ldo:sel-of))) " selected)") "Rule"))
-  (if (cdr (ldo:sel-of)) (foreach k '("lvl" "cpy") (mode_tile k 1)))
-  (set_tile "error" "")
-  (set_tile "lyi" "")
-  (setq ldo:layi 0)
-  (if r (setq ldo:prd (ldo:prdof (nth 3 r))))
-  (ldo:dlgmodes)
-  (ldo:dlglist)
-)
-
-;;-------------------------=={ Objects list }==------------------------;;
-
-;;  Names of the Product popup: the products of *ldo:catalog*, then "In this drawing":
-(defun ldo:products ()
-  (append (mapcar 'car *ldo:catalog*) '("In this drawing"))
-)
-
-;;  Object types of the drawing, one item each (TYPE . TYPE), sorted. The drawing is read
-;;  once per dialog (ldo:dwgtypes: (T type ...)). Viewports and the objects whose stacking
-;;  does not show in a 2D view (cameras, lights, section planes, construction lines,
-;;  points...) are left out:
-(defun ldo:dwgitems (/ ss i typ lst)
-  (if (not ldo:dwgtypes)
-    (progn
-      (if (setq ss (ssget "_X" '((-4 . "<NOT") (0 . "VIEWPORT") (-4 . "NOT>"))))
-        (repeat (setq i (sslength ss))
-          (if
-            (not (or (member (setq typ (cdr (assoc 0 (entget (ssname ss (setq i (1- i))))))) lst)
-                     (wcmatch typ "CAMERA,LIGHT,SECTION,GEOPOSITIONMARKER,HELIX,XLINE,RAY,POINT")
-                 )
-            )
-            (setq lst (cons typ lst))
-          )
-        )
-      )
-      (setq ldo:dwgtypes (cons t (acad_strlsort lst)))
-    )
-  )
-  (mapcar '(lambda (s) (cons s s)) (cdr ldo:dwgtypes))
-)
-
-;;  Items of the product p (index in ldo:products): ((label . wildcard) ...):
-(defun ldo:prditems (p)
-  (if (< p (length *ldo:catalog*)) (cdr (nth p *ldo:catalog*)) (ldo:dwgitems))
-)
-
-;;  Product of an Objects cell: the first one that has it, "In this drawing" when it is an
-;;  object type of the drawing only, else the product shown (it is then a custom value):
-(defun ldo:prdof (val / v n)
-  (setq v (strcase val)
-        n -1
-  )
-  (cond
-    ((= "" v) (cond (ldo:prd) (0)))
-    ((vl-some '(lambda (c) (setq n (1+ n)) (if (member v (mapcar 'cdr (cdr c))) n)) *ldo:catalog*))
-    ((member v (mapcar 'cdr (ldo:dwgitems))) (length *ldo:catalog*))
-    ((cond (ldo:prd) (0)))
-  )
-)
-
-;;  Items of the obj popup for an Objects cell, in the product p: the items of the product,
-;;  after the cell itself as "Custom: ..." when it is none of them (a rule written by hand
-;;  in a preset file, or of another product), so that the popup always shows the cell:
-(defun ldo:objitems (p val / lst)
-  (setq lst (ldo:prditems p))
-  (if (or (= "" val) (member (strcase val) (mapcar 'cdr lst)))
-    lst
-    (cons (cons (strcat "Custom: " val) (strcase val)) lst)
-  )
-)
-
-;;  Show the type of the selected rule, only the Layers and Objects fields it uses enabled.
-;;  The Product and Objects popups list the objects only when they are used (ldo:objs:
-;;  the items of the obj popup, ldo:prd: the product shown):
-(defun ldo:dlgmodes (/ r i)
-  (setq r        (ldo:rule)
-        i        (if r (ldo:type r) 3)
-        ldo:objs (if (member i '(1 2)) (ldo:objitems ldo:prd (nth 3 r)))
-  )
-  (start_list "obj")
-  (foreach o ldo:objs (add_list (car o)))
-  (end_list)
-  (if ldo:objs
-    (progn
-      (set_tile "prd" (itoa ldo:prd))
-      (set_tile "obj" (itoa (cond ((vl-position (strcase (nth 3 r)) (mapcar 'cdr ldo:objs))) (0))))
-    )
-  )
-  (if r (set_tile "typ" (itoa i)))
-  (ldo:dlgobjname)
-  (ldo:dlglays)
-  ;;  The Layers and Objects lists for one rule only:
-  (foreach k '("lay" "lyi" "lya" "lyr" "lyd") (mode_tile k (if (and (member i '(0 2)) (not (cdr (ldo:sel-of)))) 0 1)))
-  (mode_tile "prd" (if (and ldo:objs (not (cdr (ldo:sel-of)))) 0 1))
-  (mode_tile "obj" (if (and ldo:objs (not (cdr (ldo:sel-of)))) 0 1))
-)
-
-;;  Show the objects of another product (index in ldo:products) in the obj popup, the
-;;  Objects cell kept until an item of the popup is picked:
-(defun ldo:dlgprd (p)
-  (setq ldo:prd p)
-  (ldo:dlgmodes)
-)
-
-;;-------------------------=={ Layers list }==------------------------;;
-
-;;  The Layers cell is a comma separated list of wildcards ("*-Anno,*-Anno-*"): the dialog
-;;  shows one per line and the commas are only added when it is stored. ldo:layi is the
-;;  index of the selected line.
-
-;;  Wildcards of a string, cut at the commas, trimmed, empty ones left out:
-(defun ldo:split (str)
-  (vl-remove "" (mapcar '(lambda (s) (vl-string-trim " \t" s)) (Remote>>LM:str->lst str ",")))
-)
-
-;;  Wildcards of the selected rule (nil when it does not match layers):
-(defun ldo:lays ()
-  (if (ldo:rule) (ldo:split (nth 2 (ldo:rule))))
-)
-
-;;  Fill the Layers list with the wildcards of the selected rule:
-(defun ldo:dlglays (/ lst)
-  (setq lst     (ldo:lays)
-        ldo:layi (max 0 (min ldo:layi (1- (length lst))))
-  )
-  (start_list "lay")
-  (foreach s lst (add_list s))
-  (end_list)
-  (if lst (set_tile "lay" (itoa ldo:layi)))
-)
-
-;;  Store the wildcards lst in the selected rule, selecting the line i:
-(defun ldo:dlgsetlays (lst i)
-  (setq ldo:lst  (Remote>>Dyl:ListSubst ldo:lst
-                                        ldo:idx
-                                        (Remote>>Dyl:ListSubst (nth ldo:idx ldo:lst) 2 (cond ((Remote>>LM:lst->str lst ",")) ("")))
-                 )
-        ldo:layi i
-  )
-  (set_tile "lyi" "")
-  (set_tile "error" "")
-  (ldo:dlglays)
-  (ldo:dlglist)
-)
-
-;;  Show an error about the Layers list and select the input box, returns nil:
-(defun ldo:dlglayerr (msg)
-  (set_tile "error" msg)
-  (mode_tile "lyi" 2)
-  nil
-)
-
-;;  Wildcards typed in the input box that are not in the list yet (commas typed split them):
-(defun ldo:dlglaynew (lst)
-  (vl-remove-if '(lambda (s) (member (strcase s) (mapcar 'strcase lst))) (ldo:split (get_tile "lyi")))
-)
-
-;;  Add the wildcards typed in the input box at the end of the list:
-(defun ldo:dlglayadd (/ lst new)
-  (setq lst (ldo:lays))
-  (cond
-    ((= "" (vl-string-trim " \t," (get_tile "lyi"))) (ldo:dlglayerr "Type a layer name or wildcard to add (*-Anno-*)."))
-    ((not (setq new (ldo:dlglaynew lst))) (ldo:dlglayerr "This layer wildcard is already in the list."))
-    ((ldo:dlgsetlays (append lst new) (length lst)))
-  )
-)
-
-;;  Replace the selected line with the wildcards typed in the input box:
-(defun ldo:dlglayreplace (/ lst new n)
-  (setq lst (ldo:lays)
-        n   -1
-  )
-  (cond
-    ((= "" (vl-string-trim " \t," (get_tile "lyi")))
-     (ldo:dlglayerr "Type the layer name or wildcard that replaces the selected line.")
-    )
-    ((not (setq new (ldo:dlglaynew (Remote>>Dyl:ListRemove lst ldo:layi))))
-     (ldo:dlglayerr "This layer wildcard is already in the list.")
-    )
-    ((ldo:dlgsetlays (apply 'append (mapcar '(lambda (s) (if (= ldo:layi (setq n (1+ n))) new (list s))) lst))
-                     ldo:layi
-     )
-    )
-  )
-)
-
-;;  Remove the selected line (the last one cannot be removed: change the Type instead):
-(defun ldo:dlglayremove (/ lst)
-  (setq lst (ldo:lays))
-  (if (cdr lst)
-    (ldo:dlgsetlays (Remote>>Dyl:ListRemove lst ldo:layi) ldo:layi)
-    (ldo:dlglayerr "A rule matching layers needs at least one layer: change its Type to match objects only.")
-  )
-)
-
-;;  Select a line: its wildcard goes to the input box to be replaced:
-(defun ldo:dlglaypick (val)
-  (setq ldo:layi (atoi val))
-  (set_tile "lyi" (cond ((nth ldo:layi (ldo:lays))) ("")))
-)
-
-;;  Change the type of the rules selected (index in *ldo:types*): the field a rule does not
-;;  use is cleared, the one it needs gets a value to replace when it is empty (placeholder
-;;  layers, first item of the Objects list):
-(defun ldo:dlgtype (i / r lay obj q)
-  (if (ldo:dlgcommit)
-    (progn
-      (setq r (nth ldo:idx ldo:lst))
-      (foreach j (ldo:sel-of)
-        (setq q   (nth j ldo:lst)
-              lay (cond ((not (member i '(0 2))) "") ((/= "" (nth 2 q)) (nth 2 q)) ("*-Name,*-Name-*"))
-              obj (cond ((not (member i '(1 2))) "") ((/= "" (nth 3 q)) (nth 3 q)) ((cdr (cadr (car *ldo:catalog*)))))
-        )
-        (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst j (list (car q) (cadr q) lay obj (nth 4 q) (nth 5 q))))
-      )
-      (setq lay     (nth 2 (nth ldo:idx ldo:lst))
-            obj     (nth 3 (nth ldo:idx ldo:lst))
-            ldo:prd (ldo:prdof obj)
-      )
-      (ldo:dlgmodes)
-      (ldo:dlglist)
-      (cond
-        ((and (/= "" lay) (= "" (nth 2 r))) (mode_tile "lyi" 2))
-        ((and (/= "" obj) (= "" (nth 3 r))) (mode_tile "obj" 2))
-      )
-    )
-    (ldo:dlgmodes)
-  )
-)
-
-;;  Show under the obj popup the AutoCAD names (DXF object types) of the Objects cell of the
-;;  selected rule, empty when the rule does not match objects:
-(defun ldo:dlgobjname (/ lst)
-  (setq lst (if ldo:objs (ldo:split (nth 3 (ldo:rule)))))
-  (set_tile "obn"
-            (cond
-              ((cdr lst) (strcat "AutoCAD names: " (Remote>>LM:lst->str lst ", ")))
-              (lst (strcat "AutoCAD name: " (car lst)))
-              ("")
-            )
-  )
-)
-
-;;  Objects picked in the obj popup (index in ldo:objs). The separator cannot be picked:
-;;  the popup goes back to the objects of the rule:
-(defun ldo:dlgobj (i / r)
-  (setq r (nth ldo:idx ldo:lst))
-  (if (cdr (nth i ldo:objs))
-    (progn
-      (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst ldo:idx (Remote>>Dyl:ListSubst r 3 (cdr (nth i ldo:objs)))))
-      (ldo:dlgobjname)
-      (ldo:dlglist)
-    )
-    (set_tile "obj" (itoa (cond ((vl-position (strcase (nth 3 r)) (mapcar 'cdr ldo:objs))) (0))))
-  )
-)
-
-;;  Validate the value of a tile and store it in the selected rule, returns T when valid:
-(defun ldo:dlgfield (key val / msg)
-  (setq val (vl-string-trim " \t" val))
-  (if (member key '("ord" "pri")) (setq val (vl-string-left-trim "+" val)))
-  (setq msg (cond
-              ((and (= "lvl" key) (= "" val)) "The name cannot be empty.")
-              ((and (= "ord" key) (not (wcmatch val "#,##,-#,-##")))
-               "The level must be a whole number from -99 to 99 (positive: above the other objects, negative: below)."
-              )
-              ((and (= "pri" key) (not (Remote>>Dyl:DrawOrderOrder-p val)))
-               "The order must be a whole number from 1 to 999 (when several rules match an object, the lowest order wins)."
-              )
-            )
-  )
-  (if msg
-    (progn
-      (set_tile "error" msg)
-      (mode_tile key 2)
-      nil
-    )
-    (progn
-      (if (member key '("ord" "pri")) (setq val (itoa (atoi val))))
-      ;;  To every rule selected (the rule shown only for the name, and while committing):
-      (if (= "lvl" key)
-        (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst ldo:idx (Remote>>Dyl:ListSubst (nth ldo:idx ldo:lst) 0 val)))
-        (ldo:put (cdr (assoc key *ldo:tiles*)) val)
-      )
-      (set_tile key val)
-      (set_tile "error" "")
-      t
-    )
-  )
-)
-
-;;  Store every tile in the rule shown, returns T when they are all valid. Only in the rule
-;;  shown (ldo:one): a value changed was given to every rule selected by the action of its tile:
-(defun ldo:dlgcommit (/ ok ldo:one)
-  (setq ldo:one t
-        ok      t
-  )
-  (if (ldo:rule)
-    (foreach x *ldo:tiles*
-      (if ok (setq ok (ldo:dlgfield (car x) (get_tile (car x)))))
-    )
-  )
-  ok
-)
-
-;;  Select other lines ("3" or "0 3 5"; the rule being edited must be valid first). The rule
-;;  shown stays when it is still selected, else the first one selected. The line of the
-;;  other objects, picked alone, shows its content, the Rule section disabled (picked with
-;;  rules, it is left out):
-(defun ldo:dlgpick (val / l r)
-  (setq l (vl-remove nil (mapcar '(lambda (n) (nth n ldo:viewl)) (read (strcat "(" (cond (val) ("")) ")"))))
-        r (vl-remove -1 l)
-  )
-  (if (and l (ldo:dlgcommit))
-    (progn
-      (if r
-        (setq ldo:oth nil
-              ldo:sel r
-              ldo:idx (if (member ldo:idx r) ldo:idx (car r))
-        )
-        (setq ldo:oth t)
-      )
-      (ldo:dlgshow)
-    )
-    (ldo:dlgsel)
-  )
-)
-
-;;  Sort the rule list by *ldo:sorts* item i, the selected rule kept selected:
-(defun ldo:dlgsort (i)
-  (setq ldo:sort i)
-  (ldo:dlgshow)
-)
-
-;;  Add a rule after the selected one and select its level name:
-(defun ldo:dlgadd (row)
-  (if (ldo:dlgcommit)
-    (progn
-      (setq ldo:idx (if ldo:lst (1+ ldo:idx) 0)
-            ldo:lst (Remote>>Dyl:ListInsert ldo:lst ldo:idx row)
-            ldo:sel (list ldo:idx)
-            ldo:oth nil
-      )
-      (ldo:dlgshow)
-      (mode_tile "lvl" 2)
-      (mode_tile "lvl" 3)
-    )
-  )
-)
-
-;;  Delete the rules selected (Cancel brings them back):
-(defun ldo:dlgdelete (/ sel i)
-  (setq sel     (ldo:sel-of)
-        i       -1
-        ldo:lst (vl-remove-if '(lambda (r) (member (setq i (1+ i)) sel)) ldo:lst)
-        ldo:idx (max 0 (min (apply 'min sel) (1- (length ldo:lst))))
-        ldo:sel (list ldo:idx)
-  )
-  (ldo:dlgshow)
-)
-
-;;  Replace the rules with the default ones (Cancel brings them back):
-(defun ldo:dlgrestore ()
-  (setq ldo:lst (ldo:defaults)
-        ldo:idx 0
-        ldo:sel '(0)
-        ldo:oth nil
-  )
-  (ldo:dlgshow)
-)
-
-;;  Restack the drawing with the rules being edited (OK saves them):
-(defun ldo:dlgapply ()
-  (if (ldo:dlgcommit)
-    (set_tile "msg" (strcat (ldo:apply (Remote>>Dyl:DrawOrderParse ldo:lst)) " OK saves the rules."))
-  )
-)
-
-;;-------------------------=={ Presets }==------------------------;;
-
-;;  Keep the rules being edited in their preset:
-(defun ldo:dlgstore ()
-  (setq ldo:sets (Remote>>Dyl:ListSubst ldo:sets ldo:pst (cons (car (nth ldo:pst ldo:sets)) ldo:lst)))
-)
-
-;;  Index in ldo:sets of the preset named nam (nil: none):
-(defun ldo:nameidx (nam)
-  (if nam (vl-position (strcase nam) (mapcar '(lambda (s) (strcase (car s))) ldo:sets)))
-)
-
-;;  T when the preferred preset or the preset of the drawing was changed in the dialog:
-(defun ldo:usechanged ()
-  (not (and (= (strcase (cond (ldo:pref) (""))) (strcase (cond (ldo:pref0) (""))))
-            (= (strcase (cond (ldo:dwg) (""))) (strcase (cond (ldo:dwg0) (""))))
-       )
-  )
-)
-
-;;  Fill the Preferred and This drawing popups (the first line of This drawing: use the
-;;  preferred preset), and set the active preset from them:
-(defun ldo:dlguse (/ names)
-  (setq names      (mapcar 'car ldo:sets)
-        ldo:active (cond (ldo:dwg) (ldo:pref))
-  )
-  (start_list "pdf")
-  (mapcar 'add_list names)
-  (end_list)
-  (set_tile "pdf" (itoa (cond ((ldo:nameidx ldo:pref)) (0))))
-  (start_list "pdw")
-  (add_list (strcat "Preferred preset (" (cond (ldo:pref) ("none")) ")"))
-  (mapcar 'add_list names)
-  (end_list)
-  (set_tile "pdw" (itoa (if (ldo:nameidx ldo:dwg) (1+ (ldo:nameidx ldo:dwg)) 0)))
-)
-
-;;  Preferred preset (i: index in ldo:sets) or preset of the drawing (i: index in the This
-;;  drawing popup, 0 for the preferred one) picked:
-(defun ldo:dlgpref (i)
-  (setq ldo:pref (car (nth i ldo:sets)))
-  (ldo:dlgpresets)
-)
-(defun ldo:dlgdwg (i)
-  (setq ldo:dwg (if (< 0 i) (car (nth (1- i) ldo:sets))))
-  (ldo:dlgpresets)
-)
-
-;;  Fill the preset popups, the active preset marked in the Edit one (the last preset
-;;  cannot be deleted):
-(defun ldo:dlgpresets ()
-  (ldo:dlguse)
-  (start_list "pst")
-  (foreach s ldo:sets
-    (add_list (strcat (car s) (if (= (strcase (car s)) (strcase (cond (ldo:active) ("")))) "   (active)" "")))
-  )
-  (end_list)
-  (set_tile "pst" (itoa ldo:pst))
-  (mode_tile "pdl" (if (cdr ldo:sets) 0 1))
-)
-
-;;  Show the preset i:
-(defun ldo:dlgload (i)
-  (setq ldo:pst i
-        ldo:lst (cdr (nth i ldo:sets))
-        ldo:idx 0
-        ldo:sel '(0)
-        ldo:oth nil
-  )
-  (ldo:dlgpresets)
-  (ldo:dlgshow)
-)
-
-;;  Select another preset, the rules of the current one being kept until OK (the rule
-;;  being edited must be valid first):
-(defun ldo:dlgpreset (i)
-  (if (ldo:dlgcommit)
-    (progn
-      (ldo:dlgstore)
-      (ldo:dlgload i)
-    )
-    (set_tile "pst" (itoa ldo:pst))
-  )
-)
-
-;;  nam, followed by " 2", " 3"... when a preset already has it:
-(defun ldo:unique (nam / i new)
-  (setq i   1
-        new nam
-  )
-  (while (vl-some '(lambda (s) (= (strcase new) (strcase (car s)))) ldo:sets)
-    (setq new (strcat nam " " (itoa (setq i (1+ i)))))
-  )
-  new
-)
-
-;;  Check a name typed in the name dialog, returns it trimmed, nil when it is not valid (the
-;;  error is shown). skip: index of the preset being renamed (its own name is allowed):
-(defun ldo:namecheck (nam skip / n msg)
-  (setq nam (vl-string-trim " \t." nam)
-        n   -1
-        msg (cond
-              ((= "" nam) "The preset name cannot be empty.")
-              ((vl-some '(lambda (c) (vl-string-search c nam)) '("\\" "/" ":" "*" "?" "\"" "<" ">" "|"))
-               "A preset name cannot contain \\ / : * ? \" < > |"
-              )
-              ((vl-some '(lambda (s) (and (/= skip (setq n (1+ n))) (= (strcase nam) (strcase (car s))))) ldo:sets)
-               "Another preset already has this name."
-              )
-            )
-  )
-  (if msg
-    (progn
-      (set_tile "error" msg)
-      (mode_tile "nam" 2)
-      nil
-    )
-    nam
-  )
-)
-
-;;  Ask a preset name in a sub-dialog (ttl: its title, nam: the name proposed, skip: see
-;;  ldo:namecheck). Returns nil on Cancel:
-(defun ldo:dlgname (ttl nam skip / res)
-  (if (new_dialog "dyl_ldo_name" dcl:id)
-    (progn
-      (set_tile "ttl" ttl)
-      (set_tile "nam" nam)
-      (mode_tile "nam" 2)
-      (action_tile "accept" "(if (setq res (ldo:namecheck (get_tile \"nam\") skip)) (done_dialog 1))")
-      (if (= 1 (start_dialog)) res)
-    )
-  )
-)
-
-;;  New preset: a copy of the rules of the selected one, under a name asked:
-(defun ldo:dlgpnew (/ nam)
-  (if
-    (and (ldo:dlgcommit)
-         (setq nam (ldo:dlgname "New preset (copy of the selected one)"
-                                (ldo:unique (strcat (car (nth ldo:pst ldo:sets)) " copy"))
-                                nil
-                   )
-         )
-    )
-    (progn
-      (ldo:dlgstore)
-      (setq ldo:sets (append ldo:sets (list (cons nam ldo:lst))))
-      (ldo:dlgload (1- (length ldo:sets)))
-    )
-  )
-)
-
-;;  Rename the selected preset:
-(defun ldo:dlgprename (/ old nam)
-  (setq old (car (nth ldo:pst ldo:sets)))
-  (if (and (ldo:dlgcommit) (setq nam (ldo:dlgname "Rename preset" old ldo:pst)))
-    (progn
-      (if (= (strcase old) (strcase (cond (ldo:pref) ("")))) (setq ldo:pref nam))
-      (if (= (strcase old) (strcase (cond (ldo:dwg) ("")))) (setq ldo:dwg nam))
-      (setq ldo:sets (Remote>>Dyl:ListSubst ldo:sets ldo:pst (cons nam ldo:lst))
-            ldo:ren  (cons (cons old nam) ldo:ren)
-      )
-      (ldo:dlgpresets)
-    )
-  )
-)
-
-;;  Delete the selected preset (Cancel brings it back, the last one cannot be deleted). The
-;;  drawing using it uses the preferred preset, a preferred preset deleted becomes the
-;;  first one left:
-(defun ldo:dlgpdelete (/ nam)
-  (if (cdr ldo:sets)
-    (progn
-      (setq nam      (strcase (car (nth ldo:pst ldo:sets)))
-            ldo:sets (Remote>>Dyl:ListRemove ldo:sets ldo:pst)
-      )
-      (if (= nam (strcase (cond (ldo:dwg) ("")))) (setq ldo:dwg nil))
-      (if (= nam (strcase (cond (ldo:pref) ("")))) (setq ldo:pref (car (car ldo:sets))))
-      (ldo:dlgload (max 0 (1- ldo:pst)))
-    )
-  )
-)
-
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Draw Order
 ;; Edits the draw order levels of the Dynalisp layers (annotation on top, hatches at the bottom), chooses the preferred and drawing presets and restacks the drawing.
 
-(defun c:Dyl-DrawOrder (/ dcl:pth dcl:id sta err ldo:sets ldo:pst ldo:old ldo:active ldo:lst ldo:idx ldo:sel ldo:cnt
-                        ldo:cntof ldo:objs ldo:layi ldo:sort ldo:viewl ldo:oth ldo:cntkey ldo:cntres ldo:cntents
-                        ldo:sets0 ldo:zoom ldo:cntview ldo:cntfilter ldo:prd ldo:dwgtypes ldo:regen ldo:ren
-                        ldo:pref ldo:dwg ldo:pref0 ldo:dwg0
+(defun c:Dyl-DrawOrder (/ ldo:sets ldo:sets0 ldo:old ldo:pst ldo:lst ldo:sel ldo:sort ldo:pref ldo:dwg ldo:pref0 ldo:dwg0
+                        ldo:ren ldo:scan ldo:ents ldo:defs ldo:dwgtypes ldo:regen ldo:msg ldo:err ldo:zoom res sta out
+                        save err nam i x
                        )
-  (setq dcl:pth    (ldo:dcl)
-        dcl:id     (load_dialog dcl:pth)
-        ldo:sets   (ldo:presets)
-        ldo:sets0  ldo:sets
-        ldo:old    (Remote>>Dyl:DrawOrderPresets)
-        ldo:pref   (Remote>>Dyl:DrawOrderPresetDefault)
-        ldo:dwg    (Remote>>Dyl:DrawOrderPresetDwg)
-        ldo:pref0  ldo:pref
-        ldo:dwg0   ldo:dwg
-        ldo:active (cond (ldo:dwg) (ldo:pref))
-        ldo:pst    (cond
-                     ((vl-position (strcase (cond (ldo:active) (""))) (mapcar '(lambda (s) (strcase (car s))) ldo:sets)))
-                     (0)
-                   )
-        ldo:lst    (cdr (nth ldo:pst ldo:sets))
-        ldo:idx    0
-        ldo:sort   0
-        ldo:cntfilter ""
-        ldo:prd    0
+  (setq ldo:sets  (mapcar '(lambda (s) (cons (car s) (ldo:norm (cdr s)))) (ldo:presets))
+        ldo:sets0 ldo:sets
+        ldo:old   (Remote>>Dyl:DrawOrderPresets)
+        ldo:pref  (Remote>>Dyl:DrawOrderPresetDefault)
+        ldo:dwg   (Remote>>Dyl:DrawOrderPresetDwg)
+        ldo:pref0 ldo:pref
+        ldo:dwg0  ldo:dwg
+        ldo:sort  0
   )
-  (if (and (<= 0 dcl:id) (new_dialog "dyl_ldo" dcl:id))
+  (ldo:winload (cond ((ldo:nameidx (cond (ldo:dwg) (ldo:pref)))) (0)))
+  (ldo:winsort)
+  ;;  OK (1) saves; every other button closes the window: the Lisp does what it asks and
+  ;;  shows it again, but Select and Zoom (17) and Select Unmatched (20), which select once it
+  ;;  is closed:
+  (while
     (progn
-      (start_list "hdr")
-      (add_list "Order\tLevel\tType\tName\tObjects in drawing\tDescription")
-      (end_list)
-      (start_list "cnd")
-      (add_list "Object / Layer\tObjects")
-      (end_list)
-      (start_list "typ")
-      (mapcar 'add_list *ldo:types*)
-      (end_list)
-      (start_list "srt")
-      (mapcar 'add_list *ldo:sorts*)
-      (end_list)
-      (start_list "prd")
-      (mapcar 'add_list (ldo:products))
-      (end_list)
-      (set_tile "srt" "0")
-      (set_tile "aut" (if (Remote>>Dyl:DrawOrderAuto-p) "1" "0"))
-      (ldo:dlgpresets)
-      (ldo:dlgshow)
-      (action_tile "pst" "(ldo:dlgpreset (atoi $value))")
-      (action_tile "pnw" "(ldo:dlgpnew)")
-      (action_tile "prn" "(ldo:dlgprename)")
-      (action_tile "pdl" "(ldo:dlgpdelete)")
-      (action_tile "pdf" "(ldo:dlgpref (atoi $value))")
-      (action_tile "pdw" "(ldo:dlgdwg (atoi $value))")
-      (foreach x *ldo:tiles*
-        (action_tile (car x) "(if (ldo:dlgfield $key $value) (progn (ldo:dlgmodes) (ldo:dlglist)))")
+      (setq res     (Dyl:WinShow "Dyl-DrawOrder.xaml" (ldo:winvals))
+            sta     (car res)
+            ldo:msg nil
+            ldo:err nil
       )
-      (action_tile "typ" "(ldo:dlgtype (atoi $value))")
-      (action_tile "prd" "(ldo:dlgprd (atoi $value))")
-      (action_tile "obj" "(ldo:dlgobj (atoi $value))")
-      (action_tile "lay" "(ldo:dlglaypick $value)")
-      (action_tile "lya" "(ldo:dlglayadd)")
-      (action_tile "lyr" "(ldo:dlglayreplace)")
-      (action_tile "lyd" "(ldo:dlglayremove)")
-      (action_tile "lst" "(ldo:dlgpick $value)")
-      (action_tile "cfl" "(setq ldo:cntfilter (vl-string-trim \" \" $value)) (ldo:dlgcontent)")
-      (action_tile "czm" "(ldo:dlgzoom)")
-      (action_tile "srt" "(if (ldo:dlgcommit) (ldo:dlgsort (atoi $value)) (set_tile \"srt\" (itoa ldo:sort)))")
-      (action_tile "new" "(ldo:dlgadd (list \"New rule\" \"1\" \"*-Name,*-Name-*\" \"\" \"\" (ldo:nextorder)))")
-      (action_tile "mup" "(ldo:dlgmove -1)")
-      (action_tile "mdn" "(ldo:dlgmove 1)")
-      (action_tile "cpy" "(ldo:dlgadd (cons (strcat (car (nth ldo:idx ldo:lst)) \" copy\") (cdr (nth ldo:idx ldo:lst))))")
-      (action_tile "del" "(ldo:dlgdelete)")
-     (action_tile "def" "(ldo:dlgrestore)")
-      (action_tile "aut" "(Remote>>Dyl:DrawOrderAutoSet (= \"1\" $value))")
-      (action_tile "app" "(ldo:dlgapply)")
-      (action_tile "accept" "(if (ldo:dlgcommit) (progn (ldo:dlgstore) (done_dialog 1)))")
-      (Dyl:DocsTile "Layer\\Dyl-DrawOrder.htm")
-      (setq sta (start_dialog))
+      (if res
+        (progn
+          ;;  Auto draw order is a setting of its own, kept as soon as it changes:
+          (if (/= (Dyl:WinOn-p res "aut") (and (Remote>>Dyl:DrawOrderAuto-p) t))
+            (Remote>>Dyl:DrawOrderAutoSet (Dyl:WinOn-p res "aut"))
+          )
+          (setq ldo:lst  (cond ((Dyl:WinGet res "rules/rows")) (ldo:lst))
+                ldo:sel  (read (strcat "(" (cond ((Dyl:WinGet res "rules.sel")) ("")) ")"))
+                ldo:pref (car (nth (Dyl:WinIdx res "pdf") ldo:sets))
+                ldo:dwg  (if (< 0 (setq i (Dyl:WinIdx res "pdw"))) (car (nth (1- i) ldo:sets)))
+          )
+        )
+      )
+      (cond
+        ((not res) (setq out t))
+        ;;  The rows must be valid before they are kept (another preset, OK, Apply...):
+        ((and (member sta '(1 10 11 12 17 19)) (setq x (ldo:problem ldo:lst)))
+         (setq ldo:err (car x)
+               ldo:sel (list (cdr x))
+         )
+        )
+        ((= 1 sta) (ldo:winstore) (setq save t out t))
+        ((= 0 sta)
+         (ldo:winstore)
+         (if (or (not (ldo:changed))
+                 (Dyl:Ask '("The changes made to the draw order presets are not saved.") "Close without saving" "Back")
+             )
+           (setq out t)
+         )
+        )
+        ((= 10 sta)
+         (ldo:winstore)
+         (ldo:winload (Dyl:WinIdx res "pst"))
+         (ldo:winsort)
+        )
+        ((= 11 sta)
+         (ldo:winstore)
+         (if (setq nam (ldo:askname "New Preset" (ldo:unique (strcat (car (nth ldo:pst ldo:sets)) " copy")) nil))
+           (progn
+             (setq ldo:sets (append ldo:sets (list (cons nam (cdr (nth ldo:pst ldo:sets))))))
+             (ldo:winload (1- (length ldo:sets)))
+             (ldo:winsort)
+           )
+         )
+        )
+        ((= 12 sta)
+         (ldo:winstore)
+         (setq x (car (nth ldo:pst ldo:sets)))
+         (if (setq nam (ldo:askname "Rename Preset" x ldo:pst))
+           (progn
+             (if (= (strcase x) (strcase (cond (ldo:pref) ("")))) (setq ldo:pref nam))
+             (if (= (strcase x) (strcase (cond (ldo:dwg) ("")))) (setq ldo:dwg nam))
+             (setq ldo:sets (Remote>>Dyl:ListSubst ldo:sets ldo:pst (cons nam (cdr (nth ldo:pst ldo:sets))))
+                   ldo:ren  (cons (cons x nam) ldo:ren)
+             )
+           )
+         )
+        )
+        ;;  Delete the preset shown (Cancel brings it back; the last one cannot be deleted): the
+        ;;  drawing using it uses the preferred preset, a preferred preset deleted becomes the
+        ;;  first one left:
+        ((= 13 sta)
+         (if (cdr ldo:sets)
+           (progn
+             (setq x        (strcase (car (nth ldo:pst ldo:sets)))
+                   ldo:sets (Remote>>Dyl:ListRemove ldo:sets ldo:pst)
+             )
+             (if (= x (strcase (cond (ldo:dwg) ("")))) (setq ldo:dwg nil))
+             (if (= x (strcase (cond (ldo:pref) ("")))) (setq ldo:pref (car (car ldo:sets))))
+             (ldo:winload (max 0 (1- ldo:pst)))
+             (ldo:winsort)
+           )
+         )
+        )
+        ((= 14 sta)
+         (setq ldo:sort (Dyl:WinIdx res "srt"))
+         (ldo:winsort)
+        )
+        ((member sta '(15 16)) (setq ldo:err (ldo:winmove (if (= 15 sta) -1 1))))
+        ;;  Select and Zoom (the objects of the rules selected) and Select Unmatched: the window
+        ;;  closes to select them, its changes saved or not:
+        ((member sta '(17 20))
+         (ldo:winstore)
+         (setq ldo:zoom (ldo:entsof (if (= 17 sta) ldo:sel '(-1)))
+               out      t
+               save     (and (ldo:changed)
+                             (Dyl:Ask (list (strcat "The window closes to select " (itoa (length ldo:zoom)) " object(s).")
+                                            "Save the changes made to the draw order presets first?"
+                                      )
+                                      "Save"
+                                      "Don't save"
+                             )
+                        )
+         )
+        )
+        ;;  Restack the drawing with the rules of the window (OK saves them):
+        ((= 19 sta)
+         (setq ldo:msg (strcat (ldo:apply (Remote>>Dyl:DrawOrderParse (mapcar 'ldo:six ldo:lst))) " OK saves the rules."))
+        )
+      )
+      (not out)
     )
-    (princ "\n--> Unable to load the Draw Order dialog.")
   )
-  (if (<= 0 dcl:id) (unload_dialog dcl:id))
-  (vl-file-delete dcl:pth)
   (if ldo:regen (vla-Regen (vla-get-ActiveDocument (vlax-get-acad-object)) acAllViewports))
-  ;;  OK (1), or Save and close from a double-click in the Content section (4), saves every
-  ;;  preset, then the preferred preset (user setting, every drawing) and the preset of
-  ;;  the drawing (nil: it uses the preferred one) when they were changed:
-  (if (member sta '(1 4))
+  ;;  OK, or Save before selecting: every preset is saved, then the preferred preset (user
+  ;;  setting, every drawing) and the preset of the drawing (nil: it uses the preferred one)
+  ;;  when they were changed:
+  (if save
     (progn
       (setq err (ldo:save ldo:sets ldo:old))
       (foreach r (reverse ldo:ren) (Remote>>Dyl:DrawOrderPresetRenamed (car r) (cdr r)))
@@ -1447,8 +847,7 @@
       )
     )
   )
-  ;;  Double-click in the Content section: select the objects of the line and zoom on them:
-  (if (and ldo:zoom (member sta '(4 5))) (ldo:zoomto ldo:zoom))
+  (if (member sta '(17 20)) (ldo:zoomto ldo:zoom))
   (princ)
 )
 
