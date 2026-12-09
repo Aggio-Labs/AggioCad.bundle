@@ -1,0 +1,266 @@
+// SettingsWindow.cs - DynALisp.Windows: the Settings window (Dyl-Settings) made in .NET
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// The Settings window (Modules\Dynalisp\Res\Dyl-Settings.xaml and its sub-windows) shown on the
+// settings read here (Settings.cs of DynALisp.Core: what the Lisp reads, checked by the witness),
+// so it opens from the Start page without a drawing too:
+//
+//   (Dyl:SettingsWindow "open" have)    from c:Dyl-Settings: the settings read, the window shown;
+//   (Dyl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
+//                                       ran the command of an open button
+//
+// have: the parts the Lisp has loaded (Dyl:SetHave, the groups of SettingsHave). It returns
+// (status) as Dyl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
+// (Win.Close of the window: the Lisp runs it, then calls "resume"), with ("ado" . "1") for the
+// Draw Order button (5), which applies the Auto draw order changed first; nil when the window
+// could not be shown (the reason on the command line).
+//
+// Save writes the user settings changed (Settings.Writes, as the setters of Dyl:SetApply write
+// them) and PrepSuite.csv, and adds the values changed to DynalispSettingsPending: the Lisp
+// applies them (Dyl:SetPending: Dyl:SetApply on them only) right away when it opened the window,
+// or when the next drawing opens when the Start page opened it without a drawing (ShowAlone): its
+// buttons that run a command are greyed out then, their tooltip saying to open a drawing.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Runtime;
+using DynALisp.Core.Data;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
+
+[assembly: CommandClass(typeof(DynALisp.Windows.SettingsLisp))]
+
+namespace DynALisp.Windows
+{
+    // The Lisp function, its types those of this assembly only: a DynALisp.Core.dll not loaded
+    // fails the call (caught), never the plugin:
+    public class SettingsLisp
+    {
+        [LispFunction("Dyl:SettingsWindow")]
+        public object Window(ResultBuffer args)
+        {
+            try
+            {
+                var a = Lisp.Read(args);
+                bool resume = a.Count > 0 && a[0] is string w && w == "resume";
+                var have = new HashSet<string>(a.Count > 1 && a[1] is Lisp.List l ? l.Select(Lisp.Str) : Enumerable.Empty<string>(), StringComparer.Ordinal);
+                return SettingsWindow.FromLisp(resume, have);
+            }
+            catch (System.Exception e)
+            {
+                try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n--> Unable to show the Settings: " + Bridge.Message(e)); } catch { }
+                return null;
+            }
+        }
+    }
+
+    static class SettingsWindow
+    {
+        const string File = "Dyl-Settings.xaml";
+        const string Pending = "DynalispSettingsPending";
+        const string NoDrawing = "Open a drawing to use this.";
+
+        // The buttons that close the window to run a command (Win.Close 4 to 8):
+        static readonly string[] Commands = { "lph", "ldo", "svm", "lol", "rvm" };
+
+        // The values when the window opened and those being edited, kept while the Lisp runs the
+        // command of an open button:
+        static SettingsValues _old, _cur;
+
+        static string Contents => Path.Combine(StartPage.Root(), "Contents");
+        static string Res => Path.Combine(Contents, "Modules", "Dynalisp", "Res");
+        static string ProductKey => HostApplicationServices.Current.UserRegistryProductRootKey;
+        static string EnvKey => ProductKey + @"\FixedProfile\General";
+
+        // (getenv name), (setenv name value):
+        static string Env(string name)
+        {
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(EnvKey))
+                    return key?.GetValue(name) as string;
+            }
+            catch { return null; }
+        }
+
+        static void SetEnv(string name, string value)
+        {
+            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(EnvKey))
+                key?.SetValue(name, value ?? "");
+        }
+
+        // The current profile of AutoCAD (the default value of its Profiles key):
+        static string Profile()
+        {
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ProductKey + @"\Profiles"))
+                    return key?.GetValue("") as string ?? "";
+            }
+            catch { return ""; }
+        }
+
+        static int Dimzin()
+        {
+            try { return AcApp.DocumentManager.MdiActiveDocument != null ? Convert.ToInt32(AcApp.GetSystemVariable("DIMZIN")) : 0; }
+            catch { return 0; }
+        }
+
+        static Bundle Bundle => DynALisp.Core.Plugin.BundleOf(Contents);
+        static string Prep => Path.Combine(Res, "PrepSuite.csv");
+
+        // The parts loaded without a drawing (no Lisp to ask): a Remote file of Dynalisp is loaded
+        // in every drawing, a plugin when AutoCAD loaded it; no command can run:
+        static Func<string, bool> Alone()
+        {
+            string remote = Path.Combine(Contents, "Modules", "Dynalisp", "Remote");
+            bool Lsp(string f) => System.IO.File.Exists(Path.Combine(remote, f + ".lsp"));
+            bool Dll(string n) => AppDomain.CurrentDomain.GetAssemblies().Any(x => x.GetName().Name == n);
+            var have = new Dictionary<string, bool>
+            {
+                [SettingsHave.Setup] = Lsp("Dyl-DrawingSetup"),
+                [SettingsHave.Phase] = Lsp("Dyl-LayerPhase"),
+                [SettingsHave.DrawOrder] = Lsp("Dyl-DrawOrder"),
+                [SettingsHave.LayerKey] = Lsp("Dyl-LayerKey"),
+                [SettingsHave.Display] = Lsp("Dyl-EnvColor"),
+                [SettingsHave.Prefs] = Lsp("Dyl-FilePrefs"),
+                [SettingsHave.SysVar] = Lsp("Dyl-SysVars"),
+                [SettingsHave.Revisions] = Lsp("Dyl-Revisions"),
+                [SettingsHave.Shrinkwrap] = Lsp("Dyl-Shrinkwrap"),
+                [SettingsHave.CleanStartup] = Dll("DynALisp.Startup"),
+                [SettingsHave.SheetSets] = Dll("DynALisp.Startup"),
+                [SettingsHave.Converted] = Dll("DynALisp.Properties"),
+                [SettingsHave.StartPage] = true,
+                [SettingsHave.Activity] = true,
+                [SettingsHave.FileTabs] = Dll("DynALisp.Ribbon"),
+            };
+            return g => have.TryGetValue(g, out bool on) && on;
+        }
+
+        static SettingsValues Read(Func<string, bool> have) =>
+            Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
+
+        // The window from c:Dyl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
+        public static ResultBuffer FromLisp(bool resume, HashSet<string> loaded)
+        {
+            Func<string, bool> have = loaded.Contains;
+            if (!resume || _cur == null)
+            {
+                _old = Read(have);
+                _cur = Read(have);
+            }
+            else
+            {
+                // (Draw Order sets Auto draw order itself: what it left is the value kept and the
+                // value to compare, as Dyl:SetDrawOrder did)
+                _old.Ado = _cur.Ado = have(SettingsHave.DrawOrder) && Env("DynalispDrawOrderAuto") == "1";
+            }
+            int status = Show(have, true);
+            var rb = new ResultBuffer();
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            rb.Add(new TypedValue((int)LispDataType.Int16, (short)status));
+            if (status == 5)
+            {
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                rb.Add(new TypedValue((int)LispDataType.Text, "ado"));
+                rb.Add(new TypedValue((int)LispDataType.Text, _cur.Ado ? "1" : "0"));
+                rb.Add(new TypedValue((int)LispDataType.DottedPair));
+            }
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            if (status < 4) _old = _cur = null;
+            return rb;
+        }
+
+        // The window from the Start page, without a drawing: saved, its settings applied by the
+        // first drawing that opens (StartPage.cs):
+        public static void ShowAlone()
+        {
+            var have = Alone();
+            _old = Read(have);
+            _cur = Read(have);
+            try { Show(have, false); }
+            finally { _old = _cur = null; }
+        }
+
+        // The window shown on _cur; Save writes what changed. Returns the button that closed it:
+        static int Show(Func<string, bool> have, bool drawing)
+        {
+            var s = new Session { ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false), Dark = Bridge.DarkTheme(), FitToScreen = true, Places = new Places() };
+            bool git = Directory.Exists(Path.Combine(StartPage.Root(), ".git"));
+            foreach (var v in Settings.Vals(_cur, have, git, Profile()))
+            {
+                if (v.Key.EndsWith("/list", StringComparison.Ordinal)) s.Lists[v.Key.Substring(0, v.Key.Length - 5)] = v.List;
+                else if (v.Key.EndsWith("/off", StringComparison.Ordinal)) s.Off.Add(v.Key.Substring(0, v.Key.Length - 4));
+                else s.Values[v.Key] = v.Text;
+            }
+            if (!drawing)
+                foreach (var k in Commands)
+                {
+                    s.Off.Add(k);
+                    s.Tips[k] = NoDrawing;
+                }
+            foreach (var (page, target) in Docs()) s.Values[Session.DocsKey(page)] = target;
+            int status = s.Show(Path.Combine(Res, File));
+            if (status == 0) return 0;
+            _cur = Settings.Get(_cur, s.Values, have);
+            if (status == 1) Save(drawing);
+            return status;
+        }
+
+        // The Open Docs buttons of the window and of its sub-windows (their Win.Docs): the page on
+        // the docs website, in the language of DynALisp when it has it there (DocsPages.txt):
+        static IEnumerable<(string, string)> Docs()
+        {
+            const string web = "https://aggio-labs.github.io/AggioCad.docs/";
+            HashSet<string> pages;
+            try { pages = new HashSet<string>(System.IO.File.ReadAllLines(Path.Combine(Contents, "Resources", "DocsPages.txt")).Select(l => l.Split('\t')[0]), StringComparer.OrdinalIgnoreCase); }
+            catch { pages = new HashSet<string>(); }
+            bool fr = Settings.Lang(Env, ProductKey) == "French";
+            foreach (var page in new[] { @"Core\Dyl-Settings.htm", @"Output\Dyl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Dyl-SetFilePrefs.htm" })
+            {
+                string rel = "Dynalisp/" + page.Replace('\\', '/');
+                string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";
+                yield return (page, web + (fr && pages.Contains(frRel) ? frRel : rel).Replace(" ", "%20"));
+            }
+        }
+
+        // The user settings changed written, PrepSuite.csv when its steps changed, and the values
+        // changed added to those the Lisp applies (DynalispSettingsPending):
+        static void Save(bool drawing)
+        {
+            var changed = Settings.Changed(_old, _cur);
+            if (changed.Count == 0) return;
+            foreach (var (name, value) in Settings.Writes(_cur, changed, Env)) SetEnv(name, value);
+            if (changed.Contains("cfg"))
+            {
+                var b = Bundle;
+                if (!b.Write(Settings.PrepRows(_cur.Cfg), b.UserFileW(Prep)))
+                    System.Windows.MessageBox.Show("Unable to write:\n" + b.UserFileW(Prep) + "\n\nClose it in Excel (or any other program) and try again.",
+                                                   "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            }
+            var pending = (Env(Pending) ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            SetEnv(Pending, string.Join(",", pending.Union(changed)));
+            if (!drawing)
+            {
+                // (what this plugin does itself follows at once: the Start page, the active time)
+                if (changed.Contains("act")) Activity.Flush();
+                if (changed.Contains("stp") || changed.Contains("act")) StartPage.Apply();
+            }
+        }
+    }
+}

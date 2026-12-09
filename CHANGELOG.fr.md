@@ -38,6 +38,12 @@ Chaque page de la documentation dit ce que vous faites et ce que vous voyez, en 
 ### Modification : Un site de documentation où l'on se retrouve mieux
 La documentation suit votre écran, clair ou foncé, liste chaque outil par groupe à gauche et montre d'un coup d'œil les commandes et alias de chaque outil.
 
+### Modification : Les paramètres s'ouvrent depuis la page Start, sans dessin
+Cliquez Settings au pied de la page Start : la fenêtre des paramètres s'ouvre aussitôt, sans ouvrir d'abord un dessin vide. Le prochain dessin ouvert applique ce que vous avez enregistré.
+
+### Modification : Auto layer keys, Auto-phase et Auto draw order suivent les grosses commandes
+Collez ou décomposez des milliers d'objets : ils vont sur leur clé de calque, dans la phase active et à leur niveau d'ordre de tracé d'un seul coup, sans la pause d'avant, toujours dans cet ordre. Un réglage changé dans Dyl-Settings s'applique tout de suite à tous les dessins ouverts.
+
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 

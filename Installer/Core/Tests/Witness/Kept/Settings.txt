@@ -1,0 +1,1956 @@
+#set vals empty all 0 default
+lng/listLEnglishFrench
+lngS0
+reaS0
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS0
+actS0
+lkuS0
+lkkS0
+aupS0
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS0
+gpiS1.0000
+gpmS25.0000
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS0
+bkg/listL(Not set)BlackDefaultWhite
+bkgS0
+lbk/listL(Not set)WhiteBlack
+lbkS0
+ftb/listL(Not set)ProjectSheet set
+ftbS0
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS0
+pun/listLMetric (Global)Imperial (US)
+punS0
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS0
+pcdS0
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals empty none 0 default
+lng/listLEnglishFrench
+lngS0
+reaS0
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS0
+actS0
+lkuS0
+lkkS0
+aupS0
+aph/offS1
+ado/offS1
+alk/offS1
+lph/offS1
+ldo/offS1
+lol/offS1
+dso/offS1
+dsm/offS1
+pfo/offS1
+pfm/offS1
+dpo/offS1
+dpm/offS1
+svo/offS1
+svm/offS1
+rvo/offS1
+rvm/offS1
+csu/offS1
+ssr/offS1
+cvo/offS1
+cvm/offS1
+stp/offS1
+act/offS1
+lku/offS1
+lkk/offS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)
+uimS0
+umt/listL(Not checked)
+umtS0
+gim/listL(Not checked)
+gimS0
+gmt/listL(Not checked)
+gmtS0
+gpiS1
+gpmS25
+gpi/offS1
+gpm/offS1
+ifc/listL(Not set)
+ifcS0
+bkg/listL(Not set)
+bkgS0
+lbk/listL(Not set)
+lbkS0
+ftb/listL(Not set)
+ftbS0
+ifc/offS1
+bkg/offS1
+lbk/offS1
+ftb/offS1
+ftb/offS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals on all 0 default
+lng/listLEnglishFrench
+lngS1
+reaS1
+aphS1
+adoS1
+alkS1
+synS1
+dsoS1
+prpS1
+pfoS1
+svoS1
+dpoS1
+rvoS1
+csuS1
+ssrS1
+cvoS1
+stpS1
+actS1
+lkuS1
+lkkS0
+aupS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS4
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS2
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS2
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS4
+gpiS0.5000
+gpmS10.0000
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS2
+bkg/listL(Not set)BlackDefaultWhite
+bkgS3
+lbk/listL(Not set)WhiteBlack
+lbkS2
+ftb/listL(Not set)ProjectSheet set
+ftbS2
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS5
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS8
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS4
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS2
+pun/listLMetric (Global)Imperial (US)
+punS1
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS5
+pcdS1
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals on none 0 default
+lng/listLEnglishFrench
+lngS1
+reaS1
+aphS0
+adoS0
+alkS0
+synS1
+dsoS0
+prpS1
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS1
+ssrS1
+cvoS1
+stpS1
+actS1
+lkuS0
+lkkS0
+aupS1
+aph/offS1
+ado/offS1
+alk/offS1
+lph/offS1
+ldo/offS1
+lol/offS1
+dso/offS1
+dsm/offS1
+pfo/offS1
+pfm/offS1
+dpo/offS1
+dpm/offS1
+svo/offS1
+svm/offS1
+rvo/offS1
+rvm/offS1
+csu/offS1
+ssr/offS1
+cvo/offS1
+cvm/offS1
+stp/offS1
+act/offS1
+lku/offS1
+lkk/offS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)
+uimS0
+umt/listL(Not checked)
+umtS0
+gim/listL(Not checked)
+gimS0
+gmt/listL(Not checked)
+gmtS0
+gpiS1
+gpmS25
+gpi/offS1
+gpm/offS1
+ifc/listL(Not set)
+ifcS0
+bkg/listL(Not set)
+bkgS0
+lbk/listL(Not set)
+lbkS0
+ftb/listL(Not set)
+ftbS0
+ifc/offS1
+bkg/offS1
+lbk/offS1
+ftb/offS1
+ftb/offS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS5
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS8
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS4
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals on half 0 comma
+lng/listLEnglishFrench
+lngS1
+reaS1
+aphS0
+adoS1
+alkS0
+synS1
+dsoS1
+prpS1
+pfoS0
+svoS1
+dpoS1
+rvoS0
+csuS1
+ssrS1
+cvoS1
+stpS1
+actS1
+lkuS0
+lkkS0
+aupS1
+aph/offS1
+alk/offS1
+lph/offS1
+lol/offS1
+pfo/offS1
+pfm/offS1
+rvo/offS1
+rvm/offS1
+ssr/offS1
+stp/offS1
+lku/offS1
+lkk/offS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS4
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS2
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS2
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS4
+gpiS0.5000
+gpmS10.0000
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS2
+bkg/listL(Not set)BlackDefaultWhite
+bkgS3
+lbk/listL(Not set)WhiteBlack
+lbkS2
+ftb/listL(Not set)ProjectSheet set
+ftbS2
+ftb/offS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS5
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS8
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS4
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PREVIEWS1
+t_UNHIDE_PREVIEWS1
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS1
+t_LAYERS_REGENS1
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS0
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS1
+#set vals on all 8 default
+lng/listLEnglishFrench
+lngS1
+reaS1
+aphS1
+adoS1
+alkS1
+synS1
+dsoS1
+prpS1
+pfoS1
+svoS1
+dpoS1
+rvoS1
+csuS1
+ssrS1
+cvoS1
+stpS1
+actS1
+lkuS1
+lkkS0
+aupS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS4
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS2
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS2
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS4
+gpiS0.5
+gpmS10
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS2
+bkg/listL(Not set)BlackDefaultWhite
+bkgS3
+lbk/listL(Not set)WhiteBlack
+lbkS2
+ftb/listL(Not set)ProjectSheet set
+ftbS2
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS5
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS8
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS4
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS2
+pun/listLMetric (Global)Imperial (US)
+punS1
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS5
+pcdS1
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals odd all 0 tab
+lng/listLEnglishFrench
+lngS0
+reaS1
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS1
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS1
+actS0
+lkuS0
+lkkS1
+aupS0
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS3
+gpiS0.5000
+gpmS25.0000
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS1
+bkg/listL(Not set)BlackDefaultWhite
+bkgS2
+lbk/listL(Not set)WhiteBlack
+lbkS0
+ftb/listL(Not set)ProjectSheet set
+ftbS0
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS0
+pun/listLMetric (Global)Imperial (US)
+punS0
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS0
+pcdS1
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PREVIEWS1
+t_UNHIDE_PREVIEWS1
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS0
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS1
+t_REGEN_PREVIEWS1
+t_LAYERS_REGENS1
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS1
+t_TABLES_REGENS1
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS1
+t_REGEN_REGENS0
+#set vals odd half 4 default
+lng/listLEnglishFrench
+lngS0
+reaS1
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS1
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS1
+actS0
+lkuS0
+lkkS0
+aupS0
+aph/offS1
+alk/offS1
+lph/offS1
+lol/offS1
+pfo/offS1
+pfm/offS1
+rvo/offS1
+rvm/offS1
+ssr/offS1
+stp/offS1
+lku/offS1
+lkk/offS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS3
+gpiS.5000
+gpmS25.0000
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS1
+bkg/listL(Not set)BlackDefaultWhite
+bkgS2
+lbk/listL(Not set)WhiteBlack
+lbkS0
+ftb/listL(Not set)ProjectSheet set
+ftbS0
+ftb/offS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals odd none 0 missing
+lng/listLEnglishFrench
+lngS0
+reaS1
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS1
+actS0
+lkuS0
+lkkS0
+aupS0
+aph/offS1
+ado/offS1
+alk/offS1
+lph/offS1
+ldo/offS1
+lol/offS1
+dso/offS1
+dsm/offS1
+pfo/offS1
+pfm/offS1
+dpo/offS1
+dpm/offS1
+svo/offS1
+svm/offS1
+rvo/offS1
+rvm/offS1
+csu/offS1
+ssr/offS1
+cvo/offS1
+cvm/offS1
+stp/offS1
+act/offS1
+lku/offS1
+lkk/offS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)
+uimS0
+umt/listL(Not checked)
+umtS0
+gim/listL(Not checked)
+gimS0
+gmt/listL(Not checked)
+gmtS0
+gpiS1
+gpmS25
+gpi/offS1
+gpm/offS1
+ifc/listL(Not set)
+ifcS0
+bkg/listL(Not set)
+bkgS0
+lbk/listL(Not set)
+lbkS0
+ftb/listL(Not set)
+ftbS0
+ifc/offS1
+bkg/offS1
+lbk/offS1
+ftb/offS1
+ftb/offS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PREVIEWS1
+t_UNHIDE_PREVIEWS1
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS1
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals legacy all 0 default
+lng/listLEnglishFrench
+lngS0
+reaS0
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS0
+actS0
+lkuS0
+lkkS0
+aupS0
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS0
+gpiS1000.0000
+gpmS0.0040
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS2
+bkg/listL(Not set)BlackDefaultWhite
+bkgS1
+lbk/listL(Not set)WhiteBlack
+lbkS1
+ftb/listL(Not set)ProjectSheet set
+ftbS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS7
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS1
+pun/listLMetric (Global)Imperial (US)
+punS0
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS1
+pcdS0
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals legacy all 8 quoted
+lng/listLEnglishFrench
+lngS0
+reaS0
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS0
+actS0
+lkuS0
+lkkS0
+aupS0
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS0
+gpiS1000
+gpmS0.004
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS2
+bkg/listL(Not set)BlackDefaultWhite
+bkgS1
+lbk/listL(Not set)WhiteBlack
+lbkS1
+ftb/listL(Not set)ProjectSheet set
+ftbS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS7
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS1
+pun/listLMetric (Global)Imperial (US)
+punS0
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS1
+pcdS0
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS0
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS1
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS1
+#set vals legacy2 all 3 default
+lng/listLEnglishFrench
+lngS0
+reaS0
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS0
+actS0
+lkuS0
+lkkS0
+aupS0
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS0
+gpiS2.6750
+gpmS123456.7890
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS1
+bkg/listL(Not set)BlackDefaultWhite
+bkgS0
+lbk/listL(Not set)WhiteBlack
+lbkS0
+ftb/listL(Not set)ProjectSheet set
+ftbS0
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+pcl/listLNBS CAWS (Global)CSI MasterFormat (US)OmniClass
+pclS0
+pun/listLMetric (Global)Imperial (US)
+punS0
+pla/listLEnglishFrenchChinese (Simplified)Chinese (Traditional)CzechGermanHungarianItalianJapaneseKoreanPolishPortuguese (Brazil)RussianSpanish
+plaS0
+pcdS0
+pfsSCurrent profile: AutoCAD Architecture (Global)
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set vals legacy2 half 0 default
+lng/listLEnglishFrench
+lngS0
+reaS0
+aphS0
+adoS0
+alkS0
+synS0
+dsoS0
+prpS0
+pfoS0
+svoS0
+dpoS0
+rvoS0
+csuS0
+ssrS0
+cvoS0
+stpS0
+actS0
+lkuS0
+lkkS0
+aupS0
+aph/offS1
+alk/offS1
+lph/offS1
+lol/offS1
+pfo/offS1
+pfm/offS1
+rvo/offS1
+rvm/offS1
+ssr/offS1
+stp/offS1
+lku/offS1
+lkk/offS1
+audSGit clone: update it with git pull.
+aup/offS1
+uim/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+uimS0
+umt/listL(Not checked)Metric 1 mmMetric 0.1 mmMetric 0.01 mmImperial 1/16 in
+umtS0
+gim/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gimS0
+gmt/listL(Not checked)Inch: 1/4 in grid, 1 in major, 1/8 in snapFoot: 1 in grid, 1 ft major, 1/8 in snapCentimeter: 2 mm grid, 1 cm major, 1 mm snapMeter: 100 mm grid, 1 m major, 25 mm snap
+gmtS0
+gpiS2.6750
+gpmS123456.7890
+ifc/listL(Not set)DynALisp DarkMidnightBlueprintForestEmberPlum
+ifcS1
+bkg/listL(Not set)BlackDefaultWhite
+bkgS0
+lbk/listL(Not set)WhiteBlack
+lbkS0
+ftb/listL(Not set)ProjectSheet set
+ftbS0
+ftb/offS1
+cvl/listLMetersMillimetersCentimetersKilometersInchesFeetYardsMiles
+cvlS0
+cva/listLSquare metersSquare millimetersSquare centimetersHectaresSquare kilometersSquare inchesSquare feetSquare yardsAcresSquare miles
+cvaS0
+cvp/listLAs the drawing00.00.000.0000.00000.000000.0000000.00000000.00000000
+cvpS0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0

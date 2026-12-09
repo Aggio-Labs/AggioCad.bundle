@@ -1,0 +1,1391 @@
+#set lists
+unitsMetricMmMetric 1 mm
+unitsMetricTenthMmMetric 0.1 mm
+unitsMetricHundredthMmMetric 0.01 mm
+unitsImperialSixteenthInImperial 1/16 in
+gridsInchInch: 1/4 in grid, 1 in major, 1/8 in snap
+gridsFootFoot: 1 in grid, 1 ft major, 1/8 in snap
+gridsCentimeterCentimeter: 2 mm grid, 1 cm major, 1 mm snap
+gridsMeterMeter: 100 mm grid, 1 m major, 25 mm snap
+cvlengthmMeters
+cvlengthmmMillimeters
+cvlengthcmCentimeters
+cvlengthkmKilometers
+cvlengthinInches
+cvlengthftFeet
+cvlengthydYards
+cvlengthmiMiles
+cvaream2Square meters
+cvareamm2Square millimeters
+cvareacm2Square centimeters
+cvareahaHectares
+cvareakm2Square kilometers
+cvareain2Square inches
+cvareaft2Square feet
+cvareayd2Square yards
+cvareaacAcres
+cvareami2Square miles
+cvprecAs the drawing
+cvprec00
+cvprec10.0
+cvprec20.00
+cvprec30.000
+cvprec40.0000
+cvprec50.00000
+cvprec60.000000
+cvprec70.0000000
+cvprec80.00000000
+langsEnglishen409
+langsFrenchfr40C
+fplangsEnglishenu409
+fplangsFrenchfra40C
+fplangsChinese-Simplifiedchs804
+fplangsChinese-Traditionalcht404
+fplangsCzechcsy405
+fplangsGermandeu407
+fplangsHungarianhun40E
+fplangsItalianita410
+fplangsJapanesejpn411
+fplangsKoreankor412
+fplangsPolishplk415
+fplangsPortugueseptb416
+fplangsRussianrus419
+fplangsSpanishesp40A
+stepsLAYERSTurn on and thaw all layers
+stepsUNHIDEUnhide hidden / isolated objects
+stepsXREFSReload all xrefs
+stepsDATALINKSUpdate all data links
+stepsTABLESFit table row heights
+stepsDRAWORDERApply the draw order preset (while auto draw order is on)
+stepsDRAWORDERCLEANRebuild the draw order from scratch (while auto draw order is on)
+stepsREGENRegenerate the drawing (REGENALL)
+groupsSAVEQSAVESAVEAS+SAVEAS
+groupsPLOTPUBLISHEXPORTPDFEXPORTDWFEXPORTDWFX
+groupsPREVIEW
+groupsREGEN
+setdefsUnitsImperialuim
+setdefsUnitsMetricumt
+setdefsGridImperialgim
+setdefsGridMetricgmt
+setprefspclpunpla
+setdisplayifcINTERFACE
+setdisplaybkgMODEL
+setdisplaylbkLAYOUT
+setdisplayftbTABS
+fpprefsClassAEC library classification
+fpprefsUnitsDrawing units
+fpprefsLanguageLanguage
+lookwasDynALisp NeutralDynALisp Dark
+lookwasDynALispMidnight
+fpchoiceClassCAWSNBS CAWS (Global)
+fpchoiceClassMasterFormatCSI MasterFormat (US)
+fpchoiceClassOmniClassOmniClass
+fpchoiceUnitsMetricMetric (Global)
+fpchoiceUnitsImperialImperial (US)
+fpchoiceLanguageEnglishEnglish
+fpchoiceLanguageFrenchFrench
+fpchoiceLanguageChinese-SimplifiedChinese (Simplified)
+fpchoiceLanguageChinese-TraditionalChinese (Traditional)
+fpchoiceLanguageCzechCzech
+fpchoiceLanguageGermanGerman
+fpchoiceLanguageHungarianHungarian
+fpchoiceLanguageItalianItalian
+fpchoiceLanguageJapaneseJapanese
+fpchoiceLanguageKoreanKorean
+fpchoiceLanguagePolishPolish
+fpchoiceLanguagePortuguesePortuguese (Brazil)
+fpchoiceLanguageRussianRussian
+fpchoiceLanguageSpanishSpanish
+namesINTERFACEDynALisp DarkMidnightBlueprintForestEmberPlum
+namesMODELBlackDefaultWhite
+namesLAYOUTWhiteBlack
+namesTABSProjectSheet set
+#set inputs
+gitT
+profileAutoCAD Architecture (Global)
+productkeySoftware\Autodesk\AutoCAD\R26.0\ACAD-A104:409
+#set prep default
+SAVELAYERSUNHIDE
+QSAVELAYERSUNHIDE
+SAVEASLAYERSUNHIDE
++SAVEASLAYERSUNHIDE
+PLOTXREFSDATALINKSTABLES
+PUBLISHXREFSDATALINKSTABLES
+EXPORTPDFXREFSDATALINKSTABLES
+EXPORTDWFXREFSDATALINKSTABLES
+EXPORTDWFXXREFSDATALINKSTABLES
+PREVIEWXREFSDATALINKSTABLES
+REGENDRAWORDER
+#set prepvals default
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES0
+t_TABLES_SAVES0
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS0
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set prep comma
+SAVEUNHIDEDATALINKSTABLESDRAWORDERREGEN
+QSAVEUNHIDEDATALINKSTABLESDRAWORDERREGEN
+SAVEASUNHIDEDATALINKSTABLESDRAWORDERREGEN
++SAVEASUNHIDEDATALINKSTABLESDRAWORDERREGEN
+PLOTLAYERSUNHIDEDATALINKSTABLESDRAWORDERREGEN
+PUBLISHLAYERSUNHIDEDATALINKSTABLESDRAWORDERREGEN
+EXPORTPDFLAYERSUNHIDEDATALINKSTABLESDRAWORDERREGEN
+EXPORTDWFLAYERSUNHIDEDATALINKSTABLESDRAWORDERREGEN
+EXPORTDWFXLAYERSUNHIDEDATALINKSTABLESDRAWORDERREGEN
+PREVIEWLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+REGENLAYERSREGEN
+#set prepvals comma
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES1
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS0
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS1
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PREVIEWS1
+t_UNHIDE_PREVIEWS1
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS1
+t_LAYERS_REGENS1
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS0
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS1
+#set prep tab
+SAVEUNHIDEXREFSDATALINKSTABLESDRAWORDERCLEANREGEN
+QSAVEUNHIDEXREFSDATALINKSTABLESDRAWORDERCLEANREGEN
+SAVEASUNHIDEXREFSDATALINKSTABLESDRAWORDERCLEANREGEN
++SAVEASUNHIDEXREFSDATALINKSTABLESDRAWORDERCLEANREGEN
+PLOTLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+PUBLISHLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+EXPORTPDFLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+EXPORTDWFLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+EXPORTDWFXLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+PREVIEWLAYERSUNHIDEXREFSTABLESDRAWORDERCLEANREGEN
+REGENLAYERSDATALINKSTABLESDRAWORDERDRAWORDERCLEAN
+#set prepvals tab
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_SAVES0
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES1
+t_REGEN_SAVES1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PREVIEWS1
+t_UNHIDE_PREVIEWS1
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS0
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS1
+t_REGEN_PREVIEWS1
+t_LAYERS_REGENS1
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS1
+t_TABLES_REGENS1
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS1
+t_REGEN_REGENS0
+#set prep quoted
+SAVELAYERSUNHIDEDATALINKSTABLES
+QSAVELAYERSUNHIDEDATALINKSTABLES
+SAVEASLAYERSUNHIDEDATALINKSTABLES
++SAVEASLAYERSUNHIDEDATALINKSTABLES
+PLOTUNHIDEXREFSDATALINKSTABLES
+PUBLISHUNHIDEXREFSDATALINKSTABLES
+EXPORTPDFUNHIDEXREFSDATALINKSTABLES
+EXPORTDWFUNHIDEXREFSDATALINKSTABLES
+EXPORTDWFXUNHIDEXREFSDATALINKSTABLES
+PREVIEWDATALINKSTABLES
+REGENUNHIDEDRAWORDERREGEN
+#set prepvals quoted
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES0
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PLOTS0
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS0
+t_LAYERS_PREVIEWS0
+t_UNHIDE_PREVIEWS0
+t_XREFS_PREVIEWS0
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS0
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS1
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS1
+#set prep missing
+SAVELAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+QSAVELAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+SAVEASLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
++SAVEASLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+PLOTLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+PUBLISHLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+EXPORTPDFLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+EXPORTDWFLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+EXPORTDWFXLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+PREVIEWLAYERSUNHIDEXREFSDATALINKSTABLESREGEN
+REGENDRAWORDER
+#set prepvals missing
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_SAVES1
+t_UNHIDE_SAVES1
+t_XREFS_SAVES1
+t_DATALINKS_SAVES1
+t_TABLES_SAVES1
+t_DRAWORDER_SAVES0
+t_DRAWORDERCLEAN_SAVES0
+t_REGEN_SAVES1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PLOTS1
+t_UNHIDE_PLOTS1
+t_XREFS_PLOTS1
+t_DATALINKS_PLOTS1
+t_TABLES_PLOTS1
+t_DRAWORDER_PLOTS0
+t_DRAWORDERCLEAN_PLOTS0
+t_REGEN_PLOTS1
+t_LAYERS_PREVIEWS1
+t_UNHIDE_PREVIEWS1
+t_XREFS_PREVIEWS1
+t_DATALINKS_PREVIEWS1
+t_TABLES_PREVIEWS1
+t_DRAWORDER_PREVIEWS0
+t_DRAWORDERCLEAN_PREVIEWS0
+t_REGEN_PREVIEWS1
+t_LAYERS_REGENS0
+t_UNHIDE_REGENS0
+t_XREFS_REGENS0
+t_DATALINKS_REGENS0
+t_TABLES_REGENS0
+t_DRAWORDER_REGENS1
+t_DRAWORDERCLEAN_REGENS0
+t_REGEN_REGENS0
+#set in empty all 0 default
+envDynalispUnitsImperial
+envDynalispUnitsMetric
+envDynalispGridImperial
+envDynalispGridMetric
+envDynalispPhaseAuto
+envDynalispDrawOrderAuto
+envDynalispPrepRedefine
+envDynalispInterface
+envDynalispBackground
+envDynalispLayoutBackground
+envDynalispFileTabColors
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn
+envDynalispPrefProfile
+envDynalispPrefClass
+envDynalispPrefUnits
+envDynalispPrefLanguage
+envDynalispPrefCustomDict
+envDynalispReactors
+envDynalispSettingsSync
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial
+envDynalispShrinkGapMetric
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguage
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage
+envDynalispActivity
+envDynalispConvertedUnits
+envDynalispConvertedLength
+envDynalispConvertedArea
+envDynalispConvertedPrecision
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in empty none 0 default
+envDynalispUnitsImperial
+envDynalispUnitsMetric
+envDynalispGridImperial
+envDynalispGridMetric
+envDynalispPhaseAuto
+envDynalispDrawOrderAuto
+envDynalispPrepRedefine
+envDynalispInterface
+envDynalispBackground
+envDynalispLayoutBackground
+envDynalispFileTabColors
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn
+envDynalispPrefProfile
+envDynalispPrefClass
+envDynalispPrefUnits
+envDynalispPrefLanguage
+envDynalispPrefCustomDict
+envDynalispReactors
+envDynalispSettingsSync
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial
+envDynalispShrinkGapMetric
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguage
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage
+envDynalispActivity
+envDynalispConvertedUnits
+envDynalispConvertedLength
+envDynalispConvertedArea
+envDynalispConvertedPrecision
+havesetup
+havephase
+havedraworder
+havelayerkey
+havedisplay
+haveprefs
+havesysvar
+haverevisions
+haveshrinkwrap
+havecmdphase
+havecmddraworder
+havecmdobjectkeys
+havecmdsysvars
+havecmdrevblocks
+havecleanstartup
+havesheetsets
+haveconverted
+havestartpage
+haveactivity
+havefiletabs
+#set in on all 0 default
+envDynalispUnitsImperialImperialSixteenthIn
+envDynalispUnitsMetricMetricTenthMm
+envDynalispGridImperialFoot
+envDynalispGridMetricMeter
+envDynalispPhaseAuto1
+envDynalispDrawOrderAuto1
+envDynalispPrepRedefine1
+envDynalispInterfaceMidnight
+envDynalispBackgroundWhite
+envDynalispLayoutBackgroundBlack
+envDynalispFileTabColorsSheet set
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile1
+envDynalispPrefClassOmniClass
+envDynalispPrefUnitsImperial
+envDynalispPrefLanguageGerman
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync1
+envDynalispSetupOn1
+envDynalispSysVarOn1
+envDynalispShrinkGapImperial0.5
+envDynalispShrinkGapMetric10
+envDynalispAutoUpdate1
+envDynalispLayerKeyUpdate1
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys1
+envDynalispCleanStartup1
+envDynalispLanguageFrench
+envDynalispRevisionSync1
+envDynalispSheetSetReopen1
+envDynalispStartPage1
+envDynalispActivity1
+envDynalispConvertedUnits1
+envDynalispConvertedLengthft
+envDynalispConvertedAreaac
+envDynalispConvertedPrecision3
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in on none 0 default
+envDynalispUnitsImperialImperialSixteenthIn
+envDynalispUnitsMetricMetricTenthMm
+envDynalispGridImperialFoot
+envDynalispGridMetricMeter
+envDynalispPhaseAuto1
+envDynalispDrawOrderAuto1
+envDynalispPrepRedefine1
+envDynalispInterfaceMidnight
+envDynalispBackgroundWhite
+envDynalispLayoutBackgroundBlack
+envDynalispFileTabColorsSheet set
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile1
+envDynalispPrefClassOmniClass
+envDynalispPrefUnitsImperial
+envDynalispPrefLanguageGerman
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync1
+envDynalispSetupOn1
+envDynalispSysVarOn1
+envDynalispShrinkGapImperial0.5
+envDynalispShrinkGapMetric10
+envDynalispAutoUpdate1
+envDynalispLayerKeyUpdate1
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys1
+envDynalispCleanStartup1
+envDynalispLanguageFrench
+envDynalispRevisionSync1
+envDynalispSheetSetReopen1
+envDynalispStartPage1
+envDynalispActivity1
+envDynalispConvertedUnits1
+envDynalispConvertedLengthft
+envDynalispConvertedAreaac
+envDynalispConvertedPrecision3
+havesetup
+havephase
+havedraworder
+havelayerkey
+havedisplay
+haveprefs
+havesysvar
+haverevisions
+haveshrinkwrap
+havecmdphase
+havecmddraworder
+havecmdobjectkeys
+havecmdsysvars
+havecmdrevblocks
+havecleanstartup
+havesheetsets
+haveconverted
+havestartpage
+haveactivity
+havefiletabs
+#set in on half 0 comma
+envDynalispUnitsImperialImperialSixteenthIn
+envDynalispUnitsMetricMetricTenthMm
+envDynalispGridImperialFoot
+envDynalispGridMetricMeter
+envDynalispPhaseAuto1
+envDynalispDrawOrderAuto1
+envDynalispPrepRedefine1
+envDynalispInterfaceMidnight
+envDynalispBackgroundWhite
+envDynalispLayoutBackgroundBlack
+envDynalispFileTabColorsSheet set
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile1
+envDynalispPrefClassOmniClass
+envDynalispPrefUnitsImperial
+envDynalispPrefLanguageGerman
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync1
+envDynalispSetupOn1
+envDynalispSysVarOn1
+envDynalispShrinkGapImperial0.5
+envDynalispShrinkGapMetric10
+envDynalispAutoUpdate1
+envDynalispLayerKeyUpdate1
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys1
+envDynalispCleanStartup1
+envDynalispLanguageFrench
+envDynalispRevisionSync1
+envDynalispSheetSetReopen1
+envDynalispStartPage1
+envDynalispActivity1
+envDynalispConvertedUnits1
+envDynalispConvertedLengthft
+envDynalispConvertedAreaac
+envDynalispConvertedPrecision3
+havesetupT
+havephase
+havedraworderT
+havelayerkey
+havedisplayT
+haveprefs
+havesysvarT
+haverevisions
+haveshrinkwrapT
+havecmdphase
+havecmddraworderT
+havecmdobjectkeys
+havecmdsysvarsT
+havecmdrevblocks
+havecleanstartupT
+havesheetsets
+haveconvertedT
+havestartpage
+haveactivityT
+havefiletabs
+#set in on all 8 default
+envDynalispUnitsImperialImperialSixteenthIn
+envDynalispUnitsMetricMetricTenthMm
+envDynalispGridImperialFoot
+envDynalispGridMetricMeter
+envDynalispPhaseAuto1
+envDynalispDrawOrderAuto1
+envDynalispPrepRedefine1
+envDynalispInterfaceMidnight
+envDynalispBackgroundWhite
+envDynalispLayoutBackgroundBlack
+envDynalispFileTabColorsSheet set
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile1
+envDynalispPrefClassOmniClass
+envDynalispPrefUnitsImperial
+envDynalispPrefLanguageGerman
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync1
+envDynalispSetupOn1
+envDynalispSysVarOn1
+envDynalispShrinkGapImperial0.5
+envDynalispShrinkGapMetric10
+envDynalispAutoUpdate1
+envDynalispLayerKeyUpdate1
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys1
+envDynalispCleanStartup1
+envDynalispLanguageFrench
+envDynalispRevisionSync1
+envDynalispSheetSetReopen1
+envDynalispStartPage1
+envDynalispActivity1
+envDynalispConvertedUnits1
+envDynalispConvertedLengthft
+envDynalispConvertedAreaac
+envDynalispConvertedPrecision3
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in odd all 0 tab
+envDynalispUnitsImperialmetricmm
+envDynalispUnitsMetricNope
+envDynalispGridImperial
+envDynalispGridMetricCentimeter
+envDynalispPhaseAuto0
+envDynalispDrawOrderAutoyes
+envDynalispPrepRedefine1 
+envDynalispInterfaceDynALisp Neutral
+envDynalispBackgroundDefault
+envDynalispLayoutBackgroundDefault
+envDynalispFileTabColorsproject
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile0
+envDynalispPrefClassUniformat
+envDynalispPrefUnitsMetric
+envDynalispPrefLanguage
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync0
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial1/2
+envDynalispShrinkGapMetric-5
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguageKlingon
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage1
+envDynalispActivity0
+envDynalispConvertedUnits
+envDynalispConvertedLengthM
+envDynalispConvertedAream2
+envDynalispConvertedPrecision9
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in odd half 4 default
+envDynalispUnitsImperialmetricmm
+envDynalispUnitsMetricNope
+envDynalispGridImperial
+envDynalispGridMetricCentimeter
+envDynalispPhaseAuto0
+envDynalispDrawOrderAutoyes
+envDynalispPrepRedefine1 
+envDynalispInterfaceDynALisp Neutral
+envDynalispBackgroundDefault
+envDynalispLayoutBackgroundDefault
+envDynalispFileTabColorsproject
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile0
+envDynalispPrefClassUniformat
+envDynalispPrefUnitsMetric
+envDynalispPrefLanguage
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync0
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial1/2
+envDynalispShrinkGapMetric-5
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguageKlingon
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage1
+envDynalispActivity0
+envDynalispConvertedUnits
+envDynalispConvertedLengthM
+envDynalispConvertedAream2
+envDynalispConvertedPrecision9
+havesetupT
+havephase
+havedraworderT
+havelayerkey
+havedisplayT
+haveprefs
+havesysvarT
+haverevisions
+haveshrinkwrapT
+havecmdphase
+havecmddraworderT
+havecmdobjectkeys
+havecmdsysvarsT
+havecmdrevblocks
+havecleanstartupT
+havesheetsets
+haveconvertedT
+havestartpage
+haveactivityT
+havefiletabs
+#set in odd none 0 missing
+envDynalispUnitsImperialmetricmm
+envDynalispUnitsMetricNope
+envDynalispGridImperial
+envDynalispGridMetricCentimeter
+envDynalispPhaseAuto0
+envDynalispDrawOrderAutoyes
+envDynalispPrepRedefine1 
+envDynalispInterfaceDynALisp Neutral
+envDynalispBackgroundDefault
+envDynalispLayoutBackgroundDefault
+envDynalispFileTabColorsproject
+envDynalispPaletteColors
+envDynalispRibbonColors
+envDynalispDisplayOn1
+envDynalispPrefProfile0
+envDynalispPrefClassUniformat
+envDynalispPrefUnitsMetric
+envDynalispPrefLanguage
+envDynalispPrefCustomDict1
+envDynalispReactors1
+envDynalispSettingsSync0
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial1/2
+envDynalispShrinkGapMetric-5
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep1
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguageKlingon
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage1
+envDynalispActivity0
+envDynalispConvertedUnits
+envDynalispConvertedLengthM
+envDynalispConvertedAream2
+envDynalispConvertedPrecision9
+havesetup
+havephase
+havedraworder
+havelayerkey
+havedisplay
+haveprefs
+havesysvar
+haverevisions
+haveshrinkwrap
+havecmdphase
+havecmddraworder
+havecmdobjectkeys
+havecmdsysvars
+havecmdrevblocks
+havecleanstartup
+havesheetsets
+haveconverted
+havestartpage
+haveactivity
+havefiletabs
+#set in legacy all 0 default
+envDynalispUnitsImperial
+envDynalispUnitsMetric
+envDynalispGridImperial
+envDynalispGridMetric
+envDynalispPhaseAuto
+envDynalispDrawOrderAuto
+envDynalispPrepRedefine
+envDynalispInterface
+envDynalispBackgroundBlack
+envDynalispLayoutBackgroundWhite
+envDynalispFileTabColorsProject
+envDynalispPaletteColorsNope
+envDynalispRibbonColorsDynALisp
+envDynalispDisplayOn
+envDynalispPrefProfile
+envDynalispPrefClassMasterFormat
+envDynalispPrefUnits
+envDynalispPrefLanguageFrench
+envDynalispPrefCustomDict
+envDynalispReactors
+envDynalispSettingsSync
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial1e3
+envDynalispShrinkGapMetric0.004
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate0
+envDynalispLayerKeyKeep0
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguageEnglish
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage
+envDynalispActivity
+envDynalispConvertedUnits
+envDynalispConvertedLengthmi
+envDynalispConvertedArea
+envDynalispConvertedPrecision
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in legacy all 8 quoted
+envDynalispUnitsImperial
+envDynalispUnitsMetric
+envDynalispGridImperial
+envDynalispGridMetric
+envDynalispPhaseAuto
+envDynalispDrawOrderAuto
+envDynalispPrepRedefine
+envDynalispInterface
+envDynalispBackgroundBlack
+envDynalispLayoutBackgroundWhite
+envDynalispFileTabColorsProject
+envDynalispPaletteColorsNope
+envDynalispRibbonColorsDynALisp
+envDynalispDisplayOn
+envDynalispPrefProfile
+envDynalispPrefClassMasterFormat
+envDynalispPrefUnits
+envDynalispPrefLanguageFrench
+envDynalispPrefCustomDict
+envDynalispReactors
+envDynalispSettingsSync
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial1e3
+envDynalispShrinkGapMetric0.004
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate0
+envDynalispLayerKeyKeep0
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguageEnglish
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage
+envDynalispActivity
+envDynalispConvertedUnits
+envDynalispConvertedLengthmi
+envDynalispConvertedArea
+envDynalispConvertedPrecision
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in legacy2 all 3 default
+envDynalispUnitsImperial
+envDynalispUnitsMetric
+envDynalispGridImperial
+envDynalispGridMetric
+envDynalispPhaseAuto
+envDynalispDrawOrderAuto
+envDynalispPrepRedefine
+envDynalispInterface
+envDynalispBackground
+envDynalispLayoutBackground
+envDynalispFileTabColors
+envDynalispPaletteColorsDynALisp Neutral
+envDynalispRibbonColorsForest
+envDynalispDisplayOn
+envDynalispPrefProfile
+envDynalispPrefClass
+envDynalispPrefUnits
+envDynalispPrefLanguage
+envDynalispPrefCustomDict
+envDynalispReactors
+envDynalispSettingsSync
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial2.675
+envDynalispShrinkGapMetric123456.789
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguage
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage
+envDynalispActivity
+envDynalispConvertedUnits
+envDynalispConvertedLength
+envDynalispConvertedArea
+envDynalispConvertedPrecision
+havesetupT
+havephaseT
+havedraworderT
+havelayerkeyT
+havedisplayT
+haveprefsT
+havesysvarT
+haverevisionsT
+haveshrinkwrapT
+havecmdphaseT
+havecmddraworderT
+havecmdobjectkeysT
+havecmdsysvarsT
+havecmdrevblocksT
+havecleanstartupT
+havesheetsetsT
+haveconvertedT
+havestartpageT
+haveactivityT
+havefiletabsT
+#set in legacy2 half 0 default
+envDynalispUnitsImperial
+envDynalispUnitsMetric
+envDynalispGridImperial
+envDynalispGridMetric
+envDynalispPhaseAuto
+envDynalispDrawOrderAuto
+envDynalispPrepRedefine
+envDynalispInterface
+envDynalispBackground
+envDynalispLayoutBackground
+envDynalispFileTabColors
+envDynalispPaletteColorsDynALisp Neutral
+envDynalispRibbonColorsForest
+envDynalispDisplayOn
+envDynalispPrefProfile
+envDynalispPrefClass
+envDynalispPrefUnits
+envDynalispPrefLanguage
+envDynalispPrefCustomDict
+envDynalispReactors
+envDynalispSettingsSync
+envDynalispSetupOn
+envDynalispSysVarOn
+envDynalispShrinkGapImperial2.675
+envDynalispShrinkGapMetric123456.789
+envDynalispAutoUpdate
+envDynalispLayerKeyUpdate
+envDynalispLayerKeyKeep
+envDynalispObjectKeys
+envDynalispCleanStartup
+envDynalispLanguage
+envDynalispRevisionSync
+envDynalispSheetSetReopen
+envDynalispStartPage
+envDynalispActivity
+envDynalispConvertedUnits
+envDynalispConvertedLength
+envDynalispConvertedArea
+envDynalispConvertedPrecision
+havesetupT
+havephase
+havedraworderT
+havelayerkey
+havedisplayT
+haveprefs
+havesysvarT
+haverevisions
+haveshrinkwrapT
+havecmdphase
+havecmddraworderT
+havecmdobjectkeys
+havecmdsysvarsT
+havecmdrevblocks
+havecleanstartupT
+havesheetsets
+haveconvertedT
+havestartpage
+haveactivityT
+havefiletabs

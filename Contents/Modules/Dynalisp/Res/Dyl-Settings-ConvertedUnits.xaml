@@ -20,7 +20,7 @@
   The units of the converted length and area rows of the Properties palette
   (DynALisp.Properties.dll, Installer\Properties) and their precision, first item of the
   precision: the one of the drawing (*dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec*,
-  Dyl:SetConvVals, Dyl:SetWinGet).
+  Settings.Vals, Settings.Get).
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

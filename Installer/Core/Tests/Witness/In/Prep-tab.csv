@@ -1,0 +1,5 @@
+﻿Step	Description	REGEN	PREVIEW	SAVE
+LAYERS	Turn on	1	1	0
+DATALINKS	Update	1	0	X
+DRAWORDERCLEAN	Rebuild	1	1	1
+TABLES	Fit	"1"	 1	1

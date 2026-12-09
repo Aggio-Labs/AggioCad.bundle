@@ -581,11 +581,18 @@ namespace DynALisp.Windows
             if (dlg.ShowDialog() == true) OpenSheetSet(dlg.FileName);
         }
 
-        // Dyl-Settings, in a new drawing while none is open (its window is made by the Lisp,
-        // which runs only in a drawing):
+        // Dyl-Settings in the drawing open; while none is, the Settings window of .NET alone
+        // (SettingsWindow.cs: the next drawing that opens applies what it saved), or in a new
+        // drawing when it cannot be shown:
         static void Settings()
         {
-            var doc = Drawing() ?? New(null);
+            var doc = Drawing();
+            if (doc == null)
+            {
+                try { SettingsWindow.ShowAlone(); return; }
+                catch (System.Exception e) { Say("Settings: " + Bridge.Message(e)); }
+                doc = New(null);
+            }
             if (doc == null) return;
             AcApp.DocumentManager.MdiActiveDocument = doc;
             doc.SendStringToExecute("Dyl-Settings\n", true, false, false);

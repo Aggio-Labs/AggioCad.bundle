@@ -24,8 +24,8 @@
 ;;                and the material Group list beside the Material list of a preset window
 ;;                and of a layer of an assembly
 ;;
-;;  The Group popup of every preset window lists the groups of its kind ((groups . T) or
-;;  (groups . "Material") of its dialog), edited in the Preset Groups window opened by the open
+;;  The Group list of every preset window lists the groups of its kind (those of the presets,
+;;  or those of the materials in the Materials window), edited in the Preset Groups window opened by the open
 ;;  button beside it (Remote>>Dyl:GroupsDialogOf). A group renamed there is renamed in the
 ;;  files of every preset tool of that kind ((groups . "Material") of its spec in
 ;;  *dyl:presetspecs*, see Remote>>Dyl:GroupsRenameOf). This file loads before
@@ -72,11 +72,6 @@
 ;;  Contents):
 (defun Remote>>Dyl:GroupsFileOf (k)
   (strcat (if *dyl:dylres *dyl:dylres(strcat *dyl:dyl "\\Res")) "\\" (cadr (Remote>>Dyl:GroupsKind k)))
-)
-
-;;  The default groups file of the presets:
-(defun Remote>>Dyl:GroupsFile ()
-  (Remote>>Dyl:GroupsFileOf nil)
 )
 
 ;;  The groups of the file f: its rows, without the empty and repeated ones (any case), nil
@@ -177,16 +172,6 @@
 ;;  and its name in the file ("" for a group added), so that the groups renamed are renamed in
 ;;  the presets on OK. The window checks the names (not empty, without ; , or ", one of each).
 
-;;  The first n items of lst, lst without them:
-(defun Remote>>Dyl:GroupsTake (lst n / res)
-  (repeat (min n (length lst)) (setq res (cons (car lst) res) lst (cdr lst)))
-  (reverse res)
-)
-(defun Remote>>Dyl:GroupsDrop (lst n)
-  (repeat (min n (length lst)) (setq lst (cdr lst)))
-  lst
-)
-
 ;;  The row of the group g of the window, its name in the file org ("": added), used: the
 ;;  presets using each group (((GROUP . n) ...)), noun what they are ("preset", "material"):
 (defun Remote>>Dyl:GroupsRow (g org used noun / n)
@@ -266,10 +251,6 @@
                                    (mapcar '(lambda (x) (cons (caddr x) (vl-string-trim " " (car x)))) rows)
                      )
          )
-         ;;  The renames of the session, in their order, each one with its kind ((k pairs)):
-         ;;  every preset window open renames those of its kind in the presets it is editing
-         ;;  (see Remote>>Dyl:PresetDlgGroupsSync):
-         (if pairs (setq *grp:renames* (append *grp:renames* (list (list k pairs)))))
          (if (setq bad (Remote>>Dyl:GroupsRenameOf pairs k))
            (alert (strcat "The groups could not be renamed in the presets of: "
                           (Remote>>LM:lst->str bad ", ")
@@ -283,14 +264,4 @@
       )
     )
   )
-)
-
-;;  The Preset Groups window on the groups of the presets (see Remote>>Dyl:GroupsDialogOf):
-(defun Remote>>Dyl:GroupsDialog (used)
-  (Remote>>Dyl:GroupsDialogOf used nil)
-)
-
-;;  Rename the groups of the presets (see Remote>>Dyl:GroupsRenameOf):
-(defun Remote>>Dyl:GroupsRename (pairs)
-  (Remote>>Dyl:GroupsRenameOf pairs nil)
 )

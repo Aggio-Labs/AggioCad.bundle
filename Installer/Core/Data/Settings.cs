@@ -1,0 +1,688 @@
+// Settings.cs - DynALisp.Core.Data: the settings of Dyl-Settings, read and given to its window
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// The Settings window (Modules\Dynalisp\Res\Dyl-Settings.xaml and its Dyl-Settings-*.xaml
+// sub-windows) without the Lisp, shown by DynALisp.Windows.dll (SettingsWindow.cs). Each step
+// gives what the Lisp function it is named after gives, checked by the witness files
+// (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
+// matched: what it gave is kept in Witness\Kept\Settings.txt):
+//   Read      Dyl:SetRead          the Dynalisp* user settings read (st:* of Dyl:SetPending)
+//   Vals      Dyl:SetWinVals       the values of the window and of its sub-windows
+//   PrepRead  MAJ:PrepRead         the steps of the output prep (PrepSuite.csv)
+//   PrepVals  MAJ:PrepWinVals      the checkboxes of the output prep window
+//   Get       Dyl:SetWinGet        the values got back from the window (PrepGet: MAJ:PrepWinGet)
+//   Changed   the comparisons of Dyl:SetApply: the values that changed (named as Slots)
+//   Writes    the setenv of the setters Dyl:SetApply calls: the user settings to write
+//   PrepRows  MAJ:PrepWrite        the rows of PrepSuite.csv to write
+// The user settings come from env (getenv: null when not set); what is loaded, which the
+// window greys out when it is not, from Have (the groups of the witness, wt:sethave).
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DynALisp.Core.Data
+{
+    // What the window depends on, loaded or not (a Remote file of Modules\Dynalisp, a command
+    // turned on in Dyl-Suite, a .NET plugin), named as the groups of wt:sethave:
+    public static class SettingsHave
+    {
+        public const string Setup = "setup", Phase = "phase", DrawOrder = "draworder", LayerKey = "layerkey",
+            Display = "display", Prefs = "prefs", SysVar = "sysvar", Revisions = "revisions", Shrinkwrap = "shrinkwrap",
+            CmdPhase = "cmdphase", CmdDrawOrder = "cmddraworder", CmdObjectKeys = "cmdobjectkeys", CmdSysVars = "cmdsysvars",
+            CmdRevBlocks = "cmdrevblocks", CleanStartup = "cleanstartup", SheetSets = "sheetsets", Converted = "converted",
+            StartPage = "startpage", Activity = "activity", FileTabs = "filetabs";
+
+        // In the order of wt:sethave:
+        public static readonly string[] All =
+        {
+            Setup, Phase, DrawOrder, LayerKey, Display, Prefs, SysVar, Revisions, Shrinkwrap, CmdPhase, CmdDrawOrder,
+            CmdObjectKeys, CmdSysVars, CmdRevBlocks, CleanStartup, SheetSets, Converted, StartPage, Activity, FileTabs,
+        };
+    }
+
+    // The file preferences being edited (st:pfp): the DynALisp profile toggle, the keys of
+    // *fp:prefs* (Class, Units, Language), the custom dictionaries:
+    public sealed class FilePrefs
+    {
+        public bool On, Custom;
+        public string[] Keys = new string[3];
+    }
+
+    // The converted units being edited (st:cvu): on, codes of the length, area and precision:
+    public sealed class ConvertedUnits
+    {
+        public bool On;
+        public string Length, Area, Precision;
+    }
+
+    // The values being edited, the st:* of c:Dyl-Settings:
+    public sealed class SettingsValues
+    {
+        public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
+        public bool Aph, Ado, Prp, Dpo, Rea, Syn, Dso, Svo, Aup, Alk, Csu, Rvo, Ssr, Stp, Act;
+        public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (MAJ:PrepRead)
+        public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
+        public FilePrefs Pfp;                          // st:pfp, null without Dyl-FilePrefs.lsp
+        public string[] Gaps;                          // st:gaps, the texts of the gap steps
+        public string Lkm;                             // st:lkm: "Update", "Keep", null (asked)
+        public string Lng;                             // st:lng
+        public ConvertedUnits Cvu;                     // st:cvu
+    }
+
+    public static class Settings
+    {
+        // ----- the lists of the choices, as the Lisp has them (section "set lists") -----
+
+        // *ds:units* and *ds:grids* (Remote\Dyl-DrawingSetup.lsp): (key label):
+        public static readonly (string Key, string Label)[] Units =
+        {
+            ("MetricMm", "Metric 1 mm"), ("MetricTenthMm", "Metric 0.1 mm"), ("MetricHundredthMm", "Metric 0.01 mm"),
+            ("ImperialSixteenthIn", "Imperial 1/16 in"),
+        };
+        public static readonly (string Key, string Label)[] Grids =
+        {
+            ("Inch", "Inch: 1/4 in grid, 1 in major, 1/8 in snap"), ("Foot", "Foot: 1 in grid, 1 ft major, 1/8 in snap"),
+            ("Centimeter", "Centimeter: 2 mm grid, 1 cm major, 1 mm snap"), ("Meter", "Meter: 100 mm grid, 1 m major, 25 mm snap"),
+        };
+
+        // *dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec* (dynalisp.mnl): (code label):
+        public static readonly (string Key, string Label)[] CvLength =
+        {
+            ("m", "Meters"), ("mm", "Millimeters"), ("cm", "Centimeters"), ("km", "Kilometers"), ("in", "Inches"),
+            ("ft", "Feet"), ("yd", "Yards"), ("mi", "Miles"),
+        };
+        public static readonly (string Key, string Label)[] CvArea =
+        {
+            ("m2", "Square meters"), ("mm2", "Square millimeters"), ("cm2", "Square centimeters"), ("ha", "Hectares"),
+            ("km2", "Square kilometers"), ("in2", "Square inches"), ("ft2", "Square feet"), ("yd2", "Square yards"),
+            ("ac", "Acres"), ("mi2", "Square miles"),
+        };
+        public static readonly (string Key, string Label)[] CvPrec =
+        {
+            ("", "As the drawing"), ("0", "0"), ("1", "0.0"), ("2", "0.00"), ("3", "0.000"), ("4", "0.0000"),
+            ("5", "0.00000"), ("6", "0.000000"), ("7", "0.0000000"), ("8", "0.00000000"),
+        };
+
+        // *dyl:langs* (dynalisp.mnl): the languages of DynALisp, (key code lcid):
+        public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
+
+        // *fp:prefs* (Remote\Dyl-FilePrefs.lsp): (what label choices), the first choice the default:
+        public static readonly (string What, string Label, (string Key, string Label)[] Choices)[] FpPrefs =
+        {
+            ("Class", "AEC library classification",
+             new[] { ("CAWS", "NBS CAWS (Global)"), ("MasterFormat", "CSI MasterFormat (US)"), ("OmniClass", "OmniClass") }),
+            ("Units", "Drawing units", new[] { ("Metric", "Metric (Global)"), ("Imperial", "Imperial (US)") }),
+            ("Language", "Language",
+             new[]
+             {
+                 ("English", "English"), ("French", "French"), ("Chinese-Simplified", "Chinese (Simplified)"),
+                 ("Chinese-Traditional", "Chinese (Traditional)"), ("Czech", "Czech"), ("German", "German"),
+                 ("Hungarian", "Hungarian"), ("Italian", "Italian"), ("Japanese", "Japanese"), ("Korean", "Korean"),
+                 ("Polish", "Polish"), ("Portuguese", "Portuguese (Brazil)"), ("Russian", "Russian"), ("Spanish", "Spanish"),
+             }),
+        };
+
+        // *fp:langs*: each language AutoCAD is installed in, (language code lcid):
+        public static readonly (string Key, string Code, string Lcid)[] FpLangs =
+        {
+            ("English", "enu", "409"), ("French", "fra", "40C"), ("Chinese-Simplified", "chs", "804"),
+            ("Chinese-Traditional", "cht", "404"), ("Czech", "csy", "405"), ("German", "deu", "407"),
+            ("Hungarian", "hun", "40E"), ("Italian", "ita", "410"), ("Japanese", "jpn", "411"), ("Korean", "kor", "412"),
+            ("Polish", "plk", "415"), ("Portuguese", "ptb", "416"), ("Russian", "rus", "419"), ("Spanish", "esp", "40A"),
+        };
+
+        // The names of the display choices of each context (Remote>>Dyl:DisplayNames): the looks
+        // of *ec:looks*, the backgrounds of *ec:colors*, the colours of the file tabs:
+        public static readonly string[] Looks = { "DynALisp Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
+        public static readonly string[] ModelColors = { "Black", "Default", "White" };
+        public static readonly string[] LayoutColors = { "White", "Black" };
+        public static readonly string[] TabColors = { "Project", "Sheet set" };
+
+        // *ec:lookwas*: the former names of the looks, read as their new names:
+        public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Neutral", "DynALisp Dark"), ("DynALisp", "Midnight") };
+
+        // MAJ:steps and MAJ:groups (dynalisp.mnl): the steps of the output prep, the commands
+        // redefined by group (the first of each one names its column):
+        public static readonly (string Key, string Label)[] PrepSteps =
+        {
+            ("LAYERS", "Turn on and thaw all layers"), ("UNHIDE", "Unhide hidden / isolated objects"),
+            ("XREFS", "Reload all xrefs"), ("DATALINKS", "Update all data links"), ("TABLES", "Fit table row heights"),
+            ("DRAWORDER", "Apply the draw order preset (while auto draw order is on)"),
+            ("DRAWORDERCLEAN", "Rebuild the draw order from scratch (while auto draw order is on)"),
+            ("REGEN", "Regenerate the drawing (REGENALL)"),
+        };
+        public static readonly string[][] PrepGroups =
+        {
+            new[] { "SAVE", "QSAVE", "SAVEAS", "+SAVEAS" },
+            new[] { "PLOT", "PUBLISH", "EXPORTPDF", "EXPORTDWF", "EXPORTDWFX" },
+            new[] { "PREVIEW" },
+            new[] { "REGEN" },
+        };
+        public static IEnumerable<string> PrepCmds => PrepGroups.SelectMany(g => g);
+
+        // *dyl:setdefs*: the drawing defaults, (what kind tile):
+        public static readonly (string What, string Kind, string Tile)[] SetDefs =
+        {
+            ("Units", "Imperial", "uim"), ("Units", "Metric", "umt"), ("Grid", "Imperial", "gim"), ("Grid", "Metric", "gmt"),
+        };
+
+        // *dyl:setprefs*: the tiles of *fp:prefs* in the File Preferences window:
+        public static readonly string[] SetPrefs = { "pcl", "pun", "pla" };
+
+        // *dyl:setdisplay* with *ec:prefs*: the popups of the Display window, (tile context
+        // setting), the context named as Remote>>Dyl:DisplayNames names it:
+        public static readonly (string Tile, string Context, string Env)[] SetDisplay =
+        {
+            ("ifc", "INTERFACE", "DynalispInterface"), ("bkg", "MODEL", "DynalispBackground"),
+            ("lbk", "LAYOUT", "DynalispLayoutBackground"), ("ftb", "TABS", "DynalispFileTabColors"),
+        };
+
+        // ----- read -----
+
+        // (= "1" (getenv name)):
+        static bool On(Func<string, string> env, string name) => env(name) == "1";
+
+        // The key of a lcid of the product key of AutoCAD (...\ACAD-A101:40C) in langs, null
+        // when none ((wcmatch (strcase (vlax-product-key)) "*:<lcid>")):
+        static string OfProductKey(string productKey, IEnumerable<(string Key, string Code, string Lcid)> langs)
+        {
+            string k = Lisp.StrCase(productKey ?? "");
+            foreach (var l in langs) if (k.EndsWith(":" + l.Lcid, StringComparison.Ordinal)) return l.Key;
+            return null;
+        }
+
+        // (Dyl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
+        // DynALisp does not have it:
+        public static string LangAcad(string productKey) =>
+            Langs.First(l => l.Key == (OfProductKey(productKey, Langs) ?? "English")).Code;
+
+        // (Dyl:Lang): the language of DynALisp, the one of AutoCAD until it is set:
+        public static string Lang(Func<string, string> env, string productKey)
+        {
+            string key = env("DynalispLanguage");
+            if (Langs.Any(l => l.Key == key)) return key;
+            return OfProductKey(productKey, Langs) ?? "English";
+        }
+
+        // (Remote>>Dyl:PresetChoices what):
+        static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
+
+        // (Remote>>Dyl:PrefGet what):
+        public static string PrefGet(Func<string, string> env, string what, string productKey)
+        {
+            string key = env("DynalispPref" + what);
+            var ch = Choices(what);
+            if (ch.Any(c => c.Key == key)) return key;
+            if (what == "Language" && OfProductKey(productKey, FpLangs) is string l) return l;
+            return ch[0].Key;
+        }
+
+        // The names of the choices of a context (Remote>>Dyl:DisplayNames):
+        public static string[] DisplayNames(string ctx) =>
+            ctx == "TABS" ? TabColors : ctx == "INTERFACE" ? Looks : ctx == "MODEL" ? ModelColors : LayoutColors;
+
+        static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
+
+        // (Remote>>Dyl:DisplayPref): the display settings chosen, in the order of SetDisplay,
+        // null when not set; the Interface not set is the former Palettes or Ribbon setting:
+        public static string[] DisplayPref(Func<string, string> env) =>
+            SetDisplay.Select(p =>
+            {
+                string name = env(p.Env);
+                if (p.Context == "INTERFACE")
+                {
+                    name = WasOf(name) ?? name;
+                    if (string.IsNullOrEmpty(name))
+                        name = new[] { "DynalispPaletteColors", "DynalispRibbonColors" }
+                                   .Select(k => { var v = env(k); return WasOf(v) ?? v; })
+                                   .FirstOrDefault(v => Looks.Contains(v)) ?? name;
+                }
+                return DisplayNames(p.Context).Contains(name) ? name : null;
+            }).ToArray();
+
+        // (Remote>>Dyl:ShrinkwrapStep kind): the gap step, a number greater than 0, its default
+        // without one:
+        public static double ShrinkwrapStep(Func<string, string> env, string kind)
+        {
+            var v = Lisp.Distof(env("DynalispShrinkGap" + kind) ?? "");
+            return v is double d && 0 < d ? d : kind == "Metric" ? 25.0 : 1.0;
+        }
+
+        // (Dyl:ConvertedUnitsRead):
+        public static ConvertedUnits ConvertedUnitsRead(Func<string, string> env)
+        {
+            string Of(string name, (string Key, string Label)[] lst)
+            {
+                string v = env(name);
+                return v != null && lst.Any(c => c.Key == v) ? v : lst[0].Key;
+            }
+            return new ConvertedUnits
+            {
+                On = On(env, "DynalispConvertedUnits"),
+                Length = Of("DynalispConvertedLength", CvLength),
+                Area = Of("DynalispConvertedArea", CvArea),
+                Precision = Of("DynalispConvertedPrecision", CvPrec),
+            };
+        }
+
+        // (Dyl:SetRead): the values being edited, read from the user settings (env), the parts
+        // loaded (have), the file of PrepSuite.csv read (prep, null when there is none), the
+        // product key of AutoCAD and DIMZIN (the gap steps are written by rtos):
+        public static SettingsValues Read(Func<string, string> env, Func<string, bool> have, Table prep, string productKey, int dimzin)
+        {
+            bool Has(string g, string name) => have(g) && On(env, name);
+            var s = new SettingsValues
+            {
+                Aph = Has(SettingsHave.Phase, "DynalispPhaseAuto"),
+                Ado = Has(SettingsHave.DrawOrder, "DynalispDrawOrderAuto"),
+                Prp = On(env, "DynalispPrepRedefine"),
+                Cfg = PrepRead(prep),
+                Bkg = have(SettingsHave.Display) ? DisplayPref(env) : new string[SetDisplay.Length],
+                Dpo = Has(SettingsHave.Display, "DynalispDisplayOn"),
+                Rea = On(env, "DynalispReactors"),
+                Syn = On(env, "DynalispSettingsSync"),
+                Dso = Has(SettingsHave.Setup, "DynalispSetupOn"),
+                Svo = Has(SettingsHave.SysVar, "DynalispSysVarOn"),
+                Aup = On(env, "DynalispAutoUpdate"),
+                Alk = Has(SettingsHave.LayerKey, "DynalispObjectKeys"),
+                Csu = On(env, "DynalispCleanStartup"),
+                Lng = Lang(env, productKey),
+                Rvo = Has(SettingsHave.Revisions, "DynalispRevisionSync"),
+                Ssr = On(env, "DynalispSheetSetReopen"),
+                Stp = On(env, "DynalispStartPage"),
+                Act = On(env, "DynalispActivity"),
+                Cvu = ConvertedUnitsRead(env),
+            };
+            // (Dyl:SetDefsRead, Remote>>Dyl:SetupDefault):
+            for (int i = 0; i < SetDefs.Length; i++)
+            {
+                if (!have(SettingsHave.Setup)) continue;
+                var d = SetDefs[i];
+                string key = env("Dynalisp" + d.What + d.Kind);
+                s.Defs[i] = key != null && (d.What == "Units" ? Units : Grids).Any(p => p.Key == key) ? key : null;
+            }
+            // (Dyl:SetPrefsRead):
+            if (have(SettingsHave.Prefs))
+                s.Pfp = new FilePrefs
+                {
+                    On = On(env, "DynalispPrefProfile"),
+                    Keys = FpPrefs.Select(p => PrefGet(env, p.What, productKey)).ToArray(),
+                    Custom = On(env, "DynalispPrefCustomDict"),
+                };
+            // (Dyl:SetGapsRead):
+            s.Gaps = have(SettingsHave.Shrinkwrap)
+                ? new[] { "Imperial", "Metric" }.Select(k => Lisp.Rtos(ShrinkwrapStep(env, k), 4, dimzin)).ToArray()
+                : new[] { "1", "25" };
+            // (Remote>>Dyl:LayerKeyMatch):
+            if (have(SettingsHave.LayerKey))
+                s.Lkm = On(env, "DynalispLayerKeyUpdate") ? "Update" : On(env, "DynalispLayerKeyKeep") ? "Keep" : null;
+            return s;
+        }
+
+        // ----- the output prep -----
+
+        // (Dyl:SuiteKey s): its letters A to Z only, in capitals:
+        public static string SuiteKey(string s) => new string((Lisp.StrCase(s ?? "")).Where(c => c >= 'A' && c <= 'Z').ToArray());
+
+        // (Dyl:SuiteBit s): "1" for 1, ON, YES, TRUE or X (any case, spaces around), else "0":
+        public static string SuiteBit(string s) =>
+            s != null && new[] { "1", "ON", "YES", "TRUE", "X" }.Contains(Lisp.StrCase(s.Trim(' '))) ? "1" : "0";
+
+        // (MAJ:PrepCol cmd): the column of a command, the first of its group:
+        public static string PrepCol(string cmd) => PrepGroups.First(g => g.Contains(cmd))[0];
+
+        // (MAJ:PrepDefault stp cmd): a step PrepSuite.csv does not give:
+        static bool PrepDefault(string stp, string cmd) =>
+            stp == "DRAWORDERCLEAN" ? false : cmd == "REGEN" ? stp == "DRAWORDER" : stp != "DRAWORDER";
+
+        // (MAJ:PrepRead): the steps each command runs, from the file read (null: none); a step
+        // given twice is the last row of it:
+        public static List<(string Cmd, List<string> Steps)> PrepRead(Table t)
+        {
+            var hdr = t?.Header?.Select(SuiteKey).ToList() ?? new List<string>();
+            var rows = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            if (t != null) foreach (var r in t.Rows) rows[SuiteKey(r.Length > 0 ? r[0] : null)] = r;
+            return PrepCmds.Select(cmd =>
+            {
+                int col = hdr.IndexOf(PrepCol(cmd));
+                var steps = PrepSteps.Where(stp =>
+                {
+                    rows.TryGetValue(stp.Key, out var row);
+                    string cell = col >= 0 && row != null ? Lisp.Nth(row, col) : null;
+                    return cell != null ? SuiteBit(cell) == "1" : PrepDefault(stp.Key, cmd);
+                }).Select(stp => stp.Key).ToList();
+                return (cmd, steps);
+            }).ToList();
+        }
+
+        // (MAJ:PrepWinVals cfg): the checkboxes t_<STEP>_<COLUMN>, for each command:
+        public static List<WinVal> PrepVals(List<(string Cmd, List<string> Steps)> cfg)
+        {
+            var res = new List<WinVal>();
+            foreach (var cmd in PrepCmds)
+            {
+                var on = cfg.Where(c => c.Cmd == cmd).Select(c => c.Steps).FirstOrDefault() ?? new List<string>();
+                foreach (var stp in PrepSteps) res.Add(Tog("t_" + stp.Key + "_" + PrepCol(cmd), on.Contains(stp.Key)));
+            }
+            return res;
+        }
+
+        // ----- what the window gives back -----
+
+        // (Dyl:WinIdx res key): the index picked in a list, 0 when none or not a number:
+        static int Idx(IDictionary<string, string> v, string key)
+        {
+            if (!v.TryGetValue(key, out var s) || s == null) return 0;
+            int i = 0, n = 0;
+            // (atoi s): the digits at its start, after its spaces and sign:
+            s = s.TrimStart(' ', '\t');
+            bool neg = s.StartsWith("-");
+            if (s.StartsWith("-") || s.StartsWith("+")) i = 1;
+            for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = n * 10 + (s[i] - '0');
+            return Math.Max(0, neg ? -n : n);
+        }
+
+        static bool OnOf(IDictionary<string, string> v, string key) => v.TryGetValue(key, out var s) && s == "1";
+
+        static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
+
+        // (MAJ:PrepWinGet res):
+        public static List<(string Cmd, List<string> Steps)> PrepGet(IDictionary<string, string> v) =>
+            PrepCmds.Select(cmd => (cmd, PrepSteps.Select(s => s.Key).Where(stp => OnOf(v, "t_" + stp + "_" + PrepCol(cmd))).ToList())).ToList();
+
+        // (Dyl:SetWinGet res): the values being edited from those of the window v (the values of
+        // its sub-windows too), what the window does not have kept from was (the file
+        // preferences when not loaded, the gap steps when one is not a number greater than 0):
+        public static SettingsValues Get(SettingsValues was, IDictionary<string, string> v, Func<string, bool> have)
+        {
+            var s = new SettingsValues
+            {
+                Dso = OnOf(v, "dso"), Aph = OnOf(v, "aph"), Ado = OnOf(v, "ado"), Alk = OnOf(v, "alk"), Rea = OnOf(v, "rea"),
+                Syn = OnOf(v, "syn"), Prp = OnOf(v, "prp"), Dpo = OnOf(v, "dpo"), Svo = OnOf(v, "svo"), Aup = OnOf(v, "aup"),
+                Csu = OnOf(v, "csu"), Ssr = OnOf(v, "ssr"), Stp = OnOf(v, "stp"), Act = OnOf(v, "act"), Rvo = OnOf(v, "rvo"),
+                Cvu = new ConvertedUnits
+                {
+                    On = OnOf(v, "cvo"),
+                    Length = NthOf(CvLength.Select(c => c.Key).ToList(), Idx(v, "cvl")),
+                    Area = NthOf(CvArea.Select(c => c.Key).ToList(), Idx(v, "cva")),
+                    Precision = NthOf(CvPrec.Select(c => c.Key).ToList(), Idx(v, "cvp")),
+                },
+                Lng = NthOf(Langs.Select(l => l.Key).ToList(), Idx(v, "lng")),
+                Lkm = OnOf(v, "lku") ? "Update" : OnOf(v, "lkk") ? "Keep" : null,
+                Cfg = PrepGet(v),
+                Gaps = was.Gaps,
+            };
+            for (int i = 0; i < SetDefs.Length; i++)
+            {
+                var presets = have(SettingsHave.Setup) ? (SetDefs[i].What == "Units" ? Units : Grids) : new (string, string)[0];
+                int k = Idx(v, SetDefs[i].Tile);
+                s.Defs[i] = k > 0 ? NthOf(presets.Select(p => p.Item1).ToList(), k - 1) : null;
+            }
+            for (int i = 0; i < SetDisplay.Length; i++)
+            {
+                var items = new string[] { null }.Concat(have(SettingsHave.Display) ? DisplayNames(SetDisplay[i].Context) : new string[0]).ToList();
+                s.Bkg[i] = NthOf(items, Idx(v, SetDisplay[i].Tile));
+            }
+            if (was.Pfp != null)
+                s.Pfp = new FilePrefs
+                {
+                    On = OnOf(v, "pfo"),
+                    Keys = FpPrefs.Select((p, i) => NthOf(p.Choices.Select(c => c.Key).ToList(), Idx(v, SetPrefs[i]))).ToArray(),
+                    Custom = OnOf(v, "pcd"),
+                };
+            var gaps = new[] { "gpi", "gpm" }.Select(k => (v.TryGetValue(k, out var t) ? t ?? "" : "").Trim(' ')).ToArray();
+            if (gaps.All(t => Lisp.Distof(t) is double d && 0 < d)) s.Gaps = gaps;
+            return s;
+        }
+
+        // The values of Dyl:SetApply, named as *dyl:setslots* of dynalisp.mnl, in its order:
+        public static readonly string[] Slots =
+        {
+            "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu",
+        };
+
+        static string Key(SettingsValues s, string slot)
+        {
+            string J(IEnumerable<string> x) => string.Join("\u001f", x.Select(c => c ?? "\u001e"));
+            switch (slot)
+            {
+                case "aph": return s.Aph ? "1" : "0";
+                case "ado": return s.Ado ? "1" : "0";
+                case "prp": return s.Prp ? "1" : "0";
+                case "cfg": return J(s.Cfg.Select(c => c.Cmd + ":" + string.Join(",", c.Steps)));
+                case "defs": return J(s.Defs);
+                case "bkg": return J(s.Bkg);
+                case "pfp": return s.Pfp == null ? null : J(new[] { s.Pfp.On ? "1" : "0", s.Pfp.Custom ? "1" : "0" }.Concat(s.Pfp.Keys));
+                case "rea": return s.Rea ? "1" : "0";
+                case "syn": return s.Syn ? "1" : "0";
+                case "dso": return s.Dso ? "1" : "0";
+                case "dpo": return s.Dpo ? "1" : "0";
+                case "svo": return s.Svo ? "1" : "0";
+                case "gaps": return J(s.Gaps);
+                case "aup": return s.Aup ? "1" : "0";
+                case "lkm": return s.Lkm;
+                case "alk": return s.Alk ? "1" : "0";
+                case "csu": return s.Csu ? "1" : "0";
+                case "lng": return s.Lng;
+                case "rvo": return s.Rvo ? "1" : "0";
+                case "ssr": return s.Ssr ? "1" : "0";
+                case "stp": return s.Stp ? "1" : "0";
+                case "act": return s.Act ? "1" : "0";
+                case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
+            }
+            throw new ArgumentException(slot);
+        }
+
+        // The slots whose value changed from old to cur (Dyl:SetApply applies only those):
+        public static List<string> Changed(SettingsValues old, SettingsValues cur) =>
+            Slots.Where(k => Key(old, k) != Key(cur, k)).ToList();
+
+        // The user settings the setters of Dyl:SetApply write for the slots changed (setenv),
+        // in their order: (name value), value "" to clear one. legacy: the former display
+        // settings that are set (DynalispPaletteColors, DynalispRibbonColors, DynalispColorTheme),
+        // cleared by Remote>>Dyl:DisplayPrefSet:
+        public static List<(string Name, string Value)> Writes(SettingsValues cur, IEnumerable<string> changed, Func<string, string> env)
+        {
+            var w = new List<(string, string)>();
+            string B(bool on) => on ? "1" : "0";
+            foreach (var k in changed)
+            {
+                switch (k)
+                {
+                    case "gaps":
+                        w.Add(("DynalispShrinkGapImperial", cur.Gaps[0]));
+                        w.Add(("DynalispShrinkGapMetric", cur.Gaps[1]));
+                        break;
+                    case "defs":
+                    case "dso":
+                        for (int i = 0; i < SetDefs.Length; i++) w.Add(("Dynalisp" + SetDefs[i].What + SetDefs[i].Kind, cur.Defs[i] ?? ""));
+                        w.Add(("DynalispSetupOn", B(cur.Dso)));
+                        break;
+                    case "rea": w.Add(("DynalispReactors", B(cur.Rea))); break;
+                    case "aph": w.Add(("DynalispPhaseAuto", B(cur.Aph))); break;
+                    case "ado": w.Add(("DynalispDrawOrderAuto", B(cur.Ado))); break;
+                    case "alk": w.Add(("DynalispObjectKeys", B(cur.Alk))); break;
+                    case "syn": w.Add(("DynalispSettingsSync", B(cur.Syn))); break;
+                    case "prp": w.Add(("DynalispPrepRedefine", B(cur.Prp))); break;
+                    case "aup":
+                        w.Add(("DynalispAutoUpdate", B(cur.Aup)));
+                        if (cur.Aup) w.Add(("DynalispUpdateChecked", ""));
+                        break;
+                    case "csu": w.Add(("DynalispCleanStartup", B(cur.Csu))); break;
+                    case "ssr":
+                        w.Add(("DynalispSheetSetReopen", B(cur.Ssr)));
+                        if (!cur.Ssr) w.Add(("DynalispSheetSets", ""));
+                        break;
+                    case "cvu":
+                        w.Add(("DynalispConvertedUnits", B(cur.Cvu.On)));
+                        w.Add(("DynalispConvertedLength", cur.Cvu.Length ?? ""));
+                        w.Add(("DynalispConvertedArea", cur.Cvu.Area ?? ""));
+                        w.Add(("DynalispConvertedPrecision", cur.Cvu.Precision ?? ""));
+                        break;
+                    case "stp": w.Add(("DynalispStartPage", B(cur.Stp))); break;
+                    case "act": w.Add(("DynalispActivity", B(cur.Act))); break;
+                    case "lng": w.Add(("DynalispLanguage", cur.Lng ?? "")); break;
+                    case "rvo": w.Add(("DynalispRevisionSync", B(cur.Rvo))); break;
+                    case "lkm":
+                        w.Add(("DynalispLayerKeyUpdate", B(cur.Lkm == "Update")));
+                        w.Add(("DynalispLayerKeyKeep", B(cur.Lkm == "Keep")));
+                        break;
+                    case "svo": w.Add(("DynalispSysVarOn", B(cur.Svo))); break;
+                    case "bkg":
+                    case "dpo":
+                        for (int i = 0; i < SetDisplay.Length; i++) w.Add((SetDisplay[i].Env, cur.Bkg[i] ?? ""));
+                        foreach (var n in new[] { "DynalispPaletteColors", "DynalispRibbonColors", "DynalispColorTheme" })
+                            if (env(n) != null) w.Add((n, ""));
+                        w.Add(("DynalispDisplayOn", B(cur.Dpo)));
+                        break;
+                    case "pfp":
+                        if (cur.Pfp == null) break;
+                        for (int i = 0; i < FpPrefs.Length; i++) w.Add(("DynalispPref" + FpPrefs[i].What, cur.Pfp.Keys[i] ?? ""));
+                        w.Add(("DynalispPrefCustomDict", B(cur.Pfp.Custom)));
+                        w.Add(("DynalispPrefProfile", B(cur.Pfp.On)));
+                        break;
+                }
+            }
+            // (a setting written twice, by defs and dso or bkg and dpo, once:)
+            return w.Distinct().ToList();
+        }
+
+        // (MAJ:PrepWrite cfg): the rows of PrepSuite.csv, its header first:
+        public static List<string[]> PrepRows(List<(string Cmd, List<string> Steps)> cfg)
+        {
+            var cols = PrepGroups.Select(g => g[0]).ToList();
+            var rows = new List<string[]> { new[] { "Step", "Description" }.Concat(cols).ToArray() };
+            foreach (var stp in PrepSteps)
+                rows.Add(new[] { stp.Key, stp.Label }
+                    .Concat(cols.Select(c => cfg.Where(x => x.Cmd == c).Any(x => x.Steps.Contains(stp.Key)) ? "1" : "0")).ToArray());
+            return rows;
+        }
+
+        // ----- the values of the window -----
+
+        // (Dyl:WinTog key on), (Dyl:WinList key items idx), (Dyl:WinOff keys off):
+        static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
+        static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
+            new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString()) };
+        static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
+            off ? keys.Select(k => WinVal.S(k + "/off", "1")) : Enumerable.Empty<WinVal>();
+
+        static int Pos<T>(IEnumerable<T> lst, Func<T, bool> f)
+        {
+            int i = 0;
+            foreach (var x in lst) { if (f(x)) return i; i++; }
+            return -1;
+        }
+
+        // (Dyl:SetWinVals): the values of the window and of its sub-windows, from the values
+        // being edited; git: DynALisp is a git clone (Dyl:InfoGit-p); profile: the current
+        // profile of AutoCAD:
+        public static List<WinVal> Vals(SettingsValues s, Func<string, bool> have, bool git, string profile)
+        {
+            var v = new List<WinVal>();
+            int li = Pos(Langs, l => l.Key == s.Lng);
+            v.AddRange(List("lng", Langs.Select(l => l.Key), li < 0 ? 0 : li));
+            v.Add(Tog("rea", s.Rea));
+            v.Add(Tog("aph", s.Aph));
+            v.Add(Tog("ado", s.Ado));
+            v.Add(Tog("alk", s.Alk));
+            v.Add(Tog("syn", s.Syn));
+            v.Add(Tog("dso", s.Dso));
+            v.Add(Tog("prp", s.Prp));
+            v.Add(Tog("pfo", s.Pfp != null && s.Pfp.On));
+            v.Add(Tog("svo", s.Svo));
+            v.Add(Tog("dpo", s.Dpo));
+            v.Add(Tog("rvo", s.Rvo));
+            v.Add(Tog("csu", s.Csu));
+            v.Add(Tog("ssr", s.Ssr));
+            v.Add(Tog("cvo", s.Cvu.On));
+            v.Add(Tog("stp", s.Stp));
+            v.Add(Tog("act", s.Act));
+            v.Add(Tog("lku", s.Lkm == "Update"));
+            v.Add(Tog("lkk", s.Lkm == "Keep"));
+            v.Add(Tog("aup", s.Aup));
+            v.AddRange(Off(!have(SettingsHave.Phase), "aph"));
+            v.AddRange(Off(!have(SettingsHave.DrawOrder), "ado"));
+            v.AddRange(Off(!have(SettingsHave.LayerKey), "alk"));
+            v.AddRange(Off(!have(SettingsHave.CmdPhase), "lph"));
+            v.AddRange(Off(!have(SettingsHave.CmdDrawOrder), "ldo"));
+            v.AddRange(Off(!have(SettingsHave.CmdObjectKeys), "lol"));
+            v.AddRange(Off(!have(SettingsHave.Setup), "dso"));
+            v.AddRange(Off(!have(SettingsHave.Setup), "dsm"));
+            v.AddRange(Off(s.Pfp == null, "pfo", "pfm"));
+            v.AddRange(Off(!have(SettingsHave.Display), "dpo", "dpm"));
+            v.AddRange(Off(!have(SettingsHave.SysVar), "svo"));
+            v.AddRange(Off(!have(SettingsHave.CmdSysVars), "svm"));
+            v.AddRange(Off(!have(SettingsHave.Revisions), "rvo"));
+            v.AddRange(Off(!(have(SettingsHave.Revisions) && have(SettingsHave.CmdRevBlocks)), "rvm"));
+            v.AddRange(Off(!have(SettingsHave.CleanStartup), "csu"));
+            v.AddRange(Off(!have(SettingsHave.SheetSets), "ssr"));
+            v.AddRange(Off(!have(SettingsHave.Converted), "cvo", "cvm"));
+            v.AddRange(Off(!have(SettingsHave.StartPage), "stp"));
+            v.AddRange(Off(!have(SettingsHave.Activity), "act"));
+            v.AddRange(Off(!have(SettingsHave.LayerKey), "lku", "lkk"));
+            if (git)
+            {
+                v.Add(WinVal.S("aud", "Git clone: update it with git pull."));
+                v.Add(WinVal.S("aup/off", "1"));
+            }
+            // (Dyl:SetDefsVals): the drawing defaults (their lists only while their file is
+            // loaded, as *ds:units* and *ds:grids*), the gap steps:
+            for (int i = 0; i < SetDefs.Length; i++)
+            {
+                var d = SetDefs[i];
+                var presets = have(SettingsHave.Setup) ? (d.What == "Units" ? Units : Grids) : new (string, string)[0];
+                int pos = Pos(presets, p => p.Item1 == s.Defs[i]);
+                v.AddRange(List(d.Tile, new[] { "(Not checked)" }.Concat(presets.Select(p => p.Item2)), pos < 0 ? 0 : pos + 1));
+            }
+            v.Add(WinVal.S("gpi", s.Gaps[0]));
+            v.Add(WinVal.S("gpm", s.Gaps[1]));
+            v.AddRange(Off(!have(SettingsHave.Shrinkwrap), "gpi", "gpm"));
+            // (Dyl:SetDisplayVals): nil, shown as (Not set), then the names of the context:
+            for (int i = 0; i < SetDisplay.Length; i++)
+            {
+                var d = SetDisplay[i];
+                var items = new string[] { null }.Concat(have(SettingsHave.Display) ? DisplayNames(d.Context) : new string[0]).ToList();
+                int pos = items.IndexOf(s.Bkg[i]);
+                v.AddRange(List(d.Tile, items.Select(b => b ?? "(Not set)"), pos < 0 ? 0 : pos));
+            }
+            v.AddRange(Off(!have(SettingsHave.Display), SetDisplay.Select(d => d.Tile).ToArray()));
+            v.AddRange(Off(!have(SettingsHave.FileTabs), "ftb"));
+            // (Dyl:SetConvVals):
+            var cv = new[] { ("cvl", s.Cvu.Length, CvLength), ("cva", s.Cvu.Area, CvArea), ("cvp", s.Cvu.Precision, CvPrec) };
+            foreach (var (k, code, lst) in cv)
+            {
+                int pos = Pos(lst, c => c.Key == code);
+                v.AddRange(List(k, lst.Select(c => c.Label), pos < 0 ? 0 : pos));
+            }
+            // (Dyl:SetPrefsVals):
+            if (s.Pfp != null)
+            {
+                for (int i = 0; i < FpPrefs.Length; i++)
+                {
+                    int pos = Pos(FpPrefs[i].Choices, c => c.Key == s.Pfp.Keys[i]);
+                    v.AddRange(List(SetPrefs[i], FpPrefs[i].Choices.Select(c => c.Label), pos < 0 ? 0 : pos));
+                }
+                v.Add(Tog("pcd", s.Pfp.Custom));
+                v.Add(WinVal.S("pfs", "Current profile: " + profile));
+            }
+            v.AddRange(PrepVals(s.Cfg));
+            return v;
+        }
+    }
+}

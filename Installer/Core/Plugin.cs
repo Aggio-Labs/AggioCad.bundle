@@ -86,11 +86,13 @@
 //     The patterns (upper case, SOLID left out) whose units the Hatch Presets window (key
 //     "HatchPreset": those of its Pattern list, made of the patterns found on the support path,
 //     found), the Materials window ("Material": those of the hatch presets, for their
-//     previews) or the Quick Shape window ("QuickShape": those of the materials joined to their
-//     Cut and Surface hatch presets, for the previews of its Material list) needs, found by the
-//     Lisp (Remote>>Dyl:MaterialPatUnits) and given to Dyl:HatchWindow, Dyl:MatWindow or
-//     Dyl:ShapeWindow (DynALisp.Windows.dll). nil when the Lisp reads the materials (see
-//     Data\HatchTab.cs, Data\MatTab.cs, Data\ShapeTab.cs).
+//     previews), the Quick Shape window ("QuickShape": those of the materials joined to their
+//     Cut and Surface hatch presets, for the previews of its Material list) or the Quick Draw
+//     window ("QuickDraw": the same; those of the assemblies are given by Dyl:AsmPats) needs,
+//     found by the Lisp (Remote>>Dyl:MaterialPatUnits) and given to Dyl:HatchWindow,
+//     Dyl:MatWindow, Dyl:ShapeWindow or Dyl:QuickDrawWindow (DynALisp.Windows.dll). nil when the
+//     Lisp reads the materials (see Data\HatchTab.cs, Data\MatTab.cs, Data\ShapeTab.cs,
+//     Data\QuickDrawTab.cs).
 //
 //   (Dyl:DataInfo)
 //     What the plugin did in this session, for Dyl-Diagnostics: (("Files" . n) ("Reads" . n)
@@ -312,6 +314,7 @@ namespace DynALisp.Core
                 if (key == "HatchPreset") pats = HatchTab.Patterns(b, Int(a[1]), a.Skip(3).OfType<string>());
                 else if (key == "Material") pats = MatTab.Patterns(b, Int(a[1]));
                 else if (key == "QuickShape") pats = ShapeTab.Patterns(b, Int(a[1]));
+                else if (key == "QuickDraw") pats = QuickDrawTab.Patterns(b, Int(a[1]));
             }
             if (pats == null) return null;
             var rb = new List<TypedValue>(pats.Count + 2);

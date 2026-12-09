@@ -82,12 +82,10 @@
 ;;    (Remote>>Dyl:MaterialGet id)              -> material joined to its hatch preset, nil
 ;;                                                 when it no longer exists
 ;;    (Remote>>Dyl:MaterialRead)                -> every material, the same way
-;;    (Remote>>Dyl:HatchPresetRead)             -> the hatch presets
 ;;    (Remote>>Dyl:HatchPresetDialog id)        -> Hatch Presets window opened on id, returns
 ;;                                                 the hatch preset selected on OK
 ;;    (Remote>>Dyl:MaterialDialog id)           -> Materials dialog opened on id, returns the
 ;;                                                 material selected on OK (nil on Cancel)
-;;    (Remote>>Dyl:MaterialPopup tile mats ids grp) -> fill a material popup of a dialog
 ;;    (Remote>>Dyl:MaterialSummary mat)         -> one line describing a material
 
 
@@ -834,14 +832,6 @@
   )
 )
 
-;;  Color c (see above) as a HPBACKGROUNDCOLOR value: "1" or "RGB:255,0,0":
-(defun Remote>>Dyl:MaterialColorStr (c)
-  (if (= 1 (length c))
-    (itoa (car c))
-    (strcat "RGB:" (itoa (car c)) "," (itoa (cadr c)) "," (itoa (caddr c)))
-  )
-)
-
 ;;  Give the color c (see above) to the object o:
 (defun Remote>>Dyl:MaterialColorPut (o c / tc)
   (if (= 1 (length c))
@@ -1295,11 +1285,6 @@
      )
     )
   )
-)
-
-;;  Read the hatch presets file:
-(defun Remote>>Dyl:HatchPresetRead ()
-  (car (Remote>>Dyl:MaterialBoth))
 )
 
 ;;  Read the materials file, each material joined to its hatch preset for the view v ("Cut" or
@@ -1772,29 +1757,6 @@
   )
 )
 
-;;  Fill the material popup tile of a dialog with the materials mats (see
-;;  Remote>>Dyl:MaterialRead), then the ids of ids that are not a material (deleted: they stay
-;;  selectable, marked missing). A material of the group grp is shown by its name, the others
-;;  "group - name" (grp nil: all of them, see Remote>>Dyl:PresetDlgMatFill). Returns the ids
-;;  of the popup, in its order:
-(defun Remote>>Dyl:MaterialPopup (tile mats ids grp / lst m)
-  (setq lst (mapcar 'car mats))
-  (foreach id ids
-    (if (and (/= "" id) (not (member id lst))) (setq lst (append lst (list id))))
-  )
-  (start_list tile)
-  (foreach id lst
-    (add_list (cond
-                ((not (setq m (assoc id mats))) (strcat id "   (missing material)"))
-                ((and grp (= (strcase grp) (strcase (nth 1 m)))) (nth 2 m))
-                ((strcat (nth 1 m) " - " (nth 2 m)))
-              )
-    )
-  )
-  (end_list)
-  lst
-)
-
 ;;-------------------------=={ Hatch settings }==------------------------;;
 
 ;;  What the windows of the presets (the hatch presets, the hatch and border settings of
@@ -1911,8 +1873,8 @@
                         )
 )
 
-;;  Code the open button of the layer key of the box closes the window with (the status
-;;  function of the tool calls Remote>>Dyl:MaterialDlgBorderStatus for it):
+;;  Code the open button of the layer key of the box closes the window with (the tool shows
+;;  the Layer Keys window, then its window again):
 (setq *mt:borderkeypick* 6)
 
 ;;  Tiles of the box with the index of their value in a preset whose border columns start at
@@ -1939,15 +1901,6 @@
     (setq r (Remote>>Dyl:ListSubst r (setq i (1+ i)) (nth (cdr x) mat)))
   )
   (if nob (Remote>>Dyl:ListSubst r nob (nth 31 mat)) r)
-)
-
-;;  Code *mt:borderkeypick* = the open button of the layer key of the box: the Layer Keys
-;;  dialog is shown on the key of the preset r (column i), then the dialog of the tool again;
-;;  a key double-clicked in it becomes the border layer key of every preset selected:
-(defun Remote>>Dyl:MaterialDlgBorderStatus (sta r i / k)
-  (if (and (= sta *mt:borderkeypick*) (setq k (Remote>>Dyl:LayerKeyPick (nth i r))))
-    (Remote>>Dyl:PresetDlgPut i k)
-  )
 )
 
 
@@ -2022,33 +1975,6 @@
               (list "moa" "Offset X:" 'edit)
               (list "mof" "Offset Y:" 'edit)
         )
-  )
-)
-
-;;  The material r with the ends and corners its bands are drawn with: its own when they are
-;;  checked (61, 62), else the defaults (Square, Mitered, as a new one: see *mt:extra*):
-(defun Remote>>Dyl:MaterialBandOwn (r)
-  (if (/= "1" (nth 61 r))
-    (setq r (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst r 51 "Square") 52 "") 53 "45"))
-  )
-  (if (/= "1" (nth 62 r))
-    (setq r (Remote>>Dyl:ListSubst
-              (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst r 54 "Mitered") 55 "4") 56 "First")
-              57
-              "Interrupted"
-            )
-    )
-  )
-  r
-)
-
-;;  A summary of the bands of the material r, under Custom band settings: its ends and its
-;;  corners, by their keys (Extended, Lapped):
-(defun Remote>>Dyl:MaterialBandText (r)
-  (setq r (Remote>>Dyl:MaterialBandOwn r))
-  (strcat (nth 51 r)
-          ", "
-          (nth 54 r)
   )
 )
 
@@ -2541,11 +2467,6 @@
 )
 
 
-;;  The preview of a hatch preset hp, as it plots (see Remote>>Dyl:MaterialBand):
-(defun Remote>>Dyl:MaterialWinSpec (hp)
-  (Remote>>Dyl:MaterialBand "P" hp 1.0)
-)
-
 ;;  The data of a material: (column factor) of each value, the value in imperial units its
 ;;  SI value x factor: thermal conductivity (W/m.K -> Btu.in/h.ft2.F), density (kg/m3 ->
 ;;  lb/ft3), thermal resistance (RSI m2.K/W -> R h.ft2.F/Btu), water vapour permeability
@@ -2629,12 +2550,12 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
-     ;;  Another tab of the Manager picked (see Dyl:WinTabPicked):
+     ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite):
      (if (assoc "written" (cdr res))
        (progn
-         (setq *qd:asmcache* nil *pst:readcache* nil *pst:rowcache* nil)
+         (setq *qd:asmcache* nil *pst:readcache* nil)
          (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
        )
      )

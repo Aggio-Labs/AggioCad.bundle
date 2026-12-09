@@ -523,13 +523,15 @@
     )
     (dg:bad (strcat "Each drawing reads the data files again, slower: " (dg:dll "DynALisp.Core.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
-  ;;  The tabs in .NET (Dyl:AsmWindow, Dyl:HatchWindow, Dyl:MatWindow, Dyl:ShapeWindow of DynALisp.Windows.dll)
+  ;;  The tabs in .NET (Dyl:AsmWindow, Dyl:HatchWindow, Dyl:MatWindow, Dyl:ShapeWindow,
+  ;;  Dyl:QuickDrawWindow of DynALisp.Windows.dll)
   ;;  read their data with DynALisp.Core.dll: they open only with both (a DLL left from before,
   ;;  a pull made with AutoCAD open, has no Dyl:HatchWindow):
   (foreach x '(("The Assembly Presets" Dyl:AsmWindow Dyl:AsmTabPats)
                ("The Hatch Presets" Dyl:HatchWindow Dyl:PresetTabPats)
                ("The Materials" Dyl:MatWindow Dyl:PresetTabPats)
                ("Quick Shape" Dyl:ShapeWindow Dyl:PresetTabPats)
+               ("Quick Draw" Dyl:QuickDrawWindow Dyl:PresetTabPats)
               )
     (if (and Dyl:Window (not (and (eval (cadr x)) (eval (caddr x)))))
       (dg:bad (strcat (car x) " cannot open: "
@@ -1055,6 +1057,17 @@
 (defun dg:set-values ()
   (dg:sub "DynALisp settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
+  ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
+  ;; applied (Dyl:SetPending: the startup step of each drawing does):
+  (if (not Dyl:SettingsWindow)
+    (dg:bad "Settings window not available: DynALisp.Windows.dll is not loaded (Dyl-Settings cannot open).")
+  )
+  (if (and Dyl:SetPending-p (Dyl:SetPending-p))
+    (dg:bad (strcat "Settings saved but not applied in a drawing yet: " (getenv "DynalispSettingsPending")
+                    ". Open a drawing again, or run Dyl-Settings and Save."
+            )
+    )
+  )
 )
 
 ;;  The user copies, and whether an update brought a newer default:
@@ -1225,38 +1238,26 @@
   (dg:try 'dg:rea-list)
 )
 
-;;  The reactors of type typ named nam in this drawing:
-(defun dg:rea-count (typ nam)
-  (length (vl-remove-if-not '(lambda (r) (= nam (vlr-data r))) (cdr (assoc typ (vlr-reactors)))))
-)
-
-(defun dg:rea-state (/ on n)
+(defun dg:rea-state (/ on net)
   (setq on (= "1" (getenv "DynalispReactors")))
   (foreach v '("DynalispReactors" "DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")
     (dg:kv v (getenv v))
   )
   (dg:kv "Counter fix (Dyl:CmdTop-p)" (if Dyl:CmdTop-p "loaded" "not loaded"))
-  ;;  Each reactor turned on has its database reactor in this drawing, once:
-  (foreach x '(("DynalispPhaseAuto" "Dyl-LayerPhase" "Auto-phase")
-               ("DynalispObjectKeys" "Dyl-ObjectLayerKeys" "Auto layer keys")
-               ("DynalispDrawOrderAuto" "Dyl-DrawOrder" "Auto draw order")
-              )
-    (setq n (dg:rea-count :VLR-AcDb-Reactor (cadr x)))
-    (cond
-      ((and on (= "1" (getenv (car x))) (= 0 n)) (dg:bad (strcat (caddr x) " is on but has no reactor in this drawing")))
-      ((and (not on) (< 0 n)) (dg:bad (strcat (caddr x) " has reactors while the DynALisp reactors are off")))
-      ((< 1 n) (dg:bad (strcat (caddr x) " has " (itoa n) " database reactors in this drawing (made twice)")))
+  ;;  Auto layer keys, Auto-phase, Auto draw order and Settings sync are done by the
+  ;;  reactors of DynALisp.Windows.dll (Reactors.cs): what they did, the error they kept:
+  (if Dyl:Reactors
+    (progn
+      (setq net (Dyl:Reactors))
+      (foreach p net (dg:kv (strcat "C# " (car p)) (cadr p)))
+      (if (cadr (assoc "error" net)) (dg:bad (strcat "The reactors of DynALisp.Windows.dll stopped on an error: " (cadr (assoc "error" net)))))
+      (if (and (= "" (getvar "CMDNAMES")) (< 0 (cadr (assoc "depth" net))))
+        (dg:bad "The C# reactors count a command running while none is: their count is stuck")
+      )
     )
-  )
-  (dg:kv "Depth  phase / keys / order" (list *ph:depth* *olk:depth* *do:depth*))
-  (dg:kv "Pending phase / keys / order"
-         (mapcar '(lambda (l) (if (listp l) (length l) l)) (list *ph:new* *olk:new* *do:new*))
-  )
-  (if (and (= "" (getvar "CMDNAMES")) (vl-some '(lambda (d) (and d (< 0 d))) (list *ph:depth* *olk:depth* *do:depth*)))
-    (dg:bad "A reactor counts a command running while none is: its count is stuck")
-  )
-  (if (vl-some '(lambda (l) (< 1000 (length l))) (list *ph:new* *olk:new* *do:new*))
-    (dg:bad "A reactor keeps more than 1000 objects to handle: it no longer runs")
+    (if (and on (vl-some '(lambda (v) (= "1" (getenv v))) '("DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")))
+      (dg:bad "Auto-phase, Auto layer keys, Auto draw order or Settings sync is on, but DynALisp.Windows.dll, which does them, is not loaded")
+    )
   )
   (dg:kv "MODEMACRO" (getvar "MODEMACRO"))
 )
@@ -1857,21 +1858,21 @@
 
 ;;-------------------------=={ Reactor events }==------------------------;;
 
-;;  Count the events of the drawing (the DynALisp reactors run only on these events), and
+;;  Count the events of the drawing (the reactors of AggioCad run only on these events), and
 ;;  time the work of the .NET plugins of DynALisp (on the idle of AutoCAD and on timers,
 ;;  which no reactor sees), between two runs of Pst-DiagnosticsReactorEvents in the same
-;;  drawing, to see what makes a zoom or a pan slow. The counting reactors are in
-;;  Modules\Dynalisp\Reactor\Dyl-Diagnostics.lsp, loaded only while the DynALisp reactors
-;;  are on; the plugins time their steps themselves ((Dyl:RibbonWork), (Dyl:SheetSets "Work")),
+;;  drawing, to see what makes a zoom or a pan slow. The events are counted by
+;;  Reactors.cs of DynALisp.Windows.dll ((Dyl:ReactorEvents "Start"), then "Stop"), with
+;;  the reactors on or off; the plugins time their steps themselves ((Dyl:RibbonWork), (Dyl:SheetSets "Work")),
 ;;  and the ribbon plugin also says each time AutoCAD did not answer for 100 ms or more.
 ;;  *dg:worktest* is T while the plugins time a test started in this drawing.
 (defun dg:events (/ res dir pth lines rbn sht)
   (cond
-    ((or *dg:worktest* (and Reactor>>Dyl:DiagEventsOn-p (Reactor>>Dyl:DiagEventsOn-p)))
+    ((or *dg:worktest* (and Dyl:ReactorEvents (Dyl:ReactorEvents)))
      (setq lines (list (strcat "DynALisp reactor events and plugin work - " (dg:now) " - " (getvar "DWGNAME")) ""))
      (cond
-       ((and Reactor>>Dyl:DiagEventsOn-p (Reactor>>Dyl:DiagEventsOn-p))
-        (setq res   (Reactor>>Dyl:DiagEventsStop)
+       ((and Dyl:ReactorEvents (Dyl:ReactorEvents))
+        (setq res   (Dyl:ReactorEvents "Stop")
               lines (append lines
                             (list (strcat "Reactor events during the test (" (rtos (/ (car res) 1000.0) 2 1) " s), the most frequent first:")
                                   "(the lispWillStart of this command is counted too)"
@@ -1881,7 +1882,7 @@
         (foreach e (cdr res) (setq lines (append lines (list (strcat "  " (itoa (cdr e)) "  " (car e))))))
         (if (not (cdr res)) (setq lines (append lines (list "  none: no reactor ran while you worked"))))
        )
-       ((setq lines (append lines (list "Reactor events: the DynALisp reactors are off (Dyl-Settings), none ran."))))
+       ((setq lines (append lines (list "Reactor events: not counted (DynALisp.Windows.dll not loaded, or the count started in another drawing)."))))
      )
      (setq lines (append lines (list "")))
      (if *dg:worktest*
@@ -1913,10 +1914,7 @@
      )
     )
     (T
-     (if (and Reactor>>Dyl:DiagEventsStart (Dyl:ReactorsOn-p))
-       (Reactor>>Dyl:DiagEventsStart)
-       (if Reactor>>Dyl:DiagEventsStop (Reactor>>Dyl:DiagEventsStop))
-     )
+     (if Dyl:ReactorEvents (vl-catch-all-apply 'Dyl:ReactorEvents (list "Start")))
      (if Dyl:RibbonWork (vl-catch-all-apply 'Dyl:RibbonWork (list "Start")))
      (if Dyl:SheetSets (vl-catch-all-apply 'Dyl:SheetSets (list "Work" "Start")))
      (setq *dg:worktest* t)
@@ -1959,7 +1957,7 @@
 
 ;;  The witness files of DynALisp.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
 ;;  header): the Lisp code the C# of the core replaces run on the test files of the git clone,
-;;  what it gives zipped in %TEMP% and shown in the Explorer, to be added to the tests. Only a
+;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
 ;;  git clone has the Installer folder (the setup does not install it):
 (defun dg:witness (/ f)
   (setq f (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))

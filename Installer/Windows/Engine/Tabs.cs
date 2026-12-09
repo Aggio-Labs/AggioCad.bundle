@@ -235,9 +235,9 @@ namespace DynALisp.Windows
 
         // The button clicked in the window of path, waiting for the Lisp its event ran: the
         // session whose values answer it, with the button in status, now taken; null when the
-        // window of path waits for nothing. The Lisp of a tool asks it first (Dyl:WindowTake),
-        // so a tool run again by a click does not make again all the values of a window it
-        // would not show (Dyl:WinTaken of dynalisp.mnl):
+        // window of path waits for nothing. The function of a tab asks it first
+        // (Installer\Windows\PresetTabs.cs), so a tab run again by a click does not make again
+        // all the values of a window it would not show:
         public static Session Take(string path, out int status)
         {
             status = 0;

@@ -18,7 +18,7 @@
   Opened over the Settings window by the open button of Drawing Settings (dyl:Win.Open of
   Dyl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
   The lists of the unit (u) and grid (g) presets of the imperial (im) and metric (mt)
-  drawings, first item: not checked (Dyl:SetWinVals). The Shrinkwrap gap step
+  drawings, first item: not checked (Settings.Vals). The Shrinkwrap gap step
   (Remote\Dyl-Shrinkwrap.lsp, DynalispShrinkGapImperial / Metric): when no outline is found,
   the gap tolerance is made larger by this step, up to 10 times; a number greater than 0.
 -->
