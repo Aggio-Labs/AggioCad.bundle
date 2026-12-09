@@ -28,17 +28,30 @@
 //     (Database.SaveComplete, to a .dwg, .dwt or .dxf: never the autosave), under the name it
 //     is saved as (a drawing never saved too); closed without saving, it is dropped;
 //   - Edits: the commands (and Lisp commands) that changed an object of the drawing (a view
-//     only, an undo, a redo or a save are not counted), kept only at the save like Editing;
-//     the edits saved this session (since AutoCAD started) are counted too.
+//     only, an undo, a redo or a save are not counted);
+//   - Plugin edits: the changes made with no command running, by a plugin (a .NET palette,
+//     the Assistant): the objects changed between two moments AutoCAD is idle
+//     (Application.Idle) are one edit (the .NET API gives no event of a transaction), once the
+//     drawing was seen current (the work of AutoCAD as it opens is not one); the changes just
+//     after a command, until AutoCAD is idle (a reactor: the auto draw order), are its own;
+//     the plugin that made it is not known;
+//   - Added and Erased: the objects drawn in a layout (model space, the paper spaces) added
+//     and erased by those commands and transactions (not the objects of a block definition);
+// the four kept only at the save like Editing, those saved this session (since AutoCAD
+// started) counted too.
 // A timer of 5 s adds the time since its last tick (at most a minute: AutoCAD busy or asleep
 // is not counted twice); the time is written every 2 minutes, when a drawing is saved or
-// closes and when AutoCAD quits. The objects changed are watched only while a command runs.
+// closes and when AutoCAD quits. The objects of a drawing are watched all the time
+// (ObjectAppended, ObjectModified, ObjectErased), their handler only a look-up: never a Lisp
+// call nor an object opened.
 //
 // The time is kept on this computer only, in the User folder of DynALisp (never a report):
 // User\Start\Activity\<yyyy-MM>.csv, a row per day and drawing,
-// "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing" (the seconds, then the edits; a file of the
-// first version, "Date;Seconds;Drawing", is read as Working only and written in the new form
-// at its next write). Two AutoCAD open write the same month: the file is read again under a
+// "Date;Working;Active;Editing;ActiveEditing;Edits;PluginEdits;Added;Erased;Drawing" (the
+// seconds, then the counts; its columns read by the names of its header: a file of a former
+// version, "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing" or "Date;Seconds;Drawing"
+// (Seconds: Working), is read for its columns and written in the new form at its next write;
+// a file of a newer format is left as it is, KeptFile). Two AutoCAD open write the same month: the file is read again under a
 // lock just before it is written and the time of this session added to it, never written over.
 //
 // The pins of the Start page (drawings, sheet sets .dst, projects .apj), a path per line, in
@@ -64,35 +77,68 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace DynALisp.Windows
 {
-    // What a day and a drawing count: the seconds of each time, the edits.
+    // What a day and a drawing count: the seconds of each time, the counts (by the names of
+    // the columns of the month files, in their order: V).
     struct Counts
     {
-        public double Working, Active, Editing, ActiveEditing, Edits;
-        public bool Any => Working > 0 || Active > 0 || Editing > 0 || ActiveEditing > 0 || Edits > 0;
-        public static Counts operator +(Counts a, Counts b) => new Counts
+        public static readonly string[] Names = { "Working", "Active", "Editing", "ActiveEditing", "Edits", "PluginEdits", "Added", "Erased" };
+        double[] _v;
+        public double[] V => _v ?? (_v = new double[Names.Length]);
+        public double this[int i] { get => _v == null ? 0 : _v[i]; set => V[i] = value; }
+        public double Working { get => this[0]; set => this[0] = value; }
+        public double Active { get => this[1]; set => this[1] = value; }
+        public double Editing { get => this[2]; set => this[2] = value; }
+        public double ActiveEditing { get => this[3]; set => this[3] = value; }
+        public double Edits { get => this[4]; set => this[4] = value; }
+        public double PluginEdits { get => this[5]; set => this[5] = value; }
+        public double Added { get => this[6]; set => this[6] = value; }
+        public double Erased { get => this[7]; set => this[7] = value; }
+
+        public bool Any => _v != null && _v.Any(x => x > 0);
+        public bool AnyWhole => _v != null && _v.Any(x => x >= 1);
+        public bool Spent => _v == null || _v.All(x => x < 0.001);
+        public static Counts operator +(Counts a, Counts b)
         {
-            Working = a.Working + b.Working, Active = a.Active + b.Active, Editing = a.Editing + b.Editing,
-            ActiveEditing = a.ActiveEditing + b.ActiveEditing, Edits = a.Edits + b.Edits,
-        };
-        public static Counts operator -(Counts a, Counts b) => a + new Counts
+            var c = new Counts();
+            for (int i = 0; i < Names.Length; i++) c[i] = a[i] + b[i];
+            return c;
+        }
+        public static Counts operator -(Counts a, Counts b)
         {
-            Working = -b.Working, Active = -b.Active, Editing = -b.Editing, ActiveEditing = -b.ActiveEditing, Edits = -b.Edits,
-        };
-        // the whole seconds and edits, the fractions left for later:
-        public Counts Whole => new Counts
+            var c = new Counts();
+            for (int i = 0; i < Names.Length; i++) c[i] = a[i] - b[i];
+            return c;
+        }
+        // the whole seconds and counts, the fractions left for later:
+        public Counts Whole
         {
-            Working = Math.Floor(Working), Active = Math.Floor(Active), Editing = Math.Floor(Editing),
-            ActiveEditing = Math.Floor(ActiveEditing), Edits = Math.Floor(Edits),
-        };
-        public bool AnyWhole => Working >= 1 || Active >= 1 || Editing >= 1 || ActiveEditing >= 1 || Edits >= 1;
-        public bool Spent => Working < 0.001 && Active < 0.001 && Editing < 0.001 && ActiveEditing < 0.001 && Edits < 0.001;
+            get
+            {
+                var c = new Counts();
+                for (int i = 0; i < Names.Length; i++) c[i] = Math.Floor(this[i]);
+                return c;
+            }
+        }
+    }
+
+    // A command running in a drawing, or the changes of a plugin until AutoCAD is idle: how
+    // deep (the command), and what it changed.
+    sealed class Track
+    {
+        public int Depth;
+        public bool Skip, Plugin, Changed;
+        public int Added, Erased;
+        // the layouts (or blocks) of the objects added and erased, told apart at the end:
+        public readonly List<ObjectId> AddedIn = new List<ObjectId>(), ErasedIn = new List<ObjectId>();
     }
 
     static class Activity
     {
         internal const string Setting = "DynalispActivity";
         const int TickMs = 5000, MaxStep = 60000, IdleMs = 300000, ActiveMs = 15000, FlushMs = 120000;
-        const string Header = "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing";
+        const string Header = "Date;Working;Active;Editing;ActiveEditing;Edits;PluginEdits;Added;Erased;Drawing";
+        // the former headers, still read (and rewritten in the new form):
+        static readonly string[] Former = { "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", "Date;Seconds;Drawing" };
         public const int MaxPins = 6;
         static readonly Encoding Utf8 = new UTF8Encoding(false);
 
@@ -102,7 +148,8 @@ namespace DynALisp.Windows
         static string _fail, _lastDrawing;
         static DateTime _lastWrite;
         static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
-        static int _sessionEdits;
+        // the counts saved this session (Edits, Plugin edits, Added, Erased):
+        static Counts _sessionSaved;
         // The ticks of this session, counted or not and why (for (Dyl:Activity): the time
         // counted nowhere tells which test held it back):
         static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
@@ -111,10 +158,12 @@ namespace DynALisp.Windows
         // What a drawing changed and not saved yet counts (Editing, Edits), by day, kept until
         // it is saved (its name then known: a drawing never saved too):
         static readonly Dictionary<Database, Dictionary<string, Counts>> _unsaved = new Dictionary<Database, Dictionary<string, Counts>>();
-        // The command running in a drawing (Lisp commands too): how deep, and whether an object
-        // was changed in it:
-        static readonly Dictionary<Document, (int Depth, bool Changed)> _cmd = new Dictionary<Document, (int, bool)>();
+        // The command (Lisp commands too) running in a drawing, or the changes of a plugin:
+        static readonly Dictionary<Database, Track> _cmd = new Dictionary<Database, Track>();
         static readonly HashSet<Document> _hooked = new HashSet<Document>();
+        // The drawings seen current by the timer (opened: their changes with no command are a
+        // plugin's), and those whose command just ended (until AutoCAD is idle):
+        static readonly HashSet<Database> _ready = new HashSet<Database>(), _tail = new HashSet<Database>();
         static readonly HashSet<string> NotEdits = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "UNDO", "U", "REDO", "MREDO", "OOPS", "QSAVE", "SAVE", "SAVEAS", "SAVEALL", "CLOSE", "CLOSEALL", "QUIT", "EXIT",
@@ -132,6 +181,7 @@ namespace DynALisp.Windows
                 _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(TickMs) };
                 _timer.Tick += (a, b) => Tick();
                 _timer.Start();
+                AcApp.Idle += (a, b) => Idle_();
                 var dm = AcApp.DocumentManager;
                 dm.DocumentCreated += (a, b) => Hook(b.Document);
                 dm.DocumentToBeDestroyed += (a, b) => { Unhook(b.Document); Flush(); };
@@ -150,14 +200,16 @@ namespace DynALisp.Windows
             try
             {
                 if (doc == null || !_hooked.Add(doc)) return;
+                var db = doc.Database;
                 doc.CommandWillStart += (a, e) => CmdStart(doc, e.GlobalCommandName);
-                doc.CommandEnded += (a, e) => CmdEnd(doc, e.GlobalCommandName, true);
-                doc.CommandCancelled += (a, e) => CmdEnd(doc, e.GlobalCommandName, true);
-                doc.CommandFailed += (a, e) => CmdEnd(doc, e.GlobalCommandName, true);
+                doc.CommandEnded += (a, e) => CmdEnd(db);
+                doc.CommandCancelled += (a, e) => CmdEnd(db);
+                doc.CommandFailed += (a, e) => CmdEnd(db);
                 doc.LispWillStart += (a, e) => CmdStart(doc, LispName(e.FirstLine));
-                doc.LispEnded += (a, e) => CmdEnd(doc, null, true);
-                doc.LispCancelled += (a, e) => CmdEnd(doc, null, true);
-                doc.Database.SaveComplete += Saved;
+                doc.LispEnded += (a, e) => CmdEnd(db);
+                doc.LispCancelled += (a, e) => CmdEnd(db);
+                db.SaveComplete += Saved;
+                Watch(db, true);
             }
             catch (System.Exception e) { _fail = "watching a drawing: " + e.Message; }
         }
@@ -167,13 +219,15 @@ namespace DynALisp.Windows
             try
             {
                 if (doc == null) return;
-                if (_cmd.ContainsKey(doc)) Watch(doc, false);
-                _cmd.Remove(doc);
-                _skip.Remove(doc);
+                var db = doc.Database;
+                Watch(db, false);
+                _cmd.Remove(db);
+                _ready.Remove(db);
+                _tail.Remove(db);
                 _hooked.Remove(doc);
                 // closed without saving: what its changes counted is dropped
-                _unsaved.Remove(doc.Database);
-                doc.Database.SaveComplete -= Saved;
+                _unsaved.Remove(db);
+                db.SaveComplete -= Saved;
             }
             catch { }
         }
@@ -187,82 +241,137 @@ namespace DynALisp.Windows
             return end < 0 ? f : f.Substring(0, end);
         }
 
-        // The objects changed are watched only while a command runs (the outer one, the
-        // commands it runs counted with it; a count left above 0 by an end lost is ended by
-        // the timer, AutoCAD idle with no command running: Settle):
+        // A command (the outer one, the commands it runs counted with it; a count left above
+        // 0 by an end lost is ended by the timer, AutoCAD idle with no command running:
+        // Settle); the changes of a plugin not ended yet end first.
         static void CmdStart(Document doc, string name)
         {
             try
             {
                 if (!On()) return;
-                _cmd.TryGetValue(doc, out var c);
-                if (c.Depth <= 0) c = (0, false);
-                if (c.Depth == 0)
+                var db = doc.Database;
+                _tail.Remove(db);
+                if (_cmd.TryGetValue(db, out var t) && t.Depth > 0)
                 {
-                    if (NotEdits.Contains(name)) { _cmd[doc] = (1, false); _skip.Add(doc); return; }
-                    _skip.Remove(doc);
-                    Watch(doc, true);
+                    if (!t.Plugin) { t.Depth++; return; }
+                    Finish(db, t);
                 }
-                _cmd[doc] = (c.Depth + 1, c.Changed);
+                _cmd[db] = new Track { Depth = 1, Skip = NotEdits.Contains(name ?? "") };
             }
             catch { }
         }
 
-        static readonly HashSet<Document> _skip = new HashSet<Document>();
-
-        static void CmdEnd(Document doc, string name, bool _)
+        static void CmdEnd(Database db)
         {
             try
             {
-                if (!_cmd.TryGetValue(doc, out var c) || c.Depth <= 0) return;
-                c.Depth--;
-                _cmd[doc] = c;
-                if (c.Depth > 0) return;
-                _cmd.Remove(doc);
-                if (_skip.Remove(doc)) return;
-                Watch(doc, false);
-                if (!c.Changed) return;
-                Add(_unsaved, doc.Database, Today(), new Counts { Edits = 1 });
+                if (!_cmd.TryGetValue(db, out var t) || t.Plugin || t.Depth <= 0) return;
+                if (--t.Depth > 0) return;
+                Finish(db, t);
+                // what changes until AutoCAD is idle is the command's (a reactor at its end)
+                _tail.Add(db);
             }
             catch { }
+        }
+
+        // AutoCAD idle: the changes of a plugin since the last time are one edit; a command
+        // just ended is over.
+        static void Idle_()
+        {
+            try
+            {
+                _tail.Clear();
+                if (_cmd.Count == 0) return;
+                foreach (var kv in _cmd.Where(kv => kv.Value.Plugin).ToList()) Finish(kv.Key, kv.Value);
+            }
+            catch { }
+        }
+
+        // A command ended, or the changes of a plugin: its edit and its objects added and
+        // erased, kept until the drawing is saved.
+        static void Finish(Database db, Track t)
+        {
+            _cmd.Remove(db);
+            if (t.Skip || !t.Changed) return;
+            var c = new Counts();
+            if (t.Plugin) c.PluginEdits = 1; else c.Edits = 1;
+            c.Added = InLayouts(db, t.AddedIn);
+            c.Erased = InLayouts(db, t.ErasedIn);
+            Add(_unsaved, db, Today(), c);
+        }
+
+        // How many of these objects were in a layout (model space, a paper space), not in the
+        // definition of a block: their block table records opened for reading, at the end
+        // (never in the handler of an object).
+        static double InLayouts(Database db, List<ObjectId> owners)
+        {
+            if (owners.Count == 0) return 0;
+            int n = 0;
+            try
+            {
+                var layout = new Dictionary<ObjectId, bool>();
+                using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+                    foreach (var id in owners)
+                    {
+                        if (!layout.TryGetValue(id, out bool on))
+                        {
+                            on = false;
+                            try { on = !id.IsNull && tr.GetObject(id, OpenMode.ForRead, true) is BlockTableRecord btr && btr.IsLayout; } catch { }
+                            layout[id] = on;
+                        }
+                        if (on) n++;
+                    }
+            }
+            catch { }
+            return n;
         }
 
         // The timer runs only while AutoCAD is idle: a command still counted as running in
         // the current drawing then lost its end, ended here (no command or Lisp running):
         static void Settle(Document doc)
         {
-            if (doc == null || !_cmd.TryGetValue(doc, out var c) || c.Depth <= 0) return;
-            int active = 0;
-            try { active = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")); } catch { return; }
-            if (active != 0) return;
-            _cmd[doc] = (1, c.Changed);
-            CmdEnd(doc, null, false);
+            if (doc == null) return;
+            var db = doc.Database;
+            if (!_cmd.TryGetValue(db, out var t) || t.Depth <= 0 || t.Plugin) return;
+            try { if (Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")) != 0) return; }
+            catch { return; }
+            t.Depth = 0;
+            Finish(db, t);
         }
 
-        static void Watch(Document doc, bool on)
+        static void Watch(Database db, bool on)
         {
-            var db = doc.Database;
-            db.ObjectAppended -= Changed;
-            db.ObjectModified -= Changed;
+            db.ObjectAppended -= Appended;
+            db.ObjectModified -= Modified;
             db.ObjectErased -= Erased;
             if (!on) return;
-            db.ObjectAppended += Changed;
-            db.ObjectModified += Changed;
+            db.ObjectAppended += Appended;
+            db.ObjectModified += Modified;
             db.ObjectErased += Erased;
         }
 
-        static void Changed(object sender, ObjectEventArgs e) => Mark(sender as Database, e.DBObject);
-        static void Erased(object sender, ObjectErasedEventArgs e) => Mark(sender as Database, e.DBObject);
+        static void Modified(object sender, ObjectEventArgs e) => Mark(sender as Database, e.DBObject, 0);
+        static void Appended(object sender, ObjectEventArgs e) => Mark(sender as Database, e.DBObject, 1);
+        static void Erased(object sender, ObjectErasedEventArgs e) => Mark(sender as Database, e.DBObject, e.Erased ? 2 : 0);
 
-        // An object of the drawing changed in the command (a view or a viewport only is not
-        // a change):
-        static void Mark(Database db, DBObject o)
+        // An object of the drawing changed (a view or a viewport only is not a change): in the
+        // command running, else (the drawing open, no command just ended) by a plugin; an
+        // entity added or erased noted with the block it is in. Only look-ups: it runs for
+        // every object changed.
+        static void Mark(Database db, DBObject o, int how)
         {
             if (db == null || o is ViewportTableRecord || o is ViewTableRecord) return;
-            Document doc = null;
-            foreach (var kv in _cmd)
-                if (kv.Key.Database == db && kv.Value.Depth > 0 && !kv.Value.Changed) { doc = kv.Key; break; }
-            if (doc != null) _cmd[doc] = (_cmd[doc].Depth, true);
+            if (!_cmd.TryGetValue(db, out var t))
+            {
+                if (!_ready.Contains(db) || _tail.Contains(db) || !_on) return;
+                _cmd[db] = t = new Track { Depth = 1, Plugin = true };
+            }
+            if (t.Depth <= 0 || t.Skip) return;
+            t.Changed = true;
+            if (how == 0 || !(o is Entity en)) return;
+            ObjectId owner = ObjectId.Null;
+            try { owner = en.OwnerId; } catch { }
+            (how == 1 ? t.AddedIn : t.ErasedIn).Add(owner);
         }
 
         // Saved: what its changes counted is kept, under the name it is saved as (never the
@@ -278,7 +387,11 @@ namespace DynALisp.Windows
                 _unsaved.Remove(db);
                 if (!Path.IsPathRooted(e.FileName)) return;
                 string path = Path.GetFullPath(e.FileName);
-                foreach (var kv in days) { Add(_pending, (kv.Key, path), kv.Value); _sessionEdits += (int)kv.Value.Edits; }
+                foreach (var kv in days)
+                {
+                    Add(_pending, (kv.Key, path), kv.Value);
+                    _sessionSaved = _sessionSaved + new Counts { Edits = kv.Value.Edits, PluginEdits = kv.Value.PluginEdits, Added = kv.Value.Added, Erased = kv.Value.Erased };
+                }
                 Flush();
             }
             catch (System.Exception x) { _fail = "a save: " + x.Message; }
@@ -315,6 +428,7 @@ namespace DynALisp.Windows
                 Document doc = null;
                 try { doc = AcApp.DocumentManager.MdiActiveDocument; } catch { }
                 Settle(doc);
+                if (doc != null) _ready.Add(doc.Database);
                 if (StartPage.Showing()) _startTicks++;
                 else if (doc == null) _noDocTicks++;
                 else if (!Foreground()) _backTicks++;
@@ -395,7 +509,7 @@ namespace DynALisp.Windows
                         string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
                         // A month of a newer format (a branch or an AutoCAD made after this
                         // code) is left as it is, its time kept to write later:
-                        if (!V1Row(KeptFile.Head(text))) KeptFile.Check(file, text, Header, "Date;Seconds;Drawing");
+                        if (!V1Row(KeptFile.Head(text))) KeptFile.Check(file, text, new[] { Header }.Concat(Former).ToArray());
                         var rows = Parse(text);
                         foreach (var kv in month)
                         {
@@ -406,9 +520,11 @@ namespace DynALisp.Windows
                         }
                         var sb = new StringBuilder(Header + "\r\n");
                         foreach (var r in rows.OrderBy(r => r.Key.Day, StringComparer.Ordinal).ThenBy(r => r.Key.Path, StringComparer.OrdinalIgnoreCase))
-                            sb.Append(r.Key.Day).Append(';').Append(N(r.Value.Working)).Append(';').Append(N(r.Value.Active)).Append(';')
-                              .Append(N(r.Value.Editing)).Append(';').Append(N(r.Value.ActiveEditing)).Append(';').Append(N(r.Value.Edits)).Append(';')
-                              .Append(r.Key.Path).Append("\r\n");
+                        {
+                            sb.Append(r.Key.Day);
+                            for (int i = 0; i < Counts.Names.Length; i++) sb.Append(';').Append(N(r.Value[i]));
+                            sb.Append(';').Append(r.Key.Path).Append("\r\n");
+                        }
                         var bytes = Utf8.GetBytes(sb.ToString());
                         fs.Position = 0;
                         fs.SetLength(0);
@@ -444,26 +560,29 @@ namespace DynALisp.Windows
         {
             var rows = new Dictionary<(string, string), Counts>();
             var lines = text.Split('\n');
-            bool v2 = lines.Length > 0 && lines[0].TrimEnd('\r').StartsWith("Date;Working;", StringComparison.Ordinal);
-            int fields = v2 ? 6 : 2;
+            // the columns of the numbers, by the names of the header (Drawing last; no header,
+            // or Seconds: Working); a name not known is read past:
+            string head = lines.Length > 0 ? lines[0].TrimEnd('\r').TrimStart('\uFEFF') : "";
+            var cols = head.StartsWith("Date;", StringComparison.Ordinal) ? head.Split(';').Skip(1).ToList() : new List<string> { "Seconds", "Drawing" };
+            int fields = Math.Max(1, cols.Count - 1);
+            var at_ = cols.Take(fields).Select(c => Array.IndexOf(Counts.Names, c == "Seconds" ? "Working" : c)).ToArray();
             foreach (var line in lines)
             {
                 var l = line.TrimEnd('\r');
-                if (l.Length < 11 || l[10] != ';') continue;
+                if (l.Length < 11 || l[10] != ';' || !char.IsDigit(l[0])) continue;
                 // the numbers after the date, then the drawing (a path may hold a ;):
-                var num = new double[fields - 1];
+                var c = new Counts();
                 int at = 11;
                 bool ok = true;
-                for (int i = 0; i < fields - 1 && ok; i++)
+                for (int i = 0; i < fields && ok; i++)
                 {
                     int semi = l.IndexOf(';', at);
                     if (semi < 0) { ok = false; break; }
                     ok = long.TryParse(l.Substring(at, semi - at), NumberStyles.Integer, CultureInfo.InvariantCulture, out long n);
-                    num[i] = n;
+                    if (ok && at_[i] >= 0) c[at_[i]] = n;
                     at = semi + 1;
                 }
                 if (!ok || at >= l.Length) continue;
-                var c = v2 ? new Counts { Working = num[0], Active = num[1], Editing = num[2], ActiveEditing = num[3], Edits = num[4] } : new Counts { Working = num[0] };
                 var key = (l.Substring(0, 10), l.Substring(at));
                 rows.TryGetValue(key, out var had);
                 rows[key] = had + c;
@@ -477,8 +596,8 @@ namespace DynALisp.Windows
             new Dictionary<string, (DateTime, long, Dictionary<(string, string), Counts>)>(StringComparer.OrdinalIgnoreCase);
 
         // Every row kept (the months written, and what this session counted not written yet),
-        // as the graph of the Start page takes them: date, Working seconds, drawing, Active
-        // seconds, Editing seconds, Active editing seconds, edits. Safe on another thread only for the files: what is
+        // as the graph of the Start page takes them: date, Working seconds, drawing, then the
+        // other counts in the order of Counts.Names (Active ... Erased). Safe on another thread only for the files: what is
         // not written is read by the caller first (Pending).
         internal static List<string[]> Rows(Dictionary<(string Day, string Path), Counts> pending)
         {
@@ -508,14 +627,17 @@ namespace DynALisp.Windows
                 }
             foreach (var kv in pending) Add(all, kv.Key, kv.Value);
             return all.Where(kv => kv.Value.Any)
-                      .Select(kv => new[] { kv.Key.Item1, N(kv.Value.Working), kv.Key.Item2, N(kv.Value.Active), N(kv.Value.Editing), N(kv.Value.ActiveEditing), N(kv.Value.Edits) })
+                      .Select(kv => new[] { kv.Key.Item1, N(kv.Value.Working), kv.Key.Item2 }.Concat(Enumerable.Range(1, Counts.Names.Length - 1).Select(i => N(kv.Value[i]))).ToArray())
                       .ToList();
         }
 
         internal static Dictionary<(string Day, string Path), Counts> Pending() => new Dictionary<(string, string), Counts>(_pending);
 
-        // The edits saved this session (since AutoCAD started):
-        internal static int SessionEdits => _sessionEdits;
+        // The counts saved this session (since AutoCAD started), by the name of their measure:
+        internal static Dictionary<string, double> SessionSaved => new Dictionary<string, double>
+        {
+            ["Edits"] = _sessionSaved.Edits, ["Plugin edits"] = _sessionSaved.PluginEdits, ["Added"] = _sessionSaved.Added, ["Erased"] = _sessionSaved.Erased,
+        };
 
         // ---- the pins ----
 
@@ -556,7 +678,8 @@ namespace DynALisp.Windows
                 "setting: " + (StartPage.Env(Setting) == "1" ? "on" : "off") + (StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") != "1" ? " (not counted: the Start page is off)" : ""),
                 "timer: " + (_timer != null && _timer.IsEnabled ? "running" : "not running"),
                 "this session: working " + Dur(_session) + ", active " + Dur(_sessionActive) + ", editing " + Dur(_sessionEditing) + ", active editing " + Dur(_sessionActiveEditing) + ", "
-                    + _sessionEdits + (_sessionEdits == 1 ? " edit saved" : " edits saved") + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
+                    + "saved: " + _sessionSaved.Edits + " edits, " + _sessionSaved.PluginEdits + " plugin edits, " + _sessionSaved.Added + " added, " + _sessionSaved.Erased + " erased"
+                    + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
                 "ticks: " + _ticks + ", counted " + _counted + " (active " + _activeTicks + ", editing " + _editTicks + "); not counted: setting off " + _offTicks
                     + ", Start tab in front " + _startTicks + ", no drawing " + _noDocTicks + ", no drawing saved " + _noDwgTicks + ", AutoCAD not in front " + _backTicks + ", idle " + _idleTicks,
                 "not saved yet: " + _unsaved.Count + (_unsaved.Count == 1 ? " drawing" : " drawings") + " with changes",

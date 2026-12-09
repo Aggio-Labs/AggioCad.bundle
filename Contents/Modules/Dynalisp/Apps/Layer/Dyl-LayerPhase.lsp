@@ -17,10 +17,10 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The phases themselves (active phase, phase layers) are in
-;;  Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp and the auto-phase reactors in
-;;  Modules\Dynalisp\Reactor\Dyl-LayerPhase.lsp, both loaded at startup (the reactors only
-;;  while the DynALisp reactors are on, see Dyl-Settings) so that auto-phase works in every
-;;  drawing without running a command first.
+;;  Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp, loaded at startup, and auto-phase is done by
+;;  the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the DynALisp
+;;  reactors are on, see Dyl-Settings), so that it works in every drawing without running a
+;;  command first.
 
 ;;-------------------------=={ Phases }==------------------------;;
 

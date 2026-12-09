@@ -15,10 +15,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // What the C# of the core does as the Lisp code it replaces does, so both give the same rows:
-// strcase, a wcmatch of the patterns the data files use, nth on a row that may be short. The
+// strcase, wcmatch, atoi, snvalid, nth on a row that may be short. The
 // witness files (Tests\Witness) check them against AutoCAD itself.
 
 using System;
+using System.Collections.Generic;
 
 namespace DynALisp.Core.Data
 {
@@ -33,34 +34,163 @@ namespace DynALisp.Core.Data
         // (nth i row): null past its end, as nil (and (/= "" nil) is true, as in Lisp):
         public static string Nth(string[] row, int i) => row != null && i >= 0 && i < row.Length ? row[i] : null;
 
-        // (wcmatch s pattern) for the patterns of the data files: "*" any characters (none
-        // too), "?" one character, the others themselves (case counts, as in wcmatch). A pattern
-        // with another sign of wcmatch is refused, so it is never matched by mistake:
+        // (wcmatch s pattern), as AutoCAD matches it: the pattern divided at each comma (not
+        // one escaped by a backquote), s matching one of them; in each, "*" any characters (none
+        // too), "?" one character, "#" a digit, "@" a letter, "." a character neither letter
+        // nor digit, "[...]" one of the characters between the brackets ("a-z" a range of them,
+        // "[~...]" one character not between them), "`" the next character itself, "~" first
+        // the opposite of the rest; any other character itself, case counting:
         public static bool Wcmatch(string s, string pattern)
         {
             if (s == null || pattern == null) return false;
-            if (pattern.IndexOfAny("#@.~[]`,".ToCharArray()) >= 0)
-                throw new ArgumentException("Wcmatch: only * and ? are kept: " + pattern);
-            return Match(s, 0, pattern, 0);
+            foreach (var alt in Alternatives(pattern))
+            {
+                bool not = alt.Length > 0 && alt[0] == '~';
+                var toks = Tokens(not ? alt.Substring(1) : alt);
+                if (Match(s, 0, toks, 0) != not) return true;
+            }
+            return false;
         }
 
-        static bool Match(string s, int i, string p, int j)
+        // The patterns of pattern, divided at each comma that is not escaped (the backquotes kept):
+        static List<string> Alternatives(string pattern)
         {
-            while (j < p.Length)
+            var res = new List<string>();
+            var cur = new System.Text.StringBuilder();
+            for (int i = 0; i < pattern.Length; i++)
             {
-                char c = p[j];
-                if (c == '*')
+                char c = pattern[i];
+                if (c == '`' && i + 1 < pattern.Length)
+                {
+                    cur.Append(c).Append(pattern[++i]);
+                    continue;
+                }
+                if (c == ',')
+                {
+                    res.Add(cur.ToString());
+                    cur.Clear();
+                    continue;
+                }
+                cur.Append(c);
+            }
+            res.Add(cur.ToString());
+            return res;
+        }
+
+        // One sign of a pattern: its kind ('*', '?', '#', '@', '.', '[' a set, '!' a set never closed, 'c' a character),
+        // the character, the set (its characters and ranges) and whether it is the opposite:
+        sealed class Tok
+        {
+            public char Kind, Char;
+            public List<(char, char)> Set;
+            public bool Not;
+        }
+
+        static List<Tok> Tokens(string p)
+        {
+            var res = new List<Tok>();
+            for (int i = 0; i < p.Length; i++)
+            {
+                char c = p[i];
+                if (c == '`' && i + 1 < p.Length) res.Add(new Tok { Kind = 'c', Char = p[++i] });
+                else if (c == '*' || c == '?' || c == '#' || c == '@' || c == '.') res.Add(new Tok { Kind = c });
+                else if (c == '[')
+                {
+                    int j = i + 1;
+                    bool not = j < p.Length && p[j] == '~';
+                    if (not) j++;
+                    var set = new List<(char, char)>();
+                    int first = j;
+                    while (j < p.Length && (p[j] != ']' || j == first))
+                    {
+                        char a = p[j];
+                        if (a == '`' && j + 1 < p.Length) a = p[++j];
+                        if (j + 2 < p.Length && p[j + 1] == '-' && p[j + 2] != ']')
+                        {
+                            set.Add((a, p[j + 2]));
+                            j += 3;
+                        }
+                        else
+                        {
+                            set.Add((a, a));
+                            j++;
+                        }
+                    }
+                    // a set never closed matches nothing (the witness: (wcmatch "[bc" "[bc") is nil):
+                    if (j >= p.Length) { res.Add(new Tok { Kind = '!' }); i = j; }
+                    else
+                    {
+                        res.Add(new Tok { Kind = '[', Set = set, Not = not });
+                        i = j;
+                    }
+                }
+                else res.Add(new Tok { Kind = 'c', Char = c });
+            }
+            return res;
+        }
+
+        static bool One(Tok t, char c)
+        {
+            switch (t.Kind)
+            {
+                case '?': return true;
+                case '!': return false;
+                case '#': return c >= '0' && c <= '9';
+                case '@': return char.IsLetter(c);
+                case '.': return !char.IsLetterOrDigit(c);
+                case '[':
+                    bool any = false;
+                    foreach (var (a, b) in t.Set) if (c >= a && c <= b) { any = true; break; }
+                    return any != t.Not;
+                default: return c == t.Char;
+            }
+        }
+
+        static bool Match(string s, int i, List<Tok> p, int j)
+        {
+            while (j < p.Count)
+            {
+                if (p[j].Kind == '*')
                 {
                     for (int k = i; k <= s.Length; k++)
                         if (Match(s, k, p, j + 1)) return true;
                     return false;
                 }
-                if (i >= s.Length) return false;
-                if (c != '?' && c != s[i]) return false;
+                if (i >= s.Length || !One(p[j], s[i])) return false;
                 i++;
                 j++;
             }
             return i == s.Length;
+        }
+
+        // (atoi s): the whole number s starts with (after its spaces, a sign), 0 when none;
+        // past what an integer of AutoLISP holds, its largest or smallest value:
+        public static int Atoi(string s)
+        {
+            if (s == null) return 0;
+            int i = 0;
+            while (i < s.Length && (s[i] == ' ' || (s[i] >= '\t' && s[i] <= '\r'))) i++;
+            bool neg = false;
+            if (i < s.Length && (s[i] == '+' || s[i] == '-')) neg = s[i++] == '-';
+            long v = 0;
+            while (i < s.Length && s[i] >= '0' && s[i] <= '9')
+            {
+                v = v * 10 + (s[i++] - '0');
+                if (v > 2147483648L) break;
+            }
+            if (neg) v = -v;
+            // clamped to +-2147483647 (the witness: (atoi "-99999999999") is -2147483647):
+            return v > int.MaxValue ? int.MaxValue : v < -int.MaxValue ? -int.MaxValue : (int)v;
+        }
+
+        // (snvalid s), EXTNAMES 1: a name of a symbol table (a layer...): 1 to 255 characters,
+        // none of < > / \ " : ; ? * | , = ` nor a control character:
+        public static bool Snvalid(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length > 255) return false;
+            foreach (char c in s)
+                if (c < ' ' || "<>/\\\":;?*|,=`".IndexOf(c) >= 0) return false;
+            return true;
         }
 
         // (distof s 2): the number of a text in decimal units, null (nil) for a text that is not

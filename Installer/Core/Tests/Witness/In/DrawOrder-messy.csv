@@ -1,0 +1,11 @@
+Name;Level;Layers;Objects;Description;Order
+Top;5;*-Anno*;;Has an order;30
+No order high;9;*-Redl*;;No order;
+No order low;-3;;HATCH;No order;abc
+Same level A;2;A-*;;;0
+Same level B;2;B-*;;;1000
+;4;*;;No name;10
+Lower case;1;a-wall*;line,arc;Lower case patterns;5
+Tie;7;*-ANNO*;TEXT;Same order as Top;30
+Bracket;-2;*-[~R]*;;Bracket;40
+Short

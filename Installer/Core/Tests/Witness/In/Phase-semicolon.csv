@@ -1,0 +1,11 @@
+Abbreviation;ColorGroup;ColorIndex;Lineweight;Linetype;Description;Description.fr;Description.es
+E;--;-;----;------;Existing;Existant;Existente
+e;--;-;----;------;Duplicate lower case;Doublon;
+n;--;-;----;------;New lower case;;Nuevo
+XX;--;-;----;------;Two letters;Deux lettres;Dos
+*;--;-;----;------;Not valid;Pas valide;
+ Q ;--;-;----;------;Spaces around;Espaces;
+
+Z;--;-;----;------
+W
+"V";--;-;----;------;"Quoted, comma";"Entre guillemets";

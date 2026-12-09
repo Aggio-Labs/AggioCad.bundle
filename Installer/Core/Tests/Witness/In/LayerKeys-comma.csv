@@ -1,0 +1,3 @@
+Key,Layer,Color,Linetype,Lineweight,Plot,Description
+FINE,A-Fine-Comma,1,CONTINUOUS,0.13,1,"Comma file, quoted"
+NEWKEY,"New, Layer",9,CONTINUOUS,0.09,1,Comma in layer

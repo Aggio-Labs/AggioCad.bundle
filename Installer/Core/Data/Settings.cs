@@ -205,6 +205,11 @@ namespace DynALisp.Core.Data
             return null;
         }
 
+        // (Dyl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
+        // DynALisp does not have it:
+        public static string LangAcad(string productKey) =>
+            Langs.First(l => l.Key == (OfProductKey(productKey, Langs) ?? "English")).Code;
+
         // (Dyl:Lang): the language of DynALisp, the one of AutoCAD until it is set:
         public static string Lang(Func<string, string> env, string productKey)
         {

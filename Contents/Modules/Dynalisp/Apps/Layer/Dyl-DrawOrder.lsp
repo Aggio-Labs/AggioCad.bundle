@@ -19,10 +19,10 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The levels (rules of the presets, Modules\Dynalisp\Res\DrawOrder\<preset>.csv) are in
-;;  Modules\Dynalisp\Remote\Dyl-DrawOrder.lsp and the auto draw order reactors in
-;;  Modules\Dynalisp\Reactor\Dyl-DrawOrder.lsp, both loaded at startup (the reactors only
-;;  while the DynALisp reactors are on, see Dyl-Settings) so that auto draw order works in
-;;  every drawing without running a command first.
+;;  Modules\Dynalisp\Remote\Dyl-DrawOrder.lsp, loaded at startup, and auto draw order is
+;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the
+;;  DynALisp reactors are on, see Dyl-Settings), so that it works in every drawing without
+;;  running a command first.
 
 ;;  Edit boxes of the dialog and index of their value in a rule row (the Layers cell, index
 ;;  2, is edited one wildcard per line in the lay list, the Objects cell, index 3, is
@@ -1532,7 +1532,6 @@
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)
   (setq n (vl-catch-all-apply 'Remote>>Dyl:DrawOrderRebuild '(nil nil)))
-  (setq *do:busy* nil)
   (vla-EndUndoMark doc)
   (if (vl-catch-all-error-p n)
     (princ (strcat "\n--> Draw order not rebuilt: " (vl-catch-all-error-message n)))
