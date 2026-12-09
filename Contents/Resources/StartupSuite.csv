@@ -6,7 +6,7 @@ Load;Command;Name;Description;File;Module;Group;Duplicate;Path
 1;C:DYL-SETBYBLOCK;Fix Blocks ByBlock;Moves the entities of the selected block definitions to layer 0 with ByBlock color, linetype and lineweight.;Dyl-SetByBlock.lsp;Dynalisp;Cleaning;;Dynalisp\Apps\Cleaning\Dyl-SetByBlock.lsp
 1;C:PST-SELECTALLBLOCKS;Select All Blocks;Selects every block reference in the drawing.;Dyl-SetByBlock.lsp;Dynalisp;Cleaning;;Dynalisp\Apps\Cleaning\Dyl-SetByBlock.lsp
 1;C:DYL-QUICKDRAW;Quick Draw;Opens a dialog to edit, create and draw the quick draw presets.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
-1;C:PST-QUICKDRAWGALLERY;Quick Draw Gallery;Opens the gallery of the quick draw presets by group, and draws the one clicked.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
+1;C:PST-QUICKDRAWGALLERY;Quick Draw Gallery;Opens the gallery of the quick draw presets by group, and draws the one whose method is clicked.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
 1;C:PST-QUICKDRAWDEMOLITION;Quick Draw Demolition;Draws a closed outline and fills it with the demolition phase hatch.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
 1;C:PST-QUICKDRAWNOTINCONTRACT;Quick Draw Not In Contract;Draws a closed outline and fills it with the not in contract phase hatch.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp
 1;C:PST-QUICKDRAWEXISTING;Quick Draw Existing;Draws a closed outline and fills it with the existing phase background screen.;Dyl-QuickDraw.lsp;Dynalisp;Draw;;Dynalisp\Apps\Draw\Dyl-QuickDraw.lsp

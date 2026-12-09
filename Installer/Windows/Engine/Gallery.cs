@@ -35,7 +35,8 @@
 // Methods a pill for each method of the tile (the list <key>/methods, given as
 // "gal/methods/list": "value<TAB>label<TAB>tooltip", in their order), its default method picked; the method picked is the value of the key
 // "<key>.method". A tile double-clicked closes the window with its index and its method: the
-// status 1, or the Win.Close of the gallery.
+// status 1, or the Win.Close of the gallery; with DrawOnMethod="True", a pill of a method
+// clicked does the same (the Quick Draw Gallery: picking a method draws).
 
 using System;
 using System.Collections.Generic;
@@ -58,6 +59,8 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty MethodsProperty = DependencyProperty.Register("Methods", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(Gallery));
+        public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
+        public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
         public static readonly DependencyProperty TileWidthProperty = DependencyProperty.Register("TileWidth", typeof(double), typeof(Gallery), new PropertyMetadata(150.0));
 
         public string Group { get => (string)GetValue(GroupProperty); set => SetValue(GroupProperty, value); }
@@ -253,6 +256,8 @@ namespace DynALisp.Windows
                     Selected?.Invoke(_sel?.Index ?? -1, _method);
                 }, m.Length > 2 ? m[2] : null, "Dyl.PillSmall");
                 p.IsChecked = val == _method;
+                // a method clicked draws the tile with it (its pill checked or not):
+                if (DrawOnMethod) p.Click += (s, e) => { var it = _sel; if (it == null) return; _method = val; Picked?.Invoke(it.Index, val); };
                 _mths.Children.Add(p);
             }
         }

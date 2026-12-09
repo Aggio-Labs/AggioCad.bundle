@@ -3790,9 +3790,9 @@
   )
 )
 
-;;  The Quick Draw Gallery window. Returns the preset double-clicked (or selected on Draw),
-;;  its method the one picked in the gallery (drawn by the caller), nil when closed; the Quick
-;;  Draw Manager button opens the Quick Draw window in its place:
+;;  The Quick Draw Gallery window, only to draw (the presets are set in the Quick Draw window
+;;  of the Manager). Returns the preset whose method was clicked (or double-clicked: its
+;;  default method), with that method (drawn by the caller), nil when closed:
 (defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats g mat mats res sta i m)
   ;;  The materials read once (Remote>>Dyl:MaterialGet would read the file for each preset),
   ;;  joined to their Cut and to their Surface (each preset its view; the layers of the
@@ -3846,8 +3846,6 @@
     )
   )
   (cond
-    ;;  Manager: the Manager on the Quick Draw tab, which draws what Draw picks there:
-    ((= 2 sta) (Remote>>Dyl:Manager "QuickDraw") nil)
     ((and (= 1 sta) (<= 0 i) (< i (length qg:all)))
      ;;  The method picked, when the preset can be drawn with it (else its own):
      (if (and m (member m (Dyl:QuickDrawGalleryMethods (car (nth i qg:all)))))
@@ -3870,7 +3868,7 @@
 
 ;; Quick Draw Gallery
 ;; Opens the gallery of the quick draw presets by group and kind, and draws the one
-;; double-clicked with the method picked.
+;; whose method is clicked.
 
 (defun c:Pst-QuickDrawGallery (/ rec)
   (if (setq rec (Dyl:QuickDrawGallery)) (Dyl:QuickDrawRun rec))

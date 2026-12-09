@@ -321,7 +321,10 @@ namespace DynALisp.Windows
         {
             w.Resources.MergedDictionaries.Insert(0, Styles());
             w.Resources.MergedDictionaries.Insert(0, Brushes(dark));
-            w.SetResourceReference(Control.BackgroundProperty, "Dyl.Back");
+            // a window without title bar, see through (AllowsTransparency: the Quick Draw
+            // Gallery): its own content paints its background:
+            if (w.AllowsTransparency) w.Background = System.Windows.Media.Brushes.Transparent;
+            else w.SetResourceReference(Control.BackgroundProperty, "Dyl.Back");
             w.SetResourceReference(Control.ForegroundProperty, "Dyl.Text");
             w.FontFamily = new FontFamily("Segoe UI");
             w.FontSize = 12.5;
@@ -380,6 +383,16 @@ namespace DynALisp.Windows
             foreach (var fe in _all) Wire(fe);
             w.AddHandler(System.Windows.Documents.Hyperlink.RequestNavigateEvent, new System.Windows.Navigation.RequestNavigateEventHandler(Navigate));
             w.Closed += (a, b) => _closed = true;
+            // F1 opens its docs page, as Open Docs (a window without buttons has it too):
+            w.PreviewKeyDown += (a, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.F1 || Docs() == null) return;
+                e.Handled = true;
+                try { Session.OpenTarget(Docs()); } catch (Exception x) { Error("Unable to open the docs: " + x.Message); }
+            };
+            // a window without title bar is moved by dragging its background:
+            if (w.WindowStyle == WindowStyle.None)
+                w.MouseLeftButtonDown += (a, e) => { try { w.DragMove(); } catch (InvalidOperationException) { } };
         }
 
         // A link of the window (a Hyperlink and its NavigateUri, in the template of a list:
