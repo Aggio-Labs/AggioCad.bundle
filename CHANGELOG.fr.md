@@ -48,7 +48,7 @@ Collez ou décomposez des milliers d'objets : ils vont sur leur clé de calque, 
 Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys et Quick Select Similar s'ouvrent dans des fenêtres comme le reste d'AggioCad : à vos couleurs, redimensionnables, et modifiées sur place, sans petite boîte de dialogue pour chaque ligne. Filtrez et triez les clés de calque, voyez leur couleur et ne remettez à zéro que celles que vous avez changées. Draw Order ajoute Select Unmatched, pour choisir les objets qu'aucune règle n'ordonne. Quick Select Similar parle maintenant anglais.
 
 ### Modification : La galerie Quick Draw ne fait que dessiner
-La galerie est maintenant un panneau léger et translucide, sans barre de titre ni boutons : cliquez un préréglage, puis une méthode, et le dessin commence. Déplacez-la par n'importe quel espace vide, fermez-la avec la croix ou Échap. Les réglages restent dans le Manager.
+La galerie est maintenant un panneau léger et translucide, sans barre de titre ni boutons : cliquez un préréglage, puis une méthode, et le dessin commence. Déplacez-la par n'importe quel espace vide, fermez-la avec la croix ou Échap. Les réglages restent dans le Manager : cliquez une tuile avec le bouton droit et choisissez Edit hatch preset pour ouvrir sa hachure dans Hatch Presets.
 
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.

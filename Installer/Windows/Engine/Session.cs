@@ -463,6 +463,7 @@ namespace DynALisp.Windows
                 case Gallery g when Named(g):
                     g.Selected += (i, m) => { _s.Values[g.Name + ".method"] = m; Changed(g.Name, i.ToString(CultureInfo.InvariantCulture), g); };
                     g.Picked += (i, m) => { _s.Values[g.Name + ".method"] = m; Pick(g, i); };
+                    g.Edit += i => Pick(g, i, g.EditClose);
                     break;
             }
         }
@@ -657,12 +658,15 @@ namespace DynALisp.Windows
 
         // A tile of a gallery double-clicked: its index, then the window closes (status 1, or
         // the Win.Close of the gallery):
-        void Pick(Gallery g, int index)
+        // A tile of the gallery g picked: the window closed with its index and the status of
+        // the Win.Close of the gallery (1 without), or edit (the item of its right-click menu):
+        void Pick(Gallery g, int index, int edit = 0)
         {
             _s.Values[g.Name] = index.ToString(CultureInfo.InvariantCulture);
             int status = 1;
             string close = Win.GetClose(g);
-            if (close != null) int.TryParse(close, NumberStyles.Integer, CultureInfo.InvariantCulture, out status);
+            if (edit != 0) status = edit;
+            else if (close != null) int.TryParse(close, NumberStyles.Integer, CultureInfo.InvariantCulture, out status);
             Status = status;
             if (Intercept != null && Intercept(status)) return;
             if (!_closed) Window.Close();

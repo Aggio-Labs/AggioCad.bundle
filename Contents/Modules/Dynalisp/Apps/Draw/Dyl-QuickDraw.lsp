@@ -3790,10 +3790,29 @@
   )
 )
 
+;;  The hatch preset the preset rec is drawn with, its right-click menu of the gallery editing
+;;  it (both: the hatch presets and the materials, see Remote>>Dyl:MaterialBoth): that of its
+;;  material for its view (see Remote>>Dyl:MaterialHatchPresetAs); "" for an assembly (each of
+;;  its layers a material), a preset drawn without hatch, or a material without hatch preset:
+(defun Dyl:QuickDrawGalleryHatch (rec both / m h)
+  (cond
+    ((Dyl:QuickDrawDlgAssembly-p rec) "")
+    ((Dyl:QuickDrawNoHatch-p rec) "")
+    ((and (setq m (assoc (nth 3 rec) (cadr both)))
+          (setq h (Remote>>Dyl:MaterialHatchPresetAs m (car both) (nth *qd:view* rec)))
+     )
+     (car h)
+    )
+    ("")
+  )
+)
+
 ;;  The Quick Draw Gallery window, only to draw (the presets are set in the Quick Draw window
 ;;  of the Manager). Returns the preset whose method was clicked (or double-clicked: its
-;;  default method), with that method (drawn by the caller), nil when closed:
-(defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats g mat mats res sta i m)
+;;  default method), with that method (drawn by the caller), nil when closed. Edit hatch
+;;  preset, in the right-click menu of a tile (status 3), opens the Manager on the hatch
+;;  preset of that preset (Remote>>Dyl:ManagerOn) and returns nil:
+(defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats qg:hids g mat mats res sta i m)
   ;;  The materials read once (Remote>>Dyl:MaterialGet would read the file for each preset),
   ;;  joined to their Cut and to their Surface (each preset its view; the layers of the
   ;;  assemblies their Cut, qg:mats):
@@ -3808,6 +3827,8 @@
   (setq qg:all  (reverse qg:all)
         qg:grps (Dyl:QuickDrawGalleryGroups)
         g       *qd:gallerygroup*
+        mats    (Remote>>Dyl:MaterialBoth)
+        qg:hids (mapcar '(lambda (x) (Dyl:QuickDrawGalleryHatch (car x) mats)) qg:all)
   )
   ;;  The group asked by the ribbon (once), else the one shown last:
   (setq *qd:gallerygroup* nil
@@ -3826,12 +3847,14 @@
                                                            )
                                                      )
                                                      (cons "gal/list"
-                                                           (mapcar '(lambda (x) (strcat (nth 2 (car x)) "\t" (nth 1 (car x)) "\t" (Dyl:QuickDrawGallerySpec x)
+                                                           (mapcar '(lambda (x h) (strcat (nth 2 (car x)) "\t" (nth 1 (car x)) "\t" (Dyl:QuickDrawGallerySpec x)
                                                                                    "\t" (cond ((Dyl:QuickDrawGalleryRank (car x))) (""))
                                                                                    "\t" (Dyl:QuickDrawGalleryKind x)
                                                                                    "\t" (Remote>>LM:lst->str (Dyl:QuickDrawGalleryMethods (car x)) ",")
-                                                                                   "\t" (nth 4 (car x))))
+                                                                                   "\t" (nth 4 (car x))
+                                                                                   "\t" h))
                                                                    qg:all
+                                                                   qg:hids
                                                            )
                                                      )
                                                )
@@ -3846,6 +3869,11 @@
     )
   )
   (cond
+    ;;  Edit hatch preset: the Manager on it (modeless: the gallery ends there):
+    ((and (= 3 sta) (<= 0 i) (< i (length qg:all)) (/= "" (nth i qg:hids)))
+     (Remote>>Dyl:ManagerOn "HatchPresets" (nth i qg:hids))
+     nil
+    )
     ((and (= 1 sta) (<= 0 i) (< i (length qg:all)))
      ;;  The method picked, when the preset can be drawn with it (else its own):
      (if (and m (member m (Dyl:QuickDrawGalleryMethods (car (nth i qg:all)))))

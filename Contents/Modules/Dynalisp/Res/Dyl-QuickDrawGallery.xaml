@@ -20,13 +20,14 @@
   the kinds (gal/kinds), the methods (gal/methods) and a tile for each preset (gal/list: its
   name, its group, the preview of its hatch, see Installer\Windows\Engine\Hatch.cs, its rank
   among the presets drawn last, its kind, the methods it can be drawn with and its default
-  method). The pills of the groups (All first, Recent last when presets were drawn) and of the
+  method, and the hatch preset of its material). The pills of the groups (All first, Recent last when presets were drawn) and of the
   kinds, and the search, filter the tiles in the window itself (Gallery.cs); the group pills
   pick the group of the hidden list grp, which the Lisp gets back. A tile clicked is selected
   and shows the pills of its methods, its default method lit; a method clicked
   (DrawOnMethod), or a tile double-clicked (its default method), closes it with the preset
-  (gal) and the method (gal.method), and the preset is drawn with that method. The gallery
-  is only to draw (its presets are set in the Quick Draw window of the Manager): no title bar
+  (gal) and the method (gal.method), and the preset is drawn with that method. Edit hatch
+  preset, in the right-click menu of a tile (greyed out for an assembly or a preset without
+  hatch), closes it with 3: the Manager opens on that hatch preset. The gallery is only to draw (its presets are set in the Quick Draw window of the Manager): no title bar
   and no buttons, see through (AllowsTransparency), moved by dragging its background, closed
   with Esc or its small close button, its docs on F1.
 -->
@@ -61,7 +62,8 @@
 
       <!-- Six tiles a row, four rows shown, the others under them (scroll): -->
       <dyl:Gallery x:Name="gal" Grid.Row="3" HorizontalAlignment="Left" Group="grp" Pills="pills" Recent="Recent" Kinds="kinds" Methods="mths"
-                   Search="find" Count="cnt" DrawOnMethod="True" Width="976" Height="568"/>
+                   Search="find" Count="cnt" DrawOnMethod="True" EditText="Edit hatch preset" EditClose="3"
+                   Width="976" Height="568"/>
 
       <!-- The methods of the preset selected, filled by the gallery: one clicked draws it: -->
       <DockPanel Grid.Row="4" Margin="0,2,0,0" MinHeight="30" Width="976" HorizontalAlignment="Left" dyl:Win.EnabledBy="gal!=-1">
