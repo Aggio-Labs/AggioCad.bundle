@@ -22,7 +22,7 @@
 <table>
 <tr class="alt">
 <td>Source Files</td>
-<td><span class="fixw">Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp</span> (the phases and the active phase), <span class="fixw">Installer\Windows\Reactors.cs</span> (auto-phase, with <span class="fixw">Installer\Core\Data\Phases.cs</span>), <span class="fixw">Modules\Dynalisp\Apps\Layer\Dyl-LayerPhase.lsp</span> (the commands and the Layer Phases window)</td>
+<td><span class="fixw">Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp</span> (the phases and the active phase), <span class="fixw">Modules\Dynalisp\Res\Dyl-LayerPhase.xaml</span> (the window), <span class="fixw">Installer\Windows\Reactors.cs</span> (auto-phase, with <span class="fixw">Installer\Core\Data\Phases.cs</span>), <span class="fixw">Modules\Dynalisp\Apps\Layer\Dyl-LayerPhase.lsp</span> (the commands and the Layer Phases window)</td>
 </tr>
 <tr>
 <td>Data</td>
@@ -105,10 +105,10 @@
 <h2>The Layer Phases Window</h2>
 <div class="spacedbullets">
 <ul>
-<li><span class="fixw">c:Dyl-LayerPhase</span> writes the window to a temporary DCL file (<span class="fixw">ph:dcl</span>, deleted when it closes) and works on its locals: <span class="fixw">ph:codes</span> (the phase list after <span class="fixw">("" "Unphased")</span>), <span class="fixw">ph:sel</span> (the codes selected), <span class="fixw">ph:stat</span> and <span class="fixw">ph:regen</span>.</li>
+<li><span class="fixw">c:Dyl-LayerPhase</span> shows <span class="fixw">Res\Dyl-LayerPhase.xaml</span> (<span class="fixw">Dyl:WinShow</span>, its values made by <span class="fixw">ph:winvals</span>) and works on its locals: <span class="fixw">ph:codes</span> (the phase list after <span class="fixw">("" "Unphased")</span>), <span class="fixw">ph:sel</span> (the codes selected, <span class="fixw">ph:winsel</span>) and <span class="fixw">ph:stat</span>. Every button changes the drawing, so it closes the window with its number (4 a phase double-clicked, 5 Show, 6 Hide, 7 Isolate phase, 3 Layer Keys); the Lisp does it and shows the window again on the phases selected. Show, Hide and Isolate phase are greyed out while no phase is selected (<span class="fixw">dyl:Win.EnabledBy="lst!="</span>).</li>
 <li><span class="fixw">ph:stats</span> counts, per phase, the layers (<span class="fixw">tblnext</span>), the layers shown (positive color and not frozen) and the objects (<span class="fixw">(ssget "_X" '((8 . "*?-E")))</span>); the objects of <em>Unphased</em> are all the objects less the phased ones. The visibility is <em>Shown</em>, <em>Hidden</em>, <em>Partial</em> or <span class="fixw">-</span> (no layer).</li>
-<li><span class="fixw">ph:show</span> turns the layers of the phases selected on and thaws them, or off and freezes them (the current layer is only turned off); xref layers included. <em>Isolate phase</em> hides every other phase but <em>Unphased</em>. The drawing is regenerated at once; when it cannot be while the window is open, <span class="fixw">ph:regen</span> regenerates it when the window closes.</li>
-<li><em>Layer keys Editor</em> closes the window with code 3, runs <span class="fixw">(Remote&gt;&gt;Dyl:LayerKeyDialog nil)</span>, and the loop opens the window again.</li>
+<li><span class="fixw">ph:show</span> turns the layers of the phases selected on and thaws them, or off and freezes them (the current layer is only turned off); xref layers included. <em>Isolate phase</em> hides every other phase but <em>Unphased</em>. The drawing is regenerated before the window shows again.</li>
+<li><em>Layer Keys...</em> closes the window with code 3, runs <span class="fixw">(Remote&gt;&gt;Dyl:LayerKeyDialog nil)</span>, and the loop opens the window again.</li>
 </ul>
 </div>
 
@@ -135,7 +135,6 @@
 <li>The objects are moved in a step of their own after the command, so <span class="fixw">U</span> undoes the move first.</li>
 <li><span class="fixw">UNDO</span> restores the <span class="fixw">dyl-layer</span> dictionary but no reactor sees it: the status bar, the drop-down and the reactors of C# have the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
 <li><span class="fixw">Remote&gt;&gt;Dyl:PhaseList</span> reads <span class="fixw">Phase.csv</span> on every call (each status update), and the reactors at each move of objects.</li>
-<li>The window is written from Lisp strings to a temporary file; the <a href="../../../../../CONVENTIONS.md#folders">Folders</a> convention keeps the dialogs in <span class="fixw">Res</span>.</li>
 </ul>
 </div>
 <p><a href="../index.htm">&larr; Dynalisp developer docs</a></p>
