@@ -15,6 +15,14 @@ commits.
 
 ## Next
 
+### #87 Gallery with Quick Draw and Quick Shape tabs, Scale and Sort lists, ribbon simplified
+- Gallery (Dyl-QuickDrawGallery): Scale list; previews made at a probe drawing scale (`*mt:drawscaleat*`), rescaled in C# (`HatchTile.DrawScale`)
+- Gallery: Quick Draw and Quick Shape tabs, two `dyl:Gallery` in one window switched by pills (`tqd`/`tqs`, `Win.VisibleBy`); title AggioCad - Gallery
+- Gallery.cs: `DrawOnClick` (a tile clicked draws), `Scale`, `Sort` (Recent, Name, Type, in the window itself)
+- Quick Shape: presets drawn last kept for the session (`*qs:recent*`, `Dyl:QuickShapeRecentAdd`)
+- Ribbon: Draw panel down to Gallery and Manager, without list, and small Assign / Match / Show Material buttons (`IN_GALLERY_MANAGER` of `BuildRibbon.py`); AggioCad panel first, at the left end of the tab
+- Conventions: Windows (the tabs of the Gallery) and Ribbon (two buttons, AggioCad panel first)
+
 ### #88 Name the product AggioCad in the docs, switch sets from the column
 - Docs pages (User Guide and Developer docs, EN and FR): "DynALisp" as the product becomes "AggioCad"; the module and the technical names keep DynALisp
 - README, README of AggioCad.docs, What's New: no "formerly DynALisp", no note on the name
