@@ -26,7 +26,7 @@
 ;;  remembered, see Remote>>Dyl:LayerKeyCheck).
 ;;
 ;;  The keys are saved to Modules\Dynalisp\Res\LayerKeys.csv and edited with the Layer Keys
-;;  dialog (Remote>>Dyl:LayerKeyDialog, command Dyl-LayerKeys). Default keys can be
+;;  window (Remote>>Dyl:LayerKeyDialog, command Dyl-LayerKeys). Default keys can be
 ;;  edited and reset, not renamed or deleted; custom keys can be added freely.
 ;;
 ;;  A key is a list of strings:
@@ -451,57 +451,44 @@
 )
 
 ;;  Ask whether to update the layer of rec, whose properties dif differ from it (see
-;;  Remote>>Dyl:LayerKeyDiffs): Yes / No, Remember my answer (the answer then remembered,
-;;  see Remote>>Dyl:LayerKeyMatchSet). Returns T on Yes:
-(defun Remote>>Dyl:LayerKeyAsk (rec dif / path file id sta rem i)
-  (setq path (vl-filename-mktemp "lkd" nil ".dcl")
-        file (open path "w")
+;;  Remote>>Dyl:LayerKeyDiffs), in Res\Dyl-LayerKeyAsk.xaml: Yes / No, Remember my answer (the
+;;  answer then remembered, see Remote>>Dyl:LayerKeyMatchSet); on the command line without
+;;  the windows of DynALisp. Returns T on Yes:
+(defun Remote>>Dyl:LayerKeyAsk (rec dif / res sta)
+  (setq res (Dyl:WinShow "Dyl-LayerKeyAsk.xaml"
+                         (list (cons "msg"
+                                     (Remote>>LM:lst->str
+                                       (cons (strcat "The layer " (nth 1 rec) " differs from its layer key " (car rec) ":")
+                                             (mapcar '(lambda (d) (strcat "    " d)) dif)
+                                       )
+                                       "\n"
+                                     )
+                               )
+                               (cons "rem" "0")
+                         )
+            )
+        sta (car res)
   )
-  (foreach line
-    '("dyl_lkdiff : dialog { label = \"AggioCad - Layer Key\";"
-      "  : text { key = \"m0\"; width = 76; }"
-      "  : paragraph {"
-      "    : text_part { key = \"d1\"; width = 76; }"
-      "    : text_part { key = \"d2\"; width = 76; }"
-      "    : text_part { key = \"d3\"; width = 76; }"
-      "    : text_part { key = \"d4\"; width = 76; }"
-      "  }"
-      "  : spacer { height = 0.5; }"
-      "  : text { label = \"Update the layer to the values of its layer key?\"; }"
-      "  : toggle { key = \"rem\"; label = \"Remember my answer and do not ask again (Dyl-Settings, Layer keys)\"; }"
-      "  : row { fixed_width = true; alignment = right;"
-      "    : button { key = \"yes\"; label = \"Yes\"; is_default = true; width = 12; fixed_width = true; }"
-      "    : button { key = \"no\"; label = \"No\"; is_cancel = true; width = 12; fixed_width = true; }"
-      "  }"
-      "}"
+  (cond
+    ((not res)
+     (initget "Yes No")
+     (setq sta (if (= "No" (getkword (strcat "\nUpdate the layer " (nth 1 rec) " to the values of its layer key "
+                                             (car rec) "? [Yes/No] <Yes>: "
+                                     )
+                           )
+                   )
+                 0
+                 1
+               )
      )
-    (write-line line file)
-  )
-  (close file)
-  (setq id (load_dialog path))
-  (if (and (<= 0 id) (new_dialog "dyl_lkdiff" id))
-    (progn
-      (set_tile "m0" (strcat "The layer " (nth 1 rec) " differs from its layer key " (car rec) ":"))
-      (setq i 0)
-      (foreach k '("d1" "d2" "d3" "d4")
-        (set_tile k (if (nth i dif) (strcat "    " (nth i dif)) ""))
-        (setq i (1+ i))
-      )
-      (action_tile "yes" "(setq rem (get_tile \"rem\")) (done_dialog 1)")
-      (action_tile "no" "(setq rem (get_tile \"rem\")) (done_dialog 2)")
-      (setq sta (start_dialog))
     )
-  )
-  (if (<= 0 id) (unload_dialog id))
-  (vl-file-delete path)
-  (if (and (= "1" rem) (member sta '(1 2)))
-    (progn
-      (Remote>>Dyl:LayerKeyMatchSet (if (= 1 sta) "Update" "Keep"))
-      (princ (strcat "\nAnswer remembered: the layers that differ from their layer key are "
-                     (if (= 1 sta) "updated" "kept")
-                     " without asking (Dyl-Settings, Layer keys)."
-             )
-      )
+    ((= "1" (cdr (assoc "rem" (cdr res))))
+     (Remote>>Dyl:LayerKeyMatchSet (if (= 1 sta) "Update" "Keep"))
+     (princ (strcat "\nAnswer remembered: the layers that differ from their layer key are "
+                    (if (= 1 sta) "updated" "kept")
+                    " without asking (Dyl-Settings, Layer keys)."
+            )
+     )
     )
   )
   (= 1 sta)
@@ -809,146 +796,55 @@
   )
 )
 
-;;-------------------------=={ Dialog }==------------------------;;
+;;-------------------------=={ Window }==------------------------;;
 
-;;  Tiles of the dialog and index of their value in a key:
-(setq *lk:tiles* '(("key" . 0) ("lay" . 1) ("col" . 2) ("ltp" . 3) ("lwt" . 4) ("plt" . 5) ("dsc" . 6) ("kpc" . 8)))
+;;  The Layer Keys window, Res\Dyl-LayerKeys.xaml, shown by Remote>>Dyl:LayerKeyDialog. The
+;;  keys are the rows of its list "keys", edited in the window (Installer\Windows\Engine\
+;;  Rows.cs): the 9 values of a key, then 9 "1" for a default key (its key locked, never
+;;  deleted) and 10 what its layer is in this drawing (for the keys as saved). Several keys
+;;  can be selected and edited at once (see CONVENTIONS.md, Windows): a value changed goes to
+;;  every key selected; the key name and Copy are for one key only; Delete is for custom keys
+;;  only, Reset key for the default keys modified. Sort by and the color swatch close the
+;;  window, and the Lisp shows it again on the keys as edited.
 
-;;  Write the dialog definition to a temporary DCL file and return its path:
-(defun Remote>>Dyl:LayerKeyDcl (/ path file)
-  (setq path (vl-filename-mktemp "lk" nil ".dcl")
-        file (open path "w")
-  )
-  (foreach line
-    '("dyl_lk : dialog { label = \"AggioCad - Layer Keys\";"
-      ;;  The list, one column per value (the key column fits the longest default key,
-      ;;  G-DS-ANNO-STD-NON_PLOTTABLE_OBJECTS_SCREEN); its column titles: a disabled one-line
-      ;;  list with the same tabs, so they line up with the list:
-      ;;  Filter and sort of the list (see Remote>>Dyl:LayerKeyDlgView), over it:
-      "  : column {"
-      "    : row { fixed_width = true; alignment = left;"
-      "      : edit_box { key = \"flt\"; label = \"Filter:\"; edit_width = 24; edit_limit = 64; }"
-      "      : popup_list { key = \"srt\"; label = \"Sort by:\"; edit_width = 14; }"
-      "      : text { key = \"pcn\"; width = 14; }"
-      "    }"
-      "    : text { key = \"lkt\"; label = \"Layer keys: double-click a key to use it (the keys are saved, as with OK).\"; }"
-      "    : list_box { key = \"hdr\"; width = 164; height = 2; fixed_height = true; tabs = \"52 76 83 98 109 115 127\"; is_enabled = false; }"
-      "    : list_box { key = \"lst\"; width = 164; height = 14; tabs = \"52 76 83 98 109 115 127\"; multiple_select = true; }"
-      "    : row { fixed_width = true; alignment = left;"
-      "      : button { key = \"new\"; label = \"New\"; width = 12; }"
-      "      : button { key = \"cpy\"; label = \"Copy\"; width = 12; }"
-      "      : button { key = \"del\"; label = \"Delete\"; width = 12; }"
-      "      : button { key = \"rst\"; label = \"Reset key\"; width = 12; }"
-      "      : button { key = \"all\"; label = \"Restore defaults\"; }"
-      "    }"
-      "  }"
-      ;;  The values of the key shown, under the list, in two columns divided by a vertical
-      ;;  line. Its heading gives the status of the key (the longest label first, so the
-      ;;  others have room, see Remote>>Dyl:LayerKeyDlgState):
-      "  : boxed_column { key = \"lbx\"; label = \"Parameters (AEC layer override, modified)\";"
-      "    : row {"
-      "      : column {"
-      "        : edit_box { key = \"key\"; label = \"Key:\"; edit_width = 32; edit_limit = 64; }"
-      "        : edit_box { key = \"lay\"; label = \"Layer name:\"; edit_width = 32; edit_limit = 255; }"
-      "        : edit_box { key = \"dsc\"; label = \"Description:\"; edit_width = 32; edit_limit = 255; }"
-      "        : spacer { }"
-      "      }"
-      "      : image { key = \"vln\"; width = 2; height = 1; fixed_width = true; color = -15; }"
-      "      : column {"
-      "        : row {"
-      "          : edit_box { key = \"col\"; label = \"Color (1-255):\"; edit_width = 6; }"
-      "          : image_button { key = \"sw\"; width = 8; height = 1.4; fixed_width = true; fixed_height = true; }"
-      "        }"
-      "        : popup_list { key = \"ltp\"; label = \"Linetype:\"; edit_width = 32; }"
-      "        : popup_list { key = \"lwt\"; label = \"Lineweight:\"; edit_width = 12; }"
-      "        : toggle { key = \"plt\"; label = \"Plot\"; }"
-      ;;  Its layer keeps this color in every phase (see Remote>>Dyl:LayerKeyKeepColor):
-      "        : toggle { key = \"kpc\"; label = \"Keep this color in every phase\"; }"
-      "        : spacer { }"
-      "      }"
-      "    }"
-      "    : text { key = \"drw\"; width = 120; }"
-      "  }"
-      ;;  Greyed out note under the box, for an AEC layer override:
-      "  : paragraph {"
-      "    : text_part { key = \"aec1\"; width = 120; is_enabled = false; }"
-      "    : text_part { key = \"aec2\"; width = 120; is_enabled = false; }"
-      "  }"
-      "  : row { fixed_width = true; alignment = right;"
-      "    : button { key = \"accept\"; label = \"OK\"; is_default = true; width = 12; fixed_width = true; }"
-      "    : button { key = \"cancel\"; label = \"Cancel\"; is_cancel = true; width = 12; fixed_width = true; }"
-      "    : button { key = \"docs\"; label = \"Open Docs\"; width = 12; fixed_width = true; }"
-      "  }"
-      "  errtile;"
-      "}"
-      "dyl_lk_ask : dialog { label = \"AggioCad - Layer Keys\";"
-      "  : text { key = \"msg\"; width = 72; }"
-      "  ok_cancel;"
-      "}"
-     )
-    (write-line line file)
-  )
-  (close file)
-  path
-)
-
-;;  The functions below run inside Remote>>Dyl:LayerKeyDialog and use its local variables:
-;;  lk:lst (keys being edited), lk:idx (index of the selected key), lk:dcl (dialog id),
-;;  lk:ltps (linetypes of the Linetype popup), lk:found (linetypes found in the .lin files or the drawing).
-
-;;  Several keys can be selected in the list (Ctrl / Shift click) and edited at once (see
-;;  CONVENTIONS.md, Windows): lk:sel (indexes of the keys selected, lk:idx included). The
-;;  fields show the key lk:idx; a value changed is given to every key selected (see
-;;  Remote>>Dyl:LayerKeyDlgPut); the key name and Copy are for one key only; Delete and Reset
-;;  key act on all of them.
-
-;;  Indexes of the keys selected, the one shown (lk:idx) included:
-(defun Remote>>Dyl:LayerKeyDlgSel ()
-  (if (member lk:idx lk:sel) lk:sel (list lk:idx))
-)
-
-;;  Give the value val to the column i of every key selected (lk:one T, see
-;;  Remote>>Dyl:LayerKeyDlgCommit: to the key shown only):
-(defun Remote>>Dyl:LayerKeyDlgPut (i val)
-  (foreach j (if lk:one (list lk:idx) (Remote>>Dyl:LayerKeyDlgSel))
-    (setq lk:lst (Remote>>Dyl:ListSubst lk:lst j (Remote>>Dyl:ListSubst (nth j lk:lst) i val)))
-  )
-)
-
-;;-------------------------=={ Sort and filter }==------------------------;;
-
-;;  The list shows lk:view: the indexes in lk:lst of the keys listed, in their order.
-;;  lk:flt: the filter text (the keys with it in any of their values, any case; "": every
-;;  key), lk:srt: the sort (an item of *lk:sorts*, "Key" by default, kept for the session in
-;;  *lk:sort*). The key shown (lk:idx) is always listed, so the fields shown are those of a
-;;  line of the list.
+;;  The sorts of the list (*lk:sort*: the one picked, kept for the session):
 (setq *lk:sorts* '("Key" "Layer" "Color" "Linetype" "Lineweight" "Description" "Status"))
 
 ;;  Status of the key r, for the Status sort: custom, then modified, then AEC layer
 ;;  overrides, then the default keys as shipped:
-(defun Remote>>Dyl:LayerKeyDlgRank (r / d)
+(defun Remote>>Dyl:LayerKeyRank (r / d)
   (setq d (assoc (car r) *lk:defaults*))
   (cond
     ((not d) "1")
-    ((not (equal r d)) "2")
+    ((not (equal (Remote>>Dyl:LayerKeyOf r) d)) "2")
     ((Remote>>Dyl:LayerKeyAec-p r) "3")
     ("4")
   )
 )
 
-;;  Sort key of the key at index i (see lk:srt), in upper case, the key last:
-(defun Remote>>Dyl:LayerKeyDlgKey (i / r)
-  (setq r (nth i lk:lst))
+;;  The 9 values of the key of the row r of the window:
+(defun Remote>>Dyl:LayerKeyOf (r / i res)
+  (setq i 0)
+  (repeat 9
+    (setq res (cons (cond ((nth i r)) ("")) res)
+          i   (1+ i)
+    )
+  )
+  (reverse res)
+)
+
+;;  Sort key of the row r for the sort srt, in upper case, the key last:
+(defun Remote>>Dyl:LayerKeySortKey (r srt)
   (strcase
     (strcat
       (cond
-        ((= "Layer" lk:srt) (nth 1 r))
-        ((= "Color" lk:srt) (substr (strcat "00" (nth 2 r)) (strlen (nth 2 r))))
-        ((= "Linetype" lk:srt) (nth 3 r))
+        ((= "Layer" srt) (nth 1 r))
+        ((= "Color" srt) (substr (strcat "00" (nth 2 r)) (strlen (nth 2 r))))
+        ((= "Linetype" srt) (nth 3 r))
         ;;  "Default" first, then the lineweights ("0.25": all of the same length):
-        ((= "Lineweight" lk:srt) (if (= "Default" (nth 4 r)) "" (nth 4 r)))
-        ((= "Description" lk:srt) (nth 6 r))
-        ((= "Status" lk:srt) (Remote>>Dyl:LayerKeyDlgRank r))
+        ((= "Lineweight" srt) (if (= "Default" (nth 4 r)) "" (nth 4 r)))
+        ((= "Description" srt) (nth 6 r))
+        ((= "Status" srt) (Remote>>Dyl:LayerKeyRank r))
         ("")
       )
       "\t"
@@ -957,459 +853,194 @@
   )
 )
 
-;;  T when the key at index a is listed before the one at index b:
-(defun Remote>>Dyl:LayerKeyDlgBefore (a b / ka kb)
-  (setq ka (Remote>>Dyl:LayerKeyDlgKey a)
-        kb (Remote>>Dyl:LayerKeyDlgKey b)
+;;  What the layer of the key r is in this drawing (in the active phase while auto-phase is
+;;  on): missing, the same, or what differs:
+(defun Remote>>Dyl:LayerKeyDrawingText (r / lay d)
+  (setq lay (Remote>>Dyl:LayerKeyName r)
+        d   (Remote>>Dyl:LayerKeyDiffs (Remote>>Dyl:LayerKeyInDrawing r))
   )
-  (if (= ka kb) (< a b) (< ka kb))
-)
-
-;;  Indexes of the keys to list: those of the filter, and the key shown when pin is T, in
-;;  the order of the sort:
-(defun Remote>>Dyl:LayerKeyDlgView (pin / f i lst)
-  (setq f (strcase (vl-string-trim " " (cond (lk:flt) (""))))
-        i -1
-  )
-  (foreach r lk:lst
-    (setq i (1+ i))
-    (if (or (and pin (= i lk:idx))
-            (= "" f)
-            (vl-string-search f (strcase (Remote>>Dyl:LayerKeyDlgLine r)))
-        )
-      (setq lst (cons i lst))
+  (strcat
+    (if (/= lay (nth 1 r)) (strcat "Active phase: the layer " lay " ") (strcat "The layer " lay " "))
+    (cond
+      ((not (tblsearch "LAYER" lay)) "is missing in this drawing: it is created with these values when used.")
+      (d (strcat "differs in this drawing (" (Remote>>LM:lst->str d "; ") "): updating it is offered when it is used."))
+      ("exists in this drawing with these values.")
     )
   )
-  (vl-sort (reverse lst) 'Remote>>Dyl:LayerKeyDlgBefore)
 )
 
-;;  Lines of the list of the keys selected, "0 3 5" ("": not listed):
-(defun Remote>>Dyl:LayerKeyDlgPos (/ l)
-  (setq l (vl-remove nil (mapcar '(lambda (i) (vl-position i lk:view)) (Remote>>Dyl:LayerKeyDlgSel))))
-  (if l (Remote>>LM:lst->str (mapcar 'itoa (vl-sort l '<)) " ") "")
+;;  The row of the window of the key r:
+(defun Remote>>Dyl:LayerKeyRow (r)
+  (append (Remote>>Dyl:LayerKeyOf r)
+          (list (if (assoc (car r) *lk:defaults*) "1" "0") (Remote>>Dyl:LayerKeyDrawingText r))
+  )
 )
 
-;;  Filter typed: the keys of the filter listed, the key shown kept when it has the text,
-;;  else the first one that has it:
-(defun Remote>>Dyl:LayerKeyDlgFilter (val / m)
-  (if (Remote>>Dyl:LayerKeyDlgCommit)
-    (progn
-      (setq lk:flt val
-            m      (Remote>>Dyl:LayerKeyDlgView nil)
+;;  The rows rows sorted by srt, those selected (the indexes sel) selected again: (rows sel):
+(defun Remote>>Dyl:LayerKeySortRows (rows sel srt / i pairs)
+  (setq i -1
+        pairs (mapcar '(lambda (r) (cons (Remote>>Dyl:LayerKeySortKey r srt) (cons (member (setq i (1+ i)) sel) r))) rows)
+        pairs (vl-sort pairs '(lambda (a b) (< (car a) (car b))))
+        i     -1
+  )
+  (list (mapcar 'cddr pairs) (vl-remove nil (mapcar '(lambda (x) (setq i (1+ i)) (if (cadr x) i)) pairs)))
+)
+
+;;  Why the rows rows cannot be saved, with the index of the first row at fault: (msg . i),
+;;  nil when they can (the window checks the key shown; the Lisp checks them all):
+(defun Remote>>Dyl:LayerKeyProblem (rows / i seen res k)
+  (setq i -1)
+  (foreach r rows
+    (setq i (1+ i)
+          k (strcase (vl-string-trim " \t" (car r)))
+    )
+    (if (not res)
+      (setq res
+             (cond
+               ((= "" k) (cons "A layer key has no name." i))
+               ((not (snvalid k)) (cons (strcat "The key \"" k "\" holds characters that are not allowed.") i))
+               ((member k seen) (cons (strcat "Two layer keys are named \"" k "\".") i))
+               ((= "" (vl-string-trim " \t" (nth 1 r))) (cons (strcat "The layer key " k " has no layer name.") i))
+               ((not (snvalid (vl-string-trim " \t" (nth 1 r))))
+                (cons (strcat "The layer name of the key " k " holds characters that are not allowed.") i)
+               )
+               ((not (and (wcmatch (nth 2 r) "#,##,###") (<= 1 (atoi (nth 2 r)) 255)))
+                (cons (strcat "The color of the key " k " must be a number from 1 to 255.") i)
+               )
+             )
       )
-      (if (and m (not (member lk:idx m))) (setq lk:idx (car m)))
-      (setq lk:sel (list lk:idx))
-      (Remote>>Dyl:LayerKeyDlgShow)
     )
-    (set_tile "flt" (cond (lk:flt) ("")))
+    (setq seen (cons k seen))
   )
+  res
 )
 
-;;  Sort picked, kept for the session:
-(defun Remote>>Dyl:LayerKeyDlgSort (val)
-  (setq lk:srt  (cond ((nth (atoi val) *lk:sorts*)) ("Key"))
-        *lk:sort* lk:srt
-  )
-  (Remote>>Dyl:LayerKeyDlgList)
-)
-
-;;  T when another key than the one at index skip is already named key:
-(defun Remote>>Dyl:LayerKeyTaken-p (key skip / n)
-  (setq n -1)
-  (vl-some '(lambda (r) (and (/= skip (setq n (1+ n))) (= (strcase key) (car r)))) lk:lst)
-)
-
-;;  Return key, followed by "-2", "-3"... when it is already taken:
-(defun Remote>>Dyl:LayerKeyUnique (key / i new)
-  (setq i   1
-        new key
-  )
-  (while (Remote>>Dyl:LayerKeyTaken-p new nil)
-    (setq new (strcat key "-" (itoa (setq i (1+ i)))))
-  )
-  new
-)
-
-;;  Ask a yes / no question in a sub-dialog, returns T on OK:
-(defun Remote>>Dyl:LayerKeyDlgAsk (msg)
-  (if (new_dialog "dyl_lk_ask" lk:dcl)
-    (progn
-      (set_tile "msg" msg)
-      (= 1 (start_dialog))
-    )
-  )
-)
-
-;;  Popup tiles -> list of their values (nil for the other tiles):
-(defun Remote>>Dyl:LayerKeyDlgItems (key)
-  (cond
-    ((= "ltp" key) lk:ltps)
-    ((= "lwt" key) *lk:weights*)
-  )
-)
-
-;;  Line of the list of a key: one column per value (see the column titles, "hdr"):
-(defun Remote>>Dyl:LayerKeyDlgLine (r)
-  (strcat (car r)
-          "\t"
-          (nth 1 r)
-          "\t"
-          (nth 2 r)
-          "\t"
-          (nth 3 r)
-          "\t"
-          (if (= "Default" (nth 4 r)) "Default" (strcat (nth 4 r) " mm"))
-          "\t"
-          (if (= "1" (nth 5 r)) "Yes" "No")
-          "\t"
-          (if (= "1" (nth 8 r)) "Same color" "Phase color")
-          "\t"
-          (nth 6 r)
-  )
-)
-
-;;  Fill the key list with the keys of the filter, in the order of the sort, and their count:
-(defun Remote>>Dyl:LayerKeyDlgList (/ n)
-  (setq lk:view (Remote>>Dyl:LayerKeyDlgView T))
-  (start_list "lst")
-  (foreach i lk:view (add_list (Remote>>Dyl:LayerKeyDlgLine (nth i lk:lst))))
-  (end_list)
-  (set_tile "lst" (Remote>>Dyl:LayerKeyDlgPos))
-  (setq n (length (Remote>>Dyl:LayerKeyDlgView nil)))
-  (set_tile "pcn"
-            (cond
-              ((= "" (vl-string-trim " " (cond (lk:flt) ("")))) (strcat (itoa (length lk:lst)) " keys"))
-              ((= 0 n) "No match")
-              ((strcat (itoa n) " of " (itoa (length lk:lst))))
-            )
-  )
-)
-
-;;  Paint the color swatch:
-(defun Remote>>Dyl:LayerKeyDlgSwatch (aci)
-  (start_image "sw")
-  (fill_image 0 0 (dimx_tile "sw") (dimy_tile "sw") aci)
-  (end_image)
-)
-
-;;  Refresh the list, the key status, the swatch and the state of the buttons. The key of a
-;;  default key is locked; for an AEC layer override, a greyed out note under the values says
-;;  where its layer comes from:
-(defun Remote>>Dyl:LayerKeyDlgState (/ r d aec sel)
-  (setq r   (nth lk:idx lk:lst)
-        d   (assoc (car r) *lk:defaults*)
-        aec (Remote>>Dyl:LayerKeyAec-p r)
-        sel (mapcar '(lambda (j) (nth j lk:lst)) (Remote>>Dyl:LayerKeyDlgSel))
-  )
-  (Remote>>Dyl:LayerKeyDlgList)
-  ;;  The heading gives the number of keys selected, or the status of the key shown (nothing
-  ;;  for a default key as shipped):
-  (set_tile "lbx"
-            (cond
-              ((cdr sel) (strcat "Parameters (" (itoa (length sel)) " selected)"))
-              ((and aec (equal r d)) "Parameters (AEC layer override)")
-              (aec "Parameters (AEC layer override, modified)")
-              ((not d) "Parameters (custom)")
-              ((equal r d) "Parameters")
-              ("Parameters (modified)")
-            )
-  )
-  ;;  The layer in this drawing (in the active phase): missing, the same, or what differs:
-  (setq d (Remote>>Dyl:LayerKeyDiffs (Remote>>Dyl:LayerKeyInDrawing r)))
-  (set_tile "drw"
-            (strcat
-              (if (/= (Remote>>Dyl:LayerKeyName r) (nth 1 r)) (strcat "Active phase: " (Remote>>Dyl:LayerKeyName r) " ") "The layer ")
-              (cond
-                ((not (tblsearch "LAYER" (Remote>>Dyl:LayerKeyName r))) "is missing in this drawing: it is created with these values when used.")
-                (d (strcat "differs in this drawing (" (Remote>>LM:lst->str d "; ") "): updating it is offered when it is used."))
-                ("exists in this drawing with these values.")
-              )
-            )
-  )
-  (setq d (assoc (car r) *lk:defaults*))
-  ;;  The key name and Copy for one key only; Reset key: a modified default key selected;
-  ;;  Delete: custom keys only:
-  (mode_tile "key" (if (or d (cdr sel)) 1 0))
-  (mode_tile "cpy" (if (cdr sel) 1 0))
-  (mode_tile "rst"
-             (if (vl-some '(lambda (x / y) (and (setq y (assoc (car x) *lk:defaults*)) (not (equal x y)))) sel) 0 1)
-  )
-  (mode_tile "del" (if (vl-some '(lambda (x) (assoc (car x) *lk:defaults*)) sel) 1 0))
-  (Remote>>Dyl:LayerKeyDlgSwatch (atoi (nth 2 r)))
-  (mapcar '(lambda (k s) (set_tile k (if aec s "")))
-          '("aec1" "aec2")
-          '("AEC layer override: AIA (256 Color) values, key locked."
-            "As shipped, in AutoCAD Architecture it follows the layer key style of the drawing; edited, its own values are used."
+;;  The keys of the rows of the window, as LayerKeys.csv keeps them:
+(defun Remote>>Dyl:LayerKeyOfRows (rows)
+  (mapcar '(lambda (r / k)
+             (setq k (Remote>>Dyl:LayerKeyOf r))
+             (Remote>>Dyl:ListSubst
+               (Remote>>Dyl:ListSubst
+                 (Remote>>Dyl:ListSubst k 0 (strcase (vl-string-trim " \t" (car k))))
+                 1
+                 (vl-string-trim " \t" (nth 1 k))
+               )
+               2
+               (itoa (atoi (nth 2 k)))
+             )
            )
+          rows
   )
 )
 
-;;  Show the values of the selected key:
-(defun Remote>>Dyl:LayerKeyDlgShow (/ r items)
-  (setq r (nth lk:idx lk:lst))
-  (foreach x *lk:tiles*
-    (set_tile (car x)
-              (if (setq items (Remote>>Dyl:LayerKeyDlgItems (car x)))
-                (itoa (cond ((vl-position (nth (cdr x) r) items)) (0)))
-                (nth (cdr x) r)
-              )
+;;  The values of the window (it uses the variables of Remote>>Dyl:LayerKeyDialog):
+(defun Remote>>Dyl:LayerKeyWinVals ()
+  (append
+    (list (cons "keys/rows" lk:rows)
+          (list "keys/new" (list "NEWKEY" "NewLayer" "7" "CONTINUOUS" "Default" "1" "" "0" "0" "0" ""))
+          (cons "keys/defs" lk:defs)
+          (cons "keys.sel" (Remote>>LM:lst->str (mapcar 'itoa lk:sel) " "))
+          (cons "ltp/list" (mapcar '(lambda (x) (if (member x lk:found) x (strcat x "   (not found)"))) lk:ltps))
+          (cons "ltp/vals" lk:ltps)
+          (cons "lwt/list" (mapcar '(lambda (x) (if (= "Default" x) x (strcat x " mm"))) *lk:weights*))
+          (cons "lwt/vals" *lk:weights*)
+          (cons "srt/list" *lk:sorts*)
+          (cons "srt" (itoa (cond ((vl-position lk:srt *lk:sorts*)) (0))))
+          (cons "flt" (cond (lk:flt) ("")))
+          (cons "pick" (if lk:pick "1" "0"))
+          (cons "lkt" "Double-click a key to use it (the keys are saved, as with OK).")
+          (cons "error" (cond (lk:msg) ("")))
     )
   )
-  (set_tile "error" "")
-  (Remote>>Dyl:LayerKeyDlgState)
 )
 
-;;  Validate the value of a tile and store it in the selected key, returns T when valid:
-(defun Remote>>Dyl:LayerKeyDlgField (key val / i items msg)
-  ;;  The popups return the index of the value in their list:
-  (if (setq items (Remote>>Dyl:LayerKeyDlgItems key))
-    (setq val (cond ((nth (atoi val) items)) ("")))
+;;  Show the Layer Keys window, with the key sel selected first (nil: the first key).
+;;  OK writes LayerKeys.csv. Returns T when the keys were saved:
+(defun Remote>>Dyl:LayerKeyDialog (sel / lk:rows lk:defs lk:sel lk:flt lk:srt lk:msg lk:found lk:ltps res sta out
+                                     aci i x
+                                  )
+  (setq lk:rows  (mapcar 'Remote>>Dyl:LayerKeyRow (Remote>>Dyl:LayerKeyRead))
+        lk:defs  (mapcar 'Remote>>Dyl:LayerKeyRow *lk:defaults*)
+        lk:srt   (if (member *lk:sort* *lk:sorts*) *lk:sort* "Key")
+        lk:flt   ""
+        lk:found (Remote>>Dyl:LayerKeyLinetypes)
+        lk:ltps  lk:found
+        x        (Remote>>Dyl:LayerKeySortRows
+                   lk:rows
+                   (list (cond ((vl-position (strcase (cond (sel) (""))) (mapcar 'car lk:rows))) (0)))
+                   lk:srt
+                 )
+        lk:rows  (car x)
+        lk:sel   (cadr x)
   )
-  (setq i   (cdr (assoc key *lk:tiles*))
-        val (vl-string-trim " \t" val)
+  ;;  The linetypes used by the keys stay selectable even when they are not found:
+  (foreach r (append *lk:defaults* lk:rows)
+    (if (not (member (nth 3 r) lk:ltps)) (setq lk:ltps (cons (nth 3 r) lk:ltps)))
   )
-  (if (member key '("key" "ltp")) (setq val (strcase val)))
-  (setq msg (cond
-              ((and (= "key" key) (= "" val)) "The key cannot be empty.")
-              ((and (= "key" key) (not (snvalid val))) "The key contains characters that are not allowed.")
-              ((and (= "key" key) (Remote>>Dyl:LayerKeyTaken-p val lk:idx))
-               (strcat "Another layer key is already named \"" val "\".")
-              )
-              ((and (= "lay" key) (= "" val)) "The layer name cannot be empty.")
-              ((and (= "lay" key) (not (snvalid val))) "The layer name contains characters that are not allowed.")
-              ((and (= "col" key) (not (and (wcmatch val "#,##,###") (<= 1 (atoi val) 255))))
-               "The color must be a number from 1 to 255."
-              )
-            )
-  )
-  (if msg
+  (setq lk:ltps (acad_strlsort lk:ltps))
+  ;;  Sort by (5) and the color swatch (6) close the window: the Lisp does what they ask and
+  ;;  shows it again; OK (1) and a key double-clicked to pick it (4) are checked first:
+  (while
     (progn
-      (set_tile "error" msg)
-      (mode_tile key 2)
-      nil
-    )
-    (progn
-      (if (= "col" key) (setq val (itoa (atoi val))))
-      ;;  To every key selected (the key shown only for the key name, and while committing):
-      (if (= "key" key)
-        (setq lk:lst (Remote>>Dyl:ListSubst lk:lst lk:idx (Remote>>Dyl:ListSubst (nth lk:idx lk:lst) i val)))
-        (Remote>>Dyl:LayerKeyDlgPut i val)
+      (setq res    (Dyl:WinShow "Dyl-LayerKeys.xaml" (Remote>>Dyl:LayerKeyWinVals))
+            sta    (car res)
+            lk:msg nil
       )
-      (if (not items) (set_tile key val))
-      (set_tile "error" "")
-      t
-    )
-  )
-)
-
-;;  Store every tile in the key shown, returns T when they are all valid. Only in the key
-;;  shown (lk:one): a value changed was given to every key selected by the action of its tile:
-(defun Remote>>Dyl:LayerKeyDlgCommit (/ ok lk:one)
-  (setq lk:one t
-        ok     t
-  )
-  (foreach x *lk:tiles*
-    (if ok (setq ok (Remote>>Dyl:LayerKeyDlgField (car x) (get_tile (car x)))))
-  )
-  ok
-)
-
-;;  Select other keys (the current one must be valid first): lines val of the list ("3" or
-;;  "0 3 5"). The key shown stays when it is still selected, else the first one selected.
-;;  Opened to pick a key (lk:pick, see Remote>>Dyl:LayerKeyPick), a double-click (reason 4)
-;;  on a key closes the dialog as OK does, with that key picked (lk:picked):
-(defun Remote>>Dyl:LayerKeyDlgPick (val reason / l)
-  (setq l (vl-remove nil (mapcar '(lambda (n) (nth n lk:view)) (read (strcat "(" (cond (val) ("")) ")")))))
-  (if (and l (Remote>>Dyl:LayerKeyDlgCommit))
-    (progn
-      (setq lk:sel l
-            lk:idx (if (member lk:idx l) lk:idx (car l))
-      )
-      (Remote>>Dyl:LayerKeyDlgShow)
-      (if (and lk:pick (= 4 reason))
-        (if (Remote>>Dyl:LayerKeyMaterial-p (car (nth lk:idx lk:lst)))
-          (progn
-            (setq lk:picked (car (nth lk:idx lk:lst)))
-            (done_dialog 1)
-          )
-          (set_tile "error" "This key is kept for compatibility only: it cannot be given to a material or a border.")
+      (if (and sta (/= 0 sta))
+        (setq lk:rows (cond ((cdr (assoc "keys/rows" (cdr res)))) (lk:rows))
+              lk:sel  (read (strcat "(" (cond ((cdr (assoc "keys.sel" (cdr res)))) ("")) ")"))
+              lk:flt  (cdr (assoc "flt" (cdr res)))
         )
       )
-    )
-    (set_tile "lst" (Remote>>Dyl:LayerKeyDlgPos))
-  )
-)
-
-;;  Pick the color in the AutoCAD color dialog:
-(defun Remote>>Dyl:LayerKeyDlgColor (/ aci)
-  (if (setq aci (acad_colordlg (max 1 (atoi (get_tile "col"))) nil))
-    (progn
-      (set_tile "col" (itoa aci))
-      (if (Remote>>Dyl:LayerKeyDlgField "col" (itoa aci)) (Remote>>Dyl:LayerKeyDlgState))
-    )
-  )
-)
-
-;;  Add a custom key after the selected one and select its name:
-(defun Remote>>Dyl:LayerKeyDlgAdd (rec)
-  (if (Remote>>Dyl:LayerKeyDlgCommit)
-    (progn
-      (setq lk:idx (1+ lk:idx)
-            lk:lst (Remote>>Dyl:ListInsert lk:lst lk:idx (cons (Remote>>Dyl:LayerKeyUnique (car rec)) (cdr rec)))
-            lk:sel (list lk:idx)
+      (cond
+        ((= 5 sta)
+         (setq lk:srt    (cond ((nth (atoi (cond ((cdr (assoc "srt" (cdr res)))) ("0"))) *lk:sorts*)) ("Key"))
+               *lk:sort* lk:srt
+               x         (Remote>>Dyl:LayerKeySortRows lk:rows lk:sel lk:srt)
+               lk:rows   (car x)
+               lk:sel    (cadr x)
+         )
+        )
+        ((= 6 sta)
+         (if (and lk:sel (setq aci (acad_colordlg (max 1 (atoi (nth 2 (nth (car lk:sel) lk:rows)))) nil)))
+           (foreach j lk:sel
+             (setq lk:rows (Remote>>Dyl:ListSubst lk:rows j (Remote>>Dyl:ListSubst (nth j lk:rows) 2 (itoa aci))))
+           )
+         )
+        )
+        ((not (member sta '(1 4))) nil)
+        ((setq x (Remote>>Dyl:LayerKeyProblem lk:rows))
+         (setq lk:msg (car x)
+               lk:sel (list (cdr x))
+               lk:flt ""
+         )
+        )
+        ((and (= 4 sta) (not (and lk:sel (Remote>>Dyl:LayerKeyMaterial-p (car (nth (car lk:sel) lk:rows))))))
+         (setq lk:msg "This key is kept for compatibility only: it cannot be given to a material or a border.")
+        )
+        ((setq out t)
+         (if (= 4 sta) (setq lk:picked (strcase (vl-string-trim " \t" (car (nth (car lk:sel) lk:rows))))))
+         nil
+        )
       )
-      (Remote>>Dyl:LayerKeyDlgShow)
-      (mode_tile "key" 2)
-      (mode_tile "key" 3)
+      (and sta (not out) (member sta '(1 4 5 6)))
     )
   )
-)
-
-;;  New: custom key with the default layer properties:
-(defun Remote>>Dyl:LayerKeyDlgNew ()
-  (Remote>>Dyl:LayerKeyDlgAdd (list "NEWKEY" "NewLayer" "7" "CONTINUOUS" "Default" "1" "" "0" "0"))
-)
-
-;;  Copy: custom key with the values of the selected key:
-(defun Remote>>Dyl:LayerKeyDlgCopy (/ r)
-  (setq r (nth lk:idx lk:lst))
-  (Remote>>Dyl:LayerKeyDlgAdd (Remote>>Dyl:ListSubst (cons (strcat (car r) "-COPY") (cdr r)) 7 "0"))
-)
-
-;;  Delete the custom keys selected:
-(defun Remote>>Dyl:LayerKeyDlgDelete (/ sel i)
-  (setq sel (Remote>>Dyl:LayerKeyDlgSel))
-  (if
-    (Remote>>Dyl:LayerKeyDlgAsk
-      (if (cdr sel)
-        (strcat "Delete the " (itoa (length sel)) " custom layer keys selected? Their layers are not deleted.")
-        (strcat "Delete the custom layer key \"" (car (nth lk:idx lk:lst)) "\"? Its layer is not deleted.")
-      )
-    )
-    (progn
-      (setq i      -1
-            lk:lst (vl-remove-if '(lambda (r) (member (setq i (1+ i)) sel)) lk:lst)
-            lk:idx (min (apply 'min sel) (1- (length lk:lst)))
-            lk:sel (list lk:idx)
-      )
-      (Remote>>Dyl:LayerKeyDlgShow)
-    )
-  )
-)
-
-;;  Reset the default keys selected to their default values (the custom ones are left as
-;;  they are):
-(defun Remote>>Dyl:LayerKeyDlgReset (/ d)
-  (foreach j (Remote>>Dyl:LayerKeyDlgSel)
-    (if (setq d (assoc (car (nth j lk:lst)) *lk:defaults*)) (setq lk:lst (Remote>>Dyl:ListSubst lk:lst j d)))
-  )
-  (Remote>>Dyl:LayerKeyDlgShow)
-)
-
-;;  Reset every default key to its default values (custom keys are kept):
-(defun Remote>>Dyl:LayerKeyDlgRestore ()
-  (if
-    (Remote>>Dyl:LayerKeyDlgAsk
-      "Reset every default layer key to its default values? Custom keys are kept."
-    )
-    (progn
-      (setq lk:lst (mapcar '(lambda (r) (cond ((assoc (car r) *lk:defaults*)) (r))) lk:lst))
-      (Remote>>Dyl:LayerKeyDlgShow)
-    )
-  )
-)
-
-;;  Show the Layer Keys dialog, with the key sel selected first (nil: first key).
-;;  OK writes LayerKeys.csv. Returns T when the keys were saved:
-(defun Remote>>Dyl:LayerKeyDialog (sel / dcl:pth dcl:sta lk:dcl lk:lst lk:idx lk:sel lk:view lk:flt lk:srt lk:ltps
-                                     lk:found err
-                                  )
-  (setq dcl:pth (Remote>>Dyl:LayerKeyDcl)
-        lk:dcl  (load_dialog dcl:pth)
-  )
-  ;;  Any error closes the dialog cleanly and is reported on the command line:
-  (setq err (vl-catch-all-apply 'Remote>>Dyl:LayerKeyDlgRun (list sel)))
-  (if (vl-catch-all-error-p err)
-    (progn
-      (term_dialog)
-      (setq dcl:sta nil)
-      (princ (strcat "\nLayer Keys dialog error: " (vl-catch-all-error-message err)))
-    )
-  )
-  (if (>= lk:dcl 0) (unload_dialog lk:dcl))
-  (vl-file-delete dcl:pth)
   (cond
-    ((/= 1 dcl:sta) nil)
+    ((not out) nil)
     ;;  Saved: the layers of the keys are checked again against the keys as saved:
-    ((Remote>>Dyl:LayerKeyWrite lk:lst) (setq *lk:checked* nil) T)
+    ((Remote>>Dyl:LayerKeyWrite (Remote>>Dyl:LayerKeyOfRows lk:rows)) (setq *lk:checked* nil) T)
     ((alert (strcat "\nError: the layer keys could not be saved to\n" (Dyl:UserFileW *lk:file*) "\n(is it open in Excel?)")))
   )
 )
 
-;;  Show the Layer Keys dialog to pick a key (from the Materials window), on the key sel: the
-;;  same dialog, where a double-click on a key also saves the keys and closes it (see
-;;  Remote>>Dyl:LayerKeyDlgPick). Returns the key double-clicked once saved, nil on OK or
-;;  Cancel:
+;;  Show the Layer Keys window to pick a key (from the windows of Quick Draw, Quick Shape,
+;;  Materials and Object Layer Keys), on the key sel: the same window, where a double-click on
+;;  a key also saves the keys and closes it. Returns the key double-clicked once saved, nil
+;;  on OK or Cancel:
 (defun Remote>>Dyl:LayerKeyPick (sel / lk:pick lk:picked)
   (setq lk:pick t)
   (if (Remote>>Dyl:LayerKeyDialog sel) lk:picked)
-)
-
-;;  Body of Remote>>Dyl:LayerKeyDialog (uses its local variables), sets dcl:sta:
-(defun Remote>>Dyl:LayerKeyDlgRun (sel)
-  (setq lk:lst   (Remote>>Dyl:LayerKeyRead)
-        lk:idx   (cond
-                   ((vl-position (assoc (strcase (cond (sel) (""))) lk:lst) lk:lst))
-                   (0)
-                 )
-        lk:sel   (list lk:idx)
-        lk:flt   ""
-        lk:srt   (if (member *lk:sort* *lk:sorts*) *lk:sort* "Key")
-        lk:found (Remote>>Dyl:LayerKeyLinetypes)
-        lk:ltps  lk:found
-  )
-  ;;  The linetypes used by the keys stay selectable even when they are not found:
-  (foreach r (append *lk:defaults* lk:lst)
-    (if (not (member (nth 3 r) lk:ltps)) (setq lk:ltps (cons (nth 3 r) lk:ltps)))
-  )
-  (setq lk:ltps (acad_strlsort lk:ltps))
-  (if (and (>= lk:dcl 0) (new_dialog "dyl_lk" lk:dcl))
-    (progn
-      (Dyl:LineTile "vln")
-      (start_list "srt")
-      (foreach s *lk:sorts* (add_list s))
-      (end_list)
-      (set_tile "srt" (itoa (vl-position lk:srt *lk:sorts*)))
-      (set_tile "flt" lk:flt)
-      (action_tile "flt" "(Remote>>Dyl:LayerKeyDlgFilter $value)")
-      (action_tile "srt" "(Remote>>Dyl:LayerKeyDlgSort $value)")
-      (start_list "hdr")
-      (add_list "Key\tLayer\tColor\tLinetype\tLineweight\tPlot\tIn phases\tDescription")
-      (end_list)
-      (start_list "ltp")
-      (foreach x lk:ltps (add_list (if (member x lk:found) x (strcat x "   (not found)"))))
-      (end_list)
-      (start_list "lwt")
-      (foreach x *lk:weights* (add_list (if (= "Default" x) x (strcat x " mm"))))
-      (end_list)
-      (Remote>>Dyl:LayerKeyDlgShow)
-      (foreach x *lk:tiles*
-        (action_tile (car x) "(if (Remote>>Dyl:LayerKeyDlgField $key $value) (Remote>>Dyl:LayerKeyDlgState))")
-      )
-      (set_tile "lkt" (if lk:pick "Layer keys: double-click a key to use it (the keys are saved, as with OK)." "Layer keys:"))
-      (action_tile "lst" "(Remote>>Dyl:LayerKeyDlgPick $value $reason)")
-      (action_tile "sw" "(Remote>>Dyl:LayerKeyDlgColor)")
-      (action_tile "new" "(Remote>>Dyl:LayerKeyDlgNew)")
-      (action_tile "cpy" "(Remote>>Dyl:LayerKeyDlgCopy)")
-      (action_tile "del" "(Remote>>Dyl:LayerKeyDlgDelete)")
-      (action_tile "rst" "(Remote>>Dyl:LayerKeyDlgReset)")
-      (action_tile "all" "(Remote>>Dyl:LayerKeyDlgRestore)")
-      (action_tile "accept" "(if (Remote>>Dyl:LayerKeyDlgCommit) (done_dialog 1))")
-      (Dyl:DocsTile "Layer\\Dyl-LayerKeys.htm")
-      (setq dcl:sta (start_dialog))
-    )
-    (alert "\nError: Layer Keys dialog could not be loaded")
-  )
 )
 
 (princ)

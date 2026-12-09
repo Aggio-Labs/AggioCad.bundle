@@ -435,6 +435,7 @@ namespace DynALisp.Windows
                         l.MouseDoubleClick += (a, e) =>
                         {
                             if (!(Item(e.OriginalSource as DependencyObject) is ListBoxItem)) return;
+                            if (Win.GetCloseBy(l) is string cb && !Holds(cb)) return;
                             int.TryParse(Win.GetClose(l), NumberStyles.Integer, CultureInfo.InvariantCulture, out int st);
                             e.Handled = true;
                             CloseWith(st);
@@ -585,7 +586,8 @@ namespace DynALisp.Windows
             if (words.Length == 0) view.Filter = null;
             else view.Filter = o =>
             {
-                string s = o as string ?? "";
+                // (a list of rows, Rows.cs: its columns as the list shows them)
+                string s = o as string ?? (o is RowItem ri ? string.Join("\t", Enumerable.Range(0, ri.V.Length).Select(n => ri[n])) : "");
                 string hay = idx == null ? Fold(s) : string.Join("\n", idx.Select(n => { var f = s.Split('\t'); return n < f.Length ? Fold(f[n]) : ""; }));
                 return words.All(w => hay.IndexOf(w, StringComparison.Ordinal) >= 0);
             };
@@ -1004,6 +1006,8 @@ namespace DynALisp.Windows
                     case "empty": break;
                     case "text": if (text.Length == 0) return false; break;
                     case "plain": if (text.IndexOfAny(new[] { ';', ',', '"' }) >= 0) return false; break;
+                    // a name of a symbol table (a layer, a layer key), as snvalid takes it:
+                    case "name": if (text.Length == 0 || text.Length > 255 || text.IndexOfAny("<>/\\\":;?*|,=`".ToCharArray()) >= 0) return false; break;
                     case "integer": if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return false; break;
                     case "number": if (!num) return false; break;
                     case "positive": if (!num || d <= 0) return false; break;

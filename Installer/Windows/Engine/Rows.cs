@@ -52,9 +52,15 @@
 //                              one of them gets the first one (none: empty).
 //
 // The buttons: dyl:Win.Do="add" (a row of the fields, after the rows selected, selected),
-// "remove" (the rows selected), "up" and "down" (one row selected), "flip" (the rows the other
-// way), "reset" (the rows of k/defs) and "resetsel" (the rows selected take their row of
-// k/defs with the same column 0). The list shows RowItem: {Binding [n]} the text of
+// "copy" (the same, for one row selected), "new" (the row k/new as it is, made unique),
+// "remove" (the rows selected, greyed out unless the rule of the button, its EnabledBy, holds
+// for each of them), "up" and "down" (one row selected), "flip" (the rows the other way),
+// "reset" (the rows of k/defs), "resetsel" (the rows selected take their row of k/defs with
+// the same column 0, greyed out unless one of them differs from it) and "resetall" (every row
+// takes its row of k/defs with the same column 0, the others kept). A row added gets the
+// focus in its unique field, its text selected. The column n of the row shown is the value
+// k#n of the window, for the rules (Win.EnabledBy="!keys#9", VisibleBy); a rule read on a row
+// reads its column n. The list shows RowItem: {Binding [n]} the text of
 // column n (the label of its item when a field with a list shows it), {Binding V[n]} its value.
 //
 // dyl:Win.Summary on a TextBlock (its Text) or a GroupBox (its Header) shows the rows:
@@ -388,6 +394,8 @@ namespace DynALisp.Windows
         // The fields show the row r:
         void Show(string[] r)
         {
+            // its columns for the rules (k#n):
+            for (int c = 0; c < _ncols; c++) _s.Values[_k + "#" + c.ToString(CultureInfo.InvariantCulture)] = Cell(r, c);
             _v.Quiet(() =>
             {
                 foreach (var f in _fields) ShowField(f, r);
@@ -446,6 +454,9 @@ namespace DynALisp.Windows
         // that is not a field):
         string RowGet(string[] r, string key)
         {
+            if (key.StartsWith(_k + "#", StringComparison.Ordinal)
+                && int.TryParse(key.Substring(_k.Length + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int col))
+                return Cell(r, col);
             var f = _fields.FirstOrDefault(x => x.Key == key);
             return f != null ? Cell(r, f.Col) : _v.Stored(key);
         }
@@ -604,7 +615,16 @@ namespace DynALisp.Windows
             var keep = new List<int>();
             switch (act)
             {
+                case "new":
+                    var nn = Pad((string[])(_new ?? new string[_ncols]).Clone());
+                    foreach (var f in _fields.Where(x => x.Unique != null)) nn = Put(nn, f.Col, UniqueText(f, Cell(nn, f.Col)));
+                    int na = sel.Count > 0 ? sel.Max() + 1 : _rows.Count;
+                    _rows.Insert(na, nn);
+                    keep.Add(na);
+                    break;
+                case "copy":
                 case "add":
+                    if (act == "copy" && sel.Count != 1) return true;
                     // a new row (k/new, else the row shown) with the values of the fields:
                     var from = _new ?? (sel.Count > 0 ? _rows[sel[0]] : new string[_ncols]);
                     var nr = Pad((string[])from.Clone());
@@ -646,11 +666,12 @@ namespace DynALisp.Windows
                     _rows.AddRange(_defs.Select(x => (string[])x.Clone()));
                     break;
                 case "resetsel":
-                    // the rows selected take their row of k/defs, found by column 0 (an id):
+                case "resetall":
+                    // the rows (selected) take their row of k/defs, found by column 0 (an id):
                     if (_defs == null) return true;
-                    foreach (int i in sel)
+                    foreach (int i in act == "resetall" ? Enumerable.Range(0, _rows.Count).ToList() : sel)
                     {
-                        var d = _defs.FirstOrDefault(x => Cell(x, 0) == Cell(_rows[i], 0));
+                        var d = DefOf(_rows[i]);
                         if (d != null) _rows[i] = Pad((string[])d.Clone());
                     }
                     keep.AddRange(sel);
@@ -664,7 +685,25 @@ namespace DynALisp.Windows
             Select(keep);
             Store();
             Summary();
+            // a row added: its unique field (its key) ready to be typed:
+            if (act == "new" || act == "copy" || act == "add")
+                _list.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (_fields.FirstOrDefault(x => x.Unique != null)?.El is TextBox x && x.IsEnabled) { x.Focus(); x.SelectAll(); }
+                }), System.Windows.Threading.DispatcherPriority.Input);
             return true;
+        }
+
+        // The row of k/defs of the row r (the same column 0), null when it has none:
+        string[] DefOf(string[] r) => _defs?.FirstOrDefault(x => Cell(x, 0) == Cell(r, 0));
+
+        // The row r differs from its row of k/defs:
+        bool Modified(string[] r)
+        {
+            var d = DefOf(r);
+            if (d == null) return false;
+            for (int c = 0; c < _ncols; c++) if (Cell(r, c) != Cell(d, c)) return true;
+            return false;
         }
 
         // The columns a button opens a window on (Win.Columns): (key, column) ...:
@@ -728,8 +767,8 @@ namespace DynALisp.Windows
         // The text t, followed by " (2)", " (3)"... when another row has it in the column of f:
         string UniqueText(Field f, string t)
         {
-            string u = t;
-            for (int n = 2; _rows.Any(r => Ic.Equals(Cell(r, f.Col), u)); n++) u = t + " (" + n.ToString(CultureInfo.InvariantCulture) + ")";
+            string u = t, suffix = Win.GetSuffix(f.El) ?? " (#)";
+            for (int n = 2; _rows.Any(r => Ic.Equals(Cell(r, f.Col), u)); n++) u = t + suffix.Replace("#", n.ToString(CultureInfo.InvariantCulture));
             return u;
         }
 
@@ -744,12 +783,16 @@ namespace DynALisp.Windows
                 bool on;
                 switch (Win.GetDo(b))
                 {
-                    case "remove": on = sel.Count > 0; break;
+                    case "remove":
+                        on = sel.Count > 0 && (!(Win.GetEnabledBy(b) is string rr) || sel.All(i => View.Holds(rr, k => RowGet(_rows[i], k))));
+                        break;
+                    case "copy": on = sel.Count == 1; break;
+                    case "resetall": on = _defs != null; break;
                     case "up": on = sel.Count == 1 && sel[0] > 0; break;
                     case "down": on = sel.Count == 1 && sel[0] < _rows.Count - 1; break;
                     case "flip": on = _rows.Count > 1; break;
                     case "reset": on = _defs != null; break;
-                    case "resetsel": on = _defs != null && sel.Count > 0; break;
+                    case "resetsel": on = _defs != null && sel.Any(i => Modified(_rows[i])); break;
                     default: on = true; break;
                 }
                 b.IsEnabled = on && !_s.Off.Contains(b.Name ?? "");

@@ -1,0 +1,26 @@
+# The values of the Layer Keys window (Res\Dyl-LayerKeys.xaml) for its picture in the docs, as
+# Remote>>Dyl:LayerKeyDialog gives them, THIN selected:
+# +key=a\tb a row of the table key (keys/rows: key, layer, color, linetype, lineweight, plot,
+# description, aec, keepcolor, default, in this drawing).
++keys/rows=FINE\tA-Detl-Fine\t1\tCONTINUOUS\t0.18\t1\tDetail: Fine Lines\t0\t0\t1\tThe layer A-Detl-Fine exists in this drawing with these values.
++keys/rows=THIN\tA-Detl-Thin\t2\tCONTINUOUS\t0.25\t1\tDetail: Thin Lines\t0\t0\t1\tThe layer A-Detl-Thin exists in this drawing with these values.
++keys/rows=MED\tA-Detl-Medm\t3\tCONTINUOUS\t0.35\t1\tDetail: Medium Lines\t0\t0\t1\tThe layer A-Detl-Medm is missing in this drawing: it is created with these values when used.
++keys/rows=WIDE\tA-Detl-Wide\t4\tCONTINUOUS\t0.50\t1\tDetail: Wide Lines\t0\t0\t1\tThe layer A-Detl-Wide is missing in this drawing: it is created with these values when used.
++keys/rows=XLINE\tA-Detl-XFin\t8\tCONTINUOUS\t0.13\t1\tDetail: Extra Fine Lines\t0\t0\t1\t
++keys/rows=HATCH\tA-Detl-Patt\t8\tCONTINUOUS\t0.18\t1\tDetail: Texture Or Hatch Patterns\t0\t0\t1\t
++keys/rows=DOOR\tA-Door\t31\tCONTINUOUS\t0.25\t1\tDoors\t1\t0\t1\t
++keys/rows=GRIDLINE\tS-Grid\t191\tCENTER\t0.25\t1\tColumn Grids\t1\t0\t1\t
++keys/rows=HIDDEN\tG-Detl-Hidd\t1\tHIDDEN2\t0.18\t1\tHidden lines\t1\t0\t1\t
++keys/rows=MATREGION\tA-Detl-Matl-Nplt\t8\tCONTINUOUS\t0.18\t0\tDetail: Material Regions Without Hatch\t0\t0\t1\t
++keys/rows=SITE-TREES\tL-Plnt-Tree\t82\tCONTINUOUS\t0.25\t1\tSite: Trees\t0\t1\t0\t
+keys.sel=1
+ltp/list=CENTER|CONTINUOUS|DASHED|HIDDEN2
+ltp/vals=CENTER|CONTINUOUS|DASHED|HIDDEN2
+lwt/list=Default|0.13 mm|0.18 mm|0.25 mm|0.35 mm|0.50 mm
+lwt/vals=Default|0.13|0.18|0.25|0.35|0.50
+srt/list=Key|Layer|Color|Linetype|Lineweight|Description|Status
+srt=0
+flt=
+pick=0
+lkt=
+error=
