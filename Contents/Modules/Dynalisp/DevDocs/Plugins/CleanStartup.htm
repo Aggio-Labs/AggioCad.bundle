@@ -10,7 +10,7 @@
 
 <body>
     <div id="header">
-        <p>DynALisp <span>Docs</span></p>
+        <p>AggioCad <span>Docs</span></p>
         <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
     </div>
 
@@ -28,10 +28,10 @@
 <h2>How It Works</h2>
 <div class="spacedbullets">
 <ol>
-<li>The plugin reads <span class="fixw">DynalispCleanStartup</span> itself when it loads: it never relies on a Lisp call made while DynALisp loads.</li>
+<li>The plugin reads <span class="fixw">DynalispCleanStartup</span> itself when it loads: it never relies on a Lisp call made while AggioCad loads.</li>
 <li>It waits until AutoCAD has started: DynALisp loaded, no command running, and the command line quiet for 2 seconds.</li>
 <li>AutoCAD has no API for its command line: the plugin finds, by reflection, the list the command line shows (<span class="fixw">CommandLineViewModel.HistoryCollection</span> of <span class="fixw">AcWindows.dll</span>, the same in AutoCAD 2015 to 2027). In a version where it is not found, or is not a list, it does nothing.</li>
-<li>The lines of the startup are blanked, but the <em>Drawing created using...</em> line, the lines of DynALisp (<em>DynALisp loaded...</em>, <span class="fixw">--&gt;</span>) and every line reporting an error or a warning, which are moved to the end. The F2 text window keeps the whole log.</li>
+<li>The lines of the startup are blanked, but the <em>Drawing created using...</em> line, the lines of AggioCad (<em>DynALisp loaded...</em>, <span class="fixw">--&gt;</span>) and every line reporting an error or a warning, which are moved to the end. The F2 text window keeps the whole log.</li>
 <li><span class="fixw">Dyl:CleanStartup</span> is its Lisp function: the Settings window checks it before showing the toggle, greyed out when the plugin is not loaded.</li>
 </ol>
 </div>

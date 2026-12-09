@@ -78,7 +78,7 @@ PICTURE = re.compile(r'<!--\s*picture:\s*(\S+)\s*-->')
 # (code, suffix of its pages, label, its name, "not translated" in that language):
 LANGS = [('en', '', 'EN', 'English', 'Not translated yet'),
          ('fr', '.fr', 'FR', 'Français', 'Pas encore traduite')]
-HEADER = '<p>DynALisp <span>Docs</span></p>'
+HEADER = '<p>AggioCad <span>Docs</span></p>'
 NAV = re.compile(r'[ \t]*<nav class="lang"[^>]*>.*?</nav>\r?\n', re.S)
 LINK = re.compile(r'(href=")([^"#:?]+\.htm)((?:#[^"]*)?")')
 # The windows of a program shown on its page (see above):

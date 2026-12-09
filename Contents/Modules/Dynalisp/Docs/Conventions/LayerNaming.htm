@@ -10,7 +10,7 @@
 
 <body>
     <div id="header">
-        <p>DynALisp <span>Docs</span></p>
+        <p>AggioCad <span>Docs</span></p>
         <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="LayerNaming.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
     </div>
 
@@ -22,13 +22,13 @@
 <ul>
 <li class="outer"><a class="outer" href="#desc">Description</a></li>
 <li class="outer"><a class="outer" href="#format">Layer Name Format</a></li>
-<li class="inner"><a class="inner" href="#spelling">Spelling In DynALisp</a></li>
+<li class="inner"><a class="inner" href="#spelling">Spelling In AggioCad</a></li>
 <li class="outer"><a class="outer" href="#discipline">Discipline Designator</a></li>
 <li class="outer"><a class="outer" href="#major">Major Group</a></li>
 <li class="outer"><a class="outer" href="#minor">Minor Groups</a></li>
 <li class="inner"><a class="inner" href="#annotation">Annotation</a></li>
 <li class="inner"><a class="inner" href="#view">Drawing Views</a></li>
-<li class="inner"><a class="inner" href="#dylminor">DynALisp Minor Groups</a></li>
+<li class="inner"><a class="inner" href="#dylminor">AggioCad Minor Groups</a></li>
 <li class="outer"><a class="outer" href="#status">Status (Phase)</a></li>
 <li class="outer"><a class="outer" href="#other">Other Names</a></li>
 <li class="outer"><a class="outer" href="#iso">ISO 13567</a></li>
@@ -37,7 +37,7 @@
 </div>
 
 <h2 id="desc">Description</h2>
-<p>DynALisp names its layers as the <strong>AIA CAD Layer Guidelines</strong> of the <strong>United States National CAD Standard</strong> (NCS), version 5, name them. A layer name is made of fields divided by dashes: who the content belongs to (the discipline), what it is (the major and minor groups) and its phase (the status). <span class="fixw">A-Wall-Full-E</span> is an architectural wall, full height, existing to remain.</p>
+<p>AggioCad names its layers as the <strong>AIA CAD Layer Guidelines</strong> of the <strong>United States National CAD Standard</strong> (NCS), version 5, name them. A layer name is made of fields divided by dashes: who the content belongs to (the discipline), what it is (the major and minor groups) and its phase (the status). <span class="fixw">A-Wall-Full-E</span> is an architectural wall, full height, existing to remain.</p>
 <p>The layer tools read the names that way: <a href="../Layer/Dyl-LayerTransfer.htm">Layer Transfer</a> replaces one field of a name, <a href="../Layer/Dyl-LayerPhase.htm">Layer Phase</a> reads and changes the status, the <a href="../Layer/Dyl-LayerKeys.htm">layer keys</a> add the active phase to their layer, the <a href="../Layer/Dyl-LayerFilter.htm">layer filters</a> group the layers by field, and <a href="../Layer/Dyl-LayerMake.htm">Make Layers</a> builds the names from their fields. A layer named another way still works in AutoCAD, but these tools leave it as it is.</p>
 
 <h2 id="format">Layer Name Format</h2>
@@ -71,11 +71,11 @@
 </ul>
 </div>
 
-<h3 id="spelling">Spelling In DynALisp</h3>
+<h3 id="spelling">Spelling In AggioCad</h3>
 <div class="spacedbullets">
 <ul>
-<li>The NCS writes its names in capitals (<span class="fixw">A-WALL-FULL-N</span>). DynALisp writes the discipline designator in capitals and each group with a capital and then lower case: <span class="fixw">A-Wall-Full-N</span>, <span class="fixw">AS-Ctrl</span>, <span class="fixw">A-Detl-Thin</span>. It reads better in the layer list and on the command line.</li>
-<li>AutoCAD does not tell the case of a layer name apart: <span class="fixw">A-WALL-FULL-N</span> and <span class="fixw">A-Wall-Full-N</span> are the same layer, and the DynALisp tools compare the fields without their case. A drawing named in capitals works as it is.</li>
+<li>The NCS writes its names in capitals (<span class="fixw">A-WALL-FULL-N</span>). AggioCad writes the discipline designator in capitals and each group with a capital and then lower case: <span class="fixw">A-Wall-Full-N</span>, <span class="fixw">AS-Ctrl</span>, <span class="fixw">A-Detl-Thin</span>. It reads better in the layer list and on the command line.</li>
+<li>AutoCAD does not tell the case of a layer name apart: <span class="fixw">A-WALL-FULL-N</span> and <span class="fixw">A-Wall-Full-N</span> are the same layer, and the AggioCad tools compare the fields without their case. A drawing named in capitals works as it is.</li>
 <li>A group always has 4 characters. A shorter code is filled with <span class="fixw">~</span> (<span class="fixw">Air~</span>, <span class="fixw">Gas~</span>, <span class="fixw">Top~</span>), never with spaces.</li>
 <li>A code of your own (one the lists do not have) is 4 letters, digits or <span class="fixw">~</span>, and must not take a meaning that the lists already give to another code. Note it in the standards of the project.</li>
 </ul>
@@ -114,7 +114,7 @@
 <p>The level 2 designators of the other disciplines are in the NCS (see <a href="#source">Source</a>).</p>
 
 <h2 id="major">Major Group</h2>
-<p>Four characters that name a building system or a major element. The ones used most in DynALisp:</p>
+<p>Four characters that name a building system or a major element. The ones used most in AggioCad:</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Code</th><th>Meaning</th><th>Code</th><th>Meaning</th></tr>
@@ -166,8 +166,8 @@
 </table>
 </div>
 
-<h3 id="dylminor">DynALisp Minor Groups</h3>
-<p>DynALisp draws its details on minor groups that give the line weight. <span class="fixw">Fine</span> and <span class="fixw">Medm</span> are NCS codes; the others are added by DynALisp (<span class="fixw">Crak</span> cracking lines, <span class="fixw">Thrm</span> thermal, <span class="fixw">Vapr</span> vapor, <span class="fixw">Rfrc</span> reinforcement...).</p>
+<h3 id="dylminor">AggioCad Minor Groups</h3>
+<p>AggioCad draws its details on minor groups that give the line weight. <span class="fixw">Fine</span> and <span class="fixw">Medm</span> are NCS codes; the others are added by AggioCad (<span class="fixw">Crak</span> cracking lines, <span class="fixw">Thrm</span> thermal, <span class="fixw">Vapr</span> vapor, <span class="fixw">Rfrc</span> reinforcement...).</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Layer</th><th>Lines</th><th>Layer key</th></tr>
@@ -183,7 +183,7 @@
 <p>The stacks (the elevations or floors drawn in the same file) are numbered with the minor groups <span class="fixw">0001</span> to <span class="fixw">0009</span>: <span class="fixw">A-Wall-0002-N</span>. Make Layers asks for the stack, and the layer filters show or hide them.</p>
 
 <h2 id="status">Status (Phase)</h2>
-<p>The last field, one character, gives the phase of the work. A layer without it is <em>unphased</em>. The codes DynALisp knows:</p>
+<p>The last field, one character, gives the phase of the work. A layer without it is <em>unphased</em>. The codes AggioCad knows:</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Code</th><th>Phase</th><th>From</th></tr>
@@ -196,15 +196,15 @@
 <tr><td><span class="fixw">F</span></td><td>Future work</td><td>NCS</td></tr>
 <tr><td><span class="fixw">X</span></td><td>Not in contract</td><td>NCS</td></tr>
 <tr><td><span class="fixw">1</span> &hellip; <span class="fixw">9</span></td><td>Phase numbers 1 to 9</td><td>NCS</td></tr>
-<tr><td><span class="fixw">S</span></td><td>Existing to be saved</td><td>DynALisp</td></tr>
-<tr><td><span class="fixw">R</span></td><td>Existing to be refurbished</td><td>DynALisp</td></tr>
-<tr><td><span class="fixw">P</span></td><td>Proposed work</td><td>DynALisp</td></tr>
+<tr><td><span class="fixw">S</span></td><td>Existing to be saved</td><td>AggioCad</td></tr>
+<tr><td><span class="fixw">R</span></td><td>Existing to be refurbished</td><td>AggioCad</td></tr>
+<tr><td><span class="fixw">P</span></td><td>Proposed work</td><td>AggioCad</td></tr>
 </table>
 </div>
 <div class="spacedbullets">
 <ul>
 <li>The same object keeps its name in every phase, only the status changes: <span class="fixw">A-Wall-Full-E</span>, <span class="fixw">A-Wall-Full-D</span>, <span class="fixw">A-Wall-Full-N</span>. That is what lets <a href="../Layer/Dyl-LayerTransfer.htm">Layer Transfer</a> move objects from one phase to another, and <a href="../Layer/Dyl-LayerPhase.htm">auto-phase</a> put the new objects in the active phase.</li>
-<li>A phase layer that DynALisp creates gets the phase color: <span class="fixw">2#</span> for existing to demolish, <span class="fixw">20#</span> for existing to remain (the last digit of the color of the unphased layer, which gives the lineweight of the pen table, is kept).</li>
+<li>A phase layer that AggioCad creates gets the phase color: <span class="fixw">2#</span> for existing to demolish, <span class="fixw">20#</span> for existing to remain (the last digit of the color of the unphased layer, which gives the lineweight of the pen table, is kept).</li>
 <li>Use the letters or the numbers in a project, not both.</li>
 </ul>
 </div>
@@ -213,13 +213,13 @@
 <div class="spacedbullets">
 <ul>
 <li><span class="fixw">0</span>, <span class="fixw">Defpoints</span> and the layers of the xrefs (<span class="fixw">Plan|A-Wall</span>) are never phased or transferred.</li>
-<li>Some layers of the AutoCAD Architecture layer key style that DynALisp follows have three minor groups (<span class="fixw">G-Anno-Stnd-Nplt-Scrn</span>, see <a href="../Layer/Dyl-LayerKeys.htm#aec">AEC Layer Overrides</a>). The NCS allows two, but the tools read them all the same: every 4-character field between the major group and the status is a minor group.</li>
+<li>Some layers of the AutoCAD Architecture layer key style that AggioCad follows have three minor groups (<span class="fixw">G-Anno-Stnd-Nplt-Scrn</span>, see <a href="../Layer/Dyl-LayerKeys.htm#aec">AEC Layer Overrides</a>). The NCS allows two, but the tools read them all the same: every 4-character field between the major group and the status is a minor group.</li>
 <li>A name with a field of another length (<span class="fixw">A-Walls</span>, <span class="fixw">Hatch</span>) is not read as an NCS name: the Level transfers of Layer Transfer leave it as it is, and the wildcards of the layer filters may miss it.</li>
 </ul>
 </div>
 
 <h2 id="iso">ISO 13567</h2>
-<p>The NCS can be used in <em>conceptual conformance</em> with ISO 13567 (<em>Organization and naming of layers for CAD</em>). DynALisp does not check it; a project that needs it also follows these rules:</p>
+<p>The NCS can be used in <em>conceptual conformance</em> with ISO 13567 (<em>Organization and naming of layers for CAD</em>). AggioCad does not check it; a project that needs it also follows these rules:</p>
 <div class="spacedbullets">
 <ul>
 <li>No major group <span class="fixw">Anno</span>: annotation goes in a minor group kept for the annotation codes only (<span class="fixw">A-Wall-Text-N</span>).</li>

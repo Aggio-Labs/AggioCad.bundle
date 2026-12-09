@@ -10,7 +10,7 @@
 
 <body>
     <div id="header">
-        <p>DynALisp <span>Docs</span></p>
+        <p>AggioCad <span>Docs</span></p>
         <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
     </div>
 
@@ -39,7 +39,7 @@
 <div class="spacedbullets">
 <ol>
 <li><span class="fixw">UNDEFINE</span> holds for the session, a Lisp command for one drawing: the commands undefined in this session are kept on the blackboard (<span class="fixw">*maj:undefined*</span>, <span class="fixw">vl-bb-ref</span>), shared by every drawing. At the start of <span class="fixw">dyl:startup</span> (<span class="fixw">dynalisp.mnl</span>), just after the paths, before any module loads, those commands get an autoload of <span class="fixw">Dyl-CmdOptimizer.lsp</span> at once (<span class="fixw">MAJ:stubs</span>), so a startup that stops halfway still saves and plots, never <em>Unknown command</em>; without that file, <span class="fixw">_.REDEFINE</span> gives them back. <span class="fixw">Dyl:autoload</span> takes a command turned on out of <span class="fixw">MAJ:stubs</span> (AutoCAD's <span class="fixw">autoload</span> keeps a command already defined).</li>
-<li>As DynALisp loads, <span class="fixw">(MAJ:Redefine (MAJ:Redefine-p))</span> runs. <span class="fixw">MAJ:synced</span> keeps the setting this drawing applied.</li>
+<li>As AggioCad loads, <span class="fixw">(MAJ:Redefine (MAJ:Redefine-p))</span> runs. <span class="fixw">MAJ:synced</span> keeps the setting this drawing applied.</li>
 <li><span class="fixw">MAJ:Redefine</span> compares the commands to undefine, those of <span class="fixw">MAJ:CmdsOn</span> (the Lisp commands defined in this drawing, their autoload stubs included, but an autoload of <span class="fixw">MAJ:stubs</span>, which it removes), with the blackboard, and runs only the commands whose state changes: nothing in a drawing opened after the first one of the session. It then loads <span class="fixw">AcPublish.crx</span> when it is not (AutoCAD loads <span class="fixw">PUBLISH</span> on demand, which would bring the native command back) and, with <span class="fixw">CMDECHO</span> 0 and <span class="fixw">NOMUTT</span> 1, runs <span class="fixw">_.UNDEFINE</span> or <span class="fixw">_.REDEFINE</span>, and writes the blackboard: a native command is never undefined without its Lisp command. <span class="fixw">MAJ:RedefineAll</span> runs every command, whatever the blackboard says.</li>
 <li><span class="fixw">MAJ:RedefineSet</span> (the <em>Commands</em> checkbox of <span class="fixw">Dyl-Settings</span>, and <span class="fixw">c:Dyl-CmdOptimizer</span>, which asks <em>[On/Off]</em>) writes the setting and redefines this drawing at once (<span class="fixw">MAJ:RedefineAll</span>). The other open drawings follow when they become current: the settings reactor finds <span class="fixw">MAJ:synced</span> different and <span class="fixw">Dyl:SetSync</span> sends <span class="fixw">MAJ:RedefineSync</span> (<span class="fixw">UNDEFINE</span> cannot run from a reactor).</li>
 <li><span class="fixw">c:Dyl-RestoreCommands</span> runs <span class="fixw">(MAJ:RedefineAll nil)</span> for the session only.</li>

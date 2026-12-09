@@ -1,6 +1,6 @@
 # What's New
 
-What each version of DynALisp brings to the people who draw with it, newest first:
+What each version of AggioCad brings to the people who draw with it, newest first:
 Dyl-Info shows it in its What's New window before an update, once after it, and on
 its What's new button; the setup's release shows it as its notes. It speaks to users
 only: what they can do now and where to find it, never how the code changed (the
@@ -20,7 +20,7 @@ names what was wrong in its title, and adds one sentence at most. At most one pi
 cannot say as well (a new window, a new look), never a window whose change it does not
 show; What's New shows it at its true size, smaller when it does not fit. Its path is
 from the root of this repository
-(`Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png`): DynALisp
+(`Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png`): AggioCad
 shows the picture from the website when this computer does not have it. Plain ASCII.
 
 ## Next
@@ -30,16 +30,13 @@ No more converting by hand: select an object and the Properties palette also giv
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
 
 ### New: Five more looks for AutoCAD
-Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the DynALisp windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
+Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the AggioCad windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
 
 ### New: See your time and your edits on the Start page
 Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; Edits and Plugin edits, how many commands, and changes made by a plugin such as the Assistant, changed your drawings; or Added and Erased, how many objects you drew and erased. The counts are kept when you save, in all and for this session. The drawings of a sheet set or a project are listed under it, with its total. Compare how long a project really took with how much of it was drawing.
 
 ### Change: What's New, easier to scan
 You are reading it: one version at a time, with the list of its changes at the top, sorted into what is new, what changed and what was fixed. All releases shows every version.
-
-### Change: DynALisp becomes AggioCad
-Same tools, new name: DynALisp is now AggioCad, by Aggio Labs. Your commands, aliases and settings work as before.
 
 ### Change: The Assistant gets its own installer
 Install the Aggio Labs Assistant for AutoCAD only if you want Claude in your drawings. It still knows your materials and presets, and picks up your last conversation.

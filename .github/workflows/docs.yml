@@ -30,6 +30,7 @@ on:
       - 'Contents/Resources/Icons/aggiocad-logo*.svg'
       - 'README.md'
       - 'CONVENTIONS.md'
+      - 'CHANGELOG.dev.md'
       - 'Conventions/**'
       - 'Contents/Resources/docs.css'
       - 'Contents/Resources/DocsPages.txt'
