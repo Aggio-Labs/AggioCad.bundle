@@ -47,9 +47,10 @@ namespace DynALisp.Core.Data
         public override string[] NewRow => New;
         protected override string TilesText => Tiles;
 
-        // *hp:new*: a new hatch preset, ANSI31 on the layer key HATCH:
+        // *hp:new*: a new hatch preset, ANSI31 on the layer key HATCH, with Adaptive scaling, never
+        // annotative (as every default hatch preset):
         public static readonly string[] New =
-            new[] { "", "", "New hatch preset", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Materials.Extra).ToArray();
+            new[] { "", "", "New hatch preset", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "0", "1", "1" }.Concat(Materials.Extra).ToArray();
 
         // *mt:tiles* and their column, the name and the group first (Remote>>Dyl:PresetWinTiles),
         // the pattern, the layer key and the linetype in upper case:

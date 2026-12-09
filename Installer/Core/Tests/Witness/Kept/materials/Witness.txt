@@ -469,7 +469,7 @@ pst/defsRhp-OldWallOld bandsANSI3510HATCHHATCH011070DASHED01
 pst/defsRhp-BandsWallDefault bandsANSI3610MEDHATCH101070CONTINUOUS01025050070254013050100PickEdge0801.50-302532.5000CONTINUOUS01Square45.0Mitered4.00FirstInterruptedLine0as-Wall00Drafting
 pst/defsRhp-AngledWallAngledANSI3710MEDHATCH101070CONTINUOUS01025050070254013050100PolygonStructural301000253000CONTINUOUS01Angled-80Round1FirstInterruptedLine011Drafting
 pst/defsRhp-VoidSectionVoid1.00THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-pst/newRNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+pst/newRNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 pst/ncolsS64
 pst/tilesSnam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50
 pst.idxS0
@@ -759,23 +759,23 @@ cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-AddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+AddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric new out
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-AddedAddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-AddedAddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric new check
 #hptab edit metric newempty in
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-New hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+New hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric newempty out
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric newempty check
 #hptab edit metric delete in
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
@@ -825,7 +825,7 @@ pst/defsRhp-OldWallOld bandsANSI3510HATCHHATCH011070DASHED01
 pst/defsRhp-BandsWallDefault bandsANSI3610MEDHATCH101070CONTINUOUS01025050070254013050100PickEdge0801.50-302532.5000CONTINUOUS01Square45.0Mitered4.00FirstInterruptedLine0as-Wall00Drafting
 pst/defsRhp-AngledWallAngledANSI3710MEDHATCH101070CONTINUOUS01025050070254013050100PolygonStructural301000253000CONTINUOUS01Angled-80Round1FirstInterruptedLine011Drafting
 pst/defsRhp-VoidSectionVoid1.00THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-pst/newRNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+pst/newRNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 pst/ncolsS64
 pst/tilesSnam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50
 pst.idxS0
@@ -1115,23 +1115,23 @@ cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-AddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+AddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial new out
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-AddedAddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-AddedAddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial new check
 #hptab edit imperial newempty in
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-New hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+New hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial newempty out
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-MineWallMineANSI380.50MEDHATCH111070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 cu-NewOneWallNew oneSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial newempty check
 #hptab edit imperial delete in
 hp-ASectionPlain changedANSI37315THINHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
