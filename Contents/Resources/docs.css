@@ -66,7 +66,7 @@ body:has(> #nav) {
 }
 #header #home span, #header > p span { font-weight: 400; color: var(--muted); margin-left: 2px; }
 #header #home .mark { display: flex; flex: none; }
-#header #home .mark img { width: 23px; height: 24px; }
+#header #home .mark img { width: 26px; height: 24px; }
 #header .menu { display: none; }
 #header .set { order: 1; margin-right: 28px; }
 #header .lang { order: 2; }
