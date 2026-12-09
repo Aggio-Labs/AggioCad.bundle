@@ -53,7 +53,8 @@
 //
 // The buttons: dyl:Win.Do="add" (a row of the fields, after the rows selected, selected),
 // "remove" (the rows selected), "up" and "down" (one row selected), "flip" (the rows the other
-// way) and "reset" (the rows of k/defs). The list shows RowItem: {Binding [n]} the text of
+// way), "reset" (the rows of k/defs) and "resetsel" (the rows selected take their row of
+// k/defs with the same column 0). The list shows RowItem: {Binding [n]} the text of
 // column n (the label of its item when a field with a list shows it), {Binding V[n]} its value.
 //
 // dyl:Win.Summary on a TextBlock (its Text) or a GroupBox (its Header) shows the rows:
@@ -644,6 +645,16 @@ namespace DynALisp.Windows
                     _rows.Clear();
                     _rows.AddRange(_defs.Select(x => (string[])x.Clone()));
                     break;
+                case "resetsel":
+                    // the rows selected take their row of k/defs, found by column 0 (an id):
+                    if (_defs == null) return true;
+                    foreach (int i in sel)
+                    {
+                        var d = _defs.FirstOrDefault(x => Cell(x, 0) == Cell(_rows[i], 0));
+                        if (d != null) _rows[i] = Pad((string[])d.Clone());
+                    }
+                    keep.AddRange(sel);
+                    break;
                 default:
                     return false;
             }
@@ -738,6 +749,7 @@ namespace DynALisp.Windows
                     case "down": on = sel.Count == 1 && sel[0] < _rows.Count - 1; break;
                     case "flip": on = _rows.Count > 1; break;
                     case "reset": on = _defs != null; break;
+                    case "resetsel": on = _defs != null && sel.Count > 0; break;
                     default: on = true; break;
                 }
                 b.IsEnabled = on && !_s.Off.Contains(b.Name ?? "");
