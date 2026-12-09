@@ -1,21 +1,21 @@
 ﻿Id;Macro;English;Text;Title;Description
 RBN_DYL_PANEL_DRAW;;Draw;Dessin;;
 RBN_DYL_0546;;Quick Draw;Dessin rapide;;
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_ALL;(setq *qd:gallerygroup* "All") PST-QUICKDRAWGALLERY;All;Tous;Dessin rapide : Tous;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_PHASE;(setq *qd:gallerygroup* "Phase") PST-QUICKDRAWGALLERY;Phase;Phase;Dessin rapide : Phase;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_SECTION;(setq *qd:gallerygroup* "Section") PST-QUICKDRAWGALLERY;Section;Coupe;Dessin rapide : Coupe;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_DETAIL;(setq *qd:gallerygroup* "Detail") PST-QUICKDRAWGALLERY;Detail;Détail;Dessin rapide : Détail;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_ELEVATION;(setq *qd:gallerygroup* "Elevation") PST-QUICKDRAWGALLERY;Elevation;Élévation;Dessin rapide : Élévation;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_WALL;(setq *qd:gallerygroup* "Wall") PST-QUICKDRAWGALLERY;Wall;Mur;Dessin rapide : Mur;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_FLOOR;(setq *qd:gallerygroup* "Floor") PST-QUICKDRAWGALLERY;Floor;Plancher;Dessin rapide : Plancher;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_CEILING;(setq *qd:gallerygroup* "Ceiling") PST-QUICKDRAWGALLERY;Ceiling;Plafond;Dessin rapide : Plafond;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_ROOF;(setq *qd:gallerygroup* "Roof") PST-QUICKDRAWGALLERY;Roof;Toiture;Dessin rapide : Toiture;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_FINISH;(setq *qd:gallerygroup* "Finish") PST-QUICKDRAWGALLERY;Finish;Fini;Dessin rapide : Fini;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_STRUCTURAL;(setq *qd:gallerygroup* "Structural") PST-QUICKDRAWGALLERY;Structural;Structure;Dessin rapide : Structure;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_SITE;(setq *qd:gallerygroup* "Site") PST-QUICKDRAWGALLERY;Site;Site;Dessin rapide : Site;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_AREA;(setq *qd:gallerygroup* "Area") PST-QUICKDRAWGALLERY;Area;Superficie;Dessin rapide : Superficie;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_ANNOTATION;(setq *qd:gallerygroup* "Annotation") PST-QUICKDRAWGALLERY;Annotation;Annotation;Dessin rapide : Annotation;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-RBN_DYL_CMD_PST_QUICKDRAWGALLERY_GENERIC;(setq *qd:gallerygroup* "Generic") PST-QUICKDRAWGALLERY;Generic;Générique;Dessin rapide : Générique;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_ALL;(setq *qd:gallerygroup* "All") DYL-QUICKDRAWGALLERY;All;Tous;Dessin rapide : Tous;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_PHASE;(setq *qd:gallerygroup* "Phase") DYL-QUICKDRAWGALLERY;Phase;Phase;Dessin rapide : Phase;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_SECTION;(setq *qd:gallerygroup* "Section") DYL-QUICKDRAWGALLERY;Section;Coupe;Dessin rapide : Coupe;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_DETAIL;(setq *qd:gallerygroup* "Detail") DYL-QUICKDRAWGALLERY;Detail;Détail;Dessin rapide : Détail;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_ELEVATION;(setq *qd:gallerygroup* "Elevation") DYL-QUICKDRAWGALLERY;Elevation;Élévation;Dessin rapide : Élévation;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_WALL;(setq *qd:gallerygroup* "Wall") DYL-QUICKDRAWGALLERY;Wall;Mur;Dessin rapide : Mur;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_FLOOR;(setq *qd:gallerygroup* "Floor") DYL-QUICKDRAWGALLERY;Floor;Plancher;Dessin rapide : Plancher;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_CEILING;(setq *qd:gallerygroup* "Ceiling") DYL-QUICKDRAWGALLERY;Ceiling;Plafond;Dessin rapide : Plafond;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_ROOF;(setq *qd:gallerygroup* "Roof") DYL-QUICKDRAWGALLERY;Roof;Toiture;Dessin rapide : Toiture;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_FINISH;(setq *qd:gallerygroup* "Finish") DYL-QUICKDRAWGALLERY;Finish;Fini;Dessin rapide : Fini;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_STRUCTURAL;(setq *qd:gallerygroup* "Structural") DYL-QUICKDRAWGALLERY;Structural;Structure;Dessin rapide : Structure;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_SITE;(setq *qd:gallerygroup* "Site") DYL-QUICKDRAWGALLERY;Site;Site;Dessin rapide : Site;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_AREA;(setq *qd:gallerygroup* "Area") DYL-QUICKDRAWGALLERY;Area;Superficie;Dessin rapide : Superficie;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_ANNOTATION;(setq *qd:gallerygroup* "Annotation") DYL-QUICKDRAWGALLERY;Annotation;Annotation;Dessin rapide : Annotation;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
+RBN_DYL_CMD_DYL_QUICKDRAWGALLERY_GENERIC;(setq *qd:gallerygroup* "Generic") DYL-QUICKDRAWGALLERY;Generic;Générique;Dessin rapide : Générique;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
 RBN_DYL_0562;;Quick Shape;Forme rapide;;
 RBN_DYL_CMD_DYL_QUICKSHAPE;DYL-QUICKSHAPE;Quick Shape;Forme rapide;Forme rapide;Ouvre une fenêtre pour modifier, créer et dessiner les préréglages de forme rapide.
 RBN_DYL_CMD_PST_QUICKSHAPESTUD2X4;PST-QUICKSHAPESTUD2X4;Stud 2x4;Montant 2x4;Forme rapide Montant 2x4;Insère des montants 2x4 en coupe, remplis de la hachure d'ossature de bois.
