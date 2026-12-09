@@ -56,6 +56,9 @@ The docs follow your screen, light or dark, list every tool by group on the left
 ### Change: Settings open from the Start page, no drawing needed
 Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
 
+### Change: Hatches at a true-to-life size
+The hatch presets shipped now draw at a size that reads right on paper: concrete, plywood, wood, gypsum, mortar, gravel and the other patterns of AutoCAD Architecture are no longer far too large. None is annotative anymore: they follow the drawing scale (Adaptive scaling), and keep their size on paper at every scale. If you changed your hatch presets, yours are kept: Reset Selected or Reset All in Dyl-HatchPresets gives you the new ones.
+
 ### Change: Auto layer keys, Auto-phase and Auto draw order keep up with big commands
 Paste or explode thousands of objects and they land on their layer key, in the active phase and at their draw order level in one go, without the pause you had before, always in that order. A setting changed in Dyl-Settings applies to every open drawing at once.
 

@@ -1132,7 +1132,7 @@ pst/defsRhp-BrickElevationBrickBRICK10.66670THINHATCH001070CONT
 pst/defsRhp-NoFileSectionNo fileNOPAT390MEDHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-SolidSectionSolidSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-IsoSectionIsoISO02W1001.50MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-pst/newRNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+pst/newRNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 pst/ncolsS64
 pst/tilesSnam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50
 pst.idxS0
@@ -1416,23 +1416,23 @@ hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS010250
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-AddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+AddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric new out
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-AddedAddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-AddedAddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric new check
 #hptab edit metric newempty in
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-New hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+New hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric newempty out
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric newempty check
 #hptab edit metric delete in
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
@@ -1475,7 +1475,7 @@ pst/defsRhp-BrickElevationBrickBRICK10.66670THINHATCH001070CONT
 pst/defsRhp-NoFileSectionNo fileNOPAT390MEDHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-SolidSectionSolidSOLID10MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-IsoSectionIsoISO02W1001.50MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-pst/newRNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+pst/newRNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 pst/ncolsS64
 pst/tilesSnam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50
 pst.idxS0
@@ -1759,23 +1759,23 @@ hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS010250
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-AddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+AddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial new out
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-AddedAddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-AddedAddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial new check
 #hptab edit imperial newempty in
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-New hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+New hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial newempty out
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-InsSectionInsulationANSI37145HATCHHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-WoodSectionWoodWOOD_10.750MEDHATCH001070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial newempty check
 #hptab edit imperial delete in
 hp-GypSectionGypsumGENERAL_TEXTURE0.50MEDHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
