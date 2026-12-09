@@ -1,0 +1,17 @@
+# Sample values of the Quick Shape tab of the Gallery window (Dyl:QuickDrawGallery in
+# Dyl-QuickDrawGallery.lsp), as the Lisp gives them, for the default Quick Shape presets in a
+# drawing at 1:48: key=value, key/list=item|item; \t is a tab, {samples} this folder
+# (Sample.pat). A tile: its name, its group, the preview of the hatch of its material
+# (outlined), no rank, kind or method, then the hatch preset its right-click menu edits.
+grp/list=All|Floor|Wall|Ceiling|Roof|Finish|Structural|Site|Elevation|Section|Detail|Annotation|Phase|Area|Generic
+grp=0
+hasqs=1
+tqd=0
+tqs=1
+scl/list=1:1|1:20|1/2" = 1'-0"|1/4" = 1'-0"|1:50|1/8" = 1'-0"|1:100
+scl=3
+sgrp/list=All|Floor|Wall|Ceiling|Roof|Finish|Structural|Site|Elevation|Section|Detail|Annotation|Phase|Area|Generic
+sgrp=0
+shp/scales/list=1|20|24|48|50|96|100
+shp/list=Stud 2x4\tSection\tO*P?1?WOOD_1?{samples}\Sample.pat?0.75?0?1\t\t\t\t\thp-Stud|Stud 2x6\tSection\tO*P?1?WOOD_1?{samples}\Sample.pat?0.75?0?1\t\t\t\t\thp-Stud|Stud 2x8\tSection\tO*P?1?WOOD_1?{samples}\Sample.pat?0.75?0?1\t\t\t\t\thp-Stud|Brick Modular\tSection\tO*P?1?ANSI31?{samples}\Sample.pat?1?0?1\t\t\t\t\thp-Brick|CMU 8 in\tSection\tO*P?1?ANSI37?{samples}\Sample.pat?1?0?1\t\t\t\t\thp-CMU|HSS 4x4x1/4\tSection\tO*P?1?ANSI32?{samples}\Sample.pat?0.5?0?1\t\t\t\t\thp-HSS
+shp=-1

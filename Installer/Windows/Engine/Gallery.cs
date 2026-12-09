@@ -41,7 +41,11 @@
 // "gal/methods/list": "value<TAB>label<TAB>tooltip", in their order), its default method picked; the method picked is the value of the key
 // "<key>.method". A tile double-clicked closes the window with its index and its method: the
 // status 1, or the Win.Close of the gallery; with DrawOnMethod="True", a pill of a method
-// clicked does the same (the Quick Draw Gallery: picking a method draws).
+// clicked does the same (the Quick Draw Gallery: picking a method draws); with
+// DrawOnClick="True", a tile clicked once does (the Quick Shape tab of the Gallery: its
+// presets have no method). Two galleries can share one window, each its own Group, Pills,
+// Count and Win.Close, the one of the tab picked shown (Win.VisibleBy): they may share the
+// Search and the Scale.
 // EditText="Edit hatch preset" EditClose="3": a tile right-clicked has a menu of that one
 // item, greyed out when its edit field is empty; clicked, it closes the window with the index
 // of the tile and the status EditClose (the Quick Draw Gallery: the Manager opened on the
@@ -72,6 +76,8 @@ namespace DynALisp.Windows
         public string Scale { get => (string)GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
         public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
         public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
+        public static readonly DependencyProperty DrawOnClickProperty = DependencyProperty.Register("DrawOnClick", typeof(bool), typeof(Gallery));
+        public bool DrawOnClick { get => (bool)GetValue(DrawOnClickProperty); set => SetValue(DrawOnClickProperty, value); }
         public static readonly DependencyProperty EditTextProperty = DependencyProperty.Register("EditText", typeof(string), typeof(Gallery));
         public string EditText { get => (string)GetValue(EditTextProperty); set => SetValue(EditTextProperty, value); }
         public static readonly DependencyProperty EditCloseProperty = DependencyProperty.Register("EditClose", typeof(int), typeof(Gallery), new PropertyMetadata(3));
@@ -246,8 +252,9 @@ namespace DynALisp.Windows
             stack.Children.Add(sub);
             var b = new Button { Content = stack, Width = TileWidth, ToolTip = it.Name };
             b.SetResourceReference(StyleProperty, "Dyl.Tile");
-            b.Click += (s, e) => Select(it);
-            b.MouseDoubleClick += (s, e) => { if (e.ChangedButton == MouseButton.Left) { Select(it); Picked?.Invoke(it.Index, _method); } };
+            // a tile clicked is selected (DrawOnClick: drawn), double-clicked drawn:
+            b.Click += (s, e) => { Select(it); if (DrawOnClick) Picked?.Invoke(it.Index, _method); };
+            b.MouseDoubleClick += (s, e) => { if (e.ChangedButton == MouseButton.Left && !DrawOnClick) { Select(it); Picked?.Invoke(it.Index, _method); } };
             if (!string.IsNullOrEmpty(EditText))
             {
                 var m = new MenuItem { Header = EditText, IsEnabled = !string.IsNullOrEmpty(it.Edit) };

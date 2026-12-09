@@ -1,4 +1,4 @@
-# Sample values of the Quick Draw Gallery window (Dyl:QuickDrawGallery in Dyl-QuickDraw.lsp),
+# Sample values of the Gallery window (Dyl:QuickDrawGallery in Dyl-QuickDrawGallery.lsp),
 # as the Lisp gives them, for the default presets in a drawing at 1:48: key=value,
 # key/list=item|item; \t is a tab, {samples} this folder (Sample.pat). The fourth field of
 # a tile is its rank among the presets drawn last (Recent), then its kind, its methods and
@@ -6,6 +6,9 @@
 # the drawing scale of each one; gal is the tile selected (Brick), its methods shown.
 grp/list=All|Floor|Wall|Ceiling|Roof|Finish|Structural|Site|Elevation|Section|Detail|Annotation|Phase|Area|Generic|Recent
 grp=0
+hasqs=1
+tqd=1
+tqs=0
 scl/list=1:1|1:20|1/2" = 1'-0"|1/4" = 1'-0"|1:50|1/8" = 1'-0"|1:100
 scl=3
 gal/scales/list=1|20|24|48|50|96|100
