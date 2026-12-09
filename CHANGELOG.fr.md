@@ -17,8 +17,8 @@ Fini les conversions à la main : sélectionnez un objet et la palette Propriét
 ### Nouveau : Cinq nouvelles apparences pour AutoCAD
 Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. Chaque apparence colore à la fois le ruban, les palettes, les onglets de fichiers et les fenêtres de DynALisp. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
 
-### Nouveau : Votre temps vu de cinq façons sur la page Start
-Choisissez ce que montre le graphe de la page Start : Active, le temps où vos mains sont sur la souris ou le clavier ; Working, le temps passé sur un dessin, sa lecture comprise ; Active editing et Editing, ce temps entre une modification et son enregistrement ; ou Edits, le nombre de commandes qui ont modifié vos dessins, compté à l'enregistrement, en tout et pour cette session. Les dessins d'un jeu de feuilles ou d'un projet sont listés sous celui-ci, avec son total. Comparez le temps qu'un projet a vraiment pris à la part passée à dessiner.
+### Nouveau : Votre temps et vos modifications sur la page Start
+Choisissez ce que montre le graphe de la page Start : Active, le temps où vos mains sont sur la souris ou le clavier ; Working, le temps passé sur un dessin, sa lecture comprise ; Active editing et Editing, ce temps entre une modification et son enregistrement ; Edits et Plugin edits, le nombre de commandes, et de modifications faites par un plug-in comme l'Assistant, qui ont changé vos dessins ; ou Added et Erased, le nombre d'objets dessinés et effacés. Ces nombres sont gardés à l'enregistrement, en tout et pour cette session. Les dessins d'un jeu de feuilles ou d'un projet sont listés sous celui-ci, avec son total. Comparez le temps qu'un projet a vraiment pris à la part passée à dessiner.
 
 ### Modification : Des nouveautés plus faciles à parcourir
 Vous les lisez : une version à la fois, avec la liste de ses changements en haut, classés en nouveautés, modifications et corrections. All releases montre toutes les versions.
@@ -40,6 +40,9 @@ La documentation suit votre écran, clair ou foncé, liste chaque outil par grou
 
 ### Modification : Les paramètres s'ouvrent depuis la page Start, sans dessin
 Cliquez Settings au pied de la page Start : la fenêtre des paramètres s'ouvre aussitôt, sans ouvrir d'abord un dessin vide. Le prochain dessin ouvert applique ce que vous avez enregistré.
+
+### Modification : Des hachures à la bonne taille
+Les préréglages de hachures livrés s'affichent maintenant à une taille qui se lit bien sur papier : le béton, le contreplaqué, le bois, le gypse, le mortier, le gravier et les autres motifs d'AutoCAD Architecture ne sont plus beaucoup trop gros. Aucun n'est plus annotatif : ils suivent l'échelle du dessin (Adaptive scaling) et gardent leur taille sur papier à toutes les échelles. Si vous avez modifié vos préréglages de hachures, les vôtres sont gardés : Reset Selected ou Reset All dans Dyl-HatchPresets vous donne les nouveaux.
 
 ### Modification : Auto layer keys, Auto-phase et Auto draw order suivent les grosses commandes
 Collez ou décomposez des milliers d'objets : ils vont sur leur clé de calque, dans la phase active et à leur niveau d'ordre de tracé d'un seul coup, sans la pause d'avant, toujours dans cet ordre. Un réglage changé dans Dyl-Settings s'applique tout de suite à tous les dessins ouverts.

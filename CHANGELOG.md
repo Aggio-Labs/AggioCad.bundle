@@ -32,8 +32,8 @@ No more converting by hand: select an object and the Properties palette also giv
 ### New: Five more looks for AutoCAD
 Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the DynALisp windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
 
-### New: See your time five ways on the Start page
-Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; or Edits, how many commands changed your drawings, counted when you save, in all and this session. The drawings of a sheet set or a project are listed under it, with its total. Compare how long a project really took with how much of it was drawing.
+### New: See your time and your edits on the Start page
+Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; Edits and Plugin edits, how many commands, and changes made by a plugin such as the Assistant, changed your drawings; or Added and Erased, how many objects you drew and erased. The counts are kept when you save, in all and for this session. The drawings of a sheet set or a project are listed under it, with its total. Compare how long a project really took with how much of it was drawing.
 
 ### Change: What's New, easier to scan
 You are reading it: one version at a time, with the list of its changes at the top, sorted into what is new, what changed and what was fixed. All releases shows every version.
@@ -55,6 +55,9 @@ The docs follow your screen, light or dark, list every tool by group on the left
 
 ### Change: Settings open from the Start page, no drawing needed
 Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
+
+### Change: Hatches at a true-to-life size
+The hatch presets shipped now draw at a size that reads right on paper: concrete, plywood, wood, gypsum, mortar, gravel and the other patterns of AutoCAD Architecture are no longer far too large. None is annotative anymore: they follow the drawing scale (Adaptive scaling), and keep their size on paper at every scale. If you changed your hatch presets, yours are kept: Reset Selected or Reset All in Dyl-HatchPresets gives you the new ones.
 
 ### Change: Auto layer keys, Auto-phase and Auto draw order keep up with big commands
 Paste or explode thousands of objects and they land on their layer key, in the active phase and at their draw order level in one go, without the pause you had before, always in that order. A setting changed in Dyl-Settings applies to every open drawing at once.

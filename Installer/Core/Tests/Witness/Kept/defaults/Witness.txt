@@ -3344,7 +3344,7 @@ pst/defsRhp-SandSectionSandGENERAL_STIPPLE1.00.0FINEHATCH101070
 pst/defsRhp-AsphaltSectionAsphaltSITEWORK_ASPHALT190.0MEDHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-GravelSectionGravelSITEWORK_GRAVEL3.022.5FINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-VoidSectionVoid1.00THINHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-pst/newRNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+pst/newRNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 pst/ncolsS64
 pst/tilesSnam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50
 pst.idxS0
@@ -3673,23 +3673,23 @@ hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS010
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-AddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+AddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric new out
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-AddedAddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-AddedAddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric new check
 #hptab edit metric newempty in
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-New hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+New hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric newempty out
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit metric newempty check
 #hptab edit metric delete in
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
@@ -3782,7 +3782,7 @@ pst/defsRhp-SandSectionSandGENERAL_STIPPLE1.00.0FINEHATCH101070
 pst/defsRhp-AsphaltSectionAsphaltSITEWORK_ASPHALT190.0MEDHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-GravelSectionGravelSITEWORK_GRAVEL3.022.5FINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 pst/defsRhp-VoidSectionVoid1.00THINHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-pst/newRNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+pst/newRNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 pst/ncolsS64
 pst/tilesSnam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50
 pst.idxS0
@@ -4111,23 +4111,23 @@ hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS010
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-AddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+AddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial new out
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-AddedAddedANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-AddedAddedANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial new check
 #hptab edit imperial newempty in
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-New hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+New hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial newempty out
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-NotInContractPhaseNot In ContractANSI311.590.0XLINEHATCH101070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
 hp-ExistingPhaseExistingSOLID1.00XLINEHATCH001070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
-cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH101070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
+cu-NewHatchPresetNew hatch presetANSI311.01.00THINHATCH011070CONTINUOUS01025050070254013050100Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine0Drafting
 #hptab edit imperial newempty check
 #hptab edit imperial delete in
 hp-DemolitionPhaseDemolitionANSI310.590.0THINHATCH111070CONTINUOUS01025050070254013050000Center01000253000CONTINUOUS01Square45Mitered4FirstInterruptedLine000Drafting
