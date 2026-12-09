@@ -9,14 +9,16 @@
 # website is a copy of them, made again on every push to main, never edited in AggioCad.docs.
 # Needs the markdown package (pip install markdown).
 #
-# Two sets, a switch between them in the header of every page (User Guide | Developers), and a
-# third tab, What's New: the page of every version released (Dynalisp\Docs\Core\Dyl-WhatsNew.htm):
+# Two sets, the User Guide and the Developer docs, each with its home: the navigation column of every
+# page leads to the other set (Developer docs, Back to the User Guide), and the header has one tab,
+# What's New: the page of every version released (Dynalisp\Docs\Core\Dyl-WhatsNew.htm):
 #
 #   <folder>\index.html             the User Guide home: the modules (index.fr.html in French,
 #                                   index.<code>.html for each language of BuildDocs.LANGS),
 #                                   and a search box filtering the tools of every module
 #   <folder>\<Module>\...           the User Guide: Contents\Modules\<Module>\Docs
-#   <folder>\dev\index.html         the Developer home: README.md
+#   <folder>\dev\index.html         the Developer home: as the User Guide home, for programmers
+#   <folder>\dev\readme.html        README.md
 #   <folder>\dev\conventions.html   CONVENTIONS.md, the core of the conventions
 #   <folder>\dev\conventions\...    Conventions\<Topic>.md, the conventions of each larger topic
 #   <folder>\dev\<Module>\...       the Developer docs: Contents\Modules\<Module>\DevDocs
@@ -24,8 +26,8 @@
 #   <folder>\docs.css, images\, README.md, .nojekyll
 #
 # Every relative link of a page is pointed to the place of its target on the website (a
-# guide page linking to its dev page, the stylesheet...). The switch of a page leads to the
-# page of the other set for the same tool when it has one, else to the home of that set.
+# guide page linking to its dev page, the stylesheet...). The link of the column to the other set
+# leads to the page of the same tool there when it has one, else to the home of that set.
 # The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
 # their file is in the images folder beside the page, at their true size: a PNG drawn at
 # 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
@@ -33,13 +35,15 @@
 # shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
 #
 # Every page has the same frame (docs.css): the header (the logo, which leads to the home of
-# its set, and the two switches), the navigation column of its module (every page of the module
-# index by group, the windows of a program under it, the page shown picked; the other modules,
+# its set, the language switch and What's New), the navigation column (the link to the other set, first,
+# then every page of its module index by group, the windows of a program under it, the page
+# shown picked; the other modules,
 # the conventions in the Developer docs and the Licence under it), the path of the page above its
 # title (module / group / program of a window) and the same footer, which links the Licence (the
 # credits of a page of Lee Mac are kept as they are). The link back to the index at the end of a
-# page is dropped: the column and the path lead there. The User Guide home is the banner, what
-# DynALisp is, the search box, what it does (a tile per kind of tool) and the modules.
+# page is dropped: the column and the path lead there. The two homes, of the User Guide and of
+# the Developer docs, are made alike (home_body): the banner, two buttons, the search box of the
+# tools and the modules.
 #
 # A page already in <folder> is kept, even when the docs no longer have it (renamed, moved,
 # deleted): an installed DynALisp opens the pages of its own version, which stay on the
@@ -71,6 +75,7 @@ PAGES = BuildDocs.PAGES
 RESOURCES = os.path.join(REPO, 'Contents', 'Resources')
 URL = 'https://aggio-labs.github.io/AggioCad.docs/'
 RELEASES = 'https://github.com/Aggio-Labs/AggioCad/releases/latest'
+SOURCE = 'https://github.com/Aggio-Labs/AggioCad.bundle'
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
 # The fonts of the website (docs.css falls back to Segoe UI and Consolas without them):
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -85,7 +90,7 @@ LICENCE = 'Dynalisp/Licence.htm'
 NEWS = 'Dynalisp/Core/Dyl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
-MARKDOWN = [('README.md', 'dev/index.html', 'AggioCad for Developers'),
+MARKDOWN = [('README.md', 'dev/readme.html', 'Read Me'),
             ('CONVENTIONS.md', 'dev/conventions.html', 'AggioCad Conventions'),
             (os.path.join('Contents', 'Modules', 'LeeMac', 'LEE-MAC-LICENCE.md'), 'dev/licences/LEE-MAC-LICENCE.html',
              'Lee Mac Licence')]
@@ -111,56 +116,32 @@ OUTSIDE = {'CHANGELOG.MD': RELEASES,
 # The texts of the site in each language of BuildDocs.LANGS (English for another one):
 TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New", 'home': 'Home', 'menu': 'Tools', 'pages': 'Pages',
                 'basics': 'Basics', 'licence': 'Licence', 'conventions': 'Conventions',
+                'to_dev': 'Developer docs', 'to_guide': 'Back to the User Guide',
                 'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
                           '<a href="{licence}">Licence</a>',
                 'search': 'Search the tools', 'hint': 'Name, command, alias or keyword',
                 'tool': 'Tool', 'desc': 'Description',
                 'found': ['No tool found', '1 tool found', '{n} tools found'],
-                'lead': 'A free plugin for AutoCAD 2025 and later, on Windows: tools to draw, keep layers in order, '
-                        'clean up and prepare drawings for output, plus over 100 programs by Lee Mac. Every tool has '
-                        'its page here, in English and French.',
-                'download': 'Download', 'all': 'All the tools', 'what': 'What it does', 'modules': 'Modules',
-                'tiles': [('Draw/Dyl-QuickDraw.htm', 'Draw faster',
-                           'A hatch, its outline and its layer in one command, from presets you pick in a gallery.'),
-                          ('Layer/Dyl-LayerKeys.htm', 'Keep layers in order',
-                           'Layer keys, phases, filters, groups, transfers and draw order.'),
-                          ('Cleaning/Dyl-ColorByLayer.htm', 'Clean up', 'Colors ByLayer, blocks ByBlock, data links.'),
-                          ('Output/Dyl-PrepDrawing.htm', 'Get ready to print',
-                           'Layers, hidden objects, xrefs and draw order checked before you save, plot or publish.'),
-                          ('Setup/Dyl-SetUnits.htm', 'Set up every drawing alike',
-                           'Units, grid, file preferences and system variables, checked as each drawing opens.'),
-                          ('Analysis/Dyl-Simulation.htm', 'Check a detail',
-                           'Heat, vapour and condensation in a 2D detail, by the methods of the ISO standards.')]},
+                'download': 'Download', 'all': 'All the tools', 'modules': 'Modules',
+                'needs': 'For AutoCAD 2025 and later, on Windows.'},
          'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs', 'news': 'Nouveaut&eacute;s', 'home': 'Accueil', 'menu': 'Outils',
                 'pages': 'Pages', 'basics': 'Bases', 'licence': 'Licence', 'conventions': 'Conventions',
+                'to_dev': 'Docs d&eacute;veloppeur', 'to_guide': 'Retour au guide d\'utilisation',
                 'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
                           '<a href="{licence}">Licence</a>',
                 'search': 'Rechercher un outil', 'hint': 'Nom, commande, alias ou mot-clé',
                 'tool': 'Outil', 'desc': 'Description',
                 'found': ['Aucun outil trouvé', '1 outil trouvé', '{n} outils trouvés'],
-                'lead': 'Un plug-in gratuit pour AutoCAD 2025 et plus récent, sous Windows : des outils pour dessiner, '
-                        'garder les calques en ordre, nettoyer et préparer les dessins pour la sortie, et plus de 100 '
-                        'programmes de Lee Mac. Chaque outil a sa page ici, en français et en anglais.',
-                'download': 'Télécharger', 'all': 'Tous les outils', 'what': 'Ce qu\'il fait', 'modules': 'Modules',
-                'tiles': [('Draw/Dyl-QuickDraw.htm', 'Dessiner plus vite',
-                           'Une hachure, son contour et son calque en une commande, à partir de préréglages choisis '
-                           'dans une galerie.'),
-                          ('Layer/Dyl-LayerKeys.htm', 'Garder les calques en ordre',
-                           'Clés de calques, phases, filtres, groupes, transferts et ordre de tracé.'),
-                          ('Cleaning/Dyl-ColorByLayer.htm', 'Nettoyer',
-                           'Couleurs DuCalque, blocs DuBloc, liaisons de données.'),
-                          ('Output/Dyl-PrepDrawing.htm', 'Préparer l\'impression',
-                           'Calques, objets cachés, xréfs et ordre de tracé vérifiés avant d\'enregistrer, de tracer '
-                           'ou de publier.'),
-                          ('Setup/Dyl-SetUnits.htm', 'Régler chaque dessin de la même façon',
-                           'Unités, grille, préférences de fichiers et variables système, vérifiées à l\'ouverture '
-                           'de chaque dessin.'),
-                          ('Analysis/Dyl-Simulation.htm', 'Vérifier un détail',
-                           'Chaleur, vapeur et condensation dans un détail 2D, selon les méthodes des normes ISO.')]}}
+                'download': 'Télécharger', 'all': 'Tous les outils', 'modules': 'Modules',
+                'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.'}}
+# The texts of the Developer home (in English only, as the Developer docs):
+DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
+# The What's New of the Developer docs: every change merged, from CHANGELOG.dev.md (dev_news):
+DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
-LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
-          'LeeMac': {'en': 'Lee Mac samples', 'fr': 'Exemples Lee Mac'}}
-HEADER = '<p>DynALisp <span>Docs</span></p>'
+LABELS = {'Dynalisp': {'en': 'DynALisp'},
+          'LeeMac': {'en': 'LeeMac'}}
+HEADER = '<p>AggioCad <span>Docs</span></p>'
 LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
 
 
@@ -217,37 +198,21 @@ def news_of(code):
     return page_ if have or not SITE['have'] else NEWS
 
 
-def set_nav(dst, code, kind, twin, indent):
-    """The tabs User Guide | Developers | What's New of the page dst (on the website): the page
-    of the other set for the same tool (twin, a place on the website or None), else its home;
-    What's New, the page of every version, in the language of the page."""
-    news = news_of(code)
-    on = 'news' if dst in (NEWS, news) else kind
-    items = []
-    for k in ('guide', 'dev', 'news'):
-        label = text(code, k)
-        if k == on:
-            items.append('<span class="on">%s</span>' % label)
-        else:
-            if k == 'news':
-                target = news
-            elif on == 'news':
-                target = home_file(code) if k == 'guide' else twin or 'dev/index.html'
-            else:
-                target = twin or ('dev/index.html' if kind == 'guide' else home_file(code))
-            items.append('<a href="%s">%s</a>' % (relative(target, dst), label))
-    return indent + '<nav class="set" aria-label="Docs">' + ''.join(items) + '</nav>'
+def news_link(dst, code, kind):
+    """The What's New link of the column: in the User Guide, the page of every version for the
+    users, in the language of the page; in the Developer docs, every change merged (dev_news)."""
+    target = news_of(code) if kind == 'guide' else DEV_NEWS
+    on = dst in ((NEWS, target) if kind == 'guide' else (DEV_NEWS,))
+    return mod_link(dst, target, text(code, 'news'), on).replace('class="mod', 'class="mod news', 1)
 
 
-def add_nav(text_, nav):
-    """The switch in the header of the page, after its language switch."""
-    i = text_.find(HEADER)
-    if i < 0:
-        return text_
-    j = text_.find('</nav>', i)
-    k = text_.find('</div>', i)
-    at = j + len('</nav>') if 0 <= j < k else i + len(HEADER)
-    return text_[:at] + '\n' + nav + text_[at:]
+def space_link(dst, code, kind, twin):
+    """The link of the column to the other set: Developer docs from the User Guide, back to the
+    User Guide from the Developer docs; to the same tool there (twin, a place on the website or
+    None), else to the home of that set."""
+    if kind == 'guide':
+        return '<a class="space" href="%s">%s &rarr;</a>' % (relative(twin or 'dev/index.html', dst), text(code, 'to_dev'))
+    return '<a class="space" href="%s">&larr; %s</a>' % (relative(twin or home_file(code), dst), text(code, 'to_guide'))
 
 
 # ---- The frame of every page: the header, the navigation column, the path, the footer ----
@@ -323,8 +288,8 @@ def tree(src):
 
 
 def label(mod, kind, code, src):
-    """The short name of a module: LABELS in the User Guide, the title of its index otherwise."""
-    if kind == 'guide' and mod in LABELS:
+    """The short name of a module: LABELS, the same in both sets, else the title of its index."""
+    if mod in LABELS:
         return LABELS[mod].get(code, LABELS[mod]['en'])
     with open(src, encoding='utf-8') as f:
         h1 = re.search(r'<h1>(.*?)</h1>', f.read(), re.S)
@@ -337,17 +302,37 @@ def mod_link(dst, place, name, cur=False):
     return '<a class="mod%s" href="%s"%s>%s</a>' % (on, relative(place, dst), ' aria-current="page"' if cur else '', name)
 
 
-def nav_column(dst, code, kind, mod):
-    """The navigation column of the page dst: the pages of its module, then the other modules,
-    the conventions (Developer docs) and the Licence."""
-    out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages')]
-    src = index_of(mod, kind, code) if mod else None
-    if src:
+def nav_column(dst, code, kind, mod, twin=None):
+    """The navigation column of the page dst: the link to the other set (space_link); in the
+    Developer docs their home, the Read me and the conventions; then the section Modules, a
+    sub-section per module, the pages of the module of the page under it; What's New and the
+    Licence at its foot."""
+    out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
+           space_link(dst, code, kind, twin)]
+    if kind == 'dev':
+        out.append(mod_link(dst, 'dev/index.html', text(code, 'dev'), dst == 'dev/index.html'))
+        out.append(mod_link(dst, 'dev/readme.html', DEV['readme'], dst == 'dev/readme.html'))
+        conv = [(t, d) for s_, d, t in MARKDOWN if d.startswith('dev/conventions')]
+        here = any(d == dst for _, d in conv)
+        out.append('<details class="top"%s><summary>%s</summary><ul>' % (' open' if here else '', text(code, 'conventions')))
+        for t, d in conv:
+            name = 'Core' if d == 'dev/conventions.html' else html.escape(re.sub(r' Conventions$', '', t))
+            out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
+                                                            ' aria-current="page"' if d == dst else '', name))
+        out.append('</ul></details>')
+    out.append('<p class="sec mods">%s</p>' % text(code, 'modules'))
+    for m in SITE['mods']:
+        src = index_of(m, kind, code)
+        if not src:
+            continue
         place = site_of(src)
-        out.append(mod_link(dst, place, label(mod, kind, code, src), place == dst))
+        out.append(mod_link(dst, place, label(m, kind, code, src), place == dst).replace('class="mod', 'class="mod sub', 1))
+        if m != mod:
+            continue
+        out.append('<div class="modtree">')
         for sec, labelled, groups in tree(src):
             if labelled and sec:
-                name = text(code, 'basics') if plain(sec) == 'DynALisp' else short(sec)
+                name = text(code, 'basics') if plain(sec) == 'AggioCad' else short(sec)
                 out.append('<p class="sec">%s</p>' % name)
             for g, _, items in groups:
                 here = any(p == dst for _, p, *_ in items)
@@ -357,24 +342,8 @@ def nav_column(dst, code, kind, mod):
                     out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="%s"' % cls if cls else '', relative(p, dst),
                                                                     ' aria-current="page"' if p == dst else '', n))
                 out.append('</ul></details>')
-    elif kind == 'dev':
-        # a page made from Markdown: the Developer home, the conventions of every topic
-        out.append(mod_link(dst, 'dev/index.html', text(code, 'dev'), dst == 'dev/index.html'))
-        conv = [(t, d) for s, d, t in MARKDOWN if d.startswith('dev/conventions')]
-        here = any(d == dst for _, d in conv)
-        out.append('<details%s><summary>%s</summary><ul>' % (' open' if here else '', text(code, 'conventions')))
-        for t, d in conv:
-            name = 'Core' if d == 'dev/conventions.html' else html.escape(re.sub(r' Conventions$', '', t))
-            out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
-                                                            ' aria-current="page"' if d == dst else '', name))
-        out.append('</ul></details>')
-    for m in SITE['mods']:
-        if m != mod:
-            other = index_of(m, kind, code)
-            if other:
-                out.append(mod_link(dst, site_of(other), label(m, kind, code, other)))
-    if kind == 'dev' and mod:
-        out.append(mod_link(dst, 'dev/conventions.html', text(code, 'conventions')))
+        out.append('</div>')
+    out.append(news_link(dst, code, kind))
     out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)))
     out.append('</nav>')
     return '\n'.join('    ' + x for x in out)
@@ -388,7 +357,7 @@ def licence_of(code):
 def crumbs(dst, code, kind, mod):
     """The path of the page dst above its title: its module, its group, the program of a window
     (none on a home)."""
-    if dst in [home_file(c) for c, *_ in BuildDocs.LANGS]:
+    if dst in [home_file(c) for c, *_ in BuildDocs.LANGS] + ['dev/index.html']:
         return ''
     if mod is None:
         if dst == 'dev/index.html':
@@ -431,7 +400,7 @@ def header_home(dst, code, kind):
             % (relative(home, dst), text(code, 'home'), mark(dst), text(code, 'menu' if kind == 'guide' else 'pages')))
 
 
-def frame(text_, dst, code, kind, mod):
+def frame(text_, dst, code, kind, mod, twin=None):
     """A page of the docs in the frame of the website: the logo in its header, the path above its
     title, the column after it, the footer of the site; the link back to the index dropped."""
     text_ = text_.replace(HEADER, header_home(dst, code, kind), 1)
@@ -453,7 +422,7 @@ def frame(text_, dst, code, kind, mod):
         return '<div id="footer">\n        <p>%s</p>\n    </div>' % footer(code, dst, year.group(1) if year else '2026')
     text_ = re.sub(r'<div id="footer">(.*?)</div>', foot, text_, count=1, flags=re.S)
     i = text_.rfind('<div id="footer">')
-    nav = nav_column(dst, code, kind, mod)
+    nav = nav_column(dst, code, kind, mod, twin)
     if i < 0:
         i = text_.rfind('</body>')
         return text_[:i] + nav + '\n' + text_[i:]
@@ -516,11 +485,9 @@ def page(text_, src, dst, kind, twin, missing):
     text_ = fix_links(text_, src, dst, missing)
     if kind == 'guide':
         text_ = show_pictures(text_, src)
-    m = re.search(r'\n([ \t]*)' + re.escape(HEADER), text_)
-    text_ = add_nav(text_, set_nav(dst, code, kind, twin, m.group(1) if m else '        '))
     if 'name="viewport"' not in text_:
         text_ = text_.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + VIEWPORT, 1)
-    return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0])
+    return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0], twin)
 
 
 def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home=False):
@@ -543,13 +510,13 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
                    + '</nav>')
     page_ = ('<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
              '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body%s>\n'
-             '    <div id="header">\n        %s%s\n%s\n    </div>\n'
+             '    <div id="header">\n        %s%s\n    </div>\n'
              '    <div id="content"%s>\n%s\n    </div>\n'
              '    <div id="footer">\n        <p>%s</p>\n    </div>\n</body>\n</html>\n'
              % (code, VIEWPORT, html.escape(title), relative('docs.css', dst), ' class="home"' if home else '',
-                HEADER, nav, set_nav(dst, code, kind, twin, '        '), ' class="md"' if kind == 'dev' else '', body,
+                HEADER, nav, ' class="md"' if kind == 'dev' and not home else '', body,
                 footer(code, dst)))
-    return frame(page_, dst, code, kind, mod)
+    return frame(page_, dst, code, kind, mod, twin)
 
 
 def module_indexes(pages, code):
@@ -700,13 +667,14 @@ SEARCH_JS = """(function () {
 })();"""
 
 
-def search_box(pages, code):
+def search_box(data, code, label=None):
     """The search box of the home: the tools as JSON in the page, filtered as the user types
     (every word in the name, the commands, the module, the group or the description, accents
     and case ignored), the module table hidden while it shows results. Without JavaScript
     the box stays hidden and the home is the module table alone. (box, script): the script
-    goes after the module table, which it hides."""
-    data = json.dumps(tools(pages, code), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    goes after the module table, which it hides. data: the tools (tools()), label: the label of
+    the box (Search the tools)."""
+    data = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     found = html.escape(json.dumps(text(code, 'found'), ensure_ascii=False), quote=True)
     return ('<div class="search" id="search" data-found="%s" hidden>\n'
             '<label for="q">%s</label>\n'
@@ -714,54 +682,94 @@ def search_box(pages, code):
             '<p class="found" id="found" aria-live="polite"></p>\n</div>\n'
             '<div class="programs commands wide" id="results" hidden>\n<table>\n<thead><tr><th>%s</th><th>%s</th></tr></thead>\n'
             '<tbody></tbody>\n</table>\n</div>\n'
-            % (found, text(code, 'search'), html.escape(text(code, 'hint')), text(code, 'tool'), text(code, 'desc')),
+            % (found, label or text(code, 'search'), html.escape(text(code, 'hint')), text(code, 'tool'), text(code, 'desc')),
             '\n<script type="application/json" id="tools">%s</script>\n<script>\n%s\n</script>' % (data, SEARCH_JS))
 
 
-def banner(code):
+def banner(code, dst=None):
     """The banner of the User Guide home in the language code (English for a language it does not
     have), its dark version in the dark mode of the browser: copies of the AggioCad banner of the
     brand kit (Aggio-Labs/.github, assets/brand/produits), shown 760 px wide at most."""
     ext = '.fr' if code == 'fr' else ''
     with open(os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner%s.svg' % ext), encoding='utf-8') as f:
         w, h = (float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', f.read()).groups())
-    return ('<div class="hero"><h1><picture><source media="(prefers-color-scheme: dark)" srcset="images/aggiocad-banner-dark%s.svg">'
-            '<img src="images/aggiocad-banner%s.svg" width="760" height="%d" alt="AggioCad"></picture></h1></div>\n'
-            % (ext, ext, round(760 * h / w)))
+    img = relative('images/aggiocad-banner', dst or home_file(code))
+    return ('<div class="hero"><h1><picture><source media="(prefers-color-scheme: dark)" srcset="%s-dark%s.svg">'
+            '<img src="%s%s.svg" width="760" height="%d" alt="AggioCad"></picture></h1></div>\n'
+            % (img, ext, img, ext, round(760 * h / w)))
 
 
 def guide_home(pages, code):
-    """The User Guide home in the language code: the banner, what DynALisp is, the search box of
-    the tools, what it does (a tile per kind of tool, its group from the index of the Dynalisp
-    module) and the modules, the Dynalisp module first, each one its index in that language when
-    it has one."""
+    """The User Guide home in the language code, kept simple: the banner, the search box of the
+    tools, the Download and All the tools buttons, and the modules, the Dynalisp module first, each
+    one its index in that language when it has one. The Developer home is built the same way."""
     dst = home_file(code)
     idx = module_indexes(pages, code)
     mods = sorted(idx, key=lambda m: (m.upper() != 'DYNALISP', m.upper()))
-    src = index_of('Dynalisp', 'guide', code)
-    groups = {}
-    for _, _, gs in tree(src) if src else []:
-        for g, _, items in gs:
-            for _, p, *_ in items:
-                groups[p] = short(g)
-    tiles = []
-    for base, title, desc in text(code, 'tiles'):
-        place = 'Dynalisp/' + BuildDocs.in_lang(base, code)
-        if norm(os.path.join(MODULES, 'Dynalisp', 'Docs', *place.split('/')[1:])) not in SITE['have']:
-            place = 'Dynalisp/' + base
-        tiles.append('<a href="%s"><em>%s</em><strong>%s</strong><span>%s</span></a>'
-                     % (place, groups.get(place, ''), html.escape(title), html.escape(desc)))
     cards = ''.join('<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
                     % (html.escape(idx[m][0]), LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
                        idx[m][2]) for m in mods)
-    box, script = search_box(pages, code)
     first = idx[mods[0]][0] if mods else dst
-    body = (banner(code) +
-            '<p class="lead">%s</p>\n<p class="cta"><a class="primary" href="%s">%s</a><a href="%s">%s</a></p>\n%s'
-            '<div id="modules">\n<h2>%s</h2>\n<div class="tiles">\n%s\n</div>\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
-            % (html.escape(text(code, 'lead')), RELEASES, text(code, 'download'), html.escape(first), text(code, 'all'), box,
-               text(code, 'what'), '\n'.join(tiles), text(code, 'modules'), cards, script))
+    body = home_body(code, dst, tools(pages, code), text(code, 'search'),
+                     [(RELEASES, text(code, 'download')), (first, text(code, 'all'))], cards, text(code, 'needs'))
     return template(dst, code, 'guide', 'AggioCad Docs', body, mod='Dynalisp', home=True)
+
+
+def home_body(code, dst, found, label, buttons, cards, needs=None):
+    """The content of a home: the banner, the buttons [(link, text)], the first one primary, what
+    it needs in a short line (the version of AutoCAD, said only on the User Guide home), the search
+    box (found: the tools it searches, label: its label) and the cards of the modules, which its
+    results replace."""
+    box, script = search_box(found, code, label)
+    links = ''.join('<a%s href="%s">%s</a>' % (' class="primary"' if i == 0 else '', html.escape(h), t)
+                    for i, (h, t) in enumerate(buttons))
+    return (banner(code, dst) + '<p class="cta">%s</p>\n' % links +
+            ('<p class="needs">%s</p>\n' % needs if needs else '') + box +
+            '<div id="modules">\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
+            % (text(code, 'modules'), cards, script))
+
+
+def dev_home(pages):
+    """The Developer home, built as the User Guide home: the banner, the search box of the
+    developer docs of the tools (those that have a dev page), the Source on GitHub and Read me
+    buttons, and the modules (their developer index)."""
+    dst = 'dev/index.html'
+    found = []
+    for t in tools(pages, 'en'):
+        mod, _, rest = t[1].partition('/')
+        if norm(os.path.join(MODULES, mod, 'DevDocs', *rest.split('/'))) in SITE['have']:
+            found.append([t[0], relative('dev/' + t[1], dst)] + t[2:])
+    cards = ''
+    for m in SITE['mods']:
+        src = index_of(m, 'dev', 'en')
+        if not src:
+            continue
+        with open(src, encoding='utf-8') as f:
+            first = re.search(r'</h1>\s*<p>(.*?)</p>', f.read(), re.S)
+        sentence = re.split(r'(?<=[.:])\s', plain(first.group(1)))[0].rstrip(':') if first else ''
+        cards += '<a href="%s"><strong>%s</strong><span>%s</span></a>\n' % (
+            relative(site_of(src), dst), label(m, 'dev', 'en', src), html.escape(sentence))
+    body = home_body('en', dst, found, DEV['search'],
+                     [(SOURCE, DEV['source']), (relative('dev/readme.html', dst), DEV['readme'])], cards)
+    return template(dst, 'en', 'dev', 'AggioCad for Developers', body, mod='Dynalisp', home=True)
+
+
+def dev_news():
+    """What's New of the Developer docs, from CHANGELOG.dev.md (kept by each pull request when it is
+    merged): its versions, each pull request (its number linked to GitHub) and its lines; the
+    version of a release linked to its page; the explanation above the first version left out."""
+    with open(os.path.join(REPO, 'CHANGELOG.dev.md'), encoding='utf-8') as f:
+        md = f.read()
+    md = md[md.find('\n## ') + 1:] if '\n## ' in md else md
+    body = markdown.markdown(md, extensions=['sane_lists'])
+    body = re.sub(r'<h2>(\d+(?:\.\d+)+)(.*?)</h2>', lambda m: '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
+                  'releases/tag/v%s">%s</a>%s</h2>' % (m.group(1), m.group(1), m.group(2)), body)
+    body = re.sub(r'<h3>#(\d+) ', lambda m: '<h3><a class="num" href="%s/pull/%s">#%s</a> ' % (SOURCE, m.group(1), m.group(1)),
+                  body)
+    body = ('<h1>What\'s New for Developers</h1>\n<p>Every change merged, newest first: each pull request '
+            'and what it changed. What the users see of them is in the <a href="%s">What\'s New</a> of the '
+            'User Guide.</p>\n<div class="devnews">\n%s\n</div>' % (relative(NEWS, DEV_NEWS), body))
+    return template(DEV_NEWS, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
 
 
 def render_md(src, dst, title, missing):
@@ -793,15 +801,16 @@ def render_md(src, dst, title, missing):
 
 README = """# AggioCad Docs
 
-The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad) (formerly
-DynALisp), published at {url}: the **User Guide** (what each tool does and how to use
-it) and the **Developer docs** (`dev/`: how the code works).
+The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad), published at
+{url}:
+the **User Guide** (what each tool does and how to use it) and the **Developer docs**
+(`dev/`: how the code works).
 
 This repository is **generated**: every push to the main branch of the source,
 [AggioCad.bundle](https://github.com/Aggio-Labs/AggioCad.bundle), rebuilds it
 (`Installer/Docs/BuildSite.py`, `.github/workflows/docs.yml`). Do not edit it here: a
 change made here is overwritten by the next publication. A page the docs no longer have
-is kept, for the versions of AggioCad and DynALisp installed that still open it.
+is kept, for the versions of AggioCad installed that still open it.
 
 The pages of the LeeMac sample module are copies of the help pages of Lee Mac's programs,
 delivered for consistency purposes only: the programs and their descriptions are the work
@@ -864,6 +873,8 @@ def main():
             continue
         t = BuildDocs.twin(s)
         twin = site_of(t) if norm(t) in have else None
+        if dst in (NEWS, BuildDocs.in_lang(NEWS, 'fr')):
+            twin = DEV_NEWS
         if twin is None:
             # no page of the other set for this tool: the index of its module in that set
             mod = BuildDocs.kind_of(s)[0]
@@ -882,6 +893,8 @@ def main():
         write(out, home_file(code), guide_home(pages, code))
     for src, dst, title in MARKDOWN:
         write(out, dst, render_md(src, dst, title, missing))
+    write(out, 'dev/index.html', dev_home(pages))
+    write(out, DEV_NEWS, dev_news())
     write(out, 'README.md', README.format(url=URL))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:

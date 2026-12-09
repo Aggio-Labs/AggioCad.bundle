@@ -58,7 +58,7 @@ body:has(> #nav) {
 #nav { grid-area: nav; }
 #footer { grid-area: footer; }
 
-/* Header: the logo leads home, then the two switches, User Guide | Developers before EN | FR */
+/* Header: the logo leads home, then EN | FR */
 #header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 40px 8px 24px; }
 #header #home, #header > p {
     margin-right: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 9px;
@@ -88,8 +88,17 @@ body:has(> #nav) {
 #nav a:hover { color: var(--heading); }
 #nav .mod { display: block; font-weight: 600; color: var(--heading); padding: 4px 0 10px; }
 #nav .mod.on { color: var(--accent); }
-#nav .mod:last-child { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+#nav .mod.news { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+#nav .space { display: block; margin: 0 0 18px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 4px;
+              font-size: 13px; font-weight: 600; color: var(--heading); }
+#nav .space:hover { border-color: var(--accent); color: var(--accent); }
 #nav .sec { margin: 16px 0 6px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+#nav .sec.mods { margin-top: 22px; }
+#nav .mod.sub { padding: 4px 0 6px; }
+#nav .modtree { margin: 0 0 10px 0; padding-left: 12px; border-left: 1px solid var(--border); }
+#nav .modtree .sec { margin-top: 10px; }
+#nav details.top > ul { margin-bottom: 4px; }
+#nav details.top > summary { font-weight: 600; }
 #nav summary { cursor: pointer; padding: 5px 0; color: var(--heading); font-weight: 500; list-style: none; display: flex; align-items: center; gap: 8px; }
 #nav summary::-webkit-details-marker { display: none; }
 #nav summary::before { content: ""; width: 5px; height: 5px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; flex: none; }
@@ -113,7 +122,7 @@ body:has(> #nav) {
 #content p.crumbs a:hover { color: var(--heading); }
 
 #content h1, #content h2, #content h3, #content h4 { color: var(--heading); text-wrap: balance; }
-#content h1 { font: 600 clamp(44px, 6vw, 88px)/.98 var(--font-sans); letter-spacing: -.045em; margin: 22px 0 40px; overflow-wrap: anywhere; }
+#content h1 { font: 600 clamp(34px, 4.2vw, 60px)/1.02 var(--font-sans); letter-spacing: -.035em; margin: 18px 0 32px; overflow-wrap: anywhere; }
 #content h1 img { max-width: 100%; }
 /* A section: its rule and its number in the margin, its heading and all that follows it on the
    axis of the text, 100 px further in */
@@ -259,29 +268,28 @@ details.bundled pre { font: 12px/1.5 var(--font-mono); padding: 14px 16px; overf
 #footer a { color: var(--muted); }
 #footer a:hover { color: var(--heading); }
 
-/* ---- The home of the User Guide: the banner, what it is, where to start ---- */
+/* ---- The homes of the User Guide and the Developer docs: the banner, the search, the modules ---- */
 body.home #header #home { visibility: hidden; }
 #content .hero { overflow: hidden; padding: 18px 0; margin: 10px 0 36px; }
 #content .hero h1 { margin: 0; line-height: 0; }
 #content .hero img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
-#content p.lead { font: 500 26px/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--heading); max-width: 800px; }
+#content p.needs { margin: -18px 0 30px; font-size: 13px; color: var(--muted); }
 #content p.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 30px; }
 #content p.cta a { text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 18px; border: 1px solid var(--border-strong); color: var(--heading); }
 #content p.cta a.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 #content p.cta a:hover { filter: brightness(1.08); }
 body.home #content h2 { margin-top: 48px; }
 body.home #content > h2 ~ :not(h2), body.home #modules > * { margin-left: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 32px; margin: 6px 0 20px; }
-#content .tiles a { display: block; text-decoration: none; color: var(--text); padding: 16px 0 18px; border-top: 1px solid var(--border-strong); }
-#content .tiles a strong { display: block; font-size: 18px; margin-bottom: 4px; }
-#content .tiles a span { display: block; font-size: 15px; color: var(--muted); line-height: 1.5; }
-#content .tiles a em { display: block; font: 500 11px/1 var(--font-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-#content .tiles a:hover strong { color: var(--link-hov); }
 .modcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin: 6px 0 20px; }
 #content .modcards a { display: block; text-decoration: none; padding: 20px 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 #content .modcards a strong { display: block; font-size: 19px; margin-bottom: 6px; }
 #content .modcards a span { display: block; font-size: 15px; color: var(--muted); }
 #content .modcards a:hover { border-color: var(--border-strong); }
+
+/* What's New for Developers: each pull request and its lines */
+#content .devnews h3 { font: 600 17px/1.35 var(--font-sans); text-transform: none; letter-spacing: normal; color: var(--heading); margin: 24px 0 6px; }
+#content .devnews h3 .num { margin-right: 4px; }
+#content .devnews ul { margin-top: 4px; font-size: 15px; }
 
 /* The search of the home */
 .search { margin: 8px 0 24px 0; }

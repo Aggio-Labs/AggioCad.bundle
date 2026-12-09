@@ -1,4 +1,4 @@
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="Contents/Resources/Icons/aggiocad-banner-dark.svg"><img src="Contents/Resources/Icons/aggiocad-banner.svg" width="720" alt="AggioCad, formerly DynALisp"></picture></h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="Contents/Resources/Icons/aggiocad-banner-dark.svg"><img src="Contents/Resources/Icons/aggiocad-banner.svg" width="720" alt="AggioCad"></picture></h1>
 
 [![Discord Server](https://img.shields.io/discord/1181042941859467284?logo=discord&logoColor=white)](https://discord.gg/hP2UEVpK)
 [![Licence](https://img.shields.io/badge/License-GPL%20v3-blue.svg?)](http://www.gnu.org/licenses/gpl-3.0)
@@ -6,7 +6,7 @@
 
 &nbsp;
 
-The source of **AggioCad** (formerly DynALisp), the open source AutoCAD plugin and development platform of Aggio Labs, written in AutoLISP / Visual LISP, with .NET plugins where Lisp falls short. AggioCad is the frame (the ribbon, the settings, the Startup Suite, the updates, the .NET plugins) and its tools come in modules: **DynALisp**, the tools that made DynALisp, is now one of them, beside LeeMac and gileCAD. This page is for **programmers and power users**: how AggioCad is built, how to run it from a git clone, how to add your own tools, build its plugins and contribute.
+The source of **AggioCad**, the open source AutoCAD plugin and development platform of Aggio Labs, written in AutoLISP / Visual LISP, with .NET plugins where Lisp falls short. AggioCad is the frame (the ribbon, the settings, the Startup Suite, the updates, the .NET plugins) and its tools come in modules: **DynALisp**, its own tools, beside LeeMac and gileCAD. This page is for **programmers and power users**: how AggioCad is built, how to run it from a git clone, how to add your own tools, build its plugins and contribute.
 
 To install AggioCad and use its tools, go to **[AggioCad](https://github.com/Aggio-Labs/AggioCad)** (the setup and the releases) and the **[User Guide](https://aggio-labs.github.io/AggioCad.docs/)**.
 
@@ -24,14 +24,14 @@ AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads i
 - **Settings and data that stay yours** - the defaults of the data files (presets, aliases, layer keys...) are committed; every edit goes to a copy in a `User` folder that git ignores and every update keeps.
 - **A subfunction library** - LeeMac and gileCAD, over 11,000 lines, loaded only when a tool needs them, and available in VS Code as snippets.
 - **.NET where it counts** - the windows (WPF), the ribbon, the reading of the data files and the simulation are .NET plugins; the Lisp side checks they are loaded before calling them.
-- **An extension of the Assistant** - with the [Aggio Labs Assistant for AutoCAD](https://github.com/Aggio-Labs/Assistant-forAutocad), installed apart, Claude knows the materials, assemblies and presets of DynALisp and can use them in the drawing, each change approved first.
+- **An extension of the Assistant** - with the [Aggio Labs Assistant for AutoCAD](https://github.com/Aggio-Labs/Assistant-forAutocad), installed apart, Claude knows the materials, assemblies and presets of AggioCad and can use them in the drawing, each change approved first.
 
 &nbsp;
 
 ## Requirements
 
 - **AutoCAD 2025 (R25.0) or later**, on Windows (64-bit). AutoCAD LT has no AutoLISP interpreter (see [CADSTA](https://www.cadsta.com/)).
-- **AutoCAD 2015 to 2024**: DynALisp 1.x, on the branch `release/1.x` (fixes only).
+- **AutoCAD 2015 to 2024**: version 1.x, on the branch `release/1.x` (fixes only).
 - **[git](https://git-scm.com/)**, to install from source and stay up to date.
 - **[Visual Studio Code](https://code.visualstudio.com/)** with the [AutoCAD AutoLISP Extension](https://marketplace.visualstudio.com/items?itemName=Autodesk.autolispext), to edit the Lisp.
 - **The [.NET 10 SDK](https://dotnet.microsoft.com/download)**, to build the .NET plugins (it builds both their .NET 8 and .NET 10 versions).
@@ -50,17 +50,6 @@ AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads i
 3. Start AutoCAD and accept the security prompt if it asks to load AggioCad.
 
 **Updates:** `git pull`, then restart AutoCAD. The setup never installs over a git clone, and the automatic updates are off for one. A clone holds what the setup leaves out: the `Docs` and `DevDocs` folders, the `Installer` sources and the VS Code workspace.
-
-### Moving From DynALisp
-
-The repositories moved from `samagior` to Aggio-Labs (`DynALisp.bundle` is now `AggioCad.bundle`), and the folder of a git clone is now `AggioCad.bundle`. To move a clone of DynALisp:
-
-1. Close AutoCAD, and check that the old clone has nothing left to commit or push (`git status`).
-2. Clone `AggioCad.bundle` as above.
-3. Copy your own files from the old `DynALisp.bundle` into the new folder: the `User` folder, and `Contents\Modules\MyTools` if you have one (git ignores both).
-4. Move the old `DynALisp.bundle` out of `ApplicationPlugins`: AutoCAD would load both, with the same ribbon and commands. Delete it once AggioCad works.
-
-The commands keep their names (`Dyl-*`, `Pst-*` and their aliases), and so do your settings.
 
 &nbsp;
 
@@ -89,11 +78,12 @@ AggioCad.bundle
 ├─ PackageContents.xml       Autodesk bundle manifest (its AppVersion is the version of AggioCad)
 ├─ CHANGELOG.md              What's New: what each version brings to its users, shown by Dyl-Info
 ├─ CHANGELOG.fr.md           Its French copy
+├─ CHANGELOG.dev.md          What's New for Developers: what each pull request changed
 ├─ CONVENTIONS.md            The rules every change follows; Conventions\: those of each topic
 ├─ Contents
 │  ├─ Resources              Core: dynalisp.mnl, Startup Suite, aliases, ribbon, plugins (Net10\: .NET 10 builds), docs.css
 │  └─ Modules
-│     ├─ Dynalisp            The DynALisp module: the tools that made DynALisp
+│     ├─ Dynalisp            The DynALisp module: the tools of AggioCad
 │     ├─ LeeMac              The sample module: the Lee Mac tools and subfunctions
 │     ├─ gileCAD             The gileCAD subfunctions
 │     └─ MyTools             Your own module (not in git)

@@ -1,8 +1,8 @@
 # Nouveautés
 
-Ce que chaque version de DynALisp apporte à ceux qui dessinent avec lui, la plus
+Ce que chaque version d'AggioCad apporte à ceux qui dessinent avec lui, la plus
 récente d'abord : la copie française de CHANGELOG.md (son format y est décrit), montrée
-par la fenêtre What's New quand DynALisp est en français (Dyl-Settings > Environment >
+par la fenêtre What's New quand AggioCad est en français (Dyl-Settings > Environment >
 Language). Mêmes versions, mêmes changements, mêmes images ; une version qui
 n'y est pas encore est montrée en anglais. Le type de chaque changement est en
 français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
@@ -15,16 +15,13 @@ Fini les conversions à la main : sélectionnez un objet et la palette Propriét
 ![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
 
 ### Nouveau : Cinq nouvelles apparences pour AutoCAD
-Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. Chaque apparence colore à la fois le ruban, les palettes, les onglets de fichiers et les fenêtres de DynALisp. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
+Habillez AutoCAD des couleurs qui vous plaisent : Blueprint (bleu), Forest (vert), Ember (brun chaud) et Plum (violet) rejoignent DynALisp Dark, le gris neutre par défaut, et Midnight, l'ancien gris-bleu un peu plus profond. Chaque apparence colore à la fois le ruban, les palettes, les onglets de fichiers et les fenêtres d'AggioCad. À choisir dans Dyl-Settings > Display > Interface ; l'apparence que vous aviez garde ses couleurs.
 
 ### Nouveau : Votre temps et vos modifications sur la page Start
 Choisissez ce que montre le graphe de la page Start : Active, le temps où vos mains sont sur la souris ou le clavier ; Working, le temps passé sur un dessin, sa lecture comprise ; Active editing et Editing, ce temps entre une modification et son enregistrement ; Edits et Plugin edits, le nombre de commandes, et de modifications faites par un plug-in comme l'Assistant, qui ont changé vos dessins ; ou Added et Erased, le nombre d'objets dessinés et effacés. Ces nombres sont gardés à l'enregistrement, en tout et pour cette session. Les dessins d'un jeu de feuilles ou d'un projet sont listés sous celui-ci, avec son total. Comparez le temps qu'un projet a vraiment pris à la part passée à dessiner.
 
 ### Modification : Des nouveautés plus faciles à parcourir
 Vous les lisez : une version à la fois, avec la liste de ses changements en haut, classés en nouveautés, modifications et corrections. All releases montre toutes les versions.
-
-### Modification : DynALisp devient AggioCad
-Mêmes outils, nouveau nom : DynALisp devient AggioCad, par Aggio Labs. Vos commandes, alias et réglages fonctionnent comme avant.
 
 ### Modification : L'Assistant a son propre programme d'installation
 Installez l'Assistant Aggio Labs pour AutoCAD seulement si vous voulez Claude dans vos dessins. Il connaît toujours vos matériaux et préréglages, et reprend votre dernière conversation.
