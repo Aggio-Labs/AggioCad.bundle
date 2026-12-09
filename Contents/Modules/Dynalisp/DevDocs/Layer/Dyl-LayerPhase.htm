@@ -22,7 +22,7 @@
 <table>
 <tr class="alt">
 <td>Source Files</td>
-<td><span class="fixw">Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp</span> (the phases and the active phase), <span class="fixw">Modules\Dynalisp\Reactor\Dyl-LayerPhase.lsp</span> (auto-phase), <span class="fixw">Modules\Dynalisp\Apps\Layer\Dyl-LayerPhase.lsp</span> (the commands and the Layer Phases window)</td>
+<td><span class="fixw">Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp</span> (the phases and the active phase), <span class="fixw">Installer\Windows\Reactors.cs</span> (auto-phase, with <span class="fixw">Installer\Core\Data\Phases.cs</span>), <span class="fixw">Modules\Dynalisp\Apps\Layer\Dyl-LayerPhase.lsp</span> (the commands and the Layer Phases window)</td>
 </tr>
 <tr>
 <td>Data</td>
@@ -35,12 +35,12 @@
 </table>
 </div>
 
-<h2>The Three Files</h2>
+<h2>The Files</h2>
 <p>The work is split by when it must be loaded, as the <a href="../../../../../CONVENTIONS.md#folders">Folders</a> and <a href="../../../../../CONVENTIONS.md#reactors">Reactors</a> conventions ask:</p>
 <div class="spacedbullets">
 <ol>
 <li><strong>Remote</strong> &ndash; loaded at startup in every drawing, before the Apps: the phase list, the names, the active phase and its setters. Every other program (Layer Keys, Quick Draw, Layer Transfer, the ribbon) calls these functions, so they must exist before any command runs. The file ends with <span class="fixw">(Remote&gt;&gt;Dyl:PhaseStatus)</span>, so each drawing opened shows its phase.</li>
-<li><strong>Reactor</strong> &ndash; loaded after the Remote files, only while <span class="fixw">DynalispReactors</span> is on (<span class="fixw">Dyl:load</span> skips the Reactor folders otherwise): the auto-phase reactors. Off, the file is not loaded and nothing of it exists; the code of the other files checks <span class="fixw">(if Reactor&gt;&gt;Dyl:PhaseReactors ...)</span> first.</li>
+<li><strong>The reactors</strong> &ndash; in C#, <span class="fixw">Installer\Windows\Reactors.cs</span> of <span class="fixw">DynALisp.Windows.dll</span>, active only while <span class="fixw">DynalispReactors</span> and <span class="fixw">DynalispPhaseAuto</span> are on (see below).</li>
 <li><strong>Apps</strong> &ndash; autoloaded, defined when one of its commands runs: <span class="fixw">Dyl-LayerPhase</span> (the window) and its <span class="fixw">Pst-Phase*</span> children, run by the <span class="fixw">PH-*</span> aliases of <span class="fixw">Resources\Aliases.csv</span>.</li>
 </ol>
 </div>
@@ -88,32 +88,19 @@
 </div>
 
 <h2>Auto-phase</h2>
-<p>A user setting, <span class="fixw">DynalispPhaseAuto</span> (<span class="fixw">"1"</span> on, off on a new installation), the same in every drawing. <span class="fixw">Remote&gt;&gt;Dyl:PhaseAuto-p</span> reads it; <span class="fixw">Remote&gt;&gt;Dyl:PhaseAutoOn-p</span> is T when it is on and the DynALisp reactors are on too, the only case where it runs. <span class="fixw">(Remote&gt;&gt;Dyl:PhaseAutoSet on)</span> writes it, makes or removes the reactors of the drawing (<span class="fixw">Reactor&gt;&gt;Dyl:PhaseReactors</span>, when the Reactor file is loaded) and updates the status; it is called by <span class="fixw">PH-AUTO</span>, the Auto-phase drop-down and the <em>Auto-phase new objects</em> toggle of <span class="fixw">Dyl-Settings</span>.</p>
+<p>A user setting, <span class="fixw">DynalispPhaseAuto</span> (<span class="fixw">"1"</span> on, off on a new installation), the same in every drawing. <span class="fixw">Remote&gt;&gt;Dyl:PhaseAuto-p</span> reads it; <span class="fixw">Remote&gt;&gt;Dyl:PhaseAutoOn-p</span> is T when it is on and the DynALisp reactors are on too, the only case where it runs. <span class="fixw">(Remote&gt;&gt;Dyl:PhaseAutoSet on)</span> writes it (the reactors read it as each command starts) and updates the status; it is called by <span class="fixw">PH-AUTO</span>, the Auto-phase drop-down and the <em>Auto-phase new objects</em> toggle of <span class="fixw">Dyl-Settings</span>.</p>
 <h3>The reactors</h3>
-<p><span class="fixw">Reactor&gt;&gt;Dyl:PhaseReactors</span> removes the reactors of the file and resets its variables, then, when auto-phase and the reactors are on, makes two reactors, each through <span class="fixw">Dyl:ReactorLocal</span> (only the drawing in front acts):</p>
-<div class="programs">
-<table>
-<tr class="alt"><td><span class="fixw">*ph:append*</span></td><td>An <span class="fixw">acdb</span> reactor, <span class="fixw">:vlr-objectAppended</span> &rarr; <span class="fixw">Reactor&gt;&gt;Dyl:PhaseOnAppend</span>. Made off: <span class="fixw">Reactor&gt;&gt;Dyl:PhaseWatch</span> adds it only while a command or a Lisp command runs. Objects are also added with no command running (the Project Navigator palette of AutoCAD Architecture, as the first drawing opens), and a Lisp call for each of them froze AutoCAD.</td></tr>
-<tr><td>editor reactor</td><td><span class="fixw">:vlr-commandWillStart</span> &rarr; <span class="fixw">PhaseOnStart</span>; <span class="fixw">:vlr-commandEnded</span>, <span class="fixw">Cancelled</span>, <span class="fixw">Failed</span> &rarr; <span class="fixw">PhaseOnEnd</span>; <span class="fixw">:vlr-lispWillStart</span> &rarr; <span class="fixw">PhaseOnLisp</span>; <span class="fixw">:vlr-lispEnded</span>, <span class="fixw">Cancelled</span> &rarr; <span class="fixw">PhaseOnLispEnd</span>.</td></tr>
-</table>
-</div>
+<p>Auto-phase is done in C#, by the observer of <span class="fixw">DynALisp.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), with what <span class="fixw">Installer\Core\Data\Phases.cs</span> of <span class="fixw">DynALisp.Core.dll</span> gives as the functions of the Remote file (<span class="fixw">PhaseList</span>, <span class="fixw">PhaseOf</span>, <span class="fixw">PhaseTarget</span>, <span class="fixw">PhaseColor</span>), checked against them by the witness (<span class="fixw">Reactors.txt</span>). Change both together: <span class="fixw">*ph:defaults*</span> and <span class="fixw">*ph:skip*</span> are constants there too.</p>
 <h3>One command, step by step</h3>
 <div class="spacedbullets">
 <ol>
-<li><strong>A command starts</strong> (<span class="fixw">PhaseOnStart</span>) &ndash; when no other command runs (<span class="fixw">Dyl:CmdTop-p</span> of <span class="fixw">dynalisp.mnl</span>), <span class="fixw">*ph:depth*</span> goes back to 0, so a count left above 0 by a command whose end was never seen cannot stop auto-phase. At depth 0, <span class="fixw">*ph:off*</span> is set when the command matches the skip pattern (<span class="fixw">Reactor&gt;&gt;Dyl:PhaseSkip</span>: <span class="fixw">DynalispPhaseSkip</span>, else <span class="fixw">*ph:skip*</span>: <span class="fixw">UNDO</span>, <span class="fixw">TRIM</span>, <span class="fixw">BREAK</span>, <span class="fixw">PASTE*</span>, <span class="fixw">XBIND</span>&hellip;). The depth goes up by one (a transparent <span class="fixw">'ZOOM</span> runs inside another command) and the append reactor is turned on.</li>
-<li><strong>Objects are added</strong> (<span class="fixw">PhaseOnAppend</span>) &ndash; only collected: the entity name goes to <span class="fixw">*ph:new*</span>, unless the command is skipped (<span class="fixw">*ph:off*</span>) or the objects are being moved (<span class="fixw">*ph:busy*</span>: the phase layers created then are not collected). An object cannot be changed while it is being added.</li>
-<li><strong>The command ends</strong> (<span class="fixw">PhaseOnEnd</span>, also when it is cancelled or fails) &ndash; the depth goes down; at 0, <span class="fixw">*ph:off*</span> is cleared and, unless a Lisp command is running, the append reactor is turned off and <span class="fixw">Reactor&gt;&gt;Dyl:PhaseRunSafe</span> runs.</li>
-<li><strong>A Lisp command</strong> (<span class="fixw">PhaseOnLisp</span>, <span class="fixw">PhaseOnLispEnd</span>) &ndash; <span class="fixw">*ph:lisp*</span> keeps the objects of every command it runs until it ends; then the variables are reset, the append reactor turned off, and the objects moved at once.</li>
-<li><strong>The objects move</strong> (<span class="fixw">Reactor&gt;&gt;Dyl:PhaseRun</span>, through <span class="fixw">PhaseRunSafe</span>, which catches any error so the next commands never stop) &ndash; with an active phase: <span class="fixw">*ph:busy*</span> on, the phase list and the layer key layers read once, then for each object still there, not a viewport, owned by model space or a layout (<span class="fixw">Reactor&gt;&gt;Dyl:PhaseInSpace-p</span>: never a block definition): <span class="fixw">Reactor&gt;&gt;Dyl:PhaseMove</span> takes its target (<span class="fixw">PhaseTarget</span>), makes the layer (<span class="fixw">PhaseMake</span>) and puts the object on it. The attributes of a block reference move the same way. A target layer that is off (negative color) or frozen (bit 1 of code 70) is listed, and the command line gives the count and those layers.</li>
+<li><strong>A command starts</strong> &ndash; when no other command runs (<span class="fixw">CMDNAMES</span> empty, or the command alone, as <span class="fixw">Dyl:CmdTop-p</span>), the count of the commands running goes back to 0. At 0 the settings are read (<span class="fixw">DynalispReactors</span>, <span class="fixw">DynalispPhaseAuto</span>), and the command is skipped when it matches <span class="fixw">DynalispPhaseSkip</span>, else <span class="fixw">Phases.Skip</span> (<span class="fixw">UNDO</span>, <span class="fixw">TRIM</span>, <span class="fixw">BREAK</span>, <span class="fixw">PASTE*</span>&hellip;). The drawing is watched for the objects added (<span class="fixw">Database.ObjectAppended</span>) only while a command or a Lisp command runs.</li>
+<li><strong>Objects are added</strong> &ndash; only collected (their ids), never while the objects are being moved.</li>
+<li><strong>The command ends</strong> (also when it is cancelled or fails) &ndash; at 0, unless a Lisp command runs, the drawing is no longer watched and the objects move, after Auto layer keys, in one transaction. A Lisp command keeps the objects of every command it runs until it ends.</li>
+<li><strong>The objects move</strong> &ndash; with an active phase: each object still there, not a viewport, in model space or a layout (never a block definition), goes to its target layer (<span class="fixw">Phases.Target</span>, the layers of the keys as bases), made from its source when missing (the colour of <span class="fixw">Phases.Color</span>, or of its key when it keeps it), the attributes of a block reference with it. A target layer off or frozen is listed, and the command line gives the count and those layers. An error is kept for <span class="fixw">Dyl-Diagnostics</span> and never stops the command.</li>
 </ol>
 </div>
-<h3>Other drawings, and turning off</h3>
-<div class="spacedbullets">
-<ul>
-<li>Every drawing has a document reactor, <span class="fixw">*ph:docreactor*</span> (<span class="fixw">:vlr-documentBecameCurrent</span> &rarr; <span class="fixw">Reactor&gt;&gt;Dyl:PhaseOnDoc</span>), made again on each load of the file (<span class="fixw">Dyl-Reload</span>) so it always runs the current functions. When its drawing becomes current, it makes or removes the auto-phase reactors to follow a setting changed in another drawing, and shows the drawing's own phase. When the DynALisp reactors were turned off elsewhere, it calls <span class="fixw">Dyl:ReactorsStop</span> instead.</li>
-<li>The file registers <span class="fixw">Reactor&gt;&gt;Dyl:PhaseStop</span> with <span class="fixw">Dyl:ReactorsAdd</span>: <span class="fixw">Dyl:ReactorsStop</span> runs it to remove all its reactors at once.</li>
-</ul>
-</div>
+<p>The active phase is kept in the drawing by <span class="fixw">vlax-ldata</span>, which the C# cannot read: <span class="fixw">Remote&gt;&gt;Dyl:PhaseStatus</span> gives it with <span class="fixw">(Dyl:ReactorsPhase code)</span> each time it shows it, when a drawing opens and when the phase changes. The settings are read as each command starts, so a change applies to every open drawing at once.</p>
 
 <h2>The Layer Phases Window</h2>
 <div class="spacedbullets">
@@ -140,14 +127,14 @@
 <p>An object a Lisp command of an App creates moves to the active phase when the command ends, as any other: an App has nothing to do for auto-phase. To draw on a phase other than the active one, take the layer with <span class="fixw">PhaseLayer</span>.</p>
 
 <h2>Diagnostics</h2>
-<p><span class="fixw">Dyl-Diagnostics</span> (<a href="../Troubleshooting/Dyl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span>, whether the drawing has its one database reactor (none while it is on, or one while the reactors are off, is a problem), <span class="fixw">*ph:depth*</span> and the objects waiting in <span class="fixw">*ph:new*</span> (a depth above 0 with no command running is a count stuck); and the active phase in its Drawing section.</p>
+<p><span class="fixw">Dyl-Diagnostics</span> (<a href="../Troubleshooting/Dyl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Dyl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">DynALisp.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
 
 <h2>Known Limitations</h2>
 <div class="spacedbullets">
 <ul>
 <li>The objects are moved in a step of their own after the command, so <span class="fixw">U</span> undoes the move first.</li>
-<li><span class="fixw">UNDO</span> restores the <span class="fixw">dyl-layer</span> dictionary but no reactor sees it: the status bar and the drop-down show the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
-<li><span class="fixw">Remote&gt;&gt;Dyl:PhaseList</span> reads <span class="fixw">Phase.csv</span> on every call (each status update, each move of objects).</li>
+<li><span class="fixw">UNDO</span> restores the <span class="fixw">dyl-layer</span> dictionary but no reactor sees it: the status bar, the drop-down and the reactors of C# have the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
+<li><span class="fixw">Remote&gt;&gt;Dyl:PhaseList</span> reads <span class="fixw">Phase.csv</span> on every call (each status update), and the reactors at each move of objects.</li>
 <li>The window is written from Lisp strings to a temporary file; the <a href="../../../../../CONVENTIONS.md#folders">Folders</a> convention keeps the dialogs in <span class="fixw">Res</span>.</li>
 </ul>
 </div>

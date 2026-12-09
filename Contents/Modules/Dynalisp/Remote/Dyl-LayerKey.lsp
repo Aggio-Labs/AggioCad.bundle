@@ -297,7 +297,7 @@
 ;;  AutoCAD Architecture, while a command or a dialog is active (no command can run then),
 ;;  or when the style has no such key (the point stays on layer 0):
 (defun Remote>>Dyl:LayerKeyAecLayer (key / e lay cmd)
-  ;;  Not from a reactor (*lk:noask*, see Reactor\Dyl-ObjectLayerKeys.lsp): no command there:
+  ;;  Not while *lk:noask* is set (no command can run then):
   (if (and (not *lk:noask*)
            (getcname "_AECREMAPLAYERS")
            (= 0 (logand 11 (getvar "CMDACTIVE")))
@@ -527,8 +527,8 @@
      (setq *lk:checked* (cons nam *lk:checked*))
      (Remote>>Dyl:LayerKeyUpdate rec)
     )
-    ;;  Not from a reactor (*ph:busy*, *lk:noask*: no window there):
-    ((and (= 0 (logand 15 (getvar "CMDACTIVE"))) (not *ph:busy*) (not *lk:noask*))
+    ;;  Not from a reactor (*lk:noask*: no window there):
+    ((and (= 0 (logand 15 (getvar "CMDACTIVE"))) (not *lk:noask*))
      (setq *lk:checked* (cons nam *lk:checked*))
      (if (Remote>>Dyl:LayerKeyAsk rec dif) (Remote>>Dyl:LayerKeyUpdate rec))
     )
@@ -713,8 +713,10 @@
 ;;  from Dyl-Settings too) and saved to Modules\Dynalisp\Res\ObjectLayerKeys.csv (its user
 ;;  copy, see Dyl:UserFile): one row per kind, its id and its key ("": none, the object stays
 ;;  on the current layer). The objects are moved by the reactors of
-;;  Modules\Dynalisp\Reactor\Dyl-ObjectLayerKeys.lsp, while Auto layer keys is on
-;;  (DynalispObjectKeys, off by default, see Dyl-Settings) and the DynALisp reactors are on.
+;;  DynALisp.Windows.dll (Installer\Windows\Reactors.cs, with what ObjectKeys.cs and
+;;  LayerKeys.cs of DynALisp.Core.dll give as the functions below: change both), while Auto
+;;  layer keys is on (DynalispObjectKeys, off by default, see Dyl-Settings) and the DynALisp
+;;  reactors are on.
 
 ;;  The kinds of objects: (id label types commands key): types, the entity types (wcmatch
 ;;  pattern of the DXF names); commands, the commands that make them (pattern, nil: any
@@ -792,15 +794,14 @@
 )
 
 ;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Dyl-Settings), since its
-;;  reactors are in Modules\Dynalisp\Reactor\Dyl-ObjectLayerKeys.lsp:
+;;  objects are moved by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Dyl:ObjectKeysAutoOn-p ()
   (and (Remote>>Dyl:ObjectKeysAuto-p) (Dyl:ReactorsOn-p))
 )
 
-;;  Turn Auto layer keys on or off (every drawing, from the next one made current):
+;;  Turn Auto layer keys on or off (every drawing, from the next command):
 (defun Remote>>Dyl:ObjectKeysAutoSet (on)
   (setenv "DynalispObjectKeys" (if on "1" "0"))
-  (if Reactor>>Dyl:ObjectKeysReactors (vl-catch-all-apply 'Reactor>>Dyl:ObjectKeysReactors (list on)))
   (princ (strcat "\nAuto layer keys "
                  (if on "on" "off")
                  (if (and on (not (Dyl:ReactorsOn-p))) " (it runs once the DynALisp reactors are on, Dyl-Settings)." ".")

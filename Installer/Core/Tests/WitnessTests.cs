@@ -31,7 +31,7 @@ using Xunit;
 
 namespace DynALisp.Core.Tests
 {
-    public class WitnessTests
+    public partial class WitnessTests
     {
         static readonly string Dir = Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness");
         static string In => Path.Combine(Dir, "In");
@@ -1129,6 +1129,7 @@ namespace DynALisp.Core.Tests
             var names = Names(enc);
             Directory.CreateDirectory(to);
             File.WriteAllLines(Path.Combine(to, "Probes.txt"), Probes(names));
+            File.WriteAllLines(Path.Combine(to, "Reactors.txt"), Reactors(enc, 1));
             foreach (var dir in Directory.GetDirectories(In))
             {
                 string name = Path.GetFileName(dir), root = Path.Combine(to, name + " work");

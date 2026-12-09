@@ -143,12 +143,15 @@
   (cond ((Remote>>Dyl:DrawOrderPresetDwg)) ((Remote>>Dyl:DrawOrderPresetDefault)))
 )
 
-;;  Save name as the preset of the drawing (nil: none, the drawing uses the preferred one):
+;;  Save name as the preset of the drawing (nil: none, the drawing uses the preferred one).
+;;  The reactors of DynALisp.Windows.dll get it too (Dyl:ReactorsDrawOrder): it is kept in
+;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Dyl:DrawOrderPresetSet (name)
   (if name
     (vlax-ldata-put "dyl-layer" "draworder" name)
     (vlax-ldata-delete "dyl-layer" "draworder")
   )
+  (if Dyl:ReactorsDrawOrder (vl-catch-all-apply 'Dyl:ReactorsDrawOrder (list name)))
   (setq *do:stamp* nil)
 )
 
@@ -436,14 +439,12 @@
 ;;  definition (see Remote>>Dyl:DrawOrderBlock-p) when tab is nil, with the rules of the
 ;;  active preset (or with rules, when not nil). Returns the number of objects moved:
 (defun Remote>>Dyl:DrawOrderApply (tab rules / n)
-  (setq rules     (cond (rules) ((Remote>>Dyl:DrawOrderRules)))
-        n         0
-        *do:busy* t
+  (setq rules (cond (rules) ((Remote>>Dyl:DrawOrderRules)))
+        n     0
   )
   (foreach l (if tab (list tab) (append (cons "Model" (layoutlist)) (Remote>>Dyl:DrawOrderBlocks)))
     (setq n (+ n (Remote>>Dyl:DrawOrderStack l 0 -1 rules)))
   )
-  (setq *do:busy* nil)
   n
 )
 
@@ -564,8 +565,11 @@
 
 ;;-------------------------=={ Auto draw order }==------------------------;;
 
-;;  The auto draw order reactors are in Modules\Dynalisp\Reactor\Dyl-DrawOrder.lsp, loaded
-;;  only while the DynALisp reactors are on (Dyl-Settings).
+;;  Auto draw order is done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs),
+;;  while the DynALisp reactors are on (Dyl-Settings), with what DrawOrder.cs of
+;;  DynALisp.Core.dll gives as the functions above (*do:defaults*, *do:skip* and *do:refresh*
+;;  are constants there too, checked by its witness: change both). They are given the preset
+;;  of each drawing that starts (below) and of Remote>>Dyl:DrawOrderPresetSet.
 
 ;;  T when auto draw order is on (user setting, off by default). It runs only while the
 ;;  DynALisp reactors are on too (Dyl:ReactorsOn-p):
@@ -573,16 +577,20 @@
   (= "1" (getenv "DynalispDrawOrderAuto"))
 )
 
-;;  Turn auto draw order on or off (every drawing, from the next one made current):
+;;  Turn auto draw order on or off (every drawing, from the next command):
 (defun Remote>>Dyl:DrawOrderAutoSet (on)
   (setenv "DynalispDrawOrderAuto" (if on "1" "0"))
-  (if Reactor>>Dyl:DrawOrderReactors (vl-catch-all-apply 'Reactor>>Dyl:DrawOrderReactors (list on)))
   (princ (strcat "\nAuto draw order "
                  (if on "on" "off")
                  (if (and on (not (Dyl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
                  "."
          )
   )
+)
+
+;;  Each drawing that starts gives its preset to the reactors of DynALisp.Windows.dll:
+(if Dyl:ReactorsDrawOrder
+  (vl-catch-all-apply 'Dyl:ReactorsDrawOrder (list (vlax-ldata-get "dyl-layer" "draworder")))
 )
 
 (princ)

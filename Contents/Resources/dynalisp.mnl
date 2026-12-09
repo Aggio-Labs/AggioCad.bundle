@@ -129,11 +129,14 @@
   )
 
   ;;; ---------------------------------------------------------------------------
-  ;;; DynALisp reactors switch. Every reactor of a module is made by a file of its
-  ;;; Reactor folder (Modules\<Module>\Reactor), loaded at startup after the Remote
-  ;;; files. The DynalispReactors user setting (off by default, Reactors in
-  ;;; Dyl-Settings) turns them all off: the Reactor folders are then not loaded at
-  ;;; all, and the reactors already made are removed (Dyl:ReactorsSet). Each Reactor
+  ;;; DynALisp reactors switch. The reactors of AggioCad (Auto layer keys, Auto-phase,
+  ;;; Auto draw order, Settings sync) are in C#, Reactors.cs of DynALisp.Windows.dll,
+  ;;; which reads the switch as each command starts. A reactor of another module is
+  ;;; made by a file of its Reactor folder (Modules\<Module>\Reactor), loaded at
+  ;;; startup after the Remote files. The DynalispReactors user setting (off by
+  ;;; default, Reactors in Dyl-Settings) turns them all off: the Reactor folders are
+  ;;; then not loaded at all, and the reactors already made are removed
+  ;;; (Dyl:ReactorsSet). Each Reactor
   ;;; file registers its stop function (Dyl:ReactorsAdd) and makes no reactor while
   ;;; the switch is off. To turn them off without the window (a reactor breaking the
   ;;; startup): (setenv "DynalispReactors" "0"), then open the drawings again.
@@ -142,11 +145,12 @@
   (defun Dyl:ReactorsOn-p () (= "1" (getenv "DynalispReactors")))
 
   ;;  Each reactor also has its own setting, used while the reactors are on:
+  ;;    Auto layer keys DynalispObjectKeys     Remote>>Dyl:ObjectKeysAuto-p new dimensions, text... go to their layer key
   ;;    Auto-phase      DynalispPhaseAuto      Remote>>Dyl:PhaseAuto-p      new objects go to the active phase
   ;;    Auto draw order DynalispDrawOrderAuto  Remote>>Dyl:DrawOrderAuto-p  new objects go to their draw order level
   ;;    Settings sync   DynalispSettingsSync   Dyl:SettingsSyncOn-p         other open drawings follow Dyl-Settings
-  ;;  Off, a reactor setting keeps only the document reactor of its file (it runs when a
-  ;;  drawing is made current), so the drawings already open follow it when it is turned on.
+  ;;  Reactors.cs reads them as each command starts (Settings sync as a drawing is made
+  ;;  current), so the drawings already open follow a change at once.
 
   ;;  T when the drawings already open follow the settings saved in another one (off by default):
   (defun Dyl:SettingsSyncOn-p () (= "1" (getenv "DynalispSettingsSync")))
@@ -4749,7 +4753,8 @@
   ;;;     a change sets the profile right away.
   ;;;   - Reactors (its own section, above Overrides), each with a short description under it:
   ;;;     DynALisp reactors: DynalispReactors user setting (see Dyl:ReactorsOn-p),
-  ;;;     every reactor at once (the Reactor folder of each module). Off, the
+  ;;;     every reactor at once (Reactors.cs of DynALisp.Windows.dll, and the Reactor
+  ;;;     folder of a module that has one). Off, the
   ;;;     reactor settings under it (auto-phase, auto draw order, settings sync)
   ;;;     are greyed out: they need the reactors
   ;;;   - Settings sync: DynalispSettingsSync user setting (see Dyl:SettingsSyncOn-p)
@@ -4827,8 +4832,8 @@
   ;;;
   ;;; Every setting is for all the drawings: the drawing the window is used in
   ;;; applies it right away, the other drawings already open when they are made
-  ;;; current (Dyl:SetSync, run by Reactor\Dyl-SettingsSync.lsp, the reactors of
-  ;;; Dyl-LayerPhase and Dyl-DrawOrder for theirs), the drawings opened later at
+  ;;; current (Dyl:SetSync, asked by Reactors.cs of DynALisp.Windows.dll; the reactors
+  ;;; read theirs as each command starts), the drawings opened later at
   ;;; startup. While the DynALisp reactors are off, the other drawings already open
   ;;; follow them only once opened again.
   ;;;
@@ -5201,8 +5206,9 @@
   ;;; since it applied them (DS:synced, MAJ:synced): only a change
   ;;; is applied, so Dyl-RestoreCommands (this drawing only)
   ;;; and units changed by hand are kept until the setting changes again.
-  ;;; Run by the settings reactor (Modules\Dynalisp\Reactor\Dyl-SettingsSync.lsp)
-  ;;; while the DynALisp reactors are on:
+  ;;; Sent to the command line by Reactors.cs (DynALisp.Windows.dll) when a drawing is
+  ;;; made current with settings changed since it was last in front, while the DynALisp
+  ;;; reactors and Settings sync are on:
   (defun Dyl:SetSync (/ defs res)
     (if
       (and Remote>>Dyl:SetupWatch

@@ -1,0 +1,16 @@
+Key;Layer;Color;Linetype;Lineweight;Plot;Description;Aec;KeepColor
+thin;My-Thin;12;hidden;0.3;0;Thin, edited;0;1
+THIN;Second-Thin;3;CONTINUOUS;0.25;1;Duplicate key;0;0
+Med;A-Detl-Medm;0;;abc;;Colour 0, no linetype;1;
+WIDE;A-Detl-Wide;256;Dashed;2.1100001;x;Colour 256;0;yes
+XLINE;A-Detl-XFin;-4;CONTINUOUS;Default;1;Negative colour;0;1
+;No-Key;1;CONTINUOUS;0.18;1;No key;0;0
+NOLAYER;;1;CONTINUOUS;0.18;1;No layer;0;0
+BAD*KEY;Layer-Ok;1;CONTINUOUS;0.18;1;Key not valid;0;0
+GOODKEY;Bad<Layer;1;CONTINUOUS;0.18;1;Layer not valid;0;0
+G_DS_ANNO_STD_ANNOTATION_SCREEN;G-Anno-Scrn;1;CONTINUOUS;0.18;1;Removed key;0;0
+wind;My-Glaz;5;CONTINUOUS;.5;1;AEC key edited;0;0
+Short;Short-Layer
+   SPACES   ;  Spaced Layer  ; 7 ;continuous; 0.35 ;1; spaced ;0;1
+Wall;A-Wall-Full;2;CONTINUOUS;0.5;1;Wall;0;1
+Num;A-Num;12x;CONTINUOUS;1/2;1;Fraction weight;0;0

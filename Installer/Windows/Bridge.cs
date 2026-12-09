@@ -82,6 +82,8 @@ namespace DynALisp.Windows
             Activity.Init();
             // The previews chosen for the drawings of the Start page, made again at a save (Previews.cs):
             Previews.Init();
+            // The reactors of AggioCad (Auto layer keys, Auto-phase, Auto draw order, Settings sync) (Reactors.cs):
+            Reactors.Init();
         }
 
         static bool Run(string expr)
