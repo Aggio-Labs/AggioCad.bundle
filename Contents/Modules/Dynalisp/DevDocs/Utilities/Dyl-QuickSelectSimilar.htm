@@ -21,15 +21,16 @@
 <div class="programs">
 <table>
 <tr class="alt"><td>Source Files</td><td><span class="fixw">Modules\Dynalisp\Apps\Utilities\Dyl-QuickSelectSimilar.lsp</span></td></tr>
+<tr><td>Window</td><td><span class="fixw">Modules\Dynalisp\Res\Dyl-QuickSelectSimilar.xaml</span></td></tr>
 </table>
 </div>
 <h2>How It Works</h2>
 <div class="spacedbullets">
 <ol>
-<li>Pre-select one or more reference objects, or pick them at the prompt. Press Enter without a selection to reopen the dialog with the last settings.</li>
-<li>The dialog <em>Selection rapide d'objets similaires</em> lists the object types visible in the current space with live counts; the reference types are selected.</li>
+<li>Pre-select one or more reference objects, or pick them at the prompt. Press Enter without a selection to open the window with the last settings.</li>
+<li>The window lists the object types visible in the current space with their counts; the reference types are selected. <em>All</em>, <em>None</em> and <em>Reference</em> select the types in the window itself (<span class="fixw">dyl:Win.Selects</span>).</li>
 <li>Property filters are pre-filled from the references: layer, colour (ACI), linetype, lineweight, text style, dimension style and block name (effective name, dynamic blocks included). Tick the filters to use and edit the values: comma-separated values and the <span class="fixw">*</span> <span class="fixw">?</span> wildcards are allowed.</li>
-<li>Set the scope (whole current space, or current view only) and the options (exclude locked layers, add to the current selection). <em>Choisir reference &lt;</em> picks new references without losing the settings.</li>
+<li>Set the scope (whole current space, or current view only) and the options (exclude locked layers, add to the current selection). <em>Pick reference &lt;</em> closes the window (status 2), asks for new references and shows the window again with its values kept. OK is greyed out while no type is selected.</li>
 <li>On OK the matching objects are gripped and stored as the <em>Previous</em> selection, and a count by type is printed.</li>
 </ol>
 </div>
@@ -42,7 +43,7 @@
 </ul>
 </div>
 <h2>The Code</h2>
-<p>One Apps file of about 950 lines: the window is written to a temporary DCL file, the object types of the space are counted with <span class="fixw">ssget "_X"</span>, the filters of the references read with <span class="fixw">entget</span> (the effective name of a dynamic block through ActiveX), and the selection built from a <span class="fixw">ssget</span> filter list (OR inside a field, AND between fields), then kept as the previous selection (<span class="fixw">_.SELECT</span>).</p>
+<p>One Apps file of about 950 lines: the window (<span class="fixw">Dyl:WinShow</span>) gets its values from <span class="fixw">qss:win-vals</span> and gives them back to <span class="fixw">qss:win-save</span>, the object types of the space are counted with <span class="fixw">ssget "_X"</span>, the filters of the references read with <span class="fixw">entget</span> (the effective name of a dynamic block through ActiveX), and the selection built from a <span class="fixw">ssget</span> filter list (OR inside a field, AND between fields), then kept as the previous selection (<span class="fixw">_.SELECT</span>).</p>
 <p><a href="../index.htm">&larr; Dynalisp developer docs</a></p>
 
     </div>

@@ -323,7 +323,7 @@ Load;Command;Name;Description;File;Module;Group;Duplicate;Path
 1;C:PST-DIMENSIONTEXTTYPICAL;Dimension Text Typical;Toggles the (TYP) suffix on the text of the selected dimension.;Dyl-QuickAddPrefixSuffix.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickAddPrefixSuffix.lsp
 1;C:PST-DIMENSIONTEXTOB;Dimension Text OB;Toggles the (OB) suffix on the text of the selected dimension.;Dyl-QuickAddPrefixSuffix.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickAddPrefixSuffix.lsp
 1;C:PST-DIMENSIONTEXTOL;Dimension Text OL;Toggles the (OL) suffix on the text of the selected dimension.;Dyl-QuickAddPrefixSuffix.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickAddPrefixSuffix.lsp
-1;C:DYL-QUICKSELECTSIMILAR;Quick Select Similar;Selects the visible objects matching the types and properties chosen in a dialog.;Dyl-QuickSelectSimilar.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickSelectSimilar.lsp
+1;C:DYL-QUICKSELECTSIMILAR;Quick Select Similar;Selects the visible objects matching the types and properties chosen in a window.;Dyl-QuickSelectSimilar.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-QuickSelectSimilar.lsp
 1;C:DYL-REBUILDPAT;Rebuild Patterns;Rebuilds the .pat files of the hatch patterns missing from the support path.;Dyl-RebuildPat.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-RebuildPat.lsp
 1;C:PST-OPENPATS;Open Patterns Folder;Opens the pattern folder used by Dyl-RebuildPat in Windows Explorer.;Dyl-RebuildPat.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-RebuildPat.lsp
 1;C:DYL-RESETLINETYPESCALE;Reset Linetype Scale;Resets the linetype scale of every object in model space and all layouts to 1.0.;Dyl-ResetLinetypeScale.lsp;Dynalisp;Utilities;;Dynalisp\Apps\Utilities\Dyl-ResetLinetypeScale.lsp

@@ -49,6 +49,9 @@
 //                                           its Cancel puts them back
 //   dyl:Win.SetAll="1"                      on a button: every checkbox of the window on
 //                                           ("1") or off ("0")
+//   dyl:Win.Selects="lst:*"                 on a button: selects every item of the list lst;
+//                                           "lst:" none, "lst:@ref/sel" the items whose
+//                                           indexes are the value of ref/sel ("0 3")
 //   dyl:Win.Check="positive"                on a text box: checked before the window closes
 //                                           (number, positive, integer)
 //   dyl:Win.CheckMessage="..."              what is shown when it fails, in the text named
@@ -150,6 +153,10 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty OpenProperty = Prop("Open");
         public static string GetOpen(DependencyObject o) => (string)o.GetValue(OpenProperty);
         public static void SetOpen(DependencyObject o, string v) => o.SetValue(OpenProperty, v);
+
+        public static readonly DependencyProperty SelectsProperty = Prop("Selects");
+        public static string GetSelects(DependencyObject o) => (string)o.GetValue(SelectsProperty);
+        public static void SetSelects(DependencyObject o, string v) => o.SetValue(SelectsProperty, v);
 
         public static readonly DependencyProperty SetAllProperty = Prop("SetAll");
         public static string GetSetAll(DependencyObject o) => (string)o.GetValue(SetAllProperty);

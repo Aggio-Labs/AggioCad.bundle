@@ -490,6 +490,25 @@ namespace DynALisp.Windows
             foreach (var o in items) l.SelectedItems.Add(o);
         }
 
+        // A button that selects items of a list (Win.Selects): "lst:*" all of them, "lst:"
+        // none, "lst:@key" the indexes held by the value of key:
+        void Selects(string s)
+        {
+            int c = s.IndexOf(':');
+            if (c < 0 || !(Find(s.Substring(0, c)) is ListBox l)) return;
+            string what = s.Substring(c + 1);
+            string v;
+            if (what == "*")
+            {
+                var all = l.ItemsSource as System.Collections.IList ?? l.Items;
+                v = string.Join(" ", Enumerable.Range(0, all.Count).Select(i => i.ToString(CultureInfo.InvariantCulture)));
+            }
+            else if (what.StartsWith("@")) _s.Values.TryGetValue(what.Substring(1), out v);
+            else v = what;
+            SelectList(l, v);
+            l.Focus();
+        }
+
         // The list key scrolled to its item i, at its top (Win.Jump):
         void Jump(string key, int i)
         {
@@ -904,6 +923,8 @@ namespace DynALisp.Windows
             if (Presets != null && Presets.Click(b)) { Refresh(); return; }
             if (Rows != null && Rows.Click(b)) { Refresh(); return; }
             if (Suite != null && Suite.Click(b)) { Refresh(); return; }
+            string sel = Win.GetSelects(b);
+            if (sel != null) { Selects(sel); return; }
             string all = Win.GetSetAll(b);
             if (all != null)
             {
