@@ -47,8 +47,10 @@ Collez ou décomposez des milliers d'objets : ils vont sur leur clé de calque, 
 ### Modification : Layer Keys, Draw Order et quatre autres outils dans de nouvelles fenêtres
 Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys et Quick Select Similar s'ouvrent dans des fenêtres comme le reste d'AggioCad : à vos couleurs, redimensionnables, et modifiées sur place, sans petite boîte de dialogue pour chaque ligne. Filtrez et triez les clés de calque, voyez leur couleur et ne remettez à zéro que celles que vous avez changées. Draw Order ajoute Select Unmatched, pour choisir les objets qu'aucune règle n'ordonne. Quick Select Similar parle maintenant anglais.
 
-### Modification : La galerie Quick Draw ne fait que dessiner
-La galerie est maintenant une commande à part, Dyl-QuickDrawGallery (toujours QDG, ou le bouton Quick Draw du ruban), et un panneau léger et translucide, sans barre de titre ni boutons : cliquez un préréglage, puis une méthode, et le dessin commence. Déplacez-la par n'importe quel espace vide, fermez-la avec la croix ou Échap. Les réglages restent dans le Manager : cliquez une tuile avec le bouton droit et choisissez Edit hatch preset pour ouvrir sa hachure dans Hatch Presets.
+### Modification : Une galerie pour dessiner, un gestionnaire pour régler
+La galerie réunit maintenant Quick Draw et Quick Shape, dans deux onglets : un panneau léger et translucide, sans barre de titre ni boutons. Cliquez un préréglage de Quick Draw, puis une méthode, ou cliquez un préréglage de Quick Shape, et le dessin commence. Déplacez-la par n'importe quel espace vide, fermez-la avec la croix ou Échap. Les réglages restent dans le Manager : cliquez une tuile avec le bouton droit et choisissez Edit hatch preset pour ouvrir sa hachure dans Hatch Presets. Choisissez une échelle dans sa liste Scale pour voir les hachures à cette échelle ; elle s'ouvre à l'échelle du dessin. Sort classe les tuiles : les préréglages dessinés en dernier d'abord, par nom ou par type.
+Le panneau Dessin du ruban suit : Galerie et Gestionnaire remplacent les boutons de Quick Draw, Quick Shape, Materials et Hatch Presets et leurs listes, à côté d'Attribuer, Copier et Afficher le matériau. Le panneau AggioCad, avec Paramètres et Info, passe tout à gauche de l'onglet.
+![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
 
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.

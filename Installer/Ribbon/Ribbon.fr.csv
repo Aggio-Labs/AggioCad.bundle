@@ -12,35 +12,10 @@ Panel:Utilities;Utilitaires;
 Panel:Analysis;Analyse;
 Panel:Troubleshooting;Dépannage;
 Panel:AggioCad;AggioCad;
-DYL-QUICKDRAWGALLERY;Dessin rapide;Ouvre la galerie des préréglages de dessin rapide par groupe, et dessine celui cliqué.
-DYL-QUICKDRAWGALLERY=All;Tous;
-DYL-QUICKDRAWGALLERY=Phase;Phase;
-DYL-QUICKDRAWGALLERY=Section;Coupe;
-DYL-QUICKDRAWGALLERY=Detail;Détail;
-DYL-QUICKDRAWGALLERY=Elevation;Élévation;
-DYL-QUICKDRAWGALLERY=Wall;Mur;
-DYL-QUICKDRAWGALLERY=Floor;Plancher;
-DYL-QUICKDRAWGALLERY=Ceiling;Plafond;
-DYL-QUICKDRAWGALLERY=Roof;Toiture;
-DYL-QUICKDRAWGALLERY=Finish;Fini;
-DYL-QUICKDRAWGALLERY=Structural;Structure;
-DYL-QUICKDRAWGALLERY=Site;Site;
-DYL-QUICKDRAWGALLERY=Area;Superficie;
-DYL-QUICKDRAWGALLERY=Annotation;Annotation;
-DYL-QUICKDRAWGALLERY=Generic;Générique;
-DYL-QUICKSHAPE;Forme rapide;Ouvre une fenêtre pour modifier, créer et dessiner les préréglages de forme rapide.
-PST-QUICKSHAPESTUD2X4;Forme rapide Montant 2x4;Insère des montants 2x4 en coupe, remplis de la hachure d'ossature de bois.
-PST-QUICKSHAPESTUD2X6;Forme rapide Montant 2x6;Insère des montants 2x6 en coupe, remplis de la hachure d'ossature de bois.
-PST-QUICKSHAPESTUD2X8;Forme rapide Montant 2x8;Insère des montants 2x8 en coupe, remplis de la hachure d'ossature de bois.
-PST-QUICKSHAPEBRICKMODULAR;Forme rapide Brique modulaire;Insère des briques modulaires en coupe, remplies de la hachure de brique.
-PST-QUICKSHAPECMU8;Forme rapide Bloc de béton 8 po;Insère des blocs de béton de 8 po en coupe en plan (avec leurs alvéoles), remplis de la hachure de bloc.
-PST-QUICKSHAPEHSS4X4;Forme rapide PCC 4x4;Insère des profilés tubulaires d'acier 4x4x1/4 en coupe, remplis de la hachure d'acier.
-DYL-QUICKDRAW;Gestion du dessin rapide;Ouvre une fenêtre pour modifier, créer et dessiner les préréglages de dessin rapide.
-DYL-MATERIALS;Matériaux;Ouvre une fenêtre pour créer et modifier les matériaux utilisés par le dessin rapide et la forme rapide : leurs préréglages de hachures et leurs données.
-PST-MATERIALASSIGN;Matériau Attribuer;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans DynALisp sache de quoi il est fait.
-PST-MATERIALMATCH;Matériau Copier;Donne le matériau d'un objet à d'autres hachures et contours fermés.
-PST-MATERIALSHOW;Matériau Afficher;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
-DYL-HATCHPRESETS;Préréglages de hachures;Ouvre une fenêtre pour créer et modifier les préréglages de hachures (motif, échelle et clé de calque d'une hachure) que partagent les matériaux.
+DYL-QUICKDRAWGALLERY;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
+PST-MATERIALASSIGN;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans DynALisp sache de quoi il est fait.
+PST-MATERIALMATCH;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
+PST-MATERIALSHOW;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
 DYL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
 DYL-SHRINKWRAP;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
 DYL-LAYERPHASE;Phase des calques;Liste les phases du dessin pour choisir la phase active et les afficher ou les masquer.

@@ -74,6 +74,10 @@ import RibbonPanels  # noqa: E402
 
 MENUGROUP = 'DYNALISP'
 TAB = 'AggioCad'
+
+# The main commands that open a tab of the Gallery or of the Manager: no button of their own,
+# the Gallery and Manager buttons open them (Samuel, 2026-12-08):
+IN_GALLERY_MANAGER = {'DYL-QUICKDRAW', 'DYL-QUICKSHAPE', 'DYL-MATERIALS', 'DYL-HATCHPRESETS'}
 MODULE = 'Dynalisp'
 REV = '<ModifiedRev MajorVersion="24" MinorVersion="1" UserVersion="1" />'
 WARNING = '''<!--
@@ -421,8 +425,9 @@ def build():
                               'static': spec.startswith('@'),
                               'tr': item_translations(cmd, name, items, spec.startswith('@'), langs, b)})
 
-    # main commands of the module that are not on the ribbon:
-    on = {it['cmd'] for _, its in panels for it in its}
+    # main commands of the module that are not on the ribbon (but those of a window of the
+    # Gallery or the Manager, opened by their two buttons):
+    on = {it['cmd'] for _, its in panels for it in its} | IN_GALLERY_MANAGER
     for c, r in cmds.items():
         if c.startswith('DYL-') and (r.get('Module') or '') == MODULE and c not in on:
             b.warnings.append('%s (%s) is not on the ribbon: add it to Ribbon.csv.' % (c, r.get('Name')))

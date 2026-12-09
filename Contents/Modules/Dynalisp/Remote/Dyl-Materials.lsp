@@ -934,9 +934,17 @@
 )
 
 ;;  The drawing scale of the current drawing: the annotation scale (CANNOSCALE, set by
-;;  Dyl-SwitchDrawingScale) as a number, 1:50 -> 50.0. 1.0 when it cannot be read:
+;;  Dyl-SwitchDrawingScale) as a number, 1:50 -> 50.0. 1.0 when it cannot be read.
+;;  *mt:drawscaleat*, bound only while the previews of the Quick Draw Gallery are made
+;;  (Dyl:QuickDrawGallerySpecs), stands in for it: a scale other than 1, so the window tells
+;;  the hatches that follow the drawing scale from those that keep their size on paper, and
+;;  shows them at the scale picked in its list:
 (defun Remote>>Dyl:MaterialDrawScale (/ v)
-  (if (and (numberp (setq v (getvar "CANNOSCALEVALUE"))) (< 0 v)) (/ 1.0 v) 1.0)
+  (cond
+    (*mt:drawscaleat*)
+    ((and (numberp (setq v (getvar "CANNOSCALEVALUE"))) (< 0 v)) (/ 1.0 v))
+    (1.0)
+  )
 )
 
 ;;  Number as text without its trailing zeros (50.0 -> "50", 2.5 -> "2.5"):

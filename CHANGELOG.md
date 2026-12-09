@@ -62,8 +62,10 @@ Paste or explode thousands of objects and they land on their layer key, in the a
 ### Change: Layer Keys, Draw Order and four more tools in new windows
 Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys and Quick Select Similar open in windows like the rest of AggioCad: in your look, resizable, and edited in place, with no small dialog for each row. Filter and sort the layer keys, see their color, and reset only the ones you changed. Draw Order adds Select Unmatched, to pick the objects no rule orders. Quick Select Similar now speaks English.
 
-### Change: The Quick Draw Gallery only draws
-The Gallery is now a command of its own, Dyl-QuickDrawGallery (still QDG, or the Quick Draw button of the ribbon), and a light, see-through panel without title bar or buttons: click a preset, then a method, and drawing starts. Drag it by any empty spot, close it with the cross or Esc. Settings stay in the Manager: right-click a tile and choose Edit hatch preset to open its hatch in Hatch Presets.
+### Change: One Gallery to draw, one Manager to set up
+The Gallery now holds Quick Draw and Quick Shape, in two tabs: a light, see-through panel without title bar or buttons. Click a Quick Draw preset, then a method, or click a Quick Shape preset, and drawing starts. Drag it by any empty spot, close it with the cross or Esc. Settings stay in the Manager: right-click a tile and choose Edit hatch preset to open its hatch in Hatch Presets. Pick a scale in its Scale list to see the hatches at that scale; it opens at the scale of the drawing. Sort orders the tiles: the presets you drew last first, by name, or by type.
+The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of Quick Draw, Quick Shape, Materials and Hatch Presets and their lists, beside Assign, Match and Show Material. The AggioCad panel, with Settings and Info, moves to the left end of the tab.
+![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
 
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
