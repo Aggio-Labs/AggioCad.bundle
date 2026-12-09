@@ -178,15 +178,15 @@
   '(("hp-Demolition" "Phase" "Demolition" "ANSI31" "0.5" "0.5" "90.0" "THIN" "HATCH" "0" "1")
     ("hp-NotInContract" "Phase" "Not In Contract" "ANSI31" "1.5" "1.5" "90.0" "XLINE" "HATCH" "0" "1")
     ("hp-Existing" "Phase" "Existing" "SOLID" "1.0" "1.0" "0" "XLINE" "HATCH" "0")
-    ("hp-Concrete" "Section" "Concrete" "CONCRETE_C" "0.25" "2.5" "0" "WIDE" "HATCH" "0" "1")
-    ("hp-LightweightConcrete" "Section" "Lightweight Concrete" "CONCRETE" "0.25" "2.5" "0" "THIN" "HATCH" "0" "1")
-    ("hp-Mortar" "Section" "Mortar" "GENERAL_STIPPLE" "0.25" "2.54" "0" "FINE" "HATCH" "0" "1")
+    ("hp-Concrete" "Section" "Concrete" "CONCRETE_C" "2.5" "2.5" "0" "WIDE" "HATCH" "0" "1")
+    ("hp-LightweightConcrete" "Section" "Lightweight Concrete" "CONCRETE" "6.0" "2.5" "0" "THIN" "HATCH" "0" "1")
+    ("hp-Mortar" "Section" "Mortar" "GENERAL_STIPPLE" "6.0" "2.54" "0" "FINE" "HATCH" "0" "1")
     ("hp-Brick" "Section" "Brick" "ANSI31" "1.0" "1.0" "0" "MED" "HATCH" "0" "1")
     ("hp-Stone" "Section" "Stone" "ANSI33" "1.0" "1.0" "0" "WIDE" "HATCH" "0" "1")
     ("hp-CMU" "Section" "CMU" "ANSI37" "1.0" "1.0" "0" "WIDE" "HATCH" "0" "1")
     ("hp-Firebrick" "Section" "Firebrick" "ANSI35" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
     ("hp-Marble" "Section" "Marble" "ANSI36" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
-    ("hp-Grout" "Section" "Grout" "GENERAL_STIPPLE" "0.5" "50.8" "0" "XLINE" "HATCH" "0" "1")
+    ("hp-Grout" "Section" "Grout" "GENERAL_STIPPLE" "12.0" "50.8" "0" "XLINE" "HATCH" "0" "1")
     ("hp-Iron" "Section" "Iron" "ANSI31" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
     ("hp-Steel" "Section" "Steel" "ANSI32" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
     ("hp-Bronze" "Section" "Bronze" "ANSI33" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
@@ -198,21 +198,21 @@
      "" "" "Model")
     ("hp-Lead" "Section" "Lead" "ANSI37" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
     ("hp-Aluminium" "Section" "Aluminium" "ANSI38" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
-    ("hp-Plywood" "Section" "Plywood" "WOOD_GLU-LAMBEAM" "0.0625" "1.0" "0" "MED" "HATCH" "0" "1")
-    ("hp-WoodPlank" "Section" "Wood Plank" "WOOD_2" "0.1875" "7.8" "0" "MED" "HATCH" "0" "1")
-    ("hp-WoodFrame" "Section" "Wood Frame" "WOOD_1" "0.25" "7.5" "0" "MED" "HATCH" "0" "1")
-    ("hp-Particleboard" "Section" "Particleboard" "GENERAL_TEXTURE" "0.375" "76.2" "0" "MED" "HATCH" "0" "1")
+    ("hp-Plywood" "Section" "Plywood" "WOOD_GLU-LAMBEAM" "1.5" "1.0" "0" "MED" "HATCH" "0" "1")
+    ("hp-WoodPlank" "Section" "Wood Plank" "WOOD_2" "5.0" "7.8" "0" "MED" "HATCH" "0" "1")
+    ("hp-WoodFrame" "Section" "Wood Frame" "WOOD_1" "6.0" "7.5" "0" "MED" "HATCH" "0" "1")
+    ("hp-Particleboard" "Section" "Particleboard" "GENERAL_TEXTURE" "10.0" "76.2" "0" "MED" "HATCH" "0" "1")
     ("hp-Plastic" "Section" "Plastic" "ANSI34" "0.5" "0.5" "0" "MED" "HATCH" "0" "1")
     ("hp-LooseInsulation" "Section" "Loose Insulation" "NET3" "1.0" "1.0" "0" "HATCH" "HATCH" "0" "1")
     ("hp-SprayInsulation" "Section" "Spray Insulation" "HONEY" "0.5" "0.5" "0" "HATCH" "HATCH" "0" "1")
-    ("hp-RigidInsulation" "Section" "Rigid Insulation" "THERMAL_INSULATION" "0.5" "" "90" "THIN" "HATCH" "0" "1")
-    ("hp-Gypsum" "Section" "Gypsum" "GENERAL_TEXTURE" "0.25" "12.7" "0" "MED" "HATCH" "0" "1")
-    ("hp-Plaster" "Section" "Plaster" "GENERAL_TEXTURE" "0.25" "76.2" "0" "THIN" "HATCH" "0" "1")
-    ("hp-CompactedSoil" "Section" "Compacted Soil" "SITEWORK_EARTH" "1.0" "25.4" "45.0" "XLINE" "HATCH" "0" "1")
-    ("hp-Topsoil" "Section" "Topsoil" "SITEWORK_EARTH" "1.0" "25.4" "0.0" "XLINE" "HATCH" "0" "1")
-    ("hp-Sand" "Section" "Sand" "GENERAL_STIPPLE" "0.25" "25.4" "0.0" "FINE" "HATCH" "0" "1")
-    ("hp-Asphalt" "Section" "Asphalt" "SITEWORK_ASPHALT" "0.5" "25.4" "90.0" "MED" "HATCH" "0" "1")
-    ("hp-Gravel" "Section" "Gravel" "SITEWORK_GRAVEL" "0.5" "76.2" "22.5" "FINE" "HATCH" "0" "1")
+    ("hp-RigidInsulation" "Section" "Rigid Insulation" "THERMAL_INSULATION" "12.0" "" "90" "THIN" "HATCH" "0" "1")
+    ("hp-Gypsum" "Section" "Gypsum" "GENERAL_TEXTURE" "6.0" "12.7" "0" "MED" "HATCH" "0" "1")
+    ("hp-Plaster" "Section" "Plaster" "GENERAL_TEXTURE" "6.0" "76.2" "0" "THIN" "HATCH" "0" "1")
+    ("hp-CompactedSoil" "Section" "Compacted Soil" "SITEWORK_EARTH" "25.0" "25.4" "45.0" "XLINE" "HATCH" "0" "1")
+    ("hp-Topsoil" "Section" "Topsoil" "SITEWORK_EARTH" "25.0" "25.4" "0.0" "XLINE" "HATCH" "0" "1")
+    ("hp-Sand" "Section" "Sand" "GENERAL_STIPPLE" "6.0" "25.4" "0.0" "FINE" "HATCH" "0" "1")
+    ("hp-Asphalt" "Section" "Asphalt" "SITEWORK_ASPHALT" "12.0" "25.4" "90.0" "MED" "HATCH" "0" "1")
+    ("hp-Gravel" "Section" "Gravel" "SITEWORK_GRAVEL" "12.0" "76.2" "22.5" "FINE" "HATCH" "0" "1")
     ;;  No pattern: no hatch (see Remote>>Dyl:MaterialHatchAt), the space of a layer of an
     ;;  assembly (an air space, a cavity):
     ("hp-Void" "Section" "Void" "" "1.0" "1.0" "0" "THIN" "HATCH" "0")
@@ -968,7 +968,8 @@
 ;;  then in its own file nam.pat on the support path. acad.pat is imperial, acadiso.pat
 ;;  metric. A file of its own is metric when it says so (a comment line ;%UNITS=MM, as
 ;;  Dyl-RebuildPat writes it; ;%UNITS=INCH: imperial), else when the name of the file or of
-;;  its folder has ISO or METRIC in it; else imperial, like the patterns of AutoCAD and its
+;;  its folder has ISO or METRIC in it, or when it is a pattern of AutoCAD Architecture (in
+;;  a folder of ACA <year>); else imperial, like the patterns of AutoCAD and its other
 ;;  toolsets. Kept in *mt:patunits* (emptied each time the Hatch Presets window opens, see
 ;;  Remote>>Dyl:MaterialTabPats):
 (defun Remote>>Dyl:MaterialPatUnits (nam / key std fle res)
@@ -1035,6 +1036,10 @@
     ((wcmatch (strcase (strcat (vl-filename-base fle) "|" (vl-filename-base (vl-filename-directory fle)))) "*ISO*,*METRIC*")
      "Metric"
     )
+    ;;  A pattern of AutoCAD Architecture (a folder of ...\Autodesk\ACA <year>\..., its
+    ;;  Support\pats: CONCRETE_C, WOOD_1, SITEWORK_EARTH...) is metric, as the hatches of its
+    ;;  metric content are scaled (CONCRETE_C at 10 in a drawing at 1:10):
+    ((wcmatch (strcase fle) "*\\ACA ####\\*,*/ACA ####/*") "Metric")
     ("Imperial")
   )
 )
