@@ -139,8 +139,8 @@ DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the 
 # The What's New of the Developer docs: every change merged, from CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
-LABELS = {'Dynalisp': {'en': 'Tools', 'fr': 'Outils'},
-          'LeeMac': {'en': 'Lee Mac samples', 'fr': 'Exemples Lee Mac'}}
+LABELS = {'Dynalisp': {'en': 'DynALisp'},
+          'LeeMac': {'en': 'LeeMac'}}
 HEADER = '<p>AggioCad <span>Docs</span></p>'
 LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
 
@@ -288,8 +288,8 @@ def tree(src):
 
 
 def label(mod, kind, code, src):
-    """The short name of a module: LABELS in the User Guide, the title of its index otherwise."""
-    if kind == 'guide' and mod in LABELS:
+    """The short name of a module: LABELS, the same in both sets, else the title of its index."""
+    if mod in LABELS:
         return LABELS[mod].get(code, LABELS[mod]['en'])
     with open(src, encoding='utf-8') as f:
         h1 = re.search(r'<h1>(.*?)</h1>', f.read(), re.S)
@@ -303,14 +303,33 @@ def mod_link(dst, place, name, cur=False):
 
 
 def nav_column(dst, code, kind, mod, twin=None):
-    """The navigation column of the page dst: the link to the other set (space_link), the pages of
-    its module, then the other modules, the conventions (Developer docs) and the Licence."""
+    """The navigation column of the page dst: the link to the other set (space_link); in the
+    Developer docs their home, the Read me and the conventions; then the section Modules, a
+    sub-section per module, the pages of the module of the page under it; What's New and the
+    Licence at its foot."""
     out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
            space_link(dst, code, kind, twin)]
-    src = index_of(mod, kind, code) if mod else None
-    if src:
+    if kind == 'dev':
+        out.append(mod_link(dst, 'dev/index.html', text(code, 'dev'), dst == 'dev/index.html'))
+        out.append(mod_link(dst, 'dev/readme.html', DEV['readme'], dst == 'dev/readme.html'))
+        conv = [(t, d) for s_, d, t in MARKDOWN if d.startswith('dev/conventions')]
+        here = any(d == dst for _, d in conv)
+        out.append('<details class="top"%s><summary>%s</summary><ul>' % (' open' if here else '', text(code, 'conventions')))
+        for t, d in conv:
+            name = 'Core' if d == 'dev/conventions.html' else html.escape(re.sub(r' Conventions$', '', t))
+            out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
+                                                            ' aria-current="page"' if d == dst else '', name))
+        out.append('</ul></details>')
+    out.append('<p class="sec mods">%s</p>' % text(code, 'modules'))
+    for m in SITE['mods']:
+        src = index_of(m, kind, code)
+        if not src:
+            continue
         place = site_of(src)
-        out.append(mod_link(dst, place, label(mod, kind, code, src), place == dst))
+        out.append(mod_link(dst, place, label(m, kind, code, src), place == dst).replace('class="mod', 'class="mod sub', 1))
+        if m != mod:
+            continue
+        out.append('<div class="modtree">')
         for sec, labelled, groups in tree(src):
             if labelled and sec:
                 name = text(code, 'basics') if plain(sec) == 'AggioCad' else short(sec)
@@ -323,26 +342,7 @@ def nav_column(dst, code, kind, mod, twin=None):
                     out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="%s"' % cls if cls else '', relative(p, dst),
                                                                     ' aria-current="page"' if p == dst else '', n))
                 out.append('</ul></details>')
-    elif kind == 'dev':
-        # a page made from Markdown: the Developer home, the conventions of every topic
-        out.append(mod_link(dst, 'dev/index.html', text(code, 'dev'), dst == 'dev/index.html'))
-        out.append(mod_link(dst, 'dev/readme.html', DEV['readme'], dst == 'dev/readme.html'))
-        conv = [(t, d) for s, d, t in MARKDOWN if d.startswith('dev/conventions')]
-        here = any(d == dst for _, d in conv)
-        out.append('<details%s><summary>%s</summary><ul>' % (' open' if here else '', text(code, 'conventions')))
-        for t, d in conv:
-            name = 'Core' if d == 'dev/conventions.html' else html.escape(re.sub(r' Conventions$', '', t))
-            out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
-                                                            ' aria-current="page"' if d == dst else '', name))
-        out.append('</ul></details>')
-    for m in SITE['mods']:
-        if m != mod:
-            other = index_of(m, kind, code)
-            if other:
-                out.append(mod_link(dst, site_of(other), label(m, kind, code, other)))
-    if kind == 'dev' and mod:
-        out.append(mod_link(dst, 'dev/readme.html', DEV['readme']))
-        out.append(mod_link(dst, 'dev/conventions.html', text(code, 'conventions')))
+        out.append('</div>')
     out.append(news_link(dst, code, kind))
     out.append(mod_link(dst, licence_of(code), text(code, 'licence'), dst == licence_of(code)))
     out.append('</nav>')

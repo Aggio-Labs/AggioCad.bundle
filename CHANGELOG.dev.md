@@ -24,6 +24,7 @@ commits.
 - Docs website: README.md becomes the Read me page of the Developer docs (`dev/readme.html`)
 - Docs website: What's New for Developers, written from `CHANGELOG.dev.md` (new), kept by each pull request; 1.1 to 2.1 filled in once from git
 - docs.css: page titles smaller (60 px at most, from 88)
+- Docs website: the column groups the modules under a Modules section, a sub-section each (DynALisp, LeeMac), in both sets
 - Conventions: Docs and Versions And Updates say how the column, the homes and this file work
 
 ### #86 Use the origami ag logo of AggioCad

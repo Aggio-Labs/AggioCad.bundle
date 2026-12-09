@@ -93,6 +93,12 @@ body:has(> #nav) {
               font-size: 13px; font-weight: 600; color: var(--heading); }
 #nav .space:hover { border-color: var(--accent); color: var(--accent); }
 #nav .sec { margin: 16px 0 6px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+#nav .sec.mods { margin-top: 22px; }
+#nav .mod.sub { padding: 4px 0 6px; }
+#nav .modtree { margin: 0 0 10px 0; padding-left: 12px; border-left: 1px solid var(--border); }
+#nav .modtree .sec { margin-top: 10px; }
+#nav details.top > ul { margin-bottom: 4px; }
+#nav details.top > summary { font-weight: 600; }
 #nav summary { cursor: pointer; padding: 5px 0; color: var(--heading); font-weight: 500; list-style: none; display: flex; align-items: center; gap: 8px; }
 #nav summary::-webkit-details-marker { display: none; }
 #nav summary::before { content: ""; width: 5px; height: 5px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; flex: none; }
