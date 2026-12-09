@@ -92,25 +92,27 @@
 ;;  The items of the Group list of the presets lst ((rec . mat) ...): All, then every group
 ;;  (see Remote>>Dyl:Groups), also the ones without a preset (the gallery shows a pill only
 ;;  for a group with presets), a group typed in the presets file that is not one of them, then
-;;  Recent when recent is not nil (the Quick Draw presets):
-(defun Dyl:QuickDrawGalleryGroups (lst recent / res)
+;;  Recent when presets of lst were drawn in this session (of Quick Shape when qg:shape is not
+;;  nil, see Dyl:QuickDrawGalleryRank):
+(defun Dyl:QuickDrawGalleryGroups (lst qg:shape / res)
   (setq res (reverse (Remote>>Dyl:Groups)))
   (foreach x lst
     (if (not (member (strcase (nth 1 (car x))) (mapcar 'strcase res))) (setq res (cons (nth 1 (car x)) res)))
   )
   ;;  Recent last, when presets of the gallery were drawn in this session:
   (setq res (cons "All" (reverse res)))
-  (if (and recent (vl-some '(lambda (x) (Dyl:QuickDrawGalleryRank (car x))) lst))
+  (if (vl-some '(lambda (x) (Dyl:QuickDrawGalleryRank (car x))) lst)
     (append res (list "Recent"))
     res
   )
 )
 
-;;  The rank of the preset rec among the presets drawn last ("1": the last one), "" when it
-;;  is not one of them:
+;;  The rank of the preset rec among the presets drawn last ("1": the last one), nil when it
+;;  is not one of them: of Quick Draw (Dyl:QuickDrawRecent), or of Quick Shape when qg:shape
+;;  is not nil (Dyl:QuickShapeRecent):
 (defun Dyl:QuickDrawGalleryRank (rec / u i)
   (setq u (strcase (car rec))
-        i (vl-position u (mapcar 'strcase (Dyl:QuickDrawRecent)))
+        i (vl-position u (mapcar 'strcase (if qg:shape (Dyl:QuickShapeRecent) (Dyl:QuickDrawRecent))))
   )
   (if i (itoa (1+ i)))
 )
@@ -250,7 +252,7 @@
     )
   )
   (setq qg:all  (reverse qg:all)
-        qg:grps (Dyl:QuickDrawGalleryGroups qg:all T)
+        qg:grps (Dyl:QuickDrawGalleryGroups qg:all nil)
         g       *qd:gallerygroup*
         mats    (Remote>>Dyl:MaterialBoth)
         qg:hids (mapcar '(lambda (x) (Dyl:QuickDrawGalleryHatch (car x) mats)) qg:all)
@@ -262,7 +264,7 @@
   ;;  The Quick Shape presets, when Quick Shape is turned on (its tab shown):
   (if (Dyl:QuickDrawGalleryShapes-p)
     (setq qg:shps  (Dyl:QuickDrawGalleryShapes views)
-          qg:sgrps (Dyl:QuickDrawGalleryGroups qg:shps nil)
+          qg:sgrps (Dyl:QuickDrawGalleryGroups qg:shps T)
           qg:shids (mapcar '(lambda (x) (Dyl:QuickDrawGalleryShapeHatch (car x) mats)) qg:shps)
           sg       (cond ((Dyl:QuickDrawGalleryMatch (cond (*qd:galleryshapelast*) ("All")) qg:sgrps)) ("All"))
     )
@@ -280,6 +282,8 @@
                           )
         res               (Dyl:WinShow "Dyl-QuickDrawGallery.xaml"
                                        (append (Dyl:WinList "grp" qg:grps (cond ((vl-position g qg:grps)) (0)))
+                                               ;;  The order of the tiles, the one picked last (Recent first):
+                                               (Dyl:WinList "srt" '("Recent" "Name" "Type") (cond (*qd:gallerysort*) (0)))
                                                (Dyl:WinList "scl" (mapcar 'car scl) (cond ((vl-position (assoc (getvar "CANNOSCALE") scl) scl)) (0)))
                                                ;;  The tabs (shown when Quick Shape is turned on):
                                                (list (cons "hasqs" (if qg:sgrps "1" "0"))
@@ -319,7 +323,10 @@
                                                                (cons "shp/list"
                                                                      (mapcar '(lambda (x h s)
                                                                                 (Dyl:QuickDrawGalleryTile
-                                                                                  (list (nth 2 (car x)) (nth 1 (car x)) s "" "" "" "" h)
+                                                                                  (list (nth 2 (car x)) (nth 1 (car x)) s
+                                                                                        ((lambda (qg:shape) (cond ((Dyl:QuickDrawGalleryRank (car x))) (""))) T)
+                                                                                        "" "" "" h
+                                                                                  )
                                                                                 )
                                                                               )
                                                                              qg:shps
@@ -337,6 +344,7 @@
     (setq sta              (car res)
           *qd:gallerylast* (nth (Dyl:WinIdx res "grp") qg:grps)
           *qd:gallerytab*  (if (Dyl:WinOn-p res "tqs") "QuickShape" "QuickDraw")
+          *qd:gallerysort* (Dyl:WinIdx res "srt")
           i                (atoi (cond ((Dyl:WinGet res (if (member sta '(6 7)) "shp" "gal"))) ("-1")))
           m                (Dyl:WinGet res "gal.method")
     )

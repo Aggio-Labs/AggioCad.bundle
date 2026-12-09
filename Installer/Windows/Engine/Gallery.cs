@@ -36,6 +36,10 @@
 //           for each of its items in the list <key>/scales (given as "gal/scales/list":
 //           1:50 -> "50"): the hatches that follow the drawing scale are shown at the one
 //           picked (HatchTile.DrawScale), as soon as it is picked, with no call to the Lisp
+//   Sort    the ComboBox of the order of the tiles, in the window itself: its first item the
+//           tiles used last first (by rank), then the others in the order of the list; its
+//           second by name; its third by kind (in the order of the kinds), then group and
+//           name. The Recent group always shows the last used first.
 // A tile clicked is selected: the key gets its index ("-1": none), and the Panel named by
 // Methods a pill for each method of the tile (the list <key>/methods, given as
 // "gal/methods/list": "value<TAB>label<TAB>tooltip", in their order), its default method picked; the method picked is the value of the key
@@ -73,6 +77,8 @@ namespace DynALisp.Windows
         public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty ScaleProperty = DependencyProperty.Register("Scale", typeof(string), typeof(Gallery));
+        public static readonly DependencyProperty SortProperty = DependencyProperty.Register("Sort", typeof(string), typeof(Gallery));
+        public string Sort { get => (string)GetValue(SortProperty); set => SetValue(SortProperty, value); }
         public string Scale { get => (string)GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
         public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
         public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
@@ -114,12 +120,13 @@ namespace DynALisp.Windows
         readonly List<Item> _items = new List<Item>();
         readonly List<RadioButton> _pills = new List<RadioButton>(), _kinds = new List<RadioButton>();
         List<string[]> _methods = new List<string[]>();
-        ComboBox _group, _scale;
+        ComboBox _group, _scale, _sort;
+        List<string> _kindOrder = new List<string>();
+        string _order;
         List<double> _scales = new List<double>();
         TextBox _search;
         TextBlock _count;
         Panel _mths;
-        bool _recent;
         string _kind;
         Item _sel;
         string _method = "";
@@ -163,6 +170,11 @@ namespace DynALisp.Windows
             }
             _methods = (list(Name + "/methods") ?? new List<string>()).Select(m => (m ?? "").Split('\t')).ToList();
             if (_group != null) _group.SelectionChanged -= OnFilter;
+            if (_sort != null) _sort.SelectionChanged -= OnFilter;
+            _sort = find(Sort ?? "") as ComboBox;
+            if (_sort != null) _sort.SelectionChanged += OnFilter;
+            _kindOrder = (list(Name + "/kinds") ?? new List<string>()).ToList();
+            _order = null;
             if (_scale != null) _scale.SelectionChanged -= OnScale;
             _scale = find(Scale ?? "") as ComboBox;
             _scales = (list(Name + "/scales") ?? new List<string>())
@@ -306,6 +318,29 @@ namespace DynALisp.Windows
 
         void OnFilter(object sender, EventArgs e) => Filter();
 
+        // The items in the order sort (see Sort): 0 the used last first, then the order of the
+        // list; 1 by name; 2 by kind (in the order of the kinds, the others after), group, name:
+        IEnumerable<Item> Ordered(int sort)
+        {
+            var cmp = StringComparer.CurrentCultureIgnoreCase;
+            switch (sort)
+            {
+                case 1:
+                    return _items.OrderBy(x => x.Name, cmp).ThenBy(x => x.Index);
+                case 2:
+                    return _items.OrderBy(x => KindRank(x.Kind)).ThenBy(x => x.Kind, cmp).ThenBy(x => x.Group, cmp)
+                                 .ThenBy(x => x.Name, cmp).ThenBy(x => x.Index);
+                default:
+                    return _items.Where(x => x.Rank > 0).OrderBy(x => x.Rank).Concat(_items.Where(x => x.Rank == 0));
+            }
+        }
+
+        int KindRank(string kind)
+        {
+            int i = _kindOrder.FindIndex(k => string.Equals(k, kind, Ic));
+            return i < 0 ? int.MaxValue : i;
+        }
+
         // The tiles shown at the drawing scale picked (none: as their Spec says):
         void OnScale(object sender, EventArgs e)
         {
@@ -320,13 +355,15 @@ namespace DynALisp.Windows
             string grp = sel > 0 ? _group.SelectedItem as string : null;
             bool recent = grp != null && IsRecent(grp);
             foreach (var p in _pills) p.IsChecked = (int)p.Tag == Math.Max(sel, 0);
-            // The recent items, the last used first; else the order of the list:
-            if (recent != _recent)
+            // The order of the tiles (the Recent group: the last used first), the tiles placed
+            // again only when it changes:
+            int sort = recent ? 0 : Math.Max(_sort?.SelectedIndex ?? 0, 0);
+            string order = sort.ToString(CultureInfo.InvariantCulture);
+            if (order != _order)
             {
-                _recent = recent;
+                _order = order;
                 _panel.Children.Clear();
-                foreach (var it in recent ? _items.Where(x => x.Rank > 0).OrderBy(x => x.Rank).Concat(_items.Where(x => x.Rank == 0)) : _items)
-                    _panel.Children.Add(it.Tile);
+                foreach (var it in Ordered(sort)) _panel.Children.Add(it.Tile);
             }
             string text = (_search?.Text ?? "").Trim();
             int n = 0;

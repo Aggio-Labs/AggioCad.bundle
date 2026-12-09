@@ -11,6 +11,8 @@ tqd=1
 tqs=0
 scl/list=1:1|1:20|1/2" = 1'-0"|1/4" = 1'-0"|1:50|1/8" = 1'-0"|1:100
 scl=3
+srt/list=Recent|Name|Type
+srt=0
 gal/scales/list=1|20|24|48|50|96|100
 gal/kinds/list=Drafting|Model|Assembly
 gal/methods/list=\tAsk\tAsk when drawn|Polyline\tPolyline\tPolyline|Rectangle\tRectangle\tRectangle|Circle\tCircle\tCircle|Polygon\tPolygon\tPolygon|Ellipse\tEllipse\tEllipse|Shrinkwrap\tShrinkwrap\tShrinkwrap|Pick\tPick\tPick internal points|Select\tSelect\tSelect closed objects|Linear\tLinear\tLinear|Offset\tOffset\tOffset|Replace\tReplace\tReplace hatches

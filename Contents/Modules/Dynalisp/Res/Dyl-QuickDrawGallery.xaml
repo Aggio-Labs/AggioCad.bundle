@@ -22,7 +22,8 @@
   among the presets drawn last, its kind, the methods it can be drawn with and its default
   method, and the hatch preset of its material), the scales of the drawing (scl, on its
   scale, and gal/scales: the drawing scale of each one; the tiles shown at the scale picked,
-  in the window itself). The pills of the groups (All first, Recent last when presets were drawn) and of the
+  in the window itself), the orders of the tiles (srt: Recent, the presets drawn last first,
+  Name or Type; in the window itself). The pills of the groups (All first, Recent last when presets were drawn) and of the
   kinds, and the search, filter the tiles in the window itself (Gallery.cs); the group pills
   pick the group of the hidden list grp, which the Lisp gets back. A tile clicked is selected
   and shows the pills of its methods, its default method lit; a method clicked
@@ -73,7 +74,9 @@
                    Foreground="{DynamicResource Dyl.Muted}" dyl:Win.VisibleBy="tqs"/>
         <ComboBox x:Name="scl" DockPanel.Dock="Right" Width="150" Margin="8,0,0,0" ToolTip="The drawing scale the hatches are shown at"/>
         <TextBlock DockPanel.Dock="Right" Text="Scale" Style="{DynamicResource Dyl.Label}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-        <TextBox x:Name="find" Style="{DynamicResource Dyl.Search}" Tag="Search presets" Width="300" HorizontalAlignment="Left"/>
+        <ComboBox x:Name="srt" DockPanel.Dock="Right" Width="110" Margin="8,0,0,0" ToolTip="The order of the tiles"/>
+        <TextBlock DockPanel.Dock="Right" Text="Sort" Style="{DynamicResource Dyl.Label}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        <TextBox x:Name="find" Style="{DynamicResource Dyl.Search}" Tag="Search presets" Width="240" HorizontalAlignment="Left"/>
       </DockPanel>
 
       <!-- The groups and the kinds, filled by the gallery: -->
@@ -87,12 +90,12 @@
 
       <!-- Six tiles a row, four rows shown, the others under them (scroll): -->
       <dyl:Gallery x:Name="gal" Grid.Row="3" HorizontalAlignment="Left" Group="grp" Pills="pills" Recent="Recent" Kinds="kinds" Methods="mths"
-                   Search="find" Count="cnt" Scale="scl" DrawOnMethod="True" EditText="Edit hatch preset" EditClose="3"
+                   Search="find" Count="cnt" Scale="scl" Sort="srt" DrawOnMethod="True" EditText="Edit hatch preset" EditClose="3"
                    Width="976" Height="568" dyl:Win.VisibleBy="!tqs"/>
 
       <!-- The Quick Shape presets, a tile clicked draws it: -->
-      <dyl:Gallery x:Name="shp" Grid.Row="3" HorizontalAlignment="Left" Group="sgrp" Pills="spills"
-                   Search="find" Count="scnt" Scale="scl" DrawOnClick="True" EditText="Edit hatch preset" EditClose="7" dyl:Win.Close="6"
+      <dyl:Gallery x:Name="shp" Grid.Row="3" HorizontalAlignment="Left" Group="sgrp" Pills="spills" Recent="Recent"
+                   Search="find" Count="scnt" Scale="scl" Sort="srt" DrawOnClick="True" EditText="Edit hatch preset" EditClose="7" dyl:Win.Close="6"
                    Width="976" Height="568" dyl:Win.VisibleBy="tqs"/>
 
       <!-- The methods of the preset selected, filled by the gallery: one clicked draws it: -->

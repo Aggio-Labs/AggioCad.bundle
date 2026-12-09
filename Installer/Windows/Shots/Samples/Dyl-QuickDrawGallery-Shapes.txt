@@ -10,6 +10,8 @@ tqd=0
 tqs=1
 scl/list=1:1|1:20|1/2" = 1'-0"|1/4" = 1'-0"|1:50|1/8" = 1'-0"|1:100
 scl=3
+srt/list=Recent|Name|Type
+srt=0
 sgrp/list=All|Floor|Wall|Ceiling|Roof|Finish|Structural|Site|Elevation|Section|Detail|Annotation|Phase|Area|Generic
 sgrp=0
 shp/scales/list=1|20|24|48|50|96|100

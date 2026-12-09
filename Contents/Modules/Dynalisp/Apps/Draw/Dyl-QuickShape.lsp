@@ -349,6 +349,7 @@
 (defun Dyl:QuickShapeRun (rec / mat mt:tag)
   (if (setq mat (Remote>>Dyl:MaterialGetAs (nth 3 rec) (nth *qs:view* rec)))
     (progn
+      (Dyl:QuickShapeRecentAdd (car rec))
       (setq mt:tag (list (cons "Tool" "QuickShape") (cons "Preset" (car rec))))
       (Dyl:QuickShape rec (Dyl:QuickShapeMat mat rec))
     )
@@ -360,6 +361,25 @@
            )
     )
   )
+)
+
+;;  The ids of the presets drawn last in this session, the last one first (12 at most), for
+;;  the Recent group and order of the Gallery (Dyl-QuickDrawGallery): kept on the blackboard,
+;;  so every drawing of the session shares them, never saved (as *qd:recent* of Quick Draw):
+(defun Dyl:QuickShapeRecent ()
+  (vl-bb-ref '*qs:recent*)
+)
+
+(defun Dyl:QuickShapeRecentAdd (id / l u res)
+  (setq u (strcase id)
+        l (cons id (vl-remove-if '(lambda (x) (= u (strcase x))) (Dyl:QuickShapeRecent)))
+  )
+  (while (and l (< (length res) 12))
+    (setq res (cons (car l) res)
+          l   (cdr l)
+    )
+  )
+  (vl-bb-set '*qs:recent* (reverse res))
 )
 
 ;;-------------------------=={ Presets }==------------------------;;
