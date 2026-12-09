@@ -97,7 +97,7 @@
           <TextBox x:Name="flt" DockPanel.Dock="Left" Width="220" dyl:Win.Filter="keys:0,1,3,6"/>
           <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Sort by" VerticalAlignment="Center" Margin="20,0,8,0"/>
           <ComboBox x:Name="srt" DockPanel.Dock="Left" Width="140" dyl:Win.Close="5"/>
-          <TextBlock x:Name="pcn" Foreground="{DynamicResource Dyl.Muted}" VerticalAlignment="Center" Margin="16,0,0,0" dyl:Win.Summary="{count} layer keys"/>
+          <TextBlock x:Name="pcn" Foreground="{DynamicResource Dyl.Muted}" VerticalAlignment="Center" Margin="16,0,0,0" dyl:Win.Summary="{}{count} layer keys"/>
         </DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
           <Button x:Name="new" Margin="0" Content="New" dyl:Win.Do="new"/>
