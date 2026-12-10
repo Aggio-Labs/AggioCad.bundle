@@ -99,7 +99,7 @@ namespace DynALisp.Core.Data
             ("Centimeter", "Centimeter: 2 mm grid, 1 cm major, 1 mm snap"), ("Meter", "Meter: 100 mm grid, 1 m major, 25 mm snap"),
         };
 
-        // *dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec* (dynalisp.mnl): (code label):
+        // *dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec* (AggioCad.mnl): (code label):
         public static readonly (string Key, string Label)[] CvLength =
         {
             ("m", "Meters"), ("mm", "Millimeters"), ("cm", "Centimeters"), ("km", "Kilometers"), ("in", "Inches"),
@@ -117,7 +117,7 @@ namespace DynALisp.Core.Data
             ("5", "0.00000"), ("6", "0.000000"), ("7", "0.0000000"), ("8", "0.00000000"),
         };
 
-        // *dyl:langs* (dynalisp.mnl): the languages of DynALisp, (key code lcid):
+        // *dyl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
 
         // *fp:prefs* (Remote\Agl-FilePrefs.lsp): (what label choices), the first choice the default:
@@ -155,7 +155,7 @@ namespace DynALisp.Core.Data
         // *ec:lookwas*: the former names of the looks, read as their new names:
         public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Neutral", "DynALisp Dark"), ("DynALisp", "Midnight") };
 
-        // MAJ:steps and MAJ:groups (dynalisp.mnl): the steps of the output prep, the commands
+        // MAJ:steps and MAJ:groups (AggioCad.mnl): the steps of the output prep, the commands
         // redefined by group (the first of each one names its column):
         public static readonly (string Key, string Label)[] PrepSteps =
         {
@@ -449,7 +449,7 @@ namespace DynALisp.Core.Data
             return s;
         }
 
-        // The values of Agl:SetApply, named as *dyl:setslots* of dynalisp.mnl, in its order:
+        // The values of Agl:SetApply, named as *dyl:setslots* of AggioCad.mnl, in its order:
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Startup Suite window (Res\Agl-Suite.xaml, c:Agl-Suite of dynalisp.mnl) lists every
+// The Startup Suite window (Res\Agl-Suite.xaml, c:Agl-Suite of AggioCad.mnl) lists every
 // command of the modules: turned on or off, with its aliases, its name, its module and its
 // group, the children of a main command folded under it. All of it runs in the window, as
 // the DCL dialog did with its callbacks: the filters, the sort, the folding, On/Off, the

@@ -32,7 +32,7 @@
 // its Win.Close) and the value of every key, as get_tile gives it, then the tables the window
 // gives back as (key row ...) (the presets edited: ("pst/rows" ("a" "b") ...)), nil when the
 // window could not be shown (the reason on the command line). Called through Agl:WinShow of
-// dynalisp.mnl, which finds the file and the docs; the Lisp checks (if Agl:Window ...) first.
+// AggioCad.mnl, which finds the file and the docs; the Lisp checks (if Agl:Window ...) first.
 //
 // The window is the only thing running while it is open: no callback to the Lisp. A button
 // that must run Lisp (a command, another window of the Lisp) closes it with its number
@@ -263,7 +263,7 @@ namespace DynALisp.Windows
     // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
     // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
     // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*dyl:setslocal* of dynalisp.mnl,
+    // (its screens): never saved with the settings (*dyl:setslocal* of AggioCad.mnl,
     // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
     sealed class Places : IPlaces
     {

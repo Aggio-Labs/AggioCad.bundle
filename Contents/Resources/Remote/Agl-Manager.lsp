@@ -20,7 +20,7 @@
 ;;  (Agl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by DynALisp.Core.dll,
 ;;  the Lisp of the tool giving it what only the Lisp has: the Manager shows the window of
 ;;  the tab picked with the tabs above it (*dyl:wintabs*, see the Windows region of
-;;  dynalisp.mnl and Installer\Windows\Engine\Tabs.cs). Another tab picked closes the window
+;;  AggioCad.mnl and Installer\Windows\Engine\Tabs.cs). Another tab picked closes the window
 ;;  with *dyl:wintabcode*: the tool saves what was edited in its tab, as Save, and the
 ;;  Manager shows the window of the tab picked, at the same place. Cancel or OK of a tab ends the Manager; Draw draws the preset of Quick
 ;;  Draw or Quick Shape, then shows the Manager again.

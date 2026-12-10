@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Agl:InfoNotesDlg (Info region of Resources\dynalisp.mnl): before an update, after
+  Shown by Agl:InfoNotesDlg (Info region of Resources\AggioCad.mnl): before an update, after
   one (the first startup of a new version) or on What's new of Agl-Info, one version each
   time (and Next in a git clone). hed is the line above the changes, lst what the version
   brings (CHANGELOG.md, read by Agl:InfoNotes), sum its contents above it (the title of each

@@ -20,7 +20,7 @@
 ;;
 ;;  System variable profiles: one CSV file each in Modules\Dynalisp\Res\SysVars
 ;;  (Default.csv...), named by the file. Saved profiles go to the user copy of that folder
-;;  (User\Modules\Dynalisp\Res\SysVars, see Agl:UserDirW in dynalisp.mnl). One system
+;;  (User\Modules\Dynalisp\Res\SysVars, see Agl:UserDirW in AggioCad.mnl). One system
 ;;  variable per row, its preferred value as text:
 ;;    Variable;Value
 ;;    PICKADD;2
@@ -33,7 +33,7 @@
 ;;  off by default), each drawing opened gets the preferred values of the active profile
 ;;  (DynalispSysVarProfile, chosen in Agl-SysVars), see Remote>>Agl:SysVarApply. Every
 ;;  change saved stamps DynalispSysVarStamp, so the drawings already open apply it when they
-;;  are made current (Agl:SetSync in dynalisp.mnl, while Settings sync is on).
+;;  are made current (Agl:SetSync in AggioCad.mnl, while Settings sync is on).
 ;;
 ;;  Use in an App:
 ;;    (Remote>>Agl:SysVarProfile)      -> name of the active profile ("Default"), nil if none
@@ -52,7 +52,7 @@
 )
 
 ;;  Folder of the profiles: the user copy once the profiles were saved, else the default
-;;  folder (see Agl:UserDir in dynalisp.mnl):
+;;  folder (see Agl:UserDir in AggioCad.mnl):
 (defun Remote>>Agl:SysVarDir ()
   (Agl:UserDir (Remote>>Agl:SysVarDefaultDir))
 )
@@ -106,7 +106,7 @@
 ;;  The protected variables: their preferred value is set in every drawing whatever the
 ;;  active profile, and no profile changes them. Variable;Value rows of
 ;;  Modules\Dynalisp\Res\SysVarsProtected.csv (its user copy once saved, see Agl:UserFile in
-;;  dynalisp.mnl), outside the profiles folder so it is not a profile. An empty value: the
+;;  AggioCad.mnl), outside the profiles folder so it is not a profile. An empty value: the
 ;;  variable is protected only (no profile changes it, it is not set).
 
 ;;  Default file of the protected variables:

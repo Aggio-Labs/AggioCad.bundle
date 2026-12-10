@@ -49,6 +49,7 @@ commits.
 - Conventions: AggioCad And DynALisp, Commands, Modules (Names Of The Host)
 - Boundary.py: the former folder of a user copy, read where it is declared (`FORMER`), is not a crossing; a verbatim path (`@"\Modules\Dynalisp"`) is seen, a line of comment is not; Boundary.txt 1 -> 0
 - windows.yml: runs for the windows of the host (`Contents\Resources\Res`) and commits their pictures (`Contents\Resources\Docs`), pulls with `--autostash`
+- `dynalisp.mnl` -> `AggioCad.mnl` with `DynALisp.cuix` -> `AggioCad.cuix` (AutoCAD loads the MNL named as the CUIx) and `AggioCad.Ribbon.fr.csv`; menu group `DYNALISP` and UIDs `RBN_DYL_*` kept (workspaces, quick access toolbar); PackageContents.xml, BuildRibbon.py, ribbon.yml, Translations.cs, Agl-Diagnostics
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

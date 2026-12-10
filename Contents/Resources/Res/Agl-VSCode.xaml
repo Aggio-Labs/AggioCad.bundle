@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Agl:VSCodeGuide (VSCode region of Resources\dynalisp.mnl). Install (winget) closes
+  Shown by Agl:VSCodeGuide (VSCode region of Resources\AggioCad.mnl). Install (winget) closes
   it with 2 and Download page with 3: the Lisp starts them, then shows it again with what to
   do next (msg). Open DynALisp (1): the Lisp opens the folder once Code.exe is found, else
   shows it again with its message.

@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Agl-Info (Info region of Resources\dynalisp.mnl): the version, the update status
+  Shown by c:Agl-Info (Info region of Resources\AggioCad.mnl): the version, the update status
   and the core commands are its values. Every button but Close runs Lisp, so it closes the
   window with its number and the Lisp shows it again: 2 Run (or a command double-clicked),
   3 the update button (its label from the Lisp: Update to x..., What's new in x...,

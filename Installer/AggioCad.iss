@@ -32,7 +32,7 @@
 ;
 ; Saved settings: a "DynALisp Settings <date>" folder (DynALisp-Settings.txt, User\,
 ; Modules\<module>\), the same as Export settings of Agl-UserFiles (see Agl:SetsExport
-; in dynalisp.mnl: change both together).
+; in AggioCad.mnl: change both together).
 ;   - The Import page of the setup (or /IMPORT="...\DynALisp-Settings.txt") copies its
 ;     folders and leaves its settings file as Import-Settings.txt, applied by the next
 ;     startup of AutoCAD.
@@ -104,7 +104,7 @@ const
   AcadKey = 'Software\Autodesk\AutoCAD';
   SettingsFile = 'DynALisp-Settings.txt';
   // Settings of this computer only (stamps, profile names, paths), never saved or
-  // imported (*dyl:setslocal* in dynalisp.mnl):
+  // imported (*dyl:setslocal* in AggioCad.mnl):
   LocalSettings = ',DYNALISPLASTVERSION,DYNALISPUPDATECHECKED,DYNALISPPREFAPPLIED,DYNALISPPREFBASE,DYNALISPPREFCUSTOMBASE,DYNALISPSYSVARSTAMP,DYNALISPWINDOWPLACES,DYNALISPSHEETSETS,DYNALISPRIBBONOFF,DYNALISPSETTINGSPENDING,';
   ProfileName = 'DynALisp';
 

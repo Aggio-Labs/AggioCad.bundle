@@ -46,7 +46,7 @@
 <div class="spacedbullets">
 <ul>
 <li>Each child, <span class="fixw">c:Pst-UnitsMetricMm</span> &hellip; <span class="fixw">c:Pst-UnitsImperialSixteenthIn</span>, is <span class="fixw">(su:apply key)</span>: <span class="fixw">(Remote&gt;&gt;Agl:UnitsApply key)</span> sets every variable of the preset, then the label is printed (<span class="fixw">Remote&gt;&gt;Agl:UnitsName</span>).</li>
-<li><span class="fixw">c:Agl-SetUnits</span> is <span class="fixw">Agl:ChildPicker</span> of <span class="fixw">dynalisp.mnl</span>: a window listing the children of the file turned on in the Startup Suite, with their aliases, that runs the one double-clicked; <span class="fixw">*su:last*</span> keeps the one picked last for the session.</li>
+<li><span class="fixw">c:Agl-SetUnits</span> is <span class="fixw">Agl:ChildPicker</span> of <span class="fixw">AggioCad.mnl</span>: a window listing the children of the file turned on in the Startup Suite, with their aliases, that runs the one double-clicked; <span class="fixw">*su:last*</span> keeps the one picked last for the session.</li>
 </ul>
 </div>
 
@@ -54,7 +54,7 @@
 <p>The Remote file loads at startup, so the check runs whether the commands are turned on or not:</p>
 <div class="spacedbullets">
 <ol>
-<li><span class="fixw">dynalisp.mnl</span> runs <span class="fixw">Remote&gt;&gt;Agl:SetupWatch</span> as a startup step of each drawing (<span class="fixw">Agl:StartupStep "Drawing settings"</span>), when the Drawing Settings window of <span class="fixw">Agl-Settings</span> is saved, and when a drawing becomes current after a change made elsewhere (Settings sync).</li>
+<li><span class="fixw">AggioCad.mnl</span> runs <span class="fixw">Remote&gt;&gt;Agl:SetupWatch</span> as a startup step of each drawing (<span class="fixw">Agl:StartupStep "Drawing settings"</span>), when the Drawing Settings window of <span class="fixw">Agl-Settings</span> is saved, and when a drawing becomes current after a change made elsewhere (Settings sync).</li>
 <li>Nothing is done while <span class="fixw">DynalispSetupOn</span> is off.</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:SetupKind</span> takes <span class="fixw">"Metric"</span> or <span class="fixw">"Imperial"</span> from <span class="fixw">MEASUREMENT</span>; <span class="fixw">Remote&gt;&gt;Agl:SetupDefault</span> reads <span class="fixw">Dynalisp&lt;Units|Grid&gt;&lt;kind&gt;</span>, nil when it is empty or names a preset that no longer exists.</li>
 <li>Between <span class="fixw">acad-push-dbmod</span> and <span class="fixw">acad-pop-dbmod</span> (the drawing is not marked as modified, so a drawing only looked at is not asked to be saved), the units are set when <span class="fixw">Remote&gt;&gt;Agl:Units-p</span> finds a difference (each variable compared with <span class="fixw">equal</span> and a fuzz of 1e-8), and the grid the same way.</li>

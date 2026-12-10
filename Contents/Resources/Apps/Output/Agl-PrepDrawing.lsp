@@ -17,7 +17,7 @@
 ;;  The output prep steps (Agl:PrepDrawing) run by the commands redefined in
 ;;  Agl-CmdOptimizer.lsp, with the steps checked for each one in Agl-Settings, and
 ;;  all of them by Agl-PrepDrawing. The step list (MAJ:steps), PrepSuite.csv, the
-;;  redefinition and Agl:cmd-silent stay in Resources\dynalisp.mnl (PrepBeforeOutput
+;;  redefinition and Agl:cmd-silent stay in Resources\AggioCad.mnl (PrepBeforeOutput
 ;;  region): Agl:PrepLoad loads this file the first time a redefined command needs it.
 
 ;;-------------------------=={ Functions }==------------------------;;
@@ -247,7 +247,7 @@
         )
       )
 
-      ;; 5. Fit the table rows to their text height (see TBL:ShrinkAllTables in dynalisp.mnl)
+      ;; 5. Fit the table rows to their text height (see TBL:ShrinkAllTables in AggioCad.mnl)
       (if (and (member "TABLES" steps) TBL:ShrinkAllTables) 
         (progn 
           (princ "\n[PrepBeforeOutput] Fitting table row heights...")

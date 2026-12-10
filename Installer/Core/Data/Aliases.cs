@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The aliases of the Command aliases region of dynalisp.mnl: Aliases.csv (its user copy, else
+// The aliases of the Command aliases region of AggioCad.mnl: Aliases.csv (its user copy, else
 // the default), a row (Alias ; Command), both with "C:" as in StartupSuite.csv. An alias is a
 // pair (ALIAS, COMMAND), in capitals without "C:":
 //   Aliases.Read    Agl:AliasRead     the aliases of the file, in its order

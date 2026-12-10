@@ -193,7 +193,7 @@
         />
         <ComponentEntry
             AppName="AggioCad ribbon and startup"
-            ModuleName="./Contents/Resources/DynALisp.cuix"
+            ModuleName="./Contents/Resources/AggioCad.cuix"
         />
     </Components>
 

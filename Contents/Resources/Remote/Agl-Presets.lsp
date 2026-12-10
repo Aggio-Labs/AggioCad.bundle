@@ -28,7 +28,7 @@
 ;;  renaming the preset keeps its id. The command of a default preset is <base><Id>
 ;;  (e.g. qd-Brick -> Pst-QuickDrawBrick, defined in the App). Each custom preset has a command <cmd><Name>
 ;;  (e.g. Pst-QuickDrawCustomModularBrick), a dynamic child of the main command of the
-;;  tool (see Agl:DynList in dynalisp.mnl): defined when the main command is turned on,
+;;  tool (see Agl:DynList in AggioCad.mnl): defined when the main command is turned on,
 ;;  listed under it in Agl-Suite and run by the aliases given to it there.
 ;;
 ;;  A tool adds its spec to *dyl:presetspecs* from a Remote file, so the commands of its
@@ -67,7 +67,7 @@
 )
 
 ;;  Presets file of the tool key to read: the user copy when there is one, else the default
-;;  (see Agl:UserFile in dynalisp.mnl). With (head . n) in its spec, a user copy whose header
+;;  (see Agl:UserFile in AggioCad.mnl). With (head . n) in its spec, a user copy whose header
 ;;  does not begin with the first n names of the header of the tool (any case) is another file
 ;;  of the same name (of an older version): the default is read in its place:
 (defun Remote>>Agl:PresetFile (key / def fle n)
@@ -300,7 +300,7 @@
 )
 
 ;;  The custom presets of every tool (with commands) as dynamic children of its main command:
-;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Agl:DynList in dynalisp.mnl.
+;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Agl:DynList in AggioCad.mnl.
 (defun Remote>>Agl:PresetChildren (/ key res)
   (foreach spec *dyl:presetspecs*
     (setq key (car spec))

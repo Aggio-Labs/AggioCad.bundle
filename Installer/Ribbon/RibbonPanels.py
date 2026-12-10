@@ -1,7 +1,7 @@
 # RibbonPanels.py - the pictures of the ribbon tabs of AggioCad for their docs page
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
-# Run by BuildRibbon.py each time it writes DynALisp.cuix, from the same panels (Ribbon.csv)
+# Run by BuildRibbon.py each time it writes AggioCad.cuix, from the same panels (Ribbon.csv)
 # and icons (RibbonIcons.py), so the pictures always show the ribbon as it is built:
 #   - Docs\Plugins\Ribbon\<Panel>.png: each panel, its slide-out open under it, on the
 #     ribbon of AutoCAD in DynALisp Dark (the default look of DynALisp: its dark theme in

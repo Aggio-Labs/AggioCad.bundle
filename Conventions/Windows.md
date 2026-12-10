@@ -2,7 +2,7 @@
 
 The Windows conventions of DynALisp, part of the [DynALisp Conventions](../CONVENTIONS.md): read before changing a window (WPF or DCL), its picture in the docs or the Manager. When a new convention of this topic is agreed, add it here, with the reason for it.
 
-- The windows of DynALisp are **WPF windows**, shown by `DynALisp.Windows.dll` (`Installer\Windows`): each one a `.xaml` file of the `Res` folder of its module, without code, its controls named by their key (`x:Name`), what they do said by the `dyl:Win.*` properties (`Engine\Win.cs`: rules, sub-windows, docs page). The Lisp shows it with `(Agl:WinShow file vals)` (Windows region of `dynalisp.mnl`) and gets back the button that closed it with the value of every key:
+- The windows of DynALisp are **WPF windows**, shown by `DynALisp.Windows.dll` (`Installer\Windows`): each one a `.xaml` file of the `Res` folder of its module, without code, its controls named by their key (`x:Name`), what they do said by the `dyl:Win.*` properties (`Engine\Win.cs`: rules, sub-windows, docs page). The Lisp shows it with `(Agl:WinShow file vals)` (Windows region of `AggioCad.mnl`) and gets back the button that closed it with the value of every key:
   - A new window is a `.xaml` file, never a `.dcl`. A DCL window moved to WPF loses its `.dcl` and its DCL functions: no copy is kept, since every AutoCAD that DynALisp runs in (2025 and later) loads the plugin.
   - Nothing calls the Lisp back while a window is open: a button that must run Lisp closes it with its number (`dyl:Win.Close`), and the caller opens it again on the values it got (as `c:Agl-Settings`). The Manager, modeless, runs the Lisp of that button at the command line instead, with the same values (see the Manager below).
   - A window that opens **without a drawing** (the Settings window from the Start page, `SettingsWindow.cs`) is made in .NET, its values read by `DynALisp.Core.dll` as the Lisp reads them: its buttons that run a Lisp command are greyed out, their tooltip saying to open a drawing (`key/tip`, `Session.Tips`, shown while greyed out), and what it saves that only the Lisp can apply is named in a user setting (`DynalispSettingsPending`) that the first drawing to open applies (a startup step). *Why: no Lisp runs without a drawing; a button greyed out says why (Samuel, 2026-12-08), and a setting saved is never lost.*
@@ -30,7 +30,7 @@ The Windows conventions of DynALisp, part of the [DynALisp Conventions](../CONVE
   - Two values never share a row.
 - A group divided into sub-sections has a **dividing line**, drawn like the borders of the groups, over the title of each one (a `text` ending with `:`, such as *Layer key overrides:*):
   `: image {key = "..."; height = 0.8; fixed_height = true; color = -15;}`
-  After `new_dialog`, `(Agl:LineTile key)` (Docs region of `dynalisp.mnl`) draws it.
+  After `new_dialog`, `(Agl:LineTile key)` (Docs region of `AggioCad.mnl`) draws it.
   A sub-section at the top of a column of the group has its title only, without the line: the border of the group is just above it.
   The two columns of a group are divided by the same line, vertical, between them (an image narrow and as tall as the columns, drawn by `Agl:LineTile` too):
   `: image {key = "..."; width = 2; height = 1; fixed_width = true; color = -15;}`
@@ -51,7 +51,7 @@ The Windows conventions of DynALisp, part of the [DynALisp Conventions](../CONVE
 - A button beside a setting that opens the window editing it (a sub-window, the AutoCAD color dialog...), or the file it comes from (the `.pat` file of a pattern), is the square **open button** of the Settings window, never a `...` button. It goes just to the left of the value box it edits:
   `: image_button {key = "..."; height = 1; fixed_height = true; aspect_ratio = 1; fixed_width = true; color = -15;}`
   In a window file, `<dyl:OpenButton x:Name="..."/>`, greyed out by a rule (`dyl:Win.EnabledBy`).
-- After `new_dialog`, `(Agl:MoreTile key on)` (Docs region of `dynalisp.mnl`) draws its *open* icon. To grey it out or turn it back on, call it again with `on` nil or true in place of `mode_tile`, since `mode_tile` leaves the icon black. A button that does something else keeps a text label (*New...*, *Edit layer keys...*, *Pick...*).
+- After `new_dialog`, `(Agl:MoreTile key on)` (Docs region of `AggioCad.mnl`) draws its *open* icon. To grey it out or turn it back on, call it again with `on` nil or true in place of `mode_tile`, since `mode_tile` leaves the icon black. A button that does something else keeps a text label (*New...*, *Edit layer keys...*, *Pick...*).
 
 - Windows are **minimal**, for a clean, modern look that is easy to approach: the fewest graphics, text and boxes that do the job.
   - Labels and list items are short, **never with text in parentheses** explaining them (*Sides*, not *Sides (Polygon)*; *Linear*, not *Linear (band along a line)*; *Transparency*, not *Transparency (0-90)*), and no description line under a field. The details are in the docs page that **Open Docs** opens.

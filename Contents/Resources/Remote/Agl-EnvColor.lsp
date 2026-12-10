@@ -21,7 +21,7 @@
 ;;  The display settings of Agl-Settings (Display in Overrides, its open button opening
 ;;  the display window). Display on (DynalispDisplayOn user setting, off by default),
 ;;  each drawing opened applies the display settings chosen (Remote>>Agl:DisplayApply,
-;;  run by dynalisp.mnl); off, the display preferences are left as they are. The theme
+;;  run by AggioCad.mnl); off, the display preferences are left as they are. The theme
 ;;  of AutoCAD (COLORTHEME) is never set here: it is the one chosen in AutoCAD.
 ;;
 ;;  Each display setting is a name, "" or missing: not set:

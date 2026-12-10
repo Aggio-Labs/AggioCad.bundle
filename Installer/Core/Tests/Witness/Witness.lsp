@@ -451,7 +451,7 @@
   (foreach c (reverse cmds) (wt:put (wt:line (cons c (Agl:AliasesOf c wt:als)))))
 )
 
-;;  The settings of Agl-Settings (Settings region of dynalisp.mnl): the Dynalisp* user settings
+;;  The settings of Agl-Settings (Settings region of AggioCad.mnl): the Dynalisp* user settings
 ;;  it reads, set for a moment to each state of wt:setenvs (nil: none), then given back as they
 ;;  were (a setting that was not there deleted again):
 (setq wt:setnames '("DynalispUnitsImperial" "DynalispUnitsMetric" "DynalispGridImperial" "DynalispGridMetric"

@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Agl-UserFiles (UserFiles region of Resources\dynalisp.mnl): lst the user copies
+  Shown by c:Agl-UserFiles (UserFiles region of Resources\AggioCad.mnl): lst the user copies
   (path under the User folder TAB what it is), msg what was done. Every button but Close works
   on files, so it closes the window with its number and the Lisp shows it again: 2 Open (or
   an item double-clicked), 3 Open User folder, 4 Reset to default, 5 Make it the default

@@ -22,7 +22,7 @@
 ;;
 ;;  The draw order levels are presets: one CSV file each in Modules\Dynalisp\Res\DrawOrder
 ;;  (Default.csv...), named by the file. Saved presets go to the user copy of that folder
-;;  (User\Modules\Dynalisp\Res\DrawOrder, see Agl:UserDirW in dynalisp.mnl). The active preset is the one
+;;  (User\Modules\Dynalisp\Res\DrawOrder, see Agl:UserDirW in AggioCad.mnl). The active preset is the one
 ;;  saved in the drawing (chosen in Agl-DrawOrder), else the preferred preset of the
 ;;  user (DynalispDrawOrderPreset user setting chosen in the Draw Order window, Default when it is
 ;;  not set); *do:defaults* are used when there is no preset file. One rule per row:
@@ -95,7 +95,7 @@
 )
 
 ;;  Folder of the presets, one CSV file each: the user copy once the presets were saved,
-;;  else the default folder (see Agl:UserDir in dynalisp.mnl):
+;;  else the default folder (see Agl:UserDir in AggioCad.mnl):
 (defun Remote>>Agl:DrawOrderDir ()
   (Agl:UserDir (Remote>>Agl:DrawOrderDefaultDir))
 )

@@ -16,7 +16,7 @@ To install AggioCad and use its tools, go to **[AggioCad](https://github.com/Agg
 
 ## Overview
 
-AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads it from its plugins folder, with its ribbon, its .NET plugins and `dynalisp.mnl`, which loads every module. On top of the tools it ships, it is a frame for your own:
+AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads it from its plugins folder, with its ribbon, its .NET plugins and `AggioCad.mnl`, which loads every module. On top of the tools it ships, it is a frame for your own:
 
 - **Modules** - each collection of tools is a module folder under `Contents\Modules`, loaded and indexed the same way. Add yours beside the others.
 - **The Startup Suite** - an index of every command, built from the Lisp files: each tool can be turned on or off, renamed with aliases and given a docs page, without touching its code (`Agl-Suite`).
@@ -81,7 +81,7 @@ AggioCad.bundle
 ├─ CHANGELOG.dev.md          What's New for Developers: what each pull request changed
 ├─ CONVENTIONS.md            The rules every change follows; Conventions\: those of each topic
 ├─ Contents
-│  ├─ Resources              Core: dynalisp.mnl, Startup Suite, aliases, ribbon, plugins (Net10\: .NET 10 builds), docs.css
+│  ├─ Resources              Core: AggioCad.mnl, Startup Suite, aliases, ribbon, plugins (Net10\: .NET 10 builds), docs.css
 │  │                         and the host laid out as a module: Apps, Remote, Res, Docs, DevDocs
 │  └─ Modules
 │     ├─ Dynalisp            The DynALisp module: the small Lisp programs, easy to change
@@ -110,7 +110,7 @@ Each module has the same folders, and so does the host in `Contents\Resources`:
 | --- | --- |
 | `Core` | `DynALisp.Core.dll`: the core in .NET, reads the data files once per session for every drawing |
 | `Windows` | `DynALisp.Windows.dll`: shows the WPF windows of the `Res` folders (`Agl:WinShow`); `Shots`: their pictures for the docs |
-| `Ribbon` | `DynALisp.cuix` and its icons (`BuildRibbon.py`), and `DynALisp.Ribbon.dll` (translations, drop-downs) |
+| `Ribbon` | `AggioCad.cuix` and its icons (`BuildRibbon.py`), and `DynALisp.Ribbon.dll` (translations, drop-downs) |
 | `Startup` | `DynALisp.Startup.dll`: the clean startup of the command line |
 | `Properties` | `DynALisp.Properties.dll`: the converted area and length of the Properties palette |
 | `Simulation` | `DynALisp.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
@@ -152,7 +152,7 @@ dotnet test Installer\Simulation\Tests
 
 ### The Ribbon
 
-`Contents\Resources\DynALisp.cuix` is written by `Installer\Ribbon\BuildRibbon.py`, never in the CUI editor:
+`Contents\Resources\AggioCad.cuix` is written by `Installer\Ribbon\BuildRibbon.py`, never in the CUI editor:
 
 - `Ribbon.csv` - the panels and buttons: the panel, the stack (empty: a large button; a number: small buttons stacked together; `>1`: a row of the slide-out), the command, and its children listed under its arrow.
 - `RibbonIcons.py` - the icon of each command, drawn at 16 and 32 px. A child without an icon of its own uses the icon of its main command.
@@ -202,7 +202,7 @@ AggioCad is developed with [Claude Code](https://claude.com/claude-code), Anthro
 - **Ask for the result, one change at a time.** Name the tool and the window, say what should happen ("in Quick Draw, grey out the material when Assembly is checked"); a short request reviewed and tested beats a long one.
 - **Plan the large changes first.** For a new tool or a window redesign, ask for a plan and answer its questions before any code is written.
 - **Make new rules conventions.** When you agree on how something should always be done, ask Claude to add it to the conventions, with its reason: the next sessions will follow it.
-- **Test in AutoCAD.** Claude cannot run AutoCAD: reload (`Agl-Reload`, or restart AutoCAD for the ribbon and `dynalisp.mnl`), try the change, and paste back the command line text of an error.
+- **Test in AutoCAD.** Claude cannot run AutoCAD: reload (`Agl-Reload`, or restart AutoCAD for the ribbon and `AggioCad.mnl`), try the change, and paste back the command line text of an error.
 - **Review before merging.** Claude commits and pushes each step to the work branch as it goes; merging into `main` and tagging a release stay your call.
 
 &nbsp;

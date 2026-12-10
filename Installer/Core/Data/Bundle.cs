@@ -20,7 +20,7 @@
 //   Res        *agl:res       Contents\Resources\Res, the data files of the host
 //   Resources  *dyl:res       Contents\Resources, the files of the core (Aliases.csv)
 // A file under Contents is read from its copy at the same path under User when there is one
-// (Agl:UserFile of dynalisp.mnl), else from the copy made before its default moved (Moved,
+// (Agl:UserFile of AggioCad.mnl), else from the copy made before its default moved (Moved,
 // *agl:moved*), and always written at the same path (Agl:UserFileW). The files are read
 // through the store of the session (Store.cs), and written as Agl:LM:writecsv writes them
 // (Csv.WriteFile), with the list separator of Windows and the ANSI code page the plugin gives.

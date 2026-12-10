@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Agl-Suite (StartupSuite region of Resources\dynalisp.mnl). Its list (lst) is the
+  Shown by c:Agl-Suite (StartupSuite region of Resources\AggioCad.mnl). Its list (lst) is the
   list of the Startup Suite window (Installer\Windows\Engine\Suite.cs): the Lisp gives the
   commands (ste/rows) and the aliases (ste/als), the window filters, sorts, folds the
   children, turns the commands on and off, edits the aliases and opens the docs and the Lisp

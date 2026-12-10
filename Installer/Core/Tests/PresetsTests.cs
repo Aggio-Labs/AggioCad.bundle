@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out from the Lisp functions of the same names
-// (Remote\Agl-Presets.lsp, Remote\Agl-Groups.lsp, dynalisp.mnl); WitnessTests.cs checks the
+// (Remote\Agl-Presets.lsp, Remote\Agl-Groups.lsp, AggioCad.mnl); WitnessTests.cs checks the
 // same functions against what AutoCAD itself gives. The specs are checked against the Lisp
 // files that define them.
 

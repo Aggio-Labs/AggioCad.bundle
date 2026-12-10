@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Shown by DynALisp.Windows.dll (Installer\Windows\SettingsWindow.cs): (Agl:SettingsWindow ...)
-  in c:Agl-Settings (Settings region of dynalisp.mnl) and from the Start page, its values given
+  in c:Agl-Settings (Settings region of AggioCad.mnl) and from the Start page, its values given
   by Settings.Vals and read back by Settings.Get (Installer\Core\Data\Settings.cs). The x:Name of a control is its key; the dyl:Win.* properties
   are explained in Installer\Windows\Engine\Win.cs. Its sub-windows are the
   Agl-Settings-*.xaml files beside it (dyl:Win.Open), on the same values: Save keeps

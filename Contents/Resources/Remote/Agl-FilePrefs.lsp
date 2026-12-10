@@ -59,7 +59,7 @@
 ;;
 ;;  The profile is set by Agl-Settings (Save) and Agl-SetFilePrefs. AutoCAD keeps it
 ;;  current for the next sessions. Every drawing opened only checks it (Remote>>Agl:PrefApply,
-;;  run by dynalisp.mnl) and tells to run Agl-SetFilePrefs when it is not current, or when
+;;  run by AggioCad.mnl) and tells to run Agl-SetFilePrefs when it is not current, or when
 ;;  the preferences or the file changed since it was set (DynalispPrefApplied). It sets
 ;;  the main dictionary of the language though, in whichever profile is current.
 ;;

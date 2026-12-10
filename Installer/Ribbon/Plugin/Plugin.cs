@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The DynALisp tab is generated into DynALisp.cuix (Installer\Ribbon\BuildRibbon.py), but a
+// The DynALisp tab is generated into AggioCad.cuix (Installer\Ribbon\BuildRibbon.py), but a
 // CUIx only holds buttons: a drop-down that shows a state can only be added at run time. Each
 // group of drop-downs (a Part: PhaseCombos, TransferCombos) is a stack of drop-downs that the
 // Host puts in the panel of its tool (Drawing Behaviors, Layer Transfer), after the button of the tool

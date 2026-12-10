@@ -79,7 +79,7 @@
                       ("SIMDEWPOINT" "A-Detl-Dewp" "6" "CONTINUOUS" "0.35" "1" "Simulation: Dew Point Line" "0" "0")
                       ("SIMCONDENSATION" "A-Detl-Cond" "6" "CONTINUOUS" "0.18" "1" "Simulation: Condensation" "0" "0")
                      )
-      ;;  The Res folder of the host (*agl:res, set by dynalisp.mnl):
+      ;;  The Res folder of the host (*agl:res, set by AggioCad.mnl):
       *lk:file*     (strcat *agl:res "\\LayerKeys.csv")
       *lk:header*   '("Key" "Layer" "Color" "Linetype" "Lineweight" "Plot" "Description" "Aec" "KeepColor")
       *lk:weights*  '("Default" "0.00" "0.05" "0.09" "0.13" "0.15" "0.18" "0.20" "0.25" "0.30" "0.35" "0.40"
@@ -774,7 +774,7 @@
                       ("Viewport" "Viewports" "VIEWPORT" nil "VIEWPORT")
                       ("Image" "Raster images" "IMAGE" nil "")
                      )
-      ;;  The Res folder of the host (*agl:res, set by dynalisp.mnl):
+      ;;  The Res folder of the host (*agl:res, set by AggioCad.mnl):
       *olk:file*    (strcat *agl:res "\\ObjectLayerKeys.csv")
       *olk:header*  '("Object" "Key")
       ;;  Commands whose new objects are left on their layer (wcmatch pattern, with those of

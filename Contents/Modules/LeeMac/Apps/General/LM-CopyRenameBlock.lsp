@@ -200,7 +200,7 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-CopyRenameBlock, run by their
-;;  aliases or picked in its dialog (Agl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Copy / Rename Block
 ;; Lists the Copy / Rename Block commands with their aliases and runs the one picked.

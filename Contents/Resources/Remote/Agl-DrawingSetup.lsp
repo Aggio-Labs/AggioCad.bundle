@@ -29,7 +29,7 @@
 ;;    DynalispUnitsImperial  DynalispUnitsMetric  DynalispGridImperial  DynalispGridMetric
 ;;  The value is the preset key ("MetricMm", "Inch"...), "" or missing: not checked.
 ;;  DynalispSetupOn ("1": on, off by default) turns the whole check off, the defaults kept.
-;;  When a drawing opens (Remote>>Agl:SetupWatch, run by dynalisp.mnl), its units and its
+;;  When a drawing opens (Remote>>Agl:SetupWatch, run by AggioCad.mnl), its units and its
 ;;  grid are compared with the defaults of its kind and set when they differ.
 ;;
 ;;  Use in an App:

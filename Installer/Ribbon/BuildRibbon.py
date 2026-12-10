@@ -1,4 +1,4 @@
-# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host (Contents\Resources\DynALisp.cuix)
+# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host (Contents\Resources\AggioCad.cuix)
 # and the tab of each module that has one (Modules\Dynalisp\DynALispModule.cuix)
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
@@ -6,9 +6,9 @@
 #
 # Each tab is a partial CUIx of its own (see Ribbons in Conventions\Modules.md):
 #   - the host: Ribbon.csv, Ribbon.<code>.csv and ContextMenus.csv of this folder ->
-#     Contents\Resources\DynALisp.cuix (menu group DYNALISP, tab AggioCad, UIDs RBN_DYL_*: the names
-#     AutoCAD keeps in the workspaces, renamed later with dynalisp.mnl, which AutoCAD loads by the name
-#     of this CUIx) and Contents\Resources\DynALisp.Ribbon.<code>.csv
+#     Contents\Resources\AggioCad.cuix (AutoCAD loads AggioCad.mnl by the name of this CUIx; menu
+#     group DYNALISP, tab AggioCad, UIDs RBN_DYL_*: the names AutoCAD keeps in the workspaces, renamed
+#     later with the user's data) and Contents\Resources\AggioCad.Ribbon.<code>.csv
 #   - a module whose manifest (Modules\<Module>\Module.csv) has a Ribbon line (DynALispModule.cuix):
 #     Ribbon.csv and Ribbon.<code>.csv of Modules\<Module>\Ribbon -> Modules\<Module>\<Ribbon>
 #     (menu group: its name in capitals, DYNALISPMODULE; tab: the Title of the manifest; UIDs
@@ -62,7 +62,7 @@
 # --pictures draws them only, without writing the CUIx.
 #
 # The parts of a CUIx that hold no command (Header.cui, the empty roots...) are kept from the
-# CUIx itself, or from DynALisp.cuix for a new one (its UIDs made its own). Never edit a CUIx in
+# CUIx itself, or from AggioCad.cuix for a new one (its UIDs made its own). Never edit a CUIx in
 # the CUI editor: run this script again. Needs Python 3 and Pillow (pip install pillow).
 
 import csv
@@ -79,7 +79,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SUITE = os.path.join(REPO, 'Contents', 'Resources', 'StartupSuite.csv')
 MODULES_DIR = os.path.join(REPO, 'Contents', 'Modules')
-TEMPLATE = os.path.join(REPO, 'Contents', 'Resources', 'DynALisp.cuix')
+TEMPLATE = os.path.join(REPO, 'Contents', 'Resources', 'AggioCad.cuix')
 
 sys.path.insert(0, HERE)
 import RibbonIcons  # noqa: E402
@@ -402,7 +402,7 @@ def item_translations(cmd, name, kids, static, langs, b):
 
 
 def write_translations(b):
-    """<CUIx name>.Ribbon.<lang>.csv beside the CUIx (Contents\\Resources\\DynALisp.Ribbon.fr.csv),
+    """<CUIx name>.Ribbon.<lang>.csv beside the CUIx (Contents\\Resources\\AggioCad.Ribbon.fr.csv),
     read by the ribbon plugin (Plugin\\Translations.cs): the text of each item of the tab in that
     language, by its UID. Columns: Id;Macro;English;Text;Title;Description: its UID, its macro
     without ^C^C and its English label (to find it when AutoCAD does not give it its UID), then
@@ -569,7 +569,7 @@ def context_menus(b, cmds):
 
 
 def write_cuix(menugroup, ribbon, popmenus, images):
-    # the parts without command: from the CUIx, else from DynALisp.cuix, their UIDs (BGU_241_...,
+    # the parts without command: from the CUIx, else from AggioCad.cuix, their UIDs (BGU_241_...,
     # blank button groups) made its own so that two CUIx loaded never share one:
     own = os.path.exists(CUIX)
     old = zipfile.ZipFile(CUIX if own else TEMPLATE)

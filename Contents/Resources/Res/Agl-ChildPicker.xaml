@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Agl:ChildPicker (Child picker of Resources\dynalisp.mnl) for every main command
+  Shown by Agl:ChildPicker (Child picker of Resources\AggioCad.mnl) for every main command
   whose file holds preset children (Make Layers, Layer Filters, Standard Grid...): its title
   (win/title), the children turned on (aliases TAB name) and the hint of the caller (hnt).
   Its docs page is the page of the main command, given by the Lisp (docs/child). OK or a

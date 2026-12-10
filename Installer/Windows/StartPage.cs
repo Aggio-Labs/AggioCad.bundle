@@ -39,7 +39,7 @@
 //
 // No Lisp runs in the Start tab (no drawing may be open): the values are read here, the
 // startup of DynALisp in the last drawing opened given by the Lisp at the end of its startup
-// ((Agl:StartPageInfo ...), Agl:StartupSummary of dynalisp.mnl), kept in a file of %TEMP%
+// ((Agl:StartPageInfo ...), Agl:StartupSummary of AggioCad.mnl), kept in a file of %TEMP%
 // for the next session. Settings runs its command in a drawing open, in a new drawing while
 // none is (the window of the Lisp needs one). Report a problem asks only what happened: the
 // report of Agl-Diagnostics is made in a drawing open (the last one made while none is), then
@@ -826,7 +826,7 @@ namespace DynALisp.Windows
 
         // ---- report a problem ----
 
-        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *dyl:gitrepo* of dynalisp.mnl
+        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *dyl:gitrepo* of AggioCad.mnl
         static string _issueText;
 
         static void ReportPanel(bool show)

@@ -84,7 +84,7 @@
 )
 
 ;;  Folder of the libraries to read: the user copy when there is one, else the default
-;;  folder (see Agl:UserDir in dynalisp.mnl):
+;;  folder (see Agl:UserDir in AggioCad.mnl):
 (defun Agl:QuickShapeDir () (Agl:UserDir *qs:folder*))
 
 ;;  Folder where the libraries are saved: the user copy, made from the default libraries
@@ -670,7 +670,7 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
+     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:

@@ -17,7 +17,7 @@
 ;;  Output prep redefinitions: the native save commands (SAVE, QSAVE, SAVEAS, +SAVEAS),
 ;;  print commands (PLOT, PUBLISH, EXPORTPDF, EXPORTDWF, EXPORTDWFX), PREVIEW and REGEN are
 ;;  undefined at startup when the output prep is on in Agl-Settings and their command
-;;  below is turned on in Agl-Suite (see Agl:Redefine in Resources\dynalisp.mnl), so
+;;  below is turned on in Agl-Suite (see Agl:Redefine in Resources\AggioCad.mnl), so
 ;;  they run these commands. Each one runs the prep steps checked for it in
 ;;  Agl-Settings (Agl:PrepFor, skipped when the output prep is off or not loaded),
 ;;  then the native command: the "_." prefix always calls it (even when undefined),

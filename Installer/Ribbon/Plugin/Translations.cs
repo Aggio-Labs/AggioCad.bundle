@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A CUIx holds one language: DynALisp.cuix (the AggioCad tab) and the CUIx of each module that has a
+// A CUIx holds one language: AggioCad.cuix (the AggioCad tab) and the CUIx of each module that has a
 // tab (the Ribbon line of its Modules\<Module>\Module.csv, DynALispModule.cuix) are in English. A tab is in the language of the
 // AutoCAD installed (the lcid ending its product key), never in the Language of Agl-Settings,
 // which is only the language of the docs: the plugin reads it when it starts (T.Start), and
 // the Lisp side gives it again with (Agl:RibbonLang "fr") when DynALisp loads
-// (Agl:LangRibbon, Agl:LangAcad of dynalisp.mnl, the same rule). In another language than
+// (Agl:LangRibbon, Agl:LangAcad of AggioCad.mnl, the same rule). In another language than
 // English, the labels and tooltips of each tab are replaced by those of the file beside its CUIx,
-// <CUIx name>.Ribbon.<code>.csv (Contents\Resources\DynALisp.Ribbon.fr.csv,
+// <CUIx name>.Ribbon.<code>.csv (Contents\Resources\AggioCad.Ribbon.fr.csv,
 // Modules\Dynalisp\DynALispModule.Ribbon.fr.csv), written by BuildRibbon.py from the Ribbon.<code>.csv
 // of the tab (Id;Text;Title;Description, the items found by their UID; the tab is RBN_<menu
 // group>_TAB, its menu group the name of its CUIx in capitals); in English, the texts of the CUIx
@@ -96,7 +96,7 @@ namespace DynALisp.Ribbon
             Strings.TryGetValue(Lang, out var d) && d.TryGetValue(en, out var s) ? s : en;
 
         // The language when the plugin loads, read by the plugin itself, so the tab is in it
-        // whatever the order in which AutoCAD loads the plugin and dynalisp.mnl: the language of
+        // whatever the order in which AutoCAD loads the plugin and AggioCad.mnl: the language of
         // the AutoCAD installed (the lcid ending its product key, ...\ACAD-A104:40C), English for
         // another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Agl-Settings)
         // is not read: it is the language of the docs only.
@@ -198,11 +198,11 @@ namespace DynALisp.Ribbon
         public static void Dirty() { _dirty = true; _tries = 0; }
         public static bool Due => _dirty && _entries != null;
 
-        // The tabs: the host (DynALisp.cuix, menu group DYNALISP), then each module whose manifest
+        // The tabs: the host (AggioCad.cuix, menu group DYNALISP), then each module whose manifest
         // has a Ribbon line, with their CUIx: (tab UID, the file of its texts without its language).
         static List<(string Tab, string Base, bool Host)> Tabs()
         {
-            var tabs = new List<(string, string, bool)> { ("RBN_DYL_TAB", Path.Combine(Host.Resources, "DynALisp.Ribbon"), true) };
+            var tabs = new List<(string, string, bool)> { ("RBN_DYL_TAB", Path.Combine(Host.Resources, "AggioCad.Ribbon"), true) };
             try
             {
                 string mods = Path.Combine(Host.Bundle, "Contents", "Modules");

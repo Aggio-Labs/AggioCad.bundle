@@ -28,7 +28,7 @@
 ;;  replaced by %USERPROFILE%, %USERNAME% and %COMPUTERNAME% (dg:anon), since the issue is
 ;;  public.
 ;;
-;;  The startup keeps what it did for these reports (dyl:startup in dynalisp.mnl):
+;;  The startup keeps what it did for these reports (dyl:startup in AggioCad.mnl):
 ;;  *dyl:startms*, *dyl:startwarn*, *dyl:startnote*, *dyl:loaderrs*, *dyl:loadtimes*.
 ;;  A tool that adds a startup step, a reactor, a data file or a setting adds its check here.
 
@@ -500,7 +500,7 @@
     (dg:bad (strcat "The ribbon stays in English: " (dg:dll "DynALisp.Ribbon.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
   ;;  The windows of DynALisp (Agl-Settings...) are shown by DynALisp.Windows.dll (the
-  ;;  Windows region of dynalisp.mnl):
+  ;;  Windows region of AggioCad.mnl):
   (if (not Agl:Window)
     (dg:bad (strcat "The windows of DynALisp cannot open: " (dg:dll "DynALisp.Windows.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
@@ -565,8 +565,8 @@
     (dg:bad (strcat "The support path finds the DYLB.txt of another folder: " (dg:str (findfile "DYLB.txt"))))
   )
   (if (menugroup "DYNALISP")
-    (dg:kv "Menu" "DynALisp.cuix loaded")
-    (dg:bad "The DynALisp menu (DynALisp.cuix) is not loaded: no ribbon tab")
+    (dg:kv "Menu" "AggioCad.cuix loaded")
+    (dg:bad "The AggioCad menu (AggioCad.cuix) is not loaded: no ribbon tab")
   )
   ;;  The tab of each module that has one (the Ribbon line of its Module.csv), its menu group
   ;;  the name of its CUIx in capitals (Installer\Ribbon\BuildRibbon.py):
@@ -593,7 +593,7 @@
   (dg:kv "Started" (if *dyl:started* "yes" "no"))
   (if (not *dyl:started*) (dg:bad "The DynALisp startup did not run in this drawing (S::STARTUP replaced?)"))
   (dg:kv "Time" (if *dyl:startms* (strcat (itoa *dyl:startms*) " ms") "not recorded"))
-  ;;  Each step of the startup, the slowest first (Agl:StartupMark of dynalisp.mnl; the
+  ;;  Each step of the startup, the slowest first (Agl:StartupMark of AggioCad.mnl; the
   ;;  clock of AutoCAD counts by about 16 ms):
   (if *dyl:steptimes*
     (progn
@@ -639,7 +639,7 @@
     (dg:kv "Manager" "not opened in this drawing yet")
   )
   ;;  The library modules (LeeMac, gileCAD), loaded only once an App of another module
-  ;;  than Dynalisp needs them (Agl:LibsLoad of dynalisp.mnl):
+  ;;  than Dynalisp needs them (Agl:LibsLoad of AggioCad.mnl):
   (if *dyl:libmods*
     (dg:kv "Library modules"
            (strcat (Agl:LM:lst->str *dyl:libmods* ", ")

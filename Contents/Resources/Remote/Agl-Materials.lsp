@@ -2582,7 +2582,7 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
+     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite):
      (if (assoc "written" (cdr res))

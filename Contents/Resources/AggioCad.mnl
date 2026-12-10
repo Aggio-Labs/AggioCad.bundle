@@ -1,4 +1,4 @@
-;;  dynalisp.mnl -  Main startup file for Dynalisp
+;;  AggioCad.mnl -  Main startup file for Dynalisp
 ;;  Copyright (C) 2023  Samuel Martineau
 ;;  
 ;;  This program is free software: you can redistribute it and/or modify
@@ -5013,7 +5013,7 @@
 
   ;;  The ribbon in the language of the AutoCAD installed: given to DynALisp.Ribbon.dll
   ;;  (Installer\Ribbon\Plugin\Translations.cs), which puts the texts of
-  ;;  Resources\DynALisp.Ribbon.<code>.csv on the tab. When DynALisp loads; the plugin also reads the lcid of the
+  ;;  Resources\AggioCad.Ribbon.<code>.csv on the tab. When DynALisp loads; the plugin also reads the lcid of the
   ;;  AutoCAD installed itself when it starts (T.Start), with the rule of Agl:LangAcad, so
   ;;  it never depends on this call:
   (defun Agl:LangRibbon ()

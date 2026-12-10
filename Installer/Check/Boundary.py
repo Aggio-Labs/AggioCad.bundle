@@ -6,7 +6,7 @@
 # AggioCad is a host that loads modules (Contents\Modules\<Module>: Dynalisp, LeeMac, gileCAD,
 # MyTools); the host and a module never reach into each other (see Conventions\Modules.md). This
 # script finds every place where they still do, the crossings:
-#   - call     the host (dynalisp.mnl, CommandIndex.lsp, the host files still kept in a module
+#   - call     the host (AggioCad.mnl, CommandIndex.lsp, the host files still kept in a module
 #              folder, HOST_IN_MODULE below) calls a function defined in a module
 #   - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
 #              plugins) that is not in its published API (the table of the section Host API of
@@ -59,7 +59,7 @@ HOST_IN_MODULE = []
 MODULE_PATHS = ['*dyl:dyl', '*dyl:dylres', '*dyl:apps', '*dyl:lmapps']
 
 # The former folders of the user copies, read where they are declared (*agl:moved* of
-# dynalisp.mnl, Bundle.Moved of the core, Host.UserFile of the ribbon plugin): a copy saved before
+# AggioCad.mnl, Bundle.Moved of the core, Host.UserFile of the ribbon plugin): a copy saved before
 # its default left the module for the host (step 4 of the split, 2026-12-10) is still read, and
 # written at its new path. Not a crossing: the host reads its own file where it used to be.
 FORMER = {('path', 'Installer/Core/Data/Bundle.cs', 'Dynalisp'),
