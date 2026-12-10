@@ -25,6 +25,8 @@ shows the picture from the website when this computer does not have it. Plain AS
 
 ## Next
 
+## 2.2 - 2026-12-10
+
 ### New: See your time and your edits on the Start page
 Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; Edits and Plugin edits, how many commands, and changes made by a plugin such as the Assistant, changed your drawings; or Added and Erased, how many objects you drew and erased. The counts are kept when you save, in all and for this session. The drawings of a sheet set or a project are listed under it, with its total. Compare how long a project really took with how much of it was drawing.
 

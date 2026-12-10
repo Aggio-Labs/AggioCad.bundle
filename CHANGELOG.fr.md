@@ -10,6 +10,8 @@ français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
 
 ## Next
 
+## 2.2 - 2026-12-10
+
 ### Nouveau : Votre temps et vos modifications sur la page Start
 Choisissez ce que montre le graphe de la page Start : Active, le temps où vos mains sont sur la souris ou le clavier ; Working, le temps passé sur un dessin, sa lecture comprise ; Active editing et Editing, ce temps entre une modification et son enregistrement ; Edits et Plugin edits, le nombre de commandes, et de modifications faites par un plug-in comme l'Assistant, qui ont changé vos dessins ; ou Added et Erased, le nombre d'objets dessinés et effacés. Ces nombres sont gardés à l'enregistrement, en tout et pour cette session. Les dessins d'un jeu de feuilles ou d'un projet sont listés sous celui-ci, avec son total. Comparez le temps qu'un projet a vraiment pris à la part passée à dessiner.
 
