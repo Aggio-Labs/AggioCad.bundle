@@ -39,6 +39,10 @@ commits.
 - The 32 former names of the host API stay aliases for a module of the user written before AggioCad (MyTools); nothing of AggioCad calls them; the `vlax-ldata` key `MAJ:PrepDrawing` kept in the drawings keeps its name
 - Conventions: AggioCad And DynALisp (the host names its functions `Agl:`), Modules (Host API, Names Of The Host)
 - Step 6a, Layer Transfer moves to the host (it works on the layer standards and has drop-downs in the ribbon plugin of the host): its App, its pages, its rows of the Startup Suite and of the docs indexes; `Dyl:RibbonTransfer` -> `Agl:RibbonTransfer`; the pages of the host link back to the AggioCad docs index
+- Step 6b, a ribbon tab per module: BuildRibbon.py builds the AggioCad tab (`Contents\Resources\DynALisp.cuix`, menu group `DYNALISP` kept) and the tab of each module with a `Ribbon` line in its manifest (`Modules\Dynalisp\DynALispModule.cuix`, tab DynALisp, menu group `DYNALISPMODULE`, from `Modules\Dynalisp\Ribbon\Ribbon.csv` and `Ribbon.fr.csv`); RibbonPanels.py draws its pictures (`Docs\Plugins\Ribbon\Dynalisp`) and its Panels section, links to the pages of every module; the Layer Keys button joins Drawing Behaviors, Rebuild Pat the Draw slide-out; host key tip AG
+- Ribbon plugin: `Translations.cs` translates the tab of each module (found from the manifests, its file beside its CUIx); `Host.Resources` and `Host.Bundle` found from the DLL in `Net10` too (AutoCAD 2027 read its data files and translations from the wrong folder)
+- PackageContents.xml loads the module tab; Dyl-Diagnostics checks the menu of each module tab; ribbon.yml builds and commits the module CUIx and the Ribbon pages; Boundary.py checks the tab of a module holds only its commands; Boundary.txt 28 -> 1
+- Conventions: Modules (Ribbons, the manifest key Ribbon), Ribbon, the core
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

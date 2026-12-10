@@ -84,17 +84,21 @@ What the host gives a module, under the prefix `Agl:`. A module calls only the n
   - `Library`: 1 when its Remote holds only subfunctions for the Apps of the other modules, loaded on demand (LeeMac, gileCAD: `*dyl:libmods*`).
   - `UsesLibraries`: 0 when its Apps never need the library modules (Dynalisp); 1 by default.
   - `DocsCommand`: the command that opens the docs index of the module (`LM-Docs`), defined by the host and listed in `Dyl-Info`.
-  - `Ribbon` (its CUIx, see [Ribbons](#ribbons)), `Diagnostics` (the function of its section of `Dyl-Diagnostics`) and `PrepSteps` (its steps of the output prep), once a module has them.
+  - `Ribbon`: its CUIx, in its folder (`DynALispModule.cuix`, see [Ribbons](#ribbons)).
+  - `Diagnostics` (the function of its section of `Dyl-Diagnostics`) and `PrepSteps` (its steps of the output prep), once a module has them.
 - The host reads the manifests at each startup (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`) and takes from them what it knows of a module, never from its name. A folder without one (`MyTools`) is loaded with the defaults: its Remote at startup, its Apps given the library modules. A hook (`Diagnostics`, `PrepSteps`) is called caught (`vl-catch-all-apply`) and timed as a startup step (`Agl:StartupStep`).
 
 *Why: what the host knows of a module comes from one file of the module, so a module is added or removed with its folder alone, and the host names none of them.*
 
 ## Ribbons
 
-- Each module that has commands on the ribbon has **its own tab**, a partial CUIx in its folder (`Modules\Dynalisp\DynALisp.cuix`, tab DynALisp, menu group `DYNALISP`), made by `Installer\Ribbon\BuildRibbon.py` from the `Ribbon.csv` and `Ribbon.<code>.csv` of the module (`Modules\Dynalisp\Ribbon`). The host has its own (`AggioCad.cuix`, tab AggioCad). Each CUIx is listed in `PackageContents.xml`; a module of the user (MyTools) is loaded once with `CUILOAD` by the host.
-- A live drop-down (the Level, From and To of Layer Transfer) is declared by a row of the `Ribbon.csv` of its module (the functions that give its values, its value and set it) and added by the ribbon plugin of the host, which knows nothing of the tool.
+- Each module that has commands on the ribbon has **its own tab**, a partial CUIx in its folder, named by the `Ribbon` line of its manifest (`Modules\Dynalisp\DynALispModule.cuix`, tab DynALisp, the `Title` of the manifest), made by `Installer\Ribbon\BuildRibbon.py` from the `Ribbon.csv` and `Ribbon.<code>.csv` of the module (`Modules\Dynalisp\Ribbon`), with its texts in another language beside it (`DynALispModule.Ribbon.fr.csv`). Its menu group is the name of its CUIx in capitals (`DYNALISPMODULE`), its UIDs `RBN_<menu group>_*`; the ribbon plugin and `Dyl-Diagnostics` find it from the manifest. Its tab holds only the commands of its module (`Boundary.py`).
+- The CUIx of a module is never named as an MNL file: AutoCAD loads `<name>.mnl` with a CUIx of that name, in its folder or the support path (a `DynALisp.cuix` in the module would load `dynalisp.mnl` of the host a second time).
+- The host keeps its tab in `Contents\Resources\DynALisp.cuix` (tab AggioCad, menu group `DYNALISP`, UIDs `RBN_DYL_*`): its file name loads `dynalisp.mnl`, and its menu group and UIDs are kept in the workspaces of AutoCAD, so they are renamed with the user's data (see [Names Of The Host](#names-of-the-host)).
+- Each CUIx is listed in `PackageContents.xml`, loaded for the session, never with `CUILOAD` (which writes it in the main CUIx of the user).
+- A tab of a module has buttons only: a live drop-down (the Auto-phase and Phase of Layer Phase, the Level, From and To of Layer Transfer) is made by the ribbon plugin of the host, so a tool that needs one is a tool of the host (Layer Transfer moved to the host for it, 2026-12-10).
 
-*Why: a partial CUIx is what AutoCAD keeps in its workspaces, its CUI editor and its quick access toolbar, never lost when AutoCAD makes the ribbon again, which a tab made in .NET is; and a module with its own tab is seen, and turned off, apart from the product.*
+*Why: a partial CUIx is what AutoCAD keeps in its workspaces, its CUI editor and its quick access toolbar, never lost when AutoCAD makes the ribbon again, which a tab made in .NET is; and a module with its own tab is seen, and turned off, apart from the product. A drop-down of the plugin that knew the rules of a module would tie a build of the host to it, while a tab of buttons is made from the files of the module alone.*
 
 ## Steps Of The Split
 
@@ -118,6 +122,6 @@ The host names its code `Agl` (`Agl:` functions, `Agl-*` commands); the DynALisp
 
 1. **The API** (step 2): each function of the table is defined under its `Agl:` name, and its former name stays an alias of it while the code of the host still calls it; the modules call only the `Agl:` names.
 2. **The inner functions of the host** (step 4, after the files have moved): `Dyl:`, `Remote>>Dyl:` and `MAJ:` functions of the host renamed `Agl:`, a few files per commit, never in the commit that moves them: those of `dynalisp.mnl`, of `Remote`, of `Apps`, then the Lisp functions of the .NET plugins (`LispFunction`). Nothing of AggioCad calls the former names any more; the aliases of step 1 stay for a module of the user (`MyTools`, its Reactor files call `Dyl:ReactorsAdd`), each with its comment, and go with the migrations of step 3. A name kept in a drawing is not a function and keeps its name (`vlax-ldata` `"MAJ:PrepDrawing"`).
-3. **What the user's data or AutoCAD holds** (after the split, each with its own migration and test): the `Dynalisp*` settings, `dynalisp.mnl`, the `DynALisp.*.dll` plugins, the menu group `DYNALISP` and the UIDs `RBN_DYL_*` of the host ribbon, the saved settings and the profile; a new name keeps reading its former one (see [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)).
+3. **What the user's data or AutoCAD holds** (after the split, each with its own migration and test): the `Dynalisp*` settings, `dynalisp.mnl`, the `DynALisp.*.dll` plugins, the CUIx `DynALisp.cuix` of the host with its menu group `DYNALISP` and its UIDs `RBN_DYL_*`, the saved settings and the profile; a new name keeps reading its former one (see [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)).
 
 *Why: a name only the code knows is changed with a search and the witness tests; a name kept in the user's settings, files or workspace is lost to them if changed without carrying it over, so each gets its own change (Samuel, 2026-12-10).*

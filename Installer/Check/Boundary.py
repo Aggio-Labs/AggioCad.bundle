@@ -18,7 +18,9 @@
 #              Modules\\Dynalisp); *dyl:custom, the folder of MyTools, the user's own module,
 #              is the host's (Saved settings, the setup)
 #   (the plugins are also checked for a Lisp function of a module that they send, as a call)
-#   - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module
+#   - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module,
+#              or a button of the tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) a command
+#              that is not its own
 # A function defined on both sides is taken as the caller's own. Calls made through a string
 # ((eval (read "...")), a command sent as text) are not seen, except the Lisp sent by the
 # plugins.
@@ -204,6 +206,16 @@ def crossings():
         cmd = c[2].upper() if len(c) > 2 else ''
         if cmd in suite and side_of(suite[cmd])[0] == 'module':
             out.add(('ribbon', rel(ribbon), cmd))
+    # The tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) holds only its own commands:
+    for mod in sorted(os.listdir(MODULES)):
+        ribbon = os.path.join(MODULES, mod, 'Ribbon', 'Ribbon.csv')
+        if not os.path.exists(ribbon):
+            continue
+        for line in read(ribbon).splitlines()[1:]:
+            c = line.split(';')
+            cmd = c[2].upper() if len(c) > 2 else ''
+            if cmd in suite and side_of(suite[cmd]) != ('module', mod):
+                out.add(('ribbon', rel(ribbon), cmd))
     return out
 
 

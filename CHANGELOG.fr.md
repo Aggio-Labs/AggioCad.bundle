@@ -61,6 +61,9 @@ Quand Quick Draw ou Quick Shape s'apprête à dessiner sur un calque éteint ou 
 ### Modification : Tapez dans la galerie dès qu'elle s'ouvre
 La recherche de la galerie est prête à son ouverture : tapez quelques lettres d'un préréglage pour le trouver, sans cliquer. Dans toutes les barres de recherche, le curseur commence maintenant là où va le texte, et le texte indicatif s'efface pour lui.
 
+### Modification : Les petits programmes ont leur propre onglet DynALisp
+L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
+
 ### Correction : Pick hachure seulement la zone cliquée
 Pick de Quick Draw fait une seule hachure, comme HACHURES d'AutoCAD, au lieu de plusieurs morceaux qui pouvaient déborder autour d'objets cachés.
 

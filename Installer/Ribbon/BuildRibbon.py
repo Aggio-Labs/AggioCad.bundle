@@ -1,10 +1,23 @@
-# BuildRibbon.py - build the DynALisp ribbon: Contents\Resources\DynALisp.cuix
+# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host (Contents\Resources\DynALisp.cuix)
+# and the tab of each module that has one (Modules\Dynalisp\DynALispModule.cuix)
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
 #   python Installer\Ribbon\BuildRibbon.py [--sheet <icons.png>] [--pictures]
 #
-# Writes the DynALisp tab of the ribbon from:
-#   - Ribbon.csv (this folder): its panels and buttons, in their order. Columns:
+# Each tab is a partial CUIx of its own (see Ribbons in Conventions\Modules.md):
+#   - the host: Ribbon.csv, Ribbon.<code>.csv and ContextMenus.csv of this folder ->
+#     Contents\Resources\DynALisp.cuix (menu group DYNALISP, tab AggioCad, UIDs RBN_DYL_*: the names
+#     AutoCAD keeps in the workspaces, renamed later with dynalisp.mnl, which AutoCAD loads by the name
+#     of this CUIx) and Contents\Resources\DynALisp.Ribbon.<code>.csv
+#   - a module whose manifest (Modules\<Module>\Module.csv) has a Ribbon line (DynALispModule.cuix):
+#     Ribbon.csv and Ribbon.<code>.csv of Modules\<Module>\Ribbon -> Modules\<Module>\<Ribbon>
+#     (menu group: its name in capitals, DYNALISPMODULE; tab: the Title of the manifest; UIDs
+#     RBN_<menu group>_*) and Modules\<Module>\<name>.Ribbon.<code>.csv. Its name is never the name of
+#     an MNL file (AutoCAD would load it with the CUIx). A tab holds only the commands of its
+#     module (Installer\Check\Boundary.py).
+#
+# A tab is written from:
+#   - Ribbon.csv: its panels and buttons, in their order. Columns:
 #       Panel        the panel of the button (the panels follow the order of the file)
 #       Stack        empty: a large button; a number: a small button, stacked with the
 #                    buttons of the same number that follow it (3 at most); a number
@@ -26,10 +39,11 @@
 #     commands (a child is a Pst-* command of the same file as its main command).
 #   - RibbonIcons.py (this folder): the icon of each command, drawn at 16 and 32 px and
 #     stored in the CUIx. A child without an icon uses the icon of its main command.
-#   - Ribbon.<code>.csv (this folder, Ribbon.fr.csv): the texts of the tab in another language
-#     (see translations); written by UID in Contents\Resources\DynALisp.Ribbon.<code>.csv, which the
-#     ribbon plugin puts on the tab when DynALisp is in that language (Plugin\Translations.cs).
-#   - ContextMenus.csv (this folder): the commands added to the right-click menus of
+#   - Ribbon.<code>.csv (beside its Ribbon.csv, Ribbon.fr.csv): the texts of the tab in another
+#     language (see translations); written by UID in <CUIx name>.Ribbon.<code>.csv beside the CUIx,
+#     its first row the tab itself, which the ribbon plugin puts on the tab when AutoCAD is in that
+#     language (Plugin\Translations.cs).
+#   - ContextMenus.csv (this folder, the host only): the commands added to the right-click menus of
 #     AutoCAD. Columns: Menu (the alias of an object menu: OBJECT_MTEXT for one mtext
 #     selected, OBJECTS_MTEXT for several; AutoCAD adds the items of a partial CUIx to its
 #     own menu of that alias), Command, Name (empty: the Name of StartupSuite.csv). Their
@@ -47,9 +61,9 @@
 # (Docs\Plugins\Ribbon\*.png) and writes its Panels section: commit them with the CUIx.
 # --pictures draws them only, without writing the CUIx.
 #
-# The parts of the CUIx that hold no command (Header.cui, the empty roots...) are kept
-# from the current DynALisp.cuix. Never edit DynALisp.cuix in the CUI editor: run this
-# script again. Needs Python 3 and Pillow (pip install pillow).
+# The parts of a CUIx that hold no command (Header.cui, the empty roots...) are kept from the
+# CUIx itself, or from DynALisp.cuix for a new one (its UIDs made its own). Never edit a CUIx in
+# the CUI editor: run this script again. Needs Python 3 and Pillow (pip install pillow).
 
 import csv
 import datetime
@@ -64,21 +78,62 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SUITE = os.path.join(REPO, 'Contents', 'Resources', 'StartupSuite.csv')
-LAYOUT = os.path.join(HERE, 'Ribbon.csv')
-CONTEXT = os.path.join(HERE, 'ContextMenus.csv')
-CUIX = os.path.join(REPO, 'Contents', 'Resources', 'DynALisp.cuix')
+MODULES_DIR = os.path.join(REPO, 'Contents', 'Modules')
+TEMPLATE = os.path.join(REPO, 'Contents', 'Resources', 'DynALisp.cuix')
 
 sys.path.insert(0, HERE)
 import RibbonIcons  # noqa: E402
 import RibbonPanels  # noqa: E402
 
-MENUGROUP = 'DYNALISP'
-TAB = 'AggioCad'
+
+class Target:
+    """A tab of the ribbon and its CUIx: the host, or a module (see the top of this file)."""
+
+    def __init__(self, key, src, cuix, menugroup, tab, tag, keytip, modules, context=None):
+        self.key = key              # '' for the host, else the folder of the module (Dynalisp)
+        self.src = src              # the folder of its Ribbon.csv and Ribbon.<code>.csv
+        self.cuix = cuix
+        self.menugroup = menugroup
+        self.tab = tab              # the title of the tab
+        self.tag = tag              # the UIDs: RBN_<tag>_..., MM_<tag>_...
+        self.keytip = keytip
+        self.modules = modules      # the modules (Module of StartupSuite.csv) of its commands
+        self.context = context      # its ContextMenus.csv
+
+
+def targets():
+    """The host, then each module whose manifest has a Ribbon line."""
+    out = [Target('', HERE, TEMPLATE, 'DYNALISP', 'AggioCad', 'DYL', 'AG', {'AggioCad'},
+                  os.path.join(HERE, 'ContextMenus.csv'))]
+    for m in sorted(os.listdir(MODULES_DIR)) if os.path.isdir(MODULES_DIR) else []:
+        man = os.path.join(MODULES_DIR, m, 'Module.csv')
+        if not os.path.exists(man):
+            continue
+        keys = {(r.get('Key') or '').strip(): (r.get('Value') or '').strip() for r in read_csv(man)}
+        if not keys.get('Ribbon'):
+            continue
+        group = re.sub(r'[^A-Z0-9]', '', os.path.splitext(keys['Ribbon'])[0].upper())
+        out.append(Target(m, os.path.join(MODULES_DIR, m, 'Ribbon'), os.path.join(MODULES_DIR, m, keys['Ribbon']),
+                          group, keys.get('Title') or m, group, (keys.get('Prefix') or m)[:2].upper(), {m}))
+    return out
+
+
+# The tab being built (use):
+T = None
+LAYOUT = CONTEXT = CUIX = MENUGROUP = TAB = None
+
+
+def use(target):
+    global T, LAYOUT, CONTEXT, CUIX, MENUGROUP, TAB
+    T = target
+    LAYOUT = os.path.join(target.src, 'Ribbon.csv')
+    CONTEXT = target.context
+    CUIX, MENUGROUP, TAB = target.cuix, target.menugroup, target.tab
+
 
 # The main commands that open a tab of the Gallery or of the Manager: no button of their own,
 # the Gallery and Manager buttons open them (Samuel, 2026-12-08):
 IN_GALLERY_MANAGER = {'DYL-QUICKDRAW', 'DYL-QUICKSHAPE', 'DYL-MATERIALS', 'DYL-HATCHPRESETS'}
-MODULE = 'Dynalisp'
 REV = '<ModifiedRev MajorVersion="24" MinorVersion="1" UserVersion="1" />'
 WARNING = '''<!--
 Warning! This file is written by Installer\\Ribbon\\BuildRibbon.py of DynALisp.
@@ -157,7 +212,7 @@ class Builder:
 
     def uid(self, kind='RBN'):
         self.n += 1
-        return '%s_DYL_%04d' % (kind, self.n)
+        return '%s_%s_%04d' % (kind, T.tag, self.n)
 
     def icon(self, cmd, parent=None):
         """The image names (small, large) of cmd: its own icon, the icon of its main
@@ -183,7 +238,7 @@ class Builder:
         ^C^C first (ends the command running; a context menu keeps the selection)."""
         if cmd in self.macro_ids:
             return self.macro_ids[cmd]
-        uid = 'MM_DYL_' + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
+        uid = 'MM_%s_' % T.tag + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
         self.macro_cmd[cmd] = command or cmd
         small, large = self.icon(cmd, parent)
         self.macros.append('\n'.join([
@@ -208,7 +263,7 @@ class Builder:
         the Layer Phase button). tr: {lang: (label, title)}, its text in the other languages
         (see translations)."""
         sp = ' ' * ind
-        uid = 'RBN_DYL_CMD_' + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
+        uid = 'RBN_%s_CMD_' % T.tag + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
         if uid in self.buttons:
             uid = self.uid()
         self.buttons.add(uid)
@@ -263,7 +318,7 @@ class Builder:
         return '\n'.join(out)
 
     def panel(self, name, items, tr=None):
-        uid = 'RBN_DYL_PANEL_' + re.sub(r'[^A-Z0-9]', '_', name.upper())
+        uid = 'RBN_%s_PANEL_' % T.tag + re.sub(r'[^A-Z0-9]', '_', name.upper())
         for lang, title in (tr or {}).items():
             self.tr.setdefault(lang, []).append((uid, '', name, title, '', ''))
         out = ['    <RibbonPanelSource UID="%s" Text="%s" HiddenInEditor="false">' % (uid, attr(name)),
@@ -310,18 +365,18 @@ class Builder:
 
 
 def translations():
-    """{lang: {key: (name, tooltip)}} of each Ribbon.<lang>.csv of this folder (Ribbon.fr.csv).
+    """{lang: {key: (name, tooltip)}} of each Ribbon.<lang>.csv beside the Ribbon.csv of the tab.
     Key: a command (DYL-QUICKDRAW, PST-DRAWINGSCALE1-100), an item of a variable
     (DYL-QUICKDRAWGALLERY=Section) or Panel:<title>. Name: the label of the button (for a
     command whose label is set by the Name of Ribbon.csv, that label: Quick Draw Manager), the
     full name of a child (its label is made the same way as in English, see short_names), the
     label of an item of a variable; tooltip: its description."""
     out = {}
-    for f in sorted(os.listdir(HERE)):
+    for f in sorted(os.listdir(T.src)):
         m = re.match(r'Ribbon\.([a-z]{2})\.csv$', f)
         if m:
             out[m.group(1)] = {(r.get('Key') or '').strip(): ((r.get('Name') or '').strip(), (r.get('Description') or '').strip())
-                               for r in read_csv(os.path.join(HERE, f)) if (r.get('Key') or '').strip()}
+                               for r in read_csv(os.path.join(T.src, f)) if (r.get('Key') or '').strip()}
     return out
 
 
@@ -347,14 +402,16 @@ def item_translations(cmd, name, kids, static, langs, b):
 
 
 def write_translations(b):
-    """Contents\\Resources\\DynALisp.Ribbon.<lang>.csv, read by the ribbon plugin
-    (Plugin\\Translations.cs): the text of each item of the tab in that language, by its UID.
-    Columns: Id;Macro;English;Text;Title;Description: its UID, its macro without ^C^C and its
-    English label (to find it when AutoCAD does not give it its UID), then its label, the
-    title and the text of its tooltip in that language."""
+    """<CUIx name>.Ribbon.<lang>.csv beside the CUIx (Contents\\Resources\\DynALisp.Ribbon.fr.csv),
+    read by the ribbon plugin (Plugin\\Translations.cs): the text of each item of the tab in that
+    language, by its UID. Columns: Id;Macro;English;Text;Title;Description: its UID, its macro
+    without ^C^C and its English label (to find it when AutoCAD does not give it its UID), then
+    its label, the title and the text of its tooltip in that language. The first row is the tab
+    (RBN_<tag>_TAB), by which the plugin finds the tab of the file."""
     done = []
     for lang, rows in b.tr.items():
-        path = os.path.join(os.path.dirname(CUIX), 'DynALisp.Ribbon.%s.csv' % lang)
+        path = os.path.splitext(CUIX)[0] + '.Ribbon.%s.csv' % lang
+        rows = [('RBN_%s_TAB' % T.tag, '', TAB, b.tab_tr.get(lang, TAB), '', '')] + rows
         text = 'Id;Macro;English;Text;Title;Description\r\n' + ''.join(
             '%s;%s;%s;%s;%s;%s\r\n' % tuple(v.replace(';', ',').replace('\r', ' ').replace('\n', ' ') for v in row)
             for row in rows)
@@ -429,10 +486,11 @@ def build():
     # Gallery or the Manager, opened by their two buttons):
     on = {it['cmd'] for _, its in panels for it in its} | IN_GALLERY_MANAGER
     for c, r in cmds.items():
-        if c.startswith('DYL-') and (r.get('Module') or '') in (MODULE, 'AggioCad') and c not in on:
+        if c.startswith('DYL-') and (r.get('Module') or '') in T.modules and c not in on:
             b.warnings.append('%s (%s) is not on the ribbon: add it to Ribbon.csv.' % (c, r.get('Name')))
 
     b.panel_tr = {}   # lang -> {panel: title}
+    b.tab_tr = {lang: (table.get('Tab:' + TAB) or (TAB, ''))[0] or TAB for lang, table in langs.items()}
     for lang, table in langs.items():
         b.panel_tr[lang] = {}
         for name, _ in panels:
@@ -441,8 +499,9 @@ def build():
                 b.warnings.append('No %s title for the panel %s in Ribbon.%s.csv.' % (lang, name, lang))
             b.panel_tr[lang][name] = t[0] if t else name
     srcs = [b.panel(name, items, {lang: b.panel_tr[lang][name] for lang in langs}) for name, items in panels]
-    refs = ['      <RibbonPanelSourceReference UID="RBN_DYL_REF_%s" PanelId="%s" ResizeStyle="Default">\n'
-            '        %s\n      </RibbonPanelSourceReference>' % (uid[len('RBN_DYL_PANEL_'):], uid, REV)
+    pre = 'RBN_%s_PANEL_' % T.tag
+    refs = ['      <RibbonPanelSourceReference UID="RBN_%s_REF_%s" PanelId="%s" ResizeStyle="Default">\n'
+            '        %s\n      </RibbonPanelSourceReference>' % (T.tag, uid[len(pre):], uid, REV)
             for uid, _ in srcs]
     ribbon = '\n'.join(
         ['<RibbonRoot>',
@@ -453,16 +512,17 @@ def build():
            '  <RibbonTabSourceCollection>',
            # WorkspaceBehavior: the tab of a partial CUIx is added to the workspaces of the
            # main CUIx (without it, it is never shown nor offered in Show Tabs):
-           '    <RibbonTabSource Text="%s" UID="RBN_DYL_TAB" KeyTip="DY" WorkspaceBehavior="MergeOrAddTab">' % TAB,
+           '    <RibbonTabSource Text="%s" UID="RBN_%s_TAB" KeyTip="%s" WorkspaceBehavior="MergeOrAddTab">'
+           % (TAB, T.tag, T.keytip),
            '      ' + REV,
-           '      <Name xlate="true" UID="XLS_DYL_TAB">%s</Name>' % TAB]
+           '      <Name xlate="true" UID="XLS_%s_TAB">%s</Name>' % (T.tag, TAB)]
         + refs
         + ['    </RibbonTabSource>', '  </RibbonTabSourceCollection>', '</RibbonRoot>'])
     popmenus = context_menus(b, cmds)
     menugroup = '\n'.join(
         ['<MenuGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
          'Name="%s" DisplayName="%s">' % (MENUGROUP, MENUGROUP),
-         '  <MacroGroup Name="DynALisp">']
+         '  <MacroGroup Name="%s">' % ('DynALisp' if not T.key else TAB)]
         + b.macros + ['  </MacroGroup>', '</MenuGroup>'])
     b.panels, b.cmds = panels, cmds
     return part_xml(menugroup), part_xml(ribbon), part_xml(popmenus), b
@@ -471,7 +531,7 @@ def build():
 def context_menus(b, cmds):
     """PopMenuRoot.cui: a menu per alias of ContextMenus.csv, with its commands."""
     menus = []   # (alias, [(macro uid, name)])
-    for r in (read_csv(CONTEXT) if os.path.exists(CONTEXT) else []):
+    for r in (read_csv(CONTEXT) if CONTEXT and os.path.exists(CONTEXT) else []):
         alias = (r.get('Menu') or '').strip().upper()
         cmd = (r.get('Command') or '').strip().upper()
         if not alias or not cmd:
@@ -490,7 +550,7 @@ def context_menus(b, cmds):
     # acad.cuix: POP507 + OBJECT_MTEXT), then its object alias; without it AutoCAD crashed on
     # the right click (to confirm, see ContextMenus.csv):
     for n, (alias, items) in enumerate(menus):
-        out += ['  <PopMenu hasDiesel="false" UID="PM_DYL_%s">' % re.sub(r'[^A-Z0-9]', '_', alias),
+        out += ['  <PopMenu hasDiesel="false" UID="PM_%s_%s">' % (T.tag, re.sub(r'[^A-Z0-9]', '_', alias)),
                 '    ' + REV,
                 '    <Alias>POP%d</Alias>' % (900 + n),
                 '    <Alias>%s</Alias>' % escape(alias),
@@ -509,10 +569,15 @@ def context_menus(b, cmds):
 
 
 def write_cuix(menugroup, ribbon, popmenus, images):
-    old = zipfile.ZipFile(CUIX)
+    # the parts without command: from the CUIx, else from DynALisp.cuix, their UIDs (BGU_241_...,
+    # blank button groups) made its own so that two CUIx loaded never share one:
+    own = os.path.exists(CUIX)
+    old = zipfile.ZipFile(CUIX if own else TEMPLATE)
     keep = [(i.filename, old.read(i.filename)) for i in old.infolist()
             if i.filename not in GENERATED and i.filename.endswith('.cui')]
     old.close()
+    if not own:
+        keep = [(n, re.sub(rb'UID="([A-Z]+)_241_', ('UID="\\1_%s_' % T.tag).encode(), d)) for n, d in keep]
     parts = keep + [('MenuGroup.cui', menugroup.encode('utf-8')), ('RibbonRoot.cui', ribbon.encode('utf-8')),
                     ('PopMenuRoot.cui', popmenus.encode('utf-8'))]
     parts.sort(key=lambda p: p[0].lower())
@@ -571,17 +636,19 @@ def main():
     if '--sheet' in args:
         icon_sheet(args[args.index('--sheet') + 1])
         return
-    menugroup, ribbon, popmenus, b = build()
-    if '--pictures' not in args:
-        write_cuix(menugroup, ribbon, popmenus, b.images)
-    for w in b.warnings:
-        print('Warning:', w)
-    if '--pictures' not in args:
-        print('Wrote %s: %d commands, %d images.' % (CUIX, len(b.macro_ids), len(b.images)))
-        done = write_translations(b)
-        print('Translations: %s' % (', '.join(done) if done else 'no change'))
-    done = RibbonPanels.write(b.panels, b.cmds, b.panel_tr)
-    print('Docs pictures: %s' % (', '.join(done) if done else 'no change'))
+    for target in targets():
+        use(target)
+        menugroup, ribbon, popmenus, b = build()
+        if '--pictures' not in args:
+            write_cuix(menugroup, ribbon, popmenus, b.images)
+        for w in b.warnings:
+            print('Warning:', w)
+        if '--pictures' not in args:
+            print('Wrote %s: %d commands, %d images.' % (os.path.relpath(CUIX, REPO), len(b.macro_ids), len(b.images)))
+            done = write_translations(b)
+            print('Translations: %s' % (', '.join(done) if done else 'no change'))
+        done = RibbonPanels.write(b.panels, b.cmds, b.panel_tr, target.key, TAB)
+        print('Docs pictures: %s' % (', '.join(done) if done else 'no change'))
 
 
 if __name__ == '__main__':

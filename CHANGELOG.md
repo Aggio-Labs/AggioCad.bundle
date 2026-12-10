@@ -76,6 +76,9 @@ When Quick Draw or Quick Shape is about to draw on a layer that is off or frozen
 ### Change: Type in the Gallery as soon as it opens
 The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed. In every search box, the cursor now starts where the text goes, and the hint makes way for it.
 
+### Change: The small programs get a DynALisp tab of their own
+The AggioCad tab keeps the tools of AggioCad: drawing, layer standards, output, setup and diagnostics. The small programs of the DynALisp module (layer lists, text, cleaning, utilities, drawing scales) are now on a DynALisp tab beside it.
+
 ### Fix: Pick hatches only the area you click
 Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.
 

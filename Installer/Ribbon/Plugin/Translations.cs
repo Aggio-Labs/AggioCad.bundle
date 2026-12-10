@@ -1,4 +1,4 @@
-// Translations.cs - the DynALisp ribbon tab in the language of the AutoCAD installed
+// Translations.cs - the ribbon tabs of AggioCad in the language of the AutoCAD installed
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,15 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A CUIx holds one language: DynALisp.cuix is in English. The tab is in the language of the
+// A CUIx holds one language: DynALisp.cuix (the AggioCad tab) and the CUIx of each module that has a
+// tab (the Ribbon line of its Modules\<Module>\Module.csv, DynALispModule.cuix) are in English. A tab is in the language of the
 // AutoCAD installed (the lcid ending its product key), never in the Language of Dyl-Settings,
 // which is only the language of the docs: the plugin reads it when it starts (T.Start), and
 // the Lisp side gives it again with (Agl:RibbonLang "fr") when DynALisp loads
 // (Agl:LangRibbon, Agl:LangAcad of dynalisp.mnl, the same rule). In another language than
-// English, the labels and tooltips of the tab are replaced by those of
-// Contents\Resources\DynALisp.Ribbon.<code>.csv, written by BuildRibbon.py from
-// Installer\Ribbon\Ribbon.<code>.csv (Id;Text;Title;Description, the items found by their
-// UID); in English, the texts of the CUIx are put back. The drop-downs of the parts are
+// English, the labels and tooltips of each tab are replaced by those of the file beside its CUIx,
+// <CUIx name>.Ribbon.<code>.csv (Contents\Resources\DynALisp.Ribbon.fr.csv,
+// Modules\Dynalisp\DynALispModule.Ribbon.fr.csv), written by BuildRibbon.py from the Ribbon.<code>.csv
+// of the tab (Id;Text;Title;Description, the items found by their UID; the tab is RBN_<menu
+// group>_TAB, its menu group the name of its CUIx in capitals); in English, the texts of the CUIx
+// are put back. The drop-downs of the parts are
 // made again in the language (T.S, the strings of the plugin below). As every change of
 // the ribbon, it is done only when AutoCAD is idle with no command running (Host.OnIdle),
 // and again when AutoCAD makes the ribbon again (workspace or menus loaded).
@@ -143,7 +146,7 @@ namespace DynALisp.Ribbon
         public static object RibbonLangInfo(ResultBuffer args)
         {
             return string.Format(
-                "Language: {0} (at startup: {13}, given by Lisp: {1}); texts: {2} ({3}); tab: {4}; panels: {5} of {6}; " +
+                "Language: {0} (at startup: {13}, given by Lisp: {1}); texts: {2} ({3}); AggioCad tab: {4}; panels: {5} of {6}; " +
                 "items: {7} of {8} (by id {9}, by macro {10}, by label {11}); applied: {14}; not found: {12}",
                 Lang, _asked ? "yes" : "no", _entries?.Count ?? 0, _file ?? "none",
                 _tab ? "found" : "not found", _panelsDone, _panels, _itemsDone, _items, _byId, _byMacro, _byText,
@@ -157,14 +160,23 @@ namespace DynALisp.Ribbon
             public string Id, Macro, English, Text, Title, Desc;
         }
 
-        // The texts of the language (none in English), found by the UID of an item, else by its
-        // macro (AutoCAD may not give an item of a partial CUIx its UID), else by its English label:
+        // A tab and the texts of the language for it (none in English), found by the UID of an
+        // item, else by its macro (AutoCAD may not give an item of a partial CUIx its UID), else by
+        // its English label:
+        sealed class Sheet
+        {
+            public string TabId, File;
+            public bool Host;
+            public List<Entry> Entries = new();
+            public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase), ByEnglish = new(StringComparer.OrdinalIgnoreCase);
+            public List<Entry> ByMacro = new();
+        }
+        static List<Sheet> _sheets = new();
         static List<Entry> _entries;
-        static Dictionary<string, Entry> _byIdMap, _byEnglish;
-        static List<Entry> _byMacroList;
+        static Sheet _sheet;      // the tab being translated (Find)
         static string _file;
         static bool _dirty, _asked, _tab;
-        static int _applied;
+        static int _applied, _tries;
         static int _panels, _panelsDone, _items, _itemsDone, _byId, _byMacro, _byText;
         static readonly List<string> _missed = new();
 
@@ -183,38 +195,69 @@ namespace DynALisp.Ribbon
         public static string OriginalTitle(RibbonPanelSource src) =>
             src != null && Originals.TryGetValue(src, out var o) ? o.Text : src?.Title;
 
-        public static void Dirty() => _dirty = true;
+        public static void Dirty() { _dirty = true; _tries = 0; }
         public static bool Due => _dirty && _entries != null;
+
+        // The tabs: the host (DynALisp.cuix, menu group DYNALISP), then each module whose manifest
+        // has a Ribbon line, with their CUIx: (tab UID, the file of its texts without its language).
+        static List<(string Tab, string Base, bool Host)> Tabs()
+        {
+            var tabs = new List<(string, string, bool)> { ("RBN_DYL_TAB", Path.Combine(Host.Resources, "DynALisp.Ribbon"), true) };
+            try
+            {
+                string mods = Path.Combine(Host.Bundle, "Contents", "Modules");
+                if (Directory.Exists(mods))
+                    foreach (var dir in Directory.GetDirectories(mods).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+                    {
+                        string man = Path.Combine(dir, "Module.csv");
+                        if (!File.Exists(man)) continue;
+                        string cuix = File.ReadAllLines(man).Select(l => l.Split(';'))
+                            .Where(f => f.Length >= 2 && f[0].Trim().Equals("Ribbon", StringComparison.OrdinalIgnoreCase))
+                            .Select(f => f[1].Trim()).FirstOrDefault();
+                        if (string.IsNullOrEmpty(cuix)) continue;
+                        string name = Path.GetFileNameWithoutExtension(cuix);
+                        string group = new string(name.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
+                        tabs.Add(("RBN_" + group + "_TAB", Path.Combine(dir, name + ".Ribbon"), false));
+                    }
+            }
+            catch (System.Exception ex) { Host.Log(ex.Message); }
+            return tabs;
+        }
 
         static void Load(string code)
         {
             _entries = new List<Entry>();
-            _file = null;
-            if (code != "en")
+            _sheets = new List<Sheet>();
+            var files = new List<string>();
+            foreach (var (tab, bas, host) in Tabs())
             {
+                var s = new Sheet { TabId = tab, Host = host };
+                _sheets.Add(s);
+                if (code == "en") continue;
                 try
                 {
-                    string path = Path.Combine(Path.GetDirectoryName(typeof(T).Assembly.Location), "DynALisp.Ribbon." + code + ".csv");
-                    _file = File.Exists(path) ? Path.GetFileName(path) : Path.GetFileName(path) + " missing";
+                    string path = bas + "." + code + ".csv";
+                    s.File = File.Exists(path) ? Path.GetFileName(path) : Path.GetFileName(path) + " missing";
+                    files.Add(s.File);
                     if (File.Exists(path))
                         foreach (var line in File.ReadAllLines(path).Skip(1))
                         {
                             var f = line.Split(';');
                             if (f.Length >= 6 && f[0].Trim() != "")
-                                _entries.Add(new Entry { Id = f[0].Trim(), Macro = f[1].Trim(), English = Norm(f[2]), Text = f[3], Title = f[4], Desc = f[5] });
+                                s.Entries.Add(new Entry { Id = f[0].Trim(), Macro = f[1].Trim(), English = Norm(f[2]), Text = f[3], Title = f[4], Desc = f[5] });
                         }
                 }
                 catch (System.Exception ex) { Host.Log(ex.Message); }
+                foreach (var e in s.Entries)
+                {
+                    s.ById[e.Id] = e;
+                    if (e.English != "" && !s.ByEnglish.ContainsKey(e.English)) s.ByEnglish[e.English] = e;
+                }
+                // the longest macro first: the items of the Quick Draw gallery all end with its command
+                s.ByMacro = s.Entries.Where(e => e.Macro != "").OrderByDescending(e => e.Macro.Length).ToList();
+                _entries.AddRange(s.Entries);
             }
-            _byIdMap = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
-            _byEnglish = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
-            foreach (var e in _entries)
-            {
-                _byIdMap[e.Id] = e;
-                if (e.English != "" && !_byEnglish.ContainsKey(e.English)) _byEnglish[e.English] = e;
-            }
-            // the longest macro first: the items of the Quick Draw gallery all end with its command
-            _byMacroList = _entries.Where(e => e.Macro != "").OrderByDescending(e => e.Macro.Length).ToList();
+            _file = files.Count == 0 ? null : string.Join(", ", files);
         }
 
         // A label with its spaces and line breaks made one space:
@@ -226,45 +269,64 @@ namespace DynALisp.Ribbon
         static Entry Find(string id, string macro, string english, out int how)
         {
             how = 0;
-            if (_entries.Count == 0) return null;
+            var s = _sheet;
+            if (s == null || s.Entries.Count == 0) return null;
             string bare = Bare(id);
-            if (bare != null && _byIdMap.TryGetValue(bare, out var e)) { how = 1; return e; }
+            if (bare != null && s.ById.TryGetValue(bare, out var e)) { how = 1; return e; }
             if (!string.IsNullOrWhiteSpace(macro))
             {
                 string m = macro.TrimEnd(' ', '\r', '\n', ';');
-                foreach (var x in _byMacroList)
+                foreach (var x in s.ByMacro)
                     if (m.EndsWith(x.Macro, StringComparison.OrdinalIgnoreCase)) { how = 2; return x; }
             }
-            if (_byEnglish.TryGetValue(Norm(english), out e)) { how = 3; return e; }
+            if (s.ByEnglish.TryGetValue(Norm(english), out e)) { how = 3; return e; }
             return null;
         }
 
-        // Put the texts of the language on the tab (run by Host.OnIdle). False when the tab is
-        // not there yet (tried again later).
+        // Put the texts of the language on each tab (run by Host.OnIdle). False when a tab is not
+        // there yet (tried again later: the AggioCad tab until it comes, the tab of a module 30
+        // times at most, its CUIx may not be loaded).
         public static bool Apply()
         {
             var ribbon = ComponentManager.Ribbon;
-            var tab = ribbon?.Tabs.FirstOrDefault(t => Bare(t.Id) == "RBN_DYL_TAB")
-                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
-            _tab = tab != null;
-            if (tab == null) return false;
             _panels = _panelsDone = _items = _itemsDone = _byId = _byMacro = _byText = 0;
             _missed.Clear();
-            foreach (var panel in tab.Panels)
+            bool all = true;
+            _tab = false;
+            foreach (var s in _sheets)
             {
-                var src = panel.Source;
-                if (src == null) continue;
-                _panels++;
-                var org = Originals.GetValue(src, _ => new Original { Text = src.Title });
-                var e = Find(src.Id, null, org.Text, out _);
-                if (e != null) _panelsDone++;
-                string title = e != null && e.Text != "" ? e.Text : org.Text;
-                if (src.Title != title) src.Title = title;
-                Walk(src.Items);
+                var tab = ribbon?.Tabs.FirstOrDefault(t => Bare(t.Id) == s.TabId);
+                if (tab == null && s.Host)
+                    tab = ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
+                if (tab == null)
+                {
+                    if (s.Host) return false;
+                    all = false;
+                    continue;
+                }
+                if (s.Host) _tab = true;
+                _sheet = s;
+                var torg = Originals.GetValue(tab, _ => new Original { Text = tab.Title });
+                string ttitle = s.ById.TryGetValue(s.TabId, out var te) && te.Text != "" ? te.Text : torg.Text;
+                if (tab.Title != ttitle) tab.Title = ttitle;
+                foreach (var panel in tab.Panels)
+                {
+                    var src = panel.Source;
+                    if (src == null) continue;
+                    _panels++;
+                    var org = Originals.GetValue(src, _ => new Original { Text = src.Title });
+                    var e = Find(src.Id, null, org.Text, out _);
+                    if (e != null) _panelsDone++;
+                    string title = e != null && e.Text != "" ? e.Text : org.Text;
+                    if (src.Title != title) src.Title = title;
+                    Walk(src.Items);
+                }
             }
+            _sheet = null;
             if (Lang != "en" && _entries.Count > 0 && _itemsDone == 0)
                 Host.Log("the tab could not be translated: no item found, see (Agl:RibbonLangInfo).");
             _applied++;
+            if (!all && ++_tries < 30) return false;
             _dirty = false;
             return true;
         }

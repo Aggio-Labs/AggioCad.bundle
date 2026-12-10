@@ -5,3 +5,4 @@ Prefix;Dyl
 MinHost;1
 Library;0
 UsesLibraries;0
+Ribbon;DynALispModule.cuix

@@ -427,7 +427,7 @@
 ;;  2027 and later, Resources\<name> in 2025 and 2026 (PackageContents.xml):
 (defun dg:dll (name) (strcat "Resources\\" (if (dg:net10-p) "Net10\\" "") name))
 
-(defun dg:dyl-install (/ git ver lst res wnf wnv wnk)
+(defun dg:dyl-install (/ git ver lst res wnf wnv wnk rbn)
   (setq ver (Agl:InfoVersion))
   (dg:kv "Version" ver)
   (dg:kv "Latest release"
@@ -567,6 +567,19 @@
   (if (menugroup "DYNALISP")
     (dg:kv "Menu" "DynALisp.cuix loaded")
     (dg:bad "The DynALisp menu (DynALisp.cuix) is not loaded: no ribbon tab")
+  )
+  ;;  The tab of each module that has one (the Ribbon line of its Module.csv), its menu group
+  ;;  the name of its CUIx in capitals (Installer\Ribbon\BuildRibbon.py):
+  (foreach m (cdr *agl:modules*)
+    (if (setq rbn (Agl:ModuleGet (car m) "Ribbon"))
+      (if (menugroup (strcase (vl-filename-base rbn)))
+        (dg:kv "Menu" (strcat rbn " loaded (tab " (Agl:ModuleGet (car m) "Title") ")"))
+        (dg:bad (strcat "The menu of the module " (car m) " (" rbn ") is not loaded: no "
+                        (Agl:ModuleGet (car m) "Title") " tab"
+                )
+        )
+      )
+    )
   )
   (if (findfile (strcat *dyl:repo "\\Import-Settings.txt"))
     (dg:note "Import-Settings.txt waits to be imported by the next startup")

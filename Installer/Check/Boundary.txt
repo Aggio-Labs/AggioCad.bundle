@@ -2,30 +2,3 @@
 # (written by Installer\Check\Boundary.py --write; see Conventions\Modules.md).
 # <kind>	<file of the caller>	<name>
 path	Installer/Ribbon/Plugin/Plugin.cs	Dynalisp
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-ADDPREFIXSUFFIX
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-BATCHINSERT
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-COLORBYLAYER
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-COUNTBYLAYERS
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-DATALINKS
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-DICTIONARY
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-GROUPCLUSTER
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERCOLORTOOBJECT
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERCOLORWEIGHT
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYEREXPORTTOCSV
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERFILTER
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERGROUP
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERIMPORTFILTERSFROMDWG
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERIMPORTFROMCSV
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERLIST
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERMAKE
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LAYERPENCOLORS
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-LINETOPOLYLINE
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-MULTILEADERLIST
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-OPENFOLDER
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-QUICKADDPREFIXSUFFIX
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-QUICKSELECTSIMILAR
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-RESETLINETYPESCALE
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-SETBYBLOCK
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-SWITCHDRAWINGSCALE
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-UNGROUPNEXT
-ribbon	Installer/Ribbon/Ribbon.csv	DYL-VIEWPORTTOPAPERSPACE

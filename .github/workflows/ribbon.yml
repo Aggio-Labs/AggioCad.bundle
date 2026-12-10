@@ -1,5 +1,6 @@
-# Ribbon: builds the DynALisp tab of the ribbon (Installer\Ribbon\BuildRibbon.py: DynALisp.cuix, its
-# translations and the pictures of the Ribbon docs page) on a Windows runner, which has the fonts of its
+# Ribbon: builds the tabs of the ribbon (Installer\Ribbon\BuildRibbon.py: DynALisp.cuix, the AggioCad tab,
+# and the CUIx of each module that has one, Modules\Dynalisp\DynALispModule.cuix, their translations and
+# the pictures of the Ribbon docs page) on a Windows runner, which has the fonts of its
 # icons and pictures (Segoe UI, Arial), when its sources change. On a work branch, the files that changed
 # are committed to it (pull before pushing again); on main, they are only an artifact of the run (ribbon):
 # they came with the branch merged.
@@ -10,6 +11,8 @@ on:
     paths:
       - 'Installer/Ribbon/*.py'
       - 'Installer/Ribbon/*.csv'
+      - 'Contents/Modules/*/Ribbon/*.csv'
+      - 'Contents/Modules/*/Module.csv'
       - 'Contents/Resources/StartupSuite.csv'
       - '.github/workflows/ribbon.yml'
   workflow_dispatch:
@@ -37,7 +40,7 @@ jobs:
         if: github.ref != 'refs/heads/main'
         shell: pwsh
         run: |
-          git add -- 'Contents/Resources/DynALisp.cuix' 'Contents/Resources/DynALisp.Ribbon.*.csv' 'Contents/Resources/Docs/Plugins/Ribbon/*.png'
+          git add -- 'Contents/Resources/DynALisp.cuix' 'Contents/Resources/DynALisp.Ribbon.*.csv' 'Contents/Resources/Docs/Plugins/Ribbon/*.png' 'Contents/Resources/Docs/Plugins/Ribbon/*/*.png' 'Contents/Resources/Docs/Plugins/Ribbon.htm' 'Contents/Resources/Docs/Plugins/Ribbon.*.htm' 'Contents/Modules/*/*.cuix' 'Contents/Modules/*/*.Ribbon.*.csv'
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Output 'The ribbon is up to date.'; exit 0 }
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build the ribbon' -m 'Built by the Ribbon workflow (Installer\Ribbon\BuildRibbon.py).'
@@ -54,4 +57,6 @@ jobs:
           path: |
             Contents/Resources/DynALisp.cuix
             Contents/Resources/DynALisp.Ribbon.*.csv
-            Contents/Resources/Docs/Plugins/Ribbon/*.png
+            Contents/Resources/Docs/Plugins/Ribbon/**/*.png
+            Contents/Modules/*/*.cuix
+            Contents/Modules/*/*.Ribbon.*.csv

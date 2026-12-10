@@ -404,8 +404,23 @@ namespace DynALisp.Ribbon
 
         // ---- the data files ----
 
-        // The folder of the bundle (DynALisp.bundle): Contents\Resources\DynALisp.Ribbon.dll.
-        static string Bundle => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(Host).Assembly.Location), "..", ".."));
+        // Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
+        // DynALisp.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
+        public static string Resources
+        {
+            get
+            {
+                string dir = Path.GetDirectoryName(typeof(Host).Assembly.Location);
+                for (string d = dir; d != null; d = Path.GetDirectoryName(d))
+                    if (string.Equals(Path.GetFileName(d), "Resources", StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(Path.GetFileName(Path.GetDirectoryName(d) ?? ""), "Contents", StringComparison.OrdinalIgnoreCase))
+                        return d;
+                return dir;
+            }
+        }
+
+        // The folder of the bundle (AggioCad.bundle), above Contents\Resources:
+        public static string Bundle => Path.GetFullPath(Path.Combine(Resources, "..", ".."));
 
         // A data file of Contents (rel: Resources\Res\...), its user copy when there is one
         // (DynALisp.bundle\User\..., see Agl:UserFile), else the copy made before the data files
