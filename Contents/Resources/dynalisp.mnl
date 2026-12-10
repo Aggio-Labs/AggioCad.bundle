@@ -209,8 +209,9 @@
   (setq *agl:api* 1)
 
   ;;  The manifest of each module folder, Modules\<Module>\Module.csv (Key;Value lines under
-  ;;  their header, see Conventions\Modules.md): ((folder (KEY . value) ...) ...), read at
-  ;;  each startup. A folder without one (MyTools) gets the defaults of Agl:ModuleGet:
+  ;;  their header, see Conventions\Modules.md): ((folder ("ROOT" . its path) (KEY . value)
+  ;;  ...) ...), read at each startup, the host first (AggioCad, its folder Resources). A
+  ;;  folder without one (MyTools) gets the defaults of Agl:ModuleGet:
   (defun Agl:ModulesRead (/ lst fle des str pos row)
     (foreach m (vl-remove-if '(lambda (x) (wcmatch x "*.*")) (vl-directory-files *dyl:module nil -1))
       (setq row nil)
@@ -232,9 +233,18 @@
           (close des)
         )
       )
-      (setq lst (cons (cons m (reverse row)) lst))
+      (setq lst (cons (cons m (cons (cons "ROOT" (strcat *dyl:module "\\" m)) (reverse row))) lst))
     )
-    (setq *agl:modules* (reverse lst))
+    ;;  The host first, as a module whose folder is Resources (its Apps, Remote, Res, Docs):
+    (setq *agl:modules* (cons (list "AggioCad"
+                                    (cons "ROOT" *dyl:res)
+                                    '("TITLE" . "AggioCad")
+                                    '("PREFIX" . "Agl")
+                                    '("USESLIBRARIES" . "0")
+                              )
+                              (reverse lst)
+                        )
+    )
   )
   (Agl:ModulesRead)
 
@@ -254,6 +264,33 @@
   ;;  an older one (a module made for a later AggioCad is left out, said at startup):
   (defun Agl:ModuleOn-p (mod)
     (<= (atoi (Agl:ModuleGet mod "MinHost")) *agl:api*)
+  )
+
+  ;;  The folder of the module mod (any case): Contents\Resources for the host (AggioCad),
+  ;;  Contents\Modules\<mod> for the others:
+  (defun Agl:ModuleRoot (mod)
+    (cond ((Agl:ModuleGet mod "Root")) ((strcat *dyl:module "\\" mod)))
+  )
+
+  ;;  The full path of a path of the Startup Suite (its first folder names the module:
+  ;;  "Dynalisp\Apps\Layer\Dyl-LayerMake.lsp", "AggioCad\Apps\Draw\Dyl-QuickDraw.lsp"):
+  (defun Agl:ModPath (pth / pos)
+    (setq pth (vl-string-translate "/" "\\" pth))
+    (if (setq pos (vl-string-search "\\" pth))
+      (strcat (Agl:ModuleRoot (substr pth 1 pos)) (substr pth (1+ pos)))
+      (Agl:ModuleRoot pth)
+    )
+  )
+
+  ;;  The path of the Startup Suite of the full path ful (the reverse of Agl:ModPath),
+  ;;  ful as it is when it is in no module:
+  (defun Agl:ModRel (ful)
+    (setq ful (vl-string-translate "/" "\\" ful))
+    (cond
+      ((Dyl:PathIn-p (strcat ful "\\") *dyl:module) (substr ful (+ 2 (strlen *dyl:module))))
+      ((Dyl:PathIn-p (strcat ful "\\") *dyl:res) (strcat "AggioCad" (substr ful (1+ (strlen *dyl:res)))))
+      (ful)
+    )
   )
   (foreach m *agl:modules*
     (if (not (Agl:ModuleOn-p (car m)))
@@ -743,7 +780,7 @@
   ;;  Get a list of the named folder (e.g. "Apps", "Remote", "Reactor") of each module inside the Modules folder:
   (defun Dyl:moddirs (name) 
     (vl-remove-if-not 'vl-file-directory-p 
-                      (mapcar '(lambda (x) (strcat *dyl:module "\\" x "\\" name)) 
+                      (mapcar '(lambda (x) (strcat (Agl:ModuleRoot x) "\\" name)) 
                               (vl-remove-if-not 'Agl:ModuleOn-p (mapcar 'car *agl:modules*))
                       )
     )
@@ -759,7 +796,7 @@
       (foreach pth (Dyl:lspdirs dir)
         (foreach k (vl-directory-files pth "*.lsp" 1)
           (setq t0  (getvar "MILLISECS")
-                rel (substr (strcat pth "\\" k) (+ 2 (strlen *dyl:module)))
+                rel (Agl:ModRel (strcat pth "\\" k))
           )
           (if
             (vl-catch-all-error-p
@@ -808,8 +845,7 @@
   ;;  full path, with \ or /) needs the libraries: a file of a module whose manifest does
   ;;  not say UsesLibraries 0 (the Dynalisp module never needs them):
   (defun Dyl:LibsFor-p (pth / pos)
-    (setq pth (vl-string-translate "/" "\\" pth))
-    (if (Dyl:PathIn-p pth *dyl:module) (setq pth (substr pth (+ 2 (strlen *dyl:module)))))
+    (setq pth (Agl:ModRel pth))
     (/= "0" (Agl:ModuleGet (if (setq pos (vl-string-search "\\" pth)) (substr pth 1 pos) pth) "UsesLibraries"))
   )
 
@@ -1017,16 +1053,17 @@
   ;;; ---------------------------------------------------------------------------
   ;;; List every Lisp file of the Apps folders:
   ;;; ((PATH FULL-PATH MODULE GROUP FILE) ...) sorted by Module, Group, File.
-  ;;; PATH is relative to the Modules folder.
+  ;;; PATH is relative to the Modules folder, its first folder the module (AggioCad for
+  ;;; the host, whose folder is Resources, see Agl:ModPath).
   ;;; ---------------------------------------------------------------------------
   (defun Dyl:SuiteFiles (/ mod grp ful lst) 
     (foreach app (Dyl:moddirs "Apps") 
-      (setq mod (vl-filename-base (vl-filename-directory app)))
+      (setq mod (Agl:ModRel (vl-filename-directory app)))
       (foreach pth (Dyl:lspdirs app) 
         (setq grp (vl-string-left-trim "\\" (substr pth (1+ (strlen app)))))
         (foreach fle (vl-directory-files pth "*.lsp" 1) 
           (setq ful (strcat pth "\\" fle)
-                lst (cons (list (substr ful (+ 2 (strlen *dyl:module))) ful mod grp fle) 
+                lst (cons (list (Agl:ModRel ful) ful mod grp fle) 
                           lst
                     )
           )
@@ -1880,7 +1917,7 @@
   ;;; on this computer (Dyl:DocsFind): the setup does not install the Docs folders.
   ;;; ---------------------------------------------------------------------------
   (defun Dyl:SuiteDocs (r / top dir bse fnd) 
-    (setq top (strcat *dyl:module "\\" (nth 3 r) "\\Docs")
+    (setq top (strcat (Agl:ModuleRoot (nth 3 r)) "\\Docs")
           dir (if (= "" (nth 4 r)) top (strcat top "\\" (nth 4 r)))
           bse (vl-filename-base (nth 2 r))
           fnd (vl-some '(lambda (x) (Dyl:DocsFind (strcat dir "\\" bse x))) 
@@ -2022,7 +2059,7 @@
                                (vl-filename-base (nth 2 r))
                                ".htm"
                        )
-                       (cond ((findfile (strcat *dyl:module "\\" (nth 5 r)))) (""))
+                       (cond ((findfile (Agl:ModPath (nth 5 r)))) (""))
                  )
             docs (cons d docs)
       )
@@ -2220,7 +2257,7 @@
 
   ;; Load the Apps file pth, so its functions are defined. Returns T when loaded:
   (defun Agl:SuiteFileLoad (pth / ful)
-    (setq ful (strcat *dyl:module "\\" pth))
+    (setq ful (Agl:ModPath pth))
     (if (Dyl:LibsFor-p pth) (Dyl:LibsLoad))
     (and (findfile ful)
          (not (vl-catch-all-error-p (vl-catch-all-apply 'load (list ful))))
@@ -3000,7 +3037,10 @@
 
   ;;  The full path of a window file, nil when it is missing:
   (defun Dyl:WinFile (file)
-    (findfile (if (wcmatch file "?:\\*,\\\\*") file (strcat *dyl:dyl "\\Res\\" file)))
+    (if (wcmatch file "?:\\*,\\\\*")
+      (findfile file)
+      (vl-some '(lambda (m) (findfile (strcat (Agl:ModuleRoot (car m)) "\\Res\\" file))) *agl:modules*)
+    )
   )
 
   ;;  The values of the attribute att="..." in a line of a window file:
@@ -3919,7 +3959,9 @@
     (setq pre (strcase (strcat *dyl:module "\\"))
           old (vl-remove "" (Agl:LM:str->lst (cond ((getenv "ACAD")) ("")) ";"))
           add (vl-remove-if-not 'vl-file-directory-p 
-                                (mapcar '(lambda (m) (strcat *dyl:module "\\" m "\\Res")) mods)
+                                (cons (strcat *dyl:res "\\Res")
+                                      (mapcar '(lambda (m) (strcat *dyl:module "\\" m "\\Res")) mods)
+                                )
               )
     )
     (foreach pth old 
@@ -3948,7 +3990,12 @@
         ((setq new (cons pth new)))
       )
     )
-    (setq new (append (reverse new) add))
+    ;;  (the Res of the host, outside Modules, kept above when it is there already:)
+    (setq add (vl-remove-if '(lambda (a) (member (strcase a) (mapcar '(lambda (x) (strcase (vl-string-right-trim "\\" x))) new)))
+                            add
+              )
+          new (append (reverse new) add)
+    )
     (if (and new (/= (Agl:LM:lst->str new ";") (Agl:LM:lst->str old ";"))) 
       (setenv "ACAD" (strcat (Agl:LM:lst->str new ";") ";"))
     )
@@ -3996,7 +4043,7 @@
       (foreach *pth (Dyl:lspdirs *app) 
         (foreach *fle (vl-directory-files *pth "*.lsp" 1) 
           (setq ful  (strcat *pth "\\" *fle)
-                cmds (cdr (assoc (strcase (substr ful (+ 2 (strlen *dyl:module)))) ons))
+                cmds (cdr (assoc (strcase (Agl:ModRel ful)) ons))
           )
           (cond 
             ;; File without command turned on: load it entirely

@@ -1000,7 +1000,7 @@
   )
   (foreach m (reverse mods) (dg:item (strcat (car m) ": " (itoa (caddr m)) " on of " (itoa (cadr m)))))
   (foreach p paths
-    (if (not (findfile (strcat *dyl:module "\\" p))) (dg:bad (strcat "File of the Startup Suite missing: Modules\\" p)))
+    (if (not (findfile (Agl:ModPath p))) (dg:bad (strcat "File of the Startup Suite missing: " p)))
   )
   ;;  Turned on, so defined at startup (the command or its autoload stub):
   (foreach r on
@@ -1027,8 +1027,7 @@
   (foreach r recs
     (if (and (wcmatch (dg:cmd (nth 1 r)) "DYL-*,LM-*")
              (wcmatch (strcase (nth 5 r)) "*\\APPS\\*")
-             (not (Dyl:DocsFind (strcat *dyl:module "\\"
-                                    (vl-filename-directory (dg:repl (nth 5 r) "\\Apps\\" "\\Docs\\"))
+             (not (Dyl:DocsFind (strcat (vl-filename-directory (Agl:ModPath (dg:repl (nth 5 r) "\\Apps\\" "\\Docs\\")))
                                     "\\" (vl-filename-base (nth 5 r)) ".htm"
                             )
                   )

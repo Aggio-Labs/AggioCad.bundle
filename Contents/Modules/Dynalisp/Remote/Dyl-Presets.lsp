@@ -332,7 +332,7 @@
   (setq path (Remote>>Dyl:PresetProp key 'path)
         run  (Remote>>Dyl:PresetProp key 'run)
   )
-  (if (not (eval run)) (load (strcat *dyl:module "\\" path) nil))
+  (if (not (eval run)) (load (Agl:ModPath path) nil))
   (cond
     ((not (eval run)) (princ (strcat "\n--> Unable to load " (vl-filename-base path) ".lsp")))
     ((and (setq rec (apply (Remote>>Dyl:PresetProp key 'get) (list id))) (= id (car rec)))

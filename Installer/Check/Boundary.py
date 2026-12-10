@@ -237,7 +237,12 @@ def crossings():
     for line in read(os.path.join(RESOURCES, 'StartupSuite.csv')).splitlines()[1:]:
         c = line.split(';')
         if len(c) >= 9:
-            suite[c[1].upper().replace('C:', '')] = os.path.join(MODULES, c[8].replace('\\', os.sep))
+            pth = c[8].replace('\\', os.sep)
+            # (the first folder is the module; AggioCad, the host, is the Resources folder:)
+            if pth.split(os.sep)[0].lower() == 'aggiocad':
+                suite[c[1].upper().replace('C:', '')] = os.path.join(RESOURCES, pth.split(os.sep, 1)[1])
+            else:
+                suite[c[1].upper().replace('C:', '')] = os.path.join(MODULES, pth)
     ribbon = os.path.join(INSTALLER, 'Ribbon', 'Ribbon.csv')
     for line in read(ribbon).splitlines()[1:]:
         c = line.split(';')
