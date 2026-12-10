@@ -26,11 +26,11 @@
 ;;  The climates are a data file (Res\Climates.csv, its user copy), shared by every drawing:
 ;;  changing Interior changes every detail. The plugin DynALisp.Simulation.dll
 ;;  (Installer\Simulation) reads the detail of a zone in the drawing, builds its grid and
-;;  shows it over the drawing with its problems (Dyl:SimulationRead, Dyl:SimulationClear),
-;;  solves the heat and the vapour through it and shows its temperatures (Dyl:SimulationRun),
-;;  adds up the water of its months (Dyl:SimulationMonthly, the monthly balance), reads the
-;;  temperature at a point (Dyl:SimulationProbe), and adds the result to the drawing on
-;;  purpose (Dyl:SimulationKeep); this file gives it the materials, the climates and the
+;;  shows it over the drawing with its problems (Agl:SimulationRead, Agl:SimulationClear),
+;;  solves the heat and the vapour through it and shows its temperatures (Agl:SimulationRun),
+;;  adds up the water of its months (Agl:SimulationMonthly, the monthly balance), reads the
+;;  temperature at a point (Agl:SimulationProbe), and adds the result to the drawing on
+;;  purpose (Agl:SimulationKeep); this file gives it the materials, the climates and the
 ;;  units, says what it found, puts what is kept on its layer keys and writes the report.
 
 ;;-------------------------=={ Commands }==------------------------;;
@@ -118,7 +118,7 @@
 ;; Clears what the simulation shows over the drawing.
 
 (defun c:Pst-SimulationClear ()
-  (if Dyl:SimulationClear (Dyl:SimulationClear))
+  (if Agl:SimulationClear (Agl:SimulationClear))
   (princ)
 )
 
@@ -476,7 +476,7 @@
   (strcat (itoa n) " " (if (= 1 n) one many))
 )
 
-;;  What the check of a zone found (the result of Dyl:SimulationRead, see Plugin.cs), a line per
+;;  What the check of a zone found (the result of Agl:SimulationRead, see Plugin.cs), a line per
 ;;  item, the problems first; and whether it found one: (text problems-p):
 (defun Agl:SimReport (r grid notemp / n bad lines)
   (cond
@@ -514,13 +514,13 @@
 ;;  plugin), and say what was found. Returns the text of the report (kept for the window):
 (defun Agl:SimCheck (z / grid m res rep)
   (cond
-    ((not Dyl:SimulationRead)
+    ((not Agl:SimulationRead)
      (setq rep "The check needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
     )
     (T
      (setq grid (Agl:SimZoneGrid z)
            m    (Agl:SimMaterials)
-           res  (Dyl:SimulationRead
+           res  (Agl:SimulationRead
                   z
                   (/ (cadr (assoc grid *sim:grids*)) (Remote>>Agl:MaterialUnitMetres))
                   (car m)
@@ -649,14 +649,14 @@
 (defun Agl:SimPlay (z ask / grid m rows imp res rep notemp)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
-    ((not Dyl:SimulationRun)
+    ((not Agl:SimulationRun)
      (setq rep "Play needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
     )
     (T
      (setq grid (Agl:SimZoneGrid z)
            m    (Agl:SimMaterials)
            rows (Agl:SimClimates)
-           res  (Dyl:SimulationRun
+           res  (Agl:SimulationRun
                   z
                   (/ (cadr (assoc grid *sim:grids*)) (Remote>>Agl:MaterialUnitMetres))
                   (car m)
@@ -695,7 +695,7 @@
   (strcat (Remote>>Agl:MaterialSig (* w (if imp 0.3048 1.0))) (if imp " g/ft" " g/m"))
 )
 
-;;  What the monthly balance of a run res tells, a line per value (see Dyl:SimulationMonthly
+;;  What the monthly balance of a run res tells, a line per value (see Agl:SimulationMonthly
 ;;  of Plugin.cs): the water, whether it dries out, a line per month, then the heat of the
 ;;  month shown:
 (defun Agl:SimMonthResult (res rows names imp / v lines len)
@@ -784,7 +784,7 @@
 (defun Agl:SimMonthly (z ask / grid m rows imp res rep notemp r)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
-    ((not Dyl:SimulationMonthly)
+    ((not Agl:SimulationMonthly)
      (setq rep "The monthly balance needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
     )
     (T
@@ -793,7 +793,7 @@
            rows (Agl:SimClimates)
      )
      (princ "\nSolving twelve months...")
-     (setq res (Dyl:SimulationMonthly
+     (setq res (Agl:SimulationMonthly
                  z
                  (/ (cadr (assoc grid *sim:grids*)) (Remote>>Agl:MaterialUnitMetres))
                  (car m)
@@ -846,9 +846,9 @@
         ((= k "Probe") (Agl:SimProbe) T)
         ((= k "Keep") (Agl:SimKeep) T)
         ((= k "Report") (Agl:SimReportWrite) T)
-        ((member k '("Humidity" "Temperature")) (if Dyl:SimulationView (Dyl:SimulationView k)) T)
+        ((member k '("Humidity" "Temperature")) (if Agl:SimulationView (Agl:SimulationView k)) T)
         ((= k "Window") (Agl:SimulationDialog) nil)
-        ((= k "Clear") (if Dyl:SimulationClear (Dyl:SimulationClear)) nil)
+        ((= k "Clear") (if Agl:SimulationClear (Agl:SimulationClear)) nil)
       )
     )
   )
@@ -862,10 +862,10 @@
         rows  (Agl:SimClimates)
   )
   (cond
-    ((not Dyl:SimulationProbe) (princ "\nThe probe needs DynALisp.Simulation.dll."))
+    ((not Agl:SimulationProbe) (princ "\nThe probe needs DynALisp.Simulation.dll."))
     (T
      (while (setq p (getpoint "\nPoint to probe <done>: "))
-       (setq r (Dyl:SimulationProbe (trans p 1 0)))
+       (setq r (Agl:SimulationProbe (trans p 1 0)))
        (princ
          (cond
            ((not r) "\nOutside the last simulation (run Play first).")
@@ -890,7 +890,7 @@
 ;;  the session:
 (setq *sim:step* nil)
 
-;;  Add the last run of the drawing to it (Dyl:SimulationKeep): the isotherms every interval
+;;  Add the last run of the drawing to it (Agl:SimulationKeep): the isotherms every interval
 ;;  asked, the dew point line and the hatch of the condensation, each on its layer key, the
 ;;  texts 2.5 mm high on paper and the hatch lines 3 mm apart at the drawing scale (CANNOSCALE),
 ;;  in one undo:
@@ -900,7 +900,7 @@
         sc  (Remote>>Agl:MaterialDrawScale)
   )
   (cond
-    ((not Dyl:SimulationKeep) (princ "\nKeep needs DynALisp.Simulation.dll."))
+    ((not Agl:SimulationKeep) (princ "\nKeep needs DynALisp.Simulation.dll."))
     (T
      (initget 4)
      (setq st (getreal (strcat "\nIsotherms every how many degrees, 0 for none <"
@@ -911,7 +911,7 @@
      )
      (setq *sim:step* st)
      (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
-     (setq res (Dyl:SimulationKeep st (/ (* 0.0025 sc) m) (/ (* 0.003 sc) m)))
+     (setq res (Agl:SimulationKeep st (/ (* 0.0025 sc) m) (/ (* 0.003 sc) m)))
      (cond
        ((= 'STR (type res)) (princ (strcat "\n" res)))
        ((not res) (princ "\nNo simulation to keep: run Play first."))
@@ -1117,7 +1117,7 @@
                         (list "cl/new" (Agl:SimClimRow (list "" "New climate") imp))
                         (cons "sim.imp" (if imp "1" "0"))
                         (cons "sim.zone" (if z "1" "0"))
-                        (cons "sim.plugin" (if Dyl:SimulationRead "1" "0"))
+                        (cons "sim.plugin" (if Agl:SimulationRead "1" "0"))
                   )
                   (Dyl:WinList "grd" names gi)
                   (if sel (list (cons "cl.sel" sel)))
@@ -1159,7 +1159,7 @@
        (setq rows (mapcar '(lambda (r) (Agl:SimClimRow r imp)) climates))
        (Agl:SimClimateNew (nth (max 0 (min (1- (length climates)) (atoi (cond (sel) ("0"))))) climates))
       )
-      ((= 6 code) (if Dyl:SimulationClear (Dyl:SimulationClear)))
+      ((= 6 code) (if Agl:SimulationClear (Agl:SimulationClear)))
     )
   )
 )

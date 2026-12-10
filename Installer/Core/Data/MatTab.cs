@@ -17,7 +17,7 @@
 // The Materials window (Res\Dyl-Materials.xaml, the tab Materials of the Manager and the open
 // button of the material of Quick Draw and Quick Shape), as the preset engine of
 // Remote\Dyl-Presets.lsp ran it on the spec of Remote>>Dyl:MaterialDlg
-// (Remote\Dyl-Materials.lsp), shown by DynALisp.Windows.dll (Dyl:MatWindow) without the Lisp.
+// (Remote\Dyl-Materials.lsp), shown by DynALisp.Windows.dll (Agl:MatWindow) without the Lisp.
 // What every preset window does is in PresetTab; here the App part, each step named after the
 // Lisp function it gives what of, checked by the witness files (sections mattab). That Lisp
 // (the spec of the window and its functions in Dyl-Materials.lsp) is gone: what it gave is

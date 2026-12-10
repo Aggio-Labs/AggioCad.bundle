@@ -17,7 +17,7 @@
 // A CUIx holds one language: DynALisp.cuix is in English. The tab is in the language of the
 // AutoCAD installed (the lcid ending its product key), never in the Language of Dyl-Settings,
 // which is only the language of the docs: the plugin reads it when it starts (T.Start), and
-// the Lisp side gives it again with (Dyl:RibbonLang "fr") when DynALisp loads
+// the Lisp side gives it again with (Agl:RibbonLang "fr") when DynALisp loads
 // (Agl:LangRibbon, Dyl:LangAcad of dynalisp.mnl, the same rule). In another language than
 // English, the labels and tooltips of the tab are replaced by those of
 // Contents\Resources\DynALisp.Ribbon.<code>.csv, written by BuildRibbon.py from
@@ -42,12 +42,12 @@ namespace DynALisp.Ribbon
     // one, so they are here.
     public class LangCommands
     {
-        // (Dyl:RibbonLang "fr"): the language of the AutoCAD installed, given when DynALisp loads. Returns T.
-        [LispFunction("Dyl:RibbonLang")]
+        // (Agl:RibbonLang "fr"): the language of the AutoCAD installed, given when DynALisp loads. Returns T.
+        [LispFunction("Agl:RibbonLang")]
         public static object RibbonLang(ResultBuffer args) => T.RibbonLang(args);
 
-        // (Dyl:RibbonLangInfo): what the translation of the tab found.
-        [LispFunction("Dyl:RibbonLangInfo")]
+        // (Agl:RibbonLangInfo): what the translation of the tab found.
+        [LispFunction("Agl:RibbonLangInfo")]
         public static object RibbonLangInfo(ResultBuffer args) => T.RibbonLangInfo(args);
     }
 
@@ -117,7 +117,7 @@ namespace DynALisp.Ribbon
 
         static string _start;
 
-        // (Dyl:RibbonLang "fr"): the language of the AutoCAD installed. Returns T.
+        // (Agl:RibbonLang "fr"): the language of the AutoCAD installed. Returns T.
         public static object RibbonLang(ResultBuffer args)
         {
             try
@@ -137,7 +137,7 @@ namespace DynALisp.Ribbon
             return true;
         }
 
-        // (Dyl:RibbonLangInfo): what the translation of the tab found, to see why an item is not
+        // (Agl:RibbonLangInfo): what the translation of the tab found, to see why an item is not
         // translated: the language, the texts read, the items of the tab and how they were found,
         // and a few items not found (their id | label | macro).
         public static object RibbonLangInfo(ResultBuffer args)
@@ -263,7 +263,7 @@ namespace DynALisp.Ribbon
                 Walk(src.Items);
             }
             if (Lang != "en" && _entries.Count > 0 && _itemsDone == 0)
-                Host.Log("the tab could not be translated: no item found, see (Dyl:RibbonLangInfo).");
+                Host.Log("the tab could not be translated: no item found, see (Agl:RibbonLangInfo).");
             _applied++;
             _dirty = false;
             return true;

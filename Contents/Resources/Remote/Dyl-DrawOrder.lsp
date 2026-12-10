@@ -144,14 +144,14 @@
 )
 
 ;;  Save name as the preset of the drawing (nil: none, the drawing uses the preferred one).
-;;  The reactors of DynALisp.Windows.dll get it too (Dyl:ReactorsDrawOrder): it is kept in
+;;  The reactors of DynALisp.Windows.dll get it too (Agl:ReactorsDrawOrder): it is kept in
 ;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Agl:DrawOrderPresetSet (name)
   (if name
     (vlax-ldata-put "dyl-layer" "draworder" name)
     (vlax-ldata-delete "dyl-layer" "draworder")
   )
-  (if Dyl:ReactorsDrawOrder (vl-catch-all-apply 'Dyl:ReactorsDrawOrder (list name)))
+  (if Agl:ReactorsDrawOrder (vl-catch-all-apply 'Agl:ReactorsDrawOrder (list name)))
   (setq *do:stamp* nil)
 )
 
@@ -589,8 +589,8 @@
 )
 
 ;;  Each drawing that starts gives its preset to the reactors of DynALisp.Windows.dll:
-(if Dyl:ReactorsDrawOrder
-  (vl-catch-all-apply 'Dyl:ReactorsDrawOrder (list (vlax-ldata-get "dyl-layer" "draworder")))
+(if Agl:ReactorsDrawOrder
+  (vl-catch-all-apply 'Agl:ReactorsDrawOrder (list (vlax-ldata-get "dyl-layer" "draworder")))
 )
 
 (princ)

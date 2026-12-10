@@ -34,13 +34,13 @@
 // place when AutoCAD takes the copy back twice, and it is not frozen. Turned off, the colours it had are given back.
 // Everything is done when AutoCAD is idle with no command running (Host.OnIdle), at most once
 // a second; anything not found (another version of AdWindows) leaves the ribbon as it is and
-// says why in (Dyl:RibbonSkin).
+// says why in (Agl:RibbonSkin).
 //
 // On while Display is on in Dyl-Settings (DynalispDisplayOn) and its Interface
 // (DynalispInterface) is one of the looks below (DynALisp Dark, Midnight, Blueprint, Forest,
 // Ember, Plum; DynALisp Neutral and DynALisp, the former names of the first two, still read),
 // read here from the registry when the
-// plugin loads, and again when the Lisp side calls (Dyl:RibbonSkin) after the settings are
+// plugin loads, and again when the Lisp side calls (Agl:RibbonSkin) after the settings are
 // saved; the former Palettes and Ribbon settings (DynalispPaletteColors, DynalispRibbonColors)
 // are read in its place while it is not set. The WPF parts with a theme of their own (the
 // file tabs) follow by Hosted.cs, the themes in C++ (the native lists, the title bar) by
@@ -62,11 +62,11 @@ namespace DynALisp.Ribbon
     // The Lisp function of the skin (see LangCommands: a static class cannot hold it).
     public class SkinCommands
     {
-        // (Dyl:RibbonSkin ["Palettes"]): reads the settings again, applies or removes the skin
+        // (Agl:RibbonSkin ["Palettes"]): reads the settings again, applies or removes the skin
         // the next time AutoCAD is idle, and returns what it does with the ribbon (or the
         // palettes): "DynALisp (57 colours)", "off", "waiting for the dark theme", "not found:
         // ..." (Dyl-Settings, Dyl-Diagnostics).
-        [LispFunction("Dyl:RibbonSkin")]
+        [LispFunction("Agl:RibbonSkin")]
         public static object RibbonSkin(ResultBuffer args)
         {
             try
@@ -326,7 +326,7 @@ namespace DynALisp.Ribbon
         // until then.
         static System.Windows.Threading.DispatcherTimer _timer;
 
-        // What was done when, from the time the plugin loaded (Dyl:RibbonSkin "Timeline"):
+        // What was done when, from the time the plugin loaded (Agl:RibbonSkin "Timeline"):
         // each status that changed, the idle gaps longer than 300 ms, the main window shown.
         static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
         static readonly List<string> Timeline = new();
@@ -365,7 +365,7 @@ namespace DynALisp.Ribbon
             if (_timer != null && !_timer.IsEnabled && !Work.IsOff("timers")) _timer.Start();
         }
 
-        // The timer stopped or started again (Dyl:RibbonWork "Off" "timers"):
+        // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
 
         // Applied again at the next idle (a part turned off or on, Work.cs):

@@ -23,7 +23,7 @@
 //     AdApplicationFrame.dll, one colour per AdThemeElement.
 // Both are reached by the functions they export (their full C++ names, so their arguments are
 // the ones expected): GetCurrentTheme, GetRGBColor and SetColor. How many elements they have is
-// not in any header: (Dyl:RibbonSkin "Hosted" "Colors") read them in AutoCAD 2027, 0 to 307 for
+// not in any header: (Agl:RibbonSkin "Hosted" "Colors") read them in AutoCAD 2027, 0 to 307 for
 // CAcColorTheme (then values that are no colours) and 0 to 46 for AdColorTheme (then zeros).
 // So nothing is written in another version of AutoCAD (Application.Version 26 only), nor past
 // those elements, nor in a theme whose memory is not writable (VirtualQuery).
@@ -39,7 +39,7 @@
 // CAcColorTheme (CAdUiTheme::SetColorTheme, the dark theme 0), as AutoCAD does when its theme
 // changes: done after each change of its colours and when a native theme is found, the colours
 // it sets there taken as given (NativeThemes.Adopt); given again the colours of AutoCAD when
-// turned off. (Dyl:RibbonSkin "Hosted" "Push") does it by hand.
+// turned off. (Agl:RibbonSkin "Hosted" "Push") does it by hand.
 
 using System;
 using System.Collections.Generic;
@@ -306,7 +306,7 @@ namespace DynALisp.Ribbon
         const string NameGetTheme = "?GetTheme@CAcColorTheme@@SAAEBV1@W4AcColorThemeEnum@@@Z";
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr ThemeOfFn(int which);
 
-        // For (Dyl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
+        // For (Agl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
         // are kept (the lists of Properties kept the blue-greys once the current theme was
         // changed), and the elements of the native themes still in a blue-grey.
         public static void Copies(List<string> r)
@@ -374,7 +374,7 @@ namespace DynALisp.Ribbon
         const string NameSetColorTheme = "?SetColorTheme@CAdUiTheme@@AEAAXAEBVCAcColorTheme@@W4AcColorThemeEnum@@@Z";
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate void SetColorThemeFn(IntPtr self, IntPtr colours, int which);
 
-        // (Dyl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
+        // (Agl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
         // (CAdUiTheme) is given the current CAcColorTheme, in the colours of DynALisp, as AutoCAD gives it when
         // its theme changes (CAdUiTheme::SetColorTheme, the dark theme: 0), then AutoCAD draws
         // again. The lists of Properties draw from what the palettes made of it.

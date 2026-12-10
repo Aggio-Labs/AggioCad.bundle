@@ -32,7 +32,7 @@
 <li>It waits until AutoCAD has started: DynALisp loaded, no command running, and the command line quiet for 2 seconds.</li>
 <li>AutoCAD has no API for its command line: the plugin finds, by reflection, the list the command line shows (<span class="fixw">CommandLineViewModel.HistoryCollection</span> of <span class="fixw">AcWindows.dll</span>, the same in AutoCAD 2015 to 2027). In a version where it is not found, or is not a list, it does nothing.</li>
 <li>The lines of the startup are blanked, but the <em>Drawing created using...</em> line, the lines of AggioCad (<em>DynALisp loaded...</em>, <span class="fixw">--&gt;</span>) and every line reporting an error or a warning, which are moved to the end. The F2 text window keeps the whole log.</li>
-<li><span class="fixw">Dyl:CleanStartup</span> is its Lisp function: the Settings window checks it before showing the toggle, greyed out when the plugin is not loaded.</li>
+<li><span class="fixw">Agl:CleanStartup</span> is its Lisp function: the Settings window checks it before showing the toggle, greyed out when the plugin is not loaded.</li>
 </ol>
 </div>
 <p><a href="../index.htm">&larr; Dynalisp developer docs</a></p>

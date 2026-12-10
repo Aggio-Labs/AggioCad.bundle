@@ -35,8 +35,8 @@
 ;;  then each one put back, or deleted again when it was not there): each case is a copy of its folder in
 ;;  %TEMP%, the Lisp pointed at it for a moment (*dyl:contents, *dyl:user, *agl:res,
 ;;  *dyl:res, *dyl:alias) and given back its own folders after, the reads kept dropped. The
-;;  files are read by the Lisp itself (Dyl:Data, Dyl:DataHead, Dyl:AsmDefs, Dyl:AsmRead,
-;;  Dyl:HatchDefs, Dyl:MatDefs, Dyl:MatBoth, Dyl:AsmPats, and Dyl:AsmShows of the Core
+;;  files are read by the Lisp itself (Agl:Data, Agl:DataHead, Agl:AsmDefs, Agl:AsmRead,
+;;  Agl:HatchDefs, Agl:MatDefs, Agl:MatBoth, Agl:AsmPats, and Agl:AsmShows of the Core
 ;;  hidden meanwhile), so the C# is compared with the
 ;;  Lisp, never with itself.
 ;;
@@ -337,7 +337,7 @@
 ;;  presets read (Agl:QuickShapeRead, through its fix). Section qstab; nothing without Quick
 ;;  Shape (turned off in the Startup Suite); not for a materials file of DynALisp 1.1 (split by
 ;;  the Lisp alone) nor a default file missing (the defaults of the code: the Core reads
-;;  none). Its window is in .NET (Dyl:ShapeWindow): the sections of what the preset engine
+;;  none). Its window is in .NET (Agl:ShapeWindow): the sections of what the preset engine
 ;;  gave it and got back (qstab vals, qstab edit) are kept in Witness\Kept, taken on
 ;;  2026-12-02 before its Lisp was removed, and the layer keys and shapes written here are
 ;;  those they were taken with:
@@ -390,7 +390,7 @@
 ;;  and its presets read (Agl:QuickDrawRead, through its fix). Section qdtab; nothing without
 ;;  Quick Draw (turned off in the Startup Suite); not for a materials file of DynALisp 1.1
 ;;  (split by the Lisp alone) nor a default file missing (the defaults of the code: the Core
-;;  reads none). Its window is in .NET (Dyl:QuickDrawWindow): the sections of what the preset
+;;  reads none). Its window is in .NET (Agl:QuickDrawWindow): the sections of what the preset
 ;;  engine gave it and got back (qdtab vals, qdtab edit) are kept in Witness\Kept, taken on
 ;;  2026-12-08 before its Lisp was removed, and the layer keys written here are those they
 ;;  were taken with:
@@ -530,12 +530,12 @@
                     ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
                     ("cmdsysvars" c:Dyl-SysVars)
                     ("cmdrevblocks" c:Pst-RevisionTitleBlocks)
-                    ("cleanstartup" Dyl:CleanStartup)
-                    ("sheetsets" Dyl:SheetSets)
-                    ("converted" Dyl:ConvertedUnits)
-                    ("startpage" Dyl:StartPage)
-                    ("activity" Dyl:Activity)
-                    ("filetabs" Dyl:RibbonFileTabs)
+                    ("cleanstartup" Agl:CleanStartup)
+                    ("sheetsets" Agl:SheetSets)
+                    ("converted" Agl:ConvertedUnits)
+                    ("startpage" Agl:StartPage)
+                    ("activity" Agl:Activity)
+                    ("filetabs" Agl:RibbonFileTabs)
                    )
       ;;  Each state taken: (ENV HAVE DIMZIN PREP), HAVE all (as this AutoCAD has them), none, or
       ;;  half (every other group of wt:sethave hidden), PREP the file In\Prep-<PREP>.csv:
@@ -912,8 +912,8 @@
   (setq wt:in     (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\In")
         wt:outdir (strcat (getenv "TEMP") "\\DynALisp Witness " (menucmd "M=$(edtime,$(getvar,date),YYYYMODD-HHMMSS)"))
         wt:work   (strcat wt:outdir " work")
-        saved     (list *dyl:contents *dyl:user *agl:res *dyl:res *dyl:alias Dyl:Data Dyl:DataHead Dyl:AsmDefs Dyl:AsmRead
-                        Dyl:HatchDefs Dyl:MatDefs Dyl:MatBoth Dyl:AsmPats Dyl:AsmShows
+        saved     (list *dyl:contents *dyl:user *agl:res *dyl:res *dyl:alias Agl:Data Agl:DataHead Agl:AsmDefs Agl:AsmRead
+                        Agl:HatchDefs Agl:MatDefs Agl:MatBoth Agl:AsmPats Agl:AsmShows
                   )
         wt:dimzin (getvar "DIMZIN")
   )
@@ -934,15 +934,15 @@
      (princ "\nWitness: Quick Draw is turned off in the Startup Suite (Dyl-Suite): turn it on, the assemblies are read through it.")
     )
     (T
-      (setq Dyl:Data      nil
-            Dyl:DataHead  nil
-            Dyl:AsmDefs   nil
-            Dyl:AsmRead   nil
-            Dyl:HatchDefs nil
-            Dyl:MatDefs   nil
-            Dyl:MatBoth   nil
-            Dyl:AsmPats   nil
-            Dyl:AsmShows  nil
+      (setq Agl:Data      nil
+            Agl:DataHead  nil
+            Agl:AsmDefs   nil
+            Agl:AsmRead   nil
+            Agl:HatchDefs nil
+            Agl:MatDefs   nil
+            Agl:MatBoth   nil
+            Agl:AsmPats   nil
+            Agl:AsmShows  nil
             err           (vl-catch-all-apply 'wt:all (list (if (nth 5 saved) T)))
       )
       ;;  The folders and functions of DynALisp given back, the reads of the cases dropped:
@@ -952,15 +952,15 @@
             *agl:res     (nth 2 saved)
             *dyl:res        (nth 3 saved)
             *dyl:alias      (nth 4 saved)
-            Dyl:Data        (nth 5 saved)
-            Dyl:DataHead    (nth 6 saved)
-            Dyl:AsmDefs     (nth 7 saved)
-            Dyl:AsmRead     (nth 8 saved)
-            Dyl:HatchDefs   (nth 9 saved)
-            Dyl:MatDefs     (nth 10 saved)
-            Dyl:MatBoth     (nth 11 saved)
-            Dyl:AsmPats     (nth 12 saved)
-            Dyl:AsmShows    (nth 13 saved)
+            Agl:Data        (nth 5 saved)
+            Agl:DataHead    (nth 6 saved)
+            Agl:AsmDefs     (nth 7 saved)
+            Agl:AsmRead     (nth 8 saved)
+            Agl:HatchDefs   (nth 9 saved)
+            Agl:MatDefs     (nth 10 saved)
+            Agl:MatBoth     (nth 11 saved)
+            Agl:AsmPats     (nth 12 saved)
+            Agl:AsmShows    (nth 13 saved)
             *mt:patunits*   nil
             *pst:readcache* nil
             *grp:cache*     nil

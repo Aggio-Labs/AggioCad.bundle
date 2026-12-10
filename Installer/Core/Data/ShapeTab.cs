@@ -17,7 +17,7 @@
 // The presets of Quick Shape (Res\QuickShape.csv) as Apps\Draw\Dyl-QuickShape.lsp reads them,
 // and its window (Res\Dyl-QuickShape.xaml, the tab Quick Shape of the Manager) as the preset
 // engine of Remote\Dyl-Presets.lsp ran it on the spec of Dyl:QuickShapeDlg, shown by
-// DynALisp.Windows.dll (Dyl:ShapeWindow) without the Lisp. What every preset window does is in
+// DynALisp.Windows.dll (Agl:ShapeWindow) without the Lisp. What every preset window does is in
 // PresetTab (with the aliases of a tool whose presets are commands); here the App part, each
 // step named after the Lisp function it gives what of, checked by the witness files (sections
 // qstab). The Lisp of the window (Dyl:QuickShapeDlg, Dyl:QuickShapeWinPrep,

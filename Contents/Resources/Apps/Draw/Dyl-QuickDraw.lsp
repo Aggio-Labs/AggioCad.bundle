@@ -2797,7 +2797,7 @@
 
 ;;  The Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager) is shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:QuickDrawWindow, see
+;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow, see
 ;;  Agl:QuickDrawDialog; Installer\Core\Data\QuickDrawTab.cs). The Lisp of the window it
 ;;  replaced (Dyl:QuickDrawDlg, the App part of the preset engine, and the functions it ran)
 ;;  was removed once the witness files confirmed the plugin gives the same values (section
@@ -2936,13 +2936,13 @@
 ;;  when the Lisp makes them (the plugin not loaded, units that are not decimal, an assembly or
 ;;  a material the Lisp reads, an assembly of another list):
 (defun Agl:QuickDrawAsmShowsCore (asms / vars pats rows res)
-  (if (and Dyl:AsmShows
-           Dyl:AsmPats
+  (if (and Agl:AsmShows
+           Agl:AsmPats
            (eq asms (cadr *qd:asmsorted*))
            (setq vars (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
-                 pats (apply 'Dyl:AsmPats vars)
+                 pats (apply 'Agl:AsmPats vars)
            )
-           (setq rows (apply 'Dyl:AsmShows
+           (setq rows (apply 'Agl:AsmShows
                              (append vars
                                      (apply 'append
                                             (mapcar '(lambda (p / u)
@@ -2972,7 +2972,7 @@
 
 ;;  Show the Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager). Shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:QuickDrawWindow:
+;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
 ;;  the preset engine gave, checked by the witness files, section qdtab). The Lisp gives it
 ;;  what only the Lisp has (Agl:QuickDrawTabCtx): the layer keys, then, asked once when the
@@ -3000,7 +3000,7 @@
     (Remote>>Agl:ManagerTimed "Quick Draw: assemblies migrated" 'Agl:QuickDrawAsmMigrate nil)
   )
   (cond
-    ((not (and Dyl:QuickDrawWindow Dyl:PresetTabPats Dyl:AsmPats))
+    ((not (and Agl:QuickDrawWindow Agl:PresetTabPats Agl:AsmPats))
      (princ "\n--> Quick Draw needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
      nil
     )
@@ -3009,7 +3009,7 @@
      (if tabs (setq *dyl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)"
-                                            'Dyl:QuickDrawWindow
+                                            'Agl:QuickDrawWindow
                                             (list path
                                                   (Agl:QuickDrawTabCtx path tabs (append (if add add once) (if lasm (list (cons "asms" asms)))))
                                             )
@@ -3089,12 +3089,12 @@
 )
 
 ;;  What the window asks for when it opens (status -3): the units of the patterns of the
-;;  materials (the previews of the Material list) and of the assemblies (Dyl:AsmPats, their
+;;  materials (the previews of the Material list) and of the assemblies (Agl:AsmPats, their
 ;;  previews), see Remote>>Agl:MaterialTabUnits, and the names an alias cannot take
 ;;  (Remote>>Agl:PresetCmdsTaken):
 (defun Agl:QuickDrawTabOnce (/ pats)
-  (foreach p (append (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickDraw")
-                     (apply 'Dyl:AsmPats
+  (foreach p (append (Agl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickDraw")
+                     (apply 'Agl:AsmPats
                             (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
                      )
              )
@@ -3371,7 +3371,7 @@
 ;;-------------------------=={ Assembly Presets window }==------------------------;;
 
 ;;  The Assembly Presets window (Res\Dyl-AssemblyPresets.xaml) is shown, read back, checked
-;;  and saved by DynALisp.Windows.dll and DynALisp.Core.dll (Dyl:AsmWindow,
+;;  and saved by DynALisp.Windows.dll and DynALisp.Core.dll (Agl:AsmWindow,
 ;;  Installer\Windows\PresetTabs.cs and Installer\Core\Data\AsmTab.cs), opened by the open
 ;;  button of Assembly in the Quick Draw window on the assembly of the preset shown, or by its
 ;;  tab of the Manager (see Agl:QuickDrawAsmDialog). Its presets are the assemblies (id group
@@ -3401,7 +3401,7 @@
 )
 
 ;;  The assemblies read, fixed and in the units of the drawing (see Agl:QuickDrawAsmRead): by
-;;  DynALisp.Core.dll while it is loaded (Dyl:AsmRead, Installer\Core\Data\Assemblies.cs, the
+;;  DynALisp.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
 ;;  same rows, checked by the witness files: read and fixed in Lisp, the 860 assemblies took
 ;;  0.9 s of the first window of each session), else here; also here for a file the core leaves
 ;;  to the Lisp (a layer of an older file made of a Quick Draw preset, see
@@ -3409,7 +3409,7 @@
 (defun Agl:QuickDrawAsmReadAll ()
   (cond
     ;;  (if, never and: and gives T, not the rows)
-    ((if Dyl:AsmRead (Dyl:AsmRead *dyl:contents (Agl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
+    ((if Agl:AsmRead (Agl:AsmRead *dyl:contents (Agl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
     ((mapcar 'Agl:QuickDrawAsmToDwg
              (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix)
      )
@@ -3421,12 +3421,12 @@
 ;;  the typical assemblies of the building code, read once, as they are written (their
 ;;  thicknesses in millimetres, Units "mm"). A user copy has the ones it changed; the others
 ;;  are added to it when it is read (see Remote>>Agl:PresetRead), and Reset gives them back.
-;;  Read by DynALisp.Core.dll while it is loaded (Dyl:AsmDefs, the same rows):
+;;  Read by DynALisp.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
 (defun Agl:QuickDrawAsmDefs ()
   (if (not *qd:asmdefs*)
     (setq *qd:asmdefs*
            (cond
-             ((if Dyl:AsmDefs (Dyl:AsmDefs *dyl:contents)))
+             ((if Agl:AsmDefs (Agl:AsmDefs *dyl:contents)))
              ((vl-remove-if-not
                 '(lambda (r) (wcmatch (strcase (car r)) (Remote>>Agl:PresetProp "QuickDrawAssembly" 'default)))
                 (mapcar 'Agl:QuickDrawAsmFix
@@ -3739,7 +3739,7 @@
 ;;  The Assembly Presets window, opened from the Quick Draw window (its presets qd, its preset
 ;;  shown r), on the assembly of r; a new assembly has its Border lines and Dividing lines on.
 ;;  Shown by DynALisp.Windows.dll, its assemblies made into rows, read back, checked and saved by
-;;  DynALisp.Core.dll with no Lisp in between (Dyl:AsmWindow, Installer\Windows\PresetTabs.cs and
+;;  DynALisp.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
 ;;  Installer\Core\Data\AsmTab.cs, the same values as the preset engine gave, checked by the
 ;;  witness files): the 860 assemblies made into rows by the Core, then given to the Lisp and by
 ;;  the Lisp to the window, took most of the time of the tab. The Lisp gives it what only the
@@ -3756,7 +3756,7 @@
   )
   (if (Remote>>Agl:MaterialOld-p) (Remote>>Agl:MaterialMigrate))
   (cond
-    ((not (and Dyl:AsmWindow Dyl:AsmTabPats))
+    ((not (and Agl:AsmWindow Agl:AsmTabPats))
      (princ "\n--> The Assembly Presets need DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
      nil
     )
@@ -3764,7 +3764,7 @@
     (T
      (if tabs (setq *dyl:wintab* nil))
      (while more
-       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Dyl:AsmWindow (list path (Agl:QuickDrawAsmCtx path r tabs rows ren (= 8 sta))))
+       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Agl:AsmWindow (list path (Agl:QuickDrawAsmCtx path r tabs rows ren (= 8 sta))))
              sta  (car res)
              more nil
              ren  nil
@@ -3817,7 +3817,7 @@
                            (setq u (Remote>>Agl:MaterialPatUnits p))
                            (list p (cond ((car u)) ("")) (cond ((cdr u)) ("")))
                          )
-                        (Dyl:AsmTabPats *dyl:contents (getvar "DIMZIN"))
+                        (Agl:AsmTabPats *dyl:contents (getvar "DIMZIN"))
                 )
           )
     )

@@ -17,7 +17,7 @@
 // The Hatch Presets window (Res\Dyl-HatchPresets.xaml, the tab Hatch Presets of the Manager and
 // the open buttons of a hatch preset), as the preset engine of Remote\Dyl-Presets.lsp ran it on
 // the spec of Remote>>Dyl:HatchPresetDlg (Remote\Dyl-Materials.lsp), shown by
-// DynALisp.Windows.dll (Dyl:HatchWindow) without the Lisp. What every preset window does is in
+// DynALisp.Windows.dll (Agl:HatchWindow) without the Lisp. What every preset window does is in
 // PresetTab; here the App part, each step named after the Lisp function it gives what of,
 // checked by the witness files (sections hptab). That Lisp (the spec of the window and its
 // functions in Dyl-Materials.lsp) is gone: what it gave is kept in

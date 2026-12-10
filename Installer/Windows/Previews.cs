@@ -364,7 +364,7 @@ namespace DynALisp.Windows
         }
 
         // The area picked in the current drawing (Set preview area... of the Start page, which
-        // opens the drawing and runs (Dyl:StartPagePreviewArea)): two corners, kept, and its
+        // opens the drawing and runs (Agl:StartPagePreviewArea)): two corners, kept, and its
         // picture made at once.
         internal static string Pick()
         {
@@ -391,7 +391,7 @@ namespace DynALisp.Windows
             return "Preview area kept: its picture is shown on the Start page and made again each time the drawing is saved on the " + (layout == "Model" ? "Model tab" : "layout " + layout) + ".";
         }
 
-        // For (Dyl:Activity), in Dyl-Diagnostics (no path of the user):
+        // For (Agl:Activity), in Dyl-Diagnostics (no path of the user):
         internal static List<string> Report()
         {
             var r = new List<string>();
@@ -411,9 +411,9 @@ namespace DynALisp.Windows
 
     public class PreviewsLisp
     {
-        // (Dyl:StartPagePreviewArea): the preview area of the current drawing picked (sent by
+        // (Agl:StartPagePreviewArea): the preview area of the current drawing picked (sent by
         // the Start page once the drawing is open), what was done said on the command line.
-        [LispFunction("Dyl:StartPagePreviewArea")]
+        [LispFunction("Agl:StartPagePreviewArea")]
         public object Area(ResultBuffer args)
         {
             try

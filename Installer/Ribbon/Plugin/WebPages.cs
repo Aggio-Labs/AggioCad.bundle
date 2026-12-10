@@ -26,7 +26,7 @@
 // that puts the colours of each element (background, text, borders) through the same filter as
 // Skin.Map, and those of the elements added after (a MutationObserver); with WebView2 it is
 // also added to the pages it opens next. What it changed is given back when Palettes is turned
-// off. (Dyl:RibbonSkin "Web") says what was found: the browser modules and assemblies loaded,
+// off. (Agl:RibbonSkin "Web") says what was found: the browser modules and assemblies loaded,
 // the browser windows and the controls.
 
 using System;
@@ -235,7 +235,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         static System.Windows.Threading.DispatcherTimer _timer;
 
-        // The timer stopped or started again (Dyl:RibbonWork "Off" "timers"):
+        // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
         // How often the script is run in the browsers of AcWebView (it does nothing a second time
         // in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
@@ -383,7 +383,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             return sb.ToString();
         }
 
-        // What AutoCAD gives to reach its browser, for (Dyl:RibbonSkin "Web" "Detail"): the
+        // What AutoCAD gives to reach its browser, for (Agl:RibbonSkin "Web" "Detail"): the
         // functions AcWebView.dll exports (the browser of the Start tab is made there, in C++),
         // and the types and members of AppHomeInterop (managed).
         static void Detail(List<string> r)
@@ -422,7 +422,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             }
         }
 
-        // What was found, one line each, for (Dyl:RibbonSkin "Web"):
+        // What was found, one line each, for (Agl:RibbonSkin "Web"):
         public static List<string> Report(bool detail = false)
         {
             var r = new List<string>();

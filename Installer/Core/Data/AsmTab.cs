@@ -17,7 +17,7 @@
 // The Assembly Presets window (Res\Dyl-AssemblyPresets.xaml, the tab Assemblies of the Manager
 // and the open button of Assembly of Quick Draw), as the preset engine of
 // Remote\Dyl-Presets.lsp ran it on the spec of Apps\Draw\Dyl-QuickDraw.lsp, now shown by
-// DynALisp.Windows.dll (Bridge.cs, Dyl:AsmWindow) without the Lisp: the values of the window,
+// DynALisp.Windows.dll (Bridge.cs, Agl:AsmWindow) without the Lisp: the values of the window,
 // the presets got back from it, checked, and written. Each step gives what the Lisp function it
 // is named after gave, checked by the witness files (sections asmtab). That Lisp (the spec of
 // the window and its functions in Dyl-QuickDraw.lsp) is gone: what it gave is kept in

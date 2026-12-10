@@ -170,7 +170,7 @@
   (cond
     ((not fle) nil)
     ;;  Read once per session by DynALisp.Core.dll (Installer\Core) when it is loaded:
-    (Dyl:DataHead (Dyl:DataHead fle))
+    (Agl:DataHead (Agl:DataHead fle))
     ((setq des (open fle "r"))
       (setq str (read-line des))
       (close des)
@@ -193,14 +193,14 @@
 ;;  header row, so the files written by Agl:LM:writecsv are read back on any
 ;;  Windows list separator setting.
 ;;  When DynALisp.Core.dll (Installer\Core) is loaded, the file is read by it, once per
-;;  session of AutoCAD for every drawing, and read again only when it changed (Dyl:Data,
+;;  session of AutoCAD for every drawing, and read again only when it changed (Agl:Data,
 ;;  the same rows); without it, it is read here.
 ;;  Arguments: fle - full path of the CSV file, n - number of cells per row
 ;;  Returns nil when the file does not exist
 
 (defun Agl:CsvRead (fle n)
-  (if Dyl:Data
-    (Dyl:Data fle n)
+  (if Agl:Data
+    (Agl:Data fle n)
     (Remote>>Agl:CsvReadLisp fle n)
   )
 )
@@ -237,14 +237,14 @@
 
 
 ;;  Write the rows lst (the header first) to the CSV file csv (Agl:LM:writecsv), and tell
-;;  DynALisp.Core.dll to read it again (Dyl:DataDrop): a file written twice within the same
+;;  DynALisp.Core.dll to read it again (Agl:DataDrop): a file written twice within the same
 ;;  tick of the clock, at the same size, would have the same date. Every data file read with
 ;;  Remote>>Dyl:CsvRead is written with it. Returns T on success, nil when the file cannot be
 ;;  written (open in Excel):
 
 (defun Agl:CsvWrite (lst csv / ok)
   (setq ok (Agl:LM:writecsv lst csv))
-  (if Dyl:DataDrop (Dyl:DataDrop csv))
+  (if Agl:DataDrop (Agl:DataDrop csv))
   ;;  Counted for the session, on the blackboard: what a drawing keeps for every drawing (the
   ;;  assemblies shown by Quick Draw, Agl:QuickDrawAsmShows) is made again after a write:
   (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))

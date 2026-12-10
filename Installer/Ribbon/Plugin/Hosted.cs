@@ -27,7 +27,7 @@
 // again (UpdateUserPreferences) has its theme filtered again.
 //
 // The windows are walked again when their set changes (checked every 2 s); nothing is done
-// while the interface is off or AutoCAD is light. (Dyl:RibbonSkin "Hosted") writes a report
+// while the interface is off or AutoCAD is light. (Agl:RibbonSkin "Hosted") writes a report
 // to %TEMP%\DynALisp-Hosted.txt: the themes found and what still shows a blue-grey of AutoCAD
 // (each WPF element and its source, each native window and how many of its pixels).
 
@@ -493,7 +493,7 @@ namespace DynALisp.Ribbon
             return r;
         }
 
-        // The colour themes of AutoCAD in C++, read only, for (Dyl:RibbonSkin "Hosted" "Colors"):
+        // The colour themes of AutoCAD in C++, read only, for (Agl:RibbonSkin "Hosted" "Colors"):
         // CAcColorTheme of AdUi (from which the native themes and their controls take their
         // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
         // from 0 until the call fails or Max: how many elements they have is not known.

@@ -24,7 +24,7 @@
 // the tab (the tabs of the list: down their left side), always shown: an element of DynALisp
 // added over the grid of the tab (or an adorner), which changes nothing of the control, nor its
 // size, nor any element of its template. Anything not found (another version of AcWindows)
-// leaves the tabs as they are and is said by (Dyl:RibbonFileTabs).
+// leaves the tabs as they are and is said by (Agl:RibbonFileTabs).
 //
 // The project of a drawing is found from the folder of the drawing up, as the Lisp side finds it:
 //   - Project: the first folder holding a .apj (Project Navigator of AutoCAD Architecture),
@@ -39,7 +39,7 @@
 //
 // On while Display is on in Dyl-Settings (DynalispDisplayOn) and its File tabs
 // (DynalispFileTabColors) is Project or Sheet set, read here from the registry when the plugin
-// loads and again when the Lisp side calls (Dyl:RibbonFileTabs) or (Dyl:RibbonSkin). Done when
+// loads and again when the Lisp side calls (Agl:RibbonFileTabs) or (Agl:RibbonSkin). Done when
 // AutoCAD is idle (Host.OnIdle), twice a second at most; turned off, every band is removed.
 
 using System;
@@ -63,11 +63,11 @@ namespace DynALisp.Ribbon
     // The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
     public class FileTabCommands
     {
-        // (Dyl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
+        // (Agl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
         // next time AutoCAD is idle, and returns what it does: "Project (5 tabs, 2 colours)",
         // "off", "not found: ...". "Tree": what AutoCAD gives of its file tabs, in a text file
         // of %TEMP% (a diagnostic, for another version of AutoCAD).
-        [LispFunction("Dyl:RibbonFileTabs")]
+        [LispFunction("Agl:RibbonFileTabs")]
         public static object RibbonFileTabs(ResultBuffer args)
         {
             try

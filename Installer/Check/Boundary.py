@@ -147,7 +147,7 @@ def crossings():
         key = 'host' if side == 'host' else mod
         found = re.findall(r'\(\s*defun(?:-q)?\s+(' + SYM + ')', code, re.I)
         defs.setdefault(key, set()).update(n.upper() for n in found if shared(n.upper()))
-    # The Lisp functions the .NET plugins of the host define ([LispFunction("Dyl:Data")]):
+    # The Lisp functions the .NET plugins of the host define ([LispFunction("Agl:Data")]):
     for d, dirs, fs in os.walk(INSTALLER):
         dirs[:] = [x for x in dirs if x not in ('obj', 'bin', 'Tests')]
         for f in fs:

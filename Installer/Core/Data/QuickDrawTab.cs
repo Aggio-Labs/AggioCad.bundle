@@ -17,7 +17,7 @@
 // The presets of Quick Draw (Res\QuickDraw.csv) as Apps\Draw\Dyl-QuickDraw.lsp reads them, and
 // its window (Res\Dyl-QuickDraw.xaml, the tab Quick Draw of the Manager) as the preset engine of
 // Remote\Dyl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by DynALisp.Windows.dll
-// (Dyl:QuickDrawWindow) without the Lisp. What every preset window does is in PresetTab (with
+// (Agl:QuickDrawWindow) without the Lisp. What every preset window does is in PresetTab (with
 // the aliases of a tool whose presets are commands); here the App part, each step named after
 // the Lisp function it gives what of, checked by the witness files (sections qdtab):
 //   QuickDrawTab.Fix         Agl:QuickDrawFix                 a preset read, fixed
@@ -444,7 +444,7 @@ namespace DynALisp.Core.Data
 
         // The patterns of the materials joined to their Cut and Surface hatch presets (those of the
         // Material list), whose units the Lisp gives; those of the assemblies are given by
-        // Dyl:AsmPats (Shows.Patterns). null when the Lisp reads the materials:
+        // Agl:AsmPats (Shows.Patterns). null when the Lisp reads the materials:
         public static List<string> Patterns(Bundle b, int dimzin) => ShapeTab.Patterns(b, dimzin);
 
         // (Remote>>Dyl:PresetWinPrep) and (Dyl:QuickDrawWinPrep): the groups, the materials, the

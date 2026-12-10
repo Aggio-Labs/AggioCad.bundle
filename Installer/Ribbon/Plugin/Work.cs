@@ -17,16 +17,16 @@
 // The plugin works when AutoCAD is idle and on timers of its dispatcher (the colours of the
 // interface, the file tabs, the drop-downs of the ribbon), none of it seen by the reactor
 // events of Pst-DiagnosticsReactorEvents. Each of those steps is timed here, always (a
-// Stopwatch read, nothing more), and (Dyl:RibbonWork "Start") starts a test: the counts are
+// Stopwatch read, nothing more), and (Agl:RibbonWork "Start") starts a test: the counts are
 // set back to 0, and a thread of its own asks the thread of AutoCAD every 25 ms to answer,
 // which shows each moment AutoCAD did not answer for 100 ms or more (a stall: a pan or a
-// zoom that jerks). (Dyl:RibbonWork) ends the test and gives the report, one string a line:
+// zoom that jerks). (Agl:RibbonWork) ends the test and gives the report, one string a line:
 // the stalls, the steps of the plugin by their time, and those that ran during a stall.
 // During the test, another thread reads the cursor of Windows every 5 ms (GetCursorInfo): each
 // time it changes (a cursor that blinks during a pan) is listed with the steps of the plugin
 // that ended just before it.
 //
-// (Dyl:RibbonWork "Off" "<part>") turns a part of the plugin off at once and (Dyl:RibbonWork
+// (Agl:RibbonWork "Off" "<part>") turns a part of the plugin off at once and (Agl:RibbonWork
 // "On" "<part>") back on, to find which one slows AutoCAD: "idle" (the Idle event of AutoCAD
 // no longer handled), the parts of the colours of the interface, their colours given back to
 // AutoCAD ("themes": the ribbon and the palettes, "native": the palettes in C++, "cpp": the
@@ -35,7 +35,7 @@
 // file tabs), "ribbon" (the drop-downs and the translation of the tab), "timers" (the timers
 // of the colours stopped), "commands" (nothing done at the end of a command), "all". The
 // parts off are kept in DynalispRibbonOff, so a slowness that comes and goes can be watched
-// for a whole session or more, until they are turned on again. (Dyl:RibbonWork "Parts") gives
+// for a whole session or more, until they are turned on again. (Agl:RibbonWork "Parts") gives
 // the parts turned off.
 
 using System;
@@ -54,9 +54,9 @@ namespace DynALisp.Ribbon
     // The Lisp function of the test (see LangCommands: a static class cannot hold it).
     public class WorkCommands
     {
-        // (Dyl:RibbonWork "Start"): starts the test, returns T. (Dyl:RibbonWork): ends it and
+        // (Agl:RibbonWork "Start"): starts the test, returns T. (Agl:RibbonWork): ends it and
         // returns the report, a list of strings (nil when no test was started).
-        [LispFunction("Dyl:RibbonWork")]
+        [LispFunction("Agl:RibbonWork")]
         public static object RibbonWork(ResultBuffer args)
         {
             try

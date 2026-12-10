@@ -41,9 +41,9 @@
 //     set of the manager but those beside a project (a .apj in their folder).
 //   - Nothing is written before the sheet sets are opened again: AutoCAD closed before
 //     that (or started without a drawing and closed) keeps the list as it was.
-// (Dyl:SheetSets) says what it did, (Dyl:SheetSets "Open") lists the sheet sets open in the
-// manager now, (Dyl:SheetSets "Save") writes them at once (the setting just turned on),
-// (Dyl:SheetSets "Tree") writes what it finds of the palette (SheetSetPalette.cs).
+// (Agl:SheetSets) says what it did, (Agl:SheetSets "Open") lists the sheet sets open in the
+// manager now, (Agl:SheetSets "Save") writes them at once (the setting just turned on),
+// (Agl:SheetSets "Tree") writes what it finds of the palette (SheetSetPalette.cs).
 
 using System;
 using System.Collections.Generic;
@@ -159,7 +159,7 @@ namespace DynALisp.Startup
 
         // Write the sheet sets open now (and those that could not be opened at startup), once
         // they were opened again, only while the setting is on and only when it changed:
-        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Dyl:SheetSets "Work")):
+        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
         static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
         static int _saves;
         static long _saveTicks, _saveMax, _workSince = -1;
@@ -291,10 +291,10 @@ namespace DynALisp.Startup
             Save();
         }
 
-        // (Dyl:SheetSets): what the plugin did, as a text. (Dyl:SheetSets "Open"): the files of
+        // (Agl:SheetSets): what the plugin did, as a text. (Agl:SheetSets "Open"): the files of
         // the sheet sets open in the manager now (nil when it cannot be reached).
-        // (Dyl:SheetSets "Save"): the list written at once (the setting just turned on).
-        [LispFunction("Dyl:SheetSets")]
+        // (Agl:SheetSets "Save"): the list written at once (the setting just turned on).
+        [LispFunction("Agl:SheetSets")]
         public static object Lisp(ResultBuffer args)
         {
             var all = args?.AsArray();

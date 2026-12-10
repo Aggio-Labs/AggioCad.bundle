@@ -1,4 +1,4 @@
-// Bridge.cs - DynALisp.Windows: the Lisp function that shows a window, (Dyl:Window file values)
+// Bridge.cs - DynALisp.Windows: the Lisp function that shows a window, (Agl:Window file values)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// (Dyl:Window file values) shows the window file (a .xaml of a Res folder, full path) over
+// (Agl:Window file values) shows the window file (a .xaml of a Res folder, full path) over
 // AutoCAD, modal, on the values ((key . value) ...):
 //
 //   ("rea" . "1")                 the value of a key, a string as set_tile takes it
@@ -32,18 +32,18 @@
 // its Win.Close) and the value of every key, as get_tile gives it, then the tables the window
 // gives back as (key row ...) (the presets edited: ("pst/rows" ("a" "b") ...)), nil when the
 // window could not be shown (the reason on the command line). Called through Dyl:WinShow of
-// dynalisp.mnl, which finds the file and the docs; the Lisp checks (if Dyl:Window ...) first.
+// dynalisp.mnl, which finds the file and the docs; the Lisp checks (if Agl:Window ...) first.
 //
 // The window is the only thing running while it is open: no callback to the Lisp. A button
 // that must run Lisp (a command, another window of the Lisp) closes it with its number
 // (Win.Close), and the Lisp opens it again, as a DCL window does with done_dialog.
 //
 // A window with tabs given its event ("tab/event": the Manager) is modeless instead, so the
-// user can draw while it is open (Modeless of Engine\Tabs.cs): Dyl:Window shows it and
+// user can draw while it is open (Modeless of Engine\Tabs.cs): Agl:Window shows it and
 // returns nil at once. A button that needs the Lisp leaves it open, disabled, and runs its
 // event at the command line; the Lisp shows the window again, and that call returns the
 // button and the values of the window (as a modal one would), then the window shown again
-// replaces it in place. (Dyl:WindowDone) closes it when the Lisp did not show it again.
+// replaces it in place. (Agl:WindowDone) closes it when the Lisp did not show it again.
 
 using System;
 using System.Collections;
@@ -122,14 +122,14 @@ namespace DynALisp.Windows
 
     public class Bridge
     {
-        [LispFunction("Dyl:Window")]
+        [LispFunction("Agl:Window")]
         public object Window(ResultBuffer args)
         {
             try
             {
                 var a = Lisp.Read(args);
                 string file = a.Count > 0 ? a[0] as string : null;
-                if (string.IsNullOrEmpty(file)) throw new ArgumentException("(Dyl:Window file values): no file given");
+                if (string.IsNullOrEmpty(file)) throw new ArgumentException("(Agl:Window file values): no file given");
                 var s = new Session { ShowRoot = w => AcApp.ShowModalWindow(MainWindow(), w, false), Dark = DarkTheme(), FitToScreen = true, Places = new Places() };
                 if (a.Count > 1 && a[1] is Lisp.List vals) Give(s, vals);
                 // A window with tabs and its event: modeless (nil once shown), or the values
@@ -155,9 +155,9 @@ namespace DynALisp.Windows
             catch { return IntPtr.Zero; }
         }
 
-        // (Dyl:WindowDone): the Lisp is done with the button of a modeless window it took
+        // (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
         // (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
-        [LispFunction("Dyl:WindowDone")]
+        [LispFunction("Agl:WindowDone")]
         public object Done(ResultBuffer args)
         {
             try { Modeless.Done(); } catch { }

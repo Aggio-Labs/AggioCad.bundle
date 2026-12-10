@@ -1116,7 +1116,7 @@
   (cond
     ;;  (read by DynALisp.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
     ;;  when the Lisp reads them:)
-    ((if Dyl:HatchDefs (Dyl:HatchDefs *dyl:contents (getvar "DIMZIN"))))
+    ((if Agl:HatchDefs (Agl:HatchDefs *dyl:contents (getvar "DIMZIN"))))
     ((Remote>>Agl:MaterialDefsOf "HatchPreset" 'Remote>>Agl:MaterialFix '*hp:defcache* *hp:defaults*))
   )
 )
@@ -1125,7 +1125,7 @@
 ;;  read):
 (defun Remote>>Agl:MaterialRowDefs ()
   (cond
-    ((if Dyl:MatDefs (Dyl:MatDefs *dyl:contents)))
+    ((if Agl:MatDefs (Agl:MatDefs *dyl:contents)))
     ((Remote>>Agl:MaterialDefsOf "Material" 'Remote>>Agl:MaterialRowFix '*mt:defcache* *mt:defaults*))
   )
 )
@@ -1292,7 +1292,7 @@
     ((Remote>>Agl:MaterialMigrate))
     ;;  (read by DynALisp.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
     ;;  when the Lisp reads them:)
-    ((if Dyl:MatBoth (Dyl:MatBoth *dyl:contents (getvar "DIMZIN"))))
+    ((if Agl:MatBoth (Agl:MatBoth *dyl:contents (getvar "DIMZIN"))))
     ((list (Remote>>Agl:PresetRead "HatchPreset" (Remote>>Agl:HatchPresetDefs) 'Remote>>Agl:MaterialFix)
            (Remote>>Agl:PresetRead "Material" (Remote>>Agl:MaterialRowDefs) 'Remote>>Agl:MaterialRowFix)
      )
@@ -2536,7 +2536,7 @@
 ;;  The Hatch Presets window (key "HatchPreset") or the Materials window ("Material"), opened
 ;;  on the preset id (nil: the one shown last). Shown by DynALisp.Windows.dll, its presets made
 ;;  into rows, read back, checked and saved by DynALisp.Core.dll with no Lisp in between
-;;  (Dyl:HatchWindow, Dyl:MatWindow: Installer\Windows\PresetTabs.cs, Installer\Core\Data
+;;  (Agl:HatchWindow, Agl:MatWindow: Installer\Windows\PresetTabs.cs, Installer\Core\Data
 ;;  HatchTab.cs and MatTab.cs, the same values as the preset engine gave, checked by the
 ;;  witness files of Installer\Core\Tests\Witness\Kept, hptab and mattab). The
 ;;  Lisp gives it what only the Lisp has (Remote>>Agl:MaterialTabCtx): the layer keys, the
@@ -2549,14 +2549,14 @@
 (defun Remote>>Agl:MaterialTab (key id / hatch file fn path tabs more res sta pats add mt:found)
   (setq hatch (= "HatchPreset" key)
         file  (if hatch "Dyl-HatchPresets.xaml" "Dyl-Materials.xaml")
-        fn    (if hatch 'Dyl:HatchWindow 'Dyl:MatWindow)
+        fn    (if hatch 'Agl:HatchWindow 'Agl:MatWindow)
         path  (Agl:WinFile file)
         tabs  (Agl:WinTab-p file)
         more  T
   )
   (Remote>>Agl:MaterialMigrate)
   (cond
-    ((not (and (eval fn) Dyl:PresetTabPats))
+    ((not (and (eval fn) Agl:PresetTabPats))
      (princ (strcat "\n--> The " (if hatch "Hatch Presets" "Materials")
                     " need DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD)."
             )
@@ -2647,7 +2647,7 @@
     (if (= "HatchPreset" key) (list (cons "found" mt:found)))
     (list (cons "pats"
                 (mapcar 'Remote>>Agl:MaterialTabUnits
-                        (apply 'Dyl:PresetTabPats (append (list *dyl:contents (getvar "DIMZIN") key) mt:found))
+                        (apply 'Agl:PresetTabPats (append (list *dyl:contents (getvar "DIMZIN") key) mt:found))
                 )
           )
     )

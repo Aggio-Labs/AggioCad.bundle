@@ -78,9 +78,9 @@ namespace DynALisp.Startup
 
         public void Terminate() { }
 
-        // (Dyl:CleanStartup): T, the plugin is loaded. Dyl-Settings greys out Clean startup
+        // (Agl:CleanStartup): T, the plugin is loaded. Dyl-Settings greys out Clean startup
         // when it is not defined (the plugin not loaded).
-        [LispFunction("Dyl:CleanStartup")]
+        [LispFunction("Agl:CleanStartup")]
         public static object CleanStartup(ResultBuffer args) => true;
 
         // The user setting (setenv / getenv: the FixedProfile\General key of the profile):

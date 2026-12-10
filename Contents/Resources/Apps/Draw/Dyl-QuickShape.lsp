@@ -622,7 +622,7 @@
 
 ;;  Show the Quick Shape window (Res\Dyl-QuickShape.xaml, a tab of the Manager). Shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Dyl:ShapeWindow:
+;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:ShapeWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
 ;;  preset engine gave, checked by the witness files, section qstab). The Lisp gives it what
 ;;  only the Lisp has (Agl:QuickShapeTabCtx): the layer keys, then, asked once when the window
@@ -642,7 +642,7 @@
   )
   (Remote>>Agl:MaterialMigrate)
   (cond
-    ((not (and Dyl:ShapeWindow Dyl:PresetTabPats))
+    ((not (and Agl:ShapeWindow Agl:PresetTabPats))
      (princ "\n--> Quick Shape needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
      nil
     )
@@ -650,7 +650,7 @@
     (T
      (if tabs (setq *dyl:wintab* nil))
      (while more
-       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Dyl:ShapeWindow (list path (Agl:QuickShapeTabCtx path tabs (if add add once))))
+       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Agl:ShapeWindow (list path (Agl:QuickShapeTabCtx path tabs (if add add once))))
              sta  (car res)
              more nil
              add  nil
@@ -720,7 +720,7 @@
 ;;  materials (their previews, Remote>>Agl:MaterialTabUnits), the names an alias cannot take
 ;;  (Remote>>Agl:PresetCmdsTaken) and the shapes of the libraries (Agl:QuickShapeList):
 (defun Agl:QuickShapeTabOnce ()
-  (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickShape")))
+  (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (Agl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickShape")))
         (cons "taken" (Remote>>Agl:PresetCmdsTaken))
         (cons "shapes" (Agl:QuickShapeList))
   )

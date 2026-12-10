@@ -18,7 +18,7 @@
 // and what is wrong with it: the hatches without a material, the materials that no longer
 // exist or have no thermal data, the holes, the climate zones of a climate that no longer
 // exists, no climate at all. Shown over the drawing (Show.Detail) and given to the Lisp
-// (Write) by Dyl:SimulationRead and Dyl:SimulationRun.
+// (Write) by Agl:SimulationRead and Agl:SimulationRun.
 
 using System;
 using System.Collections.Generic;

@@ -193,18 +193,18 @@
 )
 
 ;;  The same read by DynALisp.Core when it is loaded, the same rows (checked by the witness
-;;  files): the assemblies of Quick Draw read with their own fix and defaults (Dyl:AsmRead, in
+;;  files): the assemblies of Quick Draw read with their own fix and defaults (Agl:AsmRead, in
 ;;  millimetres as they are written: the factor 1.0). nil for any other read, or when the Lisp
 ;;  reads them (see Installer\Core\Data\Assemblies.cs). The 860 assemblies fixed and cleaned in
 ;;  Lisp took a second in each drawing the Assembly Presets tab opened in:
 (defun Remote>>Agl:PresetReadCore (key defs fix)
   (if (and (= "QuickDrawAssembly" key)
            (eq 'Agl:QuickDrawAsmFix fix)
-           Dyl:AsmRead
+           Agl:AsmRead
            Agl:QuickDrawAsmDefs
            (equal defs (Agl:QuickDrawAsmDefs))
       )
-    (Dyl:AsmRead *dyl:contents 1.0 (getvar "DIMZIN"))
+    (Agl:AsmRead *dyl:contents 1.0 (getvar "DIMZIN"))
   )
 )
 
@@ -351,8 +351,8 @@
 ;;-------------------------=={ Window }==------------------------;;
 
 ;;  The window of a preset tool is in .NET: each tab of the Manager (Remote\Dyl-Manager.lsp)
-;;  is shown by a function of DynALisp.Windows.dll (Dyl:QuickDrawWindow, Dyl:AsmWindow,
-;;  Dyl:ShapeWindow, Dyl:MatWindow, Dyl:HatchWindow; Installer\Windows\PresetTabs.cs), its
+;;  is shown by a function of DynALisp.Windows.dll (Agl:QuickDrawWindow, Agl:AsmWindow,
+;;  Agl:ShapeWindow, Agl:MatWindow, Agl:HatchWindow; Installer\Windows\PresetTabs.cs), its
 ;;  values made, read back, checked and saved by DynALisp.Core.dll
 ;;  (Installer\Core\Data\PresetTab.cs), with no Lisp in between. The Lisp preset engine it
 ;;  replaced (Remote>>Dyl:PresetDialog, its DCL dialog and its WPF window) was removed once

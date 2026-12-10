@@ -17,7 +17,7 @@
 // The sheet set manager of AutoCAD (AcSmSheetSetMgr) holds every sheet set loaded in the
 // session, those the palette shows and those another part of AutoCAD loaded without it (the
 // sheet set of the current project of the Project Navigator of AutoCAD Architecture). Only
-// the palette knows which ones the user opened, and it has no API. (Dyl:SheetSets "Tree")
+// the palette knows which ones the user opened, and it has no API. (Agl:SheetSets "Tree")
 // writes what this plugin finds of it, to read its list: every window of AutoCAD whose text
 // names the Sheet Set Manager, its children with their class, text and items (combo boxes,
 // lists, trees), and the WPF elements of those that are WPF. The palette must be shown.

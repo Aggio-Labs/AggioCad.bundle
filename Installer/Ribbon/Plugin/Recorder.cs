@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Pst-DiagnosticsRecord (DIAG-RECORD) starts it, (Dyl:RibbonRecord "Start"): while the user
+// Pst-DiagnosticsRecord (DIAG-RECORD) starts it, (Agl:RibbonRecord "Start"): while the user
 // works, for minutes or hours, what AutoCAD and the plugin do is written to a text file of
 // %TEMP%\DynALisp Diagnostics, a few lines at a time (nothing is lost if AutoCAD stops):
 //   - once a minute, a summary: the drawing current, the time the plugin worked and its
@@ -58,10 +58,10 @@ namespace DynALisp.Ribbon
     // The Lisp function of the recording (see LangCommands: a static class cannot hold it).
     public class RecordCommands
     {
-        // (Dyl:RibbonRecord "Start"): starts it, returns the file. (Dyl:RibbonRecord "Stop"):
-        // ends it, returns the file (nil when none ran). (Dyl:RibbonRecord "Mark"): a mark.
-        // (Dyl:RibbonRecord): the file while it records, nil when it does not.
-        [LispFunction("Dyl:RibbonRecord")]
+        // (Agl:RibbonRecord "Start"): starts it, returns the file. (Agl:RibbonRecord "Stop"):
+        // ends it, returns the file (nil when none ran). (Agl:RibbonRecord "Mark"): a mark.
+        // (Agl:RibbonRecord): the file while it records, nil when it does not.
+        [LispFunction("Agl:RibbonRecord")]
         public static object RibbonRecord(ResultBuffer args)
         {
             try

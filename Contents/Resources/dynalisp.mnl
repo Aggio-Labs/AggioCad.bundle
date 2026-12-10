@@ -1333,13 +1333,13 @@
   ;; the keys of Agl:SuiteKey, each row as Agl:LM:csv->lst divides it with the
   ;; separator of the header (";", else a tab, else ","), the blank lines left out; nil
   ;; when the file does not exist. Read by DynALisp.Core.dll while it is loaded
-  ;; (Dyl:Data: divided once for the session, not in each drawing that opens; each
+  ;; (Agl:Data: divided once for the session, not in each drawing that opens; each
   ;; cell trimmed of its spaces, each row of the length of the header), else here:
   (defun Agl:SuiteCsv (fle / des str sep hdr lst)
     (cond
-      ((and Dyl:Data Dyl:DataHead)
-       (if (setq hdr (Dyl:DataHead fle))
-         (cons (mapcar 'Agl:SuiteKey hdr) (Dyl:Data fle (length hdr)))
+      ((and Agl:Data Agl:DataHead)
+       (if (setq hdr (Agl:DataHead fle))
+         (cons (mapcar 'Agl:SuiteKey hdr) (Agl:Data fle (length hdr)))
        )
       )
       ((setq des (open fle "r"))
@@ -1366,7 +1366,7 @@
   ;; rows DynALisp.Core.dll kept are dropped, so it reads the file again even when its date
   ;; did not move (see Agl:SuiteCsv). Returns ok:
   (defun Agl:SuiteCsvDone (ok fle)
-    (if Dyl:DataDrop (Dyl:DataDrop fle))
+    (if Agl:DataDrop (Agl:DataDrop fle))
     ok
   )
 
@@ -1682,9 +1682,9 @@
 
   ;;; Same as Agl:SuiteRead for the file fle (the default file, or the user copy):
   (defun Agl:SuiteReadFile (fle / net hdr lst idx)
-    ;; With the core, the header first, then only the columns read (Dyl:DataCols: the
+    ;; With the core, the header first, then only the columns read (Agl:DataCols: the
     ;; names and descriptions, most of the 150 KB of the index, left in .NET):
-    (if (and Dyl:DataCols (setq hdr (Dyl:DataHead fle)))
+    (if (and Agl:DataCols (setq hdr (Agl:DataHead fle)))
       (setq net T
             hdr (mapcar 'Agl:SuiteKey hdr)
       )
@@ -1697,7 +1697,7 @@
     (cond
       ((vl-every 'numberp idx)
        (setq lst (if net
-                   (Dyl:DataCols fle (nth 0 idx) (nth 1 idx) (nth 2 idx) (nth 3 idx))
+                   (Agl:DataCols fle (nth 0 idx) (nth 1 idx) (nth 2 idx) (nth 3 idx))
                    (mapcar '(lambda (r) (mapcar '(lambda (i) (nth i r)) idx)) lst)
                  )
        )
@@ -1717,7 +1717,7 @@
        )
       )
       ((and (setq idx (list (vl-position "LOAD" hdr) (vl-position "APPLICATION" hdr))) (vl-every 'numberp idx))
-       (if net (setq lst (Dyl:Data fle (length hdr))))
+       (if net (setq lst (Agl:Data fle (length hdr))))
        (cons 'LEGACY
              (mapcar '(lambda (r) (list (Agl:SuiteBit (nth (car idx) r)) "*" (cond ((nth (cadr idx) r)) ("")) ""))
                      lst
@@ -3077,7 +3077,7 @@
   ;;; A window of several tools under tabs (the Manager, Remote\Dyl-Manager.lsp) binds
   ;;; *dyl:wintabs* while it runs: (file titles index title place event), the window
   ;;; file of the tab shown and its tabs. The tool of the tab gives them to its window,
-  ;;; shown by its function of DynALisp.Windows.dll (Dyl:QuickDrawWindow...,
+  ;;; shown by its function of DynALisp.Windows.dll (Agl:QuickDrawWindow...,
   ;;; Installer\Windows\PresetTabs.cs), never to a window opened from it (a
   ;;; sub-window, shown by Dyl:WinShow): when another tab is picked the window closes
   ;;; with *dyl:wintabcode* (90, Installer\Windows\Engine\Tabs.cs), the tool sets
@@ -3089,7 +3089,7 @@
   ;;; an open button) leaves the window open, disabled, and runs event (a Lisp
   ;;; expression) at the command line: the tool runs again and its window gives it the
   ;;; button and the values of the window, as a modal window would give them. The
-  ;;; window it shows next replaces it in place; (Dyl:WindowDone) closes it when the
+  ;;; window it shows next replaces it in place; (Agl:WindowDone) closes it when the
   ;;; Lisp shows nothing more (see Remote>>Agl:ManagerEvent).
   ;;; ============================================================================
 
@@ -3153,7 +3153,7 @@
   ;;  The window file shown on vals (see the top of this region):
   (defun Agl:WinShow (file vals / path res)
     (cond
-      ((not Dyl:Window)
+      ((not Agl:Window)
        (princ (strcat "\n--> This window needs DynALisp.Windows.dll (not blocked by SECURELOAD): " file))
        nil
       )
@@ -3161,7 +3161,7 @@
        (princ (strcat "\n--> Window file not found: " file))
        nil
       )
-      ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Dyl:Window (list path (append vals (Agl:WinDocs path))))))
+      ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Agl:Window (list path (append vals (Agl:WinDocs path))))))
        (princ (strcat "\n--> Unable to show the window " file ": " (vl-catch-all-error-message res)))
        nil
       )
@@ -4778,8 +4778,8 @@
     )
     ;; The Start page of DynALisp (DynALisp.Windows.dll) shows the last startup, its slowest
     ;; steps and what failed: it cannot ask the Lisp, which does not run in the Start tab:
-    (if Dyl:StartPageInfo
-      (vl-catch-all-apply 'Dyl:StartPageInfo
+    (if Agl:StartPageInfo
+      (vl-catch-all-apply 'Agl:StartPageInfo
                           (list (cond (*dyl:startms*) (0))
                                 (cond (*dyl:cmdcount*) (0))
                                 (cond (*dyl:aliascount*) (0))
@@ -4802,7 +4802,7 @@
   ;;; AutoCAD has started, the lines it printed while starting are removed from the command
   ;;; line, but the drawing created, the lines of DynALisp and the errors. Done by
   ;;; Resources\DynALisp.Startup.dll (source in Installer\Startup), which defines
-  ;;; Dyl:CleanStartup; applies from the next startup:
+  ;;; Agl:CleanStartup; applies from the next startup:
   (defun Agl:CleanStartupOn-p () (= "1" (getenv "DynalispCleanStartup")))
   (defun Agl:CleanStartupSet (on)
     (setenv "DynalispCleanStartup" (if on "1" "0"))
@@ -4820,14 +4820,14 @@
   ;;; the sheet sets open in the Sheet Set Manager of AutoCAD, which forgets them when AutoCAD
   ;;; closes, are opened again at the next startup, until the user closes them in the
   ;;; manager. Done by Resources\DynALisp.Startup.dll (SheetSets.cs of Installer\Startup),
-  ;;; which defines Dyl:SheetSets and keeps their list in DynalispSheetSets (a setting of this
+  ;;; which defines Agl:SheetSets and keeps their list in DynalispSheetSets (a setting of this
   ;;; computer, *dyl:setslocal*). Turned on, the sheet sets open now are remembered at once;
   ;;; turned off, the list is forgotten:
   (defun Agl:SheetSetsOn-p () (= "1" (getenv "DynalispSheetSetReopen")))
   (defun Agl:SheetSetsSet (on)
     (setenv "DynalispSheetSetReopen" (if on "1" "0"))
     (if on
-      (if Dyl:SheetSets (vl-catch-all-apply 'Dyl:SheetSets '("Save")))
+      (if Agl:SheetSets (vl-catch-all-apply 'Agl:SheetSets '("Save")))
       (setenv "DynalispSheetSets" "")
     )
     (princ (strcat "\nReopen sheet sets "
@@ -4844,11 +4844,11 @@
   ;;; rows in the Geometry of the Properties palette of AutoCAD, the area and the length of the
   ;;; objects selected in the unit chosen in its window (Dyl-Settings-ConvertedUnits.xaml),
   ;;; whatever the units of the drawing. Done by Resources\DynALisp.Properties.dll
-  ;;; (Installer\Properties), which defines Dyl:ConvertedUnits and reads the settings itself:
+  ;;; (Installer\Properties), which defines Agl:ConvertedUnits and reads the settings itself:
   ;;; DynalispConvertedLength and DynalispConvertedArea (the code of a unit, the first of
   ;;; *dyl:cvlength* and *dyl:cvarea* when not set) and DynalispConvertedPrecision (a number
   ;;; of decimals, "" for the one of the drawing). Turned on, the plugin adds the rows at once
-  ;;; (Dyl:ConvertedUnits "On"); turned off, they hide themselves.
+  ;;; (Agl:ConvertedUnits "On"); turned off, they hide themselves.
   ;;; The choices offered, (code label): the code saved, the label shown in the window:
   (setq *dyl:cvlength* '(("m" "Meters") ("mm" "Millimeters") ("cm" "Centimeters") ("km" "Kilometers")
                          ("in" "Inches") ("ft" "Feet") ("yd" "Yards") ("mi" "Miles")
@@ -4880,7 +4880,7 @@
             '("DynalispConvertedLength" "DynalispConvertedArea" "DynalispConvertedPrecision")
             (cdr vals)
     )
-    (if (and (car vals) Dyl:ConvertedUnits) (vl-catch-all-apply 'Dyl:ConvertedUnits '("On")))
+    (if (and (car vals) Agl:ConvertedUnits) (vl-catch-all-apply 'Agl:ConvertedUnits '("On")))
     (princ (strcat "\nConverted units "
                    (if (car vals)
                      (strcat "on: the Properties palette shows the area in "
@@ -4899,14 +4899,14 @@
   ;;; the Start tab of AutoCAD gives way to the Start page of DynALisp (what is pinned, the
   ;;; active time of each day, the recent drawings, DynALisp in a line at its foot). Done by
   ;;; Resources\DynALisp.Windows.dll (Installer\Windows\StartPage.cs), which defines
-  ;;; Dyl:StartPage and reads the setting itself every second (no Lisp runs in the Start tab):
+  ;;; Agl:StartPage and reads the setting itself every second (no Lisp runs in the Start tab):
   ;;; told at once when it is saved. Turned on while the Start tab is off (STARTMODE 0), the
   ;;; tab is turned back on, since the page is shown in it:
   (defun Agl:StartPageOn-p () (= "1" (getenv "DynalispStartPage")))
   (defun Agl:StartPageSet (on)
     (setenv "DynalispStartPage" (if on "1" "0"))
     (if (and on (= 0 (getvar "STARTMODE"))) (setvar "STARTMODE" 1))
-    (if Dyl:StartPage (vl-catch-all-apply 'Dyl:StartPage '("Apply")))
+    (if Agl:StartPage (vl-catch-all-apply 'Agl:StartPage '("Apply")))
     (princ (strcat "\nStart page "
                    (if on
                      "on: the Start tab shows the Start page of AggioCad"
@@ -4921,12 +4921,12 @@
   ;;; default): the time spent working in each drawing, kept on this computer
   ;;; (User\Start\Activity) and shown on the Start page, counted only while the Start page is
   ;;; on too. Done by Resources\DynALisp.Windows.dll (Installer\Windows\Activity.cs), which
-  ;;; defines Dyl:Activity and reads the setting itself at each count: the time counted is
+  ;;; defines Agl:Activity and reads the setting itself at each count: the time counted is
   ;;; written at once when it is saved.
   (defun Agl:ActivityOn-p () (= "1" (getenv "DynalispActivity")))
   (defun Agl:ActivitySet (on)
     (setenv "DynalispActivity" (if on "1" "0"))
-    (if Dyl:Activity (vl-catch-all-apply 'Dyl:Activity '("Apply")))
+    (if Agl:Activity (vl-catch-all-apply 'Agl:Activity '("Apply")))
     (princ (strcat "\nActive time "
                    (if on
                      "on: the time spent in each drawing is counted, for the Start page"
@@ -4948,7 +4948,7 @@
   ;;  AutoCAD installed itself when it starts (T.Start), with the rule of Dyl:LangAcad, so
   ;;  it never depends on this call:
   (defun Agl:LangRibbon ()
-    (if Dyl:RibbonLang (vl-catch-all-apply 'Dyl:RibbonLang (list (Dyl:LangAcad))))
+    (if Agl:RibbonLang (vl-catch-all-apply 'Agl:RibbonLang (list (Dyl:LangAcad))))
   )
   (Agl:LangRibbon)
 
@@ -5029,20 +5029,20 @@
 ;;;     when Dyl-Revisions is turned off in Dyl-Suite). Saving it on updates this drawing
 ;;;   - Clean startup (Overrides, DynalispCleanStartup, see Agl:CleanStartupSet): the
   ;;;     startup lines removed from the command line, from the next startup; greyed
-  ;;;     out without Resources\DynALisp.Startup.dll (Dyl:CleanStartup not defined)
+  ;;;     out without Resources\DynALisp.Startup.dll (Agl:CleanStartup not defined)
 ;;;   - Reopen sheet sets (Overrides, DynalispSheetSetReopen, see Agl:SheetSetsSet): the
   ;;;     sheet sets open in the Sheet Set Manager opened again at each startup; greyed
-  ;;;     out without Resources\DynALisp.Startup.dll (Dyl:SheetSets not defined)
+  ;;;     out without Resources\DynALisp.Startup.dll (Agl:SheetSets not defined)
 ;;;   - Converted units (Overrides, DynalispConvertedUnits, see Agl:ConvertedUnitsSet) and its
   ;;;     open button, the Converted units window (Dyl-Settings-ConvertedUnits.xaml): the unit
   ;;;     of the area and of the length and their precision, shown in the Properties palette;
-  ;;;     greyed out without Resources\DynALisp.Properties.dll (Dyl:ConvertedUnits not defined)
+  ;;;     greyed out without Resources\DynALisp.Properties.dll (Agl:ConvertedUnits not defined)
 ;;;   - Start page (Overrides, DynalispStartPage, see Agl:StartPageSet): the Start tab shows
   ;;;     the Start page of DynALisp; greyed out without Resources\DynALisp.Windows.dll
-  ;;;     (Dyl:StartPage not defined)
+  ;;;     (Agl:StartPage not defined)
 ;;;   - Active time (Overrides, under Start page, DynalispActivity, see Agl:ActivitySet): the
   ;;;     time spent in each drawing counted for the Start page; greyed out while Start page
-  ;;;     is off, and without Resources\DynALisp.Windows.dll (Dyl:Activity not defined)
+  ;;;     is off, and without Resources\DynALisp.Windows.dll (Agl:Activity not defined)
 ;;;   - Language (Environment, the first section, DynalispLanguage, see Dyl:Lang): the
   ;;;     language the docs of DynALisp open in (the ribbon is in the language of the
   ;;;     AutoCAD installed); the language of AutoCAD until it is set. Not the Language
@@ -5066,7 +5066,7 @@
   ;;; startup. While the DynALisp reactors are off, the other drawings already open
   ;;; follow them only once opened again.
   ;;;
-  ;;; The window is made in .NET (Dyl:SettingsWindow of DynALisp.Windows.dll, see
+  ;;; The window is made in .NET (Agl:SettingsWindow of DynALisp.Windows.dll, see
   ;;; Agl:SettingsNet), on the settings read by DynALisp.Core.dll as Agl:SetRead reads
   ;;; them. The helpers below work on the locals of Agl:SetPending (st:*) by dynamic
   ;;; scoping, prefixed so the commands it runs cannot change them by using the same
@@ -5318,7 +5318,7 @@
     )
   )
 
-  ;;; The Settings window made in .NET (Dyl:SettingsWindow of DynALisp.Windows.dll,
+  ;;; The Settings window made in .NET (Agl:SettingsWindow of DynALisp.Windows.dll,
   ;;; Installer\Windows\SettingsWindow.cs, on the settings read by DynALisp.Core, Settings.cs),
   ;;; shown by c:Dyl-Settings; the Start page opens it without a drawing too.
   ;;; *dyl:setslots*: the names of the values given to Agl:SetApply, as it names them (Settings.Slots) in
@@ -5345,12 +5345,12 @@
                          ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
                          ("cmdsysvars" c:Dyl-SysVars)
                          ("cmdrevblocks" c:Pst-RevisionTitleBlocks)
-                         ("cleanstartup" Dyl:CleanStartup)
-                         ("sheetsets" Dyl:SheetSets)
-                         ("converted" Dyl:ConvertedUnits)
-                         ("startpage" Dyl:StartPage)
-                         ("activity" Dyl:Activity)
-                         ("filetabs" Dyl:RibbonFileTabs)
+                         ("cleanstartup" Agl:CleanStartup)
+                         ("sheetsets" Agl:SheetSets)
+                         ("converted" Agl:ConvertedUnits)
+                         ("startpage" Agl:StartPage)
+                         ("activity" Agl:Activity)
+                         ("filetabs" Agl:RibbonFileTabs)
                         )
   )
 
@@ -5399,7 +5399,7 @@
     (setq arg "open" sta 2)
     (while
       (and (< 1 sta)
-           (setq res (vl-catch-all-apply 'Dyl:SettingsWindow (list arg (Agl:SetHave))))
+           (setq res (vl-catch-all-apply 'Agl:SettingsWindow (list arg (Agl:SetHave))))
            (not (vl-catch-all-error-p res))
       )
       (setq sta (car res) arg "resume")
@@ -5424,7 +5424,7 @@
   ;;; the witness matched (the window needs DynALisp.Windows.dll, loaded in every AutoCAD that
   ;;; AggioCad runs in):
   (defun c:Dyl-Settings ()
-    (if Dyl:SettingsWindow
+    (if Agl:SettingsWindow
       (Agl:SettingsNet)
       (princ "\n--> The Settings window needs DynALisp.Windows.dll, not loaded: run Dyl-Diagnostics.")
     )

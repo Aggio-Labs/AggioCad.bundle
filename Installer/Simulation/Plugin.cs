@@ -17,7 +17,7 @@
 // The Lisp side (Apps\Analysis\Dyl-Simulation.lsp) keeps what it already does: the materials,
 // the climates, the units, the windows. It calls (each one checked first, (if Dyl:X ...)):
 //
-//   (Dyl:SimulationRead zone size known data climates)
+//   (Agl:SimulationRead zone size known data climates)
 //     zone: the closed curve of the simulation zone; size: the target size of the cells, in
 //     drawing units; known: the ids of every material; data: the ids of the materials that have
 //     a thermal conductivity or a fixed RSI; climates: the ids of every climate.
@@ -33,20 +33,20 @@
 //
 //     The climates of the climate zones in the zone follow, as a list (climate ...).
 //
-//   (Dyl:SimulationRun zone size known mats climates imperial metres)
+//   (Agl:SimulationRun zone size known mats climates imperial metres)
 //     zone, size, known: as above; mats: a text "id|conductivity|resistance|permeability|
 //     permeance" for each material that has a conductivity or a resistance (W/(m.K), m2.K/W,
 //     ng/(Pa.s.m), ng/(Pa.s.m2), each one empty when not known); climates: a text
 //     "id|temperature|humidity|rs|rscondensation" for each climate (C, %, m2.K/W, empty when
 //     not known); imperial: 1 for the labels in F, else 0; metres: the metres of a drawing
 //     unit (Remote>>Agl:MaterialUnitMetres).
-//     Reads and checks the zone as Dyl:SimulationRead. With a problem (or a climate of the
-//     zone without a temperature), shows it as Dyl:SimulationRead and returns (check nil).
+//     Reads and checks the zone as Agl:SimulationRead. With a problem (or a climate of the
+//     zone without a temperature), shows it as Agl:SimulationRead and returns (check nil).
 //     Else solves the heat through the detail (Core\Thermal.cs) twice, with the surface
 //     resistances of the heat and with those of the condensation, shows its temperatures
 //     over the drawing (blue at the exterior, red at the interior), the line of the dew point
 //     of the interior air, the interior surfaces colder than it and the coldest one, and
-//     returns (check result): check the list of Dyl:SimulationRead, result a list of pairs
+//     returns (check result): check the list of Agl:SimulationRead, result a list of pairs
 //     (("Interior" . id) ("Exterior" . id) ("Ti" . C) ("Te" . C) ("Q" . W/m) ("L2D" . W/(m.K))
 //     ("Length" . m) ("Rsi" . m2.K/W) ("Tsi" . C) ("TsiAt" x y) ("TsiMaterial" . id)
 //     ("fRsi" . x) ("Dew" . C) ("BelowDew" . m) ("Isolated" . cells) ("Iterations" . n)),
@@ -59,8 +59,8 @@
 //     ("NoVapour" id ...) the materials without one, ("NoHumidity" id ...) the climates
 //     without one. A text when the zone cannot be read or solved.
 //
-//   (Dyl:SimulationMonthly zone size known mats climates months imperial metres)
-//     As Dyl:SimulationRun, months a text "id|t1|...|t12|rh1|...|rh12" for each climate (C, %,
+//   (Agl:SimulationMonthly zone size known mats climates months imperial metres)
+//     As Agl:SimulationRun, months a text "id|t1|...|t12|rh1|...|rh12" for each climate (C, %,
 //     January first, each one empty when not typed): the monthly balance of ISO 13788
 //     (Core\Monthly.cs). A climate of the zone without its months is the same all year; one
 //     with some months and not all of them is a problem. Without a climate of its twelve
@@ -68,23 +68,23 @@
 //     and returns (check (("NoMonths" . 1) ("PartMonths" id ...) ("NoVapour" id ...)
 //     ("NoHumidity" id ...))). Else shows the month that holds the most water (its cells that
 //     hold water in magenta; no water: the coldest month) and returns (check result), result
-//     the pairs of the heat of that month as Dyl:SimulationRun, then ("Vapour" . 1)
+//     the pairs of the heat of that month as Agl:SimulationRun, then ("Vapour" . 1)
 //     ("Monthly" . 1) ("Shown" . month) ("Start" . month, 0: no month condenses)
 //     ("MaxWater" . g/m) ("MaxMonth" . month) ("Remaining" . g/m) ("Dries" . 1 or 0)
 //     ("WaterMaterials" id ...) ("Months" (month Ti Te condenses condensed dried water wet)
 //     ...), the months from 1 (January), the water in g per metre of depth.
 //
-//   (Dyl:SimulationProbe point)
+//   (Agl:SimulationProbe point)
 //     The result of the last run of the current drawing at point (WCS): (temperature material
 //     climate [rh pv condensing]), temperature nil where the cell has none (a climate, a
 //     hole), nil outside it; with the vapour of the run, its relative humidity (%), its
 //     vapour pressure (Pa) and T where it condenses.
 //
-//   (Dyl:SimulationView "Humidity") or (Dyl:SimulationView "Temperature")
+//   (Agl:SimulationView "Humidity") or (Agl:SimulationView "Temperature")
 //     The last run shown again with its relative humidity or its temperatures; nil when
 //     there is no run, or no vapour for the humidity.
 //
-//   (Dyl:SimulationKeep step height hatch)
+//   (Agl:SimulationKeep step height hatch)
 //     Adds the last run of the current drawing to its current space, on the current layer
 //     (Keep.cs): the isotherms every step degrees (F in an imperial drawing; 0: none), each
 //     level labelled once with a text of height height, the line of the dew point and its
@@ -92,7 +92,7 @@
 //     units). Returns (("Isotherm" ename ...) ("Label" ename ...) ("Dew" ename ...)
 //     ("Condensation" ename ...)), a kind with nothing left out; nil when there is no run.
 //
-//   (Dyl:SimulationClear)  clears what the simulation shows over the current drawing; T.
+//   (Agl:SimulationClear)  clears what the simulation shows over the current drawing; T.
 
 using System;
 using System.Collections.Generic;
@@ -111,14 +111,14 @@ namespace DynALisp.Simulation
 {
     public class Plugin
     {
-        [LispFunction("Dyl:SimulationRead")]
+        [LispFunction("Agl:SimulationRead")]
         public ResultBuffer Read(ResultBuffer args)
         {
             try
             {
                 var a = Args(args);
                 if (a.Count < 5 || !(a[0] is ObjectId zoneId) || !(a[1] is double size))
-                    return Text("Dyl:SimulationRead: (zone size known data climates) expected.");
+                    return Text("Agl:SimulationRead: (zone size known data climates) expected.");
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
                 using (var tr = doc.Database.TransactionManager.StartTransaction())
                 {
@@ -133,7 +133,7 @@ namespace DynALisp.Simulation
             }
             catch (System.Exception ex)
             {
-                return Text("Dyl:SimulationRead: " + ex.Message);
+                return Text("Agl:SimulationRead: " + ex.Message);
             }
         }
 
@@ -230,14 +230,14 @@ namespace DynALisp.Simulation
             return res;
         }
 
-        [LispFunction("Dyl:SimulationRun")]
+        [LispFunction("Agl:SimulationRun")]
         public ResultBuffer Run(ResultBuffer args)
         {
             try
             {
                 var a = Args(args);
                 if (a.Count < 6 || !(a[0] is ObjectId) || !(a[1] is double))
-                    return Text("Dyl:SimulationRun: (zone size known mats climates imperial metres) expected.");
+                    return Text("Agl:SimulationRun: (zone size known mats climates imperial metres) expected.");
                 var inp = Prepare(a, 5, out var early);
                 if (inp == null) return early;
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -295,7 +295,7 @@ namespace DynALisp.Simulation
             }
             catch (System.Exception ex)
             {
-                return Text("Dyl:SimulationRun: " + ex.Message);
+                return Text("Agl:SimulationRun: " + ex.Message);
             }
         }
 
@@ -325,14 +325,14 @@ namespace DynALisp.Simulation
             if (!double.IsNaN(sum.Dew)) Pair(res, "BelowDew", sum.BelowDew);
         }
 
-        [LispFunction("Dyl:SimulationMonthly")]
+        [LispFunction("Agl:SimulationMonthly")]
         public ResultBuffer RunMonthly(ResultBuffer args)
         {
             try
             {
                 var a = Args(args);
                 if (a.Count < 7 || !(a[0] is ObjectId) || !(a[1] is double))
-                    return Text("Dyl:SimulationMonthly: (zone size known mats climates months imperial metres) expected.");
+                    return Text("Agl:SimulationMonthly: (zone size known mats climates months imperial metres) expected.");
                 var months = Table(a[5]);
                 var yearly = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var x in months)
@@ -450,11 +450,11 @@ namespace DynALisp.Simulation
             }
             catch (System.Exception ex)
             {
-                return Text("Dyl:SimulationMonthly: " + ex.Message);
+                return Text("Agl:SimulationMonthly: " + ex.Message);
             }
         }
 
-        [LispFunction("Dyl:SimulationProbe")]
+        [LispFunction("Agl:SimulationProbe")]
         public ResultBuffer Probe(ResultBuffer args)
         {
             var a = Args(args);
@@ -481,9 +481,9 @@ namespace DynALisp.Simulation
             return res;
         }
 
-        // (Dyl:SimulationView "Humidity") or "Temperature": the last run shown again with that
+        // (Agl:SimulationView "Humidity") or "Temperature": the last run shown again with that
         // field; nil when there is no run (or no vapour for the humidity):
-        [LispFunction("Dyl:SimulationView")]
+        [LispFunction("Agl:SimulationView")]
         public ResultBuffer View(ResultBuffer args)
         {
             var a = Args(args);
@@ -492,7 +492,7 @@ namespace DynALisp.Simulation
                 ? new ResultBuffer(new TypedValue((int)LispDataType.T_atom)) : null;
         }
 
-        [LispFunction("Dyl:SimulationKeep")]
+        [LispFunction("Agl:SimulationKeep")]
         public ResultBuffer KeepRun(ResultBuffer args)
         {
             try
@@ -518,11 +518,11 @@ namespace DynALisp.Simulation
             }
             catch (System.Exception ex)
             {
-                return Text("Dyl:SimulationKeep: " + ex.Message);
+                return Text("Agl:SimulationKeep: " + ex.Message);
             }
         }
 
-        [LispFunction("Dyl:SimulationClear")]
+        [LispFunction("Agl:SimulationClear")]
         public ResultBuffer Clear(ResultBuffer args)
         {
             Show.Clear(AcApp.DocumentManager.MdiActiveDocument);

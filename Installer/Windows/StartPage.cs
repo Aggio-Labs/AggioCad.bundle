@@ -33,13 +33,13 @@
 // command) keeps it the size of the tab and reads the setting every second; the values of
 // the page are read again each time the tab is shown, the recent drawings on another thread
 // (a drawing on a network drive can be slow to answer). What it does not find leaves the
-// Start tab as AutoCAD made it, and is said by (Dyl:StartPage) and Dyl-Diagnostics
-// (Interface); (Dyl:StartPage "Tree") writes the windows around the browsers, for another
+// Start tab as AutoCAD made it, and is said by (Agl:StartPage) and Dyl-Diagnostics
+// (Interface); (Agl:StartPage "Tree") writes the windows around the browsers, for another
 // version of AutoCAD. Turned off, the browser window is shown again and the page destroyed.
 //
 // No Lisp runs in the Start tab (no drawing may be open): the values are read here, the
 // startup of DynALisp in the last drawing opened given by the Lisp at the end of its startup
-// ((Dyl:StartPageInfo ...), Agl:StartupSummary of dynalisp.mnl), kept in a file of %TEMP%
+// ((Agl:StartPageInfo ...), Agl:StartupSummary of dynalisp.mnl), kept in a file of %TEMP%
 // for the next session. Settings runs its command in a drawing open, in a new drawing while
 // none is (the window of the Lisp needs one). Report a problem asks only what happened: the
 // report of Dyl-Diagnostics is made in a drawing open (the last one made while none is), then
@@ -105,13 +105,13 @@ namespace DynALisp.Windows
             catch (System.Exception e) { _fail = e.Message; }
         }
 
-        // (Dyl:StartPage "Apply"): the setting read again at the next tick.
+        // (Agl:StartPage "Apply"): the setting read again at the next tick.
         internal static void Apply() => _nextSetting = Environment.TickCount;
 
         // The page is shown (the Start tab is the tab in front): no drawing is worked on.
         internal static bool Showing() => _src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame) && Front(_frame);
 
-        // How the tab in front was last told, for (Dyl:StartPage) and (Dyl:Activity):
+        // How the tab in front was last told, for (Agl:StartPage) and (Agl:Activity):
         static string _front;
         internal static string FrontHow => _front;
 
@@ -377,7 +377,7 @@ namespace DynALisp.Windows
             var doc = OpenDoc(path);
             if (doc == null) return;
             AcApp.DocumentManager.MdiActiveDocument = doc;
-            doc.SendStringToExecute("(Dyl:StartPagePreviewArea)\n", true, false, false);
+            doc.SendStringToExecute("(Agl:StartPagePreviewArea)\n", true, false, false);
         }
 
         // The rows of the page read again (a preview made in a drawing), when it is shown:
@@ -842,7 +842,7 @@ namespace DynALisp.Windows
         }
 
         // What happened, kept; the report made in a drawing open, which gives it back by
-        // (Dyl:StartPageIssue report zip): the issue opened then. While no drawing is open, or
+        // (Agl:StartPageIssue report zip): the issue opened then. While no drawing is open, or
         // Dyl-Diagnostics is turned off, the last report made.
         static void ReportGo()
         {
@@ -853,7 +853,7 @@ namespace DynALisp.Windows
             if (doc == null) { Issue(null, null); return; }
             ReportSay("Making the report...");
             AcApp.DocumentManager.MdiActiveDocument = doc;
-            doc.SendStringToExecute("(if c:Dyl-Diagnostics (progn (setq *dg:forissue* T) (c:Dyl-Diagnostics)) (if Dyl:StartPageIssue (Dyl:StartPageIssue nil nil)))\n", true, false, false);
+            doc.SendStringToExecute("(if c:Dyl-Diagnostics (progn (setq *dg:forissue* T) (c:Dyl-Diagnostics)) (if Agl:StartPageIssue (Agl:StartPageIssue nil nil)))\n", true, false, false);
         }
 
         // The new issue page of DynALisp.bundle, filled in: what happened, a summary, the
@@ -1149,7 +1149,7 @@ namespace DynALisp.Windows
             catch { return false; }
         }
 
-        // ---- what was found, for (Dyl:StartPage) ----
+        // ---- what was found, for (Agl:StartPage) ----
 
         internal static List<string> Report()
         {
@@ -1256,11 +1256,11 @@ namespace DynALisp.Windows
 
         static string LastFile => Path.Combine(Path.GetTempPath(), "DynALisp Diagnostics", "Last startup.txt");
 
-        // (Dyl:StartPage): what the Start page found, a line each (Dyl-Diagnostics, Interface);
-        // (Dyl:StartPage "Tree"): the windows around the browsers written to a file, its name
-        // and its number of lines; (Dyl:StartPage "Apply"): the setting read again at once
+        // (Agl:StartPage): what the Start page found, a line each (Dyl-Diagnostics, Interface);
+        // (Agl:StartPage "Tree"): the windows around the browsers written to a file, its name
+        // and its number of lines; (Agl:StartPage "Apply"): the setting read again at once
         // (Dyl-Settings saved).
-        [LispFunction("Dyl:StartPage")]
+        [LispFunction("Agl:StartPage")]
         public object Report(ResultBuffer args)
         {
             try
@@ -1278,11 +1278,11 @@ namespace DynALisp.Windows
             catch (System.Exception e) { return "error: " + e.Message; }
         }
 
-        // (Dyl:StartPageInfo ms commands aliases warnings errors steps drawing), at the end of
+        // (Agl:StartPageInfo ms commands aliases warnings errors steps drawing), at the end of
         // the startup of DynALisp (Agl:StartupSummary): its time, its warnings, the files that
         // did not load and the time of each step ((name . ms) ...), kept for the Start page
         // and written for the next session.
-        [LispFunction("Dyl:StartPageInfo")]
+        [LispFunction("Agl:StartPageInfo")]
         public object Info(ResultBuffer args)
         {
             try
@@ -1307,9 +1307,9 @@ namespace DynALisp.Windows
             catch { return null; }
         }
 
-        // (Dyl:StartPageIssue report zip): the report Dyl-Diagnostics just made for Report a
+        // (Agl:StartPageIssue report zip): the report Dyl-Diagnostics just made for Report a
         // problem of the Start page (nil: none could be made), the issue opened with it.
-        [LispFunction("Dyl:StartPageIssue")]
+        [LispFunction("Agl:StartPageIssue")]
         public object Issue(ResultBuffer args)
         {
             try

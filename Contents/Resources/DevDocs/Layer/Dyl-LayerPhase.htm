@@ -30,7 +30,7 @@
 </tr>
 <tr class="alt">
 <td>Uses</td>
-<td><a href="Dyl-LayerKeys.htm">Layer Keys</a> (<span class="fixw">Remote&gt;&gt;Agl:LayerKeyPhased</span>, <span class="fixw">Remote&gt;&gt;Agl:LayerKeyKeepColor</span>, <span class="fixw">Remote&gt;&gt;Agl:LayerKeyDialog</span>), the ribbon plugin (<span class="fixw">Dyl:RibbonPhase</span>), the reactor helpers of <span class="fixw">dynalisp.mnl</span></td>
+<td><a href="Dyl-LayerKeys.htm">Layer Keys</a> (<span class="fixw">Remote&gt;&gt;Agl:LayerKeyPhased</span>, <span class="fixw">Remote&gt;&gt;Agl:LayerKeyKeepColor</span>, <span class="fixw">Remote&gt;&gt;Agl:LayerKeyDialog</span>), the ribbon plugin (<span class="fixw">Agl:RibbonPhase</span>), the reactor helpers of <span class="fixw">dynalisp.mnl</span></td>
 </tr>
 </table>
 </div>
@@ -83,7 +83,7 @@
 <div class="spacedbullets">
 <ul>
 <li><strong>Status bar</strong> &ndash; <span class="fixw">MODEMACRO</span> is set to <span class="fixw">Phase: N - New Work [Auto]</span> (or <span class="fixw">Phase: none [Auto]</span>, or <span class="fixw">""</span>), only when it is empty or already starts with <span class="fixw">Phase: </span>: a <span class="fixw">MODEMACRO</span> set by something else is left alone.</li>
-<li><strong>Ribbon</strong> &ndash; when the plugin is loaded (AutoCAD 2025 and later), <span class="fixw">(Dyl:RibbonPhase code auto reactors phases)</span>: the active phase (or nil), <span class="fixw">DynalispPhaseAuto</span>, <span class="fixw">DynalispReactors</span> and the flat list <span class="fixw">("E" "Existing To Remain" "D" ...)</span>. The plugin only records the state; it updates its drop-downs when AutoCAD is idle (see the <a href="../../../../Conventions/Ribbon.md">Ribbon</a> convention), and reads the translated descriptions of <span class="fixw">Phase.csv</span> itself.</li>
+<li><strong>Ribbon</strong> &ndash; when the plugin is loaded (AutoCAD 2025 and later), <span class="fixw">(Agl:RibbonPhase code auto reactors phases)</span>: the active phase (or nil), <span class="fixw">DynalispPhaseAuto</span>, <span class="fixw">DynalispReactors</span> and the flat list <span class="fixw">("E" "Existing To Remain" "D" ...)</span>. The plugin only records the state; it updates its drop-downs when AutoCAD is idle (see the <a href="../../../../Conventions/Ribbon.md">Ribbon</a> convention), and reads the translated descriptions of <span class="fixw">Phase.csv</span> itself.</li>
 </ul>
 </div>
 
@@ -100,7 +100,7 @@
 <li><strong>The objects move</strong> &ndash; with an active phase: each object still there, not a viewport, in model space or a layout (never a block definition), goes to its target layer (<span class="fixw">Phases.Target</span>, the layers of the keys as bases), made from its source when missing (the colour of <span class="fixw">Phases.Color</span>, or of its key when it keeps it), the attributes of a block reference with it. A target layer off or frozen is listed, and the command line gives the count and those layers. An error is kept for <span class="fixw">Dyl-Diagnostics</span> and never stops the command.</li>
 </ol>
 </div>
-<p>The active phase is kept in the drawing by <span class="fixw">vlax-ldata</span>, which the C# cannot read: <span class="fixw">Remote&gt;&gt;Agl:PhaseStatus</span> gives it with <span class="fixw">(Dyl:ReactorsPhase code)</span> each time it shows it, when a drawing opens and when the phase changes. The settings are read as each command starts, so a change applies to every open drawing at once.</p>
+<p>The active phase is kept in the drawing by <span class="fixw">vlax-ldata</span>, which the C# cannot read: <span class="fixw">Remote&gt;&gt;Agl:PhaseStatus</span> gives it with <span class="fixw">(Agl:ReactorsPhase code)</span> each time it shows it, when a drawing opens and when the phase changes. The settings are read as each command starts, so a change applies to every open drawing at once.</p>
 
 <h2>The Layer Phases Window</h2>
 <div class="spacedbullets">
@@ -127,7 +127,7 @@
 <p>An object a Lisp command of an App creates moves to the active phase when the command ends, as any other: an App has nothing to do for auto-phase. To draw on a phase other than the active one, take the layer with <span class="fixw">PhaseLayer</span>.</p>
 
 <h2>Diagnostics</h2>
-<p><span class="fixw">Dyl-Diagnostics</span> (<a href="../Troubleshooting/Dyl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Dyl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">DynALisp.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
+<p><span class="fixw">Dyl-Diagnostics</span> (<a href="../Troubleshooting/Dyl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Agl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">DynALisp.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
 
 <h2>Known Limitations</h2>
 <div class="spacedbullets">

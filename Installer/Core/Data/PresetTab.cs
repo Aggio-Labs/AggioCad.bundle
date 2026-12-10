@@ -38,7 +38,7 @@ using System.Linq;
 
 namespace DynALisp.Core.Data
 {
-    // A value of a window, as the Lisp gave it to Dyl:Window: a text, a list (its key ends with
+    // A value of a window, as the Lisp gave it to Agl:Window: a text, a list (its key ends with
     // /list or /vals) or a table (its rows), in the order they are given:
     public sealed class WinVal
     {

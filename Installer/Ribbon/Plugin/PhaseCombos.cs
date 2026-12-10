@@ -7,7 +7,7 @@
 // They always show the current state:
 //   - Remote>>Agl:PhaseStatus (Resources\Remote\Dyl-LayerPhase.lsp), run on every
 //     change of the phase or of auto-phase (commands, Layer Phase window, Settings, reactors
-//     switch) and when a drawing is loaded, calls (Dyl:RibbonPhase code auto reactors phases);
+//     switch) and when a drawing is loaded, calls (Agl:RibbonPhase code auto reactors phases);
 //   - each drawing keeps its own phase (Document.UserData): a drawing made current shows its
 //     phase, and auto-phase is read again from the user settings (getenv).
 // Picking an item runs the Lisp setter (Remote>>Agl:PhaseSet, Remote>>Agl:PhaseAutoSet), and
@@ -59,10 +59,10 @@ namespace DynALisp.Ribbon
 
         public static readonly Combos Part = new Combos();
 
-        // (Dyl:RibbonPhase code auto reactors phases): the active phase of the current drawing
+        // (Agl:RibbonPhase code auto reactors phases): the active phase of the current drawing
         // (nil: none), auto-phase on, the DynALisp reactors on, and the phases of Phase.csv
         // as a flat list ("E" "Existing To Remain" "D" ...). Returns T.
-        [LispFunction("Dyl:RibbonPhase")]
+        [LispFunction("Agl:RibbonPhase")]
         public static object RibbonPhase(ResultBuffer args)
         {
             var v = args?.AsArray() ?? Array.Empty<TypedValue>();

@@ -150,7 +150,7 @@ namespace DynALisp.Windows
         static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
         // the counts saved this session (Edits, Plugin edits, Added, Erased):
         static Counts _sessionSaved;
-        // The ticks of this session, counted or not and why (for (Dyl:Activity): the time
+        // The ticks of this session, counted or not and why (for (Agl:Activity): the time
         // counted nowhere tells which test held it back):
         static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
         // What is not written yet, by day and drawing:
@@ -669,7 +669,7 @@ namespace DynALisp.Windows
 
         internal static bool Pinned(string path) => Pins().Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
 
-        // ---- for (Dyl:Activity) ----
+        // ---- for (Agl:Activity) ----
 
         internal static List<string> Report()
         {
@@ -709,10 +709,10 @@ namespace DynALisp.Windows
 
     public class ActivityLisp
     {
-        // (Dyl:Activity): what Active time does, a line each (Dyl-Diagnostics, Interface; no
-        // path of the user in it); (Dyl:Activity "Apply"): the time counted written now (the
+        // (Agl:Activity): what Active time does, a line each (Dyl-Diagnostics, Interface; no
+        // path of the user in it); (Agl:Activity "Apply"): the time counted written now (the
         // setting saved in Dyl-Settings).
-        [LispFunction("Dyl:Activity")]
+        [LispFunction("Agl:Activity")]
         public object Report(ResultBuffer args)
         {
             try

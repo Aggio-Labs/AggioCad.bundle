@@ -38,16 +38,16 @@
 // the data of DynALisp.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
 // against the Lisp by its witness. The active phase and the draw order preset are kept in the
 // drawing by the Lisp (vlax-ldata "dyl-layer"), which gives them here when they change
-// (Dyl:ReactorsPhase, Dyl:ReactorsDrawOrder).
+// (Agl:ReactorsPhase, Agl:ReactorsDrawOrder).
 //
 // Settings sync (DynalispSettingsSync): a drawing made current whose settings changed since it
 // was last in front (in another drawing, or in the Settings window of the Start page) asks the
 // Lisp to apply them (Agl:SetSync, sent to its command line once AutoCAD waits for a command);
 // a drawing made current while Settings sync is off applies, once it is turned on, what
 // changed meanwhile. The count of the events of a drawing for Pst-DiagnosticsReactorEvents
-// (Dyl:ReactorEvents) is made here too, for a moment.
+// (Agl:ReactorEvents) is made here too, for a moment.
 //
-// An error never stops the commands: it is kept for Dyl-Diagnostics ((Dyl:Reactors)).
+// An error never stops the commands: it is kept for Dyl-Diagnostics ((Agl:Reactors)).
 
 using System;
 using System.Collections.Generic;
@@ -61,7 +61,7 @@ using DynALisp.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using L = DynALisp.Core.Data.Lisp;
 
-// Its Lisp functions (Dyl:ReactorsPhase, Dyl:ReactorsDrawOrder, Dyl:Reactors, Dyl:ReactorEvents)
+// Its Lisp functions (Agl:ReactorsPhase, Agl:ReactorsDrawOrder, Agl:Reactors, Agl:ReactorEvents)
 // are defined only for a class named here:
 [assembly: CommandClass(typeof(DynALisp.Windows.Reactors))]
 
@@ -850,10 +850,10 @@ namespace DynALisp.Windows
             return res;
         }
 
-        // (Dyl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
-        // (Dyl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
-        // (Dyl:ReactorEvents): T while a count runs in the drawing in front.
-        [LispFunction("Dyl:ReactorEvents")]
+        // (Agl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
+        // (Agl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
+        // (Agl:ReactorEvents): T while a count runs in the drawing in front.
+        [LispFunction("Agl:ReactorEvents")]
         public object ReactorEvents(ResultBuffer args)
         {
             string what = null;
@@ -889,9 +889,9 @@ namespace DynALisp.Windows
         // The active phase of the drawing of db (null: none):
         static string Phase(Database db) => db != null && _phase.TryGetValue(db, out var p) ? p : null;
 
-        // (Dyl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
+        // (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
         // none), given by Remote>>Agl:PhaseStatus each time it shows it:
-        [LispFunction("Dyl:ReactorsPhase")]
+        [LispFunction("Agl:ReactorsPhase")]
         public object ReactorsPhase(ResultBuffer args)
         {
             var db = HostApplicationServices.WorkingDatabase;
@@ -901,10 +901,10 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // (Dyl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
+        // (Agl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
         // in (nil or "": none), given when a drawing starts and when it changes
         // (Remote>>Agl:DrawOrderPresetSet):
-        [LispFunction("Dyl:ReactorsDrawOrder")]
+        [LispFunction("Agl:ReactorsDrawOrder")]
         public object ReactorsDrawOrder(ResultBuffer args)
         {
             var db = HostApplicationServices.WorkingDatabase;
@@ -914,10 +914,10 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // (Dyl:Reactors): what the observer did, for Dyl-Diagnostics: ("drawings" n) ("runs" n)
+        // (Agl:Reactors): what the observer did, for Dyl-Diagnostics: ("drawings" n) ("runs" n)
         // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
         // ("error" text):
-        [LispFunction("Dyl:Reactors")]
+        [LispFunction("Agl:Reactors")]
         public ResultBuffer State_(ResultBuffer args)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;

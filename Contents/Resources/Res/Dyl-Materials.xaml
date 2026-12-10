@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows) with Dyl:MatWindow, its values made by
+  Shown by DynALisp.Windows.dll (Installer\Windows) with Agl:MatWindow, its values made by
   DynALisp.Core.dll (MatTab, the values the preset engine gave; Remote>>Agl:MaterialTab of
   Remote\Dyl-Materials.lsp, for Remote>>Agl:MaterialDialog): by the command Dyl-Materials, and by the open button beside
   Material in the Quick Draw and Quick Shape windows. A preset window: its list "lst" is the

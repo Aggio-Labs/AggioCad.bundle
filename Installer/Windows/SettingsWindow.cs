@@ -18,12 +18,12 @@
 // settings read here (Settings.cs of DynALisp.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
-//   (Dyl:SettingsWindow "open" have)    from c:Dyl-Settings: the settings read, the window shown;
-//   (Dyl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
+//   (Agl:SettingsWindow "open" have)    from c:Dyl-Settings: the settings read, the window shown;
+//   (Agl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
 //                                       ran the command of an open button
 //
 // have: the parts the Lisp has loaded (Agl:SetHave, the groups of SettingsHave). It returns
-// (status) as Dyl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
+// (status) as Agl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
 // (Win.Close of the window: the Lisp runs it, then calls "resume"), with ("ado" . "1") for the
 // Draw Order button (5), which applies the Auto draw order changed first; nil when the window
 // could not be shown (the reason on the command line).
@@ -51,7 +51,7 @@ namespace DynALisp.Windows
     // fails the call (caught), never the plugin:
     public class SettingsLisp
     {
-        [LispFunction("Dyl:SettingsWindow")]
+        [LispFunction("Agl:SettingsWindow")]
         public object Window(ResultBuffer args)
         {
             try

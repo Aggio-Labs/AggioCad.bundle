@@ -290,9 +290,9 @@
 
 ;;  Show the active phase in the status bar (MODEMACRO), only when MODEMACRO is empty or
 ;;  already shows the phase, and in the Auto-phase and Phase drop-downs of the ribbon
-;;  (Dyl:RibbonPhase of Resources\DynALisp.Ribbon.dll, AutoCAD 2025 and later). Run on
+;;  (Agl:RibbonPhase of Resources\DynALisp.Ribbon.dll, AutoCAD 2025 and later). Run on
 ;;  every change of the phase or of auto-phase, so that both always show the current state.
-;;  The reactors of DynALisp.Windows.dll get the phase too (Dyl:ReactorsPhase): it is kept in
+;;  The reactors of DynALisp.Windows.dll get the phase too (Agl:ReactorsPhase): it is kept in
 ;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Agl:PhaseStatus (/ mm code auto)
   (setq mm   (getvar "MODEMACRO")
@@ -310,9 +310,9 @@
                         )
     )
   )
-  (if Dyl:ReactorsPhase (vl-catch-all-apply 'Dyl:ReactorsPhase (list code)))
-  (if Dyl:RibbonPhase
-    (vl-catch-all-apply 'Dyl:RibbonPhase
+  (if Agl:ReactorsPhase (vl-catch-all-apply 'Agl:ReactorsPhase (list code)))
+  (if Agl:RibbonPhase
+    (vl-catch-all-apply 'Agl:RibbonPhase
                         (list code
                               (Remote>>Agl:PhaseAuto-p)
                               (Dyl:ReactorsOn-p)

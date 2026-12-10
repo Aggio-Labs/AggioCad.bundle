@@ -18,14 +18,14 @@
 // ctx), that shows its window (file: its .xaml in Res, full path) on the presets made and read
 // back by DynALisp.Core.dll (Data\PresetTab.cs and the class of the tab) with no Lisp in between:
 //
-//   (Dyl:AsmWindow file ctx)     the Assembly Presets (AsmTab, Res\Dyl-AssemblyPresets.xaml)
-//   (Dyl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Dyl-HatchPresets.xaml)
-//   (Dyl:MatWindow file ctx)     the Materials (MatTab, Res\Dyl-Materials.xaml)
-//   (Dyl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Dyl-QuickShape.xaml)
-//   (Dyl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Dyl-QuickDraw.xaml)
+//   (Agl:AsmWindow file ctx)     the Assembly Presets (AsmTab, Res\Dyl-AssemblyPresets.xaml)
+//   (Agl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Dyl-HatchPresets.xaml)
+//   (Agl:MatWindow file ctx)     the Materials (MatTab, Res\Dyl-Materials.xaml)
+//   (Agl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Dyl-QuickShape.xaml)
+//   (Agl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Dyl-QuickDraw.xaml)
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
-// Dyl:Window, took most of the time of the tab. The Lisp (Agl:QuickDrawAsmDialog of
+// Agl:Window, took most of the time of the tab. The Lisp (Agl:QuickDrawAsmDialog of
 // Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Agl:MaterialTab of Remote\Dyl-Materials.lsp,
 // Agl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp, Agl:QuickDrawDialog of
 // Apps\Draw\Dyl-QuickDraw.lsp) gives what only it has, ctx
@@ -36,8 +36,8 @@
 //   ("keys" key ...)             the names of the layer keys defined (Remote>>Agl:LayerKeyRead)
 //   ("select" . id)              the preset to show (absent: the one shown last)
 //   ("shw" . group)              the Show group set as default (DynalispPresetShow...)
-//   ("pats" (pattern units file) ...)   the units of the patterns of Dyl:AsmTabPats or
-//                                Dyl:PresetTabPats ("" when no file has it)
+//   ("pats" (pattern units file) ...)   the units of the patterns of Agl:AsmTabPats or
+//                                Agl:PresetTabPats ("" when no file has it)
 //   ("found" pattern ...)        the Hatch Presets: the patterns of the .pat files of the
 //                                support path (Remote>>Agl:SupportDefs)
 //   ("shapes" shape ...)         Quick Shape: the shapes of the libraries (Agl:QuickShapeList),
@@ -107,20 +107,20 @@ namespace DynALisp.Windows
     // fails the call (caught), never the plugin:
     public class PresetTabs
     {
-        [LispFunction("Dyl:AsmWindow")]
-        public object Asm(ResultBuffer args) => Show(args, "Dyl:AsmWindow", () => TabRun.Asm);
+        [LispFunction("Agl:AsmWindow")]
+        public object Asm(ResultBuffer args) => Show(args, "Agl:AsmWindow", () => TabRun.Asm);
 
-        [LispFunction("Dyl:HatchWindow")]
-        public object Hatch(ResultBuffer args) => Show(args, "Dyl:HatchWindow", () => TabRun.Hatch);
+        [LispFunction("Agl:HatchWindow")]
+        public object Hatch(ResultBuffer args) => Show(args, "Agl:HatchWindow", () => TabRun.Hatch);
 
-        [LispFunction("Dyl:MatWindow")]
-        public object Mat(ResultBuffer args) => Show(args, "Dyl:MatWindow", () => TabRun.Mat);
+        [LispFunction("Agl:MatWindow")]
+        public object Mat(ResultBuffer args) => Show(args, "Agl:MatWindow", () => TabRun.Mat);
 
-        [LispFunction("Dyl:ShapeWindow")]
-        public object Shape(ResultBuffer args) => Show(args, "Dyl:ShapeWindow", () => TabRun.Shape);
+        [LispFunction("Agl:ShapeWindow")]
+        public object Shape(ResultBuffer args) => Show(args, "Agl:ShapeWindow", () => TabRun.Shape);
 
-        [LispFunction("Dyl:QuickDrawWindow")]
-        public object QuickDraw(ResultBuffer args) => Show(args, "Dyl:QuickDrawWindow", () => TabRun.QuickDraw);
+        [LispFunction("Agl:QuickDrawWindow")]
+        public object QuickDraw(ResultBuffer args) => Show(args, "Agl:QuickDrawWindow", () => TabRun.QuickDraw);
 
         static object Show(ResultBuffer args, string name, Func<TabKind> kind)
         {
@@ -210,7 +210,7 @@ namespace DynALisp.Windows
             return t;
         }
 
-        // (its pats always given: Dyl:AsmTabPats reads no .pat file of its own)
+        // (its pats always given: Agl:AsmTabPats reads no .pat file of its own)
         public override bool NeedsPats => false;
     }
 
@@ -384,7 +384,7 @@ namespace DynALisp.Windows
         public static object Run(TabKind k, string file, Lisp.List ctx)
         {
             var b = DynALisp.Core.Plugin.BundleOf(One(ctx, "contents") as string);
-            if (b == null) throw new ArgumentException("(Dyl:Window of " + k.What + " file ctx): no Contents folder given");
+            if (b == null) throw new ArgumentException("(Agl:Window of " + k.What + " file ctx): no Contents folder given");
             var v = Get(ctx, "vars");
             var u = new Units
             {

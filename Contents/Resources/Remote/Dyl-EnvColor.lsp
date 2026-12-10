@@ -31,7 +31,7 @@
 ;;      file tabs, command line and Start page, while AutoCAD is in its dark theme, by
 ;;      DynALisp.Ribbon.dll (Installer\Ribbon\Plugin\Skin.cs, an experiment that Autodesk
 ;;      does not support), which reads these settings itself and again when
-;;      (Dyl:RibbonSkin) is called; and the model space background, the paper of the
+;;      (Agl:RibbonSkin) is called; and the model space background, the paper of the
 ;;      layouts and the background around it, set here. Not set: the colors of AutoCAD.
 ;;    - Model space (DynalispBackground): the model space background in place of the one
 ;;      of the interface, Black, Default (blue-grey, the AutoCAD default) or White, the
@@ -59,7 +59,7 @@
 ;;      folder of the drawing up, as Remote>>Agl:RevProject) or of a sheet set (a .dst, as
 ;;      Dyl-OpenFolder), the same colour for every drawing of a project: done by
 ;;      DynALisp.Ribbon.dll (Installer\Ribbon\Plugin\FileTabs.cs), an experiment too, which
-;;      reads these settings itself and again when (Dyl:RibbonFileTabs) is called.
+;;      reads these settings itself and again when (Agl:RibbonFileTabs) is called.
 ;;
 ;;  The former settings Ribbon and Palettes (DynalispRibbonColors, DynalispPaletteColors)
 ;;  are read as the Interface while it is not set, and Theme (DynalispColorTheme) is no
@@ -146,7 +146,7 @@
 ;;  The ribbon plugin told that the settings changed: what it does with the ribbon
 ;;  ("DynALisp", "off"...), nil when it is not loaded:
 (defun ec:ribbon ()
-  (if Dyl:RibbonSkin (Dyl:RibbonSkin))
+  (if Agl:RibbonSkin (Agl:RibbonSkin))
 )
 
 ;;  What a context (model or layout) is set to while Display is on: (NAME BACKGROUND
@@ -253,8 +253,8 @@
     (progn
       (if (car (Remote>>Agl:DisplayPref))
         (setq done (list (strcat "interface "
-                                 (if Dyl:RibbonSkin
-                                   (strcat "ribbon " (cond (rbn) ("?")) ", palettes " (Dyl:RibbonSkin "Palettes"))
+                                 (if Agl:RibbonSkin
+                                   (strcat "ribbon " (cond (rbn) ("?")) ", palettes " (Agl:RibbonSkin "Palettes"))
                                    "plugin not loaded"
                                  )
                          )
@@ -273,7 +273,7 @@
         )
       )
       (if (cadddr (Remote>>Agl:DisplayPref))
-        (setq done (cons (strcat "file tabs " (if Dyl:RibbonFileTabs (Dyl:RibbonFileTabs) "plugin not loaded")) done))
+        (setq done (cons (strcat "file tabs " (if Agl:RibbonFileTabs (Agl:RibbonFileTabs) "plugin not loaded")) done))
       )
       (if done
         (apply 'strcat (cons (car (reverse done)) (mapcar '(lambda (s) (strcat ", " s)) (cdr (reverse done)))))

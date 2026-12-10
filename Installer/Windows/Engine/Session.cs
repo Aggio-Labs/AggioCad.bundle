@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A session is one call of (Dyl:Window file values): the values given by the Lisp, kept by
+// A session is one call of (Agl:Window file values): the values given by the Lisp, kept by
 // key while the window and its sub-windows are open, then given back.
 //
 //   Values  key -> value, as get_tile / set_tile of DCL: "1" / "0" for a checkbox, the

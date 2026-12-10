@@ -17,7 +17,7 @@
 ;;  The Manager: the preset windows of the drawing tools (Quick Draw, Assembly Presets, Quick
 ;;  Shape, Materials, Hatch Presets) as the tabs of one window, AggioCad - Manager. Each tab
 ;;  is the window of its tool as it is, shown by its function of DynALisp.Windows.dll
-;;  (Dyl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by DynALisp.Core.dll,
+;;  (Agl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by DynALisp.Core.dll,
 ;;  the Lisp of the tool giving it what only the Lisp has: the Manager shows the window of
 ;;  the tab picked with the tabs above it (*dyl:wintabs*, see the Windows region of
 ;;  dynalisp.mnl and Installer\Windows\Engine\Tabs.cs). Another tab picked closes the window
@@ -154,7 +154,7 @@
     ;;  Draw clicked in the modeless window: closed while drawing, then shown again on its tab
     ;;  (Escape ends the drawing, not the Manager):
     (*dyl:mgrevent*
-     (if Dyl:WindowDone (Dyl:WindowDone))
+     (if Agl:WindowDone (Agl:WindowDone))
      (if (and (vl-catch-all-error-p (setq r (vl-catch-all-apply (nth 5 tab) (list res))))
               (not (wcmatch (strcase (vl-catch-all-error-message r)) "*CANCEL*,*QUIT*,*EXIT*"))
          )
@@ -176,7 +176,7 @@
   (setq *dyl:mgrevent* tab
         r              (vl-catch-all-apply 'Remote>>Agl:Manager (list key))
   )
-  (if Dyl:WindowDone (Dyl:WindowDone))
+  (if Agl:WindowDone (Agl:WindowDone))
   (if (vl-catch-all-error-p r)
     (princ (strcat "\n--> " *dyl:mgrtitle* ": " (vl-catch-all-error-message r)))
   )

@@ -127,7 +127,7 @@ namespace DynALisp.Ribbon
             else RibbonServices.RibbonPaletteSetCreated += (s, e) => WatchPaletteSet();
         }
 
-        // The Idle event of AutoCAD handled, or no longer (Dyl:RibbonWork "Off" "idle"):
+        // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
         static bool _listening;
         public static void Listen(bool on)
         {
