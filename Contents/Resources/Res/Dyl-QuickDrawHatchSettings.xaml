@@ -17,7 +17,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button of Has a hatch in the Quick Draw window (it closes with 13, the
-  Lisp shows this one: Dyl:QuickDrawHatchDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the hatch
+  Lisp shows this one: Agl:QuickDrawHatchDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the hatch
   of the preset shown; OK gives it to every preset selected. Opened too by the open button of
   Has a hatch of a Hatch layer in the Assembly Presets window, by the window itself
   (dyl:Win.Open on the columns of the layers selected), sub "1": the open buttons of the layer

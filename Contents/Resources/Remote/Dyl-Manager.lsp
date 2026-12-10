@@ -56,9 +56,9 @@
 ;;            to draw (nil: nothing)
 ;;    run     the function that draws what dialog returned (nil: the tool draws nothing)
 (setq *dyl:mgrtabs*
-       '(("QuickDraw" "Quick Draw" "Dyl-QuickDraw.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Dyl:QuickDrawDialog Dyl:QuickDrawRun)
-         ("Assemblies" "Assembly Presets" "Dyl-AssemblyPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Dyl:QuickDrawAsmManager nil)
-         ("QuickShape" "Quick Shape" "Dyl-QuickShape.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp" Dyl:QuickShapeDialog Dyl:QuickShapeRun)
+       '(("QuickDraw" "Quick Draw" "Dyl-QuickDraw.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Agl:QuickDrawDialog Agl:QuickDrawRun)
+         ("Assemblies" "Assembly Presets" "Dyl-AssemblyPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Agl:QuickDrawAsmManager nil)
+         ("QuickShape" "Quick Shape" "Dyl-QuickShape.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp" Agl:QuickShapeDialog Agl:QuickShapeRun)
          ("Materials" "Materials" "Dyl-Materials.xaml" "Dynalisp\\Apps\\Draw\\Dyl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
          ("HatchPresets" "Hatch Presets" "Dyl-HatchPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
         )

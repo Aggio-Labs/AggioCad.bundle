@@ -18,7 +18,7 @@
   Opened by the open button of Months in the Simulation window (Res\Dyl-Simulation.xaml), by
   the window itself (dyl:Win.Open on the columns of the climates selected), on the climate
   shown; OK gives the months to every climate selected. The keys are the columns of the row
-  of a climate, as they are shown (Dyl:SimClimRow of Apps\Analysis\Dyl-Simulation.lsp): mt1
+  of a climate, as they are shown (Agl:SimClimRow of Apps\Analysis\Dyl-Simulation.lsp): mt1
   to mt12 the temperature of each month, January first (columns 6 to 17, in F while sim.imp
   is "1"), mh1 to mh12 its relative humidity (columns 18 to 29, %). A climate without its
   months is the same all year; the monthly balance refuses one with some months and not all.

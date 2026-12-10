@@ -23,8 +23,8 @@
 // qstab). The Lisp of the window (Dyl:QuickShapeDlg, Dyl:QuickShapeWinPrep,
 // Dyl:QuickShapeWinVals, Dyl:QuickShapeDlgCheck) is gone, git keeps its code; the fix and the
 // defaults stay in the Lisp, for the commands that draw a preset:
-//   ShapeTab.Fix         Dyl:QuickShapeFix                 a preset read, fixed
-//   ShapeTab.Default     Dyl:QuickShapeDefault             a default preset (DefsOf: *qs:defaults*)
+//   ShapeTab.Fix         Agl:QuickShapeFix                 a preset read, fixed
+//   ShapeTab.Default     Agl:QuickShapeDefault             a default preset (DefsOf: *qs:defaults*)
 //   ShapeTab.Open        Remote>>Dyl:PresetDialog          the presets read, the one shown
 //   ShapeTab.Prep        Remote>>Dyl:PresetWinPrep and     the groups, the materials joined to
 //                        Dyl:QuickShapeWinPrep             their Cut and Surface, the shapes,
@@ -35,7 +35,7 @@
 // What stays in the Lisp: the shapes of the libraries (blocks of drawings read with ObjectDBX,
 // their names given), the layer keys (their names given), the units of the patterns of the
 // previews, the names an alias cannot take and the commands of AutoCAD, the buttons that pick
-// in the drawing, open a library or another window (the codes of Dyl:QuickShapeTabCode), and
+// in the drawing, open a library or another window (the codes of Agl:QuickShapeTabCode), and
 // the drawing of a preset (Draw).
 
 using System;
@@ -88,7 +88,7 @@ namespace DynALisp.Core.Data
 
         // ----- the presets read -----
 
-        // (Dyl:QuickShapeFix row): 18 columns; its group as in the groups of the presets (any
+        // (Agl:QuickShapeFix row): 18 columns; its group as in the groups of the presets (any
         // case), its view Cut or Surface (Materials.View), its material and view after
         // Materials.Moved, its scale "1" when it is not a number greater than 0; a row of a file
         // without the border columns (no outline key) the border of its material (else of a new
@@ -110,7 +110,7 @@ namespace DynALisp.Core.Data
             return Materials.BorderOf(row, Materials.Fix(Materials.BorderPut(Materials.New, row, Border, null), dimzin, gc), Border, null);
         }
 
-        // (Dyl:QuickShapeDefault row): a default preset, the border of its default material (its
+        // (Agl:QuickShapeDefault row): a default preset, the border of its default material (its
         // hatch preset as shipped, Materials.Defs), fixed:
         public static string[] Default(Bundle b, int dimzin, string[] row)
         {
@@ -127,7 +127,7 @@ namespace DynALisp.Core.Data
             return DefRows.Select(r => Default(b, dimzin, r)).ToList();
         }
 
-        // (Dyl:QuickShapeRead): the presets read and fixed, the defaults missing added; null when
+        // (Agl:QuickShapeRead): the presets read and fixed, the defaults missing added; null when
         // the Lisp reads the materials:
         public static List<string[]> Read(Bundle b, int dimzin)
         {
@@ -135,13 +135,13 @@ namespace DynALisp.Core.Data
             return defs == null ? null : Presets.Read(b, Spec, defs, r => Fix(b, dimzin, r));
         }
 
-        // *qs:new*, the new preset of the window: (Dyl:QuickShapeDefault NewRaw):
+        // *qs:new*, the new preset of the window: (Agl:QuickShapeDefault NewRaw):
         public string[] New;
 
         // ----- the window -----
 
         // What the window is opened on besides PresetTab: the shapes of the libraries
-        // ("Library|Block", qs:shapes, Dyl:QuickShapeList), the units of a pattern:
+        // ("Library|Block", qs:shapes, Agl:QuickShapeList), the units of a pattern:
         public List<string> Shapes;
         public readonly Shows.PatUnits Pats;
 

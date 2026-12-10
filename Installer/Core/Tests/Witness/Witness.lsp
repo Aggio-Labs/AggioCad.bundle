@@ -76,7 +76,7 @@
 (defun wt:id (r) r)
 ;;  The texts read as numbers (distof), the numbers written as texts (rtos) with each DIMZIN,
 ;;  and the units the assemblies are drawn in (the drawing units in a millimetre, see
-;;  Dyl:QuickDrawAsmFactor):
+;;  Agl:QuickDrawAsmFactor):
 (setq wt:nums    '("5" ".5" "5." "-1.5" "+2" "1,5" "" "a" " 5" "5 " "1e3" "1E-2" "1/2" "0" "-0"
                    "12.70" "007" "1.2.3" "--1" "e5" "5e" "1'" "15.9" "0.62598425" "1 1/2" "2'6\""
                   )
@@ -219,18 +219,18 @@
         *pst:readcache* nil
         *mt:defcache*   nil
         *hp:defcache*   nil
-        defs            (Dyl:QuickDrawAsmDefs)
-        read            (Remote>>Agl:PresetRead "QuickDrawAssembly" defs 'Dyl:QuickDrawAsmFix)
+        defs            (Agl:QuickDrawAsmDefs)
+        read            (Remote>>Agl:PresetRead "QuickDrawAssembly" defs 'Agl:QuickDrawAsmFix)
   )
   (wt:rows "assemblies defs" defs)
   (wt:rows "assemblies read" read)
   (foreach dz '(0 8)
     (setvar "DIMZIN" dz)
     (foreach f wt:factors
-      (setq sc (mapcar '(lambda (r) (Dyl:QuickDrawAsmScale r (cadr f) 8)) read))
+      (setq sc (mapcar '(lambda (r) (Agl:QuickDrawAsmScale r (cadr f) 8)) read))
       (wt:rows (strcat "assemblies " (car f) " " (itoa dz)) (mapcar '(lambda (r) (list (car r) (nth 3 r))) sc))
       (wt:rows (strcat "assemblies " (car f) " " (itoa dz) " back")
-               (mapcar '(lambda (r) (list (car r) (nth 3 (Dyl:QuickDrawAsmScale r (/ 1.0 (cadr f)) 4)))) sc)
+               (mapcar '(lambda (r) (list (car r) (nth 3 (Agl:QuickDrawAsmScale r (/ 1.0 (cadr f)) 4)))) sc)
       )
     )
   )
@@ -284,7 +284,7 @@
 ;;  A text with its newlines as (chr 29), so it holds on one line:
 (defun wt:nl (x) (if (= 'STR (type x)) (vl-string-translate "\n" (chr 29) x) x))
 
-;;  What the Quick Draw window shows of each assembly of the case (Dyl:QuickDrawAsmShow), read
+;;  What the Quick Draw window shows of each assembly of the case (Agl:QuickDrawAsmShow), read
 ;;  as the window reads them (pst:mats, qd:mrows), in each drawing of wt:setups, at the drawing
 ;;  scale 1:50 (its value written first: the scale list of the drawing may not have it); not
 ;;  for a materials file of DynALisp 1.1 (split by the Lisp alone):
@@ -314,7 +314,7 @@
         )
       )
       (wt:rows (strcat "shows " (car s))
-               (mapcar '(lambda (a) (mapcar 'wt:nl (cons (car a) (Dyl:QuickDrawAsmShow a)))) (Dyl:QuickDrawAsmReadAll))
+               (mapcar '(lambda (a) (mapcar 'wt:nl (cons (car a) (Agl:QuickDrawAsmShow a)))) (Agl:QuickDrawAsmReadAll))
       )
     )
   )
@@ -323,7 +323,7 @@
   (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil *qd:asmdefs* nil *qd:asmcache* nil *mt:patunits* nil *mt:oldstamp* nil)
 )
 
-;;  The shapes the witness finds in the libraries (Dyl:QuickShapeList, "Library|Block"), never
+;;  The shapes the witness finds in the libraries (Agl:QuickShapeList, "Library|Block"), never
 ;;  those of this computer: two libraries, names with "-", "." and a space; Stud-2x8 and
 ;;  HSS-4x4-0.25 of the defaults in none (missing):
 (setq wt:shapes '("Shapes|Stud-2x4" "Shapes|Stud-2x6" "Shapes|Brick-Modular" "Shapes|CMU-8" "Other|Block A"
@@ -334,7 +334,7 @@
 ;;  Quick Shape (Apps\Draw\Dyl-QuickShape.lsp) in each drawing of wt:setups, at the drawing
 ;;  scale 1:50, with the layer keys of the case and the shapes of wt:shapes: its default
 ;;  presets (*qs:defaults*, made again from *qs:defrows* on the materials of the case) and its
-;;  presets read (Dyl:QuickShapeRead, through its fix). Section qstab; nothing without Quick
+;;  presets read (Agl:QuickShapeRead, through its fix). Section qstab; nothing without Quick
 ;;  Shape (turned off in the Startup Suite); not for a materials file of DynALisp 1.1 (split by
 ;;  the Lisp alone) nor a default file missing (the defaults of the code: the Core reads
 ;;  none). Its window is in .NET (Dyl:ShapeWindow): the sections of what the preset engine
@@ -342,7 +342,7 @@
 ;;  2026-12-02 before its Lisp was removed, and the layer keys and shapes written here are
 ;;  those they were taken with:
 (defun wt:qstab (/ saved *lk:file* *lk:readcache*)
-  (if Dyl:QuickShapeRead
+  (if Agl:QuickShapeRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
             *lk:file* (strcat *agl:res "\\LayerKeys.csv")
@@ -363,10 +363,10 @@
           (setq *pst:readcache* nil
                 *mt:defcache*   nil
                 *hp:defcache*   nil
-                *qs:defaults*   (mapcar 'Dyl:QuickShapeDefault *qs:defrows*)
+                *qs:defaults*   (mapcar 'Agl:QuickShapeDefault *qs:defrows*)
           )
           (wt:rows (strcat "qstab defs " (car s)) *qs:defaults*)
-          (wt:rows (strcat "qstab read " (car s)) (Dyl:QuickShapeRead))
+          (wt:rows (strcat "qstab read " (car s)) (Agl:QuickShapeRead))
         )
       )
       (mapcar '(lambda (v x) (vl-catch-all-apply 'setvar (list v x))) '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE") saved)
@@ -387,7 +387,7 @@
 ;;  Quick Draw (Apps\Draw\Dyl-QuickDraw.lsp) in each drawing of wt:setups, at the drawing
 ;;  scale 1:50, with the layer keys of the case and the units of the patterns of wt:pat: its
 ;;  default presets (*qd:defaults*, made again from *qd:defrows* on the materials of the case)
-;;  and its presets read (Dyl:QuickDrawRead, through its fix). Section qdtab; nothing without
+;;  and its presets read (Agl:QuickDrawRead, through its fix). Section qdtab; nothing without
 ;;  Quick Draw (turned off in the Startup Suite); not for a materials file of DynALisp 1.1
 ;;  (split by the Lisp alone) nor a default file missing (the defaults of the code: the Core
 ;;  reads none). Its window is in .NET (Dyl:QuickDrawWindow): the sections of what the preset
@@ -395,7 +395,7 @@
 ;;  2026-12-08 before its Lisp was removed, and the layer keys written here are those they
 ;;  were taken with:
 (defun wt:qdtab (/ saved *lk:file* *lk:readcache*)
-  (if Dyl:QuickDrawRead
+  (if Agl:QuickDrawRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
             *lk:file* (strcat *agl:res "\\LayerKeys.csv")
@@ -415,11 +415,11 @@
           (setq *pst:readcache* nil
                 *mt:defcache*   nil
                 *hp:defcache*   nil
-                *qd:defaults*   (mapcar 'Dyl:QuickDrawDefault *qd:defrows*)
+                *qd:defaults*   (mapcar 'Agl:QuickDrawDefault *qd:defrows*)
           )
           (wt:qdfresh)
           (wt:rows (strcat "qdtab defs " (car s)) *qd:defaults*)
-          (wt:rows (strcat "qdtab read " (car s)) (Dyl:QuickDrawRead))
+          (wt:rows (strcat "qdtab read " (car s)) (Agl:QuickDrawRead))
         )
       )
       (mapcar '(lambda (v x) (vl-catch-all-apply 'setvar (list v x))) '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE") saved)
@@ -919,18 +919,18 @@
   )
   ;;  (the assemblies are read by Quick Draw, loaded before the folders are pointed at a case;
   ;;  never while it is turned off in the Startup Suite:)
-  (if (and (not Dyl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickDraw" 'path)))
+  (if (and (not Agl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickDraw" 'path)))
     (Dyl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickDraw" 'path))
   )
   ;;  (Quick Shape the same, for its presets, section qstab:)
-  (if (and (not Dyl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickShape" 'path)))
+  (if (and (not Agl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickShape" 'path)))
     (Dyl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickShape" 'path))
   )
   (cond
     ((not (vl-file-directory-p wt:in))
      (princ (strcat "\nWitness: no folder " wt:in " (only a git clone of DynALisp has it)."))
     )
-    ((not Dyl:QuickDrawAsmFix)
+    ((not Agl:QuickDrawAsmFix)
      (princ "\nWitness: Quick Draw is turned off in the Startup Suite (Dyl-Suite): turn it on, the assemblies are read through it.")
     )
     (T
@@ -973,9 +973,9 @@
             wt:als          nil
       )
       ;;  (the default presets of Quick Shape made again on the files of DynALisp:)
-      (if (and Dyl:QuickShapeDefault *qs:defrows*) (setq *qs:defaults* (mapcar 'Dyl:QuickShapeDefault *qs:defrows*)))
+      (if (and Agl:QuickShapeDefault *qs:defrows*) (setq *qs:defaults* (mapcar 'Agl:QuickShapeDefault *qs:defrows*)))
       ;;  (and those of Quick Draw, what it keeps of the assemblies dropped:)
-      (if (and Dyl:QuickDrawDefault *qd:defrows*) (setq *qd:defaults* (mapcar 'Dyl:QuickDrawDefault *qd:defrows*)))
+      (if (and Agl:QuickDrawDefault *qd:defrows*) (setq *qd:defaults* (mapcar 'Agl:QuickDrawDefault *qd:defrows*)))
       (wt:qdfresh)
       (cond
         ((vl-catch-all-error-p err)

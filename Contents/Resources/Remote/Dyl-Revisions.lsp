@@ -488,7 +488,7 @@
 
 ;;  The title block of RevisionBlocks.csv (maps) of a block name, nil when none:
 (defun Remote>>Agl:RevBlockMap (nam maps)
-  ;;  The name itself first: a name picked (Dyl:RevBlocksGuess) is saved as it is, and one
+  ;;  The name itself first: a name picked (Agl:RevBlocksGuess) is saved as it is, and one
   ;;  with a wildcard character (#, @, ., ~, [...) does not match itself in wcmatch:
   (vl-some '(lambda (m) (if (or (= (strcase nam) (strcase (car m))) (wcmatch nam (car m))) m)) maps)
 )

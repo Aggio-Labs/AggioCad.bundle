@@ -246,11 +246,11 @@
 (defun Remote>>Agl:AssistantNeedQuickDraw (/ pth)
   (setq pth (Remote>>Agl:PresetProp "QuickDraw" 'path))
   (cond
-    ((and Dyl:QuickDrawAsmRead Dyl:QuickDrawGet Dyl:QuickDrawMat) nil)
+    ((and Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
     ((not (Dyl:SuiteFileOn-p pth))
      "Quick Draw is turned off in the Startup Suite (Dyl-Suite): its presets and assemblies are read through it. Ask the user to turn it on."
     )
-    ((and (Dyl:SuiteFileLoad pth) Dyl:QuickDrawAsmRead Dyl:QuickDrawGet Dyl:QuickDrawMat) nil)
+    ((and (Dyl:SuiteFileLoad pth) Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
     ("Quick Draw could not be loaded (Dyl-QuickDraw.lsp).")
   )
 )
@@ -313,7 +313,7 @@
                                  (cons "layers" (length (Remote>>Agl:MaterialLayers (nth 3 a))))
                            )
                          )
-                        (Dyl:QuickDrawAsmRead)
+                        (Agl:QuickDrawAsmRead)
                 )
           )
     )
@@ -353,7 +353,7 @@
 (defun Remote>>Agl:AssistantAssembly (args / err a ls mats u d th)
   (cond
     ((setq err (Remote>>Agl:AssistantNeedQuickDraw)) (list (cons "error" err)))
-    ((not (and (= 'STR (type (car args))) (setq a (Dyl:QuickDrawAsmGet (car args)))))
+    ((not (and (= 'STR (type (car args))) (setq a (Agl:QuickDrawAsmGet (car args)))))
      (list (cons "error" (strcat "No assembly " (vl-princ-to-string (car args)) ": list them with list_presets (kind assemblies).")))
     )
     (T
@@ -517,7 +517,7 @@
 (defun Remote>>Agl:AssistantQuickDraw (args / err rec mat outs e mark made mt:tag mt:keepouts mt:legend mt:scale mt:origin)
   (cond
     ((setq err (Remote>>Agl:AssistantNeedQuickDraw)) (list (cons "error" err)))
-    ((not (and (= 'STR (type (car args))) (setq rec (Dyl:QuickDrawGet (car args)))))
+    ((not (and (= 'STR (type (car args))) (setq rec (Agl:QuickDrawGet (car args)))))
      (list (cons "error" (strcat "No Quick Draw preset " (vl-princ-to-string (car args)) ": list them with list_presets (kind quick_draw).")))
     )
     ((not (setq mat (Remote>>Agl:MaterialGetAs (nth 3 rec) (nth *qd:view* rec))))
@@ -534,10 +534,10 @@
        (progn
          (setq mt:tag      (list (cons "Tool" "QuickDraw") (cons "Preset" (car rec)))
                mt:keepouts T
-               mat         (Dyl:QuickDrawMat mat rec)
+               mat         (Agl:QuickDrawMat mat rec)
                mark        (entlast)
          )
-         (Dyl:QuickDrawRecentAdd (car rec))
+         (Agl:QuickDrawRecentAdd (car rec))
          (Remote>>Agl:MaterialHatch mat (reverse outs))
          (while (setq mark (if mark (entnext mark) (entnext)))
            (if (not (member (cdr (assoc 0 (entget mark))) '("ATTRIB" "VERTEX" "SEQEND")))

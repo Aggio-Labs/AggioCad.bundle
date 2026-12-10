@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Dyl:RevBlocksDialog (Apps\Output\Dyl-Revisions.lsp), from its command and the open
+  Shown by Agl:RevBlocksDialog (Apps\Output\Dyl-Revisions.lsp), from its command and the open
   button of Title blocks in the Revisions window: the title blocks of RevisionBlocks.csv, a
   list of rows edited in the window (Installer\Windows\Engine\Rows.cs): tbl/rows, a row per
   title block (block rows first number date description issuedto issuedby current

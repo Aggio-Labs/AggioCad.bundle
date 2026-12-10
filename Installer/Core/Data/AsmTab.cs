@@ -74,7 +74,7 @@ namespace DynALisp.Core.Data
             Pats = pats ?? (p => null);
         }
 
-        // (Remote>>Agl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix):
+        // (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix):
         // the presets as saved, fixed, the defaults missing added, in millimetres; null when the
         // Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
         // materials (a materials file of DynALisp 1.1, a default file missing). The assemblies

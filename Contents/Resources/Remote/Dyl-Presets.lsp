@@ -49,8 +49,8 @@
 ;;     (path . "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp") ; App, relative to the Modules folder
 ;;     (info . 3)                                       ; column shown in a custom command description
 ;;     (desc . "draws an outline and fills it with its hatch.")
-;;     (get . Dyl:QuickDrawGet)                         ; App function: id -> preset
-;;     (run . Dyl:QuickDrawRun)                         ; App function: draws a preset
+;;     (get . Agl:QuickDrawGet)                         ; App function: id -> preset
+;;     (run . Agl:QuickDrawRun)                         ; App function: draws a preset
 ;;    )
 
 
@@ -199,10 +199,10 @@
 ;;  Lisp took a second in each drawing the Assembly Presets tab opened in:
 (defun Remote>>Agl:PresetReadCore (key defs fix)
   (if (and (= "QuickDrawAssembly" key)
-           (eq 'Dyl:QuickDrawAsmFix fix)
+           (eq 'Agl:QuickDrawAsmFix fix)
            Dyl:AsmRead
-           Dyl:QuickDrawAsmDefs
-           (equal defs (Dyl:QuickDrawAsmDefs))
+           Agl:QuickDrawAsmDefs
+           (equal defs (Agl:QuickDrawAsmDefs))
       )
     (Dyl:AsmRead *dyl:contents 1.0 (getvar "DIMZIN"))
   )

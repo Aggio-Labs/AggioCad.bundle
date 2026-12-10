@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Shown by DynALisp.Windows.dll (Installer\Windows): (Dyl:WinShow "Dyl-QuickDrawGallery.xaml"
-  ...) in Dyl:QuickDrawGallery (Apps\Draw\Dyl-QuickDrawGallery.lsp), which gives the groups (grp),
+  ...) in Agl:QuickDrawGallery (Apps\Draw\Dyl-QuickDrawGallery.lsp), which gives the groups (grp),
   the kinds (gal/kinds), the methods (gal/methods) and a tile for each preset (gal/list: its
   name, its group, the preview of its hatch, see Installer\Windows\Engine\Hatch.cs, its rank
   among the presets drawn last, its kind, the methods it can be drawn with and its default

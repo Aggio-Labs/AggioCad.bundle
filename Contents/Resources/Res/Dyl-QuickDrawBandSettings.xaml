@@ -17,7 +17,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button of Band settings in the Quick Draw window (it closes with 3, the
-  Lisp shows this one: Dyl:QuickDrawBandDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the
+  Lisp shows this one: Agl:QuickDrawBandDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the
   behaviors of the preset shown. OK gives them to every preset selected. The keys are the
   tiles of *mt:bandwindows* (Remote\Dyl-Materials.lsp): mht what the hatch is aligned to (a
   layer: Line its middle, Edge its border nearer to the line of the band, or Origin), men the ends, mex the extension (Extended), mea the end angle

@@ -16,7 +16,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Dyl:ObjectKeysDialog (Apps\Layer\Dyl-ObjectLayerKeys.lsp). A list of rows edited in
+  Shown by Agl:ObjectKeysDialog (Apps\Layer\Dyl-ObjectLayerKeys.lsp). A list of rows edited in
   the window (Installer\Windows\Engine\Rows.cs): ol/rows, a row per kind of object, its
   columns (id kind key layer): the id of the kind, its name, its layer key ("" none: the
   current layer) and the layer it gives in this drawing (okk/lays, one for each key of okk,

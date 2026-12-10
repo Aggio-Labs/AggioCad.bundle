@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Dyl-Simulation (Dyl:SimulationDialog of Apps\Analysis\Dyl-Simulation.lsp). Every
+  Shown by Dyl-Simulation (Agl:SimulationDialog of Apps\Analysis\Dyl-Simulation.lsp). Every
   button that acts on the drawing closes it with its number and the Lisp shows it again on the
   values it got (nothing calls the Lisp back while it is open):
     zsum  the zone picked (its size, or none), zpk Pick... (2) and znw New... (3) the zone;

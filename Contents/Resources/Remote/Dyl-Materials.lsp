@@ -55,13 +55,13 @@
 ;;   place)
 ;;   behaviors (no longer edited in the Materials window: each Quick Draw preset has its
 ;;   own; read only to give them to the presets of an older Quick Draw file that used those
-;;   of their material, see Dyl:QuickDrawFix, and the slots where Dyl:QuickDraw reads the
-;;   behaviors of a preset, see Dyl:QuickDrawMat): method (a key of *mt:methods*, "": ask
+;;   of their material, see Agl:QuickDrawFix, and the slots where Agl:QuickDraw reads the
+;;   behaviors of a preset, see Agl:QuickDrawMat): method (a key of *mt:methods*, "": ask
 ;;   when drawn), width ("": the last width used) and justify (key of *mt:justify*) of the
 ;;   Linear method, sides of the Polygon method ("": asked by POLYGON); then for Linear: the
 ;;   hatch scale from the width ("1": scale = width x factor, in place of the scales of the
 ;;   material) and the hatch origin on the line ("1": at the start of each segment, moved by
-;;   offset across the line, positive into the band; see Dyl:QuickDrawLinear); then the
+;;   offset across the line, positive into the band; see Agl:QuickDrawLinear); then the
 ;;   existing phase background of the hatch (on/off, color): used in place of the background
 ;;   color while auto-phase is on and the active phase is E (see Remote>>Agl:MaterialExisting-p);
 ;;   then the Shrinkwrap gaps, and the offset of the hatch origin along the line (OriginAlong,
@@ -114,7 +114,7 @@
               ;;  Hatch: background color while auto-phase is on in the existing phase (E):
               "ExistingBackgroundOn" "ExistingBackground"
               ;;  Behaviors: gap tolerance of the Shrinkwrap method (see Remote>>Agl:ShrinkwrapGap):
-              ;;  imperial drawings, override on, metric drawings (see Dyl:QuickDrawGap):
+              ;;  imperial drawings, override on, metric drawings (see Agl:QuickDrawGap):
               "ShrinkGap" "ShrinkGapOn" "ShrinkGapMetric"
               ;;  Linear: offset of the hatch origin along the line (OriginOffset: across it):
               "OriginAlong"
@@ -125,7 +125,7 @@
               ;;  Linear: the assembly, a band of several layers (see Remote>>Agl:MaterialLayers):
               "AssemblyOn" "Assembly"
               ;;  Linear and Offset: their own ends / corners ("1"), else the defaults (see
-              ;;  Dyl:QuickDrawBandOpts): "" in an older file (see Remote>>Agl:MaterialFix):
+              ;;  Agl:QuickDrawBandOpts): "" in an older file (see Remote>>Agl:MaterialFix):
               "EndsOn" "CornersOn"
               ;;  Drafting (a size on paper: annotative or adaptive scaling) or Model (a real
               ;;  size: never annotative nor adaptive), see Remote>>Agl:MaterialFix:
@@ -171,7 +171,7 @@
 
 ;;  Default hatch presets, restored by the Reset Selected and Reset All buttons (their outline
 ;;  key and border settings: the border given to the presets of the materials that use them,
-;;  see Dyl:QuickDrawDefault), when the default file cannot be read (see
+;;  see Agl:QuickDrawDefault), when the default file cannot be read (see
 ;;  Remote>>Agl:HatchPresetDefs). Two default materials of the same hatch share it (Brick and
 ;;  Hardboard, Topsoil and Undisturbed Soil, Gravel and Crushed Stone):
 (setq *hp:defaults*
@@ -429,7 +429,7 @@
 ;;              (NBC 9.25.5.2, see Remote>>Agl:MaterialPermRatio)
 ;;  (P:mt-MineralWool:140::::1:mt-WoodFrame~23, load-bearing).
 ;;  A file of an older version gave a P layer the id of a Quick Draw preset: Quick Draw reads
-;;  it as the material of that preset (Dyl:QuickDrawAsmFix). Returns
+;;  it as the material of that preset (Agl:QuickDrawAsmFix). Returns
 ;;  ((kind ref thickness [hatch-key band border bearing hatch framing variable low-perm]) ...), the layers that are
 ;;  valid only (ref and layer key in upper case for L; the hatch key in upper case, "" for the
 ;;  key of the material; band (its 14 values) and border as lists of their values, nil when there are none, the
@@ -511,7 +511,7 @@
 )
 
 ;;  The lines of an assembly (Border lines, Dividing lines: the columns 4 and 5 of an assembly
-;;  preset, see Dyl:QuickDrawAsmFix) of the text str, as the border of a layer (on key, then
+;;  preset, see Agl:QuickDrawAsmFix) of the text str, as the border of a layer (on key, then
 ;;  the properties they override, 12 values, see Remote>>Agl:MaterialLayers): on "1" or "0",
 ;;  key, overrides; off on no key, overriding nothing, when str is empty (an older file). And
 ;;  the text of the lines b, as they are written (see Remote>>Agl:MaterialLayerBorderStr):
@@ -628,7 +628,7 @@
                      ("Pick" "Pick internal points" "pIck")
                      ("Select" "Select closed objects" "Select")
                      ("Linear" "Linear" "Linear")
-                     ;;  The band of Linear along existing objects (see Dyl:QuickDrawOffsetBands):
+                     ;;  The band of Linear along existing objects (see Agl:QuickDrawOffsetBands):
                      ("Offset" "Offset" "oFfset")
                      ;;  No outline: the hatches selected get the hatch of the material (see
                      ;;  Remote>>Agl:MaterialReplace):
@@ -638,7 +638,7 @@
 
 ;;  Linear: where the line drawn is in its band (Justify column): (justify label). "Ask":
 ;;  asked each time the band is drawn; "Edge": the line is a border of the band, the band
-;;  on the side picked once the line is drawn, as Offset (see Dyl:QuickDrawLinear). The Left
+;;  on the side picked once the line is drawn, as Offset (see Agl:QuickDrawLinear). The Left
 ;;  and Right of an older file are Edge (see Remote>>Agl:MaterialFix):
 (setq *mt:justify* '(("Ask" "Ask when drawn")
                      ("Center" "Center")
@@ -652,7 +652,7 @@
 
 ;;  Linear and Offset: how a band ends (Ends column), how two of its segments meet (Corners),
 ;;  which segment runs through a Lapped corner, whether the joints are drawn, and how the
-;;  hatch is laid: (key label). "Ask": asked when the band is drawn (see Dyl:QuickDrawBandOpts):
+;;  hatch is laid: (key label). "Ask": asked when the band is drawn (see Agl:QuickDrawBandOpts):
 (setq *mt:ends* '(("Ask" "Ask when drawn")
                   ("Square" "Square")
                   ("Open" "Open")
@@ -705,7 +705,7 @@
   (setq row (Remote>>Agl:ListSubst row 63 (if (= "MODEL" (strcase (nth 63 row))) "Model" "Drafting")))
   (if (= "Model" (nth 63 row)) (foreach i '(9 10) (setq row (Remote>>Agl:ListSubst row i "0"))))
   ;;  The layers of the assembly, those that are valid only:
-  ;;  (the id of an assembly preset, without ":", is kept as it is: see Dyl:QuickDrawAsmLayers)
+  ;;  (the id of an assembly preset, without ":", is kept as it is: see Agl:QuickDrawAsmLayers)
   (if (vl-string-search ":" (nth 60 row))
     (setq row (Remote>>Agl:ListSubst row 60 (Remote>>Agl:MaterialLayersStr (Remote>>Agl:MaterialLayers (nth 60 row)))))
   )
@@ -936,7 +936,7 @@
 ;;  The drawing scale of the current drawing: the annotation scale (CANNOSCALE, set by
 ;;  Dyl-SwitchDrawingScale) as a number, 1:50 -> 50.0. 1.0 when it cannot be read.
 ;;  *mt:drawscaleat*, bound only while the previews of the Quick Draw Gallery are made
-;;  (Dyl:QuickDrawGallerySpecs), stands in for it: a scale other than 1, so the window tells
+;;  (Agl:QuickDrawGallerySpecs), stands in for it: a scale other than 1, so the window tells
 ;;  the hatches that follow the drawing scale from those that keep their size on paper, and
 ;;  shows them at the scale picked in its list:
 (defun Remote>>Agl:MaterialDrawScale (/ v)
@@ -1385,7 +1385,7 @@
 ;;              the material, not a part of the detail
 ;;  Remote>>Agl:MaterialHatchAt writes them on each hatch it makes (and on the outlines it
 ;;  keeps when it makes none: see *mt:regionkey*), with the keys of mt:tag, set by the caller
-;;  (((key . value) ...): Dyl:QuickDrawRun, Dyl:QuickShapeRun); Pst-MaterialAssign and
+;;  (((key . value) ...): Agl:QuickDrawRun, Agl:QuickShapeRun); Pst-MaterialAssign and
 ;;  Pst-MaterialMatch (Apps\Draw\Dyl-Materials.lsp) on the objects the user picks. The
 ;;  objects that carry a material are the hatches and the closed curves (see
 ;;  Remote>>Agl:MaterialTaggable-p): the region of a hatch is its boundary, that of a curve
@@ -1940,9 +1940,9 @@
 
 ;;  The Behaviors box of the Quick Draw window (Res\Dyl-QuickDraw.xaml, a WPF window: its
 ;;  controls, their rules and their messages are in the window file): how a preset is drawn
-;;  (see Dyl:QuickDrawRun, Apps\Draw\Dyl-QuickDraw.lsp). Each preset has its own behaviors;
+;;  (see Agl:QuickDrawRun, Apps\Draw\Dyl-QuickDraw.lsp). Each preset has its own behaviors;
 ;;  they are put in the behavior columns of its material when it is drawn
-;;  (Dyl:QuickDrawMat), so Dyl:QuickDraw reads them at the index of a material. Kept here
+;;  (Agl:QuickDrawMat), so Agl:QuickDraw reads them at the index of a material. Kept here
 ;;  with the materials, whose columns they use (no longer in the Materials window).
 
 ;;  Tiles of the box, with the index of their value in a material:
@@ -1962,29 +1962,29 @@
 )
 
 ;;  The assembly in a material: the id of its assembly preset, or its layers in an older file
-;;  (see Remote>>Agl:MaterialLayers and Dyl:QuickDrawAsmLayers):
+;;  (see Remote>>Agl:MaterialLayers and Agl:QuickDrawAsmLayers):
 (setq *mt:layerscol* 60)
 
-;;  Code the Pick... button of the Band Settings window closes it with (Dyl:QuickDrawBandDialog
+;;  Code the Pick... button of the Band Settings window closes it with (Agl:QuickDrawBandDialog
 ;;  calls Remote>>Agl:MaterialOriginPick for it, then shows it again), and the code of the open
-;;  button of the assembly (the Assembly Presets window, see Dyl:QuickDrawAsmDialog):
+;;  button of the assembly (the Assembly Presets window, see Agl:QuickDrawAsmDialog):
 (setq *mt:originpick* 4
       *mt:layerspick* 5
       ;;  The open button of Band settings: the Band Settings window (see
-      ;;  Dyl:QuickDrawBandDialog):
+      ;;  Agl:QuickDrawBandDialog):
       *mt:bandpick* 3
       ;;  The open button of the color of the border: the color window of AutoCAD (see
       ;;  Remote>>Agl:MaterialColorPick):
       *mt:colorpick* 11
       ;;  The open button of Has a border: the Border Settings window (see
-      ;;  Dyl:QuickDrawBorderDialog):
+      ;;  Agl:QuickDrawBorderDialog):
       *mt:borderpick* 12
       ;;  The open button of Has a hatch: the Hatch Settings window (see
-      ;;  Dyl:QuickDrawHatchDialog):
+      ;;  Agl:QuickDrawHatchDialog):
       *mt:hatchsetpick* 13
 )
 
-;;  The tiles of the Band Settings window (Dyl:QuickDrawBandDialog), not tiles of the
+;;  The tiles of the Band Settings window (Agl:QuickDrawBandDialog), not tiles of the
 ;;  Behaviors box: kind -> (title (key label kind) ...), kind of a tile: list (a popup of the
 ;;  list), edit (an edit box). What the hatch is aligned to, the ends and the corners: what the
 ;;  sketches of the window show, with the justification of the preset (the line drawn, set in
@@ -2037,7 +2037,7 @@
 )
 
 ;;  Sample band of Remote>>Agl:MaterialOriginPick: the material mat hatched (as Quick Draw
-;;  does, see Dyl:QuickDraw) in a band from s to e (the line, UCS, at the elevation z) and
+;;  does, see Agl:QuickDraw) in a band from s to e (the line, UCS, at the elevation z) and
 ;;  from hi to lo across it, from the origin of the line (moved by aln along it, sgn x off
 ;;  across it). The line and its start (a circle of the width w / 8) in red; rb, the borders
 ;;  of the real band (hi lo) when the sample is wider, in green; the current origin of the
@@ -2083,7 +2083,7 @@
 ;;  center line) at its start: the origin is moved by the start of the line minus that point.
 ;;  Its new offsets from the start of the line, X along it and Y across it (positive into
 ;;  the band; with Hatch scale = width x, in pattern units: divided by the hatch scale of the
-;;  sample, see Dyl:QuickDrawLinear) are returned with Origin on line checked: (("mor" . "1")
+;;  sample, see Agl:QuickDrawLinear) are returned with Origin on line checked: (("mor" . "1")
 ;;  ("moa" . x) ("mof" . y)), nil when nothing was picked. The sample is erased and the view
 ;;  restored after, Esc included:
 (defun Remote>>Agl:MaterialOriginPick (mat / res mt:scale mt:keepouts doc w jus sd sgn off aln c z
@@ -2099,8 +2099,8 @@
   )
   (if w
     (progn
-      ;;  The justify of mat ("Ask": the last one given, see Dyl:QuickDrawLinear); the sides of
-      ;;  the band from the line (positive: on its left, as Dyl:QuickDrawSides):
+      ;;  The justify of mat ("Ask": the last one given, see Agl:QuickDrawLinear); the sides of
+      ;;  the band from the line (positive: on its left, as Agl:QuickDrawSides):
       (setq jus (nth 35 mat))
       (if (= "Ask" jus) (setq jus (getenv "DynalispQuickDrawJustify")))
       ;;  Edge: the band on the left of the line (above it), the line its right border:

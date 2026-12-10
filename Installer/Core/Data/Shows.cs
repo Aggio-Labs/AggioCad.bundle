@@ -17,12 +17,12 @@
 // What the Quick Draw window shows of each assembly preset (Apps\Draw\Dyl-QuickDraw.lsp), with
 // the previews and the data of Remote\Dyl-Materials.lsp. Each function gives what the Lisp
 // function it is named after gives, step for step:
-//   Shows.Show           Dyl:QuickDrawAsmShow             what is shown of an assembly
-//   Shows.All            Dyl:QuickDrawAsmShows            the same for every assembly read
-//   Shows.Of             Dyl:QuickDrawAsmShow             the same for an assembly of no file
-//   Shows.Desc           Dyl:QuickDrawLayersDesc          the description of its layers
-//   Shows.Ratings        Dyl:QuickDrawAsmRatingsText      its ratings
-//   Shows.Preview        Dyl:QuickDrawGalleryLayers       its preview
+//   Shows.Show           Agl:QuickDrawAsmShow             what is shown of an assembly
+//   Shows.All            Agl:QuickDrawAsmShows            the same for every assembly read
+//   Shows.Of             Agl:QuickDrawAsmShow             the same for an assembly of no file
+//   Shows.Desc           Agl:QuickDrawLayersDesc          the description of its layers
+//   Shows.Ratings        Agl:QuickDrawAsmRatingsText      its ratings
+//   Shows.Preview        Agl:QuickDrawGalleryLayers       its preview
 //   Shows.Band           Remote>>Agl:MaterialBand         a band of a preview
 //   Shows.Data           Remote>>Agl:MaterialAssemblyData its thermal resistance and mass
 //   Shows.DataText       Remote>>Agl:MaterialAssemblyText the same as text
@@ -50,7 +50,7 @@ namespace DynALisp.Core.Data
             Insunits == 1 ? 0.0254 : Insunits == 2 ? 0.3048 : Insunits == 4 ? 0.001 : Insunits == 5 ? 0.01 : Insunits == 6 ? 1.0
             : Measurement == 1 ? 0.001 : 0.0254;
 
-        // (Dyl:QuickDrawAsmFactor): the drawing units in a millimetre:
+        // (Agl:QuickDrawAsmFactor): the drawing units in a millimetre:
         public double Factor => 0.001 / Metres;
 
         // (Remote>>Agl:MaterialImperial-p):
@@ -95,7 +95,7 @@ namespace DynALisp.Core.Data
             return new[] { m[0], m[1], m[2] }.Concat((hp ?? HpNone).Skip(3)).ToArray();
         }
 
-        // What a material is looked for in (Dyl:QuickDrawGalleryMat): the materials joined
+        // What a material is looked for in (Agl:QuickDrawGalleryMat): the materials joined
         // (pst:mats), by id as written, else in any case:
         sealed class Mats
         {
@@ -121,7 +121,7 @@ namespace DynALisp.Core.Data
                 }
             }
 
-            // (Dyl:QuickDrawGalleryMat id): (Remote>>Agl:MaterialGet id) finds no other one, every
+            // (Agl:QuickDrawGalleryMat id): (Remote>>Agl:MaterialGet id) finds no other one, every
             // material being among them:
             public string[] Get(string id) =>
                 exact.TryGetValue(id, out var m) ? m : upper.TryGetValue(Lisp.StrCase(id), out m) ? m : null;
@@ -251,7 +251,7 @@ namespace DynALisp.Core.Data
                  + (d.Ratio == null ? "" : d.Ratio < 0 ? "\nLow permeance ratio  unknown" : "\nLow permeance ratio  " + Lisp.Rtos(d.Ratio.Value, 2, u.Dimzin));
         }
 
-        // (Dyl:QuickDrawLayersDesc ls ext):
+        // (Agl:QuickDrawLayersDesc ls ext):
         static string Desc(List<Layer> ls, string ext, Mats mats, Units u)
         {
             if (ls.Count == 0) return "";
@@ -276,14 +276,14 @@ namespace DynALisp.Core.Data
             return sb.ToString();
         }
 
-        // (Dyl:QuickDrawAsmMinutes v):
+        // (Agl:QuickDrawAsmMinutes v):
         static string Minutes(string v, int dimzin)
         {
             int n = Atoi(v);
             return 60 <= n && n % 30 == 0 ? Lisp.NumP(n / 60.0, 4, dimzin) + " h" : n + " min";
         }
 
-        // (Dyl:QuickDrawAsmRatingsText a):
+        // (Agl:QuickDrawAsmRatingsText a):
         static string Ratings(string[] a, int dimzin)
         {
             var lst = new List<string>();
@@ -314,7 +314,7 @@ namespace DynALisp.Core.Data
                  + "?" + (mat[63] == "Model" ? "Model" : "Drafting");
         }
 
-        // (Dyl:QuickDrawGalleryLayers ls lines):
+        // (Agl:QuickDrawGalleryLayers ls lines):
         static string Preview(List<Layer> ls, string[] border, string[] dividing, Mats mats, Units u, PatUnits pats)
         {
             var res = new List<string>();   // (as the Lisp list: its first item first)
@@ -336,7 +336,7 @@ namespace DynALisp.Core.Data
             return (outline ? "O*" : "") + string.Join("*", res);
         }
 
-        // (Dyl:QuickDrawAsmShow a): what its layers are, their width, its preview and its
+        // (Agl:QuickDrawAsmShow a): what its layers are, their width, its preview and its
         // description; null when one of its layers is not a P layer (the assemblies fixed have
         // none):
         static string[] Show(string[] a, Mats mats, Units u, PatUnits pats)
@@ -359,7 +359,7 @@ namespace DynALisp.Core.Data
             };
         }
 
-        // (Dyl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
+        // (Agl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
         // file with the layers of its assembly in its own column, fixed: Assemblies.Fix): its
         // layers, width, preview and description; null when the Lisp makes it (the materials read
         // by the Lisp, a drawing whose lengths are not decimal, a layer that is not a P layer):
@@ -389,7 +389,7 @@ namespace DynALisp.Core.Data
             return res.ToList();
         }
 
-        // (Dyl:QuickDrawAsmShows asms) for the assemblies read (Assemblies.Read, in the order
+        // (Agl:QuickDrawAsmShows asms) for the assemblies read (Assemblies.Read, in the order
         // they are read): ((id layers width preview description) ...), pats the units of each
         // pattern; null when the Lisp makes them (see the header). Kept while none of the files,
         // the units nor the patterns changed:

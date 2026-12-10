@@ -57,7 +57,7 @@
 ;;  The steps of the output prep before the native command cmd, caught: a step that fails
 ;;  is said, any command it left running is cancelled, and the native command runs all the
 ;;  same, so a drawing is always saved and plotted (an error stopped the save):
-(defun MAJ:PrepSafe (cmd / res)
+(defun Agl:PrepSafe (cmd / res)
   (if (and Agl:PrepFor (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Agl:PrepFor (list cmd)))))
     (progn
       (if (< 0 (logand 1 (getvar "CMDACTIVE"))) (vl-catch-all-apply 'command nil))
@@ -67,7 +67,7 @@
 )
 
 (defun c:SAVE ()
-  (MAJ:PrepSafe "SAVE")
+  (Agl:PrepSafe "SAVE")
   (initdia)
   (vl-cmdf "_.SAVE")
   (princ)
@@ -76,7 +76,7 @@
 ;; Quick Save
 ;; Runs the output prep steps checked for All saves in Dyl-Settings, then the native QSAVE.
 (defun c:QSAVE ()
-  (MAJ:PrepSafe "QSAVE")
+  (Agl:PrepSafe "QSAVE")
   ;; a drawing never saved: QSAVE shows the Save As dialog (no dialog is shown to a
   ;; command run by Lisp without initdia: it asked for the file name on the command line)
   (if (= 0 (getvar "DWGTITLED")) (initdia))
@@ -87,7 +87,7 @@
 ;; Save As
 ;; Runs the output prep steps checked for All saves in Dyl-Settings, then the native SAVEAS dialog.
 (defun c:SAVEAS ()
-  (MAJ:PrepSafe "SAVEAS")
+  (Agl:PrepSafe "SAVEAS")
   (initdia)
   (vl-cmdf "_.SAVEAS")
   (princ)
@@ -96,7 +96,7 @@
 ;; Save As Options
 ;; Runs the output prep steps checked for All saves in Dyl-Settings, then the native +SAVEAS (its prompts left to the user or menu macro).
 (defun c:+SAVEAS ()
-  (MAJ:PrepSafe "+SAVEAS")
+  (Agl:PrepSafe "+SAVEAS")
   (initdia)
   (vl-cmdf "_.+SAVEAS")
   (princ)
@@ -105,7 +105,7 @@
 ;; Plot
 ;; Runs the output prep steps checked for All prints in Dyl-Settings, then the native PLOT dialog.
 (defun c:PLOT ()
-  (MAJ:PrepSafe "PLOT")
+  (Agl:PrepSafe "PLOT")
   (initdia)
   (vl-cmdf "_.PLOT")
   (princ)
@@ -114,7 +114,7 @@
 ;; Publish
 ;; Runs the output prep steps checked for All prints in Dyl-Settings, then the native PUBLISH dialog.
 (defun c:PUBLISH ()
-  (MAJ:PrepSafe "PUBLISH")
+  (Agl:PrepSafe "PUBLISH")
   (initdia)
   (vl-cmdf "_.PUBLISH")
   (princ)
@@ -123,7 +123,7 @@
 ;; Plot Preview
 ;; Runs the output prep steps checked for PREVIEW in Dyl-Settings, then the native PREVIEW.
 (defun c:PREVIEW ()
-  (MAJ:PrepSafe "PREVIEW")
+  (Agl:PrepSafe "PREVIEW")
   (vl-cmdf "_.PREVIEW")
   (princ)
 )
@@ -131,7 +131,7 @@
 ;; Export PDF
 ;; Runs the output prep steps checked for All prints in Dyl-Settings, then the native EXPORTPDF dialog.
 (defun c:EXPORTPDF ()
-  (MAJ:PrepSafe "EXPORTPDF")
+  (Agl:PrepSafe "EXPORTPDF")
   (initdia)
   (vl-cmdf "_.EXPORTPDF")
   (princ)
@@ -140,7 +140,7 @@
 ;; Export DWF
 ;; Runs the output prep steps checked for All prints in Dyl-Settings, then the native EXPORTDWF dialog.
 (defun c:EXPORTDWF ()
-  (MAJ:PrepSafe "EXPORTDWF")
+  (Agl:PrepSafe "EXPORTDWF")
   (initdia)
   (vl-cmdf "_.EXPORTDWF")
   (princ)
@@ -149,7 +149,7 @@
 ;; Export DWFx
 ;; Runs the output prep steps checked for All prints in Dyl-Settings, then the native EXPORTDWFX dialog.
 (defun c:EXPORTDWFX ()
-  (MAJ:PrepSafe "EXPORTDWFX")
+  (Agl:PrepSafe "EXPORTDWFX")
   (initdia)
   (vl-cmdf "_.EXPORTDWFX")
   (princ)
@@ -158,7 +158,7 @@
 ;; Regen
 ;; Runs the output prep steps checked for REGEN in Dyl-Settings (the draw order by default), then the native REGEN.
 (defun c:REGEN ()
-  (MAJ:PrepSafe "REGEN")
+  (Agl:PrepSafe "REGEN")
   (vl-cmdf "_.REGEN")
   (princ)
 )

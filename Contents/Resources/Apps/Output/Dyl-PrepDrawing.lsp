@@ -14,7 +14,7 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-;;  The output prep steps (MAJ:PrepDrawing) run by the commands redefined in
+;;  The output prep steps (Agl:PrepDrawing) run by the commands redefined in
 ;;  Dyl-CmdOptimizer.lsp, with the steps checked for each one in Dyl-Settings, and
 ;;  all of them by Dyl-PrepDrawing. The step list (MAJ:steps), PrepSuite.csv, the
 ;;  redefinition and Agl:cmd-silent stay in Resources\dynalisp.mnl (PrepBeforeOutput
@@ -25,7 +25,7 @@
 ;;; ---------------------------------------------------------------------------
 ;;; Detects whether the drawing contains at least one xref
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:has-xrefs (/ doc res) 
+(defun Agl:has-xrefs (/ doc res) 
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vlax-for blk (vla-get-Blocks doc) 
     (if (= (vla-get-IsXref blk) :vlax-true) 
@@ -38,7 +38,7 @@
 ;;; ---------------------------------------------------------------------------
 ;;; Counts the data links (datalinks) in the drawing
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:datalink-count (/ dict) 
+(defun Agl:datalink-count (/ dict) 
   (setq dict (dictsearch (namedobjdict) "ACAD_DATALINK"))
   (if dict 
     (length (vl-remove-if-not '(lambda (x) (= (car x) 3)) dict))
@@ -52,7 +52,7 @@
 ;;; record the paper-space view rather than the model-space view inside
 ;;; the viewport.
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:GetViewState () 
+(defun Agl:GetViewState () 
   ;; Exit a floating viewport via sysvar — fires no command event.
   (if (and (= (getvar "TILEMODE") 0) (> (getvar "CVPORT") 1)) 
     (setvar "CVPORT" 1)
@@ -64,9 +64,9 @@
 )
 
 ;;; ---------------------------------------------------------------------------
-;;; Restore a view state produced by MAJ:GetViewState.
+;;; Restore a view state produced by Agl:GetViewState.
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:RestoreViewState (state / acad doc tab ctr ht) 
+(defun Agl:RestoreViewState (state / acad doc tab ctr ht) 
   (setq tab  (nth 0 state)
         ctr  (nth 1 state)
         ht   (nth 2 state)
@@ -92,7 +92,7 @@
 ;;; Returns T also when the space is empty / extents are invalid so that an
 ;;; unnecessary zoom is never triggered on a blank layout.
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:IsAtZoomExtents (/ extmin extmax ext-cx ext-cy ext-w ext-h vc vh vw scr) 
+(defun Agl:IsAtZoomExtents (/ extmin extmax ext-cx ext-cy ext-w ext-h vc vh vw scr) 
   (setq extmin (getvar "EXTMIN")
         extmax (getvar "EXTMAX")
   )
@@ -135,7 +135,7 @@
 (setq *MAJ:extcache* nil)
 
 ;;; Store entity COUNT for HANDLE in the session cache.
-(defun MAJ:CacheExtents (handle count / old) 
+(defun Agl:CacheExtents (handle count / old) 
   (setq old (assoc handle *MAJ:extcache*))
   (setq *MAJ:extcache* (cons (list handle count) 
                              (if old (vl-remove old *MAJ:extcache*) *MAJ:extcache*)
@@ -150,14 +150,14 @@
 ;;; per layout instead of iterating all bounding boxes.
 ;;; TBL:busy is held active throughout so ZoomExtents does not re-flag tables.
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:ZoomExtentsAllTabs (/ acad doc model-lyt paper-lyts layout hnd tab ss cur-count cached-count) 
+(defun Agl:ZoomExtentsAllTabs (/ acad doc model-lyt paper-lyts layout hnd tab ss cur-count cached-count) 
   (setq acad       (vlax-get-acad-object)
         doc        (vla-get-ActiveDocument acad)
         model-lyt  nil
         paper-lyts nil
   )
   ;; Reload cache from drawing data — handles session restarts and doc switches.
-  (setq *MAJ:extcache* (or (vlax-ldata-get "MAJ:PrepDrawing" "extcache") nil))
+  (setq *MAJ:extcache* (or (vlax-ldata-get "Agl:PrepDrawing" "extcache") nil))
   ;; Collect model and paper-space layouts in one pass
   (vlax-for layout (vla-get-Layouts doc) 
     (if (= (strcase (vla-get-Name layout)) "MODEL") 
@@ -170,7 +170,7 @@
   (if model-lyt 
     (progn 
       (vl-catch-all-apply 'vla-put-ActiveLayout (list doc model-lyt))
-      (if (not (MAJ:IsAtZoomExtents)) 
+      (if (not (Agl:IsAtZoomExtents)) 
         (vl-catch-all-apply 'vla-ZoomExtents (list acad))
       )
     )
@@ -189,13 +189,13 @@
       (progn 
         (vl-catch-all-apply 'vla-put-ActiveLayout (list doc layout))
         (vl-catch-all-apply 'vla-ZoomExtents (list acad))
-        (MAJ:CacheExtents hnd cur-count)
+        (Agl:CacheExtents hnd cur-count)
       )
     )
   )
   ;; Persist cache to drawing NOD — written before _.QSAVE so it is included
   ;; in the save and does not introduce a post-save dirty mark.
-  (vlax-ldata-put "MAJ:PrepDrawing" "extcache" *MAJ:extcache*)
+  (vlax-ldata-put "Agl:PrepDrawing" "extcache" *MAJ:extcache*)
   (setq TBL:busy nil)
 )
 
@@ -205,7 +205,7 @@
 ;;; publish, preview, regen)
 ;;; with the steps turned on for it (see MAJ:steps); nothing is run if none.
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:PrepDrawing (steps / echo ss doc n)
+(defun Agl:PrepDrawing (steps / echo ss doc n)
   (if steps 
     (progn 
       (setq echo (getvar "CMDECHO"))
@@ -224,7 +224,7 @@
       )
 
       ;; 3. Reload all xrefs, only if there are any
-      (if (and (member "XREFS" steps) (MAJ:has-xrefs)) 
+      (if (and (member "XREFS" steps) (Agl:has-xrefs)) 
         (progn 
           (princ "\n[PrepBeforeOutput] Reloading xrefs...")
           (Agl:cmd-silent '("_.-XREF" "_RELOAD" "*"))
@@ -238,7 +238,7 @@
       ;;    The command therefore never asks for a manual selection.
       (if 
         (and (member "DATALINKS" steps) 
-             (> (MAJ:datalink-count) 0)
+             (> (Agl:datalink-count) 0)
              (setq ss (ssget "_X" '((0 . "ACAD_TABLE"))))
         )
         (progn 
@@ -304,11 +304,11 @@
 ;;; layout so that zoom state is baked into the file.
 ;;; The caller is responsible for restoring the view after the save.
 ;;; ---------------------------------------------------------------------------
-(defun MAJ:PrepDrawingForSave () 
-  (setq *MAJ:viewstate (MAJ:GetViewState))
-  (MAJ:PrepDrawing (mapcar 'car MAJ:steps))
+(defun Agl:PrepDrawingForSave () 
+  (setq *MAJ:viewstate (Agl:GetViewState))
+  (Agl:PrepDrawing (mapcar 'car MAJ:steps))
   (princ "\n[PrepBeforeOutput] Setting zoom extents in all layouts...")
-  (MAJ:ZoomExtentsAllTabs)
+  (Agl:ZoomExtentsAllTabs)
   (princ)
 )
 
@@ -317,7 +317,7 @@
 ;; Prep Drawing
 ;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
 (defun c:Dyl-PrepDrawing ()
-  (MAJ:PrepDrawing (mapcar 'car MAJ:steps))
+  (Agl:PrepDrawing (mapcar 'car MAJ:steps))
   (princ)
 )
 

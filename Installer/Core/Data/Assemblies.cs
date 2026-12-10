@@ -21,12 +21,12 @@
 //   Assemblies.LayersStr  Remote>>Agl:MaterialLayersStr  the text of layers
 //   Assemblies.Lines      Remote>>Agl:MaterialLines      the Border or Dividing lines of a text
 //   Assemblies.LinesStr   Remote>>Agl:MaterialLinesStr   the text of lines
-//   Assemblies.Fix        Dyl:QuickDrawAsmFix            a row of the file, fixed
-//   Assemblies.Defs       Dyl:QuickDrawAsmDefs           the default assemblies
-//   Assemblies.Scale      Dyl:QuickDrawAsmScale          the thicknesses of an assembly in mm scaled
-//   Assemblies.Read       Dyl:QuickDrawAsmReadAll        the assemblies read, fixed and scaled
+//   Assemblies.Fix        Agl:QuickDrawAsmFix            a row of the file, fixed
+//   Assemblies.Defs       Agl:QuickDrawAsmDefs           the default assemblies
+//   Assemblies.Scale      Agl:QuickDrawAsmScale          the thicknesses of an assembly in mm scaled
+//   Assemblies.Read       Agl:QuickDrawAsmReadAll        the assemblies read, fixed and scaled
 // A layer of an older file whose material is the id of a Quick Draw preset takes the material
-// of that preset (Dyl:QuickDrawAsmFixLayer): the presets of Quick Draw are not read here, so a
+// of that preset (Agl:QuickDrawAsmFixLayer): the presets of Quick Draw are not read here, so a
 // file that has one is read by the Lisp (Read gives null).
 
 using System;
@@ -193,7 +193,7 @@ namespace DynALisp.Core.Data
         // (Remote>>Agl:MaterialLinesStr b):
         public static string LinesStr(string[] b) => Join(BorderStr(b), "~");
 
-        // (Dyl:QuickDrawAsmFix row), defs the default assemblies (*qd:asmdefs*, null while they
+        // (Agl:QuickDrawAsmFix row), defs the default assemblies (*qd:asmdefs*, null while they
         // are read), case the case of a group (Remote>>Agl:GroupCase):
         public static string[] Fix(string[] row, List<string[]> defs, Func<string, string> groupCase)
         {
@@ -235,7 +235,7 @@ namespace DynALisp.Core.Data
         }
 
         // The layers of a row of an older file that the Lisp reads (the id of a Quick Draw preset
-        // in place of a material, see Dyl:QuickDrawAsmFixLayer): true when a P layer has an id
+        // in place of a material, see Agl:QuickDrawAsmFixLayer): true when a P layer has an id
         // that is not that of a default material (mt-*) nor of a material, and that may be that
         // of a preset (qd-*, or an id of the Quick Draw file), in any case:
         public static bool NeedsLisp(string[] row, ISet<string> mats, ISet<string> qds)
@@ -250,7 +250,7 @@ namespace DynALisp.Core.Data
             return false;
         }
 
-        // (Dyl:QuickDrawAsmDefs): the default assemblies (as-*, the default file, never its user
+        // (Agl:QuickDrawAsmDefs): the default assemblies (as-*, the default file, never its user
         // copy) fixed, as they are written:
         public static List<string[]> Defs(Bundle b)
         {
@@ -262,7 +262,7 @@ namespace DynALisp.Core.Data
                     .ToList();
         }
 
-        // (Dyl:QuickDrawAsmScale row f n): an assembly in millimetres with its thicknesses
+        // (Agl:QuickDrawAsmScale row f n): an assembly in millimetres with its thicknesses
         // multiplied by f, each with n decimals at most (dimzin: DIMZIN, which rtos follows); any
         // other as it is, and one whose layers hold tabs (rows the window gave back not valid):
         public static string[] Scale(string[] row, double f, int n, int dimzin)
@@ -272,9 +272,9 @@ namespace DynALisp.Core.Data
             return Lisp.Subst(row, 3, LayersStr(ls));
         }
 
-        // (Dyl:QuickDrawAsmReadAll): the assemblies of the file fixed and cleaned, the defaults
+        // (Agl:QuickDrawAsmReadAll): the assemblies of the file fixed and cleaned, the defaults
         // missing added (Remote>>Agl:PresetRead), in the units of the drawing (f: the drawing
-        // units in a millimetre, Dyl:QuickDrawAsmFactor; 8 decimals); null when the file has a
+        // units in a millimetre, Agl:QuickDrawAsmFactor; 8 decimals); null when the file has a
         // layer the Lisp reads (NeedsLisp). Kept while none of the files changed:
         public static List<string[]> Read(Bundle b, double f, int dimzin)
         {

@@ -33,33 +33,33 @@
 ;;-------------------------=={ Windows }==------------------------;;
 
 ;;  Indexes "0 3" <-> (0 3):
-(defun Dyl:RevSelOf (str) (if (and str (/= "" str)) (read (strcat "(" str ")"))))
-(defun Dyl:RevSelStr (sel) (cond ((Agl:LM:lst->str (mapcar 'itoa sel) " ")) ("")))
+(defun Agl:RevSelOf (str) (if (and str (/= "" str)) (read (strcat "(" str ")"))))
+(defun Agl:RevSelStr (sel) (cond ((Agl:LM:lst->str (mapcar 'itoa sel) " ")) ("")))
 
 ;;  Today, the date of a new revision:
-(defun Dyl:RevToday () (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD)"))
+(defun Agl:RevToday () (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD)"))
 
 ;;-------------------------=={ Title Blocks window }==------------------------;;
 
-;;  The functions below run inside Dyl:RevBlocksDialog and use its local variables: tb:lst
+;;  The functions below run inside Agl:RevBlocksDialog and use its local variables: tb:lst
 ;;  (the title blocks being edited: lists of strings, block rows first number date
 ;;  description issuedto issuedby current currentdate), tb:sel (the indexes selected, the
 ;;  first one shown).
 
 ;;  The title blocks of RevisionBlocks.csv as lists of strings:
-(defun Dyl:RevBlocksStr ()
+(defun Agl:RevBlocksStr ()
   (mapcar '(lambda (b) (append (list (car b) (itoa (cadr b)) (caddr b)) (cdddr b))) (Remote>>Agl:RevBlocks))
 )
 
 ;;  Summary of the title blocks, beside their open button: "2 title blocks":
-(defun Dyl:RevBlocksSummary (/ n)
+(defun Agl:RevBlocksSummary (/ n)
   (setq n (length (Remote>>Agl:RevBlocks)))
   (cond ((= 0 n) "None") ((= 1 n) "1 title block") ((strcat (itoa n) " title blocks")))
 )
 
 ;;  A title block as the window gave it back, made right: the block and the tags in capitals,
 ;;  the rows a whole number, Row 1 Oldest or Newest:
-(defun Dyl:RevBlocksFix (b / i)
+(defun Agl:RevBlocksFix (b / i)
   (setq i -1)
   (mapcar '(lambda (v)
              (setq i (1+ i)
@@ -76,7 +76,7 @@
 )
 
 ;;  Why the title blocks cannot be saved, nil when they can (the window checks them first):
-(defun Dyl:RevBlocksCheck (/ v)
+(defun Agl:RevBlocksCheck (/ v)
   (cond
     ((vl-some '(lambda (b) (= "" (car b))) tb:lst) "A title block needs a block name (wildcards * and ? can be used).")
     ((vl-some '(lambda (b) (not (and (setq v (distof (cadr b) 2)) (<= 0 v 50) (= v (fix v))))) tb:lst)
@@ -86,7 +86,7 @@
 )
 
 ;;  Words of a tag: its letters, cut at every other character (REV#_DATE: REV DATE):
-(defun Dyl:RevWords (tag / w lst)
+(defun Agl:RevWords (tag / w lst)
   (setq w "")
   (foreach c (vl-string->list (strcat tag " "))
     (if (or (<= 65 c 90) (<= 97 c 122) (< 127 c))
@@ -99,7 +99,7 @@
 
 ;;  Tag of a row with its first number made # (REV12_DATE: (REV#_DATE . 12)), nil when it
 ;;  has no number:
-(defun Dyl:RevRowTag (tag / i j n)
+(defun Agl:RevRowTag (tag / i j n)
   (setq i 1 n (strlen tag))
   (while (and (<= i n) (not (<= 48 (ascii (substr tag i 1)) 57))) (setq i (1+ i)))
   (if (<= i n)
@@ -113,8 +113,8 @@
 
 ;;  Column of the map a tag looks like (3 Number ... 9 CurrentDate), from its words
 ;;  (English and French), nil when none. row: a tag of a revision row:
-(defun Dyl:RevGuess (tag row / w has)
-  (setq w (Dyl:RevWords tag))
+(defun Agl:RevGuess (tag row / w has)
+  (setq w (Agl:RevWords tag))
   (defun has (lst) (vl-some '(lambda (x) (member x w)) lst))
   (cond
     ((and row (has '("DATE"))) 4)
@@ -132,14 +132,14 @@
 
 ;;  A title block of the block reference ent guessed from its attributes: its rows (the
 ;;  tags with a number that come for several numbers), what each one is from its words:
-(defun Dyl:RevBlocksGuess (ent / obj tags rows cnt res g n)
+(defun Agl:RevBlocksGuess (ent / obj tags rows cnt res g n)
   (setq obj  (vlax-ename->vla-object ent)
         tags (mapcar 'car (Remote>>Agl:RevAtts obj))
         res  (list (Remote>>Agl:RevBlockName obj) "0" "Oldest" "" "" "" "" "" "" "")
         n    0
   )
   ;;  Patterns of the numbered tags with their numbers ((pattern . number) ...):
-  (foreach tg tags (if (setq g (Dyl:RevRowTag tg)) (setq cnt (cons g cnt))))
+  (foreach tg tags (if (setq g (Agl:RevRowTag tg)) (setq cnt (cons g cnt))))
   ;;  The rows: the patterns that come for several numbers, the highest of their numbers:
   (foreach p cnt
     (if (and (< 1 (length (vl-remove-if-not '(lambda (x) (= (car x) (car p))) cnt))) (not (member (car p) rows)))
@@ -148,10 +148,10 @@
   )
   (foreach p cnt (if (member (car p) rows) (setq n (max n (cdr p)))))
   (foreach p (reverse rows)
-    (if (and (setq g (Dyl:RevGuess p T)) (= "" (nth g res))) (setq res (Remote>>Agl:ListSubst res g p)))
+    (if (and (setq g (Agl:RevGuess p T)) (= "" (nth g res))) (setq res (Remote>>Agl:ListSubst res g p)))
   )
   (foreach tg tags
-    (if (and (not (Dyl:RevRowTag tg)) (setq g (Dyl:RevGuess tg nil)) (= "" (nth g res)))
+    (if (and (not (Agl:RevRowTag tg)) (setq g (Agl:RevGuess tg nil)) (= "" (nth g res)))
       (setq res (Remote>>Agl:ListSubst res g tg))
     )
   )
@@ -160,7 +160,7 @@
 
 ;;  Pick... : a title block picked in the drawing, its block and attributes guessed, given
 ;;  to the title block shown (or a new one). Runs while the window is closed:
-(defun Dyl:RevBlocksPick (/ e b)
+(defun Agl:RevBlocksPick (/ e b)
   (while
     (and (setq e (entsel "\nSelect a title block with attributes <cancel>: "))
          (not (and (= "INSERT" (cdr (assoc 0 (entget (car e))))) (= 1 (cdr (assoc 66 (entget (car e)))))))
@@ -169,7 +169,7 @@
   )
   (if e
     (progn
-      (setq b (Dyl:RevBlocksGuess (car e)))
+      (setq b (Agl:RevBlocksGuess (car e)))
       (if tb:sel
         (setq tb:lst (Remote>>Agl:ListSubst tb:lst (car tb:sel) b))
         (setq tb:lst (append tb:lst (list b)))
@@ -184,8 +184,8 @@
 ;;  are edited in the window (a list of rows); Pick... (3) closes it, the title block picked is
 ;;  guessed and the window shown again. OK saves RevisionBlocks.csv (the user copy). Returns T
 ;;  when saved:
-(defun Dyl:RevBlocksDialog (/ tb:lst tb:sel res sta err)
-  (setq tb:lst (Dyl:RevBlocksStr)
+(defun Agl:RevBlocksDialog (/ tb:lst tb:sel res sta err)
+  (setq tb:lst (Agl:RevBlocksStr)
         tb:sel (if tb:lst '(0))
         sta    3
   )
@@ -193,7 +193,7 @@
   (while (member sta '(3 5))
     (setq res (Dyl:WinShow "Dyl-RevisionTitleBlocks.xaml"
                            (list (cons "tbl/rows" tb:lst)
-                                 (cons "tbl.sel" (Dyl:RevSelStr tb:sel))
+                                 (cons "tbl.sel" (Agl:RevSelStr tb:sel))
                                  (list "tbl/new" (list "*TITLE*" "5" "Oldest" "" "" "" "" "" "" ""))
                                  (list "fst/list" "Newest revision" "Oldest revision")
                                  (list "fst/vals" "Newest" "Oldest")
@@ -204,13 +204,13 @@
           err nil
     )
     (if res
-      (setq tb:lst (mapcar 'Dyl:RevBlocksFix (cdr (assoc "tbl/rows" (cdr res))))
-            tb:sel (Dyl:RevSelOf (Dyl:WinGet res "tbl.sel"))
+      (setq tb:lst (mapcar 'Agl:RevBlocksFix (cdr (assoc "tbl/rows" (cdr res))))
+            tb:sel (Agl:RevSelOf (Dyl:WinGet res "tbl.sel"))
       )
     )
     (cond
-      ((= 3 sta) (Dyl:RevBlocksPick))
-      ((and (= 1 sta) (setq err (Dyl:RevBlocksCheck))) (setq sta 5))
+      ((= 3 sta) (Agl:RevBlocksPick))
+      ((and (= 1 sta) (setq err (Agl:RevBlocksCheck))) (setq sta 5))
     )
   )
   (cond
@@ -231,36 +231,36 @@
 ;;  ...)), rv:revs0, rv:sets0, rv:shts0 (as they were read), rv:sel (the indexes of the
 ;;  revisions selected, the first one shown), rv:ssel (the indexes of the sheets selected),
 ;;  rv:stamp (the times Revisions.csv and RevisionSettings.csv were written when they were
-;;  read, Dyl:RevStamps), rv:tbchg (T once the title blocks were saved from this window).
+;;  read, Agl:RevStamps), rv:tbchg (T once the title blocks were saved from this window).
 
 ;;  The revisions selected:
-(defun Dyl:RevSelRevs () (mapcar '(lambda (i) (nth i rv:revs)) rv:sel))
+(defun Agl:RevSelRevs () (mapcar '(lambda (i) (nth i rv:revs)) rv:sel))
 
 ;;  Issued:
-(defun Dyl:RevIssued-p (r) (= "1" (nth 6 r)))
+(defun Agl:RevIssued-p (r) (= "1" (nth 6 r)))
 
 ;;  Numbers of every revision, per project:
-(defun Dyl:RevAllNumbers () (Remote>>Agl:RevNumbers rv:revs (atoi (cdr (assoc "Start" rv:sets)))))
+(defun Agl:RevAllNumbers () (Remote>>Agl:RevNumbers rv:revs (atoi (cdr (assoc "Start" rv:sets)))))
 
 ;;  T when every issued revision keeps its number with the revisions revs in place of
 ;;  rv:revs (a revision deleted, or numbered otherwise, before it). Compared per project: a
 ;;  number per sheet changes only when the number per project does:
-(defun Dyl:RevKeepsIssued-p (revs / start old new)
+(defun Agl:RevKeepsIssued-p (revs / start old new)
   (setq start (atoi (cdr (assoc "Start" rv:sets)))
         old   (Remote>>Agl:RevNumbers rv:revs start)
         new   (Remote>>Agl:RevNumbers revs start)
   )
-  (vl-every '(lambda (r) (or (not (Dyl:RevIssued-p r)) (equal (assoc (car r) old) (assoc (car r) new)))) rv:revs)
+  (vl-every '(lambda (r) (or (not (Agl:RevIssued-p r)) (equal (assoc (car r) old) (assoc (car r) new)))) rv:revs)
 )
 
 ;;  The revisions without the ones selected:
-(defun Dyl:RevWithoutSel (/ ids)
-  (setq ids (mapcar 'car (Dyl:RevSelRevs)))
+(defun Agl:RevWithoutSel (/ ids)
+  (setq ids (mapcar 'car (Agl:RevSelRevs)))
   (vl-remove-if '(lambda (r) (member (car r) ids)) rv:revs)
 )
 
 ;;  Name of a sheet in the list: its file in the sheet folder, without .dwg:
-(defun Dyl:RevSheetName (s / full sub nam)
+(defun Agl:RevSheetName (s / full sub nam)
   (setq full (Remote>>Agl:RevFull rv:prj (car s))
         sub  (strcat (nth 4 rv:prj) "\\")
         nam  (if (= (strcase sub) (strcase (substr full 1 (strlen sub)))) (substr full (1+ (strlen sub))) (car s))
@@ -270,11 +270,11 @@
 
 ;;  Line of the sheets list: sheet, layout, whether it has the revision shown (Yes: given to
 ;;  it, Cloud: by a cloud of the layout), and the numbers of its revisions:
-(defun Dyl:RevSheetLine (s shown all / on nums)
+(defun Agl:RevSheetLine (s shown all / on nums)
   (setq on   (Remote>>Agl:RevOn rv:revs (append (caddr s) (cadddr s)))
         nums (Remote>>Agl:RevSheetNumbers rv:revs rv:sets (mapcar 'car on) all)
   )
-  (strcat (Dyl:RevSheetName s)
+  (strcat (Agl:RevSheetName s)
           "\t"
           (cadr s)
           "\t"
@@ -298,7 +298,7 @@
 )
 
 ;;  The number shown of a revision: per project, or how it counts per sheet:
-(defun Dyl:RevNumberOf (r nums)
+(defun Agl:RevNumberOf (r nums)
   (cond
     ((= "None" (nth 1 r)) "-")
     ((/= "Sheet" (cdr (assoc "Numbering" rv:sets))) (cdr (assoc (car r) nums)))
@@ -309,12 +309,12 @@
 
 ;;  Row of the revisions list: its columns (id numbering date description issuedto
 ;;  issuedby issued), then its sequence and its number, shown:
-(defun Dyl:RevRow (r i nums)
-  (append r (list (itoa (1+ i)) (Dyl:RevNumberOf r nums)))
+(defun Agl:RevRow (r i nums)
+  (append r (list (itoa (1+ i)) (Agl:RevNumberOf r nums)))
 )
 
 ;;  How many sheets, and with the revision id:
-(defun Dyl:RevSheetsCount (id i)
+(defun Agl:RevSheetsCount (id i)
   (strcat (itoa (length rv:shts))
           " sheet(s)"
           (if id
@@ -331,8 +331,8 @@
 ;;  The values of the window (Res\Dyl-Revisions.xaml): the revisions (rows edited in the
 ;;  window), the project, and the sheets for each revision picked (sht/by, shh/by, scn/by:
 ;;  the window shows those of the first revision selected):
-(defun Dyl:RevWinVals (/ nums i shown)
-  (setq nums  (Dyl:RevAllNumbers)
+(defun Agl:RevWinVals (/ nums i shown)
+  (setq nums  (Agl:RevAllNumbers)
         i     -1
         rv:sel  (vl-remove-if-not '(lambda (n) (nth n rv:revs)) rv:sel)
         rv:ssel (vl-remove-if-not '(lambda (n) (nth n rv:shts)) rv:ssel)
@@ -347,21 +347,21 @@
                         (car rv:prj)
                 )
           )
-          (cons "rev/rows" (mapcar '(lambda (r) (Dyl:RevRow r (setq i (1+ i)) nums)) rv:revs))
-          (cons "rev.sel" (Dyl:RevSelStr rv:sel))
-          (list "rev/new" (list "" "Numeric" (Dyl:RevToday) "" "" "" "" "" ""))
+          (cons "rev/rows" (mapcar '(lambda (r) (Agl:RevRow r (setq i (1+ i)) nums)) rv:revs))
+          (cons "rev.sel" (Agl:RevSelStr rv:sel))
+          (list "rev/new" (list "" "Numeric" (Agl:RevToday) "" "" "" "" "" ""))
           (cons "num/list" *rev:numberings*)
-          (cons "sht/list" (mapcar '(lambda (s) (Dyl:RevSheetLine s shown nums)) rv:shts))
-          (cons "sht" (Dyl:RevSelStr rv:ssel))
+          (cons "sht/list" (mapcar '(lambda (s) (Agl:RevSheetLine s shown nums)) rv:shts))
+          (cons "sht" (Agl:RevSelStr rv:ssel))
           (cons "shh" (if rv:sel (strcat "Rev. " (itoa (1+ (car rv:sel)))) ""))
-          (cons "scn" (Dyl:RevSheetsCount shown (car rv:sel)))
-          (cons "tbs" (Dyl:RevBlocksSummary))
+          (cons "scn" (Agl:RevSheetsCount shown (car rv:sel)))
+          (cons "tbs" (Agl:RevBlocksSummary))
           (cons "error" (cond (rv:msg) ("")))
     )
     (if rv:revs
-      (list (cons "sht/by" (mapcar '(lambda (r) (mapcar '(lambda (s) (Dyl:RevSheetLine s (car r) nums)) rv:shts)) rv:revs))
+      (list (cons "sht/by" (mapcar '(lambda (r) (mapcar '(lambda (s) (Agl:RevSheetLine s (car r) nums)) rv:shts)) rv:revs))
             (progn (setq i -1) (cons "shh/by" (mapcar '(lambda (r) (list (strcat "Rev. " (itoa (1+ (setq i (1+ i))))))) rv:revs)))
-            (progn (setq i -1) (cons "scn/by" (mapcar '(lambda (r) (list (Dyl:RevSheetsCount (car r) (setq i (1+ i))))) rv:revs)))
+            (progn (setq i -1) (cons "scn/by" (mapcar '(lambda (r) (list (Agl:RevSheetsCount (car r) (setq i (1+ i))))) rv:revs)))
       )
     )
     (Dyl:WinList "pnm" '("Per project" "Per sheet") (if (= "Sheet" (cdr (assoc "Numbering" rv:sets))) 1 0))
@@ -371,7 +371,7 @@
 
 ;;  The revisions as the window gave them back (res): their columns, trimmed, the numbering
 ;;  one of *rev:numberings*, Issued "1" or "":
-(defun Dyl:RevWinRevs (res)
+(defun Agl:RevWinRevs (res)
   (mapcar '(lambda (r)
              (list (nth 0 r)
                    (if (member (nth 1 r) *rev:numberings*) (nth 1 r) "Numeric")
@@ -387,10 +387,10 @@
 )
 
 ;;  Keep what the window gave back: the revisions selected, the sheets selected and the
-;;  numbering of the project (the revisions themselves: see Dyl:RevWinRevs):
-(defun Dyl:RevWinGet (res)
-  (setq rv:sel  (Dyl:RevSelOf (Dyl:WinGet res "rev.sel"))
-        rv:ssel (Dyl:RevSelOf (Dyl:WinGet res "sht"))
+;;  numbering of the project (the revisions themselves: see Agl:RevWinRevs):
+(defun Agl:RevWinGet (res)
+  (setq rv:sel  (Agl:RevSelOf (Dyl:WinGet res "rev.sel"))
+        rv:ssel (Agl:RevSelOf (Dyl:WinGet res "sht"))
         rv:sets (subst (cons "Numbering" (if (= 1 (Dyl:WinIdx res "pnm")) "Sheet" "Project")) (assoc "Numbering" rv:sets) rv:sets)
         rv:sets (subst (cons "Start" (if (= 1 (Dyl:WinIdx res "pst")) "0" "1")) (assoc "Start" rv:sets) rv:sets)
         rv:msg  nil
@@ -400,12 +400,12 @@
 ;;  New: a revision after the last one, of the numbering of the last one, dated today. Its
 ;;  id is never one a revision had (LastId of the project): the clouds of a revision
 ;;  deleted never go to another one:
-(defun Dyl:RevNew (/ id)
+(defun Agl:RevNew (/ id)
   (setq id (atoi (cdr (assoc "LastId" rv:sets))))
   (foreach r (append rv:revs0 rv:revs) (setq id (max id (atoi (car r)))))
   (setq rv:sets (subst (cons "LastId" (itoa (1+ id))) (assoc "LastId" rv:sets) rv:sets)
         rv:revs (append rv:revs
-                        (list (list (itoa (1+ id)) (if rv:revs (nth 1 (last rv:revs)) "Numeric") (Dyl:RevToday) "" "" "" ""))
+                        (list (list (itoa (1+ id)) (if rv:revs (nth 1 (last rv:revs)) "Numeric") (Agl:RevToday) "" "" "" ""))
                 )
         rv:sel  (list (1- (length rv:revs)))
   )
@@ -414,14 +414,14 @@
 ;;  Delete: the revisions selected, from the sheets too, after a confirmation. Their clouds
 ;;  stay in the drawings, without a revision. Never an issued one, nor one before an issued
 ;;  revision that would be numbered otherwise. Returns why it was not done:
-(defun Dyl:RevDelete (/ ids n)
-  (setq ids (mapcar 'car (Dyl:RevSelRevs))
+(defun Agl:RevDelete (/ ids n)
+  (setq ids (mapcar 'car (Agl:RevSelRevs))
         n   (length (vl-remove-if-not '(lambda (s) (vl-some '(lambda (i) (member i (cadddr s))) ids)) rv:shts))
   )
   (cond
     ((not ids) "Select the revisions to delete.")
-    ((vl-some 'Dyl:RevIssued-p (Dyl:RevSelRevs)) "An issued revision cannot be deleted: clear Issued first.")
-    ((not (Dyl:RevKeepsIssued-p (Dyl:RevWithoutSel)))
+    ((vl-some 'Agl:RevIssued-p (Agl:RevSelRevs)) "An issued revision cannot be deleted: clear Issued first.")
+    ((not (Agl:RevKeepsIssued-p (Agl:RevWithoutSel)))
      "An issued revision after it would be numbered otherwise: it cannot be deleted."
     )
     ((Dyl:Ask (list (strcat "Delete " (itoa (length ids)) " revision(s) from the project?")
@@ -442,16 +442,16 @@
 
 ;;  Move up (d -1) / Move down (d 1) the revision selected: one at a time, never an issued
 ;;  one nor past an issued revision (its number would change). Returns why it was not done:
-(defun Dyl:RevMove (d / i r o)
+(defun Agl:RevMove (d / i r o)
   (setq i (car rv:sel)
         r (if i (nth i rv:revs))
         o (if i (nth (+ i d) rv:revs))
   )
   (cond
     ((or (not r) (cdr rv:sel)) "Select one revision to move.")
-    ((Dyl:RevIssued-p r) "An issued revision cannot move: clear Issued first.")
+    ((Agl:RevIssued-p r) "An issued revision cannot move: clear Issued first.")
     ((or (not o) (> 0 (+ i d))) nil)
-    ((Dyl:RevIssued-p o) "A revision never moves past an issued one: its number would change.")
+    ((Agl:RevIssued-p o) "A revision never moves past an issued one: its number would change.")
     (T
      (setq rv:revs (Remote>>Agl:ListInsert (Remote>>Agl:ListRemove rv:revs i) (+ i d) r)
            rv:sel  (list (+ i d))
@@ -464,13 +464,13 @@
 ;;  Add Revision (add T) / Remove Revision (add nil): the revisions selected given to the
 ;;  sheets selected, or taken from them (the ids of a sheet kept in their sequence). Returns
 ;;  why it was not done, or what was not:
-(defun Dyl:RevSheetsPut (add / ids i keep)
-  (setq ids (mapcar 'car (Dyl:RevSelRevs))
+(defun Agl:RevSheetsPut (add / ids i keep)
+  (setq ids (mapcar 'car (Agl:RevSelRevs))
         i   -1
   )
   (cond
     ((not (and ids rv:ssel)) "Select the revisions and the sheets.")
-    ((vl-some 'Dyl:RevIssued-p (Dyl:RevSelRevs)) "An issued revision is not given to sheets nor taken from them: clear Issued first.")
+    ((vl-some 'Agl:RevIssued-p (Agl:RevSelRevs)) "An issued revision is not given to sheets nor taken from them: clear Issued first.")
     (T
      (setq rv:shts
             (mapcar
@@ -498,7 +498,7 @@
 
 ;;  The sheets of the project: Sheets.csv, its sheet drawings it does not have yet read
 ;;  first (without changing them), the drawings that no longer exist left out:
-(defun Dyl:RevSheetsOf (prj / files shts rels new)
+(defun Agl:RevSheetsOf (prj / files shts rels new)
   (setq files (Remote>>Agl:RevSheetFiles prj)
         shts  (Remote>>Agl:RevSheets prj)
         rels  (mapcar '(lambda (s) (strcase (car s))) shts)
@@ -517,16 +517,16 @@
 
 ;;  The times the revisions and the settings of the project were written (nil for a file
 ;;  not made yet), to tell when another user changed them:
-(defun Dyl:RevStamps (prj)
+(defun Agl:RevStamps (prj)
   (mapcar '(lambda (f) (Remote>>Agl:RevStamp (Remote>>Agl:RevPath prj f))) '("Revisions.csv" "RevisionSettings.csv"))
 )
 
 ;;  Check the revisions before saving: a sequence of dates and descriptions. Returns an
 ;;  error message, nil when they can be saved. The stamps are lists: compared with equal
 ;;  (= and /= tell two lists apart even when they hold the same values):
-(defun Dyl:RevCheck ()
+(defun Agl:RevCheck ()
   (cond
-    ((not (equal rv:stamp (Dyl:RevStamps rv:prj)))
+    ((not (equal rv:stamp (Agl:RevStamps rv:prj)))
      "Another user changed the revisions or the settings of the project since this window opened: Cancel, then open it again."
     )
     ((vl-some '(lambda (r) (= "" (nth 3 r))) rv:revs) "Every revision needs a description.")
@@ -535,7 +535,7 @@
 
 ;;  Save the revisions, the settings and the revisions given to the sheets (only the sheets
 ;;  changed, in Sheets.csv read again). Returns T when saved:
-(defun Dyl:RevSave (/ chg old new ok)
+(defun Agl:RevSave (/ chg old new ok)
   (setq ok T)
   (if (not (equal rv:revs rv:revs0)) (setq ok (and ok (Remote>>Agl:RevWrite rv:prj rv:revs))))
   (if (not (equal rv:sets rv:sets0)) (setq ok (and ok (Remote>>Agl:RevSettingsWrite rv:prj rv:sets))))
@@ -556,7 +556,7 @@
 
 ;;  What the title block of the sheet s shows with the revisions revs and the settings
 ;;  sets: ((number date description issuedto issuedby) ...)
-(defun Dyl:RevRender (revs sets s / on nums)
+(defun Agl:RevRender (revs sets s / on nums)
   (setq on   (Remote>>Agl:RevOn revs (append (caddr s) (cadddr s)))
         nums (Remote>>Agl:RevSheetNumbers revs sets (mapcar 'car on) nil)
   )
@@ -567,13 +567,13 @@
 ;;  revision, and the ones whose title block shows something else now (a revision changed,
 ;;  numbered otherwise...). Every sheet that has revisions when the title blocks were
 ;;  changed (rv:tbchg):
-(defun Dyl:RevToUpdate (/ old lst f)
+(defun Agl:RevToUpdate (/ old lst f)
   (foreach s rv:shts
     (setq old (cond ((Remote>>Agl:RevSheetRow rv:shts0 (car s) (cadr s))) (s)))
     (if
       (or (not (equal (caddr s) (caddr old)))
           (and rv:tbchg (or (caddr s) (cadddr s)))
-          (not (equal (Dyl:RevRender rv:revs rv:sets s) (Dyl:RevRender rv:revs0 rv:sets0 old)))
+          (not (equal (Agl:RevRender rv:revs rv:sets s) (Agl:RevRender rv:revs0 rv:sets0 old)))
       )
       (if (not (member (setq f (strcase (Remote>>Agl:RevFull rv:prj (car s)))) lst)) (setq lst (cons f lst)))
     )
@@ -582,7 +582,7 @@
 )
 
 ;;  Tell what an update did: the count of sheets updated, the ones that were not:
-(defun Dyl:RevReport (res / up same)
+(defun Agl:RevReport (res / up same)
   (setq up   (length (vl-remove-if-not '(lambda (r) (wcmatch (cadr r) "Updated*")) res))
         same (length (vl-remove-if-not '(lambda (r) (= "Up to date" (cadr r))) res))
   )
@@ -601,7 +601,7 @@
 
 ;;  The tag block (*rev:tag*) of the drawing, made when missing: a triangle 8 mm wide around
 ;;  its insertion point (5/16" in an imperial drawing), its attribute in its middle:
-(defun Dyl:RevTagDef (doc / blks blk s h pl att)
+(defun Agl:RevTagDef (doc / blks blk s h pl att)
   (setq blks (vla-get-Blocks doc))
   (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-Item (list blks *rev:tag*)))
     (progn
@@ -621,18 +621,18 @@
 )
 
 ;;  Give the XData of the revision id to an object (kind "Cloud" or "Tag"):
-(defun Dyl:RevMark (ent id kind)
+(defun Agl:RevMark (ent id kind)
   (regapp *rev:app*)
   (entmod (append (entget ent) (list (list -3 (list *rev:app* (cons 1000 id) (cons 1000 kind))))))
 )
 
 ;;  The revision of the clouds: the newest one not issued, or the one whose sequence is typed.
 ;;  Returns the revision, nil when the project has none open:
-(defun Dyl:RevCloudOf (revs / open def i n)
+(defun Agl:RevCloudOf (revs / open def i n)
   (setq i 0)
   (foreach r revs
     (setq i (1+ i))
-    (if (not (Dyl:RevIssued-p r)) (setq open (cons (cons i r) open)))
+    (if (not (Agl:RevIssued-p r)) (setq open (cons (cons i r) open)))
   )
   (if open
     (progn
@@ -670,37 +670,37 @@
            rv:revs0 rv:revs
            rv:sets  (Remote>>Agl:RevSettings rv:prj)
            rv:sets0 rv:sets
-           rv:shts  (Dyl:RevSheetsOf rv:prj)
+           rv:shts  (Agl:RevSheetsOf rv:prj)
            rv:shts0 rv:shts
-           rv:stamp (Dyl:RevStamps rv:prj)
+           rv:stamp (Agl:RevStamps rv:prj)
            rv:sel   (if rv:revs (list (1- (length rv:revs))))
            sta      T
      )
      (while sta
-       (setq res (Dyl:WinShow "Dyl-Revisions.xaml" (Dyl:RevWinVals))
+       (setq res (Dyl:WinShow "Dyl-Revisions.xaml" (Agl:RevWinVals))
              sta (if res (car res) 0)
        )
        (if (< 0 sta)
          (progn
-           (setq revs (Dyl:RevWinRevs res))
-           (Dyl:RevWinGet res)
+           (setq revs (Agl:RevWinRevs res))
+           (Agl:RevWinGet res)
            ;;  A numbering that would number an issued revision after them otherwise is
            ;;  refused: the revisions keep their numberings:
-           (if (and (= 5 sta) (not (Dyl:RevKeepsIssued-p revs)))
+           (if (and (= 5 sta) (not (Agl:RevKeepsIssued-p revs)))
              (setq revs   (mapcar '(lambda (r / o) (if (setq o (assoc (car r) rv:revs)) (Remote>>Agl:ListSubst r 1 (nth 1 o)) r)) revs)
                    rv:msg "An issued revision after it would be numbered otherwise: its numbering cannot change."
              )
            )
            (setq rv:revs revs)
            (cond
-             ((member sta '(1 2)) (if (not (setq rv:msg (Dyl:RevCheck))) (setq done sta sta nil)))
-             ((= 4 sta) (if (Dyl:RevBlocksDialog) (setq rv:tbchg T)))
-             ((= 6 sta) (Dyl:RevNew))
-             ((= 7 sta) (setq rv:msg (Dyl:RevDelete)))
-             ((= 8 sta) (setq rv:msg (Dyl:RevMove -1)))
-             ((= 9 sta) (setq rv:msg (Dyl:RevMove 1)))
-             ((= 10 sta) (setq rv:msg (Dyl:RevSheetsPut T)))
-             ((= 11 sta) (setq rv:msg (Dyl:RevSheetsPut nil)))
+             ((member sta '(1 2)) (if (not (setq rv:msg (Agl:RevCheck))) (setq done sta sta nil)))
+             ((= 4 sta) (if (Agl:RevBlocksDialog) (setq rv:tbchg T)))
+             ((= 6 sta) (Agl:RevNew))
+             ((= 7 sta) (setq rv:msg (Agl:RevDelete)))
+             ((= 8 sta) (setq rv:msg (Agl:RevMove -1)))
+             ((= 9 sta) (setq rv:msg (Agl:RevMove 1)))
+             ((= 10 sta) (setq rv:msg (Agl:RevSheetsPut T)))
+             ((= 11 sta) (setq rv:msg (Agl:RevSheetsPut nil)))
            )
          )
          (setq sta nil)
@@ -708,10 +708,10 @@
      )
      (cond
        ((not done) (princ "\nRevisions unchanged."))
-       ((not (Dyl:RevSave)) (alert "Error: the revisions could not be saved in the DynALisp folder of the project (is a file open in Excel?)."))
-       ((setq files (if (= 2 done) (Remote>>Agl:RevSheetFiles rv:prj) (Dyl:RevToUpdate)))
+       ((not (Agl:RevSave)) (alert "Error: the revisions could not be saved in the DynALisp folder of the project (is a file open in Excel?)."))
+       ((setq files (if (= 2 done) (Remote>>Agl:RevSheetFiles rv:prj) (Agl:RevToUpdate)))
         (princ "\nRevisions saved.")
-        (Dyl:RevReport (Remote>>Agl:RevUpdateFiles rv:prj files))
+        (Agl:RevReport (Remote>>Agl:RevUpdateFiles rv:prj files))
        )
        ((princ "\nRevisions saved: no sheet to update."))
      )
@@ -738,7 +738,7 @@
     ((or (= 1 (getvar "TILEMODE")) (/= 1 (getvar "CVPORT")))
      (princ "\nA revision cloud counts on the layout it is drawn on: go to the paper space of a layout first.")
     )
-    ((not (setq rev (Dyl:RevCloudOf (setq revs (Remote>>Agl:RevRead prj)))))
+    ((not (setq rev (Agl:RevCloudOf (setq revs (Remote>>Agl:RevRead prj)))))
      (princ "\nNo revision open (not issued) in this project: add one in Dyl-Revisions first.")
     )
     (T
@@ -756,13 +756,13 @@
        (if (= "LWPOLYLINE" (cdr (assoc 0 (entget e)))) (setq lst (cons e lst)))
        (setq e (entnext e))
      )
-     (foreach x lst (Dyl:RevMark x (car rev) "Cloud"))
+     (foreach x lst (Agl:RevMark x (car rev) "Cloud"))
      (if (and lst (setq pt (getpoint "\nLocation of the revision tag <none>: ")))
        (progn
-         (Dyl:RevTagDef doc)
+         (Agl:RevTagDef doc)
          (setq tag (vla-InsertBlock (vla-get-Block (vla-get-ActiveLayout doc)) (vlax-3d-point (trans pt 1 0)) *rev:tag* 1. 1. 1. 0.))
          (if lay (vla-put-Layer tag lay))
-         (Dyl:RevMark (vlax-vla-object->ename tag) (car rev) "Tag")
+         (Agl:RevMark (vlax-vla-object->ename tag) (car rev) "Tag")
        )
      )
      (setvar "CLAYER" old)
@@ -805,7 +805,7 @@
 ;; Opens the title blocks that show the revisions, and the attributes of their revision rows.
 
 (defun c:Pst-RevisionTitleBlocks ()
-  (Dyl:RevBlocksDialog)
+  (Agl:RevBlocksDialog)
   (princ)
 )
 

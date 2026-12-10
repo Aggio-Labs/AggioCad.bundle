@@ -36,9 +36,9 @@
 ;; Gives a material to the hatches and closed outlines selected, or takes it off (None), so a detail drawn without DynALisp can be simulated.
 
 (defun c:Pst-MaterialAssign (/ ss id)
-  (if (setq ss (Dyl:MaterialSel "\nSelect the hatches and closed outlines to give a material:" T))
-    (if (setq id (Dyl:MaterialAssignDialog (Remote>>Agl:MaterialOf (ssname ss 0)) (sslength ss)))
-      (Dyl:MaterialGive ss id)
+  (if (setq ss (Agl:MaterialSel "\nSelect the hatches and closed outlines to give a material:" T))
+    (if (setq id (Agl:MaterialAssignDialog (Remote>>Agl:MaterialOf (ssname ss 0)) (sslength ss)))
+      (Agl:MaterialGive ss id)
     )
   )
   (princ)
@@ -55,11 +55,11 @@
   )
   (if id
     (progn
-      (princ (strcat "\nMaterial: " (Dyl:MaterialLabel id)))
-      (if (setq ss (Dyl:MaterialSel "\nSelect the objects to give it to:" nil))
+      (princ (strcat "\nMaterial: " (Agl:MaterialLabel id)))
+      (if (setq ss (Agl:MaterialSel "\nSelect the objects to give it to:" nil))
         (progn
           (ssdel (car src) ss)
-          (if (< 0 (sslength ss)) (Dyl:MaterialGive ss id))
+          (if (< 0 (sslength ss)) (Agl:MaterialGive ss id))
         )
       )
     )
@@ -78,7 +78,7 @@
       (setq ss (ssget))
     )
   )
-  (if ss (Dyl:MaterialShow ss))
+  (if ss (Agl:MaterialShow ss))
   (princ)
 )
 
@@ -92,7 +92,7 @@
 ;;  The objects picked that can carry a material (a hatch or a closed curve, see
 ;;  Remote>>Agl:MaterialTaggable-p): those selected before the command when pre is T, else
 ;;  asked after the prompt msg. An open curve is left out, with a message. nil when none:
-(defun Dyl:MaterialSel (msg pre / flt ss res i e skip)
+(defun Agl:MaterialSel (msg pre / flt ss res i e skip)
   (setq flt (list (cons 0 *mt:tagtypes*)))
   (if (and pre (setq ss (ssget "_I" flt)))
     (sssetfirst nil nil)
@@ -121,13 +121,13 @@
 
 ;;  The material row of the id (as the Materials window edits it: id group name cut surface
 ;;  conductivity density resistance), nil when it no longer exists:
-(defun Dyl:MaterialRowOf (id)
+(defun Agl:MaterialRowOf (id)
   (cond ((assoc id (cadr (Remote>>Agl:MaterialBoth)))) ((assoc id (Remote>>Agl:MaterialRowDefs))))
 )
 
 ;;  The material id as the user reads it: "Name (Group)", "id (no longer exists)":
-(defun Dyl:MaterialLabel (id / m)
-  (if (setq m (Dyl:MaterialRowOf id))
+(defun Agl:MaterialLabel (id / m)
+  (if (setq m (Agl:MaterialRowOf id))
     (strcat (nth 2 m) " (" (nth 1 m) ")")
     (strcat id " (no longer exists)")
   )
@@ -136,7 +136,7 @@
 ;;  The items of the Material list of the Assign Material window: (("" . "None") (id . "Group
 ;;  - Name") ...), by the order of the groups of the materials (a group that is not one of
 ;;  them after), then by name:
-(defun Dyl:MaterialAssignList (/ grps rows)
+(defun Agl:MaterialAssignList (/ grps rows)
   (setq grps (mapcar 'strcase (Remote>>Agl:GroupsOf "Material"))
         rows (vl-sort (cadr (Remote>>Agl:MaterialBoth))
                       '(lambda (a b / ga gb)
@@ -157,10 +157,10 @@
 ;;  material of the first one (nil: none, None picked): its open button opens the Materials
 ;;  window (code 2), then this one again on the material picked. Returns the id picked, ""
 ;;  for None, nil on Cancel:
-(defun Dyl:MaterialAssignDialog (cur n / lst res)
+(defun Agl:MaterialAssignDialog (cur n / lst res)
   (while
     (progn
-      (setq lst (Dyl:MaterialAssignList)
+      (setq lst (Agl:MaterialAssignList)
             res (Dyl:WinShow "Dyl-MaterialAssign.xaml"
                              (append (Dyl:WinList "mat" (mapcar 'cdr lst) (cond ((vl-position cur (mapcar 'car lst))) (0)))
                                      (list (cons "cnt" (strcat (itoa n) (if (= 1 n) " object selected" " objects selected"))))
@@ -182,7 +182,7 @@
 ;;  Give the material id ("": none) to the objects of the selection ss, in place of the one
 ;;  they have and of the tool and preset that drew them (the data of another tool are kept),
 ;;  in one undo step, with a message:
-(defun Dyl:MaterialGive (ss id / doc i n bad)
+(defun Agl:MaterialGive (ss id / doc i n bad)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
         i   0
         n   0
@@ -199,7 +199,7 @@
   (vla-EndUndoMark doc)
   (princ (if (= "" id)
            (strcat "\nMaterial taken off " (itoa n) " object(s).")
-           (strcat "\n" (itoa n) " object(s) made of " (Dyl:MaterialLabel id) ".")
+           (strcat "\n" (itoa n) " object(s) made of " (Agl:MaterialLabel id) ".")
          )
   )
   (if (< 0 bad) (princ (strcat "\n--> " (itoa bad) " object(s) not changed (on a locked layer).")))
@@ -207,7 +207,7 @@
 
 ;;  The data of the material row m as text, in the units of the drawing as the Materials window
 ;;  shows them (see *mt:data*), "" when it has none:
-(defun Dyl:MaterialDataText (m / imp lst v)
+(defun Agl:MaterialDataText (m / imp lst v)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (foreach d (list (list 5 "Conductivity" "W/m.K" "Btu.in/h.ft2.F")
                    (list 6 "Density" "kg/m3" "lb/ft3")
@@ -230,7 +230,7 @@
 
 ;;  Show the material of the objects of the selection ss on the command line: for one object,
 ;;  its material, its data and what drew it; for several, how many of each material:
-(defun Dyl:MaterialShow (ss / e id m d tg cnt i k)
+(defun Agl:MaterialShow (ss / e id m d tg cnt i k)
   (if (= 1 (sslength ss))
     (progn
       (setq e  (ssname ss 0)
@@ -245,8 +245,8 @@
          )
         )
         (T
-         (princ (strcat "\n" (cdr (assoc 0 (entget e))) ": " (Dyl:MaterialLabel id)))
-         (if (and (setq m (Dyl:MaterialRowOf id)) (/= "" (setq d (Dyl:MaterialDataText m))))
+         (princ (strcat "\n" (cdr (assoc 0 (entget e))) ": " (Agl:MaterialLabel id)))
+         (if (and (setq m (Agl:MaterialRowOf id)) (/= "" (setq d (Agl:MaterialDataText m))))
            (princ (strcat "\n  " d))
            (if m (princ "\n  No data for this material (see the Materials window)."))
          )
@@ -276,7 +276,7 @@
       )
       (princ (strcat "\n" (itoa (sslength ss)) " objects:"))
       (foreach x (reverse cnt)
-        (princ (strcat "\n  " (if (= "" (car x)) "No material" (Dyl:MaterialLabel (car x))) ": " (itoa (cdr x))))
+        (princ (strcat "\n  " (if (= "" (car x)) "No material" (Agl:MaterialLabel (car x))) ": " (itoa (cdr x))))
       )
     )
   )

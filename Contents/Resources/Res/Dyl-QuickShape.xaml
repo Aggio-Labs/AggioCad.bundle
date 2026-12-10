@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Shown by DynALisp.Windows.dll (Installer\Windows) with Dyl:ShapeWindow, its values made by
-  DynALisp.Core.dll (ShapeTab, the values the preset engine gave; Dyl:QuickShapeDialog of
+  DynALisp.Core.dll (ShapeTab, the values the preset engine gave; Agl:QuickShapeDialog of
   Apps\Draw\Dyl-QuickShape.lsp), a tab of the Manager. A preset window: its list is "lst", the
   presets are edited in the window itself by the preset editor (Installer\Windows\Engine\Presets.cs:
   the list, New, Copy, Delete, the resets, the aliases), the plugin saves them on Draw (1) and

@@ -24,14 +24,14 @@
 
 ;;  The window is Res\Dyl-ObjectLayerKeys.xaml, a list of rows edited in the window (Reset
 ;;  Selected and Reset All too, with no call to the Lisp). The functions below run inside
-;;  Dyl:ObjectKeysDialog and use its local variables: ol:lst (the keys of the kinds being
+;;  Agl:ObjectKeysDialog and use its local variables: ol:lst (the keys of the kinds being
 ;;  edited, ((id key) ...) in the order of *olk:objects*), ol:sel (the indexes of the kinds
 ;;  selected), ol:keys (the keys of the Layer key list, "" first: none), ol:lks (the layer
 ;;  keys, see Remote>>Agl:LayerKeyRead).
 
 ;;  The layer the key key gives in this drawing (in the active phase while auto-phase is on),
 ;;  as text: missing layers say so, an undefined key too:
-(defun Dyl:ObjectKeysLayer (key / rec lay)
+(defun Agl:ObjectKeysLayer (key / rec lay)
   (cond
     ((= "" key) "Current layer")
     ((not (setq rec (assoc key ol:lks))) (strcat key " (key not defined)"))
@@ -42,10 +42,10 @@
 
 ;;  The rows of the window for the keys lst ((id key) ...): (id kind key layer) for each kind
 ;;  of *olk:objects*:
-(defun Dyl:ObjectKeysRows (lst / k)
+(defun Agl:ObjectKeysRows (lst / k)
   (mapcar '(lambda (o)
              (setq k (cond ((cadr (assoc (car o) lst))) ("")))
-             (list (car o) (cadr o) k (Dyl:ObjectKeysLayer k))
+             (list (car o) (cadr o) k (Agl:ObjectKeysLayer k))
            )
           *olk:objects*
   )
@@ -53,7 +53,7 @@
 
 ;;  The keys of the Layer key list: none, then the layer keys and the keys of the kinds that
 ;;  are not defined, sorted:
-(defun Dyl:ObjectKeysKeys (/ lst)
+(defun Agl:ObjectKeysKeys (/ lst)
   (setq lst (mapcar 'car ol:lks))
   (foreach x ol:lst (if (and (/= "" (cadr x)) (not (member (cadr x) lst))) (setq lst (cons (cadr x) lst))))
   (cons "" (vl-sort lst '(lambda (a b) (< (strcase a) (strcase b)))))
@@ -63,17 +63,17 @@
 ;;  The open button of the key closes it with 3: the Layer Keys window, a key double-clicked
 ;;  there given to the kinds selected, then this one again. OK saves ObjectLayerKeys.csv.
 ;;  Returns T when saved:
-(defun Dyl:ObjectKeysDialog (/ ol:lst ol:sel ol:keys ol:lks res sta k)
+(defun Agl:ObjectKeysDialog (/ ol:lst ol:sel ol:keys ol:lks res sta k)
   (setq ol:lst (Remote>>Agl:ObjectKeysRead)
         sta    3
   )
   (while (= 3 sta)
     (setq ol:lks  (Remote>>Agl:LayerKeyRead)
-          ol:keys (Dyl:ObjectKeysKeys)
+          ol:keys (Agl:ObjectKeysKeys)
           res     (Dyl:WinShow
                     "Dyl-ObjectLayerKeys.xaml"
-                    (list (cons "ol/rows" (Dyl:ObjectKeysRows ol:lst))
-                          (cons "ol/defs" (Dyl:ObjectKeysRows (Remote>>Agl:ObjectKeysDefaults)))
+                    (list (cons "ol/rows" (Agl:ObjectKeysRows ol:lst))
+                          (cons "ol/defs" (Agl:ObjectKeysRows (Remote>>Agl:ObjectKeysDefaults)))
                           (cons "ol.sel" (cond ((Agl:LM:lst->str (mapcar 'itoa ol:sel) " ")) ("")))
                           (cons "okk/list"
                                 (mapcar '(lambda (x)
@@ -83,7 +83,7 @@
                                 )
                           )
                           (cons "okk/vals" ol:keys)
-                          (cons "okk/lays" (mapcar 'Dyl:ObjectKeysLayer ol:keys))
+                          (cons "okk/lays" (mapcar 'Agl:ObjectKeysLayer ol:keys))
                           (cons "ons"
                                 (cond
                                   ((not (Remote>>Agl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Dyl-Settings (Reactors) to use these keys.")
@@ -119,6 +119,6 @@
 ;; Opens a window to assign a layer key to the new dimensions, leaders, text and other common objects.
 
 (defun c:Dyl-ObjectLayerKeys ()
-  (Dyl:ObjectKeysDialog)
+  (Agl:ObjectKeysDialog)
   (princ)
 )

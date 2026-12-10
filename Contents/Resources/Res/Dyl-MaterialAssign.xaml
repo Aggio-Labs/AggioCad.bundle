@@ -16,7 +16,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Pst-MaterialAssign (Dyl:MaterialAssignDialog of Apps\Draw\Dyl-Materials.lsp) once
+  Shown by Pst-MaterialAssign (Agl:MaterialAssignDialog of Apps\Draw\Dyl-Materials.lsp) once
   the objects are selected. mat the Material list (None, then every material as "Group -
   Name", the material of the first object picked), its open button edm the Materials window
   (closes with 2, the Lisp shows this one again after it), cnt the number of objects selected.

@@ -4369,7 +4369,7 @@
   ;;;
   ;;; Utility commands added:
   ;;;   Dyl-PrepDrawing     -> runs every preparation step manually (with the
-  ;;;                          steps themselves, MAJ:PrepDrawing..., in
+  ;;;                          steps themselves, Agl:PrepDrawing..., in
   ;;;                          Modules\Dynalisp\Apps\Output\Dyl-PrepDrawing.lsp)
   ;;;   Dyl-PrepSuite       -> the output prep window, where the steps of each
   ;;;                          group of commands are chosen (also opened by the
@@ -4622,18 +4622,18 @@
   ;;; Run by the commands of the Output files before their native command: the
   ;;; steps checked for cmd, when the output prep is on.
   (defun Agl:PrepFor (cmd)
-    (if (and (Agl:Redefine-p) (Agl:PrepLoad)) (MAJ:PrepDrawing (Agl:PrepSteps cmd)))
+    (if (and (Agl:Redefine-p) (Agl:PrepLoad)) (Agl:PrepDrawing (Agl:PrepSteps cmd)))
   )
 
-  ;;; The prep steps (MAJ:PrepDrawing...) are in Resources\Apps\Output\
+  ;;; The prep steps (Agl:PrepDrawing...) are in Resources\Apps\Output\
   ;;; Dyl-PrepDrawing.lsp, autoloaded with its command only: loaded here the
   ;;; first time they are needed. Returns T when they are defined.
   (defun Agl:PrepLoad (/ f)
     (cond
-      (MAJ:PrepDrawing T)
+      (Agl:PrepDrawing T)
       ((setq f (findfile (strcat *dyl:res "\\Apps\\Output\\Dyl-PrepDrawing.lsp")))
        (load f nil)
-       (if MAJ:PrepDrawing T)
+       (if Agl:PrepDrawing T)
       )
       ((princ "\n--> Dyl-PrepDrawing.lsp not found: output prep skipped.") nil)
     )

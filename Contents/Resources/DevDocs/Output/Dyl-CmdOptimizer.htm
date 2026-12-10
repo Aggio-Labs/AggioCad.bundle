@@ -28,12 +28,12 @@
 <h2>The Redefined Commands</h2>
 <p>Each command of <span class="fixw">MAJ:cmds</span> is a Lisp command of the same name in <span class="fixw">Dyl-CmdOptimizer.lsp</span>, turned on or off in <span class="fixw">Dyl-Suite</span> as any other:</p>
 <div class="code"><pre>(defun c:QSAVE ()
-  (MAJ:PrepSafe "QSAVE")                     ; the steps of its column, caught
+  (Agl:PrepSafe "QSAVE")                     ; the steps of its column, caught
   (if (= 0 (getvar "DWGTITLED")) (initdia))  ; never saved: the Save As dialog
   (vl-cmdf "_.QSAVE")                        ; the native command, even undefined
   (princ)
 )</pre></div>
-<p>The dialog commands call <span class="fixw">(initdia)</span> first, so their window opens (QSAVE in a drawing never saved, which shows the Save As dialog). <span class="fixw">MAJ:PrepSafe</span> runs <span class="fixw">Agl:PrepFor</span> under <span class="fixw">vl-catch-all-apply</span>: a step that fails is said on the command line, a command it left running is cancelled, and the native command runs all the same, so an error in a step never stops a save or a plot. <span class="fixw">MAJ:groups</span> puts them in four groups that share one column of steps, named by their first command (<span class="fixw">Agl:PrepCol</span>): <span class="fixw">SAVE</span> (SAVE, QSAVE, SAVEAS, +SAVEAS), <span class="fixw">PLOT</span> (PLOT, PUBLISH, EXPORTPDF, EXPORTDWF, EXPORTDWFX), <span class="fixw">PREVIEW</span> and <span class="fixw">REGEN</span>.</p>
+<p>The dialog commands call <span class="fixw">(initdia)</span> first, so their window opens (QSAVE in a drawing never saved, which shows the Save As dialog). <span class="fixw">Agl:PrepSafe</span> runs <span class="fixw">Agl:PrepFor</span> under <span class="fixw">vl-catch-all-apply</span>: a step that fails is said on the command line, a command it left running is cancelled, and the native command runs all the same, so an error in a step never stops a save or a plot. <span class="fixw">MAJ:groups</span> puts them in four groups that share one column of steps, named by their first command (<span class="fixw">Agl:PrepCol</span>): <span class="fixw">SAVE</span> (SAVE, QSAVE, SAVEAS, +SAVEAS), <span class="fixw">PLOT</span> (PLOT, PUBLISH, EXPORTPDF, EXPORTDWF, EXPORTDWFX), <span class="fixw">PREVIEW</span> and <span class="fixw">REGEN</span>.</p>
 
 <h2>Redefining, Step By Step</h2>
 <div class="spacedbullets">
@@ -50,7 +50,7 @@
 <h2>The Steps Of A Command</h2>
 <div class="spacedbullets">
 <ol>
-<li><span class="fixw">(Agl:PrepFor cmd)</span> does nothing while the setting is off. Otherwise <span class="fixw">Agl:PrepLoad</span> loads <span class="fixw">Dyl-PrepDrawing.lsp</span> the first time (it is autoloaded with its own command only), and <span class="fixw">MAJ:PrepDrawing</span> runs <span class="fixw">(Agl:PrepSteps cmd)</span>.</li>
+<li><span class="fixw">(Agl:PrepFor cmd)</span> does nothing while the setting is off. Otherwise <span class="fixw">Agl:PrepLoad</span> loads <span class="fixw">Dyl-PrepDrawing.lsp</span> the first time (it is autoloaded with its own command only), and <span class="fixw">Agl:PrepDrawing</span> runs <span class="fixw">(Agl:PrepSteps cmd)</span>.</li>
 <li><span class="fixw">Agl:PrepRead</span> reads <span class="fixw">PrepSuite.csv</span> again before every command, so a change applies to every open drawing at once: <span class="fixw">Step;Description;SAVE;PLOT;PREVIEW;REGEN</span>, <span class="fixw">1</span> runs the step. A file, step or column missing uses <span class="fixw">Agl:PrepDefault</span> (REGEN: the draw order only).</li>
 <li>The steps are the rows of <span class="fixw">MAJ:steps</span>: <span class="fixw">LAYERS</span>, <span class="fixw">UNHIDE</span>, <span class="fixw">XREFS</span>, <span class="fixw">DATALINKS</span>, <span class="fixw">TABLES</span>, <span class="fixw">DRAWORDER</span>, <span class="fixw">DRAWORDERCLEAN</span>, <span class="fixw">REGEN</span> (see <a href="Dyl-PrepDrawing.htm">Prep Drawing</a>).</li>
 </ol>

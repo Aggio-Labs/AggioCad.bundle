@@ -25,9 +25,9 @@
 //   (Dyl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Dyl-QuickDraw.xaml)
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
-// Dyl:Window, took most of the time of the tab. The Lisp (Dyl:QuickDrawAsmDialog of
+// Dyl:Window, took most of the time of the tab. The Lisp (Agl:QuickDrawAsmDialog of
 // Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Agl:MaterialTab of Remote\Dyl-Materials.lsp,
-// Dyl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp, Dyl:QuickDrawDialog of
+// Agl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp, Agl:QuickDrawDialog of
 // Apps\Draw\Dyl-QuickDraw.lsp) gives what only it has, ctx
 // ((key . value) ...):
 //
@@ -40,7 +40,7 @@
 //                                Dyl:PresetTabPats ("" when no file has it)
 //   ("found" pattern ...)        the Hatch Presets: the patterns of the .pat files of the
 //                                support path (Remote>>Agl:SupportDefs)
-//   ("shapes" shape ...)         Quick Shape: the shapes of the libraries (Dyl:QuickShapeList),
+//   ("shapes" shape ...)         Quick Shape: the shapes of the libraries (Agl:QuickShapeList),
 //                                given again when a shape was added
 //   ("taken" (NAME what) ...)    a tool with commands: the names an alias cannot take
 //                                (Remote>>Agl:PresetCmdsTaken)
@@ -51,7 +51,7 @@
 //   ("rows" (preset) ...)        the Assembly Presets: the assemblies, when the Lisp reads them
 //   ("asms" (id name bearing layers width preview description) ...)   Quick Draw: the
 //                                assemblies sorted and what is shown of each one, when the Lisp
-//                                makes them (Dyl:QuickDrawTabAsms), given again after the
+//                                makes them (Agl:QuickDrawTabAsms), given again after the
 //                                Assembly Presets window
 //   ("resume" . T)               the window shown again after a status for the Lisp (see
 //                                below), on the presets being edited, with what it gives them:
@@ -274,7 +274,7 @@ namespace DynALisp.Windows
         }
 
         // 3 Add shape from selection, 6 the Layer Keys window, 8 the Preset Groups window, 9 the
-        // Materials window, 11 the color window of AutoCAD (the codes of Dyl:QuickShapeTabCode):
+        // Materials window, 11 the color window of AutoCAD (the codes of Agl:QuickShapeTabCode):
         public override bool ForLisp(int status) => status == 3 || status == 6 || status == 8 || status == 9 || status == 11;
 
         public override bool SavesFirst(int status) => status == 4;
@@ -316,7 +316,7 @@ namespace DynALisp.Windows
 
         // 3 the Band Settings window, 5 the Assembly Presets window, 8 the Preset Groups window,
         // 9 the Materials window, 12 the Border Settings window, 13 the Hatch Settings window
-        // (the codes of Dyl:QuickDrawTabCode):
+        // (the codes of Agl:QuickDrawTabCode):
         public override bool ForLisp(int status) => status == 3 || status == 5 || status == 8 || status == 9 || status == 12 || status == 13;
 
         public override void Resume(PresetTab t, Lisp.List ctx)

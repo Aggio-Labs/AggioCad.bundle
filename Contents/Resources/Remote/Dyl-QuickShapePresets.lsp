@@ -28,7 +28,7 @@
       (file . "QuickShape.csv")
       ;;  Then the border of the preset (the values of the border columns of Materials.csv, a
       ;;  shape always has its border; a row of an older file without them gets the border of
-      ;;  its material, see Dyl:QuickShapeFix):
+      ;;  its material, see Agl:QuickShapeFix):
       (header "Id" "Group" "Name" "Material" "Shape" "Scale"
               "OutlineKey" "BorderColorOn" "BorderColor" "BorderLinetypeOn" "BorderLinetype"
               "BorderLtScaleOn" "BorderLtScale" "BorderLineweightOn" "BorderLineweight"
@@ -45,8 +45,8 @@
       (path . "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp")
       (info . 4)
       (desc . "inserts its shape and fills it with its material.")
-      (get . Dyl:QuickShapeGet)
-      (run . Dyl:QuickShapeRun)
+      (get . Agl:QuickShapeGet)
+      (run . Agl:QuickShapeRun)
      )
     (vl-remove (assoc "QuickShape" *dyl:presetspecs*) *dyl:presetspecs*)
   )

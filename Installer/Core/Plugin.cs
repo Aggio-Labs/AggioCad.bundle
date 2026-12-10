@@ -39,15 +39,15 @@
 //     written twice in the same instant is read again all the same. T.
 //
 //   (Dyl:AsmDefs contents)
-//     The default assemblies of Quick Draw, fixed, as Dyl:QuickDrawAsmDefs gives them (the
+//     The default assemblies of Quick Draw, fixed, as Agl:QuickDrawAsmDefs gives them (the
 //     bundle whose Contents folder is contents, *dyl:contents): ((id group name ...) ...); nil
 //     for none.
 //
 //   (Dyl:AsmRead contents factor dimzin)
 //     The assemblies read and fixed, the defaults missing added, their thicknesses in
 //     millimetres in the units of the drawing (factor: the drawing units in a millimetre,
-//     Dyl:QuickDrawAsmFactor; dimzin: DIMZIN, which rtos follows), as
-//     Dyl:QuickDrawAsmReadAll gives them; nil when the Lisp reads them itself (a layer of an
+//     Agl:QuickDrawAsmFactor; dimzin: DIMZIN, which rtos follows), as
+//     Agl:QuickDrawAsmReadAll gives them; nil when the Lisp reads them itself (a layer of an
 //     older file made of a Quick Draw preset, see Data\Assemblies.cs) or there are none.
 //
 //   (Dyl:HatchDefs contents dimzin)
@@ -72,7 +72,7 @@
 //
 //   (Dyl:AsmShows contents cannoscale measurement insunits lunits luprec dimzin [pattern units file] ...)
 //     What the Quick Draw window shows of each assembly read (Dyl:AsmRead, in its order), as
-//     Dyl:QuickDrawAsmShow gives it: ((id layers width preview description) ...); then, for
+//     Agl:QuickDrawAsmShow gives it: ((id layers width preview description) ...); then, for
 //     each pattern of Dyl:AsmPats, its units ("Imperial", "Metric", "" when no file defines
 //     it) and its file. nil as Dyl:AsmPats.
 //

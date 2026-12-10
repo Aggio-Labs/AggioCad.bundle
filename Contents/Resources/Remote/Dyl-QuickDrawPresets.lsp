@@ -28,7 +28,7 @@
       (file . "QuickDraw.csv")
       ;;  The behaviors of the preset: Method, then the columns after Override (the same
       ;;  values as the behavior columns of Materials.csv). Override is always "1"; a row of
-      ;;  an older file with "0" gets the behaviors of its material (see Dyl:QuickDrawFix).
+      ;;  an older file with "0" gets the behaviors of its material (see Agl:QuickDrawFix).
       ;;  Then the border of the preset (the values of the border columns of Materials.csv; a
       ;;  row of an older file without them gets the border of its material):
       (header "Id" "Group" "Name" "Material" "Method" "Override"
@@ -41,13 +41,13 @@
               "Ends" "EndExtension" "EndAngle" "Corners" "MiterLimit" "LapThrough" "Joints" "HatchFollows"
               ;;  Linear and Offset: the assembly, a band of several layers: on, and the id of
               ;;  its assembly preset (below; an older file: its layers, see
-              ;;  Remote>>Agl:MaterialLayers and Dyl:QuickDrawAsmMigrate):
+              ;;  Remote>>Agl:MaterialLayers and Agl:QuickDrawAsmMigrate):
               "AssemblyOn" "Assembly"
               ;;  Linear and Offset: their own ends / corners (off: the defaults), the same
               ;;  as Custom band settings:
               "EndsOn" "CornersOn"
               ;;  Custom band settings: the justification, hatch alignment, ends and corners
-              ;;  of the Band Settings window (off: the defaults, see Dyl:QuickDrawMat):
+              ;;  of the Band Settings window (off: the defaults, see Agl:QuickDrawMat):
               "BandOn"
               ;;  The hatch of the preset (Has a hatch, its Hatch Settings window): its layer
               ;;  key ("": that of its material), the properties of the key it overrides (in
@@ -67,8 +67,8 @@
       (path . "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp")
       (info . 3)
       (desc . "draws an outline and fills it with its material.")
-      (get . Dyl:QuickDrawGet)
-      (run . Dyl:QuickDrawRun)
+      (get . Agl:QuickDrawGet)
+      (run . Agl:QuickDrawRun)
      )
     (vl-remove (assoc "QuickDraw" *dyl:presetspecs*) *dyl:presetspecs*)
   )
@@ -78,10 +78,10 @@
 ;;  layers (see Remote>>Agl:MaterialLayers), its Border lines (its two faces and its ends) and
 ;;  its Dividing lines (between its layers; see Remote>>Agl:MaterialLines), each replaced by
 ;;  the own border of a layer, edited in the Assembly Presets window (opened from
-;;  the Quick Draw window, see Dyl:QuickDrawAsmDialog). No commands of their own: OK gives the
+;;  the Quick Draw window, see Agl:QuickDrawAsmDialog). No commands of their own: OK gives the
 ;;  assembly selected to the Quick Draw presets selected. Then the units of their thicknesses
 ;;  (Units: "" the units of the drawing, those the user makes; "mm" millimetres, converted to
-;;  the units of the drawing when they are read, see Dyl:QuickDrawAsmToDwg), and what the
+;;  the units of the drawing when they are read, see Agl:QuickDrawAsmToDwg), and what the
 ;;  assembly is worth by the building code: its description, its fire-resistance ratings in
 ;;  minutes (load-bearing, non-load-bearing), its sound transmission class (STC) and its
 ;;  impact insulation class (IIC). The default assemblies (as-*) are the typical assemblies of
@@ -89,7 +89,7 @@
 ;;  their thicknesses in millimetres. Last, its family and the short description of the
 ;;  family: the variants of one assembly (B6a to B6e, which differ by their boards, their
 ;;  insulation or their spacing) are one family (B6), listed once in the window, the variants
-;;  picked under it (see Dyl:QuickDrawAsmFix):
+;;  picked under it (see Agl:QuickDrawAsmFix):
 (setq *dyl:presetspecs*
   (cons
     '("QuickDrawAssembly"
