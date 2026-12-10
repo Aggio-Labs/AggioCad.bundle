@@ -29,7 +29,7 @@
 ;; Opens a window to create and edit the materials used by Quick Draw and Quick Shape: their hatch presets and their data.
 
 (defun c:Dyl-Materials ()
-  (Remote>>Dyl:Manager "Materials")
+  (Remote>>Agl:Manager "Materials")
   (princ)
 )
 ;; Material Assign
@@ -37,7 +37,7 @@
 
 (defun c:Pst-MaterialAssign (/ ss id)
   (if (setq ss (Dyl:MaterialSel "\nSelect the hatches and closed outlines to give a material:" T))
-    (if (setq id (Dyl:MaterialAssignDialog (Remote>>Dyl:MaterialOf (ssname ss 0)) (sslength ss)))
+    (if (setq id (Dyl:MaterialAssignDialog (Remote>>Agl:MaterialOf (ssname ss 0)) (sslength ss)))
       (Dyl:MaterialGive ss id)
     )
   )
@@ -49,7 +49,7 @@
 
 (defun c:Pst-MaterialMatch (/ src id ss)
   (while (and (setq src (entsel "\nSelect the object whose material to give: "))
-              (not (setq id (Remote>>Dyl:MaterialOf (car src))))
+              (not (setq id (Remote>>Agl:MaterialOf (car src))))
          )
     (princ "\nThis object has no material.")
   )
@@ -85,12 +85,12 @@
 ;;-------------------------=={ Material of an object }==------------------------;;
 
 ;;  The material of an object is written on it (its DynALisp data, see
-;;  Remote>>Dyl:MaterialTags in Remote\Dyl-Materials.lsp): Quick Draw and Quick Shape write it
+;;  Remote>>Agl:MaterialTags in Remote\Dyl-Materials.lsp): Quick Draw and Quick Shape write it
 ;;  on what they draw; the commands above write it on any hatch or closed outline, so a detail
 ;;  drawn without DynALisp can be simulated too.
 
 ;;  The objects picked that can carry a material (a hatch or a closed curve, see
-;;  Remote>>Dyl:MaterialTaggable-p): those selected before the command when pre is T, else
+;;  Remote>>Agl:MaterialTaggable-p): those selected before the command when pre is T, else
 ;;  asked after the prompt msg. An open curve is left out, with a message. nil when none:
 (defun Dyl:MaterialSel (msg pre / flt ss res i e skip)
   (setq flt (list (cons 0 *mt:tagtypes*)))
@@ -111,7 +111,7 @@
         (setq e (ssname ss i)
               i (1+ i)
         )
-        (if (Remote>>Dyl:MaterialTaggable-p e) (ssadd e res) (setq skip (1+ skip)))
+        (if (Remote>>Agl:MaterialTaggable-p e) (ssadd e res) (setq skip (1+ skip)))
       )
       (if (< 0 skip) (princ (strcat "\n" (itoa skip) " open object(s) left out: only a hatch or a closed outline has a material.")))
       (if (< 0 (sslength res)) res (progn (princ "\nNo hatch or closed outline selected.") nil))
@@ -122,7 +122,7 @@
 ;;  The material row of the id (as the Materials window edits it: id group name cut surface
 ;;  conductivity density resistance), nil when it no longer exists:
 (defun Dyl:MaterialRowOf (id)
-  (cond ((assoc id (cadr (Remote>>Dyl:MaterialBoth)))) ((assoc id (Remote>>Dyl:MaterialRowDefs))))
+  (cond ((assoc id (cadr (Remote>>Agl:MaterialBoth)))) ((assoc id (Remote>>Agl:MaterialRowDefs))))
 )
 
 ;;  The material id as the user reads it: "Name (Group)", "id (no longer exists)":
@@ -137,8 +137,8 @@
 ;;  - Name") ...), by the order of the groups of the materials (a group that is not one of
 ;;  them after), then by name:
 (defun Dyl:MaterialAssignList (/ grps rows)
-  (setq grps (mapcar 'strcase (Remote>>Dyl:GroupsOf "Material"))
-        rows (vl-sort (cadr (Remote>>Dyl:MaterialBoth))
+  (setq grps (mapcar 'strcase (Remote>>Agl:GroupsOf "Material"))
+        rows (vl-sort (cadr (Remote>>Agl:MaterialBoth))
                       '(lambda (a b / ga gb)
                          (setq ga (cond ((vl-position (strcase (cadr a)) grps)) (999))
                                gb (cond ((vl-position (strcase (cadr b)) grps)) (999))
@@ -170,7 +170,7 @@
       (if (= 2 (car res))
         (progn
           (setq cur (car (nth (Dyl:WinIdx res "mat") lst)))
-          (Remote>>Dyl:MaterialDialog nil)
+          (Remote>>Agl:MaterialDialog nil)
           T
         )
       )
@@ -190,7 +190,7 @@
   )
   (vla-StartUndoMark doc)
   (repeat (sslength ss)
-    (if (Remote>>Dyl:MaterialTagPut (ssname ss i) (list (cons "Material" id) '("Tool") '("Preset") '("Assembly") '("Layer") '("Role")))
+    (if (Remote>>Agl:MaterialTagPut (ssname ss i) (list (cons "Material" id) '("Tool") '("Preset") '("Assembly") '("Layer") '("Role")))
       (setq n (1+ n))
       (setq bad (1+ bad))
     )
@@ -208,7 +208,7 @@
 ;;  The data of the material row m as text, in the units of the drawing as the Materials window
 ;;  shows them (see *mt:data*), "" when it has none:
 (defun Dyl:MaterialDataText (m / imp lst v)
-  (setq imp (Remote>>Dyl:MaterialImperial-p))
+  (setq imp (Remote>>Agl:MaterialImperial-p))
   (foreach d (list (list 5 "Conductivity" "W/m.K" "Btu.in/h.ft2.F")
                    (list 6 "Density" "kg/m3" "lb/ft3")
                    (list 7 "Resistance" "RSI" "R")
@@ -217,7 +217,7 @@
              )
     (if (setq v (distof (cond ((nth (car d) m)) ("")) 2))
       (setq lst (cons (strcat (cadr d) " "
-                              (Remote>>Dyl:MaterialSig (if imp (* v (cadr (assoc (car d) *mt:data*))) v))
+                              (Remote>>Agl:MaterialSig (if imp (* v (cadr (assoc (car d) *mt:data*))) v))
                               " " (if imp (cadddr d) (caddr d))
                       )
                       lst
@@ -234,13 +234,13 @@
   (if (= 1 (sslength ss))
     (progn
       (setq e  (ssname ss 0)
-            id (Remote>>Dyl:MaterialOf e)
-            tg (Remote>>Dyl:MaterialTags e)
+            id (Remote>>Agl:MaterialOf e)
+            tg (Remote>>Agl:MaterialTags e)
       )
       (cond
         ((not id)
          (princ (strcat "\n" (cdr (assoc 0 (entget e)))
-                        (if (Remote>>Dyl:MaterialTaggable-p e) ": no material." ": no material (only a hatch or a closed outline has one).")
+                        (if (Remote>>Agl:MaterialTaggable-p e) ": no material." ": no material (only a hatch or a closed outline has one).")
                 )
          )
         )
@@ -269,7 +269,7 @@
     (progn
       (setq i 0)
       (repeat (sslength ss)
-        (setq k   (cond ((Remote>>Dyl:MaterialOf (ssname ss i))) (""))
+        (setq k   (cond ((Remote>>Agl:MaterialOf (ssname ss i))) (""))
               cnt (if (assoc k cnt) (subst (cons k (1+ (cdr (assoc k cnt)))) (assoc k cnt) cnt) (cons (cons k 1) cnt))
               i   (1+ i)
         )

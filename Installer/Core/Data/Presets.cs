@@ -18,15 +18,15 @@
 // Shape, the assemblies, the materials, the hatch presets) keeps its presets in a CSV file of
 // the Res folder, a preset a row (id group name ...). Each function gives what the Lisp function
 // it is named after gives from the same files, step for step:
-//   Presets.File      Remote>>Dyl:PresetFile     the file to read (user copy, else default)
-//   Presets.Csv       Remote>>Dyl:PresetCsv      its rows, as many cells as the header
-//   Presets.Camel     Remote>>Dyl:PresetCamel    a name in CamelCase
-//   Presets.Ids       Remote>>Dyl:PresetIds      the presets without id given one (cu-Name)
-//   Presets.Clean     Remote>>Dyl:PresetClean    the rows read, cleaned
-//   Presets.Read      Remote>>Dyl:PresetRead     the presets, with the defaults missing
-//   Presets.DefsOf    Remote>>Dyl:MaterialDefsOf the default presets, from the default file
-//   Presets.Write     Remote>>Dyl:PresetWrite    the presets written to the user copy
-//   Presets.Command   Remote>>Dyl:PresetCommand  the command of a preset
+//   Presets.File      Remote>>Agl:PresetFile     the file to read (user copy, else default)
+//   Presets.Csv       Remote>>Agl:PresetCsv      its rows, as many cells as the header
+//   Presets.Camel     Remote>>Agl:PresetCamel    a name in CamelCase
+//   Presets.Ids       Remote>>Agl:PresetIds      the presets without id given one (cu-Name)
+//   Presets.Clean     Remote>>Agl:PresetClean    the rows read, cleaned
+//   Presets.Read      Remote>>Agl:PresetRead     the presets, with the defaults missing
+//   Presets.DefsOf    Remote>>Agl:MaterialDefsOf the default presets, from the default file
+//   Presets.Write     Remote>>Agl:PresetWrite    the presets written to the user copy
+//   Presets.Command   Remote>>Agl:PresetCommand  the command of a preset
 // The specs are those of *dyl:presetspecs* (Remote\Dyl-QuickDrawPresets.lsp,
 // Remote\Dyl-QuickShapePresets.lsp, Remote\Dyl-Materials.lsp); a test checks their headers
 // against the Lisp files. What a tool does to each row (its fix: the values in capitals, the
@@ -131,10 +131,10 @@ namespace DynALisp.Core.Data
         // The spec of the tool key, null for none:
         public static PresetSpec Spec(string key) => All.FirstOrDefault(s => s.Key == key);
 
-        // (Remote>>Dyl:PresetDefault key): the default file of the tool:
+        // (Remote>>Agl:PresetDefault key): the default file of the tool:
         public static string Default(Bundle b, PresetSpec s) => Path.Combine(b.Res, s.File);
 
-        // (Remote>>Dyl:PresetFile key): the user copy when there is one, else the default; with
+        // (Remote>>Agl:PresetFile key): the user copy when there is one, else the default; with
         // Head, a user copy whose header does not begin with the first Head names of the header
         // of the tool (any case) is a file of an older version, and the default is read:
         public static string File(Bundle b, PresetSpec s)
@@ -147,13 +147,13 @@ namespace DynALisp.Core.Data
             return a.SequenceEqual(c) ? fle : def;
         }
 
-        // (Remote>>Dyl:PresetFileW key): the file to write, the user copy:
+        // (Remote>>Agl:PresetFileW key): the file to write, the user copy:
         public static string FileW(Bundle b, PresetSpec s) => b.UserFileW(Default(b, s));
 
-        // (Remote>>Dyl:PresetCsv key): the rows of the file, as many cells as the header:
+        // (Remote>>Agl:PresetCsv key): the rows of the file, as many cells as the header:
         public static List<string[]> Csv(Bundle b, PresetSpec s) => b.Rows(File(b, s), s.Header.Length);
 
-        // (Remote>>Dyl:PresetCamel name): its letters and digits (ASCII) in CamelCase, a letter
+        // (Remote>>Agl:PresetCamel name): its letters and digits (ASCII) in CamelCase, a letter
         // made a capital after anything else ("Modular brick 2" -> "ModularBrick2"):
         public static string Camel(string name)
         {
@@ -172,7 +172,7 @@ namespace DynALisp.Core.Data
             return sb.ToString();
         }
 
-        // (Remote>>Dyl:PresetIds lst): the presets without id ("") given a custom id made from
+        // (Remote>>Agl:PresetIds lst): the presets without id ("") given a custom id made from
         // their name, unique in lst in any case (cu-Test, cu-Test2...); cu-Preset for a name
         // without letters or digits. The others as they are:
         public static List<string[]> Ids(List<string[]> lst)
@@ -200,7 +200,7 @@ namespace DynALisp.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:PresetClean key rows defs): defs are the default presets of the tool (null:
+        // (Remote>>Agl:PresetClean key rows defs): defs are the default presets of the tool (null:
         // the default ids told apart by their pattern). An id that is neither a default nor a
         // custom id (cu-...) given once is cleared; the rows without name, or without column 3
         // (unless Blank3), and the default ids given again are dropped; then the presets without
@@ -225,7 +225,7 @@ namespace DynALisp.Core.Data
             return Ids(lst);
         }
 
-        // (Remote>>Dyl:PresetRead key defs fix): the rows of the file through fix (null: as they
+        // (Remote>>Agl:PresetRead key defs fix): the rows of the file through fix (null: as they
         // are), cleaned, then the default presets missing from it with their default values.
         // Kept while none of the files of the presets and of the groups changed, and given again
         // for the same fix and as many defaults; the rows given are shared: never changed by the
@@ -253,7 +253,7 @@ namespace DynALisp.Core.Data
             public List<string[]> Rows;
         }
 
-        // (Remote>>Dyl:PresetStamps): the date and size of the file of every tool and of every
+        // (Remote>>Agl:PresetStamps): the date and size of the file of every tool and of every
         // kind of groups (a row gets the case of its group), with the count of the writes:
         public static string Stamps(Bundle b)
         {
@@ -262,7 +262,7 @@ namespace DynALisp.Core.Data
             return string.Join(";", parts) + "|" + b.Writes;
         }
 
-        // (Remote>>Dyl:MaterialDefsOf key fix cache lst): the rows of the default file of the tool
+        // (Remote>>Agl:MaterialDefsOf key fix cache lst): the rows of the default file of the tool
         // (under Contents, never its user copy) through fix, without the rows that have no id or
         // no name; fallback when the file does not exist or has no such row:
         public static List<string[]> DefsOf(Bundle b, PresetSpec s, Func<string[], string[]> fix, List<string[]> fallback)
@@ -274,7 +274,7 @@ namespace DynALisp.Core.Data
             return rows.Count > 0 ? rows : fallback;
         }
 
-        // (Remote>>Dyl:PresetWrite key lst): the presets written to the user copy of the file,
+        // (Remote>>Agl:PresetWrite key lst): the presets written to the user copy of the file,
         // its header first, the new custom presets given their id. True once written, false when
         // it cannot be (open in Excel):
         public static bool Write(Bundle b, PresetSpec s, List<string[]> lst)
@@ -285,11 +285,11 @@ namespace DynALisp.Core.Data
             return b.Write(rows, FileW(b, s));
         }
 
-        // (Remote>>Dyl:PresetCmd key id): the command of the custom preset id ("cu-Test" ->
+        // (Remote>>Agl:PresetCmd key id): the command of the custom preset id ("cu-Test" ->
         // "Pst-QuickDrawCustomTest"):
         public static string Cmd(PresetSpec s, string id) => s.Cmd + (id.Length > 3 ? id.Substring(3) : "");
 
-        // (Remote>>Dyl:PresetCommand key id): the command of the preset id, default or custom;
+        // (Remote>>Agl:PresetCommand key id): the command of the preset id, default or custom;
         // null for a preset without id yet, or a tool without commands:
         public static string Command(PresetSpec s, string id)
         {

@@ -570,7 +570,7 @@ namespace DynALisp.Windows
         }
 
         // The preview of a preset that is a hatch (pst/hatch: the columns of its pattern, scale,
-        // angle, annotative, adaptive scaling and type), as Remote>>Dyl:MaterialBand draws it:
+        // angle, annotative, adaptive scaling and type), as Remote>>Agl:MaterialBand draws it:
         // no pattern a space, SOLID a fill, else its pattern, from the .pat file pst/pats gives
         // it ((PATTERN file metric) ...: "1" a metric pattern, its scale in mm), its scale in
         // inches on paper divided by the drawing scale pst/ds, unless it keeps its size on paper
@@ -606,7 +606,7 @@ namespace DynALisp.Windows
             cmd == null ? new List<string>() :
             _als.Where(a => a.Length > 1 && Ic.Equals(a[1], cmd)).Select(a => a[0]).OrderBy(a => a, Ic).ToList();
 
-        // "Modular brick 2" -> "ModularBrick2" (Remote>>Dyl:PresetCamel):
+        // "Modular brick 2" -> "ModularBrick2" (Remote>>Agl:PresetCamel):
         static string Camel(string name)
         {
             var sb = new System.Text.StringBuilder();
@@ -621,7 +621,7 @@ namespace DynALisp.Windows
             return sb.ToString();
         }
 
-        // A custom id for the preset at index i, from its name, unique (Remote>>Dyl:PresetIds):
+        // A custom id for the preset at index i, from its name, unique (Remote>>Agl:PresetIds):
         void GiveId(int i)
         {
             if (Cell(_rows[i], 0).Length > 0) return;

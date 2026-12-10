@@ -36,7 +36,7 @@
 ;;              the first one (a value is for one variable: Add adds or replaces one)
 ;;    sv:keep - the protected variables being edited: ((variable value) ...), sorted. Their
 ;;              value is set in every drawing whatever the profile, no profile changes
-;;              them ("": protected only, not set; see Remote>>Dyl:SysVarKeep)
+;;              them ("": protected only, not set; see Remote>>Agl:SysVarKeep)
 ;;    sv:kidx - index of the protected variable shown, sv:ksel - those selected (as sv:sel)
 ;;    sv:box  - the texts of the boxes kept when the window opens again: ((key . text) ...)
 ;;              (typed, or put by Use current or List...); a box without one shows the row
@@ -54,7 +54,7 @@
 
 ;;  Replace the rows of the profile shown:
 (defun sv:store (rows)
-  (setq sv:sets (Remote>>Dyl:ListSubst sv:sets sv:pst (cons (car (nth sv:pst sv:sets)) rows)))
+  (setq sv:sets (Remote>>Agl:ListSubst sv:sets sv:pst (cons (car (nth sv:pst sv:sets)) rows)))
 )
 
 ;;  Index in sv:sets of the profile named nam (nil: none):
@@ -77,8 +77,8 @@
     ((null (getvar (car r))) 'unknown)
     ((and (= kind 'profile) (assoc (car r) sv:keep)) 'protected)
     ((and (= kind 'keep) (= "" (cadr r))) 'novalue)
-    ((null (setq val (Remote>>Dyl:SysVarValue (car r) (cadr r)))) 'invalid)
-    ((Remote>>Dyl:SysVarSame-p (car r) val) 'same)
+    ((null (setq val (Remote>>Agl:SysVarValue (car r) (cadr r)))) 'invalid)
+    ((Remote>>Agl:SysVarSame-p (car r) val) 'same)
     ('differs)
   )
 )
@@ -90,7 +90,7 @@
           "\t"
           (cadr r)
           "\t"
-          (if (= st 'unknown) "(unknown)" (Remote>>Dyl:SysVarText (getvar (car r))))
+          (if (= st 'unknown) "(unknown)" (Remote>>Agl:SysVarText (getvar (car r))))
           ;;  No mark when the variable has its preferred value (or has none):
           (cond ((cdr (assoc st '((differs . "  *") (invalid . "  (value not valid)") (protected . "  (protected)"))))) (""))
   )
@@ -106,8 +106,8 @@
      (strcat var " is protected: change its value in the protected variables.")
     )
     ((and (= kind 'keep) (= "" val)) nil)
-    ((not (Remote>>Dyl:SysVarWritable-p var)) (strcat var " is read-only: it cannot be set."))
-    ((null (Remote>>Dyl:SysVarValue var val))
+    ((not (Remote>>Agl:SysVarWritable-p var)) (strcat var " is read-only: it cannot be set."))
+    ((null (Remote>>Agl:SysVarValue var val))
      (strcat "Not a valid value for "
              var
              " (a "
@@ -221,7 +221,7 @@
 (defun sv:usecur (vkey key / var)
   (setq var (strcase (vl-string-trim " " (sv:boxval vkey nil 0))))
   (if (and (/= "" var) (getvar var))
-    (sv:boxput key (Remote>>Dyl:SysVarText (getvar var)))
+    (sv:boxput key (Remote>>Agl:SysVarText (getvar var)))
     (setq sv:msg (strcat (if (= "" var) "Type" (strcat var " is not")) " a system variable."))
   )
 )
@@ -243,7 +243,7 @@
 ;;  Reset all: set the preferred values in this drawing now, the protected variables and
 ;;  those of the profile shown (the protected ones of the profile skipped):
 (defun sv:reset (/ res)
-  (setq res    (Remote>>Dyl:SysVarSetAll (sv:rows) sv:keep)
+  (setq res    (Remote>>Agl:SysVarSetAll (sv:rows) sv:keep)
         sv:msg (strcat (if (car res) (strcat (itoa (length (car res))) " variable(s) set.") "Nothing to set.")
                        (if (cadr res) (strcat " Not set: " (Agl:LM:lst->str (cadr res) ", ") ".") "")
                )
@@ -357,7 +357,7 @@
 
 ;;  Current value of a variable of the list, as listed:
 (defun sv:brcur (v / c)
-  (if (setq c (getvar (car v))) (sv:cut (Remote>>Dyl:SysVarText c) 15) "(not available)")
+  (if (setq c (getvar (car v))) (sv:cut (Remote>>Agl:SysVarText c) 15) "(not available)")
 )
 
 ;;  What a variable of the list is: its type, where it is saved, its initial value:
@@ -403,22 +403,22 @@
          (strcat var " is protected: change its value in the protected variables.")
         )
         ((null (setq cur (getvar var))) (strcat var " is not available in this AutoCAD."))
-        ((or (nth 2 v) (not (Remote>>Dyl:SysVarWritable-p var))) (strcat var " is read-only: it cannot be set."))
+        ((or (nth 2 v) (not (Remote>>Agl:SysVarWritable-p var))) (strcat var " is read-only: it cannot be set."))
         ((= mode 'keep)
-         (setq sv:keep (sv:addrow sv:keep var (Remote>>Dyl:SysVarText cur))
+         (setq sv:keep (sv:addrow sv:keep var (Remote>>Agl:SysVarText cur))
                sv:kidx (vl-position var (mapcar 'car sv:keep))
                sv:ksel (list sv:kidx)
          )
          (sv:boxdrop '("kvr" "kvl"))
-         (strcat var " protected with its current value (" (sv:cut (Remote>>Dyl:SysVarText cur) 30) "): change it in the protected variables.")
+         (strcat var " protected with its current value (" (sv:cut (Remote>>Agl:SysVarText cur) 30) "): change it in the protected variables.")
         )
         (T
-         (sv:store (setq rows (sv:addrow (sv:rows) var (Remote>>Dyl:SysVarText cur))))
+         (sv:store (setq rows (sv:addrow (sv:rows) var (Remote>>Agl:SysVarText cur))))
          (setq sv:idx (vl-position var (mapcar 'car rows))
                sv:sel (list sv:idx)
          )
          (sv:boxdrop '("var" "val"))
-         (strcat var " added to the profile with its current value (" (sv:cut (Remote>>Dyl:SysVarText cur) 30) "): change it in the profile.")
+         (strcat var " added to the profile with its current value (" (sv:cut (Remote>>Agl:SysVarText cur) 30) "): change it in the profile.")
         )
       )
     )
@@ -539,7 +539,7 @@
     ;;  A new variable: its current value proposed as preferred value:
     (T
      (sv:boxput (car keys) var)
-     (sv:boxput (cadr keys) (if (getvar var) (Remote>>Dyl:SysVarText (getvar var)) ""))
+     (sv:boxput (cadr keys) (if (getvar var) (Remote>>Agl:SysVarText (getvar var)) ""))
      (setq sv:msg (strcat var ": its current value is proposed, change it if needed, then Add."))
     )
   )
@@ -595,7 +595,7 @@
     )
     (progn
       (setq sv:sets (if (= mode 'rename)
-                      (Remote>>Dyl:ListSubst sv:sets sv:pst (cons nam (sv:rows)))
+                      (Remote>>Agl:ListSubst sv:sets sv:pst (cons nam (sv:rows)))
                       (append sv:sets (list (cons nam (if (= mode 'copy) (sv:rows)))))
                     )
             sv:sets (vl-sort sv:sets '(lambda (a b) (< (strcase (car a)) (strcase (car b)))))
@@ -612,7 +612,7 @@
 (defun sv:delete ()
   (if (cdr sv:sets)
     (progn
-      (setq sv:sets (Remote>>Dyl:ListRemove sv:sets sv:pst)
+      (setq sv:sets (Remote>>Agl:ListRemove sv:sets sv:pst)
             sv:pst  (min sv:pst (1- (length sv:sets)))
             sv:idx  0
             sv:sel  nil
@@ -627,21 +627,21 @@
 ;;  could not be written (open in Excel):
 (defun sv:save (/ names err)
   ;;  The profiles are saved in the user copy of the folder (made the first time):
-  (Remote>>Dyl:SysVarDirW)
+  (Remote>>Agl:SysVarDirW)
   (setq names (mapcar '(lambda (s) (strcase (car s))) sv:sets))
   (foreach n sv:old
-    (if (not (member (strcase n) names)) (vl-file-delete (Remote>>Dyl:SysVarFile n)))
+    (if (not (member (strcase n) names)) (vl-file-delete (Remote>>Agl:SysVarFile n)))
   )
   (foreach s sv:sets
-    (if (not (Remote>>Dyl:CsvWrite (cons *sv:header* (cdr s)) (Remote>>Dyl:SysVarFile (car s))))
+    (if (not (Remote>>Dyl:CsvWrite (cons *sv:header* (cdr s)) (Remote>>Agl:SysVarFile (car s))))
       (setq err (cons (car s) err))
     )
   )
-  (if (not (Remote>>Dyl:SysVarKeepWrite sv:keep)) (setq err (cons "protected variables" err)))
-  (Remote>>Dyl:SysVarProfileSet (car (nth sv:pst sv:sets)))
+  (if (not (Remote>>Agl:SysVarKeepWrite sv:keep)) (setq err (cons "protected variables" err)))
+  (Remote>>Agl:SysVarProfileSet (car (nth sv:pst sv:sets)))
   ;;  The drawings already open apply the change when made current (Agl:SetSync):
-  (Remote>>Dyl:SysVarStampSet)
-  (setq SV:synced (Remote>>Dyl:SysVarStamp))
+  (Remote>>Agl:SysVarStampSet)
+  (setq SV:synced (Remote>>Agl:SysVarStamp))
   (reverse err)
 )
 
@@ -649,11 +649,11 @@
 ;; Edits the system variable profiles: the preferred values set in every drawing while System variables is on (Dyl-Settings).
 
 (defun c:Dyl-SysVars (/ sv:sets sv:pst sv:old sv:idx sv:sel sv:keep sv:kidx sv:ksel sv:box sv:msg res sta err)
-  (setq sv:keep (Remote>>Dyl:SysVarKeep)
+  (setq sv:keep (Remote>>Agl:SysVarKeep)
         sv:kidx 0
-        sv:old  (Remote>>Dyl:SysVarProfiles)
-        sv:sets (cond ((mapcar '(lambda (n) (cons n (Remote>>Dyl:SysVarRead n))) sv:old)) ((list (list "Default"))))
-        sv:pst  (cond ((sv:nameidx (Remote>>Dyl:SysVarProfile))) (0))
+        sv:old  (Remote>>Agl:SysVarProfiles)
+        sv:sets (cond ((mapcar '(lambda (n) (cons n (Remote>>Agl:SysVarRead n))) sv:old)) ((list (list "Default"))))
+        sv:pst  (cond ((sv:nameidx (Remote>>Agl:SysVarProfile))) (0))
         sv:idx  0
         sta     2
   )
@@ -691,8 +691,8 @@
     ((setq err (sv:save))
      (princ (strcat "\n--> Not saved (file open in another program?): " (Agl:LM:lst->str err ", ")))
     )
-    ((Remote>>Dyl:SysVarOn-p)
-     (princ (strcat "\nSystem variables saved, " (Remote>>Dyl:SysVarApply) "."))
+    ((Remote>>Agl:SysVarOn-p)
+     (princ (strcat "\nSystem variables saved, " (Remote>>Agl:SysVarApply) "."))
     )
     ((princ (strcat "\nSystem variables saved (profile " (car (nth sv:pst sv:sets)) "). They are set in the drawings once System variables is on in Dyl-Settings.")))
   )

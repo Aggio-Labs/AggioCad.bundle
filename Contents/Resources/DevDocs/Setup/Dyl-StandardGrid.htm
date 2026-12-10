@@ -27,7 +27,7 @@
 </div>
 
 <h2>The Presets</h2>
-<p><span class="fixw">*ds:grids*</span> holds each preset as <span class="fixw">(key label (snap grid) (snap grid) major)</span>: the spacings in inches for the imperial drawings, in millimeters for the metric ones (<span class="fixw">MEASUREMENT</span>), and the grid lines per major line. <span class="fixw">Remote&gt;&gt;Dyl:GridValues</span> returns <span class="fixw">(snap grid major)</span> in the units of the drawing.</p>
+<p><span class="fixw">*ds:grids*</span> holds each preset as <span class="fixw">(key label (snap grid) (snap grid) major)</span>: the spacings in inches for the imperial drawings, in millimeters for the metric ones (<span class="fixw">MEASUREMENT</span>), and the grid lines per major line. <span class="fixw">Remote&gt;&gt;Agl:GridValues</span> returns <span class="fixw">(snap grid major)</span> in the units of the drawing.</p>
 <h2>How It Works</h2>
 <p>The command reads <span class="fixw">MEASUREMENT</span> (0 = imperial, 1 = metric), sets the snap spacing, the grid spacing and the number of grid lines per major line, then turns the grid on:</p>
 <div class="programs commands wide">
@@ -44,21 +44,21 @@
 <h2>The Commands</h2>
 <div class="spacedbullets">
 <ul>
-<li>Each child, <span class="fixw">c:Pst-GridInch</span>, <span class="fixw">c:Pst-GridFoot</span>, <span class="fixw">c:Pst-GridCentimeter</span>, <span class="fixw">c:Pst-GridMeter</span>, is <span class="fixw">(sg:apply key)</span>: <span class="fixw">(Remote&gt;&gt;Dyl:GridApply key)</span>, then the label is printed.</li>
-<li><span class="fixw">Remote&gt;&gt;Dyl:GridApply</span> sets <span class="fixw">SNAPUNIT</span> and <span class="fixw">GRIDUNIT</span> (the same spacing in X and Y), <span class="fixw">GRIDMAJOR</span>, <span class="fixw">GRIDMODE</span> 1, <span class="fixw">SNAPTYPE</span> 0 (grid snap), <span class="fixw">AUTOSNAP</span> 15 and <span class="fixw">ORTHOMODE</span> 0.</li>
+<li>Each child, <span class="fixw">c:Pst-GridInch</span>, <span class="fixw">c:Pst-GridFoot</span>, <span class="fixw">c:Pst-GridCentimeter</span>, <span class="fixw">c:Pst-GridMeter</span>, is <span class="fixw">(sg:apply key)</span>: <span class="fixw">(Remote&gt;&gt;Agl:GridApply key)</span>, then the label is printed.</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:GridApply</span> sets <span class="fixw">SNAPUNIT</span> and <span class="fixw">GRIDUNIT</span> (the same spacing in X and Y), <span class="fixw">GRIDMAJOR</span>, <span class="fixw">GRIDMODE</span> 1, <span class="fixw">SNAPTYPE</span> 0 (grid snap), <span class="fixw">AUTOSNAP</span> 15 and <span class="fixw">ORTHOMODE</span> 0.</li>
 <li><span class="fixw">c:Dyl-StandardGrid</span> is <span class="fixw">Dyl:ChildPicker</span> of <span class="fixw">dynalisp.mnl</span>, as <a href="Dyl-SetUnits.htm">Set Units</a>; <span class="fixw">*sg:last*</span> keeps the grid picked last.</li>
 </ul>
 </div>
 
 <h2>Every Drawing</h2>
-<p><span class="fixw">Remote&gt;&gt;Dyl:SetupWatch</span> checks the grid with the units (see <a href="Dyl-SetUnits.htm">Set Units</a>): <span class="fixw">Remote&gt;&gt;Dyl:Grid-p</span> compares <span class="fixw">SNAPUNIT</span>, <span class="fixw">GRIDUNIT</span> (fuzz 1e-6) and <span class="fixw">GRIDMAJOR</span> with the preset, and <span class="fixw">GridApply</span> runs when they differ.</p>
+<p><span class="fixw">Remote&gt;&gt;Agl:SetupWatch</span> checks the grid with the units (see <a href="Dyl-SetUnits.htm">Set Units</a>): <span class="fixw">Remote&gt;&gt;Agl:Grid-p</span> compares <span class="fixw">SNAPUNIT</span>, <span class="fixw">GRIDUNIT</span> (fuzz 1e-6) and <span class="fixw">GRIDMAJOR</span> with the preset, and <span class="fixw">GridApply</span> runs when they differ.</p>
 
 <h2 id="api">Using It In An App</h2>
 <div class="programs commands wide">
 <table>
 <tr><th>Call</th><th>Does</th></tr>
-<tr><td><span class="fixw">(Remote&gt;&gt;Dyl:GridApply "Inch")</span></td><td>Sets the grid of a preset in the current viewport.</td></tr>
-<tr><td><span class="fixw">(Remote&gt;&gt;Dyl:Grid-p "Inch")</span></td><td>T when the current viewport has it.</td></tr>
+<tr><td><span class="fixw">(Remote&gt;&gt;Agl:GridApply "Inch")</span></td><td>Sets the grid of a preset in the current viewport.</td></tr>
+<tr><td><span class="fixw">(Remote&gt;&gt;Agl:Grid-p "Inch")</span></td><td>T when the current viewport has it.</td></tr>
 </table>
 </div>
 

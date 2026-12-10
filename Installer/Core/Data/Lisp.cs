@@ -253,7 +253,7 @@ namespace DynALisp.Core.Data
             return s;
         }
 
-        // (Remote>>Dyl:MaterialNumP v n): v with n decimals at most, without its trailing zeros
+        // (Remote>>Agl:MaterialNumP v n): v with n decimals at most, without its trailing zeros
         // (50.0 -> "50", 2.5 -> "2.5"):
         public static string NumP(double v, int n, int dimzin)
         {
@@ -261,7 +261,7 @@ namespace DynALisp.Core.Data
             return s.Contains('.') ? s.TrimEnd('0').TrimEnd('.') : s;
         }
 
-        // (Remote>>Dyl:ListSubst row i v): a copy of row with its cell i made v (unchanged when
+        // (Remote>>Agl:ListSubst row i v): a copy of row with its cell i made v (unchanged when
         // it has no cell i):
         public static string[] Subst(string[] row, int i, string v)
         {

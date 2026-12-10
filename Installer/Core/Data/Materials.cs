@@ -17,23 +17,23 @@
 // The materials (Res\Materials.csv) and the hatch presets (Res\HatchPresets.csv) as
 // Remote\Dyl-Materials.lsp reads them. Each function gives what the Lisp function it is named
 // after gives, step for step:
-//   Materials.Fix        Remote>>Dyl:MaterialFix         a row of the hatch presets, fixed
-//   Materials.RowFix     Remote>>Dyl:MaterialRowFix      a row of the materials, fixed
-//   Materials.Widths     Remote>>Dyl:MaterialWidths      the widths of the Linear method
-//   Materials.HatchDefs  Remote>>Dyl:HatchPresetDefs     the default hatch presets
-//   Materials.RowDefs    Remote>>Dyl:MaterialRowDefs     the default materials
-//   Materials.OldP       Remote>>Dyl:MaterialOld-p       a materials file of DynALisp 1.1
-//   Materials.Both       Remote>>Dyl:MaterialBoth        the hatch presets and the materials
-//   Materials.GetAs      Remote>>Dyl:MaterialGetAs       a material joined to a hatch preset
-//   Materials.Defs       Remote>>Dyl:MaterialDefs        the default materials, joined
-//   Materials.View       Remote>>Dyl:MaterialView        the view of a preset, Cut or Surface
-//   Materials.MovedOf    Remote>>Dyl:MaterialMoved       a material renamed or folded
-//   Materials.BorderPut  Remote>>Dyl:MaterialBorderPut   the border of a preset in a material
-//   Materials.BorderOf   Remote>>Dyl:MaterialBorderOf    the border of a material in a preset
-//   Materials.DlgCheck   Remote>>Dyl:MaterialDlgCheck    why a value of a preset window is not valid
+//   Materials.Fix        Remote>>Agl:MaterialFix         a row of the hatch presets, fixed
+//   Materials.RowFix     Remote>>Agl:MaterialRowFix      a row of the materials, fixed
+//   Materials.Widths     Remote>>Agl:MaterialWidths      the widths of the Linear method
+//   Materials.HatchDefs  Remote>>Agl:HatchPresetDefs     the default hatch presets
+//   Materials.RowDefs    Remote>>Agl:MaterialRowDefs     the default materials
+//   Materials.OldP       Remote>>Agl:MaterialOld-p       a materials file of DynALisp 1.1
+//   Materials.Both       Remote>>Agl:MaterialBoth        the hatch presets and the materials
+//   Materials.GetAs      Remote>>Agl:MaterialGetAs       a material joined to a hatch preset
+//   Materials.Defs       Remote>>Agl:MaterialDefs        the default materials, joined
+//   Materials.View       Remote>>Agl:MaterialView        the view of a preset, Cut or Surface
+//   Materials.MovedOf    Remote>>Agl:MaterialMoved       a material renamed or folded
+//   Materials.BorderPut  Remote>>Agl:MaterialBorderPut   the border of a preset in a material
+//   Materials.BorderOf   Remote>>Agl:MaterialBorderOf    the border of a material in a preset
+//   Materials.DlgCheck   Remote>>Agl:MaterialDlgCheck    why a value of a preset window is not valid
 // What the Lisp has in its code and the C# does not is left to the Lisp, which then reads the
 // files itself (null): the defaults of the code (*hp:defaults*, *mt:defaults*) when a default
-// file is missing, the split of a materials file of DynALisp 1.1 (Remote>>Dyl:MaterialMigrate,
+// file is missing, the split of a materials file of DynALisp 1.1 (Remote>>Agl:MaterialMigrate,
 // which writes both files). A material of an older file in the group Section or Elevation
 // that is not a group of the materials gets the group of its default in *mt:defaults*
 // (CodeGroups, the ids and groups of that list, checked against the Lisp by the tests).
@@ -90,7 +90,7 @@ namespace DynALisp.Core.Data
 
         static bool Num(string s, Func<double, bool> ok) => Lisp.Distof(s) is double v && ok(v);
 
-        // (Remote>>Dyl:MaterialWidths str): the numbers of str divided by commas, each greater
+        // (Remote>>Agl:MaterialWidths str): the numbers of str divided by commas, each greater
         // than 0; null when it is empty or one is not:
         public static double[] Widths(string str)
         {
@@ -99,11 +99,11 @@ namespace DynALisp.Core.Data
             return lst.All(v => v is double d && d > 0) ? lst.Select(v => v.Value).ToArray() : null;
         }
 
-        // (Remote>>Dyl:MaterialEndsDefault-p row):
+        // (Remote>>Agl:MaterialEndsDefault-p row):
         static bool EndsDefault(string[] row) =>
             Lisp.StrCase(row[51]) == "SQUARE" && row[52] == "" && Lisp.Distof(row[53]) is double v && Math.Abs(v - 45.0) <= 1e-9;
 
-        // (Remote>>Dyl:MaterialCornersDefault-p row):
+        // (Remote>>Agl:MaterialCornersDefault-p row):
         static bool CornersDefault(string[] row) =>
             Lisp.StrCase(row[54]) == "MITERED" && Lisp.Distof(row[55]) is double v && Math.Abs(v - 4.0) <= 1e-9
             && Lisp.StrCase(row[56]) == "FIRST" && Lisp.StrCase(row[57]) == "INTERRUPTED";
@@ -111,8 +111,8 @@ namespace DynALisp.Core.Data
         // (wcmatch s "#,##,###,####"): 1 to 4 digits:
         static bool Digits4(string s) => s.Length >= 1 && s.Length <= 4 && s.All(c => c >= '0' && c <= '9');
 
-        // (Remote>>Dyl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
-        // the case of a group of the presets (Remote>>Dyl:GroupCase), dimzin DIMZIN (the scale of
+        // (Remote>>Agl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
+        // the case of a group of the presets (Remote>>Agl:GroupCase), dimzin DIMZIN (the scale of
         // a row set for another drawing scale is written with rtos):
         public static string[] Fix(string[] row, int dimzin, Func<string, string> groupCase)
         {
@@ -211,7 +211,7 @@ namespace DynALisp.Core.Data
         static readonly Dictionary<string, string> codeGroups = CodeGroups.GroupBy(x => x.Id, StringComparer.Ordinal)
                                                                           .ToDictionary(g => g.Key, g => g.First().Group, StringComparer.Ordinal);
 
-        // (Remote>>Dyl:MaterialRowFix row): a row of the materials fixed (10 columns); a default
+        // (Remote>>Agl:MaterialRowFix row): a row of the materials fixed (10 columns); a default
         // material of an older file in the group of the presets it had (Section, Elevation), not
         // a group of the materials, in its default group (its id as written, CodeGroups); its group
         // as in the groups of the materials (any case), each value of its data a number greater
@@ -234,7 +234,7 @@ namespace DynALisp.Core.Data
             return row;
         }
 
-        // (Remote>>Dyl:HatchPresetDefs): the default hatch presets fixed; null when the default
+        // (Remote>>Agl:HatchPresetDefs): the default hatch presets fixed; null when the default
         // file is missing or has none (the defaults of the code, *hp:defaults*):
         public static List<string[]> HatchDefs(Bundle b, int dimzin)
         {
@@ -242,7 +242,7 @@ namespace DynALisp.Core.Data
             return Presets.DefsOf(b, HatchSpec, r => Fix(r, dimzin, gc), null);
         }
 
-        // (Remote>>Dyl:MaterialRowDefs): the default materials fixed; null as HatchDefs (the
+        // (Remote>>Agl:MaterialRowDefs): the default materials fixed; null as HatchDefs (the
         // defaults of the code, *mt:defaults*):
         public static List<string[]> RowDefs(Bundle b)
         {
@@ -250,7 +250,7 @@ namespace DynALisp.Core.Data
             return raw?.Select(r => RowFix(b, r)).ToList();
         }
 
-        // (Remote>>Dyl:MaterialOld-p): true when the user copy of the materials file is a file of
+        // (Remote>>Agl:MaterialOld-p): true when the user copy of the materials file is a file of
         // DynALisp 1.1 and older (Pattern in column 3 of its header):
         public static bool OldP(Bundle b)
         {
@@ -259,8 +259,8 @@ namespace DynALisp.Core.Data
             return Lisp.StrCase(Lisp.Nth(b.Head(fle), 3) ?? "") == "PATTERN";
         }
 
-        // (Remote>>Dyl:MaterialBoth): the hatch presets and the materials read, fixed and
-        // cleaned, the defaults missing from the files added (Remote>>Dyl:PresetRead); null when
+        // (Remote>>Agl:MaterialBoth): the hatch presets and the materials read, fixed and
+        // cleaned, the defaults missing from the files added (Remote>>Agl:PresetRead); null when
         // the Lisp reads them (see the header). Kept while none of the files changed:
         public static (List<string[]> Hatches, List<string[]> Rows)? Both(Bundle b, int dimzin)
         {
@@ -285,7 +285,7 @@ namespace DynALisp.Core.Data
         public static readonly string[] New =
             new[] { "", "", "New material", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Extra).ToArray();
 
-        // (Remote>>Dyl:MaterialGetAs id v): the material id (as written) joined to its hatch preset
+        // (Remote>>Agl:MaterialGetAs id v): the material id (as written) joined to its hatch preset
         // for the view v, among the materials read, else the default ones; null when it no longer
         // exists, or when the Lisp reads the materials:
         public static string[] GetAs(Bundle b, int dimzin, string id, string v)
@@ -296,7 +296,7 @@ namespace DynALisp.Core.Data
             return m == null ? null : Shows.JoinAs(m, both.Value.Hatches, v);
         }
 
-        // (Remote>>Dyl:MaterialDefs): the default materials joined to the default hatch presets
+        // (Remote>>Agl:MaterialDefs): the default materials joined to the default hatch presets
         // (their Cut); null when a default file is missing:
         public static List<string[]> Defs(Bundle b, int dimzin)
         {
@@ -305,7 +305,7 @@ namespace DynALisp.Core.Data
             return hps == null || rows == null ? null : rows.Select(m => Shows.Join(m, hps)).ToList();
         }
 
-        // (Remote>>Dyl:MaterialView v grp): the view of a preset, "Cut" or "Surface" (any case,
+        // (Remote>>Agl:MaterialView v grp): the view of a preset, "Cut" or "Surface" (any case,
         // spaces around); an older preset without it, "Surface" in the group Elevation:
         public static string View(string v, string grp)
         {
@@ -318,7 +318,7 @@ namespace DynALisp.Core.Data
         // *mt:moved*: the materials renamed or folded into another one (old id, new id, view):
         public static readonly (string Old, string New, string View)[] Moved = { ("cu-ModularBrick", "mt-Brick", "Surface") };
 
-        // (Remote>>Dyl:MaterialMoved id v): the material and the view of a preset after Moved, the
+        // (Remote>>Agl:MaterialMoved id v): the material and the view of a preset after Moved, the
         // same when its material still exists:
         public static (string Id, string View) MovedOf(Bundle b, int dimzin, string id, string v)
         {
@@ -335,11 +335,11 @@ namespace DynALisp.Core.Data
             ("bto", 20), ("btr", 21),
         };
 
-        // (Remote>>Dyl:MaterialBorderTiles start): the same controls, their columns those of a
+        // (Remote>>Agl:MaterialBorderTiles start): the same controls, their columns those of a
         // preset whose border starts at start:
         public static (string Key, int Col)[] BorderTilesAt(int start) => BorderTiles.Select((x, i) => (x.Key, start + i)).ToArray();
 
-        // (Remote>>Dyl:MaterialBorderPut mat r start nob): the material mat with the border of the
+        // (Remote>>Agl:MaterialBorderPut mat r start nob): the material mat with the border of the
         // preset r (from its column start; its No border at nob, null: always a border):
         public static string[] BorderPut(string[] mat, string[] r, int start, int? nob)
         {
@@ -350,7 +350,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:MaterialBorderOf r mat start nob): the preset r with the border of mat:
+        // (Remote>>Agl:MaterialBorderOf r mat start nob): the preset r with the border of mat:
         public static string[] BorderOf(string[] r, string[] mat, int start, int? nob)
         {
             var res = (string[])r.Clone();
@@ -360,7 +360,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:MaterialDlgCheck key val): why the value val of the control key of a
+        // (Remote>>Agl:MaterialDlgCheck key val): why the value val of the control key of a
         // preset window (the border, the hatch, the behaviors) is not valid, null when it is:
         public static string DlgCheck(string key, string val)
         {
@@ -431,7 +431,7 @@ namespace DynALisp.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:PresetRead key defs fix) on rows already fixed:
+        // (Remote>>Agl:PresetRead key defs fix) on rows already fixed:
         static List<string[]> Read(PresetSpec s, IEnumerable<string[]> rows, List<string[]> defs)
         {
             var lst = Presets.Clean(s, rows, defs);

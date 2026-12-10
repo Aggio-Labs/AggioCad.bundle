@@ -26,9 +26,9 @@
 ;;  Draw or Quick Shape, then shows the Manager again.
 ;;
 ;;  The window is modeless, so the user draws while it is open (Modeless of
-;;  Installer\Windows\Engine\Tabs.cs): Remote>>Dyl:Manager shows it and ends. A button that
+;;  Installer\Windows\Engine\Tabs.cs): Remote>>Agl:Manager shows it and ends. A button that
 ;;  needs the Lisp (a tab, Save, Draw, an open button) leaves it open, disabled, and runs
-;;  (Remote>>Dyl:ManagerEvent key tab) at the command line, the command running cancelled
+;;  (Remote>>Agl:ManagerEvent key tab) at the command line, the command running cancelled
 ;;  first: the Lisp of the tab runs again as if it had just shown its window, and gets that
 ;;  button with the values of the window. The window it shows next replaces it in place.
 ;;
@@ -41,9 +41,9 @@
 ;;  for; an App turned on is only autoloaded, so it is loaded the first time its tab is shown
 ;;  (Dyl:SuiteFileLoad).
 ;;
-;;    (Remote>>Dyl:Manager key)   -> the Manager on the tab key ("QuickDraw", "Materials"...;
+;;    (Remote>>Agl:Manager key)   -> the Manager on the tab key ("QuickDraw", "Materials"...;
 ;;                                   nil: the tab shown last)
-;;    (Remote>>Dyl:ManagerOn key id) -> the same, its tab showing the preset id (the hatch
+;;    (Remote>>Agl:ManagerOn key id) -> the same, its tab showing the preset id (the hatch
 ;;                                   preset of a tile of the Quick Draw Gallery)
 
 ;;  The tabs, in their order: (key title window app dialog run):
@@ -59,8 +59,8 @@
        '(("QuickDraw" "Quick Draw" "Dyl-QuickDraw.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Dyl:QuickDrawDialog Dyl:QuickDrawRun)
          ("Assemblies" "Assembly Presets" "Dyl-AssemblyPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Dyl:QuickDrawAsmManager nil)
          ("QuickShape" "Quick Shape" "Dyl-QuickShape.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp" Dyl:QuickShapeDialog Dyl:QuickShapeRun)
-         ("Materials" "Materials" "Dyl-Materials.xaml" "Dynalisp\\Apps\\Draw\\Dyl-Materials.lsp" Remote>>Dyl:ManagerMaterials nil)
-         ("HatchPresets" "Hatch Presets" "Dyl-HatchPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-HatchPresets.lsp" Remote>>Dyl:ManagerHatchPresets nil)
+         ("Materials" "Materials" "Dyl-Materials.xaml" "Dynalisp\\Apps\\Draw\\Dyl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
+         ("HatchPresets" "Hatch Presets" "Dyl-HatchPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
         )
 )
 
@@ -76,7 +76,7 @@
 ;;  The index of the Startup Suite read once for all the tabs, as the startup of the drawing
 ;;  checked it (Dyl:SuiteFileOn-p for each tab listed the Apps files and checked the index
 ;;  each time: 170 ms at each opening):
-(defun Remote>>Dyl:ManagerTabs (key / on)
+(defun Remote>>Agl:ManagerTabs (key / on)
   (foreach r (cdr (Agl:SuiteRead))
     (if (= "1" (car r)) (setq on (cons (strcase (nth 3 r)) on)))
   )
@@ -86,10 +86,10 @@
 ;;  The time of each step of the last opening of the Manager in this drawing (a tab shown,
 ;;  another tab picked, Save...), for Dyl-Diagnostics: *dyl:mgrtimes* ((step . ms) ...), each
 ;;  step its own time, without the steps timed inside it; *dyl:mgrtotal* (tab ms), the whole
-;;  of it. Remote>>Dyl:ManagerTimed applies f to args and adds its time to the step name,
+;;  of it. Remote>>Agl:ManagerTimed applies f to args and adds its time to the step name,
 ;;  while the Manager runs (*dyl:mgrtiming*); out of it, it only applies f. A step is timed
 ;;  where it is called, so the window of a tool shown out of the Manager times nothing:
-(defun Remote>>Dyl:ManagerTimed (name f args / in t0 dt r p)
+(defun Remote>>Agl:ManagerTimed (name f args / in t0 dt r p)
   (if (not *dyl:mgrtiming*)
     (apply f args)
     (progn
@@ -112,9 +112,9 @@
 
 ;;  The window of the tool of tab (its App loaded first, once). Returns what to draw, nil
 ;;  when the window was closed otherwise, or could not be shown:
-(defun Remote>>Dyl:ManagerShow (tab / f)
+(defun Remote>>Agl:ManagerShow (tab / f)
   (setq f (nth 4 tab))
-  (if (not (eval f)) (Remote>>Dyl:ManagerTimed (strcat (nth 1 tab) ": its App loaded") 'Dyl:SuiteFileLoad (list (nth 3 tab))))
+  (if (not (eval f)) (Remote>>Agl:ManagerTimed (strcat (nth 1 tab) ": its App loaded") 'Dyl:SuiteFileLoad (list (nth 3 tab))))
   (if (eval f)
     (apply f nil)
     (progn (princ (strcat "\n--> " (nth 1 tab) ": " (nth 3 tab) " could not be loaded.")) nil)
@@ -124,26 +124,26 @@
 ;;  The Manager on the tab key (nil: the tab shown last), then the window of each tab picked
 ;;  until one is closed (OK, Cancel, Draw). What was drawn is drawn once it is closed.
 ;;  The window is modeless (see the top of this file): this call shows it and returns nil,
-;;  and each button that needs the Lisp runs Remote>>Dyl:ManagerEvent, which runs it again
+;;  and each button that needs the Lisp runs Remote>>Agl:ManagerEvent, which runs it again
 ;;  on the tab of the window (*dyl:mgrevent*):
-(defun Remote>>Dyl:Manager (key / *dyl:wintabs* *dyl:wintab* *dyl:mgrtiming* tabs i tab res r t0)
+(defun Remote>>Agl:Manager (key / *dyl:wintabs* *dyl:wintab* *dyl:mgrtiming* tabs i tab res r t0)
   (setq *dyl:mgrtiming* T
         *dyl:mgrtimes*  nil
         *dyl:mgrinner*  0
         t0              (getvar "MILLISECS")
   )
   (setq key  (cond (key) (*dyl:mgrlast*))
-        tabs (Remote>>Dyl:ManagerTimed "Tabs of the Manager" 'Remote>>Dyl:ManagerTabs (list key))
+        tabs (Remote>>Agl:ManagerTimed "Tabs of the Manager" 'Remote>>Agl:ManagerTabs (list key))
         i    (cond ((vl-position (assoc (cond (*dyl:mgrevent*) (key)) tabs) tabs)) (0))
   )
   (while (and i (setq tab (nth i tabs)))
     (setq *dyl:mgrlast* (car tab)
           *dyl:wintabs* (list (nth 2 tab) (mapcar 'cadr tabs) i *dyl:mgrtitle* *dyl:mgrplace*
                               ;;  the event of its buttons: the Manager on the same tabs, this tab
-                              (strcat "(Remote>>Dyl:ManagerEvent \"" key "\" \"" (car tab) "\")")
+                              (strcat "(Remote>>Agl:ManagerEvent \"" key "\" \"" (car tab) "\")")
                         )
           *dyl:wintab*  nil
-          res           (Remote>>Dyl:ManagerShow tab)
+          res           (Remote>>Agl:ManagerShow tab)
           ;;  another tab picked (see Dyl:WinShow), else the Manager is closed:
           i             *dyl:wintab*
     )
@@ -161,7 +161,7 @@
        (princ (strcat "\n--> " (nth 1 tab) ": " (vl-catch-all-error-message r)))
      )
      (setq *dyl:mgrevent* (car tab))
-     (Remote>>Dyl:Manager key)
+     (Remote>>Agl:Manager key)
     )
     ((apply (nth 5 tab) (list res)))
   )
@@ -172,9 +172,9 @@
 ;;  Manager was opened on, tab: the tab of the window): the tool of the tab runs again and
 ;;  gets the button from its window, as from a modal window. The window is closed when the
 ;;  Lisp did not show it again (OK, Cancel, an error):
-(defun Remote>>Dyl:ManagerEvent (key tab / *dyl:mgrevent* r)
+(defun Remote>>Agl:ManagerEvent (key tab / *dyl:mgrevent* r)
   (setq *dyl:mgrevent* tab
-        r              (vl-catch-all-apply 'Remote>>Dyl:Manager (list key))
+        r              (vl-catch-all-apply 'Remote>>Agl:Manager (list key))
   )
   (if Dyl:WindowDone (Dyl:WindowDone))
   (if (vl-catch-all-error-p r)
@@ -184,23 +184,23 @@
 )
 
 ;;  The Manager on the tab key showing the preset id: the tab gets it once, as it is first
-;;  shown (*dyl:mgrselect*, (key . id), see Remote>>Dyl:ManagerSelect); shown again (a button,
+;;  shown (*dyl:mgrselect*, (key . id), see Remote>>Agl:ManagerSelect); shown again (a button,
 ;;  another tab), it shows the preset it was on:
-(defun Remote>>Dyl:ManagerOn (key id)
+(defun Remote>>Agl:ManagerOn (key id)
   (setq *dyl:mgrselect* (cons key id))
-  (Remote>>Dyl:Manager key)
+  (Remote>>Agl:Manager key)
 )
 
-;;  The preset the tab key is asked to show (see Remote>>Dyl:ManagerOn), nil: the one shown
+;;  The preset the tab key is asked to show (see Remote>>Agl:ManagerOn), nil: the one shown
 ;;  last. Asked once:
-(defun Remote>>Dyl:ManagerSelect (key / id)
+(defun Remote>>Agl:ManagerSelect (key / id)
   (if (= key (car *dyl:mgrselect*)) (setq id (cdr *dyl:mgrselect*)))
   (setq *dyl:mgrselect* nil)
   id
 )
 
 ;;  The tabs of the tools whose windows are in Remote (no App to load):
-(defun Remote>>Dyl:ManagerMaterials () (Remote>>Dyl:MaterialDialog (Remote>>Dyl:ManagerSelect "Materials")) nil)
-(defun Remote>>Dyl:ManagerHatchPresets () (Remote>>Dyl:HatchPresetDialog (Remote>>Dyl:ManagerSelect "HatchPresets")) nil)
+(defun Remote>>Agl:ManagerMaterials () (Remote>>Agl:MaterialDialog (Remote>>Agl:ManagerSelect "Materials")) nil)
+(defun Remote>>Agl:ManagerHatchPresets () (Remote>>Agl:HatchPresetDialog (Remote>>Agl:ManagerSelect "HatchPresets")) nil)
 
 (princ)

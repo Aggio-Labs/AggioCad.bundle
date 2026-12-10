@@ -411,7 +411,7 @@ namespace DynALisp.Core.Data
 
         // ----- the window -----
 
-        // The units of a pattern (Remote>>Dyl:MaterialPatUnits, from the Lisp):
+        // The units of a pattern (Remote>>Agl:MaterialPatUnits, from the Lisp):
         public readonly Shows.PatUnits Pats;
 
         // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to

@@ -445,7 +445,7 @@
 
 ;;  Insert the shape of the preset rec until Enter / Esc: each one is dragged into place (point,
 ;;  then rotation), exploded, and its objects are hatched with the material mat (see
-;;  Remote>>Dyl:MaterialHatch: the closed curves are hatched, the other objects are linework):
+;;  Remote>>Agl:MaterialHatch: the closed curves are hatched, the other objects are linework):
 (defun Dyl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n lk:ask lk:asked)
 
   (defun *error* (msg)
@@ -465,16 +465,16 @@
            )
     )
     (progn
-      ;;  A layer it draws on that is off or frozen: asked (Remote>>Dyl:LayerKeyAskHidden), those
+      ;;  A layer it draws on that is off or frozen: asked (Remote>>Agl:LayerKeyAskHidden), those
       ;;  of its outlines and of its hatch first (before the current layer is kept, so a
       ;;  phase picked keeps its layer):
       (setq lk:ask T)
-      (foreach k (list (nth 7 mat) (nth 8 mat)) (if (and k (/= "" k)) (Remote>>Dyl:LayerKeyLayer k)))
+      (foreach k (list (nth 7 mat) (nth 8 mat)) (if (and k (/= "" k)) (Remote>>Agl:LayerKeyLayer k)))
       (setq scl (cond ((distof (nth 5 rec))) (1.0))
             n   0
             lyr (getvar "CLAYER")
       )
-      (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Dyl:LayerKeyLayer (nth 7 mat))))
+      (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Agl:LayerKeyLayer (nth 7 mat))))
       (princ (strcat "\nQuick Shape - " (nth 2 rec) " (Enter or Esc to stop):"))
       (while
         (progn
@@ -485,7 +485,7 @@
           (and (not (equal prev (setq ref (entlast)))) (Dyl:QuickShapeRef-p ref))
         )
         (setq obj (vlax-ename->vla-object ref))
-        (Remote>>Dyl:MaterialHatch mat (mapcar 'vlax-vla-object->ename (vlax-invoke obj 'Explode)))
+        (Remote>>Agl:MaterialHatch mat (mapcar 'vlax-vla-object->ename (vlax-invoke obj 'Explode)))
         (vla-Delete obj)
         (setq n (1+ n))
       )
@@ -502,9 +502,9 @@
 ;;  Draw a preset: its material gives the hatch (the hatch preset of its view, Cut or
 ;;  Surface), the preset its border (put in the border columns of the material, always a
 ;;  border). Its hatches carry their material, the tool and the preset (mt:tag, see
-;;  Remote>>Dyl:MaterialTagSet):
+;;  Remote>>Agl:MaterialTagSet):
 (defun Dyl:QuickShapeRun (rec / mat mt:tag)
-  (if (setq mat (Remote>>Dyl:MaterialGetAs (nth 3 rec) (nth *qs:view* rec)))
+  (if (setq mat (Remote>>Agl:MaterialGetAs (nth 3 rec) (nth *qs:view* rec)))
     (progn
       (Dyl:QuickShapeRecentAdd (car rec))
       (setq mt:tag (list (cons "Tool" "QuickShape") (cons "Preset" (car rec))))
@@ -553,45 +553,45 @@
 ;;  section) or Surface (in elevation).
 ;;  The presets are saved to Res\QuickShape.csv (spec in Remote\Dyl-QuickShapePresets.lsp).
 
-;;  The border columns of a preset start at 6 (see Remote>>Dyl:MaterialBorderTiles):
+;;  The border columns of a preset start at 6 (see Remote>>Agl:MaterialBorderTiles):
 (setq *qs:border* 6)
 
-;;  The view of a preset (see Remote>>Dyl:MaterialView):
+;;  The view of a preset (see Remote>>Agl:MaterialView):
 (setq *qs:view* 17)
 
 ;;  The material mat with the border of the preset r (always a border):
 (defun Dyl:QuickShapeMat (mat r)
-  (Remote>>Dyl:MaterialBorderPut mat r *qs:border* nil)
+  (Remote>>Agl:MaterialBorderPut mat r *qs:border* nil)
 )
 
 ;;  Values of a row of the presets file (its 18 columns): scale "1" when it is not a number
-;;  greater than 0, the border checked as that of a material (see Remote>>Dyl:MaterialFix).
+;;  greater than 0, the border checked as that of a material (see Remote>>Agl:MaterialFix).
 ;;  A row of a file without the border columns (no outline key) gets the border of its
 ;;  material. Its group as in the groups (any case; a group not listed there is kept, see
-;;  Remote>>Dyl:GroupCase). Its view Cut or Surface (an older file: Surface in the Elevation
+;;  Remote>>Agl:GroupCase). Its view Cut or Surface (an older file: Surface in the Elevation
 ;;  group), its material and view after *mt:moved*:
 (defun Dyl:QuickShapeFix (row / m)
   (while (< (length row) 18) (setq row (append row (list ""))))
-  (setq row (Remote>>Dyl:ListSubst row 1 (Remote>>Dyl:GroupCase (nth 1 row))))
-  (setq row (Remote>>Dyl:ListSubst row *qs:view* (Remote>>Dyl:MaterialView (nth *qs:view* row) (nth 1 row)))
-        m   (Remote>>Dyl:MaterialMoved (nth 3 row) (nth *qs:view* row))
-        row (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst row 3 (car m)) *qs:view* (cadr m))
+  (setq row (Remote>>Agl:ListSubst row 1 (Remote>>Agl:GroupCase (nth 1 row))))
+  (setq row (Remote>>Agl:ListSubst row *qs:view* (Remote>>Agl:MaterialView (nth *qs:view* row) (nth 1 row)))
+        m   (Remote>>Agl:MaterialMoved (nth 3 row) (nth *qs:view* row))
+        row (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row 3 (car m)) *qs:view* (cadr m))
   )
   (if (not (and (distof (nth 5 row)) (< 0 (distof (nth 5 row)))))
-    (setq row (Remote>>Dyl:ListSubst row 5 "1"))
+    (setq row (Remote>>Agl:ListSubst row 5 "1"))
   )
   (if (= "" (nth *qs:border* row))
-    (setq row (Remote>>Dyl:MaterialBorderOf row (cond ((Remote>>Dyl:MaterialGet (nth 3 row))) (*mt:new*)) *qs:border* nil))
+    (setq row (Remote>>Agl:MaterialBorderOf row (cond ((Remote>>Agl:MaterialGet (nth 3 row))) (*mt:new*)) *qs:border* nil))
   )
-  (Remote>>Dyl:MaterialBorderOf row (Remote>>Dyl:MaterialFix (Dyl:QuickShapeMat *mt:new* row)) *qs:border* nil)
+  (Remote>>Agl:MaterialBorderOf row (Remote>>Agl:MaterialFix (Dyl:QuickShapeMat *mt:new* row)) *qs:border* nil)
 )
 
 ;;  A default preset (id group name material shape scale): the border of its default
-;;  material (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Dyl:MaterialDefs):
+;;  material (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Agl:MaterialDefs):
 (defun Dyl:QuickShapeDefault (row)
   (while (< (length row) 18) (setq row (append row (list ""))))
   (Dyl:QuickShapeFix
-    (Remote>>Dyl:MaterialBorderOf row (cond ((assoc (nth 3 row) (Remote>>Dyl:MaterialDefs))) (*mt:new*)) *qs:border* nil)
+    (Remote>>Agl:MaterialBorderOf row (cond ((assoc (nth 3 row) (Remote>>Agl:MaterialDefs))) (*mt:new*)) *qs:border* nil)
   )
 )
 
@@ -610,12 +610,12 @@
 
 ;;  Read the presets file. Default presets missing from the file are added with their default values:
 (defun Dyl:QuickShapeRead ()
-  (Remote>>Dyl:PresetRead "QuickShape" *qs:defaults* 'Dyl:QuickShapeFix)
+  (Remote>>Agl:PresetRead "QuickShape" *qs:defaults* 'Dyl:QuickShapeFix)
 )
 
 ;;  Return the preset id, with the values edited by the user:
 (defun Dyl:QuickShapeGet (id)
-  (Remote>>Dyl:PresetGet "QuickShape" *qs:defaults* 'Dyl:QuickShapeFix id)
+  (Remote>>Agl:PresetGet "QuickShape" *qs:defaults* 'Dyl:QuickShapeFix id)
 )
 
 ;;-------------------------=={ Window }==------------------------;;
@@ -640,7 +640,7 @@
         tabs (Agl:WinTab-p file)
         more T
   )
-  (Remote>>Dyl:MaterialMigrate)
+  (Remote>>Agl:MaterialMigrate)
   (cond
     ((not (and Dyl:ShapeWindow Dyl:PresetTabPats))
      (princ "\n--> Quick Shape needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
@@ -650,7 +650,7 @@
     (T
      (if tabs (setq *dyl:wintab* nil))
      (while more
-       (setq res  (Remote>>Dyl:ManagerTimed "Window shown (Core)" 'Dyl:ShapeWindow (list path (Dyl:QuickShapeTabCtx path tabs (if add add once))))
+       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Dyl:ShapeWindow (list path (Dyl:QuickShapeTabCtx path tabs (if add add once))))
              sta  (car res)
              more nil
              add  nil
@@ -697,7 +697,7 @@
     (list (cons "contents" *dyl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickShape")) ("")))
-          (cons "keys" (mapcar 'car (Remote>>Dyl:LayerKeyRead)))
+          (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
     )
     more
     (list (cons "vals"
@@ -717,11 +717,11 @@
 )
 
 ;;  What the window asks for when it opens (status -3): the units of the patterns of the
-;;  materials (their previews, Remote>>Dyl:MaterialTabUnits), the names an alias cannot take
-;;  (Remote>>Dyl:PresetCmdsTaken) and the shapes of the libraries (Dyl:QuickShapeList):
+;;  materials (their previews, Remote>>Agl:MaterialTabUnits), the names an alias cannot take
+;;  (Remote>>Agl:PresetCmdsTaken) and the shapes of the libraries (Dyl:QuickShapeList):
 (defun Dyl:QuickShapeTabOnce ()
-  (list (cons "pats" (mapcar 'Remote>>Dyl:MaterialTabUnits (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickShape")))
-        (cons "taken" (Remote>>Dyl:PresetCmdsTaken))
+  (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickShape")))
+        (cons "taken" (Remote>>Agl:PresetCmdsTaken))
         (cons "shapes" (Dyl:QuickShapeList))
   )
 )
@@ -739,12 +739,12 @@
   (setq r (cdr (assoc "shown" (cdr res))))
   (cond
     ((= 8 sta)
-     (setq ren (Remote>>Dyl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil))
+     (setq ren (Remote>>Agl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil))
      (list (cons "renames" (if (listp ren) ren)))
     )
     ((not r) nil)
     ((= 9 sta)
-     (if (setq v (Remote>>Dyl:MaterialDialog (nth 3 r))) (list (cons "put" (list (cons 3 (car v))))))
+     (if (setq v (Remote>>Agl:MaterialDialog (nth 3 r))) (list (cons "put" (list (cons 3 (car v))))))
     )
     ((= 3 sta)
      (if (setq v (Dyl:QuickShapeAdd (car (Dyl:QuickShapeSplit (nth 4 r)))))
@@ -752,10 +752,10 @@
      )
     )
     ((= *mt:borderkeypick* sta)
-     (if (setq v (Remote>>Dyl:LayerKeyPick (nth *qs:border* r))) (list (cons "put" (list (cons *qs:border* v)))))
+     (if (setq v (Remote>>Agl:LayerKeyPick (nth *qs:border* r))) (list (cons "put" (list (cons *qs:border* v)))))
     )
     ((= *mt:colorpick* sta)
-     (if (setq v (Remote>>Dyl:MaterialColorPick (nth (+ *qs:border* 2) r)))
+     (if (setq v (Remote>>Agl:MaterialColorPick (nth (+ *qs:border* 2) r)))
        (list (cons "put" (list (cons (+ *qs:border* 2) v) (cons (+ *qs:border* 1) "1"))))
      )
     )
@@ -768,7 +768,7 @@
 ;; Opens a dialog to edit, create and draw the quick shape presets.
 
 (defun c:Dyl-QuickShape ()
-  (Remote>>Dyl:Manager "QuickShape")
+  (Remote>>Agl:Manager "QuickShape")
   (princ)
 )
 

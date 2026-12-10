@@ -28,7 +28,7 @@
 //
 // The project of a drawing is found from the folder of the drawing up, as the Lisp side finds it:
 //   - Project: the first folder holding a .apj (Project Navigator of AutoCAD Architecture),
-//     Remote>>Dyl:RevProject of Remote\Dyl-Revisions.lsp;
+//     Remote>>Agl:RevProject of Remote\Dyl-Revisions.lsp;
 //   - Sheet set: the first folder holding a .dst, Local>>Dyl:FindSheetSetDir of
 //     Apps\Utilities\Dyl-OpenFolder.lsp.
 // Change them together. A drawing in neither (or never saved) has no band.

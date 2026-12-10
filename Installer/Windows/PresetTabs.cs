@@ -26,24 +26,24 @@
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
 // Dyl:Window, took most of the time of the tab. The Lisp (Dyl:QuickDrawAsmDialog of
-// Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Dyl:MaterialTab of Remote\Dyl-Materials.lsp,
+// Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Agl:MaterialTab of Remote\Dyl-Materials.lsp,
 // Dyl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp, Dyl:QuickDrawDialog of
 // Apps\Draw\Dyl-QuickDraw.lsp) gives what only it has, ctx
 // ((key . value) ...):
 //
 //   ("contents" . path)          the Contents folder of DynALisp (*dyl:contents)
 //   ("vars" cannoscale measurement insunits lunits luprec dimzin)   the system variables
-//   ("keys" key ...)             the names of the layer keys defined (Remote>>Dyl:LayerKeyRead)
+//   ("keys" key ...)             the names of the layer keys defined (Remote>>Agl:LayerKeyRead)
 //   ("select" . id)              the preset to show (absent: the one shown last)
 //   ("shw" . group)              the Show group set as default (DynalispPresetShow...)
 //   ("pats" (pattern units file) ...)   the units of the patterns of Dyl:AsmTabPats or
 //                                Dyl:PresetTabPats ("" when no file has it)
 //   ("found" pattern ...)        the Hatch Presets: the patterns of the .pat files of the
-//                                support path (Remote>>Dyl:SupportDefs)
+//                                support path (Remote>>Agl:SupportDefs)
 //   ("shapes" shape ...)         Quick Shape: the shapes of the libraries (Dyl:QuickShapeList),
 //                                given again when a shape was added
 //   ("taken" (NAME what) ...)    a tool with commands: the names an alias cannot take
-//                                (Remote>>Dyl:PresetCmdsTaken)
+//                                (Remote>>Agl:PresetCmdsTaken)
 //   ("cmdnames" name ...)        a tool with commands, after status -4: those of the new
 //                                aliases that are commands of AutoCAD (getcname)
 //   ("border" . key)             the Assembly Presets: the layer key of the border of the Quick
@@ -229,7 +229,7 @@ namespace DynALisp.Windows
 
         // 5 the Layer Keys window, 7 Draw legend..., 8 the Preset Groups window, 10 Pick hatch...,
         // 11 to 13 the color window of AutoCAD, 14 the .pat file in Notepad (the codes of
-        // Remote>>Dyl:MaterialTab):
+        // Remote>>Agl:MaterialTab):
         public override bool ForLisp(int status) => status == 5 || status == 7 || status == 8 || (status >= 10 && status <= 14);
 
         public override bool WantsSel(int status) => status == 7;

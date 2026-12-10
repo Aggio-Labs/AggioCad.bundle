@@ -34,13 +34,13 @@
 ;;  Level of the rule with the lowest Order (1 to 999) of the rules matching it (the first
 ;;  row of them on a tie), 0 when no rule matches it. A preset file without the Order
 ;;  column (written before it) gets one from its levels, the highest first, so that the
-;;  highest level of the rules matching an object still wins (see Remote>>Dyl:DrawOrderFill).
+;;  highest level of the rules matching an object still wins (see Remote>>Agl:DrawOrderFill).
 ;;  The positive levels are stacked above the objects at 0 (the highest on top), the
 ;;  negative levels below them (the lowest at the bottom).
 ;;
 ;;  While auto draw order is on (a user setting, off by default), the objects created by
 ;;  a command are put in their level when the command ends (only they are moved, see
-;;  Remote>>Dyl:DrawOrderPlace), and the commands that change the layer of objects
+;;  Remote>>Agl:DrawOrderPlace), and the commands that change the layer of objects
 ;;  (LAYMCH, MATCHPROP...) restack the current space. Each restack adds entries to the draw
 ;;  order tables, which slow down panning and zooming once they grow: DO-REBUILD (and the
 ;;  output prep step DRAWORDERCLEAN) deletes them and stacks the levels again from scratch.
@@ -49,11 +49,11 @@
 ;;  AutoCAD makes again itself (dimensions, tables...), but the dynamic block ones (*U).
 ;;
 ;;  Use in an App:
-;;    (Remote>>Dyl:DrawOrderApply nil nil)     -> restacks model space and every layout
-;;    (Remote>>Dyl:DrawOrderApply "Model" nil) -> restacks one space, given by its layout name
-;;    (Remote>>Dyl:DrawOrderRebuild nil nil)   -> deletes the draw order tables, then restacks
-;;    (Remote>>Dyl:DrawOrderPreset)            -> name of the active preset ("Default")
-;;    (Remote>>Dyl:DrawOrderPresetDefault)     -> preferred preset of the user
+;;    (Remote>>Agl:DrawOrderApply nil nil)     -> restacks model space and every layout
+;;    (Remote>>Agl:DrawOrderApply "Model" nil) -> restacks one space, given by its layout name
+;;    (Remote>>Agl:DrawOrderRebuild nil nil)   -> deletes the draw order tables, then restacks
+;;    (Remote>>Agl:DrawOrderPreset)            -> name of the active preset ("Default")
+;;    (Remote>>Agl:DrawOrderPresetDefault)     -> preferred preset of the user
 
 (vl-load-com)
 
@@ -90,63 +90,63 @@
 ;;-------------------------=={ Rules }==------------------------;;
 
 ;;  Default folder of the presets:
-(defun Remote>>Dyl:DrawOrderDefaultDir ()
+(defun Remote>>Agl:DrawOrderDefaultDir ()
   (strcat *agl:res "\\DrawOrder")
 )
 
 ;;  Folder of the presets, one CSV file each: the user copy once the presets were saved,
 ;;  else the default folder (see Dyl:UserDir in dynalisp.mnl):
-(defun Remote>>Dyl:DrawOrderDir ()
-  (Dyl:UserDir (Remote>>Dyl:DrawOrderDefaultDir))
+(defun Remote>>Agl:DrawOrderDir ()
+  (Dyl:UserDir (Remote>>Agl:DrawOrderDefaultDir))
 )
 
 ;;  Folder where the presets are saved: the user copy, made from the default presets the
-;;  first time. Remote>>Dyl:DrawOrderDir and the preset files point to it from then on:
-(defun Remote>>Dyl:DrawOrderDirW ()
-  (Dyl:UserDirW (Remote>>Dyl:DrawOrderDefaultDir))
+;;  first time. Remote>>Agl:DrawOrderDir and the preset files point to it from then on:
+(defun Remote>>Agl:DrawOrderDirW ()
+  (Dyl:UserDirW (Remote>>Agl:DrawOrderDefaultDir))
 )
 
 ;;  CSV file of the preset name:
-(defun Remote>>Dyl:DrawOrderPresetFile (name)
-  (strcat (Remote>>Dyl:DrawOrderDir) "\\" name ".csv")
+(defun Remote>>Agl:DrawOrderPresetFile (name)
+  (strcat (Remote>>Agl:DrawOrderDir) "\\" name ".csv")
 )
 
 ;;  Names of the presets (their file names), sorted:
-(defun Remote>>Dyl:DrawOrderPresets ()
-  (acad_strlsort (mapcar 'vl-filename-base (vl-directory-files (Remote>>Dyl:DrawOrderDir) "*.csv" 1)))
+(defun Remote>>Agl:DrawOrderPresets ()
+  (acad_strlsort (mapcar 'vl-filename-base (vl-directory-files (Remote>>Agl:DrawOrderDir) "*.csv" 1)))
 )
 
 ;;  Name p when it is a preset with a file, else nil:
-(defun Remote>>Dyl:DrawOrderPresetValid (p)
-  (if (and (= 'STR (type p)) (/= "" p) (findfile (Remote>>Dyl:DrawOrderPresetFile p))) p)
+(defun Remote>>Agl:DrawOrderPresetValid (p)
+  (if (and (= 'STR (type p)) (/= "" p) (findfile (Remote>>Agl:DrawOrderPresetFile p))) p)
 )
 
 ;;  Preset saved in the drawing (nil: none, or its file is missing on this computer):
-(defun Remote>>Dyl:DrawOrderPresetDwg ()
-  (Remote>>Dyl:DrawOrderPresetValid (vlax-ldata-get "dyl-layer" "draworder"))
+(defun Remote>>Agl:DrawOrderPresetDwg ()
+  (Remote>>Agl:DrawOrderPresetValid (vlax-ldata-get "dyl-layer" "draworder"))
 )
 
 ;;  Preferred preset of the user, for the drawings that have none (DynalispDrawOrderPreset
 ;;  user setting, chosen in the Draw Order window): Default when it is not set or its file is
 ;;  missing, else the first preset (nil: there is none):
-(defun Remote>>Dyl:DrawOrderPresetDefault ()
+(defun Remote>>Agl:DrawOrderPresetDefault ()
   (cond
-    ((Remote>>Dyl:DrawOrderPresetValid (getenv "DynalispDrawOrderPreset")))
-    ((Remote>>Dyl:DrawOrderPresetValid "Default"))
-    ((car (Remote>>Dyl:DrawOrderPresets)))
+    ((Remote>>Agl:DrawOrderPresetValid (getenv "DynalispDrawOrderPreset")))
+    ((Remote>>Agl:DrawOrderPresetValid "Default"))
+    ((car (Remote>>Agl:DrawOrderPresets)))
   )
 )
 
 ;;  Active preset: the one saved in the drawing, else the preferred one of the user (nil:
 ;;  there is none, *do:defaults* are used):
-(defun Remote>>Dyl:DrawOrderPreset ()
-  (cond ((Remote>>Dyl:DrawOrderPresetDwg)) ((Remote>>Dyl:DrawOrderPresetDefault)))
+(defun Remote>>Agl:DrawOrderPreset ()
+  (cond ((Remote>>Agl:DrawOrderPresetDwg)) ((Remote>>Agl:DrawOrderPresetDefault)))
 )
 
 ;;  Save name as the preset of the drawing (nil: none, the drawing uses the preferred one).
 ;;  The reactors of DynALisp.Windows.dll get it too (Dyl:ReactorsDrawOrder): it is kept in
 ;;  the drawing (vlax-ldata), which the C# cannot read:
-(defun Remote>>Dyl:DrawOrderPresetSet (name)
+(defun Remote>>Agl:DrawOrderPresetSet (name)
   (if name
     (vlax-ldata-put "dyl-layer" "draworder" name)
     (vlax-ldata-delete "dyl-layer" "draworder")
@@ -156,19 +156,19 @@
 )
 
 ;;  Make name the preferred preset of the user (every drawing without its own preset):
-(defun Remote>>Dyl:DrawOrderPresetDefaultSet (name)
+(defun Remote>>Agl:DrawOrderPresetDefaultSet (name)
   (setenv "DynalispDrawOrderPreset" (cond (name) ("")))
   (setq *do:stamp* nil)
 )
 
 ;;  Preset old renamed new: the drawing and the preferred preset using it follow (the
 ;;  other drawings saved with it use the preferred preset until another one is chosen):
-(defun Remote>>Dyl:DrawOrderPresetRenamed (old new / p)
+(defun Remote>>Agl:DrawOrderPresetRenamed (old new / p)
   (if (and (= 'STR (type (setq p (vlax-ldata-get "dyl-layer" "draworder")))) (= (strcase p) (strcase old)))
-    (Remote>>Dyl:DrawOrderPresetSet new)
+    (Remote>>Agl:DrawOrderPresetSet new)
   )
   (if (and (setq p (getenv "DynalispDrawOrderPreset")) (= (strcase p) (strcase old)))
-    (Remote>>Dyl:DrawOrderPresetDefaultSet new)
+    (Remote>>Agl:DrawOrderPresetDefaultSet new)
   )
 )
 
@@ -176,16 +176,16 @@
 ;;  and objects wildcards in upper case ("" matches anything). *do:defaults* when there is
 ;;  no preset file (or at startup, while Dyl-Sub.lsp that reads the CSV files is not loaded
 ;;  yet). The file is read again only when it changed or another preset is made active:
-(defun Remote>>Dyl:DrawOrderRules (/ pst fle stm)
-  (setq pst (Remote>>Dyl:DrawOrderPreset)
-        fle (if pst (Remote>>Dyl:DrawOrderPresetFile pst))
+(defun Remote>>Agl:DrawOrderRules (/ pst fle stm)
+  (setq pst (Remote>>Agl:DrawOrderPreset)
+        fle (if pst (Remote>>Agl:DrawOrderPresetFile pst))
         stm (if fle (vl-file-systime fle))
   )
   (cond
     ((and stm *do:rules* (equal (list (strcase fle) stm) *do:stamp*)) *do:rules*)
     ((and stm Remote>>Dyl:CsvRead)
      (setq *do:stamp* (list (strcase fle) stm)
-           *do:rules* (Remote>>Dyl:DrawOrderParse (Remote>>Dyl:CsvRead fle 6))
+           *do:rules* (Remote>>Agl:DrawOrderParse (Remote>>Dyl:CsvRead fle 6))
      )
     )
     (*do:defaults*)
@@ -193,7 +193,7 @@
 )
 
 ;;  T when the string str is a valid Order: a whole number from 1 to 999:
-(defun Remote>>Dyl:DrawOrderOrder-p (str)
+(defun Remote>>Agl:DrawOrderOrder-p (str)
   (and (= 'STR (type str)) (wcmatch str "#,##,###") (<= 1 (atoi str) 999))
 )
 
@@ -201,13 +201,13 @@
 ;;  without a valid one (a preset file written before the Order column) are numbered after
 ;;  the others, 10 apart, the highest level first, which keeps the precedence they had
 ;;  (the highest level of the rules matching an object won). The rows keep their order:
-(defun Remote>>Dyl:DrawOrderFill (rows / top i prs)
+(defun Remote>>Agl:DrawOrderFill (rows / top i prs)
   (setq top 0
         i   -1
   )
   (foreach r rows
     (setq i (1+ i))
-    (if (Remote>>Dyl:DrawOrderOrder-p (nth 5 r))
+    (if (Remote>>Agl:DrawOrderOrder-p (nth 5 r))
       (setq top (max top (atoi (nth 5 r))))
       (setq prs (cons (cons i (atoi (cadr r))) prs))
     )
@@ -231,8 +231,8 @@
 
 ;;  Rules of rows as they are written in a preset file (every cell a string), the rows
 ;;  without a name left out. The rules keep the order of the rows:
-(defun Remote>>Dyl:DrawOrderParse (rows / lst)
-  (foreach r (Remote>>Dyl:DrawOrderFill rows)
+(defun Remote>>Agl:DrawOrderParse (rows / lst)
+  (foreach r (Remote>>Agl:DrawOrderFill rows)
     (if (/= "" (car r))
       (setq lst (cons (list (car r)
                             (atoi (cadr r))
@@ -252,7 +252,7 @@
 ;;  Rule giving its level to a layer name and a DXF object type, both in upper case: of the
 ;;  rules matching them, the one with the lowest order (the first of them on a tie). nil
 ;;  when no rule matches:
-(defun Remote>>Dyl:DrawOrderRule (lay typ rules / res)
+(defun Remote>>Agl:DrawOrderRule (lay typ rules / res)
   (foreach r rules
     (if
       (and (or (not res) (< (nth 5 r) (nth 5 res)))
@@ -266,21 +266,21 @@
 )
 
 ;;  Level of the entity data ed (0 when no rule matches it):
-(defun Remote>>Dyl:DrawOrderOf (ed rules)
+(defun Remote>>Agl:DrawOrderOf (ed rules)
   (cond
-    ((cadr (Remote>>Dyl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules)))
+    ((cadr (Remote>>Agl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules)))
     (0)
   )
 )
 
 ;;  T when order o is between lo and hi (nil: no limit on that side):
-(defun Remote>>Dyl:DrawOrderIn-p (o lo hi)
+(defun Remote>>Agl:DrawOrderIn-p (o lo hi)
   (and (or (not lo) (<= lo o)) (or (not hi) (<= o hi)))
 )
 
 ;;  ssget filter of the objects of the space tab (layout name) matching one of the rules,
 ;;  viewports excluded:
-(defun Remote>>Dyl:DrawOrderFilter (tab rules / lst)
+(defun Remote>>Agl:DrawOrderFilter (tab rules / lst)
   (foreach r rules
     (setq lst (append lst
                       (list '(-4 . "<AND")
@@ -302,7 +302,7 @@
 ;;  many to show grips (GRIPOBJLIMIT): the next object clicked was added to them, and a layer
 ;;  picked in the Layer drop-down of the ribbon went to most of the drawing. The selection
 ;;  before is given back (nothing, most often):
-(defun Remote>>Dyl:DrawOrderSsX (flt / pf ss)
+(defun Remote>>Agl:DrawOrderSsX (flt / pf ss)
   (setq pf (ssgetfirst)
         ss (ssget "_X" flt)
   )
@@ -312,35 +312,35 @@
 
 ;;  Objects of the space tab whose order is between lo and hi, grouped by order:
 ;;  ((order ename ...) ...)
-(defun Remote>>Dyl:DrawOrderLevels (tab lo hi rules / sel ss i e o lst grp)
-  (setq sel (vl-remove-if-not '(lambda (r) (Remote>>Dyl:DrawOrderIn-p (cadr r) lo hi)) rules))
-  (if (and sel (setq ss (Remote>>Dyl:DrawOrderSsX (Remote>>Dyl:DrawOrderFilter tab sel))))
+(defun Remote>>Agl:DrawOrderLevels (tab lo hi rules / sel ss i e o lst grp)
+  (setq sel (vl-remove-if-not '(lambda (r) (Remote>>Agl:DrawOrderIn-p (cadr r) lo hi)) rules))
+  (if (and sel (setq ss (Remote>>Agl:DrawOrderSsX (Remote>>Agl:DrawOrderFilter tab sel))))
     (repeat (setq i (sslength ss))
       (setq e (ssname ss (setq i (1- i)))
-            o (Remote>>Dyl:DrawOrderOf (entget e) rules)
+            o (Remote>>Agl:DrawOrderOf (entget e) rules)
       )
-      (if (Remote>>Dyl:DrawOrderIn-p o lo hi) (setq lst (cons (cons o e) lst)))
+      (if (Remote>>Agl:DrawOrderIn-p o lo hi) (setq lst (cons (cons o e) lst)))
     )
   )
-  (Remote>>Dyl:DrawOrderGroup lst)
+  (Remote>>Agl:DrawOrderGroup lst)
 )
 
 ;;  Objects of the block definition blk (vla) whose order is between lo and hi, grouped by
-;;  order like Remote>>Dyl:DrawOrderLevels:
-(defun Remote>>Dyl:DrawOrderBlockLevels (blk lo hi rules / ed o lst)
+;;  order like Remote>>Agl:DrawOrderLevels:
+(defun Remote>>Agl:DrawOrderBlockLevels (blk lo hi rules / ed o lst)
   (vlax-for obj blk
     (if
       (and (setq ed (entget (vlax-vla-object->ename obj)))
-           (Remote>>Dyl:DrawOrderIn-p (setq o (Remote>>Dyl:DrawOrderOf ed rules)) lo hi)
+           (Remote>>Agl:DrawOrderIn-p (setq o (Remote>>Agl:DrawOrderOf ed rules)) lo hi)
       )
       (setq lst (cons (cons o (cdr (assoc -1 ed))) lst))
     )
   )
-  (Remote>>Dyl:DrawOrderGroup (reverse lst))
+  (Remote>>Agl:DrawOrderGroup (reverse lst))
 )
 
 ;;  ((order . ename) ...) grouped by order: ((order ename ...) ...)
-(defun Remote>>Dyl:DrawOrderGroup (lst / grp)
+(defun Remote>>Agl:DrawOrderGroup (lst / grp)
   (foreach p lst
     (if (not (assoc (car p) grp))
       (setq grp (cons (cons (car p) (mapcar 'cdr (vl-remove-if-not '(lambda (q) (= (car p) (car q))) lst))) grp))
@@ -352,7 +352,7 @@
 ;;  T when the block definition blk (vla) is restacked: not a layout, an xref or a block of
 ;;  an xref, nor an anonymous block but the ones of the dynamic blocks (*U): the anonymous
 ;;  blocks of dimensions, tables... are made again by AutoCAD:
-(defun Remote>>Dyl:DrawOrderBlock-p (blk / nam)
+(defun Remote>>Agl:DrawOrderBlock-p (blk / nam)
   (setq nam (strcase (vla-get-Name blk)))
   (and (= :vlax-false (vla-get-IsLayout blk))
        (= :vlax-false (vla-get-IsXRef blk))
@@ -362,9 +362,9 @@
 )
 
 ;;  Block records (enames) of the block definitions restacked:
-(defun Remote>>Dyl:DrawOrderBlocks (/ lst)
+(defun Remote>>Agl:DrawOrderBlocks (/ lst)
   (vlax-for blk (vla-get-Blocks (vla-get-ActiveDocument (vlax-get-acad-object)))
-    (if (Remote>>Dyl:DrawOrderBlock-p blk) (setq lst (cons (vlax-vla-object->ename blk) lst)))
+    (if (Remote>>Agl:DrawOrderBlock-p blk) (setq lst (cons (vlax-vla-object->ename blk) lst)))
   )
   (reverse lst)
 )
@@ -372,7 +372,7 @@
 ;;-------------------------=={ Draw order }==------------------------;;
 
 ;;  Draw order table of a block (model space, a layout), created when missing:
-(defun Remote>>Dyl:DrawOrderTable (blk / dic res)
+(defun Remote>>Agl:DrawOrderTable (blk / dic res)
   (setq dic (vla-GetExtensionDictionary blk))
   (if (vl-catch-all-error-p (setq res (vl-catch-all-apply 'vla-Item (list dic "ACAD_SORTENTS"))))
     (vla-AddObject dic "ACAD_SORTENTS" "AcDbSortentsTable")
@@ -382,7 +382,7 @@
 
 ;;  Block (vla) of the space tab: a layout name, or the block record (ename) of a block
 ;;  definition. nil when it is not found:
-(defun Remote>>Dyl:DrawOrderSpace (tab / blk)
+(defun Remote>>Agl:DrawOrderSpace (tab / blk)
   (if
     (not
       (vl-catch-all-error-p
@@ -406,18 +406,18 @@
 ;;  levels at bot and below are moved to the bottom, the highest first (top or bot nil:
 ;;  that side is not restacked). Each level keeps the draw order of its own objects.
 ;;  Returns the number of objects moved:
-(defun Remote>>Dyl:DrawOrderStack (tab top bot rules / blk srt grp n)
+(defun Remote>>Agl:DrawOrderStack (tab top bot rules / blk srt grp n)
   (setq n 0)
-  (if (setq blk (Remote>>Dyl:DrawOrderSpace tab))
+  (if (setq blk (Remote>>Agl:DrawOrderSpace tab))
     (foreach side (list (if top (list (1+ top) nil 'MoveToTop '<)) (if bot (list nil bot 'MoveToBottom '>)))
       (if
         (and side
              (setq grp (if (= 'ENAME (type tab))
-                         (Remote>>Dyl:DrawOrderBlockLevels blk (car side) (cadr side) rules)
-                         (Remote>>Dyl:DrawOrderLevels tab (car side) (cadr side) rules)
+                         (Remote>>Agl:DrawOrderBlockLevels blk (car side) (cadr side) rules)
+                         (Remote>>Agl:DrawOrderLevels tab (car side) (cadr side) rules)
                        )
              )
-             (or srt (setq srt (Remote>>Dyl:DrawOrderTable blk)))
+             (or srt (setq srt (Remote>>Agl:DrawOrderTable blk)))
         )
         (foreach g (vl-sort grp (function (lambda (a b) (apply (cadddr side) (list (car a) (car b))))))
           (if
@@ -436,14 +436,14 @@
 )
 
 ;;  Restack the space tab (layout name), or model space, every layout and every block
-;;  definition (see Remote>>Dyl:DrawOrderBlock-p) when tab is nil, with the rules of the
+;;  definition (see Remote>>Agl:DrawOrderBlock-p) when tab is nil, with the rules of the
 ;;  active preset (or with rules, when not nil). Returns the number of objects moved:
-(defun Remote>>Dyl:DrawOrderApply (tab rules / n)
-  (setq rules (cond (rules) ((Remote>>Dyl:DrawOrderRules)))
+(defun Remote>>Agl:DrawOrderApply (tab rules / n)
+  (setq rules (cond (rules) ((Remote>>Agl:DrawOrderRules)))
         n     0
   )
-  (foreach l (if tab (list tab) (append (cons "Model" (layoutlist)) (Remote>>Dyl:DrawOrderBlocks)))
-    (setq n (+ n (Remote>>Dyl:DrawOrderStack l 0 -1 rules)))
+  (foreach l (if tab (list tab) (append (cons "Model" (layoutlist)) (Remote>>Agl:DrawOrderBlocks)))
+    (setq n (+ n (Remote>>Agl:DrawOrderStack l 0 -1 rules)))
   )
   n
 )
@@ -454,10 +454,10 @@
 ;;  This drops the entries piled up by the restacks made after each command, that slow
 ;;  down panning and zooming; a DRAWORDER set by hand within a level is lost. Returns the
 ;;  number of objects moved:
-(defun Remote>>Dyl:DrawOrderRebuild (tab rules / blk srt)
-  (foreach l (if tab (list tab) (append (cons "Model" (layoutlist)) (Remote>>Dyl:DrawOrderBlocks)))
+(defun Remote>>Agl:DrawOrderRebuild (tab rules / blk srt)
+  (foreach l (if tab (list tab) (append (cons "Model" (layoutlist)) (Remote>>Agl:DrawOrderBlocks)))
     (if
-      (and (setq blk (Remote>>Dyl:DrawOrderSpace l))
+      (and (setq blk (Remote>>Agl:DrawOrderSpace l))
            (= :vlax-true (vla-get-HasExtensionDictionary blk))
            (not
              (vl-catch-all-error-p
@@ -468,30 +468,30 @@
       (vla-Delete srt)
     )
   )
-  (Remote>>Dyl:DrawOrderApply tab rules)
+  (Remote>>Agl:DrawOrderApply tab rules)
 )
 
 ;;  Objects of the space tab (layout name, or block record ename) whose order is above o,
-;;  for Remote>>Dyl:DrawOrderLowest: a list of enames for a block definition, a selection
+;;  for Remote>>Agl:DrawOrderLowest: a list of enames for a block definition, a selection
 ;;  set for a space when o >= 0 (the objects matching a rule above o: their order is
 ;;  checked, a rule with a lower Order can give them another level), T for a space when
 ;;  o < 0 (the objects at 0 match no rule: the order of each object is read). nil: none:
-(defun Remote>>Dyl:DrawOrderAbove (tab o rules / sel)
+(defun Remote>>Agl:DrawOrderAbove (tab o rules / sel)
   (cond
     ((= 'ENAME (type tab))
-     (apply 'append (mapcar 'cdr (Remote>>Dyl:DrawOrderBlockLevels (vlax-ename->vla-object tab) (1+ o) nil rules)))
+     (apply 'append (mapcar 'cdr (Remote>>Agl:DrawOrderBlockLevels (vlax-ename->vla-object tab) (1+ o) nil rules)))
     )
     ((< o 0))
     ((setq sel (vl-remove-if-not '(lambda (r) (< o (cadr r))) rules))
-     (Remote>>Dyl:DrawOrderSsX (Remote>>Dyl:DrawOrderFilter tab sel))
+     (Remote>>Agl:DrawOrderSsX (Remote>>Agl:DrawOrderFilter tab sel))
     )
   )
 )
 
 ;;  Object (vla) drawn the lowest in the draw order table srt of the objects cand (see
-;;  Remote>>Dyl:DrawOrderAbove: T tests the order of each object, from the bottom up, for
+;;  Remote>>Agl:DrawOrderAbove: T tests the order of each object, from the bottom up, for
 ;;  one above o; viewports left out). nil: there is none:
-(defun Remote>>Dyl:DrawOrderLowest (srt cand o rules / var e ed)
+(defun Remote>>Agl:DrawOrderLowest (srt cand o rules / var e ed)
   (vla-GetFullDrawOrder srt 'var :vlax-false)
   (vl-some '(lambda (obj)
               (setq e (vlax-vla-object->ename obj))
@@ -500,10 +500,10 @@
                   ((eq t cand)
                    (and (setq ed (entget e))
                         (/= "VIEWPORT" (cdr (assoc 0 ed)))
-                        (< o (Remote>>Dyl:DrawOrderOf ed rules))
+                        (< o (Remote>>Agl:DrawOrderOf ed rules))
                    )
                   )
-                  ((= 'PICKSET (type cand)) (and (ssmemb e cand) (< o (Remote>>Dyl:DrawOrderOf (entget e) rules))))
+                  ((= 'PICKSET (type cand)) (and (ssmemb e cand) (< o (Remote>>Agl:DrawOrderOf (entget e) rules))))
                   ((member e cand))
                 )
                 obj
@@ -518,20 +518,20 @@
 ;;  right below the lowest object of the levels above it (they stay where they are when
 ;;  there is none: new objects are drawn on top). Returns the number of objects moved, nil
 ;;  when the space is not found. An error (the draw order cannot be read) is caught by
-;;  Remote>>Dyl:DrawOrderPlaceSafe:
-(defun Remote>>Dyl:DrawOrderPlace (tab lst rules / blk srt cand low n)
-  (if (setq blk (Remote>>Dyl:DrawOrderSpace tab))
+;;  Remote>>Agl:DrawOrderPlaceSafe:
+(defun Remote>>Agl:DrawOrderPlace (tab lst rules / blk srt cand low n)
+  (if (setq blk (Remote>>Agl:DrawOrderSpace tab))
     (progn
       (setq n 0)
-      (foreach g (vl-sort (Remote>>Dyl:DrawOrderGroup
-                            (mapcar '(lambda (e) (cons (Remote>>Dyl:DrawOrderOf (entget e) rules) e)) lst)
+      (foreach g (vl-sort (Remote>>Agl:DrawOrderGroup
+                            (mapcar '(lambda (e) (cons (Remote>>Agl:DrawOrderOf (entget e) rules) e)) lst)
                           )
                           '(lambda (a b) (> (car a) (car b)))
                  )
         (if
-          (and (setq cand (Remote>>Dyl:DrawOrderAbove tab (car g) rules))
-               (or srt (setq srt (Remote>>Dyl:DrawOrderTable blk)))
-               (setq low (Remote>>Dyl:DrawOrderLowest srt cand (car g) rules))
+          (and (setq cand (Remote>>Agl:DrawOrderAbove tab (car g) rules))
+               (or srt (setq srt (Remote>>Agl:DrawOrderTable blk)))
+               (setq low (Remote>>Agl:DrawOrderLowest srt cand (car g) rules))
           )
           (progn
             (vlax-invoke srt 'MoveBelow (mapcar 'vlax-ename->vla-object (cdr g)) low)
@@ -544,18 +544,18 @@
   n
 )
 
-;;  Remote>>Dyl:DrawOrderPlace, nil on an error:
-(defun Remote>>Dyl:DrawOrderPlaceSafe (tab lst rules / res)
-  (if (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Dyl:DrawOrderPlace (list tab lst rules)))))
+;;  Remote>>Agl:DrawOrderPlace, nil on an error:
+(defun Remote>>Agl:DrawOrderPlaceSafe (tab lst rules / res)
+  (if (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:DrawOrderPlace (list tab lst rules)))))
     res
   )
 )
 
-;;  (top bot) of the new objects lst (enames) for Remote>>Dyl:DrawOrderStack: top, the
+;;  (top bot) of the new objects lst (enames) for Remote>>Agl:DrawOrderStack: top, the
 ;;  lowest order >= 0 of them, bot, the highest order below 0 (nil: none on that side):
-(defun Remote>>Dyl:DrawOrderBounds (lst rules / o top bot)
+(defun Remote>>Agl:DrawOrderBounds (lst rules / o top bot)
   (foreach e lst
-    (if (<= 0 (setq o (Remote>>Dyl:DrawOrderOf (entget e) rules)))
+    (if (<= 0 (setq o (Remote>>Agl:DrawOrderOf (entget e) rules)))
       (setq top (if top (min o top) o))
       (setq bot (if bot (max o bot) o))
     )
@@ -569,16 +569,16 @@
 ;;  while the DynALisp reactors are on (Dyl-Settings), with what DrawOrder.cs of
 ;;  DynALisp.Core.dll gives as the functions above (*do:defaults*, *do:skip* and *do:refresh*
 ;;  are constants there too, checked by its witness: change both). They are given the preset
-;;  of each drawing that starts (below) and of Remote>>Dyl:DrawOrderPresetSet.
+;;  of each drawing that starts (below) and of Remote>>Agl:DrawOrderPresetSet.
 
 ;;  T when auto draw order is on (user setting, off by default). It runs only while the
 ;;  DynALisp reactors are on too (Dyl:ReactorsOn-p):
-(defun Remote>>Dyl:DrawOrderAuto-p ()
+(defun Remote>>Agl:DrawOrderAuto-p ()
   (= "1" (getenv "DynalispDrawOrderAuto"))
 )
 
 ;;  Turn auto draw order on or off (every drawing, from the next command):
-(defun Remote>>Dyl:DrawOrderAutoSet (on)
+(defun Remote>>Agl:DrawOrderAutoSet (on)
   (setenv "DynalispDrawOrderAuto" (if on "1" "0"))
   (princ (strcat "\nAuto draw order "
                  (if on "on" "off")

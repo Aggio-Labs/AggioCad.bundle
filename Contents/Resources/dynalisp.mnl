@@ -146,9 +146,9 @@
   (setq Dyl:ReactorsOn-p Agl:ReactorsOn-p)  ; former name, for the host until step 4 of the split
 
   ;;  Each reactor also has its own setting, used while the reactors are on:
-  ;;    Auto layer keys DynalispObjectKeys     Remote>>Dyl:ObjectKeysAuto-p new dimensions, text... go to their layer key
-  ;;    Auto-phase      DynalispPhaseAuto      Remote>>Dyl:PhaseAuto-p      new objects go to the active phase
-  ;;    Auto draw order DynalispDrawOrderAuto  Remote>>Dyl:DrawOrderAuto-p  new objects go to their draw order level
+  ;;    Auto layer keys DynalispObjectKeys     Remote>>Agl:ObjectKeysAuto-p new dimensions, text... go to their layer key
+  ;;    Auto-phase      DynalispPhaseAuto      Remote>>Agl:PhaseAuto-p      new objects go to the active phase
+  ;;    Auto draw order DynalispDrawOrderAuto  Remote>>Agl:DrawOrderAuto-p  new objects go to their draw order level
   ;;    Settings sync   DynalispSettingsSync   Agl:SettingsSyncOn-p         other open drawings follow Dyl-Settings
   ;;  Reactors.cs reads them as each command starts (Settings sync as a drawing is made
   ;;  current), so the drawings already open follow a change at once.
@@ -977,7 +977,7 @@
       )
     )
     ;; The status bar shows auto-phase only while it runs:
-    (if Remote>>Dyl:PhaseStatus (vl-catch-all-apply 'Remote>>Dyl:PhaseStatus))
+    (if Remote>>Agl:PhaseStatus (vl-catch-all-apply 'Remote>>Agl:PhaseStatus))
     (princ)
   )
 
@@ -1017,7 +1017,7 @@
 
     ;; The status bar and the drop-downs of the ribbon show the phase of the drawing, with
     ;; the phases of Phase.csv (read by Dyl-Sub.lsp, loaded after Dyl-LayerPhase.lsp):
-    (if Remote>>Dyl:PhaseStatus (vl-catch-all-apply 'Remote>>Dyl:PhaseStatus))
+    (if Remote>>Agl:PhaseStatus (vl-catch-all-apply 'Remote>>Agl:PhaseStatus))
 
     ;; Load the core Lisp files kept in the Resources folder (CMDINDEX command):
     (load (strcat *dyl:res "\\CommandIndex.lsp") 
@@ -3090,7 +3090,7 @@
   ;;; expression) at the command line: the tool runs again and its window gives it the
   ;;; button and the values of the window, as a modal window would give them. The
   ;;; window it shows next replaces it in place; (Dyl:WindowDone) closes it when the
-  ;;; Lisp shows nothing more (see Remote>>Dyl:ManagerEvent).
+  ;;; Lisp shows nothing more (see Remote>>Agl:ManagerEvent).
   ;;; ============================================================================
 
   (setq *dyl:wintabcode* 90)
@@ -4173,30 +4173,30 @@
 
   ;; Default units and grid of the imperial / metric drawings, chosen in Dyl-Settings
   ;; (see Modules\Dynalisp\Remote\Dyl-DrawingSetup.lsp):
-  (if Remote>>Dyl:SetupWatch (Agl:StartupStep "Drawing settings" 'Remote>>Dyl:SetupWatch nil))
+  (if Remote>>Agl:SetupWatch (Agl:StartupStep "Drawing settings" 'Remote>>Agl:SetupWatch nil))
 
   ;; System variables: the preferred values of the active profile, set while System
   ;; variables is on (see Modules\Dynalisp\Remote\Dyl-SysVars.lsp). SV:synced: the stamp
   ;; this drawing applied (see Agl:SetSync):
-  (if Remote>>Dyl:SysVarApply
+  (if Remote>>Agl:SysVarApply
     (progn
-      (setq SV:synced (Remote>>Dyl:SysVarStamp))
-      (Agl:StartupStep "System variables" 'Remote>>Dyl:SysVarApply nil)
+      (setq SV:synced (Remote>>Agl:SysVarStamp))
+      (Agl:StartupStep "System variables" 'Remote>>Agl:SysVarApply nil)
     )
   )
 
   ;; Display settings chosen in Dyl-Settings (background...), applied while Display is on
   ;; (see Modules\Dynalisp\Remote\Dyl-EnvColor.lsp):
-  (if Remote>>Dyl:DisplayApply (Agl:StartupStep "Display" 'Remote>>Dyl:DisplayApply nil))
+  (if Remote>>Agl:DisplayApply (Agl:StartupStep "Display" 'Remote>>Agl:DisplayApply nil))
 
   ;; Revisions: a sheet of a project updated with the revisions of the project, while
   ;; Revisions is on in Dyl-Settings (see Modules\Dynalisp\Remote\Dyl-Revisions.lsp):
-  (if Remote>>Dyl:RevisionsWatch (Agl:StartupStep "Revisions" 'Remote>>Dyl:RevisionsWatch nil))
+  (if Remote>>Agl:RevisionsWatch (Agl:StartupStep "Revisions" 'Remote>>Agl:RevisionsWatch nil))
 
   ;; DynALisp profile set from the file preferences chosen in Dyl-Settings: only checked,
   ;; a profile made current while a drawing opens reloads the menus of every drawing (see
   ;; Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp):
-  (if Remote>>Dyl:PrefApply (Agl:StartupStep "File preferences" 'Remote>>Dyl:PrefApply '(nil)))
+  (if Remote>>Agl:PrefApply (Agl:StartupStep "File preferences" 'Remote>>Agl:PrefApply '(nil)))
 
   ;; Updates (see the Info region): What's new once after an update, then the automatic
   ;; updates (Dyl-Settings). Their status lines are printed under the startup summary
@@ -4988,7 +4988,7 @@
   ;;;     are greyed out: they need the reactors
   ;;;   - Settings sync: DynalispSettingsSync user setting (see Agl:SettingsSyncOn-p)
   ;;;   - Auto-phase: DynalispPhaseAuto user setting (see Dyl-LayerPhase)
-  ;;;   - Auto layer keys: DynalispObjectKeys user setting (see Remote>>Dyl:ObjectKeysAuto-p
+  ;;;   - Auto layer keys: DynalispObjectKeys user setting (see Remote>>Agl:ObjectKeysAuto-p
 ;;;     in Modules\Dynalisp\Remote\Dyl-LayerKey.lsp): the new dimensions, leaders, text...
 ;;;     made by a command go to the layer key of their kind; its open button runs
 ;;;     Dyl-ObjectLayerKeys (the keys), then opens the window again
@@ -5022,7 +5022,7 @@
 ;;;     (Remote>>Dyl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
 ;;;     or Keep them without asking (DynalispLayerKeyKeep), one of them at most; both
 ;;;     off, the question is asked (see Modules\Dynalisp\Remote\Dyl-LayerKey.lsp)
-;;;   - Revisions (Overrides, DynalispRevisionSync, see Remote>>Dyl:RevSyncOn-p in
+;;;   - Revisions (Overrides, DynalispRevisionSync, see Remote>>Agl:RevSyncOn-p in
 ;;;     Modules\Dynalisp\Remote\Dyl-Revisions.lsp): every sheet of a project updated with
 ;;;     the revisions of the project when it opens; its open button runs
 ;;;     Pst-RevisionTitleBlocks (the title blocks), then opens the window again (greyed out
@@ -5074,7 +5074,7 @@
   ;;; ============================================================================
 
   ;;; Drawing default popups: (what kind tile), what and kind as given to
-  ;;; Remote>>Dyl:SetupDefault. st:defs holds their preset keys in this order:
+  ;;; Remote>>Agl:SetupDefault. st:defs holds their preset keys in this order:
   (setq *dyl:setdefs* '(("Units" "Imperial" "uim")
                         ("Units" "Metric" "umt")
                         ("Grid" "Imperial" "gim")
@@ -5084,7 +5084,7 @@
 
   ;;; Default preset keys of the user, in the *dyl:setdefs* order (nil: not checked):
   (defun Agl:SetDefsRead ()
-    (mapcar '(lambda (d) (if Remote>>Dyl:SetupDefault (Remote>>Dyl:SetupDefault (car d) (cadr d))))
+    (mapcar '(lambda (d) (if Remote>>Agl:SetupDefault (Remote>>Agl:SetupDefault (car d) (cadr d))))
             *dyl:setdefs*
     )
   )
@@ -5098,8 +5098,8 @@
   (setq *dyl:setprefs* '("pcl" "pun" "pla"))
   (defun Agl:SetPrefsRead ()
     (if Remote>>Dyl:PrefGet
-      (append (cons (Remote>>Dyl:PrefOn-p) (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*))
-              (list (and (Remote>>Dyl:PrefCustomOn-p) T))
+      (append (cons (Remote>>Agl:PrefOn-p) (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*))
+              (list (and (Remote>>Agl:PrefCustomOn-p) T))
       )
     )
   )
@@ -5109,10 +5109,10 @@
   (setq *dyl:setdisplay* '(("ifc" interface) ("bkg" model) ("lbk" layout) ("ftb" tabs)))
 
   ;;; Shrinkwrap gap steps of the imperial and metric drawings (texts, see
-  ;;; Remote>>Dyl:ShrinkwrapStep):
+  ;;; Remote>>Agl:ShrinkwrapStep):
   (defun Agl:SetGapsRead ()
-    (if Remote>>Dyl:ShrinkwrapStep
-      (mapcar '(lambda (k) (rtos (Remote>>Dyl:ShrinkwrapStep k) 2 4)) '("Imperial" "Metric"))
+    (if Remote>>Agl:ShrinkwrapStep
+      (mapcar '(lambda (k) (rtos (Remote>>Agl:ShrinkwrapStep k) 2 4)) '("Imperial" "Metric"))
       '("1" "25")
     )
   )
@@ -5120,7 +5120,7 @@
   ;;; What a drawing compares to follow the drawing defaults changed in another one
   ;;; (DS:synced, see Agl:SetSync): (on default ...):
   (defun Agl:SetDefsSync ()
-    (cons (and Remote>>Dyl:SetupOn-p (Remote>>Dyl:SetupOn-p) T) (Agl:SetDefsRead))
+    (cons (and Remote>>Agl:SetupOn-p (Remote>>Agl:SetupOn-p) T) (Agl:SetDefsRead))
   )
 
   ;;; Run the command of a open button: (NAME SYMBOL nil). An error or a cancel in
@@ -5154,22 +5154,22 @@
   ;;; window opened, see Agl:SetPending):
   (defun Agl:SetApply (old / res)
     ;;  Shrinkwrap gap steps (drawing settings window):
-    (if (and Remote>>Dyl:ShrinkwrapStepSet (not (equal st:gaps (nth 12 old))))
+    (if (and Remote>>Agl:ShrinkwrapStepSet (not (equal st:gaps (nth 12 old))))
       (progn
-        (mapcar 'Remote>>Dyl:ShrinkwrapStepSet '("Imperial" "Metric") st:gaps)
+        (mapcar 'Remote>>Agl:ShrinkwrapStepSet '("Imperial" "Metric") st:gaps)
         (princ (strcat "\nShrinkwrap gap step saved: " (car st:gaps) " (imperial), " (cadr st:gaps) " (metric)."))
       )
     )
     (if (not (and (equal st:defs (nth 4 old)) (eq st:dso (nth 9 old))))
       (progn
-        (mapcar '(lambda (d key) (Remote>>Dyl:SetupDefaultSet (car d) (cadr d) key)) *dyl:setdefs* st:defs)
-        (Remote>>Dyl:SetupOnSet st:dso)
+        (mapcar '(lambda (d key) (Remote>>Agl:SetupDefaultSet (car d) (cadr d) key)) *dyl:setdefs* st:defs)
+        (Remote>>Agl:SetupOnSet st:dso)
         (setq DS:synced (cons st:dso st:defs))
         (princ (strcat "\nDrawing settings saved, "
                        (cond
                          ((not st:dso) "off: the drawings are no longer checked")
-                         ((Remote>>Dyl:SetupWatch))
-                         ((strcat (strcase (Remote>>Dyl:SetupKind) t) " drawing: no default"))
+                         ((Remote>>Agl:SetupWatch))
+                         ((strcat (strcase (Remote>>Agl:SetupKind) t) " drawing: no default"))
                        )
                        "."
                )
@@ -5178,9 +5178,9 @@
     )
     ;; The reactors first: turned on, auto-phase and auto draw order below make theirs:
     (if (not (eq st:rea (nth 7 old))) (Agl:ReactorsSet st:rea))
-    (if (not (eq st:aph (nth 0 old))) (Remote>>Dyl:PhaseAutoSet st:aph))
-    (if (not (eq st:ado (nth 1 old))) (Remote>>Dyl:DrawOrderAutoSet st:ado))
-    (if (and Remote>>Dyl:ObjectKeysAutoSet (not (eq st:alk (nth 15 old)))) (Remote>>Dyl:ObjectKeysAutoSet st:alk))
+    (if (not (eq st:aph (nth 0 old))) (Remote>>Agl:PhaseAutoSet st:aph))
+    (if (not (eq st:ado (nth 1 old))) (Remote>>Agl:DrawOrderAutoSet st:ado))
+    (if (and Remote>>Agl:ObjectKeysAutoSet (not (eq st:alk (nth 15 old)))) (Remote>>Agl:ObjectKeysAutoSet st:alk))
     (if (not (eq st:syn (nth 8 old))) (Agl:SettingsSyncSet st:syn))
     (if (not (eq st:prp (nth 2 old))) (Agl:RedefineSet st:prp))
     (if (not (eq st:aup (nth 13 old))) (Agl:UpdAutoSet st:aup))
@@ -5191,13 +5191,13 @@
     (if (not (eq st:act (nth 21 old))) (Agl:ActivitySet st:act))
     (if (/= st:lng (nth 17 old)) (Agl:LangSet st:lng))
     ;; Revisions: turned on, this drawing updated right away when it is a sheet of a project:
-    (if (and Remote>>Dyl:RevSyncSet (not (eq st:rvo (nth 18 old))))
+    (if (and Remote>>Agl:RevSyncSet (not (eq st:rvo (nth 18 old))))
       (progn
-        (Remote>>Dyl:RevSyncSet st:rvo)
+        (Remote>>Agl:RevSyncSet st:rvo)
         (princ (strcat "\nRevisions "
                        (cond
                          ((not st:rvo) "off: the sheets are updated by Dyl-Revisions only.")
-                         ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Dyl:RevisionsWatch nil)))
+                         ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:RevisionsWatch nil)))
                           (strcat "on, --> " (vl-catch-all-error-message res) ".")
                          )
                          (res (strcat "on, this drawing: " res "."))
@@ -5208,9 +5208,9 @@
       )
     )
     ;; Layer keys: the answer remembered to the layers that differ from their key:
-    (if (and Remote>>Dyl:LayerKeyMatchSet (not (equal st:lkm (nth 14 old))))
+    (if (and Remote>>Agl:LayerKeyMatchSet (not (equal st:lkm (nth 14 old))))
       (progn
-        (Remote>>Dyl:LayerKeyMatchSet st:lkm)
+        (Remote>>Agl:LayerKeyMatchSet st:lkm)
         (princ (strcat "\nLayer keys: the layers that differ from their key are "
                        (cond ((= "Update" st:lkm) "updated without asking.") ((= "Keep" st:lkm) "kept without asking.") ("asked about."))
                )
@@ -5223,12 +5223,12 @@
     ;; turned on, the drawings already open following (stamp, see Agl:SetSync):
     (if (not (eq st:svo (nth 11 old)))
       (progn
-        (Remote>>Dyl:SysVarOnSet st:svo)
-        (setq SV:synced (Remote>>Dyl:SysVarStamp))
+        (Remote>>Agl:SysVarOnSet st:svo)
+        (setq SV:synced (Remote>>Agl:SysVarStamp))
         (princ (strcat "\nSystem variables "
                        (cond
                          ((not st:svo) "off: the drawings keep their values.")
-                         ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Dyl:SysVarApply)))
+                         ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:SysVarApply)))
                           (strcat "on, --> " (vl-catch-all-error-message res) ".")
                          )
                          ((strcat "on, " res "."))
@@ -5241,12 +5241,12 @@
     ;; display preferences are the same in every drawing):
     (if (not (and (equal st:bkg (nth 5 old)) (eq st:dpo (nth 10 old))))
       (progn
-        (Remote>>Dyl:DisplayPrefSet st:bkg)
-        (Remote>>Dyl:DisplayOnSet st:dpo)
+        (Remote>>Agl:DisplayPrefSet st:bkg)
+        (Remote>>Agl:DisplayOnSet st:dpo)
         (princ (strcat "\nDisplay saved, "
                        (cond
                          ((not st:dpo) "off: the display preferences are left as they are")
-                         ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Dyl:DisplayApply)))
+                         ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:DisplayApply)))
                           (strcat "--> " (vl-catch-all-error-message res))
                          )
                          (res)
@@ -5263,19 +5263,19 @@
     (if (and st:pfp
              (or (not (equal st:pfp (nth 6 old)))
                  (and (car st:pfp)
-                      (or (/= (getenv "DynalispPrefApplied") (Remote>>Dyl:PrefStamp))
-                          (not (Remote>>Dyl:PrefIs-p (vla-get-ActiveProfile (vla-get-Profiles *acad:pref)) *fp:profile*))
+                      (or (/= (getenv "DynalispPrefApplied") (Remote>>Agl:PrefStamp))
+                          (not (Remote>>Agl:PrefIs-p (vla-get-ActiveProfile (vla-get-Profiles *acad:pref)) *fp:profile*))
                       )
                  )
              )
         )
       (progn
-        (mapcar '(lambda (p key) (Remote>>Dyl:PrefSet (car p) key)) *fp:prefs* (cdr st:pfp))
-        (Remote>>Dyl:PrefCustomSet (last st:pfp))
-        (Remote>>Dyl:PrefProfileSet (car st:pfp))
+        (mapcar '(lambda (p key) (Remote>>Agl:PrefSet (car p) key)) *fp:prefs* (cdr st:pfp))
+        (Remote>>Agl:PrefCustomSet (last st:pfp))
+        (Remote>>Agl:PrefProfileSet (car st:pfp))
         (princ (strcat "\nFile preferences saved, "
                        (cond
-                         ((Remote>>Dyl:PrefApply T))
+                         ((Remote>>Agl:PrefApply T))
                          ((strcat "DynALisp profile off, current profile: "
                                   (vla-get-ActiveProfile (vla-get-Profiles *acad:pref))
                           )
@@ -5293,24 +5293,24 @@
   ;;; them the same way, Settings.cs, checked by the witness:
   (defun Agl:SetRead ()
     (setq st:defs (Agl:SetDefsRead)
-          st:aph  (and Remote>>Dyl:PhaseAuto-p (Remote>>Dyl:PhaseAuto-p) T)
-          st:ado  (and Remote>>Dyl:DrawOrderAuto-p (Remote>>Dyl:DrawOrderAuto-p) T)
+          st:aph  (and Remote>>Agl:PhaseAuto-p (Remote>>Agl:PhaseAuto-p) T)
+          st:ado  (and Remote>>Agl:DrawOrderAuto-p (Remote>>Agl:DrawOrderAuto-p) T)
           st:prp  (Agl:Redefine-p)
           st:cfg  (Agl:PrepRead)
-          st:bkg  (if Remote>>Dyl:DisplayPref (Remote>>Dyl:DisplayPref) (mapcar '(lambda (d) nil) *dyl:setdisplay*))
-          st:dpo  (and Remote>>Dyl:DisplayOn-p (Remote>>Dyl:DisplayOn-p) T)
+          st:bkg  (if Remote>>Agl:DisplayPref (Remote>>Agl:DisplayPref) (mapcar '(lambda (d) nil) *dyl:setdisplay*))
+          st:dpo  (and Remote>>Agl:DisplayOn-p (Remote>>Agl:DisplayOn-p) T)
           st:pfp  (Agl:SetPrefsRead)
           st:rea  (Dyl:ReactorsOn-p)
           st:syn  (Agl:SettingsSyncOn-p)
-          st:dso  (and Remote>>Dyl:SetupOn-p (Remote>>Dyl:SetupOn-p) T)
-          st:svo  (and Remote>>Dyl:SysVarOn-p (Remote>>Dyl:SysVarOn-p) T)
+          st:dso  (and Remote>>Agl:SetupOn-p (Remote>>Agl:SetupOn-p) T)
+          st:svo  (and Remote>>Agl:SysVarOn-p (Remote>>Agl:SysVarOn-p) T)
           st:gaps (Agl:SetGapsRead)
           st:aup  (Agl:UpdAutoOn-p)
-          st:lkm  (if Remote>>Dyl:LayerKeyMatch (Remote>>Dyl:LayerKeyMatch))
-          st:alk  (and Remote>>Dyl:ObjectKeysAuto-p (Remote>>Dyl:ObjectKeysAuto-p) T)
+          st:lkm  (if Remote>>Agl:LayerKeyMatch (Remote>>Agl:LayerKeyMatch))
+          st:alk  (and Remote>>Agl:ObjectKeysAuto-p (Remote>>Agl:ObjectKeysAuto-p) T)
           st:csu  (Agl:CleanStartupOn-p)
           st:lng  (Dyl:Lang)
-          st:rvo  (and Remote>>Dyl:RevSyncOn-p (Remote>>Dyl:RevSyncOn-p) T)
+          st:rvo  (and Remote>>Agl:RevSyncOn-p (Remote>>Agl:RevSyncOn-p) T)
           st:ssr  (Agl:SheetSetsOn-p)
           st:stp  (Agl:StartPageOn-p)
           st:act  (Agl:ActivityOn-p)
@@ -5327,19 +5327,19 @@
   (setq *dyl:setslots* '("aph" "ado" "prp" "cfg" "defs" "bkg" "pfp" "rea" "syn" "dso" "dpo" "svo" "gaps" "aup" "lkm" "alk"
                          "csu" "lng" "rvo" "ssr" "stp" "act" "cvu"
                         )
-        *dyl:sethave*  '(("setup" Remote>>Dyl:SetupDefault Remote>>Dyl:SetupDefaultSet Remote>>Dyl:SetupOn-p Remote>>Dyl:SetupOnSet)
-                         ("phase" Remote>>Dyl:PhaseAuto-p Remote>>Dyl:PhaseAutoSet)
-                         ("draworder" Remote>>Dyl:DrawOrderAuto-p Remote>>Dyl:DrawOrderAutoSet)
-                         ("layerkey" Remote>>Dyl:ObjectKeysAuto-p Remote>>Dyl:ObjectKeysAutoSet Remote>>Dyl:LayerKeyMatch
-                          Remote>>Dyl:LayerKeyMatchSet
+        *dyl:sethave*  '(("setup" Remote>>Agl:SetupDefault Remote>>Agl:SetupDefaultSet Remote>>Agl:SetupOn-p Remote>>Agl:SetupOnSet)
+                         ("phase" Remote>>Agl:PhaseAuto-p Remote>>Agl:PhaseAutoSet)
+                         ("draworder" Remote>>Agl:DrawOrderAuto-p Remote>>Agl:DrawOrderAutoSet)
+                         ("layerkey" Remote>>Agl:ObjectKeysAuto-p Remote>>Agl:ObjectKeysAutoSet Remote>>Agl:LayerKeyMatch
+                          Remote>>Agl:LayerKeyMatchSet
                          )
-                         ("display" Remote>>Dyl:DisplayPref Remote>>Dyl:DisplayOn-p Remote>>Dyl:DisplayOnSet
-                          Remote>>Dyl:DisplayPrefSet Remote>>Dyl:DisplayNames
+                         ("display" Remote>>Agl:DisplayPref Remote>>Agl:DisplayOn-p Remote>>Agl:DisplayOnSet
+                          Remote>>Agl:DisplayPrefSet Remote>>Agl:DisplayNames
                          )
-                         ("prefs" Remote>>Dyl:PrefGet Remote>>Dyl:PrefOn-p Remote>>Dyl:PrefCustomOn-p)
-                         ("sysvar" Remote>>Dyl:SysVarOn-p Remote>>Dyl:SysVarOnSet)
-                         ("revisions" Remote>>Dyl:RevSyncOn-p Remote>>Dyl:RevSyncSet)
-                         ("shrinkwrap" Remote>>Dyl:ShrinkwrapStep)
+                         ("prefs" Remote>>Dyl:PrefGet Remote>>Agl:PrefOn-p Remote>>Agl:PrefCustomOn-p)
+                         ("sysvar" Remote>>Agl:SysVarOn-p Remote>>Agl:SysVarOnSet)
+                         ("revisions" Remote>>Agl:RevSyncOn-p Remote>>Agl:RevSyncSet)
+                         ("shrinkwrap" Remote>>Agl:ShrinkwrapStep)
                          ("cmdphase" c:Dyl-LayerPhase)
                          ("cmddraworder" c:Dyl-DrawOrder)
                          ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
@@ -5383,8 +5383,8 @@
   ;;; (on) applied first when it changed, then the Draw Order window (the window shows again
   ;;; the Auto draw order it leaves, read again):
   (defun Agl:SetDrawOrderNet (on)
-    (if (and Remote>>Dyl:DrawOrderAutoSet Remote>>Dyl:DrawOrderAuto-p (not (eq on (and (Remote>>Dyl:DrawOrderAuto-p) T))))
-      (Remote>>Dyl:DrawOrderAutoSet on)
+    (if (and Remote>>Agl:DrawOrderAutoSet Remote>>Agl:DrawOrderAuto-p (not (eq on (and (Remote>>Agl:DrawOrderAuto-p) T))))
+      (Remote>>Agl:DrawOrderAutoSet on)
     )
     (Agl:SetRun (list "Draw Order" 'c:Dyl-DrawOrder nil))
   )
@@ -5440,10 +5440,10 @@
   ;;; reactors and Settings sync are on:
   (defun Agl:SetSync (/ defs res)
     (if
-      (and Remote>>Dyl:SetupWatch
+      (and Remote>>Agl:SetupWatch
            (not (equal (setq defs (Agl:SetDefsSync)) DS:synced))
            (setq DS:synced defs)
-           (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Dyl:SetupWatch))))
+           (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:SetupWatch))))
            res
       )
       (princ (strcat "\nDrawing settings changed in Dyl-Settings, " res "."))
@@ -5451,10 +5451,10 @@
     ;; System variables: the override or a profile saved in another drawing (its stamp
     ;; changed), the active profile set again:
     (if
-      (and Remote>>Dyl:SysVarApply
-           (not (equal (Remote>>Dyl:SysVarStamp) SV:synced))
-           (setq SV:synced (Remote>>Dyl:SysVarStamp))
-           (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Dyl:SysVarApply))))
+      (and Remote>>Agl:SysVarApply
+           (not (equal (Remote>>Agl:SysVarStamp) SV:synced))
+           (setq SV:synced (Remote>>Agl:SysVarStamp))
+           (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:SysVarApply))))
            res
       )
       (princ (strcat "\nSystem variables changed in another drawing, " res "."))

@@ -145,7 +145,7 @@ namespace DynALisp.Core.Data
             ("Polish", "plk", "415"), ("Portuguese", "ptb", "416"), ("Russian", "rus", "419"), ("Spanish", "esp", "40A"),
         };
 
-        // The names of the display choices of each context (Remote>>Dyl:DisplayNames): the looks
+        // The names of the display choices of each context (Remote>>Agl:DisplayNames): the looks
         // of *ec:looks*, the backgrounds of *ec:colors*, the colours of the file tabs:
         public static readonly string[] Looks = { "DynALisp Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
         public static readonly string[] ModelColors = { "Black", "Default", "White" };
@@ -184,7 +184,7 @@ namespace DynALisp.Core.Data
         public static readonly string[] SetPrefs = { "pcl", "pun", "pla" };
 
         // *dyl:setdisplay* with *ec:prefs*: the popups of the Display window, (tile context
-        // setting), the context named as Remote>>Dyl:DisplayNames names it:
+        // setting), the context named as Remote>>Agl:DisplayNames names it:
         public static readonly (string Tile, string Context, string Env)[] SetDisplay =
         {
             ("ifc", "INTERFACE", "DynalispInterface"), ("bkg", "MODEL", "DynalispBackground"),
@@ -231,13 +231,13 @@ namespace DynALisp.Core.Data
             return ch[0].Key;
         }
 
-        // The names of the choices of a context (Remote>>Dyl:DisplayNames):
+        // The names of the choices of a context (Remote>>Agl:DisplayNames):
         public static string[] DisplayNames(string ctx) =>
             ctx == "TABS" ? TabColors : ctx == "INTERFACE" ? Looks : ctx == "MODEL" ? ModelColors : LayoutColors;
 
         static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
 
-        // (Remote>>Dyl:DisplayPref): the display settings chosen, in the order of SetDisplay,
+        // (Remote>>Agl:DisplayPref): the display settings chosen, in the order of SetDisplay,
         // null when not set; the Interface not set is the former Palettes or Ribbon setting:
         public static string[] DisplayPref(Func<string, string> env) =>
             SetDisplay.Select(p =>
@@ -254,7 +254,7 @@ namespace DynALisp.Core.Data
                 return DisplayNames(p.Context).Contains(name) ? name : null;
             }).ToArray();
 
-        // (Remote>>Dyl:ShrinkwrapStep kind): the gap step, a number greater than 0, its default
+        // (Remote>>Agl:ShrinkwrapStep kind): the gap step, a number greater than 0, its default
         // without one:
         public static double ShrinkwrapStep(Func<string, string> env, string kind)
         {
@@ -307,7 +307,7 @@ namespace DynALisp.Core.Data
                 Act = On(env, "DynalispActivity"),
                 Cvu = ConvertedUnitsRead(env),
             };
-            // (Agl:SetDefsRead, Remote>>Dyl:SetupDefault):
+            // (Agl:SetDefsRead, Remote>>Agl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
             {
                 if (!have(SettingsHave.Setup)) continue;
@@ -327,7 +327,7 @@ namespace DynALisp.Core.Data
             s.Gaps = have(SettingsHave.Shrinkwrap)
                 ? new[] { "Imperial", "Metric" }.Select(k => Lisp.Rtos(ShrinkwrapStep(env, k), 4, dimzin)).ToArray()
                 : new[] { "1", "25" };
-            // (Remote>>Dyl:LayerKeyMatch):
+            // (Remote>>Agl:LayerKeyMatch):
             if (have(SettingsHave.LayerKey))
                 s.Lkm = On(env, "DynalispLayerKeyUpdate") ? "Update" : On(env, "DynalispLayerKeyKeep") ? "Keep" : null;
             return s;
@@ -495,7 +495,7 @@ namespace DynALisp.Core.Data
         // The user settings the setters of Agl:SetApply write for the slots changed (setenv),
         // in their order: (name value), value "" to clear one. legacy: the former display
         // settings that are set (DynalispPaletteColors, DynalispRibbonColors, DynalispColorTheme),
-        // cleared by Remote>>Dyl:DisplayPrefSet:
+        // cleared by Remote>>Agl:DisplayPrefSet:
         public static List<(string Name, string Value)> Writes(SettingsValues cur, IEnumerable<string> changed, Func<string, string> env)
         {
             var w = new List<(string, string)>();

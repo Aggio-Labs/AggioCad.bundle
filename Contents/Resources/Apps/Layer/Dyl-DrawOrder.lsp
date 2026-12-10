@@ -141,12 +141,12 @@
 
 ;;  Rows of a preset file as they are written: ((name level layers objects description
 ;;  order) ...), every cell a string. A file without the Order column gets one (see
-;;  Remote>>Dyl:DrawOrderFill):
+;;  Remote>>Agl:DrawOrderFill):
 (defun ldo:read (fle / lst)
   (foreach r (Remote>>Dyl:CsvRead fle 6)
     (if (/= "" (car r)) (setq lst (cons r lst)))
   )
-  (Remote>>Dyl:DrawOrderFill (reverse lst))
+  (Remote>>Agl:DrawOrderFill (reverse lst))
 )
 
 ;;  Order of a new rule: 10 after the highest order of the rules (999 at most):
@@ -157,8 +157,8 @@
 ;;  Every preset: ((name . rows) ...), a Default preset with the default rules when there
 ;;  is no preset file yet:
 (defun ldo:presets (/ lst)
-  (foreach n (Remote>>Dyl:DrawOrderPresets)
-    (setq lst (cons (cons n (ldo:read (Remote>>Dyl:DrawOrderPresetFile n))) lst))
+  (foreach n (Remote>>Agl:DrawOrderPresets)
+    (setq lst (cons (cons n (ldo:read (Remote>>Agl:DrawOrderPresetFile n))) lst))
   )
   (cond
     ((reverse lst))
@@ -171,12 +171,12 @@
 ;;  written. Returns the names of the files that could not be written (open in Excel):
 (defun ldo:save (sets old / err)
   ;;  The presets are saved in the user copy of the folder (made the first time):
-  (Remote>>Dyl:DrawOrderDirW)
+  (Remote>>Agl:DrawOrderDirW)
   (foreach n old
-    (if (not (member n (mapcar 'car sets))) (vl-file-delete (Remote>>Dyl:DrawOrderPresetFile n)))
+    (if (not (member n (mapcar 'car sets))) (vl-file-delete (Remote>>Agl:DrawOrderPresetFile n)))
   )
   (foreach s sets
-    (if (not (Remote>>Dyl:CsvWrite (cons *ldo:header* (cdr s)) (Remote>>Dyl:DrawOrderPresetFile (car s))))
+    (if (not (Remote>>Dyl:CsvWrite (cons *ldo:header* (cdr s)) (Remote>>Agl:DrawOrderPresetFile (car s))))
       (setq err (cons (car s) err))
     )
   )
@@ -201,7 +201,7 @@
 (defun ldo:apply (rules / doc n)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)
-  (setq n (Remote>>Dyl:DrawOrderApply nil rules))
+  (setq n (Remote>>Agl:DrawOrderApply nil rules))
   (vla-EndUndoMark doc)
   (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-Regen (list doc acAllViewports)))
     (setq ldo:regen t)
@@ -211,7 +211,7 @@
           " object(s) restacked in model space, "
           (itoa (length (layoutlist)))
           " layout(s) and "
-          (itoa (length (Remote>>Dyl:DrawOrderBlocks)))
+          (itoa (length (Remote>>Agl:DrawOrderBlocks)))
           " block definition(s)."
   )
 )
@@ -251,7 +251,7 @@
 
 ;;  The rows of a preset as the window compares them (their 6 cells):
 (defun ldo:norm (rows)
-  (mapcar 'ldo:six (Remote>>Dyl:DrawOrderFill rows))
+  (mapcar 'ldo:six (Remote>>Agl:DrawOrderFill rows))
 )
 
 ;;  The products of the Product list: ((product (label . wildcard) ...) ...): Any object, the
@@ -329,7 +329,7 @@
 ;;  in ldo:ents: ((k ename ...) ...), to select them:
 (defun ldo:scan (rows / i rules ss n e ed k p q res)
   (setq i -1)
-  (foreach r (Remote>>Dyl:DrawOrderFill (mapcar 'ldo:six rows))
+  (foreach r (Remote>>Agl:DrawOrderFill (mapcar 'ldo:six rows))
     (setq i (1+ i))
     (if (/= "" (car r))
       (setq rules (cons (list (car r) (atoi (cadr r)) (strcase (nth 2 r)) (strcase (nth 3 r)) (nth 4 r) (atoi (nth 5 r)) i)
@@ -345,7 +345,7 @@
     (repeat (setq n (sslength ss))
       (setq e  (ssname ss (setq n (1- n)))
             ed (entget e)
-            k  (cond ((nth 6 (Remote>>Dyl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules))) (-1))
+            k  (cond ((nth 6 (Remote>>Agl:DrawOrderRule (strcase (cdr (assoc 8 ed))) (cdr (assoc 0 ed)) rules))) (-1))
             p  (cons (cdr (assoc 0 ed)) (cdr (assoc 8 ed)))
       )
       (if (setq q (assoc k res))
@@ -425,7 +425,7 @@
         prs (mapcar '(lambda (r) (cons (+ (* 10000 (if (= "" (nth 9 r)) 9999 (atoi (nth 9 r)))) (setq n (1+ n))) r)) ldo:lst)
         prs (vl-sort prs '(lambda (a b) (< (car a) (car b))))
   )
-  (setq ldo:sets (Remote>>Dyl:ListSubst ldo:sets ldo:pst (cons (car (nth ldo:pst ldo:sets)) (mapcar '(lambda (p) (ldo:six (cdr p))) prs))))
+  (setq ldo:sets (Remote>>Agl:ListSubst ldo:sets ldo:pst (cons (car (nth ldo:pst ldo:sets)) (mapcar '(lambda (p) (ldo:six (cdr p))) prs))))
 )
 
 ;;  T when the row a comes before the row b in the list sorted by ldo:sort (index in
@@ -491,7 +491,7 @@
 
 ;;  Store the whole number val in the cell c of the row j of the window:
 (defun ldo:wincell (j c val)
-  (setq ldo:lst (Remote>>Dyl:ListSubst ldo:lst j (Remote>>Dyl:ListSubst (nth j ldo:lst) c (itoa val))))
+  (setq ldo:lst (Remote>>Agl:ListSubst ldo:lst j (Remote>>Agl:ListSubst (nth j ldo:lst) c (itoa val))))
 )
 
 ;;  Why the rows of the window cannot be kept, with the row at fault: (msg . i), nil when they
@@ -507,7 +507,7 @@
                ((not (wcmatch (vl-string-left-trim "+" (vl-string-trim " " (cadr r))) "#,##,-#,-##"))
                 (cons (strcat "The level of the rule " (car r) " must be a whole number from -99 to 99.") i)
                )
-               ((not (Remote>>Dyl:DrawOrderOrder-p (vl-string-left-trim "+" (vl-string-trim " " (nth 5 r)))))
+               ((not (Remote>>Agl:DrawOrderOrder-p (vl-string-left-trim "+" (vl-string-trim " " (nth 5 r)))))
                 (cons (strcat "The order of the rule " (car r) " must be a whole number from 1 to 999.") i)
                )
              )
@@ -617,7 +617,7 @@
           (cons "srt/list" *ldo:sorts*)
           (cons "srt" (itoa ldo:sort))
           (cons "oth" (strcat (itoa (if oth (cadr oth) 0)) " object(s) match no rule: they stay at level 0."))
-          (cons "aut" (if (Remote>>Dyl:DrawOrderAuto-p) "1" "0"))
+          (cons "aut" (if (Remote>>Agl:DrawOrderAuto-p) "1" "0"))
           (cons "msg" (cond (ldo:msg) ("")))
           (cons "error" (cond (ldo:err) ("")))
     )
@@ -692,9 +692,9 @@
                        )
   (setq ldo:sets  (mapcar '(lambda (s) (cons (car s) (ldo:norm (cdr s)))) (ldo:presets))
         ldo:sets0 ldo:sets
-        ldo:old   (Remote>>Dyl:DrawOrderPresets)
-        ldo:pref  (Remote>>Dyl:DrawOrderPresetDefault)
-        ldo:dwg   (Remote>>Dyl:DrawOrderPresetDwg)
+        ldo:old   (Remote>>Agl:DrawOrderPresets)
+        ldo:pref  (Remote>>Agl:DrawOrderPresetDefault)
+        ldo:dwg   (Remote>>Agl:DrawOrderPresetDwg)
         ldo:pref0 ldo:pref
         ldo:dwg0  ldo:dwg
         ldo:sort  0
@@ -714,8 +714,8 @@
       (if res
         (progn
           ;;  Auto draw order is a setting of its own, kept as soon as it changes:
-          (if (/= (Dyl:WinOn-p res "aut") (and (Remote>>Dyl:DrawOrderAuto-p) t))
-            (Remote>>Dyl:DrawOrderAutoSet (Dyl:WinOn-p res "aut"))
+          (if (/= (Dyl:WinOn-p res "aut") (and (Remote>>Agl:DrawOrderAuto-p) t))
+            (Remote>>Agl:DrawOrderAutoSet (Dyl:WinOn-p res "aut"))
           )
           (setq ldo:lst  (cond ((Dyl:WinGet res "rules/rows")) (ldo:lst))
                 ldo:sel  (read (strcat "(" (cond ((Dyl:WinGet res "rules.sel")) ("")) ")"))
@@ -763,7 +763,7 @@
            (progn
              (if (= (strcase x) (strcase (cond (ldo:pref) ("")))) (setq ldo:pref nam))
              (if (= (strcase x) (strcase (cond (ldo:dwg) ("")))) (setq ldo:dwg nam))
-             (setq ldo:sets (Remote>>Dyl:ListSubst ldo:sets ldo:pst (cons nam (cdr (nth ldo:pst ldo:sets))))
+             (setq ldo:sets (Remote>>Agl:ListSubst ldo:sets ldo:pst (cons nam (cdr (nth ldo:pst ldo:sets))))
                    ldo:ren  (cons (cons x nam) ldo:ren)
              )
            )
@@ -776,7 +776,7 @@
          (if (cdr ldo:sets)
            (progn
              (setq x        (strcase (car (nth ldo:pst ldo:sets)))
-                   ldo:sets (Remote>>Dyl:ListRemove ldo:sets ldo:pst)
+                   ldo:sets (Remote>>Agl:ListRemove ldo:sets ldo:pst)
              )
              (if (= x (strcase (cond (ldo:dwg) ("")))) (setq ldo:dwg nil))
              (if (= x (strcase (cond (ldo:pref) ("")))) (setq ldo:pref (car (car ldo:sets))))
@@ -808,7 +808,7 @@
         )
         ;;  Restack the drawing with the rules of the window (OK saves them):
         ((= 19 sta)
-         (setq ldo:msg (strcat (ldo:apply (Remote>>Dyl:DrawOrderParse (mapcar 'ldo:six ldo:lst))) " OK saves the rules."))
+         (setq ldo:msg (strcat (ldo:apply (Remote>>Agl:DrawOrderParse (mapcar 'ldo:six ldo:lst))) " OK saves the rules."))
         )
       )
       (not out)
@@ -821,23 +821,23 @@
   (if save
     (progn
       (setq err (ldo:save ldo:sets ldo:old))
-      (foreach r (reverse ldo:ren) (Remote>>Dyl:DrawOrderPresetRenamed (car r) (cdr r)))
+      (foreach r (reverse ldo:ren) (Remote>>Agl:DrawOrderPresetRenamed (car r) (cdr r)))
       (if (/= (strcase (cond (ldo:pref) (""))) (strcase (cond (ldo:pref0) (""))))
-        (Remote>>Dyl:DrawOrderPresetDefaultSet ldo:pref)
+        (Remote>>Agl:DrawOrderPresetDefaultSet ldo:pref)
       )
       (if (/= (strcase (cond (ldo:dwg) (""))) (strcase (cond (ldo:dwg0) (""))))
-        (Remote>>Dyl:DrawOrderPresetSet ldo:dwg)
+        (Remote>>Agl:DrawOrderPresetSet ldo:dwg)
       )
       (if err
         (alert (strcat "Error: these draw order presets could not be saved (is the file open in Excel?):\n"
                        (Agl:LM:lst->str err "\n")
                        "\n\nFolder: "
-                       (Remote>>Dyl:DrawOrderDir)
+                       (Remote>>Agl:DrawOrderDir)
                )
         )
         (princ (strcat "\nDraw order presets saved. Active preset: "
-                       (cond ((Remote>>Dyl:DrawOrderPreset)) ("none"))
-                       (if (Remote>>Dyl:DrawOrderPresetDwg)
+                       (cond ((Remote>>Agl:DrawOrderPreset)) ("none"))
+                       (if (Remote>>Agl:DrawOrderPresetDwg)
                          " (saved in this drawing)"
                          " (your preferred preset)"
                        )
@@ -855,7 +855,7 @@
 ;; Restacks model space, every layout and every block definition by level with the active preset: annotation on top, hatches and backgrounds at the bottom.
 
 (defun c:Pst-DrawOrderApply (/ ldo:regen)
-  (princ (strcat "\n" (ldo:apply nil) " Preset: " (cond ((Remote>>Dyl:DrawOrderPreset)) ("default rules")) "."))
+  (princ (strcat "\n" (ldo:apply nil) " Preset: " (cond ((Remote>>Agl:DrawOrderPreset)) ("default rules")) "."))
   (princ)
 )
 
@@ -863,7 +863,7 @@
 ;; Turns auto draw order on or off: the objects created by a command are put in their level when it ends.
 
 (defun c:Pst-DrawOrderAutoToggle ()
-  (Remote>>Dyl:DrawOrderAutoSet (not (Remote>>Dyl:DrawOrderAuto-p)))
+  (Remote>>Agl:DrawOrderAutoSet (not (Remote>>Agl:DrawOrderAuto-p)))
   (princ)
 )
 
@@ -930,7 +930,7 @@
 (defun c:Pst-DrawOrderRebuild (/ doc n)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)
-  (setq n (vl-catch-all-apply 'Remote>>Dyl:DrawOrderRebuild '(nil nil)))
+  (setq n (vl-catch-all-apply 'Remote>>Agl:DrawOrderRebuild '(nil nil)))
   (vla-EndUndoMark doc)
   (if (vl-catch-all-error-p n)
     (princ (strcat "\n--> Draw order not rebuilt: " (vl-catch-all-error-message n)))

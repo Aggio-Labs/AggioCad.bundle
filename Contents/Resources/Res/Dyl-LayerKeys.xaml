@@ -16,7 +16,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Remote>>Dyl:LayerKeyDialog (Remote\Dyl-LayerKey.lsp). The keys are the rows of
+  Shown by Remote>>Agl:LayerKeyDialog (Remote\Dyl-LayerKey.lsp). The keys are the rows of
   the list keys, edited here (Engine\Rows.cs): key, layer, color, linetype, lineweight, plot,
   description, aec, keepcolor, then 9 "1" for a default key (its key locked, never deleted)
   and 10 its layer in this drawing; keys/new the row of New, keys/defs the default keys

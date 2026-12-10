@@ -43,7 +43,7 @@
 ;;;   rpat:rebuild-hatch - rebuilds the pattern of one hatch, without asking;
 ;;;                        the Pick hatch... button of the Materials window
 ;;;                        loads this file to call it (see
-;;;                        Remote>>Dyl:MaterialPatRebuild).
+;;;                        Remote>>Agl:MaterialPatRebuild).
 ;;;
 ;;; Notes:
 ;;;   - The drawing itself is not modified.
@@ -413,7 +413,7 @@
       )
       (write-line ";;" fh)
       ;; Units of the pattern: those of the drawing (MEASUREMENT), read by the materials
-      ;; (Remote>>Dyl:MaterialPatUnits) to scale it for imperial and metric drawings
+      ;; (Remote>>Agl:MaterialPatUnits) to scale it for imperial and metric drawings
       (write-line (if (= 1 (getvar "MEASUREMENT")) ";%UNITS=MM" ";%UNITS=INCH") fh)
       ;; Pattern header and definition lines
       (write-line (strcat "*" name ", Rebuilt from " (getvar "DWGNAME")) fh)
@@ -632,7 +632,7 @@
 ;;;   does, without asking anything: written to <name>.pat in the target
 ;;;   folder (a file already there is kept), the folder added to the support
 ;;;   path. Used by the Pick hatch... button of the Materials window
-;;;   (Remote>>Dyl:MaterialPickHatch).
+;;;   (Remote>>Agl:MaterialPickHatch).
 ;;;   Arguments : ename - hatch entity name
 ;;;   Returns   : full path of the .pat file, nil (with a message) when it
 ;;;               could not be rebuilt

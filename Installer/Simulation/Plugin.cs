@@ -39,7 +39,7 @@
 //     ng/(Pa.s.m), ng/(Pa.s.m2), each one empty when not known); climates: a text
 //     "id|temperature|humidity|rs|rscondensation" for each climate (C, %, m2.K/W, empty when
 //     not known); imperial: 1 for the labels in F, else 0; metres: the metres of a drawing
-//     unit (Remote>>Dyl:MaterialUnitMetres).
+//     unit (Remote>>Agl:MaterialUnitMetres).
 //     Reads and checks the zone as Dyl:SimulationRead. With a problem (or a climate of the
 //     zone without a temperature), shows it as Dyl:SimulationRead and returns (check nil).
 //     Else solves the heat through the detail (Core\Thermal.cs) twice, with the surface
@@ -580,7 +580,7 @@ namespace DynALisp.Simulation
         }
 
         // The metres of a drawing unit when the Lisp gives none (INSUNITS, the same rule as
-        // Remote>>Dyl:MaterialUnitMetres: change both together):
+        // Remote>>Agl:MaterialUnitMetres: change both together):
         static double Metres(Database db)
         {
             switch (db.Insunits)

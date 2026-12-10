@@ -35,7 +35,7 @@
               "BorderTransparencyOn" "BorderTransparency"
               ;;  The view of the preset, the hatch preset of its material it is drawn with:
               ;;  Cut (in section) or Surface (in elevation; an older file: Surface for a preset
-              ;;  of the Elevation group, see Remote>>Dyl:MaterialView):
+              ;;  of the Elevation group, see Remote>>Agl:MaterialView):
               "View"
       )
       (default . "QS-*")

@@ -27,10 +27,10 @@
 //                                                        layer keys
 //   HatchTab.More      Remote>>Dyl:HatchPresetWinVals    the lists of the window
 //   HatchTab.WinGet    Remote>>Dyl:HatchPresetWinGet     a Model hatch never annotative
-//   HatchTab.ValueCheck  Remote>>Dyl:MaterialDlgCheck    why a value is not valid
-// What stays in the Lisp: the patterns found on the support path (Remote>>Dyl:SupportDefs) and
-// their units (Remote>>Dyl:MaterialPatUnits), the layer keys (their names given), the buttons
-// that pick in the drawing or open another window (the codes of Remote>>Dyl:MaterialTabCode).
+//   HatchTab.ValueCheck  Remote>>Agl:MaterialDlgCheck    why a value is not valid
+// What stays in the Lisp: the patterns found on the support path (Remote>>Agl:SupportDefs) and
+// their units (Remote>>Agl:MaterialPatUnits), the layer keys (their names given), the buttons
+// that pick in the drawing or open another window (the codes of Remote>>Agl:MaterialTabCode).
 
 using System;
 using System.Collections.Generic;
@@ -68,7 +68,7 @@ namespace DynALisp.Core.Data
         public static readonly string[] Types = { "Drafting", "Model" };
 
         // The patterns found on the support path (mt:found: the names of the .pat files, upper
-        // case, sorted), the units of a pattern (Remote>>Dyl:MaterialPatUnits):
+        // case, sorted), the units of a pattern (Remote>>Agl:MaterialPatUnits):
         public List<string> Found;
         public readonly Shows.PatUnits Pats;
 
@@ -110,7 +110,7 @@ namespace DynALisp.Core.Data
         }
 
         // The patterns whose units the window needs (those of the Pattern list, SOLID and none
-        // left out), found by the Lisp (Remote>>Dyl:MaterialPatUnits) on the patterns found on
+        // left out), found by the Lisp (Remote>>Agl:MaterialPatUnits) on the patterns found on
         // its support path; null when the Lisp reads the hatch presets:
         public static List<string> Patterns(Bundle b, int dimzin, IEnumerable<string> found)
         {
@@ -121,8 +121,8 @@ namespace DynALisp.Core.Data
         }
 
         // A pattern added to the Pattern list (a hatch picked in the drawing,
-        // Remote>>Dyl:MaterialPickHatch), and one found once it was rebuilt
-        // (Remote>>Dyl:MaterialPatRebuild):
+        // Remote>>Agl:MaterialPickHatch), and one found once it was rebuilt
+        // (Remote>>Agl:MaterialPatRebuild):
         public void AddPat(string p)
         {
             if (string.IsNullOrEmpty(p) || PatList == null || PatList.Contains(p)) return;
@@ -191,7 +191,7 @@ namespace DynALisp.Core.Data
 
         protected override (string Key, int Col)[] Checks => TileCols;
 
-        // (Remote>>Dyl:MaterialDlgCheck key val) for the values of the window:
+        // (Remote>>Agl:MaterialDlgCheck key val) for the values of the window:
         protected override string ValueCheck(string key, string val)
         {
             switch (key)

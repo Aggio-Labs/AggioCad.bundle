@@ -31,8 +31,8 @@
 
 ;;  Apply the unit preset key and confirm it:
 (defun su:apply (key)
-  (Remote>>Dyl:UnitsApply key)
-  (princ (strcat "\nUnits set to " (Remote>>Dyl:UnitsName key) "."))
+  (Remote>>Agl:UnitsApply key)
+  (princ (strcat "\nUnits set to " (Remote>>Agl:UnitsName key) "."))
   (princ)
 )
 

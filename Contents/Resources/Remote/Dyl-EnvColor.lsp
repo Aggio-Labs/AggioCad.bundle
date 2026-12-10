@@ -20,7 +20,7 @@
 ;;
 ;;  The display settings of Dyl-Settings (Display in Overrides, its open button opening
 ;;  the display window). Display on (DynalispDisplayOn user setting, off by default),
-;;  each drawing opened applies the display settings chosen (Remote>>Dyl:DisplayApply,
+;;  each drawing opened applies the display settings chosen (Remote>>Agl:DisplayApply,
 ;;  run by dynalisp.mnl); off, the display preferences are left as they are. The theme
 ;;  of AutoCAD (COLORTHEME) is never set here: it is the one chosen in AutoCAD.
 ;;
@@ -56,7 +56,7 @@
 ;;
 ;;    - File tabs (DynalispFileTabColors): Project or Sheet set, a band of colour on the
 ;;      file tab of each drawing of a project (the first folder holding a .apj from the
-;;      folder of the drawing up, as Remote>>Dyl:RevProject) or of a sheet set (a .dst, as
+;;      folder of the drawing up, as Remote>>Agl:RevProject) or of a sheet set (a .dst, as
 ;;      Dyl-OpenFolder), the same colour for every drawing of a project: done by
 ;;      DynALisp.Ribbon.dll (Installer\Ribbon\Plugin\FileTabs.cs), an experiment too, which
 ;;      reads these settings itself and again when (Dyl:RibbonFileTabs) is called.
@@ -68,10 +68,10 @@
 ;;  so at the next save of the settings; the plugins read both.
 ;;
 ;;  Use in an App:
-;;    (Remote>>Dyl:DisplayWant 'model)         -> (NAME BACKGROUND CROSSHAIR [AROUND])
+;;    (Remote>>Agl:DisplayWant 'model)         -> (NAME BACKGROUND CROSSHAIR [AROUND])
 ;;                                                wanted, nil when not set
-;;    (Remote>>Dyl:DisplayHas 'model)          -> T when the current colors are those
-;;    (Remote>>Dyl:DisplayApply)               -> applies the display settings, returns
+;;    (Remote>>Agl:DisplayHas 'model)          -> T when the current colors are those
+;;    (Remote>>Agl:DisplayApply)               -> applies the display settings, returns
 ;;                                                a status line
 
 (vl-load-com)
@@ -136,7 +136,7 @@
 )
 
 ;;  Names of the choices of a context (interface, model, layout or tabs):
-(defun Remote>>Dyl:DisplayNames (ctx)
+(defun Remote>>Agl:DisplayNames (ctx)
   (cond
     ((= ctx 'tabs) '("Project" "Sheet set"))
     ((mapcar 'car (if (= ctx 'interface) *ec:looks* (cddr (assoc ctx *ec:colors*)))))
@@ -153,8 +153,8 @@
 ;;  CROSSHAIR [AROUND]), the background chosen in place of the one of the interface, or
 ;;  the one of the interface; the background around the paper is the one of the
 ;;  interface. nil when neither is set:
-(defun Remote>>Dyl:DisplayWant (ctx / pref own look)
-  (setq pref (Remote>>Dyl:DisplayPref)
+(defun Remote>>Agl:DisplayWant (ctx / pref own look)
+  (setq pref (Remote>>Agl:DisplayPref)
         own  (assoc (if (= ctx 'model) (cadr pref) (caddr pref)) (cddr (assoc ctx *ec:colors*)))
         look (assoc (car pref) *ec:looks*)
   )
@@ -167,8 +167,8 @@
 )
 
 ;;  T when the colors of a context are those it is set to (or nothing is wanted):
-(defun Remote>>Dyl:DisplayHas (ctx / w props)
-  (setq w     (Remote>>Dyl:DisplayWant ctx)
+(defun Remote>>Agl:DisplayHas (ctx / w props)
+  (setq w     (Remote>>Agl:DisplayWant ctx)
         props (cadr (assoc ctx *ec:colors*))
   )
   (or (not w)
@@ -179,9 +179,9 @@
   )
 )
 
-;;  Set a context to what it is wanted to be (Remote>>Dyl:DisplayWant), its name:
+;;  Set a context to what it is wanted to be (Remote>>Agl:DisplayWant), its name:
 (defun ec:set (ctx / w props)
-  (if (setq w (Remote>>Dyl:DisplayWant ctx))
+  (if (setq w (Remote>>Agl:DisplayWant ctx))
     (progn
       (setq props (cadr (assoc ctx *ec:colors*)))
       (vlax-put-property (ec:display) (car props) (cadr w))
@@ -195,12 +195,12 @@
 ;;-------------------------=={ Display settings }==------------------------;;
 
 ;;  T when the display settings are applied (Display in Dyl-Settings, off by default):
-(defun Remote>>Dyl:DisplayOn-p ()
+(defun Remote>>Agl:DisplayOn-p ()
   (= "1" (getenv "DynalispDisplayOn"))
 )
 
 ;;  Turn the display settings on or off:
-(defun Remote>>Dyl:DisplayOnSet (on)
+(defun Remote>>Agl:DisplayOnSet (on)
   (setenv "DynalispDisplayOn" (if on "1" "0"))
   (ec:ribbon)
 )
@@ -208,7 +208,7 @@
 ;;  The display settings chosen, in the order of *ec:prefs*: (INTERFACE MODEL LAYOUT TABS),
 ;;  each a name, nil when it is not set. The Interface not set is the former Palettes
 ;;  or Ribbon setting; a former name of a look is read as its new name (*ec:lookwas*):
-(defun Remote>>Dyl:DisplayPref ()
+(defun Remote>>Agl:DisplayPref ()
   (mapcar '(lambda (p / name)
              (setq name (getenv (car p)))
              (if (and (= (cadr p) 'interface) (assoc name *ec:lookwas*))
@@ -228,7 +228,7 @@
                           )
                )
              )
-             (if (member name (Remote>>Dyl:DisplayNames (cadr p))) name)
+             (if (member name (Remote>>Agl:DisplayNames (cadr p))) name)
            )
           *ec:prefs*
   )
@@ -236,7 +236,7 @@
 
 ;;  Choose the display settings, a list in the order of *ec:prefs* (nil: not set); the
 ;;  former Ribbon and Palettes settings are cleared, the Interface taking their place:
-(defun Remote>>Dyl:DisplayPrefSet (lst)
+(defun Remote>>Agl:DisplayPrefSet (lst)
   (mapcar '(lambda (p name) (setenv (car p) (cond (name) ("")))) *ec:prefs* lst)
   (foreach k '("DynalispPaletteColors" "DynalispRibbonColors" "DynalispColorTheme")
     (if (getenv k) (setenv k ""))
@@ -247,11 +247,11 @@
 ;;  Apply the display settings chosen while they are on: the model space and the layouts
 ;;  set when they differ, the interface by the ribbon plugin. Returns a status line, nil
 ;;  when no display setting is chosen:
-(defun Remote>>Dyl:DisplayApply (/ done rbn)
+(defun Remote>>Agl:DisplayApply (/ done rbn)
   (setq rbn (ec:ribbon))
-  (if (Remote>>Dyl:DisplayOn-p)
+  (if (Remote>>Agl:DisplayOn-p)
     (progn
-      (if (car (Remote>>Dyl:DisplayPref))
+      (if (car (Remote>>Agl:DisplayPref))
         (setq done (list (strcat "interface "
                                  (if Dyl:RibbonSkin
                                    (strcat "ribbon " (cond (rbn) ("?")) ", palettes " (Dyl:RibbonSkin "Palettes"))
@@ -263,16 +263,16 @@
       )
       (foreach c '((model . "model space ") (layout . "layouts "))
         (cond
-          ((not (Remote>>Dyl:DisplayWant (car c))))
-          ((Remote>>Dyl:DisplayHas (car c))
-           (setq done (cons (strcat (cdr c) (car (Remote>>Dyl:DisplayWant (car c)))) done))
+          ((not (Remote>>Agl:DisplayWant (car c))))
+          ((Remote>>Agl:DisplayHas (car c))
+           (setq done (cons (strcat (cdr c) (car (Remote>>Agl:DisplayWant (car c)))) done))
           )
           ((ec:set (car c))
-           (setq done (cons (strcat (cdr c) "set to " (car (Remote>>Dyl:DisplayWant (car c)))) done))
+           (setq done (cons (strcat (cdr c) "set to " (car (Remote>>Agl:DisplayWant (car c)))) done))
           )
         )
       )
-      (if (cadddr (Remote>>Dyl:DisplayPref))
+      (if (cadddr (Remote>>Agl:DisplayPref))
         (setq done (cons (strcat "file tabs " (if Dyl:RibbonFileTabs (Dyl:RibbonFileTabs) "plugin not loaded")) done))
       )
       (if done

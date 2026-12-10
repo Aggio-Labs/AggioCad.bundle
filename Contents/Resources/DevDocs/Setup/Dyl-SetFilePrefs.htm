@@ -28,9 +28,9 @@
 <h2>The Preferences</h2>
 <div class="spacedbullets">
 <ul>
-<li><span class="fixw">*fp:prefs*</span> lists the three preferences, <span class="fixw">(what label ((key label) ...))</span>: <span class="fixw">"Class"</span>, <span class="fixw">"Units"</span>, <span class="fixw">"Language"</span>; the first choice is the default, the language of AutoCAD for the language. <span class="fixw">Remote&gt;&gt;Dyl:PrefGet</span> and <span class="fixw">Remote&gt;&gt;Dyl:PrefSet</span> read and write <span class="fixw">Dynalisp&lt;Pref&gt;&lt;what&gt;</span>.</li>
+<li><span class="fixw">*fp:prefs*</span> lists the three preferences, <span class="fixw">(what label ((key label) ...))</span>: <span class="fixw">"Class"</span>, <span class="fixw">"Units"</span>, <span class="fixw">"Language"</span>; the first choice is the default, the language of AutoCAD for the language. <span class="fixw">Remote&gt;&gt;Dyl:PrefGet</span> and <span class="fixw">Remote&gt;&gt;Agl:PrefSet</span> read and write <span class="fixw">Dynalisp&lt;Pref&gt;&lt;what&gt;</span>.</li>
 <li><span class="fixw">*fp:langs*</span> maps each language to its code (<span class="fixw">enu</span>, <span class="fixw">fra</span>...: the folder of its AutoCAD Architecture content and its <span class="fixw">Support\&lt;code&gt;.dct</span>) and its lcid (the end of the product key).</li>
-<li><span class="fixw">*fp:version*</span> is raised when the way a profile is set changes: every profile is then set again (<span class="fixw">Remote&gt;&gt;Dyl:PrefStamp</span> is part of the stamp).</li>
+<li><span class="fixw">*fp:version*</span> is raised when the way a profile is set changes: every profile is then set again (<span class="fixw">Remote&gt;&gt;Agl:PrefStamp</span> is part of the stamp).</li>
 </ul>
 </div>
 
@@ -46,15 +46,15 @@
 <li>Turned off in <span class="fixw">Dyl-Settings</span>, the base profile is made current again. The <span class="fixw">DynALisp</span> profile is kept.</li>
 </ol>
 </div>
-<p>In the code, <span class="fixw">(Remote&gt;&gt;Dyl:PrefApply T)</span> (from <span class="fixw">Dyl-SetFilePrefs</span> and the Save of <span class="fixw">Dyl-Settings</span>):</p>
+<p>In the code, <span class="fixw">(Remote&gt;&gt;Agl:PrefApply T)</span> (from <span class="fixw">Dyl-SetFilePrefs</span> and the Save of <span class="fixw">Dyl-Settings</span>):</p>
 <div class="spacedbullets">
 <ol>
 <li>When the DynALisp profile is not current: it is copied from the current one when it does not exist (<span class="fixw">vla-CopyProfile</span>), the current one is kept as its base (<span class="fixw">DynalispPrefBase</span>), and the base is made current, so that the DynALisp profile can be written while it is not.</li>
-<li><span class="fixw">Remote&gt;&gt;Dyl:PrefContent</span> finds the AutoCAD Architecture content folder of the language, <span class="fixw">Remote&gt;&gt;Dyl:PrefContents</span> the content of every installed language (the chosen one first).</li>
-<li><span class="fixw">Remote&gt;&gt;Dyl:PrefTargets</span> reads <span class="fixw">FilePrefs.csv</span> (the user copy first) and keeps, per setting, the first row that matches the preferences (<span class="fixw">Remote&gt;&gt;Dyl:PrefMatch-p</span>: the key, <span class="fixw">*</span> or empty) and whose path exists, after <span class="fixw">Remote&gt;&gt;Dyl:PrefExpand</span> (the tokens) and <span class="fixw">Remote&gt;&gt;Dyl:PrefResolve</span> (the wildcards). It returns the targets and the settings not found.</li>
-<li>The <span class="fixw">Reg:</span> rows are written under the key of the profile and the <span class="fixw">Aec:</span> rows under <span class="fixw">AEC\&lt;version&gt;</span> (<span class="fixw">Remote&gt;&gt;Dyl:PrefWrite</span>); a <span class="fixw">Db:</span> row gets the id of its database (<span class="fixw">Remote&gt;&gt;Dyl:PrefDbGuid</span>: the id of a database already registered, else the one written inside the file, read with PowerShell, the database then added to the list) and becomes <span class="fixw">Current</span> under <span class="fixw">Defaults\AecRcpBase80\Databases</span>.</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:PrefContent</span> finds the AutoCAD Architecture content folder of the language, <span class="fixw">Remote&gt;&gt;Agl:PrefContents</span> the content of every installed language (the chosen one first).</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:PrefTargets</span> reads <span class="fixw">FilePrefs.csv</span> (the user copy first) and keeps, per setting, the first row that matches the preferences (<span class="fixw">Remote&gt;&gt;Agl:PrefMatch-p</span>: the key, <span class="fixw">*</span> or empty) and whose path exists, after <span class="fixw">Remote&gt;&gt;Agl:PrefExpand</span> (the tokens) and <span class="fixw">Remote&gt;&gt;Agl:PrefResolve</span> (the wildcards). It returns the targets and the settings not found.</li>
+<li>The <span class="fixw">Reg:</span> rows are written under the key of the profile and the <span class="fixw">Aec:</span> rows under <span class="fixw">AEC\&lt;version&gt;</span> (<span class="fixw">Remote&gt;&gt;Agl:PrefWrite</span>); a <span class="fixw">Db:</span> row gets the id of its database (<span class="fixw">Remote&gt;&gt;Agl:PrefDbGuid</span>: the id of a database already registered, else the one written inside the file, read with PowerShell, the database then added to the list) and becomes <span class="fixw">Current</span> under <span class="fixw">Defaults\AecRcpBase80\Databases</span>.</li>
 <li>The DynALisp profile is made current; then the <span class="fixw">Files:</span> rows are put on <span class="fixw">(vla-get-Files (vla-get-Preferences acad))</span>, the custom dictionary aside.</li>
-<li><span class="fixw">Remote&gt;&gt;Dyl:PrefDictionarySet</span> sets <span class="fixw">DCTMAIN</span> to the dictionary of the language (<span class="fixw">enu</span> when AutoCAD has none) and the custom dictionary of the language when it is on and AggioCad has one (<span class="fixw">{DYLU}</span>: the user copy, made from its default), or, when an AggioCad one was current, the one it replaced (<span class="fixw">DynalispPrefCustomBase</span>, else the <span class="fixw">sample.cus</span> of AutoCAD).</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:PrefDictionarySet</span> sets <span class="fixw">DCTMAIN</span> to the dictionary of the language (<span class="fixw">enu</span> when AutoCAD has none) and the custom dictionary of the language when it is on and AggioCad has one (<span class="fixw">{DYLU}</span>: the user copy, made from its default), or, when an AggioCad one was current, the one it replaced (<span class="fixw">DynalispPrefCustomBase</span>, else the <span class="fixw">sample.cus</span> of AutoCAD).</li>
 <li><span class="fixw">DynalispPrefApplied</span> takes the stamp of the preferences and the file, and a status line is returned (paths set, dictionaries, what was not found).</li>
 </ol>
 </div>
@@ -90,8 +90,8 @@
 <table>
 <tr><th>Call</th><th>Returns</th></tr>
 <tr><td><span class="fixw">(Remote&gt;&gt;Dyl:PrefGet "Units")</span></td><td><span class="fixw">"Metric"</span>, a key of the preference.</td></tr>
-<tr><td><span class="fixw">(Remote&gt;&gt;Dyl:PrefOn-p)</span></td><td>T when the DynALisp profile is on.</td></tr>
-<tr><td><span class="fixw">(Remote&gt;&gt;Dyl:PrefApply T)</span></td><td>Sets the profile now, returns its status line.</td></tr>
+<tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefOn-p)</span></td><td>T when the DynALisp profile is on.</td></tr>
+<tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefApply T)</span></td><td>Sets the profile now, returns its status line.</td></tr>
 </table>
 </div>
 

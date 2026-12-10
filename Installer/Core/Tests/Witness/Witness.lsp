@@ -45,7 +45,7 @@
 ;;    Info.txt      the list separator of Windows, the code page, the version of AutoCAD
 ;;    Probes.txt    the functions of AutoLISP on the names of In\Probes.csv: the CamelCase of
 ;;                  the presets, strcase, <, acad_strlsort, vl-sort; distof on the texts of
-;;                  wt:nums, rtos and Remote>>Dyl:MaterialNumP on the numbers of wt:reals
+;;                  wt:nums, rtos and Remote>>Agl:MaterialNumP on the numbers of wt:reals
 ;;                  with each DIMZIN of wt:dimzins
 ;;    Settings.txt  each state of wt:setstates, read by Dyl-Settings (Agl:SetRead): its user
 ;;                  settings, the parts loaded (the groups of wt:sethave), DIMZIN and the file
@@ -66,7 +66,7 @@
 ;;                  each drawing of wt:setups); the presets of Quick Shape read with their
 ;;                  fix (qstab); the presets of Quick Draw read with their fix (qdtab);
 ;;                  then whether each one was written
-;;    <case>\User\  the files written (Remote>>Dyl:PresetWrite, Remote>>Dyl:GroupsWriteOf,
+;;    <case>\User\  the files written (Remote>>Agl:PresetWrite, Remote>>Agl:GroupsWriteOf,
 ;;                  Agl:AliasWrite), as they are on disk
 
 ;;  The tools, in the order they are read and written:
@@ -165,7 +165,7 @@
 ;;  Probes.txt:
 (defun wt:probes ()
   (wt:sec "camel")
-  (foreach p wt:names (wt:put (wt:line (list p (Remote>>Dyl:PresetCamel p)))))
+  (foreach p wt:names (wt:put (wt:line (list p (Remote>>Agl:PresetCamel p)))))
   (wt:sec "strcase")
   (foreach p wt:names (wt:put (wt:line (list p (strcase p) (strcase p T)))))
   (wt:sec "less")
@@ -182,7 +182,7 @@
     (setvar "DIMZIN" dz)
     (foreach n '(0 2 4 8)
       (foreach v wt:reals
-        (wt:put (wt:line (list (itoa dz) (itoa n) (rtos v 2 n) (Remote>>Dyl:MaterialNumP v n))))
+        (wt:put (wt:line (list (itoa dz) (itoa n) (rtos v 2 n) (Remote>>Agl:MaterialNumP v n))))
       )
     )
   )
@@ -192,21 +192,21 @@
 
 ;;  The tool key of the case: what is read, the presets read kept in wt:reads for the writes:
 (defun wt:preset (key / fle defs read)
-  (setq fle (Remote>>Dyl:PresetFile key))
+  (setq fle (Remote>>Agl:PresetFile key))
   (wt:put (strcat "#" key " file" (chr 31) (wt:cell (wt:rel fle))))
   (wt:rows (strcat key " head") (list (Remote>>Dyl:CsvHead fle)))
-  (wt:rows (strcat key " csv") (Remote>>Dyl:PresetCsv key))
+  (wt:rows (strcat key " csv") (Remote>>Agl:PresetCsv key))
   (setq wt:defcache nil
-        defs        (Remote>>Dyl:MaterialDefsOf key 'wt:id 'wt:defcache nil)
+        defs        (Remote>>Agl:MaterialDefsOf key 'wt:id 'wt:defcache nil)
   )
   (wt:rows (strcat key " defs") defs)
-  (wt:rows (strcat key " clean") (Remote>>Dyl:PresetClean key (Remote>>Dyl:PresetCsv key) nil))
+  (wt:rows (strcat key " clean") (Remote>>Agl:PresetClean key (Remote>>Agl:PresetCsv key) nil))
   (setq *pst:readcache* nil
-        read            (Remote>>Dyl:PresetRead key defs 'wt:id)
+        read            (Remote>>Agl:PresetRead key defs 'wt:id)
   )
   (wt:rows (strcat key " read") read)
   (wt:sec (strcat key " commands"))
-  (foreach r read (wt:put (wt:cell (Remote>>Dyl:PresetCommand key (car r)))))
+  (foreach r read (wt:put (wt:cell (Remote>>Agl:PresetCommand key (car r)))))
   (setq wt:reads (cons (cons key read) wt:reads))
 )
 
@@ -220,7 +220,7 @@
         *mt:defcache*   nil
         *hp:defcache*   nil
         defs            (Dyl:QuickDrawAsmDefs)
-        read            (Remote>>Dyl:PresetRead "QuickDrawAssembly" defs 'Dyl:QuickDrawAsmFix)
+        read            (Remote>>Agl:PresetRead "QuickDrawAssembly" defs 'Dyl:QuickDrawAsmFix)
   )
   (wt:rows "assemblies defs" defs)
   (wt:rows "assemblies read" read)
@@ -246,17 +246,17 @@
         *mt:defcache*   nil
         *hp:defcache*   nil
         *mt:oldstamp*   nil
-        old             (Remote>>Dyl:MaterialOld-p)
+        old             (Remote>>Agl:MaterialOld-p)
   )
   (wt:put (strcat "#materials old" (chr 31) (wt:cell old)))
   (foreach dz '(0 4)
     (setvar "DIMZIN" dz)
     (setq *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil)
-    (wt:rows (strcat "materials hatch defs " (itoa dz)) (Remote>>Dyl:HatchPresetDefs))
-    (wt:rows (strcat "materials defs " (itoa dz)) (Remote>>Dyl:MaterialRowDefs))
+    (wt:rows (strcat "materials hatch defs " (itoa dz)) (Remote>>Agl:HatchPresetDefs))
+    (wt:rows (strcat "materials defs " (itoa dz)) (Remote>>Agl:MaterialRowDefs))
     (if (not old)
       (progn
-        (setq b (Remote>>Dyl:MaterialBoth))
+        (setq b (Remote>>Agl:MaterialBoth))
         (wt:rows (strcat "materials hatch read " (itoa dz)) (car b))
         (wt:rows (strcat "materials read " (itoa dz)) (cadr b))
       )
@@ -270,7 +270,7 @@
 ;;  LUNITS LUPREC DIMZIN), set for a moment:
 (setq wt:setups '(("metric" 1 4 2 4 0) ("imperial" 0 1 2 3 8)))
 
-;;  The units of the pattern p (upper case) in the witness, as Remote>>Dyl:MaterialPatUnits
+;;  The units of the pattern p (upper case) in the witness, as Remote>>Agl:MaterialPatUnits
 ;;  gives them, never those of the .pat files of this computer (its folders): Metric for a name
 ;;  with ISO or starting with AR-, none for a name starting with NO, else Imperial:
 (defun wt:pat (p)
@@ -294,7 +294,7 @@
   (setvar "DIMZIN" 0)
   (wt:put (strcat "#shows scale" (chr 31) (wt:cell (wt:num (getvar "CANNOSCALEVALUE")))))
   (setq *mt:oldstamp* nil)
-  (if (Remote>>Dyl:MaterialOld-p)
+  (if (Remote>>Agl:MaterialOld-p)
     (wt:sec "shows lisp")
     (foreach s wt:setups
       (mapcar 'setvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN") (cdr s))
@@ -304,10 +304,10 @@
             *qd:asmdefs*    nil
             *qd:asmcache*   nil
             *mt:patunits*   nil
-            pst:mats        (Remote>>Dyl:MaterialRead)
-            qd:mrows        (cadr (Remote>>Dyl:MaterialBoth))
+            pst:mats        (Remote>>Agl:MaterialRead)
+            qd:mrows        (cadr (Remote>>Agl:MaterialBoth))
       )
-      (foreach h (car (Remote>>Dyl:MaterialBoth))
+      (foreach h (car (Remote>>Agl:MaterialBoth))
         (setq *mt:patunits* (cons (cons (strcat (strcase (nth 3 h)) "|" (itoa (getvar "MEASUREMENT"))) (wt:pat (strcase (nth 3 h))))
                                   *mt:patunits*
                             )
@@ -350,12 +350,12 @@
       (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
       (setvar "DIMZIN" 0)
       (wt:put (strcat "#qstab scale" (chr 31) (wt:cell (wt:num (getvar "CANNOSCALEVALUE")))))
-      (wt:rows "qstab layerkeys" (mapcar '(lambda (k) (list (car k))) (Remote>>Dyl:LayerKeyRead)))
+      (wt:rows "qstab layerkeys" (mapcar '(lambda (k) (list (car k))) (Remote>>Agl:LayerKeyRead)))
       (wt:rows "qstab shapes" (mapcar 'list wt:shapes))
       (setq *mt:oldstamp* nil *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil)
-      (if (or (Remote>>Dyl:MaterialOld-p)
-              (not (findfile (Remote>>Dyl:PresetDefault "HatchPreset")))
-              (not (findfile (Remote>>Dyl:PresetDefault "Material")))
+      (if (or (Remote>>Agl:MaterialOld-p)
+              (not (findfile (Remote>>Agl:PresetDefault "HatchPreset")))
+              (not (findfile (Remote>>Agl:PresetDefault "Material")))
           )
         (wt:sec "qstab lisp")
         (foreach s wt:setups
@@ -376,7 +376,7 @@
   )
 )
 
-;;  What Quick Draw keeps of the assemblies dropped, for the session too (Remote>>Dyl:SessionKept):
+;;  What Quick Draw keeps of the assemblies dropped, for the session too (Remote>>Agl:SessionKept):
 (defun wt:qdfresh ()
   (setq *qd:asmdefs* nil *qd:asmcache* nil *qd:asmsorted* nil *qd:asmshows* nil)
   (vl-bb-set '*dyl:sessionkeys*
@@ -403,11 +403,11 @@
       (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
       (setvar "DIMZIN" 0)
       (wt:put (strcat "#qdtab scale" (chr 31) (wt:cell (wt:num (getvar "CANNOSCALEVALUE")))))
-      (wt:rows "qdtab layerkeys" (mapcar '(lambda (k) (list (car k))) (Remote>>Dyl:LayerKeyRead)))
+      (wt:rows "qdtab layerkeys" (mapcar '(lambda (k) (list (car k))) (Remote>>Agl:LayerKeyRead)))
       (setq *mt:oldstamp* nil *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil)
-      (if (or (Remote>>Dyl:MaterialOld-p)
-              (not (findfile (Remote>>Dyl:PresetDefault "HatchPreset")))
-              (not (findfile (Remote>>Dyl:PresetDefault "Material")))
+      (if (or (Remote>>Agl:MaterialOld-p)
+              (not (findfile (Remote>>Agl:PresetDefault "HatchPreset")))
+              (not (findfile (Remote>>Agl:PresetDefault "Material")))
           )
         (wt:sec "qdtab lisp")
         (foreach s wt:setups
@@ -432,13 +432,13 @@
 
 ;;  The groups of the case, and the case of the names of the probes in them:
 (defun wt:groups ()
-  (wt:rows "groups preset" (mapcar 'list (Remote>>Dyl:GroupsOf nil)))
-  (wt:rows "groups material" (mapcar 'list (Remote>>Dyl:GroupsOf "Material")))
-  (wt:rows "groups defaults preset" (mapcar 'list (Remote>>Dyl:GroupsDefaultsOf nil)))
-  (wt:rows "groups defaults material" (mapcar 'list (Remote>>Dyl:GroupsDefaultsOf "Material")))
+  (wt:rows "groups preset" (mapcar 'list (Remote>>Agl:GroupsOf nil)))
+  (wt:rows "groups material" (mapcar 'list (Remote>>Agl:GroupsOf "Material")))
+  (wt:rows "groups defaults preset" (mapcar 'list (Remote>>Agl:GroupsDefaultsOf nil)))
+  (wt:rows "groups defaults material" (mapcar 'list (Remote>>Agl:GroupsDefaultsOf "Material")))
   (wt:sec "groups case")
   (foreach g (append '("wall" "SECTION" "concrete" "INSULATION") wt:names)
-    (wt:put (wt:line (list g (Remote>>Dyl:GroupCaseOf g nil) (Remote>>Dyl:GroupCaseOf g "Material"))))
+    (wt:put (wt:line (list g (Remote>>Agl:GroupCaseOf g nil) (Remote>>Agl:GroupCaseOf g "Material"))))
   )
 )
 
@@ -510,21 +510,21 @@
       ;;  What the window greys out when it is not loaded, by group: the functions it checks
       ;;  (a Remote file of Modules\Dynalisp, a command turned off in Dyl-Suite, a .NET plugin)
       ;;  and the lists of that file, hidden together for the states that do not have the group:
-      wt:sethave  '(("setup" Remote>>Dyl:SetupDefault Remote>>Dyl:SetupDefaultSet Remote>>Dyl:SetupOn-p
-                     Remote>>Dyl:SetupOnSet *ds:units* *ds:grids*
+      wt:sethave  '(("setup" Remote>>Agl:SetupDefault Remote>>Agl:SetupDefaultSet Remote>>Agl:SetupOn-p
+                     Remote>>Agl:SetupOnSet *ds:units* *ds:grids*
                     )
-                    ("phase" Remote>>Dyl:PhaseAuto-p Remote>>Dyl:PhaseAutoSet)
-                    ("draworder" Remote>>Dyl:DrawOrderAuto-p Remote>>Dyl:DrawOrderAutoSet)
-                    ("layerkey" Remote>>Dyl:ObjectKeysAuto-p Remote>>Dyl:ObjectKeysAutoSet Remote>>Dyl:LayerKeyMatch
-                     Remote>>Dyl:LayerKeyMatchSet
+                    ("phase" Remote>>Agl:PhaseAuto-p Remote>>Agl:PhaseAutoSet)
+                    ("draworder" Remote>>Agl:DrawOrderAuto-p Remote>>Agl:DrawOrderAutoSet)
+                    ("layerkey" Remote>>Agl:ObjectKeysAuto-p Remote>>Agl:ObjectKeysAutoSet Remote>>Agl:LayerKeyMatch
+                     Remote>>Agl:LayerKeyMatchSet
                     )
-                    ("display" Remote>>Dyl:DisplayPref Remote>>Dyl:DisplayOn-p Remote>>Dyl:DisplayOnSet
-                     Remote>>Dyl:DisplayPrefSet Remote>>Dyl:DisplayNames
+                    ("display" Remote>>Agl:DisplayPref Remote>>Agl:DisplayOn-p Remote>>Agl:DisplayOnSet
+                     Remote>>Agl:DisplayPrefSet Remote>>Agl:DisplayNames
                     )
-                    ("prefs" Remote>>Dyl:PrefGet Remote>>Dyl:PrefOn-p Remote>>Dyl:PrefCustomOn-p *fp:prefs*)
-                    ("sysvar" Remote>>Dyl:SysVarOn-p Remote>>Dyl:SysVarOnSet)
-                    ("revisions" Remote>>Dyl:RevSyncOn-p Remote>>Dyl:RevSyncSet)
-                    ("shrinkwrap" Remote>>Dyl:ShrinkwrapStep)
+                    ("prefs" Remote>>Dyl:PrefGet Remote>>Agl:PrefOn-p Remote>>Agl:PrefCustomOn-p *fp:prefs*)
+                    ("sysvar" Remote>>Agl:SysVarOn-p Remote>>Agl:SysVarOnSet)
+                    ("revisions" Remote>>Agl:RevSyncOn-p Remote>>Agl:RevSyncSet)
+                    ("shrinkwrap" Remote>>Agl:ShrinkwrapStep)
                     ("cmdphase" c:Dyl-LayerPhase)
                     ("cmddraworder" c:Dyl-DrawOrder)
                     ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
@@ -634,7 +634,7 @@
     (foreach c (caddr p) (wt:put (wt:line (list "fpchoice" (car p) (car c) (cadr c)))))
   )
   (foreach ctx '(interface model layout tabs)
-    (wt:put (wt:line (cons "names" (cons (vl-symbol-name ctx) (if Remote>>Dyl:DisplayNames (Remote>>Dyl:DisplayNames ctx))))))
+    (wt:put (wt:line (cons "names" (cons (vl-symbol-name ctx) (if Remote>>Agl:DisplayNames (Remote>>Agl:DisplayNames ctx))))))
   )
   (wt:sec "set inputs")
   (wt:put (wt:line (list "git" (Agl:InfoGit-p))))
@@ -671,7 +671,7 @@
 )
 
 ;;  The first column of In\<name>.csv:
-(defun wt:incol (name) (mapcar 'car (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\" name ".csv") 1)))
+(defun wt:incol (name) (mapcar 'car (Remote>>Agl:CsvReadLisp (strcat wt:in "\\" name ".csv") 1)))
 
 ;;  The names of the files In\<pre>-*.csv (what follows "<pre>-"), sorted, then "missing":
 (defun wt:infiles (pre)
@@ -684,13 +684,13 @@
   )
 )
 
-;;  The keys rec as the drawing has them (Remote>>Dyl:LayerKeyInDrawing) while auto-phase is
+;;  The keys rec as the drawing has them (Remote>>Agl:LayerKeyInDrawing) while auto-phase is
 ;;  auto and the active phase pha, both given for a moment (locals of a function made for it):
 (defun wt:lkin (auto pha recs)
-  (eval (list 'defun 'wt:lkst '(/ Remote>>Dyl:PhaseAuto-p Remote>>Dyl:PhaseGet)
-              (list 'defun 'Remote>>Dyl:PhaseAuto-p nil auto)
-              (list 'defun 'Remote>>Dyl:PhaseGet nil pha)
-              (list 'mapcar ''Remote>>Dyl:LayerKeyInDrawing (list 'quote recs))
+  (eval (list 'defun 'wt:lkst '(/ Remote>>Agl:PhaseAuto-p Remote>>Agl:PhaseGet)
+              (list 'defun 'Remote>>Agl:PhaseAuto-p nil auto)
+              (list 'defun 'Remote>>Agl:PhaseGet nil pha)
+              (list 'mapcar ''Remote>>Agl:LayerKeyInDrawing (list 'quote recs))
         )
   )
   (wt:lkst)
@@ -729,7 +729,7 @@
   (wt:sec "rx lists")
   (foreach r *ph:defaults* (wt:put (wt:line (cons "phdefault" r))))
   (foreach r (list (list "phnever" *ph:never*) (list "phskip" *ph:skip*) (list "olkskip" *olk:skip*)
-                   (list "olkskipall" (Remote>>Dyl:ObjectKeysSkip)) (list "doskip" *do:skip*) (list "dorefresh" *do:refresh*)
+                   (list "olkskipall" (Remote>>Agl:ObjectKeysSkip)) (list "doskip" *do:skip*) (list "dorefresh" *do:refresh*)
                    (cons "lkweights" *lk:weights*) (cons "lkremoved" *lk:removed*) (cons "lkheader" *lk:header*)
                    (cons "olkheader" *olk:header*)
              )
@@ -740,7 +740,7 @@
   (foreach r *do:defaults* (wt:put (wt:line (cons "dodefault" r))))
   (wt:put (wt:line (list "extnames" (getvar "EXTNAMES"))))
   (wt:sec "rx wcmatch")
-  (foreach r (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\Wcmatch.csv") 2)
+  (foreach r (Remote>>Agl:CsvReadLisp (strcat wt:in "\\Wcmatch.csv") 2)
     (setq wt:r (vl-catch-all-apply 'wcmatch r))
     (wt:put (wt:line (list (car r) (cadr r) (if (vl-catch-all-error-p wt:r) "ERR" wt:r))))
   )
@@ -749,15 +749,15 @@
   (wt:sec "rx snvalid")
   (foreach s (append lays wt:names) (wt:put (wt:line (list s (snvalid s)))))
   (wt:sec "lk weight")
-  (foreach s (append wt:nums *lk:weights*) (wt:put (wt:line (list s (Remote>>Dyl:LayerKeyWeight s)))))
+  (foreach s (append wt:nums *lk:weights*) (wt:put (wt:line (list s (Remote>>Agl:LayerKeyWeight s)))))
   (foreach n (wt:infiles "LayerKeys")
     (setq *lk:file*      (strcat wt:in "\\LayerKeys-" n ".csv")
           *lk:readcache* nil
-          keys           (Remote>>Dyl:LayerKeyRead)
+          keys           (Remote>>Agl:LayerKeyRead)
     )
     (wt:rows (strcat "lk read " n) keys)
     (wt:sec (strcat "lk lw " n))
-    (foreach r keys (wt:put (wt:line (list (car r) (itoa (Remote>>Dyl:LayerKeyLw r))))))
+    (foreach r keys (wt:put (wt:line (list (car r) (itoa (Remote>>Agl:LayerKeyLw r))))))
     (wt:sec (strcat "lk indrawing " n))
     (foreach auto '(nil T)
       (foreach pha '(nil "E" "N" "D")
@@ -766,51 +766,51 @@
     )
     (wt:sec (strcat "lk layer " n))
     (foreach l (append lays (mapcar 'cadr keys))
-      (wt:put (wt:line (cons l (cons (Remote>>Dyl:LayerKeyKeepColor l) (Remote>>Dyl:LayerKeyOfLayer l)))))
+      (wt:put (wt:line (cons l (cons (Remote>>Agl:LayerKeyKeepColor l) (Remote>>Agl:LayerKeyOfLayer l)))))
     )
-    (wt:rows (strcat "lk phased " n) (list (Remote>>Dyl:LayerKeyPhased)))
+    (wt:rows (strcat "lk phased " n) (list (Remote>>Agl:LayerKeyPhased)))
   )
   (foreach n (wt:infiles "ObjectLayerKeys")
     (setq *olk:file* (strcat wt:in "\\ObjectLayerKeys-" n ".csv"))
-    (wt:rows (strcat "olk read " n) (Remote>>Dyl:ObjectKeysRead))
+    (wt:rows (strcat "olk read " n) (Remote>>Agl:ObjectKeysRead))
   )
   (wt:sec "olk kind")
   (foreach typ typs
-    (foreach cmd cmds (wt:put (wt:line (list typ cmd (car (Remote>>Dyl:ObjectKeysKind typ cmd))))))
+    (foreach cmd cmds (wt:put (wt:line (list typ cmd (car (Remote>>Agl:ObjectKeysKind typ cmd))))))
   )
   (foreach n (wt:infiles "Phase")
     (foreach lang wt:langs (wt:rows (strcat "ph list " n " " lang) (wt:phlist n lang)))
   )
   (wt:sec "ph of")
   (foreach l lays
-    (wt:put (wt:line (list l (Remote>>Dyl:PhaseOf l *ph:defaults*) (Remote>>Dyl:PhaseBase l *ph:defaults*))))
+    (wt:put (wt:line (list l (Remote>>Dyl:PhaseOf l *ph:defaults*) (Remote>>Agl:PhaseBase l *ph:defaults*))))
   )
   (wt:sec "ph target")
   (foreach l lays
     (foreach c '("E" "N" "D")
-      (wt:put (wt:line (list l c (Remote>>Dyl:PhaseTarget l c *ph:defaults* wt:bases))))
+      (wt:put (wt:line (list l c (Remote>>Agl:PhaseTarget l c *ph:defaults* wt:bases))))
     )
   )
   (wt:sec "ph color")
   (foreach a wt:acis
     (foreach f wt:froms
-      (foreach to wt:froms (wt:put (wt:line (list (itoa a) f to (itoa (Remote>>Dyl:PhaseColor a f to))))))
+      (foreach to wt:froms (wt:put (wt:line (list (itoa a) f to (itoa (Remote>>Agl:PhaseColor a f to))))))
     )
   )
   (wt:sec "do orderp")
-  (foreach s (append wt:nums wt:ints) (wt:put (wt:line (list s (Remote>>Dyl:DrawOrderOrder-p s)))))
+  (foreach s (append wt:nums wt:ints) (wt:put (wt:line (list s (Remote>>Agl:DrawOrderOrder-p s)))))
   (foreach n (wt:infiles "DrawOrder")
     (setq rules (if (= n "missing")
                   *do:defaults*
-                  (Remote>>Dyl:DrawOrderParse (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\DrawOrder-" n ".csv") 6))
+                  (Remote>>Agl:DrawOrderParse (Remote>>Agl:CsvReadLisp (strcat wt:in "\\DrawOrder-" n ".csv") 6))
                 )
     )
     (wt:rows (strcat "do parse " n) rules)
     (wt:sec (strcat "do rule " n))
     (foreach l lays
       (foreach typ typs
-        (wt:put (wt:line (list l typ (itoa (Remote>>Dyl:DrawOrderOf (list (cons 0 typ) (cons 8 l)) rules))
-                               (car (Remote>>Dyl:DrawOrderRule (strcase l) typ rules))
+        (wt:put (wt:line (list l typ (itoa (Remote>>Agl:DrawOrderOf (list (cons 0 typ) (cons 8 l)) rules))
+                               (car (Remote>>Agl:DrawOrderRule (strcase l) typ rules))
                          )
                 )
         )
@@ -849,10 +849,10 @@
   (wt:qstab)
   (wt:qdtab)
   (foreach key wt:keys
-    (wt:put (strcat "#" key " write" (chr 31) (wt:cell (Remote>>Dyl:PresetWrite key (cdr (assoc key wt:reads))))))
+    (wt:put (strcat "#" key " write" (chr 31) (wt:cell (Remote>>Agl:PresetWrite key (cdr (assoc key wt:reads))))))
   )
-  (wt:put (strcat "#groups write" (chr 31) (wt:cell (Remote>>Dyl:GroupsWriteOf (Remote>>Dyl:GroupsOf nil) nil))))
-  (wt:put (strcat "#groups material write" (chr 31) (wt:cell (Remote>>Dyl:GroupsWriteOf (Remote>>Dyl:GroupsOf "Material") "Material"))))
+  (wt:put (strcat "#groups write" (chr 31) (wt:cell (Remote>>Agl:GroupsWriteOf (Remote>>Agl:GroupsOf nil) nil))))
+  (wt:put (strcat "#groups material write" (chr 31) (wt:cell (Remote>>Agl:GroupsWriteOf (Remote>>Agl:GroupsOf "Material") "Material"))))
   (wt:put (strcat "#aliases write" (chr 31) (wt:cell (Agl:AliasWrite wt:als))))
   (Agl:UserMkdir (strcat wt:outdir "\\" name))
   (if (vl-file-directory-p (strcat root "\\User"))
@@ -864,7 +864,7 @@
 ;;  Every case, and the probes:
 (defun wt:all (core)
   (Agl:UserMkdir wt:outdir)
-  (setq wt:names (mapcar 'car (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\Probes.csv") 1)))
+  (setq wt:names (mapcar 'car (Remote>>Agl:CsvReadLisp (strcat wt:in "\\Probes.csv") 1)))
   (wt:info core)
   (wt:probes)
   (wt:settings)
@@ -919,12 +919,12 @@
   )
   ;;  (the assemblies are read by Quick Draw, loaded before the folders are pointed at a case;
   ;;  never while it is turned off in the Startup Suite:)
-  (if (and (not Dyl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickDraw" 'path)))
-    (Dyl:SuiteFileLoad (Remote>>Dyl:PresetProp "QuickDraw" 'path))
+  (if (and (not Dyl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickDraw" 'path)))
+    (Dyl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickDraw" 'path))
   )
   ;;  (Quick Shape the same, for its presets, section qstab:)
-  (if (and (not Dyl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Dyl:PresetProp "QuickShape" 'path)))
-    (Dyl:SuiteFileLoad (Remote>>Dyl:PresetProp "QuickShape" 'path))
+  (if (and (not Dyl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickShape" 'path)))
+    (Dyl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickShape" 'path))
   )
   (cond
     ((not (vl-file-directory-p wt:in))

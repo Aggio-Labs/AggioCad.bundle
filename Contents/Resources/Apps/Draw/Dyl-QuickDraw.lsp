@@ -82,7 +82,7 @@
 (defun Dyl:QuickDrawGap (mat / v)
   (cond
     ((/= "1" (nth 44 mat)) 0.0)
-    ;;  One gap, in drawing units (the metric gap of an older file: see Remote>>Dyl:MaterialFix):
+    ;;  One gap, in drawing units (the metric gap of an older file: see Remote>>Agl:MaterialFix):
     ((and (setq v (distof (cond ((nth 43 mat)) ("")) 2)) (<= 0 v)) v)
   )
 )
@@ -108,7 +108,7 @@
     ((= "Shrinkwrap" mode)
      (princ "\nSelect the objects to shrinkwrap:")
      (Dyl:QuickDrawSsList
-       (Remote>>Dyl:ShrinkwrapGap
+       (Remote>>Agl:ShrinkwrapGap
          (cond
            ((ssget '((-4 . "<NOT") (0 . "POINT,XLINE,RAY,VIEWPORT") (-4 . "NOT>"))))
            ((ssadd))
@@ -363,7 +363,7 @@
 ;;  by default; Left and Right of an older preset: Edge). Returns (width justify), width nil
 ;;  when none was given:
 (defun Dyl:QuickDrawWidthJus (wid jus / ws w q)
-  (setq ws (Remote>>Dyl:MaterialWidths wid)
+  (setq ws (Remote>>Agl:MaterialWidths wid)
         w  (cond
              ((cdr ws) (Dyl:QuickDrawAskWidth ws))
              ((car ws))
@@ -567,20 +567,20 @@
 (defun Dyl:QuickDrawAskEnds (/ k v)
   (initget "Square Open Extended Round Angled")
   (if (setq k (getkword (strcat "\nEnds [Square/Open/Extended/Round/Angled] <" (car qd:opt) ">: ")))
-    (setq qd:opt (Remote>>Dyl:ListSubst qd:opt 0 k))
+    (setq qd:opt (Remote>>Agl:ListSubst qd:opt 0 k))
   )
   (cond
     ((= "Extended" (car qd:opt))
      (initget 4)
      (if (setq v (getdist (strcat "\nExtension <" (if (cadr qd:opt) (rtos (cadr qd:opt)) "half the width") ">: ")))
-       (setq qd:opt (Remote>>Dyl:ListSubst qd:opt 1 v))
+       (setq qd:opt (Remote>>Agl:ListSubst qd:opt 1 v))
      )
     )
     ((= "Angled" (car qd:opt))
      (if (and (setq v (getreal (strcat "\nEnd angle, -80 to 80 <" (rtos (/ (* 180.0 (caddr qd:opt)) pi) 2 2) ">: ")))
               (<= -80.0 v 80.0)
          )
-       (setq qd:opt (Remote>>Dyl:ListSubst qd:opt 2 (* pi (/ v 180.0))))
+       (setq qd:opt (Remote>>Agl:ListSubst qd:opt 2 (* pi (/ v 180.0))))
      )
     )
   )
@@ -595,16 +595,16 @@
     ((= "Joints" k)
      (initget "Interrupted Uninterrupted")
      (if (setq k (getkword (strcat "\nJoints [Interrupted/Uninterrupted] <" (nth 6 qd:opt) ">: ")))
-       (setq qd:opt (Remote>>Dyl:ListSubst qd:opt 6 k))
+       (setq qd:opt (Remote>>Agl:ListSubst qd:opt 6 k))
      )
     )
     ((= "Hatch" k)
      (initget "Line Origin")
      (if (setq k (getkword (strcat "\nHatch following the line or from the drawing origin [Line/Origin] <" (nth 7 qd:opt) ">: ")))
-       (setq qd:opt (Remote>>Dyl:ListSubst qd:opt 7 k))
+       (setq qd:opt (Remote>>Agl:ListSubst qd:opt 7 k))
      )
     )
-    (k (setq qd:opt (Remote>>Dyl:ListSubst qd:opt 3 k)))
+    (k (setq qd:opt (Remote>>Agl:ListSubst qd:opt 3 k)))
   )
 )
 
@@ -1066,7 +1066,7 @@
 ;;  The pieces own of the layers (see Dyl:QdLayersBorders) with the path p (closed or not) on
 ;;  the key k added to those of the layer i:
 (defun Dyl:QdOwnAdd (own i p closed k)
-  (Remote>>Dyl:ListSubst own i (append (nth i own) (list (list p closed k))))
+  (Remote>>Agl:ListSubst own i (append (nth i own) (list (list p closed k))))
 )
 
 ;;  The geometry of the band of the line pp (closed: the last point joins the first), width
@@ -1167,8 +1167,8 @@
       (if (cadddr b)
         (Dyl:QuickDrawBorderKey e (cadddr b))
         (progn
-          (Remote>>Dyl:LayerKeyApply e (nth 7 mat))
-          (Remote>>Dyl:MaterialProps e mat 'border)
+          (Remote>>Agl:LayerKeyApply e (nth 7 mat))
+          (Remote>>Agl:MaterialProps e mat 'border)
         )
       )
     )
@@ -1182,8 +1182,8 @@
       (k (Dyl:QuickDrawBorderKey e k) (ssadd e ss))
       (nob (entdel e))
       (T
-       (Remote>>Dyl:LayerKeyApply e (nth 7 mat))
-       (Remote>>Dyl:MaterialProps e mat 'border)
+       (Remote>>Agl:LayerKeyApply e (nth 7 mat))
+       (Remote>>Agl:MaterialProps e mat 'border)
        (ssadd e ss)
       )
     )
@@ -1197,10 +1197,10 @@
 (defun Dyl:QuickDrawBorderKey (e k)
   (if (listp k)
     (progn
-      (Remote>>Dyl:LayerKeyApply e (nth 7 k))
-      (Remote>>Dyl:MaterialProps e k 'border)
+      (Remote>>Agl:LayerKeyApply e (nth 7 k))
+      (Remote>>Agl:MaterialProps e k 'border)
     )
-    (Remote>>Dyl:LayerKeyApply e k)
+    (Remote>>Agl:LayerKeyApply e k)
   )
 )
 
@@ -1209,7 +1209,7 @@
 ;;  An assembly makes the band of Linear of several layers side by side (a wall: gypsum,
 ;;  studs and insulation, sheathing, an air space, brick...), from its left border to its
 ;;  right one looking from the start point: the layers of the assembly preset of the preset
-;;  (see Remote>>Dyl:MaterialLayers, edited in the Assembly Presets window). A layer is a band
+;;  (see Remote>>Agl:MaterialLayers, edited in the Assembly Presets window). A layer is a band
 ;;  of its thickness hatched with its material, its hatch scaled and placed as its own band
 ;;  settings say (Scale by width: the thickness as the width; Origin on line). A layer of the Void material (no pattern) or without
 ;;  its hatch is a space. The width of the band is the total of the layers, the line on its
@@ -1239,7 +1239,7 @@
 ;;  Layer center or Layer edge, see Dyl:QuickDrawLayerPivot and Dyl:QuickDrawLayerHatch; nil:
 ;;  none, its middle), T when it is a load-bearing layer (see Dyl:QuickDrawLayersCore) and its
 ;;  number in the assembly preset (1 the first; written on its hatches, see
-;;  Remote>>Dyl:MaterialTagSet). A layer whose material no longer exists is drawn as a space
+;;  Remote>>Agl:MaterialTagSet). A layer whose material no longer exists is drawn as a space
 ;;  (S), with a message. The
 ;;  lines between the layers of the assembly, its Dividing lines: qd:inner (see
 ;;  Dyl:QuickDrawInner):
@@ -1247,17 +1247,17 @@
   (if (= "1" (nth 59 mat))
     (progn
       (setq n 0)
-      (foreach l (Remote>>Dyl:MaterialLayers (Dyl:QuickDrawAsmLayers (nth *mt:layerscol* mat)))
+      (foreach l (Remote>>Agl:MaterialLayers (Dyl:QuickDrawAsmLayers (nth *mt:layerscol* mat)))
         (setq w (cond ((distof (caddr l) 2)) (0.0))
               n (1+ n)
         )
         (cond
-          ((setq m (Remote>>Dyl:MaterialGet (cadr l)))
+          ((setq m (Remote>>Agl:MaterialGet (cadr l)))
            ;;  The layer's own hatch: its layer key in place of the one of its material (index
            ;;  8), the properties it overrides, No hatch when it has none (Has a hatch of the
            ;;  Assembly Presets window):
-           (setq m (Remote>>Dyl:MaterialHatchOver (Dyl:QuickDrawLayerMat m (nth 4 l)) (cons (cond ((cadddr l)) ("")) (cdr (nth 7 l))))
-                 m (Remote>>Dyl:MaterialNoHatch m (= "0" (car (nth 7 l))))
+           (setq m (Remote>>Agl:MaterialHatchOver (Dyl:QuickDrawLayerMat m (nth 4 l)) (cons (cond ((cadddr l)) ("")) (cdr (nth 7 l))))
+                 m (Remote>>Agl:MaterialNoHatch m (= "0" (car (nth 7 l))))
            )
            (setq res (cons (list "P" w m nil (nth 2 m)
                                  (if (= "1" (car (nth 4 l))) (Dyl:QuickDrawLayerOpts (nth 4 l)))
@@ -1287,7 +1287,7 @@
 
 ;;  The material m of a Hatch layer of an assembly with the scale and the origin of its hatch
 ;;  (the behavior columns 37 to 40 and 46 of a material, see *mt:behaviortiles*) of its own
-;;  band settings b (see Remote>>Dyl:MaterialLayers) when they are on, else off (the scale of
+;;  band settings b (see Remote>>Agl:MaterialLayers) when they are on, else off (the scale of
 ;;  the material, the origin on the line of the layer, see Dyl:QuickDrawLayerHatch); the
 ;;  hatch of its band along the line (58; a layer aligns its hatch with its own band settings,
 ;;  see Dyl:QuickDrawLayerOpts). Only a preset gives a material its behaviors (see
@@ -1303,14 +1303,14 @@
                    (list 46 (if org (nth 12 b) "0"))
                    (list 58 "Line")
              )
-    (setq m (Remote>>Dyl:ListSubst m (car x) (cadr x)))
+    (setq m (Remote>>Agl:ListSubst m (car x) (cadr x)))
   )
   m
 )
 
-;;  The own border d of a layer of an assembly (see Remote>>Dyl:MaterialLayers: on key, then
+;;  The own border d of a layer of an assembly (see Remote>>Agl:MaterialLayers: on key, then
 ;;  the properties it overrides) as the border columns of a material (its layer key at 7, its
-;;  overrides from 12, see Remote>>Dyl:MaterialProps), nil when it has none:
+;;  overrides from 12, see Remote>>Agl:MaterialProps), nil when it has none:
 (defun Dyl:QuickDrawLayerBorder (d)
   (if (and (= "1" (car d)) (/= "" (cadr d)))
     (append '(nil nil nil nil nil nil nil) (list (cadr d)) '(nil nil nil nil)
@@ -1320,7 +1320,7 @@
 )
 
 ;;  The options of a band (see Dyl:QuickDrawBandOpts) of the own band settings b of a layer of
-;;  an assembly (see Remote>>Dyl:MaterialLayers: on hatch ends extension angle corners miter
+;;  an assembly (see Remote>>Agl:MaterialLayers: on hatch ends extension angle corners miter
 ;;  lap joints), never asked (Ask: the default):
 (defun Dyl:QuickDrawLayerOpts (b / e c)
   (setq e (if (assoc (nth 2 b) (cdr *mt:ends*)) (nth 2 b) "Square")
@@ -2212,13 +2212,13 @@
     (setq n 0)
     (while (and (< 0 (logand 1 (getvar "CMDACTIVE"))) (< (setq n (1+ n)) 10)) (command ""))
   )
-  (setq outs (vl-remove-if-not 'Remote>>Dyl:MaterialClosed-p (Dyl:QuickDrawAfter mark)))
+  (setq outs (vl-remove-if-not 'Remote>>Agl:MaterialClosed-p (Dyl:QuickDrawAfter mark)))
   (if outs
     (progn
       (Dyl:QuickDrawBorderErase (Dyl:QuickDrawBorderOld outs))
       (foreach e outs
-        (Remote>>Dyl:LayerKeyApply e (nth 7 mat))
-        (Remote>>Dyl:MaterialProps e mat 'border)
+        (Remote>>Agl:LayerKeyApply e (nth 7 mat))
+        (Remote>>Agl:MaterialProps e mat 'border)
       )
     )
     (princ "\nNo border made: the boundary of the hatches could not be recreated.")
@@ -2231,7 +2231,7 @@
 )
 
 ;;  Pick internal points: the hatch made as the HATCH command of AutoCAD makes it, the points
-;;  picked in -HATCH itself (see Remote>>Dyl:MaterialHatchAt), so the area and its islands are
+;;  picked in -HATCH itself (see Remote>>Agl:MaterialHatchAt), so the area and its islands are
 ;;  those AutoCAD finds, in one hatch (the boundaries -BOUNDARY made were hatched together as
 ;;  selected objects, which filled the wrong rings when it traced objects hidden by a layer
 ;;  turned off). No border is added; when the preset has one, the user is asked whether it
@@ -2241,7 +2241,7 @@
 (defun Dyl:QuickDrawPick (mat / mark hs)
   (princ (strcat "\nQuick Draw - " (cadr (assoc "Pick" *qd:modes*)) ":"))
   (setq mark (entlast))
-  (Remote>>Dyl:MaterialHatchAt (Remote>>Dyl:ListSubst mat 31 "1") 'pick 0.0)
+  (Remote>>Agl:MaterialHatchAt (Remote>>Agl:ListSubst mat 31 "1") 'pick 0.0)
   (setq hs (vl-remove-if-not '(lambda (e) (= "HATCH" (cdr (assoc 0 (entget e))))) (Dyl:QuickDrawAfter mark)))
   (cond
     ((not hs) (princ "\nNo area hatched."))
@@ -2250,7 +2250,7 @@
 )
 
 ;;  Replace: the hatches selected before the command (PICKFIRST), else those selected now (not
-;;  on a locked layer), get the hatch of the material mat (see Remote>>Dyl:MaterialReplace):
+;;  on a locked layer), get the hatch of the material mat (see Remote>>Agl:MaterialReplace):
 ;;  their boundary is kept, the border of the preset is not added; when the preset has one,
 ;;  the user is asked whether it replaces the existing border (Dyl:QuickDrawReplaceBorder):
 (defun Dyl:QuickDrawReplace (mat / ss done bad)
@@ -2267,7 +2267,7 @@
   (if ss
     (progn
       (foreach e (Dyl:QuickDrawSsList ss)
-        (if (Remote>>Dyl:MaterialReplace mat e) (setq done (cons e done)) (setq bad (1+ bad)))
+        (if (Remote>>Agl:MaterialReplace mat e) (setq done (cons e done)) (setq bad (1+ bad)))
       )
       (princ (strcat "\n" (itoa (length done)) " hatch(es) replaced" (if (< 0 bad) (strcat ", " (itoa bad) " not replaced") "") "."))
       (if (and done (Dyl:QuickDrawBorderAsk mat)) (Dyl:QuickDrawReplaceBorder mat (reverse done)))
@@ -2277,7 +2277,7 @@
 )
 
 ;;  Make the outlines with the method mode (asked when it is not a method of *qd:modes*), then
-;;  hatch them with the material mat (see Remote>>Dyl:MaterialHatch). The behaviors of the
+;;  hatch them with the material mat (see Remote>>Agl:MaterialHatch). The behaviors of the
 ;;  material give the band of Linear (width and justify, see Dyl:QuickDrawLinear, each
 ;;  segment hatched along its angle) and the sides of Polygon:
 (defun Dyl:QuickDraw (mat mode / *error* doc lyr out bad segs mt:keepouts mt:scale mt:origin qd:width qd:opt
@@ -2297,7 +2297,7 @@
   (vla-StartUndoMark doc)
   (if (not (assoc mode *qd:modes*)) (setq mode (Dyl:QuickDrawAsk)))
   ;;  A layer it draws on that is off or frozen: asked before turning it on, or another phase
-  ;;  picked (see Remote>>Dyl:LayerKeyAskHidden). Its layers asked first, before anything is
+  ;;  picked (see Remote>>Agl:LayerKeyAskHidden). Its layers asked first, before anything is
   ;;  drawn (and before the current layer is kept, so a phase picked keeps its layer): that of
   ;;  the hatch (not for Linear and Offset: an assembly has the keys of its layers, asked as
   ;;  they are drawn), that of the outlines (not for Replace and Pick, which make none, but
@@ -2308,7 +2308,7 @@
                      (nth 7 mat)
                    )
              )
-    (if (and k (/= "" k)) (Remote>>Dyl:LayerKeyLayer k))
+    (if (and k (/= "" k)) (Remote>>Agl:LayerKeyLayer k))
   )
 
   (cond
@@ -2319,7 +2319,7 @@
     (T
       ;;  Make the outlines on the layer of the outline layer key (created if missing, see Dyl-LayerKeys):
       (setq lyr (getvar "CLAYER"))
-      (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Dyl:LayerKeyLayer (nth 7 mat))))
+      (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Agl:LayerKeyLayer (nth 7 mat))))
       (princ (strcat "\nQuick Draw - " (cadr (assoc mode *qd:modes*)) ":"))
       ;;  Linear and Offset: the bands of a line drawn / of existing objects, with the same
       ;;  behaviors (width, justify, origin, scale from the width):
@@ -2344,7 +2344,7 @@
 
       ;;  Only closed curves can be hatched (drawn ones that are open are erased, selected ones are kept):
       (foreach e out
-        (if (not (Remote>>Dyl:MaterialClosed-p e))
+        (if (not (Remote>>Agl:MaterialClosed-p e))
           (progn
             (setq bad t
                   out (vl-remove e out)
@@ -2364,7 +2364,7 @@
       ;;  from Auto-phase, as every object made):
       (if (and out (member mode '("Pick" "Select")))
         (cond
-          ((not (Dyl:QuickDrawBorderAsk mat)) (setq mat (Remote>>Dyl:ListSubst mat 31 "1")))
+          ((not (Dyl:QuickDrawBorderAsk mat)) (setq mat (Remote>>Agl:ListSubst mat 31 "1")))
           ((= "Pick" mode) (Dyl:QuickDrawBorderErase (Dyl:QuickDrawBorderOld out)))
           ((setq out (Dyl:QuickDrawBorderRenew out)))
         )
@@ -2388,14 +2388,14 @@
              ;;  erased once hatched, the border made apart, over the hatches. A layer of an
              ;;  assembly: its material and its scale (see Dyl:QuickDrawLayerHatch), its
              ;;  hatches carrying its assembly and its number in it (mt:tag, see
-             ;;  Remote>>Dyl:MaterialTagSet):
+             ;;  Remote>>Agl:MaterialTagSet):
              (foreach s segs
                (setq m         (cond ((nth 5 s)) (mat))
                      mt:scale  (if (nth 5 s) (nth 6 s) scl)
                      mt:origin (cond ((nth 4 s) (caddr s)) ((= "1" (nth 39 m)) (caddr s)))
                )
                ((lambda (mt:tag)
-                  (Remote>>Dyl:MaterialHatchAt (if (nth 3 s) (Remote>>Dyl:ListSubst m 31 "1") m)
+                  (Remote>>Agl:MaterialHatchAt (if (nth 3 s) (Remote>>Agl:ListSubst m 31 "1") m)
                                                (if (listp (car s)) (car s) (list (car s)))
                                                (cadr s)
                   )
@@ -2414,7 +2414,7 @@
            (princ (if (= "Linear" mode) "\nNo line drawn." "\nNo object offset."))
          )
         )
-        (out (Remote>>Dyl:MaterialHatch mat out))
+        (out (Remote>>Agl:MaterialHatch mat out))
         ((princ "\nNo outline to hatch."))
       )
     )
@@ -2426,9 +2426,9 @@
 ;;  Draw a preset: its material gives the hatch (the hatch preset of its view, Cut or
 ;;  Surface), the preset how it is drawn and its border (its behaviors and border settings,
 ;;  put in the columns of the material). What it draws carries its material, the tool and
-;;  the preset (mt:tag, see Remote>>Dyl:MaterialTagSet):
+;;  the preset (mt:tag, see Remote>>Agl:MaterialTagSet):
 (defun Dyl:QuickDrawRun (rec / mat mt:tag)
-  (if (setq mat (Remote>>Dyl:MaterialGetAs (nth 3 rec) (nth *qd:view* rec)))
+  (if (setq mat (Remote>>Agl:MaterialGetAs (nth 3 rec) (nth *qd:view* rec)))
     (progn
       (setq mt:tag (list (cons "Tool" "QuickDraw") (cons "Preset" (car rec))))
       (Dyl:QuickDrawRecentAdd (car rec))
@@ -2512,7 +2512,7 @@
 (setq *qd:bandon* 41)
 
 ;;  The border of a preset: its columns from 17 (the layer key, then its optional settings,
-;;  see Remote>>Dyl:MaterialBorderTiles), No border at 28:
+;;  see Remote>>Agl:MaterialBorderTiles), No border at 28:
 (setq *qd:border* 17
       *qd:noborder* 28
 )
@@ -2527,7 +2527,7 @@
 
 ;;  The view of a preset (54): the hatch preset of its material it is drawn with, "Cut" (in
 ;;  section) or "Surface" (in elevation, its Cut when its material has none), see
-;;  Remote>>Dyl:MaterialView. The layers of an assembly are always drawn with their Cut (a band
+;;  Remote>>Agl:MaterialView. The layers of an assembly are always drawn with their Cut (a band
 ;;  of layers is a section): the View list is greyed out while Assembly is checked:
 (setq *qd:view* 54)
 
@@ -2549,7 +2549,7 @@
 ;;  no border of the preset either: its border is the Border lines of its assembly preset
 ;;  (see Dyl:QuickDrawAsmBorder), its layers have their own (Has a border of the Assembly
 ;;  Presets window). The hatch of the preset (its key
-;;  and the properties it overrides, see Remote>>Dyl:MaterialHatchOver) goes in the hatch
+;;  and the properties it overrides, see Remote>>Agl:MaterialHatchOver) goes in the hatch
 ;;  columns of mat (not for Replace hatches, which gives its material as it is: Has a hatch
 ;;  is greyed out), No hatch in its column *mt:nohatch* (never for Replace hatches, nor for an
 ;;  assembly: its layers have their own hatch, see Dyl:QuickDrawLayersGet):
@@ -2557,36 +2557,36 @@
   (setq asm (and (member (nth 4 r) '("Linear" "Offset" "")) (= "1" (nth 37 r)))
         on  (and (not asm) (= "1" (nth *qd:bandon* r)))
         mat (Dyl:QuickDrawMatRaw mat r)
-        mat (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst mat 61 (if on "1" "0")) 62 (if on "1" "0"))
-        mat (if (= "Replace" (nth 4 r)) mat (Remote>>Dyl:MaterialHatchOver mat (Dyl:QuickDrawHatchOf r)))
-        mat (Remote>>Dyl:MaterialNoHatch mat (and (not asm) (Dyl:QuickDrawNoHatch-p r)))
+        mat (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst mat 61 (if on "1" "0")) 62 (if on "1" "0"))
+        mat (if (= "Replace" (nth 4 r)) mat (Remote>>Agl:MaterialHatchOver mat (Dyl:QuickDrawHatchOf r)))
+        mat (Remote>>Agl:MaterialNoHatch mat (and (not asm) (Dyl:QuickDrawNoHatch-p r)))
   )
   (if asm (setq mat (Dyl:QuickDrawAsmBorder mat (car (Dyl:QuickDrawAsmLines (nth *qd:layerscol* r))))))
   (if on
     mat
     (progn
-      (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst mat 58 "Line") 37 "0") 39 "0")
+      (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst mat 58 "Line") 37 "0") 39 "0")
     )
   )
 )
 
-;;  The material mat of an assembly with its Border lines b (see Remote>>Dyl:MaterialLines) as
+;;  The material mat of an assembly with its Border lines b (see Remote>>Agl:MaterialLines) as
 ;;  its border: their layer key (7) and the properties they override (12 to 21, see
 ;;  *mt:bordertiles*), No border (31) when they are off (or have no key):
 (defun Dyl:QuickDrawAsmBorder (mat b / i)
   (if (and (= "1" (car b)) (/= "" (cadr b)))
     (progn
-      (setq mat (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst mat 31 "0") 7 (cadr b))
+      (setq mat (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst mat 31 "0") 7 (cadr b))
             i   12
       )
       (foreach v (cddr b)
-        (setq mat (Remote>>Dyl:ListSubst mat i v)
+        (setq mat (Remote>>Agl:ListSubst mat i v)
               i   (1+ i)
         )
       )
       mat
     )
-    (Remote>>Dyl:ListSubst mat 31 "1")
+    (Remote>>Agl:ListSubst mat 31 "1")
   )
 )
 
@@ -2612,38 +2612,38 @@
 ;;  they are stored (the values of the Band Settings window even while it is off):
 (defun Dyl:QuickDrawMatRaw (mat r)
   (foreach x *qd:behaviors*
-    (setq mat (Remote>>Dyl:ListSubst mat (cdr (assoc (car x) *mt:behaviortiles*)) (nth (cdr x) r)))
+    (setq mat (Remote>>Agl:ListSubst mat (cdr (assoc (car x) *mt:behaviortiles*)) (nth (cdr x) r)))
   )
-  (setq mat (Remote>>Dyl:ListSubst mat *mt:layerscol* (nth *qd:layerscol* r)))
-  (Remote>>Dyl:MaterialBorderPut mat r *qd:border* *qd:noborder*)
+  (setq mat (Remote>>Agl:ListSubst mat *mt:layerscol* (nth *qd:layerscol* r)))
+  (Remote>>Agl:MaterialBorderPut mat r *qd:border* *qd:noborder*)
 )
 
 ;;  The preset r with the behaviors and the border of the material mat:
 (defun Dyl:QuickDrawFrom (r mat)
   (foreach x *qd:behaviors*
-    (setq r (Remote>>Dyl:ListSubst r (cdr x) (nth (cdr (assoc (car x) *mt:behaviortiles*)) mat)))
+    (setq r (Remote>>Agl:ListSubst r (cdr x) (nth (cdr (assoc (car x) *mt:behaviortiles*)) mat)))
   )
-  (setq r (Remote>>Dyl:ListSubst r *qd:layerscol* (nth *mt:layerscol* mat)))
-  (Remote>>Dyl:MaterialBorderOf r mat *qd:border* *qd:noborder*)
+  (setq r (Remote>>Agl:ListSubst r *qd:layerscol* (nth *mt:layerscol* mat)))
+  (Remote>>Agl:MaterialBorderOf r mat *qd:border* *qd:noborder*)
 )
 
 ;;  The preset r with behaviors of its own (ovr T), those of the material mat (nil: the
 ;;  defaults of a new preset), Override "1"; ovr nil: its behaviors emptied, Override "0":
 (defun Dyl:QuickDrawOverride (r ovr mat)
-  (Remote>>Dyl:ListSubst (Dyl:QuickDrawFrom r (if (and ovr mat) mat *qd:matnew*)) 5 (if ovr "1" "0"))
+  (Remote>>Agl:ListSubst (Dyl:QuickDrawFrom r (if (and ovr mat) mat *qd:matnew*)) 5 (if ovr "1" "0"))
 )
 
 ;;  A row of the presets file with its 55 columns (the band, assembly, ends, corners, Custom
 ;;  band settings, hatch and view columns of an older file: empty, given their defaults by
 ;;  Dyl:QuickDrawFix; ends and corners on when they are not the defaults, see
-;;  Remote>>Dyl:MaterialFix):
+;;  Remote>>Agl:MaterialFix):
 (defun Dyl:QuickDrawPad (row)
   (while (< (length row) 55) (setq row (append row (list ""))))
   row
 )
 
 ;;  Values of a row of the presets file: the behaviors checked as those of a material (see
-;;  Remote>>Dyl:MaterialFix). A preset of an older file drawn with the behaviors of its
+;;  Remote>>Agl:MaterialFix). A preset of an older file drawn with the behaviors of its
 ;;  material (Override "0", or no Override column: written before the presets had
 ;;  behaviors) gets those of its material (the material as edited), and keeps a method of
 ;;  its own when it had one; Override is then "1". A preset of a file without the border
@@ -2653,16 +2653,16 @@
 ;;  *mt:moved* (the Modular Brick of DynALisp 1.1: Brick, Surface):
 (defun Dyl:QuickDrawFix (row / m)
   (setq row (Dyl:QuickDrawPad row))
-  (setq row (Remote>>Dyl:ListSubst row *qd:view* (Remote>>Dyl:MaterialView (nth *qd:view* row) (nth 1 row)))
-        m   (Remote>>Dyl:MaterialMoved (nth 3 row) (nth *qd:view* row))
-        row (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst row 3 (car m)) *qd:view* (cadr m))
+  (setq row (Remote>>Agl:ListSubst row *qd:view* (Remote>>Agl:MaterialView (nth *qd:view* row) (nth 1 row)))
+        m   (Remote>>Agl:MaterialMoved (nth 3 row) (nth *qd:view* row))
+        row (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row 3 (car m)) *qd:view* (cadr m))
   )
   ;;  One gap (13), in drawing units: the metric gap (15) of an older file is its gap when it
   ;;  has none, then no longer used:
-  (if (= "" (vl-string-trim " " (nth 13 row))) (setq row (Remote>>Dyl:ListSubst row 13 (nth 15 row))))
-  (setq row (Remote>>Dyl:ListSubst row 15 ""))
-  (setq row (Remote>>Dyl:ListSubst row 1 (Remote>>Dyl:GroupCase (nth 1 row))))
-  (setq row (Remote>>Dyl:ListSubst row
+  (if (= "" (vl-string-trim " " (nth 13 row))) (setq row (Remote>>Agl:ListSubst row 13 (nth 15 row))))
+  (setq row (Remote>>Agl:ListSubst row 15 ""))
+  (setq row (Remote>>Agl:ListSubst row 1 (Remote>>Agl:GroupCase (nth 1 row))))
+  (setq row (Remote>>Agl:ListSubst row
                                    4
                                    (cond ((car (vl-some '(lambda (x) (if (= (strcase (nth 4 row)) (strcase (car x))) x)) *qd:modes*)))
                                          ("")
@@ -2672,20 +2672,20 @@
   (if (/= "1" (nth 5 row))
     (progn
       (setq m   (if (/= "0" (nth 5 row)) (nth 4 row) "")
-            row (Dyl:QuickDrawOverride row T (Remote>>Dyl:MaterialGet (nth 3 row)))
+            row (Dyl:QuickDrawOverride row T (Remote>>Agl:MaterialGet (nth 3 row)))
       )
-      (if (/= "" m) (setq row (Remote>>Dyl:ListSubst row 4 m)))
+      (if (/= "" m) (setq row (Remote>>Agl:ListSubst row 4 m)))
     )
   )
   (if (= "" (nth *qd:border* row))
-    (setq row (Remote>>Dyl:MaterialBorderOf row
-                                            (cond ((Remote>>Dyl:MaterialGet (nth 3 row))) (*qd:matnew*))
+    (setq row (Remote>>Agl:MaterialBorderOf row
+                                            (cond ((Remote>>Agl:MaterialGet (nth 3 row))) (*qd:matnew*))
                                             *qd:border*
                                             *qd:noborder*
               )
     )
   )
-  (setq row (Dyl:QuickDrawFrom row (Remote>>Dyl:MaterialFix (Dyl:QuickDrawMatRaw *qd:matnew* row))))
+  (setq row (Dyl:QuickDrawFrom row (Remote>>Agl:MaterialFix (Dyl:QuickDrawMatRaw *qd:matnew* row))))
   (Dyl:QuickDrawHatchFix (Dyl:QuickDrawBandFix row))
 )
 
@@ -2696,10 +2696,10 @@
   (if (not (member (nth *qd:nohatch* row) '("0" "1")))
     (progn
       (setq i (1- *qd:hatch*))
-      (foreach v *qd:hatchnew* (setq row (Remote>>Dyl:ListSubst row (setq i (1+ i)) v)))
+      (foreach v *qd:hatchnew* (setq row (Remote>>Agl:ListSubst row (setq i (1+ i)) v)))
     )
   )
-  (Remote>>Dyl:ListSubst row *qd:hatch* (strcase (vl-string-trim " " (nth *qd:hatch* row))))
+  (Remote>>Agl:ListSubst row *qd:hatch* (strcase (vl-string-trim " " (nth *qd:hatch* row))))
 )
 
 ;;  Custom band settings of the preset row ("1" or "0"), ends-on and corners-on (39, 40) the
@@ -2718,11 +2718,11 @@
                )
       )
       (if (and on (/= "1" (nth 39 row)))
-        (setq row (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst row 29 "Square") 30 "") 31 "45"))
+        (setq row (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row 29 "Square") 30 "") 31 "45"))
       )
       (if (and on (/= "1" (nth 40 row)))
-        (setq row (Remote>>Dyl:ListSubst
-                    (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst row 32 "Mitered") 33 "4") 34 "First")
+        (setq row (Remote>>Agl:ListSubst
+                    (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row 32 "Mitered") 33 "4") 34 "First")
                     35
                     "Interrupted"
                   )
@@ -2731,13 +2731,13 @@
     )
   )
   (setq on (if on "1" "0"))
-  (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst row *qd:bandon* on) 39 on) 40 on)
+  (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row *qd:bandon* on) 39 on) 40 on)
 )
 
 ;;  A default preset (id group name material): the behaviors and border of its default material
-;;  (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Dyl:MaterialDefs):
+;;  (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Agl:MaterialDefs):
 (defun Dyl:QuickDrawDefault (row)
-  (Dyl:QuickDrawFix (Dyl:QuickDrawOverride (Dyl:QuickDrawPad row) T (assoc (nth 3 row) (Remote>>Dyl:MaterialDefs))))
+  (Dyl:QuickDrawFix (Dyl:QuickDrawOverride (Dyl:QuickDrawPad row) T (assoc (nth 3 row) (Remote>>Agl:MaterialDefs))))
 )
 
 ;;  Default presets, restored by the Reset Selected and Reset All buttons: those of
@@ -2785,12 +2785,12 @@
 
 ;;  Read the presets file. Default presets missing from the file are added with their default values:
 (defun Dyl:QuickDrawRead ()
-  (Remote>>Dyl:PresetRead "QuickDraw" *qd:defaults* 'Dyl:QuickDrawFix)
+  (Remote>>Agl:PresetRead "QuickDraw" *qd:defaults* 'Dyl:QuickDrawFix)
 )
 
 ;;  Return the preset id, with the values edited by the user:
 (defun Dyl:QuickDrawGet (id)
-  (Remote>>Dyl:PresetGet "QuickDraw" *qd:defaults* 'Dyl:QuickDrawFix id)
+  (Remote>>Agl:PresetGet "QuickDraw" *qd:defaults* 'Dyl:QuickDrawFix id)
 )
 
 ;;-------------------------=={ Dialog }==------------------------;;
@@ -2806,9 +2806,9 @@
 ;;  (Dyl:QuickDrawTabAsms).
 
 ;;  Material of the preset r, joined to the hatch preset of its view (see
-;;  Remote>>Dyl:MaterialGetAs), the defaults when it no longer exists:
+;;  Remote>>Agl:MaterialGetAs), the defaults when it no longer exists:
 (defun Dyl:QuickDrawDlgMat (r)
-  (cond ((Remote>>Dyl:MaterialGetAs (nth 3 r) (Remote>>Dyl:MaterialView (nth *qd:view* r) (nth 1 r))))
+  (cond ((Remote>>Agl:MaterialGetAs (nth 3 r) (Remote>>Agl:MaterialView (nth *qd:view* r) (nth 1 r))))
         (*qd:matnew*)
   )
 )
@@ -2839,12 +2839,12 @@
   (and (member (nth 4 r) '("Linear" "Offset" "")) (= "1" (nth 37 r)))
 )
 
-;;  The description of the assembly of the layers ls (see Remote>>Dyl:MaterialLayers) under
+;;  The description of the assembly of the layers ls (see Remote>>Agl:MaterialLayers) under
 ;;  its preview: its total thickness, then each layer on a line of its own, from its left
 ;;  border, with its thickness (the load-bearing layers marked, and what else they are), in the
 ;;  units of the drawing, then its thermal resistance and its mass per area (from the data of
 ;;  its materials, qd:mrows: the material rows read by the window, see
-;;  Remote>>Dyl:MaterialAssemblyData); "" without layers:
+;;  Remote>>Agl:MaterialAssemblyData); "" without layers:
 (defun Dyl:QuickDrawLayersDesc (ls ext / rec)
   (if ls
     (apply 'strcat
@@ -2874,7 +2874,7 @@
                             )
                            ls
                    )
-                   (list "\n\n" (Remote>>Dyl:MaterialAssemblyText (Remote>>Dyl:MaterialAssemblyData ls qd:mrows ext)))
+                   (list "\n\n" (Remote>>Agl:MaterialAssemblyText (Remote>>Agl:MaterialAssemblyData ls qd:mrows ext)))
                  )
            )
     )
@@ -2903,7 +2903,7 @@
 ;;  another list, or when what they are made from changed: the materials and their data (the
 ;;  hatch of each layer, the description), the drawing scale and units (the previews, the
 ;;  thicknesses). Made at each Quick Draw window, the 860 assemblies took seconds. Kept for
-;;  the whole session too (*qd:asmshowsbb*, Remote>>Dyl:SessionKept, with the scale and units
+;;  the whole session too (*qd:asmshowsbb*, Remote>>Agl:SessionKept, with the scale and units
 ;;  of the drawing): made in each new drawing, they took 1.2 s:
 (defun Dyl:QuickDrawAsmShows (asms / ctx)
   (setq ctx (list pst:mats qd:mrows
@@ -2915,8 +2915,8 @@
            (list asms
                  ctx
                  (cond
-                   ((Remote>>Dyl:ManagerTimed "Quick Draw: assemblies shown by the Core" 'Dyl:QuickDrawAsmShowsCore (list asms)))
-                   ((Remote>>Dyl:SessionKept '*qd:asmshowsbb*
+                   ((Remote>>Agl:ManagerTimed "Quick Draw: assemblies shown by the Core" 'Dyl:QuickDrawAsmShowsCore (list asms)))
+                   ((Remote>>Agl:SessionKept '*qd:asmshowsbb*
                                              (list (caddr ctx) (length asms))
                                              'mapcar
                                              (list '(lambda (a) (cons (car a) (Dyl:QuickDrawAsmShow a))) asms)
@@ -2932,7 +2932,7 @@
 ;;  The same made by DynALisp.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
 ;;  for the session), for the assemblies sorted from those it read (*qd:asmsorted*): its rows,
 ;;  in the order the assemblies were read, put in the order of asms, the units of each pattern
-;;  given by the Lisp (Remote>>Dyl:MaterialPatUnits, found on the support path of AutoCAD); nil
+;;  given by the Lisp (Remote>>Agl:MaterialPatUnits, found on the support path of AutoCAD); nil
 ;;  when the Lisp makes them (the plugin not loaded, units that are not decimal, an assembly or
 ;;  a material the Lisp reads, an assembly of another list):
 (defun Dyl:QuickDrawAsmShowsCore (asms / vars pats rows res)
@@ -2946,7 +2946,7 @@
                              (append vars
                                      (apply 'append
                                             (mapcar '(lambda (p / u)
-                                                       (setq u (Remote>>Dyl:MaterialPatUnits p))
+                                                       (setq u (Remote>>Agl:MaterialPatUnits p))
                                                        (list p (cond ((car u)) ("")) (cond ((cdr u)) ("")))
                                                      )
                                                     pats
@@ -2993,11 +2993,11 @@
         tabs (Agl:WinTab-p file)
         more T
   )
-  (Remote>>Dyl:MaterialMigrate)
+  (Remote>>Agl:MaterialMigrate)
   (if (vl-some '(lambda (r) (vl-string-search ":" (cond ((nth *qd:layerscol* r)) (""))))
-               (Remote>>Dyl:PresetCsv "QuickDraw")
+               (Remote>>Agl:PresetCsv "QuickDraw")
       )
-    (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies migrated" 'Dyl:QuickDrawAsmMigrate nil)
+    (Remote>>Agl:ManagerTimed "Quick Draw: assemblies migrated" 'Dyl:QuickDrawAsmMigrate nil)
   )
   (cond
     ((not (and Dyl:QuickDrawWindow Dyl:PresetTabPats Dyl:AsmPats))
@@ -3008,7 +3008,7 @@
     (T
      (if tabs (setq *dyl:wintab* nil))
      (while more
-       (setq res  (Remote>>Dyl:ManagerTimed "Window shown (Core)"
+       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)"
                                             'Dyl:QuickDrawWindow
                                             (list path
                                                   (Dyl:QuickDrawTabCtx path tabs (append (if add add once) (if lasm (list (cons "asms" asms)))))
@@ -3022,7 +3022,7 @@
          ((= -3 sta) (setq once (Dyl:QuickDrawTabOnce) more T))
          ;;  (asked once: none, the window shows no assembly)
          ((and (= -1 sta) (not lasm))
-          (setq asms (Remote>>Dyl:ManagerTimed "Quick Draw: assemblies shown by the Lisp" 'Dyl:QuickDrawTabAsms nil)
+          (setq asms (Remote>>Agl:ManagerTimed "Quick Draw: assemblies shown by the Lisp" 'Dyl:QuickDrawTabAsms nil)
                 lasm T
                 more T
           )
@@ -3069,7 +3069,7 @@
     (list (cons "contents" *dyl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickDraw")) ("")))
-          (cons "keys" (mapcar 'car (Remote>>Dyl:LayerKeyRead)))
+          (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
     )
     more
     (list (cons "vals"
@@ -3090,8 +3090,8 @@
 
 ;;  What the window asks for when it opens (status -3): the units of the patterns of the
 ;;  materials (the previews of the Material list) and of the assemblies (Dyl:AsmPats, their
-;;  previews), see Remote>>Dyl:MaterialTabUnits, and the names an alias cannot take
-;;  (Remote>>Dyl:PresetCmdsTaken):
+;;  previews), see Remote>>Agl:MaterialTabUnits, and the names an alias cannot take
+;;  (Remote>>Agl:PresetCmdsTaken):
 (defun Dyl:QuickDrawTabOnce (/ pats)
   (foreach p (append (Dyl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickDraw")
                      (apply 'Dyl:AsmPats
@@ -3100,8 +3100,8 @@
              )
     (if (not (member p pats)) (setq pats (cons p pats)))
   )
-  (list (cons "pats" (mapcar 'Remote>>Dyl:MaterialTabUnits (reverse pats)))
-        (cons "taken" (Remote>>Dyl:PresetCmdsTaken))
+  (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (reverse pats)))
+        (cons "taken" (Remote>>Agl:PresetCmdsTaken))
   )
 )
 
@@ -3110,14 +3110,14 @@
 ;;  bearing "1" when a layer of it is load-bearing, what is shown of it made by the Lisp
 ;;  (Dyl:QuickDrawAsmShows, on the materials read as the window reads them):
 (defun Dyl:QuickDrawTabAsms (/ pst:mats qd:mrows asms)
-  (setq pst:mats (Remote>>Dyl:MaterialRead)
-        qd:mrows (cadr (Remote>>Dyl:MaterialBoth))
+  (setq pst:mats (Remote>>Agl:MaterialRead)
+        qd:mrows (cadr (Remote>>Agl:MaterialBoth))
         asms     (Dyl:QuickDrawAsmSorted)
   )
   (mapcar '(lambda (a s)
              (append (list (car a)
                            (nth 2 a)
-                           (if (vl-some '(lambda (l) (= "1" (nth 6 l))) (Remote>>Dyl:MaterialLayers (nth 3 a))) "1" "0")
+                           (if (vl-some '(lambda (l) (= "1" (nth 6 l))) (Remote>>Agl:MaterialLayers (nth 3 a))) "1" "0")
                      )
                      (cdr s)
              )
@@ -3138,12 +3138,12 @@
   (setq r (cdr (assoc "shown" (cdr res))))
   (cond
     ((= 8 sta)
-     (setq ren (Remote>>Dyl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil))
+     (setq ren (Remote>>Agl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil))
      (list (cons "renames" (if (listp ren) ren)))
     )
     ((not r) nil)
     ((= 9 sta)
-     (if (setq v (Remote>>Dyl:MaterialDialog (nth 3 r))) (list (cons "put" (list (cons 3 (car v))))))
+     (if (setq v (Remote>>Agl:MaterialDialog (nth 3 r))) (list (cons "put" (list (cons 3 (car v))))))
     )
     ((= *mt:layerspick* sta)
      (if (setq v (Dyl:QuickDrawAsmDialog nil r)) (list (cons "put" (list (cons *qd:layerscol* (car v))))))
@@ -3155,8 +3155,8 @@
     )
     ((member sta (list *mt:borderpick* *mt:hatchsetpick*))
      ;;  (the layer keys of their list: those of the materials, of the borders of the defaults
-     ;;  and of the preset, see Remote>>Dyl:MaterialDlgKeys)
-     (Remote>>Dyl:MaterialDlgKeys nil (mapcar '(lambda (x) (nth *qd:border* x)) (cons r *qd:defaults*)))
+     ;;  and of the preset, see Remote>>Agl:MaterialDlgKeys)
+     (Remote>>Agl:MaterialDlgKeys nil (mapcar '(lambda (x) (nth *qd:border* x)) (cons r *qd:defaults*)))
      (if (setq v (if (= *mt:borderpick* sta) (Dyl:QuickDrawBorderDialog r) (Dyl:QuickDrawHatchDialog r)))
        (list (cons "put" v))
      )
@@ -3198,8 +3198,8 @@
 ;;  control), its justification (mjs, no control: the line of the sketches) and solid ("1": a SOLID hatch, without scale or
 ;;  origin) are given with them. Pick... closes it with *mt:originpick*: the hatch origin is
 ;;  picked on a sample band of the material with the values of the window (see
-;;  Remote>>Dyl:MaterialOriginPick), and the window opens again on it. The values are checked
-;;  again (see Remote>>Dyl:MaterialDlgCheck; the factor and the offsets only while their
+;;  Remote>>Agl:MaterialOriginPick), and the window opens again on it. The values are checked
+;;  again (see Remote>>Agl:MaterialDlgCheck; the factor and the offsets only while their
 ;;  checkbox is on): one not valid is said, nothing given:
 (defun Dyl:QuickDrawBandDialog (r / tiles m res vals msg p)
   (setq tiles (cddr (assoc "BandSettings" *mt:bandwindows*))
@@ -3232,9 +3232,9 @@
       (= *mt:originpick* (car res))
     )
     ;;  Pick...: the values of the window in the material, then the origin picked:
-    (foreach v vals (setq m (Remote>>Dyl:ListSubst m (cdr (assoc (car v) *mt:behaviortiles*)) (cdr v))))
-    (if (setq p (Remote>>Dyl:MaterialOriginPick m))
-      (foreach v p (setq m (Remote>>Dyl:ListSubst m (cdr (assoc (car v) *mt:behaviortiles*)) (cdr v))))
+    (foreach v vals (setq m (Remote>>Agl:ListSubst m (cdr (assoc (car v) *mt:behaviortiles*)) (cdr v))))
+    (if (setq p (Remote>>Agl:MaterialOriginPick m))
+      (foreach v p (setq m (Remote>>Agl:ListSubst m (cdr (assoc (car v) *mt:behaviortiles*)) (cdr v))))
     )
   )
   (if (= 1 (car res))
@@ -3244,7 +3244,7 @@
                  (not (and (= "mfc" (car v)) (/= "1" (cdr (assoc "msw" vals)))))
                  (not (and (member (car v) '("moa" "mof")) (/= "1" (cdr (assoc "mor" vals)))))
             )
-          (setq msg (Remote>>Dyl:MaterialDlgCheck (car v) (cdr v)))
+          (setq msg (Remote>>Agl:MaterialDlgCheck (car v) (cdr v)))
         )
       )
       (if msg (progn (alert msg) nil) vals)
@@ -3306,13 +3306,13 @@
 
 ;;  The window file of tiles (their first one the layer key) on the preset r. Returns its
 ;;  values ((column . value) ...) on OK, nil on Cancel (or when the window cannot be shown).
-;;  An override on is checked again (see Remote>>Dyl:MaterialDlgCheck): one not valid is said,
+;;  An override on is checked again (see Remote>>Agl:MaterialDlgCheck): one not valid is said,
 ;;  nothing given. The layer key of a hatch may be "" (From material), not that of a
 ;;  border:
 (defun Dyl:QuickDrawPropsDialog (r file tiles / hatch col lks keys res k v msg)
   (setq hatch (= "hky" (caar tiles))
         col   (cdar tiles)
-        lks   (Remote>>Dyl:LayerKeyRead)
+        lks   (Remote>>Agl:LayerKeyRead)
         keys  (if hatch (cons "" mt:keys) mt:keys)
   )
   (while
@@ -3327,7 +3327,7 @@
                         ((= "bwt" (car x)) (nth (Dyl:WinIdx res "bwt") *mt:weights*))
                         ((vl-string-trim " " (cond ((Dyl:WinGet res (car x))) (""))))
                   )
-                r (Remote>>Dyl:ListSubst r (cdr x) (if (= "blt" (car x)) (strcase v) v))
+                r (Remote>>Agl:ListSubst r (cdr x) (if (= "blt" (car x)) (strcase v) v))
           )
         )
       )
@@ -3335,10 +3335,10 @@
     )
     (cond
       ((= *mt:borderkeypick* (car res))
-       (if (setq k (Remote>>Dyl:LayerKeyPick (nth col r))) (setq r (Remote>>Dyl:ListSubst r col k)))
+       (if (setq k (Remote>>Agl:LayerKeyPick (nth col r))) (setq r (Remote>>Agl:ListSubst r col k)))
       )
-      ((setq v (Remote>>Dyl:MaterialColorPick (nth (cdr (assoc "bcv" tiles)) r)))
-       (setq r (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst r (cdr (assoc "bcv" tiles)) v) (cdr (assoc "bco" tiles)) "1"))
+      ((setq v (Remote>>Agl:MaterialColorPick (nth (cdr (assoc "bcv" tiles)) r)))
+       (setq r (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst r (cdr (assoc "bcv" tiles)) v) (cdr (assoc "bco" tiles)) "1"))
       )
     )
   )
@@ -3346,7 +3346,7 @@
     (progn
       (foreach x '(("bco" . "bcv") ("blo" . "blt") ("bso" . "bsc") ("bto" . "btr"))
         (if (and (not msg) (= "1" (nth (cdr (assoc (car x) tiles)) r)))
-          (setq msg (Remote>>Dyl:MaterialDlgCheck (cdr x) (nth (cdr (assoc (cdr x) tiles)) r)))
+          (setq msg (Remote>>Agl:MaterialDlgCheck (cdr x) (nth (cdr (assoc (cdr x) tiles)) r)))
         )
       )
       (cond
@@ -3360,7 +3360,7 @@
 
 ;;  The Border Settings window on the preset r (see Dyl:QuickDrawPropsDialog):
 (defun Dyl:QuickDrawBorderDialog (r)
-  (Dyl:QuickDrawPropsDialog r "Dyl-QuickDrawBorderSettings.xaml" (Remote>>Dyl:MaterialBorderTiles *qd:border*))
+  (Dyl:QuickDrawPropsDialog r "Dyl-QuickDrawBorderSettings.xaml" (Remote>>Agl:MaterialBorderTiles *qd:border*))
 )
 
 ;;  The Hatch Settings window on the preset r (see Dyl:QuickDrawPropsDialog):
@@ -3385,15 +3385,15 @@
 ;;  Dyl:QuickDrawAsmToDwg); read again once their file changed or in a drawing of other units.
 ;;  And the one of id:
 (defun Dyl:QuickDrawAsmRead (/ f s)
-  (setq f (Remote>>Dyl:PresetFile "QuickDrawAssembly")
+  (setq f (Remote>>Agl:PresetFile "QuickDrawAssembly")
         s (list f (vl-file-systime f) (Dyl:QuickDrawAsmFactor))
   )
-  ;;  Kept for the whole session too (*qd:asmreadbb*, Remote>>Dyl:SessionKept, with the
+  ;;  Kept for the whole session too (*qd:asmreadbb*, Remote>>Agl:SessionKept, with the
   ;;  units of the drawing): read and fixed in each new drawing, the 860 assemblies took 1.3 s
   ;;  of the first Quick Draw window (and the materials read them):
   (if (not (and *qd:asmcache* (equal s (car *qd:asmcache*))))
     (setq *qd:asmcache* (cons s
-                              (Remote>>Dyl:SessionKept '*qd:asmreadbb* (cdr s) 'Dyl:QuickDrawAsmReadAll nil)
+                              (Remote>>Agl:SessionKept '*qd:asmreadbb* (cdr s) 'Dyl:QuickDrawAsmReadAll nil)
                         )
     )
   )
@@ -3411,7 +3411,7 @@
     ;;  (if, never and: and gives T, not the rows)
     ((if Dyl:AsmRead (Dyl:AsmRead *dyl:contents (Dyl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
     ((mapcar 'Dyl:QuickDrawAsmToDwg
-             (Remote>>Dyl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix)
+             (Remote>>Agl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix)
      )
     )
   )
@@ -3420,7 +3420,7 @@
 ;;  The default assemblies (as-*, Res\QuickDrawAssemblies.csv as shipped, never its user copy):
 ;;  the typical assemblies of the building code, read once, as they are written (their
 ;;  thicknesses in millimetres, Units "mm"). A user copy has the ones it changed; the others
-;;  are added to it when it is read (see Remote>>Dyl:PresetRead), and Reset gives them back.
+;;  are added to it when it is read (see Remote>>Agl:PresetRead), and Reset gives them back.
 ;;  Read by DynALisp.Core.dll while it is loaded (Dyl:AsmDefs, the same rows):
 (defun Dyl:QuickDrawAsmDefs ()
   (if (not *qd:asmdefs*)
@@ -3428,10 +3428,10 @@
            (cond
              ((if Dyl:AsmDefs (Dyl:AsmDefs *dyl:contents)))
              ((vl-remove-if-not
-                '(lambda (r) (wcmatch (strcase (car r)) (Remote>>Dyl:PresetProp "QuickDrawAssembly" 'default)))
+                '(lambda (r) (wcmatch (strcase (car r)) (Remote>>Agl:PresetProp "QuickDrawAssembly" 'default)))
                 (mapcar 'Dyl:QuickDrawAsmFix
-                        (Remote>>Dyl:CsvRead (Remote>>Dyl:PresetDefault "QuickDrawAssembly")
-                                             (length (Remote>>Dyl:PresetProp "QuickDrawAssembly" 'header))
+                        (Remote>>Dyl:CsvRead (Remote>>Agl:PresetDefault "QuickDrawAssembly")
+                                             (length (Remote>>Agl:PresetProp "QuickDrawAssembly" 'header))
                         )
                 )
               )
@@ -3446,9 +3446,9 @@
 ;;  assemblies the user makes), or millimetres (Units "mm", the default assemblies), converted
 ;;  to the units of the drawing as they are read, and back as they are saved, so an assembly in
 ;;  millimetres draws at its size in every drawing. The drawing units in a millimetre (see
-;;  Remote>>Dyl:MaterialUnitMetres: INSUNITS, else MEASUREMENT):
+;;  Remote>>Agl:MaterialUnitMetres: INSUNITS, else MEASUREMENT):
 (defun Dyl:QuickDrawAsmFactor ()
-  (/ 0.001 (Remote>>Dyl:MaterialUnitMetres))
+  (/ 0.001 (Remote>>Agl:MaterialUnitMetres))
 )
 
 ;;  The assembly row with its thicknesses multiplied by f (an assembly in millimetres; any
@@ -3456,17 +3456,17 @@
 ;;  (tabs in its column 3) are left as they are:
 (defun Dyl:QuickDrawAsmScale (row f n)
   (if (and (= "mm" (nth 7 row)) (/= 1.0 f) (not (vl-string-search "\t" (nth 3 row))))
-    (Remote>>Dyl:ListSubst
+    (Remote>>Agl:ListSubst
       row
       3
-      (Remote>>Dyl:MaterialLayersStr
+      (Remote>>Agl:MaterialLayersStr
         (mapcar '(lambda (l)
                    (if (distof (caddr l) 2)
-                     (Remote>>Dyl:ListSubst l 2 (Remote>>Dyl:MaterialNumP (* f (distof (caddr l) 2)) n))
+                     (Remote>>Agl:ListSubst l 2 (Remote>>Agl:MaterialNumP (* f (distof (caddr l) 2)) n))
                      l
                    )
                  )
-                (Remote>>Dyl:MaterialLayers (nth 3 row))
+                (Remote>>Agl:MaterialLayers (nth 3 row))
         )
       )
     )
@@ -3495,8 +3495,8 @@
 ;;  "" (the units of the drawing), its ratings as they are written (whole numbers checked by
 ;;  the window, see AsmTab.RowCheck in Installer\Core\Data\AsmTab.cs),
 ;;  its group as in the groups, its exterior side First (its first layer, the default) or
-;;  Last (for the low permeance ratio, see Remote>>Dyl:MaterialPermRatio), its layers those that are valid, its lines (see
-;;  Remote>>Dyl:MaterialLines) as they are written. A row of an older file: a Hatch layer
+;;  Last (for the low permeance ratio, see Remote>>Agl:MaterialPermRatio), its layers those that are valid, its lines (see
+;;  Remote>>Agl:MaterialLines) as they are written. A row of an older file: a Hatch layer
 ;;  hatched as a Quick Draw preset (its id in place of that of a material) gets the material
 ;;  of that preset, and the scale and origin of its hatch when both have their own band
 ;;  settings (see Dyl:QuickDrawAsmFixLayer); a Space layer becomes a layer of the Void
@@ -3514,21 +3514,21 @@
       (setq d (if (and *qd:asmdefs* (/= "" (car row)))
                 (vl-some '(lambda (a) (if (= (strcase (car row)) (strcase (car a))) a)) *qd:asmdefs*)
               )
-            row (Remote>>Dyl:ListSubst row 13 (if d (nth 13 d) (nth 2 row)))
+            row (Remote>>Agl:ListSubst row 13 (if d (nth 13 d) (nth 2 row)))
       )
-      (if (and d (= "" (nth 14 row))) (setq row (Remote>>Dyl:ListSubst row 14 (nth 14 d))))
+      (if (and d (= "" (nth 14 row))) (setq row (Remote>>Agl:ListSubst row 14 (nth 14 d))))
     )
   )
   ;;  Its exterior side: its first layer (an older file), or its last one:
-  (setq row (Remote>>Dyl:ListSubst row 6 (if (= "LAST" (strcase (nth 6 row))) "Last" "First")))
+  (setq row (Remote>>Agl:ListSubst row 6 (if (= "LAST" (strcase (nth 6 row))) "Last" "First")))
   ;;  Its units: millimetres, or those of the drawing (an older file):
-  (setq row (Remote>>Dyl:ListSubst row 7 (if (= "MM" (strcase (nth 7 row))) "mm" "")))
+  (setq row (Remote>>Agl:ListSubst row 7 (if (= "MM" (strcase (nth 7 row))) "mm" "")))
   ;;  (mats: the ids of the materials, read by Dyl:QuickDrawAsmFixLayer only for a layer
   ;;  whose id may not be one, see below)
-  (setq row  (Remote>>Dyl:ListSubst row 1 (Remote>>Dyl:GroupCase (nth 1 row)))
-        ls   (mapcar 'Dyl:QuickDrawAsmFixLayer (Remote>>Dyl:MaterialLayers (nth 3 row)))
-        bl   (Remote>>Dyl:MaterialLines (nth 4 row))
-        dl   (Remote>>Dyl:MaterialLines (nth 5 row))
+  (setq row  (Remote>>Agl:ListSubst row 1 (Remote>>Agl:GroupCase (nth 1 row)))
+        ls   (mapcar 'Dyl:QuickDrawAsmFixLayer (Remote>>Agl:MaterialLayers (nth 3 row)))
+        bl   (Remote>>Agl:MaterialLines (nth 4 row))
+        dl   (Remote>>Agl:MaterialLines (nth 5 row))
         i    0
   )
   (foreach l ls
@@ -3553,14 +3553,14 @@
   )
   (if bk (setq bl (cons "1" (cons bk (cddr bl)))))
   (if dk (setq dl (cons "1" (cons dk (cddr dl)))))
-  (Remote>>Dyl:ListSubst
-    (Remote>>Dyl:ListSubst (Remote>>Dyl:ListSubst row 3 (Remote>>Dyl:MaterialLayersStr (reverse new))) 4 (Remote>>Dyl:MaterialLinesStr bl))
+  (Remote>>Agl:ListSubst
+    (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row 3 (Remote>>Agl:MaterialLayersStr (reverse new))) 4 (Remote>>Agl:MaterialLinesStr bl))
     5
-    (Remote>>Dyl:MaterialLinesStr dl)
+    (Remote>>Agl:MaterialLinesStr dl)
   )
 )
 
-;;  The layer l (see Remote>>Dyl:MaterialLayers) of an older file: a Hatch layer whose id is
+;;  The layer l (see Remote>>Agl:MaterialLayers) of an older file: a Hatch layer whose id is
 ;;  not one of the materials (their ids in upper case, read once for the row in mats, a local
 ;;  variable of Dyl:QuickDrawAsmFix, only for an id that is not the id of a default material,
 ;;  mt-*: a default assembly never reads them) but a Quick Draw preset's has the
@@ -3571,7 +3571,7 @@
   (if (and (= "P" (car l))
            (not (wcmatch (strcase (cadr l)) "MT-*"))
            (not (member (strcase (cadr l))
-                        (cond (mats) ((setq mats (mapcar '(lambda (m) (strcase (car m))) (Remote>>Dyl:MaterialRead)))))
+                        (cond (mats) ((setq mats (mapcar '(lambda (m) (strcase (car m))) (Remote>>Agl:MaterialRead)))))
                 )
            )
            (setq rec (Dyl:QuickDrawGet (cadr l)))
@@ -3580,10 +3580,10 @@
       (setq b (nth 4 l))
       (if (and (= "1" (car b)) (= "1" (nth *qd:bandon* rec)))
         (setq b (append (Agl:LM:sublst b 0 9) (mapcar '(lambda (i) (nth i rec)) '(9 10 11 16 12)))
-              l (Remote>>Dyl:ListSubst l 4 b)
+              l (Remote>>Agl:ListSubst l 4 b)
         )
       )
-      (Remote>>Dyl:ListSubst l 1 (nth 3 rec))
+      (Remote>>Agl:ListSubst l 1 (nth 3 rec))
     )
     l
   )
@@ -3592,8 +3592,8 @@
 ;;  The assembly preset of the assembly v of a preset (its column 38, the column 60 of its
 ;;  material): the row of that id, nil when it no longer exists; in a preset of an older file,
 ;;  the layers themselves (they hold ":", see Dyl:QuickDrawAsmMigrate), as a row of their own
-;;  (see Dyl:QuickDrawAsmFix). Then its layers (a text, see Remote>>Dyl:MaterialLayers; ""
-;;  without it) and its lines ((border-lines dividing-lines), see Remote>>Dyl:MaterialLines):
+;;  (see Dyl:QuickDrawAsmFix). Then its layers (a text, see Remote>>Agl:MaterialLayers; ""
+;;  without it) and its lines ((border-lines dividing-lines), see Remote>>Agl:MaterialLines):
 (defun Dyl:QuickDrawAsmRow (v)
   (cond
     ((/= 'STR (type v)) nil)
@@ -3609,7 +3609,7 @@
 
 (defun Dyl:QuickDrawAsmLines (v / a)
   (setq a (Dyl:QuickDrawAsmRow v))
-  (list (Remote>>Dyl:MaterialLines (if a (nth 4 a))) (Remote>>Dyl:MaterialLines (if a (nth 5 a))))
+  (list (Remote>>Agl:MaterialLines (if a (nth 4 a))) (Remote>>Agl:MaterialLines (if a (nth 5 a))))
 )
 
 ;;  The presets of an older file with the layers of their assembly in their column 38 get an
@@ -3623,7 +3623,7 @@
   (if (vl-some '(lambda (r) (vl-string-search ":" (nth *qd:layerscol* r))) rows)
     (progn
       ;;  (as they are written: the default assemblies in millimetres)
-      (setq asms (Remote>>Dyl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix))
+      (setq asms (Remote>>Agl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix))
       (foreach r rows
         (setq l (nth *qd:layerscol* r))
         (if (vl-string-search ":" l)
@@ -3641,7 +3641,7 @@
                 (while (vl-some '(lambda (x) (= (strcase nam) (strcase (nth 2 x)))) asms)
                   (setq nam (strcat n " (" (itoa (setq i (1+ i))) ")"))
                 )
-                (setq asms (append asms (list (Remote>>Dyl:ListSubst a 2 nam)))
+                (setq asms (append asms (list (Remote>>Agl:ListSubst a 2 nam)))
                       new  T
                 )
               )
@@ -3649,8 +3649,8 @@
           )
         )
       )
-      (setq asms (Remote>>Dyl:PresetIds asms))
-      (if (or (not new) (Remote>>Dyl:PresetWrite "QuickDrawAssembly" asms))
+      (setq asms (Remote>>Agl:PresetIds asms))
+      (if (or (not new) (Remote>>Agl:PresetWrite "QuickDrawAssembly" asms))
         (progn
           ;;  (the assemblies kept read again only when some were added:)
           (if new (setq *qd:asmcache* nil))
@@ -3659,14 +3659,14 @@
                                          (if (and (vl-string-search ":" l)
                                                   (setq x (vl-some '(lambda (y) (if (= (cdr (assoc l olds)) (nth 3 y)) y)) asms))
                                              )
-                                           (Remote>>Dyl:ListSubst r *qd:layerscol* (car x))
+                                           (Remote>>Agl:ListSubst r *qd:layerscol* (car x))
                                            r
                                          )
                                        )
                                       rows
                               )
           )
-          (if (Remote>>Dyl:PresetWrite "QuickDraw" rows)
+          (if (Remote>>Agl:PresetWrite "QuickDraw" rows)
             (princ "\nThe assemblies of the Quick Draw presets are now assembly presets (Assembly Presets window).")
           )
         )
@@ -3687,8 +3687,8 @@
           )
   )
   (foreach c '(4 5)
-    (if (= "" (cadr (Remote>>Dyl:MaterialLines (nth c a))))
-      (setq a (Remote>>Dyl:ListSubst a c (Remote>>Dyl:MaterialLinesStr b)))
+    (if (= "" (cadr (Remote>>Agl:MaterialLines (nth c a))))
+      (setq a (Remote>>Agl:ListSubst a c (Remote>>Agl:MaterialLinesStr b)))
     )
   )
   a
@@ -3703,15 +3703,15 @@
 (defun Dyl:QuickDrawAsmShow (a / ls lst d r)
   ;;  (nth on nil fails in AutoCAD: a preset without an assembly gives nil)
   (setq ls  (cond ((if a (nth 3 a))) (""))
-        lst (Remote>>Dyl:MaterialLayers ls)
+        lst (Remote>>Agl:MaterialLayers ls)
         d   (Dyl:QuickDrawLayersDesc lst (if a (nth 6 a)))
         r   (if a (Dyl:QuickDrawAsmRatingsText a) "")
   )
   (if (/= "" r) (setq d (strcat d (if (= "" d) "" "\n") r)))
   (if (/= "" (cond ((if a (nth 8 a))) (""))) (setq d (strcat d (if (= "" d) "" "\n\n") (nth 8 a))))
-  (list (Remote>>Dyl:MaterialLayersText ls)
-        (Remote>>Dyl:MaterialNum (apply '+ (cons 0.0 (mapcar '(lambda (l) (cond ((distof (caddr l) 2)) (0.0))) lst))))
-        (if lst (Dyl:QuickDrawGalleryLayers lst (list (Remote>>Dyl:MaterialLines (nth 4 a)) (Remote>>Dyl:MaterialLines (nth 5 a)))) "")
+  (list (Remote>>Agl:MaterialLayersText ls)
+        (Remote>>Agl:MaterialNum (apply '+ (cons 0.0 (mapcar '(lambda (l) (cond ((distof (caddr l) 2)) (0.0))) lst))))
+        (if lst (Dyl:QuickDrawGalleryLayers lst (list (Remote>>Agl:MaterialLines (nth 4 a)) (Remote>>Agl:MaterialLines (nth 5 a)))) "")
         d
   )
 )
@@ -3731,7 +3731,7 @@
 (defun Dyl:QuickDrawAsmMinutes (v / n)
   (setq n (atoi v))
   (if (and (<= 60 n) (= 0 (rem n 30)))
-    (strcat (Remote>>Dyl:MaterialNum (/ n 60.0)) " h")
+    (strcat (Remote>>Agl:MaterialNum (/ n 60.0)) " h")
     (strcat (itoa n) " min")
   )
 )
@@ -3754,7 +3754,7 @@
         tabs (Agl:WinTab-p file)
         more T
   )
-  (if (Remote>>Dyl:MaterialOld-p) (Remote>>Dyl:MaterialMigrate))
+  (if (Remote>>Agl:MaterialOld-p) (Remote>>Agl:MaterialMigrate))
   (cond
     ((not (and Dyl:AsmWindow Dyl:AsmTabPats))
      (princ "\n--> The Assembly Presets need DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
@@ -3764,19 +3764,19 @@
     (T
      (if tabs (setq *dyl:wintab* nil))
      (while more
-       (setq res  (Remote>>Dyl:ManagerTimed "Window shown (Core)" 'Dyl:AsmWindow (list path (Dyl:QuickDrawAsmCtx path r tabs rows ren (= 8 sta))))
+       (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Dyl:AsmWindow (list path (Dyl:QuickDrawAsmCtx path r tabs rows ren (= 8 sta))))
              sta  (car res)
              more nil
              ren  nil
        )
        (cond
          ((= -1 sta)
-          (setq rows (Remote>>Dyl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix)
+          (setq rows (Remote>>Agl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix)
                 more (if rows T)
           )
          )
          ((= 8 sta)
-          (setq ren  (Remote>>Dyl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil)
+          (setq ren  (Remote>>Agl:GroupsDialogOf (cdr (assoc "counts" (cdr res))) nil)
                 ren  (if (listp ren) ren)
                 more T
           )
@@ -3810,11 +3810,11 @@
   (append
     (list (cons "contents" *dyl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
-          (cons "keys" (mapcar 'car (Remote>>Dyl:LayerKeyRead)))
+          (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickDrawAssembly")) ("")))
           (cons "pats"
                 (mapcar '(lambda (p / u)
-                           (setq u (Remote>>Dyl:MaterialPatUnits p))
+                           (setq u (Remote>>Agl:MaterialPatUnits p))
                            (list p (cond ((car u)) ("")) (cond ((cdr u)) ("")))
                          )
                         (Dyl:AsmTabPats *dyl:contents (getvar "DIMZIN"))
@@ -3863,13 +3863,13 @@
   (cond
     ((assoc id mats))
     ((progn (setq u (strcase id)) (vl-some '(lambda (m) (if (= u (strcase (car m))) m)) mats)))
-    ((Remote>>Dyl:MaterialGet id))
+    ((Remote>>Agl:MaterialGet id))
   )
 )
 
-;;  A band of the preview of a tile, w wide (see Remote>>Dyl:MaterialBand):
+;;  A band of the preview of a tile, w wide (see Remote>>Agl:MaterialBand):
 (defun Dyl:QuickDrawGalleryBand (kind mat w)
-  (Remote>>Dyl:MaterialBand kind mat w)
+  (Remote>>Agl:MaterialBand kind mat w)
 )
 
 ;;  The preview of the preset x ((rec . mat), see qg:all), as the gallery and the Quick Draw
@@ -3889,24 +3889,24 @@
   (setq rec (car x))
   (if (and (= "1" (nth 37 rec))
            (setq a (Dyl:QuickDrawAsmRow (nth *qd:layerscol* rec)))
-           (setq ls (Remote>>Dyl:MaterialLayers (nth 3 a)))
+           (setq ls (Remote>>Agl:MaterialLayers (nth 3 a)))
       )
-    (Dyl:QuickDrawGalleryLayers ls (list (Remote>>Dyl:MaterialLines (nth 4 a)) (Remote>>Dyl:MaterialLines (nth 5 a))))
+    (Dyl:QuickDrawGalleryLayers ls (list (Remote>>Agl:MaterialLines (nth 4 a)) (Remote>>Agl:MaterialLines (nth 5 a))))
     (Dyl:QuickDrawGalleryBand "P" (cdr x) 1.0)
   )
 )
 
-;;  The layers ls of an assembly side by side (see Remote>>Dyl:MaterialLayers), each band the
+;;  The layers ls of an assembly side by side (see Remote>>Agl:MaterialLayers), each band the
 ;;  hatch of its own material (see Dyl:QuickDrawGalleryMat; a space without Has a hatch or
 ;;  for the Void material), with its lines ((border-lines dividing-lines), see
-;;  Remote>>Dyl:MaterialLines): outlined ("O*" first) with Border lines, a line between two
+;;  Remote>>Agl:MaterialLines): outlined ("O*" first) with Border lines, a line between two
 ;;  layers with Dividing lines, a layer with a border of its own between two lines; a line
 ;;  drawn once:
 (defun Dyl:QuickDrawGalleryLayers (ls lines / res b m)
   (foreach l ls
     (setq b   (Dyl:QuickDrawGalleryBand
                 (if (= "0" (car (nth 7 l))) "S" "P")
-                (if (setq m (Dyl:QuickDrawGalleryMat (cadr l))) (Remote>>Dyl:MaterialNoHatch m nil))
+                (if (setq m (Dyl:QuickDrawGalleryMat (cadr l))) (Remote>>Agl:MaterialNoHatch m nil))
                 (cond ((distof (caddr l) 2)) (0.0))
               )
           res (cond
@@ -3931,7 +3931,7 @@
 ;; Opens a dialog to edit, create and draw the quick draw presets.
 
 (defun c:Dyl-QuickDraw ()
-  (Remote>>Dyl:Manager "QuickDraw")
+  (Remote>>Agl:Manager "QuickDraw")
   (princ)
 )
 

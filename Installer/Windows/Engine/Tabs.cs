@@ -181,7 +181,7 @@ namespace DynALisp.Windows
     //   - the Lisp shows a window with tabs again (the same tab on its new values, another
     //     tab): it is shown over the window, at its place, without the animation of Windows,
     //     and the window under it is closed once it is drawn; the call returns nil;
-    //   - the Lisp is done (Dyl:WindowDone, Remote>>Dyl:ManagerEvent): a window whose button
+    //   - the Lisp is done (Dyl:WindowDone, Remote>>Agl:ManagerEvent): a window whose button
     //     the Lisp took and did not show again is closed (OK, Save, Draw);
     //   - asked again by a command while it is open: the tab asked is picked, as a click.
     //

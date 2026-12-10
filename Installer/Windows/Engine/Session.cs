@@ -1045,7 +1045,7 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // An AutoCAD color: 1 to 255, or r,g,b (0 to 255 each), as Remote>>Dyl:MaterialColorParse:
+        // An AutoCAD color: 1 to 255, or r,g,b (0 to 255 each), as Remote>>Agl:MaterialColorParse:
         static bool Color(string text)
         {
             var f = text.Split(',');

@@ -41,7 +41,7 @@
               "Ends" "EndExtension" "EndAngle" "Corners" "MiterLimit" "LapThrough" "Joints" "HatchFollows"
               ;;  Linear and Offset: the assembly, a band of several layers: on, and the id of
               ;;  its assembly preset (below; an older file: its layers, see
-              ;;  Remote>>Dyl:MaterialLayers and Dyl:QuickDrawAsmMigrate):
+              ;;  Remote>>Agl:MaterialLayers and Dyl:QuickDrawAsmMigrate):
               "AssemblyOn" "Assembly"
               ;;  Linear and Offset: their own ends / corners (off: the defaults), the same
               ;;  as Custom band settings:
@@ -57,7 +57,7 @@
               "HatchTransparencyOn" "HatchTransparency" "NoHatch"
               ;;  The view of the preset, the hatch preset of its material it is drawn with:
               ;;  Cut (in section) or Surface (in elevation; an older file: Surface for a preset
-              ;;  of the Elevation group, see Remote>>Dyl:MaterialView):
+              ;;  of the Elevation group, see Remote>>Agl:MaterialView):
               "View"
       )
       (default . "QD-*")
@@ -75,8 +75,8 @@
 )
 
 ;;  The assembly presets of Quick Draw, picked by a preset with Assembly checked: each one its
-;;  layers (see Remote>>Dyl:MaterialLayers), its Border lines (its two faces and its ends) and
-;;  its Dividing lines (between its layers; see Remote>>Dyl:MaterialLines), each replaced by
+;;  layers (see Remote>>Agl:MaterialLayers), its Border lines (its two faces and its ends) and
+;;  its Dividing lines (between its layers; see Remote>>Agl:MaterialLines), each replaced by
 ;;  the own border of a layer, edited in the Assembly Presets window (opened from
 ;;  the Quick Draw window, see Dyl:QuickDrawAsmDialog). No commands of their own: OK gives the
 ;;  assembly selected to the Quick Draw presets selected. Then the units of their thicknesses

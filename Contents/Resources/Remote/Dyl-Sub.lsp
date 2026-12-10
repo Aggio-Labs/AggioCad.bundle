@@ -25,7 +25,7 @@
 ;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
 ;;  Result stored in global *lst
 
-(defun Remote>>Dyl:fle->Lst (*dir *fle) 
+(defun Remote>>Agl:fle->Lst (*dir *fle) 
   (setq *id (open (strcat *dir *fle) "r"))
   (setq *lst '())
   (while (setq *row (read-line *id)) 
@@ -42,11 +42,11 @@
 ;;  first 6 fields of each row as a list (list of lists)
 ;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
 
-(defun Remote>>Dyl:Lst->Lol (*dir *fle / *id *lst *row *col) 
+(defun Remote>>Agl:Lst->Lol (*dir *fle / *id *lst *row *col) 
   (setq *id (open (strcat *dir *fle) "r"))
   (while (setq *row (read-line *id)) 
     (progn 
-      (setq *lst (Remote>>Dyl:Sep->Lst *row))
+      (setq *lst (Remote>>Agl:Sep->Lst *row))
       (setq *col (list (nth 0 *lst) 
                        (nth 1 *lst)
                        (nth 2 *lst)
@@ -68,7 +68,7 @@
 ;;  Argument: *row - string to split
 ;;  Returns the list of strings
 
-(defun Remote>>Dyl:Sep->Lst (*row / *chr *ctr *lst *wrd) 
+(defun Remote>>Agl:Sep->Lst (*row / *chr *ctr *lst *wrd) 
   (setq *ctr 1)
   (setq *lst '())
   (setq *wrd "")
@@ -93,7 +93,7 @@
 ;;  Requires global *lst to be set
 ;;  Result stored in global *str
 
-(defun Remote>>Dyl:Lst->CmaStr () 
+(defun Remote>>Agl:Lst->CmaStr () 
   (setq *ctr 0)
   (setq *str "")
   (while (< *ctr (length *lst)) 
@@ -110,7 +110,7 @@
 ;;  Copy a file as a .txt file in the same directory
 ;;  Requires globals *dir and *fle to be set
 
-(defun Remote>>Dyl:FleCopyAsTxt () 
+(defun Remote>>Agl:FleCopyAsTxt () 
   (vl-file-copy 
     (strcat *dir "\\" *fle)
     (strcat *dir "\\" (vl-filename-base *fle) ".txt")
@@ -123,7 +123,7 @@
 ;;  Copy a file from one directory to another
 ;;  Requires globals *dir:in, *dir:out and *fle to be set
 
-(defun Remote>>Dyl:FleCopyTo () 
+(defun Remote>>Agl:FleCopyTo () 
   (vl-file-copy 
     (strcat *dir:in "\\" *fle)
     (strcat *dir:out "\\" *fle)
@@ -140,7 +140,7 @@
 
 ;;  Return a copy of a list with the item at index i replaced by val:
 
-(defun Remote>>Dyl:ListSubst (lst i val / n)
+(defun Remote>>Agl:ListSubst (lst i val / n)
   (setq n -1)
   (mapcar '(lambda (x) (if (= i (setq n (1+ n))) val x)) lst)
 )
@@ -148,9 +148,9 @@
 
 ;;  Return a copy of a list with val inserted at index i:
 
-(defun Remote>>Dyl:ListInsert (lst i val)
+(defun Remote>>Agl:ListInsert (lst i val)
   (if (and lst (< 0 i))
-    (cons (car lst) (Remote>>Dyl:ListInsert (cdr lst) (1- i) val))
+    (cons (car lst) (Remote>>Agl:ListInsert (cdr lst) (1- i) val))
     (cons val lst)
   )
 )
@@ -158,7 +158,7 @@
 
 ;;  Return a copy of a list without the item at index i:
 
-(defun Remote>>Dyl:ListRemove (lst i / n)
+(defun Remote>>Agl:ListRemove (lst i / n)
   (setq n -1)
   (vl-remove-if '(lambda (x) (= i (setq n (1+ n)))) lst)
 )
@@ -201,12 +201,12 @@
 (defun Agl:CsvRead (fle n)
   (if Dyl:Data
     (Dyl:Data fle n)
-    (Remote>>Dyl:CsvReadLisp fle n)
+    (Remote>>Agl:CsvReadLisp fle n)
   )
 )
 (setq Remote>>Dyl:CsvRead Agl:CsvRead)  ; former name, for the host until step 4 of the split
 
-(defun Remote>>Dyl:CsvReadLisp (fle n / des str sep idx row lst)
+(defun Remote>>Agl:CsvReadLisp (fle n / des str sep idx row lst)
   (repeat n (setq idx (cons (setq n (1- n)) idx)))
   (if (setq des (open fle "r"))
     (progn
@@ -259,7 +259,7 @@
 ;;  with "*NAME, description".
 ;;  Returns the names in upper case, sorted, without duplicates
 
-(defun Remote>>Dyl:SupportDefs (ext / str pos dir dirs des nam lst)
+(defun Remote>>Agl:SupportDefs (ext / str pos dir dirs des nam lst)
   (setq str (strcat (cond ((getenv "ACAD")) ("")) ";"))
   (if (findfile (strcat "acad." ext))
     (setq str (strcat str (vl-filename-directory (findfile (strcat "acad." ext))) ";"))

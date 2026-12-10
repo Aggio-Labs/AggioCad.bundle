@@ -51,22 +51,22 @@
 //     older file made of a Quick Draw preset, see Data\Assemblies.cs) or there are none.
 //
 //   (Dyl:HatchDefs contents dimzin)
-//     The default hatch presets fixed, as Remote>>Dyl:HatchPresetDefs gives them (dimzin:
+//     The default hatch presets fixed, as Remote>>Agl:HatchPresetDefs gives them (dimzin:
 //     DIMZIN, which rtos follows); nil when the Lisp reads them itself (the default file
 //     missing, see Data\Materials.cs).
 //
 //   (Dyl:MatDefs contents)
-//     The default materials fixed, as Remote>>Dyl:MaterialRowDefs gives them; nil as
+//     The default materials fixed, as Remote>>Agl:MaterialRowDefs gives them; nil as
 //     Dyl:HatchDefs.
 //
 //   (Dyl:MatBoth contents dimzin)
 //     The hatch presets and the materials read and fixed, the defaults missing added, as
-//     Remote>>Dyl:MaterialBoth gives them: (hatch-presets materials); nil when the Lisp reads
+//     Remote>>Agl:MaterialBoth gives them: (hatch-presets materials); nil when the Lisp reads
 //     them itself (a materials file of DynALisp 1.1 to split, see Data\Materials.cs).
 //
 //   (Dyl:AsmPats contents cannoscale measurement insunits lunits luprec dimzin)
 //     The patterns of the hatch presets (upper case, SOLID left out) whose units
-//     Dyl:AsmShows needs, found by the Lisp (Remote>>Dyl:MaterialPatUnits); the system
+//     Dyl:AsmShows needs, found by the Lisp (Remote>>Agl:MaterialPatUnits); the system
 //     variables of the drawing (CANNOSCALEVALUE, MEASUREMENT, INSUNITS, LUNITS, LUPREC,
 //     DIMZIN). nil when the Lisp makes what is shown itself (see Data\Shows.cs).
 //
@@ -79,7 +79,7 @@
 //   (Dyl:AsmTabPats contents dimzin)
 //     The patterns of the materials (upper case, SOLID left out) whose units the Assembly
 //     Presets window needs for the previews of its Material list, found by the Lisp
-//     (Remote>>Dyl:MaterialPatUnits) and given to Dyl:AsmWindow (DynALisp.Windows.dll). nil
+//     (Remote>>Agl:MaterialPatUnits) and given to Dyl:AsmWindow (DynALisp.Windows.dll). nil
 //     when the Lisp reads the materials (see Data\AsmTab.cs).
 //
 //   (Dyl:PresetTabPats contents dimzin key [found ...])
@@ -89,7 +89,7 @@
 //     previews), the Quick Shape window ("QuickShape": those of the materials joined to their
 //     Cut and Surface hatch presets, for the previews of its Material list) or the Quick Draw
 //     window ("QuickDraw": the same; those of the assemblies are given by Dyl:AsmPats) needs,
-//     found by the Lisp (Remote>>Dyl:MaterialPatUnits) and given to Dyl:HatchWindow,
+//     found by the Lisp (Remote>>Agl:MaterialPatUnits) and given to Dyl:HatchWindow,
 //     Dyl:MatWindow, Dyl:ShapeWindow or Dyl:QuickDrawWindow (DynALisp.Windows.dll). nil when the
 //     Lisp reads the materials (see Data\HatchTab.cs, Data\MatTab.cs, Data\ShapeTab.cs,
 //     Data\QuickDrawTab.cs).

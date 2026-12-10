@@ -58,14 +58,14 @@
 ;;  rows are its fallbacks. A setting no row matches is left as the profile has it.
 ;;
 ;;  The profile is set by Dyl-Settings (Save) and Dyl-SetFilePrefs. AutoCAD keeps it
-;;  current for the next sessions. Every drawing opened only checks it (Remote>>Dyl:PrefApply,
+;;  current for the next sessions. Every drawing opened only checks it (Remote>>Agl:PrefApply,
 ;;  run by dynalisp.mnl) and tells to run Dyl-SetFilePrefs when it is not current, or when
 ;;  the preferences or the file changed since it was set (DynalispPrefApplied). It sets
 ;;  the main dictionary of the language though, in whichever profile is current.
 ;;
 ;;  Use in an App:
 ;;    (Remote>>Dyl:PrefGet "Units")  -> "Metric"
-;;    (Remote>>Dyl:PrefApply T)      -> sets the DynALisp profile now, returns a status line
+;;    (Remote>>Agl:PrefApply T)      -> sets the DynALisp profile now, returns a status line
 
 (vl-load-com)
 
@@ -124,49 +124,49 @@
 ;;-------------------------=={ Preferences }==------------------------;;
 
 ;;  Choices of the preference what: ((key label) ...)
-(defun Remote>>Dyl:PrefChoices (what) (caddr (assoc what *fp:prefs*)))
+(defun Remote>>Agl:PrefChoices (what) (caddr (assoc what *fp:prefs*)))
 
 ;;  Key of the preference what ("Class", "Units" or "Language"), its default when not set:
 (defun Agl:PrefGet (what / key)
   (setq key (getenv (strcat "DynalispPref" what)))
   (cond
-    ((assoc key (Remote>>Dyl:PrefChoices what)) key)
+    ((assoc key (Remote>>Agl:PrefChoices what)) key)
     ((and (= "Language" what)
           (setq key (car (vl-some '(lambda (l) (if (wcmatch (strcase (vlax-product-key)) (strcat "*:" (caddr l))) l)) *fp:langs*)))
      )
      key
     )
-    ((car (car (Remote>>Dyl:PrefChoices what))))
+    ((car (car (Remote>>Agl:PrefChoices what))))
   )
 )
 (setq Remote>>Dyl:PrefGet Agl:PrefGet)  ; former name, for the host until step 4 of the split
 
-(defun Remote>>Dyl:PrefSet (what key)
+(defun Remote>>Agl:PrefSet (what key)
   (setenv (strcat "DynalispPref" what) key)
 )
 
 ;;  T when AutoCAD uses the DynALisp profile (off by default):
-(defun Remote>>Dyl:PrefOn-p ()
+(defun Remote>>Agl:PrefOn-p ()
   (= "1" (getenv "DynalispPrefProfile"))
 )
 
 ;;  The labels of the preferences: "NBS CAWS (Global), Metric (Global), English"
-(defun Remote>>Dyl:PrefLabel ()
+(defun Remote>>Agl:PrefLabel ()
   (Agl:LM:lst->str (mapcar '(lambda (p) (cadr (assoc (Remote>>Dyl:PrefGet (car p)) (caddr p)))) *fp:prefs*) ", ")
 )
 
 ;;  Paths of the preferences (its user copy when there is one):
-(defun Remote>>Dyl:PrefFile ()
+(defun Remote>>Agl:PrefFile ()
   (Dyl:UserFile (strcat *agl:res "\\FilePrefs.csv"))
 )
 
 ;;  What the profile was set from: the preferences, the version and the time of the file:
-(defun Remote>>Dyl:PrefStamp ()
+(defun Remote>>Agl:PrefStamp ()
   (strcat (Agl:LM:lst->str (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*) "|")
           "|"
           *fp:version*
           "|"
-          (vl-princ-to-string (vl-file-systime (Remote>>Dyl:PrefFile)))
+          (vl-princ-to-string (vl-file-systime (Remote>>Agl:PrefFile)))
   )
 )
 
@@ -175,9 +175,9 @@
 ;;  AutoCAD Architecture content folder of the language lang ({ACA}): the folder of the
 ;;  language next to the one of the AEC content of the profile name (...\ACA 2027\enu\AEC
 ;;  Content -> ...\ACA 2027\fra), nil when there is none (AutoCAD without Architecture):
-(defun Remote>>Dyl:PrefContent (name lang / dir)
+(defun Remote>>Agl:PrefContent (name lang / dir)
   (if
-    (and (setq dir (vl-registry-read (strcat (Remote>>Dyl:PrefKey name) "\\Preferences\\AecDcArch80") "DCAecContentRoot"))
+    (and (setq dir (vl-registry-read (strcat (Remote>>Agl:PrefKey name) "\\Preferences\\AecDcArch80") "DCAecContentRoot"))
          (/= "" dir)
          (setq dir (vl-filename-directory (vl-filename-directory (vl-string-right-trim "\\" dir))))
          (vl-file-directory-p (setq dir (strcat dir "\\" (cadr (assoc lang *fp:langs*)))))
@@ -187,22 +187,22 @@
 )
 
 ;;  Content folders of every language installed ({ACA*}), the one of lang first:
-(defun Remote>>Dyl:PrefContents (name lang)
+(defun Remote>>Agl:PrefContents (name lang)
   (vl-remove nil
-             (mapcar '(lambda (l) (Remote>>Dyl:PrefContent name l))
+             (mapcar '(lambda (l) (Remote>>Agl:PrefContent name l))
                      (cons lang (vl-remove lang (mapcar 'car *fp:langs*)))
              )
   )
 )
 
-(defun Remote>>Dyl:PrefSubst (val tok new)
+(defun Remote>>Agl:PrefSubst (val tok new)
   (while (vl-string-search tok val) (setq val (vl-string-subst new tok val)))
   val
 )
 
 ;;  User copy of the file path under Contents ({DYLU}), copied from path the first time
 ;;  (the path itself when it is not under Contents or cannot be copied):
-(defun Remote>>Dyl:PrefUserCopy (path / usr)
+(defun Remote>>Agl:PrefUserCopy (path / usr)
   (setq usr (Dyl:UserFileW path))
   (if (and (not (findfile usr)) (findfile path)) (vl-file-copy path usr))
   (if (findfile usr) usr path)
@@ -211,17 +211,17 @@
 ;;  Paths to try for the value val of FilePrefs.csv, aca the {ACA} folder, acas the
 ;;  {ACA*} folders: one path per content folder for {ACA*}, none when it uses {ACA} and
 ;;  aca is nil:
-(defun Remote>>Dyl:PrefExpand (val aca acas / lst)
+(defun Remote>>Agl:PrefExpand (val aca acas / lst)
   (setq lst (cond
-              ((vl-string-search "{ACA*}" val) (mapcar '(lambda (a) (Remote>>Dyl:PrefSubst val "{ACA*}" a)) acas))
-              ((vl-string-search "{ACA}" val) (if aca (list (Remote>>Dyl:PrefSubst val "{ACA}" aca))))
+              ((vl-string-search "{ACA*}" val) (mapcar '(lambda (a) (Remote>>Agl:PrefSubst val "{ACA*}" a)) acas))
+              ((vl-string-search "{ACA}" val) (if aca (list (Remote>>Agl:PrefSubst val "{ACA}" aca))))
               ((list val))
             )
   )
   (mapcar '(lambda (v)
              (if (vl-string-search "{DYLU}" v)
-               (Remote>>Dyl:PrefUserCopy (Remote>>Dyl:PrefSubst v "{DYLU}" *agl:res))
-               (Remote>>Dyl:PrefSubst v "{DYL}" *agl:res)
+               (Remote>>Agl:PrefUserCopy (Remote>>Agl:PrefSubst v "{DYLU}" *agl:res))
+               (Remote>>Agl:PrefSubst v "{DYL}" *agl:res)
              )
            )
           lst
@@ -230,7 +230,7 @@
 
 ;;  The path val when it exists, nil when not. A file name with * or ? is the first file
 ;;  of its folder that matches it (AecDtlComponents*.mdb):
-(defun Remote>>Dyl:PrefResolve (val / pos pat dir fnd)
+(defun Remote>>Agl:PrefResolve (val / pos pat dir fnd)
   (setq pos (vl-string-position 92 val nil T))
   (cond
     ((and pos
@@ -243,19 +243,19 @@
        (strcat dir "\\" (car (vl-sort fnd '<)))
      )
     )
-    ((Remote>>Dyl:PrefExists-p val) val)
+    ((Remote>>Agl:PrefExists-p val) val)
   )
 )
 
 ;;  T when every path of val (separated by ;) is a folder or a file:
-(defun Remote>>Dyl:PrefExists-p (val / lst)
+(defun Remote>>Agl:PrefExists-p (val / lst)
   (and (setq lst (vl-remove "" (mapcar '(lambda (p) (vl-string-trim " " p)) (Agl:LM:str->lst val ";"))))
        (vl-every '(lambda (p) (setq p (vl-string-right-trim "\\" p)) (or (vl-file-directory-p p) (findfile p))) lst)
   )
 )
 
 ;;  T when the cell of a row (* or empty: any) matches the preference key:
-(defun Remote>>Dyl:PrefMatch-p (cell key)
+(defun Remote>>Agl:PrefMatch-p (cell key)
   (or (= "" cell) (wcmatch (strcase key) (strcase cell)))
 )
 
@@ -264,19 +264,19 @@
 ;;  (((SETTING setting value) ...) missing), the first row of each setting that matches
 ;;  and whose path exists (SETTING in upper case), and the settings that matched with no
 ;;  path found:
-(defun Remote>>Dyl:PrefTargets (aca acas only / keys nam res wanted val)
+(defun Remote>>Agl:PrefTargets (aca acas only / keys nam res wanted val)
   (setq keys (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*))
-  (foreach r (Remote>>Dyl:CsvRead (Remote>>Dyl:PrefFile) 5)
+  (foreach r (Remote>>Dyl:CsvRead (Remote>>Agl:PrefFile) 5)
     (setq nam (strcase (car r)))
     (if
       (and (/= "" nam)
            (or (not only) (= only nam))
            (not (assoc nam res))
-           (vl-every 'Remote>>Dyl:PrefMatch-p (list (nth 1 r) (nth 2 r) (nth 3 r)) keys)
+           (vl-every 'Remote>>Agl:PrefMatch-p (list (nth 1 r) (nth 2 r) (nth 3 r)) keys)
       )
       (progn
         (if (not (member nam wanted)) (setq wanted (cons nam wanted)))
-        (if (setq val (vl-some 'Remote>>Dyl:PrefResolve (Remote>>Dyl:PrefExpand (nth 4 r) aca acas)))
+        (if (setq val (vl-some 'Remote>>Agl:PrefResolve (Remote>>Agl:PrefExpand (nth 4 r) aca acas)))
           (setq res (cons (list nam (car r) val) res))
         )
       )
@@ -304,17 +304,17 @@
 (setq Remote>>Dyl:PrefDictionary Agl:PrefDictionary)  ; former name, for the host until step 4 of the split
 
 ;;  T when the DynALisp custom dictionaries are used (Dyl-Settings, off by default):
-(defun Remote>>Dyl:PrefCustomOn-p ()
+(defun Remote>>Agl:PrefCustomOn-p ()
   (= "1" (getenv "DynalispPrefCustomDict"))
 )
 
-(defun Remote>>Dyl:PrefCustomSet (on)
+(defun Remote>>Agl:PrefCustomSet (on)
   (setenv "DynalispPrefCustomDict" (if on "1" "0"))
 )
 
 ;;  T when the custom dictionary path is an AggioCad one (Res\Dictionaries, its user copy,
 ;;  or where they were before they moved to the host, Modules\Dynalisp\Res\Dictionaries):
-(defun Remote>>Dyl:PrefCustomOwn-p (path / dir)
+(defun Remote>>Agl:PrefCustomOwn-p (path / dir)
   (setq dir (strcat *agl:res "\\Dictionaries"))
   (and (/= "" path)
        (member (strcase (vl-filename-directory path))
@@ -334,21 +334,21 @@
 ;;  DynALisp custom dictionary of the preferences: the Files:CustomDictionary row of
 ;;  FilePrefs.csv that matches and whose file exists, nil when they are not used or the
 ;;  language has none:
-(defun Remote>>Dyl:PrefCustom ()
-  (if (and Remote>>Dyl:CsvRead (Remote>>Dyl:PrefCustomOn-p))
-    (caddr (car (car (Remote>>Dyl:PrefTargets nil nil "FILES:CUSTOMDICTIONARY"))))
+(defun Remote>>Agl:PrefCustom ()
+  (if (and Remote>>Dyl:CsvRead (Remote>>Agl:PrefCustomOn-p))
+    (caddr (car (car (Remote>>Agl:PrefTargets nil nil "FILES:CUSTOMDICTIONARY"))))
   )
 )
 
 ;;  Make the dictionaries of the preferences current (kept by the current profile): the
 ;;  main dictionary of the language (DCTMAIN), and the DynALisp custom dictionary of the
-;;  language when there is one (DCTCUST, see Remote>>Dyl:PrefCustom). Without one, a
+;;  language when there is one (DCTCUST, see Remote>>Agl:PrefCustom). Without one, a
 ;;  DynALisp custom dictionary current is replaced by the one it replaced
 ;;  (DynalispPrefCustomBase), else by the sample.cus of AutoCAD; another one is left as it
 ;;  is. Returns the code of the main dictionary. Unlike the profile, they are set in every
 ;;  drawing opened: a shortcut starting AutoCAD with another profile
 ;;  (/p "AutoCAD Architecture (Global)") would leave the dictionaries of that profile:
-(defun Remote>>Dyl:PrefDictionarySet (/ dct cus cur old)
+(defun Remote>>Agl:PrefDictionarySet (/ dct cus cur old)
   (setq dct (Remote>>Dyl:PrefDictionary (Remote>>Dyl:PrefGet "Language"))
         cur (getvar "DCTCUST")
   )
@@ -356,11 +356,11 @@
     (vl-catch-all-apply 'setvar (list "DCTMAIN" dct))
   )
   (cond
-    ((setq cus (Remote>>Dyl:PrefCustom))
-     (if (not (Remote>>Dyl:PrefCustomOwn-p cur)) (setenv "DynalispPrefCustomBase" cur))
+    ((setq cus (Remote>>Agl:PrefCustom))
+     (if (not (Remote>>Agl:PrefCustomOwn-p cur)) (setenv "DynalispPrefCustomBase" cur))
      (if (/= (strcase cur) (strcase cus)) (vl-catch-all-apply 'setvar (list "DCTCUST" cus)))
     )
-    ((and (Remote>>Dyl:PrefCustomOwn-p cur)
+    ((and (Remote>>Agl:PrefCustomOwn-p cur)
           (setq old (cond
                       ((and (setq old (getenv "DynalispPrefCustomBase")) (findfile old)))
                       ((findfile "sample.cus"))
@@ -378,7 +378,7 @@
 ;;  Registry key of the AutoCAD Architecture options shared by every profile of this
 ;;  AutoCAD (HKCU\<product>\AEC\<version>, the latest version), nil when there is none
 ;;  (AutoCAD without Architecture):
-(defun Remote>>Dyl:PrefAecRoot (/ aec)
+(defun Remote>>Agl:PrefAecRoot (/ aec)
   (setq aec (strcat "HKEY_CURRENT_USER\\" (vlax-product-key) "\\AEC"))
   (vl-some '(lambda (v) (if (vl-registry-descendents (strcat aec "\\" v)) (strcat aec "\\" v)))
            (reverse (vl-sort (vl-registry-descendents aec) '<))
@@ -387,7 +387,7 @@
 
 ;;  Write val to the registry values of spec ("<key>|<value>[,<value>...]", key under
 ;;  base). T when written, nil when there is no base or no "|":
-(defun Remote>>Dyl:PrefWrite (base spec val / p)
+(defun Remote>>Agl:PrefWrite (base spec val / p)
   (if (and base (setq p (vl-string-position (ascii "|") spec)))
     (progn
       (foreach nam (Agl:LM:str->lst (substr spec (+ 2 p)) ",")
@@ -401,32 +401,32 @@
 ;;  Registry list of the detail databases of kind ("Components" or "Keynotes") of
 ;;  AutoCAD Architecture (AEC\<version>\AecRcpBase80\Databases\<kind>), nil when there
 ;;  is none:
-(defun Remote>>Dyl:PrefDbList (kind / aec)
-  (if (setq aec (Remote>>Dyl:PrefAecRoot))
+(defun Remote>>Agl:PrefDbList (kind / aec)
+  (if (setq aec (Remote>>Agl:PrefAecRoot))
     (strcat aec "\\AecRcpBase80\\Databases\\" kind)
   )
 )
 
 ;;  T when the database entry key (registry) is the database path:
-(defun Remote>>Dyl:PrefDbAt-p (key path / loc)
+(defun Remote>>Agl:PrefDbAt-p (key path / loc)
   (and (setq loc (vl-registry-read key "DatabaseLocation")) (= (strcase loc) (strcase path)))
 )
 
 ;;  Id under which the list lst registers the database path, nil when it does not:
-(defun Remote>>Dyl:PrefDbFind (lst path)
-  (vl-some '(lambda (k) (if (Remote>>Dyl:PrefDbAt-p (strcat lst "\\" k) path) k)) (vl-registry-descendents lst))
+(defun Remote>>Agl:PrefDbFind (lst path)
+  (vl-some '(lambda (k) (if (Remote>>Agl:PrefDbAt-p (strcat lst "\\" k) path) k)) (vl-registry-descendents lst))
 )
 
 ;;  Id of the database path in the list of another AutoCAD (another language or release)
 ;;  than the list own, nil when none registers it:
-(defun Remote>>Dyl:PrefDbKnown (kind path own / root lst res)
+(defun Remote>>Agl:PrefDbKnown (kind path own / root lst res)
   (setq root "HKEY_CURRENT_USER\\Software\\Autodesk\\AutoCAD")
   (foreach rel (vl-registry-descendents root)
     (foreach prd (vl-registry-descendents (strcat root "\\" rel))
       (foreach ver (vl-registry-descendents (strcat root "\\" rel "\\" prd "\\AEC"))
         (setq lst (strcat root "\\" rel "\\" prd "\\AEC\\" ver "\\AecRcpBase80\\Databases\\" kind))
-        (if (and (not res) (not (Remote>>Dyl:PrefIs-p lst own)))
-          (setq res (Remote>>Dyl:PrefDbFind lst path))
+        (if (and (not res) (not (Remote>>Agl:PrefIs-p lst own)))
+          (setq res (Remote>>Agl:PrefDbFind lst path))
         )
       )
     )
@@ -435,7 +435,7 @@
 )
 
 ;;  The string s in single quotes for PowerShell (' doubled):
-(defun Remote>>Dyl:PrefPsQuote (s / i)
+(defun Remote>>Agl:PrefPsQuote (s / i)
   (setq i 0)
   (while (setq i (vl-string-search "'" s i))
     (setq s (vl-string-subst "''" "'" s i)
@@ -449,7 +449,7 @@
 ;;  database by it, a database registered under another id is not used. It is the
 ;;  {GUID} next to the word Component (or Keynote), read by PowerShell (the file is
 ;;  binary). Kept for the session in *fp:guids*. nil when it cannot be read:
-(defun Remote>>Dyl:PrefDbFileGuid (kind path / w tmp wsh des res)
+(defun Remote>>Agl:PrefDbFileGuid (kind path / w tmp wsh des res)
   (cond
     ((cdr (assoc (strcase path) *fp:guids*)))
     ((setq w   (if (= "KEYNOTES" (strcase kind)) "Keynote" "Component")
@@ -461,10 +461,10 @@
        (list wsh
              'Run
              (strcat "powershell.exe -NoProfile -NonInteractive -Command \""
-                     "$t=[IO.File]::ReadAllText(" (Remote>>Dyl:PrefPsQuote path) ",[Text.Encoding]::GetEncoding(28591));"
+                     "$t=[IO.File]::ReadAllText(" (Remote>>Agl:PrefPsQuote path) ",[Text.Encoding]::GetEncoding(28591));"
                      "$g='\\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\\}';"
                      "$m=[regex]::Match($t,'(?<=" w "[\\s\\S]{0,12})'+$g+'|'+$g+'(?=[\\s\\S]{0,60}" w ")');"
-                     "[IO.File]::WriteAllText(" (Remote>>Dyl:PrefPsQuote tmp) ",$m.Value)\""
+                     "[IO.File]::WriteAllText(" (Remote>>Agl:PrefPsQuote tmp) ",$m.Value)\""
              )
              0
              :vlax-true
@@ -493,24 +493,24 @@
 ;;  not there. An entry of the same file under another id is removed (made up by a
 ;;  previous version: AutoCAD Architecture ignores it). nil when there is no list
 ;;  (AutoCAD without Architecture) or no id:
-(defun Remote>>Dyl:PrefDbGuid (kind path / lst g)
+(defun Remote>>Agl:PrefDbGuid (kind path / lst g)
   (if
-    (and (setq lst (Remote>>Dyl:PrefDbList kind))
+    (and (setq lst (Remote>>Agl:PrefDbList kind))
          (setq g (cond
-                   ((Remote>>Dyl:PrefDbFileGuid kind path))
-                   ((Remote>>Dyl:PrefDbKnown kind path lst))
-                   ((Remote>>Dyl:PrefDbFind lst path))
+                   ((Remote>>Agl:PrefDbFileGuid kind path))
+                   ((Remote>>Agl:PrefDbKnown kind path lst))
+                   ((Remote>>Agl:PrefDbFind lst path))
                  )
          )
     )
     (progn
       (foreach k (vl-registry-descendents lst)
-        (if (and (not (Remote>>Dyl:PrefIs-p k g)) (Remote>>Dyl:PrefDbAt-p (strcat lst "\\" k) path))
+        (if (and (not (Remote>>Agl:PrefIs-p k g)) (Remote>>Agl:PrefDbAt-p (strcat lst "\\" k) path))
           (vl-registry-delete (strcat lst "\\" k))
         )
       )
       (cond
-        ((vl-some '(lambda (k) (if (Remote>>Dyl:PrefIs-p k g) k)) (vl-registry-descendents lst)))
+        ((vl-some '(lambda (k) (if (Remote>>Agl:PrefIs-p k g) k)) (vl-registry-descendents lst)))
         (T
          (vl-registry-write (strcat lst "\\" g) "DatabaseLocation" path)
          g
@@ -522,34 +522,34 @@
 
 ;;-------------------------=={ Profile }==------------------------;;
 
-(defun Remote>>Dyl:PrefProfiles ()
+(defun Remote>>Agl:PrefProfiles ()
   (vla-get-Profiles (vla-get-Preferences (vlax-get-acad-object)))
 )
 
 ;;  Registry key of the profile name:
-(defun Remote>>Dyl:PrefKey (name)
+(defun Remote>>Agl:PrefKey (name)
   (strcat "HKEY_CURRENT_USER\\" (vlax-product-key) "\\Profiles\\" name)
 )
 
 ;;  Names of the profiles of prf:
-(defun Remote>>Dyl:PrefNames (prf / var)
+(defun Remote>>Agl:PrefNames (prf / var)
   (vla-GetAllProfileNames prf 'var)
   (if (= 'VARIANT (type var)) (setq var (vlax-variant-value var)))
   (if (= 'SAFEARRAY (type var)) (vlax-safearray->list var))
 )
 
-(defun Remote>>Dyl:PrefIs-p (a b)
+(defun Remote>>Agl:PrefIs-p (a b)
   (= (strcase a) (strcase b))
 )
 
 ;;  Profile made current while the DynALisp profile is written, or when it is turned off:
 ;;  the one it was made from, else another one, else a copy of it:
-(defun Remote>>Dyl:PrefBase (prf / names base)
-  (setq names (vl-remove-if '(lambda (n) (Remote>>Dyl:PrefIs-p n *fp:profile*)) (Remote>>Dyl:PrefNames prf))
+(defun Remote>>Agl:PrefBase (prf / names base)
+  (setq names (vl-remove-if '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profile*)) (Remote>>Agl:PrefNames prf))
         base  (getenv "DynalispPrefBase")
   )
   (cond
-    ((and base (vl-some '(lambda (n) (Remote>>Dyl:PrefIs-p n base)) names)) base)
+    ((and base (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n base)) names)) base)
     ((car names))
     (T
      (vla-CopyProfile prf *fp:profile* (strcat *fp:profile* " (Base)"))
@@ -559,12 +559,12 @@
 )
 
 ;;  Turn the DynALisp profile on or off (saved for every drawing). Off, the profile it was
-;;  made from is made current again; on, it is set by Remote>>Dyl:PrefApply:
-(defun Remote>>Dyl:PrefProfileSet (on / prf)
+;;  made from is made current again; on, it is set by Remote>>Agl:PrefApply:
+(defun Remote>>Agl:PrefProfileSet (on / prf)
   (setenv "DynalispPrefProfile" (if on "1" "0"))
-  (setq prf (Remote>>Dyl:PrefProfiles))
-  (if (and (not on) (Remote>>Dyl:PrefIs-p (vla-get-ActiveProfile prf) *fp:profile*))
-    (vla-put-ActiveProfile prf (Remote>>Dyl:PrefBase prf))
+  (setq prf (Remote>>Agl:PrefProfiles))
+  (if (and (not on) (Remote>>Agl:PrefIs-p (vla-get-ActiveProfile prf) *fp:profile*))
+    (vla-put-ActiveProfile prf (Remote>>Agl:PrefBase prf))
   )
 )
 
@@ -575,47 +575,47 @@
 ;;  values are written while it is not current: AutoCAD keeps the current profile in
 ;;  memory and reads a profile again when it is made current. Returns a status line, nil
 ;;  when it is off:
-(defun Remote>>Dyl:PrefApply (force / prf act aca tgt key g n dct)
-  (setq prf (Remote>>Dyl:PrefProfiles)
+(defun Remote>>Agl:PrefApply (force / prf act aca tgt key g n dct)
+  (setq prf (Remote>>Agl:PrefProfiles)
         act (vla-get-ActiveProfile prf)
   )
   ;;  Checked only, the profile still gets the main dictionary of the language:
-  (if (and (not force) (Remote>>Dyl:PrefOn-p)) (Remote>>Dyl:PrefDictionarySet))
+  (if (and (not force) (Remote>>Agl:PrefOn-p)) (Remote>>Agl:PrefDictionarySet))
   (cond
-    ((not (Remote>>Dyl:PrefOn-p)) nil)
-    ((and (not force) (not (Remote>>Dyl:PrefIs-p act *fp:profile*)))
+    ((not (Remote>>Agl:PrefOn-p)) nil)
+    ((and (not force) (not (Remote>>Agl:PrefIs-p act *fp:profile*)))
      (strcat "--> the current profile is " act ", run Dyl-SetFilePrefs to make the " *fp:profile* " profile current")
     )
-    ((and (not force) (/= (getenv "DynalispPrefApplied") (Remote>>Dyl:PrefStamp)))
+    ((and (not force) (/= (getenv "DynalispPrefApplied") (Remote>>Agl:PrefStamp)))
      (strcat *fp:profile*
              " profile, --> the preferences or FilePrefs.csv changed, run Dyl-SetFilePrefs to set it again"
      )
     )
-    ((not force) (strcat *fp:profile* " profile, " (Remote>>Dyl:PrefLabel)))
+    ((not force) (strcat *fp:profile* " profile, " (Remote>>Agl:PrefLabel)))
     (T
-     (if (not (Remote>>Dyl:PrefIs-p act *fp:profile*))
+     (if (not (Remote>>Agl:PrefIs-p act *fp:profile*))
        (progn
-         (if (not (vl-some '(lambda (n) (Remote>>Dyl:PrefIs-p n *fp:profile*)) (Remote>>Dyl:PrefNames prf)))
+         (if (not (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profile*)) (Remote>>Agl:PrefNames prf)))
            (vla-CopyProfile prf act *fp:profile*)
          )
          (setenv "DynalispPrefBase" act)
        )
-       (vla-put-ActiveProfile prf (Remote>>Dyl:PrefBase prf))
+       (vla-put-ActiveProfile prf (Remote>>Agl:PrefBase prf))
      )
-     (setq aca (Remote>>Dyl:PrefContent *fp:profile* (Remote>>Dyl:PrefGet "Language"))
-           tgt (Remote>>Dyl:PrefTargets aca (Remote>>Dyl:PrefContents *fp:profile* (Remote>>Dyl:PrefGet "Language")) nil)
-           key (Remote>>Dyl:PrefKey *fp:profile*)
+     (setq aca (Remote>>Agl:PrefContent *fp:profile* (Remote>>Dyl:PrefGet "Language"))
+           tgt (Remote>>Agl:PrefTargets aca (Remote>>Agl:PrefContents *fp:profile* (Remote>>Dyl:PrefGet "Language")) nil)
+           key (Remote>>Agl:PrefKey *fp:profile*)
            n   0
      )
      (foreach x (car tgt)
        (cond
-         ((and (wcmatch (car x) "REG:*") (Remote>>Dyl:PrefWrite key (substr (cadr x) 5) (caddr x)))
+         ((and (wcmatch (car x) "REG:*") (Remote>>Agl:PrefWrite key (substr (cadr x) 5) (caddr x)))
           (setq n (1+ n))
          )
-         ((and (wcmatch (car x) "AEC:*") (Remote>>Dyl:PrefWrite (Remote>>Dyl:PrefAecRoot) (substr (cadr x) 5) (caddr x)))
+         ((and (wcmatch (car x) "AEC:*") (Remote>>Agl:PrefWrite (Remote>>Agl:PrefAecRoot) (substr (cadr x) 5) (caddr x)))
           (setq n (1+ n))
          )
-         ((and (wcmatch (car x) "DB:*") (setq g (Remote>>Dyl:PrefDbGuid (substr (cadr x) 4) (caddr x))))
+         ((and (wcmatch (car x) "DB:*") (setq g (Remote>>Agl:PrefDbGuid (substr (cadr x) 4) (caddr x))))
           (vl-registry-write (strcat key "\\Defaults\\AecRcpBase80\\Databases\\" (substr (cadr x) 4)) "Current" g)
           (setq n (1+ n))
          )
@@ -623,7 +623,7 @@
      )
      (vla-put-ActiveProfile prf *fp:profile*)
      ;;  The options of the Files tab, set in the current profile (the custom dictionary
-     ;;  by Remote>>Dyl:PrefDictionarySet, which can turn it off):
+     ;;  by Remote>>Agl:PrefDictionarySet, which can turn it off):
      (foreach x (car tgt)
        (if
          (and (wcmatch (car x) "FILES:*")
@@ -643,11 +643,11 @@
        )
      )
      ;;  The main dictionary of the language, also a Files tab option:
-     (setq dct (Remote>>Dyl:PrefDictionarySet))
-     (setenv "DynalispPrefApplied" (Remote>>Dyl:PrefStamp))
+     (setq dct (Remote>>Agl:PrefDictionarySet))
+     (setenv "DynalispPrefApplied" (Remote>>Agl:PrefStamp))
      (strcat *fp:profile*
              " profile set, "
-             (Remote>>Dyl:PrefLabel)
+             (Remote>>Agl:PrefLabel)
              " ("
              (itoa n)
              " path(s), main dictionary "
@@ -656,7 +656,7 @@
                " (none for the language)"
                ""
              )
-             (if (Remote>>Dyl:PrefCustomOwn-p (getvar "DCTCUST"))
+             (if (Remote>>Agl:PrefCustomOwn-p (getvar "DCTCUST"))
                (strcat ", custom dictionary " (vl-filename-base (getvar "DCTCUST")))
                ""
              )
@@ -673,7 +673,7 @@
 ;;  The Plot Styles folder of the host (Res\Printers\Plot Styles) added to the plot style
 ;;  search path of the profile, checked at each startup; the folder where it was before it
 ;;  moved to the host (Modules\Dynalisp\Res\Printers\Plot Styles) taken out of it:
-(defun Remote>>Dyl:PlotStylePath (/ dir old pth lst)
+(defun Remote>>Agl:PlotStylePath (/ dir old pth lst)
   (setq dir (strcat *agl:res "\\Printers\\Plot Styles")
         old (Agl:FormerDefault dir)
         pth (vla-get-PrinterStyleSheetPath *acad:fileprefs)
@@ -688,6 +688,6 @@
     (vla-put-PrinterStyleSheetPath *acad:fileprefs (Agl:LM:lst->str lst ";"))
   )
 )
-(Remote>>Dyl:PlotStylePath)
+(Remote>>Agl:PlotStylePath)
 
 (princ)

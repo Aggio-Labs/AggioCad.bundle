@@ -90,12 +90,12 @@
 )
 
 ;;  The items of the Group list of the presets lst ((rec . mat) ...): All, then every group
-;;  (see Remote>>Dyl:Groups), also the ones without a preset (the gallery shows a pill only
+;;  (see Remote>>Agl:Groups), also the ones without a preset (the gallery shows a pill only
 ;;  for a group with presets), a group typed in the presets file that is not one of them, then
 ;;  Recent when presets of lst were drawn in this session (of Quick Shape when qg:shape is not
 ;;  nil, see Dyl:QuickDrawGalleryRank):
 (defun Dyl:QuickDrawGalleryGroups (lst qg:shape / res)
-  (setq res (reverse (Remote>>Dyl:Groups)))
+  (setq res (reverse (Remote>>Agl:Groups)))
   (foreach x lst
     (if (not (member (strcase (nth 1 (car x))) (mapcar 'strcase res))) (setq res (cons (nth 1 (car x)) res)))
   )
@@ -138,15 +138,15 @@
 )
 
 ;;  The hatch preset the preset rec is drawn with, its right-click menu of the gallery editing
-;;  it (both: the hatch presets and the materials, see Remote>>Dyl:MaterialBoth): that of its
-;;  material for its view (see Remote>>Dyl:MaterialHatchPresetAs); "" for an assembly (each of
+;;  it (both: the hatch presets and the materials, see Remote>>Agl:MaterialBoth): that of its
+;;  material for its view (see Remote>>Agl:MaterialHatchPresetAs); "" for an assembly (each of
 ;;  its layers a material), a preset drawn without hatch, or a material without hatch preset:
 (defun Dyl:QuickDrawGalleryHatch (rec both / m h)
   (cond
     ((Dyl:QuickDrawDlgAssembly-p rec) "")
     ((Dyl:QuickDrawNoHatch-p rec) "")
     ((and (setq m (assoc (nth 3 rec) (cadr both)))
-          (setq h (Remote>>Dyl:MaterialHatchPresetAs m (car both) (nth *qd:view* rec)))
+          (setq h (Remote>>Agl:MaterialHatchPresetAs m (car both) (nth *qd:view* rec)))
      )
      (car h)
     )
@@ -158,7 +158,7 @@
 ;;  always has its hatch): that of its material for its view, "" when it has none:
 (defun Dyl:QuickDrawGalleryShapeHatch (rec both / m h)
   (if (and (setq m (assoc (nth 3 rec) (cadr both)))
-           (setq h (Remote>>Dyl:MaterialHatchPresetAs m (car both) (nth *qs:view* rec)))
+           (setq h (Remote>>Agl:MaterialHatchPresetAs m (car both) (nth *qs:view* rec)))
       )
     (car h)
     ""
@@ -167,7 +167,7 @@
 
 ;;  The Quick Shape presets read, each with its material for its view and its border (see
 ;;  Dyl:QuickShapeMat): ((rec . mat) ...), views the materials joined to their Cut and their
-;;  Surface (see Remote>>Dyl:MaterialReadViews); a preset whose material no longer exists is
+;;  Surface (see Remote>>Agl:MaterialReadViews); a preset whose material no longer exists is
 ;;  left out:
 (defun Dyl:QuickDrawGalleryShapes (views / res mat)
   (foreach r (Dyl:QuickShapeRead)
@@ -201,7 +201,7 @@
         nm  (getvar "CANNOSCALE")
   )
   (if (and nm (not (assoc nm res)))
-    (setq res (cons (cons nm (Remote>>Dyl:MaterialDrawScale)) res))
+    (setq res (cons (cons nm (Remote>>Agl:MaterialDrawScale)) res))
   )
   res
 )
@@ -210,7 +210,7 @@
 ;;  shape, the closed outlines of its block (Dyl:QuickShapeGeomSpec), hatched with their
 ;;  material and outlined: a shape always has its border), (quick-draw
 ;;  quick-shape), made at a drawing scale other than 1 (*mt:drawscaleat*, see
-;;  Remote>>Dyl:MaterialDrawScale): that of the drawing, or 2 in a drawing at 1:1. The window
+;;  Remote>>Agl:MaterialDrawScale): that of the drawing, or 2 in a drawing at 1:1. The window
 ;;  shows them at the scale picked in its Scale list (Scale of
 ;;  Installer\Windows\Engine\Gallery.cs), the hatches that keep their size on paper (scale 1
 ;;  in their band) as they are:
@@ -218,7 +218,7 @@
   ((lambda (*mt:drawscaleat*)
      (list (mapcar 'Dyl:QuickDrawGallerySpec qg:all)
            (mapcar '(lambda (x)
-                      (strcat "O*" (Dyl:QuickShapeGeomSpec (nth 4 (car x))) (Remote>>Dyl:MaterialBand "P" (cdr x) 1.0))
+                      (strcat "O*" (Dyl:QuickShapeGeomSpec (nth 4 (car x))) (Remote>>Agl:MaterialBand "P" (cdr x) 1.0))
                     )
                    qg:shps
            )
@@ -241,14 +241,14 @@
 ;;  that method; (Dyl:QuickShapeRun rec) for the Quick Shape preset clicked (status 6); nil
 ;;  when closed. Edit hatch preset, in the right-click menu of a tile (status 3 in Quick Draw,
 ;;  7 in Quick Shape), opens the Manager on the hatch preset of that preset
-;;  (Remote>>Dyl:ManagerOn) and returns nil:
+;;  (Remote>>Agl:ManagerOn) and returns nil:
 (defun Dyl:QuickDrawGallery (/ qg:all qg:grps qg:mats qg:hids qg:shps qg:sgrps qg:shids g sg mat mats views res sta
                                i m scl ds specs tab sl
                             )
-  ;;  The materials read once (Remote>>Dyl:MaterialGet would read the file for each preset),
+  ;;  The materials read once (Remote>>Agl:MaterialGet would read the file for each preset),
   ;;  joined to their Cut and to their Surface (each preset its view; the layers of the
   ;;  assemblies their Cut, qg:mats):
-  (setq views   (Remote>>Dyl:MaterialReadViews)
+  (setq views   (Remote>>Agl:MaterialReadViews)
         qg:mats (car views)
   )
   (foreach r (Dyl:QuickDrawRead)
@@ -259,12 +259,12 @@
   (setq qg:all  (reverse qg:all)
         qg:grps (Dyl:QuickDrawGalleryGroups qg:all nil)
         g       *qd:gallerygroup*
-        mats    (Remote>>Dyl:MaterialBoth)
+        mats    (Remote>>Agl:MaterialBoth)
         qg:hids (mapcar '(lambda (x) (Dyl:QuickDrawGalleryHatch (car x) mats)) qg:all)
         ;;  The Scale list, on the scale of the drawing:
         scl     (Dyl:QuickDrawGalleryScales)
-        ds      (Remote>>Dyl:MaterialDrawScale)
-        sl      (mapcar '(lambda (s) (Remote>>Dyl:MaterialNumP (cdr s) 8)) scl)
+        ds      (Remote>>Agl:MaterialDrawScale)
+        sl      (mapcar '(lambda (s) (Remote>>Agl:MaterialNumP (cdr s) 8)) scl)
   )
   ;;  The Quick Shape presets, when Quick Shape is turned on (its tab shown):
   (if (Dyl:QuickDrawGalleryShapes-p)
@@ -358,11 +358,11 @@
   (cond
     ;;  Edit hatch preset: the Manager on it (modeless: the gallery ends there):
     ((and (= 3 sta) (<= 0 i) (< i (length qg:all)) (/= "" (nth i qg:hids)))
-     (Remote>>Dyl:ManagerOn "HatchPresets" (nth i qg:hids))
+     (Remote>>Agl:ManagerOn "HatchPresets" (nth i qg:hids))
      nil
     )
     ((and (= 7 sta) (<= 0 i) (< i (length qg:shps)) (/= "" (nth i qg:shids)))
-     (Remote>>Dyl:ManagerOn "HatchPresets" (nth i qg:shids))
+     (Remote>>Agl:ManagerOn "HatchPresets" (nth i qg:shids))
      nil
     )
     ;;  A Quick Shape preset clicked:
@@ -373,7 +373,7 @@
      ;;  The method picked, when the preset can be drawn with it (else its own):
      (list 'Dyl:QuickDrawRun
            (if (and m (member m (Dyl:QuickDrawGalleryMethods (car (nth i qg:all)))))
-             (Remote>>Dyl:ListSubst (car (nth i qg:all)) 4 m)
+             (Remote>>Agl:ListSubst (car (nth i qg:all)) 4 m)
              (car (nth i qg:all))
            )
      )

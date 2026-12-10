@@ -24,7 +24,7 @@
 ;;
 ;;  Each drawing has an active phase, saved in the drawing (none by default):
 ;;    - while auto-phase is on, every layer key gives its layer in the active phase
-;;      (MED -> A-Detl-Medm-E, see Remote>>Dyl:LayerKeyName);
+;;      (MED -> A-Detl-Medm-E, see Remote>>Agl:LayerKeyName);
 ;;    - Auto-phase moves the objects created by a command to the active phase: an object
 ;;      created on A-Wall-Full-E, or on the layer of a phased layer key, goes to
 ;;      A-Wall-Full-N. Objects on other layers are not changed. Auto-phase is a user
@@ -32,16 +32,16 @@
 ;;      drawing, from the next command. The objects are moved by the reactors of
 ;;      DynALisp.Windows.dll (Installer\Windows\Reactors.cs), with what Phases.cs of
 ;;      DynALisp.Core.dll gives as the functions below (checked by its witness).
-;;  A missing phase layer is created from its source layer (see Remote>>Dyl:PhaseMake).
+;;  A missing phase layer is created from its source layer (see Remote>>Agl:PhaseMake).
 ;;  The active phase is shown in the status bar (MODEMACRO) when MODEMACRO is not used
 ;;  by something else.
 ;;
 ;;  The phases are set with the Dyl-LayerPhase dialog and its aliases (PH-E, PH-N...).
 ;;
 ;;  Use in an App:
-;;    (Remote>>Dyl:PhaseGet)                       -> active phase code ("N"), nil if none
-;;    (Remote>>Dyl:PhaseSet "N")                   -> sets the active phase (nil: no phase)
-;;    (Remote>>Dyl:PhaseLayer "A-Wall-Full-E" "N") -> "A-Wall-Full-N", created if missing
+;;    (Remote>>Agl:PhaseGet)                       -> active phase code ("N"), nil if none
+;;    (Remote>>Agl:PhaseSet "N")                   -> sets the active phase (nil: no phase)
+;;    (Remote>>Agl:PhaseLayer "A-Wall-Full-E" "N") -> "A-Wall-Full-N", created if missing
 
 (vl-load-com)
 
@@ -130,7 +130,7 @@
 (setq Remote>>Dyl:PhaseList Agl:PhaseList)  ; former name, for the host until step 4 of the split
 
 ;;  Description of a phase code ("" when it is not a phase):
-(defun Remote>>Dyl:PhaseName (code)
+(defun Remote>>Agl:PhaseName (code)
   (cond ((cadr (assoc code (Remote>>Dyl:PhaseList)))) (""))
 )
 
@@ -142,17 +142,17 @@
 (setq Remote>>Dyl:PhaseOf Agl:PhaseOf)  ; former name, for the host until step 4 of the split
 
 ;;  Layer name without its phase ("A-Wall-Full-E" -> "A-Wall-Full"):
-(defun Remote>>Dyl:PhaseBase (lay codes)
+(defun Remote>>Agl:PhaseBase (lay codes)
   (if (Remote>>Dyl:PhaseOf lay codes) (substr lay 1 (- (strlen lay) 2)) lay)
 )
 
 ;;  Layer an object on lay goes to in phase code, nil when it stays on lay: a phased
 ;;  layer takes code in place of its own phase, the layer of a phased layer key gets it
-;;  added. bases: layers of the layer keys (Remote>>Dyl:LayerKeyPhased)
-(defun Remote>>Dyl:PhaseTarget (lay code codes bases / new)
+;;  added. bases: layers of the layer keys (Remote>>Agl:LayerKeyPhased)
+(defun Remote>>Agl:PhaseTarget (lay code codes bases / new)
   (setq new (cond
               ((wcmatch (strcase lay) *ph:never*) nil)
-              ((Remote>>Dyl:PhaseOf lay codes) (strcat (Remote>>Dyl:PhaseBase lay codes) "-" code))
+              ((Remote>>Dyl:PhaseOf lay codes) (strcat (Remote>>Agl:PhaseBase lay codes) "-" code))
               ((member (strcase lay) bases) (strcat lay "-" code))
             )
   )
@@ -162,7 +162,7 @@
 ;;  Color of a layer moved from phase from to phase to (nil: not phased), same colors as
 ;;  Dyl-LayerTransfer: existing to demolish 2#, existing to remain 20# (# = last digit of
 ;;  the color), the other phases keep the color (its last digit when it comes from E or D):
-(defun Remote>>Dyl:PhaseColor (aci from to / d)
+(defun Remote>>Agl:PhaseColor (aci from to / d)
   (setq d   (substr (itoa aci) (strlen (itoa aci)))
         aci (cond
               ((= "D" to) (atoi (strcat "2" d)))
@@ -175,10 +175,10 @@
 )
 
 ;;  Create the layer new from the layer src (phase from -> phase to) when the drawing
-;;  does not have it: color of Remote>>Dyl:PhaseColor (the color of its layer key when the
-;;  key keeps its color in every phase, see Remote>>Dyl:LayerKeyKeepColor), linetype,
+;;  does not have it: color of Remote>>Agl:PhaseColor (the color of its layer key when the
+;;  key keeps its color in every phase, see Remote>>Agl:LayerKeyKeepColor), linetype,
 ;;  lineweight, plot and description of src. Returns T when the layer exists:
-(defun Remote>>Dyl:PhaseMake (src new from to / lays s n)
+(defun Remote>>Agl:PhaseMake (src new from to / lays s n)
   (if (not (tblsearch "LAYER" new))
     (progn
       (setq lays (vla-get-Layers (vla-get-ActiveDocument (vlax-get-acad-object)))
@@ -188,11 +188,11 @@
         (progn
           (vla-put-Color n
                          (cond
-                           ((and Remote>>Dyl:LayerKeyKeepColor
-                                 (Remote>>Dyl:LayerKeyKeepColor (substr new 1 (max 1 (- (strlen new) (strlen to) 1))))
+                           ((and Remote>>Agl:LayerKeyKeepColor
+                                 (Remote>>Agl:LayerKeyKeepColor (substr new 1 (max 1 (- (strlen new) (strlen to) 1))))
                             )
                            )
-                           ((Remote>>Dyl:PhaseColor (abs (vla-get-Color s)) from to))
+                           ((Remote>>Agl:PhaseColor (abs (vla-get-Color s)) from to))
                          )
           )
           (vla-put-Linetype n (vla-get-Linetype s))
@@ -209,12 +209,12 @@
 
 ;;  Return the layer of lay in phase code, created from lay when missing (lay when it is
 ;;  not phased or code is nil):
-(defun Remote>>Dyl:PhaseLayer (lay code / codes new)
+(defun Remote>>Agl:PhaseLayer (lay code / codes new)
   (setq codes (Remote>>Dyl:PhaseList))
   (if
     (and code
-         (setq new (Remote>>Dyl:PhaseTarget lay code codes (Remote>>Dyl:LayerKeyPhased)))
-         (Remote>>Dyl:PhaseMake lay new (Remote>>Dyl:PhaseOf lay codes) code)
+         (setq new (Remote>>Agl:PhaseTarget lay code codes (Remote>>Agl:LayerKeyPhased)))
+         (Remote>>Agl:PhaseMake lay new (Remote>>Dyl:PhaseOf lay codes) code)
     )
     new
     lay
@@ -224,45 +224,45 @@
 ;;-------------------------=={ Active phase }==------------------------;;
 
 ;;  Active phase code of the drawing, nil when there is none:
-(defun Remote>>Dyl:PhaseGet (/ p)
+(defun Remote>>Agl:PhaseGet (/ p)
   (if (and (= 'STR (type (setq p (vlax-ldata-get "dyl-layer" "phase")))) (/= "" p)) p)
 )
 
 ;;  T when auto-phase is on (user setting, off by default):
-(defun Remote>>Dyl:PhaseAuto-p ()
+(defun Remote>>Agl:PhaseAuto-p ()
   (= "1" (getenv "DynalispPhaseAuto"))
 )
 
 ;;  T when auto-phase runs: on, and the DynALisp reactors on too (Dyl-Settings), since it is
 ;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
-(defun Remote>>Dyl:PhaseAutoOn-p ()
-  (and (Remote>>Dyl:PhaseAuto-p) (Dyl:ReactorsOn-p))
+(defun Remote>>Agl:PhaseAutoOn-p ()
+  (and (Remote>>Agl:PhaseAuto-p) (Dyl:ReactorsOn-p))
 )
 
 ;;  Set the active phase (nil: no phase). The current layer goes to the new phase when
 ;;  it is phased (A-Wall-Full-E -> A-Wall-Full-N):
-(defun Remote>>Dyl:PhaseSet (code / lay)
+(defun Remote>>Agl:PhaseSet (code / lay)
   (vlax-ldata-put "dyl-layer" "phase" (cond (code) ("")))
   (if code
     (progn
-      (setq lay (Remote>>Dyl:PhaseLayer (getvar "CLAYER") code))
+      (setq lay (Remote>>Agl:PhaseLayer (getvar "CLAYER") code))
       (if (/= (strcase lay) (strcase (getvar "CLAYER"))) (vl-catch-all-apply 'setvar (list "CLAYER" lay)))
-      (princ (strcat "\nActive phase: " code " - " (Remote>>Dyl:PhaseName code)
+      (princ (strcat "\nActive phase: " code " - " (Remote>>Agl:PhaseName code)
                      " (current layer: " (getvar "CLAYER") ")"
-                     (if (Remote>>Dyl:PhaseAutoOn-p) "" ", auto-phase off")
+                     (if (Remote>>Agl:PhaseAutoOn-p) "" ", auto-phase off")
              )
       )
     )
     (princ "\nNo active phase: the layer keys give their layer without phase.")
   )
-  (Remote>>Dyl:PhaseStatus)
+  (Remote>>Agl:PhaseStatus)
 )
 
 ;;  Ask the active phase on the command line, its phases listed first (code and description);
 ;;  nil on Enter or Esc (the phase kept):
-(defun Remote>>Dyl:PhaseAsk (/ lst cur kw)
+(defun Remote>>Agl:PhaseAsk (/ lst cur kw)
   (setq lst (Remote>>Dyl:PhaseList)
-        cur (Remote>>Dyl:PhaseGet)
+        cur (Remote>>Agl:PhaseGet)
   )
   (princ (strcat "\nPhases: " (Agl:LM:lst->str (mapcar '(lambda (p) (strcat (car p) " " (cond ((cadr p)) ("")))) lst) ", ")))
   (initget (Agl:LM:lst->str (mapcar 'car lst) " "))
@@ -277,9 +277,9 @@
 )
 
 ;;  Turn auto-phase on or off (every drawing, from the next command):
-(defun Remote>>Dyl:PhaseAutoSet (on)
+(defun Remote>>Agl:PhaseAutoSet (on)
   (setenv "DynalispPhaseAuto" (if on "1" "0"))
-  (Remote>>Dyl:PhaseStatus)
+  (Remote>>Agl:PhaseStatus)
   (princ (strcat "\nAuto-phase "
                  (if on "on" "off")
                  (if (and on (not (Dyl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
@@ -294,16 +294,16 @@
 ;;  every change of the phase or of auto-phase, so that both always show the current state.
 ;;  The reactors of DynALisp.Windows.dll get the phase too (Dyl:ReactorsPhase): it is kept in
 ;;  the drawing (vlax-ldata), which the C# cannot read:
-(defun Remote>>Dyl:PhaseStatus (/ mm code auto)
+(defun Remote>>Agl:PhaseStatus (/ mm code auto)
   (setq mm   (getvar "MODEMACRO")
-        code (Remote>>Dyl:PhaseGet)
-        auto (Remote>>Dyl:PhaseAutoOn-p)
+        code (Remote>>Agl:PhaseGet)
+        auto (Remote>>Agl:PhaseAutoOn-p)
   )
   (if (or (= "" mm) (wcmatch mm "Phase: *"))
     (vl-catch-all-apply 'setvar
                         (list "MODEMACRO"
                               (cond
-                                (code (strcat "Phase: " code " - " (Remote>>Dyl:PhaseName code) (if auto " [Auto]" "")))
+                                (code (strcat "Phase: " code " - " (Remote>>Agl:PhaseName code) (if auto " [Auto]" "")))
                                 (auto "Phase: none [Auto]")
                                 ("")
                               )
@@ -314,7 +314,7 @@
   (if Dyl:RibbonPhase
     (vl-catch-all-apply 'Dyl:RibbonPhase
                         (list code
-                              (Remote>>Dyl:PhaseAuto-p)
+                              (Remote>>Agl:PhaseAuto-p)
                               (Dyl:ReactorsOn-p)
                               (apply 'append
                                      (mapcar '(lambda (p) (list (car p) (cond ((cadr p)) (""))))
@@ -329,6 +329,6 @@
 
 ;;  Each drawing opened shows its phase (again once every Remote file is loaded, see
 ;;  Agl:load: the ribbon then gets the phases of Phase.csv, read by Dyl-Sub.lsp):
-(Remote>>Dyl:PhaseStatus)
+(Remote>>Agl:PhaseStatus)
 
 (princ)

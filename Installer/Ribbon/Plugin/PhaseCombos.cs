@@ -5,12 +5,12 @@
 //   - Auto-phase On / Off (the DynalispPhaseAuto user setting, every drawing),
 //   - the active phase of the current drawing (None, E - Existing To Remain...).
 // They always show the current state:
-//   - Remote>>Dyl:PhaseStatus (Resources\Remote\Dyl-LayerPhase.lsp), run on every
+//   - Remote>>Agl:PhaseStatus (Resources\Remote\Dyl-LayerPhase.lsp), run on every
 //     change of the phase or of auto-phase (commands, Layer Phase window, Settings, reactors
 //     switch) and when a drawing is loaded, calls (Dyl:RibbonPhase code auto reactors phases);
 //   - each drawing keeps its own phase (Document.UserData): a drawing made current shows its
 //     phase, and auto-phase is read again from the user settings (getenv).
-// Picking an item runs the Lisp setter (Remote>>Dyl:PhaseSet, Remote>>Dyl:PhaseAutoSet), and
+// Picking an item runs the Lisp setter (Remote>>Agl:PhaseSet, Remote>>Agl:PhaseAutoSet), and
 // the setter shows the new state. Only an item picked by the user runs it (Host.Picks): the
 // ribbon also changes the item shown on its own, which only shows the state again.
 
@@ -127,7 +127,7 @@ namespace DynALisp.Ribbon
             {
                 if (!doc.Editor.IsQuiescent) return;
                 doc.UserData[AskedKey] = true;
-                doc.SendStringToExecute("(if Remote>>Dyl:PhaseStatus (Remote>>Dyl:PhaseStatus))\n", false, false, false);
+                doc.SendStringToExecute("(if Remote>>Agl:PhaseStatus (Remote>>Agl:PhaseStatus))\n", false, false, false);
             }
             catch { }
         }
@@ -225,7 +225,7 @@ namespace DynALisp.Ribbon
                     return;
                 }
                 if (on == _auto) return;
-                Host.Run("(progn (if Remote>>Dyl:PhaseAutoSet (Remote>>Dyl:PhaseAutoSet " + (on ? "T" : "nil") + ")) (princ))");
+                Host.Run("(progn (if Remote>>Agl:PhaseAutoSet (Remote>>Agl:PhaseAutoSet " + (on ? "T" : "nil") + ")) (princ))");
             }
 
             void OnPhasePicked(object sender, RibbonPropertyChangedEventArgs e)
@@ -240,7 +240,7 @@ namespace DynALisp.Ribbon
                     return;
                 }
                 if (string.Equals(cur, code, StringComparison.OrdinalIgnoreCase)) return;
-                Host.Run("(progn (if Remote>>Dyl:PhaseSet (Remote>>Dyl:PhaseSet " + (code == "" ? "nil" : "\"" + code.Replace("\"", "") + "\"") + ")) (princ))");
+                Host.Run("(progn (if Remote>>Agl:PhaseSet (Remote>>Agl:PhaseSet " + (code == "" ? "nil" : "\"" + code.Replace("\"", "") + "\"") + ")) (princ))");
             }
         }
     }

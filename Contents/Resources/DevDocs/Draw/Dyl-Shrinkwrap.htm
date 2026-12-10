@@ -21,20 +21,20 @@
 <div class="programs">
 <table>
 <tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Remote\Dyl-Shrinkwrap.lsp</span> (the outline, loaded at startup, used by Quick Draw too), <span class="fixw">Resources\Apps\Draw\Dyl-Shrinkwrap.lsp</span> (the command). The same technique as Lee Mac's Outline Objects (LeeMac module).</td></tr>
-<tr><td>Data</td><td>The gap step of the imperial and of the metric drawings, the user settings <span class="fixw">DynalispShrinkGapImperial</span> and <span class="fixw">DynalispShrinkGapMetric</span> (<span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapStep</span>, <span class="fixw">ShrinkwrapStepSet</span>)</td></tr>
+<tr><td>Data</td><td>The gap step of the imperial and of the metric drawings, the user settings <span class="fixw">DynalispShrinkGapImperial</span> and <span class="fixw">DynalispShrinkGapMetric</span> (<span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapStep</span>, <span class="fixw">ShrinkwrapStepSet</span>)</td></tr>
 </table>
 </div>
 <h2>The Technique</h2>
 <p>A temporary frame is drawn around the selection, and <span class="fixw">BOUNDARY</span> with island detection traces the islands inside it: the outlines of the objects; the outline of the frame is then deleted. <span class="fixw">BOUNDARY</span> sees geometry only, so temporary objects are added to its boundary set first, and all deleted at the end:</p>
 <div class="spacedbullets">
 <ul>
-<li>a rectangle around each text, mtext and visible attribute (<span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapTextRect</span>, <span class="fixw">ShrinkwrapAttribs</span>);</li>
-<li>the pieces of exploded copies of blocks, dimensions, multileaders and tables (<span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapExplode</span>), so the text inside them is wrapped too;</li>
+<li>a rectangle around each text, mtext and visible attribute (<span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapTextRect</span>, <span class="fixw">ShrinkwrapAttribs</span>);</li>
+<li>the pieces of exploded copies of blocks, dimensions, multileaders and tables (<span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapExplode</span>), so the text inside them is wrapped too;</li>
 <li>the boundary of each hatch, made again with <span class="fixw">-HATCHEDIT</span>;</li>
-<li>the bounding box of images, wipeouts and OLE frames (<span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapBoxRect</span>).</li>
+<li>the bounding box of images, wipeouts and OLE frames (<span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapBoxRect</span>).</li>
 </ul>
 </div>
-<p>With a gap tolerance, the objects are thickened to bands of that width (<span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapBands</span>, <span class="fixw">ShrinkwrapBuffer</span>), traced, and the outline offset back inward (<span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapShrink</span>). <span class="fixw">Remote&gt;&gt;Dyl:Shrinkwrap</span> traces once and returns the new polylines (nil when nothing was found or something failed, the temporary objects deleted in every case); <span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapGap</span> tries again with a larger gap, by the gap step of the drawing, up to <span class="fixw">*sw:tries*</span> times, and prints the gap used. <span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapCmd</span> runs a command that never raises an error (a <span class="fixw">COMMAND</span> left unfinished by <span class="fixw">EXPLODE</span> or <span class="fixw">BOUNDARY</span> made the next one fail), <span class="fixw">Remote&gt;&gt;Dyl:ShrinkwrapNew</span> returns the entities a command made.</p>
+<p>With a gap tolerance, the objects are thickened to bands of that width (<span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapBands</span>, <span class="fixw">ShrinkwrapBuffer</span>), traced, and the outline offset back inward (<span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapShrink</span>). <span class="fixw">Remote&gt;&gt;Agl:Shrinkwrap</span> traces once and returns the new polylines (nil when nothing was found or something failed, the temporary objects deleted in every case); <span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapGap</span> tries again with a larger gap, by the gap step of the drawing, up to <span class="fixw">*sw:tries*</span> times, and prints the gap used. <span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapCmd</span> runs a command that never raises an error (a <span class="fixw">COMMAND</span> left unfinished by <span class="fixw">EXPLODE</span> or <span class="fixw">BOUNDARY</span> made the next one fail), <span class="fixw">Remote&gt;&gt;Agl:ShrinkwrapNew</span> returns the entities a command made.</p>
 <h2>How It Works</h2>
 <div class="spacedbullets">
 <ol>
@@ -55,7 +55,7 @@
 </ol>
 </div>
 <h2>Using It In An App</h2>
-<p><span class="fixw">(Remote&gt;&gt;Dyl:Shrinkwrap ss)</span> returns a selection set of the new polylines, or nil (it starts with a gap of 0). <span class="fixw">(Remote&gt;&gt;Dyl:ShrinkwrapGap ss gap)</span> starts with the gap tolerance <span class="fixw">gap</span> (drawing units). Both try larger gaps when no outline is found and print the gap used. They are used by the <em>Shrinkwrap</em> drawing method of <a href="../../Docs/Draw/Dyl-QuickDraw.htm">Quick Draw</a>.</p>
+<p><span class="fixw">(Remote&gt;&gt;Agl:Shrinkwrap ss)</span> returns a selection set of the new polylines, or nil (it starts with a gap of 0). <span class="fixw">(Remote&gt;&gt;Agl:ShrinkwrapGap ss gap)</span> starts with the gap tolerance <span class="fixw">gap</span> (drawing units). Both try larger gaps when no outline is found and print the gap used. They are used by the <em>Shrinkwrap</em> drawing method of <a href="../../Docs/Draw/Dyl-QuickDraw.htm">Quick Draw</a>.</p>
 <p><a href="../index.htm">&larr; Dynalisp developer docs</a></p>
 
     </div>

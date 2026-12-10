@@ -32,8 +32,8 @@
 
 ;;  Apply the grid preset key and confirm it:
 (defun sg:apply (key)
-  (Remote>>Dyl:GridApply key)
-  (princ (strcat "\nGrid set to " (Remote>>Dyl:GridName key) "."))
+  (Remote>>Agl:GridApply key)
+  (princ (strcat "\nGrid set to " (Remote>>Agl:GridName key) "."))
   (princ)
 )
 

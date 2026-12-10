@@ -345,10 +345,10 @@
          ;;  the extension of DynALisp (Remote\Dyl-Assistant.lsp: the materials, presets, actions),
          ;;  announced to the plugin:
          (cond
-           ((not Remote>>Dyl:AssistantCall)
+           ((not Remote>>Agl:AssistantCall)
             (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
            )
-           ((not (member "dynalisp" (Remote>>Dyl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
+           ((not (member "dynalisp" (Remote>>Agl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
             (dg:note "The tools of DynALisp are not given to the Assistant yet: the next drawing opened gives them")
            )
            ((dg:kv "DynALisp tools" "given to the Assistant"))
@@ -506,7 +506,7 @@
   )
   ;;  The data files (layer keys, materials, presets, assemblies...) are read once per session
   ;;  by DynALisp.Core.dll (Dyl:Data, Installer\Core), shared by every drawing; without it,
-  ;;  each drawing reads them again in Lisp (Remote>>Dyl:CsvReadLisp):
+  ;;  each drawing reads them again in Lisp (Remote>>Agl:CsvReadLisp):
   (if Dyl:Data
     (if Dyl:DataInfo
       ((lambda (i)
@@ -609,7 +609,7 @@
     )
   )
   ;;  The last opening of the Manager in this drawing (a tab shown, another tab picked...),
-  ;;  each of its steps the slowest first (Remote>>Dyl:ManagerTimed of Remote\Dyl-Manager.lsp),
+  ;;  each of its steps the slowest first (Remote>>Agl:ManagerTimed of Remote\Dyl-Manager.lsp),
   ;;  the rest the Lisp between them:
   (if *dyl:mgrtotal*
     (progn
@@ -774,13 +774,13 @@
 ;;  of the interface and the band of the file tabs (DynALisp.Ribbon.dll), the interface
 ;;  only in the dark theme of AutoCAD:
 (defun dg:cf-display (/ pref st)
-  (if (and Remote>>Dyl:DisplayOn-p (Remote>>Dyl:DisplayOn-p))
+  (if (and Remote>>Agl:DisplayOn-p (Remote>>Agl:DisplayOn-p))
     (progn
-      (setq pref (Remote>>Dyl:DisplayPref))
+      (setq pref (Remote>>Agl:DisplayPref))
       (foreach c '((model . "model space") (layout . "layouts"))
-        (if (and (Remote>>Dyl:DisplayWant (car c)) (not (Remote>>Dyl:DisplayHas (car c))))
+        (if (and (Remote>>Agl:DisplayWant (car c)) (not (Remote>>Agl:DisplayHas (car c))))
           (dg:note (strcat "Display: the " (cdr c) " colors are no longer "
-                           (car (Remote>>Dyl:DisplayWant (car c)))
+                           (car (Remote>>Agl:DisplayWant (car c)))
                            " (set again when a drawing opens)"
                    )
           )
@@ -1173,19 +1173,19 @@
 ;;  layers). A column with ":" is the layers of a preset of an older file, made an assembly
 ;;  preset when the Quick Draw window opens:
 (defun dg:set-asm (/ ids defs bad v)
-  (if (and Remote>>Dyl:PresetCsv (Remote>>Dyl:PresetProp "QuickDrawAssembly" 'header))
+  (if (and Remote>>Agl:PresetCsv (Remote>>Agl:PresetProp "QuickDrawAssembly" 'header))
     (progn
       (dg:sub "Assembly presets")
-      (setq ids  (mapcar '(lambda (a) (strcase (car a))) (Remote>>Dyl:PresetCsv "QuickDrawAssembly"))
+      (setq ids  (mapcar '(lambda (a) (strcase (car a))) (Remote>>Agl:PresetCsv "QuickDrawAssembly"))
             defs (vl-remove-if-not '(lambda (id) (wcmatch id "AS-?*"))
                                    (mapcar '(lambda (a) (strcase (car a)))
-                                           (Remote>>Dyl:CsvRead (Remote>>Dyl:PresetDefault "QuickDrawAssembly") 1)
+                                           (Remote>>Dyl:CsvRead (Remote>>Agl:PresetDefault "QuickDrawAssembly") 1)
                                    )
                  )
       )
       (foreach id defs (if (not (member id ids)) (setq ids (cons id ids))))
       (dg:kv "Default assemblies" (itoa (length defs)))
-      (foreach r (Remote>>Dyl:PresetCsv "QuickDraw")
+      (foreach r (Remote>>Agl:PresetCsv "QuickDraw")
         (setq v (vl-string-trim " " (cond ((nth 38 r)) (""))))
         (if (and (/= "" v) (not (vl-string-search ":" v)) (not (member (strcase v) ids)))
           (setq bad (cons (nth 2 r) bad))
@@ -1205,14 +1205,14 @@
 ;;  (MaterialGroups.csv: still listed, after the others), a User copy of the HatchPresets.csv
 ;;  of DynALisp 1.0 (not read):
 (defun dg:set-mat (/ b ids bad f grps odd)
-  (if Remote>>Dyl:MaterialBoth
+  (if Remote>>Agl:MaterialBoth
     (progn
       (dg:sub "Materials")
       ;;  (never split here: the report changes no file)
-      (if (Remote>>Dyl:MaterialOld-p)
+      (if (Remote>>Agl:MaterialOld-p)
         (dg:note "The materials file is of DynALisp 1.1 or older: it is split into materials and hatch presets when it is read")
         (progn
-          (setq b   (Remote>>Dyl:MaterialBoth)
+          (setq b   (Remote>>Agl:MaterialBoth)
                 ids (mapcar 'car (car b))
           )
           (dg:kv "Materials" (itoa (length (cadr b))))
@@ -1227,9 +1227,9 @@
           (if bad
             (dg:bad (strcat "Materials whose hatch preset no longer exists: " (Agl:LM:lst->str (reverse bad) ", ")))
           )
-          (if Remote>>Dyl:GroupsOf
+          (if Remote>>Agl:GroupsOf
             (progn
-              (setq grps (mapcar 'strcase (Remote>>Dyl:GroupsOf "Material")))
+              (setq grps (mapcar 'strcase (Remote>>Agl:GroupsOf "Material")))
               (dg:kv "Groups of the materials" (itoa (length grps)))
               (foreach m (cadr b)
                 (if (not (member (strcase (nth 1 m)) grps)) (setq odd (cons (strcat (nth 2 m) " (" (nth 1 m) ")") odd)))
@@ -1241,9 +1241,9 @@
           )
         )
       )
-      (setq f (Dyl:UserFile (Remote>>Dyl:PresetDefault "HatchPreset")))
-      (if (and (/= (strcase f) (strcase (Remote>>Dyl:PresetDefault "HatchPreset")))
-               (/= (Remote>>Dyl:PresetFile "HatchPreset") f)
+      (setq f (Dyl:UserFile (Remote>>Agl:PresetDefault "HatchPreset")))
+      (if (and (/= (strcase f) (strcase (Remote>>Agl:PresetDefault "HatchPreset")))
+               (/= (Remote>>Agl:PresetFile "HatchPreset") f)
           )
         (dg:note "The User copy of HatchPresets.csv is the file of DynALisp 1.0: not read (saving the hatch presets replaces it)")
       )
@@ -1310,14 +1310,14 @@
   (dg:try 'dg:dwg-regen)
 )
 
-;;  The objects that carry a material (their DynALisp data, see Remote>>Dyl:MaterialTags):
+;;  The objects that carry a material (their DynALisp data, see Remote>>Agl:MaterialTags):
 ;;  how many, of how many materials, those of a material that no longer exists (a problem: a
 ;;  simulation cannot read them) and how many are closed outlines rather than hatches.
 ;;  Counts only: the id of a material of one's own can name a client:
 (defun dg:dwg-materials (/ ss i e id ids gone n reg own)
   (dg:sub "Material of the objects (Pst-MaterialAssign)")
   (cond
-    ((not Remote>>Dyl:MaterialTags) (dg:bad "Remote\\Dyl-Materials.lsp is not loaded"))
+    ((not Remote>>Agl:MaterialTags) (dg:bad "Remote\\Dyl-Materials.lsp is not loaded"))
     ((not (setq ss (ssget "_X" (list (list -3 (list *mt:app*))))))
      (dg:item "No object carries a material")
     )
@@ -1327,7 +1327,7 @@
        (setq e (ssname ss i)
              i (1+ i)
        )
-       (if (setq id (Remote>>Dyl:MaterialOf e))
+       (if (setq id (Remote>>Agl:MaterialOf e))
          (progn
            (setq n (1+ n))
            (if (not (member id ids)) (setq ids (cons id ids)))
@@ -1336,11 +1336,11 @@
        )
      )
      (foreach x ids
-       (if (not (or (assoc x (cadr (Remote>>Dyl:MaterialBoth))) (assoc x (Remote>>Dyl:MaterialRowDefs))))
+       (if (not (or (assoc x (cadr (Remote>>Agl:MaterialBoth))) (assoc x (Remote>>Agl:MaterialRowDefs))))
          (setq gone (cons x gone))
        )
      )
-     (setq own (vl-remove-if '(lambda (x) (assoc x (Remote>>Dyl:MaterialRowDefs))) ids))
+     (setq own (vl-remove-if '(lambda (x) (assoc x (Remote>>Agl:MaterialRowDefs))) ids))
      (dg:kv "Objects with a material" (strcat (itoa n) " (" (itoa reg) " closed outline(s), the others hatches)"))
      (dg:kv "Materials used" (strcat (itoa (length ids)) " (" (itoa (length own)) " of one's own)"))
      (if gone
@@ -1384,19 +1384,19 @@
     )
   )
   (if (not clims) (setq clims '("CL-INTERIOR" "CL-EXTERIOR")))
-  (if (and Remote>>Dyl:MaterialTag (setq ss (ssget "_X" (list (list -3 (list *mt:app*))))))
+  (if (and Remote>>Agl:MaterialTag (setq ss (ssget "_X" (list (list -3 (list *mt:app*))))))
     (progn
       (setq i 0)
       (repeat (sslength ss)
         (setq e    (ssname ss i)
               i    (1+ i)
-              role (strcase (cond ((Remote>>Dyl:MaterialTag e "Role")) ("")))
+              role (strcase (cond ((Remote>>Agl:MaterialTag e "Role")) ("")))
         )
         (cond
           ((= role "SIMULATIONZONE") (setq zones (1+ zones)))
           ((= role "CLIMATE")
            (setq czs (1+ czs))
-           (if (not (member (strcase (cond ((Remote>>Dyl:MaterialTag e "Climate")) (""))) clims)) (setq gone (1+ gone)))
+           (if (not (member (strcase (cond ((Remote>>Agl:MaterialTag e "Climate")) (""))) clims)) (setq gone (1+ gone)))
           )
         )
       )
@@ -1416,33 +1416,33 @@
   (dg:sub "Revisions (Dyl-Revisions)")
   (dg:kv "DynalispRevisionSync" (getenv "DynalispRevisionSync"))
   (cond
-    ((not Remote>>Dyl:RevProjectOf) (dg:bad "Remote\\Dyl-Revisions.lsp is not loaded"))
-    ((not (setq prj (Remote>>Dyl:RevProjectOf))) (dg:item "Not in a Project Navigator project (no .apj from its folder up)"))
+    ((not Remote>>Agl:RevProjectOf) (dg:bad "Remote\\Dyl-Revisions.lsp is not loaded"))
+    ((not (setq prj (Remote>>Agl:RevProjectOf))) (dg:item "Not in a Project Navigator project (no .apj from its folder up)"))
     (T
-     (setq revs (Remote>>Dyl:RevRead prj)
-           maps (Remote>>Dyl:RevBlocks)
-           shts (Remote>>Dyl:RevSheets prj)
+     (setq revs (Remote>>Agl:RevRead prj)
+           maps (Remote>>Agl:RevBlocks)
+           shts (Remote>>Agl:RevSheets prj)
      )
      (dg:kv "Project" "found (.apj)")
      (dg:kv "Sheet folder" (if (vl-file-directory-p (nth 4 prj)) "found" "missing"))
      (dg:kv "Revisions" (strcat (itoa (length revs)) " (" (itoa (length (vl-remove-if-not '(lambda (r) (= "1" (nth 6 r))) revs))) " issued)"))
-     (dg:kv "Settings" (Agl:LM:lst->str (mapcar '(lambda (s) (strcat (car s) "=" (cdr s))) (Remote>>Dyl:RevSettings prj)) ", "))
+     (dg:kv "Settings" (Agl:LM:lst->str (mapcar '(lambda (s) (strcat (car s) "=" (cdr s))) (Remote>>Agl:RevSettings prj)) ", "))
      (dg:kv "Sheets.csv" (strcat (itoa (length shts)) " sheet(s)"))
      (dg:kv "Title blocks set up" (itoa (length maps)))
      ;;  (n nil for each file: a file missing must not close the one before again)
      (foreach f '("Revisions.csv" "Sheets.csv")
        (setq n nil)
-       (if (and (findfile (Remote>>Dyl:RevPath prj f)) (not (setq n (open (Remote>>Dyl:RevPath prj f) "r"))))
+       (if (and (findfile (Remote>>Agl:RevPath prj f)) (not (setq n (open (Remote>>Agl:RevPath prj f) "r"))))
          (dg:bad (strcat f " of the project cannot be read"))
          (if n (close n))
        )
      )
-     (dg:kv "This drawing" (if (Remote>>Dyl:RevSheetThis prj) "a sheet of the project" "not in the sheet folder"))
+     (dg:kv "This drawing" (if (Remote>>Agl:RevSheetThis prj) "a sheet of the project" "not in the sheet folder"))
      (vlax-for lay (vla-get-Layouts (dg:doc))
        (if (= :vlax-false (vla-get-ModelType lay))
          (progn
-           (setq scan (Remote>>Dyl:RevScan (vla-get-Block lay) maps)
-                 xr   (Remote>>Dyl:RevXrecGet lay)
+           (setq scan (Remote>>Agl:RevScan (vla-get-Block lay) maps)
+                 xr   (Remote>>Agl:RevXrecGet lay)
            )
            (dg:item (strcat (vla-get-Name lay) ": " (itoa (length (car xr))) " revision(s) given, "
                             (itoa (length (car scan))) " in clouds, " (itoa (length (caddr scan))) " title block(s)"
@@ -1471,8 +1471,8 @@
               )
     (dg:item (strcat n " = " (dg:str (getvar n))))
   )
-  (dg:kv "Active phase" (if Remote>>Dyl:PhaseGet (Remote>>Dyl:PhaseGet)))
-  (dg:kv "Draw order preset" (if Remote>>Dyl:DrawOrderPreset (Remote>>Dyl:DrawOrderPreset)))
+  (dg:kv "Active phase" (if Remote>>Agl:PhaseGet (Remote>>Agl:PhaseGet)))
+  (dg:kv "Draw order preset" (if Remote>>Agl:DrawOrderPreset (Remote>>Agl:DrawOrderPreset)))
 )
 
 ;;  Objects and draw order entries of model space and each layout:

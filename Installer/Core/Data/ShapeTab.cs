@@ -192,9 +192,9 @@ namespace DynALisp.Core.Data
         }
 
         // (Remote>>Dyl:PresetWinPrep): the groups of the Group list, the materials
-        // (Remote>>Dyl:MaterialReadViews), then (Dyl:QuickShapeWinPrep): the shapes of the Shape
+        // (Remote>>Agl:MaterialReadViews), then (Dyl:QuickShapeWinPrep): the shapes of the Shape
         // list, the layer keys (those defined, then those of the borders of the defaults and of
-        // the presets that are not, Remote>>Dyl:MaterialDlgKeys):
+        // the presets that are not, Remote>>Agl:MaterialDlgKeys):
         public override void Prep()
         {
             PrepGroups();

@@ -25,6 +25,6 @@
 ;; Opens a window to create and edit the layer keys used by the Dynalisp Apps.
 
 (defun c:Dyl-LayerKeys ()
-  (Remote>>Dyl:LayerKeyDialog nil)
+  (Remote>>Agl:LayerKeyDialog nil)
   (princ)
 )

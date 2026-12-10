@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Remote>>Dyl:LayerKeyAsk (Remote\Dyl-LayerKey.lsp): msg the layer and what differs
+  Shown by Remote>>Agl:LayerKeyAsk (Remote\Dyl-LayerKey.lsp): msg the layer and what differs
   (a line each), rem Remember my answer. Yes (Enter, 1) updates the layer, No (Esc, 0) keeps
   it; rem on, the answer is remembered in the Settings (Layer keys).
 -->

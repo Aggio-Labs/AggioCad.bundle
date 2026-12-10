@@ -261,8 +261,8 @@
       ;;    first, so the entries piled up since the last time are dropped.
       (if
         (and (or (member "DRAWORDER" steps) (member "DRAWORDERCLEAN" steps))
-             Remote>>Dyl:DrawOrderAuto-p
-             (Remote>>Dyl:DrawOrderAuto-p)
+             Remote>>Agl:DrawOrderAuto-p
+             (Remote>>Agl:DrawOrderAuto-p)
         )
         (progn
           (princ (if (member "DRAWORDERCLEAN" steps)
@@ -273,7 +273,7 @@
           (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
           (vla-StartUndoMark doc)
           (setq n (vl-catch-all-apply
-                    (if (member "DRAWORDERCLEAN" steps) 'Remote>>Dyl:DrawOrderRebuild 'Remote>>Dyl:DrawOrderApply)
+                    (if (member "DRAWORDERCLEAN" steps) 'Remote>>Agl:DrawOrderRebuild 'Remote>>Agl:DrawOrderApply)
                     '(nil nil)
                   )
           )

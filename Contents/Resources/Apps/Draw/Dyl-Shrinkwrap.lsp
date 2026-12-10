@@ -16,7 +16,7 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The outline itself is built by Remote>>Dyl:Shrinkwrap
+;;  The outline itself is built by Remote>>Agl:Shrinkwrap
 ;;  (Modules\Dynalisp\Remote\Dyl-Shrinkwrap.lsp, loaded at startup for every App).
 
 ;;-------------------------=={ Commands }==------------------------;;
@@ -34,7 +34,7 @@
     (princ)
   )
   ;;  Gap tolerance: objects closer than it are joined, 0 by default (exact: when no outline is
-  ;;  found, larger gaps are tried, see Remote>>Dyl:ShrinkwrapGap):
+  ;;  found, larger gaps are tried, see Remote>>Agl:ShrinkwrapGap):
   (setq gap 0.0)
   (initget 4)
   (if (setq g (getdist "\nGap tolerance, objects closer than it are joined (0: exact, larger ones tried if needed) <0>: "))
@@ -43,7 +43,7 @@
   (if (setq ss (ssget '((-4 . "<NOT") (0 . "POINT,XLINE,RAY,VIEWPORT") (-4 . "NOT>"))))
     (progn
       (vla-StartUndoMark doc)
-      (if (setq out (Remote>>Dyl:ShrinkwrapGap ss gap))
+      (if (setq out (Remote>>Agl:ShrinkwrapGap ss gap))
         (progn
           (princ (strcat "\n" (itoa (sslength out)) " outline(s) created on layer " (getvar "CLAYER") "."))
           (sssetfirst nil out)

@@ -56,7 +56,7 @@ namespace DynALisp.Core.Data
         protected override int NCols => 16;
 
         // The layer key of the border of the Quick Draw preset the window was opened from (null:
-        // from no preset), the units of a pattern (Remote>>Dyl:MaterialPatUnits):
+        // from no preset), the units of a pattern (Remote>>Agl:MaterialPatUnits):
         public readonly string QdBorder;
         public readonly Shows.PatUnits Pats;
 
@@ -74,7 +74,7 @@ namespace DynALisp.Core.Data
             Pats = pats ?? (p => null);
         }
 
-        // (Remote>>Dyl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix):
+        // (Remote>>Agl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix):
         // the presets as saved, fixed, the defaults missing added, in millimetres; null when the
         // Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
         // materials (a materials file of DynALisp 1.1, a default file missing). The assemblies
@@ -299,7 +299,7 @@ namespace DynALisp.Core.Data
             return (res, null);
         }
 
-        // The message of the first value of checks not valid (Remote>>Dyl:MaterialDlgCheck); a
+        // The message of the first value of checks not valid (Remote>>Agl:MaterialDlgCheck); a
         // check of no key (default) is left out:
         static string First(params (string Key, string Val)[] checks)
         {
@@ -315,7 +315,7 @@ namespace DynALisp.Core.Data
                   .Select(c => Lisp.Nth(x, from + c.Item2) == "1" ? (c.Item1, Lisp.Nth(x, from + c.Item2 + 1)) : default((string, string)))
                   .ToArray());
 
-        // (Remote>>Dyl:MaterialDlgCheck key val) for the values of a layer and of the lines:
+        // (Remote>>Agl:MaterialDlgCheck key val) for the values of a layer and of the lines:
         public static string DlgCheck(string key, string val)
         {
             switch (key)

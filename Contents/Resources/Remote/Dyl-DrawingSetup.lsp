@@ -22,20 +22,20 @@
 ;;
 ;;  The unit and grid presets are set with system variables, so a drawing can be compared
 ;;  with them. The child commands of Dyl-SetUnits and Dyl-StandardGrid apply them
-;;  (Pst-UnitsMetricMm -> (Remote>>Dyl:UnitsApply "MetricMm")).
+;;  (Pst-UnitsMetricMm -> (Remote>>Agl:UnitsApply "MetricMm")).
 ;;
 ;;  Defaults: one unit preset and one grid preset for the imperial drawings and for the
 ;;  metric drawings (MEASUREMENT 0 or 1), user settings chosen in Dyl-Settings:
 ;;    DynalispUnitsImperial  DynalispUnitsMetric  DynalispGridImperial  DynalispGridMetric
 ;;  The value is the preset key ("MetricMm", "Inch"...), "" or missing: not checked.
 ;;  DynalispSetupOn ("1": on, off by default) turns the whole check off, the defaults kept.
-;;  When a drawing opens (Remote>>Dyl:SetupWatch, run by dynalisp.mnl), its units and its
+;;  When a drawing opens (Remote>>Agl:SetupWatch, run by dynalisp.mnl), its units and its
 ;;  grid are compared with the defaults of its kind and set when they differ.
 ;;
 ;;  Use in an App:
-;;    (Remote>>Dyl:UnitsApply "MetricMm") -> sets the units of a preset
-;;    (Remote>>Dyl:GridApply "Inch")      -> sets the grid of a preset
-;;    (Remote>>Dyl:SetupWatch)            -> checks the current drawing, returns a status line
+;;    (Remote>>Agl:UnitsApply "MetricMm") -> sets the units of a preset
+;;    (Remote>>Agl:GridApply "Inch")      -> sets the grid of a preset
+;;    (Remote>>Agl:SetupWatch)            -> checks the current drawing, returns a status line
 
 (vl-load-com)
 
@@ -72,17 +72,17 @@
 ;;-------------------------=={ Units }==------------------------;;
 
 ;;  Label of a unit preset key, nil when there is no such preset:
-(defun Remote>>Dyl:UnitsName (key)
+(defun Remote>>Agl:UnitsName (key)
   (cadr (assoc key *ds:units*))
 )
 
 ;;  T when the current drawing has the units of the preset key:
-(defun Remote>>Dyl:Units-p (key)
+(defun Remote>>Agl:Units-p (key)
   (vl-every '(lambda (p) (equal (getvar (car p)) (cdr p) 1e-8)) (caddr (assoc key *ds:units*)))
 )
 
 ;;  Set the units of the preset key in the current drawing:
-(defun Remote>>Dyl:UnitsApply (key)
+(defun Remote>>Agl:UnitsApply (key)
   (foreach p (caddr (assoc key *ds:units*)) (setvar (car p) (cdr p)))
   (princ)
 )
@@ -90,19 +90,19 @@
 ;;-------------------------=={ Grid }==------------------------;;
 
 ;;  Label of a grid preset key, nil when there is no such preset:
-(defun Remote>>Dyl:GridName (key)
+(defun Remote>>Agl:GridName (key)
   (cadr (assoc key *ds:grids*))
 )
 
 ;;  (snap grid major) of the preset key in the units of the current drawing:
-(defun Remote>>Dyl:GridValues (key / g)
+(defun Remote>>Agl:GridValues (key / g)
   (setq g (assoc key *ds:grids*))
   (append (if (= 1 (getvar "MEASUREMENT")) (cadddr g) (caddr g)) (list (last g)))
 )
 
 ;;  T when the current viewport has the snap, grid and major lines of the preset key:
-(defun Remote>>Dyl:Grid-p (key / v)
-  (setq v (Remote>>Dyl:GridValues key))
+(defun Remote>>Agl:Grid-p (key / v)
+  (setq v (Remote>>Agl:GridValues key))
   (and (equal (getvar "SNAPUNIT") (list (car v) (car v)) 1e-6)
        (equal (getvar "GRIDUNIT") (list (cadr v) (cadr v)) 1e-6)
        (= (getvar "GRIDMAJOR") (caddr v))
@@ -111,8 +111,8 @@
 
 ;;  Set the grid of the preset key in the current viewport, turn it on, with grid snap,
 ;;  AUTOSNAP 15 and ortho off:
-(defun Remote>>Dyl:GridApply (key / v)
-  (setq v (Remote>>Dyl:GridValues key))
+(defun Remote>>Agl:GridApply (key / v)
+  (setq v (Remote>>Agl:GridValues key))
   (setvar "SNAPUNIT" (list (car v) (car v)))
   (setvar "GRIDUNIT" (list (cadr v) (cadr v)))
   (setvar "GRIDMAJOR" (caddr v))
@@ -126,30 +126,30 @@
 ;;-------------------------=={ Defaults }==------------------------;;
 
 ;;  "Imperial" or "Metric", the kind of the current drawing (MEASUREMENT 0 or 1):
-(defun Remote>>Dyl:SetupKind ()
+(defun Remote>>Agl:SetupKind ()
   (if (= 1 (getvar "MEASUREMENT")) "Metric" "Imperial")
 )
 
 ;;  Default preset key of what ("Units" or "Grid") for kind ("Imperial" or "Metric"),
 ;;  nil when it is not checked (or the preset no longer exists):
-(defun Remote>>Dyl:SetupDefault (what kind / key)
+(defun Remote>>Agl:SetupDefault (what kind / key)
   (setq key (getenv (strcat "Dynalisp" what kind)))
   (if (and key (assoc key (if (= "Units" what) *ds:units* *ds:grids*))) key)
 )
 
 ;;  Make key (nil: not checked) the default of what for kind:
-(defun Remote>>Dyl:SetupDefaultSet (what kind key)
+(defun Remote>>Agl:SetupDefaultSet (what kind key)
   (setenv (strcat "Dynalisp" what kind) (cond (key) ("")))
 )
 
 ;;  T when the drawings are checked against the defaults (Drawing defaults in Dyl-Settings,
 ;;  DynalispSetupOn user setting, off by default). Off, the defaults are kept but unused:
-(defun Remote>>Dyl:SetupOn-p ()
+(defun Remote>>Agl:SetupOn-p ()
   (= "1" (getenv "DynalispSetupOn"))
 )
 
 ;;  Turn the check of the drawings against the defaults on or off:
-(defun Remote>>Dyl:SetupOnSet (on)
+(defun Remote>>Agl:SetupOnSet (on)
   (setenv "DynalispSetupOn" (if on "1" "0"))
 )
 
@@ -157,24 +157,24 @@
 ;;  drawing is not marked as modified by it (a drawing only looked at is not asked to be
 ;;  saved), it is set again the next time it opens. Returns a status line, nil when no
 ;;  default is set for the kind of the drawing, "off..." when the check is off:
-(defun Remote>>Dyl:SetupWatch (/ kind u g done)
-  (setq kind (Remote>>Dyl:SetupKind)
-        u    (Remote>>Dyl:SetupDefault "Units" kind)
-        g    (Remote>>Dyl:SetupDefault "Grid" kind)
+(defun Remote>>Agl:SetupWatch (/ kind u g done)
+  (setq kind (Remote>>Agl:SetupKind)
+        u    (Remote>>Agl:SetupDefault "Units" kind)
+        g    (Remote>>Agl:SetupDefault "Grid" kind)
   )
   (cond
-   ((not (Remote>>Dyl:SetupOn-p)) "off (see Dyl-Settings)")
+   ((not (Remote>>Agl:SetupOn-p)) "off (see Dyl-Settings)")
    ((or u g)
     (progn
       (if acad-push-dbmod (acad-push-dbmod))
-      (if (and u (not (Remote>>Dyl:Units-p u)))
-        (if (not (vl-catch-all-error-p (vl-catch-all-apply 'Remote>>Dyl:UnitsApply (list u))))
-          (setq done (cons (strcat "units set to " (Remote>>Dyl:UnitsName u)) done))
+      (if (and u (not (Remote>>Agl:Units-p u)))
+        (if (not (vl-catch-all-error-p (vl-catch-all-apply 'Remote>>Agl:UnitsApply (list u))))
+          (setq done (cons (strcat "units set to " (Remote>>Agl:UnitsName u)) done))
         )
       )
-      (if (and g (not (Remote>>Dyl:Grid-p g)))
-        (if (not (vl-catch-all-error-p (vl-catch-all-apply 'Remote>>Dyl:GridApply (list g))))
-          (setq done (cons (strcat "grid set to " (Remote>>Dyl:GridName g)) done))
+      (if (and g (not (Remote>>Agl:Grid-p g)))
+        (if (not (vl-catch-all-error-p (vl-catch-all-apply 'Remote>>Agl:GridApply (list g))))
+          (setq done (cons (strcat "grid set to " (Remote>>Agl:GridName g)) done))
         )
       )
       (if acad-pop-dbmod (acad-pop-dbmod))

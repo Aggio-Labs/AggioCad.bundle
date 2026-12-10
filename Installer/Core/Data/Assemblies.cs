@@ -17,10 +17,10 @@
 // The assemblies of Quick Draw (the tool QuickDrawAssembly, Res\QuickDrawAssemblies.csv), as
 // Apps\Draw\Dyl-QuickDraw.lsp reads them, with the layers and lines of Remote\Dyl-Materials.lsp.
 // Each function gives what the Lisp function it is named after gives, step for step:
-//   Assemblies.Layers     Remote>>Dyl:MaterialLayers     the layers of a text
-//   Assemblies.LayersStr  Remote>>Dyl:MaterialLayersStr  the text of layers
-//   Assemblies.Lines      Remote>>Dyl:MaterialLines      the Border or Dividing lines of a text
-//   Assemblies.LinesStr   Remote>>Dyl:MaterialLinesStr   the text of lines
+//   Assemblies.Layers     Remote>>Agl:MaterialLayers     the layers of a text
+//   Assemblies.LayersStr  Remote>>Agl:MaterialLayersStr  the text of layers
+//   Assemblies.Lines      Remote>>Agl:MaterialLines      the Border or Dividing lines of a text
+//   Assemblies.LinesStr   Remote>>Agl:MaterialLinesStr   the text of lines
 //   Assemblies.Fix        Dyl:QuickDrawAsmFix            a row of the file, fixed
 //   Assemblies.Defs       Dyl:QuickDrawAsmDefs           the default assemblies
 //   Assemblies.Scale      Dyl:QuickDrawAsmScale          the thicknesses of an assembly in mm scaled
@@ -35,7 +35,7 @@ using System.Linq;
 
 namespace DynALisp.Core.Data
 {
-    // A layer of an assembly (Remote>>Dyl:MaterialLayers): its kind ("P" a material, "S" a space
+    // A layer of an assembly (Remote>>Agl:MaterialLayers): its kind ("P" a material, "S" a space
     // and "L" a line of an older file), its material (or layer key of a line), its thickness;
     // for P: the key of its hatch (upper case, "" for that of its material), its band settings
     // (14 values, null for none), its border (12 values, null), "1" when it is load-bearing, its
@@ -80,10 +80,10 @@ namespace DynALisp.Core.Data
 
         static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
-        // (Remote>>Dyl:MaterialScale-p str): a number greater than 0:
+        // (Remote>>Agl:MaterialScale-p str): a number greater than 0:
         public static bool ScaleP(string s) => Lisp.Distof(s) is double v && v > 0;
 
-        // (Remote>>Dyl:MaterialShare-p v): a number greater than 0 and less than 100, a comma
+        // (Remote>>Agl:MaterialShare-p v): a number greater than 0 and less than 100, a comma
         // read as a point:
         public static bool ShareP(string s) => s != null && Lisp.Distof(Tr(s, ',', '.')) is double v && v > 0 && v < 100;
 
@@ -92,7 +92,7 @@ namespace DynALisp.Core.Data
         static string[] Border12(string on, string[] d) =>
             Cat(new[] { on, Lisp.StrCase(d[1]), d[2], Tr(d[3], '.', ','), d[4], Lisp.StrCase(d[5]) }, Sub(d, 6, 6));
 
-        // (Remote>>Dyl:MaterialLayers str): the layers that are valid only:
+        // (Remote>>Agl:MaterialLayers str): the layers that are valid only:
         public static List<Layer> Layers(string str)
         {
             var res = new List<Layer>();
@@ -138,7 +138,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:MaterialLayerBorderStr b): on and key alone when it overrides nothing,
+        // (Remote>>Agl:MaterialLayerBorderStr b): on and key alone when it overrides nothing,
         // the commas of its color as dots; null for none:
         static string[] BorderStr(string[] b)
         {
@@ -147,7 +147,7 @@ namespace DynALisp.Core.Data
             return Lisp.Subst(b, 3, Tr(Lisp.Nth(b, 3) ?? "", ',', '.'));
         }
 
-        // (Remote>>Dyl:MaterialLayerHatchStr k h): its key, then its hatch when it has none or
+        // (Remote>>Agl:MaterialLayerHatchStr k h): its key, then its hatch when it has none or
         // overrides a property of it:
         static string HatchStr(string k, string[] h)
         {
@@ -156,7 +156,7 @@ namespace DynALisp.Core.Data
             return k ?? "";
         }
 
-        // (Remote>>Dyl:MaterialLayersStr lst): the fields of a P layer after its thickness only
+        // (Remote>>Agl:MaterialLayersStr lst): the fields of a P layer after its thickness only
         // when it has them:
         public static string LayersStr(IEnumerable<Layer> lst)
         {
@@ -180,7 +180,7 @@ namespace DynALisp.Core.Data
             return parts.Count == 0 ? "" : string.Join("|", parts);
         }
 
-        // (Remote>>Dyl:MaterialLines str): on "1" or "0", key, overrides; off on no key when str
+        // (Remote>>Agl:MaterialLines str): on "1" or "0", key, overrides; off on no key when str
         // is not lines:
         public static string[] Lines(string str)
         {
@@ -190,11 +190,11 @@ namespace DynALisp.Core.Data
             return Cat(new[] { "0", "" }, NewOverrides);
         }
 
-        // (Remote>>Dyl:MaterialLinesStr b):
+        // (Remote>>Agl:MaterialLinesStr b):
         public static string LinesStr(string[] b) => Join(BorderStr(b), "~");
 
         // (Dyl:QuickDrawAsmFix row), defs the default assemblies (*qd:asmdefs*, null while they
-        // are read), case the case of a group (Remote>>Dyl:GroupCase):
+        // are read), case the case of a group (Remote>>Agl:GroupCase):
         public static string[] Fix(string[] row, List<string[]> defs, Func<string, string> groupCase)
         {
             row = Csv.Fit(row, 15);
@@ -273,7 +273,7 @@ namespace DynALisp.Core.Data
         }
 
         // (Dyl:QuickDrawAsmReadAll): the assemblies of the file fixed and cleaned, the defaults
-        // missing added (Remote>>Dyl:PresetRead), in the units of the drawing (f: the drawing
+        // missing added (Remote>>Agl:PresetRead), in the units of the drawing (f: the drawing
         // units in a millimetre, Dyl:QuickDrawAsmFactor; 8 decimals); null when the file has a
         // layer the Lisp reads (NeedsLisp). Kept while none of the files changed:
         public static List<string[]> Read(Bundle b, double f, int dimzin)

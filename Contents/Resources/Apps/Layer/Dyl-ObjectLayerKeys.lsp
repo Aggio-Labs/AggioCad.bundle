@@ -27,7 +27,7 @@
 ;;  Dyl:ObjectKeysDialog and use its local variables: ol:lst (the keys of the kinds being
 ;;  edited, ((id key) ...) in the order of *olk:objects*), ol:sel (the indexes of the kinds
 ;;  selected), ol:keys (the keys of the Layer key list, "" first: none), ol:lks (the layer
-;;  keys, see Remote>>Dyl:LayerKeyRead).
+;;  keys, see Remote>>Agl:LayerKeyRead).
 
 ;;  The layer the key key gives in this drawing (in the active phase while auto-phase is on),
 ;;  as text: missing layers say so, an undefined key too:
@@ -35,7 +35,7 @@
   (cond
     ((= "" key) "Current layer")
     ((not (setq rec (assoc key ol:lks))) (strcat key " (key not defined)"))
-    ((tblsearch "LAYER" (setq lay (Remote>>Dyl:LayerKeyName rec))) lay)
+    ((tblsearch "LAYER" (setq lay (Remote>>Agl:LayerKeyName rec))) lay)
     ((strcat lay " (created when used)"))
   )
 )
@@ -64,16 +64,16 @@
 ;;  there given to the kinds selected, then this one again. OK saves ObjectLayerKeys.csv.
 ;;  Returns T when saved:
 (defun Dyl:ObjectKeysDialog (/ ol:lst ol:sel ol:keys ol:lks res sta k)
-  (setq ol:lst (Remote>>Dyl:ObjectKeysRead)
+  (setq ol:lst (Remote>>Agl:ObjectKeysRead)
         sta    3
   )
   (while (= 3 sta)
-    (setq ol:lks  (Remote>>Dyl:LayerKeyRead)
+    (setq ol:lks  (Remote>>Agl:LayerKeyRead)
           ol:keys (Dyl:ObjectKeysKeys)
           res     (Dyl:WinShow
                     "Dyl-ObjectLayerKeys.xaml"
                     (list (cons "ol/rows" (Dyl:ObjectKeysRows ol:lst))
-                          (cons "ol/defs" (Dyl:ObjectKeysRows (Remote>>Dyl:ObjectKeysDefaults)))
+                          (cons "ol/defs" (Dyl:ObjectKeysRows (Remote>>Agl:ObjectKeysDefaults)))
                           (cons "ol.sel" (cond ((Agl:LM:lst->str (mapcar 'itoa ol:sel) " ")) ("")))
                           (cons "okk/list"
                                 (mapcar '(lambda (x)
@@ -86,7 +86,7 @@
                           (cons "okk/lays" (mapcar 'Dyl:ObjectKeysLayer ol:keys))
                           (cons "ons"
                                 (cond
-                                  ((not (Remote>>Dyl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Dyl-Settings (Reactors) to use these keys.")
+                                  ((not (Remote>>Agl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Dyl-Settings (Reactors) to use these keys.")
                                   ((not (Dyl:ReactorsOn-p)) "Auto layer keys is on, but the DynALisp reactors are off (Dyl-Settings).")
                                   ("Auto layer keys is on: the objects made by a command go to these layer keys when it ends.")
                                 )
@@ -102,13 +102,13 @@
       )
     )
     ;;  A key double-clicked in the Layer Keys window, to the kinds selected:
-    (if (and (= 3 sta) ol:sel (setq k (Remote>>Dyl:LayerKeyPick (cadr (nth (car ol:sel) ol:lst)))))
-      (foreach i ol:sel (setq ol:lst (Remote>>Dyl:ListSubst ol:lst i (list (car (nth i ol:lst)) k))))
+    (if (and (= 3 sta) ol:sel (setq k (Remote>>Agl:LayerKeyPick (cadr (nth (car ol:sel) ol:lst)))))
+      (foreach i ol:sel (setq ol:lst (Remote>>Agl:ListSubst ol:lst i (list (car (nth i ol:lst)) k))))
     )
   )
   (cond
     ((/= 1 sta) nil)
-    ((Remote>>Dyl:ObjectKeysWrite ol:lst) (princ "\nObject layer keys saved.") T)
+    ((Remote>>Agl:ObjectKeysWrite ol:lst) (princ "\nObject layer keys saved.") T)
     ((alert (strcat "\nError: the object layer keys could not be saved to\n" (Dyl:UserFileW *olk:file*) "\n(is it open in Excel?)")))
   )
 )

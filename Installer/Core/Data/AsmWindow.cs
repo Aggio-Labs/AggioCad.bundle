@@ -26,7 +26,7 @@
 //   AsmWindow.Rows    Dyl:QuickDrawLayersRows         the rows of the layers of an assembly
 //   AsmWindow.Extra   Dyl:QuickDrawAsmExtra           the columns the window adds to an assembly
 // The layer keys (LayerKeys.csv) stay in the Lisp: it makes the list of the keys from those
-// the assemblies use (Remote>>Dyl:MaterialDlgKeys), and the row Add starts from on its first
+// the assemblies use (Remote>>Agl:MaterialDlgKeys), and the row Add starts from on its first
 // key, given back to Rows and Extra.
 
 using System;

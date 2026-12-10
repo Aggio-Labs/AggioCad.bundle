@@ -19,11 +19,11 @@
 //   null        Groups.csv          the groups of the presets (Quick Draw, Quick Shape, the
 //                                   assemblies, the hatch presets)
 //   "Material"  MaterialGroups.csv  the groups of the materials
-//   Groups.Read        Remote>>Dyl:GroupsRead        the groups of a file
-//   Groups.Of          Remote>>Dyl:GroupsOf          the groups of a kind
-//   Groups.DefaultsOf  Remote>>Dyl:GroupsDefaultsOf  its default groups
-//   Groups.CaseOf      Remote>>Dyl:GroupCaseOf       a group as written in them
-//   Groups.Write       Remote>>Dyl:GroupsWriteOf     the groups of a kind written
+//   Groups.Read        Remote>>Agl:GroupsRead        the groups of a file
+//   Groups.Of          Remote>>Agl:GroupsOf          the groups of a kind
+//   Groups.DefaultsOf  Remote>>Agl:GroupsDefaultsOf  its default groups
+//   Groups.CaseOf      Remote>>Agl:GroupCaseOf       a group as written in them
+//   Groups.Write       Remote>>Agl:GroupsWriteOf     the groups of a kind written
 
 using System.Collections.Generic;
 using System.IO;
@@ -57,13 +57,13 @@ namespace DynALisp.Core.Data
             },
         };
 
-        // (Remote>>Dyl:GroupsKind k): the kind k, the groups of the presets for any other k:
+        // (Remote>>Agl:GroupsKind k): the kind k, the groups of the presets for any other k:
         public static GroupKind KindOf(string k) => (k != null ? Kinds.FirstOrDefault(x => x.Kind == k) : null) ?? Kinds[0];
 
-        // (Remote>>Dyl:GroupsFileOf k): the default file of the kind k:
+        // (Remote>>Agl:GroupsFileOf k): the default file of the kind k:
         public static string FileOf(Bundle b, string k) => Path.Combine(b.Res, KindOf(k).File);
 
-        // (Remote>>Dyl:GroupsRead f): the groups of the file f, its rows without the empty and
+        // (Remote>>Agl:GroupsRead f): the groups of the file f, its rows without the empty and
         // the repeated ones (any case); empty when it has none:
         public static List<string> Read(Bundle b, string f)
         {
@@ -75,7 +75,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:GroupsOf k): the groups of the kind k (the user copy of its file, else the
+        // (Remote>>Agl:GroupsOf k): the groups of the kind k (the user copy of its file, else the
         // default), its defaults when it has none:
         public static List<string> Of(Bundle b, string k)
         {
@@ -84,18 +84,18 @@ namespace DynALisp.Core.Data
             return res.Count > 0 ? res : d.Defaults.ToList();
         }
 
-        // (Remote>>Dyl:GroupsDefaultsOf k): the default groups of the kind k (its file as shipped):
+        // (Remote>>Agl:GroupsDefaultsOf k): the default groups of the kind k (its file as shipped):
         public static List<string> DefaultsOf(Bundle b, string k)
         {
             var res = Read(b, FileOf(b, k));
             return res.Count > 0 ? res : KindOf(k).Defaults.ToList();
         }
 
-        // (Remote>>Dyl:GroupCaseOf g k): g as written in the groups of the kind k (any case),
+        // (Remote>>Agl:GroupCaseOf g k): g as written in the groups of the kind k (any case),
         // else g itself:
         public static string CaseOf(Bundle b, string g, string k) => Of(b, k).FirstOrDefault(x => Lisp.SameCase(x, g)) ?? g;
 
-        // (Remote>>Dyl:GroupsWriteOf lst k): the groups lst of the kind k written to the user copy
+        // (Remote>>Agl:GroupsWriteOf lst k): the groups lst of the kind k written to the user copy
         // of its file. True once written, false when it cannot be:
         public static bool Write(Bundle b, IEnumerable<string> lst, string k)
         {

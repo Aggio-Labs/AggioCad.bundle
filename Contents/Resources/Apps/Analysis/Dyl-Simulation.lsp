@@ -20,7 +20,7 @@
 ;;  climate zones (closed curves of a climate: Interior, Exterior...) that cover the air on
 ;;  each side of it. Each region of the detail is a hatch or a closed curve that carries its
 ;;  material (see the material of an object, Remote\Dyl-Materials.lsp). The zones carry the
-;;  DynALisp data of the objects too (application DYNALISP, Remote>>Dyl:MaterialTagPut):
+;;  DynALisp data of the objects too (application DYNALISP, Remote>>Agl:MaterialTagPut):
 ;;    a simulation zone  Role=SimulationZone, Grid=Coarse|Medium|Fine (the size of its cells)
 ;;    a climate zone     Role=Climate, Climate=<id> (cl-Interior: a row of Climates.csv)
 ;;  The climates are a data file (Res\Climates.csv, its user copy), shared by every drawing:
@@ -185,17 +185,17 @@
 (defun Dyl:SimShown (v c imp / x f)
   (cond
     ((not (setq x (Dyl:SimNum v))) "")
-    ((not (and imp (setq f (cdr (assoc c *sim:climdata*))))) (Remote>>Dyl:MaterialNumP x 4))
-    ((= f T) (Remote>>Dyl:MaterialNumP (+ 32.0 (* 1.8 x)) 2))
-    ((Remote>>Dyl:MaterialNumP (* x f) 4))
+    ((not (and imp (setq f (cdr (assoc c *sim:climdata*))))) (Remote>>Agl:MaterialNumP x 4))
+    ((= f T) (Remote>>Agl:MaterialNumP (+ 32.0 (* 1.8 x)) 2))
+    ((Remote>>Agl:MaterialNumP (* x f) 4))
   )
 )
 (defun Dyl:SimStored (v c imp / x f)
   (cond
     ((not (setq x (Dyl:SimNum v))) "")
-    ((not (and imp (setq f (cdr (assoc c *sim:climdata*))))) (Remote>>Dyl:MaterialNumP x 6))
-    ((= f T) (Remote>>Dyl:MaterialNumP (/ (- x 32.0) 1.8) 6))
-    ((Remote>>Dyl:MaterialNumP (/ x f) 6))
+    ((not (and imp (setq f (cdr (assoc c *sim:climdata*))))) (Remote>>Agl:MaterialNumP x 6))
+    ((= f T) (Remote>>Agl:MaterialNumP (/ (- x 32.0) 1.8) 6))
+    ((Remote>>Agl:MaterialNumP (/ x f) 6))
   )
 )
 
@@ -277,7 +277,7 @@
 
 ;;  The value of the role of the entity e ("" when it has none, upper case):
 (defun Dyl:SimRole (e)
-  (strcase (cond ((and e (entget e) (Remote>>Dyl:MaterialTag e "Role"))) ("")))
+  (strcase (cond ((and e (entget e) (Remote>>Agl:MaterialTag e "Role"))) ("")))
 )
 
 (defun Dyl:SimZone-p (e)
@@ -286,7 +286,7 @@
 
 ;;  The grid of the zone z ("Medium" when it has none or one not known):
 (defun Dyl:SimZoneGrid (z / g)
-  (setq g (Remote>>Dyl:MaterialTag z "Grid"))
+  (setq g (Remote>>Agl:MaterialTag z "Grid"))
   (cond ((and g (assoc g *sim:grids*)) g) ("Medium"))
 )
 
@@ -342,9 +342,9 @@
          (setq e (entsel (strcat "\nSelect the closed polyline of the " what ": ")))
          (cond
            ((not e) nil)
-           ((not (Remote>>Dyl:MaterialClosed-p (car e))) (princ "\nThis is not a closed polyline."))
+           ((not (Remote>>Agl:MaterialClosed-p (car e))) (princ "\nThis is not a closed polyline."))
            ;;  A region of the detail stays one (its material would be taken off):
-           ((Remote>>Dyl:MaterialOf (car e)) (princ "\nThis outline is a region of a material: draw the zone around it."))
+           ((Remote>>Agl:MaterialOf (car e)) (princ "\nThis outline is a region of a material: draw the zone around it."))
            ((setq res (cons (car e) nil)) nil))
        )
      )
@@ -372,8 +372,8 @@
 (defun Dyl:SimZoneNew (/ o)
   (if (setq o (Dyl:SimOutline "simulation zone"))
     (progn
-      (if (cdr o) (Remote>>Dyl:LayerKeyApply (car o) *sim:zonekey*))
-      (if (Remote>>Dyl:MaterialTagPut (car o) (list '("Material") '("Role" . "SimulationZone") (cons "Grid" (Dyl:SimZoneGrid (car o)))))
+      (if (cdr o) (Remote>>Agl:LayerKeyApply (car o) *sim:zonekey*))
+      (if (Remote>>Agl:MaterialTagPut (car o) (list '("Material") '("Role" . "SimulationZone") (cons "Grid" (Dyl:SimZoneGrid (car o)))))
         (progn (princ "\nSimulation zone made.") (car o))
         (progn (princ "\nThe zone could not be written (a locked layer?).") nil)
       )
@@ -388,14 +388,14 @@
     (progn
       (if (cdr o)
         (progn
-          (Remote>>Dyl:LayerKeyApply (car o) *sim:climkey*)
+          (Remote>>Agl:LayerKeyApply (car o) *sim:climkey*)
           (cond
             ((= "cl-Interior" (car r)) (vla-put-Color (vlax-ename->vla-object (car o)) 1))
             ((= "cl-Exterior" (car r)) (vla-put-Color (vlax-ename->vla-object (car o)) 5))
           )
         )
       )
-      (if (Remote>>Dyl:MaterialTagPut (car o) (list '("Material") '("Grid") '("Role" . "Climate") (cons "Climate" (car r))))
+      (if (Remote>>Agl:MaterialTagPut (car o) (list '("Material") '("Grid") '("Role" . "Climate") (cons "Climate" (car r))))
         (progn (princ (strcat "\n" (cadr r) " climate zone made.")) (car o))
         (progn (princ "\nThe zone could not be written (a locked layer?).") nil)
       )
@@ -419,7 +419,7 @@
 ;;  their texts "id|conductivity|resistance|permeability|permeance" (SI, columns 5, 7, 8 and 9)
 ;;  and ((id . name) ...) of every material:
 (defun Dyl:SimMaterials (/ ms data)
-  (setq ms   (cadr (Remote>>Dyl:MaterialBoth))
+  (setq ms   (cadr (Remote>>Agl:MaterialBoth))
         data (vl-remove-if-not '(lambda (m) (or (Dyl:SimNum (nth 5 m)) (Dyl:SimNum (nth 7 m)))) ms)
   )
   (list (mapcar 'car ms)
@@ -522,7 +522,7 @@
            m    (Dyl:SimMaterials)
            res  (Dyl:SimulationRead
                   z
-                  (/ (cadr (assoc grid *sim:grids*)) (Remote>>Dyl:MaterialUnitMetres))
+                  (/ (cadr (assoc grid *sim:grids*)) (Remote>>Agl:MaterialUnitMetres))
                   (car m)
                   (cadr m)
                   (mapcar 'car (Dyl:SimClimates))
@@ -540,8 +540,8 @@
 ;;  A temperature deg (C) as it is shown in the drawing ("-12.3 C", "9.9 F"):
 (defun Dyl:SimDeg (deg imp)
   (if imp
-    (strcat (Remote>>Dyl:MaterialNumP (+ 32.0 (* 1.8 deg)) 1) " F")
-    (strcat (Remote>>Dyl:MaterialNumP deg 1) " C")
+    (strcat (Remote>>Agl:MaterialNumP (+ 32.0 (* 1.8 deg)) 1) " F")
+    (strcat (Remote>>Agl:MaterialNumP deg 1) " C")
   )
 )
 
@@ -567,13 +567,13 @@
      (strcat
        (if (< 0 (cond ((Dyl:SimGet "Condensing" res)) (0)))
          (strcat "Condensation inside the detail (in magenta): "
-                 (Remote>>Dyl:MaterialSig (* (cond ((Dyl:SimGet "Rate" res)) (0.0)) (if imp 0.3048 1.0)))
+                 (Remote>>Agl:MaterialSig (* (cond ((Dyl:SimGet "Rate" res)) (0.0)) (if imp 0.3048 1.0)))
                  (if imp " g/(ft.day)" " g/(m.day)")
                  (if (setq v (Dyl:SimGet "CondensingMaterials" res)) (strcat " in " (Dyl:SimNames v names)) "")
          )
          (strcat "No condensation inside the detail"
                  (if (setq v (Dyl:SimGet "MaxRh" res))
-                   (strcat " (highest relative humidity " (Remote>>Dyl:MaterialNumP (min 100.0 v) 0) " %)")
+                   (strcat " (highest relative humidity " (Remote>>Agl:MaterialNumP (min 100.0 v) 0) " %)")
                    ""
                  )
          )
@@ -622,15 +622,15 @@
       )
       (Dyl:SimVapour res rows names imp)
       (if (setq v (Dyl:SimGet "Rsi" res))
-        (strcat "Effective " (if imp "R " "RSI ") (Remote>>Dyl:MaterialNumP (if imp (* v 5.678263) v) 2)
+        (strcat "Effective " (if imp "R " "RSI ") (Remote>>Agl:MaterialNumP (if imp (* v 5.678263) v) 2)
                 " over the interior surface"
         )
       )
       (if (setq v (Dyl:SimGet "L2D" res))
         (strcat "Thermal coupling L2D "
                 (if imp
-                  (strcat (Remote>>Dyl:MaterialNumP (* v 0.577789) 4) " Btu/(h.ft.F)")
-                  (strcat (Remote>>Dyl:MaterialNumP v 4) " W/(m.K)")
+                  (strcat (Remote>>Agl:MaterialNumP (* v 0.577789) 4) " Btu/(h.ft.F)")
+                  (strcat (Remote>>Agl:MaterialNumP v 4) " W/(m.K)")
                 )
         )
       )
@@ -647,7 +647,7 @@
 ;;  command line then offers to probe the detail, open the window or clear it. Returns the text
 ;;  of the report (kept for the window):
 (defun Dyl:SimPlay (z ask / grid m rows imp res rep notemp)
-  (setq imp (Remote>>Dyl:MaterialImperial-p))
+  (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
     ((not Dyl:SimulationRun)
      (setq rep "Play needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
@@ -658,12 +658,12 @@
            rows (Dyl:SimClimates)
            res  (Dyl:SimulationRun
                   z
-                  (/ (cadr (assoc grid *sim:grids*)) (Remote>>Dyl:MaterialUnitMetres))
+                  (/ (cadr (assoc grid *sim:grids*)) (Remote>>Agl:MaterialUnitMetres))
                   (car m)
                   (caddr m)
                   (Dyl:SimClimTexts rows)
                   (if imp 1 0)
-                  (Remote>>Dyl:MaterialUnitMetres)
+                  (Remote>>Agl:MaterialUnitMetres)
                 )
      )
      (cond
@@ -692,7 +692,7 @@
 
 ;;  A water w (g per metre of the depth of the detail) as it is shown (imperial: per foot):
 (defun Dyl:SimWater (w imp)
-  (strcat (Remote>>Dyl:MaterialSig (* w (if imp 0.3048 1.0))) (if imp " g/ft" " g/m"))
+  (strcat (Remote>>Agl:MaterialSig (* w (if imp 0.3048 1.0))) (if imp " g/ft" " g/m"))
 )
 
 ;;  What the monthly balance of a run res tells, a line per value (see Dyl:SimulationMonthly
@@ -710,8 +710,8 @@
                           (if (and len (< 0 len))
                             (strcat " ("
                                     (if imp
-                                      (strcat (Remote>>Dyl:MaterialSig (* 0.204816 (/ (Dyl:SimGet "MaxWater" res) len 1000.0))) " lb/ft2")
-                                      (strcat (Remote>>Dyl:MaterialSig (/ (Dyl:SimGet "MaxWater" res) len 1000.0)) " kg/m2")
+                                      (strcat (Remote>>Agl:MaterialSig (* 0.204816 (/ (Dyl:SimGet "MaxWater" res) len 1000.0))) " lb/ft2")
+                                      (strcat (Remote>>Agl:MaterialSig (/ (Dyl:SimGet "MaxWater" res) len 1000.0)) " kg/m2")
                                     )
                                     " of interior surface)"
                             )
@@ -782,7 +782,7 @@
 ;;  the most water, say what was found. With ask, the command line then offers to probe the
 ;;  detail, keep it, report it... Returns the text of the report (kept for the window):
 (defun Dyl:SimMonthly (z ask / grid m rows imp res rep notemp r)
-  (setq imp (Remote>>Dyl:MaterialImperial-p))
+  (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
     ((not Dyl:SimulationMonthly)
      (setq rep "The monthly balance needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
@@ -795,13 +795,13 @@
      (princ "\nSolving twelve months...")
      (setq res (Dyl:SimulationMonthly
                  z
-                 (/ (cadr (assoc grid *sim:grids*)) (Remote>>Dyl:MaterialUnitMetres))
+                 (/ (cadr (assoc grid *sim:grids*)) (Remote>>Agl:MaterialUnitMetres))
                  (car m)
                  (caddr m)
                  (Dyl:SimClimTexts rows)
                  (Dyl:SimMonthTexts rows)
                  (if imp 1 0)
-                 (Remote>>Dyl:MaterialUnitMetres)
+                 (Remote>>Agl:MaterialUnitMetres)
                )
      )
      (cond
@@ -857,7 +857,7 @@
 ;;  The temperature, the material and, with the vapour, the relative humidity at the points
 ;;  picked, until Enter (the last run):
 (defun Dyl:SimProbe (/ imp names rows p r)
-  (setq imp   (Remote>>Dyl:MaterialImperial-p)
+  (setq imp   (Remote>>Agl:MaterialImperial-p)
         names (cadddr (Dyl:SimMaterials))
         rows  (Dyl:SimClimates)
   )
@@ -872,7 +872,7 @@
            ((/= "" (caddr r)) (strcat "\nClimate " (Dyl:SimClimName (caddr r) rows)))
            ((not (car r)) (strcat "\nNo temperature here" (if (/= "" (cadr r)) " (a region that touches no climate)" " (a hole)")))
            ((strcat "\n" (Dyl:SimDeg (car r) imp)
-                    (if (cadddr r) (strcat "  " (Remote>>Dyl:MaterialNumP (cadddr r) 0) " % RH") "")
+                    (if (cadddr r) (strcat "  " (Remote>>Agl:MaterialNumP (cadddr r) 0) " % RH") "")
                     (if (nth 5 r) "  condensation" "")
                     "  " (cond ((cdr (assoc (cadr r) names))) ((cadr r)))
             )
@@ -895,16 +895,16 @@
 ;;  texts 2.5 mm high on paper and the hatch lines 3 mm apart at the drawing scale (CANNOSCALE),
 ;;  in one undo:
 (defun Dyl:SimKeep (/ imp st m sc res n k)
-  (setq imp (Remote>>Dyl:MaterialImperial-p)
-        m   (Remote>>Dyl:MaterialUnitMetres)
-        sc  (Remote>>Dyl:MaterialDrawScale)
+  (setq imp (Remote>>Agl:MaterialImperial-p)
+        m   (Remote>>Agl:MaterialUnitMetres)
+        sc  (Remote>>Agl:MaterialDrawScale)
   )
   (cond
     ((not Dyl:SimulationKeep) (princ "\nKeep needs DynALisp.Simulation.dll."))
     (T
      (initget 4)
      (setq st (getreal (strcat "\nIsotherms every how many degrees, 0 for none <"
-                               (Remote>>Dyl:MaterialNum (cond (*sim:step*) ((if imp 10.0 5.0)))) (if imp " F" " C") ">: "
+                               (Remote>>Agl:MaterialNum (cond (*sim:step*) ((if imp 10.0 5.0)))) (if imp " F" " C") ">: "
                        )
               )
            st (cond (st) (*sim:step*) ((if imp 10.0 5.0)))
@@ -918,7 +918,7 @@
        (T
         (foreach x res
           (setq k (cdr (assoc (car x) *sim:keepkeys*)))
-          (foreach e (cdr x) (Remote>>Dyl:LayerKeyApply e k))
+          (foreach e (cdr x) (Remote>>Agl:LayerKeyApply e k))
         )
         (setq n (length (cdr (assoc "Isotherm" res))))
         (princ (strcat "\nKept: " (Dyl:SimCount n "isotherm" "isotherms")
@@ -946,7 +946,7 @@
 
 ;;  A value v of a file with its unit u, or nil when it is empty:
 (defun Dyl:SimWith (label v u / x)
-  (if (setq x (Dyl:SimNum v)) (strcat label " " (Remote>>Dyl:MaterialSig x) " " u))
+  (if (setq x (Dyl:SimNum v)) (strcat label " " (Remote>>Agl:MaterialSig x) " " u))
 )
 
 ;;  The lines of the report of the last run (*sim:lastrun*: zone grid res rows materials text):
@@ -958,8 +958,8 @@
         rows  (nth 3 run)
         m     (nth 4 run)
         names (cadddr m)
-        mats  (cadr (Remote>>Dyl:MaterialBoth))
-        imp   (Remote>>Dyl:MaterialImperial-p)
+        mats  (cadr (Remote>>Agl:MaterialBoth))
+        imp   (Remote>>Agl:MaterialImperial-p)
   )
   (setq lines
     (list
@@ -967,7 +967,7 @@
       (strcat "Date: " (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD HH:MM)"))
       (strcat "Drawing: " (getvar "DWGPREFIX") (getvar "DWGNAME"))
       (strcat "Zone: " (if (and (= 'ENAME (type z)) (entget z)) (strcat (cdr (assoc 5 (entget z))) ", " (Dyl:SimZoneSize z)) "erased")
-              ", grid " grid " (cells of " (Remote>>Dyl:MaterialNum (* 1000 (cadr (assoc grid *sim:grids*)))) " mm at most), "
+              ", grid " grid " (cells of " (Remote>>Agl:MaterialNum (* 1000 (cadr (assoc grid *sim:grids*)))) " mm at most), "
               (itoa (nth 0 chk)) " cells (" (itoa (nth 1 chk)) " x " (itoa (nth 2 chk)) ")"
       )
       ""
@@ -1099,7 +1099,7 @@
 ;;  last check or run. Its buttons that act on the drawing close it with their number, and it is shown
 ;;  again on the values it gave back (the climates edited are kept until OK or Cancel):
 (defun Dyl:SimulationDialog (/ imp rows z go res code sel names gi climates)
-  (setq imp  (Remote>>Dyl:MaterialImperial-p)
+  (setq imp  (Remote>>Agl:MaterialImperial-p)
         rows (mapcar '(lambda (r) (Dyl:SimClimRow r imp)) (Dyl:SimClimates))
         names (mapcar 'car *sim:grids*)
         go   T
@@ -1131,7 +1131,7 @@
               sel  (Dyl:WinGet res "cl.sel")
         )
         (if (and z (/= (nth (Dyl:WinIdx res "grd") names) (Dyl:SimZoneGrid z)))
-          (Remote>>Dyl:MaterialTagPut z (list (cons "Grid" (nth (Dyl:WinIdx res "grd") names))))
+          (Remote>>Agl:MaterialTagPut z (list (cons "Grid" (nth (Dyl:WinIdx res "grd") names))))
         )
       )
     )

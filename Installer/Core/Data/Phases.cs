@@ -109,13 +109,13 @@ namespace DynALisp.Core.Data
             return codes.Any(x => x[0] == c) ? c : null;
         }
 
-        // (Remote>>Dyl:PhaseBase lay codes): the layer without its phase:
+        // (Remote>>Agl:PhaseBase lay codes): the layer without its phase:
         public static string Base(string lay, List<string[]> codes) =>
             Of(lay, codes) != null ? lay.Substring(0, lay.Length - 2) : lay;
 
-        // (Remote>>Dyl:PhaseTarget lay code codes bases): the layer an object on lay goes to in
+        // (Remote>>Agl:PhaseTarget lay code codes bases): the layer an object on lay goes to in
         // the phase code, null when it stays on lay: a phased layer takes code for its own, the
-        // layer of a key (bases, Remote>>Dyl:LayerKeyPhased) gets it added:
+        // layer of a key (bases, Remote>>Agl:LayerKeyPhased) gets it added:
         public static string Target(string lay, string code, List<string[]> codes, ICollection<string> bases)
         {
             string up = Lisp.StrCase(lay), res = null;
@@ -125,7 +125,7 @@ namespace DynALisp.Core.Data
             return res != null && !Lisp.SameCase(res, lay) ? res : null;
         }
 
-        // (Remote>>Dyl:PhaseColor aci from to): the colour of a layer moved from the phase from
+        // (Remote>>Agl:PhaseColor aci from to): the colour of a layer moved from the phase from
         // to the phase to (null: no phase): demolished 2#, existing 20# (# the last digit of aci),
         // that digit alone coming from one of them, else aci; 7 when it is no colour:
         public static int Color(int aci, string from, string to)

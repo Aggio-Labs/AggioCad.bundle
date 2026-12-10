@@ -68,7 +68,7 @@
   )
   (mapcar '(lambda (r)
              (if (= "" (car r))
-               (Remote>>Dyl:ListSubst r 3 (max 0 (- all (apply '+ (mapcar 'cadddr tbl)))))
+               (Remote>>Agl:ListSubst r 3 (max 0 (- all (apply '+ (mapcar 'cadddr tbl)))))
                r
              )
            )
@@ -111,7 +111,7 @@
 
 ;;  Set the active phase, given by its code (nil: no phase):
 (defun ph:switch (code)
-  (Remote>>Dyl:PhaseSet code)
+  (Remote>>Agl:PhaseSet code)
   (princ)
 )
 
@@ -124,7 +124,7 @@
 
 ;;  The values of the window: the active phase, the phases of the drawing, those selected:
 (defun ph:winvals (/ code sel i)
-  (setq code    (Remote>>Dyl:PhaseGet)
+  (setq code    (Remote>>Agl:PhaseGet)
         ph:stat (ph:stats ph:codes)
   )
   (foreach c ph:sel
@@ -132,7 +132,7 @@
   )
   (list (cons "act"
               (strcat "Active phase: "
-                      (if code (strcat code " - " (Remote>>Dyl:PhaseName code)) "none")
+                      (if code (strcat code " - " (Remote>>Agl:PhaseName code)) "none")
                       "      Current layer: "
                       (getvar "CLAYER")
               )
@@ -186,7 +186,7 @@
 
 (defun c:Dyl-LayerPhase (/ ph:codes ph:sel ph:stat res sta)
   (setq ph:codes (cons '("" "Unphased") (Remote>>Dyl:PhaseList))
-        ph:sel   (list (cond ((Remote>>Dyl:PhaseGet)) ("")))
+        ph:sel   (list (cond ((Remote>>Agl:PhaseGet)) ("")))
         sta      2
   )
   ;;  Each button changes the drawing: it closes the window, the Lisp does it, and the window
@@ -197,7 +197,7 @@
     )
     (if (and sta (< 1 sta)) (setq ph:sel (ph:winsel (cdr (assoc "lst" (cdr res))))))
     (cond
-      ((= 3 sta) (Remote>>Dyl:LayerKeyDialog nil))
+      ((= 3 sta) (Remote>>Agl:LayerKeyDialog nil))
       ;;  Double-click: the phase clicked, Unphased ("") clears the active phase:
       ((= 4 sta) (if ph:sel (ph:switch (if (/= "" (car ph:sel)) (car ph:sel)))))
       ((= 5 sta) (ph:winshow 'show))
@@ -245,14 +245,14 @@
   (setq codes (Remote>>Dyl:PhaseList)
         lst   (ph:cycle codes)
   )
-  (ph:switch (cond ((cadr (member (Remote>>Dyl:PhaseGet) lst))) ((car lst))))
+  (ph:switch (cond ((cadr (member (Remote>>Agl:PhaseGet) lst))) ((car lst))))
 )
 
 ;; Phase Auto Toggle
 ;; Turns auto-phase on or off in every drawing: objects created by a command go to the active phase.
 
 (defun c:Pst-PhaseAutoToggle ()
-  (Remote>>Dyl:PhaseAutoSet (not (Remote>>Dyl:PhaseAuto-p)))
+  (Remote>>Agl:PhaseAutoSet (not (Remote>>Agl:PhaseAuto-p)))
   (princ)
 )
 
