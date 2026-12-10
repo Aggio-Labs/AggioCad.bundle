@@ -47,6 +47,7 @@ commits.
 - Carried over for the user: aliases of a user copy of Aliases.csv (`*dyl:cmdrenamed*`, `Aliases.Renamed`), Load values of a user copy of StartupSuite.csv (`*agl:filerenamed*` in `Agl:SuiteBuild`), window places (`Places.Get` reads the former name), a host window asked as `Dyl-*.xaml` (`Agl:WinFile`)
 - `Agl-*` is a main command prefix like `Dyl-*` and `LM-*` (`Agl:SuiteRecs`, `Agl:SuiteChild-p`, Agl-Diagnostics, BuildRibbon.py, the alias checks of Suite.cs and Presets.cs); every .NET plugin built again
 - Conventions: AggioCad And DynALisp, Commands, Modules (Names Of The Host)
+- Boundary.py: the former folder of a user copy, read where it is declared (`FORMER`), is not a crossing; a verbatim path (`@"\Modules\Dynalisp"`) is seen, a line of comment is not; Boundary.txt 1 -> 0
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

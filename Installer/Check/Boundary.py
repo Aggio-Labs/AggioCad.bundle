@@ -15,8 +15,9 @@
 #   - path     the host names a module or its folders: the variables of their paths
 #              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) in Lisp, or the folder of a
 #              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
-#              Modules\\Dynalisp); *dyl:custom, the folder of MyTools, the user's own module,
-#              is the host's (Saved settings, the setup)
+#              Modules\\Dynalisp or @"\Modules\Dynalisp"); *dyl:custom, the folder of MyTools, the
+#              user's own module, is the host's (Saved settings, the setup); the former folder of
+#              a user copy made before its default moved to the host (FORMER below) is not one
 #   (the plugins are also checked for a Lisp function of a module that they send, as a call)
 #   - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module,
 #              or a button of the tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) a command
@@ -56,6 +57,13 @@ HOST_IN_MODULE = []
 
 # The variables of the paths of the modules, never read by the host:
 MODULE_PATHS = ['*dyl:dyl', '*dyl:dylres', '*dyl:apps', '*dyl:lmapps']
+
+# The former folders of the user copies, read where they are declared (*agl:moved* of
+# dynalisp.mnl, Bundle.Moved of the core, Host.UserFile of the ribbon plugin): a copy saved before
+# its default left the module for the host (step 4 of the split, 2026-12-10) is still read, and
+# written at its new path. Not a crossing: the host reads its own file where it used to be.
+FORMER = {('path', 'Installer/Core/Data/Bundle.cs', 'Dynalisp'),
+          ('path', 'Installer/Ribbon/Plugin/Plugin.cs', 'Dynalisp')}
 
 SYM = r'[^\s()\'";]+'
 
@@ -182,8 +190,10 @@ def crossings():
                 continue
             p = os.path.join(d, f)
             text = read(p)
+            code = re.sub(r'(?m)^\s*//.*$', '', text)
             for m in modnames:
-                if re.search(r'"Modules"\s*,\s*"' + m + r'"|Modules\\\\' + m + r'\b', text):
+                # (a line of comment names what it likes:)
+                if re.search(r'"Modules"\s*,\s*"' + m + r'"|Modules\\{1,2}' + m + r'\b', code):
                     out.add(('path', rel(p), m))
             for s in re.findall(r'"((?:[^"\\\n]|\\.)*)"', text):
                 for t in re.findall(SYM, s):
@@ -216,7 +226,7 @@ def crossings():
             cmd = c[2].upper() if len(c) > 2 else ''
             if cmd in suite and side_of(suite[cmd]) != ('module', mod):
                 out.add(('ribbon', rel(ribbon), cmd))
-    return out
+    return out - FORMER
 
 
 def load_baseline():
