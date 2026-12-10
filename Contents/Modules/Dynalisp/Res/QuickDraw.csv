@@ -4,7 +4,7 @@ qd-NotInContract;Phase;Not In Contract;mt-NotInContract;;1;;Center;;0;1;0;0;;0;;
 qd-Existing;Phase;Existing;mt-Existing;;1;;Center;;0;1;0;0;;0;;0;XLINE;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
 qd-Concrete;Section;Concrete;mt-Concrete;;1;;Center;;0;1;0;0;;0;;0;WIDE;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
 qd-LightweightConcrete;Section;Lightweight Concrete;mt-LightweightConcrete;;1;;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
-qd-Mortar;Section;Mortar;mt-Mortar;;1;;Center;;0;1;0;0;;0;;0;FINE;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
+qd-Mortar;Section;Mortar;mt-Mortar;;1;;Center;;0;1;0;0;;0;;0;FINE;0;7;0;CONTINUOUS;0;1;0;25;0;50;1
 qd-Brick;Section;Brick;mt-Brick;;1;;Center;;0;1;0;0;;0;;0;MED;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
 qd-Stone;Section;Stone;mt-Stone;;1;;Center;;0;1;0;0;;0;;0;WIDE;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
 qd-CMU;Section;CMU;mt-CMU;;1;;Center;;0;1;0;0;;0;;0;WIDE;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
