@@ -48,6 +48,7 @@ commits.
 - `Agl-*` is a main command prefix like `Dyl-*` and `LM-*` (`Agl:SuiteRecs`, `Agl:SuiteChild-p`, Agl-Diagnostics, BuildRibbon.py, the alias checks of Suite.cs and Presets.cs); every .NET plugin built again
 - Conventions: AggioCad And DynALisp, Commands, Modules (Names Of The Host)
 - Boundary.py: the former folder of a user copy, read where it is declared (`FORMER`), is not a crossing; a verbatim path (`@"\Modules\Dynalisp"`) is seen, a line of comment is not; Boundary.txt 1 -> 0
+- windows.yml: runs for the windows of the host (`Contents\Resources\Res`) and commits their pictures (`Contents\Resources\Docs`), pulls with `--autostash`
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
