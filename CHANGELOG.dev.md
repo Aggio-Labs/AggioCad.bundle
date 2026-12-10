@@ -17,6 +17,10 @@ commits.
 
 ## 2.2 - 2026-12-10
 
+### #93 Release AggioCad 2.2
+- PackageContents.xml: AppVersion 2.2
+- CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New sorted newest first in each kind, the fix of #67 added
+
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
 - Res\QuickDraw.csv: the Quick Draw preset Mortar (`qd-Mortar`) without a border (`NoBorder` 1)
