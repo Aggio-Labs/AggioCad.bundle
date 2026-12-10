@@ -15,6 +15,10 @@ commits.
 
 ## Next
 
+### #91 Write the boundary between the AggioCad host and its modules
+- Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
+- Installer/Check/Boundary.py: the crossings between host and modules (call, api, path, ribbon), compared with Boundary.txt (100 at the start)
+
 ### #87 Gallery with Quick Draw and Quick Shape tabs, Scale and Sort lists, ribbon simplified
 - Gallery (Dyl-QuickDrawGallery): Scale list; previews made at a probe drawing scale (`*mt:drawscaleat*`), rescaled in C# (`HatchTile.DrawScale`)
 - Gallery: Quick Draw and Quick Shape tabs, two `dyl:Gallery` in one window switched by pills (`tqd`/`tqs`, `Win.VisibleBy`); title AggioCad - Gallery
