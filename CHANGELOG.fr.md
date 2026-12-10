@@ -55,6 +55,9 @@ Le panneau Dessin du ruban suit : Galerie et Gestionnaire remplacent les boutons
 ### Modification : Hachurer ce qui est dessiné sans seconde bordure
 Pick, Select et Replace ne dessinent plus la bordure du préréglage par-dessus les lignes déjà là. Quand le préréglage a une bordure, Quick Draw demande si elle remplace la bordure existante : répondez Yes et les lignes autour de la zone sont effacées et la bordure du préréglage est dessinée à leur place, dans la phase active quand Auto-phase est activé.
 
+### Modification : Un calque caché vous est signalé, jamais rallumé dans votre dos
+Quand Quick Draw ou Quick Shape s'apprête à dessiner sur un calque éteint ou gelé, il demande s'il faut le rallumer, ou dessiner dessus tel quel. Avec Auto-phase activé, Phase vous laisse d'abord choisir la bonne phase, si vous aviez oublié de la changer.
+
 ### Modification : Tapez dans la galerie dès qu'elle s'ouvre
 La recherche de la galerie est prête à son ouverture : tapez quelques lettres d'un préréglage pour le trouver, sans cliquer. Dans toutes les barres de recherche, le curseur commence maintenant là où va le texte, et le texte indicatif s'efface pour lui.
 

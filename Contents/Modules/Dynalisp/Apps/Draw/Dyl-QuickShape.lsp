@@ -446,7 +446,7 @@
 ;;  Insert the shape of the preset rec until Enter / Esc: each one is dragged into place (point,
 ;;  then rotation), exploded, and its objects are hatched with the material mat (see
 ;;  Remote>>Dyl:MaterialHatch: the closed curves are hatched, the other objects are linework):
-(defun Dyl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n)
+(defun Dyl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n lk:ask lk:asked)
 
   (defun *error* (msg)
     (if lyr (setvar "CLAYER" lyr))
@@ -465,6 +465,11 @@
            )
     )
     (progn
+      ;;  A layer it draws on that is off or frozen: asked (Remote>>Dyl:LayerKeyAskHidden), those
+      ;;  of its outlines and of its hatch first (before the current layer is kept, so a
+      ;;  phase picked keeps its layer):
+      (setq lk:ask T)
+      (foreach k (list (nth 7 mat) (nth 8 mat)) (if (and k (/= "" k)) (Remote>>Dyl:LayerKeyLayer k)))
       (setq scl (cond ((distof (nth 5 rec))) (1.0))
             n   0
             lyr (getvar "CLAYER")

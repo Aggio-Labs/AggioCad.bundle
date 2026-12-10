@@ -2281,7 +2281,7 @@
 ;;  material give the band of Linear (width and justify, see Dyl:QuickDrawLinear, each
 ;;  segment hatched along its angle) and the sides of Polygon:
 (defun Dyl:QuickDraw (mat mode / *error* doc lyr out bad segs mt:keepouts mt:scale mt:origin qd:width qd:opt
-                    qd:borders qd:borderents qd:layers qd:inner scl m
+                    qd:borders qd:borderents qd:layers qd:inner scl m lk:ask lk:asked
                    )
 
   (defun *error* (msg)
@@ -2296,6 +2296,20 @@
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)
   (if (not (assoc mode *qd:modes*)) (setq mode (Dyl:QuickDrawAsk)))
+  ;;  A layer it draws on that is off or frozen: asked before turning it on, or another phase
+  ;;  picked (see Remote>>Dyl:LayerKeyAskHidden). Its layers asked first, before anything is
+  ;;  drawn (and before the current layer is kept, so a phase picked keeps its layer): that of
+  ;;  the hatch (not for Linear and Offset: an assembly has the keys of its layers, asked as
+  ;;  they are drawn), that of the outlines (not for Replace and Pick, which make none, but
+  ;;  for Pick without hatch):
+  (setq lk:ask T)
+  (foreach k (list (if (and (not (Dyl:QuickDrawNoHatchMat-p mat)) (not (member mode '("Linear" "Offset")))) (nth 8 mat))
+                   (if (or (not (member mode '("Replace" "Pick"))) (and (= "Pick" mode) (Dyl:QuickDrawNoHatchMat-p mat)))
+                     (nth 7 mat)
+                   )
+             )
+    (if (and k (/= "" k)) (Remote>>Dyl:LayerKeyLayer k))
+  )
 
   (cond
     ;;  Replace: no outline, the hatches selected get the hatch of the material:
