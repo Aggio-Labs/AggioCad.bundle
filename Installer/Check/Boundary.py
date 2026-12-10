@@ -13,7 +13,8 @@
 #              Conventions\Modules.md, its first column, Agl:); a former name of the API (its
 #              second column, Agl:WinShow) is a function of the host like the others
 #   - path     the host names a module or its folders: the variables of their paths
-#              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) in Lisp, or the folder of a
+#              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) or a path of the Startup Suite
+#              that starts with a module ("Dynalisp\\Apps\\...") in Lisp, or the folder of a
 #              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
 #              Modules\\Dynalisp or @"\Modules\Dynalisp"); *dyl:custom, the folder of MyTools, the
 #              user's own module, is the host's (Saved settings, the setup); the former folder of
@@ -81,8 +82,9 @@ def rel(path):
     return os.path.relpath(path, REPO).replace(os.sep, '/')
 
 
-def strip_lisp(text):
-    """The code of a Lisp file without its comments and strings (each string becomes "")."""
+def strip_lisp(text, strings=None):
+    """The code of a Lisp file without its comments and strings (each string becomes ""),
+    each string added to the list strings when one is given."""
     out, i, n = [], 0, len(text)
     while i < n:
         c = text[i]
@@ -96,6 +98,8 @@ def strip_lisp(text):
             j = i + 1
             while j < n and text[j] != '"':
                 j += 2 if text[j] == '\\' else 1
+            if strings is not None:
+                strings.append(text[i + 1:j])
             out.append('""')
             i = j + 1
         else:
@@ -147,10 +151,11 @@ def api_names():
 
 
 def crossings():
-    files = {}
+    files, strings = {}, {}
     for root in (RESOURCES, MODULES):
         for p in lisp_files(root):
-            files[p] = strip_lisp(read(p))
+            strings[p] = []
+            files[p] = strip_lisp(read(p), strings[p])
     defs = {'host': set()}
     for p, code in files.items():
         side, mod = side_of(p)
@@ -169,6 +174,7 @@ def crossings():
     module_defs = set().union(*(v for k, v in defs.items() if k != 'host'))
     api = {n.upper() for n in api_names()}
     out = set()
+    modnames = [m for m in os.listdir(MODULES) if os.path.isdir(os.path.join(MODULES, m))] + ['MyTools']
     for p, code in files.items():
         side, mod = side_of(p)
         tokens = {t.upper() for t in re.findall(SYM, code)}
@@ -178,11 +184,15 @@ def crossings():
             for v in MODULE_PATHS:
                 if v.upper() in tokens:
                     out.add(('path', rel(p), v))
+            # a path of the Startup Suite in a module ("Dynalisp\\Apps\\...\\X.lsp"):
+            for s in strings[p]:
+                m = re.match(r'(' + '|'.join(modnames) + r')\\{1,2}', s, re.I)
+                if m:
+                    out.add(('path', rel(p), m.group(1)))
         else:
             for t in tokens & (defs['host'] - defs[mod] - api):
                 out.add(('api', rel(p), t))
     # The .NET plugins of the host:
-    modnames = [m for m in os.listdir(MODULES) if os.path.isdir(os.path.join(MODULES, m))] + ['MyTools']
     for d, dirs, fs in os.walk(INSTALLER):
         dirs[:] = [x for x in dirs if x not in ('obj', 'bin', 'Tests')]
         for f in fs:
