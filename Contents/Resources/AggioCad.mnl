@@ -192,8 +192,8 @@
   (setq Dyl:ReactorsStop Agl:ReactorsStop)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 
-  ;;Default Dynalisp directory path assigned relative to the DYLB.txt beacon file inside the Resources folder:
-  (setq *dyl:res      (vl-filename-directory (findfile "DYLB.txt"))
+  ;;The folder of the host, found from the beacon file AGLB.txt of the Resources folder (DYLB.txt before AggioCad):
+  (setq *dyl:res      (vl-filename-directory (findfile "AGLB.txt"))
         *dyl:contents (vl-filename-directory *dyl:res)
         *dyl:repo     (vl-filename-directory *dyl:contents)
         *dyl:host     (vl-filename-directory *dyl:repo)
