@@ -10,7 +10,7 @@ RBN_DYL_CMD_AGL_RELOAD;AGL-RELOAD;Reload;Recharger;Recharger;Recharge chaque mod
 RBN_DYL_PANEL_DRAW;;Draw;Dessin;;
 RBN_DYL_CMD_AGL_GALLERY;AGL-GALLERY;Gallery;Galerie;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
 RBN_DYL_CMD_AGL_MANAGER;AGL-MANAGER;Manager;Gestionnaire;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
-RBN_DYL_CMD_PST_MATERIALASSIGN;PST-MATERIALASSIGN;Assign Material;Attribuer un matériau;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans DynALisp sache de quoi il est fait.
+RBN_DYL_CMD_PST_MATERIALASSIGN;PST-MATERIALASSIGN;Assign Material;Attribuer un matériau;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans AggioCad sache de quoi il est fait.
 RBN_DYL_CMD_PST_MATERIALMATCH;PST-MATERIALMATCH;Match Material;Copier le matériau;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
 RBN_DYL_CMD_PST_MATERIALSHOW;PST-MATERIALSHOW;Show Material;Afficher le matériau;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
 RBN_DYL_CMD_AGL_SHRINKWRAP;AGL-SHRINKWRAP;Shrinkwrap;Contour extérieur;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
@@ -68,15 +68,15 @@ RBN_DYL_CMD_PST_SIMULATIONREPORT;PST-SIMULATIONREPORT;Report;Rapport;Simulation 
 RBN_DYL_CMD_PST_SIMULATIONCLEAR;PST-SIMULATIONCLEAR;Clear;Effacer;Simulation Effacer;Efface ce que la simulation montre sur le dessin.
 RBN_DYL_PANEL_TROUBLESHOOTING;;Troubleshooting;Dépannage;;
 RBN_DYL_0301;;Diagnostics;Diagnostics;;
-RBN_DYL_CMD_AGL_DIAGNOSTICS;AGL-DIAGNOSTICS;Diagnostics;Diagnostics;Diagnostics;Écrit un rapport complet de DynALisp, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
-RBN_DYL_CMD_PST_DIAGNOSTICSDYNALISP;PST-DIAGNOSTICSDYNALISP;DynALisp;DynALisp;Diagnostics DynALisp;Rapporte la version et l'installation de DynALisp, son démarrage, ses erreurs de chargement et ses modules.
+RBN_DYL_CMD_AGL_DIAGNOSTICS;AGL-DIAGNOSTICS;Diagnostics;Diagnostics;Diagnostics;Écrit un rapport complet d'AggioCad, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
+RBN_DYL_CMD_PST_DIAGNOSTICSAGGIOCAD;PST-DIAGNOSTICSAGGIOCAD;AggioCad;AggioCad;Diagnostics AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
 RBN_DYL_CMD_PST_DIAGNOSTICSAUTOCAD;PST-DIAGNOSTICSAUTOCAD;AutoCAD;AutoCAD;Diagnostics AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
-RBN_DYL_CMD_PST_DIAGNOSTICSCONFLICTS;PST-DIAGNOSTICSCONFLICTS;Conflicts;Conflits;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage de DynALisp, et leurs réacteurs.
+RBN_DYL_CMD_PST_DIAGNOSTICSCONFLICTS;PST-DIAGNOSTICSCONFLICTS;Conflicts;Conflits;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.
 RBN_DYL_CMD_PST_DIAGNOSTICSSUITE;PST-DIAGNOSTICSSUITE;Startup Suite;Suite de démarrage;Diagnostics Suite de démarrage;Vérifie la suite de démarrage et les alias : fichiers manquants, commandes non définies, alias sans commande.
-RBN_DYL_CMD_PST_DIAGNOSTICSSETTINGS;PST-DIAGNOSTICSSETTINGS;Settings;Paramètres;Diagnostics Paramètres;Liste les paramètres DynALisp et vos fichiers, et vérifie chaque fichier de données que lit DynALisp.
-RBN_DYL_CMD_PST_DIAGNOSTICSREACTORS;PST-DIAGNOSTICSREACTORS;Reactors;Réacteurs;Diagnostics Réacteurs;Compare les réacteurs DynALisp du dessin à leurs paramètres et liste chaque réacteur.
+RBN_DYL_CMD_PST_DIAGNOSTICSSETTINGS;PST-DIAGNOSTICSSETTINGS;Settings;Paramètres;Diagnostics Paramètres;Liste les paramètres d'AggioCad et vos fichiers, et vérifie chaque fichier de données que lit AggioCad.
+RBN_DYL_CMD_PST_DIAGNOSTICSREACTORS;PST-DIAGNOSTICSREACTORS;Reactors;Réacteurs;Diagnostics Réacteurs;Compare les réacteurs d'AggioCad du dessin à leurs paramètres et liste chaque réacteur.
 RBN_DYL_CMD_PST_DIAGNOSTICSREACTOREVENTS;PST-DIAGNOSTICSREACTOREVENTS;Reactor Events;Événements des réacteurs;Diagnostics Événements des réacteurs;Compte les événements que le dessin envoie aux réacteurs entre deux exécutions, pour trouver ce qui ralentit AutoCAD.
-RBN_DYL_CMD_PST_DIAGNOSTICSRECORD;PST-DIAGNOSTICSRECORD;Record;Enregistrement;Diagnostics Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et DynALisp, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
-RBN_DYL_CMD_PST_DIAGNOSTICSINTERFACE;PST-DIAGNOSTICSINTERFACE;Interface;Interface;Diagnostics Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce que DynALisp change, quand, et ce qui garde encore les couleurs d'AutoCAD.
+RBN_DYL_CMD_PST_DIAGNOSTICSRECORD;PST-DIAGNOSTICSRECORD;Record;Enregistrement;Diagnostics Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et AggioCad, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
+RBN_DYL_CMD_PST_DIAGNOSTICSINTERFACE;PST-DIAGNOSTICSINTERFACE;Interface;Interface;Diagnostics Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce qu'AggioCad change, quand, et ce qui garde encore les couleurs d'AutoCAD.
 RBN_DYL_CMD_PST_DIAGNOSTICSDRAWING;PST-DIAGNOSTICSDRAWING;Drawing;Dessin;Diagnostics Dessin;Rapporte les unités, les espaces, les tables d'ordre de tracé, les calques, les xréfs et les objets du dessin, et son temps de régénération.
 RBN_DYL_CMD_PST_DIAGNOSTICSWITNESS;PST-DIAGNOSTICSWITNESS;Witness;Témoins;Diagnostics Témoins;Prend les fichiers témoins du cœur .NET : ce que le Lisp donne de ses fichiers de test, compressés pour les envoyer. Dans un clone git seulement.
