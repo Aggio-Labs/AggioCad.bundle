@@ -20,6 +20,10 @@ commits.
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
 - Installer/Check/Boundary.py: the crossings between host and modules (call, api, path, ribbon), compared with Boundary.txt (100 at the start)
 - Conventions: Modules, the whole split on one branch (`feature/aggiocad-host-split`) and the names of the host renamed `Agl` in three times (API, inner functions, user data)
+- Step 2, the host API: the 32 functions of the table defined under `Agl:` (`Agl:WinShow`, `Agl:UserFile`, `Agl:CsvRead`...), each former name an alias for the host (`(setq Dyl:WinShow Agl:WinShow)`); the Dynalisp and LeeMac modules call only the `Agl:` names; Boundary.py refuses a former name in a module
+- Remote\Agl-Basics.lsp (host): the functions of Lee Mac the host uses, under `Agl:LM:`; Dyl-Basics.lsp keeps only `lst->str`, `str->lst`, `csv->lst` (the module's)
+- Data Links and Layer Transfer keep their own copy of `MAJ:cmd-silent` (`Dyl:DataLinkCmd`) and `Remote>>Dyl:ListSubst` (`Dyl-LayTransfer-Subst`)
+- Boundary.txt: 102 -> 61 crossings (0 call, 1 api: `Dyl:RibbonTransfer`, for the ribbons step)
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
