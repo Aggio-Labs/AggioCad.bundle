@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Core &ndash; Developer docs</title>
-    <link rel="stylesheet" href="../../../../Resources/docs.css">
+    <link rel="stylesheet" href="../../docs.css">
 </head>
 
 <body>
@@ -23,7 +23,7 @@
 <tr class="alt"><td>Source Files</td><td><span class="fixw">Installer\Core\Plugin.cs</span> (<span class="fixw">DynALisp.Core.csproj</span>), built twice and committed: <span class="fixw">Contents\Resources\DynALisp.Core.dll</span> (.NET 8, AutoCAD 2025 and 2026) and <span class="fixw">Contents\Resources\Net10\DynALisp.Core.dll</span> (.NET 10, AutoCAD 2027 and later), a component of <span class="fixw">PackageContents.xml</span> each, listed first. <span class="fixw">Installer\Core\Data</span> (<span class="fixw">Csv.cs</span>, <span class="fixw">Store.cs</span>): the reading of the files, a library without AutoCAD compiled into the plugin, tested by <span class="fixw">Installer\Core\Tests</span>. On the Lisp side: <span class="fixw">Remote&gt;&gt;Dyl:CsvRead</span>, <span class="fixw">Remote&gt;&gt;Dyl:CsvHead</span> and <span class="fixw">Remote&gt;&gt;Dyl:CsvWrite</span> of <span class="fixw">Remote\Dyl-Sub.lsp</span>; <span class="fixw">Dyl:SuiteCsv</span> and <span class="fixw">Dyl:SuiteCsvDone</span> of <span class="fixw">dynalisp.mnl</span></td></tr>
 <tr><td>Data</td><td>Every CSV file read by <span class="fixw">Remote&gt;&gt;Dyl:CsvRead</span>: <span class="fixw">LayerKeys.csv</span>, <span class="fixw">ObjectLayerKeys.csv</span>, <span class="fixw">Materials.csv</span>, <span class="fixw">HatchPresets.csv</span>, <span class="fixw">QuickDraw.csv</span>, <span class="fixw">QuickDrawAssemblies.csv</span>, <span class="fixw">QuickShape.csv</span>, <span class="fixw">Groups.csv</span>, <span class="fixw">MaterialGroups.csv</span>, <span class="fixw">Climates.csv</span>, <span class="fixw">FilePrefs.csv</span>, the draw order and system variable presets... (their user copy, else the default). The files of the Startup Suite read by <span class="fixw">Dyl:SuiteCsv</span> as each drawing opens: <span class="fixw">StartupSuite.csv</span> (150 KB, the index of the commands) and <span class="fixw">Aliases.csv</span></td></tr>
 <tr class="alt"><td>Tests</td><td><span class="fixw">dotnet test Installer\Core\Tests</span>, run by the Core workflow (<span class="fixw">.github/workflows/core.yml</span>) on every push that changes <span class="fixw">Installer\Core</span>, a CSV file of <span class="fixw">Res</span> or of <span class="fixw">Contents\Resources</span></td></tr>
-<tr><td>Follows</td><td>The <a href="../../../../../Conventions/VersionsAndUpdates.md">Versions And Updates</a> convention on plugins and on a library tested alone, and the <a href="../../../../../CONVENTIONS.md#user-files">User Files</a> convention on the data files kept in memory</td></tr>
+<tr><td>Follows</td><td>The <a href="../../../../Conventions/VersionsAndUpdates.md">Versions And Updates</a> convention on plugins and on a library tested alone, and the <a href="../../../../CONVENTIONS.md#user-files">User Files</a> convention on the data files kept in memory</td></tr>
 </table>
 </div>
 <h2>How It Works</h2>

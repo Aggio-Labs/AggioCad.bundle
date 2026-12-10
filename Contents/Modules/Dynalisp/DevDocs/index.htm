@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dynalisp Module &ndash; Developer docs</title>
+    <title>DynALisp Module &ndash; Developer docs</title>
     <link rel="stylesheet" href="../../../Resources/docs.css">
 </head>
 
@@ -15,56 +15,14 @@
     </div>
 
     <div id="content">
-        <h1>Dynalisp Module &ndash; Developer docs</h1>
+        <h1>DynALisp Module &ndash; Developer docs</h1>
 
-        <p>How the programs of the Dynalisp module work in the code: their files, the data they read and write, their settings and the steps each command runs, and the functions another program can reuse. What each program does and how to use it is in the <a href="../Docs/index.htm">User Guide</a>.</p>
+        <p>How the programs of the DynALisp module work in the code: their files, the data they read and write and the steps each command runs. They call only the API of the AggioCad host (<a href="../../../../Conventions/Modules.md">Modules</a>), whose own code is in the <a href="../../../Resources/DevDocs/index.htm">AggioCad developer docs</a>. What each program does and how to use it is in the <a href="../Docs/index.htm">User Guide</a>.</p>
 
         <p class="note">Start with the <a href="../../../../README.md">README</a> (installing a git clone, the structure of the bundle, the ribbon, releasing a version) and the <a href="../../../../CONVENTIONS.md">conventions</a> every program follows. The developer docs are in English only.</p>
 
-<h2>AggioCad</h2>
-<p>What every module shares: the windows of AggioCad itself, the ribbon and the plugins, and the standards the programs follow.</p>
-<h3>Core</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Core/Dyl-Info.htm">Info And User Files</a></td><td><span class="fixw">dynalisp.mnl</span>, <span class="fixw">CHANGELOG.md</span>, <span class="fixw">CHANGELOG.fr.md</span>, <span class="fixw">Dyl-Info.xaml</span>, <span class="fixw">Dyl-WhatsNew.xaml</span>, <span class="fixw">Dyl-UserFiles.xaml</span></td></tr>
-<tr class="window"><td><a href="Core/Dyl-WhatsNew.htm">What's New</a></td><td><span class="fixw">Dyl-WhatsNew.xaml</span>, <span class="fixw">CHANGELOG.md</span>, <span class="fixw">BuildDocs.py</span></td></tr>
-<tr><td><a href="Core/Dyl-StartPage.htm">Start Page</a></td><td><span class="fixw">Installer\Windows\StartPage.cs</span>, <span class="fixw">Engine\Start.cs</span>, <span class="fixw">Dyl-StartPage.xaml</span></td></tr>
-<tr class="window"><td><a href="Core/Dyl-StartPagePreview.htm">Preview Picture</a></td><td><span class="fixw">Engine\Frame.cs</span>, <span class="fixw">Dyl-StartPagePreview.xaml</span></td></tr>
-<tr><td><a href="Core/Dyl-Settings.htm">Settings</a></td><td><span class="fixw">dynalisp.mnl</span>, <span class="fixw">Dyl-Settings.xaml</span></td></tr>
-<tr><td><a href="Core/Dyl-Suite.htm">Startup Suite</a></td><td><span class="fixw">dynalisp.mnl</span>, <span class="fixw">Dyl-Suite.xaml</span>, <span class="fixw">Suite.cs</span></td></tr>
-</table>
-</div>
-<h3>Plugins</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Plugins/AssistantExtension.htm">Assistant Extension</a></td><td><span class="fixw">Remote\Dyl-Assistant.lsp</span>, <span class="fixw">Res\Assistant\Extension.txt</span></td></tr>
-<tr><td><a href="Plugins/CleanStartup.htm">Clean Startup</a></td><td><span class="fixw">DynALisp.Startup.dll</span>, <span class="fixw">DynALisp.Startup.dll</span></td></tr>
-<tr><td><a href="Plugins/ConvertedUnits.htm">Converted Units</a></td><td><span class="fixw">Installer\Properties</span> (DynALisp.Properties.dll)</td></tr>
-<tr><td><a href="Plugins/Core.htm">Core</a></td><td><span class="fixw">Installer\Core</span> (DynALisp.Core.dll), <span class="fixw">Remote\Dyl-Sub.lsp</span></td></tr>
-<tr><td><a href="Plugins/SheetSets.htm">Reopen Sheet Sets</a></td><td><span class="fixw">Installer\Startup\SheetSets.cs</span> (DynALisp.Startup.dll)</td></tr>
-<tr><td><a href="Plugins/Ribbon.htm">Ribbon</a></td><td><span class="fixw">DynALisp.cuix</span>, <span class="fixw">DynALisp.Ribbon.dll</span></td></tr>
-<tr><td><a href="Plugins/Windows.htm">Windows</a></td><td><span class="fixw">DynALisp.Windows.dll</span>, the <span class="fixw">.xaml</span> files of <span class="fixw">Res</span></td></tr>
-</table>
-</div>
-<h3>Conventions</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Conventions/LayerNaming.htm">Layer Naming</a></td><td></td></tr>
-</table>
-</div>
 <h2>Apps</h2>
 <p>The programs of the module, by group: one page per Apps file, in the folder of its group (<span class="fixw">Apps\Layer\Dyl-LayerPhase.lsp</span>, <span class="fixw">DevDocs\Layer\Dyl-LayerPhase.htm</span>).</p>
-<h3>Analysis</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Analysis/Dyl-Simulation.htm">Simulation</a></td><td><span class="fixw">Dyl-Simulation.lsp</span>, <span class="fixw">Installer\Simulation</span> (DynALisp.Simulation.dll)</td></tr>
-<tr class="window"><td><a href="Analysis/Dyl-SimulationMonths.htm">Months</a></td><td><span class="fixw">Dyl-Simulation.lsp</span></td></tr>
-</table>
-</div>
 <h3>Cleaning</h3>
 <div class="programs commands wide">
 <table>
@@ -74,43 +32,20 @@
 <tr><td><a href="Cleaning/Dyl-SetByBlock.htm">Fix Blocks ByBlock</a></td><td><span class="fixw">Dyl-SetByBlock.lsp</span></td></tr>
 </table>
 </div>
-<h3>Draw</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Draw/Dyl-HatchPresets.htm">Hatch Presets</a></td><td><span class="fixw">Dyl-HatchPresets.lsp</span>, <span class="fixw">Dyl-Materials.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-Manager.htm">Manager</a></td><td><span class="fixw">Dyl-Manager.lsp</span>, <span class="fixw">Dyl-Manager.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-Materials.htm">Materials</a></td><td><span class="fixw">Dyl-Materials.lsp</span>, <span class="fixw">Dyl-Materials.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-MaterialAssign.htm">Assign Material</a></td><td><span class="fixw">Dyl-Materials.lsp</span>, <span class="fixw">Dyl-Materials.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-QuickDraw.htm">Quick Draw</a></td><td><span class="fixw">Dyl-QuickDraw.lsp</span></td></tr>
-<tr class="window"><td><a href="Draw/Dyl-AssemblyPresets.htm">Assembly Presets</a></td><td><span class="fixw">Dyl-QuickDraw.lsp</span>, <span class="fixw">Dyl-QuickDrawPresets.lsp</span></td></tr>
-<tr class="window"><td><a href="Draw/Dyl-QuickDrawBandSettings.htm">Band Settings</a></td><td><span class="fixw">Dyl-QuickDraw.lsp</span></td></tr>
-<tr class="window"><td><a href="Draw/Dyl-QuickDrawBorderSettings.htm">Border Settings</a></td><td><span class="fixw">Dyl-QuickDraw.lsp</span>, <span class="fixw">Dyl-Materials.lsp</span></td></tr>
-<tr class="window"><td><a href="Draw/Dyl-QuickDrawHatchSettings.htm">Hatch Settings</a></td><td><span class="fixw">Dyl-QuickDraw.lsp</span>, <span class="fixw">Dyl-Materials.lsp</span></td></tr>
-<tr class="window"><td><a href="Draw/Dyl-PresetGroups.htm">Preset Groups</a></td><td><span class="fixw">Dyl-Groups.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-QuickDrawGallery.htm">Quick Draw Gallery</a></td><td><span class="fixw">Dyl-QuickDrawGallery.lsp</span>, <span class="fixw">Dyl-QuickDraw.lsp</span>, <span class="fixw">Dyl-Materials.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-QuickShape.htm">Quick Shape</a></td><td><span class="fixw">Dyl-QuickShape.lsp</span></td></tr>
-<tr><td><a href="Draw/Dyl-Shrinkwrap.htm">Shrinkwrap</a></td><td><span class="fixw">Dyl-Shrinkwrap.lsp</span>, <span class="fixw">Dyl-Shrinkwrap.lsp</span></td></tr>
-</table>
-</div>
 <h3>Layer</h3>
 <div class="programs commands wide">
 <table>
 <tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Layer/Dyl-DrawOrder.htm">Draw Order</a></td><td><span class="fixw">Dyl-DrawOrder.lsp</span>, <span class="fixw">Dyl-DrawOrder.lsp</span>, <span class="fixw">Reactors.cs</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerColorWeight.htm">Layer Color Weight</a></td><td><span class="fixw">Dyl-LayerColorWeight.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerExportToCsv.htm">Export Layers To CSV</a></td><td><span class="fixw">Dyl-LayerExportToCsv.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerFilter.htm">Layer Filters</a></td><td><span class="fixw">Dyl-LayerFilter.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerGroup.htm">Layer Groups</a></td><td><span class="fixw">Dyl-LayerGroup.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerImportFiltersFromDwg.htm">Import Layer Filters</a></td><td><span class="fixw">Dyl-LayerImportFiltersFromDwg.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerImportFromCsv.htm">Import Layers From CSV</a></td><td><span class="fixw">Dyl-LayerImportFromCsv.lsp</span></td></tr>
-<tr><td><a href="Layer/Dyl-LayerKeys.htm">Layer Keys</a></td><td><span class="fixw">Dyl-LayerKeys.lsp</span>, <span class="fixw">Dyl-LayerKey.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerList.htm">Layer Drawing List</a></td><td><span class="fixw">Dyl-LayerList.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerMake.htm">Make Layers</a></td><td><span class="fixw">Dyl-LayerMake.lsp</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerPenColors.htm">Layer Pen Colors</a></td><td><span class="fixw">Dyl-LayerPenColors.lsp</span></td></tr>
-<tr><td><a href="Layer/Dyl-LayerPhase.htm">Layer Phase</a></td><td><span class="fixw">Dyl-LayerPhase.lsp</span>, <span class="fixw">Dyl-LayerPhase.lsp</span>, <span class="fixw">Reactors.cs</span></td></tr>
 <tr><td><a href="Layer/Dyl-LayerTransfer.htm">Layer Transfer</a></td><td><span class="fixw">Dyl-LayerTransfer.lsp</span></td></tr>
-<tr><td><a href="Layer/Dyl-ObjectLayerKeys.htm">Object Layer Keys</a></td><td><span class="fixw">Dyl-ObjectLayerKeys.lsp</span>, <span class="fixw">Dyl-LayerKey.lsp</span>, <span class="fixw">Reactors.cs</span></td></tr>
 </table>
 </div>
 <h3>Navigate</h3>
@@ -118,32 +53,6 @@
 <table>
 <tr><th>Page</th><th>Source files</th></tr>
 <tr><td><a href="Navigate/Dyl-SwitchDrawingScale.htm">Switch Drawing Scale</a></td><td><span class="fixw">Dyl-SwitchDrawingScale.lsp</span></td></tr>
-</table>
-</div>
-<h3>Output</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Output/Dyl-CmdOptimizer.htm">Command Optimizer</a></td><td><span class="fixw">Dyl-CmdOptimizer.lsp</span></td></tr>
-<tr><td><a href="Output/Dyl-PrepDrawing.htm">Prep Drawing</a></td><td><span class="fixw">Dyl-PrepDrawing.lsp</span></td></tr>
-<tr><td><a href="Output/Dyl-Revisions.htm">Revisions</a></td><td><span class="fixw">Dyl-Revisions.lsp</span>, <span class="fixw">Dyl-Revisions.lsp</span></td></tr>
-</table>
-</div>
-<h3>Setup</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Setup/Dyl-SetFilePrefs.htm">Set File Preferences</a></td><td><span class="fixw">Dyl-SetFilePrefs.lsp</span>, <span class="fixw">Dyl-FilePrefs.lsp</span>, <span class="fixw">FilePrefs.csv</span></td></tr>
-<tr><td><a href="Setup/Dyl-SetUnits.htm">Set Units</a></td><td><span class="fixw">Dyl-SetUnits.lsp</span></td></tr>
-<tr><td><a href="Setup/Dyl-StandardGrid.htm">Standard Grid</a></td><td><span class="fixw">Dyl-StandardGrid.lsp</span></td></tr>
-<tr><td><a href="Setup/Dyl-SysVars.htm">System Variables</a></td><td><span class="fixw">Dyl-SysVars.lsp</span>, <span class="fixw">Dyl-SysVars.lsp</span></td></tr>
-</table>
-</div>
-<h3>Troubleshooting</h3>
-<div class="programs commands wide">
-<table>
-<tr><th>Page</th><th>Source files</th></tr>
-<tr><td><a href="Troubleshooting/Dyl-Diagnostics.htm">Diagnostics</a></td><td><span class="fixw">Dyl-Diagnostics.lsp</span>, <span class="fixw">Dyl-Diagnostics.lsp</span></td></tr>
 </table>
 </div>
 <h3>Utilities</h3>
@@ -161,7 +70,6 @@
 <tr><td><a href="Utilities/Dyl-OpenFolder.htm">Open Folder</a></td><td><span class="fixw">Dyl-OpenFolder.lsp</span></td></tr>
 <tr><td><a href="Utilities/Dyl-QuickAddPrefixSuffix.htm">Quick Add Prefix / Suffix</a></td><td><span class="fixw">Dyl-QuickAddPrefixSuffix.lsp</span></td></tr>
 <tr><td><a href="Utilities/Dyl-QuickSelectSimilar.htm">Quick Select Similar</a></td><td><span class="fixw">Dyl-QuickSelectSimilar.lsp</span></td></tr>
-<tr><td><a href="Utilities/Dyl-RebuildPat.htm">Rebuild Patterns</a></td><td><span class="fixw">Dyl-RebuildPat.lsp</span></td></tr>
 <tr><td><a href="Utilities/Dyl-ResetLinetypeScale.htm">Reset Linetype Scale</a></td><td><span class="fixw">Dyl-ResetLinetypeScale.lsp</span></td></tr>
 <tr><td><a href="Utilities/Dyl-UngroupNext.htm">Ungroup Nested</a></td><td><span class="fixw">Dyl-UngroupNext.lsp</span></td></tr>
 <tr><td><a href="Utilities/Dyl-ViewportToPaperSpace.htm">Viewport To Paper Space</a></td><td><span class="fixw">Dyl-ViewportToPaperSpace.lsp</span></td></tr>

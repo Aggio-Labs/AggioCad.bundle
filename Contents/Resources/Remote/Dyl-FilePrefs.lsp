@@ -50,7 +50,7 @@
 ;;    folder of the language (C:\ProgramData\Autodesk\ACA 2027\enu or fra), {ACA*} the
 ;;    content folder of each language installed, the one of the language first (a
 ;;    database missing from its content is found in the other one), {DYL} the Res
-;;    folder of the module, {DYLU} its user copy (User\...\Res): the file is copied
+;;    folder of the host (*agl:res), {DYLU} its user copy (User\...\Res): the file is copied
 ;;    there from its default the first time, for a file AutoCAD writes to (the words
 ;;    added to a custom dictionary). A file name can have * and ? (AecDtlComponents*.mdb):
 ;;    the first file of the folder that matches.

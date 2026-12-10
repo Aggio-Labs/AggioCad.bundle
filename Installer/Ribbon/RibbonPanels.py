@@ -28,10 +28,10 @@ import RibbonIcons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-DOCS = os.path.join(REPO, 'Contents', 'Modules', 'Dynalisp', 'Docs')
+DOCS = os.path.join(REPO, 'Contents', 'Resources', 'Docs')
 PAGE = os.path.join(DOCS, 'Plugins', 'Ribbon.htm')
 OUT = os.path.join(DOCS, 'Plugins', 'Ribbon')
-PHASES = os.path.join(REPO, 'Contents', 'Modules', 'Dynalisp', 'Res', 'AEC', 'Standard', 'Phase.csv')
+PHASES = os.path.join(REPO, 'Contents', 'Resources', 'Res', 'AEC', 'Standard', 'Phase.csv')
 BEGIN, END = '<!-- BuildRibbon: panels -->', '<!-- /BuildRibbon: panels -->'
 
 S = 2                      # drawn at twice the size

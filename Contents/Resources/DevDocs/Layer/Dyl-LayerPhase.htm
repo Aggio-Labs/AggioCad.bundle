@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Layer Phase &ndash; Developer docs</title>
-    <link rel="stylesheet" href="../../../../Resources/docs.css">
+    <link rel="stylesheet" href="../../docs.css">
 </head>
 
 <body>
@@ -22,11 +22,11 @@
 <table>
 <tr class="alt">
 <td>Source Files</td>
-<td><span class="fixw">Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp</span> (the phases and the active phase), <span class="fixw">Modules\Dynalisp\Res\Dyl-LayerPhase.xaml</span> (the window), <span class="fixw">Installer\Windows\Reactors.cs</span> (auto-phase, with <span class="fixw">Installer\Core\Data\Phases.cs</span>), <span class="fixw">Modules\Dynalisp\Apps\Layer\Dyl-LayerPhase.lsp</span> (the commands and the Layer Phases window)</td>
+<td><span class="fixw">Resources\Remote\Dyl-LayerPhase.lsp</span> (the phases and the active phase), <span class="fixw">Resources\Res\Dyl-LayerPhase.xaml</span> (the window), <span class="fixw">Installer\Windows\Reactors.cs</span> (auto-phase, with <span class="fixw">Installer\Core\Data\Phases.cs</span>), <span class="fixw">Resources\Apps\Layer\Dyl-LayerPhase.lsp</span> (the commands and the Layer Phases window)</td>
 </tr>
 <tr>
 <td>Data</td>
-<td><span class="fixw">Modules\Dynalisp\Res\AEC\Standard\Phase.csv</span> (the phases), the <span class="fixw">dyl-layer</span> dictionary of each drawing (its active phase), the user settings <span class="fixw">DynalispPhaseAuto</span> and <span class="fixw">DynalispPhaseSkip</span></td>
+<td><span class="fixw">Resources\Res\AEC\Standard\Phase.csv</span> (the phases), the <span class="fixw">dyl-layer</span> dictionary of each drawing (its active phase), the user settings <span class="fixw">DynalispPhaseAuto</span> and <span class="fixw">DynalispPhaseSkip</span></td>
 </tr>
 <tr class="alt">
 <td>Uses</td>
@@ -36,7 +36,7 @@
 </div>
 
 <h2>The Files</h2>
-<p>The work is split by when it must be loaded, as the <a href="../../../../../CONVENTIONS.md#folders">Folders</a> and <a href="../../../../../CONVENTIONS.md#reactors">Reactors</a> conventions ask:</p>
+<p>The work is split by when it must be loaded, as the <a href="../../../../CONVENTIONS.md#folders">Folders</a> and <a href="../../../../CONVENTIONS.md#reactors">Reactors</a> conventions ask:</p>
 <div class="spacedbullets">
 <ol>
 <li><strong>Remote</strong> &ndash; loaded at startup in every drawing, before the Apps: the phase list, the names, the active phase and its setters. Every other program (Layer Keys, Quick Draw, Layer Transfer, the ribbon) calls these functions, so they must exist before any command runs. The file ends with <span class="fixw">(Remote&gt;&gt;Dyl:PhaseStatus)</span>, so each drawing opened shows its phase.</li>
@@ -61,7 +61,7 @@
 <li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseOf lay codes)</span> &ndash; the phase of a name: its last character when the name matches <span class="fixw">*?-?</span> and that character is a code of the list (<span class="fixw">"A-Wall-Full-E"</span> &rarr; <span class="fixw">"E"</span>), else nil.</li>
 <li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseBase lay codes)</span> &ndash; the name without its phase (<span class="fixw">"A-Wall-Full"</span>).</li>
 <li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseTarget lay code codes bases)</span> &ndash; the layer an object on <span class="fixw">lay</span> goes to in phase <span class="fixw">code</span>, nil when it stays: never for <span class="fixw">*ph:never*</span> (<span class="fixw">0</span>, <span class="fixw">DEFPOINTS</span>, any name with <span class="fixw">|</span>, the xref layers); a phased name takes the new code in place of its own; a name of <span class="fixw">bases</span>, the layers of the layer keys (<span class="fixw">Remote&gt;&gt;Dyl:LayerKeyPhased</span>, upper case), gets <span class="fixw">-code</span> added; any other name stays.</li>
-<li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseColor aci from to)</span> &ndash; the color of a layer moved from one phase to another, the rule of <a href="Dyl-LayerTransfer.htm">Layer Transfer</a>: to <span class="fixw">D</span>, <span class="fixw">2</span> followed by the last digit of the color (7 &rarr; 27); to <span class="fixw">E</span>, <span class="fixw">20</span> followed by it (7 &rarr; 207); from <span class="fixw">D</span> or <span class="fixw">E</span> to another phase, the last digit alone; otherwise the color is kept. A result outside 1&ndash;255 gives 7.</li>
+<li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseColor aci from to)</span> &ndash; the color of a layer moved from one phase to another, the rule of <a href="../../../Modules/Dynalisp/DevDocs/Layer/Dyl-LayerTransfer.htm">Layer Transfer</a>: to <span class="fixw">D</span>, <span class="fixw">2</span> followed by the last digit of the color (7 &rarr; 27); to <span class="fixw">E</span>, <span class="fixw">20</span> followed by it (7 &rarr; 207); from <span class="fixw">D</span> or <span class="fixw">E</span> to another phase, the last digit alone; otherwise the color is kept. A result outside 1&ndash;255 gives 7.</li>
 <li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseMake src new from to)</span> &ndash; creates <span class="fixw">new</span> when the drawing does not have it, from <span class="fixw">src</span>: linetype, lineweight, plot and description of <span class="fixw">src</span>, and the color of <span class="fixw">Remote&gt;&gt;Dyl:LayerKeyKeepColor</span> when the name (without its phase) is the layer of a key that keeps its color in every phase, else <span class="fixw">PhaseColor</span>. Returns T when the layer exists afterwards.</li>
 <li><span class="fixw">(Remote&gt;&gt;Dyl:PhaseLayer lay code)</span> &ndash; the two above together: the layer of <span class="fixw">lay</span> in phase <span class="fixw">code</span>, created when missing; <span class="fixw">lay</span> itself when it is not phased or <span class="fixw">code</span> is nil.</li>
 </ul>
@@ -83,7 +83,7 @@
 <div class="spacedbullets">
 <ul>
 <li><strong>Status bar</strong> &ndash; <span class="fixw">MODEMACRO</span> is set to <span class="fixw">Phase: N - New Work [Auto]</span> (or <span class="fixw">Phase: none [Auto]</span>, or <span class="fixw">""</span>), only when it is empty or already starts with <span class="fixw">Phase: </span>: a <span class="fixw">MODEMACRO</span> set by something else is left alone.</li>
-<li><strong>Ribbon</strong> &ndash; when the plugin is loaded (AutoCAD 2025 and later), <span class="fixw">(Dyl:RibbonPhase code auto reactors phases)</span>: the active phase (or nil), <span class="fixw">DynalispPhaseAuto</span>, <span class="fixw">DynalispReactors</span> and the flat list <span class="fixw">("E" "Existing To Remain" "D" ...)</span>. The plugin only records the state; it updates its drop-downs when AutoCAD is idle (see the <a href="../../../../../Conventions/Ribbon.md">Ribbon</a> convention), and reads the translated descriptions of <span class="fixw">Phase.csv</span> itself.</li>
+<li><strong>Ribbon</strong> &ndash; when the plugin is loaded (AutoCAD 2025 and later), <span class="fixw">(Dyl:RibbonPhase code auto reactors phases)</span>: the active phase (or nil), <span class="fixw">DynalispPhaseAuto</span>, <span class="fixw">DynalispReactors</span> and the flat list <span class="fixw">("E" "Existing To Remain" "D" ...)</span>. The plugin only records the state; it updates its drop-downs when AutoCAD is idle (see the <a href="../../../../Conventions/Ribbon.md">Ribbon</a> convention), and reads the translated descriptions of <span class="fixw">Phase.csv</span> itself.</li>
 </ul>
 </div>
 

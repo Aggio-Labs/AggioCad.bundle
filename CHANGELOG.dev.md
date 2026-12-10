@@ -30,6 +30,11 @@ commits.
 - User copies made before a default moved are still read (`*agl:moved*`, `Agl:UserFormer`, `Agl:FormerDefault`; Bundle.cs `Moved`, `UserFormer`; the ribbon plugin), written at the new path; the File Preferences carry the custom dictionary and the plot styles folder to the new path
 - DynALisp.Core, Windows and Ribbon built again (.NET 8 and 10); witness files and tests at the new paths; Shots.csv; BuildDocs.py reads the Apps of the host; Boundary.txt 60 -> 31 (1 api, 1 path: the user copies of the ribbon plugin, 29 ribbon)
 - Conventions: Folders and Settings in the core, Modules (the host laid out as a module, files moved between them)
+- Step 5, the docs on two levels: the pages of the host (its tools, their windows, Core, Plugins, Conventions, the Licence) and their pictures to `Contents\Resources\Docs` and `DevDocs`, an index of their own (AggioCad, Tools); the index of the Dynalisp module keeps its Apps; every link made again
+- BuildDocs.py and BuildSite.py: the host is the module `AggioCad` rooted at `Contents\Resources` (`root_of`, `roots`, `split_path`); its pages are `AggioCad/<path>` on the website, the home and the column list AggioCad, then the Modules
+- dynalisp.mnl: `Dyl:DocsRel` through `Agl:ModRel`, `Dyl:DocsIndexes` (Dyl-Docs, Dyl-Info, the DocsCommand of a manifest); SettingsWindow.cs and StartPage.cs open `AggioCad/...`; DynALisp.Windows built again
+- Shots.csv, CHANGELOG pictures, RibbonPanels.py, BuildAssemblies.py, Build.ps1, docs.yml and ribbon.yml at the new paths; Ribbon page: the AggioCad panel picture (was DynALisp.png)
+- Conventions: Folders (the indexes of the host and of a module), Docs, Windows; README
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

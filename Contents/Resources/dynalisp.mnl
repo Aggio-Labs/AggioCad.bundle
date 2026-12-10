@@ -2637,8 +2637,8 @@
   ;;; ---------------------------------------------------------------------------
   (setq *dyl:docsweb* "https://aggio-labs.github.io/AggioCad.docs/")
 
-  ;;  The pages of the website, read once: (("DYNALISP/DRAW/DYL-QUICKDRAW.HTM"
-  ;;  "Dynalisp/Draw/Dyl-QuickDraw.htm") ...), a module index with its title and first
+  ;;  The pages of the website, read once: (("AGGIOCAD/DRAW/DYL-QUICKDRAW.HTM"
+  ;;  "AggioCad/Draw/Dyl-QuickDraw.htm") ...), a module index with its title and first
   ;;  sentence after them; nil without DocsPages.txt. Read in the code page of Windows,
   ;;  as Dyl:DocsIndexInfo reads an index: the bytes of the accents are written as they
   ;;  are to the page of Dyl:DocsAll, in UTF-8 like the file:
@@ -2682,17 +2682,33 @@
     (reverse (cons s lst))
   )
 
-  ;;  The path on the website of the page f, a full path in the Docs folder of a module
-  ;;  ("...\\Modules\\Dynalisp\\Docs\\Draw\\Dyl-QuickDraw.htm" ->
-  ;;  "Dynalisp/Draw/Dyl-QuickDraw.htm"), nil for another path:
-  (defun Dyl:DocsRel (f / top s i m)
-    (setq top (strcase (strcat *dyl:module "\\")))
+  ;;  The path on the website of the page f, a full path in the Docs folder of the host or
+  ;;  of a module ("...\\Resources\\Docs\\Draw\\Dyl-QuickDraw.htm" ->
+  ;;  "AggioCad/Draw/Dyl-QuickDraw.htm", "...\\Modules\\Dynalisp\\Docs\\Layer\\..." ->
+  ;;  "Dynalisp/Layer/..."), nil for another path:
+  (defun Dyl:DocsRel (f / r i)
     (if (and (= 'STR (type f))
-             (= top (substr (setq s (strcase (vl-string-translate "/" "\\" f))) 1 (strlen top)))
-             (setq i (vl-string-search "\\DOCS\\" s (strlen top)))
-             (not (vl-string-search "\\" (setq m (substr f (1+ (strlen top)) (- i (strlen top))))))
+             (/= (setq r (Agl:ModRel f)) (vl-string-translate "/" "\\" f))
+             (setq i (vl-string-search "\\" r))
+             (= "\\DOCS\\" (strcase (substr r (1+ i) 6)))
         )
-      (strcat m "/" (vl-string-translate "\\" "/" (substr f (+ i 7))))
+      (strcat (substr r 1 i) "/" (vl-string-translate "\\" "/" (substr r (+ i 7))))
+    )
+  )
+
+  ;;  The docs index of the host and of each module loaded that has one, on the website or on
+  ;;  this computer (Dyl:DocsFind), the host first: ((name . index) ...):
+  (defun Dyl:DocsIndexes (/ f)
+    (vl-remove nil
+               (mapcar '(lambda (m)
+                          (if (and (Agl:ModuleOn-p (car m))
+                                   (Dyl:DocsFind (setq f (strcat (Agl:ModuleRoot (car m)) "\\Docs\\index.htm")))
+                              )
+                            (cons (car m) f)
+                          )
+                        )
+                       *agl:modules*
+               )
     )
   )
 
@@ -2791,15 +2807,9 @@
   )
 
   ;;  Open the home page of the website, or write the page of every module and open it:
-  (defun Dyl:DocsAll (/ mods f lng)
-    (foreach m (vl-directory-files *dyl:module nil -1)
-      (if (and (not (member m '("." "..")))
-               (Dyl:DocsFind (setq f (strcat *dyl:module "\\" m "\\Docs\\index.htm")))
-          )
-        ;;  its index in the docs language when it has one (index.fr.htm):
-        (setq mods (cons (list m (Dyl:DocsInLang f)) mods))
-      )
-    )
+  (defun Dyl:DocsAll (/ mods lng)
+    ;;  each index in the docs language when it has one (index.fr.htm):
+    (setq mods (mapcar '(lambda (x) (list (car x) (Dyl:DocsInLang (cdr x)))) (Dyl:DocsIndexes)))
     (if (vl-every '(lambda (x) (Dyl:DocsWeb (cadr x))) mods)
       (Dyl:SuiteDlgShell
         (list (strcat *dyl:docsweb* (if (setq lng (Dyl:DocsLang)) (strcat "index." lng ".html") "index.html")))
@@ -2811,17 +2821,8 @@
 
   ;;  The page of the modules mods ((name index) ...), written to the temp folder:
   (defun Dyl:DocsAllPage (mods / out des info)
-    ;;  The Dynalisp module first, the others by name:
-    (setq mods (vl-sort mods
-                        '(lambda (a b)
-                           (cond
-                             ((= "DYNALISP" (strcase (car a))) T)
-                             ((= "DYNALISP" (strcase (car b))) nil)
-                             ((< (strcase (car a)) (strcase (car b))))
-                           )
-                         )
-               )
-          out  (strcat (getvar "TEMPPREFIX") "AggioCad-Docs.htm")
+    ;;  (the host first, then the modules in the order of *agl:modules*, Dyl:DocsIndexes)
+    (setq out  (strcat (getvar "TEMPPREFIX") "AggioCad-Docs.htm")
     )
     (if (setq des (open out "w"))
       (progn
@@ -3036,7 +3037,7 @@
       (eval (list 'defun
                   (read (strcat "C:" (Agl:ModuleGet (car m) "DocsCommand")))
                   nil
-                  (list 'Dyl:DocsOpen (strcat *dyl:module "\\" (car m)))
+                  (list 'Dyl:DocsOpen (Agl:ModuleRoot (car m)))
             )
       )
     )
@@ -3945,17 +3946,9 @@
     (setq cmds (vl-remove-if-not '(lambda (c) (eval (read (strcat "C:" (car c)))))
                                  *dyl:core*
                )
-          mods (vl-remove nil
-                          (mapcar '(lambda (m / f)
-                                     (if (Dyl:DocsFind (setq f (strcat *dyl:module "\\" m "\\Docs\\index.htm")))
-                                       (cons m f)
-                                     )
-                                   )
-                                  (vl-remove-if '(lambda (x) (wcmatch x "*.*")) (vl-directory-files *dyl:module nil -1))
-                          )
-               )
+          mods (Dyl:DocsIndexes)
           idx  0
-          mdx  (cond ((vl-position "DYNALISP" (mapcar 'strcase (mapcar 'car mods)))) (0))
+          mdx  0
           sta  T
     )
     (while sta

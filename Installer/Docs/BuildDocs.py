@@ -69,6 +69,36 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 MODULES = os.path.join(REPO, 'Contents', 'Modules')
+# The AggioCad host keeps its pages as a module does, in Contents\Resources\Docs and DevDocs:
+# AggioCad/<path> on the website, before its modules (Conventions\Modules.md).
+HOST = 'AggioCad'
+RESOURCES = os.path.join(REPO, 'Contents', 'Resources')
+
+
+def root_of(mod):
+    """The folder of the module mod: Contents\\Resources for the host (AggioCad)."""
+    return RESOURCES if mod.lower() == HOST.lower() else os.path.join(MODULES, mod)
+
+
+def roots():
+    """[(module, folder)]: the host first, then each folder of Contents\\Modules."""
+    return [(HOST, RESOURCES)] + [(m, os.path.join(MODULES, m)) for m in sorted(os.listdir(MODULES))
+                                  if os.path.isdir(os.path.join(MODULES, m))]
+
+
+def split_path(path):
+    """(module, [folder, ...]) of a path in the folder of a module (Docs, DevDocs...)."""
+    rel = os.path.relpath(path, RESOURCES)
+    if not rel.startswith(os.pardir):
+        return HOST, rel.split(os.sep)
+    mod, *rest = os.path.relpath(path, MODULES).split(os.sep)
+    return mod, rest
+
+
+def shown(path):
+    """The path of a page as the reports show it: <Module>/<path in its folder>."""
+    mod, rest = split_path(path)
+    return os.path.join(mod, *rest)
 PAGES = os.path.join(REPO, 'Contents', 'Resources', 'DocsPages.txt')
 # Every page of the LeeMac sample module credits Lee Mac in a note that begins with:
 LEEMAC_NOTE = '<p class="note">This page is delivered for consistency purposes only'
@@ -154,7 +184,7 @@ def windows_of():
     global _windows
     if _windows is None:
         _windows = {}
-        for idx in sorted(glob.glob(os.path.join(MODULES, '*', 'Docs', 'index.htm'))):
+        for idx in [os.path.join(r, 'Docs', 'index.htm') for _, r in roots() if os.path.exists(os.path.join(r, 'Docs', 'index.htm'))]:
             with open(idx, encoding='utf-8') as f:
                 text = f.read()
             here = os.path.dirname(idx)
@@ -301,8 +331,7 @@ def suite():
             try:
                 # (AggioCad\Apps\...: a file of the host, in Contents\Resources)
                 parts = path.split('\\')
-                full = (os.path.join(REPO, 'Contents', 'Resources', *parts[1:]) if parts[0].lower() == 'aggiocad'
-                        else os.path.join(MODULES, *parts))
+                full = os.path.join(root_of(parts[0]), *parts[1:])
                 with open(full, encoding='utf-8', errors='replace') as f:
                     for name in re.findall(r'\(defun\s+c:([^\s()]+)', f.read(), re.I):
                         spelled.setdefault(name.upper(), name)
@@ -340,8 +369,7 @@ def show_commands(text, path, eol):
     mod = kind_of(path)[0]
     files, aliases, spelled = suite()
     stem = os.path.basename(base)[:-4]
-    # (the pages of the host stay in the Docs of Dynalisp until step 5 of the split)
-    cmds = files.get((mod.lower(), stem.lower() + '.lsp')) or files.get(('aggiocad', stem.lower() + '.lsp'))
+    cmds = files.get((mod.lower(), stem.lower() + '.lsp'))
     if not cmds or stem.upper() not in cmds:
         return text
     m, cells = table_rows(text)
@@ -364,10 +392,11 @@ def show_commands(text, path, eol):
 
 
 def git_files():
-    """The files git knows under Contents/Modules (committed, or new and not ignored), as
-    normalized full paths."""
+    """The files git knows under Contents/Modules and the docs of the host (committed, or new
+    and not ignored), as normalized full paths."""
     out = subprocess.run(['git', '-C', REPO, '-c', 'core.quotepath=false', 'ls-files', '--cached', '--others',
-                          '--exclude-standard', '--', 'Contents/Modules'],
+                          '--exclude-standard', '--', 'Contents/Modules', 'Contents/Resources/Docs',
+                          'Contents/Resources/DevDocs'],
                          capture_output=True, text=True, encoding='utf-8', check=True).stdout
     return {os.path.normcase(os.path.normpath(os.path.join(REPO, f))) for f in out.splitlines() if f}
 
@@ -534,8 +563,9 @@ def index_info(path):
 
 
 def site_path(page):
-    """<Module>/<path> of a page on the website (Contents/Modules/<Module>/Docs/<path>)."""
-    mod, _, *rest = os.path.relpath(page, MODULES).split(os.sep)
+    """<Module>/<path> of a page on the website (Contents/Modules/<Module>/Docs/<path>,
+    AggioCad/<path> for Contents/Resources/Docs/<path>)."""
+    mod, (_, *rest) = split_path(page)
     return '/'.join([mod] + rest)
 
 
@@ -564,7 +594,7 @@ def write_pages(pages, write=True):
 
 def kind_of(path):
     """(module, set, path in the set) of a page: set 'guide' (Docs) or 'dev' (DevDocs)."""
-    mod, folder, *rest = os.path.relpath(path, MODULES).split(os.sep)
+    mod, (folder, *rest) = split_path(path)
     return mod, ('dev' if folder == 'DevDocs' else 'guide'), rest
 
 
@@ -574,7 +604,7 @@ def twin(path):
     mod, kind, rest = kind_of(path)
     if kind == 'guide':
         rest = rest[:-1] + [os.path.basename(lang_of(path)[1])]
-    return os.path.join(MODULES, mod, 'Docs' if kind == 'dev' else 'DevDocs', *rest)
+    return os.path.join(root_of(mod), 'Docs' if kind == 'dev' else 'DevDocs', *rest)
 
 
 def pictures(path):
@@ -587,20 +617,20 @@ def pictures(path):
 def main():
     check_only = '--check' in sys.argv
     missing = '--missing' in sys.argv
-    pages = sorted(glob.glob(os.path.join(MODULES, '*', 'Docs', '**', '*.htm'), recursive=True)
-                   + glob.glob(os.path.join(MODULES, '*', 'DevDocs', '**', '*.htm'), recursive=True))
+    pages = sorted(p for _, r in roots() for k in ('Docs', 'DevDocs')
+                   for p in glob.glob(os.path.join(r, k, '**', '*.htm'), recursive=True))
     changed = [p for p in pages if build_page(p, not check_only)]
     nbad = 0
     ncredit = 0
     for p in pages:
         for href, why in check(p):
-            print('Broken link: %s -> %s (%s)' % (os.path.relpath(p, MODULES), href, why))
+            print('Broken link: %s -> %s (%s)' % (shown(p), href, why))
             nbad += 1
         mod, kind, _ = kind_of(p)
         if mod == 'LeeMac' and kind == 'guide' and os.path.basename(p) != 'index.htm':
             with open(p, encoding='utf-8') as f:
                 if LEEMAC_NOTE not in f.read():
-                    print('No credit to Lee Mac: %s (a note beginning %s...)' % (os.path.relpath(p, MODULES), LEEMAC_NOTE))
+                    print('No credit to Lee Mac: %s (a note beginning %s...)' % (shown(p), LEEMAC_NOTE))
                     ncredit += 1
     # The website has the pages git knows only (never MyTools, ignored); the app opens the
     # guide pages, the ones of DocsPages.txt:
@@ -609,7 +639,7 @@ def main():
     listed = write_pages(guide, not check_only)
     if check_only:
         for p in changed:
-            print('Not up to date: %s' % os.path.relpath(p, MODULES))
+            print('Not up to date: %s' % shown(p))
         if listed:
             print('Not up to date: Contents/Resources/DocsPages.txt')
         print('%d broken links, %d LeeMac pages without their credit.' % (nbad, ncredit))
@@ -629,7 +659,7 @@ def main():
             if missing:
                 for p in base:
                     if p not in have:
-                        print('   ' + os.path.relpath(p, MODULES))
+                        print('   ' + shown(p))
         if mod == 'LeeMac':
             print('%s: %d dev pages (the guide pages are Lee Mac\'s own: no dev page each).' % (mod, len(dev)))
             continue
@@ -638,7 +668,7 @@ def main():
         if missing:
             for p in base:
                 if p not in withdev:
-                    print('   ' + os.path.relpath(p, MODULES))
+                    print('   ' + shown(p))
         pics = [(p, pictures(p)) for p in base]
         done = [p for p, l in pics if l and all(f for _, f in l)]
         print('%s: %d of %d guide pages with their pictures.' % (mod, len(done), len(base)))
@@ -646,7 +676,7 @@ def main():
             for p, l in pics:
                 if p not in done:
                     what = ', '.join(n for n, f in l if not f) if l else 'no picture placeholder'
-                    print('   %s (%s)' % (os.path.relpath(p, MODULES), what))
+                    print('   %s (%s)' % (shown(p), what))
 
 
 if __name__ == '__main__':

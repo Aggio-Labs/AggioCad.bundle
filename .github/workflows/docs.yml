@@ -7,7 +7,7 @@
 # website bullet of CONVENTIONS.md (Windows section).
 #
 # On every push to main that changes the docs, builds the website (Installer/Docs/BuildSite.py)
-# from the User Guide (the Docs folder of each module), the Developer docs (its DevDocs folder),
+# from the User Guide (the Docs folder of the host and of each module), the Developer docs (their DevDocs),
 # README.md and CONVENTIONS.md, and pushes it to the public repository
 # Aggio-Labs/AggioCad.docs, whose GitHub Pages publish it at
 # https://aggio-labs.github.io/AggioCad.docs/ (*dyl:docsweb* in dynalisp.mnl). The docs are
@@ -25,6 +25,8 @@ on:
     paths:
       - 'Contents/Modules/*/Docs/**'
       - 'Contents/Modules/*/DevDocs/**'
+      - 'Contents/Resources/Docs/**'
+      - 'Contents/Resources/DevDocs/**'
       - 'Contents/Modules/LeeMac/LEE-MAC-LICENCE.md'
       - 'Contents/Resources/Icons/aggiocad-banner*.svg'
       - 'Contents/Resources/Icons/aggiocad-logo*.svg'

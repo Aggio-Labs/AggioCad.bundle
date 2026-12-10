@@ -233,7 +233,7 @@ namespace DynALisp.Windows
             bool fr = Settings.Lang(Env, ProductKey) == "French";
             foreach (var page in new[] { @"Core\Dyl-Settings.htm", @"Output\Dyl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Dyl-SetFilePrefs.htm" })
             {
-                string rel = "Dynalisp/" + page.Replace('\\', '/');
+                string rel = "AggioCad/" + page.Replace('\\', '/');
                 string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";
                 yield return (page, web + (fr && pages.Contains(frRel) ? frRel : rel).Replace(" ", "%20"));
             }

@@ -11,17 +11,19 @@
 #
 # Two sets, the User Guide and the Developer docs, each with its home: the navigation column of every
 # page leads to the other set (Developer docs, Back to the User Guide), and the header has one tab,
-# What's New: the page of every version released (Dynalisp\Docs\Core\Dyl-WhatsNew.htm):
+# What's New: the page of every version released (Resources\Docs\Core\Dyl-WhatsNew.htm):
 #
-#   <folder>\index.html             the User Guide home: the modules (index.fr.html in French,
-#                                   index.<code>.html for each language of BuildDocs.LANGS),
-#                                   and a search box filtering the tools of every module
-#   <folder>\<Module>\...           the User Guide: Contents\Modules\<Module>\Docs
+#   <folder>\index.html             the User Guide home: AggioCad, then its modules (index.fr.html
+#                                   in French, index.<code>.html for each language of
+#                                   BuildDocs.LANGS), and a search box filtering the tools of all
+#   <folder>\AggioCad\...           the User Guide of the host: Contents\Resources\Docs
+#   <folder>\<Module>\...           the User Guide of a module: Contents\Modules\<Module>\Docs
 #   <folder>\dev\index.html         the Developer home: as the User Guide home, for programmers
 #   <folder>\dev\readme.html        README.md
 #   <folder>\dev\conventions.html   CONVENTIONS.md, the core of the conventions
 #   <folder>\dev\conventions\...    Conventions\<Topic>.md, the conventions of each larger topic
-#   <folder>\dev\<Module>\...       the Developer docs: Contents\Modules\<Module>\DevDocs
+#   <folder>\dev\AggioCad\...       the Developer docs of the host: Contents\Resources\DevDocs
+#   <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
 #   <folder>\dev\licences\...       the licences the README links to
 #   <folder>\docs.css, images\, README.md, .nojekyll
 #
@@ -83,11 +85,11 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700'
          '&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">\n    ')
 # The logo in the header: the logo of Installer\Logo\BuildLogo.py, its ring the colour of the text
-# The page of the licence, in the Dynalisp module, linked from the column and the footer:
-LICENCE = 'Dynalisp/Licence.htm'
+# The page of the licence, in the docs of the host, linked from the column and the footer:
+LICENCE = 'AggioCad/Licence.htm'
 # The page of What's New, every version released (BuildDocs.py writes it from CHANGELOG.md),
 # the third tab of the header:
-NEWS = 'Dynalisp/Core/Dyl-WhatsNew.htm'
+NEWS = 'AggioCad/Core/Dyl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
 MARKDOWN = [('README.md', 'dev/readme.html', 'Read Me'),
@@ -139,10 +141,17 @@ DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the 
 # The What's New of the Developer docs: every change merged, from CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
-LABELS = {'Dynalisp': {'en': 'DynALisp'},
+LABELS = {'AggioCad': {'en': 'AggioCad'},
+          'Dynalisp': {'en': 'DynALisp'},
           'LeeMac': {'en': 'LeeMac'}}
 HEADER = '<p>AggioCad <span>Docs</span></p>'
 LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
+
+
+def order(mod):
+    """The order of the modules: the host (AggioCad) first, then the Dynalisp module, then the
+    others by name."""
+    return (mod.upper() != BuildDocs.HOST.upper(), mod.upper() != 'DYNALISP', mod.upper())
 
 
 def text(code, key):
@@ -165,6 +174,9 @@ def site_of(src):
     rel = os.path.relpath(src, REPO).split(os.sep)
     if len(rel) > 4 and rel[0] == 'Contents' and rel[1] == 'Modules' and rel[3] in ('Docs', 'DevDocs'):
         return '/'.join((['dev'] if rel[3] == 'DevDocs' else []) + [rel[2]] + rel[4:])
+    # (the docs of the host, AggioCad/<path>, see BuildDocs.root_of)
+    if len(rel) > 3 and rel[0] == 'Contents' and rel[1] == 'Resources' and rel[2] in ('Docs', 'DevDocs'):
+        return '/'.join((['dev'] if rel[2] == 'DevDocs' else []) + [BuildDocs.HOST] + rel[3:])
     for s, d, *_ in MARKDOWN + FILES:
         if norm(src) == norm(os.path.join(REPO, s)):
             return d
@@ -194,7 +206,7 @@ def fix_links(text_, src, dst, missing):
 def news_of(code):
     """The What's New page in the language code (in English when it has no copy yet)."""
     page_ = BuildDocs.in_lang(NEWS, code)
-    have = norm(os.path.join(MODULES, 'Dynalisp', 'Docs', *page_.split('/')[1:])) in SITE['have']
+    have = norm(os.path.join(BuildDocs.root_of(page_.split('/')[0]), 'Docs', *page_.split('/')[1:])) in SITE['have']
     return page_ if have or not SITE['have'] else NEWS
 
 
@@ -217,7 +229,7 @@ def space_link(dst, code, kind, twin):
 
 # ---- The frame of every page: the header, the navigation column, the path, the footer ----
 
-# What the frame needs of the whole site, set by main(): the modules (the Dynalisp module first)
+# What the frame needs of the whole site, set by main(): the modules (the host first, see order)
 # and the files of their docs known to git
 SITE = {'mods': [], 'have': set()}
 TREES = {}
@@ -248,7 +260,7 @@ def mark(dst):
 def index_of(mod, kind, code):
     """The source of the index of a module in a set and a language (the English one when it has
     none in that language), None when the website does not have it."""
-    folder = os.path.join(MODULES, mod, 'Docs' if kind == 'guide' else 'DevDocs')
+    folder = os.path.join(BuildDocs.root_of(mod), 'Docs' if kind == 'guide' else 'DevDocs')
     for name in ([BuildDocs.in_lang('index.htm', code)] if kind == 'guide' else []) + ['index.htm']:
         src = os.path.join(folder, name)
         if norm(src) in SITE['have']:
@@ -320,13 +332,16 @@ def nav_column(dst, code, kind, mod, twin=None):
             out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
                                                             ' aria-current="page"' if d == dst else '', name))
         out.append('</ul></details>')
-    out.append('<p class="sec mods">%s</p>' % text(code, 'modules'))
     for m in SITE['mods']:
         src = index_of(m, kind, code)
         if not src:
             continue
+        # (two levels: AggioCad, then the heading Modules and its modules)
+        if m.upper() != BuildDocs.HOST.upper() and '<p class="sec mods">' not in ''.join(out):
+            out.append('<p class="sec mods">%s</p>' % text(code, 'modules'))
         place = site_of(src)
-        out.append(mod_link(dst, place, label(m, kind, code, src), place == dst).replace('class="mod', 'class="mod sub', 1))
+        link = mod_link(dst, place, label(m, kind, code, src), place == dst)
+        out.append(link if m.upper() == BuildDocs.HOST.upper() else link.replace('class="mod', 'class="mod sub', 1))
         if m != mod:
             continue
         out.append('<div class="modtree">')
@@ -351,7 +366,7 @@ def nav_column(dst, code, kind, mod, twin=None):
 
 def licence_of(code):
     lic = BuildDocs.in_lang(LICENCE, code)
-    return lic if norm(os.path.join(MODULES, *lic.split('/')[:1], 'Docs', *lic.split('/')[1:])) in SITE['have'] else LICENCE
+    return lic if norm(os.path.join(BuildDocs.root_of(lic.split('/')[0]), 'Docs', *lic.split('/')[1:])) in SITE['have'] else LICENCE
 
 
 def crumbs(dst, code, kind, mod):
@@ -564,8 +579,8 @@ def tools(pages, code):
     out, seen = [], set()
     listed = {p for p, *_ in pages}
     for mod, (path, mtitle, _) in sorted(module_indexes(pages, code).items(),
-                                         key=lambda i: (i[0].upper() != 'DYNALISP', i[0].upper())):
-        src = os.path.join(MODULES, mod, 'Docs', *path.split('/')[1:])
+                                         key=lambda i: order(i[0])):
+        src = os.path.join(BuildDocs.root_of(mod), 'Docs', *path.split('/')[1:])
         with open(src, encoding='utf-8') as f:
             index = f.read()
         heads = [(m.start(), plain(m.group(2))) for m in HEADING.finditer(index)]
@@ -578,7 +593,7 @@ def tools(pages, code):
             for at, h in heads:
                 if at < m.start():
                     group = h
-            with open(os.path.join(MODULES, mod, 'Docs', *m.group(1).split('/')), encoding='utf-8') as f:
+            with open(os.path.join(BuildDocs.root_of(mod), 'Docs', *m.group(1).split('/')), encoding='utf-8') as f:
                 text_ = f.read()
             h1 = re.search(r'<h1>(.*?)</h1>', text_, re.S)
             title = plain(h1.group(1)) if h1 else plain(m.group(2))
@@ -701,32 +716,37 @@ def banner(code, dst=None):
 
 def guide_home(pages, code):
     """The User Guide home in the language code, kept simple: the banner, the search box of the
-    tools, the Download and All the tools buttons, and the modules, the Dynalisp module first, each
+    tools, the Download and All the tools buttons, and AggioCad then its modules (order), each
     one its index in that language when it has one. The Developer home is built the same way."""
     dst = home_file(code)
     idx = module_indexes(pages, code)
-    mods = sorted(idx, key=lambda m: (m.upper() != 'DYNALISP', m.upper()))
-    cards = ''.join('<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
-                    % (html.escape(idx[m][0]), LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
-                       idx[m][2]) for m in mods)
+    mods = sorted(idx, key=order)
+    cards = {m: '<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
+                % (html.escape(idx[m][0]), LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
+                   idx[m][2]) for m in mods}
     first = idx[mods[0]][0] if mods else dst
     body = home_body(code, dst, tools(pages, code), text(code, 'search'),
                      [(RELEASES, text(code, 'download')), (first, text(code, 'all'))], cards, text(code, 'needs'))
-    return template(dst, code, 'guide', 'AggioCad Docs', body, mod='Dynalisp', home=True)
+    return template(dst, code, 'guide', 'AggioCad Docs', body, mod=BuildDocs.HOST, home=True)
 
 
 def home_body(code, dst, found, label, buttons, cards, needs=None):
     """The content of a home: the banner, the buttons [(link, text)], the first one primary, what
     it needs in a short line (the version of AutoCAD, said only on the User Guide home), the search
-    box (found: the tools it searches, label: its label) and the cards of the modules, which its
-    results replace."""
+    box (found: the tools it searches, label: its label) and the cards ({module: card}) on two
+    levels, AggioCad then its modules, which its results replace."""
     box, script = search_box(found, code, label)
+    host = cards.pop(BuildDocs.HOST, '')
+    cards = ''.join(cards.values())
+    if host:
+        cards = ('%s</div>\n<h2>%s</h2>\n<div class="modcards">\n%s'
+                 % (host, text(code, 'modules'), cards))
     links = ''.join('<a%s href="%s">%s</a>' % (' class="primary"' if i == 0 else '', html.escape(h), t)
                     for i, (h, t) in enumerate(buttons))
     return (banner(code, dst) + '<p class="cta">%s</p>\n' % links +
             ('<p class="needs">%s</p>\n' % needs if needs else '') + box +
             '<div id="modules">\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
-            % (text(code, 'modules'), cards, script))
+            % ('AggioCad' if host else text(code, 'modules'), cards, script))
 
 
 def dev_home(pages):
@@ -737,9 +757,9 @@ def dev_home(pages):
     found = []
     for t in tools(pages, 'en'):
         mod, _, rest = t[1].partition('/')
-        if norm(os.path.join(MODULES, mod, 'DevDocs', *rest.split('/'))) in SITE['have']:
+        if norm(os.path.join(BuildDocs.root_of(mod), 'DevDocs', *rest.split('/'))) in SITE['have']:
             found.append([t[0], relative('dev/' + t[1], dst)] + t[2:])
-    cards = ''
+    cards = {}
     for m in SITE['mods']:
         src = index_of(m, 'dev', 'en')
         if not src:
@@ -747,11 +767,11 @@ def dev_home(pages):
         with open(src, encoding='utf-8') as f:
             first = re.search(r'</h1>\s*<p>(.*?)</p>', f.read(), re.S)
         sentence = re.split(r'(?<=[.:])\s', plain(first.group(1)))[0].rstrip(':') if first else ''
-        cards += '<a href="%s"><strong>%s</strong><span>%s</span></a>\n' % (
+        cards[m] = '<a href="%s"><strong>%s</strong><span>%s</span></a>\n' % (
             relative(site_of(src), dst), label(m, 'dev', 'en', src), html.escape(sentence))
     body = home_body('en', dst, found, DEV['search'],
                      [(SOURCE, DEV['source']), (relative('dev/readme.html', dst), DEV['readme'])], cards)
-    return template(dst, 'en', 'dev', 'AggioCad for Developers', body, mod='Dynalisp', home=True)
+    return template(dst, 'en', 'dev', 'AggioCad for Developers', body, mod=BuildDocs.HOST, home=True)
 
 
 def dev_news():
@@ -855,7 +875,7 @@ def main():
     files = []
     for mod in mods:
         for folder, kind in (('Docs', 'guide'), ('DevDocs', 'dev')):
-            src_dir = os.path.join(MODULES, mod, folder)
+            src_dir = os.path.join(BuildDocs.root_of(mod), folder)
             for root, _, names in os.walk(src_dir):
                 for name in names:
                     s = os.path.join(root, name)
@@ -863,7 +883,7 @@ def main():
                         files.append((s, kind))
     have = {norm(s) for s, _ in files}
     SITE['have'] = have
-    SITE['mods'] = sorted(mods, key=lambda m: (m.upper() != 'DYNALISP', m.upper()))
+    SITE['mods'] = sorted(mods, key=order)
     for s, kind in files:
         dst = site_of(s)
         d = os.path.join(out, *dst.split('/'))
@@ -878,7 +898,7 @@ def main():
         if twin is None:
             # no page of the other set for this tool: the index of its module in that set
             mod = BuildDocs.kind_of(s)[0]
-            idx = os.path.join(MODULES, mod, 'DevDocs' if kind == 'guide' else 'Docs', 'index.htm')
+            idx = os.path.join(BuildDocs.root_of(mod), 'DevDocs' if kind == 'guide' else 'Docs', 'index.htm')
             twin = site_of(idx) if norm(idx) in have else None
         with open(s, encoding='utf-8', newline='') as f:
             content = f.read()

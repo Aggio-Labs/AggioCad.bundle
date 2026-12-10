@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The layer keys of LayerKeys.csv (Modules\Dynalisp\Res, its user copy), read and cleaned as
+// The layer keys of LayerKeys.csv (Resources\Res, its user copy), read and cleaned as
 // Remote>>Dyl:LayerKeyRead does, and what a key gives in a drawing (its layer in the active
 // phase, its colour, its lineweight), for the reactors in C# (Auto layer keys, Auto-phase).
 // Checked against AutoCAD by the witness (Tests\Witness, Reactors.txt). A key is a row of 9

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Startup Suite &ndash; Developer docs</title>
-    <link rel="stylesheet" href="../../../../Resources/docs.css">
+    <link rel="stylesheet" href="../../docs.css">
 </head>
 
 <body>
@@ -20,9 +20,9 @@
 <p class="note">The developer docs of Startup Suite: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Core/Dyl-Suite.htm">User Guide</a> page.</p>
 <div class="programs">
 <table>
-<tr class="alt"><td>Source Files</td><td>The Startup Suite and VSCode regions of <span class="fixw">Resources\dynalisp.mnl</span>; the windows <span class="fixw">Modules\Dynalisp\Res\Dyl-Suite.xaml</span>, <span class="fixw">Dyl-Ask.xaml</span> and <span class="fixw">Dyl-VSCode.xaml</span>; the list of the window, <span class="fixw">Installer\Windows\Engine\Suite.cs</span></td></tr>
+<tr class="alt"><td>Source Files</td><td>The Startup Suite and VSCode regions of <span class="fixw">Resources\dynalisp.mnl</span>; the windows <span class="fixw">Resources\Res\Dyl-Suite.xaml</span>, <span class="fixw">Dyl-Ask.xaml</span> and <span class="fixw">Dyl-VSCode.xaml</span>; the list of the window, <span class="fixw">Installer\Windows\Engine\Suite.cs</span></td></tr>
 <tr><td>Data</td><td><span class="fixw">Resources\StartupSuite.csv</span> (<span class="fixw">Load;Command;Name;Description;File;Module;Group;Duplicate;Path</span>) and <span class="fixw">Resources\Aliases.csv</span> (<span class="fixw">Alias;Command</span>), your copies under <span class="fixw">User</span></td></tr>
-<tr class="alt"><td>Follows</td><td>The <a href="../../../../../CONVENTIONS.md#commands">Commands</a> convention</td></tr>
+<tr class="alt"><td>Follows</td><td>The <a href="../../../../CONVENTIONS.md#commands">Commands</a> convention</td></tr>
 </table>
 </div>
 <h2>Loading The Modules</h2>
@@ -38,7 +38,7 @@
 <div class="spacedbullets">
 <ul>
 <li><span class="fixw">c:Dyl-SuiteUpdate</span> scans the Apps files (<span class="fixw">Dyl:SuiteFiles</span>) and builds the index again (<span class="fixw">Dyl:SuiteBuild</span>), keeping the <em>Load</em> value of each command, and of a renamed one when its former name is one of its aliases.</li>
-<li><span class="fixw">Dyl:SuiteParse</span> reads a Lisp file as tokens: after <span class="fixw">(defun</span>, a name starting with <span class="fixw">C:</span> is a command, named and described by the last two comment lines before it (<span class="fixw">Dyl:SuiteFlush</span>). See <a href="../../../LeeMac/DevDocs/index.htm">Making A Module</a>.</li>
+<li><span class="fixw">Dyl:SuiteParse</span> reads a Lisp file as tokens: after <span class="fixw">(defun</span>, a name starting with <span class="fixw">C:</span> is a command, named and described by the last two comment lines before it (<span class="fixw">Dyl:SuiteFlush</span>). See <a href="../../../Modules/LeeMac/DevDocs/index.htm">Making A Module</a>.</li>
 <li><span class="fixw">Dyl:SuiteStale-p</span> tells an index older than its Apps files: <span class="fixw">Dyl:Suite</span> then builds it again at startup, parsing only the files changed since it was written (after a <span class="fixw">git pull</span>, an update), the commands of the others taken from the index (<span class="fixw">Dyl:SuiteRecsOf</span>, the <span class="fixw">keep</span> of <span class="fixw">Dyl:SuiteBuild</span>); <span class="fixw">Dyl-SuiteUpdate</span> parses them all. <span class="fixw">Dyl:SuiteRead</span> and <span class="fixw">Dyl:SuiteWrite</span> read and write it through <span class="fixw">Dyl:UserFile</span>; the index and <span class="fixw">Aliases.csv</span> are read with <span class="fixw">Dyl:SuiteCsv</span>, which takes their rows from <a href="../Plugins/Core.htm">Core</a> (<span class="fixw">Dyl:Data</span>, divided once for the session) while it is loaded, and written with <span class="fixw">Dyl:SuiteCsvDone</span>, which tells it.</li>
 </ul>
 </div>

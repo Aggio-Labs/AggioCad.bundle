@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The phases of Phase.csv (Modules\Dynalisp\Res\AEC\Standard, its user copy) and what a
+// The phases of Phase.csv (Resources\Res\AEC\Standard, its user copy) and what a
 // layer becomes in a phase, as Remote\Dyl-LayerPhase.lsp gives them, for Auto-phase in C#.
 // A phased layer ends with "-" and the code of its phase (A-Wall-Full-E). Checked by the
 // witness (Reactors.txt).

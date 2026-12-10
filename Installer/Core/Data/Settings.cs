@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Modules\Dynalisp\Res\Dyl-Settings.xaml and its Dyl-Settings-*.xaml
+// The Settings window (Resources\Res\Dyl-Settings.xaml and its Dyl-Settings-*.xaml
 // sub-windows) without the Lisp, shown by DynALisp.Windows.dll (SettingsWindow.cs). Each step
 // gives what the Lisp function it is named after gives, checked by the witness files
 // (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
@@ -36,7 +36,7 @@ using System.Linq;
 
 namespace DynALisp.Core.Data
 {
-    // What the window depends on, loaded or not (a Remote file of Modules\Dynalisp, a command
+    // What the window depends on, loaded or not (a Remote file of the host, a command
     // turned on in Dyl-Suite, a .NET plugin), named as the groups of wt:sethave:
     public static class SettingsHave
     {

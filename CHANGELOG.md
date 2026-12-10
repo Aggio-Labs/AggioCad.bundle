@@ -20,14 +20,14 @@ names what was wrong in its title, and adds one sentence at most. At most one pi
 cannot say as well (a new window, a new look), never a window whose change it does not
 show; What's New shows it at its true size, smaller when it does not fit. Its path is
 from the root of this repository
-(`Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png`): AggioCad
+(`Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png`): AggioCad
 shows the picture from the website when this computer does not have it. Plain ASCII.
 
 ## Next
 
 ### New: Read areas and lengths in the unit you need
 No more converting by hand: select an object and the Properties palette also gives its area and its length in the unit of your choice, square meters, hectares, square feet, acres, meters or feet, whatever the units of the drawing. Click a value to copy it into a report or an email. Turn it on in Dyl-Settings > Overrides > Converted units.
-![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
+![](Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png)
 
 ### New: Five more looks for AutoCAD
 Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the AggioCad windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
@@ -65,7 +65,7 @@ Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys and Quick Sel
 ### Change: One Gallery to draw, one Manager to set up
 The Gallery now holds Quick Draw and Quick Shape, in two tabs: a light, see-through panel without title bar or buttons. Click a Quick Draw preset, then a method, or click a Quick Shape preset, each tile showing its shape, and drawing starts. Drag it by any empty spot, close it with the cross or Esc. Settings stay in the Manager: right-click a tile and choose Edit hatch preset to open its hatch in Hatch Presets. Pick a scale in its Scale list to see the hatches at that scale; it opens at the scale of the drawing. Sort orders the tiles: the presets you drew last first, by name, or by type.
 The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of Quick Draw, Quick Shape, Materials and Hatch Presets and their lists, beside Assign, Match and Show Material. The AggioCad panel, with Settings and Info, moves to the left end of the tab.
-![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
+![](Contents/Resources/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
 
 ### Change: Hatch what is drawn without a second border
 Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
@@ -98,7 +98,7 @@ A version older than the one that saved your active time, your tasks, your previ
 
 ### New: A Start page made for your work
 Open AutoCAD on what matters to you: your templates, your pinned drawings, sheet sets and projects, your recent drawings with a picture of each, the time spent on each drawing day by day, and the tasks of each project. Double-click a drawing to open it. Turn it on in Dyl-Settings > Overrides > Start page.
-![](Contents/Modules/Dynalisp/Docs/Core/images/Dyl-StartPage-window.png)
+![](Contents/Resources/Docs/Core/images/Dyl-StartPage-window.png)
 
 ### New: A dark AutoCAD from top to bottom
 The ribbon, the palettes, Properties, the status bar, the file tabs, the title bar and the Start tab all take the same dark colors as the DynALisp windows, and the drawing area can follow: easier on the eyes over a long day of drawing. Pick it in Dyl-Settings > Display > Interface. An experiment that Autodesk does not support.
@@ -130,18 +130,18 @@ DynALisp 2.0 is made for AutoCAD 2025 and later. Still on AutoCAD 2015 to 2024? 
 
 ### New: The Manager, all your presets in one window
 Quick Draw, Assembly Presets, Quick Shape, Materials and Hatch Presets become the tabs of one window: go from a preset to its assembly, its material and its hatch in one click, and keep it open while you draw.
-![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-Manager-window.png)
+![](Contents/Resources/Docs/Draw/images/Dyl-Manager-window.png)
 
 ### New: See how your detail behaves with heat and moisture
 Dyl-Simulation shows where heat escapes from a 2D detail drawn with materials, where vapour may condense, and how moisture builds up month by month, by the methods of ISO 10211, 6946 and 13788. Find the weak spots of a detail while it is still on paper.
-![](Contents/Modules/Dynalisp/Docs/Analysis/images/Dyl-Simulation-window.png)
+![](Contents/Resources/Docs/Analysis/images/Dyl-Simulation-window.png)
 
 ### New: Ask Claude about your drawing
 Ask a question about the drawing in plain words, or ask for a change: the Assistant makes it once you approve. Text Fix corrects the texts of a drawing in one go. Off until you turn it on.
 
 ### New: Know what each object is made of
 Give a material to what you draw, copy it from one object to another, and show what each object is made of. The assemblies of the building code come with their fire and sound ratings, ready to check against the code.
-![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-MaterialAssign-window.png)
+![](Contents/Resources/Docs/Draw/images/Dyl-MaterialAssign-window.png)
 
 ### Change: Windows that fit your screen
 Every window fits your screen, can be resized and opens again where you left it. Hatch previews show the Drafting patterns at 1:1.
@@ -163,11 +163,11 @@ The DynALisp ribbon is in the language of your AutoCAD, its panels and buttons a
 
 ### New: Revisions shared by the whole team
 Keep the revisions of a Project Navigator project and of its sheets in one place, stored with the project, so everyone working on it sees the same list.
-![](Contents/Modules/Dynalisp/Docs/Output/images/Dyl-Revisions-window.png)
+![](Contents/Resources/Docs/Output/images/Dyl-Revisions-window.png)
 
 ### New: Hatch presets and groups
 Save your hatches as presets, sort every preset tool into the same groups, and rebuild a missing pattern from a hatch of the drawing with Pick hatch.
-![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-HatchPresets-window.png)
+![](Contents/Resources/Docs/Draw/images/Dyl-HatchPresets-window.png)
 
 ### New: Fewer clicks, a cleaner command line
 Pick Auto-phase, Phase and the levels of Layer Transfer right on the ribbon. With Clean startup (Dyl-Settings > Overrides), the command line keeps only the useful lines once AutoCAD has started.

@@ -37,7 +37,7 @@ jobs:
         if: github.ref != 'refs/heads/main'
         shell: pwsh
         run: |
-          git add -- 'Contents/Resources/DynALisp.cuix' 'Contents/Resources/DynALisp.Ribbon.*.csv' 'Contents/Modules/Dynalisp/Docs/Plugins/Ribbon/*.png'
+          git add -- 'Contents/Resources/DynALisp.cuix' 'Contents/Resources/DynALisp.Ribbon.*.csv' 'Contents/Resources/Docs/Plugins/Ribbon/*.png'
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Output 'The ribbon is up to date.'; exit 0 }
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build the ribbon' -m 'Built by the Ribbon workflow (Installer\Ribbon\BuildRibbon.py).'
@@ -54,4 +54,4 @@ jobs:
           path: |
             Contents/Resources/DynALisp.cuix
             Contents/Resources/DynALisp.Ribbon.*.csv
-            Contents/Modules/Dynalisp/Docs/Plugins/Ribbon/*.png
+            Contents/Resources/Docs/Plugins/Ribbon/*.png

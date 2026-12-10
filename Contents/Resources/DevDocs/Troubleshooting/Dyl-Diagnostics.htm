@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Diagnostics &ndash; Developer docs</title>
-    <link rel="stylesheet" href="../../../../Resources/docs.css">
+    <link rel="stylesheet" href="../../docs.css">
 </head>
 
 <body>
@@ -20,13 +20,13 @@
 <p class="note">The developer docs of Diagnostics: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Troubleshooting/Dyl-Diagnostics.htm">User Guide</a> page.</p>
 <div class="programs">
 <table>
-<tr class="alt"><td>Source Files</td><td><span class="fixw">Modules\Dynalisp\Apps\Troubleshooting\Dyl-Diagnostics.lsp</span> (the report, its sections and the commands), <span class="fixw">Installer\Windows\Reactors.cs</span> (the event counter, <span class="fixw">Dyl:ReactorEvents</span>)</td></tr>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Apps\Troubleshooting\Dyl-Diagnostics.lsp</span> (the report, its sections and the commands), <span class="fixw">Installer\Windows\Reactors.cs</span> (the event counter, <span class="fixw">Dyl:ReactorEvents</span>)</td></tr>
 <tr><td>Data</td><td>Reads what AggioCad keeps of its startup (<span class="fixw">*dyl:startms*</span>, <span class="fixw">*dyl:startwarn*</span>, <span class="fixw">*dyl:startnote*</span>, the time of each step <span class="fixw">*dyl:steptimes*</span>, <span class="fixw">*dyl:loaderrs*</span>, <span class="fixw">*dyl:loadtimes*</span>, and whether the library modules were loaded in the drawing, <span class="fixw">*dyl:libsloaded*</span>, <span class="fixw">*dyl:libtimes*</span>), the <span class="fixw">Dynalisp*</span> settings, the data files and the drawing. Writes <span class="fixw">%TEMP%\DynALisp Diagnostics\&lt;section&gt;.txt</span> and <span class="fixw">%TEMP%\DynALisp Report &lt;date&gt;</span> with its zip</td></tr>
 </table>
 </div>
 
 <h2>The Report</h2>
-<p>Every check adds lines to the report through a few functions, never with <span class="fixw">princ</span> (the <a href="../../../../../CONVENTIONS.md#diagnostics">Diagnostics</a> convention):</p>
+<p>Every check adds lines to the report through a few functions, never with <span class="fixw">princ</span> (the <a href="../../../../CONVENTIONS.md#diagnostics">Diagnostics</a> convention):</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Function</th><th>Line</th></tr>

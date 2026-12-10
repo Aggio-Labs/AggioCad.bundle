@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The rules of a preset of the draw order (Modules\Dynalisp\Res\DrawOrder\<preset>.csv, the
+// The rules of a preset of the draw order (Resources\Res\DrawOrder\<preset>.csv, the
 // user copy of the folder), read as Remote>>Dyl:DrawOrderRules reads them, and the level they
 // give an object (Remote>>Dyl:DrawOrderRule), for Auto draw order in C#. Checked by the
 // witness (Reactors.txt).

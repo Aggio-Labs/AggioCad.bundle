@@ -82,8 +82,9 @@ AggioCad.bundle
 ├─ CONVENTIONS.md            The rules every change follows; Conventions\: those of each topic
 ├─ Contents
 │  ├─ Resources              Core: dynalisp.mnl, Startup Suite, aliases, ribbon, plugins (Net10\: .NET 10 builds), docs.css
+│  │                         and the host laid out as a module: Apps, Remote, Res, Docs, DevDocs
 │  └─ Modules
-│     ├─ Dynalisp            The DynALisp module: the tools of AggioCad
+│     ├─ Dynalisp            The DynALisp module: the small Lisp programs, easy to change
 │     ├─ LeeMac              The sample module: the Lee Mac tools and subfunctions
 │     ├─ gileCAD             The gileCAD subfunctions
 │     └─ MyTools             Your own module (not in git)
@@ -94,7 +95,7 @@ AggioCad.bundle
 └─ .vscode                   VS Code settings and subfunction snippets
 ```
 
-Each module has the same folders:
+Each module has the same folders, and so does the host in `Contents\Resources`:
 
 - **Apps** - one Lisp file per tool, named as its main command, in a group folder (`Apps\Draw`, `Apps\Layer`...), indexed by the Startup Suite.
 - **Remote** - shared code loaded at startup for every tool (subfunctions, settings readers). The Remote of the library modules (LeeMac, gileCAD) loads on demand, just before the first of their programs runs.
@@ -162,7 +163,7 @@ Run `python Installer\Ribbon\BuildRibbon.py` after adding, renaming or removing 
 
 ### The Docs
 
-The docs are edited here, in the `Docs` (User Guide) and `DevDocs` (Developer docs) folders of each module; [Conventions/Docs.md](Conventions/Docs.md) says what goes in each. After editing a page, run `python Installer\Docs\BuildDocs.py`: it writes the language switch, links each page to the pages of its language, reports the broken links and writes `Contents\Resources\DocsPages.txt`. A push publishes them: `.github/workflows/docs.yml` builds the website with `BuildSite.py` and pushes it to the public repository [AggioCad.docs](https://github.com/Aggio-Labs/AggioCad.docs), served at **https://aggio-labs.github.io/AggioCad.docs/**. This README and the conventions are its developer home.
+The docs are edited here, in the `Docs` (User Guide) and `DevDocs` (Developer docs) folders of the host (`Contents\Resources`) and of each module; [Conventions/Docs.md](Conventions/Docs.md) says what goes in each. After editing a page, run `python Installer\Docs\BuildDocs.py`: it writes the language switch, links each page to the pages of its language, reports the broken links and writes `Contents\Resources\DocsPages.txt`. A push publishes them: `.github/workflows/docs.yml` builds the website with `BuildSite.py` and pushes it to the public repository [AggioCad.docs](https://github.com/Aggio-Labs/AggioCad.docs), served at **https://aggio-labs.github.io/AggioCad.docs/**. This README and the conventions are its developer home.
 
 The pictures of the windows are drawn without AutoCAD by `Installer\Windows\Shots` (a row of `Shots.csv` each), on Windows or by the `windows.yml` workflow.
 

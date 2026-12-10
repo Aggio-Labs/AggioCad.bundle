@@ -1,6 +1,6 @@
 """BuildAssemblies.py - the default assemblies of Quick Draw: the typical assemblies of the
 building code (NBC 2020 Tables 9.10.3.1.-A, walls, and -B, floors, ceilings and roofs), written to
-Contents/Modules/Dynalisp/Res/QuickDrawAssemblies.csv, their thicknesses in millimetres.
+Contents/Resources/Res/QuickDrawAssemblies.csv, their thicknesses in millimetres.
 
 The rows of the tables are in Walls.txt and Floors.txt beside this script (their values as the
 tables give them: ratings, STC, IIC); this script builds the layers of each one from them (the
@@ -436,7 +436,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1].startswith("-"):
         print(__doc__)
         sys.exit(0)
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Contents", "Modules", "Dynalisp", "Res", "QuickDrawAssemblies.csv")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Contents", "Resources", "Res", "QuickDrawAssemblies.csv")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(";".join(head) + "\n")
         for r in all_rows:
