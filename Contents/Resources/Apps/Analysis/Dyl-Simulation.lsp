@@ -160,7 +160,7 @@
 (setq *sim:climdata* (append '((2 . T) (4 . 5.678263) (5 . 5.678263)) (mapcar '(lambda (c) (cons c T)) '(6 7 8 9 10 11 12 13 14 15 16 17))))
 
 (defun Dyl:SimClimFile ()
-  (strcat *dyl:dylres "\\Climates.csv")
+  (strcat *agl:res "\\Climates.csv")
 )
 
 ;;  The climates (rows of *sim:climhead*), the defaults when the file has none:

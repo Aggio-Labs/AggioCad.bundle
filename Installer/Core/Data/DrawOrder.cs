@@ -109,8 +109,7 @@ namespace DynALisp.Core.Data
         // (Remote>>Dyl:DrawOrderDir): the folder of the presets, its user copy once saved:
         public static string Dir(Bundle b)
         {
-            string def = System.IO.Path.Combine(b.Res, "DrawOrder"), usr = b.UserPath(def);
-            return usr != null && System.IO.Directory.Exists(usr) ? usr : def;
+            return b.UserDir(System.IO.Path.Combine(b.Res, "DrawOrder"));
         }
 
         // (Remote>>Dyl:DrawOrderPresetFile name):

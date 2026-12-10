@@ -97,8 +97,9 @@
       *fp:profile* "DynALisp"
       ;;  Changed when the way the profile is set changes: every profile is set again
       ;;  (2: the detail databases are registered under the id of their file, 3: the main
-      ;;  dictionary of the language):
-      *fp:version* "3"
+      ;;  dictionary of the language, 4: the templates and dictionaries in the Res of the
+      ;;  host, Resources\Res, no longer Modules\Dynalisp\Res):
+      *fp:version* "4"
       ;;  Each language AutoCAD is installed in: (language code lcid). code is the folder
       ;;  of the language in the AutoCAD Architecture content and the name of its main
       ;;  dictionary (Support\<code>.dct, none for chs, cht, hun, jpn, kor and plk); lcid
@@ -156,7 +157,7 @@
 
 ;;  Paths of the preferences (its user copy when there is one):
 (defun Remote>>Dyl:PrefFile ()
-  (Dyl:UserFile (strcat *dyl:dyl "\\Res\\FilePrefs.csv"))
+  (Dyl:UserFile (strcat *agl:res "\\FilePrefs.csv"))
 )
 
 ;;  What the profile was set from: the preferences, the version and the time of the file:
@@ -219,8 +220,8 @@
   )
   (mapcar '(lambda (v)
              (if (vl-string-search "{DYLU}" v)
-               (Remote>>Dyl:PrefUserCopy (Remote>>Dyl:PrefSubst v "{DYLU}" (strcat *dyl:dyl "\\Res")))
-               (Remote>>Dyl:PrefSubst v "{DYL}" (strcat *dyl:dyl "\\Res"))
+               (Remote>>Dyl:PrefUserCopy (Remote>>Dyl:PrefSubst v "{DYLU}" *agl:res))
+               (Remote>>Dyl:PrefSubst v "{DYL}" *agl:res)
              )
            )
           lst
@@ -311,12 +312,21 @@
   (setenv "DynalispPrefCustomDict" (if on "1" "0"))
 )
 
-;;  T when the custom dictionary path is a DynALisp one (Res\Dictionaries, or its user copy):
+;;  T when the custom dictionary path is an AggioCad one (Res\Dictionaries, its user copy,
+;;  or where they were before they moved to the host, Modules\Dynalisp\Res\Dictionaries):
 (defun Remote>>Dyl:PrefCustomOwn-p (path / dir)
-  (setq dir (strcat *dyl:dyl "\\Res\\Dictionaries"))
+  (setq dir (strcat *agl:res "\\Dictionaries"))
   (and (/= "" path)
        (member (strcase (vl-filename-directory path))
-               (mapcar 'strcase (vl-remove nil (list dir (Dyl:UserPath dir))))
+               (mapcar 'strcase
+                       (vl-remove nil
+                                  (list dir
+                                        (Dyl:UserPath dir)
+                                        (Agl:UserFormer (Dyl:UserPath dir))
+                                        (Agl:FormerDefault dir)
+                                  )
+                       )
+               )
        )
   )
 )
@@ -657,5 +667,27 @@
     )
   )
 )
+
+;;-------------------------=={ Plot styles }==------------------------;;
+
+;;  The Plot Styles folder of the host (Res\Printers\Plot Styles) added to the plot style
+;;  search path of the profile, checked at each startup; the folder where it was before it
+;;  moved to the host (Modules\Dynalisp\Res\Printers\Plot Styles) taken out of it:
+(defun Remote>>Dyl:PlotStylePath (/ dir old pth lst)
+  (setq dir (strcat *agl:res "\\Printers\\Plot Styles")
+        old (Agl:FormerDefault dir)
+        pth (vla-get-PrinterStyleSheetPath *acad:fileprefs)
+        lst (vl-remove-if '(lambda (p) (or (= "" p) (and old (= (strcase p) (strcase old)))))
+                          (Agl:LM:str->lst pth ";")
+            )
+  )
+  (if (and (vl-file-directory-p dir) (not (member (strcase dir) (mapcar 'strcase lst))))
+    (setq lst (append lst (list dir)))
+  )
+  (if (and lst (/= (Agl:LM:lst->str lst ";") (vl-string-trim ";" pth)))
+    (vla-put-PrinterStyleSheetPath *acad:fileprefs (Agl:LM:lst->str lst ";"))
+  )
+)
+(Remote>>Dyl:PlotStylePath)
 
 (princ)

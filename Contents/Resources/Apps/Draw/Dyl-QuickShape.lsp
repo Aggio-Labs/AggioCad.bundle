@@ -24,7 +24,7 @@
 ;;  is open in AutoCAD.
 ;;  *qs:folder* is the default folder of the libraries; they are read from its user copy once
 ;;  a shape was added (User\Modules\Dynalisp\Res\Shapes, see Dyl:QuickShapeDir):
-(setq *qs:folder* (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\Shapes")
+(setq *qs:folder* (strcat *agl:res "\\Shapes")
       *qs:tmp*    "DynalispQuickShape"
 )
 

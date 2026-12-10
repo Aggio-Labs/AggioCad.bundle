@@ -1355,7 +1355,7 @@
 ;;  of a climate the file no longer has is a problem. Counts only:
 (defun dg:dwg-simulation (/ ss i e role f rows clims zones czs gone notemp n full part)
   (dg:sub "Simulation zones (Dyl-Simulation)")
-  (setq f     (Dyl:UserFile (strcat *dyl:dylres "\\Climates.csv"))
+  (setq f     (Dyl:UserFile (strcat *agl:res "\\Climates.csv"))
         rows  (if (findfile f) (vl-remove-if '(lambda (r) (= "" (car r))) (Remote>>Dyl:CsvRead f 30)))
         clims (mapcar '(lambda (r) (strcase (car r))) rows)
         notemp (vl-remove-if '(lambda (r) (distof (vl-string-translate "," "." (cond ((nth 2 r)) (""))) 2)) rows)

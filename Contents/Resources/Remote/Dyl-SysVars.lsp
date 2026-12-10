@@ -48,7 +48,7 @@
 
 ;;  Default folder of the profiles:
 (defun Remote>>Dyl:SysVarDefaultDir ()
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\SysVars")
+  (strcat *agl:res "\\SysVars")
 )
 
 ;;  Folder of the profiles: the user copy once the profiles were saved, else the default
@@ -111,7 +111,7 @@
 
 ;;  Default file of the protected variables:
 (defun Remote>>Dyl:SysVarKeepFile ()
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\SysVarsProtected.csv")
+  (strcat *agl:res "\\SysVarsProtected.csv")
 )
 
 ;;  Rows of the protected variables: (("VARIABLE" "value") ...), sorted by name:

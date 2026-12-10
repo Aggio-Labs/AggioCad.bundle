@@ -96,7 +96,7 @@
 
 ;;  RevisionBlocks.csv, the default (the user copy is read in its place, Dyl:UserFile):
 (defun Remote>>Dyl:RevBlocksFile ()
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\RevisionBlocks.csv")
+  (strcat *agl:res "\\RevisionBlocks.csv")
 )
 
 ;;  Revisions sync on (Dyl-Settings): every sheet updated as it opens. Off on a new

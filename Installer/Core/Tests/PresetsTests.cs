@@ -110,7 +110,7 @@ namespace DynALisp.Core.Tests
                 Csv.Fit(R("", "Wall", "new one", "mt-Brick"), s.Header.Length),
             };
             Assert.True(Presets.Write(b, s, rows));
-            Assert.Equal(Path.Combine(b.User, "Modules", "Dynalisp", "Res", "QuickShape.csv"), Presets.File(b, s));
+            Assert.Equal(Path.Combine(b.User, "Resources", "Res", "QuickShape.csv"), Presets.File(b, s));
             var back = Presets.Csv(b, s);
             Assert.Equal("A, \"quoted\"", back[0][2]);
             Assert.Equal("cu-NewOne", back[1][0]);
@@ -180,7 +180,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void TheSpecsAreThoseOfTheLisp()
         {
-            var remote = Path.Combine(Repo.Root, "Contents", "Modules", "Dynalisp", "Remote");
+            var remote = Path.Combine(Repo.Root, "Contents", "Resources", "Remote");
             var specs = new Dictionary<string, Dictionary<string, object>>();
             foreach (var f in new[] { "Dyl-Materials.lsp", "Dyl-QuickDrawPresets.lsp", "Dyl-QuickShapePresets.lsp" })
                 foreach (var form in Sexp.ReadAll(File.ReadAllText(Path.Combine(remote, f))))
@@ -205,7 +205,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void TheDefaultGroupsAreThoseOfTheLisp()
         {
-            var text = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Modules", "Dynalisp", "Remote", "Dyl-Groups.lsp"));
+            var text = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Dyl-Groups.lsp"));
             var vals = new Dictionary<string, List<object>>();
             foreach (var form in Sexp.ReadAll(text))
                 if (form is List<object> l && l.Count == 3 && Equals(l[0], "#setq") && l[2] is List<object> q && Equals(q[0], "#quote"))
@@ -238,7 +238,7 @@ namespace DynALisp.Core.Tests
         public TempBundle(string sep = ",")
         {
             Root = Path.Combine(Path.GetTempPath(), "dyl-test-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(Path.Combine(Root, "Contents", "Modules", "Dynalisp", "Res"));
+            Directory.CreateDirectory(Path.Combine(Root, "Contents", "Resources", "Res"));
             Directory.CreateDirectory(Path.Combine(Root, "Contents", "Resources"));
             Bundle = new Bundle(Path.Combine(Root, "Contents"), sep, new UTF8Encoding(false), null);
         }
@@ -251,7 +251,7 @@ namespace DynALisp.Core.Tests
         }
 
         public void Default(string file, string text) => Put(Path.Combine(Bundle.Res, file), text);
-        public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Modules", "Dynalisp", "Res", file), text);
+        public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Resources", "Res", file), text);
         public void Resource(string file, string text) => Put(Path.Combine(Bundle.Resources, file), text);
 
         public void Dispose()

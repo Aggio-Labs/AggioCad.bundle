@@ -33,7 +33,7 @@
 ;;  the files of DynALisp is read or changed, and the settings are given back as they were (the
 ;;  Dynalisp* user settings of Dyl-Settings are set for a moment to each state of wt:setenvs,
 ;;  then each one put back, or deleted again when it was not there): each case is a copy of its folder in
-;;  %TEMP%, the Lisp pointed at it for a moment (*dyl:contents, *dyl:user, *dyl:dylres,
+;;  %TEMP%, the Lisp pointed at it for a moment (*dyl:contents, *dyl:user, *agl:res,
 ;;  *dyl:res, *dyl:alias) and given back its own folders after, the reads kept dropped. The
 ;;  files are read by the Lisp itself (Dyl:Data, Dyl:DataHead, Dyl:AsmDefs, Dyl:AsmRead,
 ;;  Dyl:HatchDefs, Dyl:MatDefs, Dyl:MatBoth, Dyl:AsmPats, and Dyl:AsmShows of the Core
@@ -345,7 +345,7 @@
   (if Dyl:QuickShapeRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
-            *lk:file* (strcat *dyl:dylres "\\LayerKeys.csv")
+            *lk:file* (strcat *agl:res "\\LayerKeys.csv")
       )
       (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
       (setvar "DIMZIN" 0)
@@ -398,7 +398,7 @@
   (if Dyl:QuickDrawRead
     (progn
       (setq saved     (mapcar 'getvar '("MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "CANNOSCALE"))
-            *lk:file* (strcat *dyl:dylres "\\LayerKeys.csv")
+            *lk:file* (strcat *agl:res "\\LayerKeys.csv")
       )
       (vl-catch-all-apply 'setvar '("CANNOSCALE" "1:50"))
       (setvar "DIMZIN" 0)
@@ -697,7 +697,7 @@
 )
 
 ;;  The phases of the file In\Phase-<name>.csv in the language lang (Dyl:LangAcad given for
-;;  a moment), read where Remote>>Dyl:PhaseList reads it (*dyl:dylres pointed at a copy):
+;;  a moment), read where Remote>>Dyl:PhaseList reads it (*agl:res pointed at a copy):
 (defun wt:phlist (name lang / dir)
   (setq dir (strcat wt:work "\\phase-" name))
   (if (not (vl-file-directory-p (strcat dir "\\AEC\\Standard")))
@@ -708,8 +708,8 @@
       )
     )
   )
-  (eval (list 'defun 'wt:phst '(/ Dyl:LangAcad *dyl:dylres)
-              (list 'setq '*dyl:dylres dir)
+  (eval (list 'defun 'wt:phst '(/ Dyl:LangAcad *agl:res)
+              (list 'setq '*agl:res dir)
               (list 'defun 'Dyl:LangAcad nil lang)
               '(Remote>>Dyl:PhaseList)
         )
@@ -829,11 +829,11 @@
         wt:reads nil
   )
   (wt:copy (strcat wt:in "\\" name) root)
-  (Dyl:UserMkdir (strcat root "\\Contents\\Modules\\Dynalisp\\Res"))
+  (Dyl:UserMkdir (strcat root "\\Contents\\Resources\\Res"))
   (Dyl:UserMkdir (strcat root "\\Contents\\Resources"))
   (setq *dyl:contents   (strcat root "\\Contents")
         *dyl:user       (strcat root "\\User")
-        *dyl:dylres     (strcat root "\\Contents\\Modules\\Dynalisp\\Res")
+        *agl:res     (strcat root "\\Contents\\Resources\\Res")
         *dyl:res        (strcat root "\\Contents\\Resources")
         *dyl:alias      (strcat root "\\Contents\\Resources\\Aliases.csv")
         *pst:readcache* nil
@@ -912,7 +912,7 @@
   (setq wt:in     (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\In")
         wt:outdir (strcat (getenv "TEMP") "\\DynALisp Witness " (menucmd "M=$(edtime,$(getvar,date),YYYYMODD-HHMMSS)"))
         wt:work   (strcat wt:outdir " work")
-        saved     (list *dyl:contents *dyl:user *dyl:dylres *dyl:res *dyl:alias Dyl:Data Dyl:DataHead Dyl:AsmDefs Dyl:AsmRead
+        saved     (list *dyl:contents *dyl:user *agl:res *dyl:res *dyl:alias Dyl:Data Dyl:DataHead Dyl:AsmDefs Dyl:AsmRead
                         Dyl:HatchDefs Dyl:MatDefs Dyl:MatBoth Dyl:AsmPats Dyl:AsmShows
                   )
         wt:dimzin (getvar "DIMZIN")
@@ -949,7 +949,7 @@
       (setvar "DIMZIN" wt:dimzin)
       (setq *dyl:contents   (nth 0 saved)
             *dyl:user       (nth 1 saved)
-            *dyl:dylres     (nth 2 saved)
+            *agl:res     (nth 2 saved)
             *dyl:res        (nth 3 saved)
             *dyl:alias      (nth 4 saved)
             Dyl:Data        (nth 5 saved)

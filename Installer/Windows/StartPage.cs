@@ -221,7 +221,7 @@ namespace DynALisp.Windows
 
         static void Build()
         {
-            string path = Path.Combine(Root(), "Contents", "Modules", "Dynalisp", "Res", PageFile);
+            string path = Path.Combine(Root(), "Contents", "Resources", "Res", PageFile);
             _dark = Dark();
             _look = Theme.Look();
             _s = new Session { Dark = _dark };
@@ -366,7 +366,7 @@ namespace DynALisp.Windows
                     var s = new Session { Dark = _dark, FitToScreen = true, Places = new Places(), ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false) };
                     s.Values["frm"] = dlg.FileName;
                     s.Values[Session.DocsKey(PreviewDocs)] = DocsPage("Dynalisp/Core/Dyl-StartPagePreview", "");
-                    if (s.Show(Path.Combine(Root(), "Contents", "Modules", "Dynalisp", "Res", PreviewFile)) != 1) return;
+                    if (s.Show(Path.Combine(Root(), "Contents", "Resources", "Res", PreviewFile)) != 1) return;
                     if (!s.Values.TryGetValue("frm/crop", out crop) || string.IsNullOrEmpty(crop)) return;
                 }
                 Previews.Choose(path, dlg.FileName, crop);

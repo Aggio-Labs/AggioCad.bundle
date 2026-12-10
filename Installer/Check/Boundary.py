@@ -13,9 +13,10 @@
 #              Conventions\Modules.md, its first column, Agl:); a former name of the API (its
 #              second column, Dyl:WinShow) is a function of the host like the others
 #   - path     the host names a module or its folders: the variables of their paths
-#              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps, *dyl:custom) in Lisp, or the
-#              folder of a module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp"
-#              or Modules\\Dynalisp)
+#              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) in Lisp, or the folder of a
+#              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
+#              Modules\\Dynalisp); *dyl:custom, the folder of MyTools, the user's own module,
+#              is the host's (Saved settings, the setup)
 #   (the plugins are also checked for a Lisp function of a module that they send, as a call)
 #   - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module
 # A function defined on both sides is taken as the caller's own. Calls made through a string
@@ -49,56 +50,10 @@ BASELINE = os.path.join(HERE, 'Boundary.txt')
 # host (Contents\Resources): the tools that are part of AggioCad (Conventions\Modules.md, Host
 # and modules). Paths relative to Contents\Modules\Dynalisp; a folder takes every file under it.
 # Remove each line in the commit that moves its file.
-HOST_IN_MODULE = [
-    # Drawing and presets, analysis:
-    'Apps/Analysis/Dyl-Simulation.lsp',
-    'Apps/Draw/Dyl-HatchPresets.lsp',
-    'Apps/Draw/Dyl-Manager.lsp',
-    'Apps/Draw/Dyl-Materials.lsp',
-    'Apps/Draw/Dyl-QuickDraw.lsp',
-    'Apps/Draw/Dyl-QuickDrawGallery.lsp',
-    'Apps/Draw/Dyl-QuickShape.lsp',
-    'Apps/Draw/Dyl-Shrinkwrap.lsp',
-    'Apps/Utilities/Dyl-RebuildPat.lsp',
-    # Drawing standards:
-    'Apps/Layer/Dyl-DrawOrder.lsp',
-    'Apps/Layer/Dyl-LayerKeys.lsp',
-    'Apps/Layer/Dyl-LayerPhase.lsp',
-    'Apps/Layer/Dyl-ObjectLayerKeys.lsp',
-    # Output and projects:
-    'Apps/Output/Dyl-CmdOptimizer.lsp',
-    'Apps/Output/Dyl-PrepDrawing.lsp',
-    'Apps/Output/Dyl-Revisions.lsp',
-    # Environment:
-    'Apps/Setup/Dyl-SetFilePrefs.lsp',
-    'Apps/Setup/Dyl-SetUnits.lsp',
-    'Apps/Setup/Dyl-StandardGrid.lsp',
-    'Apps/Setup/Dyl-SysVars.lsp',
-    # Troubleshooting:
-    'Apps/Troubleshooting/Dyl-Diagnostics.lsp',
-    # The shared functions of those tools, and the readers and writers of the data files:
-    'Remote/Agl-Basics.lsp',
-    'Remote/Dyl-Assistant.lsp',
-    'Remote/Dyl-DrawOrder.lsp',
-    'Remote/Dyl-DrawingSetup.lsp',
-    'Remote/Dyl-EnvColor.lsp',
-    'Remote/Dyl-FilePrefs.lsp',
-    'Remote/Dyl-Groups.lsp',
-    'Remote/Dyl-LayerKey.lsp',
-    'Remote/Dyl-LayerPhase.lsp',
-    'Remote/Dyl-Manager.lsp',
-    'Remote/Dyl-Materials.lsp',
-    'Remote/Dyl-Presets.lsp',
-    'Remote/Dyl-QuickDrawPresets.lsp',
-    'Remote/Dyl-QuickShapePresets.lsp',
-    'Remote/Dyl-Revisions.lsp',
-    'Remote/Dyl-Shrinkwrap.lsp',
-    'Remote/Dyl-Sub.lsp',
-    'Remote/Dyl-SysVars.lsp',
-]
+HOST_IN_MODULE = []
 
 # The variables of the paths of the modules, never read by the host:
-MODULE_PATHS = ['*dyl:dyl', '*dyl:dylres', '*dyl:apps', '*dyl:lmapps', '*dyl:custom']
+MODULE_PATHS = ['*dyl:dyl', '*dyl:dylres', '*dyl:apps', '*dyl:lmapps']
 
 SYM = r'[^\s()\'";]+'
 
@@ -170,7 +125,7 @@ def api_table():
         if line.startswith('## '):
             inside = line.strip() == '## Host API'
         elif inside and line.startswith('|'):
-            m = re.match(r'\|\s*`([^`]+)`\s*\|\s*`([^`]+)`', line)
+            m = re.match(r'\|\s*`([^`]+)`\s*\|\s*(?:`([^`]+)`)?', line)
             if m:
                 rows.append((m.group(1), m.group(2)))
     return rows
@@ -200,7 +155,7 @@ def crossings():
                 found = re.findall(r'LispFunction\(\s*"([^"]+)"', read(os.path.join(d, f)))
                 defs['host'].update(n.upper() for n in found if shared(n.upper()))
     # The former names of the API stay aliases of the host ((setq Dyl:WinShow Agl:WinShow)):
-    defs['host'].update(f.upper() for _, f in api_table())
+    defs['host'].update(f.upper() for _, f in api_table() if f)
     module_defs = set().union(*(v for k, v in defs.items() if k != 'host'))
     api = {n.upper() for n in api_names()}
     out = set()

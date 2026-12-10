@@ -35,7 +35,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void TheDefaultsOfTheCodeMatchTheLisp()
         {
-            var lsp = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Modules", "Dynalisp", "Remote", "Dyl-Materials.lsp"), Encoding.Latin1);
+            var lsp = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Dyl-Materials.lsp"), Encoding.Latin1);
             int i = lsp.IndexOf("(setq *mt:extra* '(");
             int j = lsp.IndexOf("\n)", i);
             var cells = System.Text.RegularExpressions.Regex.Matches(lsp.Substring(i, j - i), "\"([^\"]*)\"").Select(m => m.Groups[1].Value);

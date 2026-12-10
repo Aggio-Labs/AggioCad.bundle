@@ -1,4 +1,4 @@
-;; Dyl-Paths - Dynalisp module Res paths and file preferences
+;; Dyl-Paths - the paths of the Dynalisp module
 ;; Copyright (C) 2023  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -16,37 +16,16 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  Loaded at startup with the other Remote files, before the Apps.
-;;  Only this module points to its Res folder: *dyl:dyl (module root) is
-;;  set by dynalisp.mnl.
+;;  Loaded at startup with the other Remote files, before the Apps. Only this module
+;;  points to its folders: its own folder is given by the host (Agl:ModuleRoot, the host
+;;  API), never named by it. The data files of the host (the templates, the plot styles,
+;;  the dictionaries, AEC\Standard...) are in its Res folder (Agl:ResDir).
 
 
-;;  Dynalisp module Res paths:
-(setq *dyl:dylres    (strcat *dyl:dyl "\\Res")
-      *dyl:template  (strcat *dyl:dylres "\\Templates\\Model")
+;;  Dynalisp module paths:
+(setq *dyl:dyl       (Agl:ModuleRoot "Dynalisp")
+      *dyl:dylres    (strcat *dyl:dyl "\\Res")
       *dyl:layerlist (strcat *dyl:dylres "\\Layer\\List")
-      *dyl:plotstyle (strcat *dyl:dylres "\\Printers\\Plot Styles")
 )
-
-
-;;  Adds the module Plot Styles folder to the plot style search path
-;;  (set on first launch and validated on each startup):
-(defun Remote>>Dyl:PlotStylePath (/ pth)
-  (setq pth (vla-get-PrinterStyleSheetPath *acad:fileprefs))
-  (if
-    (and (vl-file-directory-p *dyl:plotstyle)
-         (not (vl-string-search (strcase *dyl:plotstyle) (strcase pth)))
-    )
-    (vla-put-PrinterStyleSheetPath *acad:fileprefs
-                                   (vl-string-left-trim ";"
-                                                        (strcat (vl-string-right-trim ";" pth)
-                                                                ";"
-                                                                *dyl:plotstyle
-                                                        )
-                                   )
-    )
-  )
-)
-(Remote>>Dyl:PlotStylePath)
 
 (princ)

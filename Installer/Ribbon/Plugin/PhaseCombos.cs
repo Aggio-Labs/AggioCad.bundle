@@ -5,7 +5,7 @@
 //   - Auto-phase On / Off (the DynalispPhaseAuto user setting, every drawing),
 //   - the active phase of the current drawing (None, E - Existing To Remain...).
 // They always show the current state:
-//   - Remote>>Dyl:PhaseStatus (Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp), run on every
+//   - Remote>>Dyl:PhaseStatus (Resources\Remote\Dyl-LayerPhase.lsp), run on every
 //     change of the phase or of auto-phase (commands, Layer Phase window, Settings, reactors
 //     switch) and when a drawing is loaded, calls (Dyl:RibbonPhase code auto reactors phases);
 //   - each drawing keeps its own phase (Document.UserData): a drawing made current shows its

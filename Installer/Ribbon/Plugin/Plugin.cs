@@ -407,12 +407,20 @@ namespace DynALisp.Ribbon
         // The folder of the bundle (DynALisp.bundle): Contents\Resources\DynALisp.Ribbon.dll.
         static string Bundle => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(Host).Assembly.Location), "..", ".."));
 
-        // A data file of Contents (rel: Modules\Dynalisp\Res\...), its user copy when there is
-        // one (DynALisp.bundle\User\..., see Dyl:UserFile):
+        // A data file of Contents (rel: Resources\Res\...), its user copy when there is one
+        // (DynALisp.bundle\User\..., see Agl:UserFile), else the copy made before the data files
+        // of the host left the Dynalisp module (User\Modules\Dynalisp\Res\..., *agl:moved*):
         public static string UserFile(string rel)
         {
             string usr = Path.Combine(Bundle, "User", rel);
-            return File.Exists(usr) ? usr : Path.Combine(Bundle, "Contents", rel);
+            if (File.Exists(usr)) return usr;
+            string res = Path.Combine("Resources", "Res") + Path.DirectorySeparatorChar;
+            if (rel.StartsWith(res, StringComparison.OrdinalIgnoreCase))
+            {
+                string old = Path.Combine(Bundle, "User", "Modules", "Dynalisp", "Res", rel.Substring(res.Length));
+                if (File.Exists(old)) return old;
+            }
+            return Path.Combine(Bundle, "Contents", rel);
         }
 
         // The fields of a CSV line: a field in quotes may hold the separator ("Mixing Box, Dual
@@ -446,7 +454,7 @@ namespace DynALisp.Ribbon
             var lst = new List<KeyValuePair<string, string>>();
             try
             {
-                string path = UserFile(Path.Combine("Modules", "Dynalisp", "Res", "AEC", "Standard", name + ".csv"));
+                string path = UserFile(Path.Combine("Resources", "Res", "AEC", "Standard", name + ".csv"));
                 if (!File.Exists(path)) return lst;
                 var lines = File.ReadAllLines(path);
                 if (lines.Length == 0) return lst;

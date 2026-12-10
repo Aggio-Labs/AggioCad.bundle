@@ -79,8 +79,8 @@
                       ("SIMDEWPOINT" "A-Detl-Dewp" "6" "CONTINUOUS" "0.35" "1" "Simulation: Dew Point Line" "0" "0")
                       ("SIMCONDENSATION" "A-Detl-Cond" "6" "CONTINUOUS" "0.18" "1" "Simulation: Condensation" "0" "0")
                      )
-      ;;  Module Res folder (this file loads before Dyl-Paths.lsp sets *dyl:dylres):
-      *lk:file*     (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\LayerKeys.csv")
+      ;;  The Res folder of the host (*agl:res, set by dynalisp.mnl):
+      *lk:file*     (strcat *agl:res "\\LayerKeys.csv")
       *lk:header*   '("Key" "Layer" "Color" "Linetype" "Lineweight" "Plot" "Description" "Aec" "KeepColor")
       *lk:weights*  '("Default" "0.00" "0.05" "0.09" "0.13" "0.15" "0.18" "0.20" "0.25" "0.30" "0.35" "0.40"
                       "0.50" "0.53" "0.60" "0.70" "0.80" "0.90" "1.00" "1.06" "1.20" "1.40" "1.58" "2.00" "2.11"
@@ -774,8 +774,8 @@
                       ("Viewport" "Viewports" "VIEWPORT" nil "VIEWPORT")
                       ("Image" "Raster images" "IMAGE" nil "")
                      )
-      ;;  Module Res folder (this file loads before Dyl-Paths.lsp sets *dyl:dylres):
-      *olk:file*    (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\ObjectLayerKeys.csv")
+      ;;  The Res folder of the host (*agl:res, set by dynalisp.mnl):
+      *olk:file*    (strcat *agl:res "\\ObjectLayerKeys.csv")
       *olk:header*  '("Object" "Key")
       ;;  Commands whose new objects are left on their layer (wcmatch pattern, with those of
       ;;  auto-phase, see Remote>>Dyl:ObjectKeysSkip): those that copy objects (a copy keeps

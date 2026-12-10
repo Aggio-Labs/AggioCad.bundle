@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Modules\Dynalisp\Res\Dyl-Settings.xaml and its sub-windows) shown on the
+// The Settings window (Resources\Res\Dyl-Settings.xaml and its sub-windows) shown on the
 // settings read here (Settings.cs of DynALisp.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
@@ -83,7 +83,7 @@ namespace DynALisp.Windows
         static SettingsValues _old, _cur;
 
         static string Contents => Path.Combine(StartPage.Root(), "Contents");
-        static string Res => Path.Combine(Contents, "Modules", "Dynalisp", "Res");
+        static string Res => Path.Combine(Contents, "Resources", "Res");
         static string ProductKey => HostApplicationServices.Current.UserRegistryProductRootKey;
         static string EnvKey => ProductKey + @"\FixedProfile\General";
 
@@ -124,11 +124,11 @@ namespace DynALisp.Windows
         static Bundle Bundle => DynALisp.Core.Plugin.BundleOf(Contents);
         static string Prep => Path.Combine(Res, "PrepSuite.csv");
 
-        // The parts loaded without a drawing (no Lisp to ask): a Remote file of Dynalisp is loaded
+        // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
         // in every drawing, a plugin when AutoCAD loaded it; no command can run:
         static Func<string, bool> Alone()
         {
-            string remote = Path.Combine(Contents, "Modules", "Dynalisp", "Remote");
+            string remote = Path.Combine(Contents, "Resources", "Remote");
             bool Lsp(string f) => System.IO.File.Exists(Path.Combine(remote, f + ".lsp"));
             bool Dll(string n) => AppDomain.CurrentDomain.GetAssemblies().Any(x => x.GetName().Name == n);
             var have = new Dictionary<string, bool>

@@ -121,7 +121,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void EveryDataFileOfDynalispIsRead()
         {
-            var res = Path.Combine(Root(), "Contents", "Modules", "Dynalisp", "Res");
+            var res = Path.Combine(Root(), "Contents", "Resources", "Res");
             var files = Directory.GetFiles(res, "*.csv", SearchOption.AllDirectories);
             Assert.NotEmpty(files);
             foreach (var f in files)

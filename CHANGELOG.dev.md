@@ -25,6 +25,11 @@ commits.
 - Data Links and Layer Transfer keep their own copy of `MAJ:cmd-silent` (`Dyl:DataLinkCmd`) and `Remote>>Dyl:ListSubst` (`Dyl-LayTransfer-Subst`)
 - Boundary.txt: 102 -> 61 crossings (0 call, 1 api: `Dyl:RibbonTransfer`, for the ribbons step)
 - Step 3, the manifests: `Module.csv` of Dynalisp, LeeMac and gileCAD (Name, Title, Prefix, MinHost, Library, UsesLibraries, DocsCommand); dynalisp.mnl reads them (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`, `*agl:api*` 1): the library modules (`*dyl:libmods*`), the Apps that need them (`Dyl:LibsFor-p`), `LM-Docs` and its row of Dyl-Info come from them; a module that needs a later host API is not loaded (startup warning, Dyl-Diagnostics); `*dyl:lmapps` removed
+- Step 4, the files of the host leave the Dynalisp module: 21 Apps to `Contents\Resources\Apps`, 17 Remote files to `Contents\Resources\Remote`, the data files, windows, templates, plot styles and dictionaries of the host to `Contents\Resources\Res` (the module keeps Data Links, Dictionary and Quick Select Similar, its layer lists)
+- dynalisp.mnl: the host is a module rooted at `Contents\Resources` (`AggioCad` in `*agl:modules*`, `Agl:ModuleRoot`, `Agl:ModPath`, `Agl:ModRel`, `*agl:res`, `Agl:ResDir`); StartupSuite.csv names its Apps `AggioCad\Apps\...`; `*dyl:dyl`, `*dyl:dylres` and `*dyl:apps` left to the module (Dyl-Paths.lsp)
+- User copies made before a default moved are still read (`*agl:moved*`, `Agl:UserFormer`, `Agl:FormerDefault`; Bundle.cs `Moved`, `UserFormer`; the ribbon plugin), written at the new path; the File Preferences carry the custom dictionary and the plot styles folder to the new path
+- DynALisp.Core, Windows and Ribbon built again (.NET 8 and 10); witness files and tests at the new paths; Shots.csv; BuildDocs.py reads the Apps of the host; Boundary.txt 60 -> 31 (1 api, 1 path: the user copies of the ribbon plugin, 29 ribbon)
+- Conventions: Folders and Settings in the core, Modules (the host laid out as a module, files moved between them)
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

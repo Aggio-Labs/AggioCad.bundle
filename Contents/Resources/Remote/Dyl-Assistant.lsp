@@ -127,7 +127,7 @@
 ;;  The instructions of DynALisp added to those of the Assistant (Extension.txt, or its User
 ;;  copy):
 (defun Remote>>Dyl:AssistantPrompt (args / f)
-  (if (setq f (findfile (Dyl:UserFile (strcat (cond (*dyl:dylres) ((strcat *dyl:dyl "\\Res"))) "\\Assistant\\Extension.txt"))))
+  (if (setq f (findfile (Dyl:UserFile (strcat *agl:res "\\Assistant\\Extension.txt"))))
     (list (cons "file" f))
   )
 )

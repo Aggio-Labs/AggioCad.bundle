@@ -299,7 +299,11 @@ def suite():
                     aliases.setdefault(c[2:].upper(), []).append(a[2:])
         for path in paths:
             try:
-                with open(os.path.join(MODULES, *path.split('\\')), encoding='utf-8', errors='replace') as f:
+                # (AggioCad\Apps\...: a file of the host, in Contents\Resources)
+                parts = path.split('\\')
+                full = (os.path.join(REPO, 'Contents', 'Resources', *parts[1:]) if parts[0].lower() == 'aggiocad'
+                        else os.path.join(MODULES, *parts))
+                with open(full, encoding='utf-8', errors='replace') as f:
                     for name in re.findall(r'\(defun\s+c:([^\s()]+)', f.read(), re.I):
                         spelled.setdefault(name.upper(), name)
             except OSError:
@@ -336,7 +340,8 @@ def show_commands(text, path, eol):
     mod = kind_of(path)[0]
     files, aliases, spelled = suite()
     stem = os.path.basename(base)[:-4]
-    cmds = files.get((mod.lower(), stem.lower() + '.lsp'))
+    # (the pages of the host stay in the Docs of Dynalisp until step 5 of the split)
+    cmds = files.get((mod.lower(), stem.lower() + '.lsp')) or files.get(('aggiocad', stem.lower() + '.lsp'))
     if not cmds or stem.upper() not in cmds:
         return text
     m, cells = table_rows(text)

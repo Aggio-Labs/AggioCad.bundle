@@ -17,10 +17,11 @@
 // The folders the data files are read from, as the Lisp side names them:
 //   Contents   *dyl:contents  DynALisp.bundle\Contents, the defaults (in git)
 //   User       *dyl:user      DynALisp.bundle\User, the user's copies (out of git)
-//   Res        *dyl:dylres    Contents\Modules\Dynalisp\Res, the data files of the Dynalisp module
+//   Res        *agl:res       Contents\Resources\Res, the data files of the host
 //   Resources  *dyl:res       Contents\Resources, the files of the core (Aliases.csv)
 // A file under Contents is read from its copy at the same path under User when there is one
-// (Dyl:UserFile of dynalisp.mnl), and always written there (Dyl:UserFileW). The files are read
+// (Agl:UserFile of dynalisp.mnl), else from the copy made before its default moved (Moved,
+// *agl:moved*), and always written at the same path (Agl:UserFileW). The files are read
 // through the store of the session (Store.cs), and written as Agl:LM:writecsv writes them
 // (Csv.WriteFile), with the list separator of Windows and the ANSI code page the plugin gives.
 
@@ -50,7 +51,7 @@ namespace DynALisp.Core.Data
         {
             Contents = Path.GetFullPath(contents).TrimEnd('\\', '/');
             User = Path.Combine(Path.GetDirectoryName(Contents), "User");
-            Res = Path.Combine(Contents, "Modules", "Dynalisp", "Res");
+            Res = Path.Combine(Contents, "Resources", "Res");
             Resources = Path.Combine(Contents, "Resources");
             Sep = string.IsNullOrEmpty(sep) ? "," : sep;
             Enc = enc;
@@ -66,11 +67,43 @@ namespace DynALisp.Core.Data
             return User + path.Substring(Contents.Length);
         }
 
-        // (Dyl:UserFile path): the file to read, its user copy when it exists, else path:
+        // (*agl:moved*) The folders of defaults that moved, (new, former) under Contents: a user
+        // copy made before keeps its former path, read while the new one has none. The data
+        // files of the host left the Dynalisp module:
+        public static readonly (string New, string Former)[] Moved =
+        {
+            (@"\Resources\Res\", @"\Modules\Dynalisp\Res\"),
+        };
+
+        // (Agl:UserFormer usr): the former user copy of the user path usr of a moved default,
+        // null when it did not move:
+        public string UserFormer(string usr)
+        {
+            if (usr == null || !usr.StartsWith(User, StringComparison.OrdinalIgnoreCase)) return null;
+            string rel = usr.Substring(User.Length).Replace('/', '\\');
+            foreach (var m in Moved)
+                if (rel.StartsWith(m.New, StringComparison.OrdinalIgnoreCase))
+                    return User + (m.Former + rel.Substring(m.New.Length)).Replace('\\', Path.DirectorySeparatorChar);
+            return null;
+        }
+
+        // (Agl:UserFile path): the file to read, its user copy when it exists, else the copy made
+        // before its default moved, else path:
         public string UserFile(string path)
         {
             string usr = UserPath(path);
-            return usr != null && File.Exists(usr) ? usr : path;
+            if (usr != null && File.Exists(usr)) return usr;
+            string old = UserFormer(usr);
+            return old != null && File.Exists(old) ? old : path;
+        }
+
+        // (Agl:UserDir dir): the folder to read, the same way:
+        public string UserDir(string dir)
+        {
+            string usr = UserPath(dir);
+            if (usr != null && Directory.Exists(usr)) return usr;
+            string old = UserFormer(usr);
+            return old != null && Directory.Exists(old) ? old : dir;
         }
 
         // (Dyl:UserFileW path): the file to write, its user copy, its folders made:

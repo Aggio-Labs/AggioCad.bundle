@@ -9,8 +9,8 @@ qd-StructNoAsm;Wall;Structural alone;mt-Brick;Linear;1;100;Structural;;0;1;0;0;;
 qd-Inline;Wall;Inline layers;mt-Brick;Linear;1;100;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;1;P:mt-Gyp:12.7|P:mt-Ins:89;0;0;0;;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Cut
 qd-Replace;Section;Replace;mt-Conc;Replace;1;100;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;0;;0;0;0;;0;7;0;CONTINUOUS;0;1;0;25;0;50;1;Cut
 qd-Gone;Wall;Gone material;mt-NoSuch;Circle;1;100;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;0;;0;0;0;;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Cut
-qd-Partial;Wall;Partial;mt-Brick;ellipse;1;100;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;0;;0;0;;;;;;;;;;;;;;
-qd-NoHatchCols;Wall;No hatch columns;mt-Brick;Polygon;1;100;Center;6;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;1;as-A;0;0;0;;;;;;;;;;;;;
-qd-Old;wall;Old row;mt-Brick;rectangle;0;100;Center;;0;1;0;0;;0;25;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;;;;;;;;;;;;;;;;;;;;;;;;;;
-qd-Older;Section;Older;mt-Brick;pick;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+qd-Partial;Wall;Partial;mt-Brick;ellipse;1;100;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;0;;0;0
+qd-NoHatchCols;Wall;No hatch columns;mt-Brick;Polygon;1;100;Center;6;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;1;as-A;0;0;0
+qd-Old;wall;Old row;mt-Brick;rectangle;0;100;Center;;0;1;0;0;;0;25;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0
+qd-Older;Section;Older;mt-Brick;pick
 qd-Brick;Section;Brick edited;mt-Brick;Polyline;1;100;Center;;0;1;0;0;;0;;0;THIN;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Square;;45;Mitered;4;First;Interrupted;Line;0;;0;0;0;;0;7;0;CONTINUOUS;0;1;0;25;0;50;0;Cut

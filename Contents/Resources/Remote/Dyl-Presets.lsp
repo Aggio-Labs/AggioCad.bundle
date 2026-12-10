@@ -63,7 +63,7 @@
 
 ;;  Default presets file of the tool key:
 (defun Remote>>Dyl:PresetDefault (key)
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\" (Remote>>Dyl:PresetProp key 'file))
+  (strcat *agl:res "\\" (Remote>>Dyl:PresetProp key 'file))
 )
 
 ;;  Presets file of the tool key to read: the user copy when there is one, else the default
@@ -256,7 +256,7 @@
   (list (Remote>>Dyl:PresetStamps)
         (vl-bb-ref '*dyl:datawrites*)
         (mapcar '(lambda (s) (vl-file-systime (Remote>>Dyl:PresetDefault (car s)))) *dyl:presetspecs*)
-        (mapcar '(lambda (f) (vl-file-systime (strcat *dyl:dyl f)))
+        (mapcar '(lambda (f) (vl-file-systime (strcat *dyl:res f)))
                 '("\\Apps\\Draw\\Dyl-QuickDraw.lsp" "\\Remote\\Dyl-Materials.lsp" "\\Remote\\Dyl-Presets.lsp" "\\Remote\\Dyl-Groups.lsp")
         )
   )

@@ -71,7 +71,7 @@
 ;;  The default groups file of the kind k (Res\Groups.csv or Res\MaterialGroups.csv under
 ;;  Contents):
 (defun Remote>>Dyl:GroupsFileOf (k)
-  (strcat (if *dyl:dylres *dyl:dylres(strcat *dyl:dyl "\\Res")) "\\" (cadr (Remote>>Dyl:GroupsKind k)))
+  (strcat *agl:res "\\" (cadr (Remote>>Dyl:GroupsKind k)))
 )
 
 ;;  The groups of the file f: its rows, without the empty and repeated ones (any case), nil

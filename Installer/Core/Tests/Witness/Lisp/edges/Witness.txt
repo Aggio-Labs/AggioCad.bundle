@@ -73,7 +73,7 @@ Pst-QuickShapeCustomNameWithQuotes
 Pst-QuickShapeCustomLong
 Pst-QuickShapeCustomSemi;x
 Pst-QuickShapeBlock
-#QuickDrawAssembly fileContents\Modules\Dynalisp\Res\QuickDrawAssemblies.csv
+#QuickDrawAssembly fileContents\Resources\Res\QuickDrawAssemblies.csv
 #QuickDrawAssembly head
 IdGroupNameLayersBorderLines
 #QuickDrawAssembly csv
@@ -112,7 +112,7 @@ qd-WallBare prefixmt-BrickLinear
 Pst-QuickDrawWall
 Pst-QuickDrawWALL
 Pst-QuickDraw
-#Material fileContents\Modules\Dynalisp\Res\Materials.csv
+#Material fileContents\Resources\Res\Materials.csv
 #Material head
 IdGroupNameCutSurfaceConductivity
 #Material csv

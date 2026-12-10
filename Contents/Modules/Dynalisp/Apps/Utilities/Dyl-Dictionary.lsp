@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  Next to each custom dictionary (Res\Dictionaries\<code>.cus, set by the file
-;;  preferences, see Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp), a definitions file
+;;  preferences of the host, in its Res folder, Agl:ResDir), a definitions file
 ;;  <code>-def.csv (UTF-8, its user copy under User\ when there is one) gives each word:
 ;;    Word;Forms;Type;Category;Subcategory;Definition;See also
 ;;  Forms: its plural and feminine forms of the dictionary (comma separated), searched
@@ -47,7 +47,7 @@
 
 ;;  Folder of the dictionaries (defaults under Contents):
 (defun dic:dir ()
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\Dictionaries")
+  (strcat (Agl:ResDir) "\\Dictionaries")
 )
 
 ;;  Names of the definitions files (*-def.csv) of the folder and of its user copy, sorted:

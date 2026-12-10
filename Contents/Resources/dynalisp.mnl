@@ -199,9 +199,9 @@
         *dyl:host     (vl-filename-directory *dyl:repo)
         *dyl:module   (strcat *dyl:contents "\\Modules")
         *dyl:custom   (strcat *dyl:module "\\MyTools")
-        *dyl:dyl      (strcat *dyl:module "\\Dynalisp") ;;        *dyl:docs          (strcat *dyl:res "\\Docs")
-        *dyl:apps     (strcat *dyl:dyl "\\Apps") ;;  Res paths are defined by each module in its own Remote folder
-         ;;  (see Modules\Dynalisp\Remote\Dyl-Paths.lsp)
+        ;;  The data files and windows of the host (a module finds its own Res from its
+        ;;  folder, Agl:ModuleRoot, see Modules\Dynalisp\Remote\Dyl-Paths.lsp):
+        *agl:res      (strcat *dyl:res "\\Res")
   )
 
   ;;  The version of the host API (the table Host API of Conventions\Modules.md): a module
@@ -272,6 +272,10 @@
     (cond ((Agl:ModuleGet mod "Root")) ((strcat *dyl:module "\\" mod)))
   )
 
+  ;;  The folder of the data files of the host, read through Agl:UserFile (the
+  ;;  dictionaries, AEC\Standard...): Resources\Res:
+  (defun Agl:ResDir () *agl:res)
+
   ;;  The full path of a path of the Startup Suite (its first folder names the module:
   ;;  "Dynalisp\Apps\Layer\Dyl-LayerMake.lsp", "AggioCad\Apps\Draw\Dyl-QuickDraw.lsp"):
   (defun Agl:ModPath (pth / pos)
@@ -313,7 +317,7 @@
   ;;  file, they are given back (REDEFINE). Nothing is undefined or given back again in each
   ;;  drawing: 11 commands each way took a third of a second at every startup.
   (setq MAJ:stubs nil
-        *dyl:opt* (strcat *dyl:apps "\\Output\\Dyl-CmdOptimizer.lsp")
+        *dyl:opt* (strcat *dyl:res "\\Apps\\Output\\Dyl-CmdOptimizer.lsp")
   )
   (cond
     ((not (listp (setq *dyl:undef* (vl-bb-ref '*maj:undefined*)))))
@@ -402,6 +406,13 @@
 
   ;;  The former user copy of the user path usr of a moved default, nil when none:
   (defun Agl:UserFormer (usr) (if usr (Agl:UserMoved usr 'new)))
+
+  ;;  Where the default path (under Contents) was before it moved, nil when it did not:
+  (defun Agl:FormerDefault (path / old)
+    (if (setq old (Agl:UserFormer (Dyl:UserPath path)))
+      (strcat *dyl:contents (substr old (1+ (strlen *dyl:user))))
+    )
+  )
 
   ;;  Default (under Contents) of a path under the User folder (a former user copy: its
   ;;  default where it is now):
@@ -2865,8 +2876,8 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Open Docs button of the DynALisp windows (key "docs", label "Open Docs"):
   ;;;   : button {label = "Open Docs"; key = "docs"; width = 12; fixed_width = true;}
-  ;;; page: a docs page relative to the Docs folder of the Dynalisp module (e.g.
-  ;;; "Layer\\Dyl-LayerKeys.htm"), or a full path. After new_dialog, (Dyl:DocsTile
+  ;;; page: a docs page relative to the Docs folder of the host or of a module (e.g.
+  ;;; "Layer\\Dyl-LayerKeys.htm", the first one found), or a full path. After new_dialog, (Dyl:DocsTile
   ;;; page) makes the button open the page (the window stays open), on the website
   ;;; (Dyl:DocsTarget), greyed out when neither the website nor this computer has it.
   ;;; ---------------------------------------------------------------------------
@@ -2875,7 +2886,7 @@
     (cond
       ((/= 'STR (type page)) nil)
       ((wcmatch page "?:\\*,\\\\*") (Dyl:DocsFind page))
-      ((Dyl:DocsFind (strcat *dyl:dyl "\\Docs\\" page)))
+      ((vl-some '(lambda (m) (Dyl:DocsFind (strcat (Agl:ModuleRoot (car m)) "\\Docs\\" page))) *agl:modules*))
     )
   )
 
@@ -4392,7 +4403,7 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; Prep Suite: the steps each output command runs, saved in
-  ;;; Modules\Dynalisp\Res\PrepSuite.csv and edited in the Dyl-Settings dialog:
+  ;;; Resources\Res\PrepSuite.csv and edited in the Dyl-Settings dialog:
   ;;;
   ;;;   Step ; Description ; SAVE ; PLOT ; REGEN
   ;;;
@@ -4403,8 +4414,7 @@
   ;;; before every command, so a change applies right away to every open
   ;;; drawing. A missing file, step or command column uses MAJ:PrepDefault.
   ;;; ---------------------------------------------------------------------------
-  ;;  *dyl:dylres is set by Modules\Dynalisp\Remote\Dyl-Paths.lsp (loaded by Dyl:load):
-  (setq *dyl:prep (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\PrepSuite.csv"))
+  (setq *dyl:prep (strcat *agl:res "\\PrepSuite.csv"))
   (setq MAJ:steps '(("LAYERS" "Turn on and thaw all layers")
                     ("UNHIDE" "Unhide hidden / isolated objects")
                     ("XREFS" "Reload all xrefs")
@@ -4622,13 +4632,13 @@
     (if (and (MAJ:Redefine-p) (MAJ:PrepLoad)) (MAJ:PrepDrawing (MAJ:PrepSteps cmd)))
   )
 
-  ;;; The prep steps (MAJ:PrepDrawing...) are in Modules\Dynalisp\Apps\Output\
+  ;;; The prep steps (MAJ:PrepDrawing...) are in Resources\Apps\Output\
   ;;; Dyl-PrepDrawing.lsp, autoloaded with its command only: loaded here the
   ;;; first time they are needed. Returns T when they are defined.
   (defun MAJ:PrepLoad (/ f)
     (cond
       (MAJ:PrepDrawing T)
-      ((setq f (findfile (strcat *dyl:apps "\\Output\\Dyl-PrepDrawing.lsp")))
+      ((setq f (findfile (strcat *dyl:res "\\Apps\\Output\\Dyl-PrepDrawing.lsp")))
        (load f nil)
        (if MAJ:PrepDrawing T)
       )

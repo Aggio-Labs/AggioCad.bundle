@@ -12,7 +12,7 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
   3. It has no startup step, no setting of the Settings window, no reactor and no tab of the Manager.
   4. A user can change it and load it again (`Dyl-Reload`) without building anything.
   A window of its own (a `.xaml` of its `Res`) is allowed: it is shown through the host API.
-- **Until the split is done**, the files of the host still kept in the folder of the Dynalisp module are listed in `HOST_IN_MODULE` of `Installer\Check\Boundary.py`; the commit that moves one to the host removes its line.
+- **The host is laid out as a module** whose folder is `Contents\Resources` (its entry `AggioCad`, first of `*agl:modules*`): its tools in `Apps`, its shared code in `Remote`, its data files and windows in `Res` (`*agl:res`), its pages in `Docs` and `DevDocs` (step 5 of the split). The Startup Suite names its Apps files `AggioCad\Apps\<Group>\<File>.lsp`, and the code reaches the folder of any of them through `Agl:ModuleRoot`, `Agl:ModPath` and `Agl:ModRel`, never through a path of its own. `HOST_IN_MODULE` of `Installer\Check\Boundary.py`, the files of the host left in the folder of a module, is empty since step 4 and stays so.
 
 *Why: Samuel keeps DynALisp for the small Lisp programs that are easy to change, apart from the product (2026-12-03); the tools that moved to .NET, or that other parts use, belong with the core they depend on (decided by Samuel, 2026-12-03: Quick Draw, the materials, the Manager and the simulation go to the host).*
 
@@ -63,8 +63,18 @@ What the host gives a module, under the prefix `Agl:`. A module calls only the n
 | `Agl:PhaseOf` | `Remote>>Dyl:PhaseOf` | The phase code of a layer name |
 | `Agl:PrefGet` | `Remote>>Dyl:PrefGet` | A file preference (class, units, language) |
 | `Agl:PrefDictionary` | `Remote>>Dyl:PrefDictionary` | The main dictionary of a language |
+| `Agl:ModuleRoot` | | The folder of a module (its name: `"Dynalisp"`), for its own `Res` and `Docs`; `Contents\Resources` for `AggioCad`, the host |
+| `Agl:ResDir` | | The folder of the data files of the host (`Resources\Res`: the dictionaries, `AEC\Standard`...), read through `Agl:UserFile` |
 
 *Why: these are what the programs kept in the modules use today (found by `Boundary.py`), plus what the conventions already tell a module to use (the user files, the Startup Suite, the reactors of MyTools); a list that only grows by a change of this file keeps the host free to change the rest. `Agl:` names the API of the host apart from the functions of the DynALisp module, which keep `Dyl:` (Samuel, 2026-12-08: the commands of the host become `Agl-*`).*
+
+## Files Moved Between Them
+
+- A default moved from a module to the host, or back, keeps the **user's copy made before** it moved: `*agl:moved*` of `dynalisp.mnl` lists each former folder and its new one (`\Resources\Res\` and `\Modules\Dynalisp\Res\`). `Agl:UserFile` and `Agl:UserDir` read the former copy while there is no new one, `Agl:UserFileW` and `Agl:UserDirW` write the new one (a folder copied from the former one the first time), and `Dyl-UserFiles` shows the former copy only while it is the one read. The .NET core does the same (`Bundle.Moved`, `UserFormer`), and so does the ribbon plugin.
+- A setting that holds a path of the bundle (the custom dictionary of the File Preferences, the plot styles folder) is carried to the new path by the code that sets it, recognising the former one (`Agl:FormerDefault`).
+- The witness files written by the Lisp (`Installer\Core\Tests\Witness\Lisp\<case>\User`) follow: what the code writes is at the new path, what it read at the former one stays there.
+
+*Why: the `User` folder holds the edits of each user, out of git; a file of the host moved out of the module must not lose them, and a user copy is never moved by the code, so going back to an older branch still finds it.*
 
 ## The Manifest
 

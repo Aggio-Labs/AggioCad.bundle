@@ -91,7 +91,7 @@
 
 ;;  Default folder of the presets:
 (defun Remote>>Dyl:DrawOrderDefaultDir ()
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\DrawOrder")
+  (strcat *agl:res "\\DrawOrder")
 )
 
 ;;  Folder of the presets, one CSV file each: the user copy once the presets were saved,

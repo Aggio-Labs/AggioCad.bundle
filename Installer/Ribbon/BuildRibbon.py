@@ -429,7 +429,7 @@ def build():
     # Gallery or the Manager, opened by their two buttons):
     on = {it['cmd'] for _, its in panels for it in its} | IN_GALLERY_MANAGER
     for c, r in cmds.items():
-        if c.startswith('DYL-') and (r.get('Module') or '') == MODULE and c not in on:
+        if c.startswith('DYL-') and (r.get('Module') or '') in (MODULE, 'AggioCad') and c not in on:
             b.warnings.append('%s (%s) is not on the ribbon: add it to Ribbon.csv.' % (c, r.get('Name')))
 
     b.panel_tr = {}   # lang -> {panel: title}

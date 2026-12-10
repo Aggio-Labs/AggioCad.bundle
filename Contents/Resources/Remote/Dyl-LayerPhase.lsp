@@ -81,7 +81,7 @@
 ;;  as UTF-8 for the accents; an AutoCAD that cannot (older than 2021) reads it in the code
 ;;  page of Windows and keeps the English descriptions:
 (defun Agl:PhaseList (/ fle des utf str sep head col row lst)
-  (setq fle (Dyl:UserFile (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\AEC\\Standard\\Phase.csv")))
+  (setq fle (Dyl:UserFile (strcat *agl:res "\\AEC\\Standard\\Phase.csv")))
   (if (and Agl:LM:csv->lst (findfile fle))
     (progn
       (setq utf (not (or (vl-catch-all-error-p (setq des (vl-catch-all-apply 'open (list fle "r" "utf8"))))

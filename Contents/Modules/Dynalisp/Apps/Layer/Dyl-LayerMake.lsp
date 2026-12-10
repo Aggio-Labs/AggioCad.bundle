@@ -491,7 +491,7 @@
 
 ;; The description of a major group in the AEC standard (Major.csv), else the group itself.
 (defun Local>>MajorDesc (maj / row res)
-  (foreach row (Local>>LM:readcsv (Agl:UserFile (strcat *dyl:dylres "\\AEC\\Standard\\Major.csv")))
+  (foreach row (Local>>LM:readcsv (Agl:UserFile (strcat (Agl:ResDir) "\\AEC\\Standard\\Major.csv")))
     (if (and (not res) (= (strcase maj) (strcase (vl-string-left-trim "\357\273\277" (car row)))) (nth 5 row) (/= "" (nth 5 row)))
       (setq res (nth 5 row))
     )

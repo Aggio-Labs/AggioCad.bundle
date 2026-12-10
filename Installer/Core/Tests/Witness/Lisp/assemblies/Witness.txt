@@ -1,5 +1,5 @@
 #caseassemblies
-#QuickShape fileContents\Modules\Dynalisp\Res\QuickShape.csv
+#QuickShape fileContents\Resources\Res\QuickShape.csv
 #QuickShape head
 
 #QuickShape csv
@@ -76,7 +76,7 @@ AS-T4SectionT4P:mt-Brick:90|S::25|P:mt-Block:1901~thick0~thinFirstmm
 
 
 
-#QuickDraw fileContents\Modules\Dynalisp\Res\QuickDraw.csv
+#QuickDraw fileContents\Resources\Res\QuickDraw.csv
 #QuickDraw head
 
 #QuickDraw csv
@@ -101,7 +101,7 @@ cu-MineInsulationMine0.04
 #Material commands
 
 
-#HatchPreset fileContents\Modules\Dynalisp\Res\HatchPresets.csv
+#HatchPreset fileContents\Resources\Res\HatchPresets.csv
 #HatchPreset head
 
 #HatchPreset csv

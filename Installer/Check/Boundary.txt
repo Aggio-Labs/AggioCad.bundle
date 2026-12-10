@@ -2,36 +2,7 @@
 # (written by Installer\Check\Boundary.py --write; see Conventions\Modules.md).
 # <kind>	<file of the caller>	<name>
 api	Contents/Modules/Dynalisp/Apps/Layer/Dyl-LayerTransfer.lsp	DYL:RIBBONTRANSFER
-path	Contents/Modules/Dynalisp/Apps/Analysis/Dyl-Simulation.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickShape.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickShape.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Apps/Troubleshooting/Dyl-Diagnostics.lsp	*dyl:custom
-path	Contents/Modules/Dynalisp/Apps/Troubleshooting/Dyl-Diagnostics.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-Assistant.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-Assistant.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-DrawOrder.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-DrawOrder.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-FilePrefs.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-Groups.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-Groups.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-LayerKey.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-LayerKey.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-LayerPhase.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-LayerPhase.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-Presets.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-Presets.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-Revisions.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-Revisions.lsp	*dyl:dylres
-path	Contents/Modules/Dynalisp/Remote/Dyl-SysVars.lsp	*dyl:dyl
-path	Contents/Modules/Dynalisp/Remote/Dyl-SysVars.lsp	*dyl:dylres
-path	Contents/Resources/dynalisp.mnl	*dyl:apps
-path	Contents/Resources/dynalisp.mnl	*dyl:custom
-path	Contents/Resources/dynalisp.mnl	*dyl:dyl
-path	Contents/Resources/dynalisp.mnl	*dyl:dylres
-path	Installer/Core/Data/Bundle.cs	Dynalisp
 path	Installer/Ribbon/Plugin/Plugin.cs	Dynalisp
-path	Installer/Windows/SettingsWindow.cs	Dynalisp
-path	Installer/Windows/StartPage.cs	Dynalisp
 ribbon	Installer/Ribbon/Ribbon.csv	DYL-ADDPREFIXSUFFIX
 ribbon	Installer/Ribbon/Ribbon.csv	DYL-BATCHINSERT
 ribbon	Installer/Ribbon/Ribbon.csv	DYL-COLORBYLAYER

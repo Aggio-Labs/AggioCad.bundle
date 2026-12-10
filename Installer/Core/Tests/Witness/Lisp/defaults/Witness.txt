@@ -1,5 +1,5 @@
 #casedefaults
-#QuickShape fileContents\Modules\Dynalisp\Res\QuickShape.csv
+#QuickShape fileContents\Resources\Res\QuickShape.csv
 #QuickShape head
 IdGroupNameMaterialShapeScaleOutlineKeyBorderColorOnBorderColorBorderLinetypeOnBorderLinetypeBorderLtScaleOnBorderLtScaleBorderLineweightOnBorderLineweightBorderTransparencyOnBorderTransparency
 #QuickShape csv
@@ -37,7 +37,7 @@ Pst-QuickShapeStud2x8
 Pst-QuickShapeBrickModular
 Pst-QuickShapeCMU8
 Pst-QuickShapeHSS4x4
-#QuickDrawAssembly fileContents\Modules\Dynalisp\Res\QuickDrawAssemblies.csv
+#QuickDrawAssembly fileContents\Resources\Res\QuickDrawAssemblies.csv
 #QuickDrawAssembly head
 IdGroupNameLayersBorderLinesDividingLinesExteriorUnitsDescriptionFireRatingFireRatingNLBSTCIICFamilyFamilyDescription
 #QuickDrawAssembly csv
@@ -4355,7 +4355,7 @@ as-M2CeilingM2P:mt-Void:300::::1|P:mt-GypsumTypeX:15.9|P:mt-GypsumTypeX:15.9
 
 
 
-#QuickDraw fileContents\Modules\Dynalisp\Res\QuickDraw.csv
+#QuickDraw fileContents\Resources\Res\QuickDraw.csv
 #QuickDraw head
 IdGroupNameMaterialMethodOverrideWidthJustifySidesScaleWidthWidthFactorOriginOnLineOriginOffsetShrinkGapShrinkGapOnShrinkGapMetricOriginAlongOutlineKeyBorderColorOnBorderColorBorderLinetypeOnBorderLinetypeBorderLtScaleOnBorderLtScaleBorderLineweightOnBorderLineweightBorderTransparencyOnBorderTransparencyNoBorder
 #QuickDraw csv
@@ -4548,7 +4548,7 @@ Pst-QuickDrawSand
 Pst-QuickDrawAsphalt
 Pst-QuickDrawGravel
 Pst-QuickDrawCrushedStone
-#Material fileContents\Modules\Dynalisp\Res\Materials.csv
+#Material fileContents\Resources\Res\Materials.csv
 #Material head
 IdGroupNameCutSurfaceConductivityDensityResistancePermeabilityPermeance
 #Material csv
@@ -5166,7 +5166,7 @@ mt-VoidAirVoidhp-Void
 
 
 
-#HatchPreset fileContents\Modules\Dynalisp\Res\HatchPresets.csv
+#HatchPreset fileContents\Resources\Res\HatchPresets.csv
 #HatchPreset head
 IdGroupNamePatternScaleScaleMetricAngleOutlineKeyHatchKeyAnnotativeScaleDrawingScaleRefBorderColorOnBorderColorBorderLinetypeOnBorderLinetypeBorderLtScaleOnBorderLtScaleBorderLineweightOnBorderLineweightBorderTransparencyOnBorderTransparencyHatchColorOnHatchColorBackgroundOnBackgroundHatchLineweightOnHatchLineweightHatchTransparencyOnHatchTransparencyAssociativeNoBorderBehindBorderMethodWidthJustifySidesScaleWidthWidthFactorOriginOnLineOriginOffsetExistingBackgroundOnExistingBackgroundShrinkGapShrinkGapOnShrinkGapMetricOriginAlongHatchLinetypeOnHatchLinetypeHatchLtScaleOnHatchLtScaleEndsEndExtensionEndAngleCornersMiterLimitLapThroughJointsHatchFollowsAssemblyOnAssemblyEndsOnCornersOnType
 #HatchPreset csv
