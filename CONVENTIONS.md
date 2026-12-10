@@ -6,6 +6,7 @@ The rules every program, window and data file of AggioCad (formerly DynALisp) fo
 
 | Topic | Read before changing |
 |---|---|
+| [Modules](Conventions/Modules.md) | What the host gives a module or a module asks of the host, or a file moved between them |
 | [Presets And Materials](Conventions/PresetsAndMaterials.md) | Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets, the groups, the previews of a hatch or the DynALisp data of an object |
 | [Simulation](Conventions/Simulation.md) | The simulation, its zones, its climates or what it shows |
 | [Project Files](Conventions/ProjectFiles.md) | Data kept with a project (the revisions) |
@@ -24,6 +25,13 @@ The rules every program, window and data file of AggioCad (formerly DynALisp) fo
 - The branch `release/1.x` (AutoCAD 2015 to 2024) stays DynALisp 1.x.
 
 *Why: DynALisp moved to Aggio Labs as AggioCad (Samuel, 2026-12-03) to hold more modules than the tools of DynALisp; renaming only what the user sees first keeps every command, setting and file of a user working, and lets each internal name be renamed with its own migration and test.*
+
+## Host And Modules
+
+- AggioCad is the **host**; DynALisp, LeeMac, gileCAD and MyTools are **modules** it loads. DynALisp keeps only the small Lisp programs a user can change without building anything; the tools that moved to .NET or that other parts use (Quick Draw and the preset tools, the simulation, the drawing standards, the output, the environment, `Dyl-Diagnostics`) are part of the host.
+- The host never names a function, file or folder of a module, and a module calls only the **host API** (the table of [Conventions/Modules.md](Conventions/Modules.md)). `python Installer\Check\Boundary.py` finds every crossing: run it before each commit that touches the host or a module; a new crossing is refused, one taken away leaves `Installer\Check\Boundary.txt` in the same commit (`--write`).
+
+The rest: [Conventions/Modules.md](Conventions/Modules.md), read before changing what the host gives a module or a module asks of the host, or before moving a file between them.
 
 ## Folders
 
