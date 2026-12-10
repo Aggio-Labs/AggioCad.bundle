@@ -21,6 +21,7 @@ commits.
 - Quick Draw: Replace recreates the boundary of each hatch (`Dyl:QuickDrawReplaceBorder`, `-HATCHEDIT` recreate Boundary)
 - Remote>>Dyl:MaterialHatchAt: outlines kept without border (`mt:keepouts`) stay on their layer
 - Conventions: Presets And Materials (Pick, Select and Replace and the border)
+- Gallery.cs: the search box has the keyboard focus as the window opens (`FocusSearch`); DynALisp.Windows.dll built again (.NET 8 and 10)
 
 ### #87 Gallery with Quick Draw and Quick Shape tabs, Scale and Sort lists, ribbon simplified
 - Gallery (Dyl-QuickDrawGallery): Scale list; previews made at a probe drawing scale (`*mt:drawscaleat*`), rescaled in C# (`HatchTile.DrawScale`)

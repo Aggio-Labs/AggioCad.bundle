@@ -70,6 +70,9 @@ The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of
 ### Change: Hatch what is drawn without a second border
 Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
 
+### Change: Type in the Gallery as soon as it opens
+The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed.
+
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 
