@@ -63,9 +63,21 @@ Paste or explode thousands of objects and they land on their layer key, in the a
 Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys and Quick Select Similar open in windows like the rest of AggioCad: in your look, resizable, and edited in place, with no small dialog for each row. Filter and sort the layer keys, see their color, and reset only the ones you changed. Draw Order adds Select Unmatched, to pick the objects no rule orders. Quick Select Similar now speaks English.
 
 ### Change: One Gallery to draw, one Manager to set up
-The Gallery now holds Quick Draw and Quick Shape, in two tabs: a light, see-through panel without title bar or buttons. Click a Quick Draw preset, then a method, or click a Quick Shape preset, and drawing starts. Drag it by any empty spot, close it with the cross or Esc. Settings stay in the Manager: right-click a tile and choose Edit hatch preset to open its hatch in Hatch Presets. Pick a scale in its Scale list to see the hatches at that scale; it opens at the scale of the drawing. Sort orders the tiles: the presets you drew last first, by name, or by type.
+The Gallery now holds Quick Draw and Quick Shape, in two tabs: a light, see-through panel without title bar or buttons. Click a Quick Draw preset, then a method, or click a Quick Shape preset, each tile showing its shape, and drawing starts. Drag it by any empty spot, close it with the cross or Esc. Settings stay in the Manager: right-click a tile and choose Edit hatch preset to open its hatch in Hatch Presets. Pick a scale in its Scale list to see the hatches at that scale; it opens at the scale of the drawing. Sort orders the tiles: the presets you drew last first, by name, or by type.
 The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of Quick Draw, Quick Shape, Materials and Hatch Presets and their lists, beside Assign, Match and Show Material. The AggioCad panel, with Settings and Info, moves to the left end of the tab.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
+
+### Change: Hatch what is drawn without a second border
+Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
+
+### Change: A hidden layer is asked about, never turned on behind your back
+When Quick Draw or Quick Shape is about to draw on a layer that is off or frozen, it asks whether to turn it on, or to draw on it as it is. With Auto-phase on, Phase lets you pick the right phase first, if you forgot to change it.
+
+### Change: Type in the Gallery as soon as it opens
+The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed. In every search box, the cursor now starts where the text goes, and the hint makes way for it.
+
+### Fix: Pick hatches only the area you click
+Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.
 
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.

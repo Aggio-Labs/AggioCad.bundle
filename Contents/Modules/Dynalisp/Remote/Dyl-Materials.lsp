@@ -1551,22 +1551,29 @@
 ;;  HPLAYER layer never stops -HATCH), its background color once it is made (its BackgroundColor,
 ;;  see Remote>>Dyl:MaterialBackgroundPut). With No border, the
 ;;  hatch is not associative and the outlines are erased once it is made, but those the user
-;;  selected (mt:keepouts T, set by the caller, e.g. Quick Draw Select closed objects). The
+;;  selected (mt:keepouts T, set by the caller, e.g. Quick Draw Select closed objects), left on
+;;  their layer as they are. The
 ;;  boxes of a legend (mt:legend T, see Remote>>Dyl:MaterialLegend) are kept as drawn: no
 ;;  layer key, no border settings. With No hatch (see *mt:nohatch*), the outlines are only
 ;;  put on their layer key with their border settings, and no hatch is made. Each hatch made
 ;;  carries its material (see Remote>>Dyl:MaterialTagSet); without hatch, the closed outlines
 ;;  kept carry it, and those made to be hatched only (No border) are kept as the region of the
 ;;  material on *mt:regionkey*, not plotted, so the region is still there:
-(defun Remote>>Dyl:MaterialHatchAt (mat outs ang / ss mark nob asc vars c org)
+(defun Remote>>Dyl:MaterialHatchAt (mat outs ang / ss mark nob asc vars c org pick)
+  ;;  outs 'pick (Quick Draw Pick internal points): no outline, the internal points are picked
+  ;;  by the user in -HATCH itself, as the HATCH command of AutoCAD finds the area and its
+  ;;  islands (the caller makes sure the material has a hatch):
+  (if (= 'pick outs) (setq pick T outs nil))
   (setq ss  (ssadd)
         nob (= "1" (nth 31 mat))
         asc (and (= "1" (nth 30 mat)) (not nob))
   )
   ;;  A material without pattern (Pattern None: Void) has no hatch either:
   (if (or (= "1" (nth *mt:nohatch* mat)) (= "" (nth 3 mat))) (setq ss nil))
+  ;;  The outlines the user selected, kept without border (Quick Draw Select), stay on their
+  ;;  layer: no border is added to them:
   (foreach e outs
-    (if (not mt:legend)
+    (if (not (or mt:legend (and nob mt:keepouts)))
       (progn
         (Remote>>Dyl:LayerKeyApply e (nth 7 mat))
         (if (not nob) (Remote>>Dyl:MaterialProps e mat 'border))
@@ -1590,7 +1597,7 @@
       )
     )
   )
-  (if (and ss (< 0 (sslength ss)))
+  (if (or pick (and ss (< 0 (sslength ss))))
     (progn
       ;;  Draw order of the new hatch (its background color is set once it is made, see below):
       ;;  A SOLID hatch has no background color (greyed out in the Hatch Presets window):
@@ -1623,10 +1630,8 @@
                (append
                  '("_.-hatch")
                  (if org (list "_o" "_s" "_non" (Remote>>Dyl:MaterialUcs2d org) "_n"))
-                 (list "_s"
-                       ss
-                       ""
-                       "_an"
+                 (if (not pick) (list "_s" ss ""))
+                 (list "_an"
                        ;;  mt:scale: a scale given by the caller (Quick Draw Linear: width x factor),
                        ;;  a model size: never annotative (AutoCAD would multiply it by the
                        ;;  annotation scale, 25 wide drawn at 1:50 -> 1250):
@@ -1639,11 +1644,25 @@
                        "_a"
                        (if asc "_y" "_n")
                        ""
-                       ""
                  )
+                 ;;  Pick: the main prompt left open for the internal points (below):
+                 (if (not pick) '(""))
                )
         )
-        (command "_.-hatch" "_s" ss "" "_an" "_n" "_p" (nth 3 mat) "_a" "_a" (if asc "_y" "_n") "" "")
+        (apply 'command
+               (append (list "_.-hatch")
+                       (if (not pick) (list "_s" ss ""))
+                       (list "_an" "_n" "_p" (nth 3 mat) "_a" "_a" (if asc "_y" "_n") "")
+                       (if (not pick) '(""))
+               )
+        )
+      )
+      ;;  Pick: the user picks the internal points, Enter makes the hatch:
+      (if pick
+        (progn
+          (princ "\nPick internal points (Enter to finish):")
+          (while (= 1 (logand 1 (getvar "CMDACTIVE"))) (command pause))
+        )
       )
       (foreach v vars (if (cdr v) (vl-catch-all-apply 'setvar (list (car v) (cdr v)))))
       ;;  Put the hatch on the layer of the hatch layer key, with the hatch settings:
@@ -1662,7 +1681,7 @@
       )
       ;;  No border: the closed outlines the hatch was made from are erased (not the other
       ;;  objects of outs, e.g. the lines of a Quick Shape shape):
-      (if (and nob (not mt:keepouts))
+      (if (and nob (not mt:keepouts) (not pick))
         (foreach e (Remote>>LM:ss->ent ss) (if (entget e) (entdel e)))
       )
     )

@@ -54,6 +54,8 @@
 // item, greyed out when its edit field is empty; clicked, it closes the window with the index
 // of the tile and the status EditClose (the Quick Draw Gallery: the Manager opened on the
 // hatch preset of the tile).
+// The Search box has the keyboard focus as the window opens, so the name of a preset can be
+// typed at once (FocusSearch, once, when the window is first active).
 
 using System;
 using System.Collections.Generic;
@@ -142,6 +144,31 @@ namespace DynALisp.Windows
                 Focusable = false,
                 Padding = new Thickness(0, 0, 4, 0),
             };
+            Loaded += (a, b) => FocusSearch();
+        }
+
+        bool _focused;
+
+        // The Search box given the keyboard focus, once, when the window is active (now, or
+        // as soon as it is: a dialog is activated before its content is loaded), after the
+        // layout of the window (Fit.cs wraps it in a ScrollViewer) at the priority of input:
+        void FocusSearch()
+        {
+            var w = Window.GetWindow(this);
+            if (_focused || w == null) return;
+            void Go()
+            {
+                if (_focused || _search == null || !_search.IsVisible || !_search.IsEnabled) return;
+                _focused = true;
+                _search.Focus();
+                Keyboard.Focus(_search);
+                _search.SelectAll();
+            }
+            void Later() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)Go);
+            if (w.IsActive) { Later(); return; }
+            EventHandler act = null;
+            act = (a, b) => { w.Activated -= act; Later(); };
+            w.Activated += act;
         }
 
         // The tiles of the items, and the controls that filter them (find: a control of the

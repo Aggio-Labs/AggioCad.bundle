@@ -2084,10 +2084,176 @@
 
 ;;-------------------------=={ Draw }==------------------------;;
 
+;;  Pick, Select and Replace hatch areas that already have their outlines: the border of the
+;;  preset is never added there, the user is asked whether it replaces the existing border
+;;  (No by default). T when it does; nil when the material mat has no border (31, No border):
+(defun Dyl:QuickDrawBorderAsk (mat)
+  (and (/= "1" (nth 31 mat))
+       (progn
+         (initget "Yes No")
+         (= "Yes" (getkword "\nReplace the existing border with the border of the preset? [Yes/No] <No>: "))
+       )
+  )
+)
+
+;;  T when the entity e is on a locked layer:
+(defun Dyl:QuickDrawLocked-p (e)
+  (= 4 (logand 4 (cond ((cdr (assoc 70 (tblsearch "LAYER" (cdr (assoc 8 (entget e))))))) (0))))
+)
+
+;;  Points of the curve e to check it against an outline: its ends and points between them
+;;  (a polyline: each vertex and the middle of each segment; a line: its ends and middle):
+(defun Dyl:QuickDrawCurvePts (e / s f n typ i res)
+  (setq s   (vlax-curve-getStartParam e)
+        f   (vlax-curve-getEndParam e)
+        typ (cdr (assoc 0 (entget e)))
+        n   (cond
+              ((= "LINE" typ) 2)
+              ((wcmatch typ "*POLYLINE") (* 2 (max 1 (fix (+ 0.5 (- f s))))))
+              (16)
+            )
+        i   -1
+  )
+  (while (<= (setq i (1+ i)) n)
+    (setq res (cons (vlax-curve-getPointAtParam e (+ s (* i (/ (- f s) n)))) res))
+  )
+  (vl-remove nil res)
+)
+
+;;  The existing border of the closed outlines outs: the curves of the space shown that lie on
+;;  them all along (every point of Dyl:QuickDrawCurvePts within a tolerance of one of them),
+;;  outs excepted, on a layer not locked. A curve that goes past the outlines (a long line of
+;;  which only a part is the border) is not part of it. Looked for in the box of outs on the
+;;  screen (crossing polygon), where Pick and Replace pick them:
+(defun Dyl:QuickDrawBorderOld (outs / lo hi a b fuz ss res)
+  (foreach o outs
+    (if (not (vl-catch-all-error-p (vl-catch-all-apply 'vla-GetBoundingBox (list (vlax-ename->vla-object o) 'a 'b))))
+      (setq a  (vlax-safearray->list a)
+            b  (vlax-safearray->list b)
+            lo (if lo (mapcar 'min lo a) a)
+            hi (if hi (mapcar 'max hi b) b)
+      )
+    )
+  )
+  (if lo
+    (progn
+      (setq fuz (max 1e-8 (* 1e-5 (distance lo hi)))
+            lo  (mapcar '(lambda (x) (- x (* 10.0 fuz))) lo)
+            hi  (mapcar '(lambda (x) (+ x (* 10.0 fuz))) hi)
+            ss  (ssget "_CP"
+                       (mapcar '(lambda (p) (trans p 0 1))
+                               (list (list (car lo) (cadr lo) (caddr lo))
+                                     (list (car hi) (cadr lo) (caddr lo))
+                                     (list (car hi) (cadr hi) (caddr lo))
+                                     (list (car lo) (cadr hi) (caddr lo))
+                               )
+                       )
+                       '((0 . "LINE,ARC,CIRCLE,ELLIPSE,LWPOLYLINE,POLYLINE,SPLINE"))
+                )
+      )
+      (foreach e (Dyl:QuickDrawSsList ss)
+        (if (and (not (member e outs))
+                 (not (Dyl:QuickDrawLocked-p e))
+                 (vl-every '(lambda (p)
+                              (vl-some '(lambda (o) (< (distance p (vlax-curve-getClosestPointTo o p)) fuz)) outs)
+                            )
+                           (Dyl:QuickDrawCurvePts e)
+                 )
+            )
+          (setq res (cons e res))
+        )
+      )
+    )
+  )
+  res
+)
+
+;;  Erase the entities ents (the existing border replaced), with a message:
+(defun Dyl:QuickDrawBorderErase (ents)
+  (foreach e ents (entdel e))
+  (if ents (princ (strcat "\n" (itoa (length ents)) " object(s) of the existing border erased.")))
+)
+
+;;  Select, the border replaced: each object selected (outs) replaced by a copy of itself, a
+;;  new object, so that Auto-phase gives it the active phase as it does every object made;
+;;  returns the copies. An object on a locked layer is kept as it is:
+(defun Dyl:QuickDrawBorderRenew (outs / c res)
+  (foreach e outs
+    (if (and (not (Dyl:QuickDrawLocked-p e))
+             (not (vl-catch-all-error-p (setq c (vl-catch-all-apply 'vla-Copy (list (vlax-ename->vla-object e))))))
+        )
+      (progn
+        (entdel e)
+        (setq res (cons (vlax-vla-object->ename c) res))
+      )
+      (setq res (cons e res))
+    )
+  )
+  (reverse res)
+)
+
+;;  Replace, the border replaced: each hatch of hatches gets a new boundary (polylines, recreate
+;;  Boundary of -HATCHEDIT, an associative hatch disassociated first), associated with it when
+;;  the material mat is associative (30); the objects of the existing border are erased (see
+;;  Dyl:QuickDrawBorderOld) and the new boundary gets the border of mat (its layer key and its
+;;  properties), over the hatch. A new object: Auto-phase gives it the active phase:
+(defun Dyl:QuickDrawReplaceBorder (mat hatches / mark outs n)
+  (setq mark (entlast))
+  (foreach h hatches
+    (if (= 1 (cdr (assoc 71 (entget h))))
+      (progn
+        (command "_.-hatchedit" h "_di")
+        (setq n 0)
+        (while (and (< 0 (logand 1 (getvar "CMDACTIVE"))) (< (setq n (1+ n)) 10)) (command ""))
+      )
+    )
+    (command "_.-hatchedit" h "_b" "_p")
+    (if (< 0 (logand 1 (getvar "CMDACTIVE"))) (command (if (= "1" (nth 30 mat)) "_y" "_n")))
+    (setq n 0)
+    (while (and (< 0 (logand 1 (getvar "CMDACTIVE"))) (< (setq n (1+ n)) 10)) (command ""))
+  )
+  (setq outs (vl-remove-if-not 'Remote>>Dyl:MaterialClosed-p (Dyl:QuickDrawAfter mark)))
+  (if outs
+    (progn
+      (Dyl:QuickDrawBorderErase (Dyl:QuickDrawBorderOld outs))
+      (foreach e outs
+        (Remote>>Dyl:LayerKeyApply e (nth 7 mat))
+        (Remote>>Dyl:MaterialProps e mat 'border)
+      )
+    )
+    (princ "\nNo border made: the boundary of the hatches could not be recreated.")
+  )
+)
+
+;;  T when the material mat makes no hatch (No hatch, or a hatch preset without pattern):
+(defun Dyl:QuickDrawNoHatchMat-p (mat)
+  (or (= "1" (nth *mt:nohatch* mat)) (= "" (cond ((nth 3 mat)) (""))))
+)
+
+;;  Pick internal points: the hatch made as the HATCH command of AutoCAD makes it, the points
+;;  picked in -HATCH itself (see Remote>>Dyl:MaterialHatchAt), so the area and its islands are
+;;  those AutoCAD finds, in one hatch (the boundaries -BOUNDARY made were hatched together as
+;;  selected objects, which filled the wrong rings when it traced objects hidden by a layer
+;;  turned off). No border is added; when the preset has one, the user is asked whether it
+;;  replaces the existing border (Dyl:QuickDrawReplaceBorder, as for Replace: the boundary of
+;;  the hatch recreated, the curves under it erased). A material without hatch keeps the
+;;  outlines of -BOUNDARY (Dyl:QuickDrawOutlines), its region:
+(defun Dyl:QuickDrawPick (mat / mark hs)
+  (princ (strcat "\nQuick Draw - " (cadr (assoc "Pick" *qd:modes*)) ":"))
+  (setq mark (entlast))
+  (Remote>>Dyl:MaterialHatchAt (Remote>>Dyl:ListSubst mat 31 "1") 'pick 0.0)
+  (setq hs (vl-remove-if-not '(lambda (e) (= "HATCH" (cdr (assoc 0 (entget e))))) (Dyl:QuickDrawAfter mark)))
+  (cond
+    ((not hs) (princ "\nNo area hatched."))
+    ((Dyl:QuickDrawBorderAsk mat) (Dyl:QuickDrawReplaceBorder mat hs))
+  )
+)
+
 ;;  Replace: the hatches selected before the command (PICKFIRST), else those selected now (not
 ;;  on a locked layer), get the hatch of the material mat (see Remote>>Dyl:MaterialReplace):
-;;  their boundary is kept, the border settings of the preset are not used:
-(defun Dyl:QuickDrawReplace (mat / ss n bad)
+;;  their boundary is kept, the border of the preset is not added; when the preset has one,
+;;  the user is asked whether it replaces the existing border (Dyl:QuickDrawReplaceBorder):
+(defun Dyl:QuickDrawReplace (mat / ss done bad)
   (setq ss  (cond
               ((ssget "_I" '((0 . "HATCH"))))
               (T
@@ -2095,16 +2261,16 @@
                (ssget "_:L" '((0 . "HATCH")))
               )
             )
-        n   0
         bad 0
   )
   (sssetfirst nil nil)
   (if ss
     (progn
       (foreach e (Dyl:QuickDrawSsList ss)
-        (if (Remote>>Dyl:MaterialReplace mat e) (setq n (1+ n)) (setq bad (1+ bad)))
+        (if (Remote>>Dyl:MaterialReplace mat e) (setq done (cons e done)) (setq bad (1+ bad)))
       )
-      (princ (strcat "\n" (itoa n) " hatch(es) replaced" (if (< 0 bad) (strcat ", " (itoa bad) " not replaced") "") "."))
+      (princ (strcat "\n" (itoa (length done)) " hatch(es) replaced" (if (< 0 bad) (strcat ", " (itoa bad) " not replaced") "") "."))
+      (if (and done (Dyl:QuickDrawBorderAsk mat)) (Dyl:QuickDrawReplaceBorder mat (reverse done)))
     )
     (princ "\nNo hatch selected.")
   )
@@ -2115,7 +2281,7 @@
 ;;  material give the band of Linear (width and justify, see Dyl:QuickDrawLinear, each
 ;;  segment hatched along its angle) and the sides of Polygon:
 (defun Dyl:QuickDraw (mat mode / *error* doc lyr out bad segs mt:keepouts mt:scale mt:origin qd:width qd:opt
-                    qd:borders qd:borderents qd:layers qd:inner scl m
+                    qd:borders qd:borderents qd:layers qd:inner scl m lk:ask lk:asked
                    )
 
   (defun *error* (msg)
@@ -2130,11 +2296,27 @@
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)
   (if (not (assoc mode *qd:modes*)) (setq mode (Dyl:QuickDrawAsk)))
+  ;;  A layer it draws on that is off or frozen: asked before turning it on, or another phase
+  ;;  picked (see Remote>>Dyl:LayerKeyAskHidden). Its layers asked first, before anything is
+  ;;  drawn (and before the current layer is kept, so a phase picked keeps its layer): that of
+  ;;  the hatch (not for Linear and Offset: an assembly has the keys of its layers, asked as
+  ;;  they are drawn), that of the outlines (not for Replace and Pick, which make none, but
+  ;;  for Pick without hatch):
+  (setq lk:ask T)
+  (foreach k (list (if (and (not (Dyl:QuickDrawNoHatchMat-p mat)) (not (member mode '("Linear" "Offset")))) (nth 8 mat))
+                   (if (or (not (member mode '("Replace" "Pick"))) (and (= "Pick" mode) (Dyl:QuickDrawNoHatchMat-p mat)))
+                     (nth 7 mat)
+                   )
+             )
+    (if (and k (/= "" k)) (Remote>>Dyl:LayerKeyLayer k))
+  )
 
-  ;;  Replace: no outline, the hatches selected get the hatch of the material:
-  (if (= "Replace" mode)
-    (Dyl:QuickDrawReplace mat)
-    (progn
+  (cond
+    ;;  Replace: no outline, the hatches selected get the hatch of the material:
+    ((= "Replace" mode) (Dyl:QuickDrawReplace mat))
+    ;;  Pick, the material hatched: the internal points picked in -HATCH itself:
+    ((and (= "Pick" mode) (not (Dyl:QuickDrawNoHatchMat-p mat))) (Dyl:QuickDrawPick mat))
+    (T
       ;;  Make the outlines on the layer of the outline layer key (created if missing, see Dyl-LayerKeys):
       (setq lyr (getvar "CLAYER"))
       (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Dyl:LayerKeyLayer (nth 7 mat))))
@@ -2172,6 +2354,21 @@
         )
       )
       (if bad (alert "\nError: only closed outlines can be hatched (open ones were skipped)"))
+      ;;  Pick (a material without hatch: Dyl:QuickDrawPick hatches the others) and Select
+      ;;  hatch areas already drawn: the border of the preset is not added
+      ;;  (No border: the boundaries of Pick erased once hatched, the objects selected left as
+      ;;  they are), unless the user says it replaces the existing border (Dyl:QuickDrawBorderAsk):
+      ;;  then the existing border is erased (Pick: the curves on the boundaries, see
+      ;;  Dyl:QuickDrawBorderOld; Select: the objects selected, replaced by copies of themselves)
+      ;;  and the outlines, new objects, get the border of the preset (and the active phase
+      ;;  from Auto-phase, as every object made):
+      (if (and out (member mode '("Pick" "Select")))
+        (cond
+          ((not (Dyl:QuickDrawBorderAsk mat)) (setq mat (Remote>>Dyl:ListSubst mat 31 "1")))
+          ((= "Pick" mode) (Dyl:QuickDrawBorderErase (Dyl:QuickDrawBorderOld out)))
+          ((setq out (Dyl:QuickDrawBorderRenew out)))
+        )
+      )
       ;;  The objects selected by the user are kept with a material without border:
       (setq mt:keepouts (= "Select" mode))
       (cond

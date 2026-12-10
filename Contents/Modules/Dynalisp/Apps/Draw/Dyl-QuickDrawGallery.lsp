@@ -206,8 +206,9 @@
   res
 )
 
-;;  The previews of the presets qg:all (see Dyl:QuickDrawGallerySpec) and of qg:shps (the
-;;  hatch of their material, outlined: a shape always has its border), (quick-draw
+;;  The previews of the presets qg:all (see Dyl:QuickDrawGallerySpec) and of qg:shps (their
+;;  shape, the closed outlines of its block (Dyl:QuickShapeGeomSpec), hatched with their
+;;  material and outlined: a shape always has its border), (quick-draw
 ;;  quick-shape), made at a drawing scale other than 1 (*mt:drawscaleat*, see
 ;;  Remote>>Dyl:MaterialDrawScale): that of the drawing, or 2 in a drawing at 1:1. The window
 ;;  shows them at the scale picked in its Scale list (Scale of
@@ -216,7 +217,11 @@
 (defun Dyl:QuickDrawGallerySpecs (ds)
   ((lambda (*mt:drawscaleat*)
      (list (mapcar 'Dyl:QuickDrawGallerySpec qg:all)
-           (mapcar '(lambda (x) (strcat "O*" (Remote>>Dyl:MaterialBand "P" (cdr x) 1.0))) qg:shps)
+           (mapcar '(lambda (x)
+                      (strcat "O*" (Dyl:QuickShapeGeomSpec (nth 4 (car x))) (Remote>>Dyl:MaterialBand "P" (cdr x) 1.0))
+                    )
+                   qg:shps
+           )
      )
    )
     (if (equal ds 1.0 1e-9) 2.0 ds)
