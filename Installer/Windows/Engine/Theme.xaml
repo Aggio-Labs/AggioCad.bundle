@@ -453,12 +453,18 @@
                     StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False"/>
               <TextBlock x:Name="hint" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Padding="2,0,0,0"
                          VerticalAlignment="Center" Foreground="{DynamicResource Dyl.Muted}" IsHitTestVisible="False" Visibility="Collapsed"/>
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+              <!-- No margin: the text of a TextBox is already set in by its Padding (a margin
+                   too put the caret twice as far as the hint, past the icon): -->
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="Text" Value="">
               <Setter TargetName="hint" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <!-- The hint goes once the box has the caret (after the trigger above, so it wins): -->
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="hint" Property="Visibility" Value="Collapsed"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Dyl.Accent}"/>

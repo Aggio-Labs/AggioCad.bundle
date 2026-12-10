@@ -71,7 +71,7 @@ The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of
 Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
 
 ### Change: Type in the Gallery as soon as it opens
-The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed.
+The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed. In every search box, the cursor now starts where the text goes, and the hint makes way for it.
 
 ### Fix: Pick hatches only the area you click
 Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.

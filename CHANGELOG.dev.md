@@ -22,6 +22,7 @@ commits.
 - Quick Draw: Replace recreates the boundary of each hatch (`Dyl:QuickDrawReplaceBorder`, `-HATCHEDIT` recreate Boundary)
 - Remote>>Dyl:MaterialHatchAt: outlines kept without border (`mt:keepouts`) stay on their layer
 - Conventions: Presets And Materials (Pick, Select and Replace and the border)
+- Theme.xaml (Dyl.Search, every search box): the caret where the hint starts (the Padding was applied twice, as the margin of PART_ContentHost too), the hint hidden while the box has the caret
 - Gallery.cs: the search box has the keyboard focus as the window opens (`FocusSearch`); DynALisp.Windows.dll built again (.NET 8 and 10)
 - Gallery, Quick Shape tab: each tile shows its shape (`Dyl:QuickShapeGeomSpec`, outlines of the block read with ObjectDBX, `*qs:outlines*`); Hatch.cs: `G` part of a spec (`Loops`, `ShapeIn`), the hatch clipped to it and its outline the border
 

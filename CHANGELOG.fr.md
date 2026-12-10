@@ -56,7 +56,7 @@ Le panneau Dessin du ruban suit : Galerie et Gestionnaire remplacent les boutons
 Pick, Select et Replace ne dessinent plus la bordure du préréglage par-dessus les lignes déjà là. Quand le préréglage a une bordure, Quick Draw demande si elle remplace la bordure existante : répondez Yes et les lignes autour de la zone sont effacées et la bordure du préréglage est dessinée à leur place, dans la phase active quand Auto-phase est activé.
 
 ### Modification : Tapez dans la galerie dès qu'elle s'ouvre
-La recherche de la galerie est prête à son ouverture : tapez quelques lettres d'un préréglage pour le trouver, sans cliquer.
+La recherche de la galerie est prête à son ouverture : tapez quelques lettres d'un préréglage pour le trouver, sans cliquer. Dans toutes les barres de recherche, le curseur commence maintenant là où va le texte, et le texte indicatif s'efface pour lui.
 
 ### Correction : Pick hachure seulement la zone cliquée
 Pick de Quick Draw fait une seule hachure, comme HACHURES d'AutoCAD, au lieu de plusieurs morceaux qui pouvaient déborder autour d'objets cachés.
