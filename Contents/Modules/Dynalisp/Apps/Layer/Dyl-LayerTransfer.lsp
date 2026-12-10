@@ -80,6 +80,12 @@
 ;; none), the other fields kept. Minor group: the one of value *lt:src, the first one for
 ;; any (added after the major group when the name has none). lay itself when it does not
 ;; match:
+;;  A copy of the list lst with its item at index i replaced by val:
+(defun Dyl-LayTransfer-Subst (lst i val / n)
+  (setq n -1)
+  (mapcar '(lambda (x) (if (= i (setq n (1+ n))) val x)) lst)
+)
+
 (defun Dyl-LayTransfer-FieldTarget (lay / n d mj mn st i)
   (if (setq n (Dyl-LayTransfer-Ncs lay))
     (progn
@@ -97,7 +103,7 @@
            ((null *lt:src) (setq mn (cons *lt:dst (cdr mn))))
            ((= "" *lt:src) (if (not mn) (setq mn (list *lt:dst))))
            ((setq i (vl-position (strcase *lt:src) (mapcar 'strcase mn)))
-            (setq mn (Remote>>Dyl:ListSubst mn i *lt:dst))
+            (setq mn (Dyl-LayTransfer-Subst mn i *lt:dst))
            )
          )
         )

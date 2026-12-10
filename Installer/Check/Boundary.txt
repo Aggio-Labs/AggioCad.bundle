@@ -1,9 +1,7 @@
 # The crossings between the AggioCad host and its modules still to take away
 # (written by Installer\Check\Boundary.py --write; see Conventions\Modules.md).
 # <kind>	<file of the caller>	<name>
-api	Contents/Modules/Dynalisp/Apps/Cleaning/Dyl-DataLinks.lsp	MAJ:CMD-SILENT
 api	Contents/Modules/Dynalisp/Apps/Layer/Dyl-LayerTransfer.lsp	DYL:RIBBONTRANSFER
-api	Contents/Modules/Dynalisp/Apps/Layer/Dyl-LayerTransfer.lsp	REMOTE>>DYL:LISTSUBST
 path	Contents/Modules/Dynalisp/Apps/Analysis/Dyl-Simulation.lsp	*dyl:dylres
 path	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickShape.lsp	*dyl:dyl
 path	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickShape.lsp	*dyl:dylres

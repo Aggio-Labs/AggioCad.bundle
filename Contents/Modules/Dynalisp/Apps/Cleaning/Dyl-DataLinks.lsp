@@ -267,6 +267,17 @@
   )
 )
 
+;;  Run the command of the list lst, then answer Enter (four times at most) while it still
+;;  waits for input, so it never stays open:
+(defun Dyl:DataLinkCmd (lst / i)
+  (vl-catch-all-apply 'vl-cmdf lst)
+  (setq i 0)
+  (while (and (> (logand (getvar "CMDACTIVE") 1) 0) (< i 4))
+    (vl-catch-all-apply 'vl-cmdf '(""))
+    (setq i (1+ i))
+  )
+)
+
 ;;  The tables of the selected links in a layout (the ones a selection set can hold), updated
 ;;  by DATALINKUPDATE; the window says when they are all in block definitions:
 (defun Dyl:DataLinkWinUpdate (/ upd ss)
@@ -282,8 +293,8 @@
       (setq ss (ssadd))
       (foreach e upd (ssadd e ss))
       (princ (strcat "\nUpdating " (itoa (sslength ss)) " table(s) from their data links..."))
-      ;;  MAJ:cmd-silent (dynalisp.mnl) never leaves the command waiting for input:
-      (MAJ:cmd-silent (list "_.DATALINKUPDATE" "_U" ss ""))
+      ;;  Dyl:DataLinkCmd never leaves the command waiting for input:
+      (Dyl:DataLinkCmd (list "_.DATALINKUPDATE" "_U" ss ""))
       (setq dl:msg (strcat (itoa (sslength ss)) " table(s) updated."))
     )
     (setq dl:msg (if (vl-some 'cadddr (vl-remove-if-not '(lambda (r) (member (car r) dl:sel)) dl:lst))
