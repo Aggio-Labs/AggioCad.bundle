@@ -661,7 +661,7 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-LengthAreaField, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, dynalisp.mnl).
 
 ;; Length / Area Field
 ;; Lists the Length / Area Field commands with their aliases and runs the one picked.

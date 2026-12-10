@@ -67,16 +67,16 @@
 )
 
 ;;  Presets file of the tool key to read: the user copy when there is one, else the default
-;;  (see Dyl:UserFile in dynalisp.mnl). With (head . n) in its spec, a user copy whose header
+;;  (see Agl:UserFile in dynalisp.mnl). With (head . n) in its spec, a user copy whose header
 ;;  does not begin with the first n names of the header of the tool (any case) is another file
 ;;  of the same name (of an older version): the default is read in its place:
 (defun Remote>>Agl:PresetFile (key / def fle n)
   (setq def (Remote>>Agl:PresetDefault key)
-        fle (Dyl:UserFile def)
+        fle (Agl:UserFile def)
   )
   (if (and (/= (strcase fle) (strcase def))
            (setq n (Remote>>Agl:PresetProp key 'head))
-           (not (equal (mapcar 'strcase (Agl:LM:sublst (Remote>>Dyl:CsvHead fle) 0 n))
+           (not (equal (mapcar 'strcase (Agl:LM:sublst (Agl:CsvHead fle) 0 n))
                        (mapcar 'strcase (Agl:LM:sublst (Remote>>Agl:PresetProp key 'header) 0 n))
                 )
            )
@@ -88,12 +88,12 @@
 
 ;;  Presets file of the tool key to write: the user copy:
 (defun Remote>>Agl:PresetFileW (key)
-  (Dyl:UserFileW (Remote>>Agl:PresetDefault key))
+  (Agl:UserFileW (Remote>>Agl:PresetDefault key))
 )
 
 ;;  Rows of the presets file of the tool key (as many columns as its header):
 (defun Remote>>Agl:PresetCsv (key)
-  (Remote>>Dyl:CsvRead (Remote>>Agl:PresetFile key) (length (Remote>>Agl:PresetProp key 'header)))
+  (Agl:CsvRead (Remote>>Agl:PresetFile key) (length (Remote>>Agl:PresetProp key 'header)))
 )
 
 ;;  Name -> its letters and digits in CamelCase ("Modular brick 2" -> "ModularBrick2"):
@@ -214,8 +214,8 @@
 ;;  default. Read again when one of them changes, in DynALisp or out of it (Excel):
 (defun Remote>>Agl:PresetStamps ()
   (mapcar '(lambda (f) (list f (vl-file-systime f) (vl-file-size f)))
-          (append (mapcar '(lambda (s) (Dyl:UserFile (Remote>>Agl:PresetDefault (car s)))) *dyl:presetspecs*)
-                  (mapcar '(lambda (k) (Dyl:UserFile (Remote>>Agl:GroupsFileOf (car k)))) *grp:kinds*)
+          (append (mapcar '(lambda (s) (Agl:UserFile (Remote>>Agl:PresetDefault (car s)))) *dyl:presetspecs*)
+                  (mapcar '(lambda (k) (Agl:UserFile (Remote>>Agl:GroupsFileOf (car k)))) *grp:kinds*)
           )
   )
 )
@@ -249,7 +249,7 @@
 ;;  What every drawing reads alike: the date and size of every presets file and groups file
 ;;  (Remote>>Agl:PresetStamps: the presets, the assemblies, the materials, the hatch presets),
 ;;  the count of the data files written by DynALisp in the session (*dyl:datawrites*, see
-;;  Remote>>Dyl:CsvWrite: a file written twice in the same second at the same size), and the
+;;  Agl:CsvWrite: a file written twice in the same second at the same size), and the
 ;;  date of the defaults of the presets (read with a user copy: the default assemblies) and of
 ;;  the files of the code that makes what is kept (both changed by a git pull in the session):
 (defun Remote>>Agl:SessionStamps ()
@@ -267,7 +267,7 @@
 ;;  dropped, even when the date of the file did not change (written in the same second):
 (defun Remote>>Agl:PresetWrite (key lst)
   (setq *pst:readcache* nil)
-  (Remote>>Dyl:CsvWrite (cons (Remote>>Agl:PresetProp key 'header) (Remote>>Agl:PresetIds lst))
+  (Agl:CsvWrite (cons (Remote>>Agl:PresetProp key 'header) (Remote>>Agl:PresetIds lst))
                         (Remote>>Agl:PresetFileW key)
   )
 )

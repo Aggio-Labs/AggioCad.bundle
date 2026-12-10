@@ -161,22 +161,22 @@
   (while
     (progn
       (setq lst (Agl:MaterialAssignList)
-            res (Dyl:WinShow "Dyl-MaterialAssign.xaml"
-                             (append (Dyl:WinList "mat" (mapcar 'cdr lst) (cond ((vl-position cur (mapcar 'car lst))) (0)))
+            res (Agl:WinShow "Dyl-MaterialAssign.xaml"
+                             (append (Agl:WinList "mat" (mapcar 'cdr lst) (cond ((vl-position cur (mapcar 'car lst))) (0)))
                                      (list (cons "cnt" (strcat (itoa n) (if (= 1 n) " object selected" " objects selected"))))
                              )
                 )
       )
       (if (= 2 (car res))
         (progn
-          (setq cur (car (nth (Dyl:WinIdx res "mat") lst)))
+          (setq cur (car (nth (Agl:WinIdx res "mat") lst)))
           (Remote>>Agl:MaterialDialog nil)
           T
         )
       )
     )
   )
-  (if (= 1 (car res)) (car (nth (Dyl:WinIdx res "mat") lst)))
+  (if (= 1 (car res)) (car (nth (Agl:WinIdx res "mat") lst)))
 )
 
 ;;  Give the material id ("": none) to the objects of the selection ss, in place of the one

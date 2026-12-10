@@ -47,21 +47,21 @@
 (defun Agl:QuickDrawGalleryNeeds ()
   (cond
     (Agl:QuickDrawGallerySpec T)
-    ((not (or (Dyl:SuiteFileOn-p *qdg:quickdraw*)
+    ((not (or (Agl:SuiteFileOn-p *qdg:quickdraw*)
               (and (Agl:SuiteAsk (list "Quick Draw (Dyl-QuickDraw) is turned off in the Startup Suite."
                                        "The gallery draws its presets: turn it on and load it?"
                                  )
                                  "Yes"
                                  "No"
                    )
-                   (Dyl:SuiteFileOn *qdg:quickdraw*)
+                   (Agl:SuiteFileOn *qdg:quickdraw*)
               )
           )
      )
      (princ "\nThe Quick Draw Gallery needs Quick Draw (Dyl-QuickDraw), turned off in the Startup Suite (Dyl-Suite).")
      nil
     )
-    ((and (Dyl:SuiteFileLoad *qdg:quickdraw*) Agl:QuickDrawGallerySpec) T)
+    ((and (Agl:SuiteFileLoad *qdg:quickdraw*) Agl:QuickDrawGallerySpec) T)
     (T (princ (strcat "\nThe Quick Draw Gallery: " *qdg:quickdraw* " could not be loaded.")) nil)
   )
 )
@@ -73,9 +73,9 @@
 ;;  asked: turned off, its tab is not shown), loaded when its functions are not defined yet:
 (defun Agl:QuickDrawGalleryShapes-p ()
   (cond
-    ((not (Dyl:SuiteFileOn-p *qdg:quickshape*)) nil)
+    ((not (Agl:SuiteFileOn-p *qdg:quickshape*)) nil)
     (Agl:QuickShapeRun T)
-    ((and (Dyl:SuiteFileLoad *qdg:quickshape*) Agl:QuickShapeRun) T)
+    ((and (Agl:SuiteFileLoad *qdg:quickshape*) Agl:QuickShapeRun) T)
   )
 )
 
@@ -285,11 +285,11 @@
                             ((Agl:QuickDrawGalleryMatch g qg:grps))
                             (T (princ (strcat "\nNo Quick Draw group " g ": all the presets are shown.")) "All")
                           )
-        res               (Dyl:WinShow "Dyl-QuickDrawGallery.xaml"
-                                       (append (Dyl:WinList "grp" qg:grps (cond ((vl-position g qg:grps)) (0)))
+        res               (Agl:WinShow "Dyl-QuickDrawGallery.xaml"
+                                       (append (Agl:WinList "grp" qg:grps (cond ((vl-position g qg:grps)) (0)))
                                                ;;  The order of the tiles, the one picked last (Recent first):
-                                               (Dyl:WinList "srt" '("Recent" "Name" "Type") (cond (*qd:gallerysort*) (0)))
-                                               (Dyl:WinList "scl" (mapcar 'car scl) (cond ((vl-position (assoc (getvar "CANNOSCALE") scl) scl)) (0)))
+                                               (Agl:WinList "srt" '("Recent" "Name" "Type") (cond (*qd:gallerysort*) (0)))
+                                               (Agl:WinList "scl" (mapcar 'car scl) (cond ((vl-position (assoc (getvar "CANNOSCALE") scl) scl)) (0)))
                                                ;;  The tabs (shown when Quick Shape is turned on):
                                                (list (cons "hasqs" (if qg:sgrps "1" "0"))
                                                      (cons "tqd" (if tab "0" "1"))
@@ -323,7 +323,7 @@
                                                ;;  The Quick Shape tab: its groups and a tile for
                                                ;;  each preset (no rank, kind or method):
                                                (if qg:sgrps
-                                                 (append (Dyl:WinList "sgrp" qg:sgrps (cond ((vl-position sg qg:sgrps)) (0)))
+                                                 (append (Agl:WinList "sgrp" qg:sgrps (cond ((vl-position sg qg:sgrps)) (0)))
                                                          (list (cons "shp/scales/list" sl)
                                                                (cons "shp/list"
                                                                      (mapcar '(lambda (x h s)
@@ -347,14 +347,14 @@
   )
   (if res
     (setq sta              (car res)
-          *qd:gallerylast* (nth (Dyl:WinIdx res "grp") qg:grps)
-          *qd:gallerytab*  (if (Dyl:WinOn-p res "tqs") "QuickShape" "QuickDraw")
-          *qd:gallerysort* (Dyl:WinIdx res "srt")
-          i                (atoi (cond ((Dyl:WinGet res (if (member sta '(6 7)) "shp" "gal"))) ("-1")))
-          m                (Dyl:WinGet res "gal.method")
+          *qd:gallerylast* (nth (Agl:WinIdx res "grp") qg:grps)
+          *qd:gallerytab*  (if (Agl:WinOn-p res "tqs") "QuickShape" "QuickDraw")
+          *qd:gallerysort* (Agl:WinIdx res "srt")
+          i                (atoi (cond ((Agl:WinGet res (if (member sta '(6 7)) "shp" "gal"))) ("-1")))
+          m                (Agl:WinGet res "gal.method")
     )
   )
-  (if (and res qg:sgrps) (setq *qd:galleryshapelast* (nth (Dyl:WinIdx res "sgrp") qg:sgrps)))
+  (if (and res qg:sgrps) (setq *qd:galleryshapelast* (nth (Agl:WinIdx res "sgrp") qg:sgrps)))
   (cond
     ;;  Edit hatch preset: the Manager on it (modeless: the gallery ends there):
     ((and (= 3 sta) (<= 0 i) (< i (length qg:all)) (/= "" (nth i qg:hids)))

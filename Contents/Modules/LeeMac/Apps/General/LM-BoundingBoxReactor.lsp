@@ -571,7 +571,7 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-BoundingBoxReactor, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, dynalisp.mnl).
 
 ;; Bounding Box Reactor
 ;; Lists the Bounding Box Reactor commands with their aliases and runs the one picked.

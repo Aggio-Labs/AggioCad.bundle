@@ -165,15 +165,15 @@
 
 ;;  The climates (rows of *sim:climhead*), the defaults when the file has none:
 (defun Agl:SimClimates (/ f rows)
-  (if (findfile (setq f (Dyl:UserFile (Agl:SimClimFile))))
-    (setq rows (vl-remove-if '(lambda (r) (= "" (car r))) (Remote>>Dyl:CsvRead f 30)))
+  (if (findfile (setq f (Agl:UserFile (Agl:SimClimFile))))
+    (setq rows (vl-remove-if '(lambda (r) (= "" (car r))) (Agl:CsvRead f 30)))
   )
   (cond (rows) (*sim:climdefs*))
 )
 
 ;;  Save the climates rows; T when saved:
 (defun Agl:SimClimatesWrite (rows)
-  (Remote>>Dyl:CsvWrite (cons *sim:climhead* rows) (Dyl:UserFileW (Agl:SimClimFile)))
+  (Agl:CsvWrite (cons *sim:climhead* rows) (Agl:UserFileW (Agl:SimClimFile)))
 )
 
 ;;  A number of a text (a decimal comma read as a point), nil for an empty text:
@@ -1107,7 +1107,7 @@
   (while go
     (setq z   (Agl:SimZoneCurrent)
           gi  (if z (vl-position (Agl:SimZoneGrid z) names) 1)
-          res (Dyl:WinShow
+          res (Agl:WinShow
                 "Dyl-Simulation.xaml"
                 (append
                   (list (cons "zsum" (if z (strcat "Zone of " (Agl:SimZoneSize z) ", made of the hatches and closed outlines inside it.") "No zone picked: pick a closed polyline, or draw a new zone."))
@@ -1119,7 +1119,7 @@
                         (cons "sim.zone" (if z "1" "0"))
                         (cons "sim.plugin" (if Agl:SimulationRead "1" "0"))
                   )
-                  (Dyl:WinList "grd" names gi)
+                  (Agl:WinList "grd" names gi)
                   (if sel (list (cons "cl.sel" sel)))
                 )
               )
@@ -1127,11 +1127,11 @@
     )
     (if (and res (/= 0 code))
       (progn
-        (setq rows (cond ((Dyl:WinGet res "cl/rows")) (rows))
-              sel  (Dyl:WinGet res "cl.sel")
+        (setq rows (cond ((Agl:WinGet res "cl/rows")) (rows))
+              sel  (Agl:WinGet res "cl.sel")
         )
-        (if (and z (/= (nth (Dyl:WinIdx res "grd") names) (Agl:SimZoneGrid z)))
-          (Remote>>Agl:MaterialTagPut z (list (cons "Grid" (nth (Dyl:WinIdx res "grd") names))))
+        (if (and z (/= (nth (Agl:WinIdx res "grd") names) (Agl:SimZoneGrid z)))
+          (Remote>>Agl:MaterialTagPut z (list (cons "Grid" (nth (Agl:WinIdx res "grd") names))))
         )
       )
     )

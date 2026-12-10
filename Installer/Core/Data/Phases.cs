@@ -55,9 +55,9 @@ namespace DynALisp.Core.Data
         // The file of the phases (read from its user copy when there is one):
         public static string File(Bundle b) => Path.Combine(b.Res, "AEC", "Standard", "Phase.csv");
 
-        // (Remote>>Dyl:PhaseList): the phases of the file at path ((code description) ...),
+        // (Agl:PhaseList): the phases of the file at path ((code description) ...),
         // Defaults when it is missing or has none. The description is that of the column
-        // Description.<lang> (lang: Dyl:LangAcad, the language of the AutoCAD installed) when
+        // Description.<lang> (lang: Agl:LangAcad, the language of the AutoCAD installed) when
         // the file has it and the cell is not empty, else the sixth cell. Read as UTF-8:
         public static List<string[]> List(string path, string lang)
         {
@@ -100,7 +100,7 @@ namespace DynALisp.Core.Data
         // The phases of the file of b:
         public static List<string[]> List(Bundle b, string lang) => List(b.UserFile(File(b)), lang);
 
-        // (Remote>>Dyl:PhaseOf lay codes): the code of the phase of a layer ("A-Wall-Full-E" ->
+        // (Agl:PhaseOf lay codes): the code of the phase of a layer ("A-Wall-Full-E" ->
         // "E"), null when it is not phased:
         public static string Of(string lay, List<string[]> codes)
         {

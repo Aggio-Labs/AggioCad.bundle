@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows): (Dyl:WinShow "Dyl-QuickDrawGallery.xaml"
+  Shown by DynALisp.Windows.dll (Installer\Windows): (Agl:WinShow "Dyl-QuickDrawGallery.xaml"
   ...) in Agl:QuickDrawGallery (Apps\Draw\Dyl-QuickDrawGallery.lsp), which gives the groups (grp),
   the kinds (gal/kinds), the methods (gal/methods) and a tile for each preset (gal/list: its
   name, its group, the preview of its hatch, see Installer\Windows\Engine\Hatch.cs, its rank

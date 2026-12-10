@@ -118,7 +118,7 @@
   )
 )
 
-;;  Indexes picked in a list ("3" or "0 3 5", see Dyl:WinShow), and back:
+;;  Indexes picked in a list ("3" or "0 3 5", see Agl:WinShow), and back:
 (defun sv:lines (val)
   (read (strcat "(" (cond (val) ("")) ")"))
 )
@@ -163,9 +163,9 @@
                 )
   )
   (append
-    (Dyl:WinList "pro" (mapcar 'car sv:sets) sv:pst)
-    (Dyl:WinOff "pdl" (not (cdr sv:sets)))
-    (Dyl:WinOff "rst" (not (or rows sv:keep)))
+    (Agl:WinList "pro" (mapcar 'car sv:sets) sv:pst)
+    (Agl:WinOff "pdl" (not (cdr sv:sets)))
+    (Agl:WinOff "rst" (not (or rows sv:keep)))
     (list (cons "lst/list" (mapcar '(lambda (r) (sv:line r 'profile)) rows))
           (cons "lst" (sv:linestr sv:sel))
           (cons "var" (sv:boxval "var" (if sv:sel (nth sv:idx rows)) 0))
@@ -189,12 +189,12 @@
 ;;  The values got back: the profile shown, the rows picked and the texts of the boxes
 ;;  (kept, so a text typed is not lost when the window opens again):
 (defun sv:get (res)
-  (setq sv:pst  (min (Dyl:WinIdx res "pro") (1- (length sv:sets)))
-        sv:sel  (sv:lines (Dyl:WinGet res "lst"))
-        sv:ksel (sv:lines (Dyl:WinGet res "kls"))
+  (setq sv:pst  (min (Agl:WinIdx res "pro") (1- (length sv:sets)))
+        sv:sel  (sv:lines (Agl:WinGet res "lst"))
+        sv:ksel (sv:lines (Agl:WinGet res "kls"))
         sv:idx  (cond ((car sv:sel)) (sv:idx))
         sv:kidx (cond ((car sv:ksel)) (sv:kidx))
-        sv:box  (mapcar '(lambda (k) (cons k (cond ((Dyl:WinGet res k)) ("")))) '("var" "val" "kvr" "kvl"))
+        sv:box  (mapcar '(lambda (k) (cons k (cond ((Agl:WinGet res k)) ("")))) '("var" "val" "kvr" "kvl"))
         sv:msg  nil
   )
 )
@@ -475,7 +475,7 @@
   )
   (while sta
     (setq v   (nth idx all)
-          res (Dyl:WinShow
+          res (Agl:WinShow
                 "Dyl-SysVarsList.xaml"
                 (append
                   (list (cons "win/title"
@@ -497,15 +497,15 @@
                               )
                         )
                   )
-                  (Dyl:WinOff '("flt" "add" "doc") (not all))
+                  (Agl:WinOff '("flt" "add" "doc") (not all))
                 )
               )
           sta (if res (car res))
           msg nil
     )
     (if (member sta '(2 3 4))
-      (setq idx (Dyl:WinIdx res "lst")
-            flt (cond ((Dyl:WinGet res "flt")) (""))
+      (setq idx (Agl:WinIdx res "lst")
+            flt (cond ((Agl:WinGet res "flt")) (""))
             v   (nth idx all)
       )
     )
@@ -567,7 +567,7 @@
 ;;  nil on Cancel:
 (defun sv:dlgname (ttl nam skip / res err ret)
   (while
-    (and (setq res (Dyl:WinShow "Dyl-Name.xaml"
+    (and (setq res (Agl:WinShow "Dyl-Name.xaml"
                                 (list (cons "win/title" (strcat "AggioCad - " ttl))
                                       (cons "lbl" "Profile name")
                                       (cons "nam" nam)
@@ -576,7 +576,7 @@
                    )
          )
          (= 1 (car res))
-         (setq nam (vl-string-trim " \t." (cond ((Dyl:WinGet res "nam")) (""))))
+         (setq nam (vl-string-trim " \t." (cond ((Agl:WinGet res "nam")) (""))))
          (setq err (sv:nameerr nam skip))
     )
   )
@@ -633,7 +633,7 @@
     (if (not (member (strcase n) names)) (vl-file-delete (Remote>>Agl:SysVarFile n)))
   )
   (foreach s sv:sets
-    (if (not (Remote>>Dyl:CsvWrite (cons *sv:header* (cdr s)) (Remote>>Agl:SysVarFile (car s))))
+    (if (not (Agl:CsvWrite (cons *sv:header* (cdr s)) (Remote>>Agl:SysVarFile (car s))))
       (setq err (cons (car s) err))
     )
   )
@@ -659,7 +659,7 @@
   )
   ;;  The window is shown again after each button but OK and Cancel (see its file):
   (while (and sta (< 1 sta))
-    (setq res (Dyl:WinShow "Dyl-SysVars.xaml" (sv:vals))
+    (setq res (Agl:WinShow "Dyl-SysVars.xaml" (sv:vals))
           sta (if res (car res))
     )
     (if (and sta (< 1 sta))

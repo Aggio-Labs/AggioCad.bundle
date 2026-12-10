@@ -18,7 +18,7 @@
 
 
 ;;  The presets are the child commands Pst-* below, run by their aliases or
-;;  picked in the Dyl-SetUnits dialog (Dyl:ChildPicker). Their values are in
+;;  picked in the Dyl-SetUnits dialog (Agl:ChildPicker). Their values are in
 ;;  Modules\Dynalisp\Remote\Dyl-DrawingSetup.lsp, where the default units of the imperial
 ;;  and metric drawings (chosen in Dyl-Settings) are checked when each drawing opens.
 
@@ -26,7 +26,7 @@
 ;; Lists the unit settings with their aliases and applies the one picked.
 
 (defun c:Dyl-SetUnits ()
-  (Dyl:ChildPicker "Dyl-SetUnits.lsp" "Set Units" "Double-click a unit setting (or OK) to apply it." '*su:last*)
+  (Agl:ChildPicker "Dyl-SetUnits.lsp" "Set Units" "Double-click a unit setting (or OK) to apply it." '*su:last*)
 )
 
 ;;  Apply the unit preset key and confirm it:

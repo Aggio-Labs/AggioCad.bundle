@@ -440,7 +440,7 @@ namespace DynALisp.Windows
                 || (ltr.IsPlottable ? "1" : "0") != rec[5];
         }
 
-        // (Remote>>Dyl:LayerKeyCheck rec) from a reactor: a layer that differs from its key is
+        // (Agl:LayerKeyCheck rec) from a reactor: a layer that differs from its key is
         // updated or kept as the answer remembered says, else left to be asked by an App:
         static void Check(Ctx c, string[] rec)
         {

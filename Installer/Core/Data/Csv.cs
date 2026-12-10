@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A file read here gives exactly what Remote>>Dyl:CsvRead and Remote>>Dyl:CsvHead
+// A file read here gives exactly what Agl:CsvRead and Agl:CsvHead
 // (Remote\Dyl-Sub.lsp) give from the same file, so the Lisp side can use either one:
 //   - the file is read in the encoding of (open file "r"), the ANSI code page of Windows (the
 //     plugin gives it), its lines divided at each line feed, a carriage return before it left out;
@@ -199,7 +199,7 @@ namespace DynALisp.Core.Data
             catch (UnauthorizedAccessException) { return false; }
         }
 
-        // The cells of a row cut or padded with "" to n, as Remote>>Dyl:CsvRead gives them:
+        // The cells of a row cut or padded with "" to n, as Agl:CsvRead gives them:
         public static string[] Fit(string[] row, int n)
         {
             if (row.Length == n) return row;

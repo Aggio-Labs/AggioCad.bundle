@@ -26,7 +26,7 @@
 
 ;;  Phase of a layer name for the dialog: its phase code, "" when it is not phased:
 (defun ph:of (lay codes)
-  (cond ((Remote>>Dyl:PhaseOf lay codes)) (""))
+  (cond ((Agl:PhaseOf lay codes)) (""))
 )
 
 ;;  Phases of the drawing: ((code description layers objects visibility) ...), code "" being
@@ -102,7 +102,7 @@
 (defun ph:cycle (codes / rec pha lst)
   (setq lst '("E" "D" "N" "F"))
   (while (setq rec (tblnext "LAYER" (not rec)))
-    (if (and (setq pha (Remote>>Dyl:PhaseOf (cdr (assoc 2 rec)) codes)) (not (member pha lst)))
+    (if (and (setq pha (Agl:PhaseOf (cdr (assoc 2 rec)) codes)) (not (member pha lst)))
       (setq lst (cons pha lst))
     )
   )
@@ -185,14 +185,14 @@
 ;; Lists the phases of the drawing to set the active phase and show or hide them.
 
 (defun c:Dyl-LayerPhase (/ ph:codes ph:sel ph:stat res sta)
-  (setq ph:codes (cons '("" "Unphased") (Remote>>Dyl:PhaseList))
+  (setq ph:codes (cons '("" "Unphased") (Agl:PhaseList))
         ph:sel   (list (cond ((Remote>>Agl:PhaseGet)) ("")))
         sta      2
   )
   ;;  Each button changes the drawing: it closes the window, the Lisp does it, and the window
   ;;  shows again on the phases selected:
   (while (and sta (< 1 sta))
-    (setq res (Dyl:WinShow "Dyl-LayerPhase.xaml" (ph:winvals))
+    (setq res (Agl:WinShow "Dyl-LayerPhase.xaml" (ph:winvals))
           sta (car res)
     )
     (if (and sta (< 1 sta)) (setq ph:sel (ph:winsel (cdr (assoc "lst" (cdr res))))))
@@ -242,7 +242,7 @@
 ;; Switches to the next phase: existing, demolition, new and future work, then the other phases used in the drawing.
 
 (defun c:Pst-PhaseNext (/ codes lst)
-  (setq codes (Remote>>Dyl:PhaseList)
+  (setq codes (Agl:PhaseList)
         lst   (ph:cycle codes)
   )
   (ph:switch (cond ((cadr (member (Remote>>Agl:PhaseGet) lst))) ((car lst))))

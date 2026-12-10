@@ -22,7 +22,7 @@
 ;;
 ;;  The draw order levels are presets: one CSV file each in Modules\Dynalisp\Res\DrawOrder
 ;;  (Default.csv...), named by the file. Saved presets go to the user copy of that folder
-;;  (User\Modules\Dynalisp\Res\DrawOrder, see Dyl:UserDirW in dynalisp.mnl). The active preset is the one
+;;  (User\Modules\Dynalisp\Res\DrawOrder, see Agl:UserDirW in dynalisp.mnl). The active preset is the one
 ;;  saved in the drawing (chosen in Dyl-DrawOrder), else the preferred preset of the
 ;;  user (DynalispDrawOrderPreset user setting chosen in the Draw Order window, Default when it is
 ;;  not set); *do:defaults* are used when there is no preset file. One rule per row:
@@ -95,15 +95,15 @@
 )
 
 ;;  Folder of the presets, one CSV file each: the user copy once the presets were saved,
-;;  else the default folder (see Dyl:UserDir in dynalisp.mnl):
+;;  else the default folder (see Agl:UserDir in dynalisp.mnl):
 (defun Remote>>Agl:DrawOrderDir ()
-  (Dyl:UserDir (Remote>>Agl:DrawOrderDefaultDir))
+  (Agl:UserDir (Remote>>Agl:DrawOrderDefaultDir))
 )
 
 ;;  Folder where the presets are saved: the user copy, made from the default presets the
 ;;  first time. Remote>>Agl:DrawOrderDir and the preset files point to it from then on:
 (defun Remote>>Agl:DrawOrderDirW ()
-  (Dyl:UserDirW (Remote>>Agl:DrawOrderDefaultDir))
+  (Agl:UserDirW (Remote>>Agl:DrawOrderDefaultDir))
 )
 
 ;;  CSV file of the preset name:
@@ -183,9 +183,9 @@
   )
   (cond
     ((and stm *do:rules* (equal (list (strcase fle) stm) *do:stamp*)) *do:rules*)
-    ((and stm Remote>>Dyl:CsvRead)
+    ((and stm Agl:CsvRead)
      (setq *do:stamp* (list (strcase fle) stm)
-           *do:rules* (Remote>>Agl:DrawOrderParse (Remote>>Dyl:CsvRead fle 6))
+           *do:rules* (Remote>>Agl:DrawOrderParse (Agl:CsvRead fle 6))
      )
     )
     (*do:defaults*)
@@ -572,7 +572,7 @@
 ;;  of each drawing that starts (below) and of Remote>>Agl:DrawOrderPresetSet.
 
 ;;  T when auto draw order is on (user setting, off by default). It runs only while the
-;;  DynALisp reactors are on too (Dyl:ReactorsOn-p):
+;;  DynALisp reactors are on too (Agl:ReactorsOn-p):
 (defun Remote>>Agl:DrawOrderAuto-p ()
   (= "1" (getenv "DynalispDrawOrderAuto"))
 )
@@ -582,7 +582,7 @@
   (setenv "DynalispDrawOrderAuto" (if on "1" "0"))
   (princ (strcat "\nAuto draw order "
                  (if on "on" "off")
-                 (if (and on (not (Dyl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
+                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
                  "."
          )
   )

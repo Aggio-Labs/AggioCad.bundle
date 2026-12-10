@@ -54,7 +54,7 @@
 ;;;     detected.
 ;;;   - The color filter compares ACI values (true colors use their ACI).
 ;;;   - The settings of the window are remembered for the current drawing session.
-;;;   - The window is Res\Dyl-QuickSelectSimilar.xaml, shown by Dyl:WinShow.
+;;;   - The window is Res\Dyl-QuickSelectSimilar.xaml, shown by Agl:WinShow.
 ;;; ==========================================================================
 
 (vl-load-com)

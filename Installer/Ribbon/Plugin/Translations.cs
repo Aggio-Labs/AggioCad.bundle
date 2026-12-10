@@ -18,7 +18,7 @@
 // AutoCAD installed (the lcid ending its product key), never in the Language of Dyl-Settings,
 // which is only the language of the docs: the plugin reads it when it starts (T.Start), and
 // the Lisp side gives it again with (Agl:RibbonLang "fr") when DynALisp loads
-// (Agl:LangRibbon, Dyl:LangAcad of dynalisp.mnl, the same rule). In another language than
+// (Agl:LangRibbon, Agl:LangAcad of dynalisp.mnl, the same rule). In another language than
 // English, the labels and tooltips of the tab are replaced by those of
 // Contents\Resources\DynALisp.Ribbon.<code>.csv, written by BuildRibbon.py from
 // Installer\Ribbon\Ribbon.<code>.csv (Id;Text;Title;Description, the items found by their
@@ -95,7 +95,7 @@ namespace DynALisp.Ribbon
         // The language when the plugin loads, read by the plugin itself, so the tab is in it
         // whatever the order in which AutoCAD loads the plugin and dynalisp.mnl: the language of
         // the AutoCAD installed (the lcid ending its product key, ...\ACAD-A104:40C), English for
-        // another one: the same rule as Dyl:LangAcad. DynalispLanguage (Language in Dyl-Settings)
+        // another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Dyl-Settings)
         // is not read: it is the language of the docs only.
         static readonly Dictionary<string, string> Lcids = new(StringComparer.OrdinalIgnoreCase)
             { ["409"] = "en", ["40C"] = "fr" };

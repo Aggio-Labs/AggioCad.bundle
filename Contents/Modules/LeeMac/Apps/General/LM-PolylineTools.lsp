@@ -181,7 +181,7 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-PolylineTools, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, dynalisp.mnl).
 
 ;; Polyline Tools
 ;; Lists the Polyline Tools commands with their aliases and runs the one picked.

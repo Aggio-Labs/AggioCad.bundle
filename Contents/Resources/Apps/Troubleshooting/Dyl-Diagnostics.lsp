@@ -447,10 +447,10 @@
       (dg:bad "Resources\\DocsPages.txt is missing: the Open Docs buttons find only the pages of a git clone")
     )
   )
-  ;;  The language of DynALisp, its docs (Language in Dyl-Settings, Dyl:Lang):
-  (if Dyl:Lang
+  ;;  The language of DynALisp, its docs (Language in Dyl-Settings, Agl:Lang):
+  (if Agl:Lang
     (dg:kv "Docs language"
-           (strcat (Dyl:Lang) (if (getenv "DynalispLanguage") "" " (not set: the language of AutoCAD)"))
+           (strcat (Agl:Lang) (if (getenv "DynalispLanguage") "" " (not set: the language of AutoCAD)"))
     )
   )
   ;;  What's New (CHANGELOG.md, and its copy in the language of DynALisp: Agl:InfoFiles of
@@ -465,9 +465,9 @@
        (dg:note (strcat "What's New (CHANGELOG.md) has no section for version " ver))
       )
       ((and (Agl:DocsLang) (not (cadr wnf)))
-       (dg:note (strcat "What's New has no copy in " (Dyl:Lang) " (CHANGELOG." (Agl:DocsLang) ".md): shown in English"))
+       (dg:note (strcat "What's New has no copy in " (Agl:Lang) " (CHANGELOG." (Agl:DocsLang) ".md): shown in English"))
       )
-      ((dg:kv "What's New" (strcat (itoa (length wnv)) " versions" (if (cadr wnf) (strcat ", in " (Dyl:Lang)) ""))))
+      ((dg:kv "What's New" (strcat (itoa (length wnv)) " versions" (if (cadr wnf) (strcat ", in " (Agl:Lang)) ""))))
     )
   )
   ;;  Each change of What's New names its kind (### New:, Change: or Fix:, Agl:InfoKind),
@@ -496,7 +496,7 @@
   (if Agl:LangDefault
     (dg:kv "Ribbon language" (strcat (Agl:LangDefault) " (the language of AutoCAD)"))
   )
-  (if (and Dyl:LangAcad (/= "en" (Dyl:LangAcad)) (not Agl:RibbonLang))
+  (if (and Agl:LangAcad (/= "en" (Agl:LangAcad)) (not Agl:RibbonLang))
     (dg:bad (strcat "The ribbon stays in English: " (dg:dll "DynALisp.Ribbon.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
   ;;  The windows of DynALisp (Dyl-Settings...) are shown by DynALisp.Windows.dll (the
@@ -977,9 +977,9 @@
 
 (defun dg:suite-rows (/ recs on mods m paths undef seen docs)
   (setq recs (Agl:SuiteRecs))
-  (dg:kv "File" (Dyl:UserFile *dyl:suite))
-  (if (and (/= *dyl:suite (Dyl:UserFile *dyl:suite))
-           (Agl:SuiteNewer-p (Agl:SuiteTime *dyl:suite) (Agl:SuiteTime (Dyl:UserFile *dyl:suite)))
+  (dg:kv "File" (Agl:UserFile *dyl:suite))
+  (if (and (/= *dyl:suite (Agl:UserFile *dyl:suite))
+           (Agl:SuiteNewer-p (Agl:SuiteTime *dyl:suite) (Agl:SuiteTime (Agl:UserFile *dyl:suite)))
       )
     (dg:note "The default StartupSuite.csv is newer than your copy (an update)")
   )
@@ -1047,7 +1047,7 @@
                      (mapcar '(lambda (d) (strcase (car d))) (Agl:DynList))
              )
   )
-  (dg:kv "Aliases.csv" (Dyl:UserFile *dyl:alias))
+  (dg:kv "Aliases.csv" (Agl:UserFile *dyl:alias))
   (dg:kv "Aliases / defined" (strcat (itoa (length als)) " / " (itoa (length *dyl:aliasdefs*))))
   (foreach p als
     (if (not (member (cdr p) cmds)) (dg:bad (strcat "Alias " (car p) " of a command not in the Startup Suite: " (cdr p))))
@@ -1140,7 +1140,7 @@
   )
   (setq tot 0)
   (foreach d files
-    (setq f     (Dyl:UserFile d)
+    (setq f     (Agl:UserFile d)
           t0    (getvar "MILLISECS")
           lines (vl-remove-if '(lambda (l) (= "" (vl-string-trim " \t" l))) (dg:lines f nil))
           tot   (+ tot (- (getvar "MILLISECS") t0))
@@ -1179,7 +1179,7 @@
       (setq ids  (mapcar '(lambda (a) (strcase (car a))) (Remote>>Agl:PresetCsv "QuickDrawAssembly"))
             defs (vl-remove-if-not '(lambda (id) (wcmatch id "AS-?*"))
                                    (mapcar '(lambda (a) (strcase (car a)))
-                                           (Remote>>Dyl:CsvRead (Remote>>Agl:PresetDefault "QuickDrawAssembly") 1)
+                                           (Agl:CsvRead (Remote>>Agl:PresetDefault "QuickDrawAssembly") 1)
                                    )
                  )
       )
@@ -1241,7 +1241,7 @@
           )
         )
       )
-      (setq f (Dyl:UserFile (Remote>>Agl:PresetDefault "HatchPreset")))
+      (setq f (Agl:UserFile (Remote>>Agl:PresetDefault "HatchPreset")))
       (if (and (/= (strcase f) (strcase (Remote>>Agl:PresetDefault "HatchPreset")))
                (/= (Remote>>Agl:PresetFile "HatchPreset") f)
           )
@@ -1355,8 +1355,8 @@
 ;;  of a climate the file no longer has is a problem. Counts only:
 (defun dg:dwg-simulation (/ ss i e role f rows clims zones czs gone notemp n full part)
   (dg:sub "Simulation zones (Dyl-Simulation)")
-  (setq f     (Dyl:UserFile (strcat *agl:res "\\Climates.csv"))
-        rows  (if (findfile f) (vl-remove-if '(lambda (r) (= "" (car r))) (Remote>>Dyl:CsvRead f 30)))
+  (setq f     (Agl:UserFile (strcat *agl:res "\\Climates.csv"))
+        rows  (if (findfile f) (vl-remove-if '(lambda (r) (= "" (car r))) (Agl:CsvRead f 30)))
         clims (mapcar '(lambda (r) (strcase (car r))) rows)
         notemp (vl-remove-if '(lambda (r) (distof (vl-string-translate "," "." (cond ((nth 2 r)) (""))) 2)) rows)
         zones 0
@@ -1857,7 +1857,7 @@
 (defun dg:full-ask (rep zip dir)
   (dg:open rep)
   (if
-    (Dyl:Ask (list (strcat "Report ready: " (itoa (length dg:probs)) " problem(s) found.")
+    (Agl:Ask (list (strcat "Report ready: " (itoa (length dg:probs)) " problem(s) found.")
                    "Send it to the DynALisp developer in a GitHub issue? The issue is public:"
                    "check the report first. The zip of the report then goes in the issue."
              )

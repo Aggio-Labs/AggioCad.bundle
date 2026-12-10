@@ -70,7 +70,7 @@
   (while (= 3 sta)
     (setq ol:lks  (Remote>>Agl:LayerKeyRead)
           ol:keys (Agl:ObjectKeysKeys)
-          res     (Dyl:WinShow
+          res     (Agl:WinShow
                     "Dyl-ObjectLayerKeys.xaml"
                     (list (cons "ol/rows" (Agl:ObjectKeysRows ol:lst))
                           (cons "ol/defs" (Agl:ObjectKeysRows (Remote>>Agl:ObjectKeysDefaults)))
@@ -87,7 +87,7 @@
                           (cons "ons"
                                 (cond
                                   ((not (Remote>>Agl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Dyl-Settings (Reactors) to use these keys.")
-                                  ((not (Dyl:ReactorsOn-p)) "Auto layer keys is on, but the DynALisp reactors are off (Dyl-Settings).")
+                                  ((not (Agl:ReactorsOn-p)) "Auto layer keys is on, but the DynALisp reactors are off (Dyl-Settings).")
                                   ("Auto layer keys is on: the objects made by a command go to these layer keys when it ends.")
                                 )
                           )
@@ -109,7 +109,7 @@
   (cond
     ((/= 1 sta) nil)
     ((Remote>>Agl:ObjectKeysWrite ol:lst) (princ "\nObject layer keys saved.") T)
-    ((alert (strcat "\nError: the object layer keys could not be saved to\n" (Dyl:UserFileW *olk:file*) "\n(is it open in Excel?)")))
+    ((alert (strcat "\nError: the object layer keys could not be saved to\n" (Agl:UserFileW *olk:file*) "\n(is it open in Excel?)")))
   )
 )
 

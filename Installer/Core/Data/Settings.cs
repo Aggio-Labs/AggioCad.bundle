@@ -205,12 +205,12 @@ namespace DynALisp.Core.Data
             return null;
         }
 
-        // (Dyl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
+        // (Agl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
         // DynALisp does not have it:
         public static string LangAcad(string productKey) =>
             Langs.First(l => l.Key == (OfProductKey(productKey, Langs) ?? "English")).Code;
 
-        // (Dyl:Lang): the language of DynALisp, the one of AutoCAD until it is set:
+        // (Agl:Lang): the language of DynALisp, the one of AutoCAD until it is set:
         public static string Lang(Func<string, string> env, string productKey)
         {
             string key = env("DynalispLanguage");
@@ -221,7 +221,7 @@ namespace DynALisp.Core.Data
         // (Remote>>Dyl:PresetChoices what):
         static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
 
-        // (Remote>>Dyl:PrefGet what):
+        // (Agl:PrefGet what):
         public static string PrefGet(Func<string, string> env, string what, string productKey)
         {
             string key = env("DynalispPref" + what);
@@ -383,7 +383,7 @@ namespace DynALisp.Core.Data
 
         // ----- what the window gives back -----
 
-        // (Dyl:WinIdx res key): the index picked in a list, 0 when none or not a number:
+        // (Agl:WinIdx res key): the index picked in a list, 0 when none or not a number:
         static int Idx(IDictionary<string, string> v, string key)
         {
             if (!v.TryGetValue(key, out var s) || s == null) return 0;
@@ -575,7 +575,7 @@ namespace DynALisp.Core.Data
 
         // ----- the values of the window -----
 
-        // (Dyl:WinTog key on), (Dyl:WinList key items idx), (Dyl:WinOff keys off):
+        // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
         static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
         static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
             new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString()) };

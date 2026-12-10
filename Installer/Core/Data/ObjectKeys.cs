@@ -57,7 +57,7 @@ namespace DynALisp.Core.Data
         // *olk:file*: the default file (read from its user copy when there is one):
         public static string File(Bundle b) => Path.Combine(b.Res, "ObjectLayerKeys.csv");
 
-        // The keys of the kinds ((id key) ...) of rows (Remote>>Dyl:CsvRead of the file, 2 cells
+        // The keys of the kinds ((id key) ...) of rows (Agl:CsvRead of the file, 2 cells
         // each), in the order of Objects: the key of its first row (in capitals), else its default:
         public static List<string[]> Of(IEnumerable<string[]> rows)
         {

@@ -17,16 +17,16 @@
 // The data files of DynALisp (the layer keys, the materials, the hatch presets, the presets,
 // the assemblies...) are read here once per session of AutoCAD and kept for every drawing
 // (Data\Store.cs), read again only when one changed. Without this plugin, each drawing read and
-// divided them again in Lisp. Remote>>Dyl:CsvRead and Remote>>Dyl:CsvHead (Remote\Dyl-Sub.lsp)
+// divided them again in Lisp. Agl:CsvRead and Agl:CsvHead (Remote\Dyl-Sub.lsp)
 // call these functions when they are defined, and read the file themselves when they are not:
 //
 //   (Agl:Data path n)
 //     The rows of the CSV file at path, its header excluded, each one cut or padded with "" to
-//     n cells trimmed of their spaces, as Remote>>Dyl:CsvRead gives them: ((cell ...) ...);
+//     n cells trimmed of their spaces, as Agl:CsvRead gives them: ((cell ...) ...);
 //     nil when the file does not exist or has no row. Without n, each row as it is.
 //
 //   (Agl:DataHead path)
-//     The names of the header of the file at path, as Remote>>Dyl:CsvHead gives them; nil when
+//     The names of the header of the file at path, as Agl:CsvHead gives them; nil when
 //     the file does not exist or is empty.
 //
 //   (Agl:DataCols path i ...)

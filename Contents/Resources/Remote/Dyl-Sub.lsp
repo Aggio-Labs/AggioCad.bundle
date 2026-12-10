@@ -165,7 +165,7 @@
 
 
 ;;  The names of the header (the first line) of the CSV file fle, divided by its separator as
-;;  in Remote>>Dyl:CsvRead, nil when it cannot be read:
+;;  in Agl:CsvRead, nil when it cannot be read:
 (defun Agl:CsvHead (fle / des str)
   (cond
     ((not fle) nil)
@@ -185,7 +185,7 @@
     )
   )
 )
-(setq Remote>>Dyl:CsvHead Agl:CsvHead)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:CsvHead Agl:CsvHead)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 
 ;;  Read the rows of a CSV file, header row excluded. Each row is cut or padded to
@@ -204,7 +204,7 @@
     (Remote>>Agl:CsvReadLisp fle n)
   )
 )
-(setq Remote>>Dyl:CsvRead Agl:CsvRead)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:CsvRead Agl:CsvRead)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 (defun Remote>>Agl:CsvReadLisp (fle n / des str sep idx row lst)
   (repeat n (setq idx (cons (setq n (1- n)) idx)))
@@ -239,7 +239,7 @@
 ;;  Write the rows lst (the header first) to the CSV file csv (Agl:LM:writecsv), and tell
 ;;  DynALisp.Core.dll to read it again (Agl:DataDrop): a file written twice within the same
 ;;  tick of the clock, at the same size, would have the same date. Every data file read with
-;;  Remote>>Dyl:CsvRead is written with it. Returns T on success, nil when the file cannot be
+;;  Agl:CsvRead is written with it. Returns T on success, nil when the file cannot be
 ;;  written (open in Excel):
 
 (defun Agl:CsvWrite (lst csv / ok)
@@ -250,7 +250,7 @@
   (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
   ok
 )
-(setq Remote>>Dyl:CsvWrite Agl:CsvWrite)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:CsvWrite Agl:CsvWrite)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 
 ;;  List the names defined in the support files of a type: "pat" (hatch patterns)

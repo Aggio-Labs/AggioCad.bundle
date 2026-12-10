@@ -28,7 +28,7 @@
 <h2>The Preferences</h2>
 <div class="spacedbullets">
 <ul>
-<li><span class="fixw">*fp:prefs*</span> lists the three preferences, <span class="fixw">(what label ((key label) ...))</span>: <span class="fixw">"Class"</span>, <span class="fixw">"Units"</span>, <span class="fixw">"Language"</span>; the first choice is the default, the language of AutoCAD for the language. <span class="fixw">Remote&gt;&gt;Dyl:PrefGet</span> and <span class="fixw">Remote&gt;&gt;Agl:PrefSet</span> read and write <span class="fixw">Dynalisp&lt;Pref&gt;&lt;what&gt;</span>.</li>
+<li><span class="fixw">*fp:prefs*</span> lists the three preferences, <span class="fixw">(what label ((key label) ...))</span>: <span class="fixw">"Class"</span>, <span class="fixw">"Units"</span>, <span class="fixw">"Language"</span>; the first choice is the default, the language of AutoCAD for the language. <span class="fixw">Agl:PrefGet</span> and <span class="fixw">Remote&gt;&gt;Agl:PrefSet</span> read and write <span class="fixw">Dynalisp&lt;Pref&gt;&lt;what&gt;</span>.</li>
 <li><span class="fixw">*fp:langs*</span> maps each language to its code (<span class="fixw">enu</span>, <span class="fixw">fra</span>...: the folder of its AutoCAD Architecture content and its <span class="fixw">Support\&lt;code&gt;.dct</span>) and its lcid (the end of the product key).</li>
 <li><span class="fixw">*fp:version*</span> is raised when the way a profile is set changes: every profile is then set again (<span class="fixw">Remote&gt;&gt;Agl:PrefStamp</span> is part of the stamp).</li>
 </ul>
@@ -89,7 +89,7 @@
 <div class="programs commands wide">
 <table>
 <tr><th>Call</th><th>Returns</th></tr>
-<tr><td><span class="fixw">(Remote&gt;&gt;Dyl:PrefGet "Units")</span></td><td><span class="fixw">"Metric"</span>, a key of the preference.</td></tr>
+<tr><td><span class="fixw">(Agl:PrefGet "Units")</span></td><td><span class="fixw">"Metric"</span>, a key of the preference.</td></tr>
 <tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefOn-p)</span></td><td>T when the DynALisp profile is on.</td></tr>
 <tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefApply T)</span></td><td>Sets the profile now, returns its status line.</td></tr>
 </table>

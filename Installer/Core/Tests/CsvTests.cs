@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The expected values are those Agl:LM:csv->lst, Remote>>Dyl:CsvRead and
-// Remote>>Dyl:CsvHead give from the same text (worked out step by step from their code).
+// The expected values are those Agl:LM:csv->lst, Agl:CsvRead and
+// Agl:CsvHead give from the same text (worked out step by step from their code).
 
 using System;
 using System.IO;

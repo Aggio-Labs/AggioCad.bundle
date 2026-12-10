@@ -157,7 +157,7 @@
         paper-lyts nil
   )
   ;; Reload cache from drawing data — handles session restarts and doc switches.
-  (setq *MAJ:extcache* (or (vlax-ldata-get "Agl:PrepDrawing" "extcache") nil))
+  (setq *MAJ:extcache* (or (vlax-ldata-get "MAJ:PrepDrawing" "extcache") nil))
   ;; Collect model and paper-space layouts in one pass
   (vlax-for layout (vla-get-Layouts doc) 
     (if (= (strcase (vla-get-Name layout)) "MODEL") 
@@ -195,7 +195,7 @@
   )
   ;; Persist cache to drawing NOD — written before _.QSAVE so it is included
   ;; in the save and does not introduce a post-save dirty mark.
-  (vlax-ldata-put "Agl:PrepDrawing" "extcache" *MAJ:extcache*)
+  (vlax-ldata-put "MAJ:PrepDrawing" "extcache" *MAJ:extcache*)
   (setq TBL:busy nil)
 )
 

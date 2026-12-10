@@ -137,13 +137,13 @@
   ;;; default, Reactors in Dyl-Settings) turns them all off: the Reactor folders are
   ;;; then not loaded at all, and the reactors already made are removed
   ;;; (Agl:ReactorsSet). Each Reactor
-  ;;; file registers its stop function (Dyl:ReactorsAdd) and makes no reactor while
+  ;;; file registers its stop function (Agl:ReactorsAdd) and makes no reactor while
   ;;; the switch is off. To turn them off without the window (a reactor breaking the
   ;;; startup): (setenv "DynalispReactors" "0"), then open the drawings again.
   ;;; ---------------------------------------------------------------------------
   ;;  T when the DynALisp reactors are on:
   (defun Agl:ReactorsOn-p () (= "1" (getenv "DynalispReactors")))
-  (setq Dyl:ReactorsOn-p Agl:ReactorsOn-p)  ; former name, for the host until step 4 of the split
+  (setq Dyl:ReactorsOn-p Agl:ReactorsOn-p)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Each reactor also has its own setting, used while the reactors are on:
   ;;    Auto layer keys DynalispObjectKeys     Remote>>Agl:ObjectKeysAuto-p new dimensions, text... go to their layer key
@@ -161,7 +161,7 @@
     (setenv "DynalispSettingsSync" (if on "1" "0"))
     (princ (strcat "\nSettings sync "
                    (if on "on" "off")
-                   (if (and on (not (Dyl:ReactorsOn-p))) ", but the AggioCad reactors are off" "")
+                   (if (and on (not (Agl:ReactorsOn-p))) ", but the AggioCad reactors are off" "")
                    "."
            )
     )
@@ -173,7 +173,7 @@
     (if (not (member f *dyl:reactorstops*)) (setq *dyl:reactorstops* (cons f *dyl:reactorstops*)))
     f
   )
-  (setq Dyl:ReactorsAdd Agl:ReactorsAdd)  ; former name, for the host until step 4 of the split
+  (setq Dyl:ReactorsAdd Agl:ReactorsAdd)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Remove every DynALisp reactor of this drawing: the stop functions of the Reactor
   ;;  files, then any reactor left whose data is a "Dyl-*" name. An error never stops it:
@@ -189,7 +189,7 @@
     )
     (princ)
   )
-  (setq Dyl:ReactorsStop Agl:ReactorsStop)  ; former name, for the host until step 4 of the split
+  (setq Dyl:ReactorsStop Agl:ReactorsStop)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 
   ;;Default Dynalisp directory path assigned relative to the DYLB.txt beacon file inside the Resources folder:
@@ -359,10 +359,10 @@
   ;;;   User\Modules\Dynalisp\Res\QuickDraw.csv       user copy, used when it exists
   ;;;
   ;;; A file is read from its user copy when there is one, else from its
-  ;;; default (Dyl:UserFile), and is always written to its user copy
-  ;;; (Dyl:UserFileW). A folder of presets where files are added, renamed or
+  ;;; default (Agl:UserFile), and is always written to its user copy
+  ;;; (Agl:UserFileW). A folder of presets where files are added, renamed or
   ;;; deleted is copied whole into the User folder the first time it changes
-  ;;; (Dyl:UserDirW), then used instead of its default (Dyl:UserDir); it holds
+  ;;; (Agl:UserDirW), then used instead of its default (Agl:UserDir); it holds
   ;;; a *dyl:userdirmark* file so Dyl-UserFiles handles it as one item.
   ;;;
   ;;; Any default file can be overridden by hand too: copy it to the same path
@@ -380,7 +380,7 @@
       (strcat *dyl:user (substr path (1+ (strlen *dyl:contents))))
     )
   )
-  (setq Dyl:UserPath Agl:UserPath)  ; former name, for the host until step 4 of the split
+  (setq Dyl:UserPath Agl:UserPath)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  The folders of defaults that moved, (new . former) under Contents: the user copies
   ;;  made before keep their former path, read while the new one has none (Agl:UserFile,
@@ -409,7 +409,7 @@
 
   ;;  Where the default path (under Contents) was before it moved, nil when it did not:
   (defun Agl:FormerDefault (path / old)
-    (if (setq old (Agl:UserFormer (Dyl:UserPath path)))
+    (if (setq old (Agl:UserFormer (Agl:UserPath path)))
       (strcat *dyl:contents (substr old (1+ (strlen *dyl:user))))
     )
   )
@@ -431,31 +431,31 @@
   ;;  File to read: its user copy when it exists, else the default path:
   (defun Agl:UserFile (path / usr old)
     (cond
-      ((and (setq usr (Dyl:UserPath path)) (findfile usr)) usr)
+      ((and (setq usr (Agl:UserPath path)) (findfile usr)) usr)
       ((and (setq old (Agl:UserFormer usr)) (findfile old)) old)
       (path)
     )
   )
-  (setq Dyl:UserFile Agl:UserFile)  ; former name, for the host until step 4 of the split
+  (setq Dyl:UserFile Agl:UserFile)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  File to write: its user copy, the folders made:
   (defun Agl:UserFileW (path / usr)
-    (if (setq usr (Dyl:UserPath path))
+    (if (setq usr (Agl:UserPath path))
       (progn (Agl:UserMkdir (vl-filename-directory usr)) usr)
       path
     )
   )
-  (setq Dyl:UserFileW Agl:UserFileW)  ; former name, for the host until step 4 of the split
+  (setq Dyl:UserFileW Agl:UserFileW)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Folder to read: its user copy when it exists, else the default folder:
   (defun Agl:UserDir (dir / usr old)
     (cond
-      ((and (setq usr (Dyl:UserPath dir)) (vl-file-directory-p usr)) usr)
+      ((and (setq usr (Agl:UserPath dir)) (vl-file-directory-p usr)) usr)
       ((and (setq old (Agl:UserFormer usr)) (vl-file-directory-p old)) old)
       (dir)
     )
   )
-  (setq Dyl:UserDir Agl:UserDir)  ; former name, for the host until step 4 of the split
+  (setq Dyl:UserDir Agl:UserDir)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Copy the files and sub-folders of the folder src into the folder dst:
   (defun Agl:UserCopyDir (src dst)
@@ -469,7 +469,7 @@
   ;;  Folder to write: its user copy, made from the default folder the first time:
   (defun Agl:UserDirW (dir / usr des old)
     (cond
-      ((not (setq usr (Dyl:UserPath dir))) dir)
+      ((not (setq usr (Agl:UserPath dir))) dir)
       ((vl-file-directory-p usr) usr)
       ;;  its former user copy, copied to where it is now (with its mark):
       ((and (setq old (Agl:UserFormer usr)) (vl-file-directory-p old))
@@ -488,7 +488,7 @@
       )
     )
   )
-  (setq Dyl:UserDirW Agl:UserDirW)  ; former name, for the host until step 4 of the split
+  (setq Dyl:UserDirW Agl:UserDirW)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Delete a folder and everything in it, T on success:
   (defun Agl:UserRmDir (dir / fso res)
@@ -636,7 +636,7 @@
   ;;; Dyl-UserFiles: list the user copies (Res\Dyl-UserFiles.xaml), open
   ;;; them, reset them to their default (the user copy is deleted) or make them
   ;;; the default (the user copy replaces its default under Contents, to commit
-  ;;; it, and is deleted). A user folder (Dyl:UserDirW) is one item: it is reset
+  ;;; it, and is deleted). A user folder (Agl:UserDirW) is one item: it is reset
   ;;; or made the default whole. Reset and Make it the default ask a second
   ;;; click to confirm.
   ;;; ---------------------------------------------------------------------------
@@ -761,7 +761,7 @@
     )
     (while sta
       (Agl:UserWinFill)
-      (setq res (Dyl:WinShow "Dyl-UserFiles.xaml"
+      (setq res (Agl:WinShow "Dyl-UserFiles.xaml"
                              (append (list (cons "loc" (strcat "User folder: " *dyl:user))
                                            (cons "msg"
                                                  (cond
@@ -771,7 +771,7 @@
                                                  )
                                            )
                                      )
-                                     (Dyl:WinList "lst" (mapcar 'Agl:UserLine uf:items) uf:idx)
+                                     (Agl:WinList "lst" (mapcar 'Agl:UserLine uf:items) uf:idx)
                              )
                 )
             sta (if res (car res))
@@ -779,7 +779,7 @@
       )
       (if (and sta (/= 0 sta))
         (progn
-          (if uf:items (setq uf:idx (Dyl:WinIdx res "lst")))
+          (if uf:items (setq uf:idx (Agl:WinIdx res "lst")))
           ;; A button other than the one armed takes the first click back:
           (if (not (member sta '(4 5))) (setq uf:arm nil))
           (setq itm (if (and uf:items (<= 0 uf:idx)) (nth uf:idx uf:items)))
@@ -972,7 +972,7 @@
         (princ "\nAggioCad reactors on in this drawing, in the other open drawings once opened again (or Dyl-Reload).")
       )
       (progn
-        (Dyl:ReactorsStop)
+        (Agl:ReactorsStop)
         (princ "\nAggioCad reactors off: removed from this drawing, from the other open drawings when you switch to them, and not loaded at startup.")
       )
     )
@@ -1010,9 +1010,9 @@
     ;; no Reactor folder is loaded and any DynALisp reactor left in the drawing
     ;; (Dyl-Reload) is removed:
     (Agl:LoadDirs (vl-remove-if 'Agl:LibDir-p (Agl:moddirs "Remote")))
-    (if (Dyl:ReactorsOn-p)
+    (if (Agl:ReactorsOn-p)
       (Agl:LoadDirs (Agl:moddirs "Reactor"))
-      (Dyl:ReactorsStop)
+      (Agl:ReactorsStop)
     )
 
     ;; The status bar and the drop-downs of the ribbon show the phase of the drawing, with
@@ -1401,7 +1401,7 @@
   ;; Read Aliases.csv: ((ALIAS . COMMAND) ...) in file order, upper case without
   ;; "C:". Invalid or repeated aliases are skipped. A missing file means no alias.
   (defun Agl:AliasRead (/ csv ial icm ali cmd lst)
-    (setq csv (Agl:SuiteCsv (Dyl:UserFile *dyl:alias))
+    (setq csv (Agl:SuiteCsv (Agl:UserFile *dyl:alias))
           ial (vl-position "ALIAS" (car csv))
           icm (vl-position "COMMAND" (car csv))
     )
@@ -1433,9 +1433,9 @@
                       )
               )
         )
-        (Dyl:UserFileW *dyl:alias)
+        (Agl:UserFileW *dyl:alias)
       )
-      (Dyl:UserFileW *dyl:alias)
+      (Agl:UserFileW *dyl:alias)
     )
   )
 
@@ -1605,7 +1605,7 @@
   ;;; Child picker: the list window of a main command whose Lisp file holds
   ;;; preset child commands (Pst-*). The main command only calls it, e.g.
   ;;;   (defun c:Dyl-LayerMake ()
-  ;;;     (Dyl:ChildPicker "Dyl-LayerMake.lsp" "Make Layers"
+  ;;;     (Agl:ChildPicker "Dyl-LayerMake.lsp" "Make Layers"
   ;;;                      "Double-click a layer set (or OK) to create its layers." '*lm:last*)
   ;;;   )
   ;;; The children turned on are listed in file order, with their aliases and
@@ -1647,16 +1647,16 @@
       )
       ((setq idx (cond ((vl-position (eval last) (mapcar 'cadr lst))) (0))
              doc (Agl:DocsOfFile fle)
-             res (Dyl:WinShow "Dyl-ChildPicker.xaml"
+             res (Agl:WinShow "Dyl-ChildPicker.xaml"
                               (append (list (cons "win/title" (strcat "AggioCad - " title))
                                             (cons "hnt" hint)
                                       )
                                       (if doc (list (cons "docs/child" (Agl:DocsTarget doc))))
-                                      (Dyl:WinList "lst" (mapcar '(lambda (x) (strcat (car x) "\t" (cadr x))) lst) idx)
+                                      (Agl:WinList "lst" (mapcar '(lambda (x) (strcat (car x) "\t" (cadr x))) lst) idx)
                               )
                  )
        )
-       (if (and (= 1 (car res)) (nth (setq idx (Dyl:WinIdx res "lst")) lst))
+       (if (and (= 1 (car res)) (nth (setq idx (Agl:WinIdx res "lst")) lst))
          (progn
            (set last (cadr (nth idx lst)))
            (princ (strcat "\n" (cadr (nth idx lst))))
@@ -1667,7 +1667,7 @@
     )
     (princ)
   )
-  (setq Dyl:ChildPicker Agl:ChildPicker)  ; former name, for the host until step 4 of the split
+  (setq Dyl:ChildPicker Agl:ChildPicker)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;; ---------------------------------------------------------------------------
   ;;; Read StartupSuite.csv. The separator is taken from the header, so files
@@ -1678,7 +1678,7 @@
   ;;;   LEGACY - former "Application,load" format (COMMAND = "*", PATH = "")
   ;;; Returns nil if the file is missing or its header is not recognized.
   ;;; ---------------------------------------------------------------------------
-  (defun Agl:SuiteRead () (Agl:SuiteReadFile (Dyl:UserFile *dyl:suite)))
+  (defun Agl:SuiteRead () (Agl:SuiteReadFile (Agl:UserFile *dyl:suite)))
 
   ;;; Same as Agl:SuiteRead for the file fle (the default file, or the user copy):
   (defun Agl:SuiteReadFile (fle / net hdr lst idx)
@@ -1760,7 +1760,7 @@
         (/= (length new) (length prv))
         (not (vl-every '(lambda (p) (member p prv)) new))
         (progn 
-          (setq tim (Agl:SuiteTime (Dyl:UserFile *dyl:suite)))
+          (setq tim (Agl:SuiteTime (Agl:UserFile *dyl:suite)))
           (vl-some '(lambda (f) (Agl:SuiteNewer-p (Agl:SuiteTime (cadr f)) tim)) files)
         )
     )
@@ -1860,9 +1860,9 @@
                 recs
               )
         )
-        (Dyl:UserFileW *dyl:suite)
+        (Agl:UserFileW *dyl:suite)
       )
-      (Dyl:UserFileW *dyl:suite)
+      (Agl:UserFileW *dyl:suite)
     )
   )
 
@@ -1883,7 +1883,7 @@
         ;; Only the files changed since the index was written are parsed again (after a
         ;; git pull, an update): the commands of the others are those of the index. Dyl-
         ;; SuiteUpdate (force) parses them all:
-        (if (and (not force) (setq tim (Agl:SuiteTime (Dyl:UserFile *dyl:suite))))
+        (if (and (not force) (setq tim (Agl:SuiteTime (Agl:UserFile *dyl:suite))))
           (progn
            ;; The files not changed since, by PATH:
            (foreach f files
@@ -1891,7 +1891,7 @@
                (setq byp (cons (strcase (car f)) byp))
              )
            )
-           (foreach r (reverse (Agl:SuiteRecsOf (Dyl:UserFile *dyl:suite)))
+           (foreach r (reverse (Agl:SuiteRecsOf (Agl:UserFile *dyl:suite)))
             (setq pth (strcase (nth 5 r)))
             (if (member pth byp)
               (setq keep (if (setq itm (assoc pth keep))
@@ -1905,12 +1905,12 @@
         )
         (setq recs (Agl:SuiteBuild files
                                    old
-                                   (if (/= *dyl:suite (Dyl:UserFile *dyl:suite)) (Agl:SuiteReadFile *dyl:suite))
+                                   (if (/= *dyl:suite (Agl:UserFile *dyl:suite)) (Agl:SuiteReadFile *dyl:suite))
                                    keep
                    )
         )
         (if (not (Agl:SuiteWrite recs))
-          (princ (strcat "\n--> Unable to write : " (Dyl:UserFileW *dyl:suite) "\n--> File open in another program?"))
+          (princ (strcat "\n--> Unable to write : " (Agl:UserFileW *dyl:suite) "\n--> File open in another program?"))
         )
         ;; Indexed again at startup when an Apps file changed (after a git pull, an update):
         (Agl:StartupMark "Startup Suite indexed again (an Apps file changed)")
@@ -1922,7 +1922,7 @@
 
   (defun c:Dyl-SuiteUpdate () 
     (Agl:Suite T)
-    (princ (strcat "\nStartupSuite updated: " (Dyl:UserFile *dyl:suite)))
+    (princ (strcat "\nStartupSuite updated: " (Agl:UserFile *dyl:suite)))
     (princ "\nRun Dyl-Reload or open a drawing to apply the Load values.")
     (princ)
   )
@@ -1935,7 +1935,7 @@
   ;;; ---------------------------------------------------------------------------
   (defun Agl:SuiteRecs (/ lst)
     (Agl:Suite nil)
-    (setq lst              (Agl:SuiteRecsOf (Dyl:UserFile *dyl:suite))
+    (setq lst              (Agl:SuiteRecsOf (Agl:UserFile *dyl:suite))
           *dyl:suitemains* nil
     )
     ;; PATH of the files with a Dyl-* or LM-* main command (see Agl:SuiteChild-p):
@@ -2200,7 +2200,7 @@
 
   ;; The state of the list the window gave back in res, to open it again as it was:
   (defun Agl:SuiteWinState (res)
-    (mapcar '(lambda (k) (cons k (cond ((Dyl:WinGet res k)) (""))))
+    (mapcar '(lambda (k) (cons k (cond ((Agl:WinGet res k)) (""))))
             '("srt" "shw" "flt" "sof" "sch" "ste.mod" "ste.grp" "ste.opens" "ste.sel")
     )
   )
@@ -2251,13 +2251,13 @@
   (defun Agl:Ask (lines yes no)
     (Agl:AskIn "AggioCad" lines yes no)
   )
-  (setq Dyl:Ask Agl:Ask)  ; former name, for the host until step 4 of the split
+  (setq Dyl:Ask Agl:Ask)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;; The question in the window Dyl-Ask.xaml titled title, its lines one under the
   ;; other (msg), its buttons yes (Enter, 1) and no (Esc, 0):
   (defun Agl:AskIn (title lines yes no / res)
     (if
-      (setq res (Dyl:WinShow "Dyl-Ask.xaml"
+      (setq res (Agl:WinShow "Dyl-Ask.xaml"
                              (list (cons "win/title" title)
                                    (cons "msg" (Agl:LM:lst->str (vl-remove "" (vl-remove nil lines)) "\n"))
                                    (cons "yes" yes)
@@ -2301,7 +2301,7 @@
   (defun Agl:SuiteFileOn-p (pth)
     (vl-some '(lambda (r) (and (= "1" (car r)) (= (strcase pth) (strcase (nth 3 r))))) (Agl:Suite nil))
   )
-  (setq Dyl:SuiteFileOn-p Agl:SuiteFileOn-p)  ; former name, for the host until step 4 of the split
+  (setq Dyl:SuiteFileOn-p Agl:SuiteFileOn-p)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;; Turn on every command of the Apps file pth in StartupSuite.csv (asked again
   ;; while the file is open in another program) and apply it to this drawing
@@ -2312,7 +2312,7 @@
       (progn (Agl:autoload) T)
     )
   )
-  (setq Dyl:SuiteFileOn Agl:SuiteFileOn)  ; former name, for the host until step 4 of the split
+  (setq Dyl:SuiteFileOn Agl:SuiteFileOn)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;; Load the Apps file pth, so its functions are defined. Returns T when loaded:
   (defun Agl:SuiteFileLoad (pth / ful)
@@ -2322,7 +2322,7 @@
          (not (vl-catch-all-error-p (vl-catch-all-apply 'load (list ful))))
     )
   )
-  (setq Dyl:SuiteFileLoad Agl:SuiteFileLoad)  ; former name, for the host until step 4 of the split
+  (setq Dyl:SuiteFileLoad Agl:SuiteFileLoad)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;; ---------------------------------------------------------------------------
   ;;; Dyl-Suite: turn the commands of StartupSuite.csv on or off and edit their
@@ -2342,7 +2342,7 @@
           alsold als
     )
     (if (null recs)
-      (alert (strcat "Unable to read the Startup Suite:\n" (Dyl:UserFile *dyl:suite) "\n\nRun Dyl-SuiteUpdate and try again."))
+      (alert (strcat "Unable to read the Startup Suite:\n" (Agl:UserFile *dyl:suite) "\n\nRun Dyl-SuiteUpdate and try again."))
       (progn
         (setq rows  (mapcar 'Agl:SuiteWinRow recs)
               taken (Agl:SuiteWinTaken recs als)
@@ -2363,21 +2363,21 @@
         )
         (while
           (and
-            (setq res (Dyl:WinShow "Dyl-Suite.xaml"
+            (setq res (Agl:WinShow "Dyl-Suite.xaml"
                                    (append (Agl:SuiteWinVals rows als taken st)
                                            (if bad (list (cons "error" bad)))
                                    )
                       )
             )
             (progn
-              (setq rows (cond ((Dyl:WinGet res "ste/rows")) (rows))
-                    als  (mapcar '(lambda (p) (cons (car p) (cadr p))) (Dyl:WinGet res "ste/als"))
+              (setq rows (cond ((Agl:WinGet res "ste/rows")) (rows))
+                    als  (mapcar '(lambda (p) (cons (car p) (cadr p))) (Agl:WinGet res "ste/als"))
                     st   (Agl:SuiteWinState res)
                     bad  nil
               )
               ;; The sort and the folding are kept (Save or Cancel):
-              (if (member (Dyl:WinGet res "srt") '("0" "1" "2" "3" "4")) (setenv "DynalispSuiteSort" (Dyl:WinGet res "srt")))
-              (setq *dyl:suiteopen* (vl-remove "" (Agl:LM:str->lst (cond ((Dyl:WinGet res "ste.opens")) ("")) "|")))
+              (if (member (Agl:WinGet res "srt") '("0" "1" "2" "3" "4")) (setenv "DynalispSuiteSort" (Agl:WinGet res "srt")))
+              (setq *dyl:suiteopen* (vl-remove "" (Agl:LM:str->lst (cond ((Agl:WinGet res "ste.opens")) ("")) "|")))
               (cond
                 ((= 3 (car res)) (Agl:VSCode) T)
                 ((and (= 1 (car res)) (setq bad (Agl:SuiteWinBad als alsold))) T)
@@ -2531,7 +2531,7 @@
   (defun Agl:VSCodeGuide (/ res exe msg shown)
     (while
       (and
-        (setq res (Dyl:WinShow "Dyl-VSCode.xaml" (list (cons "msg" (cond (msg) (""))))))
+        (setq res (Agl:WinShow "Dyl-VSCode.xaml" (list (cons "msg" (cond (msg) (""))))))
         (setq shown T)
         (cond
           ((= 2 (car res))
@@ -2593,7 +2593,7 @@
   ;;; which sets the content folders and the dictionaries of the drawings. Until it is
   ;;; set, the language of the AutoCAD installed (the lcid that ends its product key,
   ;;; ...\ACAD-A101:40C), English when DynALisp is not in that language yet. The ribbon
-  ;;; and the phases are always in the language of the AutoCAD installed (Dyl:LangAcad),
+  ;;; and the phases are always in the language of the AutoCAD installed (Agl:LangAcad),
   ;;; whatever this setting. Each language: (key code lcid), the key also its name in the
   ;;; window (the windows are in English); code is the suffix of its docs pages (Page.fr.htm).
   ;;; Defined here, before the startup steps: the What's new window of the first startup
@@ -2614,16 +2614,16 @@
   (defun Agl:Lang (/ key)
     (if (assoc (setq key (getenv "DynalispLanguage")) *dyl:langs*) key (Agl:LangDefault))
   )
-  (setq Dyl:Lang Agl:Lang)  ; former name, for the host until step 4 of the split
+  (setq Dyl:Lang Agl:Lang)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Its code ("en", "fr"):
-  (defun Agl:LangCode () (cadr (assoc (Dyl:Lang) *dyl:langs*)))
+  (defun Agl:LangCode () (cadr (assoc (Agl:Lang) *dyl:langs*)))
 
   ;;  The code of the language of the AutoCAD installed ("en", "fr"), English when
   ;;  DynALisp is not in it: the language of the ribbon and of the phases (Phase.csv),
   ;;  never changed by the Language setting:
   (defun Agl:LangAcad () (cadr (assoc (Agl:LangDefault) *dyl:langs*)))
-  (setq Dyl:LangAcad Agl:LangAcad)  ; former name, for the host until step 4 of the split
+  (setq Dyl:LangAcad Agl:LangAcad)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;; ---------------------------------------------------------------------------
   ;;; The docs website. The docs are published on GitHub Pages (*dyl:docsweb*, the
@@ -2878,7 +2878,7 @@
   ;;; Open Docs button of the DynALisp windows (key "docs", label "Open Docs"):
   ;;;   : button {label = "Open Docs"; key = "docs"; width = 12; fixed_width = true;}
   ;;; page: a docs page relative to the Docs folder of the host or of a module (e.g.
-  ;;; "Layer\\Dyl-LayerKeys.htm", the first one found), or a full path. After new_dialog, (Dyl:DocsTile
+  ;;; "Layer\\Dyl-LayerKeys.htm", the first one found), or a full path. After new_dialog, (Agl:DocsTile
   ;;; page) makes the button open the page (the window stays open), on the website
   ;;; (Agl:DocsTarget), greyed out when neither the website nor this computer has it.
   ;;; ---------------------------------------------------------------------------
@@ -2894,7 +2894,7 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Languages of the docs. A page is in English (Page.htm) and may have a copy in
   ;;; another language beside it (Page.fr.htm). The language opened is the language
-  ;;; of DynALisp (Language in Dyl-Settings, Dyl:Lang above),
+  ;;; of DynALisp (Language in Dyl-Settings, Agl:Lang above),
   ;;; English when the page has no copy in it. Every docs page is opened through
   ;;; Agl:SuiteDlgShell, which calls Agl:DocsTarget. The pages link to each other in
   ;;; their own language and have an EN / FR switch at their top right
@@ -2942,7 +2942,7 @@
     (action_tile "docs" (strcat "(Agl:DocsShow " (vl-prin1-to-string page) ")"))
     (if (not (Agl:DocsPage page)) (mode_tile "docs" 1))
   )
-  (setq Dyl:DocsTile Agl:DocsTile)  ; former name, for the host until step 4 of the split
+  (setq Dyl:DocsTile Agl:DocsTile)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;; ---------------------------------------------------------------------------
   ;;; Open button of the DynALisp windows: the small square button beside a setting
@@ -3060,7 +3060,7 @@
   ;;; to the Lisp while it is open: the Lisp gives it its values, and gets back the
   ;;; button that closed it with the values of every key.
   ;;;
-  ;;;   (Dyl:WinShow file vals)  file: a .xaml of Modules\Dynalisp\Res, or a full path;
+  ;;;   (Agl:WinShow file vals)  file: a .xaml of Modules\Dynalisp\Res, or a full path;
   ;;;                            vals: ((key . value) ...), the values as set_tile
   ;;;                            takes them ("1" / "0" for a checkbox, the index of
   ;;;                            the item picked for a list, a text), with
@@ -3079,7 +3079,7 @@
   ;;; file of the tab shown and its tabs. The tool of the tab gives them to its window,
   ;;; shown by its function of DynALisp.Windows.dll (Agl:QuickDrawWindow...,
   ;;; Installer\Windows\PresetTabs.cs), never to a window opened from it (a
-  ;;; sub-window, shown by Dyl:WinShow): when another tab is picked the window closes
+  ;;; sub-window, shown by Agl:WinShow): when another tab is picked the window closes
   ;;; with *dyl:wintabcode* (90, Installer\Windows\Engine\Tabs.cs), the tool sets
   ;;; *dyl:wintab* to the index of the tab picked (nil else) and saves what it edits,
   ;;; as Save, and the Manager shows the window of that tab.
@@ -3117,7 +3117,7 @@
 
   ;;  What the Open Docs buttons of the window file path and of its sub-windows
   ;;  (dyl:Win.Open, beside it) open: (("docs/<page>" . target) ...), the page as given
-  ;;  to Dyl:DocsTile, found as Agl:DocsShow finds it (a page missing: its button
+  ;;  to Agl:DocsTile, found as Agl:DocsShow finds it (a page missing: its button
   ;;  greyed out):
   (defun Agl:WinDocs (path / todo done des line f res)
     (setq todo (list path))
@@ -3168,30 +3168,30 @@
       (res)
     )
   )
-  (setq Dyl:WinShow Agl:WinShow)  ; former name, for the host until step 4 of the split
+  (setq Dyl:WinShow Agl:WinShow)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Values to give: a checkbox, (key . "1") or (key . "0"):
   (defun Agl:WinTog (key on) (cons key (if on "1" "0")))
-  (setq Dyl:WinTog Agl:WinTog)  ; former name, for the host until step 4 of the split
+  (setq Dyl:WinTog Agl:WinTog)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  A list, its items (strings) and the index picked: ((key/list item ...) (key . "i")):
   (defun Agl:WinList (key items idx) (list (cons (strcat key "/list") items) (cons key (itoa idx))))
-  (setq Dyl:WinList Agl:WinList)  ; former name, for the host until step 4 of the split
+  (setq Dyl:WinList Agl:WinList)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Keys greyed out when off is not nil: (("key/off" . "1") ...), nil else:
   (defun Agl:WinOff (keys off)
     (if off (mapcar '(lambda (k) (cons (strcat k "/off") "1")) (if (listp keys) keys (list keys))))
   )
-  (setq Dyl:WinOff Agl:WinOff)  ; former name, for the host until step 4 of the split
+  (setq Dyl:WinOff Agl:WinOff)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;  Values got back: the value of key (a string, nil when the window has no such key),
   ;;  a checkbox on, the index picked in a list (0 when none):
   (defun Agl:WinGet (res key) (cdr (assoc key (cdr res))))
-  (setq Dyl:WinGet Agl:WinGet)  ; former name, for the host until step 4 of the split
-  (defun Agl:WinOn-p (res key) (= "1" (Dyl:WinGet res key)))
-  (setq Dyl:WinOn-p Agl:WinOn-p)  ; former name, for the host until step 4 of the split
-  (defun Agl:WinIdx (res key) (max 0 (atoi (cond ((Dyl:WinGet res key)) ("0")))))
-  (setq Dyl:WinIdx Agl:WinIdx)  ; former name, for the host until step 4 of the split
+  (setq Dyl:WinGet Agl:WinGet)  ; former name, for a module of the user written before AggioCad (MyTools)
+  (defun Agl:WinOn-p (res key) (= "1" (Agl:WinGet res key)))
+  (setq Dyl:WinOn-p Agl:WinOn-p)  ; former name, for a module of the user written before AggioCad (MyTools)
+  (defun Agl:WinIdx (res key) (max 0 (atoi (cond ((Agl:WinGet res key)) ("0")))))
+  (setq Dyl:WinIdx Agl:WinIdx)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;#endregion
 
@@ -3670,7 +3670,7 @@
     (setq sum (mapcar '(lambda (r) (cadr (Agl:LM:str->lst r "\t"))) rows))
     (if (vl-some '(lambda (x) (or (not x) (= "" x))) sum) (setq sum nil))
     (while
-      (and (setq res (Dyl:WinShow "Dyl-WhatsNew.xaml"
+      (and (setq res (Agl:WinShow "Dyl-WhatsNew.xaml"
                                   (append (list (cons "hed" head)
                                                 (cons "sum/list" sum)
                                                 (cons "msg" (cond (msg) ("")))
@@ -3680,7 +3680,7 @@
                                                 )
                                                 (cons "lst" "-1")
                                           )
-                                          (Dyl:WinOff "ins" (not ins))
+                                          (Agl:WinOff "ins" (not ins))
                                   )
                       )
            )
@@ -3832,7 +3832,7 @@
               )
         )
       )
-      (Dyl:WinOff "dwn" (member how '(NONE WAIT)))
+      (Agl:WinOff "dwn" (member how '(NONE WAIT)))
     )
   )
 
@@ -3952,7 +3952,7 @@
           sta  T
     )
     (while sta
-      (setq res (Dyl:WinShow "Dyl-Info.xaml"
+      (setq res (Agl:WinShow "Dyl-Info.xaml"
                              (append (list (cons "ver" (strcat "Version: " (Agl:InfoVersion)))
                                            (cons "acv" (strcat "AutoCAD: " (getvar "PRODUCT") " " (getvar "ACADVER")))
                                            (cons "pth" (strcat "Folder: " *dyl:repo))
@@ -3960,17 +3960,17 @@
                                      (Agl:InfoWinUpd)
                                      ;; the install failed: its message in place of the status:
                                      (if err (list (cons "upd" err)))
-                                     (Dyl:WinList "mod" (mapcar 'car mods) (if mods mdx -1))
-                                     (Dyl:WinOff '("mod" "mdc") (not mods))
-                                     (Dyl:WinList "cmd" (mapcar '(lambda (c) (strcat (car c) "\t" (cadr c))) cmds) idx)
+                                     (Agl:WinList "mod" (mapcar 'car mods) (if mods mdx -1))
+                                     (Agl:WinOff '("mod" "mdc") (not mods))
+                                     (Agl:WinList "cmd" (mapcar '(lambda (c) (strcat (car c) "\t" (cadr c))) cmds) idx)
                              )
                 )
             sta (if res (car res))
             err nil
       )
       (if (member sta '(2 3 4 5 6 7))
-        (setq idx (Dyl:WinIdx res "cmd")
-              mdx (Dyl:WinIdx res "mod")
+        (setq idx (Agl:WinIdx res "cmd")
+              mdx (Agl:WinIdx res "mod")
         )
       )
       (cond
@@ -4443,7 +4443,7 @@
   ;;; Read PrepSuite.csv: (("SAVE" "LAYERS" ...) ...) the steps turned on for
   ;;; each command of MAJ:cmds.
   (defun Agl:PrepRead (/ des str sep hdr row lst) 
-    (if (setq des (open (Dyl:UserFile *dyl:prep) "r")) 
+    (if (setq des (open (Agl:UserFile *dyl:prep) "r")) 
       (progn 
         (if (setq str (read-line des)) 
           (setq sep (cond 
@@ -4506,7 +4506,7 @@
               MAJ:steps
             )
       )
-      (Dyl:UserFileW *dyl:prep)
+      (Agl:UserFileW *dyl:prep)
     )
   )
 
@@ -4527,7 +4527,7 @@
     (apply 'append
            (mapcar '(lambda (cmd)
                       (mapcar '(lambda (stp)
-                                 (Dyl:WinTog (Agl:PrepDlgKey (car stp) cmd) (member (car stp) (cdr (assoc cmd cfg))))
+                                 (Agl:WinTog (Agl:PrepDlgKey (car stp) cmd) (member (car stp) (cdr (assoc cmd cfg))))
                                )
                               MAJ:steps
                       )
@@ -4537,13 +4537,13 @@
     )
   )
 
-  ;; The values got back (Dyl:WinShow) into the Agl:PrepRead format:
+  ;; The values got back (Agl:WinShow) into the Agl:PrepRead format:
   (defun Agl:PrepWinGet (res)
     (mapcar
       '(lambda (cmd)
          (cons cmd
                (vl-remove-if-not
-                 '(lambda (stp) (Dyl:WinOn-p res (Agl:PrepDlgKey stp cmd)))
+                 '(lambda (stp) (Agl:WinOn-p res (Agl:PrepDlgKey stp cmd)))
                  (mapcar 'car MAJ:steps)
                )
          )
@@ -4556,7 +4556,7 @@
   ;; line under the grid says so). Returns the steps checked on OK, nil on Cancel or when
   ;; the window cannot be shown:
   (defun Agl:PrepDlg (cfg on / res)
-    (if (and (setq res (Dyl:WinShow "Dyl-Settings-OutputPrep.xaml" (cons (Dyl:WinTog "prp" on) (Agl:PrepWinVals cfg))))
+    (if (and (setq res (Agl:WinShow "Dyl-Settings-OutputPrep.xaml" (cons (Agl:WinTog "prp" on) (Agl:PrepWinVals cfg))))
              (= 1 (car res))
         )
       (Agl:PrepWinGet res)
@@ -4571,7 +4571,7 @@
       ((not (Agl:PrepWrite cfg))
        (alert
          (strcat "Unable to write:\n"
-                 (Dyl:UserFileW *dyl:prep)
+                 (Agl:UserFileW *dyl:prep)
                  "\n\nClose it in Excel (or any other program) and try again."
          )
        )
@@ -4945,10 +4945,10 @@
   ;;  The ribbon in the language of the AutoCAD installed: given to DynALisp.Ribbon.dll
   ;;  (Installer\Ribbon\Plugin\Translations.cs), which puts the texts of
   ;;  Resources\DynALisp.Ribbon.<code>.csv on the tab. When DynALisp loads; the plugin also reads the lcid of the
-  ;;  AutoCAD installed itself when it starts (T.Start), with the rule of Dyl:LangAcad, so
+  ;;  AutoCAD installed itself when it starts (T.Start), with the rule of Agl:LangAcad, so
   ;;  it never depends on this call:
   (defun Agl:LangRibbon ()
-    (if Agl:RibbonLang (vl-catch-all-apply 'Agl:RibbonLang (list (Dyl:LangAcad))))
+    (if Agl:RibbonLang (vl-catch-all-apply 'Agl:RibbonLang (list (Agl:LangAcad))))
   )
   (Agl:LangRibbon)
 
@@ -4981,7 +4981,7 @@
   ;;;     one) (user settings, see Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp). Saving
   ;;;     a change sets the profile right away.
   ;;;   - Reactors (its own section, above Overrides), each with a short description under it:
-  ;;;     DynALisp reactors: DynalispReactors user setting (see Dyl:ReactorsOn-p),
+  ;;;     DynALisp reactors: DynalispReactors user setting (see Agl:ReactorsOn-p),
   ;;;     every reactor at once (Reactors.cs of DynALisp.Windows.dll, and the Reactor
   ;;;     folder of a module that has one). Off, the
   ;;;     reactor settings under it (auto-phase, auto draw order, settings sync)
@@ -5019,7 +5019,7 @@
   ;;;     *ec:prefs*; more display settings go in that window (Settings.Vals of the Core) and
   ;;;     in that list
   ;;;   - Layer keys: the answer remembered to "update this layer to its layer key?"
-;;;     (Remote>>Dyl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
+;;;     (Agl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
 ;;;     or Keep them without asking (DynalispLayerKeyKeep), one of them at most; both
 ;;;     off, the question is asked (see Modules\Dynalisp\Remote\Dyl-LayerKey.lsp)
 ;;;   - Revisions (Overrides, DynalispRevisionSync, see Remote>>Agl:RevSyncOn-p in
@@ -5043,7 +5043,7 @@
 ;;;   - Active time (Overrides, under Start page, DynalispActivity, see Agl:ActivitySet): the
   ;;;     time spent in each drawing counted for the Start page; greyed out while Start page
   ;;;     is off, and without Resources\DynALisp.Windows.dll (Agl:Activity not defined)
-;;;   - Language (Environment, the first section, DynalispLanguage, see Dyl:Lang): the
+;;;   - Language (Environment, the first section, DynalispLanguage, see Agl:Lang): the
   ;;;     language the docs of DynALisp open in (the ribbon is in the language of the
   ;;;     AutoCAD installed); the language of AutoCAD until it is set. Not the Language
   ;;;     of the File Preferences
@@ -5097,8 +5097,8 @@
   ;;; the custom dictionary toggle (pcd):
   (setq *dyl:setprefs* '("pcl" "pun" "pla"))
   (defun Agl:SetPrefsRead ()
-    (if Remote>>Dyl:PrefGet
-      (append (cons (Remote>>Agl:PrefOn-p) (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*))
+    (if Agl:PrefGet
+      (append (cons (Remote>>Agl:PrefOn-p) (mapcar '(lambda (p) (Agl:PrefGet (car p))) *fp:prefs*))
               (list (and (Remote>>Agl:PrefCustomOn-p) T))
       )
     )
@@ -5300,7 +5300,7 @@
           st:bkg  (if Remote>>Agl:DisplayPref (Remote>>Agl:DisplayPref) (mapcar '(lambda (d) nil) *dyl:setdisplay*))
           st:dpo  (and Remote>>Agl:DisplayOn-p (Remote>>Agl:DisplayOn-p) T)
           st:pfp  (Agl:SetPrefsRead)
-          st:rea  (Dyl:ReactorsOn-p)
+          st:rea  (Agl:ReactorsOn-p)
           st:syn  (Agl:SettingsSyncOn-p)
           st:dso  (and Remote>>Agl:SetupOn-p (Remote>>Agl:SetupOn-p) T)
           st:svo  (and Remote>>Agl:SysVarOn-p (Remote>>Agl:SysVarOn-p) T)
@@ -5309,7 +5309,7 @@
           st:lkm  (if Remote>>Agl:LayerKeyMatch (Remote>>Agl:LayerKeyMatch))
           st:alk  (and Remote>>Agl:ObjectKeysAuto-p (Remote>>Agl:ObjectKeysAuto-p) T)
           st:csu  (Agl:CleanStartupOn-p)
-          st:lng  (Dyl:Lang)
+          st:lng  (Agl:Lang)
           st:rvo  (and Remote>>Agl:RevSyncOn-p (Remote>>Agl:RevSyncOn-p) T)
           st:ssr  (Agl:SheetSetsOn-p)
           st:stp  (Agl:StartPageOn-p)
@@ -5336,7 +5336,7 @@
                          ("display" Remote>>Agl:DisplayPref Remote>>Agl:DisplayOn-p Remote>>Agl:DisplayOnSet
                           Remote>>Agl:DisplayPrefSet Remote>>Agl:DisplayNames
                          )
-                         ("prefs" Remote>>Dyl:PrefGet Remote>>Agl:PrefOn-p Remote>>Agl:PrefCustomOn-p)
+                         ("prefs" Agl:PrefGet Remote>>Agl:PrefOn-p Remote>>Agl:PrefCustomOn-p)
                          ("sysvar" Remote>>Agl:SysVarOn-p Remote>>Agl:SysVarOnSet)
                          ("revisions" Remote>>Agl:RevSyncOn-p Remote>>Agl:RevSyncSet)
                          ("shrinkwrap" Remote>>Agl:ShrinkwrapStep)
@@ -5405,7 +5405,7 @@
       (setq sta (car res) arg "resume")
       (cond
         ((= 4 sta) (Agl:SetPhases))
-        ((= 5 sta) (Agl:SetDrawOrderNet (Dyl:WinOn-p res "ado")))
+        ((= 5 sta) (Agl:SetDrawOrderNet (Agl:WinOn-p res "ado")))
         ((= 6 sta) (Agl:SetSysVars))
         ((= 7 sta) (Agl:SetObjectKeys))
         ((= 8 sta) (Agl:SetRevBlocks))

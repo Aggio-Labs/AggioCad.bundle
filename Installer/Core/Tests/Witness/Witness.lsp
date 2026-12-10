@@ -194,7 +194,7 @@
 (defun wt:preset (key / fle defs read)
   (setq fle (Remote>>Agl:PresetFile key))
   (wt:put (strcat "#" key " file" (chr 31) (wt:cell (wt:rel fle))))
-  (wt:rows (strcat key " head") (list (Remote>>Dyl:CsvHead fle)))
+  (wt:rows (strcat key " head") (list (Agl:CsvHead fle)))
   (wt:rows (strcat key " csv") (Remote>>Agl:PresetCsv key))
   (setq wt:defcache nil
         defs        (Remote>>Agl:MaterialDefsOf key 'wt:id 'wt:defcache nil)
@@ -521,7 +521,7 @@
                     ("display" Remote>>Agl:DisplayPref Remote>>Agl:DisplayOn-p Remote>>Agl:DisplayOnSet
                      Remote>>Agl:DisplayPrefSet Remote>>Agl:DisplayNames
                     )
-                    ("prefs" Remote>>Dyl:PrefGet Remote>>Agl:PrefOn-p Remote>>Agl:PrefCustomOn-p *fp:prefs*)
+                    ("prefs" Agl:PrefGet Remote>>Agl:PrefOn-p Remote>>Agl:PrefCustomOn-p *fp:prefs*)
                     ("sysvar" Remote>>Agl:SysVarOn-p Remote>>Agl:SysVarOnSet)
                     ("revisions" Remote>>Agl:RevSyncOn-p Remote>>Agl:RevSyncSet)
                     ("shrinkwrap" Remote>>Agl:ShrinkwrapStep)
@@ -696,8 +696,8 @@
   (wt:lkst)
 )
 
-;;  The phases of the file In\Phase-<name>.csv in the language lang (Dyl:LangAcad given for
-;;  a moment), read where Remote>>Dyl:PhaseList reads it (*agl:res pointed at a copy):
+;;  The phases of the file In\Phase-<name>.csv in the language lang (Agl:LangAcad given for
+;;  a moment), read where Agl:PhaseList reads it (*agl:res pointed at a copy):
 (defun wt:phlist (name lang / dir)
   (setq dir (strcat wt:work "\\phase-" name))
   (if (not (vl-file-directory-p (strcat dir "\\AEC\\Standard")))
@@ -708,10 +708,10 @@
       )
     )
   )
-  (eval (list 'defun 'wt:phst '(/ Dyl:LangAcad *agl:res)
+  (eval (list 'defun 'wt:phst '(/ Agl:LangAcad *agl:res)
               (list 'setq '*agl:res dir)
-              (list 'defun 'Dyl:LangAcad nil lang)
-              '(Remote>>Dyl:PhaseList)
+              (list 'defun 'Agl:LangAcad nil lang)
+              '(Agl:PhaseList)
         )
   )
   (wt:phst)
@@ -783,7 +783,7 @@
   )
   (wt:sec "ph of")
   (foreach l lays
-    (wt:put (wt:line (list l (Remote>>Dyl:PhaseOf l *ph:defaults*) (Remote>>Agl:PhaseBase l *ph:defaults*))))
+    (wt:put (wt:line (list l (Agl:PhaseOf l *ph:defaults*) (Remote>>Agl:PhaseBase l *ph:defaults*))))
   )
   (wt:sec "ph target")
   (foreach l lays
@@ -919,12 +919,12 @@
   )
   ;;  (the assemblies are read by Quick Draw, loaded before the folders are pointed at a case;
   ;;  never while it is turned off in the Startup Suite:)
-  (if (and (not Agl:QuickDrawAsmFix) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickDraw" 'path)))
-    (Dyl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickDraw" 'path))
+  (if (and (not Agl:QuickDrawAsmFix) (Agl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickDraw" 'path)))
+    (Agl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickDraw" 'path))
   )
   ;;  (Quick Shape the same, for its presets, section qstab:)
-  (if (and (not Agl:QuickShapeRead) (Dyl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickShape" 'path)))
-    (Dyl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickShape" 'path))
+  (if (and (not Agl:QuickShapeRead) (Agl:SuiteFileOn-p (Remote>>Agl:PresetProp "QuickShape" 'path)))
+    (Agl:SuiteFileLoad (Remote>>Agl:PresetProp "QuickShape" 'path))
   )
   (cond
     ((not (vl-file-directory-p wt:in))

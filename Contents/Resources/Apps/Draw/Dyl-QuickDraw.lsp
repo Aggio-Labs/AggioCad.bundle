@@ -3045,7 +3045,7 @@
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
      ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
-     ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite), the
+     ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:
      (if (assoc "written" (cdr res))
        (progn
@@ -3207,11 +3207,11 @@
   )
   (while
     (progn
-      (setq res  (Dyl:WinShow "Dyl-QuickDrawBandSettings.xaml"
+      (setq res  (Agl:WinShow "Dyl-QuickDrawBandSettings.xaml"
                               (append (list (cons "mth" (cond ((nth 4 r)) ("")))
                                             ;;  (for the sketches: the line drawn)
                                             (cons "mjs" (cond ((nth (cdr (assoc "mjs" *qd:behaviors*)) r)) ("")))
-                                            (Dyl:WinTog "solid" (= "SOLID" (strcase (cond ((nth 3 m)) ("")))))
+                                            (Agl:WinTog "solid" (= "SOLID" (strcase (cond ((nth 3 m)) ("")))))
                                       )
                                       (Agl:QuickDrawBandVals tiles m)
                               )
@@ -3220,8 +3220,8 @@
                    (mapcar '(lambda (x)
                               (cons (car x)
                                     (if (= 'edit (caddr x))
-                                      (vl-string-trim " " (cond ((Dyl:WinGet res (car x))) ("")))
-                                      (car (nth (Dyl:WinIdx res (car x)) (caddr x)))
+                                      (vl-string-trim " " (cond ((Agl:WinGet res (car x))) ("")))
+                                      (car (nth (Agl:WinIdx res (car x)) (caddr x)))
                                     )
                               )
                             )
@@ -3320,12 +3320,12 @@
       (if (and (/= "" (nth col r)) (not (member (nth col r) keys)))
         (setq keys (append keys (list (nth col r))))
       )
-      (setq res (Dyl:WinShow file (cons (cons "sub" "0") (Agl:QuickDrawPropsVals r tiles keys lks))))
+      (setq res (Agl:WinShow file (cons (cons "sub" "0") (Agl:QuickDrawPropsVals r tiles keys lks))))
       (if (member (car res) (list 1 *mt:borderkeypick* *mt:colorpick*))
         (foreach x tiles
-          (setq v (cond ((= col (cdr x)) (cond ((nth (Dyl:WinIdx res (car x)) keys)) ("")))
-                        ((= "bwt" (car x)) (nth (Dyl:WinIdx res "bwt") *mt:weights*))
-                        ((vl-string-trim " " (cond ((Dyl:WinGet res (car x))) (""))))
+          (setq v (cond ((= col (cdr x)) (cond ((nth (Agl:WinIdx res (car x)) keys)) ("")))
+                        ((= "bwt" (car x)) (nth (Agl:WinIdx res "bwt") *mt:weights*))
+                        ((vl-string-trim " " (cond ((Agl:WinGet res (car x))) (""))))
                   )
                 r (Remote>>Agl:ListSubst r (cdr x) (if (= "blt" (car x)) (strcase v) v))
           )
@@ -3430,7 +3430,7 @@
              ((vl-remove-if-not
                 '(lambda (r) (wcmatch (strcase (car r)) (Remote>>Agl:PresetProp "QuickDrawAssembly" 'default)))
                 (mapcar 'Agl:QuickDrawAsmFix
-                        (Remote>>Dyl:CsvRead (Remote>>Agl:PresetDefault "QuickDrawAssembly")
+                        (Agl:CsvRead (Remote>>Agl:PresetDefault "QuickDrawAssembly")
                                              (length (Remote>>Agl:PresetProp "QuickDrawAssembly" 'header))
                         )
                 )
@@ -3786,7 +3786,7 @@
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
      ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
-     ;;  Saved: what the Lisp kept of the assemblies is made again (see Remote>>Dyl:CsvWrite):
+     ;;  Saved: what the Lisp kept of the assemblies is made again (see Agl:CsvWrite):
      (if (assoc "written" (cdr res))
        (progn
          (setq *qd:asmcache* nil *pst:readcache* nil)

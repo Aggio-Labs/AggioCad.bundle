@@ -35,6 +35,9 @@ commits.
 - dynalisp.mnl: `Dyl:DocsRel` through `Agl:ModRel`, `Dyl:DocsIndexes` (Dyl-Docs, Dyl-Info, the DocsCommand of a manifest); SettingsWindow.cs and StartPage.cs open `AggioCad/...`; DynALisp.Windows built again
 - Shots.csv, CHANGELOG pictures, RibbonPanels.py, BuildAssemblies.py, Build.ps1, docs.yml and ribbon.yml at the new paths; Ribbon page: the AggioCad panel picture (was DynALisp.png)
 - Conventions: Folders (the indexes of the host and of a module), Docs, Windows; README
+- Step 4b, the functions of the host renamed `Agl:`: those of dynalisp.mnl (206), of `Contents\Resources\Remote` (`Remote>>Agl:`), of its Apps, and the 47 Lisp functions of its .NET plugins (`Agl:Data`, `Agl:RibbonSkin`, `Agl:StartPage`...), with their calls, the witness and the docs; `Dyl:RibbonTransfer` waits for the ribbons step
+- The 32 former names of the host API stay aliases for a module of the user written before AggioCad (MyTools); nothing of AggioCad calls them; the `vlax-ldata` key `MAJ:PrepDrawing` kept in the drawings keeps its name
+- Conventions: AggioCad And DynALisp (the host names its functions `Agl:`), Modules (Host API, Names Of The Host)
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

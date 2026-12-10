@@ -54,7 +54,7 @@
 ;;  of its numbering. A revision of numbering None has no number.
 ;;
 ;;  The title blocks: RevisionBlocks.csv (Modules\Dynalisp\Res, edited in the Revision
-;;  Title Blocks window, Dyl:UserFile) gives for a block name (wildcards) the attributes of
+;;  Title Blocks window, Agl:UserFile) gives for a block name (wildcards) the attributes of
 ;;  its revision rows, # standing for the number of the row (REV#_DATE: REV1_DATE...):
 ;;    Block;Rows;First;Number;Date;Description;IssuedTo;IssuedBy;Current;CurrentDate
 ;;  Rows: the number of revision rows of the block; First: Newest or Oldest, the revision
@@ -94,7 +94,7 @@
 ;;  again):
 (setq *rev:setdefs* '(("Numbering" . "Project") ("Start" . "1") ("LastId" . "0")))
 
-;;  RevisionBlocks.csv, the default (the user copy is read in its place, Dyl:UserFile):
+;;  RevisionBlocks.csv, the default (the user copy is read in its place, Agl:UserFile):
 (defun Remote>>Agl:RevBlocksFile ()
   (strcat *agl:res "\\RevisionBlocks.csv")
 )
@@ -364,13 +364,13 @@
              )
            )
           (vl-remove-if '(lambda (r) (= "" (car r)))
-                        (Remote>>Agl:RevCsvRead (Dyl:UserFile (Remote>>Agl:RevBlocksFile)) (length *rev:blkhdr*))
+                        (Remote>>Agl:RevCsvRead (Agl:UserFile (Remote>>Agl:RevBlocksFile)) (length *rev:blkhdr*))
           )
   )
 )
 
 (defun Remote>>Agl:RevBlocksWrite (lst)
-  (Remote>>Agl:RevCsvWrite (Dyl:UserFileW (Remote>>Agl:RevBlocksFile))
+  (Remote>>Agl:RevCsvWrite (Agl:UserFileW (Remote>>Agl:RevBlocksFile))
                            *rev:blkhdr*
                            (mapcar '(lambda (b) (append (list (car b) (itoa (cadr b)) (caddr b)) (cdddr b))) lst)
   )

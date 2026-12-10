@@ -75,13 +75,13 @@
 
 ;;  Phases of Phase.csv: ((code description) ...), *ph:defaults* when the file is missing
 ;;  (or while Agl:LM:csv->lst, of Agl-Basics.lsp, is not defined yet). The
-;;  description is in the language of the AutoCAD installed (Dyl:LangAcad, as the ribbon),
+;;  description is in the language of the AutoCAD installed (Agl:LangAcad, as the ribbon),
 ;;  not the Language of Dyl-Settings (the docs), when the file has its column
 ;;  (Description.fr), the English one (Description, 6th column) otherwise. The file is read
 ;;  as UTF-8 for the accents; an AutoCAD that cannot (older than 2021) reads it in the code
 ;;  page of Windows and keeps the English descriptions:
 (defun Agl:PhaseList (/ fle des utf str sep head col row lst)
-  (setq fle (Dyl:UserFile (strcat *agl:res "\\AEC\\Standard\\Phase.csv")))
+  (setq fle (Agl:UserFile (strcat *agl:res "\\AEC\\Standard\\Phase.csv")))
   (if (and Agl:LM:csv->lst (findfile fle))
     (progn
       (setq utf (not (or (vl-catch-all-error-p (setq des (vl-catch-all-apply 'open (list fle "r" "utf8"))))
@@ -97,8 +97,8 @@
                   ;;  (a byte order mark can only be on the first name, Abbreviation, not used here)
                   head (mapcar '(lambda (h) (strcase (vl-string-trim " \t\"" h))) (Agl:LM:csv->lst str sep 0))
                   ;;  The column of the language (nil in English, or without UTF-8):
-                  col  (if (and utf Dyl:LangAcad (/= "en" (Dyl:LangAcad)))
-                         (vl-position (strcat "DESCRIPTION." (strcase (Dyl:LangAcad))) head)
+                  col  (if (and utf Agl:LangAcad (/= "en" (Agl:LangAcad)))
+                         (vl-position (strcat "DESCRIPTION." (strcase (Agl:LangAcad))) head)
                        )
             )
           )
@@ -127,23 +127,23 @@
   )
   (cond ((reverse lst)) (*ph:defaults*))
 )
-(setq Remote>>Dyl:PhaseList Agl:PhaseList)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:PhaseList Agl:PhaseList)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 ;;  Description of a phase code ("" when it is not a phase):
 (defun Remote>>Agl:PhaseName (code)
-  (cond ((cadr (assoc code (Remote>>Dyl:PhaseList)))) (""))
+  (cond ((cadr (assoc code (Agl:PhaseList)))) (""))
 )
 
 ;;  Phase code of a layer name ("A-Wall-Full-E" -> "E"), nil when it is not phased.
-;;  codes: the list of Remote>>Dyl:PhaseList
+;;  codes: the list of Agl:PhaseList
 (defun Agl:PhaseOf (lay codes / c)
   (if (and (wcmatch lay "*?-?") (assoc (setq c (strcase (substr lay (strlen lay)))) codes)) c)
 )
-(setq Remote>>Dyl:PhaseOf Agl:PhaseOf)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:PhaseOf Agl:PhaseOf)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 ;;  Layer name without its phase ("A-Wall-Full-E" -> "A-Wall-Full"):
 (defun Remote>>Agl:PhaseBase (lay codes)
-  (if (Remote>>Dyl:PhaseOf lay codes) (substr lay 1 (- (strlen lay) 2)) lay)
+  (if (Agl:PhaseOf lay codes) (substr lay 1 (- (strlen lay) 2)) lay)
 )
 
 ;;  Layer an object on lay goes to in phase code, nil when it stays on lay: a phased
@@ -152,7 +152,7 @@
 (defun Remote>>Agl:PhaseTarget (lay code codes bases / new)
   (setq new (cond
               ((wcmatch (strcase lay) *ph:never*) nil)
-              ((Remote>>Dyl:PhaseOf lay codes) (strcat (Remote>>Agl:PhaseBase lay codes) "-" code))
+              ((Agl:PhaseOf lay codes) (strcat (Remote>>Agl:PhaseBase lay codes) "-" code))
               ((member (strcase lay) bases) (strcat lay "-" code))
             )
   )
@@ -210,11 +210,11 @@
 ;;  Return the layer of lay in phase code, created from lay when missing (lay when it is
 ;;  not phased or code is nil):
 (defun Remote>>Agl:PhaseLayer (lay code / codes new)
-  (setq codes (Remote>>Dyl:PhaseList))
+  (setq codes (Agl:PhaseList))
   (if
     (and code
          (setq new (Remote>>Agl:PhaseTarget lay code codes (Remote>>Agl:LayerKeyPhased)))
-         (Remote>>Agl:PhaseMake lay new (Remote>>Dyl:PhaseOf lay codes) code)
+         (Remote>>Agl:PhaseMake lay new (Agl:PhaseOf lay codes) code)
     )
     new
     lay
@@ -236,7 +236,7 @@
 ;;  T when auto-phase runs: on, and the DynALisp reactors on too (Dyl-Settings), since it is
 ;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:PhaseAutoOn-p ()
-  (and (Remote>>Agl:PhaseAuto-p) (Dyl:ReactorsOn-p))
+  (and (Remote>>Agl:PhaseAuto-p) (Agl:ReactorsOn-p))
 )
 
 ;;  Set the active phase (nil: no phase). The current layer goes to the new phase when
@@ -261,7 +261,7 @@
 ;;  Ask the active phase on the command line, its phases listed first (code and description);
 ;;  nil on Enter or Esc (the phase kept):
 (defun Remote>>Agl:PhaseAsk (/ lst cur kw)
-  (setq lst (Remote>>Dyl:PhaseList)
+  (setq lst (Agl:PhaseList)
         cur (Remote>>Agl:PhaseGet)
   )
   (princ (strcat "\nPhases: " (Agl:LM:lst->str (mapcar '(lambda (p) (strcat (car p) " " (cond ((cadr p)) ("")))) lst) ", ")))
@@ -282,7 +282,7 @@
   (Remote>>Agl:PhaseStatus)
   (princ (strcat "\nAuto-phase "
                  (if on "on" "off")
-                 (if (and on (not (Dyl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
+                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
                  "."
          )
   )
@@ -315,10 +315,10 @@
     (vl-catch-all-apply 'Agl:RibbonPhase
                         (list code
                               (Remote>>Agl:PhaseAuto-p)
-                              (Dyl:ReactorsOn-p)
+                              (Agl:ReactorsOn-p)
                               (apply 'append
                                      (mapcar '(lambda (p) (list (car p) (cond ((cadr p)) (""))))
-                                             (Remote>>Dyl:PhaseList)
+                                             (Agl:PhaseList)
                                      )
                               )
                         )

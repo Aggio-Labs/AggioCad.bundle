@@ -109,7 +109,7 @@ Each module has the same folders, and so does the host in `Contents\Resources`:
 | Folder | What it builds |
 | --- | --- |
 | `Core` | `DynALisp.Core.dll`: the core in .NET, reads the data files once per session for every drawing |
-| `Windows` | `DynALisp.Windows.dll`: shows the WPF windows of the `Res` folders (`Dyl:WinShow`); `Shots`: their pictures for the docs |
+| `Windows` | `DynALisp.Windows.dll`: shows the WPF windows of the `Res` folders (`Agl:WinShow`); `Shots`: their pictures for the docs |
 | `Ribbon` | `DynALisp.cuix` and its icons (`BuildRibbon.py`), and `DynALisp.Ribbon.dll` (translations, drop-downs) |
 | `Startup` | `DynALisp.Startup.dll`: the clean startup of the command line |
 | `Properties` | `DynALisp.Properties.dll`: the converted area and length of the Properties palette |

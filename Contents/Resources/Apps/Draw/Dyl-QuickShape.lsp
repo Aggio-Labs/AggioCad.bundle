@@ -84,12 +84,12 @@
 )
 
 ;;  Folder of the libraries to read: the user copy when there is one, else the default
-;;  folder (see Dyl:UserDir in dynalisp.mnl):
-(defun Agl:QuickShapeDir () (Dyl:UserDir *qs:folder*))
+;;  folder (see Agl:UserDir in dynalisp.mnl):
+(defun Agl:QuickShapeDir () (Agl:UserDir *qs:folder*))
 
 ;;  Folder where the libraries are saved: the user copy, made from the default libraries
 ;;  the first time:
-(defun Agl:QuickShapeDirW () (Dyl:UserDirW *qs:folder*))
+(defun Agl:QuickShapeDirW () (Agl:UserDirW *qs:folder*))
 
 ;;  Make the starter library Shapes.dwg (see *qs:starter*):
 (defun Agl:QuickShapeStarter (/ db blk dir)
@@ -672,7 +672,7 @@
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
      ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
-     ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite), the
+     ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:
      (if (assoc "written" (cdr res))
        (progn

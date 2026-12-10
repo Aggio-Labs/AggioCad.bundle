@@ -34,7 +34,7 @@
 (defun c:Dyl-SetFilePrefs (/ kws cur res)
   (foreach p *fp:prefs*
     (setq kws (mapcar 'car (caddr p))
-          cur (Remote>>Dyl:PrefGet (car p))
+          cur (Agl:PrefGet (car p))
     )
     (initget (Agl:LM:lst->str kws " "))
     (if (setq res (getkword (strcat "\n" (cadr p) " [" (Agl:LM:lst->str kws "/") "] <" cur ">: ")))

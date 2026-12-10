@@ -20,7 +20,7 @@
 ;;
 ;;  System variable profiles: one CSV file each in Modules\Dynalisp\Res\SysVars
 ;;  (Default.csv...), named by the file. Saved profiles go to the user copy of that folder
-;;  (User\Modules\Dynalisp\Res\SysVars, see Dyl:UserDirW in dynalisp.mnl). One system
+;;  (User\Modules\Dynalisp\Res\SysVars, see Agl:UserDirW in dynalisp.mnl). One system
 ;;  variable per row, its preferred value as text:
 ;;    Variable;Value
 ;;    PICKADD;2
@@ -52,15 +52,15 @@
 )
 
 ;;  Folder of the profiles: the user copy once the profiles were saved, else the default
-;;  folder (see Dyl:UserDir in dynalisp.mnl):
+;;  folder (see Agl:UserDir in dynalisp.mnl):
 (defun Remote>>Agl:SysVarDir ()
-  (Dyl:UserDir (Remote>>Agl:SysVarDefaultDir))
+  (Agl:UserDir (Remote>>Agl:SysVarDefaultDir))
 )
 
 ;;  Folder where the profiles are saved: the user copy, made from the default profiles the
 ;;  first time:
 (defun Remote>>Agl:SysVarDirW ()
-  (Dyl:UserDirW (Remote>>Agl:SysVarDefaultDir))
+  (Agl:UserDirW (Remote>>Agl:SysVarDefaultDir))
 )
 
 ;;  CSV file of the profile name:
@@ -91,8 +91,8 @@
 ;;  Rows of the profile name: (("VARIABLE" "value") ...) in file order, the names in upper
 ;;  case, the empty or repeated names skipped:
 (defun Remote>>Agl:SysVarRead (name / fle var lst)
-  (if (and name Remote>>Dyl:CsvRead (findfile (setq fle (Remote>>Agl:SysVarFile name))))
-    (foreach r (Remote>>Dyl:CsvRead fle 2)
+  (if (and name Agl:CsvRead (findfile (setq fle (Remote>>Agl:SysVarFile name))))
+    (foreach r (Agl:CsvRead fle 2)
       (if (and (/= "" (setq var (strcase (car r)))) (not (assoc var lst)))
         (setq lst (cons (list var (cadr r)) lst))
       )
@@ -105,7 +105,7 @@
 
 ;;  The protected variables: their preferred value is set in every drawing whatever the
 ;;  active profile, and no profile changes them. Variable;Value rows of
-;;  Modules\Dynalisp\Res\SysVarsProtected.csv (its user copy once saved, see Dyl:UserFile in
+;;  Modules\Dynalisp\Res\SysVarsProtected.csv (its user copy once saved, see Agl:UserFile in
 ;;  dynalisp.mnl), outside the profiles folder so it is not a profile. An empty value: the
 ;;  variable is protected only (no profile changes it, it is not set).
 
@@ -116,8 +116,8 @@
 
 ;;  Rows of the protected variables: (("VARIABLE" "value") ...), sorted by name:
 (defun Remote>>Agl:SysVarKeep (/ var lst)
-  (if Remote>>Dyl:CsvRead
-    (foreach r (Remote>>Dyl:CsvRead (Dyl:UserFile (Remote>>Agl:SysVarKeepFile)) 2)
+  (if Agl:CsvRead
+    (foreach r (Agl:CsvRead (Agl:UserFile (Remote>>Agl:SysVarKeepFile)) 2)
       (if (and (/= "" (setq var (strcase (car r)))) (not (assoc var lst))) (setq lst (cons (list var (cadr r)) lst)))
     )
   )
@@ -127,7 +127,7 @@
 ;;  Save rows ((variable value) ...) as the protected variables. T on success, nil when the
 ;;  file cannot be written:
 (defun Remote>>Agl:SysVarKeepWrite (rows)
-  (Remote>>Dyl:CsvWrite (cons *sv:header* rows) (Dyl:UserFileW (Remote>>Agl:SysVarKeepFile)))
+  (Agl:CsvWrite (cons *sv:header* rows) (Agl:UserFileW (Remote>>Agl:SysVarKeepFile)))
 )
 
 ;;-------------------------=={ Values }==------------------------;;

@@ -64,7 +64,7 @@
 ;;  the main dictionary of the language though, in whichever profile is current.
 ;;
 ;;  Use in an App:
-;;    (Remote>>Dyl:PrefGet "Units")  -> "Metric"
+;;    (Agl:PrefGet "Units")  -> "Metric"
 ;;    (Remote>>Agl:PrefApply T)      -> sets the DynALisp profile now, returns a status line
 
 (vl-load-com)
@@ -139,7 +139,7 @@
     ((car (car (Remote>>Agl:PrefChoices what))))
   )
 )
-(setq Remote>>Dyl:PrefGet Agl:PrefGet)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:PrefGet Agl:PrefGet)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 (defun Remote>>Agl:PrefSet (what key)
   (setenv (strcat "DynalispPref" what) key)
@@ -152,17 +152,17 @@
 
 ;;  The labels of the preferences: "NBS CAWS (Global), Metric (Global), English"
 (defun Remote>>Agl:PrefLabel ()
-  (Agl:LM:lst->str (mapcar '(lambda (p) (cadr (assoc (Remote>>Dyl:PrefGet (car p)) (caddr p)))) *fp:prefs*) ", ")
+  (Agl:LM:lst->str (mapcar '(lambda (p) (cadr (assoc (Agl:PrefGet (car p)) (caddr p)))) *fp:prefs*) ", ")
 )
 
 ;;  Paths of the preferences (its user copy when there is one):
 (defun Remote>>Agl:PrefFile ()
-  (Dyl:UserFile (strcat *agl:res "\\FilePrefs.csv"))
+  (Agl:UserFile (strcat *agl:res "\\FilePrefs.csv"))
 )
 
 ;;  What the profile was set from: the preferences, the version and the time of the file:
 (defun Remote>>Agl:PrefStamp ()
-  (strcat (Agl:LM:lst->str (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*) "|")
+  (strcat (Agl:LM:lst->str (mapcar '(lambda (p) (Agl:PrefGet (car p))) *fp:prefs*) "|")
           "|"
           *fp:version*
           "|"
@@ -203,7 +203,7 @@
 ;;  User copy of the file path under Contents ({DYLU}), copied from path the first time
 ;;  (the path itself when it is not under Contents or cannot be copied):
 (defun Remote>>Agl:PrefUserCopy (path / usr)
-  (setq usr (Dyl:UserFileW path))
+  (setq usr (Agl:UserFileW path))
   (if (and (not (findfile usr)) (findfile path)) (vl-file-copy path usr))
   (if (findfile usr) usr path)
 )
@@ -265,8 +265,8 @@
 ;;  and whose path exists (SETTING in upper case), and the settings that matched with no
 ;;  path found:
 (defun Remote>>Agl:PrefTargets (aca acas only / keys nam res wanted val)
-  (setq keys (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*))
-  (foreach r (Remote>>Dyl:CsvRead (Remote>>Agl:PrefFile) 5)
+  (setq keys (mapcar '(lambda (p) (Agl:PrefGet (car p))) *fp:prefs*))
+  (foreach r (Agl:CsvRead (Remote>>Agl:PrefFile) 5)
     (setq nam (strcase (car r)))
     (if
       (and (/= "" nam)
@@ -301,7 +301,7 @@
     "enu"
   )
 )
-(setq Remote>>Dyl:PrefDictionary Agl:PrefDictionary)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:PrefDictionary Agl:PrefDictionary)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 ;;  T when the DynALisp custom dictionaries are used (Dyl-Settings, off by default):
 (defun Remote>>Agl:PrefCustomOn-p ()
@@ -321,8 +321,8 @@
                (mapcar 'strcase
                        (vl-remove nil
                                   (list dir
-                                        (Dyl:UserPath dir)
-                                        (Agl:UserFormer (Dyl:UserPath dir))
+                                        (Agl:UserPath dir)
+                                        (Agl:UserFormer (Agl:UserPath dir))
                                         (Agl:FormerDefault dir)
                                   )
                        )
@@ -335,7 +335,7 @@
 ;;  FilePrefs.csv that matches and whose file exists, nil when they are not used or the
 ;;  language has none:
 (defun Remote>>Agl:PrefCustom ()
-  (if (and Remote>>Dyl:CsvRead (Remote>>Agl:PrefCustomOn-p))
+  (if (and Agl:CsvRead (Remote>>Agl:PrefCustomOn-p))
     (caddr (car (car (Remote>>Agl:PrefTargets nil nil "FILES:CUSTOMDICTIONARY"))))
   )
 )
@@ -349,7 +349,7 @@
 ;;  drawing opened: a shortcut starting AutoCAD with another profile
 ;;  (/p "AutoCAD Architecture (Global)") would leave the dictionaries of that profile:
 (defun Remote>>Agl:PrefDictionarySet (/ dct cus cur old)
-  (setq dct (Remote>>Dyl:PrefDictionary (Remote>>Dyl:PrefGet "Language"))
+  (setq dct (Agl:PrefDictionary (Agl:PrefGet "Language"))
         cur (getvar "DCTCUST")
   )
   (if (/= (strcase (getvar "DCTMAIN")) (strcase dct))
@@ -602,8 +602,8 @@
        )
        (vla-put-ActiveProfile prf (Remote>>Agl:PrefBase prf))
      )
-     (setq aca (Remote>>Agl:PrefContent *fp:profile* (Remote>>Dyl:PrefGet "Language"))
-           tgt (Remote>>Agl:PrefTargets aca (Remote>>Agl:PrefContents *fp:profile* (Remote>>Dyl:PrefGet "Language")) nil)
+     (setq aca (Remote>>Agl:PrefContent *fp:profile* (Agl:PrefGet "Language"))
+           tgt (Remote>>Agl:PrefTargets aca (Remote>>Agl:PrefContents *fp:profile* (Agl:PrefGet "Language")) nil)
            key (Remote>>Agl:PrefKey *fp:profile*)
            n   0
      )
@@ -652,7 +652,7 @@
              (itoa n)
              " path(s), main dictionary "
              (getvar "DCTMAIN")
-             (if (and (= "enu" dct) (/= "English" (Remote>>Dyl:PrefGet "Language")))
+             (if (and (= "enu" dct) (/= "English" (Agl:PrefGet "Language")))
                " (none for the language)"
                ""
              )

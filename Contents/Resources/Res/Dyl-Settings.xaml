@@ -43,7 +43,7 @@
     </Grid.RowDefinitions>
 
     <StackPanel Grid.Column="0">
-      <!-- The language of DynALisp (DynalispLanguage, Dyl:Lang): its docs only (the ribbon is in
+      <!-- The language of DynALisp (DynalispLanguage, Agl:Lang): its docs only (the ribbon is in
            the language of the AutoCAD installed). Not the Language of the File Preferences: -->
       <GroupBox Header="Environment">
         <StackPanel>

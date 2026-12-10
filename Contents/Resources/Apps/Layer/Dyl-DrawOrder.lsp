@@ -143,7 +143,7 @@
 ;;  order) ...), every cell a string. A file without the Order column gets one (see
 ;;  Remote>>Agl:DrawOrderFill):
 (defun ldo:read (fle / lst)
-  (foreach r (Remote>>Dyl:CsvRead fle 6)
+  (foreach r (Agl:CsvRead fle 6)
     (if (/= "" (car r)) (setq lst (cons r lst)))
   )
   (Remote>>Agl:DrawOrderFill (reverse lst))
@@ -176,7 +176,7 @@
     (if (not (member n (mapcar 'car sets))) (vl-file-delete (Remote>>Agl:DrawOrderPresetFile n)))
   )
   (foreach s sets
-    (if (not (Remote>>Dyl:CsvWrite (cons *ldo:header* (cdr s)) (Remote>>Agl:DrawOrderPresetFile (car s))))
+    (if (not (Agl:CsvWrite (cons *ldo:header* (cdr s)) (Remote>>Agl:DrawOrderPresetFile (car s))))
       (setq err (cons (car s) err))
     )
   )
@@ -562,7 +562,7 @@
 ;;  nil on Cancel:
 (defun ldo:askname (ttl nam skip / res err)
   (while
-    (and (setq res (Dyl:WinShow "Dyl-Name.xaml"
+    (and (setq res (Agl:WinShow "Dyl-Name.xaml"
                                 (list (cons "win/title" (strcat "AggioCad - " ttl))
                                       (cons "lbl" "Preset name")
                                       (cons "nam" nam)
@@ -571,7 +571,7 @@
                    )
          )
          (= 1 (car res))
-         (setq nam (vl-string-trim " \t." (cond ((Dyl:WinGet res "nam")) (""))))
+         (setq nam (vl-string-trim " \t." (cond ((Agl:WinGet res "nam")) (""))))
          (setq err (ldo:nameerr nam skip))
     )
   )
@@ -621,8 +621,8 @@
           (cons "msg" (cond (ldo:msg) ("")))
           (cons "error" (cond (ldo:err) ("")))
     )
-    (Dyl:WinOff "pdl" (not (cdr ldo:sets)))
-    (Dyl:WinOff "unm" (not oth))
+    (Agl:WinOff "pdl" (not (cdr ldo:sets)))
+    (Agl:WinOff "unm" (not oth))
   )
 )
 
@@ -706,7 +706,7 @@
   ;;  is closed:
   (while
     (progn
-      (setq res     (Dyl:WinShow "Dyl-DrawOrder.xaml" (ldo:winvals))
+      (setq res     (Agl:WinShow "Dyl-DrawOrder.xaml" (ldo:winvals))
             sta     (car res)
             ldo:msg nil
             ldo:err nil
@@ -714,13 +714,13 @@
       (if res
         (progn
           ;;  Auto draw order is a setting of its own, kept as soon as it changes:
-          (if (/= (Dyl:WinOn-p res "aut") (and (Remote>>Agl:DrawOrderAuto-p) t))
-            (Remote>>Agl:DrawOrderAutoSet (Dyl:WinOn-p res "aut"))
+          (if (/= (Agl:WinOn-p res "aut") (and (Remote>>Agl:DrawOrderAuto-p) t))
+            (Remote>>Agl:DrawOrderAutoSet (Agl:WinOn-p res "aut"))
           )
-          (setq ldo:lst  (cond ((Dyl:WinGet res "rules/rows")) (ldo:lst))
-                ldo:sel  (read (strcat "(" (cond ((Dyl:WinGet res "rules.sel")) ("")) ")"))
-                ldo:pref (car (nth (Dyl:WinIdx res "pdf") ldo:sets))
-                ldo:dwg  (if (< 0 (setq i (Dyl:WinIdx res "pdw"))) (car (nth (1- i) ldo:sets)))
+          (setq ldo:lst  (cond ((Agl:WinGet res "rules/rows")) (ldo:lst))
+                ldo:sel  (read (strcat "(" (cond ((Agl:WinGet res "rules.sel")) ("")) ")"))
+                ldo:pref (car (nth (Agl:WinIdx res "pdf") ldo:sets))
+                ldo:dwg  (if (< 0 (setq i (Agl:WinIdx res "pdw"))) (car (nth (1- i) ldo:sets)))
           )
         )
       )
@@ -736,14 +736,14 @@
         ((= 0 sta)
          (ldo:winstore)
          (if (or (not (ldo:changed))
-                 (Dyl:Ask '("The changes made to the draw order presets are not saved.") "Close without saving" "Back")
+                 (Agl:Ask '("The changes made to the draw order presets are not saved.") "Close without saving" "Back")
              )
            (setq out t)
          )
         )
         ((= 10 sta)
          (ldo:winstore)
-         (ldo:winload (Dyl:WinIdx res "pst"))
+         (ldo:winload (Agl:WinIdx res "pst"))
          (ldo:winsort)
         )
         ((= 11 sta)
@@ -786,7 +786,7 @@
          )
         )
         ((= 14 sta)
-         (setq ldo:sort (Dyl:WinIdx res "srt"))
+         (setq ldo:sort (Agl:WinIdx res "srt"))
          (ldo:winsort)
         )
         ((member sta '(15 16)) (setq ldo:err (ldo:winmove (if (= 15 sta) -1 1))))
@@ -797,7 +797,7 @@
          (setq ldo:zoom (ldo:entsof (if (= 17 sta) ldo:sel '(-1)))
                out      t
                save     (and (ldo:changed)
-                             (Dyl:Ask (list (strcat "The window closes to select " (itoa (length ldo:zoom)) " object(s).")
+                             (Agl:Ask (list (strcat "The window closes to select " (itoa (length ldo:zoom)) " object(s).")
                                             "Save the changes made to the draw order presets first?"
                                       )
                                       "Save"

@@ -39,7 +39,7 @@ namespace DynALisp.Core.Data
         public readonly Encoding Enc;
         public readonly Store Store;
 
-        // The files written by DynALisp in the session (Remote>>Dyl:CsvWrite counts them in
+        // The files written by DynALisp in the session (Agl:CsvWrite counts them in
         // *dyl:datawrites*): what is made from them is made again after a write:
         public int Writes { get; private set; }
 
@@ -58,7 +58,7 @@ namespace DynALisp.Core.Data
             Store = store ?? new Store(enc);
         }
 
-        // (Dyl:UserPath path): the user copy of a path under Contents (any case), null for a path
+        // (Agl:UserPath path): the user copy of a path under Contents (any case), null for a path
         // that is not under it:
         public string UserPath(string path)
         {
@@ -106,7 +106,7 @@ namespace DynALisp.Core.Data
             return old != null && Directory.Exists(old) ? old : dir;
         }
 
-        // (Dyl:UserFileW path): the file to write, its user copy, its folders made:
+        // (Agl:UserFileW path): the file to write, its user copy, its folders made:
         public string UserFileW(string path)
         {
             string usr = UserPath(path);
@@ -120,10 +120,10 @@ namespace DynALisp.Core.Data
         // The file at path read (kept for the session), null when it does not exist:
         public Table Read(string path) => Store.Get(path);
 
-        // (Remote>>Dyl:CsvHead path): its header, null when it has none:
+        // (Agl:CsvHead path): its header, null when it has none:
         public string[] Head(string path) => Read(path)?.Header;
 
-        // (Remote>>Dyl:CsvRead path n): its rows, each cut or padded to n cells:
+        // (Agl:CsvRead path n): its rows, each cut or padded to n cells:
         public List<string[]> Rows(string path, int n)
         {
             var res = new List<string[]>();
@@ -132,7 +132,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:CsvWrite rows path): the rows (header first) written to path, then the
+        // (Agl:CsvWrite rows path): the rows (header first) written to path, then the
         // file dropped from the store and what was made from the files dropped. True once
         // written, false when it cannot be (open in Excel):
         public bool Write(IEnumerable<IList<string>> rows, string path)

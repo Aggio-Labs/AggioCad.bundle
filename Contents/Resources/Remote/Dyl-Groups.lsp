@@ -15,7 +15,7 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;  Two lists of groups, each one a file of one group per row (header "Group"; the user's
-;;  copy under User, see Dyl:UserFile), its kind k:
+;;  copy under User, see Agl:UserFile), its kind k:
 ;;
 ;;    nil         the groups of the presets (Res\Groups.csv): by the kind of drawing they are
 ;;                used in (Quick Draw, Quick Shape, the assemblies, the hatch presets)
@@ -77,7 +77,7 @@
 ;;  The groups of the file f: its rows, without the empty and repeated ones (any case), nil
 ;;  when it has none:
 (defun Remote>>Agl:GroupsRead (f / lst)
-  (foreach r (if (and f (findfile f)) (Remote>>Dyl:CsvRead f 1))
+  (foreach r (if (and f (findfile f)) (Agl:CsvRead f 1))
     (if (and (/= "" (car r)) (not (member (strcase (car r)) (mapcar 'strcase lst))))
       (setq lst (cons (car r) lst))
     )
@@ -89,7 +89,7 @@
 ;;  only when the file changed (*grp:cache*: ((kind (file date) . groups) ...)):
 (defun Remote>>Agl:GroupsOf (k / d f c)
   (setq d (Remote>>Agl:GroupsKind k)
-        f (Dyl:UserFile (Remote>>Agl:GroupsFileOf (car d)))
+        f (Agl:UserFile (Remote>>Agl:GroupsFileOf (car d)))
         c (list f (if (findfile f) (vl-file-systime f)))
   )
   (if (not (equal c (cadr (assoc (car d) *grp:cache*))))
@@ -128,7 +128,7 @@
 ;;  Save the groups lst of the kind k (the user's copy of its file). Returns T, nil when it
 ;;  cannot be written (open in Excel):
 (defun Remote>>Agl:GroupsWriteOf (lst k)
-  (if (Remote>>Dyl:CsvWrite (cons '("Group") (mapcar 'list lst)) (Dyl:UserFileW (Remote>>Agl:GroupsFileOf k)))
+  (if (Agl:CsvWrite (cons '("Group") (mapcar 'list lst)) (Agl:UserFileW (Remote>>Agl:GroupsFileOf k)))
     (progn (setq *grp:cache* nil *pst:readcache* nil) t)
   )
 )
@@ -156,7 +156,7 @@
           new  (mapcar '(lambda (r) (cons (car r) (cons (Remote>>Agl:GroupRenamed (nth 1 r) pairs) (cddr r)))) rows)
     )
     (if (and (not (equal rows new))
-             (not (Remote>>Dyl:CsvWrite (cons (Remote>>Agl:PresetProp key 'header) new) (Remote>>Agl:PresetFileW key)))
+             (not (Agl:CsvWrite (cons (Remote>>Agl:PresetProp key 'header) new) (Remote>>Agl:PresetFileW key)))
         )
       (setq bad (cons (Remote>>Agl:PresetProp key 'title) bad))
     )
@@ -213,7 +213,7 @@
   ;;  checks them first):
   (while
     (progn
-      (setq res  (Dyl:WinShow
+      (setq res  (Agl:WinShow
                "Dyl-PresetGroups.xaml"
                (append
                  (list (cons "gl/rows" rows)

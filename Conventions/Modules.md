@@ -19,7 +19,7 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
 ## The Boundary
 
 - **The host never names a module**: no function, file, folder or path variable of a module (`*dyl:dyl`, `*dyl:dylres`, `*dyl:apps`, `*dyl:lmapps`, `*dyl:custom`) in its Lisp, no module folder in its plugins (`"Modules", "Dynalisp"`), no command of a module on its ribbon. What a module brings (its paths, its ribbon, its section of `Dyl-Diagnostics`, its steps of the output prep) it declares in its manifest, and the host calls it from there.
-- **A module calls only the host API** (the table below), never another function of the host (`Agl:SuiteBuild`, `MAJ:*`, a `Remote>>` function of a host tool...). What it needs that the API does not give, it keeps a copy of (a short list function), or the API gets it, in a change of this file.
+- **A module calls only the host API** (the table below), never another function of the host (`Agl:SuiteBuild`, a `Remote>>Agl:` function of a host tool...). What it needs that the API does not give, it keeps a copy of (a short list function), or the API gets it, in a change of this file.
 - A module never calls another module, except a library module (LeeMac, gileCAD) loaded on demand by the host; the Dynalisp module never does (see [Folders](../CONVENTIONS.md#folders)).
 - **`Installer\Check\Boundary.py` finds every crossing** (a host call into a module, a module call outside the API, a module path named by the host, a module command on the host ribbon), compared with the list of those known, `Installer\Check\Boundary.txt`. Run it before each commit that touches the host or a module: a new crossing is refused (fixed before the commit), and a crossing taken away is taken out of the list in the same commit (`--write`).
 
@@ -27,7 +27,7 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
 
 ## Host API
 
-What the host gives a module, under the prefix `Agl:`. A module calls only the names of the first column; the former name (the second column) stays an alias for the code of the host until its inner functions are renamed (see [Names Of The Host](#names-of-the-host)), and a module that calls it is refused by `Boundary.py`.
+What the host gives a module, under the prefix `Agl:`. A module calls only the names of the first column; the former name (the second column) stays an alias, for a module of the user written before AggioCad (`MyTools`), until the migrations of the user's data (see [Names Of The Host](#names-of-the-host)); a module of AggioCad that calls it is refused by `Boundary.py`.
 
 | Function | Former name | What it gives |
 |---|---|---|
@@ -117,7 +117,7 @@ The seven steps go on one branch, `feature/aggiocad-host-split`, one pull reques
 The host names its code `Agl` (`Agl:` functions, `Agl-*` commands); the DynALisp module keeps `Dyl`. The names are changed in three times:
 
 1. **The API** (step 2): each function of the table is defined under its `Agl:` name, and its former name stays an alias of it while the code of the host still calls it; the modules call only the `Agl:` names.
-2. **The inner functions of the host** (step 4, after the files have moved): `Dyl:`, `Remote>>Dyl:` and `MAJ:` functions of the host renamed `Agl:`, a few files per commit, never in the commit that moves them; the aliases of step 1 go once nothing calls them.
+2. **The inner functions of the host** (step 4, after the files have moved): `Dyl:`, `Remote>>Dyl:` and `MAJ:` functions of the host renamed `Agl:`, a few files per commit, never in the commit that moves them: those of `dynalisp.mnl`, of `Remote`, of `Apps`, then the Lisp functions of the .NET plugins (`LispFunction`). Nothing of AggioCad calls the former names any more; the aliases of step 1 stay for a module of the user (`MyTools`, its Reactor files call `Dyl:ReactorsAdd`), each with its comment, and go with the migrations of step 3. A name kept in a drawing is not a function and keeps its name (`vlax-ldata` `"MAJ:PrepDrawing"`).
 3. **What the user's data or AutoCAD holds** (after the split, each with its own migration and test): the `Dynalisp*` settings, `dynalisp.mnl`, the `DynALisp.*.dll` plugins, the menu group `DYNALISP` and the UIDs `RBN_DYL_*` of the host ribbon, the saved settings and the profile; a new name keeps reading its former one (see [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)).
 
 *Why: a name only the code knows is changed with a search and the witness tests; a name kept in the user's settings, files or workspace is lost to them if changed without carrying it over, so each gets its own change (Samuel, 2026-12-10).*

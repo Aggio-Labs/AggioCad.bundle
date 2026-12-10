@@ -39,7 +39,7 @@
 ;;  c:Dyl-Materials...), c:Dyl-Manager (Apps\Draw\Dyl-Manager.lsp) on the tab shown last.
 ;;  The tabs listed are those of the Apps turned on in the Startup Suite, with the tab asked
 ;;  for; an App turned on is only autoloaded, so it is loaded the first time its tab is shown
-;;  (Dyl:SuiteFileLoad).
+;;  (Agl:SuiteFileLoad).
 ;;
 ;;    (Remote>>Agl:Manager key)   -> the Manager on the tab key ("QuickDraw", "Materials"...;
 ;;                                   nil: the tab shown last)
@@ -74,7 +74,7 @@
 
 ;;  The tabs of the Manager opened on the tab key: those of the Apps turned on, and key.
 ;;  The index of the Startup Suite read once for all the tabs, as the startup of the drawing
-;;  checked it (Dyl:SuiteFileOn-p for each tab listed the Apps files and checked the index
+;;  checked it (Agl:SuiteFileOn-p for each tab listed the Apps files and checked the index
 ;;  each time: 170 ms at each opening):
 (defun Remote>>Agl:ManagerTabs (key / on)
   (foreach r (cdr (Agl:SuiteRead))
@@ -114,7 +114,7 @@
 ;;  when the window was closed otherwise, or could not be shown:
 (defun Remote>>Agl:ManagerShow (tab / f)
   (setq f (nth 4 tab))
-  (if (not (eval f)) (Remote>>Agl:ManagerTimed (strcat (nth 1 tab) ": its App loaded") 'Dyl:SuiteFileLoad (list (nth 3 tab))))
+  (if (not (eval f)) (Remote>>Agl:ManagerTimed (strcat (nth 1 tab) ": its App loaded") 'Agl:SuiteFileLoad (list (nth 3 tab))))
   (if (eval f)
     (apply f nil)
     (progn (princ (strcat "\n--> " (nth 1 tab) ": " (nth 3 tab) " could not be loaded.")) nil)
@@ -144,7 +144,7 @@
                         )
           *dyl:wintab*  nil
           res           (Remote>>Agl:ManagerShow tab)
-          ;;  another tab picked (see Dyl:WinShow), else the Manager is closed:
+          ;;  another tab picked (see Agl:WinShow), else the Manager is closed:
           i             *dyl:wintab*
     )
   )

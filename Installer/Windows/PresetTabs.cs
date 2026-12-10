@@ -59,7 +59,7 @@
 //                                Groups window, ("put" (column . value) ...) values given to
 //                                the presets selected, ("addpat" . pattern) a pattern added to
 //                                the Pattern list, ("addfound" . pattern) one found once rebuilt
-//   ("vals" (key . value) ...)   the values of Dyl:WinShow: the tabs of the Manager and the
+//   ("vals" (key . value) ...)   the values of Agl:WinShow: the tabs of the Manager and the
 //                                Open Docs buttons
 //
 // and gets (status ("tab" . "i") ("id" . id) ("written" . "1") ("counts" (GROUP . n) ...)

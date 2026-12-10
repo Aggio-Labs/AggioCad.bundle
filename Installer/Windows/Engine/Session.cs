@@ -77,7 +77,7 @@ namespace DynALisp.Windows
         public IPlaces Places;
 
         // The docs of a window: "docs/<page>" -> what opens it (the address on the docs
-        // website, or a file), given by the Lisp (Dyl:WinShow), as Agl:DocsTarget finds it:
+        // website, or a file), given by the Lisp (Agl:WinShow), as Agl:DocsTarget finds it:
         public static string DocsKey(string page) => "docs/" + (page ?? "");
 
         // Shows the window file path, then its sub-windows as they are opened. Returns the

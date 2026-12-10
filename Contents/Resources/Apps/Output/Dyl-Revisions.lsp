@@ -191,7 +191,7 @@
   )
   ;;  3: Pick..., then this window again; 5: shown again with why it cannot be saved:
   (while (member sta '(3 5))
-    (setq res (Dyl:WinShow "Dyl-RevisionTitleBlocks.xaml"
+    (setq res (Agl:WinShow "Dyl-RevisionTitleBlocks.xaml"
                            (list (cons "tbl/rows" tb:lst)
                                  (cons "tbl.sel" (Agl:RevSelStr tb:sel))
                                  (list "tbl/new" (list "*TITLE*" "5" "Oldest" "" "" "" "" "" "" ""))
@@ -205,7 +205,7 @@
     )
     (if res
       (setq tb:lst (mapcar 'Agl:RevBlocksFix (cdr (assoc "tbl/rows" (cdr res))))
-            tb:sel (Agl:RevSelOf (Dyl:WinGet res "tbl.sel"))
+            tb:sel (Agl:RevSelOf (Agl:WinGet res "tbl.sel"))
       )
     )
     (cond
@@ -215,11 +215,11 @@
   )
   (cond
     ((/= 1 sta) nil)
-    ((Remote>>Agl:RevCsvWrite (Dyl:UserFileW (Remote>>Agl:RevBlocksFile)) *rev:blkhdr* tb:lst)
+    ((Remote>>Agl:RevCsvWrite (Agl:UserFileW (Remote>>Agl:RevBlocksFile)) *rev:blkhdr* tb:lst)
      (princ "\nRevision title blocks saved.")
      T
     )
-    ((alert (strcat "\nError: the title blocks could not be saved to\n" (Dyl:UserFileW (Remote>>Agl:RevBlocksFile)) "\n(is it open in Excel?)")))
+    ((alert (strcat "\nError: the title blocks could not be saved to\n" (Agl:UserFileW (Remote>>Agl:RevBlocksFile)) "\n(is it open in Excel?)")))
   )
 )
 
@@ -364,8 +364,8 @@
             (progn (setq i -1) (cons "scn/by" (mapcar '(lambda (r) (list (Agl:RevSheetsCount (car r) (setq i (1+ i))))) rv:revs)))
       )
     )
-    (Dyl:WinList "pnm" '("Per project" "Per sheet") (if (= "Sheet" (cdr (assoc "Numbering" rv:sets))) 1 0))
-    (Dyl:WinList "pst" '("1" "0") (if (= "0" (cdr (assoc "Start" rv:sets))) 1 0))
+    (Agl:WinList "pnm" '("Per project" "Per sheet") (if (= "Sheet" (cdr (assoc "Numbering" rv:sets))) 1 0))
+    (Agl:WinList "pst" '("1" "0") (if (= "0" (cdr (assoc "Start" rv:sets))) 1 0))
   )
 )
 
@@ -389,10 +389,10 @@
 ;;  Keep what the window gave back: the revisions selected, the sheets selected and the
 ;;  numbering of the project (the revisions themselves: see Agl:RevWinRevs):
 (defun Agl:RevWinGet (res)
-  (setq rv:sel  (Agl:RevSelOf (Dyl:WinGet res "rev.sel"))
-        rv:ssel (Agl:RevSelOf (Dyl:WinGet res "sht"))
-        rv:sets (subst (cons "Numbering" (if (= 1 (Dyl:WinIdx res "pnm")) "Sheet" "Project")) (assoc "Numbering" rv:sets) rv:sets)
-        rv:sets (subst (cons "Start" (if (= 1 (Dyl:WinIdx res "pst")) "0" "1")) (assoc "Start" rv:sets) rv:sets)
+  (setq rv:sel  (Agl:RevSelOf (Agl:WinGet res "rev.sel"))
+        rv:ssel (Agl:RevSelOf (Agl:WinGet res "sht"))
+        rv:sets (subst (cons "Numbering" (if (= 1 (Agl:WinIdx res "pnm")) "Sheet" "Project")) (assoc "Numbering" rv:sets) rv:sets)
+        rv:sets (subst (cons "Start" (if (= 1 (Agl:WinIdx res "pst")) "0" "1")) (assoc "Start" rv:sets) rv:sets)
         rv:msg  nil
   )
 )
@@ -424,7 +424,7 @@
     ((not (Agl:RevKeepsIssued-p (Agl:RevWithoutSel)))
      "An issued revision after it would be numbered otherwise: it cannot be deleted."
     )
-    ((Dyl:Ask (list (strcat "Delete " (itoa (length ids)) " revision(s) from the project?")
+    ((Agl:Ask (list (strcat "Delete " (itoa (length ids)) " revision(s) from the project?")
                     "They are removed from every sheet when the window is saved."
                     (if (< 0 n) (strcat (itoa n) " sheet(s) have clouds of them: erase those clouds.") "")
               )
@@ -677,7 +677,7 @@
            sta      T
      )
      (while sta
-       (setq res (Dyl:WinShow "Dyl-Revisions.xaml" (Agl:RevWinVals))
+       (setq res (Agl:WinShow "Dyl-Revisions.xaml" (Agl:RevWinVals))
              sta (if res (car res) 0)
        )
        (if (< 0 sta)

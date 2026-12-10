@@ -127,7 +127,7 @@
 ;;  The instructions of DynALisp added to those of the Assistant (Extension.txt, or its User
 ;;  copy):
 (defun Remote>>Agl:AssistantPrompt (args / f)
-  (if (setq f (findfile (Dyl:UserFile (strcat *agl:res "\\Assistant\\Extension.txt"))))
+  (if (setq f (findfile (Agl:UserFile (strcat *agl:res "\\Assistant\\Extension.txt"))))
     (list (cons "file" f))
   )
 )
@@ -235,7 +235,7 @@
 ;;  (an older user copy), as written (no fix of an App): the rows with an id:
 (defun Remote>>Agl:AssistantRows (key / lst)
   (setq lst (Remote>>Agl:PresetCsv key))
-  (foreach x (Remote>>Dyl:CsvRead (Remote>>Agl:PresetDefault key) (length (Remote>>Agl:PresetProp key 'header)))
+  (foreach x (Agl:CsvRead (Remote>>Agl:PresetDefault key) (length (Remote>>Agl:PresetProp key 'header)))
     (if (not (Remote>>Agl:AssistantFind (car x) lst)) (setq lst (append lst (list x))))
   )
   (vl-remove-if '(lambda (r) (= "" (car r))) lst)
@@ -247,10 +247,10 @@
   (setq pth (Remote>>Agl:PresetProp "QuickDraw" 'path))
   (cond
     ((and Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
-    ((not (Dyl:SuiteFileOn-p pth))
+    ((not (Agl:SuiteFileOn-p pth))
      "Quick Draw is turned off in the Startup Suite (Dyl-Suite): its presets and assemblies are read through it. Ask the user to turn it on."
     )
-    ((and (Dyl:SuiteFileLoad pth) Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
+    ((and (Agl:SuiteFileLoad pth) Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
     ("Quick Draw could not be loaded (Dyl-QuickDraw.lsp).")
   )
 )

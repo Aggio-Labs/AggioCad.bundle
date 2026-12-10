@@ -26,12 +26,12 @@
 //   ("pst/rows" ("a" "b") ...)    rows of strings, a table (the presets of a preset window,
 //                                 Engine\Presets.cs)
 //   ("docs/Core\\Dyl-Settings.htm" . "https://...")   what the Open Docs button of the
-//                                 window of that page opens (Dyl:WinShow gives them)
+//                                 window of that page opens (Agl:WinShow gives them)
 //
 // It returns (status (key . value) ...): the button that closed it (0 Cancel, 1 OK / Save, or
 // its Win.Close) and the value of every key, as get_tile gives it, then the tables the window
 // gives back as (key row ...) (the presets edited: ("pst/rows" ("a" "b") ...)), nil when the
-// window could not be shown (the reason on the command line). Called through Dyl:WinShow of
+// window could not be shown (the reason on the command line). Called through Agl:WinShow of
 // dynalisp.mnl, which finds the file and the docs; the Lisp checks (if Agl:Window ...) first.
 //
 // The window is the only thing running while it is open: no callback to the Lisp. A button

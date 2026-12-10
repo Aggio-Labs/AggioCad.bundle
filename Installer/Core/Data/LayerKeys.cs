@@ -201,7 +201,7 @@ namespace DynALisp.Core.Data
             };
         }
 
-        // The keys of rows (Remote>>Dyl:CsvRead of the file, 9 cells each): each row cleaned,
+        // The keys of rows (Agl:CsvRead of the file, 9 cells each): each row cleaned,
         // the first of a key kept, then the default keys missing from them:
         public static List<string[]> Of(IEnumerable<string[]> rows)
         {

@@ -11,7 +11,7 @@
 #   - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
 #              plugins) that is not in its published API (the table of the section Host API of
 #              Conventions\Modules.md, its first column, Agl:); a former name of the API (its
-#              second column, Dyl:WinShow) is a function of the host like the others
+#              second column, Agl:WinShow) is a function of the host like the others
 #   - path     the host names a module or its folders: the variables of their paths
 #              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) in Lisp, or the folder of a
 #              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
@@ -154,7 +154,7 @@ def crossings():
             if f.endswith('.cs'):
                 found = re.findall(r'LispFunction\(\s*"([^"]+)"', read(os.path.join(d, f)))
                 defs['host'].update(n.upper() for n in found if shared(n.upper()))
-    # The former names of the API stay aliases of the host ((setq Dyl:WinShow Agl:WinShow)):
+    # The former names of the API stay aliases of the host ((setq Agl:WinShow Agl:WinShow)):
     defs['host'].update(f.upper() for _, f in api_table() if f)
     module_defs = set().union(*(v for k, v in defs.items() if k != 'host'))
     api = {n.upper() for n in api_names()}

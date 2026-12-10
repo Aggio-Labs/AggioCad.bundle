@@ -20,7 +20,7 @@
 // key, as the key of a DCL tile:
 //
 //   dyl:Win.Docs="Core\Dyl-Settings.htm"   on the Window: its docs page, as given to
-//                                           Dyl:DocsTile (its button is named "docs")
+//                                           Agl:DocsTile (its button is named "docs")
 //   dyl:Win.EnabledBy="rea,!lkk"            enabled while every key is on ("1"), or off with !
 //   dyl:Win.VisibleBy="prp"                 shown while every key is on (or off with !)
 //   dyl:Win.Excludes="lkk"                  on a checkbox: turning it on turns those off

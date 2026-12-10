@@ -23,7 +23,7 @@
 ;;  gives the layer to use, and the properties to create it with when the drawing
 ;;  does not have it. An existing layer whose properties differ from those of its key is
 ;;  updated only when the user says so (asked once per drawing and session, or the answer
-;;  remembered, see Remote>>Dyl:LayerKeyCheck).
+;;  remembered, see Agl:LayerKeyCheck).
 ;;
 ;;  The keys are saved to Modules\Dynalisp\Res\LayerKeys.csv and edited with the Layer Keys
 ;;  window (Remote>>Agl:LayerKeyDialog, command Dyl-LayerKeys). Default keys can be
@@ -253,13 +253,13 @@
 ;;  the same date and size: every App, the reactors of the objects added at the end of each
 ;;  command and Remote>>Agl:LayerKeyGet (one key) read the whole file each time:
 (defun Remote>>Agl:LayerKeyRead (/ fle stm row lst miss)
-  (setq fle (Dyl:UserFile *lk:file*)
+  (setq fle (Agl:UserFile *lk:file*)
         stm (list fle (vl-file-systime fle) (vl-file-size fle))
   )
   (if (and *lk:readcache* (equal stm (car *lk:readcache*)))
     (cdr *lk:readcache*)
     (progn
-      (foreach x (Remote>>Dyl:CsvRead fle 9)
+      (foreach x (Agl:CsvRead fle 9)
         (if (and (setq row (Remote>>Agl:LayerKeyFix x)) (not (assoc (car row) lst)))
           (setq lst (cons row lst))
         )
@@ -283,7 +283,7 @@
 ;;  The keys kept are dropped, even when the date of the file did not change:
 (defun Remote>>Agl:LayerKeyWrite (lst)
   (setq *lk:readcache* nil)
-  (Remote>>Dyl:CsvWrite (cons *lk:header* lst) (Dyl:UserFileW *lk:file*))
+  (Agl:CsvWrite (cons *lk:header* lst) (Agl:UserFileW *lk:file*))
 )
 
 ;;  T when the key rec is an AEC layer override (see above):
@@ -455,7 +455,7 @@
 ;;  answer then remembered, see Remote>>Agl:LayerKeyMatchSet); on the command line without
 ;;  the windows of DynALisp. Returns T on Yes:
 (defun Remote>>Agl:LayerKeyAsk (rec dif / res sta)
-  (setq res (Dyl:WinShow "Dyl-LayerKeyAsk.xaml"
+  (setq res (Agl:WinShow "Dyl-LayerKeyAsk.xaml"
                          (list (cons "msg"
                                      (Agl:LM:lst->str
                                        (cons (strcat "The layer " (nth 1 rec) " differs from its layer key " (car rec) ":")
@@ -521,7 +521,7 @@
     )
   )
 )
-(setq Remote>>Dyl:LayerKeyCheck Agl:LayerKeyCheck)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:LayerKeyCheck Agl:LayerKeyCheck)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 ;;  Color the layer lay (its name without phase) keeps in every phase: the color of the key
 ;;  whose layer it is when that key keeps its color (keepcolor), nil otherwise (the phase
@@ -541,7 +541,7 @@
 ;;  in the phase code (nil: unphased): the key definition with the name lay and the color of
 ;;  that phase (the color of the key when it keeps it, or unphased); nil when base is not the
 ;;  layer of a key. To check a layer an App did not get from its key (Dyl-LayerTransfer, see
-;;  Remote>>Dyl:LayerKeyCheck):
+;;  Agl:LayerKeyCheck):
 (defun Agl:LayerKeyExpected (lay base code / rec)
   (if (setq rec (Remote>>Agl:LayerKeyOfLayer base))
     (Remote>>Agl:ListSubst
@@ -551,7 +551,7 @@
     )
   )
 )
-(setq Remote>>Dyl:LayerKeyExpected Agl:LayerKeyExpected)  ; former name, for the host until step 4 of the split
+(setq Remote>>Dyl:LayerKeyExpected Agl:LayerKeyExpected)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 ;;  The key definition rec as its layer is in this drawing:the layer in the active phase
 ;;  while auto-phase is on, with the color of that phase (the color of the key when it keeps
@@ -632,7 +632,7 @@
 ;;  While auto-phase is on, the key gives its layer in the active phase, created with the
 ;;  phase color (the color of the key when it keeps it). The layer given is thawed and turned
 ;;  on when it is frozen or off (see Remote>>Agl:LayerKeyThaw). A layer that exists with other
-;;  properties is checked (see Remote>>Dyl:LayerKeyCheck).
+;;  properties is checked (see Agl:LayerKeyCheck).
 ;;  An undefined key uses the layer of the same name, created with the default properties.
 ;;  An AEC layer override as shipped (its default values) uses the layer of the layer key
 ;;  style of the drawing (see Remote>>Agl:LayerKeyAecLayer), else (edited) its own layer.
@@ -714,7 +714,7 @@
           (setq *lk:checked* (cons (Remote>>Agl:LayerKeyChecked rec) *lk:checked*))
         )
         ;;  An existing layer of a defined key, checked against it:
-        (if (Remote>>Agl:LayerKeyGet key) (Remote>>Dyl:LayerKeyCheck rec))
+        (if (Remote>>Agl:LayerKeyGet key) (Agl:LayerKeyCheck rec))
       )
       (if (tblsearch "LAYER" (nth 1 rec)) (nth 1 rec) (getvar "CLAYER"))
      )
@@ -749,7 +749,7 @@
 ;;  of the layer key assigned to that kind, as the layer keys of AutoCAD Architecture do. The
 ;;  keys of the kinds are edited in the Object Layer Keys window (Dyl-ObjectLayerKeys, opened
 ;;  from Dyl-Settings too) and saved to Modules\Dynalisp\Res\ObjectLayerKeys.csv (its user
-;;  copy, see Dyl:UserFile): one row per kind, its id and its key ("": none, the object stays
+;;  copy, see Agl:UserFile): one row per kind, its id and its key ("": none, the object stays
 ;;  on the current layer). The objects are moved by the reactors of
 ;;  DynALisp.Windows.dll (Installer\Windows\Reactors.cs, with what ObjectKeys.cs and
 ;;  LayerKeys.cs of DynALisp.Core.dll give as the functions below: change both), while Auto
@@ -804,7 +804,7 @@
 ;;  ObjectLayerKeys.csv, a kind missing from it (or of an older file) its default key:
 (defun Remote>>Agl:ObjectKeysRead (/ rows r)
   (setq rows (mapcar '(lambda (x) (cons (strcase (car x)) (strcase (cadr x))))
-                     (cond ((Remote>>Dyl:CsvRead (Dyl:UserFile *olk:file*) 2)) ('()))
+                     (cond ((Agl:CsvRead (Agl:UserFile *olk:file*) 2)) ('()))
              )
   )
   (mapcar '(lambda (o) (list (car o) (if (setq r (assoc (strcase (car o)) rows)) (cdr r) (nth 4 o))))
@@ -815,7 +815,7 @@
 ;;  Write the keys of the kinds lst (its user copy), T on success (nil if the file is open
 ;;  in Excel):
 (defun Remote>>Agl:ObjectKeysWrite (lst)
-  (Remote>>Dyl:CsvWrite (cons *olk:header* lst) (Dyl:UserFileW *olk:file*))
+  (Agl:CsvWrite (cons *olk:header* lst) (Agl:UserFileW *olk:file*))
 )
 
 ;;  The kind of an object of the entity type typ made by the command cmd (upper case): its
@@ -834,7 +834,7 @@
 ;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Dyl-Settings), since its
 ;;  objects are moved by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:ObjectKeysAutoOn-p ()
-  (and (Remote>>Agl:ObjectKeysAuto-p) (Dyl:ReactorsOn-p))
+  (and (Remote>>Agl:ObjectKeysAuto-p) (Agl:ReactorsOn-p))
 )
 
 ;;  Turn Auto layer keys on or off (every drawing, from the next command):
@@ -842,7 +842,7 @@
   (setenv "DynalispObjectKeys" (if on "1" "0"))
   (princ (strcat "\nAuto layer keys "
                  (if on "on" "off")
-                 (if (and on (not (Dyl:ReactorsOn-p))) " (it runs once the DynALisp reactors are on, Dyl-Settings)." ".")
+                 (if (and on (not (Agl:ReactorsOn-p))) " (it runs once the DynALisp reactors are on, Dyl-Settings)." ".")
          )
   )
 )
@@ -1033,7 +1033,7 @@
   ;;  shows it again; OK (1) and a key double-clicked to pick it (4) are checked first:
   (while
     (progn
-      (setq res    (Dyl:WinShow "Dyl-LayerKeys.xaml" (Remote>>Agl:LayerKeyWinVals))
+      (setq res    (Agl:WinShow "Dyl-LayerKeys.xaml" (Remote>>Agl:LayerKeyWinVals))
             sta    (car res)
             lk:msg nil
       )
@@ -1081,7 +1081,7 @@
     ((not out) nil)
     ;;  Saved: the layers of the keys are checked again against the keys as saved:
     ((Remote>>Agl:LayerKeyWrite (Remote>>Agl:LayerKeyOfRows lk:rows)) (setq *lk:checked* nil) T)
-    ((alert (strcat "\nError: the layer keys could not be saved to\n" (Dyl:UserFileW *lk:file*) "\n(is it open in Excel?)")))
+    ((alert (strcat "\nError: the layer keys could not be saved to\n" (Agl:UserFileW *lk:file*) "\n(is it open in Excel?)")))
   )
 )
 

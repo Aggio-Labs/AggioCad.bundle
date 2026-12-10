@@ -1098,9 +1098,9 @@
   (cond
     ((and stm (equal stm (car (eval cache)))) (cdr (eval cache)))
     ((and stm
-          Remote>>Dyl:CsvRead
+          Agl:CsvRead
           (setq rows (vl-remove-if '(lambda (r) (or (= "" (car r)) (= "" (nth 2 r))))
-                                   (mapcar fix (Remote>>Dyl:CsvRead fle (length (Remote>>Agl:PresetProp key 'header))))
+                                   (mapcar fix (Agl:CsvRead fle (length (Remote>>Agl:PresetProp key 'header))))
                      )
           )
      )
@@ -1195,14 +1195,14 @@
 ;;  changes (*mt:oldstamp*: ((file . stamp) . T or nil)):
 (defun Remote>>Agl:MaterialOld-p (/ def fle stm)
   (setq def (Remote>>Agl:PresetDefault "Material")
-        fle (Dyl:UserFile def)
+        fle (Agl:UserFile def)
   )
   (and (/= (strcase fle) (strcase def))
        (setq stm (vl-file-systime fle))
        (if (equal (cons fle stm) (car *mt:oldstamp*))
          (cdr *mt:oldstamp*)
          (cdr (setq *mt:oldstamp* (cons (cons fle stm)
-                                        (= "PATTERN" (strcase (cond ((nth 3 (Remote>>Dyl:CsvHead fle))) (""))))
+                                        (= "PATTERN" (strcase (cond ((nth 3 (Agl:CsvHead fle))) (""))))
                                   )
               )
          )
@@ -1220,12 +1220,12 @@
 (defun Remote>>Agl:MaterialMigrate (/ fle hps defs mats done look d id ok)
   (if (Remote>>Agl:MaterialOld-p)
     (progn
-      (setq fle  (Dyl:UserFile (Remote>>Agl:PresetDefault "Material"))
+      (setq fle  (Agl:UserFile (Remote>>Agl:PresetDefault "Material"))
             hps  (Remote>>Agl:PresetRead "HatchPreset" (Remote>>Agl:HatchPresetDefs) 'Remote>>Agl:MaterialFix)
             defs (Remote>>Agl:MaterialRowDefs)
       )
       (foreach r (Remote>>Agl:PresetClean "Material"
-                                          (mapcar 'Remote>>Agl:MaterialFix (Remote>>Dyl:CsvRead fle 64))
+                                          (mapcar 'Remote>>Agl:MaterialFix (Agl:CsvRead fle 64))
                                           defs
                  )
         (setq look (cdddr r))
@@ -2319,7 +2319,7 @@
      )
      ;;  The layer key of its layer (its name without phase), never a key kept for compatibility:
      (setq lay (cdr (assoc 8 ed)))
-     (if (and (setq rec (Remote>>Agl:LayerKeyOfLayer (Remote>>Agl:PhaseBase lay (Remote>>Dyl:PhaseList))))
+     (if (and (setq rec (Remote>>Agl:LayerKeyOfLayer (Remote>>Agl:PhaseBase lay (Agl:PhaseList))))
               (Remote>>Agl:LayerKeyMaterial-p (car rec))
          )
        (put 8 (car rec))
@@ -2361,11 +2361,11 @@
 ;;  Pick hatch...: the pattern pat of the hatch e is in no .pat file of the support path, so a
 ;;  material could not draw it. Asked whether to rebuild it from the hatch (see
 ;;  Dyl-RebuildPat); when Dyl-RebuildPat is turned off in the Startup Suite, asked to turn it
-;;  on (and it is loaded: an App turned on is only autoloaded, see Dyl:SuiteFileLoad). The
+;;  on (and it is loaded: an App turned on is only autoloaded, see Agl:SuiteFileLoad). The
 ;;  pattern rebuilt is read again (its units, its preview). Returns T when it was rebuilt:
 (defun Remote>>Agl:MaterialPatRebuild (e pat / key)
   (cond
-    ((not (Dyl:Ask (list (strcat "Pattern " pat " is missing: no .pat file of the support path has it.")
+    ((not (Agl:Ask (list (strcat "Pattern " pat " is missing: no .pat file of the support path has it.")
                          (strcat "Rebuild " pat ".pat from the lines stored in this hatch?")
                          "Unexpected results may happen: check the hatches it draws."
                    )
@@ -2376,21 +2376,21 @@
      (princ (strcat "\nPattern " pat " not rebuilt: a hatch preset cannot draw it until a .pat file has it (see RPAT)."))
      nil
     )
-    ((not (or (Dyl:SuiteFileOn-p *mt:rebuildpat*)
+    ((not (or (Agl:SuiteFileOn-p *mt:rebuildpat*)
               (and (Agl:SuiteAsk (list "Rebuild Patterns (Dyl-RebuildPat) is turned off in the Startup Suite."
                                        (strcat "Turn it on and load it, then rebuild " pat ".pat?")
                                  )
                                  "Yes"
                                  "No"
                    )
-                   (Dyl:SuiteFileOn *mt:rebuildpat*)
+                   (Agl:SuiteFileOn *mt:rebuildpat*)
               )
           )
      )
      (princ (strcat "\nPattern " pat " not rebuilt: Dyl-RebuildPat is turned off in the Startup Suite (Dyl-Suite)."))
      nil
     )
-    ((not (or rpat:rebuild-hatch (and (Dyl:SuiteFileLoad *mt:rebuildpat*) rpat:rebuild-hatch)))
+    ((not (or rpat:rebuild-hatch (and (Agl:SuiteFileLoad *mt:rebuildpat*) rpat:rebuild-hatch)))
      (princ (strcat "\nPattern " pat " not rebuilt: " *mt:rebuildpat* " could not be loaded."))
      nil
     )
@@ -2584,7 +2584,7 @@
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsDynalisp."))
      ;;  Another tab of the Manager picked (see *dyl:wintabs* in dynalisp.mnl):
      (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
-     ;;  Saved: what the Lisp kept of the presets is made again (see Remote>>Dyl:CsvWrite):
+     ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite):
      (if (assoc "written" (cdr res))
        (progn
          (setq *qd:asmcache* nil *pst:readcache* nil)

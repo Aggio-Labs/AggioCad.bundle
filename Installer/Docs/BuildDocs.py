@@ -27,7 +27,7 @@
 # title and the first sentence of its first paragraph (tabs between them). The setup ships
 # that list, not the Docs folders: DynALisp opens a page on the website when the list has it
 # (Agl:DocsTarget of dynalisp.mnl), in the language of DynALisp (Language in Dyl-Settings,
-# Dyl:Lang), English when the page has no copy in it. The list holds only the pages git knows
+# Agl:Lang), English when the page has no copy in it. The list holds only the pages git knows
 # (committed, or new and not ignored): never those of MyTools, ignored, which open from the
 # computer.
 #
