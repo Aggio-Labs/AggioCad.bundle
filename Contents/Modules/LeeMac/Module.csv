@@ -1,0 +1,8 @@
+Key;Value
+Name;LeeMac
+Title;LeeMac sample
+Prefix;LM
+MinHost;1
+Library;1
+UsesLibraries;1
+DocsCommand;LM-Docs

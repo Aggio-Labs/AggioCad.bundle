@@ -68,8 +68,14 @@ What the host gives a module, under the prefix `Agl:`. A module calls only the n
 
 ## The Manifest
 
-- Each module has a manifest, `Modules\<Module>\Module.csv`, one `Key;Value` line each: `Name` (the folder), `Title` (shown to the user), `Prefix` (of its commands: `Dyl`, `LM`), `MinHost` (the version of the host API it needs), `Library` (1: loaded on demand, gileCAD), `Ribbon` (its CUIx), `Diagnostics` (the function of its section of `Dyl-Diagnostics`), `PrepSteps` (its steps of the output prep), when it has them.
-- The host reads the manifests of every module folder for their paths, their library state and their hooks, and calls a hook caught (`vl-catch-all-apply`) and timed as a startup step (`Dyl:StartupStep`).
+- Each module has a manifest, `Modules\<Module>\Module.csv`: a `Key;Value` header, then one `Key;Value` line each:
+  - `Name`: the folder; `Title`: shown to the user (`DynALisp`, `LeeMac sample`); `Prefix`: of its commands (`Dyl`, `LM`, `GC`).
+  - `MinHost`: the version of the host API it needs (`*agl:api*` of `dynalisp.mnl`, raised when a function of the API changes or goes); a module that asks for a later one is not loaded, said at startup and by `Dyl-Diagnostics`.
+  - `Library`: 1 when its Remote holds only subfunctions for the Apps of the other modules, loaded on demand (LeeMac, gileCAD: `*dyl:libmods*`).
+  - `UsesLibraries`: 0 when its Apps never need the library modules (Dynalisp); 1 by default.
+  - `DocsCommand`: the command that opens the docs index of the module (`LM-Docs`), defined by the host and listed in `Dyl-Info`.
+  - `Ribbon` (its CUIx, see [Ribbons](#ribbons)), `Diagnostics` (the function of its section of `Dyl-Diagnostics`) and `PrepSteps` (its steps of the output prep), once a module has them.
+- The host reads the manifests at each startup (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`) and takes from them what it knows of a module, never from its name. A folder without one (`MyTools`) is loaded with the defaults: its Remote at startup, its Apps given the library modules. A hook (`Diagnostics`, `PrepSteps`) is called caught (`vl-catch-all-apply`) and timed as a startup step (`Dyl:StartupStep`).
 
 *Why: what the host knows of a module comes from one file of the module, so a module is added or removed with its folder alone, and the host names none of them.*
 

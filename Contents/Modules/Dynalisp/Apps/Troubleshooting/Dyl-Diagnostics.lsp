@@ -641,9 +641,30 @@
 
 (defun dg:dyl-modules (/ n)
   (dg:sub "Modules (Lisp files)")
+  (if (not Agl:ModuleGet) (dg:bad "The manifests of the modules are not read (Agl:ModuleGet not defined)"))
   (foreach m (vl-remove-if '(lambda (x) (wcmatch x "*.*")) (vl-directory-files *dyl:module nil -1))
+    (cond
+      ((not Agl:ModuleGet))
+      ((not (findfile (strcat *dyl:module "\\" m "\\Module.csv")))
+       (dg:note (strcat m ": no Module.csv, loaded as a module of the user (its Remote at startup, its Apps given the libraries)"))
+      )
+      ((not (Agl:ModuleOn-p m))
+       (dg:bad (strcat m ": not loaded, its Module.csv asks for host API " (Agl:ModuleGet m "MinHost")
+                       " (this AggioCad: " (itoa *agl:api*) ")"
+               )
+       )
+      )
+    )
     (dg:item
-      (strcat m ":"
+      (strcat m
+              (if Agl:ModuleGet
+                (strcat " (" (Agl:ModuleGet m "Title")
+                        (if (= "1" (Agl:ModuleGet m "Library")) ", library" "")
+                        ")"
+                )
+                ""
+              )
+              ":"
               (apply 'strcat
                      (mapcar '(lambda (f / d)
                                 (setq d (strcat *dyl:module "\\" m "\\" f))

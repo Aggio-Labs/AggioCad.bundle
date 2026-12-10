@@ -24,6 +24,7 @@ commits.
 - Remote\Agl-Basics.lsp (host): the functions of Lee Mac the host uses, under `Agl:LM:`; Dyl-Basics.lsp keeps only `lst->str`, `str->lst`, `csv->lst` (the module's)
 - Data Links and Layer Transfer keep their own copy of `MAJ:cmd-silent` (`Dyl:DataLinkCmd`) and `Remote>>Dyl:ListSubst` (`Dyl-LayTransfer-Subst`)
 - Boundary.txt: 102 -> 61 crossings (0 call, 1 api: `Dyl:RibbonTransfer`, for the ribbons step)
+- Step 3, the manifests: `Module.csv` of Dynalisp, LeeMac and gileCAD (Name, Title, Prefix, MinHost, Library, UsesLibraries, DocsCommand); dynalisp.mnl reads them (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`, `*agl:api*` 1): the library modules (`*dyl:libmods*`), the Apps that need them (`Dyl:LibsFor-p`), `LM-Docs` and its row of Dyl-Info come from them; a module that needs a later host API is not loaded (startup warning, Dyl-Diagnostics); `*dyl:lmapps` removed
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

@@ -28,7 +28,6 @@ path	Contents/Resources/dynalisp.mnl	*dyl:apps
 path	Contents/Resources/dynalisp.mnl	*dyl:custom
 path	Contents/Resources/dynalisp.mnl	*dyl:dyl
 path	Contents/Resources/dynalisp.mnl	*dyl:dylres
-path	Contents/Resources/dynalisp.mnl	*dyl:lmapps
 path	Installer/Core/Data/Bundle.cs	Dynalisp
 path	Installer/Ribbon/Plugin/Plugin.cs	Dynalisp
 path	Installer/Windows/SettingsWindow.cs	Dynalisp

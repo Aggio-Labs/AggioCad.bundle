@@ -198,11 +198,72 @@
         *dyl:repo     (vl-filename-directory *dyl:contents)
         *dyl:host     (vl-filename-directory *dyl:repo)
         *dyl:module   (strcat *dyl:contents "\\Modules")
-        *dyl:lmapps   (strcat *dyl:module "\\LeeMac")
         *dyl:custom   (strcat *dyl:module "\\MyTools")
         *dyl:dyl      (strcat *dyl:module "\\Dynalisp") ;;        *dyl:docs          (strcat *dyl:res "\\Docs")
         *dyl:apps     (strcat *dyl:dyl "\\Apps") ;;  Res paths are defined by each module in its own Remote folder
          ;;  (see Modules\Dynalisp\Remote\Dyl-Paths.lsp)
+  )
+
+  ;;  The version of the host API (the table Host API of Conventions\Modules.md): a module
+  ;;  whose manifest asks for a later one (MinHost) is not loaded (Agl:ModuleOn-p):
+  (setq *agl:api* 1)
+
+  ;;  The manifest of each module folder, Modules\<Module>\Module.csv (Key;Value lines under
+  ;;  their header, see Conventions\Modules.md): ((folder (KEY . value) ...) ...), read at
+  ;;  each startup. A folder without one (MyTools) gets the defaults of Agl:ModuleGet:
+  (defun Agl:ModulesRead (/ lst fle des str pos row)
+    (foreach m (vl-remove-if '(lambda (x) (wcmatch x "*.*")) (vl-directory-files *dyl:module nil -1))
+      (setq row nil)
+      (if (and (setq fle (findfile (strcat *dyl:module "\\" m "\\Module.csv")))
+               (setq des (open fle "r"))
+          )
+        (progn
+          (read-line des)
+          (while (setq str (read-line des))
+            (if (setq pos (vl-string-search ";" str))
+              (setq row (cons (cons (strcase (vl-string-trim " \t" (substr str 1 pos)))
+                                    (vl-string-trim " \t\"" (substr str (+ 2 pos)))
+                              )
+                              row
+                        )
+              )
+            )
+          )
+          (close des)
+        )
+      )
+      (setq lst (cons (cons m (reverse row)) lst))
+    )
+    (setq *agl:modules* (reverse lst))
+  )
+  (Agl:ModulesRead)
+
+  ;;  The value of the key of the manifest of the module folder mod (any case), else its
+  ;;  default: Title the folder, MinHost 1, Library 0 (its Remote loaded at startup),
+  ;;  UsesLibraries 1 (its Apps given the library modules), nil for the others:
+  (defun Agl:ModuleGet (mod key)
+    (setq key (strcase key))
+    (cond
+      ((cdr (assoc key (cdr (vl-some '(lambda (m) (if (= (strcase mod) (strcase (car m))) m)) *agl:modules*)))))
+      ((= key "TITLE") mod)
+      ((cdr (assoc key '(("MINHOST" . "1") ("LIBRARY" . "0") ("USESLIBRARIES" . "1")))))
+    )
+  )
+
+  ;;  T when the module folder mod can be loaded: the host API it asks for is this one or
+  ;;  an older one (a module made for a later AggioCad is left out, said at startup):
+  (defun Agl:ModuleOn-p (mod)
+    (<= (atoi (Agl:ModuleGet mod "MinHost")) *agl:api*)
+  )
+  (foreach m *agl:modules*
+    (if (not (Agl:ModuleOn-p (car m)))
+      (setq *dyl:warn* (cons (strcat "Module " (car m) " not loaded: it needs a later AggioCad (host API "
+                                     (Agl:ModuleGet (car m) "MinHost") ", this one " (itoa *agl:api*) ")"
+                             )
+                             *dyl:warn*
+                       )
+      )
+    )
   )
 
   ;;  UNDEFINE is for the whole AutoCAD session, but the Lisp commands that replace the native
@@ -683,9 +744,7 @@
   (defun Dyl:moddirs (name) 
     (vl-remove-if-not 'vl-file-directory-p 
                       (mapcar '(lambda (x) (strcat *dyl:module "\\" x "\\" name)) 
-                              (vl-remove-if '(lambda (x) (wcmatch x "*.*")) 
-                                            (vl-directory-files *dyl:module nil -1)
-                              )
+                              (vl-remove-if-not 'Agl:ModuleOn-p (mapcar 'car *agl:modules*))
                       )
     )
   )
@@ -727,8 +786,11 @@
   ;;  11 500 lines), and is loaded on demand, once per drawing, the first time an App of a
   ;;  module other than Dynalisp is loaded (Dyl:LibsLoad), never at startup: the Dynalisp
   ;;  module and the host keep their own copy of the few they use (Remote\Dyl-Basics.lsp,
-  ;;  Remote\Agl-Basics.lsp):
-  (setq *dyl:libmods* '("LeeMac" "gileCAD"))
+  ;;  Remote\Agl-Basics.lsp). A library module says so in its manifest (Library 1):
+  (setq *dyl:libmods* (vl-remove-if-not '(lambda (m) (= "1" (Agl:ModuleGet m "Library")))
+                                        (mapcar 'car *agl:modules*)
+                      )
+  )
 
   ;;  T when the path p starts with the folder dir (any case; never wcmatch, which reads the
   ;;  characters of a path, a comma or a #, as a pattern):
@@ -743,11 +805,12 @@
   )
 
   ;;  T when the Apps file pth (its path from the Modules folder, LeeMac\Apps\..., or its
-  ;;  full path, with \ or /) needs the libraries: a file of any module but Dynalisp:
-  (defun Dyl:LibsFor-p (pth)
+  ;;  full path, with \ or /) needs the libraries: a file of a module whose manifest does
+  ;;  not say UsesLibraries 0 (the Dynalisp module never needs them):
+  (defun Dyl:LibsFor-p (pth / pos)
     (setq pth (vl-string-translate "/" "\\" pth))
     (if (Dyl:PathIn-p pth *dyl:module) (setq pth (substr pth (+ 2 (strlen *dyl:module)))))
-    (not (Dyl:PathIn-p pth "Dynalisp"))
+    (/= "0" (Agl:ModuleGet (if (setq pos (vl-string-search "\\" pth)) (substr pth 1 pos) pth) "UsesLibraries"))
   )
 
   ;;  Load the Remote folders of the library modules in this drawing, once
@@ -2555,9 +2618,9 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; Open the docs index of a module (Modules\<Module>\Docs\index.htm) with its
-  ;;; Windows association. mod is the module folder (*dyl:dyl, *dyl:lmapps...):
+  ;;; Windows association. mod is the folder of the module:
   ;;;   Dyl-Docs -> every module, see Dyl:DocsAll below
-  ;;;   LM-Docs  -> LeeMac sample module docs
+  ;;;   the DocsCommand of a manifest (LM-Docs) -> the docs of that module
   ;;; ---------------------------------------------------------------------------
   (defun Dyl:DocsOpen (mod / f)
     (if (Dyl:DocsFind (setq f (strcat mod "\\Docs\\index.htm")))
@@ -2870,7 +2933,18 @@
   ;;  The docs of every module (each one links to its own index):
   (defun c:Dyl-Docs () (Dyl:DocsAll))
 
-  (defun c:LM-Docs () (Dyl:DocsOpen *dyl:lmapps))
+  ;;  The command that opens the docs index of a module, named by its manifest (DocsCommand,
+  ;;  LM-Docs for the LeeMac sample module), defined when the module is loaded:
+  (foreach m *agl:modules*
+    (if (and (Agl:ModuleGet (car m) "DocsCommand") (Agl:ModuleOn-p (car m)))
+      (eval (list 'defun
+                  (read (strcat "C:" (Agl:ModuleGet (car m) "DocsCommand")))
+                  nil
+                  (list 'Dyl:DocsOpen (strcat *dyl:module "\\" (car m)))
+            )
+      )
+    )
+  )
 
   ;#endregion
 
@@ -3056,7 +3130,6 @@
                           ("Dyl-PrepSuite" "Output prep: the steps run before the saves, prints and REGEN")
                           ("Dyl-UserFiles" "Your edited files (presets, aliases...): open, reset or make default")
                           ("Dyl-Docs" "Open the docs of the DynALisp module")
-                          ("LM-Docs" "Open the docs of the LeeMac sample module")
                           ("Dyl-Reload" "Load the module commands again, as turned on in Dyl-Suite")
                           ("Dyl-SuiteUpdate" "Rebuild the command index (StartupSuite.csv) from the Lisp files")
                           ("Dyl-VSCode" "Open the AggioCad folder in Visual Studio Code to read or edit it")
@@ -3064,6 +3137,33 @@
                           ("Dyl-RestoreCommands" "Use the native save, plot, publish, preview and regen commands this session")
                           ("TBLFIX" "Fit every table row of the drawing to its text height now")
                          )
+  )
+  ;;  The docs command of each module (its manifest), after Dyl-Docs:
+  (setq *dyl:core* (apply 'append
+                          (mapcar '(lambda (c)
+                                     (if (= "Dyl-Docs" (car c))
+                                       (cons c
+                                             (vl-remove nil
+                                                        (mapcar '(lambda (m)
+                                                                   (if (Agl:ModuleGet (car m) "DocsCommand")
+                                                                     (list (Agl:ModuleGet (car m) "DocsCommand")
+                                                                           (strcat "Open the docs of the "
+                                                                                   (Agl:ModuleGet (car m) "Title")
+                                                                                   " module"
+                                                                           )
+                                                                     )
+                                                                   )
+                                                                 )
+                                                                *agl:modules*
+                                                        )
+                                             )
+                                       )
+                                       (list c)
+                                     )
+                                   )
+                                  *dyl:core*
+                          )
+                   )
   )
 
   ;;; First quoted string after marker in str, nil if none:
