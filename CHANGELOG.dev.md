@@ -16,7 +16,7 @@ commits.
 ## Next
 
 ### #90 Set the default mortar hatch to 2, without a border
-- Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6, `NoBorder` 1; `*hp:defaults*` follows
+- Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
 - Res\QuickDraw.csv: the Quick Draw preset Mortar (`qd-Mortar`) without a border (`NoBorder` 1)
 
 ### #89 Ask before replacing the border with Pick, Select and Replace
