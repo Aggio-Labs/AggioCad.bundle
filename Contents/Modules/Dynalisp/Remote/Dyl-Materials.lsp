@@ -1559,7 +1559,11 @@
 ;;  carries its material (see Remote>>Dyl:MaterialTagSet); without hatch, the closed outlines
 ;;  kept carry it, and those made to be hatched only (No border) are kept as the region of the
 ;;  material on *mt:regionkey*, not plotted, so the region is still there:
-(defun Remote>>Dyl:MaterialHatchAt (mat outs ang / ss mark nob asc vars c org)
+(defun Remote>>Dyl:MaterialHatchAt (mat outs ang / ss mark nob asc vars c org pick)
+  ;;  outs 'pick (Quick Draw Pick internal points): no outline, the internal points are picked
+  ;;  by the user in -HATCH itself, as the HATCH command of AutoCAD finds the area and its
+  ;;  islands (the caller makes sure the material has a hatch):
+  (if (= 'pick outs) (setq pick T outs nil))
   (setq ss  (ssadd)
         nob (= "1" (nth 31 mat))
         asc (and (= "1" (nth 30 mat)) (not nob))
@@ -1593,7 +1597,7 @@
       )
     )
   )
-  (if (and ss (< 0 (sslength ss)))
+  (if (or pick (and ss (< 0 (sslength ss))))
     (progn
       ;;  Draw order of the new hatch (its background color is set once it is made, see below):
       ;;  A SOLID hatch has no background color (greyed out in the Hatch Presets window):
@@ -1626,10 +1630,8 @@
                (append
                  '("_.-hatch")
                  (if org (list "_o" "_s" "_non" (Remote>>Dyl:MaterialUcs2d org) "_n"))
-                 (list "_s"
-                       ss
-                       ""
-                       "_an"
+                 (if (not pick) (list "_s" ss ""))
+                 (list "_an"
                        ;;  mt:scale: a scale given by the caller (Quick Draw Linear: width x factor),
                        ;;  a model size: never annotative (AutoCAD would multiply it by the
                        ;;  annotation scale, 25 wide drawn at 1:50 -> 1250):
@@ -1642,11 +1644,25 @@
                        "_a"
                        (if asc "_y" "_n")
                        ""
-                       ""
                  )
+                 ;;  Pick: the main prompt left open for the internal points (below):
+                 (if (not pick) '(""))
                )
         )
-        (command "_.-hatch" "_s" ss "" "_an" "_n" "_p" (nth 3 mat) "_a" "_a" (if asc "_y" "_n") "" "")
+        (apply 'command
+               (append (list "_.-hatch")
+                       (if (not pick) (list "_s" ss ""))
+                       (list "_an" "_n" "_p" (nth 3 mat) "_a" "_a" (if asc "_y" "_n") "")
+                       (if (not pick) '(""))
+               )
+        )
+      )
+      ;;  Pick: the user picks the internal points, Enter makes the hatch:
+      (if pick
+        (progn
+          (princ "\nPick internal points (Enter to finish):")
+          (while (= 1 (logand 1 (getvar "CMDACTIVE"))) (command pause))
+        )
       )
       (foreach v vars (if (cdr v) (vl-catch-all-apply 'setvar (list (car v) (cdr v)))))
       ;;  Put the hatch on the layer of the hatch layer key, with the hatch settings:
@@ -1665,7 +1681,7 @@
       )
       ;;  No border: the closed outlines the hatch was made from are erased (not the other
       ;;  objects of outs, e.g. the lines of a Quick Shape shape):
-      (if (and nob (not mt:keepouts))
+      (if (and nob (not mt:keepouts) (not pick))
         (foreach e (Remote>>LM:ss->ent ss) (if (entget e) (entdel e)))
       )
     )

@@ -18,6 +18,7 @@ commits.
 ### #89 Ask before replacing the border with Pick, Select and Replace
 - Quick Draw (Dyl-QuickDraw): Pick, Select and Replace never add the border of the preset; `Dyl:QuickDrawBorderAsk` asks whether it replaces the existing border
 - Quick Draw: Yes erases the existing border (`Dyl:QuickDrawBorderOld`, the curves on the outline all along; Select: the objects selected, replaced by copies, `Dyl:QuickDrawBorderRenew`) and draws the border as new objects, phased by Auto-phase
+- Quick Draw: Pick hatches with the internal points picked in `-HATCH` itself (`Dyl:QuickDrawPick`, `'pick` of `Remote>>Dyl:MaterialHatchAt`), not the polylines of `-BOUNDARY` as selected objects
 - Quick Draw: Replace recreates the boundary of each hatch (`Dyl:QuickDrawReplaceBorder`, `-HATCHEDIT` recreate Boundary)
 - Remote>>Dyl:MaterialHatchAt: outlines kept without border (`mt:keepouts`) stay on their layer
 - Conventions: Presets And Materials (Pick, Select and Replace and the border)

@@ -73,6 +73,9 @@ Pick, Select and Replace no longer draw the border of the preset over the lines 
 ### Change: Type in the Gallery as soon as it opens
 The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed.
 
+### Fix: Pick hatches only the area you click
+Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.
+
 ### Fix: The ribbon no longer freezes in a second drawing
 After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 

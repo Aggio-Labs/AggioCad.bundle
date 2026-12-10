@@ -2225,6 +2225,30 @@
   )
 )
 
+;;  T when the material mat makes no hatch (No hatch, or a hatch preset without pattern):
+(defun Dyl:QuickDrawNoHatchMat-p (mat)
+  (or (= "1" (nth *mt:nohatch* mat)) (= "" (cond ((nth 3 mat)) (""))))
+)
+
+;;  Pick internal points: the hatch made as the HATCH command of AutoCAD makes it, the points
+;;  picked in -HATCH itself (see Remote>>Dyl:MaterialHatchAt), so the area and its islands are
+;;  those AutoCAD finds, in one hatch (the boundaries -BOUNDARY made were hatched together as
+;;  selected objects, which filled the wrong rings when it traced objects hidden by a layer
+;;  turned off). No border is added; when the preset has one, the user is asked whether it
+;;  replaces the existing border (Dyl:QuickDrawReplaceBorder, as for Replace: the boundary of
+;;  the hatch recreated, the curves under it erased). A material without hatch keeps the
+;;  outlines of -BOUNDARY (Dyl:QuickDrawOutlines), its region:
+(defun Dyl:QuickDrawPick (mat / mark hs)
+  (princ (strcat "\nQuick Draw - " (cadr (assoc "Pick" *qd:modes*)) ":"))
+  (setq mark (entlast))
+  (Remote>>Dyl:MaterialHatchAt (Remote>>Dyl:ListSubst mat 31 "1") 'pick 0.0)
+  (setq hs (vl-remove-if-not '(lambda (e) (= "HATCH" (cdr (assoc 0 (entget e))))) (Dyl:QuickDrawAfter mark)))
+  (cond
+    ((not hs) (princ "\nNo area hatched."))
+    ((Dyl:QuickDrawBorderAsk mat) (Dyl:QuickDrawReplaceBorder mat hs))
+  )
+)
+
 ;;  Replace: the hatches selected before the command (PICKFIRST), else those selected now (not
 ;;  on a locked layer), get the hatch of the material mat (see Remote>>Dyl:MaterialReplace):
 ;;  their boundary is kept, the border of the preset is not added; when the preset has one,
@@ -2273,10 +2297,12 @@
   (vla-StartUndoMark doc)
   (if (not (assoc mode *qd:modes*)) (setq mode (Dyl:QuickDrawAsk)))
 
-  ;;  Replace: no outline, the hatches selected get the hatch of the material:
-  (if (= "Replace" mode)
-    (Dyl:QuickDrawReplace mat)
-    (progn
+  (cond
+    ;;  Replace: no outline, the hatches selected get the hatch of the material:
+    ((= "Replace" mode) (Dyl:QuickDrawReplace mat))
+    ;;  Pick, the material hatched: the internal points picked in -HATCH itself:
+    ((and (= "Pick" mode) (not (Dyl:QuickDrawNoHatchMat-p mat))) (Dyl:QuickDrawPick mat))
+    (T
       ;;  Make the outlines on the layer of the outline layer key (created if missing, see Dyl-LayerKeys):
       (setq lyr (getvar "CLAYER"))
       (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Dyl:LayerKeyLayer (nth 7 mat))))
@@ -2314,7 +2340,8 @@
         )
       )
       (if bad (alert "\nError: only closed outlines can be hatched (open ones were skipped)"))
-      ;;  Pick and Select hatch areas already drawn: the border of the preset is not added
+      ;;  Pick (a material without hatch: Dyl:QuickDrawPick hatches the others) and Select
+      ;;  hatch areas already drawn: the border of the preset is not added
       ;;  (No border: the boundaries of Pick erased once hatched, the objects selected left as
       ;;  they are), unless the user says it replaces the existing border (Dyl:QuickDrawBorderAsk):
       ;;  then the existing border is erased (Pick: the curves on the boundaries, see

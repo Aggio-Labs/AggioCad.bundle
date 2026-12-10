@@ -58,6 +58,9 @@ Pick, Select et Replace ne dessinent plus la bordure du préréglage par-dessus 
 ### Modification : Tapez dans la galerie dès qu'elle s'ouvre
 La recherche de la galerie est prête à son ouverture : tapez quelques lettres d'un préréglage pour le trouver, sans cliquer.
 
+### Correction : Pick hachure seulement la zone cliquée
+Pick de Quick Draw fait une seule hachure, comme HACHURES d'AutoCAD, au lieu de plusieurs morceaux qui pouvaient déborder autour d'objets cachés.
+
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 Après avoir modifié un texte ou une cote dans un deuxième dessin, le ruban et les palettes pouvaient cesser de répondre pendant des minutes.
 
