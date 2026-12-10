@@ -20,6 +20,9 @@ commits.
 ### #93 Release AggioCad 2.2
 - PackageContents.xml: AppVersion 2.2
 - CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New sorted newest first in each kind, the fix of #67 added
+- Make Layers (Dyl-LayerMake): a quoted cell of a layer list called `Local>>LM:csv-replacequotes`, never defined; now `Remote>>LM:csv-replacequotes` of Dyl-Basics
+- gileCAD: `Remote>>gc:truncIf` called itself as `Remote>>gc:Trunctf` (a typo of the rename)
+- Setup: the uninstall also removes `%TEMP%\DynALisp`, where DynALisp 2.1 downloaded its updates
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
