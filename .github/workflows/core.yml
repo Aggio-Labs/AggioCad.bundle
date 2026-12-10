@@ -9,13 +9,13 @@ on:
   push:
     paths:
       - 'Installer/Core/**'
-      - 'Contents/Modules/Dynalisp/Res/**.csv'
+      - 'Contents/Resources/Res/**.csv'
       - 'Contents/Resources/*.csv'
       # (the specs of the presets and the groups, checked against the C#:)
-      - 'Contents/Modules/Dynalisp/Remote/Dyl-Materials.lsp'
-      - 'Contents/Modules/Dynalisp/Remote/Dyl-QuickDrawPresets.lsp'
-      - 'Contents/Modules/Dynalisp/Remote/Dyl-QuickShapePresets.lsp'
-      - 'Contents/Modules/Dynalisp/Remote/Dyl-Groups.lsp'
+      - 'Contents/Resources/Remote/Dyl-Materials.lsp'
+      - 'Contents/Resources/Remote/Dyl-QuickDrawPresets.lsp'
+      - 'Contents/Resources/Remote/Dyl-QuickShapePresets.lsp'
+      - 'Contents/Resources/Remote/Dyl-Groups.lsp'
       - '.gitattributes'
       - '.github/workflows/core.yml'
   workflow_dispatch:
