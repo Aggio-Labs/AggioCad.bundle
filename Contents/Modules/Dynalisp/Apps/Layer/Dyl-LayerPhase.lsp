@@ -154,7 +154,7 @@
                       ph:stat
               )
         )
-        (cons "lst" (cond ((Remote>>LM:lst->str (reverse sel) " ")) ("")))
+        (cons "lst" (cond ((Agl:LM:lst->str (reverse sel) " ")) ("")))
   )
 )
 

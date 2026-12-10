@@ -376,7 +376,7 @@
 ;;  ldo:scan), a line per object type and layer:
 (defun ldo:content (q)
   (if q
-    (Remote>>LM:lst->str
+    (Agl:LM:lst->str
       (mapcar '(lambda (p) (strcat (caar p) " / " (cdar p) ": " (itoa (cdr p))))
               (vl-sort (caddr q)
                        '(lambda (a b)
@@ -599,7 +599,7 @@
     (list (cons "rules/rows" ldo:lst)
           (list "rules/new" (list "New rule" "1" "*-Name,*-Name-*" "" "" (ldo:nextorder) "0" "Any object" "" ""))
           (cons "rules/defs" defs)
-          (cons "rules.sel" (Remote>>LM:lst->str (mapcar 'itoa ldo:sel) " "))
+          (cons "rules.sel" (Agl:LM:lst->str (mapcar 'itoa ldo:sel) " "))
           (cons "prd/list" (mapcar 'car prods))
           (cons "obj/list" (apply 'append (mapcar '(lambda (p) (mapcar 'car (cdr p))) prods)))
           (cons "obj/vals" (apply 'append (mapcar '(lambda (p) (mapcar 'cdr (cdr p))) prods)))
@@ -830,7 +830,7 @@
       )
       (if err
         (alert (strcat "Error: these draw order presets could not be saved (is the file open in Excel?):\n"
-                       (Remote>>LM:lst->str err "\n")
+                       (Agl:LM:lst->str err "\n")
                        "\n\nFolder: "
                        (Remote>>Dyl:DrawOrderDir)
                )

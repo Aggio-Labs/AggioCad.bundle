@@ -161,7 +161,7 @@
      (setq s (rtos val 2 6))
      (if (vl-string-search "." s) (vl-string-right-trim "." (vl-string-right-trim "0" s)) s)
     )
-    ((= 'LIST (type val)) (Remote>>LM:lst->str (mapcar 'Remote>>Dyl:SysVarText val) ","))
+    ((= 'LIST (type val)) (Agl:LM:lst->str (mapcar 'Remote>>Dyl:SysVarText val) ","))
     ("")
   )
 )
@@ -234,10 +234,10 @@
      (strcat (cond (pro) ("no profile"))
              ": "
              (if (car res)
-               (strcat (itoa (length (car res))) " set (" (Remote>>LM:lst->str (car res) ", ") ")")
+               (strcat (itoa (length (car res))) " set (" (Agl:LM:lst->str (car res) ", ") ")")
                "every variable already set"
              )
-             (if (cadr res) (strcat ", not set: " (Remote>>LM:lst->str (cadr res) ", ")) "")
+             (if (cadr res) (strcat ", not set: " (Agl:LM:lst->str (cadr res) ", ")) "")
      )
     )
   )

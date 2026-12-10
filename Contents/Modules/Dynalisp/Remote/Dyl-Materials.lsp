@@ -382,7 +382,7 @@
 (defun Remote>>Dyl:MaterialWidths (str / lst)
   (if (and (= 'STR (type str)) (/= "" (vl-string-trim " " str)))
     (progn
-      (setq lst (mapcar '(lambda (x) (distof (vl-string-trim " " x) 2)) (Remote>>LM:str->lst str ",")))
+      (setq lst (mapcar '(lambda (x) (distof (vl-string-trim " " x) 2)) (Agl:LM:str->lst str ",")))
       (if (vl-every '(lambda (v) (and v (< 0 v))) lst) lst)
     )
   )
@@ -442,17 +442,17 @@
 
 (defun Remote>>Dyl:MaterialLayers (str / res k r w b d h f)
   (if (= 'STR (type str))
-    (foreach x (Remote>>LM:str->lst str "|")
-      (setq x (mapcar '(lambda (y) (vl-string-trim " " y)) (Remote>>LM:str->lst x ":")))
+    (foreach x (Agl:LM:str->lst str "|")
+      (setq x (mapcar '(lambda (y) (vl-string-trim " " y)) (Agl:LM:str->lst x ":")))
       (if (member (length x) '(3 4 5 6 7 8 9 10))
         (progn
           (setq k (strcase (car x))
                 r (cadr x)
                 w (caddr x)
-                b (Remote>>LM:str->lst (cond ((nth 4 x)) ("")) "~")
-                d (Remote>>LM:str->lst (cond ((nth 5 x)) ("")) "~")
-                h (Remote>>LM:str->lst (cond ((nth 3 x)) ("")) "~")
-                f (Remote>>LM:str->lst (cond ((nth 7 x)) ("")) "~")
+                b (Agl:LM:str->lst (cond ((nth 4 x)) ("")) "~")
+                d (Agl:LM:str->lst (cond ((nth 5 x)) ("")) "~")
+                h (Agl:LM:str->lst (cond ((nth 3 x)) ("")) "~")
+                f (Agl:LM:str->lst (cond ((nth 7 x)) ("")) "~")
           )
           (cond
             ((and (= "P" k) (/= "" r) (Remote>>Dyl:MaterialScale-p w))
@@ -461,26 +461,26 @@
                                          ((= 9 (length b)) (append b *mt:layerscale*))
                                          ((= 10 (length b))
                                           (append (if (and (= "Edge" (last b)) (= "Line" (cadr b)))
-                                                    (Remote>>Dyl:ListSubst (Remote>>LM:sublst b 0 9) 1 "Edge")
-                                                    (Remote>>LM:sublst b 0 9)
+                                                    (Remote>>Dyl:ListSubst (Agl:LM:sublst b 0 9) 1 "Edge")
+                                                    (Agl:LM:sublst b 0 9)
                                                   )
                                                   *mt:layerscale*
                                           )
                                          )
                                    )
-                                   (cond ((= 2 (length d)) (append (list (car d) (strcase (cadr d))) (Remote>>LM:sublst *mt:new* 12 10)))
+                                   (cond ((= 2 (length d)) (append (list (car d) (strcase (cadr d))) (Agl:LM:sublst *mt:new* 12 10)))
                                          ((= 12 (length d))
                                           (append (list (car d) (strcase (cadr d)) (nth 2 d) (vl-string-translate "." "," (nth 3 d)) (nth 4 d) (strcase (nth 5 d)))
-                                                  (Remote>>LM:sublst d 6 6)
+                                                  (Agl:LM:sublst d 6 6)
                                           )
                                          )
                                    )
                                    (if (= "1" (nth 6 x)) "1")
                                    (if (= 12 (length h))
                                      (append (list (if (= "0" (nth 1 h)) "0" "1") (nth 2 h) (vl-string-translate "." "," (nth 3 h)) (nth 4 h) (strcase (nth 5 h)))
-                                             (Remote>>LM:sublst h 6 6)
+                                             (Agl:LM:sublst h 6 6)
                                      )
-                                     (cons "1" (Remote>>LM:sublst *mt:new* 12 10))
+                                     (cons "1" (Agl:LM:sublst *mt:new* 12 10))
                                    )
                                    (if (and (= 2 (length f)) (/= "" (car f)) (Remote>>Dyl:MaterialShare-p (cadr f))) f)
                                    (if (= "1" (nth 8 x)) "1")
@@ -516,20 +516,20 @@
 ;;  key, overrides; off on no key, overriding nothing, when str is empty (an older file). And
 ;;  the text of the lines b, as they are written (see Remote>>Dyl:MaterialLayerBorderStr):
 (defun Remote>>Dyl:MaterialLines (str / d)
-  (setq d (Remote>>LM:str->lst (if (= 'STR (type str)) str "") "~"))
+  (setq d (Agl:LM:str->lst (if (= 'STR (type str)) str "") "~"))
   (cond
-    ((= 2 (length d)) (append (list (if (= "1" (car d)) "1" "0") (strcase (cadr d))) (Remote>>LM:sublst *mt:new* 12 10)))
+    ((= 2 (length d)) (append (list (if (= "1" (car d)) "1" "0") (strcase (cadr d))) (Agl:LM:sublst *mt:new* 12 10)))
     ((= 12 (length d))
      (append (list (if (= "1" (car d)) "1" "0") (strcase (cadr d)) (nth 2 d) (vl-string-translate "." "," (nth 3 d)) (nth 4 d) (strcase (nth 5 d)))
-             (Remote>>LM:sublst d 6 6)
+             (Agl:LM:sublst d 6 6)
      )
     )
-    ((append (list "0" "") (Remote>>LM:sublst *mt:new* 12 10)))
+    ((append (list "0" "") (Agl:LM:sublst *mt:new* 12 10)))
   )
 )
 
 (defun Remote>>Dyl:MaterialLinesStr (b)
-  (Remote>>LM:lst->str (Remote>>Dyl:MaterialLayerBorderStr b) "~")
+  (Agl:LM:lst->str (Remote>>Dyl:MaterialLayerBorderStr b) "~")
 )
 
 ;;  The hatch field of a layer as it is written (see Remote>>Dyl:MaterialLayers): its key k,
@@ -537,7 +537,7 @@
 ;;  then the overrides, the commas of its color as dots):
 (defun Remote>>Dyl:MaterialLayerHatchStr (k h)
   (if (and h (or (= "0" (car h)) (vl-some '(lambda (i) (= "1" (nth i h))) '(1 3 5 7 9))))
-    (Remote>>LM:lst->str (cons (cond (k) ("")) (Remote>>Dyl:ListSubst h 2 (vl-string-translate "," "." (cond ((nth 2 h)) ("")))))
+    (Agl:LM:lst->str (cons (cond (k) ("")) (Remote>>Dyl:ListSubst h 2 (vl-string-translate "," "." (cond ((nth 2 h)) ("")))))
                          "~"
     )
     (cond (k) (""))
@@ -548,14 +548,14 @@
 ;;  fields of a P layer after its thickness only when it has them):
 (defun Remote>>Dyl:MaterialLayersStr (lst)
   (cond
-    ((Remote>>LM:lst->str
+    ((Agl:LM:lst->str
        (mapcar '(lambda (l / x)
                   (setq x (if (= "P" (car l))
                             (list (Remote>>Dyl:MaterialLayerHatchStr (cadddr l) (nth 7 l))
-                                  (cond ((Remote>>LM:lst->str (nth 4 l) "~")) (""))
-                                  (cond ((Remote>>LM:lst->str (Remote>>Dyl:MaterialLayerBorderStr (nth 5 l)) "~")) (""))
+                                  (cond ((Agl:LM:lst->str (nth 4 l) "~")) (""))
+                                  (cond ((Agl:LM:lst->str (Remote>>Dyl:MaterialLayerBorderStr (nth 5 l)) "~")) (""))
                                   (if (= "1" (nth 6 l)) "1" "")
-                                  (if (nth 8 l) (Remote>>LM:lst->str (nth 8 l) "~") "")
+                                  (if (nth 8 l) (Agl:LM:lst->str (nth 8 l) "~") "")
                                   (if (= "1" (nth 9 l)) "1" "")
                                   (if (= "1" (nth 10 l)) "1" "")
                             )
@@ -565,7 +565,7 @@
                   (while (and x (= "" (last x)))
                     (setq x (reverse (cdr (reverse x))))
                   )
-                  (Remote>>LM:lst->str (append (list (car l) (cadr l) (caddr l)) x) ":")
+                  (Agl:LM:lst->str (append (list (car l) (cadr l) (caddr l)) x) ":")
                 )
                lst
        )
@@ -800,7 +800,7 @@
   (setq s (vl-string-trim " " (cond (s) (""))))
   (cond
     ((and (wcmatch s "#,##,###") (<= 1 (setq n (atoi s)) 255)) (list n))
-    ((and (= 3 (length (setq l (Remote>>LM:str->lst s ","))))
+    ((and (= 3 (length (setq l (Agl:LM:str->lst s ","))))
           (vl-every '(lambda (x) (and (wcmatch (setq x (vl-string-trim " " x)) "#,##,###") (<= 0 (atoi x) 255))) l)
      )
      (mapcar '(lambda (x) (atoi (vl-string-trim " " x))) l)
@@ -930,7 +930,7 @@
 ;;  The material mat with No hatch (on T) or with its hatch (see *mt:nohatch*):
 (defun Remote>>Dyl:MaterialNoHatch (mat on)
   (while (< (length mat) *mt:nohatch*) (setq mat (append mat (list ""))))
-  (append (Remote>>LM:sublst mat 0 *mt:nohatch*) (list (if on "1" "0")))
+  (append (Agl:LM:sublst mat 0 *mt:nohatch*) (list (if on "1" "0")))
 )
 
 ;;  The drawing scale of the current drawing: the annotation scale (CANNOSCALE, set by
@@ -1682,7 +1682,7 @@
       ;;  No border: the closed outlines the hatch was made from are erased (not the other
       ;;  objects of outs, e.g. the lines of a Quick Shape shape):
       (if (and nob (not mt:keepouts) (not pick))
-        (foreach e (Remote>>LM:ss->ent ss) (if (entget e) (entdel e)))
+        (foreach e (Agl:LM:ss->ent ss) (if (entget e) (entdel e)))
       )
     )
   )

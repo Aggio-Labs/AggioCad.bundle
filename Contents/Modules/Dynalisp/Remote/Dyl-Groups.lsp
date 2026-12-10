@@ -253,7 +253,7 @@
          )
          (if (setq bad (Remote>>Dyl:GroupsRenameOf pairs k))
            (alert (strcat "The groups could not be renamed in the presets of: "
-                          (Remote>>LM:lst->str bad ", ")
+                          (Agl:LM:lst->str bad ", ")
                           " (is the file open in Excel?)."
                   )
            )

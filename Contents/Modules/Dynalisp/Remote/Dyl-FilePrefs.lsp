@@ -151,7 +151,7 @@
 
 ;;  The labels of the preferences: "NBS CAWS (Global), Metric (Global), English"
 (defun Remote>>Dyl:PrefLabel ()
-  (Remote>>LM:lst->str (mapcar '(lambda (p) (cadr (assoc (Remote>>Dyl:PrefGet (car p)) (caddr p)))) *fp:prefs*) ", ")
+  (Agl:LM:lst->str (mapcar '(lambda (p) (cadr (assoc (Remote>>Dyl:PrefGet (car p)) (caddr p)))) *fp:prefs*) ", ")
 )
 
 ;;  Paths of the preferences (its user copy when there is one):
@@ -161,7 +161,7 @@
 
 ;;  What the profile was set from: the preferences, the version and the time of the file:
 (defun Remote>>Dyl:PrefStamp ()
-  (strcat (Remote>>LM:lst->str (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*) "|")
+  (strcat (Agl:LM:lst->str (mapcar '(lambda (p) (Remote>>Dyl:PrefGet (car p))) *fp:prefs*) "|")
           "|"
           *fp:version*
           "|"
@@ -248,7 +248,7 @@
 
 ;;  T when every path of val (separated by ;) is a folder or a file:
 (defun Remote>>Dyl:PrefExists-p (val / lst)
-  (and (setq lst (vl-remove "" (mapcar '(lambda (p) (vl-string-trim " " p)) (Remote>>LM:str->lst val ";"))))
+  (and (setq lst (vl-remove "" (mapcar '(lambda (p) (vl-string-trim " " p)) (Agl:LM:str->lst val ";"))))
        (vl-every '(lambda (p) (setq p (vl-string-right-trim "\\" p)) (or (vl-file-directory-p p) (findfile p))) lst)
   )
 )
@@ -380,7 +380,7 @@
 (defun Remote>>Dyl:PrefWrite (base spec val / p)
   (if (and base (setq p (vl-string-position (ascii "|") spec)))
     (progn
-      (foreach nam (Remote>>LM:str->lst (substr spec (+ 2 p)) ",")
+      (foreach nam (Agl:LM:str->lst (substr spec (+ 2 p)) ",")
         (vl-registry-write (strcat base "\\" (vl-string-trim "\\ " (substr spec 1 p))) (vl-string-trim " " nam) val)
       )
       T
@@ -651,7 +651,7 @@
                ""
              )
              (if aca "" ", no AutoCAD Architecture content for the language")
-             (if (cadr tgt) (strcat ", not found: " (Remote>>LM:lst->str (cadr tgt) ", ")) "")
+             (if (cadr tgt) (strcat ", not found: " (Agl:LM:lst->str (cadr tgt) ", ")) "")
              ")"
      )
     )

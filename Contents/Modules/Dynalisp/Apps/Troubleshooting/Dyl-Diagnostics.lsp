@@ -175,7 +175,7 @@
   )
 )
 
-(defun dg:split (str del) (vl-remove "" (Remote>>LM:str->lst (cond (str) ("")) del)))
+(defun dg:split (str del) (vl-remove "" (Agl:LM:str->lst (cond (str) ("")) del)))
 
 ;;  The command name of a Startup Suite or alias name, without C: and in capitals:
 (defun dg:cmd (s)
@@ -402,7 +402,7 @@
         (dg:bad (strcat "Reopen sheet sets is on, but " (dg:dll "DynALisp.Startup.dll") " is not loaded: no sheet set is remembered or opened again"))
         (progn
           (dg:kv "Startup" (Dyl:SheetSets))
-          (setq lst  (vl-remove "" (Remote>>LM:str->lst (cond ((getenv "DynalispSheetSets")) ("")) "|"))
+          (setq lst  (vl-remove "" (Agl:LM:str->lst (cond ((getenv "DynalispSheetSets")) ("")) "|"))
                 open (Dyl:SheetSets "Open")
           )
           (dg:kv "Remembered" (itoa (length lst)))
@@ -629,7 +629,7 @@
   ;;  than Dynalisp needs them (Dyl:LibsLoad of dynalisp.mnl):
   (if *dyl:libmods*
     (dg:kv "Library modules"
-           (strcat (Remote>>LM:lst->str *dyl:libmods* ", ")
+           (strcat (Agl:LM:lst->str *dyl:libmods* ", ")
                    (if *dyl:libsloaded*
                      (strcat ": loaded in this drawing, in " (itoa (apply '+ (mapcar 'cdr *dyl:libtimes*))) " ms")
                      ": not loaded in this drawing yet (on demand)"
@@ -685,7 +685,7 @@
   (setq prf (vla-get-Profiles (vla-get-Preferences (dg:acad))))
   (dg:kv "Profile" (vla-get-ActiveProfile prf))
   (if (not (vl-catch-all-error-p (vl-catch-all-apply 'vla-GetAllProfileNames (list prf 'names))))
-    (dg:kv "Profiles" (Remote>>LM:lst->str (vlax-safearray->list names) ", "))
+    (dg:kv "Profiles" (Agl:LM:lst->str (vlax-safearray->list names) ", "))
   )
 )
 
@@ -989,7 +989,7 @@
   )
   (if undef
     (dg:bad (strcat (itoa (length undef)) " command(s) turned on but not defined: "
-                    (Remote>>LM:lst->str (reverse undef) ", ")
+                    (Agl:LM:lst->str (reverse undef) ", ")
             )
     )
   )
@@ -1016,7 +1016,7 @@
       (setq docs (cons (vl-filename-base (nth 5 r)) docs))
     )
   )
-  (if docs (dg:note (strcat "Main command(s) without a docs page: " (Remote>>LM:lst->str (reverse docs) ", "))))
+  (if docs (dg:note (strcat "Main command(s) without a docs page: " (Agl:LM:lst->str (reverse docs) ", "))))
 )
 
 ;;  An alias of a command neither in the Startup Suite nor a dynamic child (a
@@ -1173,7 +1173,7 @@
       )
       (dg:kv "Assemblies" (itoa (length ids)))
       (if bad
-        (dg:bad (strcat "Quick Draw presets whose assembly no longer exists: " (Remote>>LM:lst->str (reverse bad) ", ")))
+        (dg:bad (strcat "Quick Draw presets whose assembly no longer exists: " (Agl:LM:lst->str (reverse bad) ", ")))
       )
     )
   )
@@ -1205,7 +1205,7 @@
             )
           )
           (if bad
-            (dg:bad (strcat "Materials whose hatch preset no longer exists: " (Remote>>LM:lst->str (reverse bad) ", ")))
+            (dg:bad (strcat "Materials whose hatch preset no longer exists: " (Agl:LM:lst->str (reverse bad) ", ")))
           )
           (if Remote>>Dyl:GroupsOf
             (progn
@@ -1215,7 +1215,7 @@
                 (if (not (member (strcase (nth 1 m)) grps)) (setq odd (cons (strcat (nth 2 m) " (" (nth 1 m) ")") odd)))
               )
               (if odd
-                (dg:note (strcat "Materials in a group that is not one of the groups of the materials: " (Remote>>LM:lst->str (reverse odd) ", ")))
+                (dg:note (strcat "Materials in a group that is not one of the groups of the materials: " (Agl:LM:lst->str (reverse odd) ", ")))
               )
             )
           )
@@ -1347,7 +1347,7 @@
   ;;  Play refuses a zone with a climate without a temperature:
   (if notemp
     (dg:note (strcat "Climates without a temperature (Play refuses them until one is typed): "
-                     (Remote>>LM:lst->str (mapcar 'cadr notemp) ", ")
+                     (Agl:LM:lst->str (mapcar 'cadr notemp) ", ")
              )
     )
   )
@@ -1356,10 +1356,10 @@
     (setq n (length (vl-remove "" (mapcar '(lambda (c) (cond ((nth c r)) (""))) '(6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29)))))
     (cond ((= 24 n) (setq full (cons (cadr r) full))) ((< 0 n) (setq part (cons (cadr r) part))))
   )
-  (dg:kv "Climates with their months" (if full (Remote>>LM:lst->str (reverse full) ", ") "none"))
+  (dg:kv "Climates with their months" (if full (Agl:LM:lst->str (reverse full) ", ") "none"))
   (if part
     (dg:note (strcat "Climates with some months and not all (the monthly balance refuses them): "
-                     (Remote>>LM:lst->str (reverse part) ", ")
+                     (Agl:LM:lst->str (reverse part) ", ")
              )
     )
   )
@@ -1406,7 +1406,7 @@
      (dg:kv "Project" "found (.apj)")
      (dg:kv "Sheet folder" (if (vl-file-directory-p (nth 4 prj)) "found" "missing"))
      (dg:kv "Revisions" (strcat (itoa (length revs)) " (" (itoa (length (vl-remove-if-not '(lambda (r) (= "1" (nth 6 r))) revs))) " issued)"))
-     (dg:kv "Settings" (Remote>>LM:lst->str (mapcar '(lambda (s) (strcat (car s) "=" (cdr s))) (Remote>>Dyl:RevSettings prj)) ", "))
+     (dg:kv "Settings" (Agl:LM:lst->str (mapcar '(lambda (s) (strcat (car s) "=" (cdr s))) (Remote>>Dyl:RevSettings prj)) ", "))
      (dg:kv "Sheets.csv" (strcat (itoa (length shts)) " sheet(s)"))
      (dg:kv "Title blocks set up" (itoa (length maps)))
      ;;  (n nil for each file: a file missing must not close the one before again)

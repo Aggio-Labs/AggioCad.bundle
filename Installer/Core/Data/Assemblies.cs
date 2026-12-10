@@ -59,7 +59,7 @@ namespace DynALisp.Core.Data
     {
         public static PresetSpec Spec => Presets.QuickDrawAssembly;
 
-        // (Remote>>LM:sublst *mt:new* 12 10): the overrides of a border, of a hatch or of lines,
+        // (Agl:LM:sublst *mt:new* 12 10): the overrides of a border, of a hatch or of lines,
         // all off:
         public static readonly string[] NewOverrides = { "0", "7", "0", "CONTINUOUS", "0", "1", "0", "25", "0", "50" };
 
@@ -67,10 +67,10 @@ namespace DynALisp.Core.Data
         // it has none (an older file):
         public static readonly string[] LayerScale = { "0", "1", "0", "0", "0" };
 
-        // (Remote>>LM:lst->str lst del): nil (null) for an empty list:
+        // (Agl:LM:lst->str lst del): nil (null) for an empty list:
         static string Join(IList<string> lst, string del) => lst == null || lst.Count == 0 ? null : string.Join(del, lst);
 
-        // (Remote>>LM:str->lst str del):
+        // (Agl:LM:str->lst str del):
         static string[] Split(string s, string del) => s.Split(new[] { del }, StringSplitOptions.None);
 
         // (vl-string-translate a b s) for one character:

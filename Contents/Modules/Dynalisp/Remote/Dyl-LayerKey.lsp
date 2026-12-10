@@ -457,7 +457,7 @@
 (defun Remote>>Dyl:LayerKeyAsk (rec dif / res sta)
   (setq res (Dyl:WinShow "Dyl-LayerKeyAsk.xaml"
                          (list (cons "msg"
-                                     (Remote>>LM:lst->str
+                                     (Agl:LM:lst->str
                                        (cons (strcat "The layer " (nth 1 rec) " differs from its layer key " (car rec) ":")
                                              (mapcar '(lambda (d) (strcat "    " d)) dif)
                                        )
@@ -619,7 +619,7 @@
       )
       (if fx
         (progn
-          (princ (strcat "\nLayer " lay " " (Remote>>LM:lst->str fx " and ") " to draw on it."))
+          (princ (strcat "\nLayer " lay " " (Agl:LM:lst->str fx " and ") " to draw on it."))
           (if (and (member "thawed" fx) (not *lk:noask*)) (vl-catch-all-apply 'vla-Regen (list doc acActiveViewport)))
         )
       )
@@ -914,7 +914,7 @@
     (if (/= lay (nth 1 r)) (strcat "Active phase: the layer " lay " ") (strcat "The layer " lay " "))
     (cond
       ((not (tblsearch "LAYER" lay)) "is missing in this drawing: it is created with these values when used.")
-      (d (strcat "differs in this drawing (" (Remote>>LM:lst->str d "; ") "): updating it is offered when it is used."))
+      (d (strcat "differs in this drawing (" (Agl:LM:lst->str d "; ") "): updating it is offered when it is used."))
       ("exists in this drawing with these values.")
     )
   )
@@ -990,7 +990,7 @@
     (list (cons "keys/rows" lk:rows)
           (list "keys/new" (list "NEWKEY" "NewLayer" "7" "CONTINUOUS" "Default" "1" "" "0" "0" "0" ""))
           (cons "keys/defs" lk:defs)
-          (cons "keys.sel" (Remote>>LM:lst->str (mapcar 'itoa lk:sel) " "))
+          (cons "keys.sel" (Agl:LM:lst->str (mapcar 'itoa lk:sel) " "))
           (cons "ltp/list" (mapcar '(lambda (x) (if (member x lk:found) x (strcat x "   (not found)"))) lk:ltps))
           (cons "ltp/vals" lk:ltps)
           (cons "lwt/list" (mapcar '(lambda (x) (if (= "Default" x) x (strcat x " mm"))) *lk:weights*))

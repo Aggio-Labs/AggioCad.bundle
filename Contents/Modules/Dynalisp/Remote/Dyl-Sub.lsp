@@ -176,7 +176,7 @@
       (close des)
       (if str
         (mapcar '(lambda (x) (vl-string-trim " " x))
-                (Remote>>LM:csv->lst (vl-string-left-trim (strcat (chr 239) (chr 187) (chr 191)) str)
+                (Agl:LM:csv->lst (vl-string-left-trim (strcat (chr 239) (chr 187) (chr 191)) str)
                                      (cond ((vl-string-search ";" str) ";") ((vl-string-search "\t" str) "\t") (","))
                                      0
                 )
@@ -190,7 +190,7 @@
 
 ;;  Read the rows of a CSV file, header row excluded. Each row is cut or padded to
 ;;  n cells trimmed of spaces. The separator (";", tab or ",") is detected from the
-;;  header row, so the files written by Remote>>LM:writecsv are read back on any
+;;  header row, so the files written by Agl:LM:writecsv are read back on any
 ;;  Windows list separator setting.
 ;;  When DynALisp.Core.dll (Installer\Core) is loaded, the file is read by it, once per
 ;;  session of AutoCAD for every drawing, and read again only when it changed (Dyl:Data,
@@ -220,7 +220,7 @@
       )
       (while (setq str (read-line des))
         (if (/= "" (vl-string-trim " \t" str))
-          (setq row (Remote>>LM:csv->lst str sep 0)
+          (setq row (Agl:LM:csv->lst str sep 0)
                 lst (cons (mapcar '(lambda (i) (vl-string-trim " " (cond ((nth i row)) (""))))
                                   idx
                           )
@@ -236,14 +236,14 @@
 )
 
 
-;;  Write the rows lst (the header first) to the CSV file csv (Remote>>LM:writecsv), and tell
+;;  Write the rows lst (the header first) to the CSV file csv (Agl:LM:writecsv), and tell
 ;;  DynALisp.Core.dll to read it again (Dyl:DataDrop): a file written twice within the same
 ;;  tick of the clock, at the same size, would have the same date. Every data file read with
 ;;  Remote>>Dyl:CsvRead is written with it. Returns T on success, nil when the file cannot be
 ;;  written (open in Excel):
 
 (defun Agl:CsvWrite (lst csv / ok)
-  (setq ok (Remote>>LM:writecsv lst csv))
+  (setq ok (Agl:LM:writecsv lst csv))
   (if Dyl:DataDrop (Dyl:DataDrop csv))
   ;;  Counted for the session, on the blackboard: what a drawing keeps for every drawing (the
   ;;  assemblies shown by Quick Draw, Dyl:QuickDrawAsmShows) is made again after a write:

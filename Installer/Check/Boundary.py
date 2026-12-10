@@ -77,6 +77,7 @@ HOST_IN_MODULE = [
     # Troubleshooting:
     'Apps/Troubleshooting/Dyl-Diagnostics.lsp',
     # The shared functions of those tools, and the readers and writers of the data files:
+    'Remote/Agl-Basics.lsp',
     'Remote/Dyl-Assistant.lsp',
     'Remote/Dyl-DrawOrder.lsp',
     'Remote/Dyl-DrawingSetup.lsp',

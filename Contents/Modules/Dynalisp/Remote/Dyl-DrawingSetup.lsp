@@ -181,7 +181,7 @@
       (strcat (strcase kind t)
               " drawing: "
               (cond
-                (done (Remote>>LM:lst->str (reverse done) ", "))
+                (done (Agl:LM:lst->str (reverse done) ", "))
                 ((and u g) "units and grid already set")
                 (u "units already set")
                 ("grid already set")

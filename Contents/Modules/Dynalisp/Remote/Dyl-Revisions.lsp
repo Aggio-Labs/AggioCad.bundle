@@ -236,7 +236,7 @@
       )
       (while (setq str (read-line des))
         (if (/= "" (vl-string-trim " \t" str))
-          (setq row (Remote>>LM:csv->lst str sep 0)
+          (setq row (Agl:LM:csv->lst str sep 0)
                 lst (cons (mapcar '(lambda (i) (vl-string-trim " " (cond ((nth i row)) ("")))) idx) lst)
           )
         )
@@ -253,7 +253,7 @@
   (if (not (vl-file-directory-p (vl-filename-directory fle))) (vl-mkdir (vl-filename-directory fle)))
   (if (setq des (Remote>>Dyl:RevOpen fle "w"))
     (progn
-      (foreach r (cons hdr rows) (write-line (Remote>>LM:lst->csv r ";") des))
+      (foreach r (cons hdr rows) (write-line (Agl:LM:lst->csv r ";") des))
       (close des)
       T
     )
@@ -265,8 +265,8 @@
 (defun Remote>>Dyl:RevStamp (fle) (if (findfile fle) (vl-file-systime fle)))
 
 ;;  ids text ("1|3") <-> list of ids ("1" "3"):
-(defun Remote>>Dyl:RevIds (str) (vl-remove "" (Remote>>LM:str->lst (cond (str) ("")) "|")))
-(defun Remote>>Dyl:RevIdsStr (ids) (cond ((Remote>>LM:lst->str ids "|")) ("")))
+(defun Remote>>Dyl:RevIds (str) (vl-remove "" (Agl:LM:str->lst (cond (str) ("")) "|")))
+(defun Remote>>Dyl:RevIdsStr (ids) (cond ((Agl:LM:lst->str ids "|")) ("")))
 
 ;;  The revisions of the project, in their sequence:
 (defun Remote>>Dyl:RevRead (prj / lst)

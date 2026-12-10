@@ -18,11 +18,12 @@
 
 ;;  The functions of Lee Mac (http://www.lee-mac.com, who keeps all the credit for them)
 ;;  that the Dynalisp module uses, copied as they are from Modules\LeeMac\Remote\LM-Sub.lsp:
-;;  the lists and texts, the CSV files, a selection, a folder picked. The library modules
-;;  (LeeMac, gileCAD) are loaded only once an App of another module needs them (Dyl:LibsLoad
-;;  in dynalisp.mnl), so the Dynalisp module never relies on them. LM-Sub.lsp, loaded then,
-;;  defines the same functions again, the same code. A function changed here is changed in
-;;  LM-Sub.lsp too. Loads before Dyl-LayerPhase.lsp, which reads Phase.csv with them.
+;;  the lists and texts, a line of a CSV file. The library modules (LeeMac, gileCAD) are
+;;  loaded only once an App of another module needs them (Dyl:LibsLoad in dynalisp.mnl), so
+;;  the Dynalisp module never relies on them. LM-Sub.lsp, loaded then, defines the same
+;;  functions again, the same code. A function changed here is changed in LM-Sub.lsp too.
+;;  The host has its own copy, under Agl:LM: (Remote\Agl-Basics.lsp, until it leaves the
+;;  module): a module function is never called by the host.
 
 (defun Remote>>LM:lst->str (lst del) 
   (if (cdr lst) 
@@ -39,13 +40,6 @@
     )
   )
   (reverse (cons str lst))
-)
-
-(defun Remote>>LM:sublst (lst idx len / rtn) 
-  (setq len (if len (min len (- (length lst) idx)) (- (length lst) idx))
-        idx (+ idx len)
-  )
-  (repeat len (setq rtn (cons (nth (setq idx (1- idx)) lst) rtn)))
 )
 
 (defun Remote>>LM:csv->lst (str sep pos / s) 
@@ -79,83 +73,6 @@
     )
   )
   str
-)
-
-(defun Remote>>LM:lst->csv (lst sep) 
-  (if (cdr lst) 
-    (strcat (Remote>>LM:csv-addquotes (car lst) sep) sep (Remote>>LM:lst->csv (cdr lst) sep))
-    (Remote>>LM:csv-addquotes (car lst) sep)
-  )
-)
-
-(defun Remote>>LM:csv-addquotes (str sep / pos) 
-  (cond 
-    ((wcmatch str (strcat "*[`" sep "\"]*"))
-     (setq pos 0)
-     (while (setq pos (vl-string-position 34 str pos)) 
-       (setq str (vl-string-subst "\"\"" "\"" str pos)
-             pos (+ pos 2)
-       )
-     )
-     (strcat "\"" str "\"")
-    )
-    (str)
-  )
-)
-
-(defun Remote>>LM:writecsv (lst csv / des sep) 
-  (if (setq des (open csv "w")) 
-    (progn 
-      (setq sep (cond ((vl-registry-read "HKEY_CURRENT_USER\\Control Panel\\International" "sList")) (",")))
-      (foreach row lst (write-line (Remote>>LM:lst->csv row sep) des))
-      (close des)
-      t
-    )
-  )
-)
-
-(defun Remote>>LM:ss->ent (ss / i l) 
-  (if ss 
-    (repeat (setq i (sslength ss)) 
-      (setq l (cons (ssname ss (setq i (1- i))) l))
-    )
-  )
-)
-
-(defun Remote>>LM:browseforfolder (msg dir bit / err fld pth shl slf) 
-  (setq err (vl-catch-all-apply 
-              (function 
-                (lambda (/ app hwd) 
-                  (if 
-                    (setq app (vlax-get-acad-object)
-                          shl (vla-getinterfaceobject app "shell.application")
-                          hwd (vl-catch-all-apply 'vla-get-hwnd (list app))
-                          fld (vlax-invoke-method shl 
-                                                  'browseforfolder
-                                                  (if (vl-catch-all-error-p hwd) 0 hwd)
-                                                  msg
-                                                  bit
-                                                  dir
-                              )
-                    )
-                    (setq slf (vlax-get-property fld 'self)
-                          pth (vlax-get-property slf 'path)
-                          pth (vl-string-right-trim "\\" 
-                                                    (vl-string-translate "/" "\\" pth)
-                              )
-                    )
-                  )
-                )
-              )
-            )
-  )
-  (if slf (vlax-release-object slf))
-  (if fld (vlax-release-object fld))
-  (if shl (vlax-release-object shl))
-  (if (vl-catch-all-error-p err) 
-    (prompt (vl-catch-all-error-message err))
-    pth
-  )
 )
 
 (princ)

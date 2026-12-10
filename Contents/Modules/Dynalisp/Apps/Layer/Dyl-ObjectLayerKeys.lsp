@@ -74,7 +74,7 @@
                     "Dyl-ObjectLayerKeys.xaml"
                     (list (cons "ol/rows" (Dyl:ObjectKeysRows ol:lst))
                           (cons "ol/defs" (Dyl:ObjectKeysRows (Remote>>Dyl:ObjectKeysDefaults)))
-                          (cons "ol.sel" (cond ((Remote>>LM:lst->str (mapcar 'itoa ol:sel) " ")) ("")))
+                          (cons "ol.sel" (cond ((Agl:LM:lst->str (mapcar 'itoa ol:sel) " ")) ("")))
                           (cons "okk/list"
                                 (mapcar '(lambda (x)
                                            (cond ((= "" x) "(None: the current layer)") ((assoc x ol:lks) x) ((strcat x "   (not defined)")))

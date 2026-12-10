@@ -34,7 +34,7 @@
 
 ;;  Indexes "0 3" <-> (0 3):
 (defun Dyl:RevSelOf (str) (if (and str (/= "" str)) (read (strcat "(" str ")"))))
-(defun Dyl:RevSelStr (sel) (cond ((Remote>>LM:lst->str (mapcar 'itoa sel) " ")) ("")))
+(defun Dyl:RevSelStr (sel) (cond ((Agl:LM:lst->str (mapcar 'itoa sel) " ")) ("")))
 
 ;;  Today, the date of a new revision:
 (defun Dyl:RevToday () (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD)"))
@@ -287,7 +287,7 @@
           )
           "\t"
           (cond
-            ((Remote>>LM:lst->str
+            ((Agl:LM:lst->str
                (mapcar '(lambda (r / n) (if (= "" (setq n (cdr (assoc (car r) nums)))) "-" n)) on)
                ", "
              )

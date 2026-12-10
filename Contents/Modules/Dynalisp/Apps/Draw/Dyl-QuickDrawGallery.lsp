@@ -231,7 +231,7 @@
 ;;  The tile of a preset for the list of a gallery: its fields divided by tabs (see
 ;;  Installer\Windows\Engine\Gallery.cs):
 (defun Dyl:QuickDrawGalleryTile (fields)
-  (Remote>>LM:lst->str fields "\t")
+  (Agl:LM:lst->str fields "\t")
 )
 
 ;;  The Gallery window, only to draw (the presets are set in the Quick Draw and Quick Shape
@@ -308,7 +308,7 @@
                                                                         (list (nth 2 (car x)) (nth 1 (car x)) s
                                                                               (cond ((Dyl:QuickDrawGalleryRank (car x))) (""))
                                                                               (Dyl:QuickDrawGalleryKind x)
-                                                                              (Remote>>LM:lst->str (Dyl:QuickDrawGalleryMethods (car x)) ",")
+                                                                              (Agl:LM:lst->str (Dyl:QuickDrawGalleryMethods (car x)) ",")
                                                                               (nth 4 (car x))
                                                                               h
                                                                         )

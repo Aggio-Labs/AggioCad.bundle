@@ -289,9 +289,9 @@
   )
   (if loops
     (strcat "G?"
-            (Remote>>LM:lst->str
+            (Agl:LM:lst->str
               (mapcar '(lambda (l)
-                         (Remote>>LM:lst->str (mapcar '(lambda (p) (strcat (rtos (car p) 2 6) "," (rtos (cadr p) 2 6))) l) " ")
+                         (Agl:LM:lst->str (mapcar '(lambda (p) (strcat (rtos (car p) 2 6) "," (rtos (cadr p) 2 6))) l) " ")
                        )
                       loops
               )

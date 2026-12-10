@@ -21,7 +21,7 @@
 //   Resources  *dyl:res       Contents\Resources, the files of the core (Aliases.csv)
 // A file under Contents is read from its copy at the same path under User when there is one
 // (Dyl:UserFile of dynalisp.mnl), and always written there (Dyl:UserFileW). The files are read
-// through the store of the session (Store.cs), and written as Remote>>LM:writecsv writes them
+// through the store of the session (Store.cs), and written as Agl:LM:writecsv writes them
 // (Csv.WriteFile), with the list separator of Windows and the ANSI code page the plugin gives.
 
 using System;

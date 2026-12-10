@@ -225,7 +225,7 @@
       )
     )
   )
-  (Remote>>LM:lst->str (reverse lst) ", ")
+  (Agl:LM:lst->str (reverse lst) ", ")
 )
 
 ;;  Show the material of the objects of the selection ss on the command line: for one object,

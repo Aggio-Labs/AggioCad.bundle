@@ -123,7 +123,7 @@
   (read (strcat "(" (cond (val) ("")) ")"))
 )
 (defun sv:linestr (l)
-  (if l (Remote>>LM:lst->str (mapcar 'itoa l) " ") "")
+  (if l (Agl:LM:lst->str (mapcar 'itoa l) " ") "")
 )
 
 ;;  The text of a box: the one kept (sv:box, typed or put by an action), else the field n
@@ -245,7 +245,7 @@
 (defun sv:reset (/ res)
   (setq res    (Remote>>Dyl:SysVarSetAll (sv:rows) sv:keep)
         sv:msg (strcat (if (car res) (strcat (itoa (length (car res))) " variable(s) set.") "Nothing to set.")
-                       (if (cadr res) (strcat " Not set: " (Remote>>LM:lst->str (cadr res) ", ") ".") "")
+                       (if (cadr res) (strcat " Not set: " (Agl:LM:lst->str (cadr res) ", ") ".") "")
                )
   )
 )
@@ -329,7 +329,7 @@
           (setq hdr str)
          )
          (hdr
-          (setq fld (Remote>>LM:str->lst (substr hdr 2) "|"))
+          (setq fld (Agl:LM:str->lst (substr hdr 2) "|"))
           ;;  The *_ names (*_TOOLPALETTEPATH) are not read with getvar:
           (if (not (wcmatch (car fld) "`**"))
             (setq pos (vl-string-search "\\n" str)
@@ -367,20 +367,20 @@
 
 ;;  The first paragraphs of the description of a variable, one per line:
 (defun sv:brdesc (v / pars res)
-  (setq pars (vl-remove "" (Remote>>LM:str->lst (nth 6 v) "\\n")))
+  (setq pars (vl-remove "" (Agl:LM:str->lst (nth 6 v) "\\n")))
   (repeat (min 3 (length pars))
     (setq res  (cons (sv:cut (sv:untab (car pars)) 300) res)
           pars (cdr pars)
     )
   )
-  (Remote>>LM:lst->str (reverse res) "\n")
+  (Agl:LM:lst->str (reverse res) "\n")
 )
 
 ;;  Line of a variable in the list: name, current value, short description, then what it
 ;;  is and its description (not shown in the list: they fill the Description box). No tab
 ;;  in a field (the columns are divided by tabs):
 (defun sv:brline (v)
-  (Remote>>LM:lst->str
+  (Agl:LM:lst->str
     (mapcar '(lambda (s) (vl-string-translate "\t" " " s))
             (list (car v) (sv:brcur v) (cadr v) (sv:brinfo v) (sv:brdesc v))
     )
@@ -689,7 +689,7 @@
   (cond
     ((/= 1 sta) (if (= 0 sta) (princ "\nSystem variables unchanged.")))
     ((setq err (sv:save))
-     (princ (strcat "\n--> Not saved (file open in another program?): " (Remote>>LM:lst->str err ", ")))
+     (princ (strcat "\n--> Not saved (file open in another program?): " (Agl:LM:lst->str err ", ")))
     )
     ((Remote>>Dyl:SysVarOn-p)
      (princ (strcat "\nSystem variables saved, " (Remote>>Dyl:SysVarApply) "."))

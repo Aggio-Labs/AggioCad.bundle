@@ -455,7 +455,7 @@
   (vl-remove nil
     (mapcar '(lambda (r)
                (setq v (mapcar '(lambda (c) (Dyl:SimText (nth c r))) '(6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29)))
-               (if (vl-remove "" v) (strcat (car r) "|" (Remote>>LM:lst->str v "|")))
+               (if (vl-remove "" v) (strcat (car r) "|" (Agl:LM:lst->str v "|")))
              )
             rows
     )
@@ -505,7 +505,7 @@
                           (if (not bad) (list "Ready: no problem found."))
                   )
       )
-      (list (Remote>>LM:lst->str lines "\n") bad)
+      (list (Agl:LM:lst->str lines "\n") bad)
     )
   )
 )
@@ -555,7 +555,7 @@
 
 ;;  The names of the material ids lst, divided by commas:
 (defun Dyl:SimNames (lst names)
-  (Remote>>LM:lst->str (mapcar '(lambda (id) (cond ((cdr (assoc id names))) (id))) lst) ", ")
+  (Agl:LM:lst->str (mapcar '(lambda (id) (cond ((cdr (assoc id names))) (id))) lst) ", ")
 )
 
 ;;  What the vapour of a run res tells, a line (nil when it says nothing): where it condenses
@@ -583,7 +583,7 @@
     )
     ((setq v (Dyl:SimGet "NoHumidity" res))
      (strcat "No vapour inside the detail: no relative humidity for "
-             (Remote>>LM:lst->str (mapcar '(lambda (id) (Dyl:SimClimName id rows)) v) ", ")
+             (Agl:LM:lst->str (mapcar '(lambda (id) (Dyl:SimClimName id rows)) v) ", ")
      )
     )
     ((setq v (Dyl:SimGet "NoVapour" res))
@@ -640,7 +640,7 @@
     )
     (if x (setq lines (cons x lines)))
   )
-  (Remote>>LM:lst->str (reverse lines) "\n")
+  (Agl:LM:lst->str (reverse lines) "\n")
 )
 
 ;;  Solve the zone z and show its temperatures (the plugin); say what was found. With ask, the
@@ -747,7 +747,7 @@
   (if (Dyl:SimGet "VapourNotConverged" res)
     (setq lines (append lines (list "The vapour did not settle in a month: the balance is approximate")))
   )
-  (Remote>>LM:lst->str
+  (Agl:LM:lst->str
     (append lines
             (list (strcat "Shown: " (nth (1- (Dyl:SimGet "Shown" res)) *sim:months*)))
             (list (Dyl:SimResult (vl-remove-if '(lambda (x) (= "Vapour" (car x))) res) rows names imp))
@@ -762,7 +762,7 @@
     (setq lines (list "No climate of the zone has its months: type them with the open button of Months in the Simulation window"))
   )
   (if (setq v (Dyl:SimGet "PartMonths" res))
-    (setq lines (cons (strcat "Months missing for " (Remote>>LM:lst->str (mapcar '(lambda (id) (Dyl:SimClimName id rows)) v) ", ")
+    (setq lines (cons (strcat "Months missing for " (Agl:LM:lst->str (mapcar '(lambda (id) (Dyl:SimClimName id rows)) v) ", ")
                               ": type all twelve, or none (the same all year)"
                       )
                       lines
@@ -770,12 +770,12 @@
     )
   )
   (if (setq v (Dyl:SimGet "NoHumidity" res))
-    (setq lines (cons (strcat "No relative humidity for " (Remote>>LM:lst->str (mapcar '(lambda (id) (Dyl:SimClimName id rows)) v) ", ")) lines))
+    (setq lines (cons (strcat "No relative humidity for " (Agl:LM:lst->str (mapcar '(lambda (id) (Dyl:SimClimName id rows)) v) ", ")) lines))
   )
   (if (setq v (Dyl:SimGet "NoVapour" res))
     (setq lines (cons (strcat "No vapour permeability for " (Dyl:SimNames v names)) lines))
   )
-  (strcat "The monthly balance needs:\n" (Remote>>LM:lst->str (reverse lines) "\n"))
+  (strcat "The monthly balance needs:\n" (Agl:LM:lst->str (reverse lines) "\n"))
 )
 
 ;;  The monthly balance of the zone z (the plugin): solve each month, show the month that holds
@@ -978,7 +978,7 @@
     (if (setq c (assoc id rows))
       (setq lines (append lines
                           (list (strcat "  " (cadr c) " (" (car c) "): "
-                                        (Remote>>LM:lst->str
+                                        (Agl:LM:lst->str
                                           (vl-remove nil
                                                      (list (Dyl:SimWith "temperature" (nth 2 c) "C")
                                                            (Dyl:SimWith "relative humidity" (nth 3 c) "%")
@@ -992,7 +992,7 @@
                           )
                           (if (vl-remove "" (mapcar '(lambda (i) (nth i c)) '(6 7 8 9 10 11 12 13 14 15 16 17)))
                             (list (strcat "    months (C / %): "
-                                          (Remote>>LM:lst->str
+                                          (Agl:LM:lst->str
                                             (mapcar '(lambda (i) (strcat (substr (nth (- i 6) *sim:months*) 1 3) " " (nth i c) " / " (nth (+ i 12) c)))
                                                     '(6 7 8 9 10 11 12 13 14 15 16 17)
                                             )
@@ -1012,7 +1012,7 @@
                         (list (strcat "  " (cond ((cdr (assoc id names))) (id)) " (" id "): "
                                       (cond
                                         ((not d) "no longer a material")
-                                        ((Remote>>LM:lst->str
+                                        ((Agl:LM:lst->str
                                            (vl-remove nil
                                                       (list (Dyl:SimWith "conductivity" (nth 5 d) "W/(m.K)")
                                                             (Dyl:SimWith "resistance" (nth 7 d) "m2.K/W")

@@ -576,7 +576,7 @@
   ;;  Export settings button of Dyl-UserFiles: a folder picked, the settings saved in it.
   ;;  Returns the line shown under the list:
   (defun Dyl:UserWinExport (/ dir)
-    (if (setq dir (Remote>>LM:browseforfolder "Save the AggioCad settings in:" 0 81))
+    (if (setq dir (Agl:LM:browseforfolder "Save the AggioCad settings in:" 0 81))
       (Dyl:SetsExport dir)
       ""
     )
@@ -726,7 +726,8 @@
   ;;  other modules (the 300 and more of Lee Mac, LM-Sub.lsp, those of gileCAD, GC-Sub.lsp,
   ;;  11 500 lines), and is loaded on demand, once per drawing, the first time an App of a
   ;;  module other than Dynalisp is loaded (Dyl:LibsLoad), never at startup: the Dynalisp
-  ;;  module keeps its own copy of the few it uses (Remote\Dyl-Basics.lsp):
+  ;;  module and the host keep their own copy of the few they use (Remote\Dyl-Basics.lsp,
+  ;;  Remote\Agl-Basics.lsp):
   (setq *dyl:libmods* '("LeeMac" "gileCAD"))
 
   ;;  T when the path p starts with the folder dir (any case; never wcmatch, which reads the
@@ -1170,7 +1171,7 @@
     (if (wcmatch str "C:*") (substr str 3) str)
   )
   ;; The CSV file fle (StartupSuite.csv, Aliases.csv): (header row ...), the header in
-  ;; the keys of Dyl:SuiteKey, each row as Remote>>LM:csv->lst divides it with the
+  ;; the keys of Dyl:SuiteKey, each row as Agl:LM:csv->lst divides it with the
   ;; separator of the header (";", else a tab, else ","), the blank lines left out; nil
   ;; when the file does not exist. Read by DynALisp.Core.dll while it is loaded
   ;; (Dyl:Data: divided once for the session, not in each drawing that opens; each
@@ -1189,12 +1190,12 @@
                      ((vl-string-search "\t" str) "\t")
                      (",")
                    )
-               hdr (mapcar 'Dyl:SuiteKey (Remote>>LM:csv->lst str sep 0))
+               hdr (mapcar 'Dyl:SuiteKey (Agl:LM:csv->lst str sep 0))
          )
        )
        (while (setq str (read-line des))
          (if (/= "" (vl-string-trim " \t" str))
-           (setq lst (cons (Remote>>LM:csv->lst str sep 0) lst))
+           (setq lst (cons (Agl:LM:csv->lst str sep 0) lst))
          )
        )
        (close des)
@@ -1202,7 +1203,7 @@
       )
     )
   )
-  ;; A CSV file of the Startup Suite written by Remote>>LM:writecsv (ok its result): the
+  ;; A CSV file of the Startup Suite written by Agl:LM:writecsv (ok its result): the
   ;; rows DynALisp.Core.dll kept are dropped, so it reads the file again even when its date
   ;; did not move (see Dyl:SuiteCsv). Returns ok:
   (defun Dyl:SuiteCsvDone (ok fle)
@@ -1263,7 +1264,7 @@
   ;; then alias. Returns T on success, nil if the file cannot be written:
   (defun Dyl:AliasWrite (lst)
     (Dyl:SuiteCsvDone
-      (Remote>>LM:writecsv
+      (Agl:LM:writecsv
         (cons '("Alias" "Command")
               (mapcar '(lambda (p) (list (strcat "C:" (car p)) (strcat "C:" (cdr p))))
                       (vl-sort lst
@@ -1465,7 +1466,7 @@
              (eval (setq sym (read (strcat "C:" (nth 1 r)))))
              (not (vl-some '(lambda (x) (eq sym (caddr x))) lst))
         )
-        (setq lst (cons (list (cond ((Remote>>LM:lst->str (Dyl:AliasesOf (nth 1 r) als) ", ")) (""))
+        (setq lst (cons (list (cond ((Agl:LM:lst->str (Dyl:AliasesOf (nth 1 r) als) ", ")) (""))
                               (cond ((/= "" (nth 6 r)) (nth 6 r)) ((substr (nth 1 r) 5)))
                               sym
                         )
@@ -1682,7 +1683,7 @@
       )
     )
     (Dyl:SuiteCsvDone
-      (Remote>>LM:writecsv 
+      (Agl:LM:writecsv 
         (cons '("Load" "Command" "Name" "Description" "File" "Module" "Group" "Duplicate" "Path") 
               (mapcar 
                 '(lambda (r) 
@@ -2099,7 +2100,7 @@
     (if
       (setq res (Dyl:WinShow "Dyl-Ask.xaml"
                              (list (cons "win/title" title)
-                                   (cons "msg" (Remote>>LM:lst->str (vl-remove "" (vl-remove nil lines)) "\n"))
+                                   (cons "msg" (Agl:LM:lst->str (vl-remove "" (vl-remove nil lines)) "\n"))
                                    (cons "yes" yes)
                                    (cons "no" no)
                              )
@@ -2197,7 +2198,7 @@
                                 (if (vl-some '(lambda (r) (= "DYNALISP" (strcase (nth 3 r)))) recs) "Dynalisp" "")
                           )
                           (cons "ste.grp" "")
-                          (cons "ste.opens" (cond ((Remote>>LM:lst->str *dyl:suiteopen* "|")) ("")))
+                          (cons "ste.opens" (cond ((Agl:LM:lst->str *dyl:suiteopen* "|")) ("")))
                           (cons "ste.sel" "")
                     )
         )
@@ -2217,7 +2218,7 @@
               )
               ;; The sort and the folding are kept (Save or Cancel):
               (if (member (Dyl:WinGet res "srt") '("0" "1" "2" "3" "4")) (setenv "DynalispSuiteSort" (Dyl:WinGet res "srt")))
-              (setq *dyl:suiteopen* (vl-remove "" (Remote>>LM:str->lst (cond ((Dyl:WinGet res "ste.opens")) ("")) "|")))
+              (setq *dyl:suiteopen* (vl-remove "" (Agl:LM:str->lst (cond ((Dyl:WinGet res "ste.opens")) ("")) "|")))
               (cond
                 ((= 3 (car res)) (Dyl:VSCode) T)
                 ((and (= 1 (car res)) (setq bad (Dyl:SuiteWinBad als alsold))) T)
@@ -2332,7 +2333,7 @@
                         (findfile (strcat (vl-filename-directory d) "\\Code.exe"))
                    )
                  )
-                (Remote>>LM:str->lst (env "PATH") ";")
+                (Agl:LM:str->lst (env "PATH") ";")
        )
       )
     )
@@ -3093,7 +3094,7 @@
   ;;; Version string -> list of numbers: "v1.2.10" -> (1 2 10)
   (defun Dyl:InfoVer (str)
     (mapcar 'atoi
-            (Remote>>LM:str->lst
+            (Agl:LM:str->lst
               (vl-list->string (vl-remove-if-not '(lambda (c) (or (= c 46) (< 47 c 58))) (vl-string->list str)))
               "."
             )
@@ -3330,7 +3331,7 @@
   )
 
   ;;; The version of the heading of a section ("2.0 - 2026-11-25" -> "2.0", "NEXT"):
-  (defun Dyl:InfoVerOf (head) (strcase (car (Remote>>LM:str->lst (strcat head " ") " "))))
+  (defun Dyl:InfoVerOf (head) (strcase (car (Agl:LM:str->lst (strcat head " ") " "))))
 
   ;;; The versions of vers (Dyl:InfoParse) newer than from (nil: all) up to to (nil: no
   ;;; limit), and Next when next is T:
@@ -3466,7 +3467,7 @@
   ;;; one per row, a title clicked showing its change. All releases opens the releases page and shows it
   ;;; again. T when Install was picked:
   (defun Dyl:InfoNotesDlg (head rows msg ins / res sum)
-    (setq sum (mapcar '(lambda (r) (cadr (Remote>>LM:str->lst r "\t"))) rows))
+    (setq sum (mapcar '(lambda (r) (cadr (Agl:LM:str->lst r "\t"))) rows))
     (if (vl-some '(lambda (x) (or (not x) (= "" x))) sum) (setq sum nil))
     (while
       (and (setq res (Dyl:WinShow "Dyl-WhatsNew.xaml"
@@ -3816,7 +3817,7 @@
   ;;  files are loaded with their full path, they don't need the support path):
   (defun Dyl:respaths (mods / pre old add new sub pos) 
     (setq pre (strcase (strcat *dyl:module "\\"))
-          old (vl-remove "" (Remote>>LM:str->lst (cond ((getenv "ACAD")) ("")) ";"))
+          old (vl-remove "" (Agl:LM:str->lst (cond ((getenv "ACAD")) ("")) ";"))
           add (vl-remove-if-not 'vl-file-directory-p 
                                 (mapcar '(lambda (m) (strcat *dyl:module "\\" m "\\Res")) mods)
               )
@@ -3848,8 +3849,8 @@
       )
     )
     (setq new (append (reverse new) add))
-    (if (and new (/= (Remote>>LM:lst->str new ";") (Remote>>LM:lst->str old ";"))) 
-      (setenv "ACAD" (strcat (Remote>>LM:lst->str new ";") ";"))
+    (if (and new (/= (Agl:LM:lst->str new ";") (Agl:LM:lst->str old ";"))) 
+      (setenv "ACAD" (strcat (Agl:LM:lst->str new ";") ";"))
     )
   )
 
@@ -4252,12 +4253,12 @@
                       ((vl-string-search "\t" str) "\t")
                       (",")
                     )
-                hdr (mapcar 'Dyl:SuiteKey (Remote>>LM:csv->lst str sep 0))
+                hdr (mapcar 'Dyl:SuiteKey (Agl:LM:csv->lst str sep 0))
           )
         )
         (while (setq str (read-line des)) 
           (if (/= "" (vl-string-trim " \t" str)) 
-            (setq row (Remote>>LM:csv->lst str sep 0)
+            (setq row (Agl:LM:csv->lst str sep 0)
                   lst (cons (cons (Dyl:SuiteKey (car row)) row) lst)
             )
           )
@@ -4293,7 +4294,7 @@
   ;;; Write PrepSuite.csv from a list in the MAJ:PrepRead format.
   ;;; Returns T on success, nil if the file cannot be written (open in Excel?).
   (defun MAJ:PrepWrite (cfg) 
-    (Remote>>LM:writecsv 
+    (Agl:LM:writecsv 
       (cons (append '("Step" "Description") (MAJ:PrepCols)) 
             (mapcar 
               '(lambda (stp) 
@@ -4385,7 +4386,7 @@
              (strcat "\n  "
                      (cdr (assoc (car itm) '(("SAVE" . "All saves") ("PLOT" . "All prints") ("PREVIEW" . "PREVIEW") ("REGEN" . "REGEN"))))
                      " -> "
-                     (if (cdr itm) (Remote>>LM:lst->str (cdr itm) ", ") "native (no prep)")
+                     (if (cdr itm) (Agl:LM:lst->str (cdr itm) ", ") "native (no prep)")
              )
            )
          )
@@ -4464,7 +4465,7 @@
       ((not ons)
        "Save, plot, publish, preview and regen commands native (turned off in Dyl-Suite)"
       )
-      ((strcat (Remote>>LM:lst->str ons ", ")
+      ((strcat (Agl:LM:lst->str ons ", ")
                " redefined"
                (if (= (length ons) (length MAJ:cmds)) "" " (the others are turned off in Dyl-Suite)")
        )
@@ -4569,7 +4570,7 @@
            )
     )
     (foreach n (reverse *dyl:note*) (princ (strcat "\n" n)))
-    (if *dyl:warn* (princ (strcat "\n--> " (Remote>>LM:lst->str (reverse *dyl:warn*) " | "))))
+    (if *dyl:warn* (princ (strcat "\n--> " (Agl:LM:lst->str (reverse *dyl:warn*) " | "))))
     (princ "\n")
     ;; Kept for the diagnostics (Dyl-Diagnostics), the startup time with them:
     (Dyl:StartupMark "Core functions")
@@ -4927,7 +4928,7 @@
   ;;; Run the command of a open button: (NAME SYMBOL nil). An error or a cancel in
   ;;; the command brings the window back all the same:
   (defun Dyl:SetRun (c / res)
-    (princ (strcat "\n" (car (Remote>>LM:str->lst (vl-string-left-trim " " (car c)) "\t"))))
+    (princ (strcat "\n" (car (Agl:LM:str->lst (vl-string-left-trim " " (car c)) "\t"))))
     (setq res (vl-catch-all-apply (cadr c) nil))
     (if
       (and (vl-catch-all-error-p res)
@@ -5167,7 +5168,7 @@
   ;;; next drawing that opens when the Start page opened it without one (its startup step):
   (defun Dyl:SetPending-p () (/= "" (cond ((getenv "DynalispSettingsPending")) (""))))
   (defun Dyl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
-    (setq names (Remote>>LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
+    (setq names (Agl:LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
     (setenv "DynalispSettingsPending" "")
     (Dyl:SetRead)
     ;; A value changed is compared to a value it never has, so Dyl:SetApply applies it:
@@ -5177,7 +5178,7 @@
               (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
       )
     )
-    (if (vl-remove "" names) (strcat "applied: " (Remote>>LM:lst->str (vl-remove "" names) ", ")))
+    (if (vl-remove "" names) (strcat "applied: " (Agl:LM:lst->str (vl-remove "" names) ", ")))
   )
 
   ;;; Open button of Auto draw order, in the window of .NET: the Auto draw order it gives

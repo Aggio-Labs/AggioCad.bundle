@@ -59,9 +59,9 @@
               ("Polyline")
             )
   )
-  (initget (Remote>>LM:lst->str (mapcar 'caddr *qd:modes*) " "))
+  (initget (Agl:LM:lst->str (mapcar 'caddr *qd:modes*) " "))
   (if (setq kw (getkword (strcat "\nDraw with ["
-                                 (Remote>>LM:lst->str (mapcar 'caddr *qd:modes*) "/")
+                                 (Agl:LM:lst->str (mapcar 'caddr *qd:modes*) "/")
                                  "] <"
                                  def
                                  ">: "
@@ -217,8 +217,8 @@
         last (distof (cond ((getenv "DynalispQuickDrawWidth")) ("")) 2)
         def  (cond ((and last (vl-some '(lambda (v) (equal v last 1e-9)) lst)) last) ((car lst)))
   )
-  (initget 6 (Remote>>LM:lst->str txt " "))
-  (setq res (getdist (strcat "\nWidth [" (Remote>>LM:lst->str txt "/") "] <" (rtos def) ">: ")))
+  (initget 6 (Agl:LM:lst->str txt " "))
+  (setq res (getdist (strcat "\nWidth [" (Agl:LM:lst->str txt "/") "] <" (rtos def) ">: ")))
   (cond
     ((numberp res) res)
     ((= 'STR (type res)) (distof res 2))
@@ -334,8 +334,8 @@
   (setq ks (Dyl:QuickDrawJusKeys))
   (if (not (member jus ks)) (setq jus "Center"))
   (setq kw (subst "Bearing" "Structural" ks))
-  (initget (Remote>>LM:lst->str kw " "))
-  (setq q (getkword (strcat "\nLine on the [" (Remote>>LM:lst->str kw "/") "] <" (if (= "Structural" jus) "Bearing" jus) ">: ")))
+  (initget (Agl:LM:lst->str kw " "))
+  (setq q (getkword (strcat "\nLine on the [" (Agl:LM:lst->str kw "/") "] <" (if (= "Structural" jus) "Bearing" jus) ">: ")))
   (cond ((= "Bearing" q) "Structural") (q) (jus))
 )
 
@@ -530,8 +530,8 @@
 ;;  given by default (the user setting env, else def):
 (defun Dyl:QuickDrawAskKey (msg lst env def / k)
   (if (assoc (getenv env) lst) (setq def (getenv env)))
-  (initget (Remote>>LM:lst->str (mapcar 'car lst) " "))
-  (if (setq k (getkword (strcat "\n" msg " [" (Remote>>LM:lst->str (mapcar 'car lst) "/") "] <" def ">: ")))
+  (initget (Agl:LM:lst->str (mapcar 'car lst) " "))
+  (if (setq k (getkword (strcat "\n" msg " [" (Agl:LM:lst->str (mapcar 'car lst) "/") "] <" def ">: ")))
     (setq def k)
   )
   (setenv env def)
@@ -1314,7 +1314,7 @@
 (defun Dyl:QuickDrawLayerBorder (d)
   (if (and (= "1" (car d)) (/= "" (cadr d)))
     (append '(nil nil nil nil nil nil nil) (list (cadr d)) '(nil nil nil nil)
-            (if (= 12 (length d)) (cddr d) (Remote>>LM:sublst *mt:new* 12 10))
+            (if (= 12 (length d)) (cddr d) (Agl:LM:sublst *mt:new* 12 10))
     )
   )
 )
@@ -1352,7 +1352,7 @@
 (defun Dyl:QuickDrawLayerPivot (l dl dr / mid)
   (setq mid (/ (+ dl dr) 2.0))
   (if (nth 5 l)
-    (append (Remote>>LM:sublst (nth 5 l) 0 8)
+    (append (Agl:LM:sublst (nth 5 l) 0 8)
             (list (cond ((/= "Edge" (nth 7 l)) mid) ((<= 0.0 mid) dr) (dl)))
     )
   )
@@ -2533,7 +2533,7 @@
 
 ;;  The hatch of a preset of an older file, without it: the key of its material, the
 ;;  properties of the material, a hatch:
-(setq *qd:hatchnew* (append '("") (Remote>>LM:sublst *mt:new* 12 10) '("0")))
+(setq *qd:hatchnew* (append '("") (Agl:LM:sublst *mt:new* 12 10) '("0")))
 
 ;;  The defaults of a new preset (its behaviors and border), the material of a preset whose
 ;;  material no longer exists:
@@ -2600,7 +2600,7 @@
 ;;  The hatch of the preset r: its key and the properties it overrides (11 values, see
 ;;  *mt:hatchtiles*), nil for a preset without its hatch columns:
 (defun Dyl:QuickDrawHatchOf (r)
-  (if (nth *qd:nohatch* r) (Remote>>LM:sublst r *qd:hatch* 11))
+  (if (nth *qd:nohatch* r) (Agl:LM:sublst r *qd:hatch* 11))
 )
 
 ;;  T when the preset r is drawn without hatch (No hatch, not Replace hatches):
@@ -3535,15 +3535,15 @@
     (cond
       ((/= "L" (car l))
        (setq new (cons (if (= "S" (car l))
-                         (list "P" "mt-Void" (caddr l) "" nil nil nil (cons "1" (Remote>>LM:sublst *mt:new* 12 10)))
+                         (list "P" "mt-Void" (caddr l) "" nil nil nil (cons "1" (Agl:LM:sublst *mt:new* 12 10)))
                          l
                        )
                        new
                  )
        )
       )
-      ((and (vl-some '(lambda (x) (/= "L" (car x))) (Remote>>LM:sublst ls 0 i))
-            (vl-some '(lambda (x) (/= "L" (car x))) (Remote>>LM:sublst ls (1+ i) nil))
+      ((and (vl-some '(lambda (x) (/= "L" (car x))) (Agl:LM:sublst ls 0 i))
+            (vl-some '(lambda (x) (/= "L" (car x))) (Agl:LM:sublst ls (1+ i) nil))
        )
        (if (and (= "" (nth 5 row)) (not dk)) (setq dk (cadr l)))
       )
@@ -3579,7 +3579,7 @@
     (progn
       (setq b (nth 4 l))
       (if (and (= "1" (car b)) (= "1" (nth *qd:bandon* rec)))
-        (setq b (append (Remote>>LM:sublst b 0 9) (mapcar '(lambda (i) (nth i rec)) '(9 10 11 16 12)))
+        (setq b (append (Agl:LM:sublst b 0 9) (mapcar '(lambda (i) (nth i rec)) '(9 10 11 16 12)))
               l (Remote>>Dyl:ListSubst l 4 b)
         )
       )
@@ -3724,7 +3724,7 @@
   (if (/= "" (cond ((nth 10 a)) (""))) (setq lst (cons (strcat (if lst "non-load-bearing " "Fire-resistance rating, non-load-bearing ") (Dyl:QuickDrawAsmMinutes (nth 10 a))) lst)))
   (if (/= "" (cond ((nth 11 a)) (""))) (setq lst (cons (strcat "STC " (nth 11 a)) lst)))
   (if (/= "" (cond ((nth 12 a)) (""))) (setq lst (cons (strcat "IIC " (nth 12 a)) lst)))
-  (cond ((Remote>>LM:lst->str (reverse lst) ", ")) (""))
+  (cond ((Agl:LM:lst->str (reverse lst) ", ")) (""))
 )
 
 ;;  A rating in minutes as the code writes it: "45" -> "45 min", "60" -> "1 h", "90" -> "1.5 h":

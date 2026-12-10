@@ -20,15 +20,15 @@
 //     plugin gives it), its lines divided at each line feed, a carriage return before it left out;
 //   - the separator is ";" when the first line (the header) has one, else a tab when it has one,
 //     else ",";
-//   - each line is divided as Remote>>LM:csv->lst (Remote\Dyl-Basics.lsp, Lee Mac) divides it,
+//   - each line is divided as Agl:LM:csv->lst (Remote\Agl-Basics.lsp, Lee Mac) divides it,
 //     step for step, its odd cases too (an unbalanced quote);
 //   - each cell is trimmed of its spaces; a line of spaces and tabs only is left out;
 //   - the header is the first line, an UTF-8 byte order mark left out of it.
-// A file written here is the file Remote>>LM:writecsv (Remote\Dyl-Basics.lsp, Lee Mac) writes
+// A file written here is the file Agl:LM:writecsv (Remote\Agl-Basics.lsp, Lee Mac) writes
 // from the same rows, byte for byte (Tests\Witness):
 //   - each row a line, its cells joined by the list separator of Windows (sList, the plugin
 //     gives it; "," without one), a cell that holds it or a quote put between quotes, its
-//     quotes doubled (Remote>>LM:lst->csv, Remote>>LM:csv-addquotes);
+//     quotes doubled (Agl:LM:lst->csv, Agl:LM:csv-addquotes);
 //   - each line ended as write-line ends it, a carriage return and a line feed, the file in
 //     the encoding of (open file "w"), the ANSI code page of Windows, without byte order mark.
 
@@ -107,7 +107,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // A line divided at the separator sep, as Remote>>LM:csv->lst divides it (its recursion
+        // A line divided at the separator sep, as Agl:LM:csv->lst divides it (its recursion
         // made a loop, its 1-based positions 0-based): a cell between quotes loses them and has
         // its doubled quotes made single; a cell that opens a quote and does not close it before
         // the separator (or is quotes only, an odd number of them) goes on to the next
@@ -149,13 +149,13 @@ namespace DynALisp.Core.Data
             return true;
         }
 
-        // Remote>>LM:csv-replacequotes: each "" made ", from the left:
+        // Agl:LM:csv-replacequotes: each "" made ", from the left:
         static string Unquote(string s) => s.Replace("\"\"", "\"");
 
         // The end of a line written by write-line:
         public const string LineEnd = "\r\n";
 
-        // (Remote>>LM:csv-addquotes cell sep): between quotes, its quotes doubled, when it holds
+        // (Agl:LM:csv-addquotes cell sep): between quotes, its quotes doubled, when it holds
         // a character of the separator or a quote ((wcmatch cell "*[`<sep>\"]*")):
         public static string Quote(string cell, string sep)
         {
@@ -163,7 +163,7 @@ namespace DynALisp.Core.Data
             return "\"" + cell.Replace("\"", "\"\"") + "\"";
         }
 
-        // (Remote>>LM:lst->csv row sep): the line of a row:
+        // (Agl:LM:lst->csv row sep): the line of a row:
         public static string Line(IList<string> row, string sep)
         {
             var sb = new StringBuilder();
@@ -175,7 +175,7 @@ namespace DynALisp.Core.Data
             return sb.ToString();
         }
 
-        // The text of a file of these rows (header first), as Remote>>LM:writecsv writes it:
+        // The text of a file of these rows (header first), as Agl:LM:writecsv writes it:
         public static string Text(IEnumerable<IList<string>> rows, string sep)
         {
             var sb = new StringBuilder();
@@ -184,7 +184,7 @@ namespace DynALisp.Core.Data
         }
 
         // Write these rows (header first) to the file at path in the encoding enc, as
-        // Remote>>LM:writecsv: true once written, false when it cannot be opened (open in Excel,
+        // Agl:LM:writecsv: true once written, false when it cannot be opened (open in Excel,
         // its folder missing):
         public static bool WriteFile(string path, IEnumerable<IList<string>> rows, string sep, Encoding enc)
         {

@@ -74,7 +74,7 @@
 ;;-------------------------=={ Phases }==------------------------;;
 
 ;;  Phases of Phase.csv: ((code description) ...), *ph:defaults* when the file is missing
-;;  (or while Remote>>LM:csv->lst, of Dyl-Basics.lsp, is not defined yet). The
+;;  (or while Agl:LM:csv->lst, of Agl-Basics.lsp, is not defined yet). The
 ;;  description is in the language of the AutoCAD installed (Dyl:LangAcad, as the ribbon),
 ;;  not the Language of Dyl-Settings (the docs), when the file has its column
 ;;  (Description.fr), the English one (Description, 6th column) otherwise. The file is read
@@ -82,7 +82,7 @@
 ;;  page of Windows and keeps the English descriptions:
 (defun Agl:PhaseList (/ fle des utf str sep head col row lst)
   (setq fle (Dyl:UserFile (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\AEC\\Standard\\Phase.csv")))
-  (if (and Remote>>LM:csv->lst (findfile fle))
+  (if (and Agl:LM:csv->lst (findfile fle))
     (progn
       (setq utf (not (or (vl-catch-all-error-p (setq des (vl-catch-all-apply 'open (list fle "r" "utf8"))))
                          (not des)
@@ -95,7 +95,7 @@
           (if (setq str (read-line des))
             (setq sep  (cond ((vl-string-search ";" str) ";") ((vl-string-search "\t" str) "\t") (","))
                   ;;  (a byte order mark can only be on the first name, Abbreviation, not used here)
-                  head (mapcar '(lambda (h) (strcase (vl-string-trim " \t\"" h))) (Remote>>LM:csv->lst str sep 0))
+                  head (mapcar '(lambda (h) (strcase (vl-string-trim " \t\"" h))) (Agl:LM:csv->lst str sep 0))
                   ;;  The column of the language (nil in English, or without UTF-8):
                   col  (if (and utf Dyl:LangAcad (/= "en" (Dyl:LangAcad)))
                          (vl-position (strcat "DESCRIPTION." (strcase (Dyl:LangAcad))) head)
@@ -105,7 +105,7 @@
           (while (setq str (read-line des))
             (if (/= "" (vl-string-trim " \t" str))
               (progn
-                (setq row (mapcar '(lambda (s) (vl-string-trim " " s)) (Remote>>LM:csv->lst str sep 0)))
+                (setq row (mapcar '(lambda (s) (vl-string-trim " " s)) (Agl:LM:csv->lst str sep 0)))
                 (if (and (= 1 (strlen (car row))) (snvalid (car row)) (not (assoc (strcase (car row)) lst)))
                   (setq lst (cons (list (strcase (car row))
                                         (cond ((and col (/= "" (cond ((nth col row)) ("")))) (nth col row))
@@ -264,10 +264,10 @@
   (setq lst (Remote>>Dyl:PhaseList)
         cur (Remote>>Dyl:PhaseGet)
   )
-  (princ (strcat "\nPhases: " (Remote>>LM:lst->str (mapcar '(lambda (p) (strcat (car p) " " (cond ((cadr p)) ("")))) lst) ", ")))
-  (initget (Remote>>LM:lst->str (mapcar 'car lst) " "))
+  (princ (strcat "\nPhases: " (Agl:LM:lst->str (mapcar '(lambda (p) (strcat (car p) " " (cond ((cadr p)) ("")))) lst) ", ")))
+  (initget (Agl:LM:lst->str (mapcar 'car lst) " "))
   (setq kw (vl-catch-all-apply 'getkword
-                               (list (strcat "\nActive phase [" (Remote>>LM:lst->str (mapcar 'car lst) "/") "]"
+                               (list (strcat "\nActive phase [" (Agl:LM:lst->str (mapcar 'car lst) "/") "]"
                                              (if cur (strcat " <" cur ">") "") ": "
                                      )
                                )
