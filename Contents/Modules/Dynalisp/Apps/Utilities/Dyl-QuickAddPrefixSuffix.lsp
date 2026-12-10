@@ -68,13 +68,13 @@
 
 
 ;;  The presets are the child commands Pst-* below, run by their aliases or
-;;  picked in the Dyl-QuickAddPrefixSuffix dialog (Dyl:ChildPicker).
+;;  picked in the Dyl-QuickAddPrefixSuffix dialog (Agl:ChildPicker).
 
 ;; Quick Add Prefix / Suffix
 ;; Lists the dimension text presets with their aliases and applies the one picked.
 
 (defun c:Dyl-QuickAddPrefixSuffix ()
-  (Dyl:ChildPicker "Dyl-QuickAddPrefixSuffix.lsp" "Quick Add Prefix / Suffix" "Double-click a dimension text (or OK), then select the dimension." '*qa:last*)
+  (Agl:ChildPicker "Dyl-QuickAddPrefixSuffix.lsp" "Quick Add Prefix / Suffix" "Double-click a dimension text (or OK), then select the dimension." '*qa:last*)
 )
 
 ;; Dimension Text Plus-Minus

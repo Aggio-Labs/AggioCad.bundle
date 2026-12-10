@@ -80,7 +80,7 @@
 ;;  (Description.fr), the English one (Description, 6th column) otherwise. The file is read
 ;;  as UTF-8 for the accents; an AutoCAD that cannot (older than 2021) reads it in the code
 ;;  page of Windows and keeps the English descriptions:
-(defun Remote>>Dyl:PhaseList (/ fle des utf str sep head col row lst)
+(defun Agl:PhaseList (/ fle des utf str sep head col row lst)
   (setq fle (Dyl:UserFile (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\AEC\\Standard\\Phase.csv")))
   (if (and Remote>>LM:csv->lst (findfile fle))
     (progn
@@ -127,6 +127,7 @@
   )
   (cond ((reverse lst)) (*ph:defaults*))
 )
+(setq Remote>>Dyl:PhaseList Agl:PhaseList)  ; former name, for the host until step 4 of the split
 
 ;;  Description of a phase code ("" when it is not a phase):
 (defun Remote>>Dyl:PhaseName (code)
@@ -135,9 +136,10 @@
 
 ;;  Phase code of a layer name ("A-Wall-Full-E" -> "E"), nil when it is not phased.
 ;;  codes: the list of Remote>>Dyl:PhaseList
-(defun Remote>>Dyl:PhaseOf (lay codes / c)
+(defun Agl:PhaseOf (lay codes / c)
   (if (and (wcmatch lay "*?-?") (assoc (setq c (strcase (substr lay (strlen lay)))) codes)) c)
 )
+(setq Remote>>Dyl:PhaseOf Agl:PhaseOf)  ; former name, for the host until step 4 of the split
 
 ;;  Layer name without its phase ("A-Wall-Full-E" -> "A-Wall-Full"):
 (defun Remote>>Dyl:PhaseBase (lay codes)

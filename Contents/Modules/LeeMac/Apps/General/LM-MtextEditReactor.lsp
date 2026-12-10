@@ -93,6 +93,6 @@
 ;; Lists the Mtext Edit Reactor commands with their aliases and runs the one picked.
 
 (defun c:LM-MtextEditReactor ()
-  (Dyl:ChildPicker "LM-MtextEditReactor.lsp" "Mtext Edit Reactor" "Double-click On or Off (or OK)." '*lm-mtexteditreactor:last*)
+  (Agl:ChildPicker "LM-MtextEditReactor.lsp" "Mtext Edit Reactor" "Double-click On or Off (or OK)." '*lm-mtexteditreactor:last*)
 )
 (princ)

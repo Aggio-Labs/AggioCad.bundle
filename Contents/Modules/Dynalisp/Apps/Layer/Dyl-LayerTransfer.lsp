@@ -154,11 +154,11 @@
 )
 
 ;; the target layer tgt of a phase transfer as its layer key says it should be (see
-;; Remote>>Dyl:LayerKeyExpected): the key with the name tgt and the color of the phase (the
+;; Agl:LayerKeyExpected): the key with the name tgt and the color of the phase (the
 ;; color of the key when it keeps it in every phase); nil when tgt is not the layer of a key
 (defun Dyl-LayTransfer-Key (tgt)
-  (if (and (or (= "Phase" *typ) (and (= "Field" *typ) (= "Status" *lt:fld))) Remote>>Dyl:LayerKeyExpected)
-    (Remote>>Dyl:LayerKeyExpected tgt (Dyl-LayTransfer-Base tgt) (Dyl-LayTransfer-Code))
+  (if (and (or (= "Phase" *typ) (and (= "Field" *typ) (= "Status" *lt:fld))) Agl:LayerKeyExpected)
+    (Agl:LayerKeyExpected tgt (Dyl-LayTransfer-Base tgt) (Dyl-LayTransfer-Code))
   )
 )
 
@@ -178,8 +178,8 @@
         new (if (or (= "" *new) (= "-" (substr *new 1 1))) *new (strcat "-" *new))
   )
   ;; Field transfer of the status from any phase: the phase suffix of the name, whichever it is
-  (if (and (= "Field" *typ) (= "Status" *lt:fld) (null *lt:src) Remote>>Dyl:PhaseOf
-           (Remote>>Dyl:PhaseOf nam (Remote>>Dyl:PhaseList))
+  (if (and (= "Field" *typ) (= "Status" *lt:fld) (null *lt:src) Agl:PhaseOf
+           (Agl:PhaseOf nam (Agl:PhaseList))
       )
     (setq old (substr nam (1- (strlen nam))))
   )
@@ -401,12 +401,12 @@
 
       ;; compute target layer name for each source layer, auto-create if missing; an existing
       ;; target of a layer key that differs from it: asked whether to update it to its key
-      ;; (the window of the layer keys, see Remote>>Dyl:LayerKeyCheck)
+      ;; (the window of the layer keys, see Agl:LayerKeyCheck)
       (foreach x *lst
         (setq *tgt (Dyl-LayTransfer-Target x)
               *key (Dyl-LayTransfer-Key *tgt)
         )
-        (if (and (tblsearch "LAYER" *tgt) *key) (Remote>>Dyl:LayerKeyCheck *key))
+        (if (and (tblsearch "LAYER" *tgt) *key) (Agl:LayerKeyCheck *key))
         (if (not (tblsearch "LAYER" *tgt))
           (progn 
             (setq *src-obj (vla-item *layers x))
@@ -492,7 +492,7 @@
 ;; Lists the layer transfers with their aliases and runs the one picked on the objects selected.
 
 (defun c:Dyl-LayerTransfer ()
-  (Dyl:ChildPicker "Dyl-LayerTransfer.lsp" "Layer Transfer" "Double-click a transfer (or OK), then select the objects." '*lt:last*)
+  (Agl:ChildPicker "Dyl-LayerTransfer.lsp" "Layer Transfer" "Double-click a transfer (or OK), then select the objects." '*lt:last*)
 )
 
 ;; Transfer Existing To Demolition

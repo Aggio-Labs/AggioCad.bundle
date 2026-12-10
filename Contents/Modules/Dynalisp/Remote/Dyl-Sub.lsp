@@ -166,7 +166,7 @@
 
 ;;  The names of the header (the first line) of the CSV file fle, divided by its separator as
 ;;  in Remote>>Dyl:CsvRead, nil when it cannot be read:
-(defun Remote>>Dyl:CsvHead (fle / des str)
+(defun Agl:CsvHead (fle / des str)
   (cond
     ((not fle) nil)
     ;;  Read once per session by DynALisp.Core.dll (Installer\Core) when it is loaded:
@@ -185,6 +185,7 @@
     )
   )
 )
+(setq Remote>>Dyl:CsvHead Agl:CsvHead)  ; former name, for the host until step 4 of the split
 
 
 ;;  Read the rows of a CSV file, header row excluded. Each row is cut or padded to
@@ -197,12 +198,13 @@
 ;;  Arguments: fle - full path of the CSV file, n - number of cells per row
 ;;  Returns nil when the file does not exist
 
-(defun Remote>>Dyl:CsvRead (fle n)
+(defun Agl:CsvRead (fle n)
   (if Dyl:Data
     (Dyl:Data fle n)
     (Remote>>Dyl:CsvReadLisp fle n)
   )
 )
+(setq Remote>>Dyl:CsvRead Agl:CsvRead)  ; former name, for the host until step 4 of the split
 
 (defun Remote>>Dyl:CsvReadLisp (fle n / des str sep idx row lst)
   (repeat n (setq idx (cons (setq n (1- n)) idx)))
@@ -240,7 +242,7 @@
 ;;  Remote>>Dyl:CsvRead is written with it. Returns T on success, nil when the file cannot be
 ;;  written (open in Excel):
 
-(defun Remote>>Dyl:CsvWrite (lst csv / ok)
+(defun Agl:CsvWrite (lst csv / ok)
   (setq ok (Remote>>LM:writecsv lst csv))
   (if Dyl:DataDrop (Dyl:DataDrop csv))
   ;;  Counted for the session, on the blackboard: what a drawing keeps for every drawing (the
@@ -248,6 +250,7 @@
   (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
   ok
 )
+(setq Remote>>Dyl:CsvWrite Agl:CsvWrite)  ; former name, for the host until step 4 of the split
 
 
 ;;  List the names defined in the support files of a type: "pat" (hatch patterns)

@@ -504,7 +504,7 @@
   (list (strcase (nth 1 rec)) (nth 2 rec) (strcase (nth 3 rec)) (nth 4 rec) (nth 5 rec))
 )
 
-(defun Remote>>Dyl:LayerKeyCheck (rec / nam dif m)
+(defun Agl:LayerKeyCheck (rec / nam dif m)
   (setq nam (Remote>>Dyl:LayerKeyChecked rec))
   (cond
     ((member nam *lk:checked*))
@@ -521,6 +521,7 @@
     )
   )
 )
+(setq Remote>>Dyl:LayerKeyCheck Agl:LayerKeyCheck)  ; former name, for the host until step 4 of the split
 
 ;;  Color the layer lay (its name without phase) keeps in every phase: the color of the key
 ;;  whose layer it is when that key keeps its color (keepcolor), nil otherwise (the phase
@@ -541,7 +542,7 @@
 ;;  that phase (the color of the key when it keeps it, or unphased); nil when base is not the
 ;;  layer of a key. To check a layer an App did not get from its key (Dyl-LayerTransfer, see
 ;;  Remote>>Dyl:LayerKeyCheck):
-(defun Remote>>Dyl:LayerKeyExpected (lay base code / rec)
+(defun Agl:LayerKeyExpected (lay base code / rec)
   (if (setq rec (Remote>>Dyl:LayerKeyOfLayer base))
     (Remote>>Dyl:ListSubst
       (Remote>>Dyl:ListSubst rec 1 lay)
@@ -550,6 +551,7 @@
     )
   )
 )
+(setq Remote>>Dyl:LayerKeyExpected Agl:LayerKeyExpected)  ; former name, for the host until step 4 of the split
 
 ;;  The key definition rec as its layer is in this drawing:the layer in the active phase
 ;;  while auto-phase is on, with the color of that phase (the color of the key when it keeps

@@ -246,7 +246,7 @@
   )
   (if
     (and sel
-         (Dyl:Ask
+         (Agl:Ask
            (vl-remove nil
                       (list (strcat "Delete " (itoa (length sel)) " data link(s)? This can be undone with U.")
                             (if use
@@ -307,7 +307,7 @@
     (while
       (progn
         (setq dl:lst (Dyl:DataLinkInfo)
-              res    (Dyl:WinShow "Dyl-DataLinks.xaml" (Dyl:DataLinkWinVals))
+              res    (Agl:WinShow "Dyl-DataLinks.xaml" (Dyl:DataLinkWinVals))
               sta    (car res)
               dl:msg nil
         )

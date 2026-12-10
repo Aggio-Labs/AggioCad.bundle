@@ -353,6 +353,6 @@
 ;; Lists the Object Lock commands with their aliases and runs the one picked.
 
 (defun c:LM-ObjectLock ()
-  (Dyl:ChildPicker "LM-ObjectLock.lsp" "Object Lock" "Double-click an action (or OK)." '*lm-objectlock:last*)
+  (Agl:ChildPicker "LM-ObjectLock.lsp" "Object Lock" "Double-click an action (or OK)." '*lm-objectlock:last*)
 )
 (princ)

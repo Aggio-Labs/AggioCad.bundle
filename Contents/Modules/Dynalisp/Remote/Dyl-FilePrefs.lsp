@@ -126,7 +126,7 @@
 (defun Remote>>Dyl:PrefChoices (what) (caddr (assoc what *fp:prefs*)))
 
 ;;  Key of the preference what ("Class", "Units" or "Language"), its default when not set:
-(defun Remote>>Dyl:PrefGet (what / key)
+(defun Agl:PrefGet (what / key)
   (setq key (getenv (strcat "DynalispPref" what)))
   (cond
     ((assoc key (Remote>>Dyl:PrefChoices what)) key)
@@ -138,6 +138,7 @@
     ((car (car (Remote>>Dyl:PrefChoices what))))
   )
 )
+(setq Remote>>Dyl:PrefGet Agl:PrefGet)  ; former name, for the host until step 4 of the split
 
 (defun Remote>>Dyl:PrefSet (what key)
   (setenv (strcat "DynalispPref" what) key)
@@ -288,7 +289,7 @@
 ;;  Main dictionary of the language lang (DCTMAIN): its code when AutoCAD has the
 ;;  dictionary (<code>.dct in the support path or the Support folder of AutoCAD), else
 ;;  "enu" (American English):
-(defun Remote>>Dyl:PrefDictionary (lang / code)
+(defun Agl:PrefDictionary (lang / code)
   (if
     (and (setq code (cadr (assoc lang *fp:langs*)))
          (or (findfile (strcat code ".dct"))
@@ -299,6 +300,7 @@
     "enu"
   )
 )
+(setq Remote>>Dyl:PrefDictionary Agl:PrefDictionary)  ; former name, for the host until step 4 of the split
 
 ;;  T when the DynALisp custom dictionaries are used (Dyl-Settings, off by default):
 (defun Remote>>Dyl:PrefCustomOn-p ()

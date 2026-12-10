@@ -328,6 +328,6 @@
 ;; Lists the Quick Field commands with their aliases and runs the one picked.
 
 (defun c:LM-QuickField ()
-  (Dyl:ChildPicker "LM-QuickField.lsp" "Quick Field" "Double-click a field (or OK)." '*lm-quickfield:last*)
+  (Agl:ChildPicker "LM-QuickField.lsp" "Quick Field" "Double-click a field (or OK)." '*lm-quickfield:last*)
 )
 (princ)

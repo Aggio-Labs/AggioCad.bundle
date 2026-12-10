@@ -206,6 +206,6 @@
 ;; Lists the Copy / Rename Block commands with their aliases and runs the one picked.
 
 (defun c:LM-CopyRenameBlock ()
-  (Dyl:ChildPicker "LM-CopyRenameBlock.lsp" "Copy / Rename Block" "Double-click an action (or OK), then select the block." '*lm-copyrenameblock:last*)
+  (Agl:ChildPicker "LM-CopyRenameBlock.lsp" "Copy / Rename Block" "Double-click an action (or OK), then select the block." '*lm-copyrenameblock:last*)
 )
 (princ)

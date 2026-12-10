@@ -47,8 +47,8 @@
 ;; Rules of Res\Layer\PenColors.csv (user copy first): ((name layers colors color) ...),
 ;; layers in upper case, color nil to keep the color as is:
 (defun LPC:Rules (/ fle lst)
-  (setq fle (Dyl:UserFile (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\Layer\\PenColors.csv")))
-  (foreach r (if (and Remote>>Dyl:CsvRead (findfile fle)) (Remote>>Dyl:CsvRead fle 4))
+  (setq fle (Agl:UserFile (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\Layer\\PenColors.csv")))
+  (foreach r (if (and Agl:CsvRead (findfile fle)) (Agl:CsvRead fle 4))
     (if (and (/= "" (car r)) (or (/= "" (cadr r)) (/= "" (caddr r))))
       (setq lst (cons (list (car r) (strcase (cadr r)) (caddr r) (if (/= "" (cadddr r)) (atoi (cadddr r)))) lst))
     )

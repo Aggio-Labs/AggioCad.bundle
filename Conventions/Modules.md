@@ -27,42 +27,42 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
 
 ## Host API
 
-What the host gives a module. Each function keeps its present name until the step of the split that publishes the API under the `Agl:` prefix (the second column); the present name then stays for the code of the host only.
+What the host gives a module, under the prefix `Agl:`. A module calls only the names of the first column; the former name (the second column) stays an alias for the code of the host until its inner functions are renamed (see [Names Of The Host](#names-of-the-host)), and a module that calls it is refused by `Boundary.py`.
 
-| Function | Published as | What it gives |
+| Function | Former name | What it gives |
 |---|---|---|
-| `Dyl:UserFile` | `Agl:UserFile` | The file to read: the user's copy of a data file of the module, else its default (see [User Files](../CONVENTIONS.md#user-files)) |
-| `Dyl:UserFileW` | `Agl:UserFileW` | The file to write: the user's copy, its folders made |
-| `Dyl:UserPath` | `Agl:UserPath` | The path of the user's copy of a file under `Contents` |
-| `Dyl:UserDir` | `Agl:UserDir` | The folder to read: the user's copy of a folder of the module, else its default |
-| `Dyl:UserDirW` | `Agl:UserDirW` | The folder to write: the user's copy, made from the default the first time |
-| `Remote>>Dyl:CsvRead` | `Agl:CsvRead` | The rows of a CSV file, read once per session by the .NET core |
-| `Remote>>Dyl:CsvHead` | `Agl:CsvHead` | The names of the header of a CSV file |
-| `Remote>>Dyl:CsvWrite` | `Agl:CsvWrite` | Writes the rows of a CSV file and tells the .NET core |
-| `Dyl:WinShow` | `Agl:WinShow` | Shows a window (a `.xaml` of the `Res` of the module) with its values, returns the button and the values |
-| `Dyl:WinGet` | `Agl:WinGet` | A value of the window returned |
-| `Dyl:WinIdx` | `Agl:WinIdx` | The index picked in a list of the window returned |
-| `Dyl:WinOn-p` | `Agl:WinOn-p` | Whether a check box of the window returned is checked |
-| `Dyl:WinList` | `Agl:WinList` | The values of a list to show, and the index picked |
-| `Dyl:WinTog` | `Agl:WinTog` | The value of a check box to show |
-| `Dyl:WinOff` | `Agl:WinOff` | The values that grey out controls of the window shown |
-| `Dyl:Ask` | `Agl:Ask` | Asks a question in a window of AggioCad, returns T for its Yes button |
-| `Dyl:ChildPicker` | `Agl:ChildPicker` | The main command of a file with no main tool: lists its child commands and runs the one picked |
-| `Dyl:DocsTile` | `Agl:DocsTile` | The Open Docs button of a DCL dialog, opening a page of the module |
-| `Dyl:SuiteFileOn-p` | `Agl:SuiteFileOn-p` | Whether an Apps file is turned on in the Startup Suite |
-| `Dyl:SuiteFileOn` | `Agl:SuiteFileOn` | Turns an Apps file on |
-| `Dyl:SuiteFileLoad` | `Agl:SuiteFileLoad` | Loads an Apps file turned on, and the library modules it needs |
-| `Dyl:Lang` | `Agl:Lang` | The language of AggioCad (Environment of the Settings) |
-| `Dyl:LangAcad` | `Agl:LangAcad` | The language of the AutoCAD installed |
-| `Dyl:ReactorsOn-p` | `Agl:ReactorsOn-p` | Whether the reactors are on (the master switch of the Settings) |
-| `Dyl:ReactorsAdd` | `Agl:ReactorsAdd` | Registers the stop function of a Lisp reactor of a module (MyTools) |
-| `Dyl:ReactorsStop` | `Agl:ReactorsStop` | Stops every Lisp reactor of the modules |
-| `Remote>>Dyl:LayerKeyCheck` | `Agl:LayerKeyCheck` | Checks a layer against its layer key, asks to update it (the answer remembered in the Settings) |
-| `Remote>>Dyl:LayerKeyExpected` | `Agl:LayerKeyExpected` | What a layer of a key is expected to be in a phase |
-| `Remote>>Dyl:PhaseList` | `Agl:PhaseList` | The phases (code, description) in the language of the AutoCAD installed |
-| `Remote>>Dyl:PhaseOf` | `Agl:PhaseOf` | The phase code of a layer name |
-| `Remote>>Dyl:PrefGet` | `Agl:PrefGet` | A file preference (class, units, language) |
-| `Remote>>Dyl:PrefDictionary` | `Agl:PrefDictionary` | The main dictionary of a language |
+| `Agl:UserFile` | `Dyl:UserFile` | The file to read: the user's copy of a data file of the module, else its default (see [User Files](../CONVENTIONS.md#user-files)) |
+| `Agl:UserFileW` | `Dyl:UserFileW` | The file to write: the user's copy, its folders made |
+| `Agl:UserPath` | `Dyl:UserPath` | The path of the user's copy of a file under `Contents` |
+| `Agl:UserDir` | `Dyl:UserDir` | The folder to read: the user's copy of a folder of the module, else its default |
+| `Agl:UserDirW` | `Dyl:UserDirW` | The folder to write: the user's copy, made from the default the first time |
+| `Agl:CsvRead` | `Remote>>Dyl:CsvRead` | The rows of a CSV file, read once per session by the .NET core |
+| `Agl:CsvHead` | `Remote>>Dyl:CsvHead` | The names of the header of a CSV file |
+| `Agl:CsvWrite` | `Remote>>Dyl:CsvWrite` | Writes the rows of a CSV file and tells the .NET core |
+| `Agl:WinShow` | `Dyl:WinShow` | Shows a window (a `.xaml` of the `Res` of the module) with its values, returns the button and the values |
+| `Agl:WinGet` | `Dyl:WinGet` | A value of the window returned |
+| `Agl:WinIdx` | `Dyl:WinIdx` | The index picked in a list of the window returned |
+| `Agl:WinOn-p` | `Dyl:WinOn-p` | Whether a check box of the window returned is checked |
+| `Agl:WinList` | `Dyl:WinList` | The values of a list to show, and the index picked |
+| `Agl:WinTog` | `Dyl:WinTog` | The value of a check box to show |
+| `Agl:WinOff` | `Dyl:WinOff` | The values that grey out controls of the window shown |
+| `Agl:Ask` | `Dyl:Ask` | Asks a question in a window of AggioCad, returns T for its Yes button |
+| `Agl:ChildPicker` | `Dyl:ChildPicker` | The main command of a file with no main tool: lists its child commands and runs the one picked |
+| `Agl:DocsTile` | `Dyl:DocsTile` | The Open Docs button of a DCL dialog, opening a page of the module |
+| `Agl:SuiteFileOn-p` | `Dyl:SuiteFileOn-p` | Whether an Apps file is turned on in the Startup Suite |
+| `Agl:SuiteFileOn` | `Dyl:SuiteFileOn` | Turns an Apps file on |
+| `Agl:SuiteFileLoad` | `Dyl:SuiteFileLoad` | Loads an Apps file turned on, and the library modules it needs |
+| `Agl:Lang` | `Dyl:Lang` | The language of AggioCad (Environment of the Settings) |
+| `Agl:LangAcad` | `Dyl:LangAcad` | The language of the AutoCAD installed |
+| `Agl:ReactorsOn-p` | `Dyl:ReactorsOn-p` | Whether the reactors are on (the master switch of the Settings) |
+| `Agl:ReactorsAdd` | `Dyl:ReactorsAdd` | Registers the stop function of a Lisp reactor of a module (MyTools) |
+| `Agl:ReactorsStop` | `Dyl:ReactorsStop` | Stops every Lisp reactor of the modules |
+| `Agl:LayerKeyCheck` | `Remote>>Dyl:LayerKeyCheck` | Checks a layer against its layer key, asks to update it (the answer remembered in the Settings) |
+| `Agl:LayerKeyExpected` | `Remote>>Dyl:LayerKeyExpected` | What a layer of a key is expected to be in a phase |
+| `Agl:PhaseList` | `Remote>>Dyl:PhaseList` | The phases (code, description) in the language of the AutoCAD installed |
+| `Agl:PhaseOf` | `Remote>>Dyl:PhaseOf` | The phase code of a layer name |
+| `Agl:PrefGet` | `Remote>>Dyl:PrefGet` | A file preference (class, units, language) |
+| `Agl:PrefDictionary` | `Remote>>Dyl:PrefDictionary` | The main dictionary of a language |
 
 *Why: these are what the programs kept in the modules use today (found by `Boundary.py`), plus what the conventions already tell a module to use (the user files, the Startup Suite, the reactors of MyTools); a list that only grows by a change of this file keeps the host free to change the rest. `Agl:` names the API of the host apart from the functions of the DynALisp module, which keep `Dyl:` (Samuel, 2026-12-08: the commands of the host become `Agl-*`).*
 

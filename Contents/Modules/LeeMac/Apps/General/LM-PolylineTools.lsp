@@ -187,6 +187,6 @@
 ;; Lists the Polyline Tools commands with their aliases and runs the one picked.
 
 (defun c:LM-PolylineTools ()
-  (Dyl:ChildPicker "LM-PolylineTools.lsp" "Polyline Tools" "Double-click a tool (or OK), then select the polylines." '*lm-polylinetools:last*)
+  (Agl:ChildPicker "LM-PolylineTools.lsp" "Polyline Tools" "Double-click a tool (or OK), then select the polylines." '*lm-polylinetools:last*)
 )
 (princ)

@@ -372,6 +372,6 @@
 ;; Lists the Strikethrough commands with their aliases and runs the one picked.
 
 (defun c:LM-Strikethrough ()
-  (Dyl:ChildPicker "LM-Strikethrough.lsp" "Strikethrough" "Double-click a style (or OK), then select the text." '*lm-strikethrough:last*)
+  (Agl:ChildPicker "LM-Strikethrough.lsp" "Strikethrough" "Double-click a style (or OK), then select the text." '*lm-strikethrough:last*)
 )
 (princ)

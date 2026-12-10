@@ -744,6 +744,6 @@
 ;; Lists the Attribute Modification Suite commands with their aliases and runs the one picked.
 
 (defun c:LM-AttributeModificationSuite ()
-  (Dyl:ChildPicker "LM-AttributeModificationSuite.lsp" "Attribute Modification Suite" "Double-click a tool (or OK), then select the attributes." '*lm-attributemodificationsuite:last*)
+  (Agl:ChildPicker "LM-AttributeModificationSuite.lsp" "Attribute Modification Suite" "Double-click a tool (or OK), then select the attributes." '*lm-attributemodificationsuite:last*)
 )
 (princ)

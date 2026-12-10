@@ -588,6 +588,6 @@
 ;; Lists the Area Label commands with their aliases and runs the one picked.
 
 (defun c:LM-AreaLabel ()
-  (Dyl:ChildPicker "LM-AreaLabel.lsp" "Area Label" "Double-click a mode (or OK), then pick the areas." '*lm-arealabel:last*)
+  (Agl:ChildPicker "LM-AreaLabel.lsp" "Area Label" "Double-click a mode (or OK), then pick the areas." '*lm-arealabel:last*)
 )
 (princ)

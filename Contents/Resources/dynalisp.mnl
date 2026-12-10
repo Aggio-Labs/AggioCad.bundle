@@ -142,7 +142,8 @@
   ;;; startup): (setenv "DynalispReactors" "0"), then open the drawings again.
   ;;; ---------------------------------------------------------------------------
   ;;  T when the DynALisp reactors are on:
-  (defun Dyl:ReactorsOn-p () (= "1" (getenv "DynalispReactors")))
+  (defun Agl:ReactorsOn-p () (= "1" (getenv "DynalispReactors")))
+  (setq Dyl:ReactorsOn-p Agl:ReactorsOn-p)  ; former name, for the host until step 4 of the split
 
   ;;  Each reactor also has its own setting, used while the reactors are on:
   ;;    Auto layer keys DynalispObjectKeys     Remote>>Dyl:ObjectKeysAuto-p new dimensions, text... go to their layer key
@@ -168,14 +169,15 @@
 
   ;;  Register the stop function f (symbol) of a Reactor file: it removes the reactors of
   ;;  its file in the drawing and clears their state:
-  (defun Dyl:ReactorsAdd (f)
+  (defun Agl:ReactorsAdd (f)
     (if (not (member f *dyl:reactorstops*)) (setq *dyl:reactorstops* (cons f *dyl:reactorstops*)))
     f
   )
+  (setq Dyl:ReactorsAdd Agl:ReactorsAdd)  ; former name, for the host until step 4 of the split
 
   ;;  Remove every DynALisp reactor of this drawing: the stop functions of the Reactor
   ;;  files, then any reactor left whose data is a "Dyl-*" name. An error never stops it:
-  (defun Dyl:ReactorsStop (/ dat)
+  (defun Agl:ReactorsStop (/ dat)
     (foreach f *dyl:reactorstops* (vl-catch-all-apply f nil))
     (foreach r (apply 'append (mapcar 'cdr (vlr-reactors)))
       (if
@@ -187,6 +189,7 @@
     )
     (princ)
   )
+  (setq Dyl:ReactorsStop Agl:ReactorsStop)  ; former name, for the host until step 4 of the split
 
 
   ;;Default Dynalisp directory path assigned relative to the DYLB.txt beacon file inside the Resources folder:
@@ -269,12 +272,13 @@
   )
 
   ;;  User copy of a path under Contents, nil when the path is not under Contents:
-  (defun Dyl:UserPath (path / pre)
+  (defun Agl:UserPath (path / pre)
     (setq pre (strcase (strcat *dyl:contents "\\")))
     (if (= pre (strcase (substr path 1 (strlen pre))))
       (strcat *dyl:user (substr path (1+ (strlen *dyl:contents))))
     )
   )
+  (setq Dyl:UserPath Agl:UserPath)  ; former name, for the host until step 4 of the split
 
   ;;  Default (under Contents) of a path under the User folder:
   (defun Dyl:UserDefault (path)
@@ -289,22 +293,25 @@
   )
 
   ;;  File to read: its user copy when it exists, else the default path:
-  (defun Dyl:UserFile (path / usr)
+  (defun Agl:UserFile (path / usr)
     (if (and (setq usr (Dyl:UserPath path)) (findfile usr)) usr path)
   )
+  (setq Dyl:UserFile Agl:UserFile)  ; former name, for the host until step 4 of the split
 
   ;;  File to write: its user copy, the folders made:
-  (defun Dyl:UserFileW (path / usr)
+  (defun Agl:UserFileW (path / usr)
     (if (setq usr (Dyl:UserPath path))
       (progn (Dyl:UserMkdir (vl-filename-directory usr)) usr)
       path
     )
   )
+  (setq Dyl:UserFileW Agl:UserFileW)  ; former name, for the host until step 4 of the split
 
   ;;  Folder to read: its user copy when it exists, else the default folder:
-  (defun Dyl:UserDir (dir / usr)
+  (defun Agl:UserDir (dir / usr)
     (if (and (setq usr (Dyl:UserPath dir)) (vl-file-directory-p usr)) usr dir)
   )
+  (setq Dyl:UserDir Agl:UserDir)  ; former name, for the host until step 4 of the split
 
   ;;  Copy the files and sub-folders of the folder src into the folder dst:
   (defun Dyl:UserCopyDir (src dst)
@@ -316,7 +323,7 @@
   )
 
   ;;  Folder to write: its user copy, made from the default folder the first time:
-  (defun Dyl:UserDirW (dir / usr des)
+  (defun Agl:UserDirW (dir / usr des)
     (cond
       ((not (setq usr (Dyl:UserPath dir))) dir)
       ((vl-file-directory-p usr) usr)
@@ -332,6 +339,7 @@
       )
     )
   )
+  (setq Dyl:UserDirW Agl:UserDirW)  ; former name, for the host until step 4 of the split
 
   ;;  Delete a folder and everything in it, T on success:
   (defun Dyl:UserRmDir (dir / fso res)
@@ -1472,7 +1480,7 @@
   ;;  Show the children of the Lisp file fle in a window titled title (Res\Dyl-ChildPicker.xaml),
   ;;  with hint under the list, and run the child picked. last is the quoted symbol of a
   ;;  global that keeps the name of the last child picked, selected first the next time:
-  (defun Dyl:ChildPicker (fle title hint last / lst idx res doc)
+  (defun Agl:ChildPicker (fle title hint last / lst idx res doc)
     (cond
       ((not (setq lst (Dyl:ChildList fle)))
        (princ (strcat "\nNo command of " title " is turned on (see Dyl-Suite)."))
@@ -1499,6 +1507,7 @@
     )
     (princ)
   )
+  (setq Dyl:ChildPicker Agl:ChildPicker)  ; former name, for the host until step 4 of the split
 
   ;;; ---------------------------------------------------------------------------
   ;;; Read StartupSuite.csv. The separator is taken from the header, so files
@@ -2079,9 +2088,10 @@
 
   ;; The same question titled DynALisp, for a question that is not about the
   ;; Startup Suite:
-  (defun Dyl:Ask (lines yes no)
+  (defun Agl:Ask (lines yes no)
     (Dyl:AskIn "AggioCad" lines yes no)
   )
+  (setq Dyl:Ask Agl:Ask)  ; former name, for the host until step 4 of the split
 
   ;; The question in the window Dyl-Ask.xaml titled title, its lines one under the
   ;; other (msg), its buttons yes (Enter, 1) and no (Esc, 0):
@@ -2128,28 +2138,31 @@
   ;;; ---------------------------------------------------------------------------
 
   ;; T when a command of the Apps file pth is turned on in the Startup Suite:
-  (defun Dyl:SuiteFileOn-p (pth)
+  (defun Agl:SuiteFileOn-p (pth)
     (vl-some '(lambda (r) (and (= "1" (car r)) (= (strcase pth) (strcase (nth 3 r))))) (Dyl:Suite nil))
   )
+  (setq Dyl:SuiteFileOn-p Agl:SuiteFileOn-p)  ; former name, for the host until step 4 of the split
 
   ;; Turn on every command of the Apps file pth in StartupSuite.csv (asked again
   ;; while the file is open in another program) and apply it to this drawing
   ;; (Dyl:autoload, as Dyl-Suite does). Returns T once saved:
-  (defun Dyl:SuiteFileOn (pth / recs)
+  (defun Agl:SuiteFileOn (pth / recs)
     (setq recs (mapcar '(lambda (r) (if (= (strcase pth) (strcase (nth 5 r))) (cons "1" (cdr r)) r)) (Dyl:SuiteRecs)))
     (if (Dyl:SuiteSave '(lambda () (Dyl:SuiteWrite recs)) "StartupSuite.csv")
       (progn (Dyl:autoload) T)
     )
   )
+  (setq Dyl:SuiteFileOn Agl:SuiteFileOn)  ; former name, for the host until step 4 of the split
 
   ;; Load the Apps file pth, so its functions are defined. Returns T when loaded:
-  (defun Dyl:SuiteFileLoad (pth / ful)
+  (defun Agl:SuiteFileLoad (pth / ful)
     (setq ful (strcat *dyl:module "\\" pth))
     (if (Dyl:LibsFor-p pth) (Dyl:LibsLoad))
     (and (findfile ful)
          (not (vl-catch-all-error-p (vl-catch-all-apply 'load (list ful))))
     )
   )
+  (setq Dyl:SuiteFileLoad Agl:SuiteFileLoad)  ; former name, for the host until step 4 of the split
 
   ;;; ---------------------------------------------------------------------------
   ;;; Dyl-Suite: turn the commands of StartupSuite.csv on or off and edit their
@@ -2438,9 +2451,10 @@
   )
 
   ;;  The key of the language of DynALisp ("English", "French"):
-  (defun Dyl:Lang (/ key)
+  (defun Agl:Lang (/ key)
     (if (assoc (setq key (getenv "DynalispLanguage")) *dyl:langs*) key (Dyl:LangDefault))
   )
+  (setq Dyl:Lang Agl:Lang)  ; former name, for the host until step 4 of the split
 
   ;;  Its code ("en", "fr"):
   (defun Dyl:LangCode () (cadr (assoc (Dyl:Lang) *dyl:langs*)))
@@ -2448,7 +2462,8 @@
   ;;  The code of the language of the AutoCAD installed ("en", "fr"), English when
   ;;  DynALisp is not in it: the language of the ribbon and of the phases (Phase.csv),
   ;;  never changed by the Language setting:
-  (defun Dyl:LangAcad () (cadr (assoc (Dyl:LangDefault) *dyl:langs*)))
+  (defun Agl:LangAcad () (cadr (assoc (Dyl:LangDefault) *dyl:langs*)))
+  (setq Dyl:LangAcad Agl:LangAcad)  ; former name, for the host until step 4 of the split
 
   ;;; ---------------------------------------------------------------------------
   ;;; The docs website. The docs are published on GitHub Pages (*dyl:docsweb*, the
@@ -2762,10 +2777,11 @@
   )
 
   ;;  The Open Docs button of the dialog shown (call after new_dialog):
-  (defun Dyl:DocsTile (page)
+  (defun Agl:DocsTile (page)
     (action_tile "docs" (strcat "(Dyl:DocsShow " (vl-prin1-to-string page) ")"))
     (if (not (Dyl:DocsPage page)) (mode_tile "docs" 1))
   )
+  (setq Dyl:DocsTile Agl:DocsTile)  ; former name, for the host until step 4 of the split
 
   ;;; ---------------------------------------------------------------------------
   ;;; Open button of the DynALisp windows: the small square button beside a setting
@@ -2960,7 +2976,7 @@
   )
 
   ;;  The window file shown on vals (see the top of this region):
-  (defun Dyl:WinShow (file vals / path res)
+  (defun Agl:WinShow (file vals / path res)
     (cond
       ((not Dyl:Window)
        (princ (strcat "\n--> This window needs DynALisp.Windows.dll (not blocked by SECURELOAD): " file))
@@ -2977,23 +2993,30 @@
       (res)
     )
   )
+  (setq Dyl:WinShow Agl:WinShow)  ; former name, for the host until step 4 of the split
 
   ;;  Values to give: a checkbox, (key . "1") or (key . "0"):
-  (defun Dyl:WinTog (key on) (cons key (if on "1" "0")))
+  (defun Agl:WinTog (key on) (cons key (if on "1" "0")))
+  (setq Dyl:WinTog Agl:WinTog)  ; former name, for the host until step 4 of the split
 
   ;;  A list, its items (strings) and the index picked: ((key/list item ...) (key . "i")):
-  (defun Dyl:WinList (key items idx) (list (cons (strcat key "/list") items) (cons key (itoa idx))))
+  (defun Agl:WinList (key items idx) (list (cons (strcat key "/list") items) (cons key (itoa idx))))
+  (setq Dyl:WinList Agl:WinList)  ; former name, for the host until step 4 of the split
 
   ;;  Keys greyed out when off is not nil: (("key/off" . "1") ...), nil else:
-  (defun Dyl:WinOff (keys off)
+  (defun Agl:WinOff (keys off)
     (if off (mapcar '(lambda (k) (cons (strcat k "/off") "1")) (if (listp keys) keys (list keys))))
   )
+  (setq Dyl:WinOff Agl:WinOff)  ; former name, for the host until step 4 of the split
 
   ;;  Values got back: the value of key (a string, nil when the window has no such key),
   ;;  a checkbox on, the index picked in a list (0 when none):
-  (defun Dyl:WinGet (res key) (cdr (assoc key (cdr res))))
-  (defun Dyl:WinOn-p (res key) (= "1" (Dyl:WinGet res key)))
-  (defun Dyl:WinIdx (res key) (max 0 (atoi (cond ((Dyl:WinGet res key)) ("0")))))
+  (defun Agl:WinGet (res key) (cdr (assoc key (cdr res))))
+  (setq Dyl:WinGet Agl:WinGet)  ; former name, for the host until step 4 of the split
+  (defun Agl:WinOn-p (res key) (= "1" (Dyl:WinGet res key)))
+  (setq Dyl:WinOn-p Agl:WinOn-p)  ; former name, for the host until step 4 of the split
+  (defun Agl:WinIdx (res key) (max 0 (atoi (cond ((Dyl:WinGet res key)) ("0")))))
+  (setq Dyl:WinIdx Agl:WinIdx)  ; former name, for the host until step 4 of the split
 
   ;#endregion
 

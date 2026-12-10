@@ -686,6 +686,6 @@
 ;; Lists the Copy / Swap Text commands with their aliases and runs the one picked.
 
 (defun c:LM-CopySwapText ()
-  (Dyl:ChildPicker "LM-CopySwapText.lsp" "Copy / Swap Text" "Double-click an action (or OK), then select the text." '*lm-copyswaptext:last*)
+  (Agl:ChildPicker "LM-CopySwapText.lsp" "Copy / Swap Text" "Double-click an action (or OK), then select the text." '*lm-copyswaptext:last*)
 )
 (princ)

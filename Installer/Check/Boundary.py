@@ -10,7 +10,8 @@
 #              folder, HOST_IN_MODULE below) calls a function defined in a module
 #   - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
 #              plugins) that is not in its published API (the table of the section Host API of
-#              Conventions\Modules.md, its first column)
+#              Conventions\Modules.md, its first column, Agl:); a former name of the API (its
+#              second column, Dyl:WinShow) is a function of the host like the others
 #   - path     the host names a module or its folders: the variables of their paths
 #              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps, *dyl:custom) in Lisp, or the
 #              folder of a module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp"
@@ -119,12 +120,12 @@ def strip_lisp(text):
     out, i, n = [], 0, len(text)
     while i < n:
         c = text[i]
-        if c == ';':
+        if c == ';' and text.startswith(';|', i):
+            j = text.find('|;', i + 2)
+            i = n if j < 0 else j + 2
+        elif c == ';':
             j = text.find('\n', i)
             i = n if j < 0 else j
-        elif c == '#' and text.startswith('#|', i):
-            j = text.find('|#', i + 2)
-            i = n if j < 0 else j + 2
         elif c == '"':
             j = i + 1
             while j < n and text[j] != '"':
@@ -161,17 +162,22 @@ def read(path):
         return f.read()
 
 
-def api_names():
-    """The names of the published API: the first column of the table of ## Host API."""
-    names, inside = set(), False
+def api_table():
+    """(published, former) names of the table of ## Host API: its first two columns."""
+    rows, inside = [], False
     for line in read(CONVENTION).splitlines():
         if line.startswith('## '):
             inside = line.strip() == '## Host API'
         elif inside and line.startswith('|'):
-            m = re.match(r'\|\s*`([^`]+)`', line)
+            m = re.match(r'\|\s*`([^`]+)`\s*\|\s*`([^`]+)`', line)
             if m:
-                names.add(m.group(1))
-    return names
+                rows.append((m.group(1), m.group(2)))
+    return rows
+
+
+def api_names():
+    """The names of the published API (Agl:), the only ones a module calls."""
+    return {a for a, _ in api_table()}
 
 
 def crossings():
@@ -192,6 +198,8 @@ def crossings():
             if f.endswith('.cs'):
                 found = re.findall(r'LispFunction\(\s*"([^"]+)"', read(os.path.join(d, f)))
                 defs['host'].update(n.upper() for n in found if shared(n.upper()))
+    # The former names of the API stay aliases of the host ((setq Dyl:WinShow Agl:WinShow)):
+    defs['host'].update(f.upper() for _, f in api_table())
     module_defs = set().union(*(v for k, v in defs.items() if k != 'host'))
     api = {n.upper() for n in api_names()}
     out = set()

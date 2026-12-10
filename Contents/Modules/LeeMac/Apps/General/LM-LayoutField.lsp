@@ -243,6 +243,6 @@
 ;; Lists the Layout Field commands with their aliases and runs the one picked.
 
 (defun c:LM-LayoutField ()
-  (Dyl:ChildPicker "LM-LayoutField.lsp" "Layout Field" "Double-click a field (or OK)." '*lm-layoutfield:last*)
+  (Agl:ChildPicker "LM-LayoutField.lsp" "Layout Field" "Double-click a field (or OK)." '*lm-layoutfield:last*)
 )
 (princ)
