@@ -17,35 +17,35 @@
 ;;  Output prep redefinitions: the native save commands (SAVE, QSAVE, SAVEAS, +SAVEAS),
 ;;  print commands (PLOT, PUBLISH, EXPORTPDF, EXPORTDWF, EXPORTDWFX), PREVIEW and REGEN are
 ;;  undefined at startup when the output prep is on in Dyl-Settings and their command
-;;  below is turned on in Dyl-Suite (see MAJ:Redefine in Resources\dynalisp.mnl), so
+;;  below is turned on in Dyl-Suite (see Agl:Redefine in Resources\dynalisp.mnl), so
 ;;  they run these commands. Each one runs the prep steps checked for it in
-;;  Dyl-Settings (MAJ:PrepFor, skipped when the output prep is off or not loaded),
+;;  Dyl-Settings (Agl:PrepFor, skipped when the output prep is off or not loaded),
 ;;  then the native command: the "_." prefix always calls it (even when undefined),
 ;;  and (initdia) forces its dialog box to be displayed.
 ;;  The commands of a group share its steps: the All saves column for the saves, All
-;;  prints for the prints (MAJ:groups and MAJ:PrepCol). REGEN
+;;  prints for the prints (MAJ:groups and Agl:PrepCol). REGEN
 ;;  runs by default only the draw order (the active preset applied to the drawing,
 ;;  while auto draw order is on).
 ;;  Dyl-CmdOptimizer turns the redefinition on or off, as the "Command optimizer"
-;;  checkbox of Dyl-Settings does (MAJ:RedefineSet, for every drawing).
+;;  checkbox of Dyl-Settings does (Agl:RedefineSet, for every drawing).
 
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Command Optimizer
 ;; Turns the redefinition of the save and print commands and REGEN on or off, as in Dyl-Settings.
 (defun c:Dyl-CmdOptimizer (/ cur new)
-  (if (not MAJ:RedefineSet)
+  (if (not Agl:RedefineSet)
     (princ "\n--> Output prep not loaded in this drawing (see the DynALisp startup log).")
     (progn
-      (setq cur (MAJ:Redefine-p))
-      (princ (strcat "\n" (MAJ:Status) "."))
+      (setq cur (Agl:Redefine-p))
+      (princ (strcat "\n" (Agl:Status) "."))
       (initget "On Off")
       (setq new (getkword (strcat "\nCommand optimizer, for every drawing [On/Off] <" (if cur "Off" "On") ">: "))
             new (if new (= "On" new) (not cur))
       )
       (if (eq new cur)
         (princ (strcat "\nCommand optimizer already " (if cur "on" "off") "."))
-        (MAJ:RedefineSet new)
+        (Agl:RedefineSet new)
       )
     )
   )
@@ -58,7 +58,7 @@
 ;;  is said, any command it left running is cancelled, and the native command runs all the
 ;;  same, so a drawing is always saved and plotted (an error stopped the save):
 (defun MAJ:PrepSafe (cmd / res)
-  (if (and MAJ:PrepFor (vl-catch-all-error-p (setq res (vl-catch-all-apply 'MAJ:PrepFor (list cmd)))))
+  (if (and Agl:PrepFor (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Agl:PrepFor (list cmd)))))
     (progn
       (if (< 0 (logand 1 (getvar "CMDACTIVE"))) (vl-catch-all-apply 'command nil))
       (princ (strcat "\n--> Output prep before " cmd " failed (" (vl-catch-all-error-message res) "): " cmd " runs without it."))

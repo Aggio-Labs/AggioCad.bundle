@@ -22,7 +22,7 @@
 // with the aliases as edited, and saves them.
 //
 // A window is the Startup Suite window when its list is a ListBox named "lst" and the Lisp
-// gives ste/rows (c:Dyl-Suite, Dyl:SuiteWinRow), a row per command, in the order of the list
+// gives ste/rows (c:Dyl-Suite, Agl:SuiteWinRow), a row per command, in the order of the list
 // (each child right after the main command of its file):
 //
 //   0 on ("1" / "0")   1 command ("" for a file without command)   2 file   3 module

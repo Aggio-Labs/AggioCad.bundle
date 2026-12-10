@@ -33,7 +33,7 @@
 ;;  off by default), each drawing opened gets the preferred values of the active profile
 ;;  (DynalispSysVarProfile, chosen in Dyl-SysVars), see Remote>>Dyl:SysVarApply. Every
 ;;  change saved stamps DynalispSysVarStamp, so the drawings already open apply it when they
-;;  are made current (Dyl:SetSync in dynalisp.mnl, while Settings sync is on).
+;;  are made current (Agl:SetSync in dynalisp.mnl, while Settings sync is on).
 ;;
 ;;  Use in an App:
 ;;    (Remote>>Dyl:SysVarProfile)      -> name of the active profile ("Default"), nil if none
@@ -217,7 +217,7 @@
 )
 
 ;;  Stamp of the last change saved (override, active profile or its values): a drawing
-;;  already open applies the profile again when it changed (see Dyl:SetSync):
+;;  already open applies the profile again when it changed (see Agl:SetSync):
 (defun Remote>>Dyl:SysVarStamp () (getenv "DynalispSysVarStamp"))
 (defun Remote>>Dyl:SysVarStampSet () (setenv "DynalispSysVarStamp" (rtos (getvar "CDATE") 2 8)))
 

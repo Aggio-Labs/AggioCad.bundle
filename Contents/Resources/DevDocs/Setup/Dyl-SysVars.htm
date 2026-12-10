@@ -45,11 +45,11 @@
 <h2>Setting A Drawing, Step By Step</h2>
 <div class="spacedbullets">
 <ol>
-<li><span class="fixw">Remote&gt;&gt;Dyl:SysVarApply</span> runs as a startup step of each drawing (<span class="fixw">Dyl:StartupStep "System variables"</span> in <span class="fixw">dynalisp.mnl</span>, which also keeps the stamp in <span class="fixw">SV:synced</span>); nothing is done while <span class="fixw">DynalispSysVarOn</span> is off.</li>
+<li><span class="fixw">Remote&gt;&gt;Dyl:SysVarApply</span> runs as a startup step of each drawing (<span class="fixw">Agl:StartupStep "System variables"</span> in <span class="fixw">dynalisp.mnl</span>, which also keeps the stamp in <span class="fixw">SV:synced</span>); nothing is done while <span class="fixw">DynalispSysVarOn</span> is off.</li>
 <li>Between <span class="fixw">acad-push-dbmod</span> and <span class="fixw">acad-pop-dbmod</span> (the drawing is not marked as modified), <span class="fixw">Remote&gt;&gt;Dyl:SysVarSetAll</span> sets first the protected rows that have a value, then the rows of the active profile, its protected variables skipped.</li>
 <li><span class="fixw">Remote&gt;&gt;Dyl:SysVarSet</span> skips a variable that already has its value (<span class="fixw">Remote&gt;&gt;Dyl:SysVarSame-p</span>: texts in any case, numbers and points with a fuzz of 1e-6), and sets the others in a <span class="fixw">vl-catch-all-apply</span>: an unknown variable, a value not valid or a read-only variable is listed as not set.</li>
 <li>It returns a status line, <em>Default: 3 set (PICKADD, ...), not set: ...</em>, kept by the startup.</li>
-<li>A change saved in the window (or the override turned on or off) writes a new <span class="fixw">DynalispSysVarStamp</span> (<span class="fixw">CDATE</span>): a drawing already open applies the profile again when it becomes current and its <span class="fixw">SV:synced</span> differs (<span class="fixw">Dyl:SetSync</span>, while Settings sync is on).</li>
+<li>A change saved in the window (or the override turned on or off) writes a new <span class="fixw">DynalispSysVarStamp</span> (<span class="fixw">CDATE</span>): a drawing already open applies the profile again when it becomes current and its <span class="fixw">SV:synced</span> differs (<span class="fixw">Agl:SetSync</span>, while Settings sync is on).</li>
 </ol>
 </div>
 

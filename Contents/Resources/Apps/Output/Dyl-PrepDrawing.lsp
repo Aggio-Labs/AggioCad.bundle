@@ -17,8 +17,8 @@
 ;;  The output prep steps (MAJ:PrepDrawing) run by the commands redefined in
 ;;  Dyl-CmdOptimizer.lsp, with the steps checked for each one in Dyl-Settings, and
 ;;  all of them by Dyl-PrepDrawing. The step list (MAJ:steps), PrepSuite.csv, the
-;;  redefinition and MAJ:cmd-silent stay in Resources\dynalisp.mnl (PrepBeforeOutput
-;;  region): MAJ:PrepLoad loads this file the first time a redefined command needs it.
+;;  redefinition and Agl:cmd-silent stay in Resources\dynalisp.mnl (PrepBeforeOutput
+;;  region): Agl:PrepLoad loads this file the first time a redefined command needs it.
 
 ;;-------------------------=={ Functions }==------------------------;;
 
@@ -82,7 +82,7 @@
   ;; Restore view via ZOOM C.  This fires a commandEnded event, but TBL:pending
   ;; is guaranteed empty at this point (TBL:busy was held through the entire
   ;; pre-save zoom loop), so no post-save modification can occur.
-  (MAJ:cmd-silent (list "_.ZOOM" "_C" ctr ht))
+  (Agl:cmd-silent (list "_.ZOOM" "_C" ctr ht))
 )
 
 ;;; ---------------------------------------------------------------------------
@@ -214,20 +214,20 @@
 
       ;; 1. Turn on and thaw all layers
       (if (member "LAYERS" steps) 
-        (MAJ:cmd-silent '("_.-LAYER" "_ON" "*" "_THAW" "*" ""))
+        (Agl:cmd-silent '("_.-LAYER" "_ON" "*" "_THAW" "*" ""))
       )
 
       ;; 2. Unhide hidden / isolated objects
       ;;    (UNISOLATEOBJECTS exists since AutoCAD 2011; harmless otherwise)
       (if (member "UNHIDE" steps) 
-        (MAJ:cmd-silent '("_.UNISOLATEOBJECTS"))
+        (Agl:cmd-silent '("_.UNISOLATEOBJECTS"))
       )
 
       ;; 3. Reload all xrefs, only if there are any
       (if (and (member "XREFS" steps) (MAJ:has-xrefs)) 
         (progn 
           (princ "\n[PrepBeforeOutput] Reloading xrefs...")
-          (MAJ:cmd-silent '("_.-XREF" "_RELOAD" "*"))
+          (Agl:cmd-silent '("_.-XREF" "_RELOAD" "*"))
         )
       )
 
@@ -243,7 +243,7 @@
         )
         (progn 
           (princ "\n[PrepBeforeOutput] Updating data links...")
-          (MAJ:cmd-silent (list "_.DATALINKUPDATE" "_U" ss ""))
+          (Agl:cmd-silent (list "_.DATALINKUPDATE" "_U" ss ""))
         )
       )
 
@@ -287,7 +287,7 @@
       ;; 7. Full regeneration
       (if (member "REGEN" steps) 
         (progn 
-          (MAJ:cmd-silent '("_.REGENALL"))
+          (Agl:cmd-silent '("_.REGENALL"))
         )
       )
 

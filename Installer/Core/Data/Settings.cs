@@ -19,14 +19,14 @@
 // gives what the Lisp function it is named after gives, checked by the witness files
 // (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
 // matched: what it gave is kept in Witness\Kept\Settings.txt):
-//   Read      Dyl:SetRead          the Dynalisp* user settings read (st:* of Dyl:SetPending)
+//   Read      Agl:SetRead          the Dynalisp* user settings read (st:* of Agl:SetPending)
 //   Vals      Dyl:SetWinVals       the values of the window and of its sub-windows
-//   PrepRead  MAJ:PrepRead         the steps of the output prep (PrepSuite.csv)
-//   PrepVals  MAJ:PrepWinVals      the checkboxes of the output prep window
-//   Get       Dyl:SetWinGet        the values got back from the window (PrepGet: MAJ:PrepWinGet)
-//   Changed   the comparisons of Dyl:SetApply: the values that changed (named as Slots)
-//   Writes    the setenv of the setters Dyl:SetApply calls: the user settings to write
-//   PrepRows  MAJ:PrepWrite        the rows of PrepSuite.csv to write
+//   PrepRead  Agl:PrepRead         the steps of the output prep (PrepSuite.csv)
+//   PrepVals  Agl:PrepWinVals      the checkboxes of the output prep window
+//   Get       Dyl:SetWinGet        the values got back from the window (PrepGet: Agl:PrepWinGet)
+//   Changed   the comparisons of Agl:SetApply: the values that changed (named as Slots)
+//   Writes    the setenv of the setters Agl:SetApply calls: the user settings to write
+//   PrepRows  Agl:PrepWrite        the rows of PrepSuite.csv to write
 // The user settings come from env (getenv: null when not set); what is loaded, which the
 // window greys out when it is not, from Have (the groups of the witness, wt:sethave).
 
@@ -74,7 +74,7 @@ namespace DynALisp.Core.Data
     {
         public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
         public bool Aph, Ado, Prp, Dpo, Rea, Syn, Dso, Svo, Aup, Alk, Csu, Rvo, Ssr, Stp, Act;
-        public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (MAJ:PrepRead)
+        public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (Agl:PrepRead)
         public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
         public FilePrefs Pfp;                          // st:pfp, null without Dyl-FilePrefs.lsp
         public string[] Gaps;                          // st:gaps, the texts of the gap steps
@@ -262,7 +262,7 @@ namespace DynALisp.Core.Data
             return v is double d && 0 < d ? d : kind == "Metric" ? 25.0 : 1.0;
         }
 
-        // (Dyl:ConvertedUnitsRead):
+        // (Agl:ConvertedUnitsRead):
         public static ConvertedUnits ConvertedUnitsRead(Func<string, string> env)
         {
             string Of(string name, (string Key, string Label)[] lst)
@@ -279,7 +279,7 @@ namespace DynALisp.Core.Data
             };
         }
 
-        // (Dyl:SetRead): the values being edited, read from the user settings (env), the parts
+        // (Agl:SetRead): the values being edited, read from the user settings (env), the parts
         // loaded (have), the file of PrepSuite.csv read (prep, null when there is none), the
         // product key of AutoCAD and DIMZIN (the gap steps are written by rtos):
         public static SettingsValues Read(Func<string, string> env, Func<string, bool> have, Table prep, string productKey, int dimzin)
@@ -307,7 +307,7 @@ namespace DynALisp.Core.Data
                 Act = On(env, "DynalispActivity"),
                 Cvu = ConvertedUnitsRead(env),
             };
-            // (Dyl:SetDefsRead, Remote>>Dyl:SetupDefault):
+            // (Agl:SetDefsRead, Remote>>Dyl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
             {
                 if (!have(SettingsHave.Setup)) continue;
@@ -315,7 +315,7 @@ namespace DynALisp.Core.Data
                 string key = env("Dynalisp" + d.What + d.Kind);
                 s.Defs[i] = key != null && (d.What == "Units" ? Units : Grids).Any(p => p.Key == key) ? key : null;
             }
-            // (Dyl:SetPrefsRead):
+            // (Agl:SetPrefsRead):
             if (have(SettingsHave.Prefs))
                 s.Pfp = new FilePrefs
                 {
@@ -323,7 +323,7 @@ namespace DynALisp.Core.Data
                     Keys = FpPrefs.Select(p => PrefGet(env, p.What, productKey)).ToArray(),
                     Custom = On(env, "DynalispPrefCustomDict"),
                 };
-            // (Dyl:SetGapsRead):
+            // (Agl:SetGapsRead):
             s.Gaps = have(SettingsHave.Shrinkwrap)
                 ? new[] { "Imperial", "Metric" }.Select(k => Lisp.Rtos(ShrinkwrapStep(env, k), 4, dimzin)).ToArray()
                 : new[] { "1", "25" };
@@ -335,21 +335,21 @@ namespace DynALisp.Core.Data
 
         // ----- the output prep -----
 
-        // (Dyl:SuiteKey s): its letters A to Z only, in capitals:
+        // (Agl:SuiteKey s): its letters A to Z only, in capitals:
         public static string SuiteKey(string s) => new string((Lisp.StrCase(s ?? "")).Where(c => c >= 'A' && c <= 'Z').ToArray());
 
-        // (Dyl:SuiteBit s): "1" for 1, ON, YES, TRUE or X (any case, spaces around), else "0":
+        // (Agl:SuiteBit s): "1" for 1, ON, YES, TRUE or X (any case, spaces around), else "0":
         public static string SuiteBit(string s) =>
             s != null && new[] { "1", "ON", "YES", "TRUE", "X" }.Contains(Lisp.StrCase(s.Trim(' '))) ? "1" : "0";
 
-        // (MAJ:PrepCol cmd): the column of a command, the first of its group:
+        // (Agl:PrepCol cmd): the column of a command, the first of its group:
         public static string PrepCol(string cmd) => PrepGroups.First(g => g.Contains(cmd))[0];
 
-        // (MAJ:PrepDefault stp cmd): a step PrepSuite.csv does not give:
+        // (Agl:PrepDefault stp cmd): a step PrepSuite.csv does not give:
         static bool PrepDefault(string stp, string cmd) =>
             stp == "DRAWORDERCLEAN" ? false : cmd == "REGEN" ? stp == "DRAWORDER" : stp != "DRAWORDER";
 
-        // (MAJ:PrepRead): the steps each command runs, from the file read (null: none); a step
+        // (Agl:PrepRead): the steps each command runs, from the file read (null: none); a step
         // given twice is the last row of it:
         public static List<(string Cmd, List<string> Steps)> PrepRead(Table t)
         {
@@ -369,7 +369,7 @@ namespace DynALisp.Core.Data
             }).ToList();
         }
 
-        // (MAJ:PrepWinVals cfg): the checkboxes t_<STEP>_<COLUMN>, for each command:
+        // (Agl:PrepWinVals cfg): the checkboxes t_<STEP>_<COLUMN>, for each command:
         public static List<WinVal> PrepVals(List<(string Cmd, List<string> Steps)> cfg)
         {
             var res = new List<WinVal>();
@@ -400,7 +400,7 @@ namespace DynALisp.Core.Data
 
         static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
 
-        // (MAJ:PrepWinGet res):
+        // (Agl:PrepWinGet res):
         public static List<(string Cmd, List<string> Steps)> PrepGet(IDictionary<string, string> v) =>
             PrepCmds.Select(cmd => (cmd, PrepSteps.Select(s => s.Key).Where(stp => OnOf(v, "t_" + stp + "_" + PrepCol(cmd))).ToList())).ToList();
 
@@ -449,7 +449,7 @@ namespace DynALisp.Core.Data
             return s;
         }
 
-        // The values of Dyl:SetApply, named as *dyl:setslots* of dynalisp.mnl, in its order:
+        // The values of Agl:SetApply, named as *dyl:setslots* of dynalisp.mnl, in its order:
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
@@ -488,11 +488,11 @@ namespace DynALisp.Core.Data
             throw new ArgumentException(slot);
         }
 
-        // The slots whose value changed from old to cur (Dyl:SetApply applies only those):
+        // The slots whose value changed from old to cur (Agl:SetApply applies only those):
         public static List<string> Changed(SettingsValues old, SettingsValues cur) =>
             Slots.Where(k => Key(old, k) != Key(cur, k)).ToList();
 
-        // The user settings the setters of Dyl:SetApply write for the slots changed (setenv),
+        // The user settings the setters of Agl:SetApply write for the slots changed (setenv),
         // in their order: (name value), value "" to clear one. legacy: the former display
         // settings that are set (DynalispPaletteColors, DynalispRibbonColors, DynalispColorTheme),
         // cleared by Remote>>Dyl:DisplayPrefSet:
@@ -562,7 +562,7 @@ namespace DynALisp.Core.Data
             return w.Distinct().ToList();
         }
 
-        // (MAJ:PrepWrite cfg): the rows of PrepSuite.csv, its header first:
+        // (Agl:PrepWrite cfg): the rows of PrepSuite.csv, its header first:
         public static List<string[]> PrepRows(List<(string Cmd, List<string> Steps)> cfg)
         {
             var cols = PrepGroups.Select(g => g[0]).ToList();
@@ -590,7 +590,7 @@ namespace DynALisp.Core.Data
         }
 
         // (Dyl:SetWinVals): the values of the window and of its sub-windows, from the values
-        // being edited; git: DynALisp is a git clone (Dyl:InfoGit-p); profile: the current
+        // being edited; git: DynALisp is a git clone (Agl:InfoGit-p); profile: the current
         // profile of AutoCAD:
         public static List<WinVal> Vals(SettingsValues s, Func<string, bool> have, bool git, string profile)
         {

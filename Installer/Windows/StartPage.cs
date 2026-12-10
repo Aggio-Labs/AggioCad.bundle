@@ -39,7 +39,7 @@
 //
 // No Lisp runs in the Start tab (no drawing may be open): the values are read here, the
 // startup of DynALisp in the last drawing opened given by the Lisp at the end of its startup
-// ((Dyl:StartPageInfo ...), Dyl:StartupSummary of dynalisp.mnl), kept in a file of %TEMP%
+// ((Dyl:StartPageInfo ...), Agl:StartupSummary of dynalisp.mnl), kept in a file of %TEMP%
 // for the next session. Settings runs its command in a drawing open, in a new drawing while
 // none is (the window of the Lisp needs one). Report a problem asks only what happened: the
 // report of Dyl-Diagnostics is made in a drawing open (the last one made while none is), then
@@ -1279,7 +1279,7 @@ namespace DynALisp.Windows
         }
 
         // (Dyl:StartPageInfo ms commands aliases warnings errors steps drawing), at the end of
-        // the startup of DynALisp (Dyl:StartupSummary): its time, its warnings, the files that
+        // the startup of DynALisp (Agl:StartupSummary): its time, its warnings, the files that
         // did not load and the time of each step ((name . ms) ...), kept for the Start page
         // and written for the next session.
         [LispFunction("Dyl:StartPageInfo")]

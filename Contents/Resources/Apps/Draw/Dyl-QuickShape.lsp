@@ -636,8 +636,8 @@
 ;;  the aliases; returns the preset to draw on Draw (its row), nil on Save and Cancel:
 (defun Dyl:QuickShapeDialog (/ file path tabs more res sta add once)
   (setq file "Dyl-QuickShape.xaml"
-        path (Dyl:WinFile file)
-        tabs (Dyl:WinTab-p file)
+        path (Agl:WinFile file)
+        tabs (Agl:WinTab-p file)
         more T
   )
   (Remote>>Dyl:MaterialMigrate)
@@ -678,7 +678,7 @@
        (progn
          (setq *pst:readcache* nil)
          (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
-         (if Dyl:DynApply (progn (Dyl:DynApply) (Dyl:AliasApply)))
+         (if Agl:DynApply (progn (Agl:DynApply) (Agl:AliasApply)))
        )
      )
      (if (= 4 sta) (Dyl:QuickShapeOpen (car (Dyl:QuickShapeSplit (nth 4 (cdr (assoc "shown" (cdr res))))))))
@@ -709,7 +709,7 @@
                                 (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
                           )
                         )
-                        (Dyl:WinDocs path)
+                        (Agl:WinDocs path)
                 )
           )
     )

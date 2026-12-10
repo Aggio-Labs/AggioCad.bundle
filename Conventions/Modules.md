@@ -19,7 +19,7 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
 ## The Boundary
 
 - **The host never names a module**: no function, file, folder or path variable of a module (`*dyl:dyl`, `*dyl:dylres`, `*dyl:apps`, `*dyl:lmapps`, `*dyl:custom`) in its Lisp, no module folder in its plugins (`"Modules", "Dynalisp"`), no command of a module on its ribbon. What a module brings (its paths, its ribbon, its section of `Dyl-Diagnostics`, its steps of the output prep) it declares in its manifest, and the host calls it from there.
-- **A module calls only the host API** (the table below), never another function of the host (`Dyl:SuiteBuild`, `MAJ:*`, a `Remote>>` function of a host tool...). What it needs that the API does not give, it keeps a copy of (a short list function), or the API gets it, in a change of this file.
+- **A module calls only the host API** (the table below), never another function of the host (`Agl:SuiteBuild`, `MAJ:*`, a `Remote>>` function of a host tool...). What it needs that the API does not give, it keeps a copy of (a short list function), or the API gets it, in a change of this file.
 - A module never calls another module, except a library module (LeeMac, gileCAD) loaded on demand by the host; the Dynalisp module never does (see [Folders](../CONVENTIONS.md#folders)).
 - **`Installer\Check\Boundary.py` finds every crossing** (a host call into a module, a module call outside the API, a module path named by the host, a module command on the host ribbon), compared with the list of those known, `Installer\Check\Boundary.txt`. Run it before each commit that touches the host or a module: a new crossing is refused (fixed before the commit), and a crossing taken away is taken out of the list in the same commit (`--write`).
 
@@ -85,7 +85,7 @@ What the host gives a module, under the prefix `Agl:`. A module calls only the n
   - `UsesLibraries`: 0 when its Apps never need the library modules (Dynalisp); 1 by default.
   - `DocsCommand`: the command that opens the docs index of the module (`LM-Docs`), defined by the host and listed in `Dyl-Info`.
   - `Ribbon` (its CUIx, see [Ribbons](#ribbons)), `Diagnostics` (the function of its section of `Dyl-Diagnostics`) and `PrepSteps` (its steps of the output prep), once a module has them.
-- The host reads the manifests at each startup (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`) and takes from them what it knows of a module, never from its name. A folder without one (`MyTools`) is loaded with the defaults: its Remote at startup, its Apps given the library modules. A hook (`Diagnostics`, `PrepSteps`) is called caught (`vl-catch-all-apply`) and timed as a startup step (`Dyl:StartupStep`).
+- The host reads the manifests at each startup (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`) and takes from them what it knows of a module, never from its name. A folder without one (`MyTools`) is loaded with the defaults: its Remote at startup, its Apps given the library modules. A hook (`Diagnostics`, `PrepSteps`) is called caught (`vl-catch-all-apply`) and timed as a startup step (`Agl:StartupStep`).
 
 *Why: what the host knows of a module comes from one file of the module, so a module is added or removed with its folder alone, and the host names none of them.*
 

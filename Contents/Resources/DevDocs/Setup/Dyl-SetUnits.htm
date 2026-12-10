@@ -54,7 +54,7 @@
 <p>The Remote file loads at startup, so the check runs whether the commands are turned on or not:</p>
 <div class="spacedbullets">
 <ol>
-<li><span class="fixw">dynalisp.mnl</span> runs <span class="fixw">Remote&gt;&gt;Dyl:SetupWatch</span> as a startup step of each drawing (<span class="fixw">Dyl:StartupStep "Drawing settings"</span>), when the Drawing Settings window of <span class="fixw">Dyl-Settings</span> is saved, and when a drawing becomes current after a change made elsewhere (Settings sync).</li>
+<li><span class="fixw">dynalisp.mnl</span> runs <span class="fixw">Remote&gt;&gt;Dyl:SetupWatch</span> as a startup step of each drawing (<span class="fixw">Agl:StartupStep "Drawing settings"</span>), when the Drawing Settings window of <span class="fixw">Dyl-Settings</span> is saved, and when a drawing becomes current after a change made elsewhere (Settings sync).</li>
 <li>Nothing is done while <span class="fixw">DynalispSetupOn</span> is off.</li>
 <li><span class="fixw">Remote&gt;&gt;Dyl:SetupKind</span> takes <span class="fixw">"Metric"</span> or <span class="fixw">"Imperial"</span> from <span class="fixw">MEASUREMENT</span>; <span class="fixw">Remote&gt;&gt;Dyl:SetupDefault</span> reads <span class="fixw">Dynalisp&lt;Units|Grid&gt;&lt;kind&gt;</span>, nil when it is empty or names a preset that no longer exists.</li>
 <li>Between <span class="fixw">acad-push-dbmod</span> and <span class="fixw">acad-pop-dbmod</span> (the drawing is not marked as modified, so a drawing only looked at is not asked to be saved), the units are set when <span class="fixw">Remote&gt;&gt;Dyl:Units-p</span> finds a difference (each variable compared with <span class="fixw">equal</span> and a fuzz of 1e-8), and the grid the same way.</li>

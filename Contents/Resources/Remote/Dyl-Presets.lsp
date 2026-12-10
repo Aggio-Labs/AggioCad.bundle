@@ -28,7 +28,7 @@
 ;;  renaming the preset keeps its id. The command of a default preset is <base><Id>
 ;;  (e.g. qd-Brick -> Pst-QuickDrawBrick, defined in the App). Each custom preset has a command <cmd><Name>
 ;;  (e.g. Pst-QuickDrawCustomModularBrick), a dynamic child of the main command of the
-;;  tool (see Dyl:DynList in dynalisp.mnl): defined when the main command is turned on,
+;;  tool (see Agl:DynList in dynalisp.mnl): defined when the main command is turned on,
 ;;  listed under it in Dyl-Suite and run by the aliases given to it there.
 ;;
 ;;  A tool adds its spec to *dyl:presetspecs* from a Remote file, so the commands of its
@@ -300,7 +300,7 @@
 )
 
 ;;  The custom presets of every tool (with commands) as dynamic children of its main command:
-;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Dyl:DynList in dynalisp.mnl.
+;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Agl:DynList in dynalisp.mnl.
 (defun Remote>>Dyl:PresetChildren (/ key res)
   (foreach spec *dyl:presetspecs*
     (setq key (car spec))
@@ -374,7 +374,7 @@
       (setq res (cons (list (substr (strcase a) 3) "a command") res))
     )
   )
-  (foreach p (if Dyl:PgpAliases (Dyl:PgpAliases))
+  (foreach p (if Agl:PgpAliases (Agl:PgpAliases))
     (setq res (cons (list (car p) (strcat "an alias of acad.pgp (" (cdr p) ")")) res))
   )
   res

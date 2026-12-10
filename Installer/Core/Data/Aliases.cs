@@ -17,10 +17,10 @@
 // The aliases of the Command aliases region of dynalisp.mnl: Aliases.csv (its user copy, else
 // the default), a row (Alias ; Command), both with "C:" as in StartupSuite.csv. An alias is a
 // pair (ALIAS, COMMAND), in capitals without "C:":
-//   Aliases.Read    Dyl:AliasRead     the aliases of the file, in its order
-//   Aliases.Write   Dyl:AliasWrite    the aliases written, sorted by command then alias
-//   Aliases.Of      Dyl:AliasesOf     the aliases of a command, sorted
-//   Aliases.NameOk  Dyl:AliasName-p   a name a command can have
+//   Aliases.Read    Agl:AliasRead     the aliases of the file, in its order
+//   Aliases.Write   Agl:AliasWrite    the aliases written, sorted by command then alias
+//   Aliases.Of      Agl:AliasesOf     the aliases of a command, sorted
+//   Aliases.NameOk  Agl:AliasName-p   a name a command can have
 
 using System;
 using System.Collections.Generic;
@@ -34,17 +34,17 @@ namespace DynALisp.Core.Data
         // *dyl:alias, the default file:
         public static string File(Bundle b) => Path.Combine(b.Resources, "Aliases.csv");
 
-        // (Dyl:SuiteKey name): a name of the header, its letters only, in capitals:
+        // (Agl:SuiteKey name): a name of the header, its letters only, in capitals:
         public static string Key(string s) => new string(Lisp.StrCase(s).Where(c => c > 64 && c < 91).ToArray());
 
-        // (Dyl:SuiteCmd cell): a command cell in capitals, trimmed, without its "C:":
+        // (Agl:SuiteCmd cell): a command cell in capitals, trimmed, without its "C:":
         public static string Cmd(string s)
         {
             s = Lisp.StrCase((s ?? "").Trim(' '));
             return Lisp.Wcmatch(s, "C:*") ? s.Substring(2) : s;
         }
 
-        // (Dyl:AliasName-p name): letters (capitals), digits, "-" and "_", one at least:
+        // (Agl:AliasName-p name): letters (capitals), digits, "-" and "_", one at least:
         public static bool NameOk(string s) =>
             !string.IsNullOrEmpty(s) && s.All(c => (c > 47 && c < 58) || (c > 64 && c < 91) || c == 45 || c == 95);
 
@@ -55,7 +55,7 @@ namespace DynALisp.Core.Data
             ["PST-QUICKDRAWGALLERY"] = "DYL-QUICKDRAWGALLERY",
         };
 
-        // (Dyl:AliasRead): the aliases of the file in its order; an alias that is not a name, of
+        // (Agl:AliasRead): the aliases of the file in its order; an alias that is not a name, of
         // no command, of itself, or given again is left out; none without the file or its columns:
         public static List<KeyValuePair<string, string>> Read(Bundle b)
         {
@@ -77,7 +77,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Dyl:AliasWrite lst): the aliases written to the user copy of the file, sorted by
+        // (Agl:AliasWrite lst): the aliases written to the user copy of the file, sorted by
         // command then by alias (< of AutoLISP: the codes of the characters). True once written:
         public static bool Write(Bundle b, IEnumerable<KeyValuePair<string, string>> lst)
         {
@@ -87,7 +87,7 @@ namespace DynALisp.Core.Data
             return b.Write(rows, b.UserFileW(File(b)));
         }
 
-        // (Dyl:AliasesOf cmd lst): the aliases of the command cmd, sorted as acad_strlsort sorts
+        // (Agl:AliasesOf cmd lst): the aliases of the command cmd, sorted as acad_strlsort sorts
         // them (Order):
         public static List<string> Of(string cmd, IEnumerable<KeyValuePair<string, string>> lst) =>
             lst.Where(p => p.Value == cmd).Select(p => p.Key).OrderBy(a => a, Order).ToList();

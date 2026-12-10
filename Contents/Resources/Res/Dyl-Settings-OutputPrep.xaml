@@ -16,13 +16,13 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   The steps each output command runs (Dyl-CmdOptimizer), a grid of checkboxes: keys
-  t_<STEP>_<COLUMN>, the steps of MAJ:steps and the columns of MAJ:PrepCols (MAJ:PrepDlgKey):
+  t_<STEP>_<COLUMN>, the steps of MAJ:steps and the columns of Agl:PrepCols (Agl:PrepDlgKey):
   the save commands share the SAVE column, the print commands the PLOT one (MAJ:groups),
   PREVIEW and REGEN have their own. A step added to MAJ:steps gets its row here.
-  Opened alone by Dyl-PrepSuite (MAJ:PrepDlg: OK saves it at once), and over the Settings
+  Opened alone by Dyl-PrepSuite (Agl:PrepDlg: OK saves it at once), and over the Settings
   window by the open button of Commands (dyl:Win.Open of Dyl-Settings.xaml: saved with the
   other settings by Save). The line under the grid follows the Commands checkbox (prp): the
-  value of the Settings window, or the one given by MAJ:PrepDlg.
+  value of the Settings window, or the one given by Agl:PrepDlg.
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

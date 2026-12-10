@@ -53,7 +53,7 @@
 #
 # The pages are the ones git knows (never those of MyTools, ignored) of the modules of
 # DocsPages.txt (BuildDocs.py): run BuildDocs.py first. DynALisp opens a guide page of the
-# list on the website (Dyl:DocsTarget of dynalisp.mnl).
+# list on the website (Agl:DocsTarget of dynalisp.mnl).
 
 import html
 import json
@@ -160,7 +160,7 @@ def text(code, key):
 
 def home_file(code):
     """The User Guide home of a language: index.html in English, index.<code>.html otherwise
-    (the name Dyl:DocsAll opens)."""
+    (the name Agl:DocsAll opens)."""
     return 'index.html' if code == 'en' else 'index.%s.html' % code
 
 

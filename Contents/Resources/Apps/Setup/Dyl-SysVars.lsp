@@ -639,7 +639,7 @@
   )
   (if (not (Remote>>Dyl:SysVarKeepWrite sv:keep)) (setq err (cons "protected variables" err)))
   (Remote>>Dyl:SysVarProfileSet (car (nth sv:pst sv:sets)))
-  ;;  The drawings already open apply the change when made current (Dyl:SetSync):
+  ;;  The drawings already open apply the change when made current (Agl:SetSync):
   (Remote>>Dyl:SysVarStampSet)
   (setq SV:synced (Remote>>Dyl:SysVarStamp))
   (reverse err)

@@ -48,7 +48,7 @@
   (cond
     (Dyl:QuickDrawGallerySpec T)
     ((not (or (Dyl:SuiteFileOn-p *qdg:quickdraw*)
-              (and (Dyl:SuiteAsk (list "Quick Draw (Dyl-QuickDraw) is turned off in the Startup Suite."
+              (and (Agl:SuiteAsk (list "Quick Draw (Dyl-QuickDraw) is turned off in the Startup Suite."
                                        "The gallery draws its presets: turn it on and load it?"
                                  )
                                  "Yes"

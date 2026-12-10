@@ -26,7 +26,7 @@
 # .github/workflows/docs.yml): <Module>/<path> of each page, a module index followed by its
 # title and the first sentence of its first paragraph (tabs between them). The setup ships
 # that list, not the Docs folders: DynALisp opens a page on the website when the list has it
-# (Dyl:DocsTarget of dynalisp.mnl), in the language of DynALisp (Language in Dyl-Settings,
+# (Agl:DocsTarget of dynalisp.mnl), in the language of DynALisp (Language in Dyl-Settings,
 # Dyl:Lang), English when the page has no copy in it. The list holds only the pages git knows
 # (committed, or new and not ignored): never those of MyTools, ignored, which open from the
 # computer.
@@ -545,7 +545,7 @@ def text_of(html):
 
 def index_info(path):
     """(title, sentence) of a module index: its first h1, the first sentence of the first
-    paragraph after it (as Dyl:DocsIndexInfo reads a local index)."""
+    paragraph after it (as Agl:DocsIndexInfo reads a local index)."""
     with open(path, encoding='utf-8') as f:
         text = f.read()
     title, sentence = '', ''

@@ -179,7 +179,7 @@
         <Button Content="_Cancel" IsCancel="True"/>
         <Button x:Name="docs" Content="Open Docs"/>
       </StackPanel>
-      <!-- An alias refused once saved (an AutoCAD command: Dyl:SuiteWinBad): -->
+      <!-- An alias refused once saved (an AutoCAD command: Agl:SuiteWinBad): -->
       <TextBlock x:Name="error" Style="{DynamicResource Dyl.Error}" Margin="16,0,8,0" VerticalAlignment="Center"/>
     </DockPanel>
   </Grid>

@@ -801,7 +801,7 @@
 )
 
 ;;  Update the current drawing when it is a sheet of a project. Returns a status: "...
-;;  updated" or nil (nothing to do), an error with --> (see Dyl:StartupStep):
+;;  updated" or nil (nothing to do), an error with --> (see Agl:StartupStep):
 (defun Remote>>Dyl:RevUpdateThis (/ prj f r)
   (if (and (setq prj (Remote>>Dyl:RevProjectOf)) (setq f (Remote>>Dyl:RevSheetThis prj)))
     (progn

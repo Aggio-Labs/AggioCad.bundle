@@ -328,7 +328,7 @@
 )
 
 ;;  Each drawing opened shows its phase (again once every Remote file is loaded, see
-;;  Dyl:load: the ribbon then gets the phases of Phase.csv, read by Dyl-Sub.lsp):
+;;  Agl:load: the ribbon then gets the phases of Phase.csv, read by Dyl-Sub.lsp):
 (Remote>>Dyl:PhaseStatus)
 
 (princ)

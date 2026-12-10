@@ -22,15 +22,15 @@
 //   (Dyl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
 //                                       ran the command of an open button
 //
-// have: the parts the Lisp has loaded (Dyl:SetHave, the groups of SettingsHave). It returns
+// have: the parts the Lisp has loaded (Agl:SetHave, the groups of SettingsHave). It returns
 // (status) as Dyl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
 // (Win.Close of the window: the Lisp runs it, then calls "resume"), with ("ado" . "1") for the
 // Draw Order button (5), which applies the Auto draw order changed first; nil when the window
 // could not be shown (the reason on the command line).
 //
-// Save writes the user settings changed (Settings.Writes, as the setters of Dyl:SetApply write
+// Save writes the user settings changed (Settings.Writes, as the setters of Agl:SetApply write
 // them) and PrepSuite.csv, and adds the values changed to DynalispSettingsPending: the Lisp
-// applies them (Dyl:SetPending: Dyl:SetApply on them only) right away when it opened the window,
+// applies them (Agl:SetPending: Agl:SetApply on them only) right away when it opened the window,
 // or when the next drawing opens when the Start page opened it without a drawing (ShowAlone): its
 // buttons that run a command are greyed out then, their tooltip saying to open a drawing.
 

@@ -2377,7 +2377,7 @@
      nil
     )
     ((not (or (Dyl:SuiteFileOn-p *mt:rebuildpat*)
-              (and (Dyl:SuiteAsk (list "Rebuild Patterns (Dyl-RebuildPat) is turned off in the Startup Suite."
+              (and (Agl:SuiteAsk (list "Rebuild Patterns (Dyl-RebuildPat) is turned off in the Startup Suite."
                                        (strcat "Turn it on and load it, then rebuild " pat ".pat?")
                                  )
                                  "Yes"
@@ -2550,8 +2550,8 @@
   (setq hatch (= "HatchPreset" key)
         file  (if hatch "Dyl-HatchPresets.xaml" "Dyl-Materials.xaml")
         fn    (if hatch 'Dyl:HatchWindow 'Dyl:MatWindow)
-        path  (Dyl:WinFile file)
-        tabs  (Dyl:WinTab-p file)
+        path  (Agl:WinFile file)
+        tabs  (Agl:WinTab-p file)
         more  T
   )
   (Remote>>Dyl:MaterialMigrate)
@@ -2619,7 +2619,7 @@
                                 (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
                           )
                         )
-                        (Dyl:WinDocs path)
+                        (Agl:WinDocs path)
                 )
           )
     )

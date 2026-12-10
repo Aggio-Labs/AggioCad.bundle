@@ -59,7 +59,7 @@
       </StackPanel>
     </GroupBox>
 
-    <!-- Saved settings (Dyl:SetsExport / Dyl:SetsImport): the User folder, the settings and
+    <!-- Saved settings (Agl:SetsExport / Agl:SetsImport): the User folder, the settings and
          the MyTools module, in a "DynALisp Settings <date>" folder: -->
     <GroupBox Header="Saved settings">
       <DockPanel>

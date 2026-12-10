@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // <dyl:OpenButton x:Name="dsm" dyl:Win.Open="..."/>: the button that opens the window editing
-// a setting (Windows convention), the same icon as Dyl:MoreTile draws in a DCL window: a box
+// a setting (Windows convention), the same icon as Agl:MoreTile draws in a DCL window: a box
 // open at its top-right corner, an arrow coming out of it. Its look is the Dyl.OpenButton
 // style of Theme.xaml; the icon takes the colour of the text, greyed out with the button.
 

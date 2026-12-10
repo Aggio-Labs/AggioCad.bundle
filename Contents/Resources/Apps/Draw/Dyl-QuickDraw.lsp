@@ -2989,8 +2989,8 @@
 ;;  on Save and Cancel:
 (defun Dyl:QuickDrawDialog (/ file path tabs more res sta add once lasm asms)
   (setq file "Dyl-QuickDraw.xaml"
-        path (Dyl:WinFile file)
-        tabs (Dyl:WinTab-p file)
+        path (Agl:WinFile file)
+        tabs (Agl:WinTab-p file)
         more T
   )
   (Remote>>Dyl:MaterialMigrate)
@@ -3051,7 +3051,7 @@
        (progn
          (setq *pst:readcache* nil)
          (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
-         (if Dyl:DynApply (progn (Dyl:DynApply) (Dyl:AliasApply)))
+         (if Agl:DynApply (progn (Agl:DynApply) (Agl:AliasApply)))
        )
      )
      (if (= 1 sta) (cdr (assoc "shown" (cdr res))))
@@ -3081,7 +3081,7 @@
                                 (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
                           )
                         )
-                        (Dyl:WinDocs path)
+                        (Agl:WinDocs path)
                 )
           )
     )
@@ -3750,8 +3750,8 @@
 ;;  Returns (id) of the assembly selected on OK (and Save), nil on Cancel:
 (defun Dyl:QuickDrawAsmDialog (qd r / file path tabs rows ren res sta more)
   (setq file "Dyl-AssemblyPresets.xaml"
-        path (Dyl:WinFile file)
-        tabs (Dyl:WinTab-p file)
+        path (Agl:WinFile file)
+        tabs (Agl:WinTab-p file)
         more T
   )
   (if (Remote>>Dyl:MaterialOld-p) (Remote>>Dyl:MaterialMigrate))
@@ -3834,7 +3834,7 @@
                                 (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
                           )
                         )
-                        (Dyl:WinDocs path)
+                        (Agl:WinDocs path)
                 )
           )
     )

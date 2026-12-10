@@ -77,7 +77,7 @@
 ;;  checked it (Dyl:SuiteFileOn-p for each tab listed the Apps files and checked the index
 ;;  each time: 170 ms at each opening):
 (defun Remote>>Dyl:ManagerTabs (key / on)
-  (foreach r (cdr (Dyl:SuiteRead))
+  (foreach r (cdr (Agl:SuiteRead))
     (if (= "1" (car r)) (setq on (cons (strcase (nth 3 r)) on)))
   )
   (vl-remove-if-not '(lambda (tab) (or (= key (car tab)) (member (strcase (nth 3 tab)) on))) *dyl:mgrtabs*)

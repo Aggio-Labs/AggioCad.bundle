@@ -193,7 +193,7 @@
   (if (setq txt (dg:lines (strcat dir "\\PackageContents.xml") 40))
     (progn
       (setq txt (apply 'strcat (mapcar '(lambda (l) (strcat l " ")) txt)))
-      (list (Dyl:InfoAfter txt " Name=") (Dyl:InfoAfter txt "AppVersion="))
+      (list (Agl:InfoAfter txt " Name=") (Agl:InfoAfter txt "AppVersion="))
     )
   )
 )
@@ -248,13 +248,13 @@
 
 ;;  The DynALisp command names (commands of the Startup Suite and aliases), capitals:
 (defun dg:dylnames (/ rows lst)
-  (setq rows (vl-catch-all-apply 'Dyl:Suite '(nil)))
+  (setq rows (vl-catch-all-apply 'Agl:Suite '(nil)))
   (if (listp rows)
     (foreach r rows
       (if (/= "" (nth 1 r)) (setq lst (cons (dg:cmd (nth 1 r)) lst)))
     )
   )
-  (foreach a (Dyl:AliasRead) (setq lst (cons (car a) lst)))
+  (foreach a (Agl:AliasRead) (setq lst (cons (car a) lst)))
   lst
 )
 
@@ -276,7 +276,7 @@
 
 ;;  The git clone: "branch main, commit 1a2b3c4d5e", nil when it is not one:
 (defun dg:git (/ head ref sha)
-  (if (and (Dyl:InfoGit-p) (setq head (car (dg:lines (strcat *dyl:repo "\\.git\\HEAD") 1))))
+  (if (and (Agl:InfoGit-p) (setq head (car (dg:lines (strcat *dyl:repo "\\.git\\HEAD") 1))))
     (if (= "ref: " (substr head 1 5))
       (progn
         (setq ref (substr head 6)
@@ -383,7 +383,7 @@
             ((wcmatch st "on:*") (dg:kv "Rows" (substr st 5)))
             ((dg:bad (strcat "Converted units: the rows of the Properties palette were " st)))
           )
-          (setq st (Dyl:ConvertedUnitsRead))
+          (setq st (Agl:ConvertedUnitsRead))
           (dg:kv "Units" (strcat (cadr st) ", " (caddr st) ", precision " (if (= "" (cadddr st)) "of the drawing" (cadddr st))))
         )
       )
@@ -395,7 +395,7 @@
 ;;  DynALisp.Startup.dll): what the plugin did at startup, the sheet sets remembered
 ;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
 (defun dg:dyl-sheetsets (/ lst open)
-  (if (Dyl:SheetSetsOn-p)
+  (if (Agl:SheetSetsOn-p)
     (progn
       (dg:sub "Reopen sheet sets")
       (if (not Dyl:SheetSets)
@@ -428,7 +428,7 @@
 (defun dg:dll (name) (strcat "Resources\\" (if (dg:net10-p) "Net10\\" "") name))
 
 (defun dg:dyl-install (/ git ver lst res wnf wnv wnk)
-  (setq ver (Dyl:InfoVersion))
+  (setq ver (Agl:InfoVersion))
   (dg:kv "Version" ver)
   (dg:kv "Latest release"
          (cond
@@ -440,10 +440,10 @@
   (dg:kv "Installed" (if (setq git (dg:git)) (strcat "git clone, " git) "with the setup"))
   (dg:kv "Folder" *dyl:repo*)
   ;;  The docs open on the website, from the list of its pages (Resources\DocsPages.txt,
-  ;;  Dyl:DocsPages); without it, only the pages of a git clone open:
-  (if Dyl:DocsPages
-    (if (Dyl:DocsPages)
-      (dg:kv "Docs" (strcat *dyl:docsweb* " (" (itoa (length (Dyl:DocsPages))) " pages)"))
+  ;;  Agl:DocsPages); without it, only the pages of a git clone open:
+  (if Agl:DocsPages
+    (if (Agl:DocsPages)
+      (dg:kv "Docs" (strcat *dyl:docsweb* " (" (itoa (length (Agl:DocsPages))) " pages)"))
       (dg:bad "Resources\\DocsPages.txt is missing: the Open Docs buttons find only the pages of a git clone")
     )
   )
@@ -453,31 +453,31 @@
            (strcat (Dyl:Lang) (if (getenv "DynalispLanguage") "" " (not set: the language of AutoCAD)"))
     )
   )
-  ;;  What's New (CHANGELOG.md, and its copy in the language of DynALisp: Dyl:InfoFiles of
+  ;;  What's New (CHANGELOG.md, and its copy in the language of DynALisp: Agl:InfoFiles of
   ;;  the Info region) has the section of this version, shown after an update:
-  (if Dyl:InfoFiles
+  (if Agl:InfoFiles
     (cond
-      ((not (car (setq wnf (Dyl:InfoFiles)))) (dg:bad "CHANGELOG.md is missing: What's New of Dyl-Info shows nothing"))
+      ((not (car (setq wnf (Agl:InfoFiles)))) (dg:bad "CHANGELOG.md is missing: What's New of Dyl-Info shows nothing"))
       ((progn
-         (setq wnv (mapcar '(lambda (v) (Dyl:InfoVerOf (car v))) (Dyl:InfoParse (Dyl:InfoLines (car wnf)))))
+         (setq wnv (mapcar '(lambda (v) (Agl:InfoVerOf (car v))) (Agl:InfoParse (Agl:InfoLines (car wnf)))))
          (not (member (strcase ver) wnv))
        )
        (dg:note (strcat "What's New (CHANGELOG.md) has no section for version " ver))
       )
-      ((and (Dyl:DocsLang) (not (cadr wnf)))
-       (dg:note (strcat "What's New has no copy in " (Dyl:Lang) " (CHANGELOG." (Dyl:DocsLang) ".md): shown in English"))
+      ((and (Agl:DocsLang) (not (cadr wnf)))
+       (dg:note (strcat "What's New has no copy in " (Dyl:Lang) " (CHANGELOG." (Agl:DocsLang) ".md): shown in English"))
       )
       ((dg:kv "What's New" (strcat (itoa (length wnv)) " versions" (if (cadr wnf) (strcat ", in " (Dyl:Lang)) ""))))
     )
   )
-  ;;  Each change of What's New names its kind (### New:, Change: or Fix:, Dyl:InfoKind),
+  ;;  Each change of What's New names its kind (### New:, Change: or Fix:, Agl:InfoKind),
   ;;  which the window shows it under:
-  (if (and Dyl:InfoKind
+  (if (and Agl:InfoKind
            (car wnf)
            (< 0
               (setq wnk (apply '+
                                (mapcar '(lambda (v) (length (vl-remove-if '(lambda (c) (nth 5 c)) (cdr v))))
-                                       (Dyl:InfoParse (Dyl:InfoLines (car wnf)))
+                                       (Agl:InfoParse (Agl:InfoLines (car wnf)))
                                )
                         )
               )
@@ -491,10 +491,10 @@
     (dg:bad "DynALisp 2.0 needs AutoCAD 2025 or later: install DynALisp 1.x in this AutoCAD")
     (dg:kv "Plugins" (if (dg:net10-p) ".NET 10 (Resources\\Net10, AutoCAD 2027 and later)" ".NET 8 (Resources, AutoCAD 2025 and 2026)"))
   )
-  ;;  The ribbon, in the language of the AutoCAD installed (Dyl:LangDefault, its key), is
+  ;;  The ribbon, in the language of the AutoCAD installed (Agl:LangDefault, its key), is
   ;;  translated by DynALisp.Ribbon.dll:
-  (if Dyl:LangDefault
-    (dg:kv "Ribbon language" (strcat (Dyl:LangDefault) " (the language of AutoCAD)"))
+  (if Agl:LangDefault
+    (dg:kv "Ribbon language" (strcat (Agl:LangDefault) " (the language of AutoCAD)"))
   )
   (if (and Dyl:LangAcad (/= "en" (Dyl:LangAcad)) (not Dyl:RibbonLang))
     (dg:bad (strcat "The ribbon stays in English: " (dg:dll "DynALisp.Ribbon.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
@@ -580,7 +580,7 @@
   (dg:kv "Started" (if *dyl:started* "yes" "no"))
   (if (not *dyl:started*) (dg:bad "The DynALisp startup did not run in this drawing (S::STARTUP replaced?)"))
   (dg:kv "Time" (if *dyl:startms* (strcat (itoa *dyl:startms*) " ms") "not recorded"))
-  ;;  Each step of the startup, the slowest first (Dyl:StartupMark of dynalisp.mnl; the
+  ;;  Each step of the startup, the slowest first (Agl:StartupMark of dynalisp.mnl; the
   ;;  clock of AutoCAD counts by about 16 ms):
   (if *dyl:steptimes*
     (progn
@@ -626,7 +626,7 @@
     (dg:kv "Manager" "not opened in this drawing yet")
   )
   ;;  The library modules (LeeMac, gileCAD), loaded only once an App of another module
-  ;;  than Dynalisp needs them (Dyl:LibsLoad of dynalisp.mnl):
+  ;;  than Dynalisp needs them (Agl:LibsLoad of dynalisp.mnl):
   (if *dyl:libmods*
     (dg:kv "Library modules"
            (strcat (Agl:LM:lst->str *dyl:libmods* ", ")
@@ -899,9 +899,9 @@
 ;;  The aliases of acad.pgp named as a DynALisp command or alias defined in this
 ;;  drawing (a command turned off, an alias not defined, takes nothing):
 (defun dg:cf-pgp (/ pgp als rows ons r)
-  (setq pgp  (Dyl:PgpAliases)
-        als  (Dyl:AliasRead)
-        rows (vl-catch-all-apply 'Dyl:Suite '(nil))
+  (setq pgp  (Agl:PgpAliases)
+        als  (Agl:AliasRead)
+        rows (vl-catch-all-apply 'Agl:Suite '(nil))
   )
   (dg:kv "acad.pgp" (cond ((findfile "acad.pgp")) ("not found")))
   (if (listp rows)
@@ -933,12 +933,12 @@
 ;;  The DynALisp aliases not defined, their name being taken:
 (defun dg:cf-aliases (/ n)
   (setq n 0)
-  (foreach p (Dyl:AliasRead)
+  (foreach p (Agl:AliasRead)
     (if (and (eval (read (strcat "C:" (cdr p)))) (not (member (car p) (mapcar 'strcase *dyl:aliasdefs*))))
       (progn
         (setq n (1+ n))
         (dg:bad (strcat "Alias " (car p) " of " (cdr p) " not defined: " (car p) " is already "
-                        (cond ((Dyl:AliasTaken (car p))) ("a command"))
+                        (cond ((Agl:AliasTaken (car p))) ("a command"))
                 )
         )
       )
@@ -976,10 +976,10 @@
 )
 
 (defun dg:suite-rows (/ recs on mods m paths undef seen docs)
-  (setq recs (Dyl:SuiteRecs))
+  (setq recs (Agl:SuiteRecs))
   (dg:kv "File" (Dyl:UserFile *dyl:suite))
   (if (and (/= *dyl:suite (Dyl:UserFile *dyl:suite))
-           (Dyl:SuiteNewer-p (Dyl:SuiteTime *dyl:suite) (Dyl:SuiteTime (Dyl:UserFile *dyl:suite)))
+           (Agl:SuiteNewer-p (Agl:SuiteTime *dyl:suite) (Agl:SuiteTime (Dyl:UserFile *dyl:suite)))
       )
     (dg:note "The default StartupSuite.csv is newer than your copy (an update)")
   )
@@ -1023,11 +1023,11 @@
     )
   )
   ;;  The docs page of each main command (Dyl-*, LM-*), on the website or on this
-  ;;  computer (Dyl:DocsFind):
+  ;;  computer (Agl:DocsFind):
   (foreach r recs
     (if (and (wcmatch (dg:cmd (nth 1 r)) "DYL-*,LM-*")
              (wcmatch (strcase (nth 5 r)) "*\\APPS\\*")
-             (not (Dyl:DocsFind (strcat (vl-filename-directory (Agl:ModPath (dg:repl (nth 5 r) "\\Apps\\" "\\Docs\\")))
+             (not (Agl:DocsFind (strcat (vl-filename-directory (Agl:ModPath (dg:repl (nth 5 r) "\\Apps\\" "\\Docs\\")))
                                     "\\" (vl-filename-base (nth 5 r)) ".htm"
                             )
                   )
@@ -1040,11 +1040,11 @@
 )
 
 ;;  An alias of a command neither in the Startup Suite nor a dynamic child (a
-;;  custom preset, Dyl:DynList) is left over from a command removed or renamed:
+;;  custom preset, Agl:DynList) is left over from a command removed or renamed:
 (defun dg:suite-aliases (/ als cmds)
-  (setq als  (Dyl:AliasRead)
-        cmds (append (mapcar '(lambda (r) (dg:cmd (nth 1 r))) (Dyl:SuiteRecs))
-                     (mapcar '(lambda (d) (strcase (car d))) (Dyl:DynList))
+  (setq als  (Agl:AliasRead)
+        cmds (append (mapcar '(lambda (r) (dg:cmd (nth 1 r))) (Agl:SuiteRecs))
+                     (mapcar '(lambda (d) (strcase (car d))) (Agl:DynList))
              )
   )
   (dg:kv "Aliases.csv" (Dyl:UserFile *dyl:alias))
@@ -1078,11 +1078,11 @@
   (dg:sub "DynALisp settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
   ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
-  ;; applied (Dyl:SetPending: the startup step of each drawing does):
+  ;; applied (Agl:SetPending: the startup step of each drawing does):
   (if (not Dyl:SettingsWindow)
     (dg:bad "Settings window not available: DynALisp.Windows.dll is not loaded (Dyl-Settings cannot open).")
   )
-  (if (and Dyl:SetPending-p (Dyl:SetPending-p))
+  (if (and Agl:SetPending-p (Agl:SetPending-p))
     (dg:bad (strcat "Settings saved but not applied in a drawing yet: " (getenv "DynalispSettingsPending")
                     ". Open a drawing again, or run Dyl-Settings and Save."
             )
@@ -1100,7 +1100,7 @@
                        (cond
                          ((wcmatch (strcase f) (strcat "*" (strcase *dyl:userdirmark*))) "")
                          ((not (findfile def)) "  (no default)")
-                         ((Dyl:SuiteNewer-p (Dyl:SuiteTime def) (Dyl:SuiteTime f)) "  (the default is newer)")
+                         ((Agl:SuiteNewer-p (Agl:SuiteTime def) (Agl:SuiteTime f)) "  (the default is newer)")
                          ("")
                        )
                )
@@ -1263,7 +1263,7 @@
   (foreach v '("DynalispReactors" "DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")
     (dg:kv v (getenv v))
   )
-  (dg:kv "Counter fix (Dyl:CmdTop-p)" (if Dyl:CmdTop-p "loaded" "not loaded"))
+  (dg:kv "Counter fix (Agl:CmdTop-p)" (if Agl:CmdTop-p "loaded" "not loaded"))
   ;;  Auto layer keys, Auto-phase, Auto draw order and Settings sync are done by the
   ;;  reactors of DynALisp.Windows.dll (Reactors.cs): what they did, the error they kept:
   (if Dyl:Reactors
@@ -1735,7 +1735,7 @@
   (setq body (reverse dg:out))
   (append
     (list (strcat "DynALisp diagnostics - " (dg:now))
-          (strcat "DynALisp " (Dyl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil)) " - " (getvar "DWGNAME"))
+          (strcat "DynALisp " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil)) " - " (getvar "DWGNAME"))
           ""
           (strcat "Problems found: " (itoa (length dg:probs)))
     )
@@ -1780,7 +1780,7 @@
   (setq body (strcat "**What happened:**\n\n(what you did, what you saw, what you expected)\n\n"
                      "**Report:** drag the file `" (vl-filename-base zip) ".zip` here.\n\n"
                      "### Summary\n"
-                     "- DynALisp " (Dyl:InfoVersion) (if (dg:git) (strcat " (git clone, " (dg:git) ")") "") "\n"
+                     "- DynALisp " (Agl:InfoVersion) (if (dg:git) (strcat " (git clone, " (dg:git) ")") "") "\n"
                      "- " (dg:str (vl-catch-all-apply 'dg:product nil)) ", " (vla-get-Version (dg:acad)) "\n"
                      "- Profile " (getvar "CPROFILE") ", reactors " (if (= "1" (getenv "DynalispReactors")) "on" "off") "\n\n"
                      "### Problems found (" (itoa (length dg:probs)) ")\n"
@@ -1792,7 +1792,7 @@
   )
   (if (< n (length dg:probs)) (setq body (strcat body "- ... (" (itoa (- (length dg:probs) n)) " more in the report)\n")))
   (strcat "https://github.com/" *dyl:gitrepo* "/issues/new?title="
-          (dg:url (strcat "Diagnostics report - DynALisp " (Dyl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil))))
+          (dg:url (strcat "Diagnostics report - DynALisp " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil))))
           "&body=" (dg:url (dg:anon body))
   )
 )
@@ -1838,8 +1838,8 @@
     )
     (T
      (dg:settingsfile dir)
-     (if (vl-file-directory-p *dyl:user) (Dyl:SetsCopy *dyl:user (strcat dir "\\User")))
-     (if (vl-file-directory-p (strcat dir "\\User\\Start")) (Dyl:UserRmDir (strcat dir "\\User\\Start")))
+     (if (vl-file-directory-p *dyl:user) (Agl:SetsCopy *dyl:user (strcat dir "\\User")))
+     (if (vl-file-directory-p (strcat dir "\\User\\Start")) (Agl:UserRmDir (strcat dir "\\User\\Start")))
      (setq zip (dg:zip dir))
      (if (and forissue Dyl:StartPageIssue)
        (progn

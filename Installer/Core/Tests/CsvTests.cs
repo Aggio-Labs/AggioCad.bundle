@@ -137,7 +137,7 @@ namespace DynALisp.Core.Tests
         }
 
         // The files of the Startup Suite (Contents\Resources), read at the startup of each drawing
-        // (Dyl:SuiteCsv of dynalisp.mnl): every row with the cells the startup reads.
+        // (Agl:SuiteCsv of dynalisp.mnl): every row with the cells the startup reads.
         [Fact]
         public void TheStartupSuiteIsRead()
         {

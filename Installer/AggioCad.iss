@@ -31,7 +31,7 @@
 ; otherwise it asks.
 ;
 ; Saved settings: a "DynALisp Settings <date>" folder (DynALisp-Settings.txt, User\,
-; Modules\<module>\), the same as Export settings of Dyl-UserFiles (see Dyl:SetsExport
+; Modules\<module>\), the same as Export settings of Dyl-UserFiles (see Agl:SetsExport
 ; in dynalisp.mnl: change both together).
 ;   - The Import page of the setup (or /IMPORT="...\DynALisp-Settings.txt") copies its
 ;     folders and leaves its settings file as Import-Settings.txt, applied by the next
@@ -92,7 +92,7 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 
 [UninstallDelete]
 ; Everything: the folder with what AggioCad made in it (User, MyTools, Import-Settings.txt...),
-; and the setups downloaded by the updates (Dyl:InfoInstall):
+; and the setups downloaded by the updates (Agl:InfoInstall):
 Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{%TEMP}\AggioCad"
 
@@ -351,7 +351,7 @@ begin
 end;
 
 // The saved settings of the file picked: its User folder and modules copied, its
-// settings left for the next startup of AutoCAD (Dyl:SetsPending):
+// settings left for the next startup of AutoCAD (Agl:SetsPending):
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   FileName, Src, App: String;

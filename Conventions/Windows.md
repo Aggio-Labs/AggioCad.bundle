@@ -30,9 +30,9 @@ The Windows conventions of DynALisp, part of the [DynALisp Conventions](../CONVE
   - Two values never share a row.
 - A group divided into sub-sections has a **dividing line**, drawn like the borders of the groups, over the title of each one (a `text` ending with `:`, such as *Layer key overrides:*):
   `: image {key = "..."; height = 0.8; fixed_height = true; color = -15;}`
-  After `new_dialog`, `(Dyl:LineTile key)` (Docs region of `dynalisp.mnl`) draws it.
+  After `new_dialog`, `(Agl:LineTile key)` (Docs region of `dynalisp.mnl`) draws it.
   A sub-section at the top of a column of the group has its title only, without the line: the border of the group is just above it.
-  The two columns of a group are divided by the same line, vertical, between them (an image narrow and as tall as the columns, drawn by `Dyl:LineTile` too):
+  The two columns of a group are divided by the same line, vertical, between them (an image narrow and as tall as the columns, drawn by `Agl:LineTile` too):
   `: image {key = "..."; width = 2; height = 1; fixed_width = true; color = -15;}`
 - The rows of a group are **dense and balanced**. A group as tall as its neighbours never spreads its extra height between its rows:
   - Each sub-section is a `: column { fixed_height = true; ... }`, its dividing line and title included.
@@ -51,7 +51,7 @@ The Windows conventions of DynALisp, part of the [DynALisp Conventions](../CONVE
 - A button beside a setting that opens the window editing it (a sub-window, the AutoCAD color dialog...), or the file it comes from (the `.pat` file of a pattern), is the square **open button** of the Settings window, never a `...` button. It goes just to the left of the value box it edits:
   `: image_button {key = "..."; height = 1; fixed_height = true; aspect_ratio = 1; fixed_width = true; color = -15;}`
   In a window file, `<dyl:OpenButton x:Name="..."/>`, greyed out by a rule (`dyl:Win.EnabledBy`).
-- After `new_dialog`, `(Dyl:MoreTile key on)` (Docs region of `dynalisp.mnl`) draws its *open* icon. To grey it out or turn it back on, call it again with `on` nil or true in place of `mode_tile`, since `mode_tile` leaves the icon black. A button that does something else keeps a text label (*New...*, *Edit layer keys...*, *Pick...*).
+- After `new_dialog`, `(Agl:MoreTile key on)` (Docs region of `dynalisp.mnl`) draws its *open* icon. To grey it out or turn it back on, call it again with `on` nil or true in place of `mode_tile`, since `mode_tile` leaves the icon black. A button that does something else keeps a text label (*New...*, *Edit layer keys...*, *Pick...*).
 
 - Windows are **minimal**, for a clean, modern look that is easy to approach: the fewest graphics, text and boxes that do the job.
   - Labels and list items are short, **never with text in parentheses** explaining them (*Sides*, not *Sides (Polygon)*; *Linear*, not *Linear (band along a line)*; *Transparency*, not *Transparency (0-90)*), and no description line under a field. The details are in the docs page that **Open Docs** opens.

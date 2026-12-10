@@ -47,12 +47,12 @@
 ;;                  the presets, strcase, <, acad_strlsort, vl-sort; distof on the texts of
 ;;                  wt:nums, rtos and Remote>>Dyl:MaterialNumP on the numbers of wt:reals
 ;;                  with each DIMZIN of wt:dimzins
-;;    Settings.txt  each state of wt:setstates, read by Dyl-Settings (Dyl:SetRead): its user
+;;    Settings.txt  each state of wt:setstates, read by Dyl-Settings (Agl:SetRead): its user
 ;;                  settings, the parts loaded (the groups of wt:sethave), DIMZIN and the file
 ;;                  of PrepSuite.csv (In\Prep-*.csv); what the window of Lisp gave in each
 ;;                  (Dyl:SetWinVals, removed with it) is kept in Kept\Settings.txt;
 ;;                  with the lists of the choices, the inputs of this AutoCAD (git clone,
-;;                  profile, product key) and each file of PrepSuite.csv read (MAJ:PrepRead)
+;;                  profile, product key) and each file of PrepSuite.csv read (Agl:PrepRead)
 ;;    Reactors.txt  what the reactors read and make of it (wt:reactors): wcmatch, atoi and
 ;;                  snvalid on the probes of In, the layer keys of In\LayerKeys-*.csv read and
 ;;                  what each gives in the drawing in each phase, the keys of the kinds of
@@ -67,7 +67,7 @@
 ;;                  fix (qstab); the presets of Quick Draw read with their fix (qdtab);
 ;;                  then whether each one was written
 ;;    <case>\User\  the files written (Remote>>Dyl:PresetWrite, Remote>>Dyl:GroupsWriteOf,
-;;                  Dyl:AliasWrite), as they are on disk
+;;                  Agl:AliasWrite), as they are on disk
 
 ;;  The tools, in the order they are read and written:
 (setq wt:keys '("QuickShape" "QuickDrawAssembly" "QuickDraw" "Material" "HatchPreset"))
@@ -141,7 +141,7 @@
 
 ;;  The folder from copied to the folder to, its sub-folders too:
 (defun wt:copy (from to)
-  (Dyl:UserMkdir to)
+  (Agl:UserMkdir to)
   (foreach f (vl-directory-files from nil 1)
     (vl-file-copy (strcat from "\\" f) (strcat to "\\" f))
   )
@@ -444,11 +444,11 @@
 
 ;;  The aliases of the case, and those of each command:
 (defun wt:aliases (/ cmds)
-  (setq wt:als (Dyl:AliasRead))
+  (setq wt:als (Agl:AliasRead))
   (wt:rows "aliases read" (mapcar '(lambda (p) (list (car p) (cdr p))) wt:als))
   (foreach p wt:als (if (not (member (cdr p) cmds)) (setq cmds (cons (cdr p) cmds))))
   (wt:sec "aliases of")
-  (foreach c (reverse cmds) (wt:put (wt:line (cons c (Dyl:AliasesOf c wt:als)))))
+  (foreach c (reverse cmds) (wt:put (wt:line (cons c (Agl:AliasesOf c wt:als)))))
 )
 
 ;;  The settings of Dyl-Settings (Settings region of dynalisp.mnl): the Dynalisp* user settings
@@ -583,7 +583,7 @@
 
 ;;  One state (ENV HAVE DIMZIN PREP): its user settings set, the functions and lists of the
 ;;  groups hidden made locals of a function made for it (so they come back when it ends, even
-;;  on an error), then read by Dyl-Settings (Dyl:SetRead): section "set in <state>", what
+;;  on an error), then read by Dyl-Settings (Agl:SetRead): section "set in <state>", what
 ;;  it was given (the values its window was given, "set vals <state>", are in Kept, taken
 ;;  before the window of Lisp was removed):
 (defun wt:setstate (s / name hide)
@@ -599,7 +599,7 @@
   (wt:sethid)
 )
 
-;;  What the window has, the groups hidden (the checks of each one, as Dyl:SetHave makes
+;;  What the window has, the groups hidden (the checks of each one, as Agl:SetHave makes
 ;;  them):
 (defun wt:setin ()
   (foreach g wt:sethave
@@ -611,11 +611,11 @@
 (defun wt:setread (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup
                    st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu
                   )
-  (Dyl:SetRead)
+  (Agl:SetRead)
 )
 
 ;;  Settings.txt: what this AutoCAD gives (the lists of the choices, the git clone, the profile,
-;;  the product key), the files of PrepSuite.csv read (MAJ:PrepRead, MAJ:PrepWinVals), then
+;;  the product key), the files of PrepSuite.csv read (Agl:PrepRead, Agl:PrepWinVals), then
 ;;  each state of wt:setstates:
 (defun wt:settings (/ saved *dyl:prep err)
   (setq saved (mapcar 'getenv wt:setnames))
@@ -637,14 +637,14 @@
     (wt:put (wt:line (cons "names" (cons (vl-symbol-name ctx) (if Remote>>Dyl:DisplayNames (Remote>>Dyl:DisplayNames ctx))))))
   )
   (wt:sec "set inputs")
-  (wt:put (wt:line (list "git" (Dyl:InfoGit-p))))
+  (wt:put (wt:line (list "git" (Agl:InfoGit-p))))
   (wt:put (wt:line (list "profile" (vla-get-ActiveProfile (vla-get-Profiles *acad:pref)))))
   (wt:put (wt:line (list "productkey" (vlax-product-key))))
   (foreach p wt:setpreps
     (setq *dyl:prep (strcat wt:in "\\Prep-" p ".csv"))
-    (wt:rows (strcat "set prep " p) (MAJ:PrepRead))
+    (wt:rows (strcat "set prep " p) (Agl:PrepRead))
     (wt:sec (strcat "set prepvals " p))
-    (foreach v (MAJ:PrepWinVals (MAJ:PrepRead)) (wt:val v))
+    (foreach v (Agl:PrepWinVals (Agl:PrepRead)) (wt:val v))
   )
   (setq err (vl-catch-all-apply '(lambda () (foreach s wt:setstates (wt:setstate s)))))
   ;;  The user settings given back as they were, whatever happened:
@@ -702,7 +702,7 @@
   (setq dir (strcat wt:work "\\phase-" name))
   (if (not (vl-file-directory-p (strcat dir "\\AEC\\Standard")))
     (progn
-      (Dyl:UserMkdir (strcat dir "\\AEC\\Standard"))
+      (Agl:UserMkdir (strcat dir "\\AEC\\Standard"))
       (if (findfile (strcat wt:in "\\Phase-" name ".csv"))
         (vl-file-copy (strcat wt:in "\\Phase-" name ".csv") (strcat dir "\\AEC\\Standard\\Phase.csv"))
       )
@@ -829,8 +829,8 @@
         wt:reads nil
   )
   (wt:copy (strcat wt:in "\\" name) root)
-  (Dyl:UserMkdir (strcat root "\\Contents\\Resources\\Res"))
-  (Dyl:UserMkdir (strcat root "\\Contents\\Resources"))
+  (Agl:UserMkdir (strcat root "\\Contents\\Resources\\Res"))
+  (Agl:UserMkdir (strcat root "\\Contents\\Resources"))
   (setq *dyl:contents   (strcat root "\\Contents")
         *dyl:user       (strcat root "\\User")
         *agl:res     (strcat root "\\Contents\\Resources\\Res")
@@ -853,8 +853,8 @@
   )
   (wt:put (strcat "#groups write" (chr 31) (wt:cell (Remote>>Dyl:GroupsWriteOf (Remote>>Dyl:GroupsOf nil) nil))))
   (wt:put (strcat "#groups material write" (chr 31) (wt:cell (Remote>>Dyl:GroupsWriteOf (Remote>>Dyl:GroupsOf "Material") "Material"))))
-  (wt:put (strcat "#aliases write" (chr 31) (wt:cell (Dyl:AliasWrite wt:als))))
-  (Dyl:UserMkdir (strcat wt:outdir "\\" name))
+  (wt:put (strcat "#aliases write" (chr 31) (wt:cell (Agl:AliasWrite wt:als))))
+  (Agl:UserMkdir (strcat wt:outdir "\\" name))
   (if (vl-file-directory-p (strcat root "\\User"))
     (wt:copy (strcat root "\\User") (strcat wt:outdir "\\" name "\\User"))
   )
@@ -863,7 +863,7 @@
 
 ;;  Every case, and the probes:
 (defun wt:all (core)
-  (Dyl:UserMkdir wt:outdir)
+  (Agl:UserMkdir wt:outdir)
   (setq wt:names (mapcar 'car (Remote>>Dyl:CsvReadLisp (strcat wt:in "\\Probes.csv") 1)))
   (wt:info core)
   (wt:probes)

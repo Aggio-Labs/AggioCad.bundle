@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Dyl:Ask and Dyl:SuiteAsk (Dyl:AskIn, StartupSuite region of
+  Shown by Dyl:Ask and Agl:SuiteAsk (Agl:AskIn, StartupSuite region of
   Resources\dynalisp.mnl): its title (win/title), the question (msg, its lines one under the
   other) and the labels of its two buttons (yes: Enter, 1; no: Esc, 0). A small question:
   no Open Docs button.

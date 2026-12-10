@@ -42,7 +42,7 @@
 //
 // Settings sync (DynalispSettingsSync): a drawing made current whose settings changed since it
 // was last in front (in another drawing, or in the Settings window of the Start page) asks the
-// Lisp to apply them (Dyl:SetSync, sent to its command line once AutoCAD waits for a command);
+// Lisp to apply them (Agl:SetSync, sent to its command line once AutoCAD waits for a command);
 // a drawing made current while Settings sync is off applies, once it is turned on, what
 // changed meanwhile. The count of the events of a drawing for Pst-DiagnosticsReactorEvents
 // (Dyl:ReactorEvents) is made here too, for a moment.
@@ -84,7 +84,7 @@ namespace DynALisp.Windows
             public readonly HashSet<string> Checked = new HashSet<string>(StringComparer.Ordinal);
             public string Stamp;         // the settings when the drawing was last in front (Settings sync)
             public bool Behind;          // made current with settings changed and Settings sync off
-            public bool Pending;         // Dyl:SetSync to send once AutoCAD waits
+            public bool Pending;         // Agl:SetSync to send once AutoCAD waits
         }
 
         static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
@@ -151,7 +151,7 @@ namespace DynALisp.Windows
 
         // ---- the commands ----
 
-        // (Dyl:CmdTop-p cmd): no other command runs (CMDNAMES empty, or cmd alone), so a count
+        // (Agl:CmdTop-p cmd): no other command runs (CMDNAMES empty, or cmd alone), so a count
         // left above 0 by an end not received starts again:
         static bool Top(string cmd)
         {
@@ -756,7 +756,7 @@ namespace DynALisp.Windows
             st.Stamp = Stamp() ?? st.Stamp;
         }
 
-        // Once AutoCAD waits for a command in the drawing in front, its Dyl:SetSync runs (only
+        // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
         // what changed is applied: DS:synced, SV:synced, MAJ:synced of dynalisp.mnl):
         static bool _idle;
         static void IdleOn(bool on)
@@ -783,7 +783,7 @@ namespace DynALisp.Windows
                 st.Pending = false;
                 st.Behind = false;
                 st.Stamp = Stamp() ?? st.Stamp;
-                doc.SendStringToExecute("(if Dyl:SetSync (Dyl:SetSync))\n", false, false, false);
+                doc.SendStringToExecute("(if Agl:SetSync (Agl:SetSync))\n", false, false, false);
             });
         }
 

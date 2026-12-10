@@ -26,7 +26,7 @@
 <div class="programs">
 <table>
 <tr class="alt"><td>Apps</td><td>One Lisp file per program, in a group folder: <span class="fixw">Apps\General</span>, <span class="fixw">Apps\Mathematical</span>, <span class="fixw">Apps\Novelty</span>, <span class="fixw">Apps\Utilities</span>. A file is named exactly as its main command (<span class="fixw">LM-AddObjectsToBlock.lsp</span>).</td></tr>
-<tr><td>Remote</td><td>The code every program shares, loaded on demand, once in a drawing, just before the first program of the module loads (<span class="fixw">Dyl:LibsLoad</span>): <span class="fixw">Remote\LM-Sub.lsp</span>, the Lee Mac subfunctions (over 300), each with the <span class="fixw">Remote&gt;&gt;</span> prefix.</td></tr>
+<tr><td>Remote</td><td>The code every program shares, loaded on demand, once in a drawing, just before the first program of the module loads (<span class="fixw">Agl:LibsLoad</span>): <span class="fixw">Remote\LM-Sub.lsp</span>, the Lee Mac subfunctions (over 300), each with the <span class="fixw">Remote&gt;&gt;</span> prefix.</td></tr>
 <tr class="alt"><td>Docs</td><td>The User Guide: one page per program, in the same group folder as its file (<span class="fixw">Docs\General\LM-AddObjectsToBlock.htm</span>), its pictures in <span class="fixw">images</span>, and <span class="fixw">index.htm</span>.</td></tr>
 <tr><td>DevDocs</td><td>The developer docs: this page. A module of your own gets one page per program here, as the Dynalisp module does.</td></tr>
 </table>
@@ -43,7 +43,7 @@
 ;; Adds the selected objects to the definition of a picked block.
 
 (defun c:LM-AddObjectsToBlock (/ *error* bln bnl btr def ent enx idx lst sel tmp)</pre></div>
-<span class="fixw">Dyl-SuiteUpdate</span> reads them (<span class="fixw">Dyl:SuiteParse</span> and <span class="fixw">Dyl:SuiteFlush</span> of <span class="fixw">dynalisp.mnl</span>: the token after <span class="fixw">(defun</span> that starts with <span class="fixw">C:</span>, and the last two comment lines before it) to write the row of the command.</li>
+<span class="fixw">Dyl-SuiteUpdate</span> reads them (<span class="fixw">Agl:SuiteParse</span> and <span class="fixw">Agl:SuiteFlush</span> of <span class="fixw">dynalisp.mnl</span>: the token after <span class="fixw">(defun</span> that starts with <span class="fixw">C:</span>, and the last two comment lines before it) to write the row of the command.</li>
 <li><strong>Nothing runs when the file loads</strong> &ndash; the original code that ran on load is removed: an App turned on is only autoloaded, and its functions are defined once one of its commands has run.</li>
 </ol>
 
