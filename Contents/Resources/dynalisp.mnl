@@ -378,8 +378,35 @@
   )
   (setq Dyl:UserPath Agl:UserPath)  ; former name, for the host until step 4 of the split
 
-  ;;  Default (under Contents) of a path under the User folder:
+  ;;  The folders of defaults that moved, (new . former) under Contents: the user copies
+  ;;  made before keep their former path, read while the new one has none (Agl:UserFile,
+  ;;  Agl:UserDir), so a git clone that changes branch keeps them. The files of the host
+  ;;  left the Dynalisp module (Conventions\Modules.md, Steps Of The Split):
+  (setq *agl:moved* '(("\\Resources\\Res\\" . "\\Modules\\Dynalisp\\Res\\")))
+
+  ;;  The path under the User folder usr with the folder from (car or cdr of a pair of
+  ;;  *agl:moved*, by part) made the other one, nil when usr is in none:
+  (defun Agl:UserMoved (usr part / rel)
+    (setq rel (strcase (substr usr (1+ (strlen *dyl:user)))))
+    (vl-some '(lambda (m / from to)
+                (setq from (if (= part 'new) (car m) (cdr m))
+                      to   (if (= part 'new) (cdr m) (car m))
+                )
+                (if (= (strcase from) (substr rel 1 (strlen from)))
+                  (strcat *dyl:user to (substr usr (+ 1 (strlen *dyl:user) (strlen from))))
+                )
+              )
+             *agl:moved*
+    )
+  )
+
+  ;;  The former user copy of the user path usr of a moved default, nil when none:
+  (defun Agl:UserFormer (usr) (if usr (Agl:UserMoved usr 'new)))
+
+  ;;  Default (under Contents) of a path under the User folder (a former user copy: its
+  ;;  default where it is now):
   (defun Dyl:UserDefault (path)
+    (if (Agl:UserMoved path 'former) (setq path (Agl:UserMoved path 'former)))
     (strcat *dyl:contents (substr path (1+ (strlen *dyl:user))))
   )
 
@@ -391,8 +418,12 @@
   )
 
   ;;  File to read: its user copy when it exists, else the default path:
-  (defun Agl:UserFile (path / usr)
-    (if (and (setq usr (Dyl:UserPath path)) (findfile usr)) usr path)
+  (defun Agl:UserFile (path / usr old)
+    (cond
+      ((and (setq usr (Dyl:UserPath path)) (findfile usr)) usr)
+      ((and (setq old (Agl:UserFormer usr)) (findfile old)) old)
+      (path)
+    )
   )
   (setq Dyl:UserFile Agl:UserFile)  ; former name, for the host until step 4 of the split
 
@@ -406,8 +437,12 @@
   (setq Dyl:UserFileW Agl:UserFileW)  ; former name, for the host until step 4 of the split
 
   ;;  Folder to read: its user copy when it exists, else the default folder:
-  (defun Agl:UserDir (dir / usr)
-    (if (and (setq usr (Dyl:UserPath dir)) (vl-file-directory-p usr)) usr dir)
+  (defun Agl:UserDir (dir / usr old)
+    (cond
+      ((and (setq usr (Dyl:UserPath dir)) (vl-file-directory-p usr)) usr)
+      ((and (setq old (Agl:UserFormer usr)) (vl-file-directory-p old)) old)
+      (dir)
+    )
   )
   (setq Dyl:UserDir Agl:UserDir)  ; former name, for the host until step 4 of the split
 
@@ -421,10 +456,15 @@
   )
 
   ;;  Folder to write: its user copy, made from the default folder the first time:
-  (defun Agl:UserDirW (dir / usr des)
+  (defun Agl:UserDirW (dir / usr des old)
     (cond
       ((not (setq usr (Dyl:UserPath dir))) dir)
       ((vl-file-directory-p usr) usr)
+      ;;  its former user copy, copied to where it is now (with its mark):
+      ((and (setq old (Agl:UserFormer usr)) (vl-file-directory-p old))
+       (Dyl:UserCopyDir old usr)
+       usr
+      )
       (T
        (if (vl-file-directory-p dir) (Dyl:UserCopyDir dir usr) (Dyl:UserMkdir usr))
        (if (setq des (open (strcat usr "\\" *dyl:userdirmark*) "w"))
@@ -623,6 +663,14 @@
   ;;  there is none):
   (defun Dyl:UserWinFill ()
     (setq uf:items (if (vl-file-directory-p *dyl:user) (Dyl:UserItems *dyl:user))
+          ;;  (a former user copy is left out once its default has a copy where it is now:)
+          uf:items (vl-remove-if '(lambda (i / n)
+                                    (and (setq n (Agl:UserMoved (car i) 'former))
+                                         (or (findfile n) (vl-file-directory-p n))
+                                    )
+                                  )
+                                 uf:items
+                   )
           uf:idx   (if uf:items (max 0 (min uf:idx (1- (length uf:items)))) -1)
     )
   )
