@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The kinds of objects, their keys (ObjectLayerKeys.csv) and the Auto layer keys setting are
-;;  in Modules\Dynalisp\Remote\Agl-LayerKey.lsp (Object layer keys); the reactors that move
+;;  in Resources\Remote\Agl-LayerKey.lsp (Object layer keys); the reactors that move
 ;;  the new objects are those of DynALisp.Windows.dll (Installer\Windows\Reactors.cs).
 
 ;;-------------------------=={ Object Layer Keys window }==------------------------;;

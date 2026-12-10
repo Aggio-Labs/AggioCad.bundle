@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 
-;;  The Manager (its tabs, the window of each tab) is in Modules\Dynalisp\Remote\Agl-Manager.lsp,
+;;  The Manager (its tabs, the window of each tab) is in Resources\Remote\Agl-Manager.lsp,
 ;;  loaded at startup for every App: the main commands of its tools (Agl-QuickDraw,
 ;;  Agl-QuickShape, Agl-Materials, Agl-HatchPresets) open it on their own tab, this one on the tab shown last.
 

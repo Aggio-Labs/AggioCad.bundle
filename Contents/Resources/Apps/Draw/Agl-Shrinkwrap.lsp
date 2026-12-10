@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The outline itself is built by Remote>>Agl:Shrinkwrap
-;;  (Modules\Dynalisp\Remote\Agl-Shrinkwrap.lsp, loaded at startup for every App).
+;;  (Resources\Remote\Agl-Shrinkwrap.lsp, loaded at startup for every App).
 
 ;;-------------------------=={ Commands }==------------------------;;
 

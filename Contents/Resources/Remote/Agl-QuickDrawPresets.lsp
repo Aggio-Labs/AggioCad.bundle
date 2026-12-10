@@ -64,7 +64,7 @@
       (base . "Pst-QuickDraw")
       (cmd . "Pst-QuickDrawCustom")
       (title . "Quick Draw")
-      (path . "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp")
+      (path . "AggioCad\\Apps\\Draw\\Agl-QuickDraw.lsp")
       (info . 3)
       (desc . "draws an outline and fills it with its material.")
       (get . Agl:QuickDrawGet)

@@ -19,7 +19,7 @@
 
 ;;  The presets are the child commands Pst-* below, run by their aliases or
 ;;  picked in the Agl-SetUnits dialog (Agl:ChildPicker). Their values are in
-;;  Modules\Dynalisp\Remote\Agl-DrawingSetup.lsp, where the default units of the imperial
+;;  Resources\Remote\Agl-DrawingSetup.lsp, where the default units of the imperial
 ;;  and metric drawings (chosen in Agl-Settings) are checked when each drawing opens.
 
 ;; Set Units

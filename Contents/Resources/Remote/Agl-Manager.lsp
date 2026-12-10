@@ -56,11 +56,11 @@
 ;;            to draw (nil: nothing)
 ;;    run     the function that draws what dialog returned (nil: the tool draws nothing)
 (setq *dyl:mgrtabs*
-       '(("QuickDraw" "Quick Draw" "Agl-QuickDraw.xaml" "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp" Agl:QuickDrawDialog Agl:QuickDrawRun)
-         ("Assemblies" "Assembly Presets" "Agl-AssemblyPresets.xaml" "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp" Agl:QuickDrawAsmManager nil)
-         ("QuickShape" "Quick Shape" "Agl-QuickShape.xaml" "Dynalisp\\Apps\\Draw\\Agl-QuickShape.lsp" Agl:QuickShapeDialog Agl:QuickShapeRun)
-         ("Materials" "Materials" "Agl-Materials.xaml" "Dynalisp\\Apps\\Draw\\Agl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
-         ("HatchPresets" "Hatch Presets" "Agl-HatchPresets.xaml" "Dynalisp\\Apps\\Draw\\Agl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
+       '(("QuickDraw" "Quick Draw" "Agl-QuickDraw.xaml" "AggioCad\\Apps\\Draw\\Agl-QuickDraw.lsp" Agl:QuickDrawDialog Agl:QuickDrawRun)
+         ("Assemblies" "Assembly Presets" "Agl-AssemblyPresets.xaml" "AggioCad\\Apps\\Draw\\Agl-QuickDraw.lsp" Agl:QuickDrawAsmManager nil)
+         ("QuickShape" "Quick Shape" "Agl-QuickShape.xaml" "AggioCad\\Apps\\Draw\\Agl-QuickShape.lsp" Agl:QuickShapeDialog Agl:QuickShapeRun)
+         ("Materials" "Materials" "Agl-Materials.xaml" "AggioCad\\Apps\\Draw\\Agl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
+         ("HatchPresets" "Hatch Presets" "Agl-HatchPresets.xaml" "AggioCad\\Apps\\Draw\\Agl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
         )
 )
 

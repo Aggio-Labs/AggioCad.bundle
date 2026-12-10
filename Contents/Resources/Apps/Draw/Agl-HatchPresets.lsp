@@ -18,7 +18,7 @@
 
 
 ;;  The hatch presets (HatchPresets.csv, the hatching, the window) are in
-;;  Modules\Dynalisp\Remote\Agl-Materials.lsp with the materials, loaded at startup for every
+;;  Resources\Remote\Agl-Materials.lsp with the materials, loaded at startup for every
 ;;  App: a material names its hatch preset, and several materials can share one.
 
 ;;-------------------------=={ Commands }==------------------------;;

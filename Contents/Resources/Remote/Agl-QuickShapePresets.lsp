@@ -42,7 +42,7 @@
       (base . "Pst-QuickShape")
       (cmd . "Pst-QuickShapeCustom")
       (title . "Quick Shape")
-      (path . "Dynalisp\\Apps\\Draw\\Agl-QuickShape.lsp")
+      (path . "AggioCad\\Apps\\Draw\\Agl-QuickShape.lsp")
       (info . 4)
       (desc . "inserts its shape and fills it with its material.")
       (get . Agl:QuickShapeGet)

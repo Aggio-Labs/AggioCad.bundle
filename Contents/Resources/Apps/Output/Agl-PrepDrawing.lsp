@@ -256,7 +256,7 @@
       )
 
       ;; 6. Apply the draw order preset to the whole drawing, while auto draw order
-      ;;    is on (Modules\Dynalisp\Remote\Agl-DrawOrder.lsp), in one undo step.
+      ;;    is on (Resources\Remote\Agl-DrawOrder.lsp), in one undo step.
       ;;    DRAWORDERCLEAN rebuilds it instead: the draw order tables are deleted
       ;;    first, so the entries piled up since the last time are dropped.
       (if

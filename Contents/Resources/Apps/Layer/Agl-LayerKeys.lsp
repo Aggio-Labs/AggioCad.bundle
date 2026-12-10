@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The layer keys themselves (LayerKeys.csv, layer creation, window) are in
-;;  Modules\Dynalisp\Remote\Agl-LayerKey.lsp, loaded at startup for every App.
+;;  Resources\Remote\Agl-LayerKey.lsp, loaded at startup for every App.
 
 ;;-------------------------=={ Commands }==------------------------;;
 

@@ -46,7 +46,7 @@
 ;;     (base . "Pst-QuickDraw")                         ; command prefix of the default presets
 ;;     (cmd . "Pst-QuickDrawCustom")                    ; command prefix of the custom presets
 ;;     (title . "Quick Draw")                           ; name of the tool
-;;     (path . "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp") ; App, relative to the Modules folder
+;;     (path . "AggioCad\\Apps\\Draw\\Agl-QuickDraw.lsp") ; App, its path in the Startup Suite
 ;;     (info . 3)                                       ; column shown in a custom command description
 ;;     (desc . "draws an outline and fills it with its hatch.")
 ;;     (get . Agl:QuickDrawGet)                         ; App function: id -> preset

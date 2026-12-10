@@ -2356,7 +2356,7 @@
 
 ;;  The Apps file of Agl-RebuildPat (its PATH in StartupSuite.csv), whose rpat:rebuild-hatch
 ;;  rebuilds the pattern of a hatch picked that no .pat file has:
-(setq *mt:rebuildpat* "Dynalisp\\Apps\\Utilities\\Agl-RebuildPat.lsp")
+(setq *mt:rebuildpat* "AggioCad\\Apps\\Utilities\\Agl-RebuildPat.lsp")
 
 ;;  Pick hatch...: the pattern pat of the hatch e is in no .pat file of the support path, so a
 ;;  material could not draw it. Asked whether to rebuild it from the hatch (see

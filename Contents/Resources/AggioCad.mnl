@@ -4241,11 +4241,11 @@
   )
 
   ;; Default units and grid of the imperial / metric drawings, chosen in Agl-Settings
-  ;; (see Modules\Dynalisp\Remote\Agl-DrawingSetup.lsp):
+  ;; (see Resources\Remote\Agl-DrawingSetup.lsp):
   (if Remote>>Agl:SetupWatch (Agl:StartupStep "Drawing settings" 'Remote>>Agl:SetupWatch nil))
 
   ;; System variables: the preferred values of the active profile, set while System
-  ;; variables is on (see Modules\Dynalisp\Remote\Agl-SysVars.lsp). SV:synced: the stamp
+  ;; variables is on (see Resources\Remote\Agl-SysVars.lsp). SV:synced: the stamp
   ;; this drawing applied (see Agl:SetSync):
   (if Remote>>Agl:SysVarApply
     (progn
@@ -4255,16 +4255,16 @@
   )
 
   ;; Display settings chosen in Agl-Settings (background...), applied while Display is on
-  ;; (see Modules\Dynalisp\Remote\Agl-EnvColor.lsp):
+  ;; (see Resources\Remote\Agl-EnvColor.lsp):
   (if Remote>>Agl:DisplayApply (Agl:StartupStep "Display" 'Remote>>Agl:DisplayApply nil))
 
   ;; Revisions: a sheet of a project updated with the revisions of the project, while
-  ;; Revisions is on in Agl-Settings (see Modules\Dynalisp\Remote\Agl-Revisions.lsp):
+  ;; Revisions is on in Agl-Settings (see Resources\Remote\Agl-Revisions.lsp):
   (if Remote>>Agl:RevisionsWatch (Agl:StartupStep "Revisions" 'Remote>>Agl:RevisionsWatch nil))
 
   ;; DynALisp profile set from the file preferences chosen in Agl-Settings: only checked,
   ;; a profile made current while a drawing opens reloads the menus of every drawing (see
-  ;; Modules\Dynalisp\Remote\Agl-FilePrefs.lsp):
+  ;; Resources\Remote\Agl-FilePrefs.lsp):
   (if Remote>>Agl:PrefApply (Agl:StartupStep "File preferences" 'Remote>>Agl:PrefApply '(nil)))
 
   ;; Updates (see the Info region): What's new once after an update, then the automatic
@@ -4431,7 +4431,7 @@
   ;;; (DynalispPrepRedefine user setting, off by default).
   ;;;
   ;;; The redefined commands are in
-  ;;; Modules\Dynalisp\Apps\Output\Agl-CmdOptimizer.lsp, each one turned on
+  ;;; Resources\Apps\Output\Agl-CmdOptimizer.lsp, each one turned on
   ;;; or off in Agl-Suite; this region holds the
   ;;; prep steps they run (Agl:PrepFor) and the UNDEFINE / REDEFINE of the
   ;;; native commands (Agl:Redefine).
@@ -4439,7 +4439,7 @@
   ;;; Utility commands added:
   ;;;   Agl-PrepDrawing     -> runs every preparation step manually (with the
   ;;;                          steps themselves, Agl:PrepDrawing..., in
-  ;;;                          Modules\Dynalisp\Apps\Output\Agl-PrepDrawing.lsp)
+  ;;;                          Resources\Apps\Output\Agl-PrepDrawing.lsp)
   ;;;   Agl-PrepSuite       -> the output prep window, where the steps of each
   ;;;                          group of commands are chosen (also opened by the
   ;;;                          Output prep button of Agl-Settings)
@@ -4808,7 +4808,7 @@
     (princ (strcat "\n" (Agl:Status) "."))
   )
 
-  ;;; The redefined commands are in Modules\Dynalisp\Apps\Output\Agl-CmdOptimizer.lsp,
+  ;;; The redefined commands are in Resources\Apps\Output\Agl-CmdOptimizer.lsp,
   ;;; loaded by Agl:autoload when turned on in Agl-Suite.
 
   ;;; ---------------------------------------------------------------------------
@@ -5033,21 +5033,21 @@
   ;;; Settings
   ;;; ----------------------------------------------------------------------------
   ;;; Agl-Settings: one window for the drawing setup and the passive behaviors
-  ;;; (Modules\Dynalisp\Res\Agl-Settings.xaml, shown by DynALisp.Windows.dll: see the
+  ;;; (Resources\Res\Agl-Settings.xaml, shown by DynALisp.Windows.dll: see the
   ;;; Windows region; its sub-windows are the Agl-Settings-*.xaml files beside it):
   ;;;
   ;;;   - Drawing defaults (Overrides, DynalispSetupOn) and its open button, the
   ;;;     drawing defaults window (Agl-Settings-DrawingSettings.xaml, available while
   ;;;     the check is off): the unit and grid presets of the imperial and metric drawings,
   ;;;     checked each time a drawing opens and set when the drawing differs (user
-  ;;;     settings, see Modules\Dynalisp\Remote\Agl-DrawingSetup.lsp). Saving a
+  ;;;     settings, see Resources\Remote\Agl-DrawingSetup.lsp). Saving a
   ;;;     change checks the current drawing right away.
   ;;;   - DynALisp profile (Overrides) and its open button, the file preferences
   ;;;     window (Agl-Settings-FilePreferences.xaml, greyed out while the profile is off): the AEC
   ;;;     library classification, the drawing units and the language, which set the
   ;;;     paths and the main dictionary of the DynALisp profile when it is on, and
   ;;;     whether the DynALisp custom dictionary of the language is used (when it has
-  ;;;     one) (user settings, see Modules\Dynalisp\Remote\Agl-FilePrefs.lsp). Saving
+  ;;;     one) (user settings, see Resources\Remote\Agl-FilePrefs.lsp). Saving
   ;;;     a change sets the profile right away.
   ;;;   - Reactors (its own section, above Overrides), each with a short description under it:
   ;;;     DynALisp reactors: DynalispReactors user setting (see Agl:ReactorsOn-p),
@@ -5058,7 +5058,7 @@
   ;;;   - Settings sync: DynalispSettingsSync user setting (see Agl:SettingsSyncOn-p)
   ;;;   - Auto-phase: DynalispPhaseAuto user setting (see Agl-LayerPhase)
   ;;;   - Auto layer keys: DynalispObjectKeys user setting (see Remote>>Agl:ObjectKeysAuto-p
-;;;     in Modules\Dynalisp\Remote\Agl-LayerKey.lsp): the new dimensions, leaders, text...
+;;;     in Resources\Remote\Agl-LayerKey.lsp): the new dimensions, leaders, text...
 ;;;     made by a command go to the layer key of their kind; its open button runs
 ;;;     Agl-ObjectLayerKeys (the keys), then opens the window again
 ;;;   - Auto draw order: DynalispDrawOrderAuto user setting (see Agl-DrawOrder,
@@ -5073,7 +5073,7 @@
   ;;;     closes the window, runs Agl-SysVars (the profiles: preferred values, like
   ;;;     the System Variable Monitor) and opens it again (greyed out while off or
   ;;;     when Agl-SysVars is turned off): the active profile set in every drawing
-  ;;;     opened (see Modules\Dynalisp\Remote\Agl-SysVars.lsp)
+  ;;;     opened (see Resources\Remote\Agl-SysVars.lsp)
   ;;;   - Display (Overrides, DynalispDisplayOn) and its open button, the display
   ;;;     window (Agl-Settings-Display.xaml, greyed out while Display is off): the display
   ;;;     settings applied in every drawing opened while Display is on: the look of the
@@ -5084,15 +5084,15 @@
   ;;;     tabs (Project or Sheet set, FileTabs.cs of the same plugin), each one (Not set)
   ;;;     or a name (DynalispInterface, DynalispBackground, DynalispLayoutBackground,
   ;;;     DynalispFileTabColors, see
-  ;;;     Modules\Dynalisp\Remote\Agl-EnvColor.lsp). st:bkg holds them, in the order of
+  ;;;     Resources\Remote\Agl-EnvColor.lsp). st:bkg holds them, in the order of
   ;;;     *ec:prefs*; more display settings go in that window (Settings.Vals of the Core) and
   ;;;     in that list
   ;;;   - Layer keys: the answer remembered to "update this layer to its layer key?"
 ;;;     (Agl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
 ;;;     or Keep them without asking (DynalispLayerKeyKeep), one of them at most; both
-;;;     off, the question is asked (see Modules\Dynalisp\Remote\Agl-LayerKey.lsp)
+;;;     off, the question is asked (see Resources\Remote\Agl-LayerKey.lsp)
 ;;;   - Revisions (Overrides, DynalispRevisionSync, see Remote>>Agl:RevSyncOn-p in
-;;;     Modules\Dynalisp\Remote\Agl-Revisions.lsp): every sheet of a project updated with
+;;;     Resources\Remote\Agl-Revisions.lsp): every sheet of a project updated with
 ;;;     the revisions of the project when it opens; its open button runs
 ;;;     Pst-RevisionTitleBlocks (the title blocks), then opens the window again (greyed out
 ;;;     when Agl-Revisions is turned off in Agl-Suite). Saving it on updates this drawing

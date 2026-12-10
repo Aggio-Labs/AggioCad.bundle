@@ -18,7 +18,7 @@
 
 ;;  The materials (Materials.csv, their hatch presets, the hatching, the window
 ;;  Res\Agl-Materials.xaml, the material written on the objects) are in
-;;  Modules\Dynalisp\Remote\Agl-Materials.lsp, loaded at startup for every App. The same
+;;  Resources\Remote\Agl-Materials.lsp, loaded at startup for every App. The same
 ;;  window opens from the Quick Draw and Quick Shape windows (the open button beside
 ;;  Material). The child commands give, match and show the material of the objects of the
 ;;  drawing.

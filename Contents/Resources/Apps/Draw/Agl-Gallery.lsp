@@ -39,7 +39,7 @@
 ;;  qg:shps, the Quick Shape presets ((rec . mat) ...), nil when Quick Shape is turned off.
 
 ;;  The Apps file of Quick Draw, whose functions the gallery uses:
-(setq *qdg:quickdraw* "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp")
+(setq *qdg:quickdraw* "AggioCad\\Apps\\Draw\\Agl-QuickDraw.lsp")
 
 ;;  T once the functions of Quick Draw are defined: Quick Draw turned on in the Startup Suite
 ;;  (asked to turn it on when it is off, never loaded without asking), then loaded when its
@@ -67,7 +67,7 @@
 )
 
 ;;  The Apps file of Quick Shape, whose presets the Quick Shape tab shows:
-(setq *qdg:quickshape* "Dynalisp\\Apps\\Draw\\Agl-QuickShape.lsp")
+(setq *qdg:quickshape* "AggioCad\\Apps\\Draw\\Agl-QuickShape.lsp")
 
 ;;  T when the Quick Shape tab is shown: Quick Shape turned on in the Startup Suite (never
 ;;  asked: turned off, its tab is not shown), loaded when its functions are not defined yet:

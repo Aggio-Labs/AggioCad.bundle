@@ -19,7 +19,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The levels (rules of the presets, Modules\Dynalisp\Res\DrawOrder\<preset>.csv) are in
-;;  Modules\Dynalisp\Remote\Agl-DrawOrder.lsp, loaded at startup, and auto draw order is
+;;  Resources\Remote\Agl-DrawOrder.lsp, loaded at startup, and auto draw order is
 ;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the
 ;;  DynALisp reactors are on, see Agl-Settings), so that it works in every drawing without
 ;;  running a command first.

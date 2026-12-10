@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The revisions, the sheets, their files and the update of the drawings are in
-;;  Modules\Dynalisp\Remote\Agl-Revisions.lsp (read it first). This file has the windows (Res\Agl-Revisions.xaml,
+;;  Resources\Remote\Agl-Revisions.lsp (read it first). This file has the windows (Res\Agl-Revisions.xaml,
 ;;  Res\Agl-RevisionTitleBlocks.xaml):
 ;;
 ;;  - The Revisions window (Agl-Revisions): the revisions of the project of the drawing,

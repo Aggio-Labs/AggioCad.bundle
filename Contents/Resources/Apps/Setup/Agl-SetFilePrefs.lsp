@@ -25,7 +25,7 @@
 ;;                      profile is turned on and set from them.
 ;; The same preferences are in Agl-Settings, which lists this file with them instead of
 ;; with the other setup commands. The profile is made and checked in every drawing by
-;; Modules\Dynalisp\Remote\Agl-FilePrefs.lsp, its paths are in Res\FilePrefs.csv.
+;; Resources\Remote\Agl-FilePrefs.lsp, its paths are in Res\FilePrefs.csv.
 
 
 ;; Set File Preferences

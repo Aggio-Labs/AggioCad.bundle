@@ -16,14 +16,14 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The window (Modules\Dynalisp\Res\Agl-SysVars.xaml), like the System Variable Monitor of
+;;  The window (Resources\Res\Agl-SysVars.xaml), like the System Variable Monitor of
 ;;  AutoCAD: the system variables of a profile with their preferred value, their current
 ;;  value and whether they differ. Profiles are created, copied, renamed and deleted here;
 ;;  the one shown on OK becomes the active profile. Reset all sets the preferred values in
 ;;  the current drawing right away.
 ;;
 ;;  The profiles, their files and the override that sets them in every drawing are in
-;;  Modules\Dynalisp\Remote\Agl-SysVars.lsp (System variables in Agl-Settings, off by
+;;  Resources\Remote\Agl-SysVars.lsp (System variables in Agl-Settings, off by
 ;;  default; its ... button runs this command).
 
 ;;  The functions below run inside c:Agl-SysVars and use its local variables:
