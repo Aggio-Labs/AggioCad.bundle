@@ -94,6 +94,9 @@ Allow Lisp is now in the ... menu of the Assistant palette, and stays on if you 
 Each page of the docs says what you do and what you see, in a few lines, with the windows at their true size.
 
 
+### Fix: Make Layers reads a layer list with commas in its descriptions
+A list edited in Excel, whose cells with a comma are in quotes, stopped Make Layers with an error.
+
 ### Fix: Pick hatches only the area you click
 Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.
 

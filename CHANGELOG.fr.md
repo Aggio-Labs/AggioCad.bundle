@@ -79,6 +79,9 @@ Allow Lisp est maintenant dans le menu ... de la palette de l'Assistant, et rest
 Chaque page de la documentation dit ce que vous faites et ce que vous voyez, en quelques lignes, avec les fenêtres à leur taille réelle.
 
 
+### Correction : Make Layers lit une liste de calques avec des virgules dans ses descriptions
+Une liste modifiée dans Excel, dont les cellules avec une virgule sont entre guillemets, arrêtait Make Layers sur une erreur.
+
 ### Correction : Pick hachure seulement la zone cliquée
 Pick de Quick Draw fait une seule hachure, comme HACHURES d'AutoCAD, au lieu de plusieurs morceaux qui pouvaient déborder autour d'objets cachés.
 

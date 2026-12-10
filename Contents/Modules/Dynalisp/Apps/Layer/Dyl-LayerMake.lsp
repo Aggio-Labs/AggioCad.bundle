@@ -579,7 +579,7 @@
   (cond 
     ((not (setq pos (vl-string-search sep str pos)))
      (if (wcmatch str "\"*\"") 
-       (list (Local>>LM:csv-replacequotes (substr str 2 (- (strlen str) 2))))
+       (list (Remote>>LM:csv-replacequotes (substr str 2 (- (strlen str) 2))))
        (list str)
      )
     )
@@ -590,7 +590,7 @@
     )
     ((wcmatch s "\"*\"")
      (cons 
-       (Local>>LM:csv-replacequotes (substr str 2 (- pos 2)))
+       (Remote>>LM:csv-replacequotes (substr str 2 (- pos 2)))
        (Local>>LM:csv->lst (substr str (+ pos 2)) sep 0)
      )
     )
