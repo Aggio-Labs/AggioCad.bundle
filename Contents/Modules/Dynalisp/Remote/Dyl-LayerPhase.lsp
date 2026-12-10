@@ -256,6 +256,24 @@
   (Remote>>Dyl:PhaseStatus)
 )
 
+;;  Ask the active phase on the command line, its phases listed first (code and description);
+;;  nil on Enter or Esc (the phase kept):
+(defun Remote>>Dyl:PhaseAsk (/ lst cur kw)
+  (setq lst (Remote>>Dyl:PhaseList)
+        cur (Remote>>Dyl:PhaseGet)
+  )
+  (princ (strcat "\nPhases: " (Remote>>LM:lst->str (mapcar '(lambda (p) (strcat (car p) " " (cond ((cadr p)) ("")))) lst) ", ")))
+  (initget (Remote>>LM:lst->str (mapcar 'car lst) " "))
+  (setq kw (vl-catch-all-apply 'getkword
+                               (list (strcat "\nActive phase [" (Remote>>LM:lst->str (mapcar 'car lst) "/") "]"
+                                             (if cur (strcat " <" cur ">") "") ": "
+                                     )
+                               )
+           )
+  )
+  (if (and (= 'STR (type kw)) (/= "" kw)) kw)
+)
+
 ;;  Turn auto-phase on or off (every drawing, from the next command):
 (defun Remote>>Dyl:PhaseAutoSet (on)
   (setenv "DynalispPhaseAuto" (if on "1" "0"))

@@ -151,6 +151,158 @@
   )
 )
 
+;;  The points of the segment p -> q of a polyline (2D), its end left out: p alone when it is
+;;  straight, else 8 points of its arc of bulge b (the tangent of a quarter of its angle):
+(defun Dyl:QuickShapeArcPts (p q b / th r c a0 k res)
+  (if (< (abs b) 1e-9)
+    (list p)
+    (progn
+      (setq th (* 4.0 (atan b))
+            r  (/ (distance p q) (* 2.0 (sin (/ th 2.0))))
+            c  (polar p (+ (angle p q) (/ pi 2.0) (/ th -2.0)) r)
+            a0 (angle c p)
+            k  0
+      )
+      (repeat 8
+        (setq res (cons (polar c (+ a0 (* th (/ k 8.0))) (abs r)) res)
+              k   (1+ k)
+        )
+      )
+      (reverse res)
+    )
+  )
+)
+
+;;  The closed outline of the object o of a block (a polyline, a circle, an ellipse or a
+;;  spline that is closed) as a list of 2D points, for the preview of its shape; nil for
+;;  another object (a line, an open polyline: linework, not hatched):
+(defun Dyl:QuickShapeLoop (o / typ c n i res cen rad s e)
+  (setq typ (vla-get-ObjectName o))
+  (cond
+    ((= "AcDbPolyline" typ)
+     (setq c (vlax-get o 'Coordinates)
+           n (/ (length c) 2)
+           i 0
+     )
+     (if (and (< 2 n)
+              (or (= :vlax-true (vla-get-Closed o))
+                  (equal (list (car c) (cadr c)) (list (nth (- (length c) 2) c) (last c)) 1e-9)
+              )
+         )
+       (progn
+         (repeat n
+           (setq res (append res
+                             (Dyl:QuickShapeArcPts
+                               (list (nth (* 2 i) c) (nth (1+ (* 2 i)) c))
+                               (list (nth (* 2 (rem (1+ i) n)) c) (nth (1+ (* 2 (rem (1+ i) n))) c))
+                               (vla-GetBulge o i)
+                             )
+                     )
+                 i   (1+ i)
+           )
+         )
+         res
+       )
+     )
+    )
+    ((= "AcDbCircle" typ)
+     (setq cen (vlax-get o 'Center)
+           rad (vla-get-Radius o)
+           i   0
+     )
+     (repeat 32
+       (setq res (cons (polar (list (car cen) (cadr cen)) (* i (/ pi 16.0)) rad) res)
+             i   (1+ i)
+       )
+     )
+     (reverse res)
+    )
+    ;;  A closed ellipse or spline: 32 points along it (nil when it cannot be read):
+    ((wcmatch typ "AcDbEllipse,AcDbSpline")
+     (if (and (not (vl-catch-all-error-p (setq s (vl-catch-all-apply 'vlax-curve-getStartParam (list o)))))
+              (not (vl-catch-all-error-p (setq e (vl-catch-all-apply 'vlax-curve-getEndParam (list o)))))
+              (vlax-curve-isClosed o)
+         )
+       (progn
+         (setq i 0)
+         (repeat 32
+           (if (setq c (vlax-curve-getPointAtParam o (+ s (* (- e s) (/ i 32.0)))))
+             (setq res (cons (list (car c) (cadr c)) res))
+           )
+           (setq i (1+ i))
+         )
+         (reverse res)
+       )
+     )
+    )
+  )
+)
+
+;;  The closed outlines of the blocks of the library path, for the previews of the Gallery:
+;;  ((BLOCK loop ...) ...), a loop a list of 2D points of the block (see Dyl:QuickShapeLoop).
+;;  Kept in *qs:outlines* until the file changes, as the blocks in *qs:cache* (a library open
+;;  in AutoCAD is read each time):
+(defun Dyl:QuickShapeLibOutlines (path / time hit db lst loops l)
+  (setq time (vl-file-systime path)
+        hit  (assoc (strcase path) *qs:outlines*)
+  )
+  (if (and hit (equal time (cadr hit)))
+    (caddr hit)
+    (progn
+      (if (setq db (Dyl:QuickShapeDb path))
+        (progn
+          (vlax-for b (vla-get-Blocks (car db))
+            (if
+              (and (= :vlax-false (vla-get-IsLayout b))
+                   (= :vlax-false (vla-get-IsXRef b))
+                   (not (wcmatch (vla-get-Name b) "`**"))
+              )
+              (progn
+                (setq loops nil)
+                (vlax-for o b
+                  (if (and (not (vl-catch-all-error-p (setq l (vl-catch-all-apply 'Dyl:QuickShapeLoop (list o))))) l)
+                    (setq loops (cons l loops))
+                  )
+                )
+                (if loops (setq lst (cons (cons (strcase (vla-get-Name b)) (reverse loops)) lst)))
+              )
+            )
+          )
+          (if (cadr db)
+            (setq *qs:outlines* (cons (list (strcase path) time lst) (vl-remove hit *qs:outlines*)))
+          )
+          (Dyl:QuickShapeRelease db)
+        )
+      )
+      lst
+    )
+  )
+)
+
+;;  The closed outlines of the shape ref ("<Library>|<Block>") as the part of the spec of a
+;;  tile that draws them (G, see Installer\Windows\Engine\Hatch.cs: its points x,y divided
+;;  by spaces, its loops by ";", then "*"), "" when it has none (the tile then shows the hatch
+;;  alone):
+(defun Dyl:QuickShapeGeomSpec (ref / sp loops)
+  (setq sp    (Dyl:QuickShapeSplit ref)
+        loops (cdr (assoc (strcase (cadr sp)) (Dyl:QuickShapeLibOutlines (car sp))))
+  )
+  (if loops
+    (strcat "G?"
+            (Remote>>LM:lst->str
+              (mapcar '(lambda (l)
+                         (Remote>>LM:lst->str (mapcar '(lambda (p) (strcat (rtos (car p) 2 6) "," (rtos (cadr p) 2 6))) l) " ")
+                       )
+                      loops
+              )
+              ";"
+            )
+            "*"
+    )
+    ""
+  )
+)
+
 ;;  Every shape of the libraries: ("<Library>|<Block>" ...):
 (defun Dyl:QuickShapeList (/ lst)
   (foreach lib (Dyl:QuickShapeLibs)
@@ -294,7 +446,7 @@
 ;;  Insert the shape of the preset rec until Enter / Esc: each one is dragged into place (point,
 ;;  then rotation), exploded, and its objects are hatched with the material mat (see
 ;;  Remote>>Dyl:MaterialHatch: the closed curves are hatched, the other objects are linework):
-(defun Dyl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n)
+(defun Dyl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n lk:ask lk:asked)
 
   (defun *error* (msg)
     (if lyr (setvar "CLAYER" lyr))
@@ -313,6 +465,11 @@
            )
     )
     (progn
+      ;;  A layer it draws on that is off or frozen: asked (Remote>>Dyl:LayerKeyAskHidden), those
+      ;;  of its outlines and of its hatch first (before the current layer is kept, so a
+      ;;  phase picked keeps its layer):
+      (setq lk:ask T)
+      (foreach k (list (nth 7 mat) (nth 8 mat)) (if (and k (/= "" k)) (Remote>>Dyl:LayerKeyLayer k)))
       (setq scl (cond ((distof (nth 5 rec))) (1.0))
             n   0
             lyr (getvar "CLAYER")
