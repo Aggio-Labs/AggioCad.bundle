@@ -92,9 +92,10 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 
 [UninstallDelete]
 ; Everything: the folder with what AggioCad made in it (User, MyTools, Import-Settings.txt...),
-; and the setups downloaded by the updates (Dyl:InfoInstall):
+; and the setups downloaded by the updates (Dyl:InfoInstall; DynALisp up to 2.1):
 Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{%TEMP}\AggioCad"
+Type: filesandordirs; Name: "{%TEMP}\DynALisp"
 
 [Messages]
 FinishedLabel=AggioCad is installed. Start AutoCAD to use it: type Dyl-Info for help.

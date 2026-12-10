@@ -753,7 +753,7 @@
     (and lst 
          (not ((eval fun) (car lst)))
     )
-    (cons (car lst) (Remote>>gc:Trunctf fun (cdr lst)))
+    (cons (car lst) (Remote>>gc:truncIf fun (cdr lst)))
   )
 )
 

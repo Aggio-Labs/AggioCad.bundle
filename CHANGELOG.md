@@ -25,74 +25,103 @@ shows the picture from the website when this computer does not have it. Plain AS
 
 ## Next
 
-### New: Read areas and lengths in the unit you need
-No more converting by hand: select an object and the Properties palette also gives its area and its length in the unit of your choice, square meters, hectares, square feet, acres, meters or feet, whatever the units of the drawing. Click a value to copy it into a report or an email. Turn it on in Dyl-Settings > Overrides > Converted units.
-![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
-
-### New: Five more looks for AutoCAD
-Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the AggioCad windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
+## 2.2 - 2026-12-10
 
 ### New: See your time and your edits on the Start page
 Pick what the graph of the Start page shows: Active, the time your hands are on the mouse or keyboard; Working, the time spent on a drawing, reading included; Active editing and Editing, that time from a change to its save; Edits and Plugin edits, how many commands, and changes made by a plugin such as the Assistant, changed your drawings; or Added and Erased, how many objects you drew and erased. The counts are kept when you save, in all and for this session. The drawings of a sheet set or a project are listed under it, with its total. Compare how long a project really took with how much of it was drawing.
 
-### Change: What's New, easier to scan
-You are reading it: one version at a time, with the list of its changes at the top, sorted into what is new, what changed and what was fixed. All releases shows every version.
 
-### Change: The Assistant gets its own installer
-Install the Aggio Labs Assistant for AutoCAD only if you want Claude in your drawings. It still knows your materials and presets, and picks up your last conversation.
+### New: Read areas and lengths in the unit you need
+No more converting by hand: select an object and the Properties palette also gives its area and its length in the unit of your choice, square meters, hectares, square feet, acres, meters or feet, whatever the units of the drawing. Click a value to copy it into a report or an email. Turn it on in Dyl-Settings > Overrides > Converted units.
+![](Contents/Modules/Dynalisp/Docs/Plugins/images/ConvertedUnits-window.png)
 
-### Change: Allow Lisp, right in the Assistant palette
-Allow Lisp is now in the ... menu of the Assistant palette, and stays on if you had turned it on.
 
-### Change: Docs you read in a minute
-Each page of the docs says what you do and what you see, in a few lines, with the windows at their true size.
+### New: Five more looks for AutoCAD
+Dress AutoCAD in the colors you like: Blueprint (blue), Forest (green), Ember (warm brown) and Plum (violet) join DynALisp Dark, the neutral grey by default, and Midnight, the former blue-grey made a little deeper. Each look colors the ribbon, the palettes, the file tabs and the AggioCad windows alike. Pick one in Dyl-Settings > Display > Interface; the look you had keeps its colors.
 
-### Change: A docs website easier to find your way in
-The docs follow your screen, light or dark, list every tool by group on the left, and show the commands and aliases of each tool at a glance.
 
-### Change: Settings open from the Start page, no drawing needed
-Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
+### Change: A hidden layer is asked about, never turned on behind your back
+When Quick Draw or Quick Shape is about to draw on a layer that is off or frozen, it asks whether to turn it on, or to draw on it as it is. With Auto-phase on, Phase lets you pick the right phase first, if you forgot to change it.
 
-### Change: Hatches at a true-to-life size
-The hatch presets shipped now draw at a size that reads right on paper: concrete, plywood, wood, gypsum, mortar, gravel and the other patterns of AutoCAD Architecture are no longer far too large. The patterns of AutoCAD Architecture are read as metric, as AutoCAD Architecture draws them: a concrete at 2.5 is drawn at 25 at 1:10. None is annotative anymore: they follow the drawing scale (Adaptive scaling), and keep their size on paper at every scale. If you changed your hatch presets, yours are kept: Reset Selected or Reset All in Dyl-HatchPresets gives you the new ones.
 
-### Change: Auto layer keys, Auto-phase and Auto draw order keep up with big commands
-Paste or explode thousands of objects and they land on their layer key, in the active phase and at their draw order level in one go, without the pause you had before, always in that order. A setting changed in Dyl-Settings applies to every open drawing at once.
+### Change: Type in the Gallery as soon as it opens
+The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed. In every search box, the cursor now starts where the text goes, and the hint makes way for it.
 
-### Change: Layer Keys, Draw Order and four more tools in new windows
-Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys and Quick Select Similar open in windows like the rest of AggioCad: in your look, resizable, and edited in place, with no small dialog for each row. Filter and sort the layer keys, see their color, and reset only the ones you changed. Draw Order adds Select Unmatched, to pick the objects no rule orders. Quick Select Similar now speaks English.
+
+### Change: Hatch what is drawn without a second border
+Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
+
 
 ### Change: One Gallery to draw, one Manager to set up
 The Gallery now holds Quick Draw and Quick Shape, in two tabs: a light, see-through panel without title bar or buttons. Click a Quick Draw preset, then a method, or click a Quick Shape preset, each tile showing its shape, and drawing starts. Drag it by any empty spot, close it with the cross or Esc. Settings stay in the Manager: right-click a tile and choose Edit hatch preset to open its hatch in Hatch Presets. Pick a scale in its Scale list to see the hatches at that scale; it opens at the scale of the drawing. Sort orders the tiles: the presets you drew last first, by name, or by type.
 The Draw panel of the ribbon follows: Gallery and Manager replace the buttons of Quick Draw, Quick Shape, Materials and Hatch Presets and their lists, beside Assign, Match and Show Material. The AggioCad panel, with Settings and Info, moves to the left end of the tab.
 ![](Contents/Modules/Dynalisp/Docs/Draw/images/Dyl-QuickDrawGallery-shapes.png)
 
-### Change: Hatch what is drawn without a second border
-Pick, Select and Replace no longer draw the border of the preset over the lines already there. When the preset has a border, Quick Draw asks whether it replaces the existing border: answer Yes and the lines around the area are erased and the border of the preset is drawn in their place, in the active phase when Auto-phase is on.
 
-### Change: A hidden layer is asked about, never turned on behind your back
-When Quick Draw or Quick Shape is about to draw on a layer that is off or frozen, it asks whether to turn it on, or to draw on it as it is. With Auto-phase on, Phase lets you pick the right phase first, if you forgot to change it.
+### Change: Layer Keys, Draw Order and four more tools in new windows
+Layer Keys, Draw Order, Data Links, Layer Phase, Object Layer Keys and Quick Select Similar open in windows like the rest of AggioCad: in your look, resizable, and edited in place, with no small dialog for each row. Filter and sort the layer keys, see their color, and reset only the ones you changed. Draw Order adds Select Unmatched, to pick the objects no rule orders. Quick Select Similar now speaks English.
 
-### Change: Type in the Gallery as soon as it opens
-The search box of the Gallery is ready when it opens: type a few letters of a preset to find it, no click needed. In every search box, the cursor now starts where the text goes, and the hint makes way for it.
+
+### Change: Hatches at a true-to-life size
+The hatch presets shipped now draw at a size that reads right on paper: concrete, plywood, wood, gypsum, mortar, gravel and the other patterns of AutoCAD Architecture are no longer far too large. The patterns of AutoCAD Architecture are read as metric, as AutoCAD Architecture draws them: a concrete at 2.5 is drawn at 25 at 1:10. None is annotative anymore: they follow the drawing scale (Adaptive scaling), and keep their size on paper at every scale. If you changed your hatch presets, yours are kept: Reset Selected or Reset All in Dyl-HatchPresets gives you the new ones.
+
+
+### Change: Auto layer keys, Auto-phase and Auto draw order keep up with big commands
+Paste or explode thousands of objects and they land on their layer key, in the active phase and at their draw order level in one go, without the pause you had before, always in that order. A setting changed in Dyl-Settings applies to every open drawing at once.
+
+
+### Change: Settings open from the Start page, no drawing needed
+Click Settings at the foot of the Start page: the Settings window opens at once, without opening a blank drawing first. The next drawing you open applies what you saved.
+
+
+### Change: What's New, easier to scan
+You are reading it: one version at a time, with the list of its changes at the top, sorted into what is new, what changed and what was fixed. All releases shows every version.
+
+
+### Change: The Assistant gets its own installer
+Install the Aggio Labs Assistant for AutoCAD only if you want Claude in your drawings. It still knows your materials and presets, and picks up your last conversation.
+
+
+### Change: A docs website easier to find your way in
+The docs follow your screen, light or dark, list every tool by group on the left, and show the commands and aliases of each tool at a glance.
+
+
+### Change: Allow Lisp, right in the Assistant palette
+Allow Lisp is now in the ... menu of the Assistant palette, and stays on if you had turned it on.
+
+
+### Change: Docs you read in a minute
+Each page of the docs says what you do and what you see, in a few lines, with the windows at their true size.
+
+
+### Fix: Make Layers reads a layer list with commas in its descriptions
+A list edited in Excel, whose cells with a comma are in quotes, stopped Make Layers with an error.
 
 ### Fix: Pick hatches only the area you click
 Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.
 
-### Fix: The ribbon no longer freezes in a second drawing
-After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
 
-### Fix: The Start page now counts your active time
-It stayed at No active time: your time in each saved drawing now shows each time you come back to the Start page.
-
-### Fix: The project band of a locked drawing's tab in its place
-The colored band of a drawing opened read-only or locked by someone else now stands before its padlock, as on the other tabs, not between the padlock and the name.
+### Fix: An older AggioCad no longer overwrites your time, tasks and colors
+A version older than the one that saved your active time, your tasks, your previews or your project colors now leaves them as they are and says so, instead of writing them back without what it does not know.
 
 ### Fix: Each project keeps a color of its own
 Two projects no longer share a color while others are free, and the dot of a drawing on the Start page has the color of its file tabs.
 
-### Fix: An older AggioCad no longer overwrites your time, tasks and colors
-A version older than the one that saved your active time, your tasks, your previews or your project colors now leaves them as they are and says so, instead of writing them back without what it does not know.
+
+### Fix: The project band of a locked drawing's tab in its place
+The colored band of a drawing opened read-only or locked by someone else now stands before its padlock, as on the other tabs, not between the padlock and the name.
+
+
+### Fix: The Start page now counts your active time
+It stayed at No active time: your time in each saved drawing now shows each time you come back to the Start page.
+
+
+### Fix: The ribbon no longer freezes in a second drawing
+After editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.
+
+
+### Fix: A layer picked for one object no longer goes to the whole drawing
+With Auto draw order on, picking a layer in the Layers list of the ribbon could move most of the drawing to it.
 
 ## 2.1 - 2026-11-27
 
