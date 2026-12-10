@@ -53,7 +53,7 @@
 <p>Each tab reads its files again when it is shown (the materials and hatch presets of the Quick Draw tab, the groups), so what another tab saved is there at once.</p>
 <h2>Timing</h2>
 <p>Each opening of the Manager (a tab shown, another tab picked, Save...) is timed for <a href="../Troubleshooting/Dyl-Diagnostics.htm">Dyl-Diagnostics</a>: <span class="fixw">Remote&gt;&gt;Agl:Manager</span> binds <span class="fixw">*dyl:mgrtiming*</span>, and each step called through <span class="fixw">(Remote&gt;&gt;Agl:ManagerTimed name f args)</span> adds its own time to <span class="fixw">*dyl:mgrtimes*</span>, without the steps timed inside it: the App loaded, the tabs of the Manager, the window shown by the Core; what is kept for the session (<span class="fixw">Remote&gt;&gt;Agl:SessionKept</span>), made or copied from the blackboard; in Quick Draw, the assemblies migrated, and shown by the Core or by the Lisp. <span class="fixw">*dyl:mgrtotal*</span> keeps the tab and the whole time; the rest is the Lisp between the steps. Out of the Manager, <span class="fixw">Remote&gt;&gt;Agl:ManagerTimed</span> only applies <span class="fixw">f</span>.</p>
-<p><a href="../index.htm">&larr; Dynalisp developer docs</a></p>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
 
     </div>
 

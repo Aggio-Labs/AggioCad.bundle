@@ -50,6 +50,8 @@ AggioCad/Layer/Dyl-LayerKeys.fr.htm
 AggioCad/Layer/Dyl-LayerKeys.htm
 AggioCad/Layer/Dyl-LayerPhase.fr.htm
 AggioCad/Layer/Dyl-LayerPhase.htm
+AggioCad/Layer/Dyl-LayerTransfer.fr.htm
+AggioCad/Layer/Dyl-LayerTransfer.htm
 AggioCad/Layer/Dyl-ObjectLayerKeys.fr.htm
 AggioCad/Layer/Dyl-ObjectLayerKeys.htm
 AggioCad/Licence.fr.htm
@@ -112,8 +114,6 @@ Dynalisp/Layer/Dyl-LayerMake.fr.htm
 Dynalisp/Layer/Dyl-LayerMake.htm
 Dynalisp/Layer/Dyl-LayerPenColors.fr.htm
 Dynalisp/Layer/Dyl-LayerPenColors.htm
-Dynalisp/Layer/Dyl-LayerTransfer.fr.htm
-Dynalisp/Layer/Dyl-LayerTransfer.htm
 Dynalisp/Navigate/Dyl-SwitchDrawingScale.fr.htm
 Dynalisp/Navigate/Dyl-SwitchDrawingScale.htm
 Dynalisp/Utilities/Dyl-AddPrefixSuffix.fr.htm

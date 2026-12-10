@@ -38,7 +38,7 @@
 
 <h2 id="desc">Description</h2>
 <p>AggioCad names its layers as the <strong>AIA CAD Layer Guidelines</strong> of the <strong>United States National CAD Standard</strong> (NCS), version 5, name them. A layer name is made of fields divided by dashes: who the content belongs to (the discipline), what it is (the major and minor groups) and its phase (the status). <span class="fixw">A-Wall-Full-E</span> is an architectural wall, full height, existing to remain.</p>
-<p>The layer tools read the names that way: <a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerTransfer.htm">Layer Transfer</a> replaces one field of a name, <a href="../Layer/Dyl-LayerPhase.htm">Layer Phase</a> reads and changes the status, the <a href="../Layer/Dyl-LayerKeys.htm">layer keys</a> add the active phase to their layer, the <a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerFilter.htm">layer filters</a> group the layers by field, and <a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerMake.htm">Make Layers</a> builds the names from their fields. A layer named another way still works in AutoCAD, but these tools leave it as it is.</p>
+<p>The layer tools read the names that way: <a href="../Layer/Dyl-LayerTransfer.htm">Layer Transfer</a> replaces one field of a name, <a href="../Layer/Dyl-LayerPhase.htm">Layer Phase</a> reads and changes the status, the <a href="../Layer/Dyl-LayerKeys.htm">layer keys</a> add the active phase to their layer, the <a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerFilter.htm">layer filters</a> group the layers by field, and <a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerMake.htm">Make Layers</a> builds the names from their fields. A layer named another way still works in AutoCAD, but these tools leave it as it is.</p>
 
 <h2 id="format">Layer Name Format</h2>
 <p>A name has up to five fields, always in this order, each one divided from the next by a dash (<span class="fixw">-</span>):</p>
@@ -203,7 +203,7 @@
 </div>
 <div class="spacedbullets">
 <ul>
-<li>The same object keeps its name in every phase, only the status changes: <span class="fixw">A-Wall-Full-E</span>, <span class="fixw">A-Wall-Full-D</span>, <span class="fixw">A-Wall-Full-N</span>. That is what lets <a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerTransfer.htm">Layer Transfer</a> move objects from one phase to another, and <a href="../Layer/Dyl-LayerPhase.htm">auto-phase</a> put the new objects in the active phase.</li>
+<li>The same object keeps its name in every phase, only the status changes: <span class="fixw">A-Wall-Full-E</span>, <span class="fixw">A-Wall-Full-D</span>, <span class="fixw">A-Wall-Full-N</span>. That is what lets <a href="../Layer/Dyl-LayerTransfer.htm">Layer Transfer</a> move objects from one phase to another, and <a href="../Layer/Dyl-LayerPhase.htm">auto-phase</a> put the new objects in the active phase.</li>
 <li>A phase layer that AggioCad creates gets the phase color: <span class="fixw">2#</span> for existing to demolish, <span class="fixw">20#</span> for existing to remain (the last digit of the color of the unphased layer, which gives the lineweight of the pen table, is kept).</li>
 <li>Use the letters or the numbers in a project, not both.</li>
 </ul>
@@ -233,7 +233,7 @@
 <h2 id="source">Source</h2>
 <p><em>AIA CAD Layer Guidelines</em>, United States National CAD Standard, version 5, National Institute of Building Sciences, 2011. Its appendices list every discipline designator, major group, minor group and status, and the layers most used by each discipline.</p>
 
-<p><a href="../index.htm">&larr; Dynalisp module docs index</a></p>
+<p><a href="../index.htm">&larr; AggioCad docs index</a></p>
 
     </div>
 

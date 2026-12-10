@@ -16,7 +16,7 @@
 // The lists follow the layers of the current drawing: they are read again when a drawing is
 // made current and after each command. Picking a value only chooses it: the Transfer
 // button runs Pst-TransferField of Dyl-LayerTransfer.lsp on the objects selected (it asks for
-// them when none is selected), which reads the choice with (Dyl:RibbonTransfer).
+// them when none is selected), which reads the choice with (Agl:RibbonTransfer).
 
 using System;
 using System.Collections.Generic;
@@ -39,10 +39,10 @@ namespace DynALisp.Ribbon
 
         public static readonly TransferCombos Part = new TransferCombos();
 
-        // (Dyl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
+        // (Agl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
         // "Discipline", "Major", "Minor" or "Status", from nil for any value, "" for the layers
         // without one, to "" to remove the level. nil while no To value is picked.
-        [LispFunction("Dyl:RibbonTransfer")]
+        [LispFunction("Agl:RibbonTransfer")]
         public static object RibbonTransfer(ResultBuffer args)
         {
             var p = Part;

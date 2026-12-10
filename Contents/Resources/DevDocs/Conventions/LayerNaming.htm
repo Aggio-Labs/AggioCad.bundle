@@ -28,7 +28,7 @@
 <div class="programs commands wide">
 <table>
 <tr><th>Tool</th><th>What it reads</th></tr>
-<tr><td><a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerTransfer.htm">Layer Transfer</a></td><td>The Level transfers (the ribbon drop-downs and <span class="fixw">LTF</span>) split the name into a designator of 1 or 2 letters, a major group, its minor groups and a status of 1 character, and replace one of them. The phase transfers (<span class="fixw">E-D</span>, <span class="fixw">D-N</span>...) replace or add the status.</td></tr>
+<tr><td><a href="../../Docs/Layer/Dyl-LayerTransfer.htm">Layer Transfer</a></td><td>The Level transfers (the ribbon drop-downs and <span class="fixw">LTF</span>) split the name into a designator of 1 or 2 letters, a major group, its minor groups and a status of 1 character, and replace one of them. The phase transfers (<span class="fixw">E-D</span>, <span class="fixw">D-N</span>...) replace or add the status.</td></tr>
 <tr><td><a href="../../Docs/Layer/Dyl-LayerPhase.htm">Layer Phase</a></td><td>The status: counts the layers of each phase, shows or hides them, and moves the current layer and the new objects to the active phase.</td></tr>
 <tr><td><a href="../../Docs/Layer/Dyl-LayerKeys.htm">Layer Keys</a></td><td>The unphased layer of each key, to which the active phase is added (<span class="fixw">A-Detl-Thin</span> &rarr; <span class="fixw">A-Detl-Thin-E</span>).</td></tr>
 <tr><td><a href="../../../Modules/Dynalisp/Docs/Layer/Dyl-LayerFilter.htm">Layer Filters</a></td><td>Wildcards on the fields: <span class="fixw">A-*</span> for architecture, <span class="fixw">*-E</span> and <span class="fixw">*-X</span> for existing, <span class="fixw">*-@@??</span> for the unphased layers (a name ending with a group), <span class="fixw">*-0001</span> &hellip; <span class="fixw">*-0009</span> for the stacks, <span class="fixw">*-Dims*</span>, <span class="fixw">*-Text*</span>... for the annotation (see its <em>Tokens</em>).</td></tr>
@@ -39,7 +39,7 @@
 <div class="programs commands wide">
 <table>
 <tr><th>Function</th><th>Reads</th></tr>
-<tr><td><span class="fixw">Dyl-LayTransfer-Ncs</span> (<a href="../../../Modules/Dynalisp/DevDocs/Layer/Dyl-LayerTransfer.htm">Layer Transfer</a>), <span class="fixw">NcsName</span> (<span class="fixw">TransferCombos.cs</span>)</td><td>The fields of an NCS name, <span class="fixw">(discipline major (minor ...) status)</span>: the same rule on both sides, changed together.</td></tr>
+<tr><td><span class="fixw">Dyl-LayTransfer-Ncs</span> (<a href="../Layer/Dyl-LayerTransfer.htm">Layer Transfer</a>), <span class="fixw">NcsName</span> (<span class="fixw">TransferCombos.cs</span>)</td><td>The fields of an NCS name, <span class="fixw">(discipline major (minor ...) status)</span>: the same rule on both sides, changed together.</td></tr>
 <tr><td><span class="fixw">Agl:PhaseOf</span>, <span class="fixw">PhaseBase</span> (<a href="../Layer/Dyl-LayerPhase.htm">Layer Phase</a>)</td><td>The status of a name, its last field when it is one character of <span class="fixw">Phase.csv</span>.</td></tr>
 <tr><td><span class="fixw">Agl:PhaseList</span></td><td><span class="fixw">Phase.csv</span>, the description in the language of the AutoCAD installed.</td></tr>
 <tr><td><span class="fixw">Host.Standard</span> (<span class="fixw">Plugin.cs</span>)</td><td>The lists, for the drop-downs of the ribbon (a field in quotes may hold a comma).</td></tr>
@@ -47,7 +47,7 @@
 </table>
 </div>
 <p>The other Lisp readers of these files read their columns by position and keep the English ones (the <a href="../../../../Conventions/Ribbon.md">Ribbon</a> convention on translated data files).</p>
-<p><a href="../index.htm">&larr; Dynalisp developer docs</a></p>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
 
     </div>
 

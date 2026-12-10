@@ -1196,13 +1196,13 @@
 ;; Moves the selected objects to the layers with another discipline designator, major group, minor group or status, the other fields kept.
 
 ;;  Run by the Transfer button of the ribbon (and its alias LTF): it transfers with the
-;;  Level, From and To of the drop-downs, read with (Dyl:RibbonTransfer) of
+;;  Level, From and To of the drop-downs, read with (Agl:RibbonTransfer) of
 ;;  Resources\DynALisp.Ribbon.dll: (level from to), level "Discipline", "Major", "Minor" or
 ;;  "Status", from nil for any value, "" for the layers without one (minor group, status),
 ;;  to "" to remove the level. Without the drop-downs (AutoCAD before 2025) or before a To
 ;;  value is picked, it asks for them.
 (defun c:Pst-TransferField (/ *pat *new *lt:fld *lt:src *lt:dst arg ok)
-  (if Dyl:RibbonTransfer (setq arg (Dyl:RibbonTransfer)))
+  (if Agl:RibbonTransfer (setq arg (Agl:RibbonTransfer)))
   (if arg
     (progn
       (setq *lt:fld (nth 0 arg)
@@ -1219,7 +1219,7 @@
       )
     )
     (progn
-      (if Dyl:RibbonTransfer (princ "\nNo To value picked in the ribbon."))
+      (if Agl:RibbonTransfer (princ "\nNo To value picked in the ribbon."))
       (initget "Discipline Major Minor Status")
       (setq *lt:fld (cond ((getkword "\nLevel of the layer names [Discipline/Major/Minor/Status] <Status>: ")) ("Status"))
             *lt:src (getstring "\nFrom value (Enter: any, None: the layers without one): ")

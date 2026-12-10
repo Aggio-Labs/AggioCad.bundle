@@ -38,6 +38,7 @@ commits.
 - Step 4b, the functions of the host renamed `Agl:`: those of dynalisp.mnl (206), of `Contents\Resources\Remote` (`Remote>>Agl:`), of its Apps, and the 47 Lisp functions of its .NET plugins (`Agl:Data`, `Agl:RibbonSkin`, `Agl:StartPage`...), with their calls, the witness and the docs; `Dyl:RibbonTransfer` waits for the ribbons step
 - The 32 former names of the host API stay aliases for a module of the user written before AggioCad (MyTools); nothing of AggioCad calls them; the `vlax-ldata` key `MAJ:PrepDrawing` kept in the drawings keeps its name
 - Conventions: AggioCad And DynALisp (the host names its functions `Agl:`), Modules (Host API, Names Of The Host)
+- Step 6a, Layer Transfer moves to the host (it works on the layer standards and has drop-downs in the ribbon plugin of the host): its App, its pages, its rows of the Startup Suite and of the docs indexes; `Dyl:RibbonTransfer` -> `Agl:RibbonTransfer`; the pages of the host link back to the AggioCad docs index
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
