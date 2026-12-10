@@ -1,4 +1,4 @@
-;; Dyl-PrepDrawing - Prepares the drawing before output: layers, hidden objects, xrefs, data links, tables, draw order, regen
+;; Agl-PrepDrawing - Prepares the drawing before output: layers, hidden objects, xrefs, data links, tables, draw order, regen
 ;; Copyright (C) 2023  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -15,8 +15,8 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;  The output prep steps (Agl:PrepDrawing) run by the commands redefined in
-;;  Dyl-CmdOptimizer.lsp, with the steps checked for each one in Dyl-Settings, and
-;;  all of them by Dyl-PrepDrawing. The step list (MAJ:steps), PrepSuite.csv, the
+;;  Agl-CmdOptimizer.lsp, with the steps checked for each one in Agl-Settings, and
+;;  all of them by Agl-PrepDrawing. The step list (MAJ:steps), PrepSuite.csv, the
 ;;  redefinition and Agl:cmd-silent stay in Resources\dynalisp.mnl (PrepBeforeOutput
 ;;  region): Agl:PrepLoad loads this file the first time a redefined command needs it.
 
@@ -256,7 +256,7 @@
       )
 
       ;; 6. Apply the draw order preset to the whole drawing, while auto draw order
-      ;;    is on (Modules\Dynalisp\Remote\Dyl-DrawOrder.lsp), in one undo step.
+      ;;    is on (Modules\Dynalisp\Remote\Agl-DrawOrder.lsp), in one undo step.
       ;;    DRAWORDERCLEAN rebuilds it instead: the draw order tables are deleted
       ;;    first, so the entries piled up since the last time are dropped.
       (if
@@ -316,7 +316,7 @@
 
 ;; Prep Drawing
 ;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
-(defun c:Dyl-PrepDrawing ()
+(defun c:Agl-PrepDrawing ()
   (Agl:PrepDrawing (mapcar 'car MAJ:steps))
   (princ)
 )

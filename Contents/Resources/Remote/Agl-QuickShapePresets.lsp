@@ -1,4 +1,4 @@
-;; Dyl-QuickShapePresets - Preset spec of Quick Shape
+;; Agl-QuickShapePresets - Preset spec of Quick Shape
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -17,9 +17,9 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  Loaded at startup with the other Remote files, so the custom presets made in the
-;;  Dyl-QuickShape dialog have a command (Pst-QuickShapeCustom<Name>) before the
-;;  Quick Shape App (Apps\Draw\Dyl-QuickShape.lsp) is loaded. See
-;;  Remote\Dyl-Presets.lsp for the preset engine and the meaning of each property.
+;;  Agl-QuickShape dialog have a command (Pst-QuickShapeCustom<Name>) before the
+;;  Quick Shape App (Apps\Draw\Agl-QuickShape.lsp) is loaded. See
+;;  Remote\Agl-Presets.lsp for the preset engine and the meaning of each property.
 
 
 (setq *dyl:presetspecs*
@@ -42,7 +42,7 @@
       (base . "Pst-QuickShape")
       (cmd . "Pst-QuickShapeCustom")
       (title . "Quick Shape")
-      (path . "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp")
+      (path . "Dynalisp\\Apps\\Draw\\Agl-QuickShape.lsp")
       (info . 4)
       (desc . "inserts its shape and fills it with its material.")
       (get . Agl:QuickShapeGet)

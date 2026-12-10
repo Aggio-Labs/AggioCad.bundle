@@ -12,8 +12,8 @@
 #   - writes the language switch at the top right of the header (EN | FR): a link to the page
 #     in each language, greyed out for a language the page has no copy in yet
 #   - sets <html lang> to the language of the page
-#   - points the links of a page to the pages of its own language: Dyl-LayerKeys.fr.htm from
-#     a French page once it exists, Dyl-LayerKeys.htm while it does not
+#   - points the links of a page to the pages of its own language: Agl-LayerKeys.fr.htm from
+#     a French page once it exists, Agl-LayerKeys.htm while it does not
 # then reports the links that lead nowhere (a missing page or anchor), the LeeMac pages without
 # their credit to Lee Mac (LEEMAC_NOTE), the number of guide pages of each language, with a dev
 # page and with their pictures (--missing lists the others). A guide page names its pictures
@@ -26,7 +26,7 @@
 # .github/workflows/docs.yml): <Module>/<path> of each page, a module index followed by its
 # title and the first sentence of its first paragraph (tabs between them). The setup ships
 # that list, not the Docs folders: DynALisp opens a page on the website when the list has it
-# (Agl:DocsTarget of dynalisp.mnl), in the language of DynALisp (Language in Dyl-Settings,
+# (Agl:DocsTarget of dynalisp.mnl), in the language of DynALisp (Language in Agl-Settings,
 # Agl:Lang), English when the page has no copy in it. The list holds only the pages git knows
 # (committed, or new and not ignored): never those of MyTools, ignored, which open from the
 # computer.
@@ -49,7 +49,7 @@
 # whose Lisp file the Startup Suite does not index (a window, the core) keeps the rows written
 # by hand.
 #
-# The page of the What's New window (Docs\Core\Dyl-WhatsNew.htm and its French copy) lists every
+# The page of the What's New window (Docs\Core\Agl-WhatsNew.htm and its French copy) lists every
 # version released, written here between <!-- dyl:releases --> and <!-- /dyl:releases --> from
 # What's New (CHANGELOG.md, CHANGELOG.fr.md for the French page, a version it lacks in English),
 # newest first, never Next: a heading per version, its changes by kind (New features, Changes,
@@ -243,7 +243,7 @@ def window_block(prog, wins, code, eol):
                 return m.group(1) + new + ('#' + anchor if anchor else '') + '"'
             fragment = re.sub(r'((?:href|src)=")([^"]*)"', sub, fragment)
             return re.sub(r' id="[^"]*"', '', fragment)
-        anchor = 'window-' + re.sub(r'^dyl-', '', os.path.basename(w)[:-4].lower())
+        anchor = 'window-' + re.sub(r'^(agl|dyl)-', '', os.path.basename(w)[:-4].lower())
         out.append('<h3 id="%s">%s</h3>' % (anchor, name))
         desc = re.search(r'<p>(.*?)</p>', body, re.S)
         if desc:

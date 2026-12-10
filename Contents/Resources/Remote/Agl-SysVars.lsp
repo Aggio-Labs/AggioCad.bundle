@@ -1,4 +1,4 @@
-;; Dyl-SysVars - Dynalisp system variable profiles: preferred values set in every drawing
+;; Agl-SysVars - Dynalisp system variable profiles: preferred values set in every drawing
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -29,9 +29,9 @@
 ;;  (Res\SysVarsProtected.csv, see Remote>>Agl:SysVarKeep) get their preferred value in
 ;;  every drawing whatever the profile, and no profile changes them.
 ;;
-;;  While System variables is on (Overrides in Dyl-Settings, DynalispSysVarOn user setting,
+;;  While System variables is on (Overrides in Agl-Settings, DynalispSysVarOn user setting,
 ;;  off by default), each drawing opened gets the preferred values of the active profile
-;;  (DynalispSysVarProfile, chosen in Dyl-SysVars), see Remote>>Agl:SysVarApply. Every
+;;  (DynalispSysVarProfile, chosen in Agl-SysVars), see Remote>>Agl:SysVarApply. Every
 ;;  change saved stamps DynalispSysVarStamp, so the drawings already open apply it when they
 ;;  are made current (Agl:SetSync in dynalisp.mnl, while Settings sync is on).
 ;;
@@ -204,7 +204,7 @@
 
 ;;-------------------------=={ Override }==------------------------;;
 
-;;  T when the preferred values are set in every drawing (System variables in Dyl-Settings,
+;;  T when the preferred values are set in every drawing (System variables in Agl-Settings,
 ;;  DynalispSysVarOn user setting, off by default):
 (defun Remote>>Agl:SysVarOn-p ()
   (= "1" (getenv "DynalispSysVarOn"))
@@ -225,7 +225,7 @@
 ;;  override is on. The drawing is not marked as modified by it. Returns a status line:
 (defun Remote>>Agl:SysVarApply (/ pro res)
   (cond
-    ((not (Remote>>Agl:SysVarOn-p)) "off (see Dyl-Settings)")
+    ((not (Remote>>Agl:SysVarOn-p)) "off (see Agl-Settings)")
     (T
      (setq pro (Remote>>Agl:SysVarProfile))
      (if acad-push-dbmod (acad-push-dbmod))

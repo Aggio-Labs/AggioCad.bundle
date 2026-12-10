@@ -1,5 +1,5 @@
-# Sample values of the Hatch Presets window (Remote>>Dyl:HatchPresetDialog in Remote\Dyl-Materials.lsp,
-# through Remote>>Dyl:PresetWinVals of Remote\Dyl-Presets.lsp), as the Lisp gives them, for
+# Sample values of the Hatch Presets window (Remote>>Dyl:HatchPresetDialog in Remote\Agl-Materials.lsp,
+# through Remote>>Dyl:PresetWinVals of Remote\Agl-Presets.lsp), as the Lisp gives them, for
 # nine hatch presets of Res\HatchPresets.csv, Rigid Insulation shown: key=value, key/list=item|item,
 # key/vals=value|value, +key=field	field a row of the table key (pst/rows: the 64 columns of
 # HatchPresets.csv; pst/pats: pattern, .pat file, metric; sunt/by and pfl/by: a row for each

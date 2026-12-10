@@ -7,44 +7,44 @@ Panel:Setup;Configuration;
 Panel:Analysis;Analyse;
 Panel:Troubleshooting;Dépannage;
 Panel:AggioCad;AggioCad;
-DYL-QUICKDRAWGALLERY;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
+AGL-GALLERY;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
 PST-MATERIALASSIGN;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans DynALisp sache de quoi il est fait.
 PST-MATERIALMATCH;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
 PST-MATERIALSHOW;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
-DYL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
-DYL-SHRINKWRAP;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
-DYL-LAYERPHASE;Phase des calques;Liste les phases du dessin pour choisir la phase active et les afficher ou les masquer.
-DYL-OBJECTLAYERKEYS;Clés de calque des objets;Ouvre une fenêtre pour attribuer une clé de calque aux nouvelles cotes, lignes de repère, textes et autres objets courants.
-DYL-DRAWORDER;Ordre de tracé;Modifie les niveaux d'ordre de tracé des calques Dynalisp (annotation dessus, hachures dessous), choisit les préréglages préféré et du dessin et réempile le dessin.
+AGL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
+AGL-SHRINKWRAP;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
+AGL-LAYERPHASE;Phase des calques;Liste les phases du dessin pour choisir la phase active et les afficher ou les masquer.
+AGL-OBJECTLAYERKEYS;Clés de calque des objets;Ouvre une fenêtre pour attribuer une clé de calque aux nouvelles cotes, lignes de repère, textes et autres objets courants.
+AGL-DRAWORDER;Ordre de tracé;Modifie les niveaux d'ordre de tracé des calques Dynalisp (annotation dessus, hachures dessous), choisit les préréglages préféré et du dessin et réempile le dessin.
 PST-DRAWORDERAPPLY;Ordre de tracé Appliquer;Réempile l'espace objet, chaque présentation et chaque définition de bloc par niveau selon le préréglage actif : annotation dessus, hachures et arrière-plans dessous.
 PST-DRAWORDERAUTOTOGGLE;Ordre de tracé Auto activer/désactiver;Active ou désactive l'ordre de tracé automatique : les objets créés par une commande sont placés à leur niveau à la fin de celle-ci.
 PST-DRAWORDERCOUNT;Ordre de tracé Compter;Compte les entrées de la table d'ordre de tracé de l'espace objet par rapport aux objets de l'espace objet.
 PST-DRAWORDERRESET;Ordre de tracé Réinitialiser;Supprime la table d'ordre de tracé de l'espace objet : les objets reprennent leur ordre de création (U l'annule).
 PST-DRAWORDERREBUILD;Ordre de tracé Reconstruire;Supprime les tables d'ordre de tracé de l'espace objet, des présentations et des définitions de blocs, puis les réempile par niveau à partir de zéro pour garder le panoramique rapide.
 PST-TRANSFERFIELD;Transférer;Transfère les objets sélectionnés de la valeur De à la valeur À du Niveau choisi dans les listes déroulantes.
-DYL-LAYERTRANSFER;Gestion;Liste les transferts de calques avec leurs alias et exécute celui choisi sur les objets sélectionnés.
-DYL-LAYERKEYS;Clés de calque;Ouvre une fenêtre pour créer et modifier les clés de calque utilisées par les Apps Dynalisp.
-DYL-PREPDRAWING;Préparer le dessin;Exécute maintenant chaque étape de préparation de sortie : calques, objets masqués, xréfs, liaisons de données, tableaux, ordre de tracé et régénération.
-DYL-REVISIONS;Révisions;Ouvre les révisions du projet, comme dans Revit : leur numérotation, leurs dates et descriptions, et les feuilles qui les ont.
+AGL-LAYERTRANSFER;Gestion;Liste les transferts de calques avec leurs alias et exécute celui choisi sur les objets sélectionnés.
+AGL-LAYERKEYS;Clés de calque;Ouvre une fenêtre pour créer et modifier les clés de calque utilisées par les Apps Dynalisp.
+AGL-PREPDRAWING;Préparer le dessin;Exécute maintenant chaque étape de préparation de sortie : calques, objets masqués, xréfs, liaisons de données, tableaux, ordre de tracé et régénération.
+AGL-REVISIONS;Révisions;Ouvre les révisions du projet, comme dans Revit : leur numérotation, leurs dates et descriptions, et les feuilles qui les ont.
 PST-REVISIONCLOUD;Nuage de révision;Dessine un nuage de révision sur la présentation pour une révision du projet, puis son étiquette, et met à jour le cartouche.
 PST-REVISIONSUPDATE;Mettre à jour les révisions;Met à jour les cartouches et les étiquettes de révision de cette feuille avec les révisions de son projet.
 PST-REVISIONTITLEBLOCKS;Cartouches de révision;Ouvre les cartouches qui affichent les révisions, et les attributs de leurs lignes de révision.
-DYL-CMDOPTIMIZER;Optimiseur de commandes;Active ou désactive la redéfinition des commandes d'enregistrement et d'impression et de REGEN, comme dans Dyl-Settings.
-DYL-SETUNITS;Régler les unités;Liste les réglages d'unités avec leurs alias et applique celui choisi.
+AGL-CMDOPTIMIZER;Optimiseur de commandes;Active ou désactive la redéfinition des commandes d'enregistrement et d'impression et de REGEN, comme dans Agl-Settings.
+AGL-SETUNITS;Régler les unités;Liste les réglages d'unités avec leurs alias et applique celui choisi.
 PST-UNITSMETRICMM;Unités métriques 1 mm;Règle les unités du dessin en décimales avec une précision de 1 mm.
 PST-UNITSMETRICTENTHMM;Unités métriques 0,1 mm;Règle les unités du dessin en décimales avec une précision de 0,1 mm.
 PST-UNITSMETRICHUNDREDTHMM;Unités métriques 0,01 mm;Règle les unités du dessin en décimales avec une précision de 0,01 mm.
 PST-UNITSIMPERIALSIXTEENTHIN;Unités impériales 1/16 po;Règle les unités du dessin en architecture avec une précision de 1/16 po.
-DYL-STANDARDGRID;Grille standard;Liste les réglages de grille avec leurs alias et applique celui choisi.
+AGL-STANDARDGRID;Grille standard;Liste les réglages de grille avec leurs alias et applique celui choisi.
 PST-GRIDINCH;Grille Pouce;Règle une grille de 1/4 po avec une grille principale de 1 po et un accrochage de 1/8 po, convertis dans les dessins métriques.
 PST-GRIDFOOT;Grille Pied;Règle une grille de 1 po avec une grille principale de 1 pi et un accrochage de 1/8 po, convertis dans les dessins métriques.
 PST-GRIDCENTIMETER;Grille Centimètre;Règle une grille de 2 mm avec une grille principale de 1 cm et un accrochage de 1 mm, convertis dans les dessins impériaux.
 PST-GRIDMETER;Grille Mètre;Règle une grille de 100 mm avec une grille principale de 1 m et un accrochage de 25 mm, convertis dans les dessins impériaux.
-DYL-SYSVARS;Variables système;Modifie les profils de variables système : les valeurs préférées appliquées à chaque dessin tant que System variables est activé (Dyl-Settings).
-DYL-SETFILEPREFS;Préférences de fichiers;Demande les préférences de fichiers et règle le profil DynALisp à partir d'elles.
-DYL-REBUILDPAT;Reconstruire les motifs;Reconstruit les fichiers .pat des motifs de hachures absents du chemin de support.
-PST-OPENPATS;Ouvrir le dossier des motifs;Ouvre dans l'Explorateur Windows le dossier des motifs utilisé par Dyl-RebuildPat.
-DYL-SIMULATION;Simulation;Ouvre une fenêtre pour choisir la zone de simulation d'un détail 2D, modifier les climats, placer les zones de climat, vérifier le détail et simuler la chaleur qui le traverse.
+AGL-SYSVARS;Variables système;Modifie les profils de variables système : les valeurs préférées appliquées à chaque dessin tant que System variables est activé (Agl-Settings).
+AGL-SETFILEPREFS;Préférences de fichiers;Demande les préférences de fichiers et règle le profil DynALisp à partir d'elles.
+AGL-REBUILDPAT;Reconstruire les motifs;Reconstruit les fichiers .pat des motifs de hachures absents du chemin de support.
+PST-OPENPATS;Ouvrir le dossier des motifs;Ouvre dans l'Explorateur Windows le dossier des motifs utilisé par Agl-RebuildPat.
+AGL-SIMULATION;Simulation;Ouvre une fenêtre pour choisir la zone de simulation d'un détail 2D, modifier les climats, placer les zones de climat, vérifier le détail et simuler la chaleur qui le traverse.
 PST-SIMULATIONZONE;Simulation Zone;Dessine la zone de simulation d'un détail 2D (un rectangle) ou en fait une d'une polyligne fermée choisie.
 PST-SIMULATIONCLIMATE;Simulation Climat;Dessine une zone de climat (intérieur, extérieur...) sur l'air d'un côté d'un détail 2D, ou en fait une d'une polyligne fermée choisie.
 PST-SIMULATIONCHECK;Simulation Vérifier;Lit le détail d'une zone de simulation et montre sa grille et ses problèmes sur le dessin : hachures sans matériau, matériaux sans données, trous.
@@ -54,7 +54,7 @@ PST-SIMULATIONPROBE;Simulation Sonder;Donne la température, l'humidité relativ
 PST-SIMULATIONKEEP;Simulation Garder;Ajoute le résultat de la dernière simulation au dessin, pour l'imprimer : ses isothermes, la ligne du point de rosée et une hachure là où la vapeur condense, sur leurs clés de calque.
 PST-SIMULATIONREPORT;Simulation Rapport;Écrit un rapport texte de la dernière simulation : la zone, les climats, les matériaux et leurs données, les résultats et les méthodes.
 PST-SIMULATIONCLEAR;Simulation Effacer;Efface ce que la simulation montre sur le dessin.
-DYL-DIAGNOSTICS;Diagnostics;Écrit un rapport complet de DynALisp, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
+AGL-DIAGNOSTICS;Diagnostics;Écrit un rapport complet de DynALisp, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
 PST-DIAGNOSTICSDYNALISP;Diagnostics DynALisp;Rapporte la version et l'installation de DynALisp, son démarrage, ses erreurs de chargement et ses modules.
 PST-DIAGNOSTICSAUTOCAD;Diagnostics AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
 PST-DIAGNOSTICSCONFLICTS;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage de DynALisp, et leurs réacteurs.
@@ -66,9 +66,9 @@ PST-DIAGNOSTICSRECORD;Diagnostics Enregistrement;Enregistre en arrière-plan ce 
 PST-DIAGNOSTICSINTERFACE;Diagnostics Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce que DynALisp change, quand, et ce qui garde encore les couleurs d'AutoCAD.
 PST-DIAGNOSTICSDRAWING;Diagnostics Dessin;Rapporte les unités, les espaces, les tables d'ordre de tracé, les calques, les xréfs et les objets du dessin, et son temps de régénération.
 PST-DIAGNOSTICSWITNESS;Diagnostics Témoins;Prend les fichiers témoins du cœur .NET : ce que le Lisp donne de ses fichiers de test, compressés pour les envoyer. Dans un clone git seulement.
-DYL-SETTINGS;Paramètres;Ouvre les paramètres d'AggioCad : la langue, les réacteurs, les dérogations et les mises à jour.
-DYL-SUITE;Suite;Active ou désactive chaque commande, modifie ses alias et ouvre ses docs.
-DYL-USERFILES;Fichiers utilisateur;Liste vos copies des fichiers de données, les réinitialise, et exporte ou importe vos paramètres.
-DYL-INFO;Info;Montre la version d'AggioCad et ce qui a changé, et vérifie les mises à jour.
-DYL-DOCS;Docs;Ouvre les docs de chaque module installé.
-DYL-RELOAD;Recharger;Recharge chaque module d'AggioCad.
+AGL-SETTINGS;Paramètres;Ouvre les paramètres d'AggioCad : la langue, les réacteurs, les dérogations et les mises à jour.
+AGL-SUITE;Suite;Active ou désactive chaque commande, modifie ses alias et ouvre ses docs.
+AGL-USERFILES;Fichiers utilisateur;Liste vos copies des fichiers de données, les réinitialise, et exporte ou importe vos paramètres.
+AGL-INFO;Info;Montre la version d'AggioCad et ce qui a changé, et vérifie les mises à jour.
+AGL-DOCS;Docs;Ouvre les docs de chaque module installé.
+AGL-RELOAD;Recharger;Recharge chaque module d'AggioCad.

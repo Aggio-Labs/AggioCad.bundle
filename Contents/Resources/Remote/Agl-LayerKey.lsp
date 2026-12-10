@@ -1,4 +1,4 @@
-;; Dyl-LayerKey - Dynalisp layer keys: named keys mapped to a layer and its properties
+;; Agl-LayerKey - Dynalisp layer keys: named keys mapped to a layer and its properties
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 ;;  remembered, see Agl:LayerKeyCheck).
 ;;
 ;;  The keys are saved to Modules\Dynalisp\Res\LayerKeys.csv and edited with the Layer Keys
-;;  window (Remote>>Agl:LayerKeyDialog, command Dyl-LayerKeys). Default keys can be
+;;  window (Remote>>Agl:LayerKeyDialog, command Agl-LayerKeys). Default keys can be
 ;;  edited and reset, not renamed or deleted; custom keys can be added freely.
 ;;
 ;;  A key is a list of strings:
@@ -46,7 +46,7 @@
 ;;  such key, or once edited, its own layer, created with its values.
 ;;
 ;;  Every key is phased: while auto-phase is on, a key gives its layer in the active phase of
-;;  the drawing (see Dyl-LayerPhase.lsp): THIN -> A-Detl-Thin-E in existing, A-Detl-Thin when
+;;  the drawing (see Agl-LayerPhase.lsp): THIN -> A-Detl-Thin-E in existing, A-Detl-Thin when
 ;;  auto-phase is off or the drawing has no active phase. A phase layer is created with the
 ;;  phase color (existing 20#, demolished 2#), or with the color of its key when the key keeps
 ;;  its color (keepcolor). Auto-phase also moves the objects
@@ -68,10 +68,10 @@
                        "Detail: Screening Of Coordination Objects And Backgrounds" "0" "0"
                       )
                       ;;  The outlines of the regions of a material without hatch (see
-                      ;;  *mt:regionkey* in Dyl-Materials.lsp), not plotted:
+                      ;;  *mt:regionkey* in Agl-Materials.lsp), not plotted:
                       ("MATREGION" "A-Detl-Matl-Nplt" "8" "CONTINUOUS" "0.18" "0" "Detail: Material Regions Without Hatch" "0" "0")
                       ;;  The simulation zones and the climate zones of the 2D details (see
-                      ;;  *sim:zonekey* in Apps\Analysis\Dyl-Simulation.lsp), not plotted:
+                      ;;  *sim:zonekey* in Apps\Analysis\Agl-Simulation.lsp), not plotted:
                       ("SIMZONE" "G-Anno-Simu-Nplt" "30" "DASHED" "0.18" "0" "Simulation: Simulation Zones" "0" "0")
                       ("SIMCLIMATE" "G-Anno-Clim-Nplt" "151" "CONTINUOUS" "0.18" "0" "Simulation: Climate Zones" "0" "0")
                       ;;  What is kept of a simulation (see *sim:keepkeys*), plotted:
@@ -372,7 +372,7 @@
 ;;  layers checked with the values they were checked against, a global of the drawing, see
 ;;  Remote>>Agl:LayerKeyChecked; a key edited is checked again, and OK in the Layer Keys window
 ;;  forgets them all). The user is asked whether to update it to its key (Yes / No), unless the
-;;  answer was remembered ("Remember my answer", the Layer keys section of Dyl-Settings):
+;;  answer was remembered ("Remember my answer", the Layer keys section of Agl-Settings):
 ;;  DynalispLayerKeyUpdate "1", updated without asking; DynalispLayerKeyKeep "1", kept
 ;;  without asking (one of them at most, both off on a new installation: asked).
 
@@ -451,11 +451,11 @@
 )
 
 ;;  Ask whether to update the layer of rec, whose properties dif differ from it (see
-;;  Remote>>Agl:LayerKeyDiffs), in Res\Dyl-LayerKeyAsk.xaml: Yes / No, Remember my answer (the
+;;  Remote>>Agl:LayerKeyDiffs), in Res\Agl-LayerKeyAsk.xaml: Yes / No, Remember my answer (the
 ;;  answer then remembered, see Remote>>Agl:LayerKeyMatchSet); on the command line without
 ;;  the windows of DynALisp. Returns T on Yes:
 (defun Remote>>Agl:LayerKeyAsk (rec dif / res sta)
-  (setq res (Agl:WinShow "Dyl-LayerKeyAsk.xaml"
+  (setq res (Agl:WinShow "Agl-LayerKeyAsk.xaml"
                          (list (cons "msg"
                                      (Agl:LM:lst->str
                                        (cons (strcat "The layer " (nth 1 rec) " differs from its layer key " (car rec) ":")
@@ -486,7 +486,7 @@
      (Remote>>Agl:LayerKeyMatchSet (if (= 1 sta) "Update" "Keep"))
      (princ (strcat "\nAnswer remembered: the layers that differ from their layer key are "
                     (if (= 1 sta) "updated" "kept")
-                    " without asking (Dyl-Settings, Layer keys)."
+                    " without asking (Agl-Settings, Layer keys)."
             )
      )
     )
@@ -540,7 +540,7 @@
 ;;  What the layer lay should be when it is the layer of a key (base, its name without phase)
 ;;  in the phase code (nil: unphased): the key definition with the name lay and the color of
 ;;  that phase (the color of the key when it keeps it, or unphased); nil when base is not the
-;;  layer of a key. To check a layer an App did not get from its key (Dyl-LayerTransfer, see
+;;  layer of a key. To check a layer an App did not get from its key (Agl-LayerTransfer, see
 ;;  Agl:LayerKeyCheck):
 (defun Agl:LayerKeyExpected (lay base code / rec)
   (if (setq rec (Remote>>Agl:LayerKeyOfLayer base))
@@ -707,7 +707,7 @@
       (if (not (tblsearch "LAYER" (nth 1 rec)))
         (progn
           (if (not (Remote>>Agl:LayerKeyGet key))
-            (princ (strcat "\nLayer key " key " is not defined (see Dyl-LayerKeys): layer " key " is used."))
+            (princ (strcat "\nLayer key " key " is not defined (see Agl-LayerKeys): layer " key " is used."))
           )
           (if (snvalid (nth 1 rec)) (Remote>>Agl:LayerKeyMake rec))
           ;;  Made with its values: not checked again:
@@ -747,13 +747,13 @@
 
 ;;  Auto layer keys: the new objects of a kind (dimensions, leaders, text...) go to the layer
 ;;  of the layer key assigned to that kind, as the layer keys of AutoCAD Architecture do. The
-;;  keys of the kinds are edited in the Object Layer Keys window (Dyl-ObjectLayerKeys, opened
-;;  from Dyl-Settings too) and saved to Modules\Dynalisp\Res\ObjectLayerKeys.csv (its user
+;;  keys of the kinds are edited in the Object Layer Keys window (Agl-ObjectLayerKeys, opened
+;;  from Agl-Settings too) and saved to Modules\Dynalisp\Res\ObjectLayerKeys.csv (its user
 ;;  copy, see Agl:UserFile): one row per kind, its id and its key ("": none, the object stays
 ;;  on the current layer). The objects are moved by the reactors of
 ;;  DynALisp.Windows.dll (Installer\Windows\Reactors.cs, with what ObjectKeys.cs and
 ;;  LayerKeys.cs of DynALisp.Core.dll give as the functions below: change both), while Auto
-;;  layer keys is on (DynalispObjectKeys, off by default, see Dyl-Settings) and the DynALisp
+;;  layer keys is on (DynalispObjectKeys, off by default, see Agl-Settings) and the DynALisp
 ;;  reactors are on.
 
 ;;  The kinds of objects: (id label types commands key): types, the entity types (wcmatch
@@ -789,7 +789,7 @@
 )
 
 ;;  The commands whose new objects are left on their layer: *olk:skip* and those of auto-phase
-;;  (*ph:skip*, they edit, split or bring in objects; Remote\Dyl-LayerPhase.lsp loads after
+;;  (*ph:skip*, they edit, split or bring in objects; Remote\Agl-LayerPhase.lsp loads after
 ;;  this file, so read when used):
 (defun Remote>>Agl:ObjectKeysSkip ()
   (strcat *olk:skip* (if *ph:skip* (strcat "," *ph:skip*) ""))
@@ -831,7 +831,7 @@
   (= "1" (getenv "DynalispObjectKeys"))
 )
 
-;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Dyl-Settings), since its
+;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Agl-Settings), since its
 ;;  objects are moved by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:ObjectKeysAutoOn-p ()
   (and (Remote>>Agl:ObjectKeysAuto-p) (Agl:ReactorsOn-p))
@@ -842,14 +842,14 @@
   (setenv "DynalispObjectKeys" (if on "1" "0"))
   (princ (strcat "\nAuto layer keys "
                  (if on "on" "off")
-                 (if (and on (not (Agl:ReactorsOn-p))) " (it runs once the DynALisp reactors are on, Dyl-Settings)." ".")
+                 (if (and on (not (Agl:ReactorsOn-p))) " (it runs once the DynALisp reactors are on, Agl-Settings)." ".")
          )
   )
 )
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The Layer Keys window, Res\Dyl-LayerKeys.xaml, shown by Remote>>Agl:LayerKeyDialog. The
+;;  The Layer Keys window, Res\Agl-LayerKeys.xaml, shown by Remote>>Agl:LayerKeyDialog. The
 ;;  keys are the rows of its list "keys", edited in the window (Installer\Windows\Engine\
 ;;  Rows.cs): the 9 values of a key, then 9 "1" for a default key (its key locked, never
 ;;  deleted) and 10 what its layer is in this drawing (for the keys as saved). Several keys
@@ -1033,7 +1033,7 @@
   ;;  shows it again; OK (1) and a key double-clicked to pick it (4) are checked first:
   (while
     (progn
-      (setq res    (Agl:WinShow "Dyl-LayerKeys.xaml" (Remote>>Agl:LayerKeyWinVals))
+      (setq res    (Agl:WinShow "Agl-LayerKeys.xaml" (Remote>>Agl:LayerKeyWinVals))
             sta    (car res)
             lk:msg nil
       )

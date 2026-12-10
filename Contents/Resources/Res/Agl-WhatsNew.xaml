@@ -1,5 +1,5 @@
 <!--
-  Dyl-WhatsNew.xaml - the changes of the versions of DynALisp (What's new of Dyl-Info)
+  Agl-WhatsNew.xaml - the changes of the versions of DynALisp (What's new of Agl-Info)
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Shown by Agl:InfoNotesDlg (Info region of Resources\dynalisp.mnl): before an update, after
-  one (the first startup of a new version) or on What's new of Dyl-Info, one version each
+  one (the first startup of a new version) or on What's new of Agl-Info, one version each
   time (and Next in a git clone). hed is the line above the changes, lst what the version
   brings (CHANGELOG.md, read by Agl:InfoNotes), sum its contents above it (the title of each
   change, clicked to scroll lst to it: dyl:Win.Jump), msg the line under them. Each item of lst is a change, its columns divided

@@ -1,4 +1,4 @@
-;; Dyl-ObjectLayerKeys - Assign a layer key to the new objects of each kind (dimensions, leaders, text...)
+;; Agl-ObjectLayerKeys - Assign a layer key to the new objects of each kind (dimensions, leaders, text...)
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -17,12 +17,12 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The kinds of objects, their keys (ObjectLayerKeys.csv) and the Auto layer keys setting are
-;;  in Modules\Dynalisp\Remote\Dyl-LayerKey.lsp (Object layer keys); the reactors that move
+;;  in Modules\Dynalisp\Remote\Agl-LayerKey.lsp (Object layer keys); the reactors that move
 ;;  the new objects are those of DynALisp.Windows.dll (Installer\Windows\Reactors.cs).
 
 ;;-------------------------=={ Object Layer Keys window }==------------------------;;
 
-;;  The window is Res\Dyl-ObjectLayerKeys.xaml, a list of rows edited in the window (Reset
+;;  The window is Res\Agl-ObjectLayerKeys.xaml, a list of rows edited in the window (Reset
 ;;  Selected and Reset All too, with no call to the Lisp). The functions below run inside
 ;;  Agl:ObjectKeysDialog and use its local variables: ol:lst (the keys of the kinds being
 ;;  edited, ((id key) ...) in the order of *olk:objects*), ol:sel (the indexes of the kinds
@@ -71,7 +71,7 @@
     (setq ol:lks  (Remote>>Agl:LayerKeyRead)
           ol:keys (Agl:ObjectKeysKeys)
           res     (Agl:WinShow
-                    "Dyl-ObjectLayerKeys.xaml"
+                    "Agl-ObjectLayerKeys.xaml"
                     (list (cons "ol/rows" (Agl:ObjectKeysRows ol:lst))
                           (cons "ol/defs" (Agl:ObjectKeysRows (Remote>>Agl:ObjectKeysDefaults)))
                           (cons "ol.sel" (cond ((Agl:LM:lst->str (mapcar 'itoa ol:sel) " ")) ("")))
@@ -86,8 +86,8 @@
                           (cons "okk/lays" (mapcar 'Agl:ObjectKeysLayer ol:keys))
                           (cons "ons"
                                 (cond
-                                  ((not (Remote>>Agl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Dyl-Settings (Reactors) to use these keys.")
-                                  ((not (Agl:ReactorsOn-p)) "Auto layer keys is on, but the DynALisp reactors are off (Dyl-Settings).")
+                                  ((not (Remote>>Agl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Agl-Settings (Reactors) to use these keys.")
+                                  ((not (Agl:ReactorsOn-p)) "Auto layer keys is on, but the DynALisp reactors are off (Agl-Settings).")
                                   ("Auto layer keys is on: the objects made by a command go to these layer keys when it ends.")
                                 )
                           )
@@ -118,7 +118,7 @@
 ;; Object Layer Keys
 ;; Opens a window to assign a layer key to the new dimensions, leaders, text and other common objects.
 
-(defun c:Dyl-ObjectLayerKeys ()
+(defun c:Agl-ObjectLayerKeys ()
   (Agl:ObjectKeysDialog)
   (princ)
 )

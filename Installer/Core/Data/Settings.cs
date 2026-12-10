@@ -1,4 +1,4 @@
-// Settings.cs - DynALisp.Core.Data: the settings of Dyl-Settings, read and given to its window
+// Settings.cs - DynALisp.Core.Data: the settings of Agl-Settings, read and given to its window
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Resources\Res\Dyl-Settings.xaml and its Dyl-Settings-*.xaml
+// The Settings window (Resources\Res\Agl-Settings.xaml and its Agl-Settings-*.xaml
 // sub-windows) without the Lisp, shown by DynALisp.Windows.dll (SettingsWindow.cs). Each step
 // gives what the Lisp function it is named after gives, checked by the witness files
 // (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
@@ -37,7 +37,7 @@ using System.Linq;
 namespace DynALisp.Core.Data
 {
     // What the window depends on, loaded or not (a Remote file of the host, a command
-    // turned on in Dyl-Suite, a .NET plugin), named as the groups of wt:sethave:
+    // turned on in Agl-Suite, a .NET plugin), named as the groups of wt:sethave:
     public static class SettingsHave
     {
         public const string Setup = "setup", Phase = "phase", DrawOrder = "draworder", LayerKey = "layerkey",
@@ -69,14 +69,14 @@ namespace DynALisp.Core.Data
         public string Length, Area, Precision;
     }
 
-    // The values being edited, the st:* of c:Dyl-Settings:
+    // The values being edited, the st:* of c:Agl-Settings:
     public sealed class SettingsValues
     {
         public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
         public bool Aph, Ado, Prp, Dpo, Rea, Syn, Dso, Svo, Aup, Alk, Csu, Rvo, Ssr, Stp, Act;
         public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (Agl:PrepRead)
         public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
-        public FilePrefs Pfp;                          // st:pfp, null without Dyl-FilePrefs.lsp
+        public FilePrefs Pfp;                          // st:pfp, null without Agl-FilePrefs.lsp
         public string[] Gaps;                          // st:gaps, the texts of the gap steps
         public string Lkm;                             // st:lkm: "Update", "Keep", null (asked)
         public string Lng;                             // st:lng
@@ -87,7 +87,7 @@ namespace DynALisp.Core.Data
     {
         // ----- the lists of the choices, as the Lisp has them (section "set lists") -----
 
-        // *ds:units* and *ds:grids* (Remote\Dyl-DrawingSetup.lsp): (key label):
+        // *ds:units* and *ds:grids* (Remote\Agl-DrawingSetup.lsp): (key label):
         public static readonly (string Key, string Label)[] Units =
         {
             ("MetricMm", "Metric 1 mm"), ("MetricTenthMm", "Metric 0.1 mm"), ("MetricHundredthMm", "Metric 0.01 mm"),
@@ -120,7 +120,7 @@ namespace DynALisp.Core.Data
         // *dyl:langs* (dynalisp.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
 
-        // *fp:prefs* (Remote\Dyl-FilePrefs.lsp): (what label choices), the first choice the default:
+        // *fp:prefs* (Remote\Agl-FilePrefs.lsp): (what label choices), the first choice the default:
         public static readonly (string What, string Label, (string Key, string Label)[] Choices)[] FpPrefs =
         {
             ("Class", "AEC library classification",

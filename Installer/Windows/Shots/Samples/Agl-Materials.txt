@@ -1,5 +1,5 @@
-# Sample values of the Materials window (Remote>>Dyl:MaterialDialog in Remote\Dyl-Materials.lsp,
-# through Remote>>Dyl:PresetWinVals of Remote\Dyl-Presets.lsp), as the Lisp gives them, for
+# Sample values of the Materials window (Remote>>Dyl:MaterialDialog in Remote\Agl-Materials.lsp,
+# through Remote>>Dyl:PresetWinVals of Remote\Agl-Presets.lsp), as the Lisp gives them, for
 # eight materials, Extruded Polystyrene shown, three insulations on the one hatch preset Rigid
 # Insulation, their data not filled in (a value is never made up): key=value, key/list=item|item,
 # key/vals=value|value, +key=field\tfield a row of the table key (pst/rows: id group name cut

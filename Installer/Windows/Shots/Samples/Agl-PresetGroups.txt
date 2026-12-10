@@ -1,4 +1,4 @@
-# Sample values of the Preset Groups window (Remote>>Dyl:GroupsDialog in Remote\Dyl-Groups.lsp),
+# Sample values of the Preset Groups window (Remote>>Dyl:GroupsDialog in Remote\Agl-Groups.lsp),
 # as the Lisp gives them, for the default groups and the default presets, Section selected:
 # +key=field\tfield a row of the table key (gl/rows: name presets original); \t is a tab.
 +gl/rows=Floor\t\tFloor

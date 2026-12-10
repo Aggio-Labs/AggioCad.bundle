@@ -1,5 +1,5 @@
 <!--
-  Dyl-QuickDrawBorderSettings.xaml - the Border Settings window of Quick Draw: the layer key
+  Agl-QuickDrawBorderSettings.xaml - the Border Settings window of Quick Draw: the layer key
   of a border and the properties of the key it overrides
   Copyright (C) 2026  Samuel Martineau
 
@@ -17,12 +17,12 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button of Has a border in the Quick Draw window (it closes with 12, the
-  Lisp shows this one: Agl:QuickDrawBorderDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the
+  Lisp shows this one: Agl:QuickDrawBorderDialog of Apps\Draw\Agl-QuickDraw.lsp), on the
   border of the preset shown; OK gives it to every preset selected. Opened too by the open
   button of Has a border of a Hatch layer in the Assembly Presets window, by the window itself
   (dyl:Win.Open on the columns of the layers selected), sub "1": the open buttons of the layer
   key and of the color, which close the window for the Lisp, are greyed out there (the color
-  is typed). The keys are the border tiles of *mt:bordertiles* (Remote\Dyl-Materials.lsp): out
+  is typed). The keys are the border tiles of *mt:bordertiles* (Remote\Agl-Materials.lsp): out
   the layer key (out/vals the keys), then each override, a checkbox and its value: bco bcv the
   color ("n" or "r,g,b"; bcp the color window of AutoCAD, closes with 11), blo blt the
   linetype, bso bsc the linetype scale, bwo bwt the lineweight (bwt/vals in hundredths of a
@@ -31,7 +31,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Border Settings" dyl:Win.Docs="Draw\Dyl-QuickDrawBorderSettings.htm">
+        Title="AggioCad - Border Settings" dyl:Win.Docs="Draw\Agl-QuickDrawBorderSettings.htm">
   <Window.Resources>
     <Style x:Key="Row" TargetType="DockPanel">
       <Setter Property="Margin" Value="0,3"/>

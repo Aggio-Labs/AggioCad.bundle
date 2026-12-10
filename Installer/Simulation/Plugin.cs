@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Lisp side (Apps\Analysis\Dyl-Simulation.lsp) keeps what it already does: the materials,
+// The Lisp side (Apps\Analysis\Agl-Simulation.lsp) keeps what it already does: the materials,
 // the climates, the units, the windows. It calls (each one checked first, (if Dyl:X ...)):
 //
 //   (Agl:SimulationRead zone size known data climates)

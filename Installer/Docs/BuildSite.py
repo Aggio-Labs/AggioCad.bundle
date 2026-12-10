@@ -11,7 +11,7 @@
 #
 # Two sets, the User Guide and the Developer docs, each with its home: the navigation column of every
 # page leads to the other set (Developer docs, Back to the User Guide), and the header has one tab,
-# What's New: the page of every version released (Resources\Docs\Core\Dyl-WhatsNew.htm):
+# What's New: the page of every version released (Resources\Docs\Core\Agl-WhatsNew.htm):
 #
 #   <folder>\index.html             the User Guide home: AggioCad, then its modules (index.fr.html
 #                                   in French, index.<code>.html for each language of
@@ -89,7 +89,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 LICENCE = 'AggioCad/Licence.htm'
 # The page of What's New, every version released (BuildDocs.py writes it from CHANGELOG.md),
 # the third tab of the header:
-NEWS = 'AggioCad/Core/Dyl-WhatsNew.htm'
+NEWS = 'AggioCad/Core/Agl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
 MARKDOWN = [('README.md', 'dev/readme.html', 'Read Me'),

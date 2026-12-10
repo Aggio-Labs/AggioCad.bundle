@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Hatch Presets window (Res\Dyl-HatchPresets.xaml, the tab Hatch Presets of the Manager and
-// the open buttons of a hatch preset), as the preset engine of Remote\Dyl-Presets.lsp ran it on
-// the spec of Remote>>Dyl:HatchPresetDlg (Remote\Dyl-Materials.lsp), shown by
+// The Hatch Presets window (Res\Agl-HatchPresets.xaml, the tab Hatch Presets of the Manager and
+// the open buttons of a hatch preset), as the preset engine of Remote\Agl-Presets.lsp ran it on
+// the spec of Remote>>Dyl:HatchPresetDlg (Remote\Agl-Materials.lsp), shown by
 // DynALisp.Windows.dll (Agl:HatchWindow) without the Lisp. What every preset window does is in
 // PresetTab; here the App part, each step named after the Lisp function it gives what of,
 // checked by the witness files (sections hptab). That Lisp (the spec of the window and its
-// functions in Dyl-Materials.lsp) is gone: what it gave is kept in
+// functions in Agl-Materials.lsp) is gone: what it gave is kept in
 // Installer\Core\Tests\Witness\Kept, and git keeps its code:
 //   HatchTab.Open      Remote>>Dyl:PresetDialog          the hatch presets read, the one shown
 //   HatchTab.Prep      Remote>>Dyl:HatchPresetWinPrep    the patterns (HatchPresetPats), the

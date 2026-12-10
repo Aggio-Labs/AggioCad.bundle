@@ -1,4 +1,4 @@
-# Sample values of the Gallery window (Dyl:QuickDrawGallery in Dyl-QuickDrawGallery.lsp),
+# Sample values of the Gallery window (Dyl:QuickDrawGallery in Agl-Gallery.lsp),
 # as the Lisp gives them, for the default presets in a drawing at 1:48: key=value,
 # key/list=item|item; \t is a tab, {samples} this folder (Sample.pat). The fourth field of
 # a tile is its rank among the presets drawn last (Recent), then its kind, its methods and

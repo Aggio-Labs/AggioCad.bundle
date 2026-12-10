@@ -1,5 +1,5 @@
 # Sample values of the Quick Shape tab of the Gallery window (Dyl:QuickDrawGallery in
-# Dyl-QuickDrawGallery.lsp), as the Lisp gives them, for the default Quick Shape presets in a
+# Agl-Gallery.lsp), as the Lisp gives them, for the default Quick Shape presets in a
 # drawing at 1:48: key=value, key/list=item|item; \t is a tab, {samples} this folder
 # (Sample.pat). A tile: its name, its group, the preview of the hatch of its material
 # (outlined), no rank, kind or method, then the hatch preset its right-click menu edits.

@@ -43,6 +43,10 @@ commits.
 - Ribbon plugin: `Translations.cs` translates the tab of each module (found from the manifests, its file beside its CUIx); `Host.Resources` and `Host.Bundle` found from the DLL in `Net10` too (AutoCAD 2027 read its data files and translations from the wrong folder)
 - PackageContents.xml loads the module tab; Dyl-Diagnostics checks the menu of each module tab; ribbon.yml builds and commits the module CUIx and the Ribbon pages; Boundary.py checks the tab of a module holds only its commands; Boundary.txt 28 -> 1
 - Conventions: Modules (Ribbons, the manifest key Ribbon), Ribbon, the core
+- Step 7, the commands of the host named `Agl-*`: its 22 Apps commands and the 10 commands of dynalisp.mnl (`Agl-Settings`, `Agl-Suite`, `Agl-Info`... `Agl-Reload`, `Agl-RestoreCommands`), Quick Draw Gallery as `Agl-Gallery`; its Apps, Remote and Res files, docs pages, pictures and window samples `Dyl-*` -> `Agl-*` (301 files, `git mv` first), then every line that names them (ribbon UIDs `RBN_DYL_CMD_AGL_*`, icons, translations, witness, workflows)
+- Carried over for the user: aliases of a user copy of Aliases.csv (`*dyl:cmdrenamed*`, `Aliases.Renamed`), Load values of a user copy of StartupSuite.csv (`*agl:filerenamed*` in `Agl:SuiteBuild`), window places (`Places.Get` reads the former name), a host window asked as `Dyl-*.xaml` (`Agl:WinFile`)
+- `Agl-*` is a main command prefix like `Dyl-*` and `LM-*` (`Agl:SuiteRecs`, `Agl:SuiteChild-p`, Agl-Diagnostics, BuildRibbon.py, the alias checks of Suite.cs and Presets.cs); every .NET plugin built again
+- Conventions: AggioCad And DynALisp, Commands, Modules (Names Of The Host)
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

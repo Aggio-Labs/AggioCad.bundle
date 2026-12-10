@@ -1,4 +1,4 @@
-;; Dyl-LayerPhase - Dynalisp phases: active phase of the drawing and auto-phasing of new objects
+;; Agl-LayerPhase - Dynalisp phases: active phase of the drawing and auto-phasing of new objects
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -28,7 +28,7 @@
 ;;    - Auto-phase moves the objects created by a command to the active phase: an object
 ;;      created on A-Wall-Full-E, or on the layer of a phased layer key, goes to
 ;;      A-Wall-Full-N. Objects on other layers are not changed. Auto-phase is a user
-;;      setting (DynalispPhaseAuto, off by default, see Dyl-Settings): on or off in every
+;;      setting (DynalispPhaseAuto, off by default, see Agl-Settings): on or off in every
 ;;      drawing, from the next command. The objects are moved by the reactors of
 ;;      DynALisp.Windows.dll (Installer\Windows\Reactors.cs), with what Phases.cs of
 ;;      DynALisp.Core.dll gives as the functions below (checked by its witness).
@@ -36,7 +36,7 @@
 ;;  The active phase is shown in the status bar (MODEMACRO) when MODEMACRO is not used
 ;;  by something else.
 ;;
-;;  The phases are set with the Dyl-LayerPhase dialog and its aliases (PH-E, PH-N...).
+;;  The phases are set with the Agl-LayerPhase dialog and its aliases (PH-E, PH-N...).
 ;;
 ;;  Use in an App:
 ;;    (Remote>>Agl:PhaseGet)                       -> active phase code ("N"), nil if none
@@ -76,7 +76,7 @@
 ;;  Phases of Phase.csv: ((code description) ...), *ph:defaults* when the file is missing
 ;;  (or while Agl:LM:csv->lst, of Agl-Basics.lsp, is not defined yet). The
 ;;  description is in the language of the AutoCAD installed (Agl:LangAcad, as the ribbon),
-;;  not the Language of Dyl-Settings (the docs), when the file has its column
+;;  not the Language of Agl-Settings (the docs), when the file has its column
 ;;  (Description.fr), the English one (Description, 6th column) otherwise. The file is read
 ;;  as UTF-8 for the accents; an AutoCAD that cannot (older than 2021) reads it in the code
 ;;  page of Windows and keeps the English descriptions:
@@ -160,7 +160,7 @@
 )
 
 ;;  Color of a layer moved from phase from to phase to (nil: not phased), same colors as
-;;  Dyl-LayerTransfer: existing to demolish 2#, existing to remain 20# (# = last digit of
+;;  Agl-LayerTransfer: existing to demolish 2#, existing to remain 20# (# = last digit of
 ;;  the color), the other phases keep the color (its last digit when it comes from E or D):
 (defun Remote>>Agl:PhaseColor (aci from to / d)
   (setq d   (substr (itoa aci) (strlen (itoa aci)))
@@ -233,7 +233,7 @@
   (= "1" (getenv "DynalispPhaseAuto"))
 )
 
-;;  T when auto-phase runs: on, and the DynALisp reactors on too (Dyl-Settings), since it is
+;;  T when auto-phase runs: on, and the DynALisp reactors on too (Agl-Settings), since it is
 ;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:PhaseAutoOn-p ()
   (and (Remote>>Agl:PhaseAuto-p) (Agl:ReactorsOn-p))
@@ -282,7 +282,7 @@
   (Remote>>Agl:PhaseStatus)
   (princ (strcat "\nAuto-phase "
                  (if on "on" "off")
-                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
+                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Agl-Settings)" "")
                  "."
          )
   )
@@ -328,7 +328,7 @@
 )
 
 ;;  Each drawing opened shows its phase (again once every Remote file is loaded, see
-;;  Agl:load: the ribbon then gets the phases of Phase.csv, read by Dyl-Sub.lsp):
+;;  Agl:load: the ribbon then gets the phases of Phase.csv, read by Agl-Sub.lsp):
 (Remote>>Agl:PhaseStatus)
 
 (princ)

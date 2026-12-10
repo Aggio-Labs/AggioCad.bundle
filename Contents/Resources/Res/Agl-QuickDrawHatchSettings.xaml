@@ -1,5 +1,5 @@
 <!--
-  Dyl-QuickDrawHatchSettings.xaml - the Hatch Settings window of Quick Draw: the layer key
+  Agl-QuickDrawHatchSettings.xaml - the Hatch Settings window of Quick Draw: the layer key
   of a hatch and the properties of its layer it overrides
   Copyright (C) 2026  Samuel Martineau
 
@@ -17,12 +17,12 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button of Has a hatch in the Quick Draw window (it closes with 13, the
-  Lisp shows this one: Agl:QuickDrawHatchDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the hatch
+  Lisp shows this one: Agl:QuickDrawHatchDialog of Apps\Draw\Agl-QuickDraw.lsp), on the hatch
   of the preset shown; OK gives it to every preset selected. Opened too by the open button of
   Has a hatch of a Hatch layer in the Assembly Presets window, by the window itself
   (dyl:Win.Open on the columns of the layers selected), sub "1": the open buttons of the layer
   key and of the color, which close the window for the Lisp, are greyed out there (the color
-  is typed). The keys are the hatch tiles of *mt:hatchtiles* (Remote\Dyl-Materials.lsp): hky
+  is typed). The keys are the hatch tiles of *mt:hatchtiles* (Remote\Agl-Materials.lsp): hky
   the layer key (hky/vals the keys, "" first: From material, the hatch layer key of its
   material), then each override of the properties of its layer, a checkbox and its
   value, named as those of the Border Settings window: bco bcv the color ("n" or "r,g,b"; bcp
@@ -33,7 +33,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Hatch Settings" dyl:Win.Docs="Draw\Dyl-QuickDrawHatchSettings.htm">
+        Title="AggioCad - Hatch Settings" dyl:Win.Docs="Draw\Agl-QuickDrawHatchSettings.htm">
   <Window.Resources>
     <Style x:Key="Row" TargetType="DockPanel">
       <Setter Property="Margin" Value="0,3"/>

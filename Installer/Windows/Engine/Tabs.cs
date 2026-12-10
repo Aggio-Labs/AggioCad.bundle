@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A window of several tools (the Manager of Remote\Dyl-Manager.lsp: Quick Draw, Assembly
+// A window of several tools (the Manager of Remote\Agl-Manager.lsp: Quick Draw, Assembly
 // Presets, Quick Shape, Materials, Hatch Presets) is the window of the tool of its tab shown
 // under a row of tabs. The Lisp gives, with the values of that window:
 //
 //   ("tab/list" "Quick Draw" "Materials" ...)   the titles of the tabs
 //   ("tab" . "1")                               the tab shown
 //   ("tab/title" . "DynALisp - Manager")        the title of the window (else that one)
-//   ("tab/place" . "Dyl-Manager")               where the window is kept (Fit.cs, else that)
+//   ("tab/place" . "Agl-Manager")               where the window is kept (Fit.cs, else that)
 //
 // Each tab is its own window file, run by its own Lisp: nothing calls the Lisp back while a
 // window is open, so another tab picked (a click, Ctrl+Tab, Ctrl+Shift+Tab) ends the window
@@ -97,7 +97,7 @@ namespace DynALisp.Windows
             strip.SetResourceReference(Border.BorderBrushProperty, "Dyl.Border");
 
             w.Content = null;
-            var host = new TabHost(strip, string.IsNullOrEmpty(place) ? "Dyl-Manager" : place) { Body = body };
+            var host = new TabHost(strip, string.IsNullOrEmpty(place) ? "Agl-Manager" : place) { Body = body };
             host.Current = cur;
             host.PickTab = k => Pick(view, s, cur, k);
             w.Content = host;

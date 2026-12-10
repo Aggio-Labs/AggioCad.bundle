@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The preset engine of Remote\Dyl-Presets.lsp, its data part: a preset tool (Quick Draw, Quick
+// The preset engine of Remote\Agl-Presets.lsp, its data part: a preset tool (Quick Draw, Quick
 // Shape, the assemblies, the materials, the hatch presets) keeps its presets in a CSV file of
 // the Res folder, a preset a row (id group name ...). Each function gives what the Lisp function
 // it is named after gives from the same files, step for step:
@@ -27,8 +27,8 @@
 //   Presets.DefsOf    Remote>>Agl:MaterialDefsOf the default presets, from the default file
 //   Presets.Write     Remote>>Agl:PresetWrite    the presets written to the user copy
 //   Presets.Command   Remote>>Agl:PresetCommand  the command of a preset
-// The specs are those of *dyl:presetspecs* (Remote\Dyl-QuickDrawPresets.lsp,
-// Remote\Dyl-QuickShapePresets.lsp, Remote\Dyl-Materials.lsp); a test checks their headers
+// The specs are those of *dyl:presetspecs* (Remote\Agl-QuickDrawPresets.lsp,
+// Remote\Agl-QuickShapePresets.lsp, Remote\Agl-Materials.lsp); a test checks their headers
 // against the Lisp files. What a tool does to each row (its fix: the values in capitals, the
 // columns of an older file...) and its defaults are given by the tool.
 
@@ -124,8 +124,8 @@ namespace DynALisp.Core.Data
         };
 
         // The specs in the order of *dyl:presetspecs* (each Remote file puts its own first, in
-        // the order the Remote files load: Dyl-Materials, Dyl-QuickDrawPresets,
-        // Dyl-QuickShapePresets), which the stamps of a read follow:
+        // the order the Remote files load: Agl-Materials, Agl-QuickDrawPresets,
+        // Agl-QuickShapePresets), which the stamps of a read follow:
         public static readonly PresetSpec[] All = { QuickShape, QuickDrawAssembly, QuickDraw, Material, HatchPreset };
 
         // The spec of the tool key, null for none:

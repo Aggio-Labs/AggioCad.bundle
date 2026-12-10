@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The assemblies of Quick Draw (the tool QuickDrawAssembly, Res\QuickDrawAssemblies.csv), as
-// Apps\Draw\Dyl-QuickDraw.lsp reads them, with the layers and lines of Remote\Dyl-Materials.lsp.
+// Apps\Draw\Agl-QuickDraw.lsp reads them, with the layers and lines of Remote\Agl-Materials.lsp.
 // Each function gives what the Lisp function it is named after gives, step for step:
 //   Assemblies.Layers     Remote>>Agl:MaterialLayers     the layers of a text
 //   Assemblies.LayersStr  Remote>>Agl:MaterialLayersStr  the text of layers

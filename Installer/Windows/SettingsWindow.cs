@@ -1,4 +1,4 @@
-// SettingsWindow.cs - DynALisp.Windows: the Settings window (Dyl-Settings) made in .NET
+// SettingsWindow.cs - DynALisp.Windows: the Settings window (Agl-Settings) made in .NET
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Resources\Res\Dyl-Settings.xaml and its sub-windows) shown on the
+// The Settings window (Resources\Res\Agl-Settings.xaml and its sub-windows) shown on the
 // settings read here (Settings.cs of DynALisp.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
-//   (Agl:SettingsWindow "open" have)    from c:Dyl-Settings: the settings read, the window shown;
+//   (Agl:SettingsWindow "open" have)    from c:Agl-Settings: the settings read, the window shown;
 //   (Agl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
 //                                       ran the command of an open button
 //
@@ -71,7 +71,7 @@ namespace DynALisp.Windows
 
     static class SettingsWindow
     {
-        const string File = "Dyl-Settings.xaml";
+        const string File = "Agl-Settings.xaml";
         const string Pending = "DynalispSettingsPending";
         const string NoDrawing = "Open a drawing to use this.";
 
@@ -133,15 +133,15 @@ namespace DynALisp.Windows
             bool Dll(string n) => AppDomain.CurrentDomain.GetAssemblies().Any(x => x.GetName().Name == n);
             var have = new Dictionary<string, bool>
             {
-                [SettingsHave.Setup] = Lsp("Dyl-DrawingSetup"),
-                [SettingsHave.Phase] = Lsp("Dyl-LayerPhase"),
-                [SettingsHave.DrawOrder] = Lsp("Dyl-DrawOrder"),
-                [SettingsHave.LayerKey] = Lsp("Dyl-LayerKey"),
-                [SettingsHave.Display] = Lsp("Dyl-EnvColor"),
-                [SettingsHave.Prefs] = Lsp("Dyl-FilePrefs"),
-                [SettingsHave.SysVar] = Lsp("Dyl-SysVars"),
-                [SettingsHave.Revisions] = Lsp("Dyl-Revisions"),
-                [SettingsHave.Shrinkwrap] = Lsp("Dyl-Shrinkwrap"),
+                [SettingsHave.Setup] = Lsp("Agl-DrawingSetup"),
+                [SettingsHave.Phase] = Lsp("Agl-LayerPhase"),
+                [SettingsHave.DrawOrder] = Lsp("Agl-DrawOrder"),
+                [SettingsHave.LayerKey] = Lsp("Agl-LayerKey"),
+                [SettingsHave.Display] = Lsp("Agl-EnvColor"),
+                [SettingsHave.Prefs] = Lsp("Agl-FilePrefs"),
+                [SettingsHave.SysVar] = Lsp("Agl-SysVars"),
+                [SettingsHave.Revisions] = Lsp("Agl-Revisions"),
+                [SettingsHave.Shrinkwrap] = Lsp("Agl-Shrinkwrap"),
                 [SettingsHave.CleanStartup] = Dll("DynALisp.Startup"),
                 [SettingsHave.SheetSets] = Dll("DynALisp.Startup"),
                 [SettingsHave.Converted] = Dll("DynALisp.Properties"),
@@ -155,7 +155,7 @@ namespace DynALisp.Windows
         static SettingsValues Read(Func<string, bool> have) =>
             Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
 
-        // The window from c:Dyl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
+        // The window from c:Agl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
         public static ResultBuffer FromLisp(bool resume, HashSet<string> loaded)
         {
             Func<string, bool> have = loaded.Contains;
@@ -231,7 +231,7 @@ namespace DynALisp.Windows
             try { pages = new HashSet<string>(System.IO.File.ReadAllLines(Path.Combine(Contents, "Resources", "DocsPages.txt")).Select(l => l.Split('\t')[0]), StringComparer.OrdinalIgnoreCase); }
             catch { pages = new HashSet<string>(); }
             bool fr = Settings.Lang(Env, ProductKey) == "French";
-            foreach (var page in new[] { @"Core\Dyl-Settings.htm", @"Output\Dyl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Dyl-SetFilePrefs.htm" })
+            foreach (var page in new[] { @"Core\Agl-Settings.htm", @"Output\Agl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Agl-SetFilePrefs.htm" })
             {
                 string rel = "AggioCad/" + page.Replace('\\', '/');
                 string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";

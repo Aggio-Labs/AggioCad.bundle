@@ -17,7 +17,7 @@
 ;;-------------------------=={ Functions }==------------------------;;
 
 ;;  Ways to make the outline of the hatch: (method label keyword), the list of the materials
-;;  (*mt:methods* in Remote\Dyl-Materials.lsp). The method is a behavior of the preset
+;;  (*mt:methods* in Remote\Agl-Materials.lsp). The method is a behavior of the preset
 ;;  (Material behaviors box of the Quick Draw window), with the width and justification of
 ;;  Linear and the sides of Polygon (see Agl:QuickDrawRun). No method: asked when drawn:
 (setq *qd:modes*   *mt:methods*
@@ -77,7 +77,7 @@
 ;;  Make the outlines of the hatch with a method of *qd:modes*, returns their enames:
 ;;  sides: the number of sides of Polygon (text, "": asked by POLYGON):
 ;;  Shrinkwrap gap tolerance of the material mat: 0.0 when its gap override is off (the gap
-;;  step of Dyl-Settings is tried when no outline is found), else its gap of the drawing units
+;;  step of Agl-Settings is tried when no outline is found), else its gap of the drawing units
 ;;  (MEASUREMENT: imperial, metric), nil when that gap is empty (asked at every Shrinkwrap):
 (defun Agl:QuickDrawGap (mat / v)
   (cond
@@ -2317,7 +2317,7 @@
     ;;  Pick, the material hatched: the internal points picked in -HATCH itself:
     ((and (= "Pick" mode) (not (Agl:QuickDrawNoHatchMat-p mat))) (Agl:QuickDrawPick mat))
     (T
-      ;;  Make the outlines on the layer of the outline layer key (created if missing, see Dyl-LayerKeys):
+      ;;  Make the outlines on the layer of the outline layer key (created if missing, see Agl-LayerKeys):
       (setq lyr (getvar "CLAYER"))
       (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Agl:LayerKeyLayer (nth 7 mat))))
       (princ (strcat "\nQuick Draw - " (cadr (assoc mode *qd:modes*)) ":"))
@@ -2439,7 +2439,7 @@
                    (nth 2 rec)
                    "\" no longer exists ("
                    (nth 3 rec)
-                   ").\nPick another one in Dyl-QuickDraw."
+                   ").\nPick another one in Agl-QuickDraw."
            )
     )
   )
@@ -2465,14 +2465,14 @@
 
 ;;-------------------------=={ Presets }==------------------------;;
 
-;;  A preset is a list of strings (see Remote\Dyl-Presets.lsp for the preset engine):
+;;  A preset is a list of strings (see Remote\Agl-Presets.lsp for the preset engine):
 ;;  (id group name material method override width justify sides scale-width width-factor
 ;;   origin-on-line origin-offset gap gap-on gap-metric origin-along
 ;;   outline-key border-settings... no-border
 ;;   ends extension end-angle corners miter-limit lap joints hatch assembly-on assembly
 ;;   ends-on corners-on band-on)
 ;;  id is the id of a default preset (e.g. "qd-Demolition", run by Pst-QuickDrawDemolition), or
-;;  a custom id (cu-...). material is the id of a material (see Remote\Dyl-Materials.lsp), so
+;;  a custom id (cu-...). material is the id of a material (see Remote\Agl-Materials.lsp), so
 ;;  several presets can share it (e.g. QD-BRICK and PL-BRICK). The behaviors (method, then
 ;;  the columns after override, see *qd:behaviors*) are those of the preset: override is always
 ;;  "1" (a preset of an older file with "0", drawn with the behaviors of its material, gets
@@ -2482,10 +2482,10 @@
 ;;  material.
 ;;  The assembly (Linear, Offset): on/off, then the id of its assembly preset (index 38, picked
 ;;  in the list beside Assembly; the layers of an older file, see Agl:QuickDrawAsmMigrate).
-;;  The presets are saved to Res\QuickDraw.csv (spec in Remote\Dyl-QuickDrawPresets.lsp).
+;;  The presets are saved to Res\QuickDraw.csv (spec in Remote\Agl-QuickDrawPresets.lsp).
 
 ;;  Material behaviors of a preset: tile of the Quick Draw window and index of its value in a
-;;  preset (the index in a material: *mt:behaviortiles* of Remote\Dyl-Materials.lsp):
+;;  preset (the index in a material: *mt:behaviortiles* of Remote\Agl-Materials.lsp):
 (setq *qd:behaviors* '(("mth" . 4) ("mwd" . 6) ("mjs" . 7) ("msd" . 8) ("msw" . 9) ("mfc" . 10)
                        ("mor" . 11) ("mof" . 12) ("mgp" . 13) ("mgo" . 14) ("moa" . 16)
                        ;;  The bands of Linear and Offset (after the border): ends, extension, end
@@ -2795,7 +2795,7 @@
 
 ;;-------------------------=={ Dialog }==------------------------;;
 
-;;  The Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager) is shown by
+;;  The Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager) is shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
 ;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow, see
 ;;  Agl:QuickDrawDialog; Installer\Core\Data\QuickDrawTab.cs). The Lisp of the window it
@@ -2970,7 +2970,7 @@
       *qd:asmshows*  nil
 )
 
-;;  Show the Quick Draw window (Res\Dyl-QuickDraw.xaml, a tab of the Manager). Shown by
+;;  Show the Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager). Shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
 ;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
@@ -2988,7 +2988,7 @@
 ;;  write the presets file and the aliases; returns the preset to draw on Draw (its row), nil
 ;;  on Save and Cancel:
 (defun Agl:QuickDrawDialog (/ file path tabs more res sta add once lasm asms)
-  (setq file "Dyl-QuickDraw.xaml"
+  (setq file "Agl-QuickDraw.xaml"
         path (Agl:WinFile file)
         tabs (Agl:WinTab-p file)
         more T
@@ -3167,7 +3167,7 @@
 ;;-------------------------=={ Band Settings window }==------------------------;;
 
 ;;  The open button of Custom band settings (Behaviors box) opens the Band Settings window
-;;  (Res\Dyl-QuickDrawBandSettings.xaml, shown by DynALisp.Windows.dll) on the preset shown:
+;;  (Res\Agl-QuickDrawBandSettings.xaml, shown by DynALisp.Windows.dll) on the preset shown:
 ;;  the tiles of *mt:bandwindows*, their values those of the material of the preset with its
 ;;  behaviors as stored (Agl:QuickDrawMatRaw; the button is greyed out while Custom band
 ;;  settings is off). The window greys out the values what is picked does not use, checks the
@@ -3207,7 +3207,7 @@
   )
   (while
     (progn
-      (setq res  (Agl:WinShow "Dyl-QuickDrawBandSettings.xaml"
+      (setq res  (Agl:WinShow "Agl-QuickDrawBandSettings.xaml"
                               (append (list (cons "mth" (cond ((nth 4 r)) ("")))
                                             ;;  (for the sketches: the line drawn)
                                             (cons "mjs" (cond ((nth (cdr (assoc "mjs" *qd:behaviors*)) r)) ("")))
@@ -3255,10 +3255,10 @@
 ;;-------------------------=={ Border Settings window }==------------------------;;
 
 ;;  The open button of Has a border (Parameters box) opens the Border Settings window
-;;  (Res\Dyl-QuickDrawBorderSettings.xaml) on the border of the preset shown: its layer key
+;;  (Res\Agl-QuickDrawBorderSettings.xaml) on the border of the preset shown: its layer key
 ;;  and the properties of the key it overrides, the border columns of the preset (from
 ;;  *qd:border*, in the order of *mt:bordertiles*). The open button of Has a hatch opens the
-;;  Hatch Settings window (Res\Dyl-QuickDrawHatchSettings.xaml) the same way on the hatch of
+;;  Hatch Settings window (Res\Agl-QuickDrawHatchSettings.xaml) the same way on the hatch of
 ;;  the preset (from *qd:hatch*, in the order of *mt:hatchtiles*: its layer key, "" for the
 ;;  hatch layer key of its material, From material in the window). The open buttons of
 ;;  those windows close them (the layer key: the Layer Keys window, *mt:borderkeypick*; the
@@ -3360,23 +3360,23 @@
 
 ;;  The Border Settings window on the preset r (see Agl:QuickDrawPropsDialog):
 (defun Agl:QuickDrawBorderDialog (r)
-  (Agl:QuickDrawPropsDialog r "Dyl-QuickDrawBorderSettings.xaml" (Remote>>Agl:MaterialBorderTiles *qd:border*))
+  (Agl:QuickDrawPropsDialog r "Agl-QuickDrawBorderSettings.xaml" (Remote>>Agl:MaterialBorderTiles *qd:border*))
 )
 
 ;;  The Hatch Settings window on the preset r (see Agl:QuickDrawPropsDialog):
 (defun Agl:QuickDrawHatchDialog (r)
-  (Agl:QuickDrawPropsDialog r "Dyl-QuickDrawHatchSettings.xaml" (Agl:QuickDrawHatchTiles))
+  (Agl:QuickDrawPropsDialog r "Agl-QuickDrawHatchSettings.xaml" (Agl:QuickDrawHatchTiles))
 )
 
 ;;-------------------------=={ Assembly Presets window }==------------------------;;
 
-;;  The Assembly Presets window (Res\Dyl-AssemblyPresets.xaml) is shown, read back, checked
+;;  The Assembly Presets window (Res\Agl-AssemblyPresets.xaml) is shown, read back, checked
 ;;  and saved by DynALisp.Windows.dll and DynALisp.Core.dll (Agl:AsmWindow,
 ;;  Installer\Windows\PresetTabs.cs and Installer\Core\Data\AsmTab.cs), opened by the open
 ;;  button of Assembly in the Quick Draw window on the assembly of the preset shown, or by its
 ;;  tab of the Manager (see Agl:QuickDrawAsmDialog). Its presets are the assemblies (id group
 ;;  name layers, file Res\QuickDrawAssemblies.csv, spec "QuickDrawAssembly" of
-;;  Remote\Dyl-QuickDrawPresets.lsp), read below as Quick Draw draws them. Its Lisp window code
+;;  Remote\Agl-QuickDrawPresets.lsp), read below as Quick Draw draws them. Its Lisp window code
 ;;  (the spec of the preset engine) is gone; what it gave is kept by the witness files
 ;;  (Installer\Core\Tests\Witness\Kept, sections asmwin and asmtab).
 
@@ -3749,7 +3749,7 @@
 ;;  materials file of DynALisp 1.1 is split first (the Core reads the files written).
 ;;  Returns (id) of the assembly selected on OK (and Save), nil on Cancel:
 (defun Agl:QuickDrawAsmDialog (qd r / file path tabs rows ren res sta more)
-  (setq file "Dyl-AssemblyPresets.xaml"
+  (setq file "Agl-AssemblyPresets.xaml"
         path (Agl:WinFile file)
         tabs (Agl:WinTab-p file)
         more T
@@ -3841,7 +3841,7 @@
   )
 )
 
-;;  The Assembly Presets tab of the Manager (Remote\Dyl-Manager.lsp): the window on its own,
+;;  The Assembly Presets tab of the Manager (Remote\Agl-Manager.lsp): the window on its own,
 ;;  opened from no Quick Draw preset; OK saves the assemblies:
 (defun Agl:QuickDrawAsmManager ()
   (Agl:QuickDrawAsmDialog nil nil)
@@ -3851,7 +3851,7 @@
 ;;-------------------------=={ Gallery }==------------------------;;
 
 ;;  The previews of the presets, shown by the Quick Draw window and by the Quick Draw Gallery
-;;  (Apps\Draw\Dyl-QuickDrawGallery.lsp, which uses the functions of this file): a tile for
+;;  (Apps\Draw\Agl-Gallery.lsp, which uses the functions of this file): a tile for
 ;;  each preset, the preview of its hatch as it plots (drawn by the plugin from its pattern).
 ;;  qg:mats: the materials read by the gallery (those of the layers of the assemblies).
 
@@ -3930,7 +3930,7 @@
 ;; Quick Draw
 ;; Opens a dialog to edit, create and draw the quick draw presets.
 
-(defun c:Dyl-QuickDraw ()
+(defun c:Agl-QuickDraw ()
   (Remote>>Agl:Manager "QuickDraw")
   (princ)
 )

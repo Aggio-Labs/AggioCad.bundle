@@ -19,7 +19,7 @@
 ;;  A 2D detail is simulated inside a simulation zone (a closed curve of the drawing), between
 ;;  climate zones (closed curves of a climate: Interior, Exterior...) that cover the air on
 ;;  each side of it. Each region of the detail is a hatch or a closed curve that carries its
-;;  material (see the material of an object, Remote\Dyl-Materials.lsp). The zones carry the
+;;  material (see the material of an object, Remote\Agl-Materials.lsp). The zones carry the
 ;;  DynALisp data of the objects too (application DYNALISP, Remote>>Agl:MaterialTagPut):
 ;;    a simulation zone  Role=SimulationZone, Grid=Coarse|Medium|Fine (the size of its cells)
 ;;    a climate zone     Role=Climate, Climate=<id> (cl-Interior: a row of Climates.csv)
@@ -38,7 +38,7 @@
 ;; Simulation
 ;; Opens a window to pick the simulation zone of a 2D detail, edit the climates, place the climate zones, check the detail and simulate the heat through it.
 
-(defun c:Dyl-Simulation ()
+(defun c:Agl-Simulation ()
   (Agl:SimulationDialog)
   (princ)
 )
@@ -1095,7 +1095,7 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The Simulation window (Res\Dyl-Simulation.xaml): the zone, its grid, the climates and the
+;;  The Simulation window (Res\Agl-Simulation.xaml): the zone, its grid, the climates and the
 ;;  last check or run. Its buttons that act on the drawing close it with their number, and it is shown
 ;;  again on the values it gave back (the climates edited are kept until OK or Cancel):
 (defun Agl:SimulationDialog (/ imp rows z go res code sel names gi climates)
@@ -1108,7 +1108,7 @@
     (setq z   (Agl:SimZoneCurrent)
           gi  (if z (vl-position (Agl:SimZoneGrid z) names) 1)
           res (Agl:WinShow
-                "Dyl-Simulation.xaml"
+                "Agl-Simulation.xaml"
                 (append
                   (list (cons "zsum" (if z (strcat "Zone of " (Agl:SimZoneSize z) ", made of the hatches and closed outlines inside it.") "No zone picked: pick a closed polyline, or draw a new zone."))
                         (cons "res" (cond (*sim:last*) ("Not checked yet.")))

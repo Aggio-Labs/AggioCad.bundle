@@ -1,4 +1,4 @@
-# The values of the Object Layer Keys window (Res\Dyl-ObjectLayerKeys.xaml) for its picture in the
+# The values of the Object Layer Keys window (Res\Agl-ObjectLayerKeys.xaml) for its picture in the
 # docs, as Dyl:ObjectKeysDialog gives them for the default keys, Dimensions selected:
 # +key=field\tfield a row of the table key (ol/rows: id kind key layer); \t is a tab.
 +ol/rows=Dimension\tDimensions\tDIMLINE\tG-Anno-Dims

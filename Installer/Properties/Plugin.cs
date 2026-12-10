@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Converted units (Overrides of Dyl-Settings, the DynalispConvertedUnits user setting, off by
+// Converted units (Overrides of Agl-Settings, the DynalispConvertedUnits user setting, off by
 // default): two rows in the Geometry of the Properties palette, the area and the length of the
 // objects selected in the unit chosen (DynalispConvertedLength, DynalispConvertedArea: m, m2...)
 // whatever the units of the drawing (Converted.cs). Their precision: DynalispConvertedPrecision,
@@ -27,7 +27,7 @@
 //   - The plugin reads its settings itself (the FixedProfile\General key of the profile, as
 //     getenv), never from a Lisp call made while DynALisp loads.
 //   - (Agl:ConvertedUnits) says what it did: "off", "on: ..." or why the rows could not be
-//     added (Dyl-Diagnostics shows it).
+//     added (Agl-Diagnostics shows it).
 // Built for .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
 // DynALisp.Properties.csproj.
 
@@ -79,7 +79,7 @@ namespace DynALisp.Properties
         }
 
         // (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
-        // just turned on, the rows are added now (once a session). Dyl-Settings greys out
+        // just turned on, the rows are added now (once a session). Agl-Settings greys out
         // Converted units when it is not defined (the plugin not loaded).
         [LispFunction("Agl:ConvertedUnits")]
         public static object ConvertedUnits(ResultBuffer args)

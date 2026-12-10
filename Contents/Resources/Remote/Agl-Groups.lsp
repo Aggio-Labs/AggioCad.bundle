@@ -29,7 +29,7 @@
 ;;  button beside it (Remote>>Agl:GroupsDialogOf). A group renamed there is renamed in the
 ;;  files of every preset tool of that kind ((groups . "Material") of its spec in
 ;;  *dyl:presetspecs*, see Remote>>Agl:GroupsRenameOf). This file loads before
-;;  Dyl-Materials.lsp and Dyl-Paths.lsp (the readers of the presets files use it).
+;;  Agl-Materials.lsp and Dyl-Paths.lsp (the readers of the presets files use it).
 ;;
 ;;    (Remote>>Agl:Groups)              -> the groups of the presets, in their order
 ;;    (Remote>>Agl:GroupsOf k)          -> the groups of the kind k, in their order
@@ -166,7 +166,7 @@
 
 ;;-------------------------=={ Preset Groups window }==------------------------;;
 
-;;  The Preset Groups window (Res\Dyl-PresetGroups.xaml, shown by DynALisp.Windows.dll): its
+;;  The Preset Groups window (Res\Agl-PresetGroups.xaml, shown by DynALisp.Windows.dll): its
 ;;  groups are a list of rows edited in the window itself (Installer\Windows\Engine\Rows.cs),
 ;;  a row per group: (name presets original), its name, how many presets use it (shown only)
 ;;  and its name in the file ("" for a group added), so that the groups renamed are renamed in
@@ -214,7 +214,7 @@
   (while
     (progn
       (setq res  (Agl:WinShow
-               "Dyl-PresetGroups.xaml"
+               "Agl-PresetGroups.xaml"
                (append
                  (list (cons "gl/rows" rows)
                        ;;  Reset: the default groups, those of the file keep their presets:

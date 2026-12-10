@@ -1,5 +1,5 @@
 <!--
-  Dyl-QuickDrawBandSettings.xaml - the Band Settings window of Quick Draw: how the hatch of the
+  Agl-QuickDrawBandSettings.xaml - the Band Settings window of Quick Draw: how the hatch of the
   bands of a preset is laid, how they end and turn
   Copyright (C) 2026  Samuel Martineau
 
@@ -17,9 +17,9 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button of Band settings in the Quick Draw window (it closes with 3, the
-  Lisp shows this one: Agl:QuickDrawBandDialog of Apps\Draw\Dyl-QuickDraw.lsp), on the
+  Lisp shows this one: Agl:QuickDrawBandDialog of Apps\Draw\Agl-QuickDraw.lsp), on the
   behaviors of the preset shown. OK gives them to every preset selected. The keys are the
-  tiles of *mt:bandwindows* (Remote\Dyl-Materials.lsp): mht what the hatch is aligned to (a
+  tiles of *mt:bandwindows* (Remote\Agl-Materials.lsp): mht what the hatch is aligned to (a
   layer: Line its middle, Edge its border nearer to the line of the band, or Origin), men the ends, mex the extension (Extended), mea the end angle
   (Angled), mco the corners, mml the miter limit (Mitered), mlt the segment through a lap
   (Lapped), mjo the joints, msw and mfc the hatch scale from the width, mor, moa and mof the
@@ -34,7 +34,7 @@
   layer). A value is greyed out unless what
   is picked uses it, or Ask when drawn.
   Under the ends and the corners, the sketch of the item picked, drawn as in
-  Docs\Draw\Dyl-QuickDraw.htm#endscorners: one Canvas each, shown by its rule; inside, the
+  Docs\Draw\Agl-QuickDraw.htm#endscorners: one Canvas each, shown by its rule; inside, the
   line drawn and its points in the middle of the band or on its border (Edge, Offset, or a
   layer on its edge),
   the hatch of the next segment along it or as the first one (Drawing origin), and the joint
@@ -43,7 +43,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Band Settings" dyl:Win.Docs="Draw\Dyl-QuickDrawBandSettings.htm">
+        Title="AggioCad - Band Settings" dyl:Win.Docs="Draw\Agl-QuickDrawBandSettings.htm">
   <Window.Resources>
     <Style x:Key="Row" TargetType="DockPanel">
       <Setter Property="Margin" Value="0,3"/>

@@ -18,20 +18,20 @@
 
 ;; Set File Preferences
 ;; Commands:
-;;   DYL-SETFILEPREFS - The file preferences on the command line: the AEC library
+;;   AGL-SETFILEPREFS - The file preferences on the command line: the AEC library
 ;;                      classification, the drawing units and the language (of the
 ;;                      content and of the main dictionary) and whether the DynALisp
 ;;                      custom dictionary of the language is used, then the DynALisp
 ;;                      profile is turned on and set from them.
-;; The same preferences are in Dyl-Settings, which lists this file with them instead of
+;; The same preferences are in Agl-Settings, which lists this file with them instead of
 ;; with the other setup commands. The profile is made and checked in every drawing by
-;; Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp, its paths are in Res\FilePrefs.csv.
+;; Modules\Dynalisp\Remote\Agl-FilePrefs.lsp, its paths are in Res\FilePrefs.csv.
 
 
 ;; Set File Preferences
 ;; Prompts for the file preferences and sets the DynALisp profile from them.
 
-(defun c:Dyl-SetFilePrefs (/ kws cur res)
+(defun c:Agl-SetFilePrefs (/ kws cur res)
   (foreach p *fp:prefs*
     (setq kws (mapcar 'car (caddr p))
           cur (Agl:PrefGet (car p))

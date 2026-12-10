@@ -17,16 +17,16 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 
-;;  The Manager (its tabs, the window of each tab) is in Modules\Dynalisp\Remote\Dyl-Manager.lsp,
-;;  loaded at startup for every App: the main commands of its tools (Dyl-QuickDraw,
-;;  Dyl-QuickShape, Dyl-Materials, Dyl-HatchPresets) open it on their own tab, this one on the tab shown last.
+;;  The Manager (its tabs, the window of each tab) is in Modules\Dynalisp\Remote\Agl-Manager.lsp,
+;;  loaded at startup for every App: the main commands of its tools (Agl-QuickDraw,
+;;  Agl-QuickShape, Agl-Materials, Agl-HatchPresets) open it on their own tab, this one on the tab shown last.
 
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Manager
 ;; Opens the Manager: the windows that set up the drawing tools (Quick Draw, Assembly Presets, Quick Shape, Materials, Hatch Presets) as the tabs of one window.
 
-(defun c:Dyl-Manager ()
+(defun c:Agl-Manager ()
   (Remote>>Agl:Manager nil)
   (princ)
 )

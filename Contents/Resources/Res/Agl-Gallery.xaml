@@ -1,5 +1,5 @@
 <!--
-  Dyl-QuickDrawGallery.xaml - the Gallery window (Dyl-QuickDrawGallery command): Quick Draw and Quick Shape
+  Agl-Gallery.xaml - the Gallery window (Agl-Gallery command): Quick Draw and Quick Shape
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,8 +15,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows): (Agl:WinShow "Dyl-QuickDrawGallery.xaml"
-  ...) in Agl:QuickDrawGallery (Apps\Draw\Dyl-QuickDrawGallery.lsp), which gives the groups (grp),
+  Shown by DynALisp.Windows.dll (Installer\Windows): (Agl:WinShow "Agl-Gallery.xaml"
+  ...) in Agl:QuickDrawGallery (Apps\Draw\Agl-Gallery.lsp), which gives the groups (grp),
   the kinds (gal/kinds), the methods (gal/methods) and a tile for each preset (gal/list: its
   name, its group, the preview of its hatch, see Installer\Windows\Engine\Hatch.cs, its rank
   among the presets drawn last, its kind, the methods it can be drawn with and its default
@@ -45,7 +45,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Gallery" dyl:Win.Docs="Draw\Dyl-QuickDrawGallery.htm"
+        Title="AggioCad - Gallery" dyl:Win.Docs="Draw\Agl-Gallery.htm"
         WindowStyle="None" AllowsTransparency="True">
   <Grid>
     <!-- Its background, a little see through (the content over it is not): -->

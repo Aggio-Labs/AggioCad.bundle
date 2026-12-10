@@ -23,7 +23,7 @@
 #                    buttons of the same number that follow it (3 at most); a number
 #                    after > (>1): a row of small buttons in the slide-out of the panel
 #                    (under its title), for the tools used less often
-#       Command      the command, without C: (DYL-QUICKDRAW); | : a dividing line between
+#       Command      the command, without C: (AGL-QUICKDRAW); | : a dividing line between
 #                    the buttons before it and after it (around the Layer Transfer group)
 #       Children     the child commands (Pst-*) listed under its arrow: * every child,
 #                    or patterns divided by | (PST-SHOW*|PST-HIDE*); empty: none. Or
@@ -55,7 +55,7 @@
 # (Plugin, this folder: dotnet build Installer\Ribbon\Plugin -c Release), which finds the
 # tab, the panels and the buttons by their UIDs, titles or labels (RBN_DYL_TAB,
 # RBN_DYL_PANEL_DRAWING_BEHAVIORS / Drawing Behaviors, RBN_DYL_PANEL_LAYER_TRANSFER / Layer Transfer,
-# RBN_DYL_CMD_DYL_LAYERPHASE / Layer Phase, RBN_DYL_CMD_PST_TRANSFERFIELD / Transfer): keep them.
+# RBN_DYL_CMD_AGL_LAYERPHASE / Layer Phase, RBN_DYL_CMD_PST_TRANSFERFIELD / Transfer): keep them.
 #
 # Then RibbonPanels.py (this folder) draws the pictures of the panels for the Ribbon docs page
 # (Docs\Plugins\Ribbon\*.png) and writes its Panels section: commit them with the CUIx.
@@ -133,7 +133,7 @@ def use(target):
 
 # The main commands that open a tab of the Gallery or of the Manager: no button of their own,
 # the Gallery and Manager buttons open them (Samuel, 2026-12-08):
-IN_GALLERY_MANAGER = {'DYL-QUICKDRAW', 'DYL-QUICKSHAPE', 'DYL-MATERIALS', 'DYL-HATCHPRESETS'}
+IN_GALLERY_MANAGER = {'AGL-QUICKDRAW', 'AGL-QUICKSHAPE', 'AGL-MATERIALS', 'AGL-HATCHPRESETS'}
 REV = '<ModifiedRev MajorVersion="24" MinorVersion="1" UserVersion="1" />'
 WARNING = '''<!--
 Warning! This file is written by Installer\\Ribbon\\BuildRibbon.py of DynALisp.
@@ -366,8 +366,8 @@ class Builder:
 
 def translations():
     """{lang: {key: (name, tooltip)}} of each Ribbon.<lang>.csv beside the Ribbon.csv of the tab.
-    Key: a command (DYL-QUICKDRAW, PST-DRAWINGSCALE1-100), an item of a variable
-    (DYL-QUICKDRAWGALLERY=Section) or Panel:<title>. Name: the label of the button (for a
+    Key: a command (AGL-QUICKDRAW, PST-DRAWINGSCALE1-100), an item of a variable
+    (AGL-GALLERY=Section) or Panel:<title>. Name: the label of the button (for a
     command whose label is set by the Name of Ribbon.csv, that label: Quick Draw Manager), the
     full name of a child (its label is made the same way as in English, see short_names), the
     label of an item of a variable; tooltip: its description."""
@@ -486,7 +486,7 @@ def build():
     # Gallery or the Manager, opened by their two buttons):
     on = {it['cmd'] for _, its in panels for it in its} | IN_GALLERY_MANAGER
     for c, r in cmds.items():
-        if c.startswith('DYL-') and (r.get('Module') or '') in T.modules and c not in on:
+        if c.startswith(('AGL-', 'DYL-')) and (r.get('Module') or '') in T.modules and c not in on:
             b.warnings.append('%s (%s) is not on the ribbon: add it to Ribbon.csv.' % (c, r.get('Name')))
 
     b.panel_tr = {}   # lang -> {panel: title}

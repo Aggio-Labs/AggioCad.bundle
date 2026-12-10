@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// dyl:PictureFrame (the preview picture of the Start page, Res\Dyl-StartPagePreview.xaml):
+// dyl:PictureFrame (the preview picture of the Start page, Res\Agl-StartPagePreview.xaml):
 // its value is the file of a picture, shown whole in the control, with a frame of the shape
 // Aspect (width / height) over it, the rest darkened. The frame is dragged to move it, its
 // corner handle dragged (or the mouse wheel turned) to size it, never out of the picture; a

@@ -1,4 +1,4 @@
-;; Dyl-Materials - Hatch materials shared by the drawing tools (Quick Draw...)
+;; Agl-Materials - Hatch materials shared by the drawing tools (Quick Draw...)
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -20,7 +20,7 @@
 ;;  its data (thermal conductivity, density, resistance) and its hatch preset, the hatch of an
 ;;  outline (pattern, scales, angle, annotative, hatch layer key) that several materials share
 ;;  (Extruded Polystyrene and Polyisocyanurate both use the hatch preset Rigid Insulation).
-;;  Both are presets of the preset engine (Remote\Dyl-Presets.lsp) without commands, saved to
+;;  Both are presets of the preset engine (Remote\Agl-Presets.lsp) without commands, saved to
 ;;  Res\Materials.csv (mt-* ids, see the Material spec below) and Res\HatchPresets.csv (hp-*
 ;;  ids). The presets of the drawing tools use a material by its id (e.g. the Quick Draw
 ;;  presets QD-BRICK and PL-BRICK both use the material mt-Brick, which uses hp-Brick).
@@ -78,7 +78,7 @@
 ;;  A color is an AutoCAD color number (1-255) or a true color "r,g,b", a lineweight in
 ;;  hundredths of mm ("25": 0.25 mm), a transparency 0 to 90.
 ;;
-;;  For a tool (see Apps\Draw\Dyl-QuickDraw.lsp):
+;;  For a tool (see Apps\Draw\Agl-QuickDraw.lsp):
 ;;    (Remote>>Agl:MaterialGet id)              -> material joined to its hatch preset, nil
 ;;                                                 when it no longer exists
 ;;    (Remote>>Agl:MaterialRead)                -> every material, the same way
@@ -134,7 +134,7 @@
       (default . "HP-*")
       (title . "Hatch Presets")
       ;;  Page of the Documentation button (Docs folder of the Dynalisp module):
-      (doc . "Draw\\Dyl-HatchPresets.htm")
+      (doc . "Draw\\Agl-HatchPresets.htm")
      )
     (vl-remove (assoc "HatchPreset" *dyl:presetspecs*) *dyl:presetspecs*)
   )
@@ -163,7 +163,7 @@
       (default . "MT-*")
       (title . "Materials")
       ;;  Page of the Documentation button (Docs folder of the Dynalisp module):
-      (doc . "Draw\\Dyl-Materials.htm")
+      (doc . "Draw\\Agl-Materials.htm")
      )
     (vl-remove (assoc "Material" *dyl:presetspecs*) *dyl:presetspecs*)
   )
@@ -370,7 +370,7 @@
 
 ;;  The groups of the materials are a list of their own, by what they are made of:
 ;;  Res\MaterialGroups.csv (Remote>>Agl:GroupsOf "Material"), edited in the Preset Groups
-;;  window opened from the Materials window (titled Material Groups, see Remote\Dyl-Groups.lsp),
+;;  window opened from the Materials window (titled Material Groups, see Remote\Agl-Groups.lsp),
 ;;  never the groups of the presets. A group typed in the materials file that is not one of
 ;;  them is kept. A default material of an older file, in a group of the presets that is not
 ;;  a group of the materials (Section, Elevation), gets its default group (see
@@ -781,7 +781,7 @@
 )
 
 ;;  The default hatch presets get the last columns too (not scaled with the drawing, set for
-;;  1:1, the optional settings off). Not with Remote>>Agl:MaterialFix: Dyl-Sub.lsp
+;;  1:1, the optional settings off). Not with Remote>>Agl:MaterialFix: Agl-Sub.lsp
 ;;  (Remote>>Agl:ListSubst) loads after this file:
 (setq *hp:defaults* (mapcar '(lambda (r) (if (< (length r) 12) (append r (list "0" "1") *mt:extra*) r)) *hp:defaults*))
 
@@ -809,7 +809,7 @@
 )
 
 ;;  T while the new objects go to the existing phase: auto-phase on (with the DynALisp
-;;  reactors) and the active phase of the drawing E (see Remote\Dyl-LayerPhase.lsp):
+;;  reactors) and the active phase of the drawing E (see Remote\Agl-LayerPhase.lsp):
 (defun Remote>>Agl:MaterialExisting-p ()
   (and Remote>>Agl:PhaseAutoOn-p
        Remote>>Agl:PhaseGet
@@ -975,7 +975,7 @@
 ;;  for it in acadiso.pat in a metric drawing (MEASUREMENT 1), in acad.pat in an imperial one,
 ;;  then in its own file nam.pat on the support path. acad.pat is imperial, acadiso.pat
 ;;  metric. A file of its own is metric when it says so (a comment line ;%UNITS=MM, as
-;;  Dyl-RebuildPat writes it; ;%UNITS=INCH: imperial), else when the name of the file or of
+;;  Agl-RebuildPat writes it; ;%UNITS=INCH: imperial), else when the name of the file or of
 ;;  its folder has ISO or METRIC in it, or when it is a pattern of AutoCAD Architecture (in
 ;;  a folder of ACA <year>); else imperial, like the patterns of AutoCAD and its other
 ;;  toolsets. Kept in *mt:patunits* (emptied each time the Hatch Presets window opens, see
@@ -1273,7 +1273,7 @@
       (setq *mt:oldstamp* nil)
       ;;  (the split that failed told once a session: it is made again at each read)
       (cond
-        (ok (princ "\nMaterials: the hatch of each material is now a hatch preset (Dyl-HatchPresets)."))
+        (ok (princ "\nMaterials: the hatch of each material is now a hatch preset (Agl-HatchPresets)."))
         ((not *mt:splitfail*)
          (setq *mt:splitfail* T)
          (princ "\nMaterials: the materials file could not be split into materials and hatch presets (open in another program?).")
@@ -1386,7 +1386,7 @@
 ;;  Remote>>Agl:MaterialHatchAt writes them on each hatch it makes (and on the outlines it
 ;;  keeps when it makes none: see *mt:regionkey*), with the keys of mt:tag, set by the caller
 ;;  (((key . value) ...): Agl:QuickDrawRun, Agl:QuickShapeRun); Pst-MaterialAssign and
-;;  Pst-MaterialMatch (Apps\Draw\Dyl-Materials.lsp) on the objects the user picks. The
+;;  Pst-MaterialMatch (Apps\Draw\Agl-Materials.lsp) on the objects the user picks. The
 ;;  objects that carry a material are the hatches and the closed curves (see
 ;;  Remote>>Agl:MaterialTaggable-p): the region of a hatch is its boundary, that of a curve
 ;;  its inside.
@@ -1485,7 +1485,7 @@
 ;;  island), using the pattern, scale (for the units of the pattern, multiplied by the
 ;;  drawing scale when the material follows it, see Remote>>Agl:MaterialScale), angle and
 ;;  annotative of mat, on the layer of its hatch layer key. Layers are created if missing
-;;  (see Dyl-LayerKeys):
+;;  (see Agl-LayerKeys):
 (defun Remote>>Agl:MaterialHatch (mat outs)
   (Remote>>Agl:MaterialHatchAt mat outs 0.0)
 )
@@ -1891,8 +1891,8 @@
 ;;  The Border settings of the Quick Draw and Quick Shape windows: the border of a preset (its
 ;;  layer key, the overrides of its properties, its transparency and, in Quick Draw, Has a
 ;;  border). Both are WPF windows: the Border Settings window of Quick Draw
-;;  (Res\Dyl-QuickDrawBorderSettings.xaml) and the Border box of Quick Shape
-;;  (Res\Dyl-QuickShape.xaml), the same keys, their rules in the window files.
+;;  (Res\Agl-QuickDrawBorderSettings.xaml) and the Border box of Quick Shape
+;;  (Res\Agl-QuickShape.xaml), the same keys, their rules in the window files.
 ;;  Each preset has its own; they are put in the border columns of its material
 ;;  when it is drawn (Remote>>Agl:MaterialBorderPut), so Remote>>Agl:MaterialHatchAt and the
 ;;  box read them at the index of a material. Kept here with the materials, whose columns
@@ -1938,9 +1938,9 @@
 
 ;;-------------------------=={ Material behaviors box }==------------------------;;
 
-;;  The Behaviors box of the Quick Draw window (Res\Dyl-QuickDraw.xaml, a WPF window: its
+;;  The Behaviors box of the Quick Draw window (Res\Agl-QuickDraw.xaml, a WPF window: its
 ;;  controls, their rules and their messages are in the window file): how a preset is drawn
-;;  (see Agl:QuickDrawRun, Apps\Draw\Dyl-QuickDraw.lsp). Each preset has its own behaviors;
+;;  (see Agl:QuickDrawRun, Apps\Draw\Agl-QuickDraw.lsp). Each preset has its own behaviors;
 ;;  they are put in the behavior columns of its material when it is drawn
 ;;  (Agl:QuickDrawMat), so Agl:QuickDraw reads them at the index of a material. Kept here
 ;;  with the materials, whose columns they use (no longer in the Materials window).
@@ -2354,13 +2354,13 @@
   )
 )
 
-;;  The Apps file of Dyl-RebuildPat (its PATH in StartupSuite.csv), whose rpat:rebuild-hatch
+;;  The Apps file of Agl-RebuildPat (its PATH in StartupSuite.csv), whose rpat:rebuild-hatch
 ;;  rebuilds the pattern of a hatch picked that no .pat file has:
-(setq *mt:rebuildpat* "Dynalisp\\Apps\\Utilities\\Dyl-RebuildPat.lsp")
+(setq *mt:rebuildpat* "Dynalisp\\Apps\\Utilities\\Agl-RebuildPat.lsp")
 
 ;;  Pick hatch...: the pattern pat of the hatch e is in no .pat file of the support path, so a
 ;;  material could not draw it. Asked whether to rebuild it from the hatch (see
-;;  Dyl-RebuildPat); when Dyl-RebuildPat is turned off in the Startup Suite, asked to turn it
+;;  Agl-RebuildPat); when Agl-RebuildPat is turned off in the Startup Suite, asked to turn it
 ;;  on (and it is loaded: an App turned on is only autoloaded, see Agl:SuiteFileLoad). The
 ;;  pattern rebuilt is read again (its units, its preview). Returns T when it was rebuilt:
 (defun Remote>>Agl:MaterialPatRebuild (e pat / key)
@@ -2377,7 +2377,7 @@
      nil
     )
     ((not (or (Agl:SuiteFileOn-p *mt:rebuildpat*)
-              (and (Agl:SuiteAsk (list "Rebuild Patterns (Dyl-RebuildPat) is turned off in the Startup Suite."
+              (and (Agl:SuiteAsk (list "Rebuild Patterns (Agl-RebuildPat) is turned off in the Startup Suite."
                                        (strcat "Turn it on and load it, then rebuild " pat ".pat?")
                                  )
                                  "Yes"
@@ -2387,7 +2387,7 @@
               )
           )
      )
-     (princ (strcat "\nPattern " pat " not rebuilt: Dyl-RebuildPat is turned off in the Startup Suite (Dyl-Suite)."))
+     (princ (strcat "\nPattern " pat " not rebuilt: Agl-RebuildPat is turned off in the Startup Suite (Agl-Suite)."))
      nil
     )
     ((not (or rpat:rebuild-hatch (and (Agl:SuiteFileLoad *mt:rebuildpat*) rpat:rebuild-hatch)))
@@ -2442,7 +2442,7 @@
 
 ;;-------------------------=={ Hatch Presets window }==------------------------;;
 
-;;  The Hatch Presets window (Res\Dyl-HatchPresets.xaml) is in .NET (see
+;;  The Hatch Presets window (Res\Agl-HatchPresets.xaml) is in .NET (see
 ;;  Remote>>Agl:MaterialTab): here the codes of its buttons that need the Lisp.
 
 ;;  The codes the open buttons of the color of the hatch, its background color and its
@@ -2462,7 +2462,7 @@
 
 ;;-------------------------=={ Materials window }==------------------------;;
 
-;;  The Materials window (Res\Dyl-Materials.xaml) is in .NET (see Remote>>Agl:MaterialTab):
+;;  The Materials window (Res\Agl-Materials.xaml) is in .NET (see Remote>>Agl:MaterialTab):
 ;;  here the preview of a hatch preset, which Quick Shape shows too, and the data of a
 ;;  material in the units of the drawing.
 
@@ -2548,7 +2548,7 @@
 ;;  pattern rebuilt to. Returns the preset selected on OK and Save (its row), nil on Cancel:
 (defun Remote>>Agl:MaterialTab (key id / hatch file fn path tabs more res sta pats add mt:found)
   (setq hatch (= "HatchPreset" key)
-        file  (if hatch "Dyl-HatchPresets.xaml" "Dyl-Materials.xaml")
+        file  (if hatch "Agl-HatchPresets.xaml" "Agl-Materials.xaml")
         fn    (if hatch 'Agl:HatchWindow 'Agl:MatWindow)
         path  (Agl:WinFile file)
         tabs  (Agl:WinTab-p file)

@@ -1,5 +1,5 @@
-# The values of the Draw Order window (Res\Dyl-DrawOrder.xaml) for its picture in the docs, as
-# c:Dyl-DrawOrder gives them for the default preset, Annotation selected:
+# The values of the Draw Order window (Res\Agl-DrawOrder.xaml) for its picture in the docs, as
+# c:Agl-DrawOrder gives them for the default preset, Annotation selected:
 # +key=a\tb a row of the table key (rules/rows: name, level, layers, objects, description,
 # order, objects in the drawing, product, content, place in the file).
 +rules/rows=Annotation\t5\t*-Anno,*-Anno-*\t\tText, dimensions and notes\t10\t412\tAny object\tMTEXT / A-Anno-Note: 120\nDIMENSION / A-Anno-Dims: 212\nMULTILEADER / A-Anno-Note: 80\t0

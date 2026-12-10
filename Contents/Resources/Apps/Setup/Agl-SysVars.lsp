@@ -1,4 +1,4 @@
-;; Dyl-SysVars - Dynalisp system variable profiles: the System Variable Monitor of DynALisp
+;; Agl-SysVars - Dynalisp system variable profiles: the System Variable Monitor of DynALisp
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -16,17 +16,17 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The window (Modules\Dynalisp\Res\Dyl-SysVars.xaml), like the System Variable Monitor of
+;;  The window (Modules\Dynalisp\Res\Agl-SysVars.xaml), like the System Variable Monitor of
 ;;  AutoCAD: the system variables of a profile with their preferred value, their current
 ;;  value and whether they differ. Profiles are created, copied, renamed and deleted here;
 ;;  the one shown on OK becomes the active profile. Reset all sets the preferred values in
 ;;  the current drawing right away.
 ;;
 ;;  The profiles, their files and the override that sets them in every drawing are in
-;;  Modules\Dynalisp\Remote\Dyl-SysVars.lsp (System variables in Dyl-Settings, off by
+;;  Modules\Dynalisp\Remote\Agl-SysVars.lsp (System variables in Agl-Settings, off by
 ;;  default; its ... button runs this command).
 
-;;  The functions below run inside c:Dyl-SysVars and use its local variables:
+;;  The functions below run inside c:Agl-SysVars and use its local variables:
 ;;    sv:sets - the profiles being edited: ((name (variable value) ...) ...)
 ;;    sv:pst  - index in sv:sets of the profile shown (the active one on OK)
 ;;    sv:old  - names of the profiles when the window opened (their files)
@@ -43,7 +43,7 @@
 ;;              picked
 ;;    sv:msg  - the line under the lists after a button (an error, what was done)
 ;;  The window runs alone while it is open: each button closes it with its number, and
-;;  c:Dyl-SysVars does its work on these variables and shows it again (sv:vals, sv:get).
+;;  c:Agl-SysVars does its work on these variables and shows it again (sv:vals, sv:get).
 ;;  Both lists show the same three columns: Variable, Preferred value, Current value. The
 ;;  current value is marked when the variable does not have its preferred value (see
 ;;  sv:state): "*" it differs, "(value not valid)", "(protected)" a profile row of a
@@ -146,7 +146,7 @@
   (setq sv:box (cons (cons key val) (vl-remove-if '(lambda (b) (= key (car b))) sv:box)))
 )
 
-;;  The values of the window (Res\Dyl-SysVars.xaml) from the values being edited: the
+;;  The values of the window (Res\Agl-SysVars.xaml) from the values being edited: the
 ;;  rows picked kept in range (the first one picked fills the boxes), the line under the
 ;;  lists (sv:msg, else how many variables differ):
 (defun sv:vals (/ rows n)
@@ -461,7 +461,7 @@
   )
 )
 
-;;  The list window (Res\Dyl-SysVarsList.xaml), once the main one is closed. mode: 'profile
+;;  The list window (Res\Agl-SysVarsList.xaml), once the main one is closed. mode: 'profile
 ;;  when opened from the profile, 'keep from the protected variables: Add adds the variable
 ;;  selected to it and AutoCAD Help opens its page (the window is shown again, its search
 ;;  and the variable picked kept); a double-click closes it and returns the variable, to
@@ -476,7 +476,7 @@
   (while sta
     (setq v   (nth idx all)
           res (Agl:WinShow
-                "Dyl-SysVarsList.xaml"
+                "Agl-SysVarsList.xaml"
                 (append
                   (list (cons "win/title"
                               (if (= mode 'keep)
@@ -562,12 +562,12 @@
   )
 )
 
-;;  Ask a profile name (Res\Dyl-Name.xaml; ttl: title of the window, nam: the name proposed,
+;;  Ask a profile name (Res\Agl-Name.xaml; ttl: title of the window, nam: the name proposed,
 ;;  skip: see sv:nameerr). A name refused shows the window again with why. Returns the name,
 ;;  nil on Cancel:
 (defun sv:dlgname (ttl nam skip / res err ret)
   (while
-    (and (setq res (Agl:WinShow "Dyl-Name.xaml"
+    (and (setq res (Agl:WinShow "Agl-Name.xaml"
                                 (list (cons "win/title" (strcat "AggioCad - " ttl))
                                       (cons "lbl" "Profile name")
                                       (cons "nam" nam)
@@ -646,9 +646,9 @@
 )
 
 ;; System Variables
-;; Edits the system variable profiles: the preferred values set in every drawing while System variables is on (Dyl-Settings).
+;; Edits the system variable profiles: the preferred values set in every drawing while System variables is on (Agl-Settings).
 
-(defun c:Dyl-SysVars (/ sv:sets sv:pst sv:old sv:idx sv:sel sv:keep sv:kidx sv:ksel sv:box sv:msg res sta err)
+(defun c:Agl-SysVars (/ sv:sets sv:pst sv:old sv:idx sv:sel sv:keep sv:kidx sv:ksel sv:box sv:msg res sta err)
   (setq sv:keep (Remote>>Agl:SysVarKeep)
         sv:kidx 0
         sv:old  (Remote>>Agl:SysVarProfiles)
@@ -659,7 +659,7 @@
   )
   ;;  The window is shown again after each button but OK and Cancel (see its file):
   (while (and sta (< 1 sta))
-    (setq res (Agl:WinShow "Dyl-SysVars.xaml" (sv:vals))
+    (setq res (Agl:WinShow "Agl-SysVars.xaml" (sv:vals))
           sta (if res (car res))
     )
     (if (and sta (< 1 sta))
@@ -694,7 +694,7 @@
     ((Remote>>Agl:SysVarOn-p)
      (princ (strcat "\nSystem variables saved, " (Remote>>Agl:SysVarApply) "."))
     )
-    ((princ (strcat "\nSystem variables saved (profile " (car (nth sv:pst sv:sets)) "). They are set in the drawings once System variables is on in Dyl-Settings.")))
+    ((princ (strcat "\nSystem variables saved (profile " (car (nth sv:pst sv:sets)) "). They are set in the drawings once System variables is on in Agl-Settings.")))
   )
   (princ)
 )

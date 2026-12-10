@@ -25,7 +25,7 @@
 //                                 a preset window)
 //   ("pst/rows" ("a" "b") ...)    rows of strings, a table (the presets of a preset window,
 //                                 Engine\Presets.cs)
-//   ("docs/Core\\Dyl-Settings.htm" . "https://...")   what the Open Docs button of the
+//   ("docs/Core\\Agl-Settings.htm" . "https://...")   what the Open Docs button of the
 //                                 window of that page opens (Agl:WinShow gives them)
 //
 // It returns (status (key . value) ...): the button that closed it (0 Cancel, 1 OK / Save, or
@@ -74,7 +74,7 @@ namespace DynALisp.Windows
             // places every window, a window of tabs the same way for every tab)
             Modeless.ShowWindow = w => AcApp.ShowModelessWindow(Bridge.MainWindow(), w, false);
             Modeless.Run = Run;
-            // The dark windows in the colours of the Interface of Dyl-Settings > Display:
+            // The dark windows in the colours of the Interface of Agl-Settings > Display:
             Theme.LookOf = Bridge.InterfaceLook;
             // The Start page of DynALisp in the Start tab, while it is on (StartPage.cs):
             StartPage.Init();
@@ -194,7 +194,7 @@ namespace DynALisp.Windows
             return rb;
         }
 
-        // The Interface of Dyl-Settings > Display (DynalispInterface, the former
+        // The Interface of Agl-Settings > Display (DynalispInterface, the former
         // DynalispPaletteColors while it is not set), with Display on, null when it is off or
         // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
         // DynALisp Neutral and DynALisp are given as DynALisp Dark and Midnight.
@@ -262,7 +262,7 @@ namespace DynALisp.Windows
 
     // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
     // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
-    // "Dyl-Suite:left,top,width,height,maximized|Dyl-Info:...". A setting of this computer
+    // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
     // (its screens): never saved with the settings (*dyl:setslocal* of dynalisp.mnl,
     // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
     sealed class Places : IPlaces
@@ -285,7 +285,14 @@ namespace DynALisp.Windows
 
         public string Get(string name)
         {
-            try { return Read().TryGetValue(name, out string v) ? v : null; }
+            // a window of the host left before AggioCad named it Agl-* (Agl-Suite) is kept by
+            // its former name (Dyl-Suite):
+            try
+            {
+                var d = Read();
+                if (d.TryGetValue(name, out string v)) return v;
+                return name.StartsWith("Agl-") && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
+            }
             catch { return null; }
         }
 

@@ -1,4 +1,4 @@
-// DrawOrder.cs - DynALisp.Core.Data: the rules of the draw order, as Remote\Dyl-DrawOrder.lsp gives them
+// DrawOrder.cs - DynALisp.Core.Data: the rules of the draw order, as Remote\Agl-DrawOrder.lsp gives them
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify

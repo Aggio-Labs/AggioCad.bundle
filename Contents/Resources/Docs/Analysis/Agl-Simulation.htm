@@ -11,7 +11,7 @@
 <body>
     <div id="header">
         <p>AggioCad <span>Docs</span></p>
-        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="Dyl-Simulation.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="Agl-Simulation.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
     </div>
 
     <div id="content">
@@ -21,7 +21,7 @@
 <table>
 <tr class="alt">
 <td>Commands</td>
-<td><span class="fixw">Dyl-Simulation</span> and 9 others &ndash; see the <a href="#aliases">commands</a></td>
+<td><span class="fixw">Agl-Simulation</span> and 9 others &ndash; see the <a href="#aliases">commands</a></td>
 </tr>
 <tr>
 <td>Default aliases</td>
@@ -35,30 +35,30 @@
 </div>
 <h2>Program Description</h2>
 <p>See how heat goes through a 2D detail of your drawing, a wall section, a sill, a slab edge: its cold and warm zones, its coldest interior surface, whether water condenses, and its thermal resistance. Over a year, whether that water dries out.</p>
-<!-- picture: images/Dyl-Simulation-use.gif -->
+<!-- picture: images/Agl-Simulation-use.gif -->
 <h2>How To Use</h2>
 <div class="spacedbullets">
 <ol>
 <li>Draw the detail with Quick Draw and Quick Shape, or give its hatches a material with <span class="fixw">MTASSIGN</span>.</li>
-<li>Type <span class="fixw">Dyl-Simulation</span>.</li>
+<li>Type <span class="fixw">Agl-Simulation</span>.</li>
 <li>Under <em>Zone</em>, click <em>New...</em> and draw a rectangle around the detail.</li>
 <li>Under <em>Climates</em>, pick <em>Interior</em>, click <em>Place...</em> and draw over the air inside. Do the same for <em>Exterior</em>. Give each one its temperature and humidity.</li>
 <li>Click <em>Check</em> and fix what shows in red.</li>
 <li>Click <em>Play</em>. <em>Probe</em> gives the temperature at a point.</li>
-<li>For the year, give the climates their <a href="Dyl-SimulationMonths.htm">Months</a> and click <em>Monthly</em>.</li>
+<li>For the year, give the climates their <a href="Agl-SimulationMonths.htm">Months</a> and click <em>Monthly</em>.</li>
 </ol>
 </div>
 <h2 id="workswith">Works With</h2>
 <div class="spacedbullets">
 <ul>
-<li><a href="../Draw/Dyl-Materials.htm">Materials</a> &ndash; the data of each material</li>
-<li><a href="../Draw/Dyl-QuickDraw.htm">Quick Draw</a> &ndash; draws the detail</li>
-<li><a href="../Draw/Dyl-QuickShape.htm">Quick Shape</a> &ndash; draws the detail</li>
-<li><a href="../Draw/Dyl-MaterialAssign.htm">Assign Material</a> &ndash; gives a material to a detail received</li>
+<li><a href="../Draw/Agl-Materials.htm">Materials</a> &ndash; the data of each material</li>
+<li><a href="../Draw/Agl-QuickDraw.htm">Quick Draw</a> &ndash; draws the detail</li>
+<li><a href="../Draw/Agl-QuickShape.htm">Quick Shape</a> &ndash; draws the detail</li>
+<li><a href="../Draw/Agl-MaterialAssign.htm">Assign Material</a> &ndash; gives a material to a detail received</li>
 </ul>
 </div>
 <h2>Simulation Window</h2>
-<!-- picture: images/Dyl-Simulation-window.png -->
+<!-- picture: images/Agl-Simulation-window.png -->
 <div class="spacedbullets">
 <ul>
 <li><strong>Zone</strong> &ndash; the area simulated; <strong>Grid</strong>: <em>Coarse</em>, <em>Medium</em> or <em>Fine</em>.</li>
@@ -70,8 +70,8 @@
 <h2 id="windows">Its Windows</h2>
 <h3 id="window-simulationmonths">Months</h3>
 <p>Give a climate of the Simulation its twelve months, to see over a year whether the water that condenses in winter dries out.</p>
-<!-- picture: images/Dyl-SimulationMonths-window.png -->
-<p class="more"><a href="Dyl-SimulationMonths.htm">Months &rarr;</a></p>
+<!-- picture: images/Agl-SimulationMonths-window.png -->
+<p class="more"><a href="Agl-SimulationMonths.htm">Months &rarr;</a></p>
 <!-- /dyl:windows -->
 <h2 id="play">What Play Shows</h2>
 <div class="spacedbullets">
@@ -103,18 +103,18 @@
 <li>Draw the climates a little into the detail, so no gap of air is left.</li>
 <li>Draw the zone far enough from what matters: no heat goes through its other edges.</li>
 <li>Blocks and xrefs are not read: explode them first.</li>
-<li>A material without data is not simulated: give it its data in <a href="../Draw/Dyl-Materials.htm">Materials</a>.</li>
+<li>A material without data is not simulated: give it its data in <a href="../Draw/Agl-Materials.htm">Materials</a>.</li>
 <li><em>Interior</em> starts at 21 &deg;C and 35 %, <em>Exterior</em> at &minus;23 &deg;C (Montr&eacute;al in January). Type those of your project.</li>
 <li>What Check and Play show is not saved.</li>
 </ul>
 </div>
 <!-- dyl:aliases -->
 <h2 id="aliases">Command Names And Aliases</h2>
-<p>The short names are aliases of the command: change them in <span class="fixw">Dyl-Suite</span>. The rows marked &#8627; are its variants, run by their short name.</p>
+<p>The short names are aliases of the command: change them in <span class="fixw">Agl-Suite</span>. The rows marked &#8627; are its variants, run by their short name.</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Command</th><th>Aliases</th><th>Name</th></tr>
-<tr><td><span class="fixw">Dyl-Simulation</span></td><td></td><td>Simulation</td></tr>
+<tr><td><span class="fixw">Agl-Simulation</span></td><td></td><td>Simulation</td></tr>
 <tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">Pst-SimulationZone</span></td><td><span class="fixw">SIMZONE</span></td><td>Simulation Zone</td></tr>
 <tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">Pst-SimulationClimate</span></td><td><span class="fixw">SIMCLIMATE</span></td><td>Simulation Climate</td></tr>
 <tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">Pst-SimulationCheck</span></td><td><span class="fixw">SIMCHECK</span></td><td>Simulation Check</td></tr>

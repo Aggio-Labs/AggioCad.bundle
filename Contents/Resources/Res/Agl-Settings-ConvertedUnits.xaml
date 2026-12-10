@@ -1,5 +1,5 @@
 <!--
-  Dyl-Settings-ConvertedUnits.xaml - the Converted units window of Dyl-Settings
+  Agl-Settings-ConvertedUnits.xaml - the Converted units window of Agl-Settings
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened over the Settings window by the open button of Converted units (dyl:Win.Open of
-  Dyl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
+  Agl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
   The units of the converted length and area rows of the Properties palette
   (DynALisp.Properties.dll, Installer\Properties) and their precision, first item of the
   precision: the one of the drawing (*dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec*,

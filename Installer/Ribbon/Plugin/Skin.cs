@@ -36,7 +36,7 @@
 // a second; anything not found (another version of AdWindows) leaves the ribbon as it is and
 // says why in (Agl:RibbonSkin).
 //
-// On while Display is on in Dyl-Settings (DynalispDisplayOn) and its Interface
+// On while Display is on in Agl-Settings (DynalispDisplayOn) and its Interface
 // (DynalispInterface) is one of the looks below (DynALisp Dark, Midnight, Blueprint, Forest,
 // Ember, Plum; DynALisp Neutral and DynALisp, the former names of the first two, still read),
 // read here from the registry when the
@@ -65,7 +65,7 @@ namespace DynALisp.Ribbon
         // (Agl:RibbonSkin ["Palettes"]): reads the settings again, applies or removes the skin
         // the next time AutoCAD is idle, and returns what it does with the ribbon (or the
         // palettes): "DynALisp (57 colours)", "off", "waiting for the dark theme", "not found:
-        // ..." (Dyl-Settings, Dyl-Diagnostics).
+        // ..." (Agl-Settings, Agl-Diagnostics).
         [LispFunction("Agl:RibbonSkin")]
         public static object RibbonSkin(ResultBuffer args)
         {

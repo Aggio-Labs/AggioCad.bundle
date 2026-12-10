@@ -1,5 +1,5 @@
-# Sample values of the Quick Draw window (Dyl:QuickDrawDialog in Dyl-QuickDraw.lsp, through
-# Remote>>Dyl:PresetWinVals of Remote\Dyl-Presets.lsp), as the Lisp gives them, for the default
+# Sample values of the Quick Draw window (Dyl:QuickDrawDialog in Agl-QuickDraw.lsp, through
+# Remote>>Dyl:PresetWinVals of Remote\Agl-Presets.lsp), as the Lisp gives them, for the default
 # presets and three custom ones in a drawing at 1:48, the Exterior Wall assembly shown (its
 # preview and its description): key=value, key/list=item|item,
 # key/vals=value|value, +key=field\tfield a row of the table key; \t is a tab, {samples} this
@@ -188,5 +188,5 @@ pst.shw=
 +pst/als=QD-WOODPLANK\tPST-QUICKDRAWWOODPLANK
 +pst/als=BRK\tPST-QUICKDRAWBRICK
 +pst/als=PL-EXTWALL\tPST-QUICKDRAWCUSTOMEXTERIORWALL
-+pst/taken=DYL-QUICKDRAW\ta command
++pst/taken=AGL-QUICKDRAW\ta command
 +pst/taken=PST-QUICKDRAWBRICK\ta command

@@ -17,12 +17,12 @@
     <div id="content">
         <h1>Standard Grid</h1>
 
-<p class="note">The developer docs of Standard Grid: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Setup/Dyl-StandardGrid.htm">User Guide</a> page.</p>
+<p class="note">The developer docs of Standard Grid: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Setup/Agl-StandardGrid.htm">User Guide</a> page.</p>
 <div class="programs">
 <table>
-<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Remote\Dyl-DrawingSetup.lsp</span> (the presets and the check of each drawing, loaded at startup), <span class="fixw">Resources\Apps\Setup\Dyl-StandardGrid.lsp</span> (the commands)</td></tr>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Remote\Agl-DrawingSetup.lsp</span> (the presets and the check of each drawing, loaded at startup), <span class="fixw">Resources\Apps\Setup\Agl-StandardGrid.lsp</span> (the commands)</td></tr>
 <tr><td>Data</td><td>The grid and snap system variables of the current viewport; the user settings <span class="fixw">DynalispGridImperial</span>, <span class="fixw">DynalispGridMetric</span> (a preset key, <span class="fixw">""</span>: not checked) and <span class="fixw">DynalispSetupOn</span></td></tr>
-<tr class="alt"><td>Shared with</td><td><a href="Dyl-SetUnits.htm">Set Units</a> (the same Remote file and the same check of every drawing), the Drawing Settings window of <a href="../Core/Dyl-Settings.htm">Dyl-Settings</a></td></tr>
+<tr class="alt"><td>Shared with</td><td><a href="Agl-SetUnits.htm">Set Units</a> (the same Remote file and the same check of every drawing), the Drawing Settings window of <a href="../Core/Agl-Settings.htm">Agl-Settings</a></td></tr>
 </table>
 </div>
 
@@ -46,12 +46,12 @@
 <ul>
 <li>Each child, <span class="fixw">c:Pst-GridInch</span>, <span class="fixw">c:Pst-GridFoot</span>, <span class="fixw">c:Pst-GridCentimeter</span>, <span class="fixw">c:Pst-GridMeter</span>, is <span class="fixw">(sg:apply key)</span>: <span class="fixw">(Remote&gt;&gt;Agl:GridApply key)</span>, then the label is printed.</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:GridApply</span> sets <span class="fixw">SNAPUNIT</span> and <span class="fixw">GRIDUNIT</span> (the same spacing in X and Y), <span class="fixw">GRIDMAJOR</span>, <span class="fixw">GRIDMODE</span> 1, <span class="fixw">SNAPTYPE</span> 0 (grid snap), <span class="fixw">AUTOSNAP</span> 15 and <span class="fixw">ORTHOMODE</span> 0.</li>
-<li><span class="fixw">c:Dyl-StandardGrid</span> is <span class="fixw">Agl:ChildPicker</span> of <span class="fixw">dynalisp.mnl</span>, as <a href="Dyl-SetUnits.htm">Set Units</a>; <span class="fixw">*sg:last*</span> keeps the grid picked last.</li>
+<li><span class="fixw">c:Agl-StandardGrid</span> is <span class="fixw">Agl:ChildPicker</span> of <span class="fixw">dynalisp.mnl</span>, as <a href="Agl-SetUnits.htm">Set Units</a>; <span class="fixw">*sg:last*</span> keeps the grid picked last.</li>
 </ul>
 </div>
 
 <h2>Every Drawing</h2>
-<p><span class="fixw">Remote&gt;&gt;Agl:SetupWatch</span> checks the grid with the units (see <a href="Dyl-SetUnits.htm">Set Units</a>): <span class="fixw">Remote&gt;&gt;Agl:Grid-p</span> compares <span class="fixw">SNAPUNIT</span>, <span class="fixw">GRIDUNIT</span> (fuzz 1e-6) and <span class="fixw">GRIDMAJOR</span> with the preset, and <span class="fixw">GridApply</span> runs when they differ.</p>
+<p><span class="fixw">Remote&gt;&gt;Agl:SetupWatch</span> checks the grid with the units (see <a href="Agl-SetUnits.htm">Set Units</a>): <span class="fixw">Remote&gt;&gt;Agl:Grid-p</span> compares <span class="fixw">SNAPUNIT</span>, <span class="fixw">GRIDUNIT</span> (fuzz 1e-6) and <span class="fixw">GRIDMAJOR</span> with the preset, and <span class="fixw">GridApply</span> runs when they differ.</p>
 
 <h2 id="api">Using It In An App</h2>
 <div class="programs commands wide">

@@ -40,7 +40,7 @@ namespace DynALisp.Core.Data
         readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
         readonly object gate = new object();
 
-        // What the store did since the session started, for Dyl-Diagnostics:
+        // What the store did since the session started, for Agl-Diagnostics:
         public int Reads { get; private set; }
         public int Hits { get; private set; }
         public double ReadMs { get; private set; }

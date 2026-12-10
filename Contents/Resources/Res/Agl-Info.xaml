@@ -1,5 +1,5 @@
 <!--
-  Dyl-Info.xaml - the Info window of DynALisp (Dyl-Info command)
+  Agl-Info.xaml - the Info window of DynALisp (Agl-Info command)
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Dyl-Info (Info region of Resources\dynalisp.mnl): the version, the update status
+  Shown by c:Agl-Info (Info region of Resources\dynalisp.mnl): the version, the update status
   and the core commands are its values. Every button but Close runs Lisp, so it closes the
   window with its number and the Lisp shows it again: 2 Run (or a command double-clicked),
   3 the update button (its label from the Lisp: Update to x..., What's new in x...,
@@ -24,7 +24,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Info" dyl:Win.Docs="Core\Dyl-Info.htm">
+        Title="AggioCad - Info" dyl:Win.Docs="Core\Agl-Info.htm">
   <Grid Margin="14" Width="860">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*"/>
@@ -86,7 +86,7 @@
           </ListBox.ItemTemplate>
         </ListBox>
         <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="0,6,0,0"
-                   Text="Double-click a command to run it. The commands of the modules are in Dyl-Suite."/>
+                   Text="Double-click a command to run it. The commands of the modules are in Agl-Suite."/>
       </StackPanel>
     </GroupBox>
 

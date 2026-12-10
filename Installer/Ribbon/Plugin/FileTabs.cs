@@ -28,7 +28,7 @@
 //
 // The project of a drawing is found from the folder of the drawing up, as the Lisp side finds it:
 //   - Project: the first folder holding a .apj (Project Navigator of AutoCAD Architecture),
-//     Remote>>Agl:RevProject of Remote\Dyl-Revisions.lsp;
+//     Remote>>Agl:RevProject of Remote\Agl-Revisions.lsp;
 //   - Sheet set: the first folder holding a .dst, Local>>Dyl:FindSheetSetDir of
 //     Apps\Utilities\Dyl-OpenFolder.lsp.
 // Change them together. A drawing in neither (or never saved) has no band.
@@ -37,7 +37,7 @@
 // same project, the same colour, every day and on every computer), the next one free when
 // another project open has it.
 //
-// On while Display is on in Dyl-Settings (DynalispDisplayOn) and its File tabs
+// On while Display is on in Agl-Settings (DynalispDisplayOn) and its File tabs
 // (DynalispFileTabColors) is Project or Sheet set, read here from the registry when the plugin
 // loads and again when the Lisp side calls (Agl:RibbonFileTabs) or (Agl:RibbonSkin). Done when
 // AutoCAD is idle (Host.OnIdle), twice a second at most; turned off, every band is removed.

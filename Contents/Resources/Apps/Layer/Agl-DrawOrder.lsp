@@ -1,4 +1,4 @@
-;; Dyl-DrawOrder - Stack the objects of the drawing by layer level: annotation on top, hatches at the bottom
+;; Agl-DrawOrder - Stack the objects of the drawing by layer level: annotation on top, hatches at the bottom
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -19,9 +19,9 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The levels (rules of the presets, Modules\Dynalisp\Res\DrawOrder\<preset>.csv) are in
-;;  Modules\Dynalisp\Remote\Dyl-DrawOrder.lsp, loaded at startup, and auto draw order is
+;;  Modules\Dynalisp\Remote\Agl-DrawOrder.lsp, loaded at startup, and auto draw order is
 ;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the
-;;  DynALisp reactors are on, see Dyl-Settings), so that it works in every drawing without
+;;  DynALisp reactors are on, see Agl-Settings), so that it works in every drawing without
 ;;  running a command first.
 
 ;;  The header of a preset file, the types of the rules and the sorts of the window:
@@ -218,7 +218,7 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The Draw Order window, Res\Dyl-DrawOrder.xaml. The rules of the preset shown are the rows
+;;  The Draw Order window, Res\Agl-DrawOrder.xaml. The rules of the preset shown are the rows
 ;;  of its list "rules", edited in the window (Installer\Windows\Engine\Rows.cs): the 6 cells
 ;;  of a rule (name level layers objects description order), then 6 the number of objects of
 ;;  the drawing it gives its level to, 7 the product of its objects (the Product list, which
@@ -226,9 +226,9 @@
 ;;  preset file (kept when the list is sorted; "" for a rule added). Several rules can be
 ;;  selected and edited at once (see CONVENTIONS.md, Windows): a value changed goes to every
 ;;  rule selected, the name and Copy for one rule only. Every other button closes the window
-;;  with its number; c:Dyl-DrawOrder does what it asks and shows it again.
+;;  with its number; c:Agl-DrawOrder does what it asks and shows it again.
 ;;
-;;  The functions below use the local variables of c:Dyl-DrawOrder: ldo:sets (every preset
+;;  The functions below use the local variables of c:Agl-DrawOrder: ldo:sets (every preset
 ;;  being edited: ((name . rows) ...), its rows the 6 cells), ldo:pst (index of the preset
 ;;  shown), ldo:lst (the rows of the window of the preset shown), ldo:sel (indexes of the
 ;;  rows selected, the one shown first), ldo:sort (the sort, index in *ldo:sorts*),
@@ -557,12 +557,12 @@
   )
 )
 
-;;  Ask a preset name (Res\Dyl-Name.xaml; ttl: title of the window, nam: the name proposed,
+;;  Ask a preset name (Res\Agl-Name.xaml; ttl: title of the window, nam: the name proposed,
 ;;  skip: see ldo:nameerr). A name refused shows the window again with why. Returns the name,
 ;;  nil on Cancel:
 (defun ldo:askname (ttl nam skip / res err)
   (while
-    (and (setq res (Agl:WinShow "Dyl-Name.xaml"
+    (and (setq res (Agl:WinShow "Agl-Name.xaml"
                                 (list (cons "win/title" (strcat "AggioCad - " ttl))
                                       (cons "lbl" "Preset name")
                                       (cons "nam" nam)
@@ -686,7 +686,7 @@
 ;; Draw Order
 ;; Edits the draw order levels of the Dynalisp layers (annotation on top, hatches at the bottom), chooses the preferred and drawing presets and restacks the drawing.
 
-(defun c:Dyl-DrawOrder (/ ldo:sets ldo:sets0 ldo:old ldo:pst ldo:lst ldo:sel ldo:sort ldo:pref ldo:dwg ldo:pref0 ldo:dwg0
+(defun c:Agl-DrawOrder (/ ldo:sets ldo:sets0 ldo:old ldo:pst ldo:lst ldo:sel ldo:sort ldo:pref ldo:dwg ldo:pref0 ldo:dwg0
                         ldo:ren ldo:scan ldo:ents ldo:defs ldo:dwgtypes ldo:regen ldo:msg ldo:err ldo:zoom res sta out
                         save err nam i x
                        )
@@ -706,7 +706,7 @@
   ;;  is closed:
   (while
     (progn
-      (setq res     (Agl:WinShow "Dyl-DrawOrder.xaml" (ldo:winvals))
+      (setq res     (Agl:WinShow "Agl-DrawOrder.xaml" (ldo:winvals))
             sta     (car res)
             ldo:msg nil
             ldo:err nil

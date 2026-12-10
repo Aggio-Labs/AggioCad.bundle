@@ -1,5 +1,5 @@
 # Sample values of the Months window of the Simulation (opened by the Simulation window on
-# the climate shown, Res\Dyl-SimulationMonths.xaml), for a climate whose twelve months are
+# the climate shown, Res\Agl-SimulationMonths.xaml), for a climate whose twelve months are
 # typed: illustrative values, not data of a place. mt1 to mt12 the temperatures (C, sim.imp
 # "0"), mh1 to mh12 the relative humidities (%), January first.
 sim.imp=0

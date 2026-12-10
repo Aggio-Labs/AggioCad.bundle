@@ -5,7 +5,7 @@
 //   - Auto-phase On / Off (the DynalispPhaseAuto user setting, every drawing),
 //   - the active phase of the current drawing (None, E - Existing To Remain...).
 // They always show the current state:
-//   - Remote>>Agl:PhaseStatus (Resources\Remote\Dyl-LayerPhase.lsp), run on every
+//   - Remote>>Agl:PhaseStatus (Resources\Remote\Agl-LayerPhase.lsp), run on every
 //     change of the phase or of auto-phase (commands, Layer Phase window, Settings, reactors
 //     switch) and when a drawing is loaded, calls (Agl:RibbonPhase code auto reactors phases);
 //   - each drawing keeps its own phase (Document.UserData): a drawing made current shows its
@@ -134,8 +134,8 @@ namespace DynALisp.Ribbon
 
         public class Combos : Part
         {
-            public override string ButtonId => "RBN_DYL_CMD_DYL_LAYERPHASE";
-            public override string Command => "DYL-LAYERPHASE";
+            public override string ButtonId => "RBN_DYL_CMD_AGL_LAYERPHASE";
+            public override string Command => "AGL-LAYERPHASE";
             public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
             public override string PanelTitle => "Drawing Behaviors";
 

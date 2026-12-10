@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Start page (Overrides of Dyl-Settings, the DynalispStartPage user setting, off by default):
+// Start page (Overrides of Agl-Settings, the DynalispStartPage user setting, off by default):
 // the page of the Start tab of AutoCAD gives way to the page of DynALisp,
-// Res\Dyl-StartPage.xaml: what is pinned (drawings, sheet sets, projects), the active time of
+// Res\Agl-StartPage.xaml: what is pinned (drawings, sheet sets, projects), the active time of
 // each day (Activity.cs), the recent drawings (with the picture each drawing keeps of
 // itself) in its middle; New, Open and the templates at its left; the tasks of the projects
 // pinned at its right (Tasks.cs), and Report a problem; a line at its foot on DynALisp (its
@@ -33,7 +33,7 @@
 // command) keeps it the size of the tab and reads the setting every second; the values of
 // the page are read again each time the tab is shown, the recent drawings on another thread
 // (a drawing on a network drive can be slow to answer). What it does not find leaves the
-// Start tab as AutoCAD made it, and is said by (Agl:StartPage) and Dyl-Diagnostics
+// Start tab as AutoCAD made it, and is said by (Agl:StartPage) and Agl-Diagnostics
 // (Interface); (Agl:StartPage "Tree") writes the windows around the browsers, for another
 // version of AutoCAD. Turned off, the browser window is shown again and the page destroyed.
 //
@@ -42,7 +42,7 @@
 // ((Agl:StartPageInfo ...), Agl:StartupSummary of dynalisp.mnl), kept in a file of %TEMP%
 // for the next session. Settings runs its command in a drawing open, in a new drawing while
 // none is (the window of the Lisp needs one). Report a problem asks only what happened: the
-// report of Dyl-Diagnostics is made in a drawing open (the last one made while none is), then
+// report of Agl-Diagnostics is made in a drawing open (the last one made while none is), then
 // the new issue page of DynALisp.bundle opens with it, its zip on the clipboard to paste.
 
 using System;
@@ -73,11 +73,11 @@ namespace DynALisp.Windows
     static class StartPage
     {
         const string Setting = "DynalispStartPage";
-        const string PageFile = "Dyl-StartPage.xaml";
-        const string Docs = @"Core\Dyl-StartPage.htm";
+        const string PageFile = "Agl-StartPage.xaml";
+        const string Docs = @"Core\Agl-StartPage.htm";
         // The window that frames a picture chosen for a drawing (Previews.cs), and its docs:
-        const string PreviewFile = "Dyl-StartPagePreview.xaml";
-        const string PreviewDocs = @"Core\Dyl-StartPagePreview.htm";
+        const string PreviewFile = "Agl-StartPagePreview.xaml";
+        const string PreviewDocs = @"Core\Agl-StartPagePreview.htm";
 
         static DispatcherTimer _timer;
         static bool _on;
@@ -331,7 +331,7 @@ namespace DynALisp.Windows
         }
 
         // The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
-        // as fit) until the user picks one: a view choice of the page, never in Dyl-Settings.
+        // as fit) until the user picks one: a view choice of the page, never in Agl-Settings.
         const string MeasureSetting = "DynalispStartActivityMeasure";
 
         static readonly (string Key, string Setting)[] Columns =
@@ -365,7 +365,7 @@ namespace DynALisp.Windows
                 {
                     var s = new Session { Dark = _dark, FitToScreen = true, Places = new Places(), ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false) };
                     s.Values["frm"] = dlg.FileName;
-                    s.Values[Session.DocsKey(PreviewDocs)] = DocsPage("AggioCad/Core/Dyl-StartPagePreview", "");
+                    s.Values[Session.DocsKey(PreviewDocs)] = DocsPage("AggioCad/Core/Agl-StartPagePreview", "");
                     if (s.Show(Path.Combine(Root(), "Contents", "Resources", "Res", PreviewFile)) != 1) return;
                     if (!s.Values.TryGetValue("frm/crop", out crop) || string.IsNullOrEmpty(crop)) return;
                 }
@@ -446,7 +446,7 @@ namespace DynALisp.Windows
         // ---- the sheet set or project of a drawing ----
 
         // Its .dst or .apj, as the colours of the file tabs find it (FileTabs.cs of the ribbon
-        // plugin): of the kind of File tabs in Dyl-Settings (DynalispFileTabColors), else its
+        // plugin): of the kind of File tabs in Agl-Settings (DynalispFileTabColors), else its
         // sheet set, else its project; "" none (a sheet set or a project itself: none). Each
         // folder looked up once in a read:
         static string GroupOf(string file, string mode, Dictionary<string, string> folders)
@@ -581,7 +581,7 @@ namespace DynALisp.Windows
             if (dlg.ShowDialog() == true) OpenSheetSet(dlg.FileName);
         }
 
-        // Dyl-Settings in the drawing open; while none is, the Settings window of .NET alone
+        // Agl-Settings in the drawing open; while none is, the Settings window of .NET alone
         // (SettingsWindow.cs: the next drawing that opens applies what it saved), or in a new
         // drawing when it cannot be shown:
         static void Settings()
@@ -595,7 +595,7 @@ namespace DynALisp.Windows
             }
             if (doc == null) return;
             AcApp.DocumentManager.MdiActiveDocument = doc;
-            doc.SendStringToExecute("Dyl-Settings\n", true, false, false);
+            doc.SendStringToExecute("Agl-Settings\n", true, false, false);
         }
 
         static void OpenAsk()
@@ -704,7 +704,7 @@ namespace DynALisp.Windows
                    + (info != null ? "  \u00b7  started in " + info.Ms.ToString(CultureInfo.InvariantCulture) + " ms" : "");
         }
 
-        // The Report.txt of the last DynALisp Report <date> folder of %TEMP% (Dyl-Diagnostics):
+        // The Report.txt of the last DynALisp Report <date> folder of %TEMP% (Agl-Diagnostics):
         static string LastReport()
         {
             try
@@ -843,7 +843,7 @@ namespace DynALisp.Windows
 
         // What happened, kept; the report made in a drawing open, which gives it back by
         // (Agl:StartPageIssue report zip): the issue opened then. While no drawing is open, or
-        // Dyl-Diagnostics is turned off, the last report made.
+        // Agl-Diagnostics is turned off, the last report made.
         static void ReportGo()
         {
             string text = (_view?.Find("rtx") as TextBox)?.Text?.Trim() ?? "";
@@ -853,7 +853,7 @@ namespace DynALisp.Windows
             if (doc == null) { Issue(null, null); return; }
             ReportSay("Making the report...");
             AcApp.DocumentManager.MdiActiveDocument = doc;
-            doc.SendStringToExecute("(if c:Dyl-Diagnostics (progn (setq *dg:forissue* T) (c:Dyl-Diagnostics)) (if Agl:StartPageIssue (Agl:StartPageIssue nil nil)))\n", true, false, false);
+            doc.SendStringToExecute("(if c:Agl-Diagnostics (progn (setq *dg:forissue* T) (c:Agl-Diagnostics)) (if Agl:StartPageIssue (Agl:StartPageIssue nil nil)))\n", true, false, false);
         }
 
         // The new issue page of DynALisp.bundle, filled in: what happened, a summary, the
@@ -879,8 +879,8 @@ namespace DynALisp.Windows
             head.Append("**What happened:**\n\n").Append(text).Append("\n\n");
             if (zip != null) head.Append("**Report:** `").Append(Path.GetFileName(zip)).Append("` is on the clipboard: paste it here (Ctrl+V) to attach it.\n\n");
             head.Append("### Summary\n- AggioCad ").Append(Version()).Append("\n- ").Append(Product()).Append(", .NET ").Append(Environment.Version.ToString(2)).Append('\n');
-            if (rep == null) head.Append("- No report of Dyl-Diagnostics yet\n");
-            else if (!fresh) head.Append("- The last report of Dyl-Diagnostics (no drawing was open): ").Append(Path.GetFileName(Path.GetDirectoryName(rep))).Append('\n');
+            if (rep == null) head.Append("- No report of Agl-Diagnostics yet\n");
+            else if (!fresh) head.Append("- The last report of Agl-Diagnostics (no drawing was open): ").Append(Path.GetFileName(Path.GetDirectoryName(rep))).Append('\n');
             var probText = new StringBuilder("\n### Problems found (" + probs.Count + ")\n");
             foreach (var p in probs.Take(15)) probText.Append("- ").Append(p).Append('\n');
             if (probs.Count > 15) probText.Append("- ... (").Append(probs.Count - 15).Append(" more in the report)\n");
@@ -1256,10 +1256,10 @@ namespace DynALisp.Windows
 
         static string LastFile => Path.Combine(Path.GetTempPath(), "DynALisp Diagnostics", "Last startup.txt");
 
-        // (Agl:StartPage): what the Start page found, a line each (Dyl-Diagnostics, Interface);
+        // (Agl:StartPage): what the Start page found, a line each (Agl-Diagnostics, Interface);
         // (Agl:StartPage "Tree"): the windows around the browsers written to a file, its name
         // and its number of lines; (Agl:StartPage "Apply"): the setting read again at once
-        // (Dyl-Settings saved).
+        // (Agl-Settings saved).
         [LispFunction("Agl:StartPage")]
         public object Report(ResultBuffer args)
         {
@@ -1307,7 +1307,7 @@ namespace DynALisp.Windows
             catch { return null; }
         }
 
-        // (Agl:StartPageIssue report zip): the report Dyl-Diagnostics just made for Report a
+        // (Agl:StartPageIssue report zip): the report Agl-Diagnostics just made for Report a
         // problem of the Start page (nil: none could be made), the issue opened with it.
         [LispFunction("Agl:StartPageIssue")]
         public object Issue(ResultBuffer args)

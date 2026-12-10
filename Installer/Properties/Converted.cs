@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // Two rows in the Geometry category of the Properties palette, under the Area and the Length
-// of AutoCAD: the same values in the unit chosen in Dyl-Settings (Converted units), whatever
+// of AutoCAD: the same values in the unit chosen in Agl-Settings (Converted units), whatever
 // the units of the drawing (INSUNITS), the number alone ("724.238"), its unit in the name of
 // the row ("Aire (m²)"). The rows are not read only, so a click in the value selects it to be
 // copied (Ctrl+C); what is typed there is ignored, the value shown again.
@@ -74,10 +74,10 @@ namespace DynALisp.Properties
         public int GetDescription(out string description)
         {
             description = Settings.Fr
-                ? (_area ? "L'aire dans l'unité choisie dans Dyl-Settings (Converted units). Cliquez pour la copier."
-                         : "La longueur dans l'unité choisie dans Dyl-Settings (Converted units). Cliquez pour la copier.")
-                : (_area ? "The area in the unit chosen in Dyl-Settings (Converted units). Click to copy it."
-                         : "The length in the unit chosen in Dyl-Settings (Converted units). Click to copy it.");
+                ? (_area ? "L'aire dans l'unité choisie dans Agl-Settings (Converted units). Cliquez pour la copier."
+                         : "La longueur dans l'unité choisie dans Agl-Settings (Converted units). Cliquez pour la copier.")
+                : (_area ? "The area in the unit chosen in Agl-Settings (Converted units). Click to copy it."
+                         : "The length in the unit chosen in Agl-Settings (Converted units). Click to copy it.");
             return Opm.SOk;
         }
 

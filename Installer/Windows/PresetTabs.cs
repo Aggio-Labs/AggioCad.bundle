@@ -18,17 +18,17 @@
 // ctx), that shows its window (file: its .xaml in Res, full path) on the presets made and read
 // back by DynALisp.Core.dll (Data\PresetTab.cs and the class of the tab) with no Lisp in between:
 //
-//   (Agl:AsmWindow file ctx)     the Assembly Presets (AsmTab, Res\Dyl-AssemblyPresets.xaml)
-//   (Agl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Dyl-HatchPresets.xaml)
-//   (Agl:MatWindow file ctx)     the Materials (MatTab, Res\Dyl-Materials.xaml)
-//   (Agl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Dyl-QuickShape.xaml)
-//   (Agl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Dyl-QuickDraw.xaml)
+//   (Agl:AsmWindow file ctx)     the Assembly Presets (AsmTab, Res\Agl-AssemblyPresets.xaml)
+//   (Agl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Agl-HatchPresets.xaml)
+//   (Agl:MatWindow file ctx)     the Materials (MatTab, Res\Agl-Materials.xaml)
+//   (Agl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Agl-QuickShape.xaml)
+//   (Agl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Agl-QuickDraw.xaml)
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
 // Agl:Window, took most of the time of the tab. The Lisp (Agl:QuickDrawAsmDialog of
-// Apps\Draw\Dyl-QuickDraw.lsp, Remote>>Agl:MaterialTab of Remote\Dyl-Materials.lsp,
-// Agl:QuickShapeDialog of Apps\Draw\Dyl-QuickShape.lsp, Agl:QuickDrawDialog of
-// Apps\Draw\Dyl-QuickDraw.lsp) gives what only it has, ctx
+// Apps\Draw\Agl-QuickDraw.lsp, Remote>>Agl:MaterialTab of Remote\Agl-Materials.lsp,
+// Agl:QuickShapeDialog of Apps\Draw\Agl-QuickShape.lsp, Agl:QuickDrawDialog of
+// Apps\Draw\Agl-QuickDraw.lsp) gives what only it has, ctx
 // ((key . value) ...):
 //
 //   ("contents" . path)          the Contents folder of DynALisp (*dyl:contents)

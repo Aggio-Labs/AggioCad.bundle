@@ -43,28 +43,28 @@
 ;; Adds the selected objects to the definition of a picked block.
 
 (defun c:LM-AddObjectsToBlock (/ *error* bln bnl btr def ent enx idx lst sel tmp)</pre></div>
-<span class="fixw">Dyl-SuiteUpdate</span> reads them (<span class="fixw">Agl:SuiteParse</span> and <span class="fixw">Agl:SuiteFlush</span> of <span class="fixw">dynalisp.mnl</span>: the token after <span class="fixw">(defun</span> that starts with <span class="fixw">C:</span>, and the last two comment lines before it) to write the row of the command.</li>
+<span class="fixw">Agl-SuiteUpdate</span> reads them (<span class="fixw">Agl:SuiteParse</span> and <span class="fixw">Agl:SuiteFlush</span> of <span class="fixw">dynalisp.mnl</span>: the token after <span class="fixw">(defun</span> that starts with <span class="fixw">C:</span>, and the last two comment lines before it) to write the row of the command.</li>
 <li><strong>Nothing runs when the file loads</strong> &ndash; the original code that ran on load is removed: an App turned on is only autoloaded, and its functions are defined once one of its commands has run.</li>
 </ol>
 
 <h2>The Startup Suite</h2>
-<p><span class="fixw">Dyl-SuiteUpdate</span> scans the Apps files of every module and writes one row per command in <span class="fixw">Resources\StartupSuite.csv</span> (your copy in <span class="fixw">User</span>):</p>
+<p><span class="fixw">Agl-SuiteUpdate</span> scans the Apps files of every module and writes one row per command in <span class="fixw">Resources\StartupSuite.csv</span> (your copy in <span class="fixw">User</span>):</p>
 <div class="code"><pre>Load;Command;Name;Description;File;Module;Group;Duplicate;Path
 1;C:LM-2DPROJECTION;2D Projection;Projects a selection of planar objects from one reference frame to another.;LM-2DProjection.lsp;LeeMac;General;;LeeMac\Apps\General\LM-2DProjection.lsp</pre></div>
-<p>From that index, <span class="fixw">Dyl-Suite</span> turns each file on or off (the <em>Load</em> column), and AggioCad autoloads the files turned on: their commands are known at startup, the file is loaded the first time one runs. A child is shown under its main command (<span class="fixw">[+]</span>), as the commands of the same file.</p>
+<p>From that index, <span class="fixw">Agl-Suite</span> turns each file on or off (the <em>Load</em> column), and AggioCad autoloads the files turned on: their commands are known at startup, the file is loaded the first time one runs. A child is shown under its main command (<span class="fixw">[+]</span>), as the commands of the same file.</p>
 
 <h2>Aliases</h2>
 <p>The original names of a program are its short names, kept as aliases in <span class="fixw">Resources\Aliases.csv</span>, never as extra code:</p>
 <div class="code"><pre>Alias;Command
 C:ADDTOBLOCK;C:LM-ADDOBJECTSTOBLOCK</pre></div>
-<p>An alias never takes the name of a command of AutoCAD, of its Express Tools or of <span class="fixw">acad.pgp</span>: <span class="fixw">Dyl-Suite</span> refuses it, and an original name that is taken gets another alias (<span class="fixw">TXTCOUNT</span> for Lee Mac's <span class="fixw">TCOUNT</span>, <span class="fixw">ACL</span> for his <span class="fixw">CL</span>).</p>
+<p>An alias never takes the name of a command of AutoCAD, of its Express Tools or of <span class="fixw">acad.pgp</span>: <span class="fixw">Agl-Suite</span> refuses it, and an original name that is taken gets another alias (<span class="fixw">TXTCOUNT</span> for Lee Mac's <span class="fixw">TCOUNT</span>, <span class="fixw">ACL</span> for his <span class="fixw">CL</span>).</p>
 
 <h2>Shared Subfunctions</h2>
 <p>A subfunction used by several programs is loaded once, before the first program of the module runs, from <span class="fixw">Remote\LM-Sub.lsp</span>, as <span class="fixw">Remote&gt;&gt;LM:&lt;name&gt;</span>. A program that keeps its own local copy stays an exact copy of the original; a new program calls the remote one. In VS Code, the snippets <span class="fixw">LM-LocalSub</span> and <span class="fixw">LM-RemoteSub</span> insert a subfunction either way (<span class="fixw">.vscode\lmsnippets.py</span> writes them from <span class="fixw">LM-Sub.lsp</span>).</p>
 
 <h2>The Docs</h2>
 <ul>
-<li>A User Guide page per program, named as its file (<span class="fixw">Docs\General\LM-2DProjection.htm</span>), found by <span class="fixw">Dyl-Suite</span> from the file of the command. A program without a page of its own opens the index of its group, then of the module.</li>
+<li>A User Guide page per program, named as its file (<span class="fixw">Docs\General\LM-2DProjection.htm</span>), found by <span class="fixw">Agl-Suite</span> from the file of the command. A program without a page of its own opens the index of its group, then of the module.</li>
 <li>Each page of the LeeMac module is a copy of Lee Mac's help page, and begins with a note saying it is delivered for consistency purposes only, crediting Lee Mac and linking to the original page. <span class="fixw">Installer\Docs\BuildDocs.py</span> reports a page without it.</li>
 <li><span class="fixw">BuildDocs.py</span> writes the language switch and the list of the pages of the website; the website is built and published on every push to <span class="fixw">main</span> (see the <a href="../../../../README.md">developer home</a>).</li>
 </ul>
@@ -73,8 +73,8 @@ C:ADDTOBLOCK;C:LM-ADDOBJECTSTOBLOCK</pre></div>
 <ol>
 <li>Make a folder in <span class="fixw">Contents\Modules</span> with <span class="fixw">Apps\&lt;Group&gt;</span>; to keep it out of git, add it to <span class="fixw">.gitignore</span> as <span class="fixw">MyTools</span> is.</li>
 <li>Put one program per Lisp file, its main command named after the file, its two comment lines above each command, nothing run on load.</li>
-<li>Run <span class="fixw">Dyl-SuiteUpdate</span>, then turn the files on in <span class="fixw">Dyl-Suite</span> and give the commands their aliases there.</li>
-<li>Add a docs page per program in <span class="fixw">Docs\&lt;Group&gt;</span>: <span class="fixw">Dyl-Suite</span> opens it from your computer (the website has only the modules of the repository).</li>
+<li>Run <span class="fixw">Agl-SuiteUpdate</span>, then turn the files on in <span class="fixw">Agl-Suite</span> and give the commands their aliases there.</li>
+<li>Add a docs page per program in <span class="fixw">Docs\&lt;Group&gt;</span>: <span class="fixw">Agl-Suite</span> opens it from your computer (the website has only the modules of the repository).</li>
 </ol>
 
 <p><a href="../../../../README.md">&larr; Developer home</a></p>

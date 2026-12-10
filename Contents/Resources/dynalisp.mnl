@@ -21,8 +21,8 @@
 
   ;;  Quiet startup: the steps print nothing but errors, their result is summed up in one
   ;;  line at the end (Agl:StartupSummary). *dyl:warn*: the steps that failed, printed
-  ;;  with the summary. Dyl-Reload prints the steps as before:
-  ;;  Kept for the diagnostics (Dyl-Diagnostics): *dyl:t0* when the startup began,
+  ;;  with the summary. Agl-Reload prints the steps as before:
+  ;;  Kept for the diagnostics (Agl-Diagnostics): *dyl:t0* when the startup began,
   ;;  *dyl:loaderrs* the Remote and Reactor files that failed to load ("file: error"),
   ;;  *dyl:loadtimes* the time each one took ((file . ms) ...), and at the summary
   ;;  *dyl:startms*, *dyl:startwarn* and *dyl:startnote* (see Agl:StartupSummary), and
@@ -39,7 +39,7 @@
 
   ;;  The time since the last mark, kept as the time of the step name (added up when a step
   ;;  is marked twice), while the startup runs only: once it is summed up (*dyl:startms*),
-  ;;  a step run again (Dyl-Suite, Dyl-Reload) is not counted:
+  ;;  a step run again (Agl-Suite, Agl-Reload) is not counted:
   (defun Agl:StartupMark (name / now old)
     (if (not *dyl:startms*)
       (progn
@@ -69,7 +69,7 @@
     res
   )
 
-  ;;  The commands the output prep redefines (Output region, Dyl-CmdOptimizer.lsp), by
+  ;;  The commands the output prep redefines (Output region, Agl-CmdOptimizer.lsp), by
   ;;  group sharing the same steps: the saves, the prints (-PLOT and -PUBLISH are left out:
   ;;  scripts and Lisp programs call them with (command "-PLOT" ...), which fails while they
   ;;  are undefined), PREVIEW and REGEN:
@@ -134,7 +134,7 @@
   ;;; which reads the switch as each command starts. A reactor of another module is
   ;;; made by a file of its Reactor folder (Modules\<Module>\Reactor), loaded at
   ;;; startup after the Remote files. The DynalispReactors user setting (off by
-  ;;; default, Reactors in Dyl-Settings) turns them all off: the Reactor folders are
+  ;;; default, Reactors in Agl-Settings) turns them all off: the Reactor folders are
   ;;; then not loaded at all, and the reactors already made are removed
   ;;; (Agl:ReactorsSet). Each Reactor
   ;;; file registers its stop function (Agl:ReactorsAdd) and makes no reactor while
@@ -149,7 +149,7 @@
   ;;    Auto layer keys DynalispObjectKeys     Remote>>Agl:ObjectKeysAuto-p new dimensions, text... go to their layer key
   ;;    Auto-phase      DynalispPhaseAuto      Remote>>Agl:PhaseAuto-p      new objects go to the active phase
   ;;    Auto draw order DynalispDrawOrderAuto  Remote>>Agl:DrawOrderAuto-p  new objects go to their draw order level
-  ;;    Settings sync   DynalispSettingsSync   Agl:SettingsSyncOn-p         other open drawings follow Dyl-Settings
+  ;;    Settings sync   DynalispSettingsSync   Agl:SettingsSyncOn-p         other open drawings follow Agl-Settings
   ;;  Reactors.cs reads them as each command starts (Settings sync as a drawing is made
   ;;  current), so the drawings already open follow a change at once.
 
@@ -277,7 +277,7 @@
   (defun Agl:ResDir () *agl:res)
 
   ;;  The full path of a path of the Startup Suite (its first folder names the module:
-  ;;  "Dynalisp\Apps\Layer\Dyl-LayerMake.lsp", "AggioCad\Apps\Draw\Dyl-QuickDraw.lsp"):
+  ;;  "Dynalisp\Apps\Layer\Dyl-LayerMake.lsp", "AggioCad\Apps\Draw\Agl-QuickDraw.lsp"):
   (defun Agl:ModPath (pth / pos)
     (setq pth (vl-string-translate "/" "\\" pth))
     (if (setq pos (vl-string-search "\\" pth))
@@ -311,13 +311,13 @@
   ;;  ones (QSAVE, SAVEAS, PLOT...) are defined in each drawing. The commands undefined in this
   ;;  session are kept on the blackboard, shared by every drawing as UNDEFINE is
   ;;  (*maj:undefined*, written by Agl:Redefine). Until this drawing has defined its own
-  ;;  (Agl:autoload), they are given at once an autoload of Dyl-CmdOptimizer.lsp (MAJ:stubs):
+  ;;  (Agl:autoload), they are given at once an autoload of Agl-CmdOptimizer.lsp (MAJ:stubs):
   ;;  a drawing whose startup stops halfway (an error in a file just changed) still saves and
   ;;  plots, where it said "Unknown command" (a new drawing could not be saved). Without that
   ;;  file, they are given back (REDEFINE). Nothing is undefined or given back again in each
   ;;  drawing: 11 commands each way took a third of a second at every startup.
   (setq MAJ:stubs nil
-        *dyl:opt* (strcat *dyl:res "\\Apps\\Output\\Dyl-CmdOptimizer.lsp")
+        *dyl:opt* (strcat *dyl:res "\\Apps\\Output\\Agl-CmdOptimizer.lsp")
   )
   (cond
     ((not (listp (setq *dyl:undef* (vl-bb-ref '*maj:undefined*)))))
@@ -363,10 +363,10 @@
   ;;; (Agl:UserFileW). A folder of presets where files are added, renamed or
   ;;; deleted is copied whole into the User folder the first time it changes
   ;;; (Agl:UserDirW), then used instead of its default (Agl:UserDir); it holds
-  ;;; a *dyl:userdirmark* file so Dyl-UserFiles handles it as one item.
+  ;;; a *dyl:userdirmark* file so Agl-UserFiles handles it as one item.
   ;;;
   ;;; Any default file can be overridden by hand too: copy it to the same path
-  ;;; under User and edit it. Dyl-UserFiles lists the user copies, resets them
+  ;;; under User and edit it. Agl-UserFiles lists the user copies, resets them
   ;;; to their default or makes them the new default (to commit them).
   ;;; ============================================================================
   (setq *dyl:user        (strcat *dyl:repo "\\User")
@@ -480,7 +480,7 @@
        (if (vl-file-directory-p dir) (Agl:UserCopyDir dir usr) (Agl:UserMkdir usr))
        (if (setq des (open (strcat usr "\\" *dyl:userdirmark*) "w"))
          (progn
-           (write-line "AggioCad user folder: used instead of its default under Contents (see Dyl-UserFiles)." des)
+           (write-line "AggioCad user folder: used instead of its default under Contents (see Agl-UserFiles)." des)
            (close des)
          )
        )
@@ -503,9 +503,9 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; Saved settings: a "DynALisp Settings <date>" folder, made by Export settings
-  ;;; of Dyl-UserFiles or by the uninstall of the setup, read by Import settings or
+  ;;; of Agl-UserFiles or by the uninstall of the setup, read by Import settings or
   ;;; by the setup of a new installation:
-  ;;;   DynALisp-Settings.txt   the options of Dyl-Settings: Name=Value lines of the
+  ;;;   DynALisp-Settings.txt   the options of Agl-Settings: Name=Value lines of the
   ;;;                           Dynalisp* user settings (lines starting with ; skipped)
   ;;;   User\...                the User folder (the edited files)
   ;;;   Modules\MyTools\...     the personal module (from the uninstall: every module
@@ -564,7 +564,7 @@
     (cond
       ((not (setq des (open (strcat dst "\\" *dyl:setsfile*) "w"))) (strcat "--> Unable to write in " dst "."))
       (T
-       (write-line "; DynALisp settings (Dyl-UserFiles > Import settings, or the setup, imports them)" des)
+       (write-line "; DynALisp settings (Agl-UserFiles > Import settings, or the setup, imports them)" des)
        (setq n 0)
        (foreach k (Agl:SetsNames)
          (if (getenv k) (progn (write-line (strcat k "=" (getenv k)) des) (setq n (1+ n))))
@@ -633,7 +633,7 @@
   )
 
   ;;; ---------------------------------------------------------------------------
-  ;;; Dyl-UserFiles: list the user copies (Res\Dyl-UserFiles.xaml), open
+  ;;; Agl-UserFiles: list the user copies (Res\Agl-UserFiles.xaml), open
   ;;; them, reset them to their default (the user copy is deleted) or make them
   ;;; the default (the user copy replaces its default under Contents, to commit
   ;;; it, and is deleted). A user folder (Agl:UserDirW) is one item: it is reset
@@ -730,7 +730,7 @@
     )
   )
 
-  ;;  Export settings button of Dyl-UserFiles: a folder picked, the settings saved in it.
+  ;;  Export settings button of Agl-UserFiles: a folder picked, the settings saved in it.
   ;;  Returns the line shown under the list:
   (defun Agl:UserWinExport (/ dir)
     (if (setq dir (Agl:LM:browseforfolder "Save the AggioCad settings in:" 0 81))
@@ -739,7 +739,7 @@
     )
   )
 
-  ;;  Import settings button of Dyl-UserFiles: a DynALisp-Settings.txt picked, its folder
+  ;;  Import settings button of Agl-UserFiles: a DynALisp-Settings.txt picked, its folder
   ;;  imported. Returns the line shown under the list:
   (defun Agl:UserWinImport (/ fil)
     (if (setq fil (getfiled "Import DynALisp Settings (DynALisp-Settings.txt)" "" "txt" 0))
@@ -753,15 +753,15 @@
     )
   )
 
-  ;;  The window (Res\Dyl-UserFiles.xaml) is shown again after each button, which closes
+  ;;  The window (Res\Agl-UserFiles.xaml) is shown again after each button, which closes
   ;;  it with its number (see the window file), on the list read again and what was done:
-  (defun c:Dyl-UserFiles (/ uf:items uf:idx uf:arm uf:done res sta msg itm)
+  (defun c:Agl-UserFiles (/ uf:items uf:idx uf:arm uf:done res sta msg itm)
     (setq uf:idx 0
           sta    T
     )
     (while sta
       (Agl:UserWinFill)
-      (setq res (Agl:WinShow "Dyl-UserFiles.xaml"
+      (setq res (Agl:WinShow "Agl-UserFiles.xaml"
                              (append (list (cons "loc" (strcat "User folder: " *dyl:user))
                                            (cons "msg"
                                                  (cond
@@ -803,7 +803,7 @@
         )
         (Agl:DynApply)
         (Agl:AliasApply)
-        (princ "\nUser files changed. Run Dyl-Reload if the Startup Suite changed.")
+        (princ "\nUser files changed. Run Agl-Reload if the Startup Suite changed.")
       )
     )
     (princ)
@@ -848,7 +848,7 @@
 
   ;;  Recursively load all the Lisp files of the folders dirs. An error in a file is
   ;;  printed and the next files are loaded: one file stopped the whole startup (the
-  ;;  Apps, Dyl-Settings...) in the drawing. The errors and the time of each file are
+  ;;  Apps, Agl-Settings...) in the drawing. The errors and the time of each file are
   ;;  kept for the diagnostics (*dyl:loaderrs*, *dyl:loadtimes*, see dyl:startup):
   (defun Agl:LoadDirs (dirs / res t0 rel)
     (foreach dir dirs
@@ -955,9 +955,9 @@
     )
   )
 
-  ;;  Turn the DynALisp reactors on or off (Reactors in Dyl-Settings). On: the Reactor
+  ;;  Turn the DynALisp reactors on or off (Reactors in Agl-Settings). On: the Reactor
   ;;  folders are loaded in this drawing, the other open drawings get their reactors when
-  ;;  opened again (or with Dyl-Reload). Off: every DynALisp reactor of this drawing is
+  ;;  opened again (or with Agl-Reload). Off: every DynALisp reactor of this drawing is
   ;;  removed, the ones of the other open drawings when they are made current (their
   ;;  document reactors check the switch first), and the Reactor folders are skipped at
   ;;  startup:
@@ -969,7 +969,7 @@
         (setvar 'secureload 0)
         (Agl:LoadDirs (Agl:moddirs "Reactor"))
         (setvar 'secureload scr)
-        (princ "\nAggioCad reactors on in this drawing, in the other open drawings once opened again (or Dyl-Reload).")
+        (princ "\nAggioCad reactors on in this drawing, in the other open drawings once opened again (or Agl-Reload).")
       )
       (progn
         (Agl:ReactorsStop)
@@ -997,7 +997,7 @@
     (setq *scr (getvar 'secureload))
     (setvar 'secureload 0)
 
-    ;; The load errors and times of this load only (Dyl-Reload loads again):
+    ;; The load errors and times of this load only (Agl-Reload loads again):
     (setq *dyl:loaderrs*    nil
           *dyl:loadtimes*   nil
           *dyl:libsloaded*  nil
@@ -1008,7 +1008,7 @@
     ;; library modules (loaded on demand, see Agl:LibsLoad), then in each module Reactor
     ;; folder (they can use the Remote functions) while the DynALisp reactors are on. Off,
     ;; no Reactor folder is loaded and any DynALisp reactor left in the drawing
-    ;; (Dyl-Reload) is removed:
+    ;; (Agl-Reload) is removed:
     (Agl:LoadDirs (vl-remove-if 'Agl:LibDir-p (Agl:moddirs "Remote")))
     (if (Agl:ReactorsOn-p)
       (Agl:LoadDirs (Agl:moddirs "Reactor"))
@@ -1016,7 +1016,7 @@
     )
 
     ;; The status bar and the drop-downs of the ribbon show the phase of the drawing, with
-    ;; the phases of Phase.csv (read by Dyl-Sub.lsp, loaded after Dyl-LayerPhase.lsp):
+    ;; the phases of Phase.csv (read by Agl-Sub.lsp, loaded after Agl-LayerPhase.lsp):
     (if Remote>>Agl:PhaseStatus (vl-catch-all-apply 'Remote>>Agl:PhaseStatus))
 
     ;; Load the core Lisp files kept in the Resources folder (CMDINDEX command):
@@ -1078,17 +1078,17 @@
   ;;;   - Text inside strings ("...") is ignored, including multi-line strings.
   ;;;   - "(defun" and "c:name" may be separated by spaces, tabs or line breaks.
   ;;;
-  ;;; In the Dyl-Suite dialog, double-click (or Docs) opens the docs page of the
+  ;;; In the Agl-Suite dialog, double-click (or Docs) opens the docs page of the
   ;;; selected commands from their module Docs folder (see Agl:SuiteDocs) and
   ;;; Open Lisp opens their Lisp files. A double-click on a main command with
   ;;; child commands folds / unfolds them instead (the Fold/Unfold button does it
   ;;; for the selected lines, Fold/Unfold All for every main command listed,
   ;;; and unchecking "Show child commands" hides every child, see Dyl:SuiteDlgFold). The commands turned off are listed only
-  ;;; when "Show unloaded commands" is checked (unchecked at each Dyl-Suite) or
+  ;;; when "Show unloaded commands" is checked (unchecked at each Agl-Suite) or
   ;;; when Show: is set to Off.
   ;;;
   ;;; Aliases: a command can have short aliases (e.g. QD-CONCRETE for
-  ;;; Pst-QuickDrawConcrete), saved in Resources\Aliases.csv. Dyl-Suite lists
+  ;;; Pst-QuickDrawConcrete), saved in Resources\Aliases.csv. Agl-Suite lists
   ;;; them next to their command, finds a command by its aliases and edits the
   ;;; aliases of the selected command (Add / Rename / Remove). They are defined
   ;;; with the commands turned on (see Agl:AliasApply). When a command is renamed
@@ -1096,16 +1096,16 @@
   ;;; value (see Agl:SuiteBuild).
   ;;;
   ;;; Child commands: a command named Pst-* is a preset of the main command of
-  ;;; its file (e.g. Pst-QuickDrawConcrete under Dyl-QuickDraw). It is
-  ;;; run by its aliases, and Dyl-Suite lists it under its main command by its
+  ;;; its file (e.g. Pst-QuickDrawConcrete under Agl-QuickDraw). It is
+  ;;; run by its aliases, and Agl-Suite lists it under its main command by its
   ;;; aliases only (see Agl:SuiteChild-p). The other commands of a file with a
-  ;;; Dyl-* or LM-* main command are its children too (e.g. SAVE under
-  ;;; Dyl-CmdOptimizer), run by their own name.
+  ;;; Agl-*, Dyl-* or LM-* main command are its children too (e.g. SAVE under
+  ;;; Agl-CmdOptimizer), run by their own name.
   ;;;
   ;;; Commands:
-  ;;;   Dyl-Suite        -> dialog box to turn each command on or off
-  ;;;   Dyl-SuiteUpdate  -> force the rebuild of StartupSuite.csv
-  ;;;   Dyl-Reload       -> reload the Apps using the current StartupSuite.csv
+  ;;;   Agl-Suite        -> dialog box to turn each command on or off
+  ;;;   Agl-SuiteUpdate  -> force the rebuild of StartupSuite.csv
+  ;;;   Agl-Reload       -> reload the Apps using the current StartupSuite.csv
   ;;; ============================================================================
   (setq *dyl:suite (strcat *dyl:res "\\StartupSuite.csv"))
 
@@ -1371,7 +1371,7 @@
   )
 
   ;;; ---------------------------------------------------------------------------
-  ;;; Command aliases, saved in Resources\Aliases.csv and edited in Dyl-Suite:
+  ;;; Command aliases, saved in Resources\Aliases.csv and edited in Agl-Suite:
   ;;;
   ;;;   Alias ; Command
   ;;;
@@ -1385,9 +1385,68 @@
 
   ;; The commands renamed, (FORMER . NEW) in upper case without "C:": an alias of
   ;; a user copy of Aliases.csv saved before the rename is read as an alias of
-  ;; the new name, and saved so by the next Dyl-Suite (a command that became the
-  ;; main command of a file of its own keeps the aliases the user gave it):
-  (setq *dyl:cmdrenamed* '(("PST-QUICKDRAWGALLERY" . "DYL-QUICKDRAWGALLERY")))
+  ;; the new name, and saved so by the next Agl-Suite (a command that became the
+  ;; main command of a file of its own keeps the aliases the user gave it; the
+  ;; commands of the host, Dyl-* until AggioCad named them Agl-*, 2026-12-10):
+  (setq *dyl:cmdrenamed* '(("PST-QUICKDRAWGALLERY" . "AGL-GALLERY")
+                           ("DYL-QUICKDRAWGALLERY" . "AGL-GALLERY")
+                           ("DYL-QUICKDRAW" . "AGL-QUICKDRAW")
+                           ("DYL-QUICKSHAPE" . "AGL-QUICKSHAPE")
+                           ("DYL-MATERIALS" . "AGL-MATERIALS")
+                           ("DYL-HATCHPRESETS" . "AGL-HATCHPRESETS")
+                           ("DYL-MANAGER" . "AGL-MANAGER")
+                           ("DYL-SHRINKWRAP" . "AGL-SHRINKWRAP")
+                           ("DYL-REBUILDPAT" . "AGL-REBUILDPAT")
+                           ("DYL-LAYERPHASE" . "AGL-LAYERPHASE")
+                           ("DYL-LAYERKEYS" . "AGL-LAYERKEYS")
+                           ("DYL-OBJECTLAYERKEYS" . "AGL-OBJECTLAYERKEYS")
+                           ("DYL-DRAWORDER" . "AGL-DRAWORDER")
+                           ("DYL-LAYERTRANSFER" . "AGL-LAYERTRANSFER")
+                           ("DYL-PREPDRAWING" . "AGL-PREPDRAWING")
+                           ("DYL-REVISIONS" . "AGL-REVISIONS")
+                           ("DYL-CMDOPTIMIZER" . "AGL-CMDOPTIMIZER")
+                           ("DYL-SETUNITS" . "AGL-SETUNITS")
+                           ("DYL-STANDARDGRID" . "AGL-STANDARDGRID")
+                           ("DYL-SYSVARS" . "AGL-SYSVARS")
+                           ("DYL-SETFILEPREFS" . "AGL-SETFILEPREFS")
+                           ("DYL-SIMULATION" . "AGL-SIMULATION")
+                           ("DYL-DIAGNOSTICS" . "AGL-DIAGNOSTICS")
+                           ("DYL-SETTINGS" . "AGL-SETTINGS")
+                           ("DYL-SUITE" . "AGL-SUITE")
+                           ("DYL-SUITEUPDATE" . "AGL-SUITEUPDATE")
+                           ("DYL-USERFILES" . "AGL-USERFILES")
+                           ("DYL-INFO" . "AGL-INFO")
+                           ("DYL-DOCS" . "AGL-DOCS")
+                           ("DYL-RELOAD" . "AGL-RELOAD")
+                           ("DYL-PREPSUITE" . "AGL-PREPSUITE")
+                           ("DYL-VSCODE" . "AGL-VSCODE")
+                           ("DYL-RESTORECOMMANDS" . "AGL-RESTORECOMMANDS")))
+
+  ;; The Apps files of the host renamed with their main command, (FORMER . NEW),
+  ;; the former in upper case: the Load values of a user copy of StartupSuite.csv
+  ;; saved before the rename are kept by their new names (see Agl:SuiteBuild):
+  (setq *agl:filerenamed* '(("DYL-QUICKDRAWGALLERY.LSP" . "Agl-Gallery.lsp")
+                            ("DYL-QUICKDRAW.LSP" . "Agl-QuickDraw.lsp")
+                            ("DYL-QUICKSHAPE.LSP" . "Agl-QuickShape.lsp")
+                            ("DYL-MATERIALS.LSP" . "Agl-Materials.lsp")
+                            ("DYL-HATCHPRESETS.LSP" . "Agl-HatchPresets.lsp")
+                            ("DYL-MANAGER.LSP" . "Agl-Manager.lsp")
+                            ("DYL-SHRINKWRAP.LSP" . "Agl-Shrinkwrap.lsp")
+                            ("DYL-REBUILDPAT.LSP" . "Agl-RebuildPat.lsp")
+                            ("DYL-LAYERPHASE.LSP" . "Agl-LayerPhase.lsp")
+                            ("DYL-LAYERKEYS.LSP" . "Agl-LayerKeys.lsp")
+                            ("DYL-OBJECTLAYERKEYS.LSP" . "Agl-ObjectLayerKeys.lsp")
+                            ("DYL-DRAWORDER.LSP" . "Agl-DrawOrder.lsp")
+                            ("DYL-LAYERTRANSFER.LSP" . "Agl-LayerTransfer.lsp")
+                            ("DYL-PREPDRAWING.LSP" . "Agl-PrepDrawing.lsp")
+                            ("DYL-REVISIONS.LSP" . "Agl-Revisions.lsp")
+                            ("DYL-CMDOPTIMIZER.LSP" . "Agl-CmdOptimizer.lsp")
+                            ("DYL-SETUNITS.LSP" . "Agl-SetUnits.lsp")
+                            ("DYL-STANDARDGRID.LSP" . "Agl-StandardGrid.lsp")
+                            ("DYL-SYSVARS.LSP" . "Agl-SysVars.lsp")
+                            ("DYL-SETFILEPREFS.LSP" . "Agl-SetFilePrefs.lsp")
+                            ("DYL-SIMULATION.LSP" . "Agl-Simulation.lsp")
+                            ("DYL-DIAGNOSTICS.LSP" . "Agl-Diagnostics.lsp")))
 
   ;; T if str (upper case) can be a command name: letters, digits, "-" and "_":
   (defun Agl:AliasName-p (str)
@@ -1472,7 +1531,7 @@
         )
       )
     )
-    ;; Not at startup (quiet): Dyl-Reload and Dyl-Suite show it, one line per
+    ;; Not at startup (quiet): Agl-Reload and Agl-Suite show it, one line per
     ;; alias, with what already has its name:
     (if (and skp (not *dyl:quiet*))
       (foreach p (reverse skp)
@@ -1483,7 +1542,7 @@
                     ""
                     " (Express Tools, a Lisp file loaded by AutoCAD...)"
                   )
-                  ". Give " (cdr p) " another alias in Dyl-Suite."
+                  ". Give " (cdr p) " another alias in Agl-Suite."
           )
         )
       )
@@ -1558,13 +1617,13 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; Dynamic children: child commands made from data instead of a DEFUN, e.g.
-  ;;; one command per custom preset of Dyl-QuickDraw. A module Remote file
+  ;;; one command per custom preset of Agl-QuickDraw. A module Remote file
   ;;; adds a provider function to *dyl:dynproviders*. It returns
   ;;;   ((COMMAND NAME DESCRIPTION PATH BODY) ...)
   ;;; COMMAND is a child name (Pst-*), PATH the Lisp file of its main command
   ;;; (relative to the Modules folder) and BODY the expression the command runs.
   ;;; A dynamic child is defined when a command of PATH is turned on, is listed
-  ;;; in Dyl-Suite under its main command (on / off with it) and can have aliases.
+  ;;; in Agl-Suite under its main command (on / off with it) and can have aliases.
   ;;; ---------------------------------------------------------------------------
   ;; Every dynamic child of the providers (a provider that fails is skipped):
   (defun Agl:DynList (/ lst res)
@@ -1637,17 +1696,17 @@
     (reverse lst)
   )
 
-  ;;  Show the children of the Lisp file fle in a window titled title (Res\Dyl-ChildPicker.xaml),
+  ;;  Show the children of the Lisp file fle in a window titled title (Res\Agl-ChildPicker.xaml),
   ;;  with hint under the list, and run the child picked. last is the quoted symbol of a
   ;;  global that keeps the name of the last child picked, selected first the next time:
   (defun Agl:ChildPicker (fle title hint last / lst idx res doc)
     (cond
       ((not (setq lst (Agl:ChildList fle)))
-       (princ (strcat "\nNo command of " title " is turned on (see Dyl-Suite)."))
+       (princ (strcat "\nNo command of " title " is turned on (see Agl-Suite)."))
       )
       ((setq idx (cond ((vl-position (eval last) (mapcar 'cadr lst))) (0))
              doc (Agl:DocsOfFile fle)
-             res (Agl:WinShow "Dyl-ChildPicker.xaml"
+             res (Agl:WinShow "Agl-ChildPicker.xaml"
                               (append (list (cons "win/title" (strcat "AggioCad - " title))
                                             (cons "hnt" hint)
                                       )
@@ -1783,6 +1842,13 @@
     (foreach r (append (cdr dflt) (cdr old))
       (setq bypth (cons (cons (strcase (strcat (nth 3 r) "|" (nth 1 r))) (car r)) bypth)
             byfle (cons (cons (strcase (strcat (nth 2 r) "|" (nth 1 r))) (car r)) byfle)
+      )
+      ;; a file renamed with its commands (*agl:filerenamed*): also by its new names
+      (if (setq itm (assoc (strcase (nth 2 r)) *agl:filerenamed*))
+        (setq byfle (cons (cons (strcase (strcat (cdr itm) "|"
+                                                 (cond ((cdr (assoc (nth 1 r) *dyl:cmdrenamed*))) ((nth 1 r)))))
+                                (car r))
+                          byfle))
       )
     )
     (setq als (Agl:AliasRead))
@@ -1920,10 +1986,10 @@
     )
   )
 
-  (defun c:Dyl-SuiteUpdate () 
+  (defun c:Agl-SuiteUpdate () 
     (Agl:Suite T)
     (princ (strcat "\nStartupSuite updated: " (Agl:UserFile *dyl:suite)))
-    (princ "\nRun Dyl-Reload or open a drawing to apply the Load values.")
+    (princ "\nRun Agl-Reload or open a drawing to apply the Load values.")
     (princ)
   )
 
@@ -1938,9 +2004,9 @@
     (setq lst              (Agl:SuiteRecsOf (Agl:UserFile *dyl:suite))
           *dyl:suitemains* nil
     )
-    ;; PATH of the files with a Dyl-* or LM-* main command (see Agl:SuiteChild-p):
+    ;; PATH of the files with an Agl-*, Dyl-* or LM-* main command (see Agl:SuiteChild-p):
     (foreach r lst
-      (if (and (wcmatch (nth 1 r) "DYL`-*,LM`-*") (not (member (nth 5 r) *dyl:suitemains*)))
+      (if (and (wcmatch (nth 1 r) "AGL`-*,DYL`-*,LM`-*") (not (member (nth 5 r) *dyl:suitemains*)))
         (setq *dyl:suitemains* (cons (nth 5 r) *dyl:suitemains*))
       )
     )
@@ -1992,26 +2058,26 @@
   )
 
   ;;; ---------------------------------------------------------------------------
-  ;;; The Startup Suite window (Res\Dyl-Suite.xaml of the Dynalisp module, see the
+  ;;; The Startup Suite window (Res\Agl-Suite.xaml of the Dynalisp module, see the
   ;;; Windows region). Its list runs in the window itself (the list of the Startup
   ;;; Suite window, Installer\Windows\Engine\Suite.cs): the filters, the sort, the
   ;;; folding of the children, On/Off, the aliases, the docs and the Lisp files,
-  ;;; with no call to the Lisp. c:Dyl-Suite gives it a row per record
+  ;;; with no call to the Lisp. c:Agl-Suite gives it a row per record
   ;;; (Agl:SuiteWinRow), in the order of the list (Agl:SuiteDlgOrder), and the
   ;;; aliases, and gets them back as edited. These helpers work on the locals of
-  ;;; c:Dyl-Suite by dynamic scoping: mains, nkids (Agl:SuiteDlgOrder), dyns
+  ;;; c:Agl-Suite by dynamic scoping: mains, nkids (Agl:SuiteDlgOrder), dyns
   ;;; (Agl:SuiteDlgDyn), docs (Agl:SuiteWinRow).
   ;;; ---------------------------------------------------------------------------
   ;;; Child commands: a command whose name starts with "Pst-" (e.g.
   ;;; Pst-QuickDrawConcrete) is a preset of the main command of its file,
   ;;; the first command of the same file that is not a child. A child is run by
-  ;;; its aliases (QD-CONCRETE): Dyl-Suite lists it right under its main
-  ;;; command, by its aliases only. In a file with a Dyl-* or LM-* main command,
+  ;;; its aliases (QD-CONCRETE): Agl-Suite lists it right under its main
+  ;;; command, by its aliases only. In a file with an Agl-*, Dyl-* or LM-* main command,
   ;;; the commands with another name are children too, run by their own name
-  ;;; (SAVE, QSAVE... under Dyl-CmdOptimizer).
+  ;;; (SAVE, QSAVE... under Agl-CmdOptimizer).
   ;; Records of the dynamic children (see Agl:DynList) added to the records lst,
   ;; with the Load value, file, module and group of the main command of their
-  ;; file. Sets dyns, a local of c:Dyl-Suite: the commands of these records:
+  ;; file. Sets dyns, a local of c:Agl-Suite: the commands of these records:
   (defun Agl:SuiteDlgDyn (lst / main out)
     (setq dyns nil)
     (foreach d (Agl:DynList)
@@ -2040,12 +2106,12 @@
   )
 
   ;; T if the record is a child command: a preset (Pst-*), or any other command
-  ;; of a file with a Dyl-* or LM-* main command (e.g. SAVE in Dyl-CmdOptimizer.lsp,
+  ;; of a file with an Agl-*, Dyl-* or LM-* main command (e.g. SAVE in Agl-CmdOptimizer.lsp,
   ;; *dyl:suitemains* set by Agl:SuiteRecs):
   (defun Agl:SuiteChild-p (r)
     (or (Agl:SuitePreset-p r)
         (and (/= "" (nth 1 r))
-             (not (wcmatch (nth 1 r) "DYL`-*,LM`-*"))
+             (not (wcmatch (nth 1 r) "AGL`-*,DYL`-*,LM`-*"))
              (member (nth 5 r) *dyl:suitemains*)
         )
     )
@@ -2057,7 +2123,7 @@
 
   ;; Records in list order, each child right after the main command of its file
   ;; (a child without main command keeps its place). Sets mains and nkids, locals
-  ;; of c:Dyl-Suite: (("PATH" . "MAIN COMMAND") ...) and (("PATH" . children) ...):
+  ;; of c:Agl-Suite: (("PATH" . "MAIN COMMAND") ...) and (("PATH" . children) ...):
   (defun Agl:SuiteDlgOrder (lst / out n)
     (setq mains nil
           nkids nil
@@ -2239,7 +2305,7 @@
     )
   )
 
-  ;; Question of up to 3 lines in the window Res\Dyl-Ask.xaml, titled DynALisp -
+  ;; Question of up to 3 lines in the window Res\Agl-Ask.xaml, titled DynALisp -
   ;; Startup Suite, with the labels of its two buttons (asked on the command line
   ;; if the window cannot be shown). Returns T for the first button:
   (defun Agl:SuiteAsk (lines yes no)
@@ -2253,11 +2319,11 @@
   )
   (setq Dyl:Ask Agl:Ask)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-  ;; The question in the window Dyl-Ask.xaml titled title, its lines one under the
+  ;; The question in the window Agl-Ask.xaml titled title, its lines one under the
   ;; other (msg), its buttons yes (Enter, 1) and no (Esc, 0):
   (defun Agl:AskIn (title lines yes no / res)
     (if
-      (setq res (Agl:WinShow "Dyl-Ask.xaml"
+      (setq res (Agl:WinShow "Agl-Ask.xaml"
                              (list (cons "win/title" title)
                                    (cons "msg" (Agl:LM:lst->str (vl-remove "" (vl-remove nil lines)) "\n"))
                                    (cons "yes" yes)
@@ -2305,7 +2371,7 @@
 
   ;; Turn on every command of the Apps file pth in StartupSuite.csv (asked again
   ;; while the file is open in another program) and apply it to this drawing
-  ;; (Agl:autoload, as Dyl-Suite does). Returns T once saved:
+  ;; (Agl:autoload, as Agl-Suite does). Returns T once saved:
   (defun Agl:SuiteFileOn (pth / recs)
     (setq recs (mapcar '(lambda (r) (if (= (strcase pth) (strcase (nth 5 r))) (cons "1" (cdr r)) r)) (Agl:SuiteRecs)))
     (if (Agl:SuiteSave '(lambda () (Agl:SuiteWrite recs)) "StartupSuite.csv")
@@ -2325,8 +2391,8 @@
   (setq Dyl:SuiteFileLoad Agl:SuiteFileLoad)  ; former name, for a module of the user written before AggioCad (MyTools)
 
   ;;; ---------------------------------------------------------------------------
-  ;;; Dyl-Suite: turn the commands of StartupSuite.csv on or off and edit their
-  ;;; aliases in the Startup Suite window (Res\Dyl-Suite.xaml), save
+  ;;; Agl-Suite: turn the commands of StartupSuite.csv on or off and edit their
+  ;;; aliases in the Startup Suite window (Res\Agl-Suite.xaml), save
   ;;; StartupSuite.csv and Aliases.csv, then apply the changes to the current
   ;;; drawing (aliases always, on / off on request). The window opens on the
   ;;; Dynalisp module, the commands turned off and the children hidden, sorted as
@@ -2335,14 +2401,14 @@
   ;;; window again as it was; an alias typed that is an AutoCAD command opens it
   ;;; again with its message (Agl:SuiteWinBad).
   ;;; ---------------------------------------------------------------------------
-  (defun c:Dyl-Suite (/ recs old mains nkids dyns docs als alsold rows taken st res bad ons offs achg)
+  (defun c:Agl-Suite (/ recs old mains nkids dyns docs als alsold rows taken st res bad ons offs achg)
     (setq recs   (Agl:SuiteDlgOrder (Agl:SuiteDlgDyn (Agl:SuiteRecs)))
           old    recs
           als    (Agl:AliasRead)
           alsold als
     )
     (if (null recs)
-      (alert (strcat "Unable to read the Startup Suite:\n" (Agl:UserFile *dyl:suite) "\n\nRun Dyl-SuiteUpdate and try again."))
+      (alert (strcat "Unable to read the Startup Suite:\n" (Agl:UserFile *dyl:suite) "\n\nRun Agl-SuiteUpdate and try again."))
       (progn
         (setq rows  (mapcar 'Agl:SuiteWinRow recs)
               taken (Agl:SuiteWinTaken recs als)
@@ -2363,7 +2429,7 @@
         )
         (while
           (and
-            (setq res (Agl:WinShow "Dyl-Suite.xaml"
+            (setq res (Agl:WinShow "Agl-Suite.xaml"
                                    (append (Agl:SuiteWinVals rows als taken st)
                                            (if bad (list (cons "error" bad)))
                                    )
@@ -2442,14 +2508,14 @@
                 (Agl:autoload)
                 (setq achg nil)
                )
-               ((princ "\nChanges apply to the drawings opened from now on (or run Dyl-Reload)."))
+               ((princ "\nChanges apply to the drawings opened from now on (or run Agl-Reload)."))
              )
            )
            ;; Alias changes apply to the current drawing right away:
            (if achg
              (progn
                (Agl:AliasApply)
-               (princ "\nAliases updated in this drawing (other open drawings: run Dyl-Reload).")
+               (princ "\nAliases updated in this drawing (other open drawings: run Agl-Reload).")
              )
            )
           )
@@ -2465,11 +2531,11 @@
   ;#region VSCode
 
   ;;; ---------------------------------------------------------------------------
-  ;;; Dyl-VSCode: open the whole DynALisp.bundle folder (*dyl:repo) in Visual
+  ;;; Agl-VSCode: open the whole DynALisp.bundle folder (*dyl:repo) in Visual
   ;;; Studio Code, with its .vscode settings and recommended AutoLISP extension.
-  ;;; When VS Code is not found, the window Res\Dyl-VSCode.xaml guides its
+  ;;; When VS Code is not found, the window Res\Agl-VSCode.xaml guides its
   ;;; install (winget or download page), then opens the folder. Also the
-  ;;; "Open in VS Code" button of Dyl-Suite.
+  ;;; "Open in VS Code" button of Agl-Suite.
   ;;; ---------------------------------------------------------------------------
 
   ;; Full path of Code.exe, or nil: the usual install folders (user, then
@@ -2523,7 +2589,7 @@
     )
   )
 
-  ;; Install guide (the window Res\Dyl-VSCode.xaml). Install (winget, 2) and
+  ;; Install guide (the window Res\Agl-VSCode.xaml). Install (winget, 2) and
   ;; Download page (3) start it, then open the guide again with what to do next
   ;; (msg); Open DynALisp (1) closes it once Code.exe is found. Returns the path of
   ;; Code.exe, or nil (closed, or the window cannot be shown: the steps are
@@ -2531,7 +2597,7 @@
   (defun Agl:VSCodeGuide (/ res exe msg shown)
     (while
       (and
-        (setq res (Agl:WinShow "Dyl-VSCode.xaml" (list (cons "msg" (cond (msg) (""))))))
+        (setq res (Agl:WinShow "Agl-VSCode.xaml" (list (cons "msg" (cond (msg) (""))))))
         (setq shown T)
         (cond
           ((= 2 (car res))
@@ -2563,7 +2629,7 @@
         (strcat "\nVisual Studio Code was not found. To install it:"
                 "\n  1. Run in a command prompt: winget install --id Microsoft.VisualStudioCode -e --scope user"
                 "\n     or download the Windows User Installer from https://code.visualstudio.com/download"
-                "\n  2. Run Dyl-VSCode again to open the AggioCad.bundle folder."
+                "\n  2. Run Agl-VSCode again to open the AggioCad.bundle folder."
                 "\n  3. In VS Code, trust the folder and install the recommended AutoLISP extension."
         )
       )
@@ -2578,7 +2644,7 @@
     )
   )
 
-  (defun c:Dyl-VSCode ()
+  (defun c:Agl-VSCode ()
     (Agl:VSCode)
     (princ)
   )
@@ -2588,7 +2654,7 @@
 
   ;#region Docs
 
-  ;;; Language of DynALisp (Environment in Dyl-Settings, DynalispLanguage): the language
+  ;;; Language of DynALisp (Environment in Agl-Settings, DynalispLanguage): the language
   ;;; its docs open in, and nothing else. Not the Language of the File Preferences,
   ;;; which sets the content folders and the dictionaries of the drawings. Until it is
   ;;; set, the language of the AutoCAD installed (the lcid that ends its product key,
@@ -2637,8 +2703,8 @@
   ;;; ---------------------------------------------------------------------------
   (setq *dyl:docsweb* "https://aggio-labs.github.io/AggioCad.docs/")
 
-  ;;  The pages of the website, read once: (("AGGIOCAD/DRAW/DYL-QUICKDRAW.HTM"
-  ;;  "AggioCad/Draw/Dyl-QuickDraw.htm") ...), a module index with its title and first
+  ;;  The pages of the website, read once: (("AGGIOCAD/DRAW/AGL-QUICKDRAW.HTM"
+  ;;  "AggioCad/Draw/Agl-QuickDraw.htm") ...), a module index with its title and first
   ;;  sentence after them; nil without DocsPages.txt. Read in the code page of Windows,
   ;;  as Agl:DocsIndexInfo reads an index: the bytes of the accents are written as they
   ;;  are to the page of Agl:DocsAll, in UTF-8 like the file:
@@ -2683,8 +2749,8 @@
   )
 
   ;;  The path on the website of the page f, a full path in the Docs folder of the host or
-  ;;  of a module ("...\\Resources\\Docs\\Draw\\Dyl-QuickDraw.htm" ->
-  ;;  "AggioCad/Draw/Dyl-QuickDraw.htm", "...\\Modules\\Dynalisp\\Docs\\Layer\\..." ->
+  ;;  of a module ("...\\Resources\\Docs\\Draw\\Agl-QuickDraw.htm" ->
+  ;;  "AggioCad/Draw/Agl-QuickDraw.htm", "...\\Modules\\Dynalisp\\Docs\\Layer\\..." ->
   ;;  "Dynalisp/Layer/..."), nil for another path:
   (defun Agl:DocsRel (f / r i)
     (if (and (= 'STR (type f))
@@ -2731,7 +2797,7 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Open the docs index of a module (Modules\<Module>\Docs\index.htm) with its
   ;;; Windows association. mod is the folder of the module:
-  ;;;   Dyl-Docs -> every module, see Agl:DocsAll below
+  ;;;   Agl-Docs -> every module, see Agl:DocsAll below
   ;;;   the DocsCommand of a manifest (LM-Docs) -> the docs of that module
   ;;; ---------------------------------------------------------------------------
   (defun Agl:DocsOpen (mod / f)
@@ -2743,7 +2809,7 @@
   )
 
   ;;; ---------------------------------------------------------------------------
-  ;;; The docs of every module (Dyl-Docs, the Docs button of the ribbon): the home
+  ;;; The docs of every module (Agl-Docs, the Docs button of the ribbon): the home
   ;;; page of the website (index.html, index.fr.html in French), which lists its
   ;;; modules. When a module has docs the website does not have (Modules\MyTools\Docs),
   ;;; a page listing each folder of Modules that has a Docs\index.htm (the Dynalisp
@@ -2878,7 +2944,7 @@
   ;;; Open Docs button of the DynALisp windows (key "docs", label "Open Docs"):
   ;;;   : button {label = "Open Docs"; key = "docs"; width = 12; fixed_width = true;}
   ;;; page: a docs page relative to the Docs folder of the host or of a module (e.g.
-  ;;; "Layer\\Dyl-LayerKeys.htm", the first one found), or a full path. After new_dialog, (Agl:DocsTile
+  ;;; "Layer\\Agl-LayerKeys.htm", the first one found), or a full path. After new_dialog, (Agl:DocsTile
   ;;; page) makes the button open the page (the window stays open), on the website
   ;;; (Agl:DocsTarget), greyed out when neither the website nor this computer has it.
   ;;; ---------------------------------------------------------------------------
@@ -2894,7 +2960,7 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Languages of the docs. A page is in English (Page.htm) and may have a copy in
   ;;; another language beside it (Page.fr.htm). The language opened is the language
-  ;;; of DynALisp (Language in Dyl-Settings, Agl:Lang above),
+  ;;; of DynALisp (Language in Agl-Settings, Agl:Lang above),
   ;;; English when the page has no copy in it. Every docs page is opened through
   ;;; Agl:SuiteDlgShell, which calls Agl:DocsTarget. The pages link to each other in
   ;;; their own language and have an EN / FR switch at their top right
@@ -3028,7 +3094,7 @@
   )
 
   ;;  The docs of every module (each one links to its own index):
-  (defun c:Dyl-Docs () (Agl:DocsAll))
+  (defun c:Agl-Docs () (Agl:DocsAll))
 
   ;;  The command that opens the docs index of a module, named by its manifest (DocsCommand,
   ;;  LM-Docs for the LeeMac sample module), defined when the module is loaded:
@@ -3072,9 +3138,9 @@
   ;;;
   ;;; A button that must run Lisp (a command, a window of the Lisp) closes the window
   ;;; with its number; the caller runs it, then shows the window again on the values
-  ;;; it got (see c:Dyl-Settings). The helpers below build and read the values.
+  ;;; it got (see c:Agl-Settings). The helpers below build and read the values.
   ;;;
-  ;;; A window of several tools under tabs (the Manager, Remote\Dyl-Manager.lsp) binds
+  ;;; A window of several tools under tabs (the Manager, Remote\Agl-Manager.lsp) binds
   ;;; *dyl:wintabs* while it runs: (file titles index title place event), the window
   ;;; file of the tab shown and its tabs. The tool of the tab gives them to its window,
   ;;; shown by its function of DynALisp.Windows.dll (Agl:QuickDrawWindow...,
@@ -3096,10 +3162,13 @@
   (setq *dyl:wintabcode* 90)
 
   ;;  The full path of a window file, nil when it is missing:
+  ;;  A window of the host named Dyl-* before AggioCad (Dyl-Ask.xaml, called by a module of
+  ;;  the user) is found by its new name (Agl-Ask.xaml):
   (defun Agl:WinFile (file)
-    (if (wcmatch file "?:\\*,\\\\*")
-      (findfile file)
-      (vl-some '(lambda (m) (findfile (strcat (Agl:ModuleRoot (car m)) "\\Res\\" file))) *agl:modules*)
+    (cond
+      ((wcmatch file "?:\\*,\\\\*") (findfile file))
+      ((vl-some '(lambda (m) (findfile (strcat (Agl:ModuleRoot (car m)) "\\Res\\" file))) *agl:modules*))
+      ((wcmatch (strcase file) "DYL-*") (findfile (strcat *agl:res "\\Res\\Agl-" (substr file 5))))
     )
   )
 
@@ -3201,12 +3270,12 @@
   ;;; ============================================================================
   ;;; Info
   ;;; ----------------------------------------------------------------------------
-  ;;; Dyl-Info: version of DynALisp, new version check, links to the GitHub
+  ;;; Agl-Info: version of DynALisp, new version check, links to the GitHub
   ;;; repository and to the module docs, and the core commands
-  ;;; (Res\Dyl-Info.xaml, Res\Dyl-WhatsNew.xaml).
+  ;;; (Res\Agl-Info.xaml, Res\Agl-WhatsNew.xaml).
   ;;;
   ;;; Two repositories: the source (*dyl:gitrepo*, public, the one a git clone
-  ;;; pulls, where the issues of Dyl-Diagnostics and of Report a problem of the
+  ;;; pulls, where the issues of Agl-Diagnostics and of Report a problem of the
   ;;; Start page are opened) and the releases (*dyl:relrepo*, read without signing
   ;;; in to GitHub). The release workflow of the source publishes each release to the
   ;;; releases repository, with its setup and CHANGELOG.md as assets.
@@ -3214,7 +3283,7 @@
   ;;; The version is the AppVersion of PackageContents.xml (the one AutoCAD
   ;;; reads). The latest version is the tag of the latest release of the
   ;;; releases repository (v1.2 or 1.2). It is checked once per drawing
-  ;;; when Dyl-Info opens (Check again checks it again), with short timeouts so
+  ;;; when Agl-Info opens (Check again checks it again), with short timeouts so
   ;;; AutoCAD never waits long when offline. Its update button shows what changed
   ;;; and installs the new version (see Updates below), What's new shows what
   ;;; each version up to this one brings (CHANGELOG.md).
@@ -3224,24 +3293,24 @@
         *dyl:github*    (strcat "https://github.com/" *dyl:gitrepo*)
         *dyl:releases*  (strcat "https://github.com/" *dyl:relrepo* "/releases")
         ;; Core commands: (command what it does), listed when defined:
-        *dyl:core*      '(("Dyl-Info" "This window: version, updates, links and core commands")
-                          ("Dyl-Suite" "Turn the module commands on or off, edit their aliases, open their docs")
-                          ("Dyl-Settings" "Drawing settings, file preferences, reactors, commands")
-                          ("Dyl-PrepSuite" "Output prep: the steps run before the saves, prints and REGEN")
-                          ("Dyl-UserFiles" "Your edited files (presets, aliases...): open, reset or make default")
-                          ("Dyl-Docs" "Open the docs of the DynALisp module")
-                          ("Dyl-Reload" "Load the module commands again, as turned on in Dyl-Suite")
-                          ("Dyl-SuiteUpdate" "Rebuild the command index (StartupSuite.csv) from the Lisp files")
-                          ("Dyl-VSCode" "Open the AggioCad folder in Visual Studio Code to read or edit it")
+        *dyl:core*      '(("Agl-Info" "This window: version, updates, links and core commands")
+                          ("Agl-Suite" "Turn the module commands on or off, edit their aliases, open their docs")
+                          ("Agl-Settings" "Drawing settings, file preferences, reactors, commands")
+                          ("Agl-PrepSuite" "Output prep: the steps run before the saves, prints and REGEN")
+                          ("Agl-UserFiles" "Your edited files (presets, aliases...): open, reset or make default")
+                          ("Agl-Docs" "Open the docs of the DynALisp module")
+                          ("Agl-Reload" "Load the module commands again, as turned on in Agl-Suite")
+                          ("Agl-SuiteUpdate" "Rebuild the command index (StartupSuite.csv) from the Lisp files")
+                          ("Agl-VSCode" "Open the AggioCad folder in Visual Studio Code to read or edit it")
                           ("CMDINDEX" "Export the commands of a Lisp folder to a CSV file")
-                          ("Dyl-RestoreCommands" "Use the native save, plot, publish, preview and regen commands this session")
+                          ("Agl-RestoreCommands" "Use the native save, plot, publish, preview and regen commands this session")
                           ("TBLFIX" "Fit every table row of the drawing to its text height now")
                          )
   )
-  ;;  The docs command of each module (its manifest), after Dyl-Docs:
+  ;;  The docs command of each module (its manifest), after Agl-Docs:
   (setq *dyl:core* (apply 'append
                           (mapcar '(lambda (c)
-                                     (if (= "Dyl-Docs" (car c))
+                                     (if (= "Agl-Docs" (car c))
                                        (cons c
                                              (vl-remove nil
                                                         (mapcar '(lambda (m)
@@ -3378,7 +3447,7 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Updates. DynALisp is installed one of two ways:
   ;;;   - with its setup (DynALisp-Setup-<version>.exe of the GitHub release, built by
-  ;;;     Installer\Build.ps1): Dyl-Info downloads the setup of a new version and starts
+  ;;;     Installer\Build.ps1): Agl-Info downloads the setup of a new version and starts
   ;;;     it hidden; it waits for AutoCAD to close, then installs in this folder. The
   ;;;     User folder (the user's edits) and the modules not shipped are kept;
   ;;;   - as a git clone (a .git folder in the bundle): updated with git pull, never by
@@ -3386,7 +3455,7 @@
   ;;; What each version brings is in CHANGELOG.md (What's New, see below): shown before
   ;;; an update (the CHANGELOG.md of the release) and once at the first startup after it
   ;;; (DynalispLastVersion: the version last started).
-  ;;; Automatic updates (Updates in Dyl-Settings, DynalispAutoUpdate, off by default):
+  ;;; Automatic updates (Updates in Agl-Settings, DynalispAutoUpdate, off by default):
   ;;; at most once a day (DynalispUpdateChecked: the day checked), the first drawing
   ;;; opened checks for a new version and starts its setup.
   ;;; ---------------------------------------------------------------------------
@@ -3402,7 +3471,7 @@
   ;;; DynALisp when this folder has its copy (CHANGELOG.fr.md; a version the copy does
   ;;; not have is shown in English). "## Next", what is merged and not released yet, is
   ;;; shown by a git clone only. Each change is a row of the list of
-  ;;; Res\Dyl-WhatsNew.xaml, its columns divided by tabs: the heading of its version
+  ;;; Res\Agl-WhatsNew.xaml, its columns divided by tabs: the heading of its version
   ;;; (on the first change of a version only), its title, its text, its picture (a file
   ;;; of this computer, or its address on the docs website), then the heading of its kind
   ;;; (New features, Changes, Bug fixes: on the first change of each kind of a version
@@ -3661,7 +3730,7 @@
     )
   )
 
-  ;;; The What's New window (Res\Dyl-WhatsNew.xaml): head (the line above the changes),
+  ;;; The What's New window (Res\Agl-WhatsNew.xaml): head (the line above the changes),
   ;;; rows (the changes, Agl:InfoNotes), msg (the line under them), ins (the label of the
   ;;; Install button, nil: greyed out). Its contents (sum) list the title of each change,
   ;;; one per row, a title clicked showing its change. All releases opens the releases page and shows it
@@ -3670,7 +3739,7 @@
     (setq sum (mapcar '(lambda (r) (cadr (Agl:LM:str->lst r "\t"))) rows))
     (if (vl-some '(lambda (x) (or (not x) (= "" x))) sum) (setq sum nil))
     (while
-      (and (setq res (Agl:WinShow "Dyl-WhatsNew.xaml"
+      (and (setq res (Agl:WinShow "Agl-WhatsNew.xaml"
                                   (append (list (cons "hed" head)
                                                 (cons "sum/list" sum)
                                                 (cons "msg" (cond (msg) ("")))
@@ -3692,13 +3761,13 @@
   )
 
   ;;; All releases of What's New: the page of the docs that lists every version, What's
-  ;;; New (Core\Dyl-WhatsNew.htm, in the language of DynALisp, on the website), else the
+  ;;; New (Core\Agl-WhatsNew.htm, in the language of DynALisp, on the website), else the
   ;;; releases page:
   (defun Agl:InfoReleases (/ f)
-    (Agl:SuiteDlgShell (list (cond ((setq f (Agl:DocsPage "Core\\Dyl-WhatsNew.htm"))) (*dyl:releases*))))
+    (Agl:SuiteDlgShell (list (cond ((setq f (Agl:DocsPage "Core\\Agl-WhatsNew.htm"))) (*dyl:releases*))))
   )
 
-  ;;; What's new button of Dyl-Info: this version (CHANGELOG.md of this folder), and what
+  ;;; What's new button of Agl-Info: this version (CHANGELOG.md of this folder), and what
   ;;; is not released yet in a git clone:
   (defun Agl:InfoWhatsNew (/ fls)
     (setq fls (Agl:InfoFiles))
@@ -3788,7 +3857,7 @@
     )
   )
 
-  ;;; What the update button of Dyl-Info does: NONE (no newer version, or not checked),
+  ;;; What the update button of Agl-Info does: NONE (no newer version, or not checked),
   ;;; WAIT (its setup started, installs when AutoCAD closes), GIT (a git clone: its notes,
   ;;; then git pull), SETUP (its notes, then its setup) or PAGE (no setup in the release:
   ;;; its page opened):
@@ -3836,7 +3905,7 @@
     )
   )
 
-  ;;; Update button of Dyl-Info: What's New of the versions since this one (the CHANGELOG.md
+  ;;; Update button of Agl-Info: What's New of the versions since this one (the CHANGELOG.md
   ;;; of the latest release, and its copy in the language of DynALisp, downloaded), whose
   ;;; Install starts the setup (SETUP); a git clone gets What's New only (GIT); the release
   ;;; page opened when it has no setup (PAGE).
@@ -3870,7 +3939,7 @@
     (if (and res (vl-string-search "-->" res)) res)
   )
 
-  ;;; Automatic updates on (Updates in Dyl-Settings, off by default):
+  ;;; Automatic updates on (Updates in Agl-Settings, off by default):
   (defun Agl:UpdAutoOn-p () (= "1" (getenv "DynalispAutoUpdate")))
 
   ;;; Turn the automatic updates on or off. On, the next drawing opened checks (the day
@@ -3880,7 +3949,7 @@
     (if on (setenv "DynalispUpdateChecked" ""))
     (princ (strcat "\nAutomatic updates "
                    (cond
-                     ((not on) "off: Dyl-Info tells you when a new version is out")
+                     ((not on) "off: Agl-Info tells you when a new version is out")
                      ((Agl:InfoGit-p) "on, but this folder is a git clone: update it with git pull")
                      ("on: checked once a day, installed when AutoCAD closes")
                    )
@@ -3927,19 +3996,19 @@
           (Agl:StartupWait 'Agl:InfoNotesDlg
                            (list (strcat "AggioCad is updated to " cur ". What's new:")
                                  (progn (setq fls (Agl:InfoFiles)) (Agl:InfoNotes (car fls) (cadr fls) old cur nil))
-                                 "Dyl-Info shows them again (What's new)."
+                                 "Agl-Info shows them again (What's new)."
                                  nil
                            )
           )
         )
-        (strcat "AggioCad updated to " cur " (Dyl-Info: What's new).")
+        (strcat "AggioCad updated to " cur " (Agl-Info: What's new).")
       )
     )
   )
 
-  ;;; The Info window (Res\Dyl-Info.xaml) is shown again after each button but Run and
+  ;;; The Info window (Res\Agl-Info.xaml) is shown again after each button but Run and
   ;;; Close, which close it with their number (see the window file):
-  (defun c:Dyl-Info (/ cmds mods sta res idx mdx err)
+  (defun c:Agl-Info (/ cmds mods sta res idx mdx err)
     (if (not *dyl:latest*) (Agl:InfoCheck))
     ;; Core commands defined, and the modules with a docs index, on the website or on
     ;; this computer (Agl:DocsFind): ((name . index) ...)
@@ -3952,7 +4021,7 @@
           sta  T
     )
     (while sta
-      (setq res (Agl:WinShow "Dyl-Info.xaml"
+      (setq res (Agl:WinShow "Agl-Info.xaml"
                              (append (list (cons "ver" (strcat "Version: " (Agl:InfoVersion)))
                                            (cons "acv" (strcat "AutoCAD: " (getvar "PRODUCT") " " (getvar "ACADVER")))
                                            (cons "pth" (strcat "Folder: " *dyl:repo))
@@ -3983,8 +4052,8 @@
         (T (if (/= 2 sta) (setq res nil)) (setq sta nil))
       )
     )
-    ;; Run the command picked (Dyl-Info itself only closes the window):
-    (if (and res (= 2 (car res)) (nth idx cmds) (/= "DYL-INFO" (strcase (car (nth idx cmds)))))
+    ;; Run the command picked (Agl-Info itself only closes the window):
+    (if (and res (= 2 (car res)) (nth idx cmds) (/= "AGL-INFO" (strcase (car (nth idx cmds)))))
       (progn
         (princ (strcat "\n" (car (nth idx cmds))))
         (setq res (vl-catch-all-apply (read (strcat "C:" (car (nth idx cmds)))) nil))
@@ -4144,7 +4213,7 @@
       (princ (strcat "\n..." (itoa *dyl:aliascount*) " command alias(es) defined"))
     )
     (Agl:StartupMark "Aliases")
-    ;; Output commands turned on or off (Dyl-Suite, Dyl-Reload): native ones
+    ;; Output commands turned on or off (Agl-Suite, Agl-Reload): native ones
     ;; undefined or restored to match (Agl:Redefine is defined later at startup):
     (if Agl:Redefine (Agl:Redefine (Agl:Redefine-p)))
     (princ)
@@ -4154,7 +4223,7 @@
   ;;  Run a startup step f (a function returning a status line), caught: an error here
   ;;  would stop the rest of the startup in this drawing. The status is printed only out
   ;;  of the quiet startup; an error, or a status line with "-->" (what to do, e.g. run
-  ;;  Dyl-SetFilePrefs), is kept for the summary (*dyl:warn*). name: the step, as printed:
+  ;;  Agl-SetFilePrefs), is kept for the summary (*dyl:warn*). name: the step, as printed:
   (defun Agl:StartupStep (name f args / res pos)
     (Agl:StartupMark "Core functions")
     (setq res (vl-catch-all-apply f args))
@@ -4171,12 +4240,12 @@
     res
   )
 
-  ;; Default units and grid of the imperial / metric drawings, chosen in Dyl-Settings
-  ;; (see Modules\Dynalisp\Remote\Dyl-DrawingSetup.lsp):
+  ;; Default units and grid of the imperial / metric drawings, chosen in Agl-Settings
+  ;; (see Modules\Dynalisp\Remote\Agl-DrawingSetup.lsp):
   (if Remote>>Agl:SetupWatch (Agl:StartupStep "Drawing settings" 'Remote>>Agl:SetupWatch nil))
 
   ;; System variables: the preferred values of the active profile, set while System
-  ;; variables is on (see Modules\Dynalisp\Remote\Dyl-SysVars.lsp). SV:synced: the stamp
+  ;; variables is on (see Modules\Dynalisp\Remote\Agl-SysVars.lsp). SV:synced: the stamp
   ;; this drawing applied (see Agl:SetSync):
   (if Remote>>Agl:SysVarApply
     (progn
@@ -4185,21 +4254,21 @@
     )
   )
 
-  ;; Display settings chosen in Dyl-Settings (background...), applied while Display is on
-  ;; (see Modules\Dynalisp\Remote\Dyl-EnvColor.lsp):
+  ;; Display settings chosen in Agl-Settings (background...), applied while Display is on
+  ;; (see Modules\Dynalisp\Remote\Agl-EnvColor.lsp):
   (if Remote>>Agl:DisplayApply (Agl:StartupStep "Display" 'Remote>>Agl:DisplayApply nil))
 
   ;; Revisions: a sheet of a project updated with the revisions of the project, while
-  ;; Revisions is on in Dyl-Settings (see Modules\Dynalisp\Remote\Dyl-Revisions.lsp):
+  ;; Revisions is on in Agl-Settings (see Modules\Dynalisp\Remote\Agl-Revisions.lsp):
   (if Remote>>Agl:RevisionsWatch (Agl:StartupStep "Revisions" 'Remote>>Agl:RevisionsWatch nil))
 
-  ;; DynALisp profile set from the file preferences chosen in Dyl-Settings: only checked,
+  ;; DynALisp profile set from the file preferences chosen in Agl-Settings: only checked,
   ;; a profile made current while a drawing opens reloads the menus of every drawing (see
-  ;; Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp):
+  ;; Modules\Dynalisp\Remote\Agl-FilePrefs.lsp):
   (if Remote>>Agl:PrefApply (Agl:StartupStep "File preferences" 'Remote>>Agl:PrefApply '(nil)))
 
   ;; Updates (see the Info region): What's new once after an update, then the automatic
-  ;; updates (Dyl-Settings). Their status lines are printed under the startup summary
+  ;; updates (Agl-Settings). Their status lines are printed under the startup summary
   ;; (*dyl:note*), their errors with its warnings:
   (mapcar '(lambda (s / r)
              (if (and (= 'STR (type (setq r (Agl:StartupStep (car s) (cadr s) nil)))) (not (vl-string-search "-->" r)))
@@ -4211,7 +4280,7 @@
 
 
   ;;  Get a list and load all the Lisp file in the main Apps folder:
-  (defun c:Dyl-reload ()
+  (defun c:Agl-Reload ()
     ;; Every step printed (the startup is quiet, see Agl:StartupSummary):
     (setq *dyl:quiet* nil)
     (Agl:load)
@@ -4241,7 +4310,7 @@
   ;;; Fits every row of every table (ACAD_TABLE) to its text height: the tallest
   ;;; text of the row + 2 x the vertical cell margin. Run by the "Fit table row
   ;;; heights" step of the output prep (the commands redefined by the command
-  ;;; optimizer, see Dyl-PrepSuite) and by TBLFIX.
+  ;;; optimizer, see Agl-PrepSuite) and by TBLFIX.
   ;;;
   ;;; Commands:
   ;;;   TBLFIX        -> fit every row of every table to its text height NOW
@@ -4357,24 +4426,24 @@
   ;;;   7. Regenerates the drawing (REGENALL)
   ;;;
   ;;; Each command runs only the steps turned on for it in
-  ;;; Modules\Dynalisp\Res\PrepSuite.csv, see Dyl-Settings and Agl:PrepDefault.
-  ;;; The redefinition itself can be turned off in Dyl-Settings
+  ;;; Modules\Dynalisp\Res\PrepSuite.csv, see Agl-Settings and Agl:PrepDefault.
+  ;;; The redefinition itself can be turned off in Agl-Settings
   ;;; (DynalispPrepRedefine user setting, off by default).
   ;;;
   ;;; The redefined commands are in
-  ;;; Modules\Dynalisp\Apps\Output\Dyl-CmdOptimizer.lsp, each one turned on
-  ;;; or off in Dyl-Suite; this region holds the
+  ;;; Modules\Dynalisp\Apps\Output\Agl-CmdOptimizer.lsp, each one turned on
+  ;;; or off in Agl-Suite; this region holds the
   ;;; prep steps they run (Agl:PrepFor) and the UNDEFINE / REDEFINE of the
   ;;; native commands (Agl:Redefine).
   ;;;
   ;;; Utility commands added:
-  ;;;   Dyl-PrepDrawing     -> runs every preparation step manually (with the
+  ;;;   Agl-PrepDrawing     -> runs every preparation step manually (with the
   ;;;                          steps themselves, Agl:PrepDrawing..., in
-  ;;;                          Modules\Dynalisp\Apps\Output\Dyl-PrepDrawing.lsp)
-  ;;;   Dyl-PrepSuite       -> the output prep window, where the steps of each
+  ;;;                          Modules\Dynalisp\Apps\Output\Agl-PrepDrawing.lsp)
+  ;;;   Agl-PrepSuite       -> the output prep window, where the steps of each
   ;;;                          group of commands are chosen (also opened by the
-  ;;;                          Output prep button of Dyl-Settings)
-  ;;;   Dyl-RESTORECOMMANDS -> restores the native behavior of the commands
+  ;;;                          Output prep button of Agl-Settings)
+  ;;;   Agl-RestoreCommands -> restores the native behavior of the commands
   ;;;                          for this session
   ;;; ============================================================================
   (vl-load-com)
@@ -4396,7 +4465,7 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; Prep Suite: the steps each output command runs, saved in
-  ;;; Resources\Res\PrepSuite.csv and edited in the Dyl-Settings dialog:
+  ;;; Resources\Res\PrepSuite.csv and edited in the Agl-Settings dialog:
   ;;;
   ;;;   Step ; Description ; SAVE ; PLOT ; REGEN
   ;;;
@@ -4420,7 +4489,7 @@
   )
   ;;  (MAJ:groups and MAJ:cmds, the commands redefined, are set at the start of the startup)
 
-  ;;; Column of PrepSuite.csv and of the Dyl-Settings grid giving the steps of
+  ;;; Column of PrepSuite.csv and of the Agl-Settings grid giving the steps of
   ;;; cmd: the first command of its group (SAVE, PLOT, PREVIEW or REGEN):
   (defun Agl:PrepCol (cmd) (car (vl-some '(lambda (g) (if (member cmd g) g)) MAJ:groups)))
 
@@ -4514,10 +4583,10 @@
   (defun Agl:PrepSteps (cmd) (cdr (assoc cmd (Agl:PrepRead))))
 
   ;;; ---------------------------------------------------------------------------
-  ;;; Output prep window (Res\Dyl-Settings-OutputPrep.xaml): check which steps each
+  ;;; Output prep window (Res\Agl-Settings-OutputPrep.xaml): check which steps each
   ;;; output command runs, in a grid of checkboxes (keys t_<STEP>_<COLUMN>). The
-  ;;; commands of a group share its column (Agl:PrepCol). Opened by Dyl-PrepSuite
-  ;;; (Agl:PrepDlg) and by the open button of Commands in Dyl-Settings (over it, on its
+  ;;; commands of a group share its column (Agl:PrepCol). Opened by Agl-PrepSuite
+  ;;; (Agl:PrepDlg) and by the open button of Commands in Agl-Settings (over it, on its
   ;;; values: Agl:PrepWinVals, Agl:PrepWinGet).
   ;;; ---------------------------------------------------------------------------
   (defun Agl:PrepDlgKey (stp cmd) (strcat "t_" stp "_" (Agl:PrepCol cmd)))
@@ -4556,7 +4625,7 @@
   ;; line under the grid says so). Returns the steps checked on OK, nil on Cancel or when
   ;; the window cannot be shown:
   (defun Agl:PrepDlg (cfg on / res)
-    (if (and (setq res (Agl:WinShow "Dyl-Settings-OutputPrep.xaml" (cons (Agl:WinTog "prp" on) (Agl:PrepWinVals cfg))))
+    (if (and (setq res (Agl:WinShow "Agl-Settings-OutputPrep.xaml" (cons (Agl:WinTog "prp" on) (Agl:PrepWinVals cfg))))
              (= 1 (car res))
         )
       (Agl:PrepWinGet res)
@@ -4594,7 +4663,7 @@
   )
 
   ;;; Output prep window on its own: saved on OK.
-  (defun c:Dyl-PrepSuite (/ old cfg)
+  (defun c:Agl-PrepSuite (/ old cfg)
     (setq old (Agl:PrepRead))
     (cond
       ((setq cfg (Agl:PrepDlg old (Agl:Redefine-p)))
@@ -4608,10 +4677,10 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Removing (on = T) or restoring (on = nil) the native definitions (silent
   ;;; if already done). Done at startup unless the redefinition is turned off in
-  ;;; Dyl-Settings (DynalispPrepRedefine = "0"), and again by Agl:autoload.
+  ;;; Agl-Settings (DynalispPrepRedefine = "0"), and again by Agl:autoload.
   ;;; UNDEFINE is for the whole AutoCAD session but the Lisp commands are per
-  ;;; drawing: only the commands defined here (turned on in Dyl-Suite, see
-  ;;; Dyl-CmdOptimizer.lsp) are undefined, the others are restored, or
+  ;;; drawing: only the commands defined here (turned on in Agl-Suite, see
+  ;;; Agl-CmdOptimizer.lsp) are undefined, the others are restored, or
   ;;; the native command would be "Unknown command" in this drawing.
   ;;; PUBLISH is demand-loaded from AcPublish.crx: it is unknown to UNDEFINE
   ;;; ("Unknown command name.") until that module is loaded. A command UNDEFINE
@@ -4626,22 +4695,22 @@
   )
 
   ;;; The prep steps (Agl:PrepDrawing...) are in Resources\Apps\Output\
-  ;;; Dyl-PrepDrawing.lsp, autoloaded with its command only: loaded here the
+  ;;; Agl-PrepDrawing.lsp, autoloaded with its command only: loaded here the
   ;;; first time they are needed. Returns T when they are defined.
   (defun Agl:PrepLoad (/ f)
     (cond
       (Agl:PrepDrawing T)
-      ((setq f (findfile (strcat *dyl:res "\\Apps\\Output\\Dyl-PrepDrawing.lsp")))
+      ((setq f (findfile (strcat *dyl:res "\\Apps\\Output\\Agl-PrepDrawing.lsp")))
        (load f nil)
        (if Agl:PrepDrawing T)
       )
-      ((princ "\n--> Dyl-PrepDrawing.lsp not found: output prep skipped.") nil)
+      ((princ "\n--> Agl-PrepDrawing.lsp not found: output prep skipped.") nil)
     )
   )
 
   ;;; The commands of MAJ:cmds defined in this drawing (or their autoload stub), but
   ;;; those that have only the autoload given at the top of the startup (MAJ:stubs): a
-  ;;; command turned off in Dyl-Suite is not defined by Agl:autoload.
+  ;;; command turned off in Agl-Suite is not defined by Agl:autoload.
   (defun Agl:CmdsOn (/ f)
     (vl-remove-if-not
       '(lambda (n)
@@ -4658,14 +4727,14 @@
     (setq ons (Agl:CmdsOn))
     (cond
       ((not (Agl:Redefine-p))
-       "Save, plot, publish, preview and regen commands native (command optimizer off, see Dyl-Settings)"
+       "Save, plot, publish, preview and regen commands native (command optimizer off, see Agl-Settings)"
       )
       ((not ons)
-       "Save, plot, publish, preview and regen commands native (turned off in Dyl-Suite)"
+       "Save, plot, publish, preview and regen commands native (turned off in Agl-Suite)"
       )
       ((strcat (Agl:LM:lst->str ons ", ")
                " redefined"
-               (if (= (length ons) (length MAJ:cmds)) "" " (the others are turned off in Dyl-Suite)")
+               (if (= (length ons) (length MAJ:cmds)) "" " (the others are turned off in Agl-Suite)")
        )
       )
     )
@@ -4725,12 +4794,12 @@
   ;;; Agl:SetSync from the settings reactor, UNDEFINE cannot run from a reactor):
   (defun Agl:RedefineSync ()
     (Agl:Redefine (Agl:Redefine-p))
-    (princ (strcat "\nOutput prep changed in Dyl-Settings: " (Agl:Status) "."))
+    (princ (strcat "\nOutput prep changed in Agl-Settings: " (Agl:Status) "."))
     (princ)
   )
 
-  ;;; Turning the redefinition on or off (the checkbox of Dyl-Settings and the
-  ;;; Dyl-CmdOptimizer command): saved for every drawing, applied to this one
+  ;;; Turning the redefinition on or off (the checkbox of Agl-Settings and the
+  ;;; Agl-CmdOptimizer command): saved for every drawing, applied to this one
   ;;; now, to the other open drawings when they become current (Agl:SetSync).
   (defun Agl:RedefineSet (on)
     (setenv "DynalispPrepRedefine" (if on "1" "0"))
@@ -4739,38 +4808,38 @@
     (princ (strcat "\n" (Agl:Status) "."))
   )
 
-  ;;; The redefined commands are in Modules\Dynalisp\Apps\Output\Dyl-CmdOptimizer.lsp,
-  ;;; loaded by Agl:autoload when turned on in Dyl-Suite.
+  ;;; The redefined commands are in Modules\Dynalisp\Apps\Output\Agl-CmdOptimizer.lsp,
+  ;;; loaded by Agl:autoload when turned on in Agl-Suite.
 
   ;;; ---------------------------------------------------------------------------
   ;;; Utility commands
   ;;; ---------------------------------------------------------------------------
-  (defun c:Dyl-RESTORECOMMANDS ()
+  (defun c:Agl-RestoreCommands ()
     (Agl:RedefineAll nil)
     (princ "\n[PrepBeforeOutput] Native commands restored for this session.")
-    (princ "\n[PrepBeforeOutput] Turn off the output prep in Dyl-Settings to keep them.")
+    (princ "\n[PrepBeforeOutput] Turn off the output prep in Agl-Settings to keep them.")
     (princ)
   )
   ;;; ---------------------------------------------------------------------------
   ;;; Startup summary: the commands and aliases, the notes (updates), then what failed
   ;;; (only when something did):
   ;;;   DynALisp loaded (516 commands/453 aliases)
-  ;;;   Dyl-Settings to change the settings, Dyl-Info for help.
-  ;;;   DynALisp updated to 1.2 (Dyl-Info: What's new).
-  ;;;   --> File preferences: run Dyl-SetFilePrefs ...
+  ;;;   Agl-Settings to change the settings, Agl-Info for help.
+  ;;;   DynALisp updated to 1.2 (Agl-Info: What's new).
+  ;;;   --> File preferences: run Agl-SetFilePrefs ...
   ;;; ---------------------------------------------------------------------------
   (defun Agl:StartupSummary ()
     (princ (strcat "\n\nAggioCad loaded ("
                    (itoa (cond (*dyl:cmdcount*) (0)))
                    " commands/"
                    (itoa (cond (*dyl:aliascount*) (0)))
-                   " aliases)\nDyl-Settings to change the settings, Dyl-Info for help."
+                   " aliases)\nDyl-Settings to change the settings, Agl-Info for help."
            )
     )
     (foreach n (reverse *dyl:note*) (princ (strcat "\n" n)))
     (if *dyl:warn* (princ (strcat "\n--> " (Agl:LM:lst->str (reverse *dyl:warn*) " | "))))
     (princ "\n")
-    ;; Kept for the diagnostics (Dyl-Diagnostics), the startup time with them:
+    ;; Kept for the diagnostics (Agl-Diagnostics), the startup time with them:
     (Agl:StartupMark "Core functions")
     (setq *dyl:startms*   (if *dyl:t0* (- (getvar "MILLISECS") *dyl:t0*))
           *dyl:startwarn* (reverse *dyl:warn*)
@@ -4798,7 +4867,7 @@
   )
   (Agl:StartupSummary)
 
-  ;;; Clean startup (Overrides in Dyl-Settings, DynalispCleanStartup, off by default): once
+  ;;; Clean startup (Overrides in Agl-Settings, DynalispCleanStartup, off by default): once
   ;;; AutoCAD has started, the lines it printed while starting are removed from the command
   ;;; line, but the drawing created, the lines of DynALisp and the errors. Done by
   ;;; Resources\DynALisp.Startup.dll (source in Installer\Startup), which defines
@@ -4816,7 +4885,7 @@
     )
   )
 
-  ;;; Reopen sheet sets (Overrides in Dyl-Settings, DynalispSheetSetReopen, off by default):
+  ;;; Reopen sheet sets (Overrides in Agl-Settings, DynalispSheetSetReopen, off by default):
   ;;; the sheet sets open in the Sheet Set Manager of AutoCAD, which forgets them when AutoCAD
   ;;; closes, are opened again at the next startup, until the user closes them in the
   ;;; manager. Done by Resources\DynALisp.Startup.dll (SheetSets.cs of Installer\Startup),
@@ -4840,9 +4909,9 @@
     )
   )
 
-  ;;; Converted units (Overrides in Dyl-Settings, DynalispConvertedUnits, off by default): two
+  ;;; Converted units (Overrides in Agl-Settings, DynalispConvertedUnits, off by default): two
   ;;; rows in the Geometry of the Properties palette of AutoCAD, the area and the length of the
-  ;;; objects selected in the unit chosen in its window (Dyl-Settings-ConvertedUnits.xaml),
+  ;;; objects selected in the unit chosen in its window (Agl-Settings-ConvertedUnits.xaml),
   ;;; whatever the units of the drawing. Done by Resources\DynALisp.Properties.dll
   ;;; (Installer\Properties), which defines Agl:ConvertedUnits and reads the settings itself:
   ;;; DynalispConvertedLength and DynalispConvertedArea (the code of a unit, the first of
@@ -4895,7 +4964,7 @@
     )
   )
 
-  ;;; Start page (Overrides in Dyl-Settings, DynalispStartPage, off by default): the page of
+  ;;; Start page (Overrides in Agl-Settings, DynalispStartPage, off by default): the page of
   ;;; the Start tab of AutoCAD gives way to the Start page of DynALisp (what is pinned, the
   ;;; active time of each day, the recent drawings, DynALisp in a line at its foot). Done by
   ;;; Resources\DynALisp.Windows.dll (Installer\Windows\StartPage.cs), which defines
@@ -4917,7 +4986,7 @@
     )
   )
 
-  ;;; Active time (Overrides in Dyl-Settings, under Start page, DynalispActivity, off by
+  ;;; Active time (Overrides in Agl-Settings, under Start page, DynalispActivity, off by
   ;;; default): the time spent working in each drawing, kept on this computer
   ;;; (User\Start\Activity) and shown on the Start page, counted only while the Start page is
   ;;; on too. Done by Resources\DynALisp.Windows.dll (Installer\Windows\Activity.cs), which
@@ -4963,22 +5032,22 @@
   ;;; ============================================================================
   ;;; Settings
   ;;; ----------------------------------------------------------------------------
-  ;;; Dyl-Settings: one window for the drawing setup and the passive behaviors
-  ;;; (Modules\Dynalisp\Res\Dyl-Settings.xaml, shown by DynALisp.Windows.dll: see the
-  ;;; Windows region; its sub-windows are the Dyl-Settings-*.xaml files beside it):
+  ;;; Agl-Settings: one window for the drawing setup and the passive behaviors
+  ;;; (Modules\Dynalisp\Res\Agl-Settings.xaml, shown by DynALisp.Windows.dll: see the
+  ;;; Windows region; its sub-windows are the Agl-Settings-*.xaml files beside it):
   ;;;
   ;;;   - Drawing defaults (Overrides, DynalispSetupOn) and its open button, the
-  ;;;     drawing defaults window (Dyl-Settings-DrawingSettings.xaml, available while
+  ;;;     drawing defaults window (Agl-Settings-DrawingSettings.xaml, available while
   ;;;     the check is off): the unit and grid presets of the imperial and metric drawings,
   ;;;     checked each time a drawing opens and set when the drawing differs (user
-  ;;;     settings, see Modules\Dynalisp\Remote\Dyl-DrawingSetup.lsp). Saving a
+  ;;;     settings, see Modules\Dynalisp\Remote\Agl-DrawingSetup.lsp). Saving a
   ;;;     change checks the current drawing right away.
   ;;;   - DynALisp profile (Overrides) and its open button, the file preferences
-  ;;;     window (Dyl-Settings-FilePreferences.xaml, greyed out while the profile is off): the AEC
+  ;;;     window (Agl-Settings-FilePreferences.xaml, greyed out while the profile is off): the AEC
   ;;;     library classification, the drawing units and the language, which set the
   ;;;     paths and the main dictionary of the DynALisp profile when it is on, and
   ;;;     whether the DynALisp custom dictionary of the language is used (when it has
-  ;;;     one) (user settings, see Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp). Saving
+  ;;;     one) (user settings, see Modules\Dynalisp\Remote\Agl-FilePrefs.lsp). Saving
   ;;;     a change sets the profile right away.
   ;;;   - Reactors (its own section, above Overrides), each with a short description under it:
   ;;;     DynALisp reactors: DynalispReactors user setting (see Agl:ReactorsOn-p),
@@ -4987,26 +5056,26 @@
   ;;;     reactor settings under it (auto-phase, auto draw order, settings sync)
   ;;;     are greyed out: they need the reactors
   ;;;   - Settings sync: DynalispSettingsSync user setting (see Agl:SettingsSyncOn-p)
-  ;;;   - Auto-phase: DynalispPhaseAuto user setting (see Dyl-LayerPhase)
+  ;;;   - Auto-phase: DynalispPhaseAuto user setting (see Agl-LayerPhase)
   ;;;   - Auto layer keys: DynalispObjectKeys user setting (see Remote>>Agl:ObjectKeysAuto-p
-;;;     in Modules\Dynalisp\Remote\Dyl-LayerKey.lsp): the new dimensions, leaders, text...
+;;;     in Modules\Dynalisp\Remote\Agl-LayerKey.lsp): the new dimensions, leaders, text...
 ;;;     made by a command go to the layer key of their kind; its open button runs
-;;;     Dyl-ObjectLayerKeys (the keys), then opens the window again
-;;;   - Auto draw order: DynalispDrawOrderAuto user setting (see Dyl-DrawOrder,
+;;;     Agl-ObjectLayerKeys (the keys), then opens the window again
+;;;   - Auto draw order: DynalispDrawOrderAuto user setting (see Agl-DrawOrder,
   ;;;     whose window, opened by its open button, chooses the preferred
   ;;;     preset and the preset of the drawing)
   ;;;   - Command optimizer (Overrides): the redefinition of the save and print
   ;;;     commands and REGEN (DynalispPrepRedefine user setting, see Agl:Redefine-p),
-  ;;;     its open button opening the output prep window (Dyl-Settings-OutputPrep.xaml) for
+  ;;;     its open button opening the output prep window (Agl-Settings-OutputPrep.xaml) for
   ;;;     the steps each one runs, the draw order among them (PrepSuite.csv,
   ;;;     see Agl:PrepRead)
   ;;;   - System variables (Overrides, DynalispSysVarOn) and its open button, which
-  ;;;     closes the window, runs Dyl-SysVars (the profiles: preferred values, like
+  ;;;     closes the window, runs Agl-SysVars (the profiles: preferred values, like
   ;;;     the System Variable Monitor) and opens it again (greyed out while off or
-  ;;;     when Dyl-SysVars is turned off): the active profile set in every drawing
-  ;;;     opened (see Modules\Dynalisp\Remote\Dyl-SysVars.lsp)
+  ;;;     when Agl-SysVars is turned off): the active profile set in every drawing
+  ;;;     opened (see Modules\Dynalisp\Remote\Agl-SysVars.lsp)
   ;;;   - Display (Overrides, DynalispDisplayOn) and its open button, the display
-  ;;;     window (Dyl-Settings-Display.xaml, greyed out while Display is off): the display
+  ;;;     window (Agl-Settings-Display.xaml, greyed out while Display is off): the display
   ;;;     settings applied in every drawing opened while Display is on: the look of the
   ;;;     interface (DynALisp Dark or Midnight: the ribbon and the palettes by
   ;;;     DynALisp.Ribbon.dll, Skin.cs, an experiment, and the model space and the layouts),
@@ -5015,18 +5084,18 @@
   ;;;     tabs (Project or Sheet set, FileTabs.cs of the same plugin), each one (Not set)
   ;;;     or a name (DynalispInterface, DynalispBackground, DynalispLayoutBackground,
   ;;;     DynalispFileTabColors, see
-  ;;;     Modules\Dynalisp\Remote\Dyl-EnvColor.lsp). st:bkg holds them, in the order of
+  ;;;     Modules\Dynalisp\Remote\Agl-EnvColor.lsp). st:bkg holds them, in the order of
   ;;;     *ec:prefs*; more display settings go in that window (Settings.Vals of the Core) and
   ;;;     in that list
   ;;;   - Layer keys: the answer remembered to "update this layer to its layer key?"
 ;;;     (Agl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
 ;;;     or Keep them without asking (DynalispLayerKeyKeep), one of them at most; both
-;;;     off, the question is asked (see Modules\Dynalisp\Remote\Dyl-LayerKey.lsp)
+;;;     off, the question is asked (see Modules\Dynalisp\Remote\Agl-LayerKey.lsp)
 ;;;   - Revisions (Overrides, DynalispRevisionSync, see Remote>>Agl:RevSyncOn-p in
-;;;     Modules\Dynalisp\Remote\Dyl-Revisions.lsp): every sheet of a project updated with
+;;;     Modules\Dynalisp\Remote\Agl-Revisions.lsp): every sheet of a project updated with
 ;;;     the revisions of the project when it opens; its open button runs
 ;;;     Pst-RevisionTitleBlocks (the title blocks), then opens the window again (greyed out
-;;;     when Dyl-Revisions is turned off in Dyl-Suite). Saving it on updates this drawing
+;;;     when Agl-Revisions is turned off in Agl-Suite). Saving it on updates this drawing
 ;;;   - Clean startup (Overrides, DynalispCleanStartup, see Agl:CleanStartupSet): the
   ;;;     startup lines removed from the command line, from the next startup; greyed
   ;;;     out without Resources\DynALisp.Startup.dll (Agl:CleanStartup not defined)
@@ -5034,7 +5103,7 @@
   ;;;     sheet sets open in the Sheet Set Manager opened again at each startup; greyed
   ;;;     out without Resources\DynALisp.Startup.dll (Agl:SheetSets not defined)
 ;;;   - Converted units (Overrides, DynalispConvertedUnits, see Agl:ConvertedUnitsSet) and its
-  ;;;     open button, the Converted units window (Dyl-Settings-ConvertedUnits.xaml): the unit
+  ;;;     open button, the Converted units window (Agl-Settings-ConvertedUnits.xaml): the unit
   ;;;     of the area and of the length and their precision, shown in the Properties palette;
   ;;;     greyed out without Resources\DynALisp.Properties.dll (Agl:ConvertedUnits not defined)
 ;;;   - Start page (Overrides, DynalispStartPage, see Agl:StartPageSet): the Start tab shows
@@ -5091,9 +5160,9 @@
 
   ;;; File preferences being edited: (on class units language custom), custom T
   ;;; when the DynALisp custom dictionaries are used (the last item, after the ones
-  ;;; of *fp:prefs*), nil when Dyl-FilePrefs.lsp is not loaded. on is the DynALisp
+  ;;; of *fp:prefs*), nil when Agl-FilePrefs.lsp is not loaded. on is the DynALisp
   ;;; profile toggle (pfo) of the settings window, the others are in the file
-  ;;; preferences window (Dyl-Settings-FilePreferences.xaml): their lists, in the *fp:prefs* order, then
+  ;;; preferences window (Agl-Settings-FilePreferences.xaml): their lists, in the *fp:prefs* order, then
   ;;; the custom dictionary toggle (pcd):
   (setq *dyl:setprefs* '("pcl" "pun" "pla"))
   (defun Agl:SetPrefsRead ()
@@ -5105,7 +5174,7 @@
   )
 
   ;;; The popups of the display window, in the order of *ec:prefs* (Remote file
-  ;;; Dyl-EnvColor.lsp): (KEY CONTEXT):
+  ;;; Agl-EnvColor.lsp): (KEY CONTEXT):
   (setq *dyl:setdisplay* '(("ifc" interface) ("bkg" model) ("lbk" layout) ("ftb" tabs)))
 
   ;;; Shrinkwrap gap steps of the imperial and metric drawings (texts, see
@@ -5136,18 +5205,18 @@
     )
   )
 
-  ;;; Open button of Auto-phase: the Layer Phases window (Dyl-LayerPhase):
-  (defun Agl:SetPhases () (Agl:SetRun (list "Layer Phases" 'c:Dyl-LayerPhase nil)))
+  ;;; Open button of Auto-phase: the Layer Phases window (Agl-LayerPhase):
+  (defun Agl:SetPhases () (Agl:SetRun (list "Layer Phases" 'c:Agl-LayerPhase nil)))
 
-  ;;; Open button of Auto layer keys: the Object Layer Keys window (Dyl-ObjectLayerKeys):
-  (defun Agl:SetObjectKeys () (Agl:SetRun (list "Object Layer Keys" 'c:Dyl-ObjectLayerKeys nil)))
+  ;;; Open button of Auto layer keys: the Object Layer Keys window (Agl-ObjectLayerKeys):
+  (defun Agl:SetObjectKeys () (Agl:SetRun (list "Object Layer Keys" 'c:Agl-ObjectLayerKeys nil)))
 
-  ;;; Open button of System variables: the profiles window (Dyl-SysVars), which saves its
+  ;;; Open button of System variables: the profiles window (Agl-SysVars), which saves its
   ;;; profiles itself:
-  (defun Agl:SetSysVars () (Agl:SetRun (list "System Variables" 'c:Dyl-SysVars nil)))
+  (defun Agl:SetSysVars () (Agl:SetRun (list "System Variables" 'c:Agl-SysVars nil)))
 
   ;;; Open button of Revisions: the Revision Title Blocks window (Pst-RevisionTitleBlocks of
-  ;;; Dyl-Revisions), which saves the title blocks itself:
+  ;;; Agl-Revisions), which saves the title blocks itself:
   (defun Agl:SetRevBlocks () (Agl:SetRun (list "Revision Title Blocks" 'c:Pst-RevisionTitleBlocks nil)))
 
   ;;; Apply the values saved, only the ones changed (old: the values when the
@@ -5196,7 +5265,7 @@
         (Remote>>Agl:RevSyncSet st:rvo)
         (princ (strcat "\nRevisions "
                        (cond
-                         ((not st:rvo) "off: the sheets are updated by Dyl-Revisions only.")
+                         ((not st:rvo) "off: the sheets are updated by Agl-Revisions only.")
                          ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:RevisionsWatch nil)))
                           (strcat "on, --> " (vl-catch-all-error-message res) ".")
                          )
@@ -5320,7 +5389,7 @@
 
   ;;; The Settings window made in .NET (Agl:SettingsWindow of DynALisp.Windows.dll,
   ;;; Installer\Windows\SettingsWindow.cs, on the settings read by DynALisp.Core, Settings.cs),
-  ;;; shown by c:Dyl-Settings; the Start page opens it without a drawing too.
+  ;;; shown by c:Agl-Settings; the Start page opens it without a drawing too.
   ;;; *dyl:setslots*: the names of the values given to Agl:SetApply, as it names them (Settings.Slots) in
   ;;; DynalispSettingsPending. *dyl:sethave*: the parts it shows when this drawing has loaded
   ;;; them (SettingsHave, the same groups as wt:sethave in the witness):
@@ -5340,10 +5409,10 @@
                          ("sysvar" Remote>>Agl:SysVarOn-p Remote>>Agl:SysVarOnSet)
                          ("revisions" Remote>>Agl:RevSyncOn-p Remote>>Agl:RevSyncSet)
                          ("shrinkwrap" Remote>>Agl:ShrinkwrapStep)
-                         ("cmdphase" c:Dyl-LayerPhase)
-                         ("cmddraworder" c:Dyl-DrawOrder)
-                         ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
-                         ("cmdsysvars" c:Dyl-SysVars)
+                         ("cmdphase" c:Agl-LayerPhase)
+                         ("cmddraworder" c:Agl-DrawOrder)
+                         ("cmdobjectkeys" c:Agl-ObjectLayerKeys)
+                         ("cmdsysvars" c:Agl-SysVars)
                          ("cmdrevblocks" c:Pst-RevisionTitleBlocks)
                          ("cleanstartup" Agl:CleanStartup)
                          ("sheetsets" Agl:SheetSets)
@@ -5386,12 +5455,12 @@
     (if (and Remote>>Agl:DrawOrderAutoSet Remote>>Agl:DrawOrderAuto-p (not (eq on (and (Remote>>Agl:DrawOrderAuto-p) T))))
       (Remote>>Agl:DrawOrderAutoSet on)
     )
-    (Agl:SetRun (list "Draw Order" 'c:Dyl-DrawOrder nil))
+    (Agl:SetRun (list "Draw Order" 'c:Agl-DrawOrder nil))
   )
 
-  ;;; c:Dyl-Settings: an open button that runs a command closes the window with its number
-  ;;; (4 Auto-phase: Dyl-LayerPhase, 5 Auto draw order: Dyl-DrawOrder, 6 System variables:
-  ;;; Dyl-SysVars, 7 Auto layer keys: Dyl-ObjectLayerKeys, 8 Revisions:
+  ;;; c:Agl-Settings: an open button that runs a command closes the window with its number
+  ;;; (4 Auto-phase: Agl-LayerPhase, 5 Auto draw order: Agl-DrawOrder, 6 System variables:
+  ;;; Agl-SysVars, 7 Auto layer keys: Agl-ObjectLayerKeys, 8 Revisions:
   ;;; Pst-RevisionTitleBlocks), the command runs, and the window opens again on the values
   ;;; being edited ("resume"). Save: Agl:SetPending. The sub-windows (Drawing Settings,
   ;;; Commands, File Preferences, Display, Converted units) open over it on the same values:
@@ -5423,17 +5492,17 @@
   ;;; The Settings window, made in .NET (Agl:SettingsNet): its window of Lisp was removed once
   ;;; the witness matched (the window needs DynALisp.Windows.dll, loaded in every AutoCAD that
   ;;; AggioCad runs in):
-  (defun c:Dyl-Settings ()
+  (defun c:Agl-Settings ()
     (if Agl:SettingsWindow
       (Agl:SettingsNet)
-      (princ "\n--> The Settings window needs DynALisp.Windows.dll, not loaded: run Dyl-Diagnostics.")
+      (princ "\n--> The Settings window needs DynALisp.Windows.dll, not loaded: run Agl-Diagnostics.")
     )
     (princ)
   )
 
   ;;; A drawing made current follows the settings changed in another drawing
   ;;; since it applied them (DS:synced, MAJ:synced): only a change
-  ;;; is applied, so Dyl-RestoreCommands (this drawing only)
+  ;;; is applied, so Agl-RestoreCommands (this drawing only)
   ;;; and units changed by hand are kept until the setting changes again.
   ;;; Sent to the command line by Reactors.cs (DynALisp.Windows.dll) when a drawing is
   ;;; made current with settings changed since it was last in front, while the DynALisp
@@ -5446,7 +5515,7 @@
            (not (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Remote>>Agl:SetupWatch))))
            res
       )
-      (princ (strcat "\nDrawing settings changed in Dyl-Settings, " res "."))
+      (princ (strcat "\nDrawing settings changed in Agl-Settings, " res "."))
     )
     ;; System variables: the override or a profile saved in another drawing (its stamp
     ;; changed), the active profile set again:

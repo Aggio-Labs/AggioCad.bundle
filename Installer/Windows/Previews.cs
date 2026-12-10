@@ -18,7 +18,7 @@
 // right-click a drawing (a recent tile or a pin) to show another picture in its place:
 //   - Choose preview picture...: an image file (PNG, JPEG, BMP, GIF, TIFF), copied; of
 //     another shape than the pictures of the page (StartUi.PreviewAspect, 1.6), the part
-//     to keep framed on it first (Res\Dyl-StartPagePreview.xaml, Engine\Frame.cs), so
+//     to keep framed on it first (Res\Agl-StartPagePreview.xaml, Engine\Frame.cs), so
 //     every picture fills its frame;
 //   - Set preview area...: the drawing opened, two corners picked in it, and the picture of
 //     that area made at once and again after each save of the drawing (QSAVE, SAVE, SAVEAS),
@@ -180,7 +180,7 @@ namespace DynALisp.Windows
         internal static bool Has(string path) => Of(path) != null || Rows().ContainsKey(Full(path));
 
         // An image file made the picture of a drawing: the part kept (crop, "x y width height"
-        // in its pixels, given by the frame of Dyl-StartPagePreview.xaml; null: all of it, of
+        // in its pixels, given by the frame of Agl-StartPagePreview.xaml; null: all of it, of
         // the shape of the page already), made a PNG of at most MaxSide:
         internal static void Choose(string path, string image, string crop)
         {
@@ -391,7 +391,7 @@ namespace DynALisp.Windows
             return "Preview area kept: its picture is shown on the Start page and made again each time the drawing is saved on the " + (layout == "Model" ? "Model tab" : "layout " + layout) + ".";
         }
 
-        // For (Agl:Activity), in Dyl-Diagnostics (no path of the user):
+        // For (Agl:Activity), in Agl-Diagnostics (no path of the user):
         internal static List<string> Report()
         {
             var r = new List<string>();

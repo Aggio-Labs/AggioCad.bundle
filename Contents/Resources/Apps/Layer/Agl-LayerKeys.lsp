@@ -17,14 +17,14 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The layer keys themselves (LayerKeys.csv, layer creation, window) are in
-;;  Modules\Dynalisp\Remote\Dyl-LayerKey.lsp, loaded at startup for every App.
+;;  Modules\Dynalisp\Remote\Agl-LayerKey.lsp, loaded at startup for every App.
 
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Layer Keys
 ;; Opens a window to create and edit the layer keys used by the Dynalisp Apps.
 
-(defun c:Dyl-LayerKeys ()
+(defun c:Agl-LayerKeys ()
   (Remote>>Agl:LayerKeyDialog nil)
   (princ)
 )

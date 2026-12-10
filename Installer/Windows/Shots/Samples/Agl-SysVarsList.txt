@@ -1,4 +1,4 @@
-# The values of the list of every system variable (Res\Dyl-SysVarsList.xaml) for its picture in
+# The values of the list of every system variable (Res\Agl-SysVarsList.xaml) for its picture in
 # the docs, as sv:browse gives them (a few variables of Express\sysvdlg.dat), searched with "scale":
 win/title=DynALisp - System Variables: add to the profile Drafting
 flt=scale

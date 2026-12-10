@@ -1,4 +1,4 @@
-;; Dyl-QuickDrawPresets - Preset spec of Quick Draw
+;; Agl-QuickDrawPresets - Preset spec of Quick Draw
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -17,8 +17,8 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  Loaded at startup with the other Remote files, so the custom presets made in
-;;  the Dyl-QuickDraw dialog have a command (Pst-QuickDrawCustom<Name>) before the
-;;  Quick Draw App (Apps\Draw\Dyl-QuickDraw.lsp) is loaded. See Remote\Dyl-Presets.lsp
+;;  the Agl-QuickDraw dialog have a command (Pst-QuickDrawCustom<Name>) before the
+;;  Quick Draw App (Apps\Draw\Agl-QuickDraw.lsp) is loaded. See Remote\Agl-Presets.lsp
 ;;  for the preset engine and the meaning of each property.
 
 
@@ -64,7 +64,7 @@
       (base . "Pst-QuickDraw")
       (cmd . "Pst-QuickDrawCustom")
       (title . "Quick Draw")
-      (path . "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp")
+      (path . "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp")
       (info . 3)
       (desc . "draws an outline and fills it with its material.")
       (get . Agl:QuickDrawGet)
@@ -99,7 +99,7 @@
       )
       (default . "AS-*")
       (title . "Assembly Presets")
-      (doc . "Draw\\Dyl-AssemblyPresets.htm")
+      (doc . "Draw\\Agl-AssemblyPresets.htm")
      )
     (vl-remove (assoc "QuickDrawAssembly" *dyl:presetspecs*) *dyl:presetspecs*)
   )

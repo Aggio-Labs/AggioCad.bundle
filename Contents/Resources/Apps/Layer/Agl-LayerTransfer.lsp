@@ -489,7 +489,7 @@
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;;  The transfers are the child commands Pst-Transfer* below, run by their aliases
-;;  (E-D, N-X...) or picked in the Dyl-LayerTransfer dialog. Pst-TransferField transfers any
+;;  (E-D, N-X...) or picked in the Agl-LayerTransfer dialog. Pst-TransferField transfers any
 ;;  value of a level (field) of the NCS layer names to another one: it is the Layer Transfer
 ;;  button of the ribbon, which reads the Level, From and To drop-downs
 ;;  (Installer\Ribbon\Plugin\TransferCombos.cs).
@@ -497,8 +497,8 @@
 ;; Layer Transfer
 ;; Lists the layer transfers with their aliases and runs the one picked on the objects selected.
 
-(defun c:Dyl-LayerTransfer ()
-  (Agl:ChildPicker "Dyl-LayerTransfer.lsp" "Layer Transfer" "Double-click a transfer (or OK), then select the objects." '*lt:last*)
+(defun c:Agl-LayerTransfer ()
+  (Agl:ChildPicker "Agl-LayerTransfer.lsp" "Layer Transfer" "Double-click a transfer (or OK), then select the objects." '*lt:last*)
 )
 
 ;; Transfer Existing To Demolition

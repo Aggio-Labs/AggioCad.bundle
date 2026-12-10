@@ -38,7 +38,7 @@
 ;;;   - CommandIndex.lsp itself is skipped, so CMDINDEX is never listed.
 ;;;
 ;;; Core file of the bundle: kept in the Resources folder next to
-;;; dynalisp.mnl, which loads it at startup (Agl:load) and on Dyl-Reload.
+;;; dynalisp.mnl, which loads it at startup (Agl:load) and on Agl-Reload.
 ;;; It is not in a module Apps folder, so it is not listed in the
 ;;; StartupSuite either.
 ;;;

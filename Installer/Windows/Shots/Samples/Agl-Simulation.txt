@@ -1,5 +1,5 @@
 # Sample values of the Simulation window (Dyl:SimulationDialog in
-# Apps\Analysis\Dyl-Simulation.lsp), as the Lisp gives them, for a zone picked around a wall
+# Apps\Analysis\Agl-Simulation.lsp), as the Lisp gives them, for a zone picked around a wall
 # section of a metric drawing, played once, the climates typed (the months of the exterior
 # illustrative values, not data of a place), Interior selected:
 # +key=field\tfield a row of the table key (cl/rows: id name temperature humidity rs rscond

@@ -68,7 +68,7 @@ THEMES = {'': {k: dynalisp_dark(c) for k, c in DARK.items()}}
 # In each language of the plugin (Plugin\Translations.cs); the phases are the descriptions of
 # Phase.csv (its Description.fr column in French):
 PLUGIN = {
-    'DYL-LAYERPHASE': ({'en': 'Auto-phase and Phase', 'fr': 'Auto-phase et Phase'},
+    'AGL-LAYERPHASE': ({'en': 'Auto-phase and Phase', 'fr': 'Auto-phase et Phase'},
                        {'en': [('', 'Auto-phase On'), ('', 'N - New Work')],
                         'fr': [('', 'Auto-phase activée'), ('', 'N - Travaux neufs')]}),
     'PST-TRANSFERFIELD': ({'en': 'Level, From and To', 'fr': 'Niveau, De et À'},
@@ -78,9 +78,9 @@ PLUGIN = {
 
 # The pages of the core commands (not in StartupSuite.csv), relative to Docs\Plugins:
 CORE = {
-    'DYL-SETTINGS': '../Core/Dyl-Settings.htm', 'DYL-SUITE': '../Core/Dyl-Suite.htm',
-    'DYL-USERFILES': '../Core/Dyl-Info.htm', 'DYL-INFO': '../Core/Dyl-Info.htm',
-    'DYL-DOCS': '../Core/Dyl-Info.htm', 'DYL-RELOAD': '../Core/Dyl-Suite.htm',
+    'AGL-SETTINGS': '../Core/Agl-Settings.htm', 'AGL-SUITE': '../Core/Agl-Suite.htm',
+    'AGL-USERFILES': '../Core/Agl-Info.htm', 'AGL-INFO': '../Core/Agl-Info.htm',
+    'AGL-DOCS': '../Core/Agl-Info.htm', 'AGL-RELOAD': '../Core/Agl-Suite.htm',
 }
 
 _fonts = {}
@@ -324,7 +324,7 @@ def doc_link(cmd, cmds):
     root = os.path.join(CONTENTS, 'Resources') if mod == 'AggioCad' else os.path.join(CONTENTS, 'Modules', mod)
     d = os.path.join(root, 'Docs', os.path.dirname(rest.replace('\\', '/')))
     names = {f.lower(): f for f in os.listdir(d)} if os.path.isdir(d) else {}
-    for base in ('DYL-' + cmd[4:] if cmd.startswith('PST-') else cmd, os.path.splitext(r.get('File') or '')[0]):
+    for base in ('AGL-' + cmd[4:] if cmd.startswith('PST-') else cmd, 'DYL-' + cmd[4:], os.path.splitext(r.get('File') or '')[0]):
         f = names.get(base.lower() + '.htm')
         if f:
             return os.path.relpath(os.path.join(d, f), os.path.join(DOCS, 'Plugins')).replace(os.sep, '/')
@@ -346,7 +346,7 @@ TEXT = {
 
 
 def localized(link, lang):
-    """The link to the page in lang when it has a copy in it (Dyl-LayerKeys.fr.htm)."""
+    """The link to the page in lang when it has a copy in it (Agl-LayerKeys.fr.htm)."""
     if not link or lang == 'en':
         return link
     loc = link[:-4] + '.' + lang + '.htm'

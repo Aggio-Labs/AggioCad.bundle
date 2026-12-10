@@ -19,7 +19,7 @@ To install AggioCad and use its tools, go to **[AggioCad](https://github.com/Agg
 AggioCad ships as an Autodesk plugin bundle (`AggioCad.bundle`): AutoCAD loads it from its plugins folder, with its ribbon, its .NET plugins and `dynalisp.mnl`, which loads every module. On top of the tools it ships, it is a frame for your own:
 
 - **Modules** - each collection of tools is a module folder under `Contents\Modules`, loaded and indexed the same way. Add yours beside the others.
-- **The Startup Suite** - an index of every command, built from the Lisp files: each tool can be turned on or off, renamed with aliases and given a docs page, without touching its code (`Dyl-Suite`).
+- **The Startup Suite** - an index of every command, built from the Lisp files: each tool can be turned on or off, renamed with aliases and given a docs page, without touching its code (`Agl-Suite`).
 - **A sample module** - the LeeMac module turns over 100 existing programs by Lee Mac into AggioCad tools (main and child commands, aliases, shared subfunctions, a docs page each) without changing their code: the model for a module of your own.
 - **Settings and data that stay yours** - the defaults of the data files (presets, aliases, layer keys...) are committed; every edit goes to a copy in a `User` folder that git ignores and every update keeps.
 - **A subfunction library** - LeeMac and gileCAD, over 11,000 lines, loaded only when a tool needs them, and available in VS Code as snippets.
@@ -59,15 +59,15 @@ Type `Dyl` in the command line to list the main commands. Those that customize A
 
 | Command | What it does |
 | --- | --- |
-| `Dyl-Suite` | Turn each command on or off, edit its aliases, open its docs |
-| `Dyl-Settings` | Every setting: environment, reactors, overrides, layer keys, updates |
-| `Dyl-UserFiles` | Your edited data files: open, reset, make one the committed default; export and import settings |
-| `Dyl-PrepSuite` | Output prep: the steps run before saves, prints and REGEN |
-| `Dyl-Reload` | Load the module commands again, as turned on in Dyl-Suite |
-| `Dyl-SuiteUpdate` | Rebuild the command index (`StartupSuite.csv`) from every Lisp file |
-| `Dyl-Diagnostics` | A report of the setup, the settings, the reactors and the drawing |
-| `Dyl-VSCode` | Open the AggioCad folder in VS Code |
-| `Dyl-RestoreCommands` | Use the native save, plot, publish, preview and regen commands this session |
+| `Agl-Suite` | Turn each command on or off, edit its aliases, open its docs |
+| `Agl-Settings` | Every setting: environment, reactors, overrides, layer keys, updates |
+| `Agl-UserFiles` | Your edited data files: open, reset, make one the committed default; export and import settings |
+| `Agl-PrepSuite` | Output prep: the steps run before saves, prints and REGEN |
+| `Agl-Reload` | Load the module commands again, as turned on in Agl-Suite |
+| `Agl-SuiteUpdate` | Rebuild the command index (`StartupSuite.csv`) from every Lisp file |
+| `Agl-Diagnostics` | A report of the setup, the settings, the reactors and the drawing |
+| `Agl-VSCode` | Open the AggioCad folder in VS Code |
+| `Agl-RestoreCommands` | Use the native save, plot, publish, preview and regen commands this session |
 
 &nbsp;
 
@@ -76,7 +76,7 @@ Type `Dyl` in the command line to list the main commands. Those that customize A
 ```text
 AggioCad.bundle
 ├─ PackageContents.xml       Autodesk bundle manifest (its AppVersion is the version of AggioCad)
-├─ CHANGELOG.md              What's New: what each version brings to its users, shown by Dyl-Info
+├─ CHANGELOG.md              What's New: what each version brings to its users, shown by Agl-Info
 ├─ CHANGELOG.fr.md           Its French copy
 ├─ CHANGELOG.dev.md          What's New for Developers: what each pull request changed
 ├─ CONVENTIONS.md            The rules every change follows; Conventions\: those of each topic
@@ -99,7 +99,7 @@ Each module has the same folders, and so does the host in `Contents\Resources`:
 
 - **Apps** - one Lisp file per tool, named as its main command, in a group folder (`Apps\Draw`, `Apps\Layer`...), indexed by the Startup Suite.
 - **Remote** - shared code loaded at startup for every tool (subfunctions, settings readers). The Remote of the library modules (LeeMac, gileCAD) loads on demand, just before the first of their programs runs.
-- **Reactor** - every reactor, loaded only while the reactors are on (Dyl-Settings).
+- **Reactor** - every reactor, loaded only while the reactors are on (Agl-Settings).
 - **Res** - the data files (CSV) and the windows (WPF `.xaml`, older DCL) of the module.
 - **Docs** - the User Guide, one page per tool: what it does and how to use it (English and French).
 - **DevDocs** - the Developer docs, one page per tool: how its code works (English).
@@ -123,9 +123,9 @@ Each module has the same folders, and so does the host in `Contents\Resources`:
 
 ## Your Own Tools
 
-Add your tools as a module folder under `Contents\Modules` (`MyTools` is kept out of git, and the setup and **Export settings** keep it): it is loaded and indexed like the others. Follow the LeeMac module: one Lisp file per program, each with one main command (named as its file), its `Pst-*` child commands and short aliases, shared subfunctions in `Remote`, and a docs page per program. Then run `Dyl-SuiteUpdate` to index it, and turn its commands on in `Dyl-Suite`.
+Add your tools as a module folder under `Contents\Modules` (`MyTools` is kept out of git, and the setup and **Export settings** keep it): it is loaded and indexed like the others. Follow the LeeMac module: one Lisp file per program, each with one main command (named as its file), its `Pst-*` child commands and short aliases, shared subfunctions in `Remote`, and a docs page per program. Then run `Agl-SuiteUpdate` to index it, and turn its commands on in `Agl-Suite`.
 
-Open the folder in VS Code with `Dyl-VSCode` (it offers to install VS Code when missing). The workspace recommends the AutoLISP extension and adds two snippet files for the Lee Mac subfunctions: `LM-LocalSub` inserts one as local code, `LM-RemoteSub` as a call to its `Remote>>` copy. `.vscode\lmsnippets.py` regenerates them from `LM-Sub.lsp`.
+Open the folder in VS Code with `Agl-VSCode` (it offers to install VS Code when missing). The workspace recommends the AutoLISP extension and adds two snippet files for the Lee Mac subfunctions: `LM-LocalSub` inserts one as local code, `LM-RemoteSub` as a call to its `Remote>>` copy. `.vscode\lmsnippets.py` regenerates them from `LM-Sub.lsp`.
 
 Before writing a tool, read [CONVENTIONS.md](CONVENTIONS.md): command naming (`Dyl-*` main command, `Pst-*` children, aliases), where files go, settings, reactors, user files and git, then the file of `Conventions` for each topic the tool touches (its windows, its docs, its ribbon, its presets...).
 
@@ -178,15 +178,15 @@ To build it on your computer: `powershell -ExecutionPolicy Bypass -File Installe
 - **Read the conventions first.** [CONVENTIONS.md](CONVENTIONS.md) is the core, read for every change; the larger topics (presets and materials, windows, docs, ribbon, versions, Claude, simulation...) have their file in `Conventions`, read before changing what they cover. A new rule goes there, with its reason, in the same change.
 - **Branches.** `main` always loads in AutoCAD. Work of several steps goes on a branch made from `main`: `feature/<name>`, `fix/<name>` or `refactor/<name>`. The changes of a period of work are tried in AutoCAD together, then merged into `main` as one pull request.
 - **Commits.** One commit per step that is done and leaves AggioCad loading, staged by path (never `git add -A`). A tool is committed whole: its Lisp file, its docs pages, its rows of `StartupSuite.csv` and `Aliases.csv`, its ribbon row. A rename is a commit of its own.
-- **Diagnostics.** A tool that adds a startup step, a reactor, a data file or a setting adds its check to `Dyl-Diagnostics`.
-- **Problems.** Users report them on the [issues of AggioCad](https://github.com/Aggio-Labs/AggioCad/issues), with the report of `Dyl-Diagnostics`.
+- **Diagnostics.** A tool that adds a startup step, a reactor, a data file or a setting adds its check to `Agl-Diagnostics`.
+- **Problems.** Users report them on the [issues of AggioCad](https://github.com/Aggio-Labs/AggioCad/issues), with the report of `Agl-Diagnostics`.
 
 ### Releasing a Version
 
 1. Raise `AppVersion` in `PackageContents.xml` and turn the `## Next` section of `CHANGELOG.md` and `CHANGELOG.fr.md` into its `## <version> - <date>` section, in a commit of its own. A change that users see adds its `### <title>` to `## Next` (both files) when it is merged: what they can do now and where to find it, with a picture and a link to its docs page (the format is at the top of `CHANGELOG.md`).
 2. Push a tag of that version: `git tag v2.1`, then `git push origin v2.1` (1.x versions are tagged on `release/1.x`).
 
-The [release workflow](.github/workflows/release.yml) checks the tag against `AppVersion`, builds the setup and publishes the release to the public [AggioCad](https://github.com/Aggio-Labs/AggioCad) repository: the setup, `CHANGELOG.md` and `CHANGELOG.fr.md` as files, the section of the version as notes (its pictures and links pointed to the docs website). Dyl-Info and the automatic updates read that release without signing in to GitHub. The workflow needs the `RELEASE_TOKEN` secret: a fine-grained token with **Contents: Read and write** on the releases repository only (renew it when it expires, then run the workflow by hand with the tag).
+The [release workflow](.github/workflows/release.yml) checks the tag against `AppVersion`, builds the setup and publishes the release to the public [AggioCad](https://github.com/Aggio-Labs/AggioCad) repository: the setup, `CHANGELOG.md` and `CHANGELOG.fr.md` as files, the section of the version as notes (its pictures and links pointed to the docs website). Agl-Info and the automatic updates read that release without signing in to GitHub. The workflow needs the `RELEASE_TOKEN` secret: a fine-grained token with **Contents: Read and write** on the releases repository only (renew it when it expires, then run the workflow by hand with the tag).
 
 &nbsp;
 
@@ -202,7 +202,7 @@ AggioCad is developed with [Claude Code](https://claude.com/claude-code), Anthro
 - **Ask for the result, one change at a time.** Name the tool and the window, say what should happen ("in Quick Draw, grey out the material when Assembly is checked"); a short request reviewed and tested beats a long one.
 - **Plan the large changes first.** For a new tool or a window redesign, ask for a plan and answer its questions before any code is written.
 - **Make new rules conventions.** When you agree on how something should always be done, ask Claude to add it to the conventions, with its reason: the next sessions will follow it.
-- **Test in AutoCAD.** Claude cannot run AutoCAD: reload (`Dyl-Reload`, or restart AutoCAD for the ribbon and `dynalisp.mnl`), try the change, and paste back the command line text of an error.
+- **Test in AutoCAD.** Claude cannot run AutoCAD: reload (`Agl-Reload`, or restart AutoCAD for the ribbon and `dynalisp.mnl`), try the change, and paste back the command line text of an error.
 - **Review before merging.** Claude commits and pushes each step to the work branch as it goes; merging into `main` and tagging a release stay your call.
 
 &nbsp;

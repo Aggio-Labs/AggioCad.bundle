@@ -1,5 +1,5 @@
 <!--
-  Dyl-SysVars.xaml - the system variable profiles (Dyl-SysVars command)
+  Agl-SysVars.xaml - the system variable profiles (Agl-SysVars command)
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Dyl-SysVars (Apps\Setup\Dyl-SysVars.lsp), like the System Variable Monitor of
+  Shown by c:Agl-SysVars (Apps\Setup\Agl-SysVars.lsp), like the System Variable Monitor of
   AutoCAD: each variable of the profile shown (pro) with its preferred value and its current
   value, marked when it differs (lst: variable TAB preferred TAB current), then the protected
   variables (kls). A row picked fills the boxes under its list (Win.Fills). Every button but
@@ -27,7 +27,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - System Variables" dyl:Win.Docs="Setup\Dyl-SysVars.htm">
+        Title="AggioCad - System Variables" dyl:Win.Docs="Setup\Agl-SysVars.htm">
   <Window.Resources>
     <GridLength x:Key="ColVar">220</GridLength>
     <GridLength x:Key="ColVal">240</GridLength>

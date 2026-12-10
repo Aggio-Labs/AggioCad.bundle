@@ -1,5 +1,5 @@
 # Sample values of the Preset Groups window on the groups of the materials (Remote>>Dyl:GroupsDialogOf
-# in Remote\Dyl-Groups.lsp, opened from the Materials window), as the Lisp gives them, for the
+# in Remote\Agl-Groups.lsp, opened from the Materials window), as the Lisp gives them, for the
 # default groups of the materials and the default materials, Insulation selected; win/title the
 # title of the window: +key=field\tfield a row of the table key (gl/rows: name materials original);
 # \t is a tab.

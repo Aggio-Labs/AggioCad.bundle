@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The presets of Quick Draw (Res\QuickDraw.csv) as Apps\Draw\Dyl-QuickDraw.lsp reads them, and
-// its window (Res\Dyl-QuickDraw.xaml, the tab Quick Draw of the Manager) as the preset engine of
-// Remote\Dyl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by DynALisp.Windows.dll
+// The presets of Quick Draw (Res\QuickDraw.csv) as Apps\Draw\Agl-QuickDraw.lsp reads them, and
+// its window (Res\Agl-QuickDraw.xaml, the tab Quick Draw of the Manager) as the preset engine of
+// Remote\Agl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by DynALisp.Windows.dll
 // (Agl:QuickDrawWindow) without the Lisp. What every preset window does is in PresetTab (with
 // the aliases of a tool whose presets are commands); here the App part, each step named after
 // the Lisp function it gives what of, checked by the witness files (sections qdtab):

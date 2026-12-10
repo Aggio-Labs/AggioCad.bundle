@@ -17,14 +17,14 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The outline itself is built by Remote>>Agl:Shrinkwrap
-;;  (Modules\Dynalisp\Remote\Dyl-Shrinkwrap.lsp, loaded at startup for every App).
+;;  (Modules\Dynalisp\Remote\Agl-Shrinkwrap.lsp, loaded at startup for every App).
 
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Shrinkwrap
 ;; Draws closed polylines around the outside of the selected objects (replaces AECLINEWORKSHRINKWRAP).
 
-(defun c:Dyl-Shrinkwrap (/ *error* doc ss out gap g)
+(defun c:Agl-Shrinkwrap (/ *error* doc ss out gap g)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (defun *error* (msg)
     (vla-EndUndoMark doc)

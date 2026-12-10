@@ -1,5 +1,5 @@
 <!--
-  Dyl-HatchPresets.xaml - the Hatch Presets window: the pattern, scale and layer key of a hatch,
+  Agl-HatchPresets.xaml - the Hatch Presets window: the pattern, scale and layer key of a hatch,
   shared by the materials
   Copyright (C) 2026  Samuel Martineau
 
@@ -18,7 +18,7 @@
 
   Shown by DynALisp.Windows.dll (Installer\Windows) with Agl:HatchWindow, its values made by
   DynALisp.Core.dll (HatchTab, the values the preset engine gave; Remote>>Agl:MaterialTab of
-  Remote\Dyl-Materials.lsp, for Remote>>Agl:HatchPresetDialog): by the command Dyl-HatchPresets, and by the open buttons of Cut
+  Remote\Agl-Materials.lsp, for Remote>>Agl:HatchPresetDialog): by the command Agl-HatchPresets, and by the open buttons of Cut
   and Surface in the Materials window. A preset window: its list "lst" is the hatch presets
   (pst/rows: the columns of HatchPresets.csv), edited in the window itself
   (Installer\Windows\Engine\Presets.cs); OK (1) saves them and gives the hatch preset
@@ -38,7 +38,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Hatch Presets" dyl:Win.Docs="Draw\Dyl-HatchPresets.htm">
+        Title="AggioCad - Hatch Presets" dyl:Win.Docs="Draw\Agl-HatchPresets.htm">
   <Window.Resources>
     <!-- A row of a value: its label on the left, its box at the right of the column: -->
     <Style x:Key="Row" TargetType="DockPanel">

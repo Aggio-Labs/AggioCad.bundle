@@ -461,7 +461,7 @@
   (vla-StartUndoMark doc)
   (if (not (Agl:QuickShapeDefine (nth 4 rec)))
     (alert (strcat "\nError: the shape " (nth 4 rec) " of the preset \"" (nth 2 rec) "\" was not found."
-                   "\nPick another one in Dyl-QuickShape."
+                   "\nPick another one in Agl-QuickShape."
            )
     )
     (progn
@@ -514,14 +514,14 @@
                    (nth 2 rec)
                    "\" no longer exists ("
                    (nth 3 rec)
-                   ").\nPick another one in Dyl-QuickShape."
+                   ").\nPick another one in Agl-QuickShape."
            )
     )
   )
 )
 
 ;;  The ids of the presets drawn last in this session, the last one first (12 at most), for
-;;  the Recent group and order of the Gallery (Dyl-QuickDrawGallery): kept on the blackboard,
+;;  the Recent group and order of the Gallery (Agl-Gallery): kept on the blackboard,
 ;;  so every drawing of the session shares them, never saved (as *qd:recent* of Quick Draw):
 (defun Agl:QuickShapeRecent ()
   (vl-bb-ref '*qs:recent*)
@@ -541,17 +541,17 @@
 
 ;;-------------------------=={ Presets }==------------------------;;
 
-;;  A preset is a list of strings (see Remote\Dyl-Presets.lsp for the preset engine):
+;;  A preset is a list of strings (see Remote\Agl-Presets.lsp for the preset engine):
 ;;  (id group name material shape scale outline-key border-settings...)
 ;;  id is the id of a default preset (e.g. "qs-Stud2x4", run by Pst-QuickShapeStud2x4), or
-;;  a custom id (cu-...). material is the id of a material (see Remote\Dyl-Materials.lsp), shape
+;;  a custom id (cu-...). material is the id of a material (see Remote\Agl-Materials.lsp), shape
 ;;  a shape "<Library>|<Block>", scale the insertion scale (on top of the block units).
 ;;  The border of the preset (outline-key and its optional settings, index 6 to 16: the values
 ;;  of the border columns of a material, see *mt:bordertiles*). A shape always has its border
 ;;  (no No border). A preset of an older file, without it, gets the border of its material.
 ;;  Then its view (index 17), the hatch preset of its material it is drawn with: Cut (in
 ;;  section) or Surface (in elevation).
-;;  The presets are saved to Res\QuickShape.csv (spec in Remote\Dyl-QuickShapePresets.lsp).
+;;  The presets are saved to Res\QuickShape.csv (spec in Remote\Agl-QuickShapePresets.lsp).
 
 ;;  The border columns of a preset start at 6 (see Remote>>Agl:MaterialBorderTiles):
 (setq *qs:border* 6)
@@ -620,7 +620,7 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  Show the Quick Shape window (Res\Dyl-QuickShape.xaml, a tab of the Manager). Shown by
+;;  Show the Quick Shape window (Res\Agl-QuickShape.xaml, a tab of the Manager). Shown by
 ;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
 ;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:ShapeWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
@@ -635,7 +635,7 @@
 ;;  split first (the Core reads the files written). Draw and Save write the presets file and
 ;;  the aliases; returns the preset to draw on Draw (its row), nil on Save and Cancel:
 (defun Agl:QuickShapeDialog (/ file path tabs more res sta add once)
-  (setq file "Dyl-QuickShape.xaml"
+  (setq file "Agl-QuickShape.xaml"
         path (Agl:WinFile file)
         tabs (Agl:WinTab-p file)
         more T
@@ -767,7 +767,7 @@
 ;; Quick Shape
 ;; Opens a dialog to edit, create and draw the quick shape presets.
 
-(defun c:Dyl-QuickShape ()
+(defun c:Agl-QuickShape ()
   (Remote>>Agl:Manager "QuickShape")
   (princ)
 )

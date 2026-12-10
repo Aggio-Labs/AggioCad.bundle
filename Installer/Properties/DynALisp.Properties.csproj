@@ -1,6 +1,6 @@
 <!--
   DynALisp.Properties - the area and the length of an object in the unit of one's choice, two
-  rows of the Geometry of the Properties palette of AutoCAD (Converted units of Dyl-Settings).
+  rows of the Geometry of the Properties palette of AutoCAD (Converted units of Agl-Settings).
 
     dotnet build Installer\Properties -c Release
 

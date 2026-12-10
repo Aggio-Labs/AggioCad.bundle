@@ -2,7 +2,7 @@
 # the setup (Installer\Build.ps1) and publishes the release to the public releases
 # repository (Aggio-Labs/AggioCad), with the setup and What's New (CHANGELOG.md
 # and its French copy CHANGELOG.fr.md) as assets, and the section of the version as
-# notes. Dyl-Info and the automatic
+# notes. Agl-Info and the automatic
 # updates read that release (*dyl:relrepo* in dynalisp.mnl).
 #
 # The source repository is private: publishing to the other repository needs the

@@ -1,5 +1,5 @@
-# The values of the Revisions window (Res\Dyl-Revisions.xaml) for its picture in the docs, as
-# c:Dyl-Revisions gives them for a project of four revisions, two issued, the third one picked:
+# The values of the Revisions window (Res\Agl-Revisions.xaml) for its picture in the docs, as
+# c:Agl-Revisions gives them for a project of four revisions, two issued, the third one picked:
 prj=Project: Maison Tremblay (24-118)   P:\Projects\24-118 Maison Tremblay\24-118.apj
 +rev/rows=1\tNumeric\t2026-09-12\tIssued for permit\tCity of Laval\tSM\t1\t1\t1
 +rev/rows=2\tNumeric\t2026-10-03\tIssued for tender\tContractors\tSM\t1\t2\t2

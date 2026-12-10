@@ -1,5 +1,5 @@
 <!--
-  Dyl-SimulationMonths.xaml - the Months window of the Simulation: the climate of each month
+  Agl-SimulationMonths.xaml - the Months window of the Simulation: the climate of each month
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,10 +15,10 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Opened by the open button of Months in the Simulation window (Res\Dyl-Simulation.xaml), by
+  Opened by the open button of Months in the Simulation window (Res\Agl-Simulation.xaml), by
   the window itself (dyl:Win.Open on the columns of the climates selected), on the climate
   shown; OK gives the months to every climate selected. The keys are the columns of the row
-  of a climate, as they are shown (Agl:SimClimRow of Apps\Analysis\Dyl-Simulation.lsp): mt1
+  of a climate, as they are shown (Agl:SimClimRow of Apps\Analysis\Agl-Simulation.lsp): mt1
   to mt12 the temperature of each month, January first (columns 6 to 17, in F while sim.imp
   is "1"), mh1 to mh12 its relative humidity (columns 18 to 29, %). A climate without its
   months is the same all year; the monthly balance refuses one with some months and not all.
@@ -26,7 +26,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Months" dyl:Win.Docs="Analysis\Dyl-SimulationMonths.htm">
+        Title="AggioCad - Months" dyl:Win.Docs="Analysis\Agl-SimulationMonths.htm">
   <StackPanel Margin="14" Width="380">
     <GroupBox Header="Months" Margin="0">
       <Grid>

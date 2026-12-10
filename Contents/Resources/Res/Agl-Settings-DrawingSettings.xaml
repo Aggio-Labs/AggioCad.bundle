@@ -1,5 +1,5 @@
 <!--
-  Dyl-Settings-DrawingSettings.xaml - the Drawing Settings window of Dyl-Settings
+  Agl-Settings-DrawingSettings.xaml - the Drawing Settings window of Agl-Settings
   Copyright (C) 2023  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -16,16 +16,16 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened over the Settings window by the open button of Drawing Settings (dyl:Win.Open of
-  Dyl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
+  Agl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
   The lists of the unit (u) and grid (g) presets of the imperial (im) and metric (mt)
   drawings, first item: not checked (Settings.Vals). The Shrinkwrap gap step
-  (Remote\Dyl-Shrinkwrap.lsp, DynalispShrinkGapImperial / Metric): when no outline is found,
+  (Remote\Agl-Shrinkwrap.lsp, DynalispShrinkGapImperial / Metric): when no outline is found,
   the gap tolerance is made larger by this step, up to 10 times; a number greater than 0.
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Drawing Settings" dyl:Win.Docs="Core\Dyl-Settings.htm">
+        Title="AggioCad - Drawing Settings" dyl:Win.Docs="Core\Agl-Settings.htm">
   <StackPanel Margin="16,16,16,14" Width="640">
     <GroupBox Header="Drawing Settings">
       <Grid>

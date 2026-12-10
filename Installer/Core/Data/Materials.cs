@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The materials (Res\Materials.csv) and the hatch presets (Res\HatchPresets.csv) as
-// Remote\Dyl-Materials.lsp reads them. Each function gives what the Lisp function it is named
+// Remote\Agl-Materials.lsp reads them. Each function gives what the Lisp function it is named
 // after gives, step for step:
 //   Materials.Fix        Remote>>Agl:MaterialFix         a row of the hatch presets, fixed
 //   Materials.RowFix     Remote>>Agl:MaterialRowFix      a row of the materials, fixed
@@ -80,7 +80,7 @@ namespace DynALisp.Core.Data
         // *mt:toggles*: the on/off columns:
         public static readonly int[] Toggles = { 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 31, 32, 37, 39, 41, 44, 47, 49, 59 };
 
-        // *lk:nomaterial* (Remote\Dyl-LayerKey.lsp): the layer keys kept for compatibility only:
+        // *lk:nomaterial* (Remote\Agl-LayerKey.lsp): the layer keys kept for compatibility only:
         public const string NoMaterial = "G-DS-ANNO-STD-*";
 
         static string Ex(int i) => Extra[i - 12];
@@ -159,7 +159,7 @@ namespace DynALisp.Core.Data
             return row;
         }
 
-        // The id and group of each material of *mt:defaults* (Remote\Dyl-Materials.lsp), in its
+        // The id and group of each material of *mt:defaults* (Remote\Agl-Materials.lsp), in its
         // order: the group a material of an older file in the group Section or Elevation gets:
         public static readonly (string Id, string Group)[] CodeGroups =
         {

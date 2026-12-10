@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The kinds of objects of Auto layer keys and the key of each (ObjectLayerKeys.csv), as
-// Remote\Dyl-LayerKey.lsp gives them (*olk:objects*, Remote>>Agl:ObjectKeysRead,
+// Remote\Agl-LayerKey.lsp gives them (*olk:objects*, Remote>>Agl:ObjectKeysRead,
 // Remote>>Agl:ObjectKeysKind), for the reactor in C#. Checked by the witness (Reactors.txt).
 
 using System;

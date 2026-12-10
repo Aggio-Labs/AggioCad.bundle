@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out from the Lisp functions of the same names
-// (Remote\Dyl-Materials.lsp); WitnessTests.cs checks the same functions against what AutoCAD
+// (Remote\Agl-Materials.lsp); WitnessTests.cs checks the same functions against what AutoCAD
 // itself gives.
 
 using System.IO;
@@ -35,7 +35,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void TheDefaultsOfTheCodeMatchTheLisp()
         {
-            var lsp = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Dyl-Materials.lsp"), Encoding.Latin1);
+            var lsp = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Agl-Materials.lsp"), Encoding.Latin1);
             int i = lsp.IndexOf("(setq *mt:extra* '(");
             int j = lsp.IndexOf("\n)", i);
             var cells = System.Text.RegularExpressions.Regex.Matches(lsp.Substring(i, j - i), "\"([^\"]*)\"").Select(m => m.Groups[1].Value);

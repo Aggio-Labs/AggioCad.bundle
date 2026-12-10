@@ -17,9 +17,9 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The phases themselves (active phase, phase layers) are in
-;;  Modules\Dynalisp\Remote\Dyl-LayerPhase.lsp, loaded at startup, and auto-phase is done by
+;;  Modules\Dynalisp\Remote\Agl-LayerPhase.lsp, loaded at startup, and auto-phase is done by
 ;;  the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the DynALisp
-;;  reactors are on, see Dyl-Settings), so that it works in every drawing without running a
+;;  reactors are on, see Agl-Settings), so that it works in every drawing without running a
 ;;  command first.
 
 ;;-------------------------=={ Phases }==------------------------;;
@@ -117,7 +117,7 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The window is Res\Dyl-LayerPhase.xaml. The functions below run inside c:Dyl-LayerPhase
+;;  The window is Res\Agl-LayerPhase.xaml. The functions below run inside c:Agl-LayerPhase
 ;;  and use its local variables: ph:codes (phases of Phase.csv, after ("" "Unphased") for the
 ;;  unphased layers), ph:sel (codes of the selected phases), ph:stat (phases of the drawing,
 ;;  see ph:stats).
@@ -184,7 +184,7 @@
 ;; Layer Phase
 ;; Lists the phases of the drawing to set the active phase and show or hide them.
 
-(defun c:Dyl-LayerPhase (/ ph:codes ph:sel ph:stat res sta)
+(defun c:Agl-LayerPhase (/ ph:codes ph:sel ph:stat res sta)
   (setq ph:codes (cons '("" "Unphased") (Agl:PhaseList))
         ph:sel   (list (cond ((Remote>>Agl:PhaseGet)) ("")))
         sta      2
@@ -192,7 +192,7 @@
   ;;  Each button changes the drawing: it closes the window, the Lisp does it, and the window
   ;;  shows again on the phases selected:
   (while (and sta (< 1 sta))
-    (setq res (Agl:WinShow "Dyl-LayerPhase.xaml" (ph:winvals))
+    (setq res (Agl:WinShow "Agl-LayerPhase.xaml" (ph:winvals))
           sta (car res)
     )
     (if (and sta (< 1 sta)) (setq ph:sel (ph:winsel (cdr (assoc "lst" (cdr res))))))

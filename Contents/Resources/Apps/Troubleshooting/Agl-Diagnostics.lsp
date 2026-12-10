@@ -1,4 +1,4 @@
-;; Dyl-Diagnostics - Reports what DynALisp, AutoCAD and the drawing are doing, to find a problem
+;; Agl-Diagnostics - Reports what DynALisp, AutoCAD and the drawing are doing, to find a problem
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -19,7 +19,7 @@
 ;;  Each section (dg:sections) checks one part and adds its lines to the report: what it
 ;;  found, and the problems ("[!]" lines, also listed at the top of the report). A section
 ;;  run alone writes %TEMP%\DynALisp Diagnostics\<section>.txt and opens it in the text
-;;  editor; Dyl-Diagnostics runs them all into a DynALisp Report <date> folder of %TEMP%,
+;;  editor; Agl-Diagnostics runs them all into a DynALisp Report <date> folder of %TEMP%,
 ;;  with the DynALisp settings and the User folder, zips it, and offers to open a GitHub
 ;;  issue on the releases repository (*dyl:relrepo*) to send it. Nothing is printed on the
 ;;  command line but what to do next.
@@ -300,7 +300,7 @@
   (dg:try 'dg:dyl-install)
   (dg:try 'dg:dyl-startup)
   (dg:try 'dg:dyl-modules)
-  (dg:try 'dg:dyl-assistant)
+  (dg:try 'dg:agl-assistant)
   (dg:try 'dg:dyl-sheetsets)
   (dg:try 'dg:dyl-convunits)
 )
@@ -316,7 +316,7 @@
 ;;  an empty text that reached the Lisp as nil):
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
-(defun dg:dyl-assistant (/ info v)
+(defun dg:agl-assistant (/ info v)
   (if AggioLabs:Info
     (progn
       (dg:sub "Assistant")
@@ -342,11 +342,11 @@
            (dg:kv "Drawing tools" (strcat "listening on 127.0.0.1:" v))
            (dg:kv "Drawing tools" "not started (the palette starts them with its first message)")
          )
-         ;;  the extension of DynALisp (Remote\Dyl-Assistant.lsp: the materials, presets, actions),
+         ;;  the extension of DynALisp (Remote\Agl-Assistant.lsp: the materials, presets, actions),
          ;;  announced to the plugin:
          (cond
            ((not Remote>>Agl:AssistantCall)
-            (dg:bad "Remote\\Dyl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
+            (dg:bad "Remote\\Agl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
            )
            ((not (member "dynalisp" (Remote>>Agl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
             (dg:note "The tools of DynALisp are not given to the Assistant yet: the next drawing opened gives them")
@@ -368,7 +368,7 @@
   )
 )
 
-;;  Converted units (Dyl-Settings, DynalispConvertedUnits, DynALisp.Properties.dll): what the
+;;  Converted units (Agl-Settings, DynalispConvertedUnits, DynALisp.Properties.dll): what the
 ;;  plugin did, the rows of the Properties palette not added as a problem:
 (defun dg:dyl-convunits (/ st)
   (if (= "1" (getenv "DynalispConvertedUnits"))
@@ -391,7 +391,7 @@
   )
 )
 
-;;  Reopen sheet sets (Dyl-Settings, DynalispSheetSetReopen, SheetSets.cs of
+;;  Reopen sheet sets (Agl-Settings, DynalispSheetSetReopen, SheetSets.cs of
 ;;  DynALisp.Startup.dll): what the plugin did at startup, the sheet sets remembered
 ;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
 (defun dg:dyl-sheetsets (/ lst open)
@@ -434,7 +434,7 @@
          (cond
            ((eq 'NONE *dyl:latest*) "not found (offline?)")
            (*dyl:latest*)
-           ("not checked in this drawing (Dyl-Info checks it)")
+           ("not checked in this drawing (Agl-Info checks it)")
          )
   )
   (dg:kv "Installed" (if (setq git (dg:git)) (strcat "git clone, " git) "with the setup"))
@@ -447,7 +447,7 @@
       (dg:bad "Resources\\DocsPages.txt is missing: the Open Docs buttons find only the pages of a git clone")
     )
   )
-  ;;  The language of DynALisp, its docs (Language in Dyl-Settings, Agl:Lang):
+  ;;  The language of DynALisp, its docs (Language in Agl-Settings, Agl:Lang):
   (if Agl:Lang
     (dg:kv "Docs language"
            (strcat (Agl:Lang) (if (getenv "DynalispLanguage") "" " (not set: the language of AutoCAD)"))
@@ -457,7 +457,7 @@
   ;;  the Info region) has the section of this version, shown after an update:
   (if Agl:InfoFiles
     (cond
-      ((not (car (setq wnf (Agl:InfoFiles)))) (dg:bad "CHANGELOG.md is missing: What's New of Dyl-Info shows nothing"))
+      ((not (car (setq wnf (Agl:InfoFiles)))) (dg:bad "CHANGELOG.md is missing: What's New of Agl-Info shows nothing"))
       ((progn
          (setq wnv (mapcar '(lambda (v) (Agl:InfoVerOf (car v))) (Agl:InfoParse (Agl:InfoLines (car wnf)))))
          (not (member (strcase ver) wnv))
@@ -499,7 +499,7 @@
   (if (and Agl:LangAcad (/= "en" (Agl:LangAcad)) (not Agl:RibbonLang))
     (dg:bad (strcat "The ribbon stays in English: " (dg:dll "DynALisp.Ribbon.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
-  ;;  The windows of DynALisp (Dyl-Settings...) are shown by DynALisp.Windows.dll (the
+  ;;  The windows of DynALisp (Agl-Settings...) are shown by DynALisp.Windows.dll (the
   ;;  Windows region of dynalisp.mnl):
   (if (not Agl:Window)
     (dg:bad (strcat "The windows of DynALisp cannot open: " (dg:dll "DynALisp.Windows.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
@@ -541,7 +541,7 @@
       )
     )
   )
-  ;;  The simulation of a 2D detail (Dyl-Simulation) reads the detail with
+  ;;  The simulation of a 2D detail (Agl-Simulation) reads the detail with
   ;;  DynALisp.Simulation.dll:
   (if (not Agl:SimulationRead)
     (dg:bad (strcat "The simulation of a 2D detail cannot read a zone: " (dg:dll "DynALisp.Simulation.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
@@ -622,7 +622,7 @@
     )
   )
   ;;  The last opening of the Manager in this drawing (a tab shown, another tab picked...),
-  ;;  each of its steps the slowest first (Remote>>Agl:ManagerTimed of Remote\Dyl-Manager.lsp),
+  ;;  each of its steps the slowest first (Remote>>Agl:ManagerTimed of Remote\Agl-Manager.lsp),
   ;;  the rest the Lisp between them:
   (if *dyl:mgrtotal*
     (progn
@@ -782,7 +782,7 @@
   (dg:try 'dg:cf-display)
 )
 
-;;  The display settings of Dyl-Settings (Remote\Dyl-EnvColor.lsp) while Display is on:
+;;  The display settings of Agl-Settings (Remote\Agl-EnvColor.lsp) while Display is on:
 ;;  a model space or layouts whose colors another program changed since, and the colours
 ;;  of the interface and the band of the file tabs (DynALisp.Ribbon.dll), the interface
 ;;  only in the dark theme of AutoCAD:
@@ -926,7 +926,7 @@
     (cond
       ((setq r (assoc (car p) ons))
        (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the DynALisp command "
-                       (car p) " (Modules\\" (cadr r) "): rename the command or turn it off in Dyl-Suite"
+                       (car p) " (Modules\\" (cadr r) "): rename the command or turn it off in Agl-Suite"
                )
        )
       )
@@ -935,7 +935,7 @@
       )
       ((and (member (car p) (mapcar 'strcase *dyl:aliasdefs*)) (setq r (assoc (car p) als)))
        (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the DynALisp alias of "
-                       (cdr r) ": give " (cdr r) " another alias in Dyl-Suite"
+                       (cdr r) ": give " (cdr r) " another alias in Agl-Suite"
                )
        )
       )
@@ -1035,10 +1035,10 @@
       )
     )
   )
-  ;;  The docs page of each main command (Dyl-*, LM-*), on the website or on this
+  ;;  The docs page of each main command (Agl-*, Dyl-*, LM-*), on the website or on this
   ;;  computer (Agl:DocsFind):
   (foreach r recs
-    (if (and (wcmatch (dg:cmd (nth 1 r)) "DYL-*,LM-*")
+    (if (and (wcmatch (dg:cmd (nth 1 r)) "AGL-*,DYL-*,LM-*")
              (wcmatch (strcase (nth 5 r)) "*\\APPS\\*")
              (not (Agl:DocsFind (strcat (vl-filename-directory (Agl:ModPath (dg:repl (nth 5 r) "\\Apps\\" "\\Docs\\")))
                                     "\\" (vl-filename-base (nth 5 r)) ".htm"
@@ -1093,11 +1093,11 @@
   ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
   ;; applied (Agl:SetPending: the startup step of each drawing does):
   (if (not Agl:SettingsWindow)
-    (dg:bad "Settings window not available: DynALisp.Windows.dll is not loaded (Dyl-Settings cannot open).")
+    (dg:bad "Settings window not available: DynALisp.Windows.dll is not loaded (Agl-Settings cannot open).")
   )
   (if (and Agl:SetPending-p (Agl:SetPending-p))
     (dg:bad (strcat "Settings saved but not applied in a drawing yet: " (getenv "DynalispSettingsPending")
-                    ". Open a drawing again, or run Dyl-Settings and Save."
+                    ". Open a drawing again, or run Agl-Settings and Save."
             )
     )
   )
@@ -1330,7 +1330,7 @@
 (defun dg:dwg-materials (/ ss i e id ids gone n reg own)
   (dg:sub "Material of the objects (Pst-MaterialAssign)")
   (cond
-    ((not Remote>>Agl:MaterialTags) (dg:bad "Remote\\Dyl-Materials.lsp is not loaded"))
+    ((not Remote>>Agl:MaterialTags) (dg:bad "Remote\\Agl-Materials.lsp is not loaded"))
     ((not (setq ss (ssget "_X" (list (list -3 (list *mt:app*))))))
      (dg:item "No object carries a material")
     )
@@ -1363,11 +1363,11 @@
   )
 )
 
-;;  The simulation zones and the climate zones of the drawing (Dyl-Simulation, their DynALisp
+;;  The simulation zones and the climate zones of the drawing (Agl-Simulation, their DynALisp
 ;;  data: Role SimulationZone or Climate), and the climates of Climates.csv: a climate zone
 ;;  of a climate the file no longer has is a problem. Counts only:
 (defun dg:dwg-simulation (/ ss i e role f rows clims zones czs gone notemp n full part)
-  (dg:sub "Simulation zones (Dyl-Simulation)")
+  (dg:sub "Simulation zones (Agl-Simulation)")
   (setq f     (Agl:UserFile (strcat *agl:res "\\Climates.csv"))
         rows  (if (findfile f) (vl-remove-if '(lambda (r) (= "" (car r))) (Agl:CsvRead f 30)))
         clims (mapcar '(lambda (r) (strcase (car r))) rows)
@@ -1422,14 +1422,14 @@
   )
 )
 
-;;  The revisions of the project of the drawing (Dyl-Revisions): its files, and the title
+;;  The revisions of the project of the drawing (Agl-Revisions): its files, and the title
 ;;  blocks of the layouts that have revisions. No project name or folder (they can name a
 ;;  client):
 (defun dg:dwg-revisions (/ prj revs maps shts scan xr n)
-  (dg:sub "Revisions (Dyl-Revisions)")
+  (dg:sub "Revisions (Agl-Revisions)")
   (dg:kv "DynalispRevisionSync" (getenv "DynalispRevisionSync"))
   (cond
-    ((not Remote>>Agl:RevProjectOf) (dg:bad "Remote\\Dyl-Revisions.lsp is not loaded"))
+    ((not Remote>>Agl:RevProjectOf) (dg:bad "Remote\\Agl-Revisions.lsp is not loaded"))
     ((not (setq prj (Remote>>Agl:RevProjectOf))) (dg:item "Not in a Project Navigator project (no .apj from its folder up)"))
     (T
      (setq revs (Remote>>Agl:RevRead prj)
@@ -1568,7 +1568,7 @@
 
 ;;-------------------------=={ Interface }==------------------------;;
 
-;;  The colours of the interface and the bands of the file tabs (Display of Dyl-Settings,
+;;  The colours of the interface and the bands of the file tabs (Display of Agl-Settings,
 ;;  DynALisp.Ribbon.dll, an experiment): the settings, what the plugin does with each part,
 ;;  the native palettes and the web pages it found, what it did when since it loaded (the
 ;;  Timeline: a part late at startup), what still shows a blue-grey of AutoCAD (the Hosted
@@ -1576,7 +1576,7 @@
 ;;  colour themes of AutoCAD in C++ (read only, and only where the plugin found them: AutoCAD
 ;;  2027). The diagnostics of (Agl:RibbonSkin ...), gathered: the plugin writes its long reports
 ;;  to %TEMP%, read back here. (Agl:RibbonSkin "Hosted" "Push"), which changes the themes, is
-;;  never run. Then the Start page of DynALisp (Overrides of Dyl-Settings, DynALisp.Windows.dll,
+;;  never run. Then the Start page of DynALisp (Overrides of Agl-Settings, DynALisp.Windows.dll,
 ;;  an experiment too): what it found of the Start tab, and while it is on the windows around
 ;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
@@ -1814,7 +1814,7 @@
 ;;  Dynalisp* setting, local ones included:
 (defun dg:settingsfile (dir)
   (dg:write (strcat dir "\\" *dyl:setsfile*)
-            (cons "; DynALisp settings, written by Dyl-Diagnostics"
+            (cons "; DynALisp settings, written by Agl-Diagnostics"
                   (mapcar '(lambda (n) (strcat n "=" (dg:str (getenv n)))) (dg:setnames))
             )
   )
@@ -1866,7 +1866,7 @@
   (princ)
 )
 
-;;  The report opened, then the issue offered (Dyl-Diagnostics run by hand):
+;;  The report opened, then the issue offered (Agl-Diagnostics run by hand):
 (defun dg:full-ask (rep zip dir)
   (dg:open rep)
   (if
@@ -2006,7 +2006,7 @@
 ;; Diagnostics
 ;; Writes a full report of DynALisp, AutoCAD and the drawing with your settings and files, then offers to send it in a GitHub issue.
 
-(defun c:Dyl-Diagnostics () (dg:full))
+(defun c:Agl-Diagnostics () (dg:full))
 
 ;; Diagnostics DynALisp
 ;; Reports the version and installation of DynALisp, its startup, load errors and modules.

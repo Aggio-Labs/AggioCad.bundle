@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// What the Quick Draw window shows of each assembly preset (Apps\Draw\Dyl-QuickDraw.lsp), with
-// the previews and the data of Remote\Dyl-Materials.lsp. Each function gives what the Lisp
+// What the Quick Draw window shows of each assembly preset (Apps\Draw\Agl-QuickDraw.lsp), with
+// the previews and the data of Remote\Agl-Materials.lsp. Each function gives what the Lisp
 // function it is named after gives, step for step:
 //   Shows.Show           Agl:QuickDrawAsmShow             what is shown of an assembly
 //   Shows.All            Agl:QuickDrawAsmShows            the same for every assembly read

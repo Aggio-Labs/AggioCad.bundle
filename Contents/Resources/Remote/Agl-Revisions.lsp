@@ -1,4 +1,4 @@
-;; Dyl-Revisions - Revisions of a project, kept in one place and given to its sheets
+;; Agl-Revisions - Revisions of a project, kept in one place and given to its sheets
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  Loaded at startup with the other Remote files, before the Apps. The window and the
-;;  commands are in Apps\Output\Dyl-Revisions.lsp.
+;;  commands are in Apps\Output\Agl-Revisions.lsp.
 ;;
 ;;  The revisions of a project are managed as in Revit: one list for the whole project,
 ;;  each sheet (a layout of a sheet drawing) showing the revisions it has in its title
@@ -70,7 +70,7 @@
 ;;  their layout is marked (the flag of *rev:xrec*), and they are set again the next time
 ;;  the drawing is updated open.
 ;;
-;;  Revisions (Dyl-Settings, Overrides, DynalispRevisionSync): every sheet of a project is
+;;  Revisions (Agl-Settings, Overrides, DynalispRevisionSync): every sheet of a project is
 ;;  updated when it opens (Remote>>Agl:RevisionsWatch, a startup step).
 
 ;;-------------------------=={ Project }==------------------------;;
@@ -99,7 +99,7 @@
   (strcat *agl:res "\\RevisionBlocks.csv")
 )
 
-;;  Revisions sync on (Dyl-Settings): every sheet updated as it opens. Off on a new
+;;  Revisions sync on (Agl-Settings): every sheet updated as it opens. Off on a new
 ;;  installation:
 (defun Remote>>Agl:RevSyncOn-p () (= "1" (getenv "DynalispRevisionSync")))
 (defun Remote>>Agl:RevSyncSet (on) (setenv "DynalispRevisionSync" (if on "1" "0")))
@@ -815,7 +815,7 @@
   )
 )
 
-;;  Startup step of every drawing opened while Revisions is on (Dyl-Settings): the sheets
+;;  Startup step of every drawing opened while Revisions is on (Agl-Settings): the sheets
 ;;  of a drawing of a project updated, only when its project has revisions. nil when
 ;;  off, not in a project, or up to date:
 (defun Remote>>Agl:RevisionsWatch (/ prj)

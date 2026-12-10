@@ -1,6 +1,6 @@
-# Sample values of the Quick Shape window (Dyl:QuickShapeDialog in Apps\Draw\Dyl-QuickShape.lsp,
+# Sample values of the Quick Shape window (Dyl:QuickShapeDialog in Apps\Draw\Agl-QuickShape.lsp,
 # a window of the preset engine, Remote>>Dyl:PresetWin): the presets of Res\QuickShape.csv, the
-# materials of Samples\Dyl-QuickDraw.txt. key=value, key/list=item|item, key/vals=value|value,
+# materials of Samples\Agl-QuickDraw.txt. key=value, key/list=item|item, key/vals=value|value,
 # +key=field\tfield a row of the table key; \t is a tab, {samples} this folder (Sample.pat).
 # \| is a | inside an item of a list (a shape: Library|Block).
 grp/list=Floor|Wall|Ceiling|Roof|Finish|Structural|Site|Elevation|Section|Detail|Annotation|Phase|Area|Generic
@@ -86,4 +86,4 @@ pst.shw=
 +pst/als=QS-BRICK\tPST-QUICKSHAPEBRICKMODULAR
 +pst/als=QS-CMU8\tPST-QUICKSHAPECMU8
 +pst/als=QS-HSS4X4\tPST-QUICKSHAPEHSS4X4
-+pst/taken=DYL-QUICKSHAPE\ta command
++pst/taken=AGL-QUICKSHAPE\ta command

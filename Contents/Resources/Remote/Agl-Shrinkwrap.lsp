@@ -1,4 +1,4 @@
-;; Dyl-Shrinkwrap - Outline (shrink-wrap) of a selection of objects, in any AutoCAD
+;; Agl-Shrinkwrap - Outline (shrink-wrap) of a selection of objects, in any AutoCAD
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -460,7 +460,7 @@
   (Remote>>Agl:ShrinkwrapGap ss 0.0)
 )
 
-;;  Gap step of the automatic tries (Drawing Settings of Dyl-Settings), kind "Imperial" or
+;;  Gap step of the automatic tries (Drawing Settings of Agl-Settings), kind "Imperial" or
 ;;  "Metric" (nil: the kind of the current drawing, MEASUREMENT): DynalispShrinkGapImperial
 ;;  (1, inches) or DynalispShrinkGapMetric (25, mm):
 (defun Remote>>Agl:ShrinkwrapStep (kind / v)
@@ -525,7 +525,7 @@
     ((and res (< 0 n))
      (princ (strcat "\nShrinkwrap: no outline with a gap of " (rtos gap)
                     ", found with a gap tolerance of " (rtos g)
-                    " (" (itoa n) " step(s) of " (rtos step) ", see Dyl-Settings > Drawing Settings)."
+                    " (" (itoa n) " step(s) of " (rtos step) ", see Agl-Settings > Drawing Settings)."
             )
      )
     )
@@ -533,7 +533,7 @@
     ((not res)
      (princ (strcat "\nShrinkwrap: no outline found, even with a gap tolerance of " (rtos g)
                     (if *sw:error* (strcat " (last error: " *sw:error* ")") "")
-                    ": select fewer objects, or make the gap step larger in Dyl-Settings > Drawing Settings."
+                    ": select fewer objects, or make the gap step larger in Agl-Settings > Drawing Settings."
             )
      )
     )

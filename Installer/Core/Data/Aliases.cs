@@ -49,10 +49,43 @@ namespace DynALisp.Core.Data
             !string.IsNullOrEmpty(s) && s.All(c => (c > 47 && c < 58) || (c > 64 && c < 91) || c == 45 || c == 95);
 
         // *dyl:cmdrenamed*: the commands renamed (former, new): an alias of a user copy saved
-        // before the rename is read as an alias of the new name:
+        // before the rename is read as an alias of the new name (the commands of the host, Dyl-*
+        // until AggioCad named them Agl-*):
         public static readonly Dictionary<string, string> Renamed = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["PST-QUICKDRAWGALLERY"] = "DYL-QUICKDRAWGALLERY",
+            ["PST-QUICKDRAWGALLERY"] = "AGL-GALLERY",
+            ["DYL-QUICKDRAWGALLERY"] = "AGL-GALLERY",
+            ["DYL-QUICKDRAW"] = "AGL-QUICKDRAW",
+            ["DYL-QUICKSHAPE"] = "AGL-QUICKSHAPE",
+            ["DYL-MATERIALS"] = "AGL-MATERIALS",
+            ["DYL-HATCHPRESETS"] = "AGL-HATCHPRESETS",
+            ["DYL-MANAGER"] = "AGL-MANAGER",
+            ["DYL-SHRINKWRAP"] = "AGL-SHRINKWRAP",
+            ["DYL-REBUILDPAT"] = "AGL-REBUILDPAT",
+            ["DYL-LAYERPHASE"] = "AGL-LAYERPHASE",
+            ["DYL-LAYERKEYS"] = "AGL-LAYERKEYS",
+            ["DYL-OBJECTLAYERKEYS"] = "AGL-OBJECTLAYERKEYS",
+            ["DYL-DRAWORDER"] = "AGL-DRAWORDER",
+            ["DYL-LAYERTRANSFER"] = "AGL-LAYERTRANSFER",
+            ["DYL-PREPDRAWING"] = "AGL-PREPDRAWING",
+            ["DYL-REVISIONS"] = "AGL-REVISIONS",
+            ["DYL-CMDOPTIMIZER"] = "AGL-CMDOPTIMIZER",
+            ["DYL-SETUNITS"] = "AGL-SETUNITS",
+            ["DYL-STANDARDGRID"] = "AGL-STANDARDGRID",
+            ["DYL-SYSVARS"] = "AGL-SYSVARS",
+            ["DYL-SETFILEPREFS"] = "AGL-SETFILEPREFS",
+            ["DYL-SIMULATION"] = "AGL-SIMULATION",
+            ["DYL-DIAGNOSTICS"] = "AGL-DIAGNOSTICS",
+            ["DYL-SETTINGS"] = "AGL-SETTINGS",
+            ["DYL-SUITE"] = "AGL-SUITE",
+            ["DYL-SUITEUPDATE"] = "AGL-SUITEUPDATE",
+            ["DYL-USERFILES"] = "AGL-USERFILES",
+            ["DYL-INFO"] = "AGL-INFO",
+            ["DYL-DOCS"] = "AGL-DOCS",
+            ["DYL-RELOAD"] = "AGL-RELOAD",
+            ["DYL-PREPSUITE"] = "AGL-PREPSUITE",
+            ["DYL-VSCODE"] = "AGL-VSCODE",
+            ["DYL-RESTORECOMMANDS"] = "AGL-RESTORECOMMANDS",
         };
 
         // (Agl:AliasRead): the aliases of the file in its order; an alias that is not a name, of

@@ -1,5 +1,5 @@
 # Sample values of the Border Settings window of Quick Draw (Dyl:QuickDrawBorderDialog in
-# Dyl-QuickDraw.lsp, Dyl:QuickDrawBorderVals), as the Lisp gives them, for a preset whose
+# Agl-QuickDraw.lsp, Dyl:QuickDrawBorderVals), as the Lisp gives them, for a preset whose
 # border is on the MED layer key, its color and its lineweight overridden: key=value,
 # key/list=item|item, key/vals=value|value. sub "0": opened by the Lisp from the Quick Draw
 # window (the open buttons of the layer key and of the color work).

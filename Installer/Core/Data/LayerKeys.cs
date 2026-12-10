@@ -1,4 +1,4 @@
-// LayerKeys.cs - DynALisp.Core.Data: the layer keys, as Remote\Dyl-LayerKey.lsp reads them
+// LayerKeys.cs - DynALisp.Core.Data: the layer keys, as Remote\Agl-LayerKey.lsp reads them
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify

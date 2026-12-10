@@ -1,5 +1,5 @@
 <!--
-  Dyl-ChildPicker.xaml - the list of the child commands of a main command (Agl:ChildPicker)
+  Agl-ChildPicker.xaml - the list of the child commands of a main command (Agl:ChildPicker)
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -53,7 +53,7 @@
           </ListBox.ItemTemplate>
         </ListBox>
         <TextBlock x:Name="hnt" Style="{DynamicResource Dyl.Desc}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-        <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="0" Text="The aliases are edited in Dyl-Suite."/>
+        <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="0" Text="The aliases are edited in Agl-Suite."/>
       </StackPanel>
     </GroupBox>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">

@@ -1,5 +1,5 @@
 <!--
-  Dyl-Settings.xaml - the Settings window of DynALisp (Dyl-Settings command)
+  Agl-Settings.xaml - the Settings window of DynALisp (Agl-Settings command)
   Copyright (C) 2023  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -16,12 +16,12 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Shown by DynALisp.Windows.dll (Installer\Windows\SettingsWindow.cs): (Agl:SettingsWindow ...)
-  in c:Dyl-Settings (Settings region of dynalisp.mnl) and from the Start page, its values given
+  in c:Agl-Settings (Settings region of dynalisp.mnl) and from the Start page, its values given
   by Settings.Vals and read back by Settings.Get (Installer\Core\Data\Settings.cs). The x:Name of a control is its key; the dyl:Win.* properties
   are explained in Installer\Windows\Engine\Win.cs. Its sub-windows are the
-  Dyl-Settings-*.xaml files beside it (dyl:Win.Open), on the same values: Save keeps
+  Agl-Settings-*.xaml files beside it (dyl:Win.Open), on the same values: Save keeps
   what they changed. An open button that runs a command closes this window with its number
-  (dyl:Win.Close): c:Dyl-Settings runs the command, then opens the window again.
+  (dyl:Win.Close): c:Agl-Settings runs the command, then opens the window again.
 
   Two columns of about the same height (Windows convention): Environment and Reactors on
   the left, Overrides, Layer keys and Updates on the right. Allow Lisp of the Assistant is in
@@ -30,7 +30,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Settings" dyl:Win.Docs="Core\Dyl-Settings.htm">
+        Title="AggioCad - Settings" dyl:Win.Docs="Core\Agl-Settings.htm">
   <Grid Margin="14,14,14,14">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="320"/>
@@ -62,19 +62,19 @@
           <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Act on new objects as you draw."/>
           <CheckBox x:Name="rea" Content="AggioCad reactors"/>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Off: no reactor runs."/>
-          <!-- runs Dyl-LayerPhase (4), then opens this window again: -->
+          <!-- runs Agl-LayerPhase (4), then opens this window again: -->
           <DockPanel>
             <dyl:OpenButton x:Name="lph" DockPanel.Dock="Right" dyl:Win.Close="4"/>
             <CheckBox x:Name="aph" Content="Auto-phase new objects" dyl:Win.EnabledBy="rea"/>
           </DockPanel>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Puts new objects on the active phase."/>
-          <!-- runs Dyl-DrawOrder (5): -->
+          <!-- runs Agl-DrawOrder (5): -->
           <DockPanel>
             <dyl:OpenButton x:Name="ldo" DockPanel.Dock="Right" dyl:Win.Close="5"/>
             <CheckBox x:Name="ado" Content="Auto draw order" dyl:Win.EnabledBy="rea"/>
           </DockPanel>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Stacks new objects by layer level."/>
-          <!-- runs Dyl-ObjectLayerKeys (7): -->
+          <!-- runs Agl-ObjectLayerKeys (7): -->
           <DockPanel>
             <dyl:OpenButton x:Name="lol" DockPanel.Dock="Right" dyl:Win.Close="7"/>
             <CheckBox x:Name="alk" Content="Auto layer keys" dyl:Win.EnabledBy="rea"/>
@@ -93,28 +93,28 @@
           <!-- Drawing defaults (DynalispSetupOn): its window available while the check is off
                too (the Shrinkwrap gap step is used anyway): -->
           <DockPanel>
-            <dyl:OpenButton x:Name="dsm" DockPanel.Dock="Right" dyl:Win.Open="Dyl-Settings-DrawingSettings.xaml"/>
+            <dyl:OpenButton x:Name="dsm" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-DrawingSettings.xaml"/>
             <CheckBox x:Name="dso" Content="Drawing Settings"/>
           </DockPanel>
-          <!-- The save and print commands and REGEN redefined (Dyl-CmdOptimizer), the steps
+          <!-- The save and print commands and REGEN redefined (Agl-CmdOptimizer), the steps
                they run in the Output Prep window: -->
           <DockPanel>
-            <dyl:OpenButton x:Name="prs" DockPanel.Dock="Right" dyl:Win.Open="Dyl-Settings-OutputPrep.xaml"/>
+            <dyl:OpenButton x:Name="prs" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-OutputPrep.xaml"/>
             <CheckBox x:Name="prp" Content="Commands"/>
           </DockPanel>
-          <!-- The DynALisp profile (Remote\Dyl-FilePrefs.lsp): -->
+          <!-- The DynALisp profile (Remote\Agl-FilePrefs.lsp): -->
           <DockPanel>
-            <dyl:OpenButton x:Name="pfm" DockPanel.Dock="Right" dyl:Win.Open="Dyl-Settings-FilePreferences.xaml" dyl:Win.EnabledBy="pfo"/>
+            <dyl:OpenButton x:Name="pfm" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-FilePreferences.xaml" dyl:Win.EnabledBy="pfo"/>
             <CheckBox x:Name="pfo" Content="File Preferences"/>
           </DockPanel>
-          <!-- System variables (DynalispSysVarOn): runs Dyl-SysVars (6), the profiles: -->
+          <!-- System variables (DynalispSysVarOn): runs Agl-SysVars (6), the profiles: -->
           <DockPanel>
             <dyl:OpenButton x:Name="svm" DockPanel.Dock="Right" dyl:Win.Close="6" dyl:Win.EnabledBy="svo"/>
             <CheckBox x:Name="svo" Content="System variables"/>
           </DockPanel>
           <!-- Display (DynalispDisplayOn): -->
           <DockPanel>
-            <dyl:OpenButton x:Name="dpm" DockPanel.Dock="Right" dyl:Win.Open="Dyl-Settings-Display.xaml" dyl:Win.EnabledBy="dpo"/>
+            <dyl:OpenButton x:Name="dpm" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-Display.xaml" dyl:Win.EnabledBy="dpo"/>
             <CheckBox x:Name="dpo" Content="Display"/>
           </DockPanel>
           <!-- Revisions (DynalispRevisionSync): runs Pst-RevisionTitleBlocks (8): -->
@@ -129,7 +129,7 @@
           <!-- Converted units (DynalispConvertedUnits, DynALisp.Properties.dll): the area and the
                length in the Properties palette, their units in the Converted units window: -->
           <DockPanel>
-            <dyl:OpenButton x:Name="cvm" DockPanel.Dock="Right" dyl:Win.Open="Dyl-Settings-ConvertedUnits.xaml" dyl:Win.EnabledBy="cvo"/>
+            <dyl:OpenButton x:Name="cvm" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-ConvertedUnits.xaml" dyl:Win.EnabledBy="cvo"/>
             <CheckBox x:Name="cvo" Content="Converted units"/>
           </DockPanel>
           <!-- Start page (DynalispStartPage, StartPage.cs of DynALisp.Windows.dll): -->

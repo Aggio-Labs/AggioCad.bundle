@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out from the Lisp functions of the same names
-// (Apps\Draw\Dyl-QuickDraw.lsp, Remote\Dyl-Materials.lsp); WitnessTests.cs checks the same
+// (Apps\Draw\Agl-QuickDraw.lsp, Remote\Agl-Materials.lsp); WitnessTests.cs checks the same
 // functions against what AutoCAD itself gives.
 
 using System.Collections.Generic;

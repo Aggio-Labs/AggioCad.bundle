@@ -1,5 +1,5 @@
 <!--
-  Dyl-Revisions.xaml - the revisions of a project (Dyl-Revisions command)
+  Agl-Revisions.xaml - the revisions of a project (Agl-Revisions command)
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Dyl-Revisions (Apps\Output\Dyl-Revisions.lsp): the project (prj), its revisions,
+  Shown by c:Agl-Revisions (Apps\Output\Agl-Revisions.lsp): the project (prj), its revisions,
   a list of rows edited in the window (Installer\Windows\Engine\Rows.cs): rev/rows, a row per
   revision (id numbering date description issuedto issuedby issued sequence number; the last
   two shown, never edited), the fields giving their value to the revisions selected that are
@@ -29,7 +29,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Revisions" dyl:Win.Docs="Output\Dyl-Revisions.htm">
+        Title="AggioCad - Revisions" dyl:Win.Docs="Output\Agl-Revisions.htm">
   <Window.Resources>
     <GridLength x:Key="ColSeq">44</GridLength>
     <GridLength x:Key="ColNum">70</GridLength>

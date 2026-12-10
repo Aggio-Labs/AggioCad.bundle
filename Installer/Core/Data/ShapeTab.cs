@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The presets of Quick Shape (Res\QuickShape.csv) as Apps\Draw\Dyl-QuickShape.lsp reads them,
-// and its window (Res\Dyl-QuickShape.xaml, the tab Quick Shape of the Manager) as the preset
-// engine of Remote\Dyl-Presets.lsp ran it on the spec of Dyl:QuickShapeDlg, shown by
+// The presets of Quick Shape (Res\QuickShape.csv) as Apps\Draw\Agl-QuickShape.lsp reads them,
+// and its window (Res\Agl-QuickShape.xaml, the tab Quick Shape of the Manager) as the preset
+// engine of Remote\Agl-Presets.lsp ran it on the spec of Dyl:QuickShapeDlg, shown by
 // DynALisp.Windows.dll (Agl:ShapeWindow) without the Lisp. What every preset window does is in
 // PresetTab (with the aliases of a tool whose presets are commands); here the App part, each
 // step named after the Lisp function it gives what of, checked by the witness files (sections

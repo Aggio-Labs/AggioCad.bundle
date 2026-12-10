@@ -19,15 +19,15 @@
 ;---------------------------------------------------------------------------------------------------
 
 ;;  The presets are the child commands Pst-* below, run by their aliases or
-;;  picked in the Dyl-StandardGrid dialog (Agl:ChildPicker). Their values are in
-;;  Modules\Dynalisp\Remote\Dyl-DrawingSetup.lsp, where the default grid of the imperial
-;;  and metric drawings (chosen in Dyl-Settings) is checked when each drawing opens.
+;;  picked in the Agl-StandardGrid dialog (Agl:ChildPicker). Their values are in
+;;  Modules\Dynalisp\Remote\Agl-DrawingSetup.lsp, where the default grid of the imperial
+;;  and metric drawings (chosen in Agl-Settings) is checked when each drawing opens.
 
 ;; Standard Grid
 ;; Lists the grid settings with their aliases and applies the one picked.
 
-(defun c:Dyl-StandardGrid ()
-  (Agl:ChildPicker "Dyl-StandardGrid.lsp" "Standard Grid" "Double-click a grid (or OK) to apply it." '*sg:last*)
+(defun c:Agl-StandardGrid ()
+  (Agl:ChildPicker "Agl-StandardGrid.lsp" "Standard Grid" "Double-click a grid (or OK) to apply it." '*sg:last*)
 )
 
 ;;  Apply the grid preset key and confirm it:

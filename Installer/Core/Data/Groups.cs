@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The groups of Remote\Dyl-Groups.lsp, each kind a file of the Res folder (its user copy, else
+// The groups of Remote\Agl-Groups.lsp, each kind a file of the Res folder (its user copy, else
 // the default), a group a row:
 //   null        Groups.csv          the groups of the presets (Quick Draw, Quick Shape, the
 //                                   assemblies, the hatch presets)

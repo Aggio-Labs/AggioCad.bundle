@@ -17,8 +17,8 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The materials (Materials.csv, their hatch presets, the hatching, the window
-;;  Res\Dyl-Materials.xaml, the material written on the objects) are in
-;;  Modules\Dynalisp\Remote\Dyl-Materials.lsp, loaded at startup for every App. The same
+;;  Res\Agl-Materials.xaml, the material written on the objects) are in
+;;  Modules\Dynalisp\Remote\Agl-Materials.lsp, loaded at startup for every App. The same
 ;;  window opens from the Quick Draw and Quick Shape windows (the open button beside
 ;;  Material). The child commands give, match and show the material of the objects of the
 ;;  drawing.
@@ -28,7 +28,7 @@
 ;; Materials
 ;; Opens a window to create and edit the materials used by Quick Draw and Quick Shape: their hatch presets and their data.
 
-(defun c:Dyl-Materials ()
+(defun c:Agl-Materials ()
   (Remote>>Agl:Manager "Materials")
   (princ)
 )
@@ -85,7 +85,7 @@
 ;;-------------------------=={ Material of an object }==------------------------;;
 
 ;;  The material of an object is written on it (its DynALisp data, see
-;;  Remote>>Agl:MaterialTags in Remote\Dyl-Materials.lsp): Quick Draw and Quick Shape write it
+;;  Remote>>Agl:MaterialTags in Remote\Agl-Materials.lsp): Quick Draw and Quick Shape write it
 ;;  on what they draw; the commands above write it on any hatch or closed outline, so a detail
 ;;  drawn without DynALisp can be simulated too.
 
@@ -153,7 +153,7 @@
   (cons '("" . "None") (mapcar '(lambda (m) (cons (car m) (strcat (cadr m) " - " (caddr m)))) rows))
 )
 
-;;  The Assign Material window (Res\Dyl-MaterialAssign.xaml) for n objects, cur the id of the
+;;  The Assign Material window (Res\Agl-MaterialAssign.xaml) for n objects, cur the id of the
 ;;  material of the first one (nil: none, None picked): its open button opens the Materials
 ;;  window (code 2), then this one again on the material picked. Returns the id picked, ""
 ;;  for None, nil on Cancel:
@@ -161,7 +161,7 @@
   (while
     (progn
       (setq lst (Agl:MaterialAssignList)
-            res (Agl:WinShow "Dyl-MaterialAssign.xaml"
+            res (Agl:WinShow "Agl-MaterialAssign.xaml"
                              (append (Agl:WinList "mat" (mapcar 'cdr lst) (cond ((vl-position cur (mapcar 'car lst))) (0)))
                                      (list (cons "cnt" (strcat (itoa n) (if (= 1 n) " object selected" " objects selected"))))
                              )

@@ -1,4 +1,4 @@
-;; Dyl-EnvColor - Dynalisp display colors: interface, backgrounds, crosshairs
+;; Agl-EnvColor - Dynalisp display colors: interface, backgrounds, crosshairs
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -18,7 +18,7 @@
 
 ;;  Loaded at startup with the other Remote files, before the Apps.
 ;;
-;;  The display settings of Dyl-Settings (Display in Overrides, its open button opening
+;;  The display settings of Agl-Settings (Display in Overrides, its open button opening
 ;;  the display window). Display on (DynalispDisplayOn user setting, off by default),
 ;;  each drawing opened applies the display settings chosen (Remote>>Agl:DisplayApply,
 ;;  run by dynalisp.mnl); off, the display preferences are left as they are. The theme
@@ -194,7 +194,7 @@
 
 ;;-------------------------=={ Display settings }==------------------------;;
 
-;;  T when the display settings are applied (Display in Dyl-Settings, off by default):
+;;  T when the display settings are applied (Display in Agl-Settings, off by default):
 (defun Remote>>Agl:DisplayOn-p ()
   (= "1" (getenv "DynalispDisplayOn"))
 )
@@ -279,7 +279,7 @@
         (apply 'strcat (cons (car (reverse done)) (mapcar '(lambda (s) (strcat ", " s)) (cdr (reverse done)))))
       )
     )
-    "off (see Dyl-Settings)"
+    "off (see Agl-Settings)"
   )
 )
 

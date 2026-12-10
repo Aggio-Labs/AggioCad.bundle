@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // A file read here gives exactly what Agl:CsvRead and Agl:CsvHead
-// (Remote\Dyl-Sub.lsp) give from the same file, so the Lisp side can use either one:
+// (Remote\Agl-Sub.lsp) give from the same file, so the Lisp side can use either one:
 //   - the file is read in the encoding of (open file "r"), the ANSI code page of Windows (the
 //     plugin gives it), its lines divided at each line feed, a carriage return before it left out;
 //   - the separator is ";" when the first line (the header) has one, else a tab when it has one,

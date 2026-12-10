@@ -1,5 +1,5 @@
 <!--
-  Dyl-LayerPhase.xaml - the Layer Phases window: the phases of the drawing, the active phase
+  Agl-LayerPhase.xaml - the Layer Phases window: the phases of the drawing, the active phase
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by c:Dyl-LayerPhase (Apps\Layer\Dyl-LayerPhase.lsp): act (the active phase and the
+  Shown by c:Agl-LayerPhase (Apps\Layer\Agl-LayerPhase.lsp): act (the active phase and the
   current layer), lst/list the phases (marker and code, name, layers, objects, shown or
   hidden, divided by tabs; Unphased first), lst the phases selected ("0 3"). Every button
   changes the drawing, so it closes the window with its number and the Lisp shows it again:
@@ -25,7 +25,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Layer Phases" dyl:Win.Docs="Layer\Dyl-LayerPhase.htm">
+        Title="AggioCad - Layer Phases" dyl:Win.Docs="Layer\Agl-LayerPhase.htm">
   <DockPanel Margin="14" Width="640">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Content="Close" IsDefault="True" IsCancel="True"/>

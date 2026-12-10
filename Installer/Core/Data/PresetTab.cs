@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // A preset window shown by DynALisp.Windows.dll without the Lisp (a tab of the Manager in .NET),
-// as the preset engine of Remote\Dyl-Presets.lsp ran it: what every tab does alike, the App
+// as the preset engine of Remote\Agl-Presets.lsp ran it: what every tab does alike, the App
 // part of each one in its own class (AsmTab the Assembly Presets, HatchTab the Hatch Presets,
 // MatTab the Materials). Each step gives what the Lisp function it is named after gave, checked
 // by the witness files (sections asmtab, hptab, mattab):

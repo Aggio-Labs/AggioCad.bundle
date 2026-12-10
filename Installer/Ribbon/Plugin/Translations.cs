@@ -16,7 +16,7 @@
 //
 // A CUIx holds one language: DynALisp.cuix (the AggioCad tab) and the CUIx of each module that has a
 // tab (the Ribbon line of its Modules\<Module>\Module.csv, DynALispModule.cuix) are in English. A tab is in the language of the
-// AutoCAD installed (the lcid ending its product key), never in the Language of Dyl-Settings,
+// AutoCAD installed (the lcid ending its product key), never in the Language of Agl-Settings,
 // which is only the language of the docs: the plugin reads it when it starts (T.Start), and
 // the Lisp side gives it again with (Agl:RibbonLang "fr") when DynALisp loads
 // (Agl:LangRibbon, Agl:LangAcad of dynalisp.mnl, the same rule). In another language than
@@ -98,7 +98,7 @@ namespace DynALisp.Ribbon
         // The language when the plugin loads, read by the plugin itself, so the tab is in it
         // whatever the order in which AutoCAD loads the plugin and dynalisp.mnl: the language of
         // the AutoCAD installed (the lcid ending its product key, ...\ACAD-A104:40C), English for
-        // another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Dyl-Settings)
+        // another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Agl-Settings)
         // is not read: it is the language of the docs only.
         static readonly Dictionary<string, string> Lcids = new(StringComparer.OrdinalIgnoreCase)
             { ["409"] = "en", ["40C"] = "fr" };

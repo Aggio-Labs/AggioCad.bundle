@@ -1,5 +1,5 @@
 # Sample values of the Assembly Presets window of Quick Draw (Dyl:QuickDrawAsmDialog in
-# Dyl-QuickDraw.lsp, through Remote>>Dyl:PresetWinVals of Remote\Dyl-Presets.lsp), as the Lisp
+# Agl-QuickDraw.lsp, through Remote>>Dyl:PresetWinVals of Remote\Agl-Presets.lsp), as the Lisp
 # gives them, for four assemblies in three families (pst/family), the variant a of the family
 # Exterior Wall shown (its Border lines on WIDE, its
 # Dividing lines on THIN, its exterior its last layer): its Brick layer selected (its own band

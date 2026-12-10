@@ -1,4 +1,4 @@
-;; Dyl-FilePrefs - DynALisp profile set from the file preferences
+;; Agl-FilePrefs - DynALisp profile set from the file preferences
 ;; Copyright (C) 2023  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -18,8 +18,8 @@
 
 ;;  Loaded at startup with the other Remote files, before the Apps.
 ;;
-;;  The file preferences are user settings chosen in Dyl-Settings (or with the
-;;  Dyl-SetFilePrefs command):
+;;  The file preferences are user settings chosen in Agl-Settings (or with the
+;;  Agl-SetFilePrefs command):
 ;;    DynalispPrefClass     AEC library classification: CAWS, MasterFormat or OmniClass
 ;;    DynalispPrefUnits     drawing units: Metric or Imperial
 ;;    DynalispPrefLanguage  language of the content and of the spell checker: one of the
@@ -57,9 +57,9 @@
 ;;  For each setting, the first row that matches and whose path exists is used: the next
 ;;  rows are its fallbacks. A setting no row matches is left as the profile has it.
 ;;
-;;  The profile is set by Dyl-Settings (Save) and Dyl-SetFilePrefs. AutoCAD keeps it
+;;  The profile is set by Agl-Settings (Save) and Agl-SetFilePrefs. AutoCAD keeps it
 ;;  current for the next sessions. Every drawing opened only checks it (Remote>>Agl:PrefApply,
-;;  run by dynalisp.mnl) and tells to run Dyl-SetFilePrefs when it is not current, or when
+;;  run by dynalisp.mnl) and tells to run Agl-SetFilePrefs when it is not current, or when
 ;;  the preferences or the file changed since it was set (DynalispPrefApplied). It sets
 ;;  the main dictionary of the language though, in whichever profile is current.
 ;;
@@ -303,7 +303,7 @@
 )
 (setq Remote>>Dyl:PrefDictionary Agl:PrefDictionary)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-;;  T when the DynALisp custom dictionaries are used (Dyl-Settings, off by default):
+;;  T when the DynALisp custom dictionaries are used (Agl-Settings, off by default):
 (defun Remote>>Agl:PrefCustomOn-p ()
   (= "1" (getenv "DynalispPrefCustomDict"))
 )
@@ -584,11 +584,11 @@
   (cond
     ((not (Remote>>Agl:PrefOn-p)) nil)
     ((and (not force) (not (Remote>>Agl:PrefIs-p act *fp:profile*)))
-     (strcat "--> the current profile is " act ", run Dyl-SetFilePrefs to make the " *fp:profile* " profile current")
+     (strcat "--> the current profile is " act ", run Agl-SetFilePrefs to make the " *fp:profile* " profile current")
     )
     ((and (not force) (/= (getenv "DynalispPrefApplied") (Remote>>Agl:PrefStamp)))
      (strcat *fp:profile*
-             " profile, --> the preferences or FilePrefs.csv changed, run Dyl-SetFilePrefs to set it again"
+             " profile, --> the preferences or FilePrefs.csv changed, run Agl-SetFilePrefs to set it again"
      )
     )
     ((not force) (strcat *fp:profile* " profile, " (Remote>>Agl:PrefLabel)))

@@ -1,5 +1,5 @@
 <!--
-  Dyl-LayerKeyAsk.xaml - the question asked when a layer differs from its layer key
+  Agl-LayerKeyAsk.xaml - the question asked when a layer differs from its layer key
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by Remote>>Agl:LayerKeyAsk (Remote\Dyl-LayerKey.lsp): msg the layer and what differs
+  Shown by Remote>>Agl:LayerKeyAsk (Remote\Agl-LayerKey.lsp): msg the layer and what differs
   (a line each), rem Remember my answer. Yes (Enter, 1) updates the layer, No (Esc, 0) keeps
   it; rem on, the answer is remembered in the Settings (Layer keys).
 -->

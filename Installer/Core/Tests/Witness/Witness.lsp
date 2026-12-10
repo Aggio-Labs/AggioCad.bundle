@@ -23,7 +23,7 @@
 ;;  and byte for byte. Not part of DynALisp: run it once when the Lisp it covers changes.
 ;;
 ;;  In AutoCAD, with DynALisp loaded, run Pst-DiagnosticsWitness (DIAG-WITNESS, a child of
-;;  Dyl-Diagnostics), or paste on the command line:
+;;  Agl-Diagnostics), or paste on the command line:
 ;;
 ;;    (load (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
 ;;
@@ -31,7 +31,7 @@
 ;;  it goes (Ctrl+V; the Explorer opens on the folder only when it could not be zipped): that zip, its
 ;;  files put in Installer\Core\Tests\Witness\Lisp, is the witness. Nothing of the drawing or
 ;;  the files of DynALisp is read or changed, and the settings are given back as they were (the
-;;  Dynalisp* user settings of Dyl-Settings are set for a moment to each state of wt:setenvs,
+;;  Dynalisp* user settings of Agl-Settings are set for a moment to each state of wt:setenvs,
 ;;  then each one put back, or deleted again when it was not there): each case is a copy of its folder in
 ;;  %TEMP%, the Lisp pointed at it for a moment (*dyl:contents, *dyl:user, *agl:res,
 ;;  *dyl:res, *dyl:alias) and given back its own folders after, the reads kept dropped. The
@@ -47,7 +47,7 @@
 ;;                  the presets, strcase, <, acad_strlsort, vl-sort; distof on the texts of
 ;;                  wt:nums, rtos and Remote>>Agl:MaterialNumP on the numbers of wt:reals
 ;;                  with each DIMZIN of wt:dimzins
-;;    Settings.txt  each state of wt:setstates, read by Dyl-Settings (Agl:SetRead): its user
+;;    Settings.txt  each state of wt:setstates, read by Agl-Settings (Agl:SetRead): its user
 ;;                  settings, the parts loaded (the groups of wt:sethave), DIMZIN and the file
 ;;                  of PrepSuite.csv (In\Prep-*.csv); what the window of Lisp gave in each
 ;;                  (Dyl:SetWinVals, removed with it) is kept in Kept\Settings.txt;
@@ -210,7 +210,7 @@
   (setq wt:reads (cons (cons key read) wt:reads))
 )
 
-;;  The assemblies of the case (Apps\Draw\Dyl-QuickDraw.lsp): the defaults, the assemblies
+;;  The assemblies of the case (Apps\Draw\Agl-QuickDraw.lsp): the defaults, the assemblies
 ;;  read and fixed, then their layers in the units of each drawing of wt:factors (8 decimals,
 ;;  with DIMZIN 0 and 8) and back in millimetres (4 decimals):
 (defun wt:assemblies (/ defs read sc)
@@ -238,7 +238,7 @@
   (setq *qd:asmdefs* nil *qd:asmcache* nil *pst:readcache* nil *mt:defcache* nil *hp:defcache* nil)
 )
 
-;;  The hatch presets and the materials of the case (Remote\Dyl-Materials.lsp): whether its
+;;  The hatch presets and the materials of the case (Remote\Agl-Materials.lsp): whether its
 ;;  materials file is one of DynALisp 1.1 (split by the Lisp alone, never here), then with
 ;;  DIMZIN 0 and 4 the defaults fixed and both read, fixed and cleaned:
 (defun wt:materials (/ old b)
@@ -331,7 +331,7 @@
                  )
 )
 
-;;  Quick Shape (Apps\Draw\Dyl-QuickShape.lsp) in each drawing of wt:setups, at the drawing
+;;  Quick Shape (Apps\Draw\Agl-QuickShape.lsp) in each drawing of wt:setups, at the drawing
 ;;  scale 1:50, with the layer keys of the case and the shapes of wt:shapes: its default
 ;;  presets (*qs:defaults*, made again from *qs:defrows* on the materials of the case) and its
 ;;  presets read (Agl:QuickShapeRead, through its fix). Section qstab; nothing without Quick
@@ -384,7 +384,7 @@
   )
 )
 
-;;  Quick Draw (Apps\Draw\Dyl-QuickDraw.lsp) in each drawing of wt:setups, at the drawing
+;;  Quick Draw (Apps\Draw\Agl-QuickDraw.lsp) in each drawing of wt:setups, at the drawing
 ;;  scale 1:50, with the layer keys of the case and the units of the patterns of wt:pat: its
 ;;  default presets (*qd:defaults*, made again from *qd:defrows* on the materials of the case)
 ;;  and its presets read (Agl:QuickDrawRead, through its fix). Section qdtab; nothing without
@@ -451,7 +451,7 @@
   (foreach c (reverse cmds) (wt:put (wt:line (cons c (Agl:AliasesOf c wt:als)))))
 )
 
-;;  The settings of Dyl-Settings (Settings region of dynalisp.mnl): the Dynalisp* user settings
+;;  The settings of Agl-Settings (Settings region of dynalisp.mnl): the Dynalisp* user settings
 ;;  it reads, set for a moment to each state of wt:setenvs (nil: none), then given back as they
 ;;  were (a setting that was not there deleted again):
 (setq wt:setnames '("DynalispUnitsImperial" "DynalispUnitsMetric" "DynalispGridImperial" "DynalispGridMetric"
@@ -508,7 +508,7 @@
                     )
                    )
       ;;  What the window greys out when it is not loaded, by group: the functions it checks
-      ;;  (a Remote file of Modules\Dynalisp, a command turned off in Dyl-Suite, a .NET plugin)
+      ;;  (a Remote file of Modules\Dynalisp, a command turned off in Agl-Suite, a .NET plugin)
       ;;  and the lists of that file, hidden together for the states that do not have the group:
       wt:sethave  '(("setup" Remote>>Agl:SetupDefault Remote>>Agl:SetupDefaultSet Remote>>Agl:SetupOn-p
                      Remote>>Agl:SetupOnSet *ds:units* *ds:grids*
@@ -525,10 +525,10 @@
                     ("sysvar" Remote>>Agl:SysVarOn-p Remote>>Agl:SysVarOnSet)
                     ("revisions" Remote>>Agl:RevSyncOn-p Remote>>Agl:RevSyncSet)
                     ("shrinkwrap" Remote>>Agl:ShrinkwrapStep)
-                    ("cmdphase" c:Dyl-LayerPhase)
-                    ("cmddraworder" c:Dyl-DrawOrder)
-                    ("cmdobjectkeys" c:Dyl-ObjectLayerKeys)
-                    ("cmdsysvars" c:Dyl-SysVars)
+                    ("cmdphase" c:Agl-LayerPhase)
+                    ("cmddraworder" c:Agl-DrawOrder)
+                    ("cmdobjectkeys" c:Agl-ObjectLayerKeys)
+                    ("cmdsysvars" c:Agl-SysVars)
                     ("cmdrevblocks" c:Pst-RevisionTitleBlocks)
                     ("cleanstartup" Agl:CleanStartup)
                     ("sheetsets" Agl:SheetSets)
@@ -583,7 +583,7 @@
 
 ;;  One state (ENV HAVE DIMZIN PREP): its user settings set, the functions and lists of the
 ;;  groups hidden made locals of a function made for it (so they come back when it ends, even
-;;  on an error), then read by Dyl-Settings (Agl:SetRead): section "set in <state>", what
+;;  on an error), then read by Agl-Settings (Agl:SetRead): section "set in <state>", what
 ;;  it was given (the values its window was given, "set vals <state>", are in Kept, taken
 ;;  before the window of Lisp was removed):
 (defun wt:setstate (s / name hide)
@@ -931,7 +931,7 @@
      (princ (strcat "\nWitness: no folder " wt:in " (only a git clone of DynALisp has it)."))
     )
     ((not Agl:QuickDrawAsmFix)
-     (princ "\nWitness: Quick Draw is turned off in the Startup Suite (Dyl-Suite): turn it on, the assemblies are read through it.")
+     (princ "\nWitness: Quick Draw is turned off in the Startup Suite (Agl-Suite): turn it on, the assemblies are read through it.")
     )
     (T
       (setq Agl:Data      nil

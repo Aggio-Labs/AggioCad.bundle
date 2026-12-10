@@ -1,4 +1,4 @@
-;; Dyl-DrawOrder - Dynalisp draw order: objects stacked by layer level (annotation on top, hatches at the bottom)
+;; Agl-DrawOrder - Dynalisp draw order: objects stacked by layer level (annotation on top, hatches at the bottom)
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -23,7 +23,7 @@
 ;;  The draw order levels are presets: one CSV file each in Modules\Dynalisp\Res\DrawOrder
 ;;  (Default.csv...), named by the file. Saved presets go to the user copy of that folder
 ;;  (User\Modules\Dynalisp\Res\DrawOrder, see Agl:UserDirW in dynalisp.mnl). The active preset is the one
-;;  saved in the drawing (chosen in Dyl-DrawOrder), else the preferred preset of the
+;;  saved in the drawing (chosen in Agl-DrawOrder), else the preferred preset of the
 ;;  user (DynalispDrawOrderPreset user setting chosen in the Draw Order window, Default when it is
 ;;  not set); *do:defaults* are used when there is no preset file. One rule per row:
 ;;    Name;Level;Layers;Objects;Description;Order
@@ -174,7 +174,7 @@
 
 ;;  Rules of the active preset: ((name level layers objects description) ...), the layers
 ;;  and objects wildcards in upper case ("" matches anything). *do:defaults* when there is
-;;  no preset file (or at startup, while Dyl-Sub.lsp that reads the CSV files is not loaded
+;;  no preset file (or at startup, while Agl-Sub.lsp that reads the CSV files is not loaded
 ;;  yet). The file is read again only when it changed or another preset is made active:
 (defun Remote>>Agl:DrawOrderRules (/ pst fle stm)
   (setq pst (Remote>>Agl:DrawOrderPreset)
@@ -566,7 +566,7 @@
 ;;-------------------------=={ Auto draw order }==------------------------;;
 
 ;;  Auto draw order is done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs),
-;;  while the DynALisp reactors are on (Dyl-Settings), with what DrawOrder.cs of
+;;  while the DynALisp reactors are on (Agl-Settings), with what DrawOrder.cs of
 ;;  DynALisp.Core.dll gives as the functions above (*do:defaults*, *do:skip* and *do:refresh*
 ;;  are constants there too, checked by its witness: change both). They are given the preset
 ;;  of each drawing that starts (below) and of Remote>>Agl:DrawOrderPresetSet.
@@ -582,7 +582,7 @@
   (setenv "DynalispDrawOrderAuto" (if on "1" "0"))
   (princ (strcat "\nAuto draw order "
                  (if on "on" "off")
-                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Dyl-Settings)" "")
+                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Agl-Settings)" "")
                  "."
          )
   )

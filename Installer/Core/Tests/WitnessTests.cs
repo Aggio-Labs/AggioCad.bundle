@@ -952,7 +952,7 @@ namespace DynALisp.Core.Tests
             }
         }
 
-        // ----- Settings.txt: the settings of Dyl-Settings (Settings.cs) -----
+        // ----- Settings.txt: the settings of Agl-Settings (Settings.cs) -----
 
         // The section "set lists": the lists of the choices, as Witness.lsp writes them:
         static List<string> SettingsLists()

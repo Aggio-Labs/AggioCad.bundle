@@ -23,7 +23,7 @@
 ;;  Dynalisp module keeps its own copy of those it uses (Remote\Dyl-Basics.lsp). A function
 ;;  changed here is changed in LM-Sub.lsp and Dyl-Basics.lsp too. A file of the host until
 ;;  step 4 of the split moves it out of the module (HOST_IN_MODULE of Boundary.py); loads
-;;  before the Dyl- files of the folder, Dyl-LayerPhase.lsp reads Phase.csv with them.
+;;  before the Dyl- files of the folder, Agl-LayerPhase.lsp reads Phase.csv with them.
 
 (defun Agl:LM:lst->str (lst del) 
   (if (cdr lst) 

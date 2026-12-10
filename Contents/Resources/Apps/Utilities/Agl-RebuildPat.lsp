@@ -1,5 +1,5 @@
 ;;; ==========================================================================
-;;; Dyl-RebuildPat.lsp
+;;; Agl-RebuildPat.lsp
 ;;;
 ;;; Rebuilds missing hatch pattern files (.pat) from the pattern data stored
 ;;; inside the hatches of the current drawing, and saves them in a folder of
@@ -28,8 +28,8 @@
 ;;;       * Whole drawing  : left untouched, no prompt.
 ;;;
 ;;; Commands:
-;;;   Dyl-RebuildPat - rebuilds the missing .pat files
-;;;   RPAT           - alias of Dyl-RebuildPat
+;;;   Agl-RebuildPat - rebuilds the missing .pat files
+;;;   RPAT           - alias of Agl-RebuildPat
 ;;;   OPENPATS       - opens the pattern folder in Windows Explorer (child Pst-OpenPats)
 ;;;
 ;;; Target folder (found automatically, nothing hard coded):
@@ -404,7 +404,7 @@
       ;; Comment block
       (write-line (strcat ";; " name ".pat") fh)
       (write-line 
-        (strcat ";; Rebuilt by Dyl-RebuildPat.lsp from drawing " 
+        (strcat ";; Rebuilt by Agl-RebuildPat.lsp from drawing " 
                 (getvar "DWGNAME")
                 " on "
                 (rpat:today)
@@ -628,7 +628,7 @@
 
 ;;; --------------------------------------------------------------------------
 ;;; rpat:rebuild-hatch
-;;;   Rebuilds the pattern of one hatch when it is missing, as Dyl-RebuildPat
+;;;   Rebuilds the pattern of one hatch when it is missing, as Agl-RebuildPat
 ;;;   does, without asking anything: written to <name>.pat in the target
 ;;;   folder (a file already there is kept), the folder added to the support
 ;;;   path. Used by the Pick hatch... button of the Materials window
@@ -781,7 +781,7 @@
 ;;; ==========================================================================
 
 ;;; --------------------------------------------------------------------------
-;;; C:Dyl-RebuildPat
+;;; C:Agl-RebuildPat
 ;;;   Main command. Asks for a hatch selection (Enter = whole drawing),
 ;;;   rebuilds each missing pattern once in the target folder, asks what to
 ;;;   do with existing patterns (selection mode only) and makes sure the
@@ -791,7 +791,7 @@
 ;; Rebuild Patterns
 ;; Rebuilds the .pat files of the hatch patterns missing from the support path.
 
-(defun c:Dyl-RebuildPat (/ *error* old-dimzin doc folder hatches scope selected-p seen ed name key existing-pat action 
+(defun c:Agl-RebuildPat (/ *error* old-dimzin doc folder hatches scope selected-p seen ed name key existing-pat action 
                          new-name rebuilt replaced renamed available cancelled failed path-added
                         ) 
 
@@ -945,14 +945,14 @@
 
 ;;; --------------------------------------------------------------------------
 ;;; C:Pst-OpenPats
-;;;   Opens the pattern folder used by Dyl-RebuildPat in Windows Explorer.
+;;;   Opens the pattern folder used by Agl-RebuildPat in Windows Explorer.
 ;;;   The folder is resolved with the same logic (override, existing "pats"
 ;;;   folder in the support path, or ROAMABLEROOTPREFIX\Support\pats) and
 ;;;   created if it does not exist yet.
 ;;; --------------------------------------------------------------------------
 
 ;; Open Patterns Folder
-;; Opens the pattern folder used by Dyl-RebuildPat in Windows Explorer.
+;; Opens the pattern folder used by Agl-RebuildPat in Windows Explorer.
 
 (defun c:Pst-OpenPats (/ folder shell opened) 
 
@@ -991,5 +991,5 @@
   (princ)
 )
 
-(princ "\nDyl-RebuildPat.lsp loaded. Commands: Dyl-RebuildPat (RPAT), OPENPATS.")
+(princ "\nDyl-RebuildPat.lsp loaded. Commands: Agl-RebuildPat (RPAT), OPENPATS.")
 (princ)

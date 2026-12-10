@@ -1,4 +1,4 @@
-;; Dyl-Presets - The presets of the preset tools (Quick Draw...): read, written, run
+;; Agl-Presets - The presets of the preset tools (Quick Draw...): read, written, run
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  Loaded at startup with the other Remote files. A preset tool (e.g. Quick Draw,
-;;  Apps\Draw\Dyl-QuickDraw.lsp) keeps its presets in a CSV file of the Dynalisp Res
+;;  Apps\Draw\Agl-QuickDraw.lsp) keeps its presets in a CSV file of the Dynalisp Res
 ;;  folder: they are read, written and run as commands here, and edited in its tab of the
 ;;  Manager, in .NET (see Window below).
 ;;
@@ -29,10 +29,10 @@
 ;;  (e.g. qd-Brick -> Pst-QuickDrawBrick, defined in the App). Each custom preset has a command <cmd><Name>
 ;;  (e.g. Pst-QuickDrawCustomModularBrick), a dynamic child of the main command of the
 ;;  tool (see Agl:DynList in dynalisp.mnl): defined when the main command is turned on,
-;;  listed under it in Dyl-Suite and run by the aliases given to it there.
+;;  listed under it in Agl-Suite and run by the aliases given to it there.
 ;;
 ;;  A tool adds its spec to *dyl:presetspecs* from a Remote file, so the commands of its
-;;  custom presets exist before its App is loaded (see Remote\Dyl-QuickDrawPresets.lsp):
+;;  custom presets exist before its App is loaded (see Remote\Agl-QuickDrawPresets.lsp):
 ;;
 ;;    ("QuickDraw"                                      ; key of the tool
 ;;     (file . "QuickDraw.csv")                         ; presets file, in the Dynalisp Res folder
@@ -46,7 +46,7 @@
 ;;     (base . "Pst-QuickDraw")                         ; command prefix of the default presets
 ;;     (cmd . "Pst-QuickDrawCustom")                    ; command prefix of the custom presets
 ;;     (title . "Quick Draw")                           ; name of the tool
-;;     (path . "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp") ; App, relative to the Modules folder
+;;     (path . "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp") ; App, relative to the Modules folder
 ;;     (info . 3)                                       ; column shown in a custom command description
 ;;     (desc . "draws an outline and fills it with its hatch.")
 ;;     (get . Agl:QuickDrawGet)                         ; App function: id -> preset
@@ -257,7 +257,7 @@
         (vl-bb-ref '*dyl:datawrites*)
         (mapcar '(lambda (s) (vl-file-systime (Remote>>Agl:PresetDefault (car s)))) *dyl:presetspecs*)
         (mapcar '(lambda (f) (vl-file-systime (strcat *dyl:res f)))
-                '("\\Apps\\Draw\\Dyl-QuickDraw.lsp" "\\Remote\\Dyl-Materials.lsp" "\\Remote\\Dyl-Presets.lsp" "\\Remote\\Dyl-Groups.lsp")
+                '("\\Apps\\Draw\\Agl-QuickDraw.lsp" "\\Remote\\Agl-Materials.lsp" "\\Remote\\Agl-Presets.lsp" "\\Remote\\Agl-Groups.lsp")
         )
   )
 )
@@ -350,7 +350,7 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The window of a preset tool is in .NET: each tab of the Manager (Remote\Dyl-Manager.lsp)
+;;  The window of a preset tool is in .NET: each tab of the Manager (Remote\Agl-Manager.lsp)
 ;;  is shown by a function of DynALisp.Windows.dll (Agl:QuickDrawWindow, Agl:AsmWindow,
 ;;  Agl:ShapeWindow, Agl:MatWindow, Agl:HatchWindow; Installer\Windows\PresetTabs.cs), its
 ;;  values made, read back, checked and saved by DynALisp.Core.dll

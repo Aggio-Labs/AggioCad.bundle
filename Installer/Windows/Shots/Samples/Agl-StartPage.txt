@@ -1,4 +1,4 @@
-# Sample values of the Start page (Installer\Windows\StartPage.cs, Res\Dyl-StartPage.xaml), as
+# Sample values of the Start page (Installer\Windows\StartPage.cs, Res\Agl-StartPage.xaml), as
 # the plugin gives them: key=value, +pin/rows=a pin (path, name, kind, folder, time, thumbnail,
 # missing, group, colour), +act/rows=the active time of a day in a drawing (date, seconds, drawing),
 # +rec/rows=a recent drawing (path, name, folder, when, thumbnail, missing, group, colour), +tpl/rows=a

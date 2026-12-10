@@ -35,8 +35,8 @@
 ;;  A window opened from a tab (Materials from Quick Draw, Hatch Presets from Materials) is
 ;;  a sub-window of that tab, without tabs, and gives back to it what was picked.
 ;;
-;;  The main commands of the tools open the Manager on their tab (c:Dyl-QuickDraw,
-;;  c:Dyl-Materials...), c:Dyl-Manager (Apps\Draw\Dyl-Manager.lsp) on the tab shown last.
+;;  The main commands of the tools open the Manager on their tab (c:Agl-QuickDraw,
+;;  c:Agl-Materials...), c:Agl-Manager (Apps\Draw\Agl-Manager.lsp) on the tab shown last.
 ;;  The tabs listed are those of the Apps turned on in the Startup Suite, with the tab asked
 ;;  for; an App turned on is only autoloaded, so it is loaded the first time its tab is shown
 ;;  (Agl:SuiteFileLoad).
@@ -56,17 +56,17 @@
 ;;            to draw (nil: nothing)
 ;;    run     the function that draws what dialog returned (nil: the tool draws nothing)
 (setq *dyl:mgrtabs*
-       '(("QuickDraw" "Quick Draw" "Dyl-QuickDraw.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Agl:QuickDrawDialog Agl:QuickDrawRun)
-         ("Assemblies" "Assembly Presets" "Dyl-AssemblyPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp" Agl:QuickDrawAsmManager nil)
-         ("QuickShape" "Quick Shape" "Dyl-QuickShape.xaml" "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp" Agl:QuickShapeDialog Agl:QuickShapeRun)
-         ("Materials" "Materials" "Dyl-Materials.xaml" "Dynalisp\\Apps\\Draw\\Dyl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
-         ("HatchPresets" "Hatch Presets" "Dyl-HatchPresets.xaml" "Dynalisp\\Apps\\Draw\\Dyl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
+       '(("QuickDraw" "Quick Draw" "Agl-QuickDraw.xaml" "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp" Agl:QuickDrawDialog Agl:QuickDrawRun)
+         ("Assemblies" "Assembly Presets" "Agl-AssemblyPresets.xaml" "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp" Agl:QuickDrawAsmManager nil)
+         ("QuickShape" "Quick Shape" "Agl-QuickShape.xaml" "Dynalisp\\Apps\\Draw\\Agl-QuickShape.lsp" Agl:QuickShapeDialog Agl:QuickShapeRun)
+         ("Materials" "Materials" "Agl-Materials.xaml" "Dynalisp\\Apps\\Draw\\Agl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
+         ("HatchPresets" "Hatch Presets" "Agl-HatchPresets.xaml" "Dynalisp\\Apps\\Draw\\Agl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
         )
 )
 
 ;;  The title of the window, and where it is kept (DynalispWindowPlaces, whatever its tab):
 (setq *dyl:mgrtitle* "AggioCad - Manager"
-      *dyl:mgrplace* "Dyl-Manager"
+      *dyl:mgrplace* "Agl-Manager"
 )
 
 ;;  The tab shown last during the session:
@@ -84,7 +84,7 @@
 )
 
 ;;  The time of each step of the last opening of the Manager in this drawing (a tab shown,
-;;  another tab picked, Save...), for Dyl-Diagnostics: *dyl:mgrtimes* ((step . ms) ...), each
+;;  another tab picked, Save...), for Agl-Diagnostics: *dyl:mgrtimes* ((step . ms) ...), each
 ;;  step its own time, without the steps timed inside it; *dyl:mgrtotal* (tab ms), the whole
 ;;  of it. Remote>>Agl:ManagerTimed applies f to args and adds its time to the step name,
 ;;  while the Manager runs (*dyl:mgrtiming*); out of it, it only applies f. A step is timed

@@ -1,4 +1,4 @@
-# The values of the Layer Keys window (Res\Dyl-LayerKeys.xaml) for its picture in the docs, as
+# The values of the Layer Keys window (Res\Agl-LayerKeys.xaml) for its picture in the docs, as
 # Remote>>Dyl:LayerKeyDialog gives them, THIN selected:
 # +key=a\tb a row of the table key (keys/rows: key, layer, color, linetype, lineweight, plot,
 # description, aec, keepcolor, default, in this drawing).

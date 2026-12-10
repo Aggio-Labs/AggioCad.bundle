@@ -161,13 +161,13 @@ namespace DynALisp.Windows
     // The look of the windows: the styles of Theme.xaml (embedded, read once) and the Dyl.*
     // brushes of the light or the dark theme of AutoCAD (COLORTHEME 1 or 0), its blue for
     // what is picked. A dark window also gets the dark title bar of Windows. Under the
-    // DynALisp Dark interface (Dyl-Settings > Display), the dark windows are in its neutral
+    // DynALisp Dark interface (Agl-Settings > Display), the dark windows are in its neutral
     // greys, as the ribbon and the palettes around them.
     public static class Theme
     {
         static ResourceDictionary _styles;
 
-        // The look of the Interface of Dyl-Settings > Display (DynALisp Dark, Midnight,
+        // The look of the Interface of Agl-Settings > Display (DynALisp Dark, Midnight,
         // Blueprint, Forest, Ember, Plum), null while it is not set: read by Bridge.cs at each
         // window ("DynALisp Dark" in Shots: the pictures of the docs are in DynALisp Dark).
         public static Func<string> LookOf;

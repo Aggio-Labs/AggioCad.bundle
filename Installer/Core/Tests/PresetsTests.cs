@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out from the Lisp functions of the same names
-// (Remote\Dyl-Presets.lsp, Remote\Dyl-Groups.lsp, dynalisp.mnl); WitnessTests.cs checks the
+// (Remote\Agl-Presets.lsp, Remote\Agl-Groups.lsp, dynalisp.mnl); WitnessTests.cs checks the
 // same functions against what AutoCAD itself gives. The specs are checked against the Lisp
 // files that define them.
 
@@ -182,7 +182,7 @@ namespace DynALisp.Core.Tests
         {
             var remote = Path.Combine(Repo.Root, "Contents", "Resources", "Remote");
             var specs = new Dictionary<string, Dictionary<string, object>>();
-            foreach (var f in new[] { "Dyl-Materials.lsp", "Dyl-QuickDrawPresets.lsp", "Dyl-QuickShapePresets.lsp" })
+            foreach (var f in new[] { "Agl-Materials.lsp", "Agl-QuickDrawPresets.lsp", "Agl-QuickShapePresets.lsp" })
                 foreach (var form in Sexp.ReadAll(File.ReadAllText(Path.Combine(remote, f))))
                     Sexp.FindSpecs(form, specs);
             Assert.Equal(Presets.All.Select(s => s.Key).OrderBy(k => k), specs.Keys.OrderBy(k => k));
@@ -205,7 +205,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void TheDefaultGroupsAreThoseOfTheLisp()
         {
-            var text = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Dyl-Groups.lsp"));
+            var text = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Agl-Groups.lsp"));
             var vals = new Dictionary<string, List<object>>();
             foreach (var form in Sexp.ReadAll(text))
                 if (form is List<object> l && l.Count == 3 && Equals(l[0], "#setq") && l[2] is List<object> q && Equals(q[0], "#quote"))

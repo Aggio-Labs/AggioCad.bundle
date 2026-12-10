@@ -18,7 +18,7 @@
 
 
 ;;  The hatch presets (HatchPresets.csv, the hatching, the window) are in
-;;  Modules\Dynalisp\Remote\Dyl-Materials.lsp with the materials, loaded at startup for every
+;;  Modules\Dynalisp\Remote\Agl-Materials.lsp with the materials, loaded at startup for every
 ;;  App: a material names its hatch preset, and several materials can share one.
 
 ;;-------------------------=={ Commands }==------------------------;;
@@ -26,7 +26,7 @@
 ;; Hatch Presets
 ;; Opens a dialog to create and edit the hatch presets (pattern, scale and layer key of a hatch) that the materials share.
 
-(defun c:Dyl-HatchPresets ()
+(defun c:Agl-HatchPresets ()
   (Remote>>Agl:Manager "HatchPresets")
   (princ)
 )

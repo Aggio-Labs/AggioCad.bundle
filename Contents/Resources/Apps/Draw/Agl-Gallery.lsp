@@ -18,19 +18,19 @@
 
 ;;-------------------------=={ Gallery }==------------------------;;
 
-;;  The Gallery window (Dyl-QuickDrawGallery, Res\Dyl-QuickDrawGallery.xaml, shown by
+;;  The Gallery window (Agl-Gallery, Res\Agl-Gallery.xaml, shown by
 ;;  DynALisp.Windows.dll), only to draw: the presets are set in the Quick Draw and Quick Shape
-;;  tabs of the Manager (Dyl-QuickDraw, Dyl-QuickShape). Two tabs, Quick Draw and Quick Shape
+;;  tabs of the Manager (Agl-QuickDraw, Agl-QuickShape). Two tabs, Quick Draw and Quick Shape
 ;;  (shown when Quick Shape is turned on), a gallery each: a tile for each preset, the preview
 ;;  of its hatch as it plots (drawn by the plugin from its pattern, see
 ;;  Agl:QuickDrawGallerySpec), its name and its group under it. The group picked and the text
 ;;  searched filter the tiles in the window itself; a method clicked draws a Quick Draw preset,
 ;;  a tile clicked a Quick Shape preset.
 ;;  It reads, previews and draws the presets with the functions of Quick Draw
-;;  (Apps\Draw\Dyl-QuickDraw.lsp, *qdg:quickdraw*), loaded first (see Agl:QuickDrawGalleryNeeds),
+;;  (Apps\Draw\Agl-QuickDraw.lsp, *qdg:quickdraw*), loaded first (see Agl:QuickDrawGalleryNeeds),
 ;;  and of Quick Shape (*qdg:quickshape*, see Agl:QuickDrawGalleryShapes-p).
 ;;  *qd:gallerygroup*: the group to open on, set by a macro ((setq *qd:gallerygroup* "Section")
-;;  Dyl-QuickDrawGallery; the ribbon has one Gallery button, without list), used once, on the
+;;  Agl-Gallery; the ribbon has one Gallery button, without list), used once, on the
 ;;  Quick Draw tab; else the tab and the group shown last (*qd:gallerytab*,
 ;;  *qd:gallerylast*, *qd:galleryshapelast*, for the session).
 ;;  The functions below use the local variables of Agl:QuickDrawGallery: qg:all, the presets
@@ -39,7 +39,7 @@
 ;;  qg:shps, the Quick Shape presets ((rec . mat) ...), nil when Quick Shape is turned off.
 
 ;;  The Apps file of Quick Draw, whose functions the gallery uses:
-(setq *qdg:quickdraw* "Dynalisp\\Apps\\Draw\\Dyl-QuickDraw.lsp")
+(setq *qdg:quickdraw* "Dynalisp\\Apps\\Draw\\Agl-QuickDraw.lsp")
 
 ;;  T once the functions of Quick Draw are defined: Quick Draw turned on in the Startup Suite
 ;;  (asked to turn it on when it is off, never loaded without asking), then loaded when its
@@ -48,7 +48,7 @@
   (cond
     (Agl:QuickDrawGallerySpec T)
     ((not (or (Agl:SuiteFileOn-p *qdg:quickdraw*)
-              (and (Agl:SuiteAsk (list "Quick Draw (Dyl-QuickDraw) is turned off in the Startup Suite."
+              (and (Agl:SuiteAsk (list "Quick Draw (Agl-QuickDraw) is turned off in the Startup Suite."
                                        "The gallery draws its presets: turn it on and load it?"
                                  )
                                  "Yes"
@@ -58,7 +58,7 @@
               )
           )
      )
-     (princ "\nThe Quick Draw Gallery needs Quick Draw (Dyl-QuickDraw), turned off in the Startup Suite (Dyl-Suite).")
+     (princ "\nThe Quick Draw Gallery needs Quick Draw (Agl-QuickDraw), turned off in the Startup Suite (Agl-Suite).")
      nil
     )
     ((and (Agl:SuiteFileLoad *qdg:quickdraw*) Agl:QuickDrawGallerySpec) T)
@@ -67,7 +67,7 @@
 )
 
 ;;  The Apps file of Quick Shape, whose presets the Quick Shape tab shows:
-(setq *qdg:quickshape* "Dynalisp\\Apps\\Draw\\Dyl-QuickShape.lsp")
+(setq *qdg:quickshape* "Dynalisp\\Apps\\Draw\\Agl-QuickShape.lsp")
 
 ;;  T when the Quick Shape tab is shown: Quick Shape turned on in the Startup Suite (never
 ;;  asked: turned off, its tab is not shown), loaded when its functions are not defined yet:
@@ -285,7 +285,7 @@
                             ((Agl:QuickDrawGalleryMatch g qg:grps))
                             (T (princ (strcat "\nNo Quick Draw group " g ": all the presets are shown.")) "All")
                           )
-        res               (Agl:WinShow "Dyl-QuickDrawGallery.xaml"
+        res               (Agl:WinShow "Agl-Gallery.xaml"
                                        (append (Agl:WinList "grp" qg:grps (cond ((vl-position g qg:grps)) (0)))
                                                ;;  The order of the tiles, the one picked last (Recent first):
                                                (Agl:WinList "srt" '("Recent" "Name" "Type") (cond (*qd:gallerysort*) (0)))
@@ -387,7 +387,7 @@
 ;; Opens the gallery of the quick draw and quick shape presets, and draws the one
 ;; clicked.
 
-(defun c:Dyl-QuickDrawGallery (/ run)
+(defun c:Agl-Gallery (/ run)
   (if (and (Agl:QuickDrawGalleryNeeds) (setq run (Agl:QuickDrawGallery))) (apply (car run) (cdr run)))
   (princ)
 )

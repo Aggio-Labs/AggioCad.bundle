@@ -1,29 +1,29 @@
 Panel;Stack;Command;Children;Name;Description;Selection
-AggioCad;;DYL-SETTINGS;;Settings;Opens the AggioCad settings: the language, the reactors, the overrides and the updates.
-AggioCad;;DYL-SUITE;;Suite;Turns each command on or off, edits its aliases and opens its docs.
-AggioCad;1;DYL-USERFILES;;User Files;Lists your copies of the data files, resets them, and exports or imports your settings.
-AggioCad;1;DYL-INFO;;Info;Shows the version of AggioCad and what changed, and checks for updates.
-AggioCad;1;DYL-DOCS;;Docs;Opens the docs of every module installed.
-AggioCad;>1;DYL-RELOAD;;Reload;Loads every module of AggioCad again.
-Draw;;DYL-QUICKDRAWGALLERY;;Gallery;Opens the gallery of the Quick Draw and Quick Shape presets, and draws the one clicked.;
-Draw;;DYL-MANAGER;;Manager;
+AggioCad;;AGL-SETTINGS;;Settings;Opens the AggioCad settings: the language, the reactors, the overrides and the updates.
+AggioCad;;AGL-SUITE;;Suite;Turns each command on or off, edits its aliases and opens its docs.
+AggioCad;1;AGL-USERFILES;;User Files;Lists your copies of the data files, resets them, and exports or imports your settings.
+AggioCad;1;AGL-INFO;;Info;Shows the version of AggioCad and what changed, and checks for updates.
+AggioCad;1;AGL-DOCS;;Docs;Opens the docs of every module installed.
+AggioCad;>1;AGL-RELOAD;;Reload;Loads every module of AggioCad again.
+Draw;;AGL-GALLERY;;Gallery;Opens the gallery of the Quick Draw and Quick Shape presets, and draws the one clicked.;
+Draw;;AGL-MANAGER;;Manager;
 Draw;1;PST-MATERIALASSIGN;;Assign Material;;1
 Draw;1;PST-MATERIALMATCH;;Match Material;
 Draw;1;PST-MATERIALSHOW;;Show Material;;1
-Draw;;DYL-SHRINKWRAP;;;
-Draw;>1;DYL-REBUILDPAT;*;;
-Drawing Behaviors;;DYL-LAYERPHASE;;;
-Drawing Behaviors;1;DYL-LAYERKEYS;;;
-Drawing Behaviors;1;DYL-OBJECTLAYERKEYS;;;
-Drawing Behaviors;1;DYL-DRAWORDER;*;;
+Draw;;AGL-SHRINKWRAP;;;
+Draw;>1;AGL-REBUILDPAT;*;;
+Drawing Behaviors;;AGL-LAYERPHASE;;;
+Drawing Behaviors;1;AGL-LAYERKEYS;;;
+Drawing Behaviors;1;AGL-OBJECTLAYERKEYS;;;
+Drawing Behaviors;1;AGL-DRAWORDER;*;;
 Layer Transfer;;PST-TRANSFERFIELD;;Transfer;Transfers the objects selected from the From value to the To value of the Level chosen in the drop-downs.;1
-Layer Transfer;;DYL-LAYERTRANSFER;;Manager;
-Output;;DYL-PREPDRAWING;;;
-Output;;DYL-REVISIONS;*;;
-Output;>1;DYL-CMDOPTIMIZER;;;
-Setup;1;DYL-SETUNITS;*;;
-Setup;1;DYL-STANDARDGRID;*;;
-Setup;1;DYL-SYSVARS;;;
-Setup;>1;DYL-SETFILEPREFS;;;
-Analysis;;DYL-SIMULATION;*;;
-Troubleshooting;;DYL-DIAGNOSTICS;*;;
+Layer Transfer;;AGL-LAYERTRANSFER;;Manager;
+Output;;AGL-PREPDRAWING;;;
+Output;;AGL-REVISIONS;*;;
+Output;>1;AGL-CMDOPTIMIZER;;;
+Setup;1;AGL-SETUNITS;*;;
+Setup;1;AGL-STANDARDGRID;*;;
+Setup;1;AGL-SYSVARS;;;
+Setup;>1;AGL-SETFILEPREFS;;;
+Analysis;;AGL-SIMULATION;*;;
+Troubleshooting;;AGL-DIAGNOSTICS;*;;

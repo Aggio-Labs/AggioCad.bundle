@@ -31,7 +31,7 @@
 // at once, to find the one that makes the bug, each change written in the file) and Stop. Stop (or DIAG-RECORD again) ends it, writes the
 // summary of the whole recording and opens the file. AutoCAD closed ends it too. The file
 // names the drawings by their file name only, never their folder (it may be sent in a public
-// GitHub issue, as the reports of Dyl-Diagnostics).
+// GitHub issue, as the reports of Agl-Diagnostics).
 
 using System;
 using System.Collections.Concurrent;

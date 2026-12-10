@@ -17,7 +17,7 @@
 // The data files of DynALisp (the layer keys, the materials, the hatch presets, the presets,
 // the assemblies...) are read here once per session of AutoCAD and kept for every drawing
 // (Data\Store.cs), read again only when one changed. Without this plugin, each drawing read and
-// divided them again in Lisp. Agl:CsvRead and Agl:CsvHead (Remote\Dyl-Sub.lsp)
+// divided them again in Lisp. Agl:CsvRead and Agl:CsvHead (Remote\Agl-Sub.lsp)
 // call these functions when they are defined, and read the file themselves when they are not:
 //
 //   (Agl:Data path n)
@@ -95,7 +95,7 @@
 //     Data\QuickDrawTab.cs).
 //
 //   (Agl:DataInfo)
-//     What the plugin did in this session, for Dyl-Diagnostics: (("Files" . n) ("Reads" . n)
+//     What the plugin did in this session, for Agl-Diagnostics: (("Files" . n) ("Reads" . n)
 //     ("Hits" . n) ("ReadMs" . ms)), the files kept, the reads of a file, the calls given a
 //     file kept, the time spent reading.
 

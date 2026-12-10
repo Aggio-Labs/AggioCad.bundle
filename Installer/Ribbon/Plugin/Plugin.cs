@@ -76,8 +76,8 @@ namespace DynALisp.Ribbon
     // A stack of drop-downs added after the button of a tool.
     public abstract class Part
     {
-        public abstract string ButtonId { get; }      // RBN_DYL_CMD_DYL_LAYERPHASE
-        public abstract string Command { get; }       // DYL-LAYERPHASE (to find the button by its macro)
+        public abstract string ButtonId { get; }      // RBN_DYL_CMD_AGL_LAYERPHASE
+        public abstract string Command { get; }       // AGL-LAYERPHASE (to find the button by its macro)
         public virtual string Label => null;          // the label of the button, when not its command name
         public abstract string PanelId { get; }       // its panel (BuildRibbon.py): RBN_DYL_PANEL_<title>
         public abstract string PanelTitle { get; }    // Drawing Behaviors

@@ -1,5 +1,5 @@
 <!--
-  Dyl-Materials.xaml - the Materials window: what objects are made of, their hatch presets and their data
+  Agl-Materials.xaml - the Materials window: what objects are made of, their hatch presets and their data
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 
   Shown by DynALisp.Windows.dll (Installer\Windows) with Agl:MatWindow, its values made by
   DynALisp.Core.dll (MatTab, the values the preset engine gave; Remote>>Agl:MaterialTab of
-  Remote\Dyl-Materials.lsp, for Remote>>Agl:MaterialDialog): by the command Dyl-Materials, and by the open button beside
+  Remote\Agl-Materials.lsp, for Remote>>Agl:MaterialDialog): by the command Agl-Materials, and by the open button beside
   Material in the Quick Draw and Quick Shape windows. A preset window: its list "lst" is the
   materials (pst/rows: id group name cut surface conductivity density resistance permeability
   permeance), edited in
@@ -34,7 +34,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Materials" dyl:Win.Docs="Draw\Dyl-Materials.htm">
+        Title="AggioCad - Materials" dyl:Win.Docs="Draw\Agl-Materials.htm">
   <Window.Resources>
     <!-- A row of a value: its label on the left, its box at the right of the column: -->
     <Style x:Key="Row" TargetType="DockPanel">

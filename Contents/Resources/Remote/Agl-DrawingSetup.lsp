@@ -1,4 +1,4 @@
-;; Dyl-DrawingSetup - Dynalisp unit and grid presets, and the default ones checked when a drawing opens
+;; Agl-DrawingSetup - Dynalisp unit and grid presets, and the default ones checked when a drawing opens
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -21,11 +21,11 @@
 ;;  turned on or not.
 ;;
 ;;  The unit and grid presets are set with system variables, so a drawing can be compared
-;;  with them. The child commands of Dyl-SetUnits and Dyl-StandardGrid apply them
+;;  with them. The child commands of Agl-SetUnits and Agl-StandardGrid apply them
 ;;  (Pst-UnitsMetricMm -> (Remote>>Agl:UnitsApply "MetricMm")).
 ;;
 ;;  Defaults: one unit preset and one grid preset for the imperial drawings and for the
-;;  metric drawings (MEASUREMENT 0 or 1), user settings chosen in Dyl-Settings:
+;;  metric drawings (MEASUREMENT 0 or 1), user settings chosen in Agl-Settings:
 ;;    DynalispUnitsImperial  DynalispUnitsMetric  DynalispGridImperial  DynalispGridMetric
 ;;  The value is the preset key ("MetricMm", "Inch"...), "" or missing: not checked.
 ;;  DynalispSetupOn ("1": on, off by default) turns the whole check off, the defaults kept.
@@ -142,7 +142,7 @@
   (setenv (strcat "Dynalisp" what kind) (cond (key) ("")))
 )
 
-;;  T when the drawings are checked against the defaults (Drawing defaults in Dyl-Settings,
+;;  T when the drawings are checked against the defaults (Drawing defaults in Agl-Settings,
 ;;  DynalispSetupOn user setting, off by default). Off, the defaults are kept but unused:
 (defun Remote>>Agl:SetupOn-p ()
   (= "1" (getenv "DynalispSetupOn"))
@@ -163,7 +163,7 @@
         g    (Remote>>Agl:SetupDefault "Grid" kind)
   )
   (cond
-   ((not (Remote>>Agl:SetupOn-p)) "off (see Dyl-Settings)")
+   ((not (Remote>>Agl:SetupOn-p)) "off (see Agl-Settings)")
    ((or u g)
     (progn
       (if acad-push-dbmod (acad-push-dbmod))

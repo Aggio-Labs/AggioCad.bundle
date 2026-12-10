@@ -1,12 +1,12 @@
-# Sample values of the Manager (Remote>>Dyl:Manager in Remote\Dyl-Manager.lsp) on its Quick Draw
-# tab: the values of the Quick Draw window (Samples\Dyl-QuickDraw.txt, the same presets) and the
+# Sample values of the Manager (Remote>>Dyl:Manager in Remote\Agl-Manager.lsp) on its Quick Draw
+# tab: the values of the Quick Draw window (Samples\Agl-QuickDraw.txt, the same presets) and the
 # tabs Dyl:WinShow gives the window of the tab shown (tab/list, tab, tab/title, tab/place; see
 # Installer\Windows\Engine\Tabs.cs). key=value, key/list=item|item, key/vals=value|value, +key=
 # field\tfield a row of the table key; \t is a tab, {samples} this folder (Sample.pat).
 tab/list=Quick Draw|Assembly Presets|Quick Shape|Materials|Hatch Presets
 tab=0
 tab/title=DynALisp - Manager
-tab/place=Dyl-Manager
+tab/place=Agl-Manager
 grp/list=Floor|Wall|Ceiling|Roof|Finish|Structural|Site|Elevation|Section|Detail|Annotation|Phase|Area|Generic
 mgr/list=Concrete|Masonry|Metal|Wood|Board|Insulation|Finish|Roofing|Site|Air|Phase|Generic
 srt/list=Name|Group
@@ -188,5 +188,5 @@ pst.shw=
 +pst/als=QD-WOODFRAME\tPST-QUICKDRAWWOODFRAME
 +pst/als=QD-WOODPLANK\tPST-QUICKDRAWWOODPLANK
 +pst/als=BRK\tPST-QUICKDRAWBRICK
-+pst/taken=DYL-QUICKDRAW\ta command
++pst/taken=AGL-QUICKDRAW\ta command
 +pst/taken=PST-QUICKDRAWBRICK\ta command

@@ -63,7 +63,7 @@ using System.Windows.Media;
 
 namespace DynALisp.Windows
 {
-    // Where the windows were left, by the name of their file ("Dyl-Suite"): "left,top,width,
+    // Where the windows were left, by the name of their file ("Agl-Suite"): "left,top,width,
     // height,maximized" in device-independent units (Bridge.cs keeps them in the registry):
     public interface IPlaces
     {

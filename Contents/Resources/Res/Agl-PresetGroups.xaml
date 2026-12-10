@@ -1,5 +1,5 @@
 <!--
-  Dyl-PresetGroups.xaml - the Preset Groups window: the groups of every preset window
+  Agl-PresetGroups.xaml - the Preset Groups window: the groups of every preset window
   Copyright (C) 2026  Samuel Martineau
 
   This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   Opened by the open button beside the Group list of a preset window (it closes with 8, the
-  Lisp shows this one: Remote>>Agl:GroupsDialogOf of Remote\Dyl-Groups.lsp). A list of rows
+  Lisp shows this one: Remote>>Agl:GroupsDialogOf of Remote\Agl-Groups.lsp). A list of rows
   edited in the window (Installer\Windows\Engine\Rows.cs): gl/rows, a row per group, its
   columns (name presets original): its name, how many presets use it (shown, never saved),
   its name in the file ("" for a group added: the Lisp renames the others in the presets).
@@ -26,7 +26,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Preset Groups" dyl:Win.Docs="Draw\Dyl-PresetGroups.htm">
+        Title="AggioCad - Preset Groups" dyl:Win.Docs="Draw\Agl-PresetGroups.htm">
   <Grid Margin="14">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="300"/>

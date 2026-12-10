@@ -15,7 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Reopen sheet sets (Overrides of Dyl-Settings, the DynalispSheetSetReopen user setting, off
+// Reopen sheet sets (Overrides of Agl-Settings, the DynalispSheetSetReopen user setting, off
 // by default): the Sheet Set Manager of AutoCAD forgets the sheet sets (.dst) it had open
 // when AutoCAD closes. While the setting is on, the plugin keeps the list of the sheet sets
 // open in it (the DynalispSheetSets user setting of this computer, the paths divided by |)

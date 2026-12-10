@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Active time (Overrides of Dyl-Settings, under Start page: the DynalispActivity user setting,
+// Active time (Overrides of Agl-Settings, under Start page: the DynalispActivity user setting,
 // off by default, counted only while the Start page is on too): the time spent in each
 // drawing, and the changes made to it, shown on the Start page as a graph of the days of the
 // year, in four measures (the one shown picked over the graph):
@@ -709,9 +709,9 @@ namespace DynALisp.Windows
 
     public class ActivityLisp
     {
-        // (Agl:Activity): what Active time does, a line each (Dyl-Diagnostics, Interface; no
+        // (Agl:Activity): what Active time does, a line each (Agl-Diagnostics, Interface; no
         // path of the user in it); (Agl:Activity "Apply"): the time counted written now (the
-        // setting saved in Dyl-Settings).
+        // setting saved in Agl-Settings).
         [LispFunction("Agl:Activity")]
         public object Report(ResultBuffer args)
         {

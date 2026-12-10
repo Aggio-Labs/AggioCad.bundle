@@ -27,11 +27,11 @@
 ; update removes the shipped folders before copying the new ones (a file deleted
 ; from AggioCad is not loaded any more) and keeps the User folder (the user's edits)
 ; and the modules not shipped (MyTools...). It waits for AutoCAD to close: silent
-; (/VERYSILENT, started by Dyl-Info or the automatic updates), in the background;
+; (/VERYSILENT, started by Agl-Info or the automatic updates), in the background;
 ; otherwise it asks.
 ;
 ; Saved settings: a "DynALisp Settings <date>" folder (DynALisp-Settings.txt, User\,
-; Modules\<module>\), the same as Export settings of Dyl-UserFiles (see Agl:SetsExport
+; Modules\<module>\), the same as Export settings of Agl-UserFiles (see Agl:SetsExport
 ; in dynalisp.mnl: change both together).
 ;   - The Import page of the setup (or /IMPORT="...\DynALisp-Settings.txt") copies its
 ;     folders and leaves its settings file as Import-Settings.txt, applied by the next
@@ -77,7 +77,7 @@ UninstallDisplayName=AggioCad {#AppVersion}
 ; the drawings open) in a silent update.
 CloseApplications=no
 RestartApplications=no
-; One setup at a time (Dyl-Info started in two drawings):
+; One setup at a time (Agl-Info started in two drawings):
 SetupMutex=AggioCadSetup
 SetupLogging=yes
 
@@ -97,7 +97,7 @@ Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{%TEMP}\AggioCad"
 
 [Messages]
-FinishedLabel=AggioCad is installed. Start AutoCAD to use it: type Dyl-Info for help.
+FinishedLabel=AggioCad is installed. Start AutoCAD to use it: type Agl-Info for help.
 
 [Code]
 const
@@ -282,7 +282,7 @@ var
   Key, Value: String;
 begin
   SetArrayLength(Result, 1);
-  Result[0] := '; DynALisp settings, saved by the uninstall of version {#AppVersion} (Dyl-UserFiles > Import settings, or the setup, imports them)';
+  Result[0] := '; DynALisp settings, saved by the uninstall of version {#AppVersion} (Agl-UserFiles > Import settings, or the setup, imports them)';
   Products := AcadProducts();
   for I := 0 to GetArrayLength(Products) - 1 do
   begin
@@ -301,8 +301,8 @@ procedure InitializeWizard();
 begin
   ImportPage := CreateInputFilePage(wpLicense, 'Import Saved Settings',
     'Do you have AggioCad settings saved from another installation?',
-    'To import them (your edited files, the options of Dyl-Settings and your own modules), pick the ' +
-    SettingsFile + ' file of the "DynALisp Settings" folder saved by the uninstall or by Dyl-UserFiles > ' +
+    'To import them (your edited files, the options of Agl-Settings and your own modules), pick the ' +
+    SettingsFile + ' file of the "DynALisp Settings" folder saved by the uninstall or by Agl-UserFiles > ' +
     'Export settings. Leave it empty to start with the default settings.');
   ImportPage.Add('Settings file (optional):', 'DynALisp settings|' + SettingsFile + '|Text files|*.txt', '.txt');
   ImportPage.Values[0] := ExpandConstant('{param:IMPORT|}');
@@ -425,8 +425,8 @@ begin
   if not Result or UninstallSilent() or not HasSettings() then
     Exit;
   Answer := MsgBox('Save your AggioCad settings before uninstalling?' + #13#10#13#10 +
-                   'Your edited files (User folder), the options of Dyl-Settings and your own modules (MyTools) ' +
-                   'are saved in a folder you choose. The setup of a new installation, or Dyl-UserFiles > ' +
+                   'Your edited files (User folder), the options of Agl-Settings and your own modules (MyTools) ' +
+                   'are saved in a folder you choose. The setup of a new installation, or Agl-UserFiles > ' +
                    'Import settings, imports them.' + #13#10#13#10 +
                    'Yes: save them first.  No: remove everything.', mbConfirmation, MB_YESNOCANCEL);
   if Answer = IDCANCEL then
@@ -441,7 +441,7 @@ begin
     end
     else if SaveSettings(Dir) then
       MsgBox('Your settings are saved in:' + #13#10 + SavedTo + #13#10#13#10 +
-             'To import them, pick its ' + SettingsFile + ' in the setup, or in Dyl-UserFiles > Import settings.',
+             'To import them, pick its ' + SettingsFile + ' in the setup, or in Agl-UserFiles > Import settings.',
              mbInformation, MB_OK)
     else
       Result := MsgBox('Unable to save the settings in:' + #13#10 + Dir + #13#10#13#10 + 'Uninstall anyway?',
@@ -540,7 +540,7 @@ begin
     for I := 0 to GetArrayLength(Names) - 1 do
       if IsDynalispSetting(Names[I]) then
         RegDeleteValue(HKCU, Gen, Names[I]);
-  // The DynALisp profile (File Preferences of Dyl-Settings): the profile it was made
+  // The DynALisp profile (File Preferences of Agl-Settings): the profile it was made
   // from made current again, then deleted (kept when it is the only one):
   if RegKeyExists(HKCU, Key + '\Profiles\' + ProfileName) then
   begin

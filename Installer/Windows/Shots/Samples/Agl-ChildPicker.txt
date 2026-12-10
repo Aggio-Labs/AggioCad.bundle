@@ -1,4 +1,4 @@
-# The values of the child picker (Res\Dyl-ChildPicker.xaml) for its picture in the docs, as
+# The values of the child picker (Res\Agl-ChildPicker.xaml) for its picture in the docs, as
 # Dyl:ChildPicker gives them for Make Layers (c:Dyl-LayerMake): its children turned on, with
 # their aliases (StartupSuite.csv, Aliases.csv).
 win/title=DynALisp - Make Layers

@@ -4,13 +4,13 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
 
 ## Host And Modules
 
-- **AggioCad is the host**: it loads the modules and gives them what they share (the Startup Suite, the Settings, the user files, the windows, the docs, the updates, the .NET core), and it holds the tools that are part of the product: Quick Draw and the preset tools (Quick Shape, the materials, the hatch presets, the Manager, the Gallery), the simulation, the drawing standards (layer keys, object layer keys, phases, draw order), the output (Command Optimizer, Prep Drawing), the revisions, the environment (system variables, file preferences, units, grid) and `Dyl-Diagnostics`.
+- **AggioCad is the host**: it loads the modules and gives them what they share (the Startup Suite, the Settings, the user files, the windows, the docs, the updates, the .NET core), and it holds the tools that are part of the product: Quick Draw and the preset tools (Quick Shape, the materials, the hatch presets, the Manager, the Gallery), the simulation, the drawing standards (layer keys, object layer keys, phases, draw order), the output (Command Optimizer, Prep Drawing), the revisions, the environment (system variables, file preferences, units, grid) and `Agl-Diagnostics`.
 - **A module is a folder of `Contents\Modules`** that the host loads: **DynALisp** (`Modules\Dynalisp`), the small Lisp programs a user reads and changes; **LeeMac**, the sample module; **gileCAD**, a library; **MyTools**, the user's own (never committed).
 - A part goes to **DynALisp** only when it meets the four conditions below; otherwise it is part of the host:
   1. It is Lisp only, with no plugin or .NET code of its own.
   2. Nothing else depends on it: neither the host nor an App outside its own file.
   3. It has no startup step, no setting of the Settings window, no reactor and no tab of the Manager.
-  4. A user can change it and load it again (`Dyl-Reload`) without building anything.
+  4. A user can change it and load it again (`Agl-Reload`) without building anything.
   A window of its own (a `.xaml` of its `Res`) is allowed: it is shown through the host API.
 - **The host is laid out as a module** whose folder is `Contents\Resources` (its entry `AggioCad`, first of `*agl:modules*`): its tools in `Apps`, its shared code in `Remote`, its data files and windows in `Res` (`*agl:res`), its pages in `Docs` and `DevDocs` (step 5 of the split). The Startup Suite names its Apps files `AggioCad\Apps\<Group>\<File>.lsp`, and the code reaches the folder of any of them through `Agl:ModuleRoot`, `Agl:ModPath` and `Agl:ModRel`, never through a path of its own. `HOST_IN_MODULE` of `Installer\Check\Boundary.py`, the files of the host left in the folder of a module, is empty since step 4 and stays so.
 
@@ -18,7 +18,7 @@ The Modules conventions of AggioCad, part of the [AggioCad Conventions](../CONVE
 
 ## The Boundary
 
-- **The host never names a module**: no function, file, folder or path variable of a module (`*dyl:dyl`, `*dyl:dylres`, `*dyl:apps`, `*dyl:lmapps`, `*dyl:custom`) in its Lisp, no module folder in its plugins (`"Modules", "Dynalisp"`), no command of a module on its ribbon. What a module brings (its paths, its ribbon, its section of `Dyl-Diagnostics`, its steps of the output prep) it declares in its manifest, and the host calls it from there.
+- **The host never names a module**: no function, file, folder or path variable of a module (`*dyl:dyl`, `*dyl:dylres`, `*dyl:apps`, `*dyl:lmapps`, `*dyl:custom`) in its Lisp, no module folder in its plugins (`"Modules", "Dynalisp"`), no command of a module on its ribbon. What a module brings (its paths, its ribbon, its section of `Agl-Diagnostics`, its steps of the output prep) it declares in its manifest, and the host calls it from there.
 - **A module calls only the host API** (the table below), never another function of the host (`Agl:SuiteBuild`, a `Remote>>Agl:` function of a host tool...). What it needs that the API does not give, it keeps a copy of (a short list function), or the API gets it, in a change of this file.
 - A module never calls another module, except a library module (LeeMac, gileCAD) loaded on demand by the host; the Dynalisp module never does (see [Folders](../CONVENTIONS.md#folders)).
 - **`Installer\Check\Boundary.py` finds every crossing** (a host call into a module, a module call outside the API, a module path named by the host, a module command on the host ribbon), compared with the list of those known, `Installer\Check\Boundary.txt`. Run it before each commit that touches the host or a module: a new crossing is refused (fixed before the commit), and a crossing taken away is taken out of the list in the same commit (`--write`).
@@ -70,7 +70,7 @@ What the host gives a module, under the prefix `Agl:`. A module calls only the n
 
 ## Files Moved Between Them
 
-- A default moved from a module to the host, or back, keeps the **user's copy made before** it moved: `*agl:moved*` of `dynalisp.mnl` lists each former folder and its new one (`\Resources\Res\` and `\Modules\Dynalisp\Res\`). `Agl:UserFile` and `Agl:UserDir` read the former copy while there is no new one, `Agl:UserFileW` and `Agl:UserDirW` write the new one (a folder copied from the former one the first time), and `Dyl-UserFiles` shows the former copy only while it is the one read. The .NET core does the same (`Bundle.Moved`, `UserFormer`), and so does the ribbon plugin.
+- A default moved from a module to the host, or back, keeps the **user's copy made before** it moved: `*agl:moved*` of `dynalisp.mnl` lists each former folder and its new one (`\Resources\Res\` and `\Modules\Dynalisp\Res\`). `Agl:UserFile` and `Agl:UserDir` read the former copy while there is no new one, `Agl:UserFileW` and `Agl:UserDirW` write the new one (a folder copied from the former one the first time), and `Agl-UserFiles` shows the former copy only while it is the one read. The .NET core does the same (`Bundle.Moved`, `UserFormer`), and so does the ribbon plugin.
 - A setting that holds a path of the bundle (the custom dictionary of the File Preferences, the plot styles folder) is carried to the new path by the code that sets it, recognising the former one (`Agl:FormerDefault`).
 - The witness files written by the Lisp (`Installer\Core\Tests\Witness\Lisp\<case>\User`) follow: what the code writes is at the new path, what it read at the former one stays there.
 
@@ -80,19 +80,19 @@ What the host gives a module, under the prefix `Agl:`. A module calls only the n
 
 - Each module has a manifest, `Modules\<Module>\Module.csv`: a `Key;Value` header, then one `Key;Value` line each:
   - `Name`: the folder; `Title`: shown to the user (`DynALisp`, `LeeMac sample`); `Prefix`: of its commands (`Dyl`, `LM`, `GC`).
-  - `MinHost`: the version of the host API it needs (`*agl:api*` of `dynalisp.mnl`, raised when a function of the API changes or goes); a module that asks for a later one is not loaded, said at startup and by `Dyl-Diagnostics`.
+  - `MinHost`: the version of the host API it needs (`*agl:api*` of `dynalisp.mnl`, raised when a function of the API changes or goes); a module that asks for a later one is not loaded, said at startup and by `Agl-Diagnostics`.
   - `Library`: 1 when its Remote holds only subfunctions for the Apps of the other modules, loaded on demand (LeeMac, gileCAD: `*dyl:libmods*`).
   - `UsesLibraries`: 0 when its Apps never need the library modules (Dynalisp); 1 by default.
-  - `DocsCommand`: the command that opens the docs index of the module (`LM-Docs`), defined by the host and listed in `Dyl-Info`.
+  - `DocsCommand`: the command that opens the docs index of the module (`LM-Docs`), defined by the host and listed in `Agl-Info`.
   - `Ribbon`: its CUIx, in its folder (`DynALispModule.cuix`, see [Ribbons](#ribbons)).
-  - `Diagnostics` (the function of its section of `Dyl-Diagnostics`) and `PrepSteps` (its steps of the output prep), once a module has them.
+  - `Diagnostics` (the function of its section of `Agl-Diagnostics`) and `PrepSteps` (its steps of the output prep), once a module has them.
 - The host reads the manifests at each startup (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`) and takes from them what it knows of a module, never from its name. A folder without one (`MyTools`) is loaded with the defaults: its Remote at startup, its Apps given the library modules. A hook (`Diagnostics`, `PrepSteps`) is called caught (`vl-catch-all-apply`) and timed as a startup step (`Agl:StartupStep`).
 
 *Why: what the host knows of a module comes from one file of the module, so a module is added or removed with its folder alone, and the host names none of them.*
 
 ## Ribbons
 
-- Each module that has commands on the ribbon has **its own tab**, a partial CUIx in its folder, named by the `Ribbon` line of its manifest (`Modules\Dynalisp\DynALispModule.cuix`, tab DynALisp, the `Title` of the manifest), made by `Installer\Ribbon\BuildRibbon.py` from the `Ribbon.csv` and `Ribbon.<code>.csv` of the module (`Modules\Dynalisp\Ribbon`), with its texts in another language beside it (`DynALispModule.Ribbon.fr.csv`). Its menu group is the name of its CUIx in capitals (`DYNALISPMODULE`), its UIDs `RBN_<menu group>_*`; the ribbon plugin and `Dyl-Diagnostics` find it from the manifest. Its tab holds only the commands of its module (`Boundary.py`).
+- Each module that has commands on the ribbon has **its own tab**, a partial CUIx in its folder, named by the `Ribbon` line of its manifest (`Modules\Dynalisp\DynALispModule.cuix`, tab DynALisp, the `Title` of the manifest), made by `Installer\Ribbon\BuildRibbon.py` from the `Ribbon.csv` and `Ribbon.<code>.csv` of the module (`Modules\Dynalisp\Ribbon`), with its texts in another language beside it (`DynALispModule.Ribbon.fr.csv`). Its menu group is the name of its CUIx in capitals (`DYNALISPMODULE`), its UIDs `RBN_<menu group>_*`; the ribbon plugin and `Agl-Diagnostics` find it from the manifest. Its tab holds only the commands of its module (`Boundary.py`).
 - The CUIx of a module is never named as an MNL file: AutoCAD loads `<name>.mnl` with a CUIx of that name, in its folder or the support path (a `DynALisp.cuix` in the module would load `dynalisp.mnl` of the host a second time).
 - The host keeps its tab in `Contents\Resources\DynALisp.cuix` (tab AggioCad, menu group `DYNALISP`, UIDs `RBN_DYL_*`): its file name loads `dynalisp.mnl`, and its menu group and UIDs are kept in the workspaces of AutoCAD, so they are renamed with the user's data (see [Names Of The Host](#names-of-the-host)).
 - Each CUIx is listed in `PackageContents.xml`, loaded for the session, never with `CUILOAD` (which writes it in the main CUIx of the user).
@@ -118,10 +118,11 @@ The seven steps go on one branch, `feature/aggiocad-host-split`, one pull reques
 
 ## Names Of The Host
 
-The host names its code `Agl` (`Agl:` functions, `Agl-*` commands); the DynALisp module keeps `Dyl`. The names are changed in three times:
+The host names its code `Agl` (`Agl:` functions, `Agl-*` commands); the DynALisp module keeps `Dyl`. The names are changed in four times:
 
 1. **The API** (step 2): each function of the table is defined under its `Agl:` name, and its former name stays an alias of it while the code of the host still calls it; the modules call only the `Agl:` names.
 2. **The inner functions of the host** (step 4, after the files have moved): `Dyl:`, `Remote>>Dyl:` and `MAJ:` functions of the host renamed `Agl:`, a few files per commit, never in the commit that moves them: those of `dynalisp.mnl`, of `Remote`, of `Apps`, then the Lisp functions of the .NET plugins (`LispFunction`). Nothing of AggioCad calls the former names any more; the aliases of step 1 stay for a module of the user (`MyTools`, its Reactor files call `Dyl:ReactorsAdd`), each with its comment, and go with the migrations of step 3. A name kept in a drawing is not a function and keeps its name (`vlax-ldata` `"MAJ:PrepDrawing"`).
-3. **What the user's data or AutoCAD holds** (after the split, each with its own migration and test): the `Dynalisp*` settings, `dynalisp.mnl`, the `DynALisp.*.dll` plugins, the CUIx `DynALisp.cuix` of the host with its menu group `DYNALISP` and its UIDs `RBN_DYL_*`, the saved settings and the profile; a new name keeps reading its former one (see [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)).
+3. **The commands and files of the host** (step 7): its commands, Apps, Remote and Res files, docs pages and pictures `Dyl-*` renamed `Agl-*` (Quick Draw Gallery is `Agl-Gallery`, `Dyl-reload` and `Dyl-RESTORECOMMANDS` spelled `Agl-Reload` and `Agl-RestoreCommands`), the files in a commit of their own (`git mv`), then the lines that name them; the former names of the commands are not kept (see [Commands](../CONVENTIONS.md#commands)). What the user kept under them is carried over where it is read: an alias of a user copy of `Aliases.csv` by `*dyl:cmdrenamed*` (and `Aliases.Renamed` of the core), the Load values of a user copy of `StartupSuite.csv` by `*agl:filerenamed*` (`Agl:SuiteBuild`), the place of a window by its former name (`Places` of `Bridge.cs`), and a window of the host asked by a module of the user under its former name (`Dyl-Ask.xaml`) is found under its new one (`Agl:WinFile`).
+4. **What the user's data or AutoCAD holds** (after the split, each with its own migration and test): the `Dynalisp*` settings, `dynalisp.mnl`, the `DynALisp.*.dll` plugins, the CUIx `DynALisp.cuix` of the host with its menu group `DYNALISP` and its UIDs `RBN_DYL_*`, the saved settings and the profile; a new name keeps reading its former one (see [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)).
 
 *Why: a name only the code knows is changed with a search and the witness tests; a name kept in the user's settings, files or workspace is lost to them if changed without carrying it over, so each gets its own change (Samuel, 2026-12-10).*

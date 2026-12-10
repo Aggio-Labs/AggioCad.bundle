@@ -1,4 +1,4 @@
-;; Dyl-Assistant.lsp - the extension of DynALisp to the Assistant
+;; Agl-Assistant.lsp - the extension of DynALisp to the Assistant
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -248,10 +248,10 @@
   (cond
     ((and Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
     ((not (Agl:SuiteFileOn-p pth))
-     "Quick Draw is turned off in the Startup Suite (Dyl-Suite): its presets and assemblies are read through it. Ask the user to turn it on."
+     "Quick Draw is turned off in the Startup Suite (Agl-Suite): its presets and assemblies are read through it. Ask the user to turn it on."
     )
     ((and (Agl:SuiteFileLoad pth) Agl:QuickDrawAsmRead Agl:QuickDrawGet Agl:QuickDrawMat) nil)
-    ("Quick Draw could not be loaded (Dyl-QuickDraw.lsp).")
+    ("Quick Draw could not be loaded (Agl-QuickDraw.lsp).")
   )
 )
 

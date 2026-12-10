@@ -29,7 +29,7 @@
 // message is posted again, every 2 s while the call waits (posted to the message-only window
 // of the dispatcher, as WPF itself does): an extra one does nothing when the queue is empty.
 // Each stop is kept, with whether the message posted again ended it, for the recording of
-// Pst-DiagnosticsRecord and the Interface section of Dyl-Diagnostics ((Agl:RibbonWork "Guard")).
+// Pst-DiagnosticsRecord and the Interface section of Agl-Diagnostics ((Agl:RibbonWork "Guard")).
 // (Agl:RibbonWork "Off" "guard") stops it.
 
 using System;

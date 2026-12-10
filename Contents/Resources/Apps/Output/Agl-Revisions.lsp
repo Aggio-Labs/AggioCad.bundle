@@ -17,10 +17,10 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  The revisions, the sheets, their files and the update of the drawings are in
-;;  Modules\Dynalisp\Remote\Dyl-Revisions.lsp (read it first). This file has the windows (Res\Dyl-Revisions.xaml,
-;;  Res\Dyl-RevisionTitleBlocks.xaml):
+;;  Modules\Dynalisp\Remote\Agl-Revisions.lsp (read it first). This file has the windows (Res\Agl-Revisions.xaml,
+;;  Res\Agl-RevisionTitleBlocks.xaml):
 ;;
-;;  - The Revisions window (Dyl-Revisions): the revisions of the project of the drawing,
+;;  - The Revisions window (Agl-Revisions): the revisions of the project of the drawing,
 ;;    their parameters, the numbering of the project, and its sheets with the revisions
 ;;    each one has. OK saves them in the project and updates the sheets they change;
 ;;    Update All Sheets updates every sheet.
@@ -180,7 +180,7 @@
   )
 )
 
-;;  The Revision Title Blocks window (Res\Dyl-RevisionTitleBlocks.xaml): the title blocks
+;;  The Revision Title Blocks window (Res\Agl-RevisionTitleBlocks.xaml): the title blocks
 ;;  are edited in the window (a list of rows); Pick... (3) closes it, the title block picked is
 ;;  guessed and the window shown again. OK saves RevisionBlocks.csv (the user copy). Returns T
 ;;  when saved:
@@ -191,7 +191,7 @@
   )
   ;;  3: Pick..., then this window again; 5: shown again with why it cannot be saved:
   (while (member sta '(3 5))
-    (setq res (Agl:WinShow "Dyl-RevisionTitleBlocks.xaml"
+    (setq res (Agl:WinShow "Agl-RevisionTitleBlocks.xaml"
                            (list (cons "tbl/rows" tb:lst)
                                  (cons "tbl.sel" (Agl:RevSelStr tb:sel))
                                  (list "tbl/new" (list "*TITLE*" "5" "Oldest" "" "" "" "" "" "" ""))
@@ -225,7 +225,7 @@
 
 ;;-------------------------=={ Revisions window }==------------------------;;
 
-;;  The functions below run inside c:Dyl-Revisions and use its local variables: rv:prj (the
+;;  The functions below run inside c:Agl-Revisions and use its local variables: rv:prj (the
 ;;  project), rv:revs (the revisions being edited, in their sequence), rv:sets (the settings of
 ;;  the project being edited), rv:shts (the sheets being edited, ((file layout hand clouds)
 ;;  ...)), rv:revs0, rv:sets0, rv:shts0 (as they were read), rv:sel (the indexes of the
@@ -328,7 +328,7 @@
   )
 )
 
-;;  The values of the window (Res\Dyl-Revisions.xaml): the revisions (rows edited in the
+;;  The values of the window (Res\Agl-Revisions.xaml): the revisions (rows edited in the
 ;;  window), the project, and the sheets for each revision picked (sht/by, shh/by, scn/by:
 ;;  the window shows those of the first revision selected):
 (defun Agl:RevWinVals (/ nums i shown)
@@ -593,7 +593,7 @@
     )
   )
   (if (vl-some '(lambda (r) (wcmatch (cadr r) "Open by *")) res)
-    (princ "\nThe drawings open by other users get their revisions when they are updated again (Revisions sync of Dyl-Settings: when they open).")
+    (princ "\nThe drawings open by other users get their revisions when they are updated again (Revisions sync of Agl-Settings: when they open).")
   )
 )
 
@@ -653,14 +653,14 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;;  The window (Res\Dyl-Revisions.xaml) edits the revisions itself; what changes their
+;;  The window (Res\Agl-Revisions.xaml) edits the revisions itself; what changes their
 ;;  numbers closes it with its number and it is shown again (see the window file). OK (1)
 ;;  saves them and updates the sheets they change, Update All Sheets (2) every sheet:
 
 ;; Revisions
 ;; Opens the revisions of the project, as in Revit: their numbering, dates and descriptions, and the sheets that have them.
 
-(defun c:Dyl-Revisions (/ rv:prj rv:revs rv:revs0 rv:sets rv:sets0 rv:shts rv:shts0 rv:sel rv:ssel rv:stamp rv:tbchg rv:msg res sta done revs files)
+(defun c:Agl-Revisions (/ rv:prj rv:revs rv:revs0 rv:sets rv:sets0 rv:shts rv:shts0 rv:sel rv:ssel rv:stamp rv:tbchg rv:msg res sta done revs files)
   (cond
     ((not (setq rv:prj (Remote>>Agl:RevProjectOf)))
      (princ "\nThis drawing is not in a project: open a drawing of a Project Navigator project (its folder or a folder under it has the .apj file).")
@@ -677,7 +677,7 @@
            sta      T
      )
      (while sta
-       (setq res (Agl:WinShow "Dyl-Revisions.xaml" (Agl:RevWinVals))
+       (setq res (Agl:WinShow "Agl-Revisions.xaml" (Agl:RevWinVals))
              sta (if res (car res) 0)
        )
        (if (< 0 sta)
@@ -739,7 +739,7 @@
      (princ "\nA revision cloud counts on the layout it is drawn on: go to the paper space of a layout first.")
     )
     ((not (setq rev (Agl:RevCloudOf (setq revs (Remote>>Agl:RevRead prj)))))
-     (princ "\nNo revision open (not issued) in this project: add one in Dyl-Revisions first.")
+     (princ "\nNo revision open (not issued) in this project: add one in Agl-Revisions first.")
     )
     (T
      (setq old (getvar "CLAYER")

@@ -33,7 +33,7 @@
 //      in the draw order preset of the drawing (DrawOrder.Rules), in a block edited too; the
 //      objects of a Lisp command when it ends; not those of DynalispDrawOrderSkip;
 // all only while the DynALisp reactors are on (DynalispReactors, the master switch of
-// Dyl-Settings). The settings are read as each command starts: a change in Dyl-Settings
+// Agl-Settings). The settings are read as each command starts: a change in Agl-Settings
 // applies to every open drawing at once. What they read (the keys, the phases, the rules) is
 // the data of DynALisp.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
 // against the Lisp by its witness. The active phase and the draw order preset are kept in the
@@ -47,7 +47,7 @@
 // changed meanwhile. The count of the events of a drawing for Pst-DiagnosticsReactorEvents
 // (Agl:ReactorEvents) is made here too, for a moment.
 //
-// An error never stops the commands: it is kept for Dyl-Diagnostics ((Agl:Reactors)).
+// An error never stops the commands: it is kept for Agl-Diagnostics ((Agl:Reactors)).
 
 using System;
 using System.Collections.Generic;
@@ -374,7 +374,7 @@ namespace DynALisp.Windows
                                           c.Auto, c.Code);
             if (Layer(c, rec[1]) == null)
             {
-                if (def == null) c.Msgs.Add("Layer key " + key + " is not defined (see Dyl-LayerKeys): layer " + key + " is used.");
+                if (def == null) c.Msgs.Add("Layer key " + key + " is not defined (see Agl-LayerKeys): layer " + key + " is used.");
                 if (L.Snvalid(rec[1])) Make(c, rec);
                 c.St.Checked.Add(Checked(rec));
             }
@@ -914,7 +914,7 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // (Agl:Reactors): what the observer did, for Dyl-Diagnostics: ("drawings" n) ("runs" n)
+        // (Agl:Reactors): what the observer did, for Agl-Diagnostics: ("drawings" n) ("runs" n)
         // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
         // ("error" text):
         [LispFunction("Agl:Reactors")]
