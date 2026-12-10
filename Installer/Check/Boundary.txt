@@ -9,6 +9,7 @@ call	Contents/Modules/Dynalisp/Apps/Draw/Dyl-Materials.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickDraw.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickDraw.lsp	REMOTE>>LM:SUBLST
 call	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickDrawGallery.lsp	REMOTE>>LM:LST->STR
+call	Contents/Modules/Dynalisp/Apps/Draw/Dyl-QuickShape.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Apps/Layer/Dyl-DrawOrder.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Apps/Layer/Dyl-LayerPhase.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Apps/Layer/Dyl-ObjectLayerKeys.lsp	REMOTE>>LM:LST->STR
@@ -24,6 +25,7 @@ call	Contents/Modules/Dynalisp/Remote/Dyl-FilePrefs.lsp	REMOTE>>LM:STR->LST
 call	Contents/Modules/Dynalisp/Remote/Dyl-Groups.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Remote/Dyl-LayerKey.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Remote/Dyl-LayerPhase.lsp	REMOTE>>LM:CSV->LST
+call	Contents/Modules/Dynalisp/Remote/Dyl-LayerPhase.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Remote/Dyl-Materials.lsp	REMOTE>>LM:LST->STR
 call	Contents/Modules/Dynalisp/Remote/Dyl-Materials.lsp	REMOTE>>LM:SS->ENT
 call	Contents/Modules/Dynalisp/Remote/Dyl-Materials.lsp	REMOTE>>LM:STR->LST

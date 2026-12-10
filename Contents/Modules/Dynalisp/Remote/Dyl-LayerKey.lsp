@@ -600,6 +600,8 @@
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (if (and lay
            (tblsearch "LAYER" lay)
+           ;;  Left as it is when the user said so (see Remote>>Dyl:LayerKeyAskHidden):
+           (/= "No" (cdr (assoc (strcase lay) lk:asked)))
            (not (vl-catch-all-error-p (setq o (vl-catch-all-apply 'vla-Item (list (vla-get-Layers doc) lay)))))
       )
     (progn
@@ -633,8 +635,55 @@
 ;;  An AEC layer override as shipped (its default values) uses the layer of the layer key
 ;;  style of the drawing (see Remote>>Dyl:LayerKeyAecLayer), else (edited) its own layer.
 ;;  Returns the current layer when the layer cannot be created:
-(defun Remote>>Dyl:LayerKeyLayer (key)
-  (Remote>>Dyl:LayerKeyThaw (Remote>>Dyl:LayerKeyLayerOf key))
+(defun Remote>>Dyl:LayerKeyLayer (key / lay)
+  (setq lay (Remote>>Dyl:LayerKeyLayerOf key))
+  (if lk:ask (setq lay (Remote>>Dyl:LayerKeyAskHidden key lay)))
+  (Remote>>Dyl:LayerKeyThaw lay)
+)
+
+;;  How the layer lay is hidden: "off", "frozen", "off and frozen", nil when it is shown (or
+;;  missing):
+(defun Remote>>Dyl:LayerKeyHidden (lay / e f o)
+  (if (setq e (tblsearch "LAYER" lay))
+    (progn
+      (setq f (= 1 (logand 1 (cdr (assoc 70 e))))
+            o (minusp (cdr (assoc 62 e)))
+      )
+      (cond
+        ((and f o) "off and frozen")
+        (f "frozen")
+        (o "off")
+      )
+    )
+  )
+)
+
+;;  A tool that draws presets binds lk:ask to T (and lk:asked, the answers, to nil) for the
+;;  time of one run (Quick Draw, Quick Shape): a layer it is about to draw on (the layer of
+;;  the key key, lay) that is off or frozen is then not turned on without asking, once per
+;;  layer in that run: Yes turns it on (the default, Remote>>Dyl:LayerKeyThaw), No draws on it
+;;  as it is (hidden), Phase (while auto-phase is on) picks another active phase
+;;  (Remote>>Dyl:PhaseAsk): the key then gives its layer in that phase, asked again when it
+;;  is hidden too. Returns the layer to draw on:
+(defun Remote>>Dyl:LayerKeyAskHidden (key lay / st ph kw code)
+  (while (and lay
+              (not (assoc (strcase lay) lk:asked))
+              (setq st (Remote>>Dyl:LayerKeyHidden lay))
+         )
+    (setq ph (Remote>>Dyl:PhaseAuto-p))
+    (initget (if ph "Yes No Phase" "Yes No"))
+    (setq kw (getkword (strcat "\nLayer " lay " is " st ". Turn it on? [Yes/No" (if ph "/Phase" "") "] <Yes>: ")))
+    (if (= "Phase" kw)
+      (if (setq code (Remote>>Dyl:PhaseAsk))
+        (progn
+          (Remote>>Dyl:PhaseSet code)
+          (setq lay (Remote>>Dyl:LayerKeyLayerOf key))
+        )
+      )
+      (setq lk:asked (cons (cons (strcase lay) (cond (kw) ("Yes"))) lk:asked))
+    )
+  )
+  lay
 )
 
 ;;  The layer of a key, as Remote>>Dyl:LayerKeyLayer gives it (not thawed):

@@ -36,6 +36,12 @@
 //   X?width                                a material missing (crossed out)
 //   O                                      (first) the bands outlined: the border of the
 //                                          preset, a line around the tile
+//   G?x,y x,y ...;x,y ...                  a shape (a preset of Quick Shape): its closed
+//                                          outlines, the points of each divided by spaces,
+//                                          the outlines by ";" (an outline inside another
+//                                          one a hole), fitted in the tile: the bands are
+//                                          drawn inside it only, and the border is its
+//                                          outline rather than a line around the tile
 //
 // An AssemblyTile (Assembly.cs) draws the bands of an assembly the other way: one under the
 // other, as a wall drawn in plan.
@@ -172,7 +178,7 @@ namespace DynALisp.Windows
             foreach (var part in (spec ?? "").Split('*'))
             {
                 var f = part.Split('?');
-                if (f[0].Length == 0) continue;
+                if (f[0].Length == 0 || f[0].Trim().ToUpperInvariant() == "G") continue;
                 var b = new Band { Kind = f[0].Trim().ToUpperInvariant(), Width = Math.Max(0, Num(f, 1, 1)) };
                 if (b.Kind == "P")
                 {
@@ -197,6 +203,56 @@ namespace DynALisp.Windows
             return res;
         }
 
+        // The outlines of the shape of a spec (its G part, see the top of this file), each a
+        // list of points (x, y up), null when it has none:
+        internal static List<List<Point>> Loops(string spec)
+        {
+            foreach (var part in (spec ?? "").Split('*'))
+            {
+                var f = part.Split('?');
+                if (f.Length < 2 || f[0].Trim().ToUpperInvariant() != "G") continue;
+                var res = new List<List<Point>>();
+                foreach (var loop in f[1].Split(';'))
+                {
+                    var pts = new List<Point>();
+                    foreach (var xy in loop.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var c = xy.Split(',');
+                        if (c.Length == 2 && double.TryParse(c[0], NumberStyles.Float, Inv, out double x)
+                            && double.TryParse(c[1], NumberStyles.Float, Inv, out double y))
+                            pts.Add(new Point(x, y));
+                    }
+                    if (pts.Count > 2) res.Add(pts);
+                }
+                return res.Count > 0 ? res : null;
+            }
+            return null;
+        }
+
+        // The outlines loops fitted in r, a margin around them, as large as they fit (their
+        // proportions kept, centered, y down on the screen): one geometry, a hole where an
+        // outline is inside another one (EvenOdd); null when they have no width or height:
+        internal static Geometry ShapeIn(List<List<Point>> loops, Rect r)
+        {
+            var all = loops.SelectMany(l => l).ToList();
+            double x0 = all.Min(p => p.X), x1 = all.Max(p => p.X), y0 = all.Min(p => p.Y), y1 = all.Max(p => p.Y);
+            if (x1 - x0 < 1e-12 || y1 - y0 < 1e-12) return null;
+            double pad = Math.Max(6, 0.12 * Math.Min(r.Width, r.Height));
+            double k = Math.Min((r.Width - 2 * pad) / (x1 - x0), (r.Height - 2 * pad) / (y1 - y0));
+            if (k <= 0) return null;
+            double cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+            Point P(Point p) => new Point(cx + (p.X - mx) * k, cy - (p.Y - my) * k);
+            var g = new StreamGeometry { FillRule = FillRule.EvenOdd };
+            using (var ctx = g.Open())
+                foreach (var l in loops)
+                {
+                    ctx.BeginFigure(P(l[0]), true, true);
+                    ctx.PolyLineTo(l.Skip(1).Select(P).ToList(), true, true);
+                }
+            g.Freeze();
+            return g;
+        }
+
         protected override void OnRender(DrawingContext dc)
         {
             var r = new Rect(0, 0, ActualWidth, ActualHeight);
@@ -207,6 +263,10 @@ namespace DynALisp.Windows
             pen.Freeze();
             dc.PushClip(new RectangleGeometry(r, Radius, Radius));
             dc.DrawRectangle(Fill, null, r);
+            // A shape: the bands drawn inside its outlines only:
+            var loops = Loops(Spec);
+            var shape = loops == null ? null : ShapeIn(loops, r);
+            if (shape != null) dc.PushClip(shape);
 
             // One zoom for the Model hatches of the tile: the least that shows each of their
             // patterns Repeats times. A Drafting hatch is never zoomed: 1:1, as every other
@@ -244,9 +304,13 @@ namespace DynALisp.Windows
                 if (x > 0) dc.DrawLine(pen, new Point(x, 0), new Point(x, r.Height));
                 x += w;
             }
+            if (shape != null) dc.Pop();
+            // The border of a shape: its outlines:
+            if (outline && shape != null)
+                dc.DrawGeometry(null, new Pen(Ink, r.Height < 40 ? 1.5 : 2) { LineJoin = PenLineJoin.Round }, shape);
             // The border of the preset: a line around the tile, as thick as a line between
             // two bands (thinner in a thumbnail):
-            if (outline)
+            else if (outline)
             {
                 double t = r.Height < 40 ? 1.5 : 2;
                 var o = new Rect(t / 2, t / 2, Math.Max(0, r.Width - t), Math.Max(0, r.Height - t));

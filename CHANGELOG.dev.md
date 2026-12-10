@@ -19,6 +19,22 @@ commits.
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
 - Installer/Check/Boundary.py: the crossings between host and modules (call, api, path, ribbon), compared with Boundary.txt (100 at the start)
 
+### #90 Set the default mortar hatch to 2, without a border
+- Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
+- Res\QuickDraw.csv: the Quick Draw preset Mortar (`qd-Mortar`) without a border (`NoBorder` 1)
+
+### #89 Ask before replacing the border with Pick, Select and Replace
+- Quick Draw (Dyl-QuickDraw): Pick, Select and Replace never add the border of the preset; `Dyl:QuickDrawBorderAsk` asks whether it replaces the existing border
+- Quick Draw: Yes erases the existing border (`Dyl:QuickDrawBorderOld`, the curves on the outline all along; Select: the objects selected, replaced by copies, `Dyl:QuickDrawBorderRenew`) and draws the border as new objects, phased by Auto-phase
+- Quick Draw: Pick hatches with the internal points picked in `-HATCH` itself (`Dyl:QuickDrawPick`, `'pick` of `Remote>>Dyl:MaterialHatchAt`), not the polylines of `-BOUNDARY` as selected objects
+- Quick Draw: Replace recreates the boundary of each hatch (`Dyl:QuickDrawReplaceBorder`, `-HATCHEDIT` recreate Boundary)
+- Remote>>Dyl:MaterialHatchAt: outlines kept without border (`mt:keepouts`) stay on their layer
+- Conventions: Presets And Materials (Pick, Select and Replace and the border)
+- Quick Draw, Quick Shape: a layer off or frozen is asked about (`lk:ask`, `Remote>>Dyl:LayerKeyAskHidden`: Yes / No / Phase, `Remote>>Dyl:PhaseAsk`), not turned on silently; Conventions: Presets And Materials
+- Theme.xaml (Dyl.Search, every search box): the caret where the hint starts (the Padding was applied twice, as the margin of PART_ContentHost too), the hint hidden while the box has the caret
+- Gallery.cs: the search box has the keyboard focus as the window opens (`FocusSearch`); DynALisp.Windows.dll built again (.NET 8 and 10)
+- Gallery, Quick Shape tab: each tile shows its shape (`Dyl:QuickShapeGeomSpec`, outlines of the block read with ObjectDBX, `*qs:outlines*`); Hatch.cs: `G` part of a spec (`Loops`, `ShapeIn`), the hatch clipped to it and its outline the border
+
 ### #87 Gallery with Quick Draw and Quick Shape tabs, Scale and Sort lists, ribbon simplified
 - Gallery (Dyl-QuickDrawGallery): Scale list; previews made at a probe drawing scale (`*mt:drawscaleat*`), rescaled in C# (`HatchTile.DrawScale`)
 - Gallery: Quick Draw and Quick Shape tabs, two `dyl:Gallery` in one window switched by pills (`tqd`/`tqs`, `Win.VisibleBy`); title AggioCad - Gallery
