@@ -82,14 +82,26 @@ What the host gives a module. Each function keeps its present name until the ste
 
 ## Steps Of The Split
 
-Each step is a pull request, tried in AutoCAD when it changes what runs. `Boundary.txt` shrinks with each one, and is empty at the end.
+The seven steps go on one branch, `feature/aggiocad-host-split`, one pull request, tried in AutoCAD once when they are all done (see Batches in [Git](../CONVENTIONS.md#git)); `main` is merged into it as it goes. Each step is one commit or a few, a file moved in a commit of its own; `Boundary.txt` shrinks with each one, and is empty at the end.
 
-| Step | Branch | What it does |
-|---|---|---|
-| 1 | `refactor/host-module-contract` | This file, `Boundary.py` and the list of the crossings found |
-| 2 | `refactor/host-api` | The API published under `Agl:`; the host gets its own copy of the functions of Lee Mac it uses (`Remote\Dyl-Basics.lsp` stays the module's); the modules call the API |
-| 3 | `refactor/module-manifest` | `Module.csv` of each module; the host reads from it the paths, the libraries and the hooks |
-| 4 | `refactor/host-out-of-module` | The files of `HOST_IN_MODULE` move to `Contents\Resources`, with their data, windows and docs, the user's copies carried to their new paths |
-| 5 | `refactor/docs-host-modules` | The docs website on two levels: AggioCad, then its modules |
-| 6 | `feature/module-ribbons` | The tabs AggioCad and DynALisp, the drop-downs declared by the module |
-| 7 | `refactor/agl-commands` | The commands of the host named `Agl-*` (`Agl-Gallery`, `Agl-Manager`, `Agl-Settings`...) |
+| Step | What it does |
+|---|---|
+| 1 | This file, `Boundary.py` and the list of the crossings found |
+| 2 | The API published under `Agl:`; the host gets its own copy of the functions of Lee Mac it uses (`Remote\Dyl-Basics.lsp` stays the module's); the modules call the API |
+| 3 | `Module.csv` of each module; the host reads from it the paths, the libraries and the hooks |
+| 4 | The files of `HOST_IN_MODULE` move to `Contents\Resources`, with their data, windows and docs, the user's copies carried to their new paths; then the inner functions of the host renamed `Agl:` |
+| 5 | The docs website on two levels: AggioCad, then its modules |
+| 6 | The tabs AggioCad and DynALisp, the drop-downs declared by the module |
+| 7 | The commands of the host named `Agl-*` (`Agl-Gallery`, `Agl-Manager`, `Agl-Settings`...) |
+
+*Why: Samuel chose one branch for the whole split (2026-12-10): one test in AutoCAD instead of five, and `main` never holds a host half separated.*
+
+## Names Of The Host
+
+The host names its code `Agl` (`Agl:` functions, `Agl-*` commands); the DynALisp module keeps `Dyl`. The names are changed in three times:
+
+1. **The API** (step 2): each function of the table is defined under its `Agl:` name, and its former name stays an alias of it while the code of the host still calls it; the modules call only the `Agl:` names.
+2. **The inner functions of the host** (step 4, after the files have moved): `Dyl:`, `Remote>>Dyl:` and `MAJ:` functions of the host renamed `Agl:`, a few files per commit, never in the commit that moves them; the aliases of step 1 go once nothing calls them.
+3. **What the user's data or AutoCAD holds** (after the split, each with its own migration and test): the `Dynalisp*` settings, `dynalisp.mnl`, the `DynALisp.*.dll` plugins, the menu group `DYNALISP` and the UIDs `RBN_DYL_*` of the host ribbon, the saved settings and the profile; a new name keeps reading its former one (see [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)).
+
+*Why: a name only the code knows is changed with a search and the witness tests; a name kept in the user's settings, files or workspace is lost to them if changed without carrying it over, so each gets its own change (Samuel, 2026-12-10).*

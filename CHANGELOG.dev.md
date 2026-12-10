@@ -15,9 +15,11 @@ commits.
 
 ## Next
 
-### #91 Write the boundary between the AggioCad host and its modules
+### #92 Separate the AggioCad host from the DynALisp module
+- Step 1, write the boundary between the AggioCad host and its modules
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
 - Installer/Check/Boundary.py: the crossings between host and modules (call, api, path, ribbon), compared with Boundary.txt (100 at the start)
+- Conventions: Modules, the whole split on one branch (`feature/aggiocad-host-split`) and the names of the host renamed `Agl` in three times (API, inner functions, user data)
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
