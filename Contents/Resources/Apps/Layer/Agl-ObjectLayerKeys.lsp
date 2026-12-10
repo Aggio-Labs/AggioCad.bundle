@@ -87,7 +87,7 @@
                           (cons "ons"
                                 (cond
                                   ((not (Remote>>Agl:ObjectKeysAuto-p)) "Auto layer keys is off: turn it on in Agl-Settings (Reactors) to use these keys.")
-                                  ((not (Agl:ReactorsOn-p)) "Auto layer keys is on, but the DynALisp reactors are off (Agl-Settings).")
+                                  ((not (Agl:ReactorsOn-p)) "Auto layer keys is on, but the AggioCad reactors are off (Agl-Settings).")
                                   ("Auto layer keys is on: the objects made by a command go to these layer keys when it ends.")
                                 )
                           )

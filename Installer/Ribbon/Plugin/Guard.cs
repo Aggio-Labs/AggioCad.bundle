@@ -81,7 +81,7 @@ namespace DynALisp.Ribbon
             }
             catch (System.Exception ex) { _fail = ex.Message; return; }
             _run = true;
-            _thread = new Thread(Run) { IsBackground = true, Name = "DynALisp guard of the WPF queue" };
+            _thread = new Thread(Run) { IsBackground = true, Name = "AggioCad guard of the WPF queue" };
             _thread.Start();
         }
 

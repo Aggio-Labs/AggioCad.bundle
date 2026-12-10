@@ -66,7 +66,7 @@ namespace DynALisp.Ribbon
                     AllowsTransparency = true,
                     Focusable = false,
                     Background = new SolidColorBrush(back),
-                    Title = "DynALisp",
+                    Title = "AggioCad",
                 };
                 var h = new WindowInteropHelper(w) { Owner = main };
                 IntPtr hwnd = h.EnsureHandle();

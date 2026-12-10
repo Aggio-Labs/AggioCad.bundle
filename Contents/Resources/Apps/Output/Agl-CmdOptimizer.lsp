@@ -35,7 +35,7 @@
 ;; Turns the redefinition of the save and print commands and REGEN on or off, as in Agl-Settings.
 (defun c:Agl-CmdOptimizer (/ cur new)
   (if (not Agl:RedefineSet)
-    (princ "\n--> Output prep not loaded in this drawing (see the DynALisp startup log).")
+    (princ "\n--> Output prep not loaded in this drawing (see the AggioCad startup log).")
     (progn
       (setq cur (Agl:Redefine-p))
       (princ (strcat "\n" (Agl:Status) "."))

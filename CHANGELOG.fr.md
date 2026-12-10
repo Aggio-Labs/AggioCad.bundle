@@ -65,7 +65,7 @@ La recherche de la galerie est prête à son ouverture : tapez quelques lettres 
 L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
 
 ### Modification : Les commandes d'AggioCad commencent par Agl-
-Les outils d'AggioCad lui-même s'appellent maintenant Agl- : Agl-Settings, Agl-Gallery, Agl-Manager, Agl-QuickDraw, Agl-Diagnostics et les autres. Tapez Agl dans la ligne de commande pour les voir. Vos noms courts (QD, DIAG...) fonctionnent toujours, et les petits programmes du module DynALisp gardent leurs noms Dyl-.
+Les outils d'AggioCad lui-même s'appellent maintenant Agl- : Agl-Settings, Agl-Gallery, Agl-Manager, Agl-QuickDraw, Agl-Diagnostics et les autres. Tapez Agl dans la ligne de commande pour les voir. Vos noms courts (QD, DIAG...) fonctionnent toujours, et les petits programmes du module DynALisp gardent leurs noms Dyl-. Les messages et les rapports de diagnostic d'AggioCad le nomment aussi AggioCad (Pst-DiagnosticsAggioCad, toujours DIAG-INSTALL).
 
 ### Correction : Pick hachure seulement la zone cliquée
 Pick de Quick Draw fait une seule hachure, comme HACHURES d'AutoCAD, au lieu de plusieurs morceaux qui pouvaient déborder autour d'objets cachés.

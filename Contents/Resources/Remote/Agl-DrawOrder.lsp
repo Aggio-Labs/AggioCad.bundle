@@ -582,7 +582,7 @@
   (setenv "DynalispDrawOrderAuto" (if on "1" "0"))
   (princ (strcat "\nAuto draw order "
                  (if on "on" "off")
-                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Agl-Settings)" "")
+                 (if (and on (not (Agl:ReactorsOn-p))) ", but the AggioCad reactors are off (see Agl-Settings)" "")
                  "."
          )
   )

@@ -20,7 +20,7 @@
 //
 //   ("tab/list" "Quick Draw" "Materials" ...)   the titles of the tabs
 //   ("tab" . "1")                               the tab shown
-//   ("tab/title" . "DynALisp - Manager")        the title of the window (else that one)
+//   ("tab/title" . "AggioCad - Manager")        the title of the window (else that one)
 //   ("tab/place" . "Agl-Manager")               where the window is kept (Fit.cs, else that)
 //
 // Each tab is its own window file, run by its own Lisp: nothing calls the Lisp back while a
@@ -89,7 +89,7 @@ namespace DynALisp.Windows
             cur = Math.Max(0, Math.Min(titles.Count - 1, cur));
             s.Values.TryGetValue("tab/title", out string title);
             s.Values.TryGetValue("tab/place", out string place);
-            w.Title = string.IsNullOrEmpty(title) ? "DynALisp - Manager" : title;
+            w.Title = string.IsNullOrEmpty(title) ? "AggioCad - Manager" : title;
 
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             for (int i = 0; i < titles.Count; i++) row.Children.Add(Tab(titles[i], i == cur, i, k => Pick(view, s, cur, k)));

@@ -42,7 +42,7 @@
     )
   )
   (initget "Yes No")
-  (if (setq res (getkword (strcat "\nUse the DynALisp custom dictionary of the language, when it has one [Yes/No] <"
+  (if (setq res (getkword (strcat "\nUse the AggioCad custom dictionary of the language, when it has one [Yes/No] <"
                                   (if (Remote>>Agl:PrefCustomOn-p) "Yes" "No")
                                   ">: "
                           )

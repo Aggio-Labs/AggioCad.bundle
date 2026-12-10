@@ -462,7 +462,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                 var core = Get(c, "CoreWebView2");
                 string src = (core != null ? Get(core, "Source") : Get(c, "Address") ?? Get(c, "Source"))?.ToString();
                 bool hooked = Done.Any(h => ReferenceEquals(h.Control.Target, c));
-                r.Add("control " + c.GetType().FullName + ": " + (src ?? "no page") + (hooked ? ", in the colours of DynALisp" : core == null && c.GetType().FullName.Contains("WebView2") ? ", not ready" : ""));
+                r.Add("control " + c.GetType().FullName + ": " + (src ?? "no page") + (hooked ? ", in the colours of AggioCad" : core == null && c.GetType().FullName.Contains("WebView2") ? ", not ready" : ""));
             }
             if (ctls.Count == 0) r.Add("no browser control found");
             try
@@ -474,7 +474,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                     _nextList = Environment.TickCount;
                     r.Add("AcWebView: " + _windows.Count + " browser windows");
                     foreach (var n in _windows)
-                        r.Add("browser " + n + ": " + _last.GetValueOrDefault(n, "") + (_hooked.Contains(n) ? ", in the colours of DynALisp" : ""));
+                        r.Add("browser " + n + ": " + _last.GetValueOrDefault(n, "") + (_hooked.Contains(n) ? ", in the colours of AggioCad" : ""));
                 }
             }
             catch (System.Exception ex) { r.Add("AcWebView: " + ex.Message); }

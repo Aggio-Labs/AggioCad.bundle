@@ -963,7 +963,7 @@
   )
   (setq lines
     (list
-      "DynALisp simulation report"
+      "AggioCad simulation report"
       (strcat "Date: " (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD HH:MM)"))
       (strcat "Drawing: " (getvar "DWGPREFIX") (getvar "DWGNAME"))
       (strcat "Zone: " (if (and (= 'ENAME (type z)) (entget z)) (strcat (cdr (assoc 5 (entget z))) ", " (Agl:SimZoneSize z)) "erased")

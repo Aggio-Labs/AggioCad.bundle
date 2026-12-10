@@ -33,7 +33,7 @@
   (princ)
 )
 ;; Material Assign
-;; Gives a material to the hatches and closed outlines selected, or takes it off (None), so a detail drawn without DynALisp can be simulated.
+;; Gives a material to the hatches and closed outlines selected, or takes it off (None), so a detail drawn without AggioCad can be simulated.
 
 (defun c:Pst-MaterialAssign (/ ss id)
   (if (setq ss (Agl:MaterialSel "\nSelect the hatches and closed outlines to give a material:" T))
@@ -87,7 +87,7 @@
 ;;  The material of an object is written on it (its DynALisp data, see
 ;;  Remote>>Agl:MaterialTags in Remote\Agl-Materials.lsp): Quick Draw and Quick Shape write it
 ;;  on what they draw; the commands above write it on any hatch or closed outline, so a detail
-;;  drawn without DynALisp can be simulated too.
+;;  drawn without AggioCad can be simulated too.
 
 ;;  The objects picked that can carry a material (a hatch or a closed curve, see
 ;;  Remote>>Agl:MaterialTaggable-p): those selected before the command when pre is T, else

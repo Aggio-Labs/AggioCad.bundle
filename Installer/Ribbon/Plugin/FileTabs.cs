@@ -76,7 +76,7 @@ namespace DynALisp.Ribbon
                 string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
                 if (string.Equals(which, "Tree", StringComparison.OrdinalIgnoreCase))
                 {
-                    string file = Path.Combine(Path.GetTempPath(), "DynALisp-FileTabs.txt");
+                    string file = Path.Combine(Path.GetTempPath(), "AggioCad-FileTabs.txt");
                     var lines = FileTabs.Report();
                     File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
@@ -717,7 +717,7 @@ namespace DynALisp.Ribbon
         {
             var lines = new List<string>
             {
-                "DynALisp file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                "AggioCad file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 "Status: " + Status(),
                 "AutoCAD: " + Safe(() => AcApp.GetSystemVariable("ACADVER")) + ", FILETAB " + Safe(() => AcApp.GetSystemVariable("FILETABSTATE")),
             };

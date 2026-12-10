@@ -842,7 +842,7 @@
   (setenv "DynalispObjectKeys" (if on "1" "0"))
   (princ (strcat "\nAuto layer keys "
                  (if on "on" "off")
-                 (if (and on (not (Agl:ReactorsOn-p))) " (it runs once the DynALisp reactors are on, Agl-Settings)." ".")
+                 (if (and on (not (Agl:ReactorsOn-p))) " (it runs once the AggioCad reactors are on, Agl-Settings)." ".")
          )
   )
 )

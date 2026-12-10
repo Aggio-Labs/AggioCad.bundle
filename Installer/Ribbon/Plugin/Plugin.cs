@@ -165,7 +165,7 @@ namespace DynALisp.Ribbon
 
         public static void Log(string msg)
         {
-            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nDynALisp ribbon: " + msg); } catch { }
+            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nAggioCad ribbon: " + msg); } catch { }
         }
 
         public static Document Doc => AcApp.DocumentManager.MdiActiveDocument;

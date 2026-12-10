@@ -195,7 +195,7 @@ namespace DynALisp.Startup
         public static string Tree()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("DynALisp - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine("AggioCad - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             sb.AppendLine("AutoCAD " + Autodesk.AutoCAD.ApplicationServices.Application.Version);
             sb.AppendLine();
             uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
@@ -236,7 +236,7 @@ namespace DynALisp.Startup
                 sb.AppendLine("shown: " + (shown == null ? "cannot tell, " + why : string.Join(" | ", shown)));
             }
             catch (Exception ex) { sb.AppendLine("error: " + ex.Message); }
-            string path = Path.Combine(Path.GetTempPath(), "DynALisp-SheetSets.txt");
+            string path = Path.Combine(Path.GetTempPath(), "AggioCad-SheetSets.txt");
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
             return path;
         }

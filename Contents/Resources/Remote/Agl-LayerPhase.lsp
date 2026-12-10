@@ -282,7 +282,7 @@
   (Remote>>Agl:PhaseStatus)
   (princ (strcat "\nAuto-phase "
                  (if on "on" "off")
-                 (if (and on (not (Agl:ReactorsOn-p))) ", but the DynALisp reactors are off (see Agl-Settings)" "")
+                 (if (and on (not (Agl:ReactorsOn-p))) ", but the AggioCad reactors are off (see Agl-Settings)" "")
                  "."
          )
   )

@@ -230,7 +230,7 @@
 ;;  with Remote>>Agl:SessionStamps. A drawing opened after the first one gets it without making
 ;;  it. vl-bb-ref gives a copy of what it holds, so the keys are kept apart
 ;;  (*dyl:sessionkeys*: ((name . key) ...)), and the value is copied only when its key is the
-;;  one asked. Each part is timed in the Manager (Pst-DiagnosticsDynalisp):
+;;  one asked. Each part is timed in the Manager (Pst-DiagnosticsAggioCad):
 (defun Remote>>Agl:SessionKept (name key f args / keys v)
   (setq key  (cons (Remote>>Agl:SessionStamps) key)
         keys (vl-bb-ref '*dyl:sessionkeys*)

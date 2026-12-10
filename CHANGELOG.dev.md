@@ -51,6 +51,7 @@ commits.
 - windows.yml: runs for the windows of the host (`Contents\Resources\Res`) and commits their pictures (`Contents\Resources\Docs`), pulls with `--autostash`
 - `dynalisp.mnl` -> `AggioCad.mnl` with `DynALisp.cuix` -> `AggioCad.cuix` (AutoCAD loads the MNL named as the CUIx) and `AggioCad.Ribbon.fr.csv`; menu group `DYNALISP` and UIDs `RBN_DYL_*` kept (workspaces, quick access toolbar); PackageContents.xml, BuildRibbon.py, ribbon.yml, Translations.cs, Agl-Diagnostics
 - The Gallery, the Manager tabs, the custom presets and Rebuild Pat name the host Apps `AggioCad\Apps\...` (they still said `Dynalisp\Apps\...`: the Manager showed one tab); Boundary.py refuses a path of the Startup Suite that starts with a module in the Lisp of the host
+- The host says AggioCad: its messages, the reports of Agl-Diagnostics (section AggioCad, `Pst-DiagnosticsAggioCad`, its alias DIAG-INSTALL carried by `*dyl:cmdrenamed*` and `Aliases.Renamed`), the temporary files and folders (`%TEMP%\AggioCad Diagnostics`, `AggioCad Report <date>`, `AggioCad Start`, `AggioCad-Hosted.txt`...), the beacon file `AGLB.txt`; the DLLs, the looks, the profile, the Saved settings, the `DynALisp` folder of a project and the data in the drawings keep their names for now
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

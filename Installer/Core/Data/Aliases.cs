@@ -54,6 +54,7 @@ namespace DynALisp.Core.Data
         public static readonly Dictionary<string, string> Renamed = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["PST-QUICKDRAWGALLERY"] = "AGL-GALLERY",
+            ["PST-DIAGNOSTICSDYNALISP"] = "PST-DIAGNOSTICSAGGIOCAD",
             ["DYL-QUICKDRAWGALLERY"] = "AGL-GALLERY",
             ["DYL-QUICKDRAW"] = "AGL-QUICKDRAW",
             ["DYL-QUICKSHAPE"] = "AGL-QUICKSHAPE",

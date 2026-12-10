@@ -80,7 +80,7 @@ The search box of the Gallery is ready when it opens: type a few letters of a pr
 The AggioCad tab keeps the tools of AggioCad: drawing, layer standards, output, setup and diagnostics. The small programs of the DynALisp module (layer lists, text, cleaning, utilities, drawing scales) are now on a DynALisp tab beside it.
 
 ### Change: The commands of AggioCad start with Agl-
-The tools of AggioCad itself are now named Agl-: Agl-Settings, Agl-Gallery, Agl-Manager, Agl-QuickDraw, Agl-Diagnostics and the others. Type Agl in the command line to list them. Your short names (QD, DIAG...) still work, and the small programs of the DynALisp module keep their Dyl- names.
+The tools of AggioCad itself are now named Agl-: Agl-Settings, Agl-Gallery, Agl-Manager, Agl-QuickDraw, Agl-Diagnostics and the others. Type Agl in the command line to list them. Your short names (QD, DIAG...) still work, and the small programs of the DynALisp module keep their Dyl- names. The messages and diagnostics reports of AggioCad name it AggioCad too (Pst-DiagnosticsAggioCad, still DIAG-INSTALL).
 
 ### Fix: Pick hatches only the area you click
 Quick Draw's Pick makes one hatch, as AutoCAD's HATCH does, instead of many pieces that could spill around hidden objects.

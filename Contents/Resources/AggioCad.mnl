@@ -1389,6 +1389,7 @@
   ;; main command of a file of its own keeps the aliases the user gave it; the
   ;; commands of the host, Dyl-* until AggioCad named them Agl-*, 2026-12-10):
   (setq *dyl:cmdrenamed* '(("PST-QUICKDRAWGALLERY" . "AGL-GALLERY")
+                           ("PST-DIAGNOSTICSDYNALISP" . "PST-DIAGNOSTICSAGGIOCAD")
                            ("DYL-QUICKDRAWGALLERY" . "AGL-GALLERY")
                            ("DYL-QUICKDRAW" . "AGL-QUICKDRAW")
                            ("DYL-QUICKSHAPE" . "AGL-QUICKSHAPE")
@@ -1937,7 +1938,7 @@
   ;;; its rows: ((LOAD COMMAND FILE PATH) ...).
   ;;; ---------------------------------------------------------------------------
   (defun Agl:Suite (force / files old recs keep tim pth itm byp)
-    ;; (each part timed at startup, for Pst-DiagnosticsDynalisp:)
+    ;; (each part timed at startup, for Pst-DiagnosticsAggioCad:)
     (setq files (Agl:SuiteFiles))
     (Agl:StartupMark "Startup Suite: Apps files listed")
     (setq old (Agl:SuiteRead))

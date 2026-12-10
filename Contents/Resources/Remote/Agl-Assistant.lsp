@@ -78,7 +78,7 @@
           (list
             (Remote>>Agl:AssistantSpec
               "get_materials"
-              "The regions of a 2D detail and what they are made of: the hatches and closed curves that carry a DynALisp material (the objects given, else the selection, else the current space), with their area (drawing units and m2) and DynALisp data (material, tool, preset, assembly, layer, role, climate), the total area of each material, and the data of the materials in SI (thermal conductivity, density, fixed resistance, hatch). The base of a thermal resistance or a simulation of the detail."
+              "The regions of a 2D detail and what they are made of: the hatches and closed curves that carry an AggioCad material (the objects given, else the selection, else the current space), with their area (drawing units and m2) and AggioCad data (material, tool, preset, assembly, layer, role, climate), the total area of each material, and the data of the materials in SI (thermal conductivity, density, fixed resistance, hatch). The base of a thermal resistance or a simulation of the detail."
               (strcat "{\"type\":\"object\",\"properties\":{\"handles\":" *dyl:asthandles*
                       ",\"space\":{\"type\":\"string\",\"description\":\"Read this space (\\\"current\\\", \\\"model\\\" or a layout) even when objects are selected\"}"
                       ",\"window\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"description\":\"[xmin, ymin, xmax, ymax]: only the regions whose bounding box touches it\"}"
@@ -97,7 +97,7 @@
             )
             (Remote>>Agl:AssistantSpec
               "list_presets"
-              "Lists what DynALisp draws with, filtered, a page of 200 at a time: the Quick Draw presets, the Quick Shape presets, the materials (with their data in SI), the hatch presets, the layer keys, or the assemblies."
+              "Lists what AggioCad draws with, filtered, a page of 200 at a time: the Quick Draw presets, the Quick Shape presets, the materials (with their data in SI), the hatch presets, the layer keys, or the assemblies."
               (strcat "{\"type\":\"object\",\"properties\":{"
                       "\"kind\":{\"type\":\"string\",\"description\":\"quick_draw, quick_shape, materials, hatch_presets, layer_keys or assemblies\"}"
                       ",\"search\":{\"type\":\"string\",\"description\":\"Words that every item listed has (in its id, name, group...), case ignored\"}"
@@ -109,7 +109,7 @@
             )
             (Remote>>Agl:AssistantSpec
               "dynalisp_action"
-              "Runs a tool of DynALisp on objects, in one change the user approves first and undoes with one U: assign_material gives a material to hatches and closed curves (as Pst-MaterialAssign; material \"\" takes it off), quick_draw hatches closed outlines with a Quick Draw preset, its material, hatch and border (as its method Select closed objects; draw the outline first with create_entities)."
+              "Runs a tool of AggioCad on objects, in one change the user approves first and undoes with one U: assign_material gives a material to hatches and closed curves (as Pst-MaterialAssign; material \"\" takes it off), quick_draw hatches closed outlines with a Quick Draw preset, its material, hatch and border (as its method Select closed objects; draw the outline first with create_entities)."
               (strcat "{\"type\":\"object\",\"properties\":{"
                       "\"action\":{\"type\":\"string\",\"description\":\"assign_material or quick_draw\"}"
                       ",\"handles\":" *dyl:asthandles*
@@ -117,7 +117,7 @@
                       ",\"preset\":{\"type\":\"string\",\"description\":\"quick_draw: the id of the Quick Draw preset (list_presets, kind quick_draw)\"}},\"required\":[\"action\",\"handles\"]}"
               )
               T
-              "Running a tool of DynALisp"
+              "Running a tool of AggioCad"
             )
           )
     )
@@ -147,7 +147,7 @@
     ((= tool "get_assembly") (Remote>>Agl:AssistantAssembly (list (Remote>>Agl:AssistantIn "id" in))))
     ((= tool "list_presets") (Remote>>Agl:AssistantListPresets in))
     ((= tool "dynalisp_action") (Remote>>Agl:AssistantAction in))
-    ((list (cons "error" (strcat "Unknown tool of DynALisp: " (vl-princ-to-string tool)))))
+    ((list (cons "error" (strcat "Unknown tool of AggioCad: " (vl-princ-to-string tool)))))
   )
 )
 
@@ -179,7 +179,7 @@
 (defun Remote>>Agl:AssistantCard (args / in a m)
   (setq in (cadr args))
   (cond
-    ((/= (car args) "dynalisp_action") (list (cons "error" (strcat "Not a write of DynALisp: " (vl-princ-to-string (car args))))))
+    ((/= (car args) "dynalisp_action") (list (cons "error" (strcat "Not a write of AggioCad: " (vl-princ-to-string (car args))))))
     ((= 'STR (type (car (setq a (Remote>>Agl:AssistantActionOf in)))))
      (list (cons "title"
                  (cond

@@ -1,4 +1,4 @@
-;; Agl-Diagnostics - Reports what DynALisp, AutoCAD and the drawing are doing, to find a problem
+;; Agl-Diagnostics - Reports what AggioCad, AutoCAD and the drawing are doing, to find a problem
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -296,7 +296,7 @@
   )
 )
 
-(defun dg:s-dynalisp ()
+(defun dg:s-aggiocad ()
   (dg:try 'dg:dyl-install)
   (dg:try 'dg:dyl-startup)
   (dg:try 'dg:dyl-modules)
@@ -349,9 +349,9 @@
             (dg:bad "Remote\\Agl-Assistant.lsp is not loaded: the Assistant cannot read the materials, assemblies and presets")
            )
            ((not (member "dynalisp" (Remote>>Agl:AssistantSplit (vl-string-translate "," " " (dg:ci "extensions" info)))))
-            (dg:note "The tools of DynALisp are not given to the Assistant yet: the next drawing opened gives them")
+            (dg:note "The tools of AggioCad are not given to the Assistant yet: the next drawing opened gives them")
            )
-           ((dg:kv "DynALisp tools" "given to the Assistant"))
+           ((dg:kv "AggioCad tools" "given to the Assistant"))
          )
          (dg:kv "Allow Lisp" (if (= "1" (dg:ci "lisp" info)) "on (run_lisp asks for each code)" "off"))
          ;;  the Lisp side of the plugin (AggioLabs.Assistant.lsp, loaded in each drawing):
@@ -488,7 +488,7 @@
   ;;  DynALisp 2.0 runs in AutoCAD 2025 and later (1.x in an older one), with the .NET 8
   ;;  plugins in AutoCAD 2025 and 2026 and the .NET 10 ones (Net10) from 2027 (dg:dll):
   (if (< (atof (getvar "ACADVER")) 25.0)
-    (dg:bad "DynALisp 2.0 needs AutoCAD 2025 or later: install DynALisp 1.x in this AutoCAD")
+    (dg:bad "AggioCad needs AutoCAD 2025 or later: install DynALisp 1.x in this AutoCAD")
     (dg:kv "Plugins" (if (dg:net10-p) ".NET 10 (Resources\\Net10, AutoCAD 2027 and later)" ".NET 8 (Resources, AutoCAD 2025 and 2026)"))
   )
   ;;  The ribbon, in the language of the AutoCAD installed (Agl:LangDefault, its key), is
@@ -502,7 +502,7 @@
   ;;  The windows of DynALisp (Agl-Settings...) are shown by DynALisp.Windows.dll (the
   ;;  Windows region of AggioCad.mnl):
   (if (not Agl:Window)
-    (dg:bad (strcat "The windows of DynALisp cannot open: " (dg:dll "DynALisp.Windows.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
+    (dg:bad (strcat "The windows of AggioCad cannot open: " (dg:dll "DynALisp.Windows.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
   ;;  The data files (layer keys, materials, presets, assemblies...) are read once per session
   ;;  by DynALisp.Core.dll (Agl:Data, Installer\Core), shared by every drawing; without it,
@@ -536,7 +536,7 @@
     (if (and Agl:Window (not (and (eval (cadr x)) (eval (caddr x)))))
       (dg:bad (strcat (car x) " cannot open: "
                       (dg:dll (if (eval (cadr x)) "DynALisp.Core.dll" "DynALisp.Windows.dll"))
-                      " is not loaded or is older than DynALisp (close AutoCAD, then git checkout -- the DLL)"
+                      " is not loaded or is older than AggioCad (close AutoCAD, then git checkout -- the DLL)"
               )
       )
     )
@@ -591,7 +591,7 @@
 (defun dg:dyl-startup (/ lst tot)
   (dg:sub "Startup of this drawing")
   (dg:kv "Started" (if *dyl:started* "yes" "no"))
-  (if (not *dyl:started*) (dg:bad "The DynALisp startup did not run in this drawing (S::STARTUP replaced?)"))
+  (if (not *dyl:started*) (dg:bad "The AggioCad startup did not run in this drawing (S::STARTUP replaced?)"))
   (dg:kv "Time" (if *dyl:startms* (strcat (itoa *dyl:startms*) " ms") "not recorded"))
   ;;  Each step of the startup, the slowest first (Agl:StartupMark of AggioCad.mnl; the
   ;;  clock of AutoCAD counts by about 16 ms):
@@ -895,10 +895,10 @@
       (if (not (wcmatch (vl-string-left-trim " \t" u) ";*"))
         (progn
           (if (vl-string-search "(DEFUN S::STARTUP" u)
-            (dg:bad (strcat f " defines S::STARTUP with DEFUN: the DynALisp startup, added to S::STARTUP, may not run"))
+            (dg:bad (strcat f " defines S::STARTUP with DEFUN: the AggioCad startup, added to S::STARTUP, may not run"))
           )
           (if (and (setq p (vl-string-search "(DEFUN C:" u)) (member (setq n (dg:cf-name u p)) names))
-            (dg:bad (strcat f " defines the command " n ", also a DynALisp command or alias"))
+            (dg:bad (strcat f " defines the command " n ", also an AggioCad command or alias"))
           )
           (if (vl-string-search "UNDEFINE" u) (dg:note (strcat f " undefines AutoCAD commands")))
           (if (vl-string-search "(VLR-" u) (setq rea t))
@@ -925,16 +925,16 @@
   (foreach p pgp
     (cond
       ((setq r (assoc (car p) ons))
-       (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the DynALisp command "
+       (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the AggioCad command "
                        (car p) " (Modules\\" (cadr r) "): rename the command or turn it off in Agl-Suite"
                )
        )
       )
       ((member (car p) (mapcar 'strcase *dyl:dyndefs*))
-       (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of a DynALisp custom preset command"))
+       (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of an AggioCad custom preset command"))
       )
       ((and (member (car p) (mapcar 'strcase *dyl:aliasdefs*)) (setq r (assoc (car p) als)))
-       (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the DynALisp alias of "
+       (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the AggioCad alias of "
                        (cdr r) ": give " (cdr r) " another alias in Agl-Suite"
                )
        )
@@ -1088,7 +1088,7 @@
 )
 
 (defun dg:set-values ()
-  (dg:sub "DynALisp settings")
+  (dg:sub "AggioCad settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
   ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
   ;; applied (Agl:SetPending: the startup step of each drawing does):
@@ -1631,7 +1631,7 @@
     ((not Agl:StartPage)
      (if on
        (dg:bad "Start page is on, but DynALisp.Windows.dll is not loaded: the Start tab shows the page of AutoCAD")
-       (dg:note "DynALisp.Windows.dll is not loaded: no Start page of DynALisp")
+       (dg:note "DynALisp.Windows.dll is not loaded: no Start page of AggioCad")
      )
     )
     (T
@@ -1718,7 +1718,7 @@
 ;;-------------------------=={ Running the sections }==------------------------;;
 
 ;;  (name function), in the order of the full report:
-(setq dg:sections '(("DynALisp" dg:s-dynalisp)
+(setq dg:sections '(("AggioCad" dg:s-aggiocad)
                     ("AutoCAD" dg:s-autocad)
                     ("Conflicts" dg:s-conflicts)
                     ("Startup Suite" dg:s-suite)
@@ -1747,8 +1747,8 @@
   )
   (setq body (reverse dg:out))
   (append
-    (list (strcat "DynALisp diagnostics - " (dg:now))
-          (strcat "DynALisp " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil)) " - " (getvar "DWGNAME"))
+    (list (strcat "AggioCad diagnostics - " (dg:now))
+          (strcat "AggioCad " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil)) " - " (getvar "DWGNAME"))
           ""
           (strcat "Problems found: " (itoa (length dg:probs)))
     )
@@ -1759,7 +1759,7 @@
 
 ;;  Run one section, write it to %TEMP%\DynALisp Diagnostics\<name>.txt and open it:
 (defun dg:one (name / dir pth)
-  (setq dir (strcat (getenv "TEMP") "\\DynALisp Diagnostics"))
+  (setq dir (strcat (getenv "TEMP") "\\AggioCad Diagnostics"))
   (vl-mkdir dir)
   (if (setq pth (dg:write (strcat dir "\\" name ".txt") (dg:report (list name))))
     (dg:open pth)
@@ -1793,7 +1793,7 @@
   (setq body (strcat "**What happened:**\n\n(what you did, what you saw, what you expected)\n\n"
                      "**Report:** drag the file `" (vl-filename-base zip) ".zip` here.\n\n"
                      "### Summary\n"
-                     "- DynALisp " (Agl:InfoVersion) (if (dg:git) (strcat " (git clone, " (dg:git) ")") "") "\n"
+                     "- AggioCad " (Agl:InfoVersion) (if (dg:git) (strcat " (git clone, " (dg:git) ")") "") "\n"
                      "- " (dg:str (vl-catch-all-apply 'dg:product nil)) ", " (vla-get-Version (dg:acad)) "\n"
                      "- Profile " (getvar "CPROFILE") ", reactors " (if (= "1" (getenv "DynalispReactors")) "on" "off") "\n\n"
                      "### Problems found (" (itoa (length dg:probs)) ")\n"
@@ -1805,7 +1805,7 @@
   )
   (if (< n (length dg:probs)) (setq body (strcat body "- ... (" (itoa (- (length dg:probs) n)) " more in the report)\n")))
   (strcat "https://github.com/" *dyl:gitrepo* "/issues/new?title="
-          (dg:url (strcat "Diagnostics report - DynALisp " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil))))
+          (dg:url (strcat "Diagnostics report - AggioCad " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil))))
           "&body=" (dg:url (dg:anon body))
   )
 )
@@ -1814,7 +1814,7 @@
 ;;  Dynalisp* setting, local ones included:
 (defun dg:settingsfile (dir)
   (dg:write (strcat dir "\\" *dyl:setsfile*)
-            (cons "; DynALisp settings, written by Agl-Diagnostics"
+            (cons "; AggioCad settings, written by Agl-Diagnostics"
                   (mapcar '(lambda (n) (strcat n "=" (dg:str (getenv n)))) (dg:setnames))
             )
   )
@@ -1841,8 +1841,8 @@
   (setq forissue *dg:forissue*
         *dg:forissue* nil
   )
-  (princ "\nDynALisp diagnostics: checking DynALisp, AutoCAD and the drawing...")
-  (setq dir (strcat (getenv "TEMP") "\\DynALisp Report " (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD HHMMSS)")))
+  (princ "\nAggioCad diagnostics: checking AggioCad, AutoCAD and the drawing...")
+  (setq dir (strcat (getenv "TEMP") "\\AggioCad Report " (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD HHMMSS)")))
   (vl-mkdir dir)
   (cond
     ((not (setq rep (dg:write (strcat dir "\\Report.txt") (dg:report (mapcar 'car dg:sections)))))
@@ -1871,7 +1871,7 @@
   (dg:open rep)
   (if
     (Agl:Ask (list (strcat "Report ready: " (itoa (length dg:probs)) " problem(s) found.")
-                   "Send it to the DynALisp developer in a GitHub issue? The issue is public:"
+                   "Send it to the AggioCad developer in a GitHub issue? The issue is public:"
                    "check the report first. The zip of the report then goes in the issue."
              )
              "Open issue"
@@ -1902,7 +1902,7 @@
 (defun dg:events (/ res dir pth lines rbn sht)
   (cond
     ((or *dg:worktest* (and Agl:ReactorEvents (Agl:ReactorEvents)))
-     (setq lines (list (strcat "DynALisp reactor events and plugin work - " (dg:now) " - " (getvar "DWGNAME")) ""))
+     (setq lines (list (strcat "AggioCad reactor events and plugin work - " (dg:now) " - " (getvar "DWGNAME")) ""))
      (cond
        ((and Agl:ReactorEvents (Agl:ReactorEvents))
         (setq res   (Agl:ReactorEvents "Stop")
@@ -1939,7 +1939,7 @@
        )
      )
      (setq *dg:worktest* nil)
-     (setq dir (strcat (getenv "TEMP") "\\DynALisp Diagnostics"))
+     (setq dir (strcat (getenv "TEMP") "\\AggioCad Diagnostics"))
      (vl-mkdir dir)
      (if (setq pth (dg:write (strcat dir "\\Reactor Events.txt") lines))
        (dg:open pth)
@@ -1996,7 +1996,7 @@
   (setq f (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
   (if (findfile f)
     (load f)
-    (princ "\nDiagnostics Witness: no Installer\\Core\\Tests\\Witness\\Witness.lsp here: only a git clone of DynALisp has it.")
+    (princ "\nDiagnostics Witness: no Installer\\Core\\Tests\\Witness\\Witness.lsp here: only a git clone of AggioCad has it.")
   )
   (princ)
 )
@@ -2004,14 +2004,14 @@
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Diagnostics
-;; Writes a full report of DynALisp, AutoCAD and the drawing with your settings and files, then offers to send it in a GitHub issue.
+;; Writes a full report of AggioCad, AutoCAD and the drawing with your settings and files, then offers to send it in a GitHub issue.
 
 (defun c:Agl-Diagnostics () (dg:full))
 
-;; Diagnostics DynALisp
-;; Reports the version and installation of DynALisp, its startup, load errors and modules.
+;; Diagnostics AggioCad
+;; Reports the version and installation of AggioCad, its startup, load errors and modules.
 
-(defun c:Pst-DiagnosticsDynalisp () (dg:one "DynALisp"))
+(defun c:Pst-DiagnosticsAggioCad () (dg:one "AggioCad"))
 
 ;; Diagnostics AutoCAD
 ;; Reports the AutoCAD product, Windows, the profile, system variables, paths, applications and bundles loaded.
@@ -2019,7 +2019,7 @@
 (defun c:Pst-DiagnosticsAutocad () (dg:one "AutoCAD"))
 
 ;; Diagnostics Conflicts
-;; Looks for other programs that redefine the DynALisp commands, aliases or startup, and their reactors.
+;; Looks for other programs that redefine the AggioCad commands, aliases or startup, and their reactors.
 
 (defun c:Pst-DiagnosticsConflicts () (dg:one "Conflicts"))
 
@@ -2029,12 +2029,12 @@
 (defun c:Pst-DiagnosticsSuite () (dg:one "Startup Suite"))
 
 ;; Diagnostics Settings
-;; Lists the DynALisp settings and your files, and checks every data file DynALisp reads.
+;; Lists the AggioCad settings and your files, and checks every data file AggioCad reads.
 
 (defun c:Pst-DiagnosticsSettings () (dg:one "Settings"))
 
 ;; Diagnostics Reactors
-;; Checks the DynALisp reactors of the drawing against their settings and lists every reactor.
+;; Checks the AggioCad reactors of the drawing against their settings and lists every reactor.
 
 (defun c:Pst-DiagnosticsReactors () (dg:one "Reactors"))
 
@@ -2044,12 +2044,12 @@
 (defun c:Pst-DiagnosticsReactorEvents () (dg:events))
 
 ;; Diagnostics Record
-;; Records in the background what AutoCAD and DynALisp do, for a bug that comes and goes: a red REC badge shows it is on, run again or Stop to end it.
+;; Records in the background what AutoCAD and AggioCad do, for a bug that comes and goes: a red REC badge shows it is on, run again or Stop to end it.
 
 (defun c:Pst-DiagnosticsRecord () (dg:record))
 
 ;; Diagnostics Interface
-;; Reports the colors of the interface and the file tabs: what DynALisp changes, when, and what still shows the colors of AutoCAD.
+;; Reports the colors of the interface and the file tabs: what AggioCad changes, when, and what still shows the colors of AutoCAD.
 
 (defun c:Pst-DiagnosticsInterface () (dg:one "Interface"))
 

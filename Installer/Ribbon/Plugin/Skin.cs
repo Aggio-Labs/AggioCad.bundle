@@ -80,7 +80,7 @@ namespace DynALisp.Ribbon
                     // "Detail": what AutoCAD gives to reach its browser, long, in a text file of %TEMP%:
                     if (args.AsArray().Any(v => string.Equals(v.Value as string, "Detail", StringComparison.OrdinalIgnoreCase)))
                     {
-                        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "DynALisp-Web.txt");
+                        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AggioCad-Web.txt");
                         var lines = WebPages.Report(true);
                         System.IO.File.WriteAllLines(file, lines);
                         return file + " (" + lines.Count + " lines)";
@@ -91,16 +91,16 @@ namespace DynALisp.Ribbon
                 if (string.Equals(which, "Timeline", StringComparison.OrdinalIgnoreCase))
                 {
                     // What was done when since the plugin loaded, in a text file of %TEMP%:
-                    string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "DynALisp-Timeline.txt");
+                    string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AggioCad-Timeline.txt");
                     var lines = Skin.TimelineReport();
-                    lines.Insert(0, "DynALisp - the colours of the interface, what was done when (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+                    lines.Insert(0, "AggioCad - the colours of the interface, what was done when (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
                     System.IO.File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
                 }
                 if (string.Equals(which, "Hosted", StringComparison.OrdinalIgnoreCase))
                 {
                     // What still shows the blue-greys of AutoCAD, long, in a text file of %TEMP%:
-                    string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "DynALisp-Hosted.txt");
+                    string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AggioCad-Hosted.txt");
                     // "Push": the current CAcColorTheme given to the native themes (an experiment):
                     if (args.AsArray().Any(v => string.Equals(v.Value as string, "Push", StringComparison.OrdinalIgnoreCase)))
                         return CppThemes.Push();

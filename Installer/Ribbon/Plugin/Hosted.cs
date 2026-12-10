@@ -28,7 +28,7 @@
 //
 // The windows are walked again when their set changes (checked every 2 s); nothing is done
 // while the interface is off or AutoCAD is light. (Agl:RibbonSkin "Hosted") writes a report
-// to %TEMP%\DynALisp-Hosted.txt: the themes found and what still shows a blue-grey of AutoCAD
+// to %TEMP%\AggioCad-Hosted.txt: the themes found and what still shows a blue-grey of AutoCAD
 // (each WPF element and its source, each native window and how many of its pixels).
 
 using System;
@@ -426,13 +426,13 @@ namespace DynALisp.Ribbon
             var r = new List<string>();
             if (colours)
             {
-                r.Add("DynALisp - the colour themes of AutoCAD in C++ (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+                r.Add("AggioCad - the colour themes of AutoCAD in C++ (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
                 try { Colours2(r); } catch (System.Exception ex) { r.Add("error: " + ex.Message); }
                 r.Add("");
                 try { CppThemes.Copies(r); } catch (System.Exception ex) { r.Add("copies, error: " + ex.Message); }
                 return r;
             }
-            r.Add("DynALisp - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+            r.Add("AggioCad - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
             r.Add("look: " + _look.Name + ", on: " + _on + ", ribbon: " + Skin.Ribbon.Status() + ", palettes: " + Skin.Palettes.Status());
             r.Add(Status() + "; " + _walked + " elements walked in " + _ms + " ms");
             foreach (var f in Themes.Values)

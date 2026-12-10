@@ -256,9 +256,9 @@ namespace DynALisp.Ribbon
             _testing = true;
             if (_ui == null || _pinger != null) return;
             _ping = true;
-            _pinger = new Thread(Ping) { IsBackground = true, Name = "DynALisp work test" };
+            _pinger = new Thread(Ping) { IsBackground = true, Name = "AggioCad work test" };
             _pinger.Start();
-            _watcher = new Thread(Watch) { IsBackground = true, Name = "DynALisp cursor test" };
+            _watcher = new Thread(Watch) { IsBackground = true, Name = "AggioCad cursor test" };
             _watcher.Start();
         }
 

@@ -8,7 +8,7 @@ Panel:Analysis;Analyse;
 Panel:Troubleshooting;Dépannage;
 Panel:AggioCad;AggioCad;
 AGL-GALLERY;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
-PST-MATERIALASSIGN;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans DynALisp sache de quoi il est fait.
+PST-MATERIALASSIGN;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans AggioCad sache de quoi il est fait.
 PST-MATERIALMATCH;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
 PST-MATERIALSHOW;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
 AGL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
@@ -54,16 +54,16 @@ PST-SIMULATIONPROBE;Simulation Sonder;Donne la température, l'humidité relativ
 PST-SIMULATIONKEEP;Simulation Garder;Ajoute le résultat de la dernière simulation au dessin, pour l'imprimer : ses isothermes, la ligne du point de rosée et une hachure là où la vapeur condense, sur leurs clés de calque.
 PST-SIMULATIONREPORT;Simulation Rapport;Écrit un rapport texte de la dernière simulation : la zone, les climats, les matériaux et leurs données, les résultats et les méthodes.
 PST-SIMULATIONCLEAR;Simulation Effacer;Efface ce que la simulation montre sur le dessin.
-AGL-DIAGNOSTICS;Diagnostics;Écrit un rapport complet de DynALisp, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
-PST-DIAGNOSTICSDYNALISP;Diagnostics DynALisp;Rapporte la version et l'installation de DynALisp, son démarrage, ses erreurs de chargement et ses modules.
+AGL-DIAGNOSTICS;Diagnostics;Écrit un rapport complet d'AggioCad, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
+PST-DIAGNOSTICSAGGIOCAD;Diagnostics AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
 PST-DIAGNOSTICSAUTOCAD;Diagnostics AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
-PST-DIAGNOSTICSCONFLICTS;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage de DynALisp, et leurs réacteurs.
+PST-DIAGNOSTICSCONFLICTS;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.
 PST-DIAGNOSTICSSUITE;Diagnostics Suite de démarrage;Vérifie la suite de démarrage et les alias : fichiers manquants, commandes non définies, alias sans commande.
-PST-DIAGNOSTICSSETTINGS;Diagnostics Paramètres;Liste les paramètres DynALisp et vos fichiers, et vérifie chaque fichier de données que lit DynALisp.
-PST-DIAGNOSTICSREACTORS;Diagnostics Réacteurs;Compare les réacteurs DynALisp du dessin à leurs paramètres et liste chaque réacteur.
+PST-DIAGNOSTICSSETTINGS;Diagnostics Paramètres;Liste les paramètres d'AggioCad et vos fichiers, et vérifie chaque fichier de données que lit AggioCad.
+PST-DIAGNOSTICSREACTORS;Diagnostics Réacteurs;Compare les réacteurs d'AggioCad du dessin à leurs paramètres et liste chaque réacteur.
 PST-DIAGNOSTICSREACTOREVENTS;Diagnostics Événements des réacteurs;Compte les événements que le dessin envoie aux réacteurs entre deux exécutions, pour trouver ce qui ralentit AutoCAD.
-PST-DIAGNOSTICSRECORD;Diagnostics Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et DynALisp, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
-PST-DIAGNOSTICSINTERFACE;Diagnostics Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce que DynALisp change, quand, et ce qui garde encore les couleurs d'AutoCAD.
+PST-DIAGNOSTICSRECORD;Diagnostics Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et AggioCad, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
+PST-DIAGNOSTICSINTERFACE;Diagnostics Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce qu'AggioCad change, quand, et ce qui garde encore les couleurs d'AutoCAD.
 PST-DIAGNOSTICSDRAWING;Diagnostics Dessin;Rapporte les unités, les espaces, les tables d'ordre de tracé, les calques, les xréfs et les objets du dessin, et son temps de régénération.
 PST-DIAGNOSTICSWITNESS;Diagnostics Témoins;Prend les fichiers témoins du cœur .NET : ce que le Lisp donne de ses fichiers de test, compressés pour les envoyer. Dans un clone git seulement.
 AGL-SETTINGS;Paramètres;Ouvre les paramètres d'AggioCad : la langue, les réacteurs, les dérogations et les mises à jour.

@@ -231,7 +231,7 @@ namespace DynALisp.Windows
             Wire();
             Enable();
             GetClientRect(_frame, out RECT r);
-            var p = new HwndSourceParameters("DynALisp Start")
+            var p = new HwndSourceParameters("AggioCad Start")
             {
                 ParentWindow = _frame,
                 WindowStyle = WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
@@ -704,12 +704,12 @@ namespace DynALisp.Windows
                    + (info != null ? "  \u00b7  started in " + info.Ms.ToString(CultureInfo.InvariantCulture) + " ms" : "");
         }
 
-        // The Report.txt of the last DynALisp Report <date> folder of %TEMP% (Agl-Diagnostics):
+        // The Report.txt of the last AggioCad Report <date> folder of %TEMP% (Agl-Diagnostics):
         static string LastReport()
         {
             try
             {
-                return Directory.GetDirectories(Path.GetTempPath(), "DynALisp Report *")
+                return Directory.GetDirectories(Path.GetTempPath(), "AggioCad Report *")
                     .OrderByDescending(d => d, StringComparer.Ordinal)
                     .Select(d => Path.Combine(d, "Report.txt"))
                     .FirstOrDefault(System.IO.File.Exists);
@@ -913,7 +913,7 @@ namespace DynALisp.Windows
         // by the graph, its card clicked), thumbnail, missing:
         static List<string[]> PinRows(List<string> pins, Dictionary<string, string> titles)
         {
-            string cache = Path.Combine(Path.GetTempPath(), "DynALisp Start");
+            string cache = Path.Combine(Path.GetTempPath(), "AggioCad Start");
             var rows = new List<string[]>();
             foreach (var p in pins)
             {
@@ -960,7 +960,7 @@ namespace DynALisp.Windows
             var rows = new List<string[]>();
             var files = RecentFiles(root, profile).Take(48).ToList();
             _recentCount = files.Count;
-            string cache = Path.Combine(Path.GetTempPath(), "DynALisp Start");
+            string cache = Path.Combine(Path.GetTempPath(), "AggioCad Start");
             foreach (var f in files)
             {
                 bool there = false;
@@ -1167,7 +1167,7 @@ namespace DynALisp.Windows
         }
 
         // The windows of the MDIClient of AutoCAD, and the chain of each browser window up to
-        // the main window, into %TEMP%\DynALisp Diagnostics\Start page.txt: "<file> (<n> lines)".
+        // the main window, into %TEMP%\AggioCad Diagnostics\Start page.txt: "<file> (<n> lines)".
         internal static string Tree()
         {
             var lines = new List<string>();
@@ -1182,7 +1182,7 @@ namespace DynALisp.Windows
                 for (IntPtr p = b; p != IntPtr.Zero && chain.Count < 12; p = GetParent(p)) chain.Add(Class(p));
                 lines.Add("browser " + Describe(b) + ": " + string.Join(" < ", chain));
             }
-            string dir = Path.Combine(Path.GetTempPath(), "DynALisp Diagnostics");
+            string dir = Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, "Start page.txt");
             System.IO.File.WriteAllLines(file, lines, Encoding.UTF8);
@@ -1200,7 +1200,7 @@ namespace DynALisp.Windows
         {
             GetWindowRect(h, out RECT r);
             return Class(h) + " " + (IsWindowVisible(h) ? "shown" : "hidden") + " " + (r.Right - r.Left) + "x" + (r.Bottom - r.Top)
-                   + (h == _src?.Handle ? " (the page of DynALisp)" : "");
+                   + (h == _src?.Handle ? " (the page of AggioCad)" : "");
         }
 
         // ---- Win32 ----
@@ -1254,7 +1254,7 @@ namespace DynALisp.Windows
     {
         internal static StartupInfo Last;
 
-        static string LastFile => Path.Combine(Path.GetTempPath(), "DynALisp Diagnostics", "Last startup.txt");
+        static string LastFile => Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics", "Last startup.txt");
 
         // (Agl:StartPage): what the Start page found, a line each (Agl-Diagnostics, Interface);
         // (Agl:StartPage "Tree"): the windows around the browsers written to a file, its name

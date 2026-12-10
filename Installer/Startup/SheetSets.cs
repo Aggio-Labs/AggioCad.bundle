@@ -241,7 +241,7 @@ namespace DynALisp.Startup
                 if (!File.Exists(f)) missing.Add(f);
                 else if (!IsOpen(open, f)) _asked.Add(f);
             }
-            foreach (var f in missing) Say("DynALisp: sheet set not found, no longer reopened: " + f);
+            foreach (var f in missing) Say("AggioCad: sheet set not found, no longer reopened: " + f);
             _dropped = missing.Count;
             if (_asked.Count == 0) { Done(null); return; }
             // FILEDIA 0: the command asks for the file at the command line; CMDECHO 0: quietly.
@@ -271,7 +271,7 @@ namespace DynALisp.Startup
                 catch (System.Exception ex)
                 {
                     _kept.Add(f);
-                    Say("DynALisp: sheet set not reopened (" + (ex.InnerException ?? ex).Message + "): " + f);
+                    Say("AggioCad: sheet set not reopened (" + (ex.InnerException ?? ex).Message + "): " + f);
                 }
             }
             Done(null);
@@ -287,7 +287,7 @@ namespace DynALisp.Startup
                                  + (_byManager > 0 ? " (" + _byManager + " by the manager, not OPENSHEETSET)" : "")
                                  + (_kept.Count > 0 ? ", " + _kept.Count + " could not be opened (kept)" : "")
                                  + (_dropped > 0 ? ", " + _dropped + " not found (dropped)" : ""));
-            if (status == null && n > 0) Say("DynALisp: " + _status + ".");
+            if (status == null && n > 0) Say("AggioCad: " + _status + ".");
             Save();
         }
 
@@ -306,7 +306,7 @@ namespace DynALisp.Startup
                 if (open.Count == 0) return null;
                 return new ResultBuffer(open.Select(f => new TypedValue((int)LispDataType.Text, f)).ToArray());
             }
-            // The palette as the plugin finds it, written to %TEMP%\DynALisp-SheetSets.txt:
+            // The palette as the plugin finds it, written to %TEMP%\AggioCad-SheetSets.txt:
             if (string.Equals(what, "Tree", StringComparison.OrdinalIgnoreCase))
             {
                 try { return SheetSetPalette.Tree(); }
