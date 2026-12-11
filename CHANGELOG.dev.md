@@ -15,6 +15,9 @@ commits.
 
 ## Next
 
+### #99 Name the plot styles Agl *.ctb
+- Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs
+
 ### #96 Rename the inner names of the host to AggioCad
 - .NET plugins: projects, assemblies and namespaces `AggioCad.*` (Core, Windows, Ribbon, Startup, Properties, Simulation), PackageContents.xml, reflection lookups, Agl-Diagnostics; `Session.Load` reads `clr-namespace:DynALisp.Windows` as `AggioCad.Windows`
 - Looks: DynALisp Dark is AggioCad Dark (`*ec:lookwas*`, `Settings.LookWas`, `Look.Was` now a list, `Bridge.InterfaceLook`), witness updated
