@@ -15,6 +15,14 @@ commits.
 
 ## Next
 
+### #97 Add a Developer mode with the AggioDevs tab
+- Agl-Settings: Developer section, `DynalispDeveloper` (slot `dev` of `Settings.cs` and `*agl:setslots*`, `Agl:DeveloperSet`), its line added to each state of `Witness\Kept\Settings.txt`
+- Ribbon: AggioDevs tab, `AggioDevs.cuix` from `Installer\Ribbon\AggioDevs\Ribbon.csv` (menu group `AGGIODEVS`, a `Target` of `BuildRibbon.py` not checked for missing commands), in `PackageContents.xml` and the Ribbon workflow
+- Ribbon plugin: `Developer.cs` hides the tab while the mode is off, `(Agl:RibbonDeveloper)`; `Translations.cs` translates the tab
+- Icons: the parts of Agl-Diagnostics, VS Code and Index Suite (`RibbonIcons.py`)
+- TRUSTEDPATHS: the folder of AggioCad with `\...` added when the mode is turned on and at each startup while on (`Agl:DeveloperTrust`), never removed when it is turned off
+- Agl-Diagnostics: `dg:agl-developer` in the AggioCad section
+
 ### #96 Rename the inner names of the host to AggioCad
 - .NET plugins: projects, assemblies and namespaces `AggioCad.*` (Core, Windows, Ribbon, Startup, Properties, Simulation), PackageContents.xml, reflection lookups, Agl-Diagnostics; `Session.Load` reads `clr-namespace:DynALisp.Windows` as `AggioCad.Windows`
 - Looks: DynALisp Dark is AggioCad Dark (`*ec:lookwas*`, `Settings.LookWas`, `Look.Was` now a list, `Bridge.InterfaceLook`), witness updated
