@@ -1,6 +1,6 @@
 # Spell Dictionaries
 
-The Spell Dictionaries conventions of DynALisp, part of the [DynALisp Conventions](../CONVENTIONS.md): read before changing a spell dictionary. When a new convention of this topic is agreed, add it here, with the reason for it.
+The Spell Dictionaries conventions of AggioCad, part of the [AggioCad Conventions](../CONVENTIONS.md): read before changing a spell dictionary. When a new convention of this topic is agreed, add it here, with the reason for it.
 
 - The custom dictionaries are `Res\Dictionaries\<code>.cus` (UTF-16 BE with BOM, CRLF, as AutoCAD writes them), each with its definitions file `<code>-def.csv` (UTF-8 with BOM, `;`), read by `Dyl-Dictionary`.
 - Never re-set `DCTCUST` automatically to make AutoCAD read a changed dictionary: the user reloads it (restarts AutoCAD).

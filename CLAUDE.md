@@ -1,4 +1,4 @@
-# AggioCad (formerly DynALisp)
+# AggioCad
 
 Follow the conventions of AggioCad:
 
