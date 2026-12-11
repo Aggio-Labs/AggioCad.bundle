@@ -15,6 +15,11 @@ commits.
 
 ## Next
 
+### #95 Name the product AggioCad in the conventions and old What's New
+- Conventions (CLAUDE.md, CONVENTIONS.md, Conventions/*.md): the product is AggioCad; DynALisp only the module and technical names (DynALisp Dark, DLLs, settings, project folder)
+- New rule in AggioCad And DynALisp: no former name of the product in the docs, READMEs, What's New or conventions
+- What's New 1.0 to 2.1 (EN and FR) and Agl-WhatsNew pages: AggioCad in place of DynALisp
+
 ### #92 Separate the AggioCad host from the DynALisp module
 - Step 1, write the boundary between the AggioCad host and its modules
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
