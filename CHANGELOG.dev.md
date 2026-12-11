@@ -15,6 +15,11 @@ commits.
 
 ## Next
 
+### #98 Add AGENTS.md for every AI model
+- AGENTS.md: the entry point of every AI model or coding agent (what the repository is, the conventions to read first, the checks to run, the git rules); CLAUDE.md only imports it and CONVENTIONS.md
+- BuildSite.py: writes the AGENTS.md and CLAUDE.md of the generated AggioCad.docs repository
+- Conventions: AI Models in the core; `docs/<name>` among the branch prefixes
+
 ### #92 Separate the AggioCad host from the DynALisp module
 - Step 1, write the boundary between the AggioCad host and its modules
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
