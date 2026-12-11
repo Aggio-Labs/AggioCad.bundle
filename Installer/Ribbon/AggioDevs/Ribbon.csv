@@ -1,0 +1,16 @@
+Panel;Stack;Command;Children;Name;Description;Selection
+Diagnostics;;AGL-DIAGNOSTICS;;Full Report;Writes the whole report: AggioCad, AutoCAD, the conflicts, the Startup Suite, the settings, the reactors, the interface and the drawing.
+Diagnostics;1;PST-DIAGNOSTICSAGGIOCAD;;AggioCad;
+Diagnostics;1;PST-DIAGNOSTICSAUTOCAD;;AutoCAD;
+Diagnostics;1;PST-DIAGNOSTICSCONFLICTS;;Conflicts;
+Diagnostics;2;PST-DIAGNOSTICSSUITE;;Startup Suite;
+Diagnostics;2;PST-DIAGNOSTICSSETTINGS;;Settings;
+Diagnostics;2;PST-DIAGNOSTICSREACTORS;;Reactors;
+Diagnostics;3;PST-DIAGNOSTICSINTERFACE;;Interface;
+Diagnostics;3;PST-DIAGNOSTICSDRAWING;;Drawing;
+Tracing;;PST-DIAGNOSTICSREACTOREVENTS;;Reactor Events;
+Tracing;;PST-DIAGNOSTICSRECORD;;Record;
+Code;;AGL-VSCODE;;VS Code;Opens the AggioCad.bundle folder in Visual Studio Code, to read or change the programs.
+Code;1;AGL-SUITEUPDATE;;Index Suite;Reads every Apps file again to make the list of commands of the Startup Suite.
+Code;1;AGL-RELOAD;;Reload;Loads every module of AggioCad again.
+Code;1;PST-DIAGNOSTICSWITNESS;;Witness;

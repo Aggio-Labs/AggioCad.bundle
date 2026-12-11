@@ -39,6 +39,7 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 [assembly: CommandClass(typeof(AggioCad.Ribbon.FileTabCommands))]
 [assembly: CommandClass(typeof(AggioCad.Ribbon.WorkCommands))]
 [assembly: CommandClass(typeof(AggioCad.Ribbon.RecordCommands))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.DeveloperCommands))]
 
 namespace AggioCad.Ribbon
 {
@@ -54,6 +55,8 @@ namespace AggioCad.Ribbon
                 T.Start();
                 Host.Add(PhaseCombos.Part);
                 Host.Add(TransferCombos.Part);
+                // The AggioDevs tab, hidden while the Developer mode is off (Developer.cs):
+                Developer.Start();
                 Host.Start();
             }
             catch (System.Exception ex) { Host.Log(ex.Message); }
@@ -122,7 +125,7 @@ namespace AggioCad.Ribbon
             dm.DocumentToBeDestroyed += (s, e) => Watched.Remove(e.Document);
             foreach (Document d in dm) Watch(d);
             Listen(true);
-            ComponentManager.ItemInitialized += (s, e) => { _dirty = true; T.Dirty(); };
+            ComponentManager.ItemInitialized += (s, e) => { _dirty = true; T.Dirty(); Developer.Dirty(); };
             if (RibbonServices.RibbonPaletteSet != null) WatchPaletteSet();
             else RibbonServices.RibbonPaletteSetCreated += (s, e) => WatchPaletteSet();
         }
@@ -154,7 +157,7 @@ namespace AggioCad.Ribbon
         {
             _dirty = true;
             if (RibbonServices.RibbonPaletteSet != null)
-                RibbonServices.RibbonPaletteSet.WorkspaceLoaded += (s, e) => { _dirty = true; T.Dirty(); };
+                RibbonServices.RibbonPaletteSet.WorkspaceLoaded += (s, e) => { _dirty = true; T.Dirty(); Developer.Dirty(); };
         }
 
         static void Each(Action<Part> a)
@@ -199,6 +202,8 @@ namespace AggioCad.Ribbon
                 try { Work.Time("ribbon: translation", () => T.Apply()); } catch (System.Exception ex) { Log(ex.Message); }
             }
             Work.Time("ribbon: phase asked", PhaseCombos.AskOnIdle);
+            // The AggioDevs tab shown or hidden (Developer.cs):
+            try { Developer.OnIdle(); } catch (System.Exception ex) { Log("AggioDevs tab: " + ex.Message); }
         }
 
         static int _nextLang = Environment.TickCount;

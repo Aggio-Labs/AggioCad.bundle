@@ -1,0 +1,20 @@
+﻿Key;Name;Description
+Tab:AggioDevs;AggioDevs;
+Panel:Diagnostics;Diagnostics;
+Panel:Tracing;Traçage;
+Panel:Code;Code;
+AGL-DIAGNOSTICS;Rapport complet;Écrit le rapport entier : AggioCad, AutoCAD, les conflits, la suite de démarrage, les paramètres, les réacteurs, l'interface et le dessin.
+PST-DIAGNOSTICSAGGIOCAD;AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
+PST-DIAGNOSTICSAUTOCAD;AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
+PST-DIAGNOSTICSCONFLICTS;Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.
+PST-DIAGNOSTICSSUITE;Suite de démarrage;Vérifie la suite de démarrage et les alias : fichiers manquants, commandes non définies, alias sans commande.
+PST-DIAGNOSTICSSETTINGS;Paramètres;Liste les paramètres d'AggioCad et vos fichiers, et vérifie chaque fichier de données que lit AggioCad.
+PST-DIAGNOSTICSREACTORS;Réacteurs;Compare les réacteurs d'AggioCad du dessin à leurs paramètres et liste chaque réacteur.
+PST-DIAGNOSTICSINTERFACE;Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce qu'AggioCad change, quand, et ce qui garde encore les couleurs d'AutoCAD.
+PST-DIAGNOSTICSDRAWING;Dessin;Rapporte les unités, les espaces, les tables d'ordre de tracé, les calques, les xréfs et les objets du dessin, et son temps de régénération.
+PST-DIAGNOSTICSREACTOREVENTS;Événements des réacteurs;Compte les événements que le dessin envoie aux réacteurs entre deux exécutions, pour trouver ce qui ralentit AutoCAD.
+PST-DIAGNOSTICSRECORD;Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et AggioCad, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
+AGL-VSCODE;VS Code;Ouvre le dossier AggioCad.bundle dans Visual Studio Code, pour lire ou changer les programmes.
+AGL-SUITEUPDATE;Indexer la suite;Relit chaque fichier Apps pour refaire la liste des commandes de la suite de démarrage.
+AGL-RELOAD;Recharger;Recharge chaque module d'AggioCad.
+PST-DIAGNOSTICSWITNESS;Témoins;Prend les fichiers témoins du cœur .NET : ce que le Lisp donne de ses fichiers de test, compressés pour les envoyer. Dans un clone git seulement.

@@ -10,7 +10,7 @@
 #   - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
 #     (Ribbon.fr.htm), between their two BuildRibbon comments: a picture and the tools of each
 #     panel, linked to their pages in the language of the page
-# The tab of a module (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
+# The tab of a module or the AggioDevs tab (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
 # and its section between the comments BuildRibbon: panels <Module> of the same page.
 # The drop-downs added at run time by AggioCad.Ribbon.dll are drawn after their button
 # (PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
@@ -81,6 +81,7 @@ CORE = {
     'AGL-SETTINGS': '../Core/Agl-Settings.htm', 'AGL-SUITE': '../Core/Agl-Suite.htm',
     'AGL-USERFILES': '../Core/Agl-Info.htm', 'AGL-INFO': '../Core/Agl-Info.htm',
     'AGL-DOCS': '../Core/Agl-Info.htm', 'AGL-RELOAD': '../Core/Agl-Suite.htm',
+    'AGL-VSCODE': '../Core/Agl-Suite.htm', 'AGL-SUITEUPDATE': '../Core/Agl-Suite.htm',
 }
 
 _fonts = {}
