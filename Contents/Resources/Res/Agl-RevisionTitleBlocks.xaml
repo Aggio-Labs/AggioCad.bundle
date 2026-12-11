@@ -24,8 +24,8 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:AggioCad.Windows"
-        Title="AggioCad - Revision Title Blocks" dyl:Win.Docs="Output\Agl-Revisions.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Revision Title Blocks" agl:Win.Docs="Output\Agl-Revisions.htm">
   <Window.Resources>
     <GridLength x:Key="ColRows">50</GridLength>
     <GridLength x:Key="ColFirst">130</GridLength>
@@ -41,9 +41,9 @@
       <GroupBox Header="Title blocks" Margin="0">
         <DockPanel>
           <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-            <Button x:Name="new" Margin="0" Content="Add" dyl:Win.Do="add"/>
-            <Button x:Name="del" Content="Delete" dyl:Win.Do="remove"/>
-            <Button x:Name="pck" Content="Pick..." dyl:Win.Close="3"/>
+            <Button x:Name="new" Margin="0" Content="Add" agl:Win.Do="add"/>
+            <Button x:Name="del" Content="Delete" agl:Win.Do="remove"/>
+            <Button x:Name="pck" Content="Pick..." agl:Win.Close="3"/>
           </StackPanel>
           <Grid DockPanel.Dock="Top" Margin="6,0,24,4">
             <Grid.ColumnDefinitions>
@@ -55,7 +55,7 @@
             <TextBlock Grid.Column="1" Style="{DynamicResource Dyl.Sub}" Margin="0" Text="Rows"/>
             <TextBlock Grid.Column="2" Style="{DynamicResource Dyl.Sub}" Margin="0" Text="Row 1"/>
           </Grid>
-          <ListBox x:Name="tbl" SelectionMode="Extended" dyl:Win.Rows="1">
+          <ListBox x:Name="tbl" SelectionMode="Extended" agl:Win.Rows="1">
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <Grid>
@@ -76,53 +76,53 @@
 
       <!-- The title block picked (the first one selected): its block, its rows, the tags of
            the attributes of a row (# the number of the row) and of the sheet: -->
-      <GroupBox Grid.Column="2" Header="Parameters" Margin="0" dyl:Win.Summary="Parameters{sel| (# selected)}">
+      <GroupBox Grid.Column="2" Header="Parameters" Margin="0" agl:Win.Summary="Parameters{sel| (# selected)}">
         <StackPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="nam" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="0"
-                     dyl:Win.Unique="Another title block has this block name."
-                     dyl:Win.Check="text" dyl:Win.CheckMessage="A title block needs a block name (wildcards * and ? can be used)."/>
+            <TextBox x:Name="nam" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="0"
+                     agl:Win.Unique="Another title block has this block name."
+                     agl:Win.Check="text" agl:Win.CheckMessage="A title block needs a block name (wildcards * and ? can be used)."/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Block"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="rws" DockPanel.Dock="Right" Width="240" MaxLength="2" dyl:Win.Column="1"
-                     dyl:Win.Check="integer;min=0;max=50" dyl:Win.CheckMessage="Rows: a whole number from 0 to 50."/>
+            <TextBox x:Name="rws" DockPanel.Dock="Right" Width="240" MaxLength="2" agl:Win.Column="1"
+                     agl:Win.Check="integer;min=0;max=50" agl:Win.CheckMessage="Rows: a whole number from 0 to 50."/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Rows"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <ComboBox x:Name="fst" DockPanel.Dock="Right" Width="240" dyl:Win.Column="2"/>
+            <ComboBox x:Name="fst" DockPanel.Dock="Right" Width="240" agl:Win.Column="2"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Row 1"/>
           </DockPanel>
 
           <TextBlock Style="{DynamicResource Dyl.Sub}" Margin="0,14,0,4" Text="Row attributes"/>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a3" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="3"/>
+            <TextBox x:Name="a3" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="3"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Number"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a4" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="4"/>
+            <TextBox x:Name="a4" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="4"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Date"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a5" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="5"/>
+            <TextBox x:Name="a5" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="5"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Description"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a6" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="6"/>
+            <TextBox x:Name="a6" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="6"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Issued to"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a7" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="7"/>
+            <TextBox x:Name="a7" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="7"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Issued by"/>
           </DockPanel>
 
           <TextBlock Style="{DynamicResource Dyl.Sub}" Margin="0,14,0,4" Text="Sheet attributes"/>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a8" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="8"/>
+            <TextBox x:Name="a8" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="8"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Current revision"/>
           </DockPanel>
           <DockPanel Margin="0,3">
-            <TextBox x:Name="a9" DockPanel.Dock="Right" Width="240" MaxLength="128" dyl:Win.Column="9"/>
+            <TextBox x:Name="a9" DockPanel.Dock="Right" Width="240" MaxLength="128" agl:Win.Column="9"/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Current date"/>
           </DockPanel>
         </StackPanel>

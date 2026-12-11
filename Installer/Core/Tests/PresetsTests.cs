@@ -176,7 +176,7 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "QD-A" }, Aliases.Of("PST-QUICKDRAWA", als));
         }
 
-        // The specs of the C# are those of *dyl:presetspecs* in the Lisp files:
+        // The specs of the C# are those of *agl:presetspecs* in the Lisp files:
         [Fact]
         public void TheSpecsAreThoseOfTheLisp()
         {

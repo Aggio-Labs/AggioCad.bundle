@@ -135,7 +135,7 @@ namespace AggioCad.Windows
             return status;
         }
 
-        // A window file: its root is a Window. The dyl: prefix (clr-namespace:AggioCad.Windows,
+        // A window file: its root is a Window. The agl: prefix (clr-namespace:AggioCad.Windows,
         // no assembly) is this assembly, wherever AutoCAD loaded it from. A window of a module
         // of the user written before AggioCad names it clr-namespace:DynALisp.Windows, the
         // namespace of DynALisp.Windows.dll: read as the same one.

@@ -85,7 +85,7 @@
 //   key/list, key/vals  the labels and the stored values of a list of the values
 //   grp/list    the groups
 //
-// A list of rows of the window (Rows.cs) with dyl:Win.RowsIn="n" edits the rows held in the
+// A list of rows of the window (Rows.cs) with agl:Win.RowsIn="n" edits the rows held in the
 // column n of the preset shown (the layers of an assembly preset); pst.many is "1" while
 // several presets are selected (a rule greys it out then: it is for one preset only).
 //

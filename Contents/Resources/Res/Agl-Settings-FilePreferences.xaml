@@ -15,17 +15,17 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Opened over the Settings window by the open button of File Preferences (dyl:Win.Open of
+  Opened over the Settings window by the open button of File Preferences (agl:Win.Open of
   Agl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
   The paths of the AggioCad profile (Remote\Agl-FilePrefs.lsp, Res\FilePrefs.csv): the lists
-  in the *fp:prefs* order (*dyl:setprefs*: pcl pun pla), then whether the DynALisp custom
+  in the *fp:prefs* order (*agl:setprefs*: pcl pun pla), then whether the DynALisp custom
   dictionary of the language is used (pcd, DynalispPrefCustomDict, when the language has
   one), and the current profile (pfs).
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:AggioCad.Windows"
-        Title="AggioCad - File Preferences" dyl:Win.Docs="Setup\Agl-SetFilePrefs.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - File Preferences" agl:Win.Docs="Setup\Agl-SetFilePrefs.htm">
   <StackPanel Margin="16,16,16,14" Width="520">
     <GroupBox Header="AggioCad profile" Margin="0">
       <StackPanel>

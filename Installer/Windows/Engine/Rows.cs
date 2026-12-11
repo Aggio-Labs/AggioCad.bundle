@@ -15,43 +15,43 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // A window edits a list of rows (the layers of an assembly, the groups of the presets) when a
-// ListBox has dyl:Win.Rows="1". The rows are edited in the window, with no call to the Lisp:
+// ListBox has agl:Win.Rows="1". The rows are edited in the window, with no call to the Lisp:
 // the Lisp gives them, gets them back as edited, and checks them again before it saves them.
 // The key k of the list names what the Lisp gives:
 //
 //   k/rows   the rows, a row of strings each
 //   k/new    one row: what the fields show while the list is empty, and the row Add starts
 //            from (its columns that are not fields: a row added has the values of the fields)
-//   k/defs   the rows of Reset (a button dyl:Win.Do="reset")
+//   k/defs   the rows of Reset (a button agl:Win.Do="reset")
 //   k.sel    the rows selected when the window opens ("0 3"; none when not given)
 //
 // and it gets back k/rows as edited and k.sel. The fields are the controls with
-// dyl:Win.Column="n": they show the column n of the row shown (the first one selected). A
+// agl:Win.Column="n": they show the column n of the row shown (the first one selected). A
 // field changed gives its value to every row selected that its rules hold for (the
-// dyl:Win.EnabledBy of the field and of the panels holding it, read on that row), the other
+// agl:Win.EnabledBy of the field and of the panels holding it, read on that row), the other
 // values of those rows kept. With none selected the fields keep their values, for Add.
 //
 //   ComboBox   the value stored for its item (key/vals), else its label
 //   TextBox    its text, checked by Win.Check (in every row its rules hold for, on OK)
 //   CheckBox   "1" / "0"
-//   dyl:Win.Unique="message"   no two rows with the same text in its column (any case): the
+//   agl:Win.Unique="message"   no two rows with the same text in its column (any case): the
 //                              message when it is typed, a row added gets " (2)"... It is for
 //                              one row only: greyed out while several are selected.
-//   dyl:Win.Exclusive="1"      a checkbox on in one row at most: checked, it is cleared in
+//   agl:Win.Exclusive="1"      a checkbox on in one row at most: checked, it is cleared in
 //                              the other rows (several selected: the first one keeps it).
 //                              "lock": while one row has it, it is greyed out in the others
 //                              (the field, and in the list {Binding Free[n]} of the row,
 //                              true while no other row has column n on).
-//   dyl:Win.Follows="lp/widths"  this field takes the item of lp/widths (a list of the Lisp,
+//   agl:Win.Follows="lp/widths"  this field takes the item of lp/widths (a list of the Lisp,
 //                              one item for each item of the field lp) when lp changes, if
 //                              it was empty or the item of its former value.
-//   dyl:Win.ListBy="lg"        a list field that lists only its items whose key/by (a list of
+//   agl:Win.ListBy="lg"        a list field that lists only its items whose key/by (a list of
 //                              the Lisp, one item for each of its items: the group of each
 //                              material) is the value of the field lg in the row shown (all
 //                              of them when it is empty); lg changed, a row whose item is not
 //                              one of them gets the first one (none: empty).
 //
-// The buttons: dyl:Win.Do="add" (a row of the fields, after the rows selected, selected),
+// The buttons: agl:Win.Do="add" (a row of the fields, after the rows selected, selected),
 // "copy" (the same, for one row selected), "new" (the row k/new as it is, made unique),
 // "remove" (the rows selected, greyed out unless the rule of the button, its EnabledBy, holds
 // for each of them), "up" and "down" (one row selected), "flip" (the rows the other way),
@@ -63,7 +63,7 @@
 // reads its column n. The list shows RowItem: {Binding [n]} the text of
 // column n (the label of its item when a field with a list shows it), {Binding V[n]} its value.
 //
-// dyl:Win.Summary on a TextBlock (its Text) or a GroupBox (its Header) shows the rows:
+// agl:Win.Summary on a TextBlock (its Text) or a GroupBox (its Header) shows the rows:
 // {count} how many, {count:rule|one|many} how many a rule holds for, with their noun (a rule
 // without "|": lk=L, lk!=L), {sum:n:rule} the total of column n (of the rows the rule holds
 // for, all without it), {sel|text} the text, # the number of rows selected, when there are two
@@ -72,7 +72,7 @@
 // column w, plus b; the data of the materials of an assembly, AsmWindow.Data of the core),
 // 4 significant digits, the rows whose item has none ("") left out; {miss:m:list|one|many} the
 // text one (1) or many (more) with # their number, for the rows left out, "" when there are
-// none; dyl:Win.SummaryEmpty in its place while the list is empty. A row can be made of two
+// none; agl:Win.SummaryEmpty in its place while the list is empty. A row can be made of two
 // items, a framing and its cavity (a discontinuous layer: the studs and the insulation
 // between them): {per:m:w:list:fm:fp:flist:p} adds the item of column fm (none: "") with its
 // share in percent in column fp, from its list flist, in parallel ("p": 100 / (share /
@@ -84,17 +84,17 @@
 // rows from one end to the first row the rule holds for by the others (the low permeance
 // ratio); see Over. The same value for one row is
 // {Binding P[m:w:list[:fm:fp:flist:p]|text]} in the list (4 significant digits), text (else
-// "") when its item has none. dyl:Win.Check="rows" on
-// the list: at least one row before OK, its dyl:Win.CheckMessage else.
+// "") when its item has none. agl:Win.Check="rows" on
+// the list: at least one row before OK, its agl:Win.CheckMessage else.
 //
-// A button with dyl:Win.Open and dyl:Win.Columns="men:7,mex:8" opens that window (beside this
+// A button with agl:Win.Open and agl:Win.Columns="men:7,mex:8" opens that window (beside this
 // one) on the row shown (the first one selected): its columns as the values of those keys (a
 // list with key/vals: the index of the value), so the window edits them as its own controls;
 // its OK gives them to every row selected its rules hold for (as a field), its Cancel keeps
 // them. It is greyed out while no row is selected. The other values the window needs (its
 // lists) are given by the Lisp with the rows.
 //
-// In a preset window (Presets.cs), dyl:Win.RowsIn="n" on the list makes its rows those of the
+// In a preset window (Presets.cs), agl:Win.RowsIn="n" on the list makes its rows those of the
 // column n of the preset shown (the layers of an assembly preset): the column holds them, a
 // row on each line ("\n"), its columns divided by tabs. They are loaded each time another
 // preset is shown (none selected: the fields show k/new), and each change is given back to
@@ -147,7 +147,7 @@ namespace AggioCad.Windows
         }
 
         // The value of the item each row picks, for this row ({Binding P[m:w:list|text]}, see
-        // the {per} of dyl:Win.Summary):
+        // the {per} of agl:Win.Summary):
         public PerOfRow P => new PerOfRow(this);
 
         internal string Per(string spec) => _ed.PerText(_v, spec);

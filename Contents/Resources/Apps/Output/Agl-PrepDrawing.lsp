@@ -16,7 +16,7 @@
 
 ;;  The output prep steps (Agl:PrepDrawing) run by the commands redefined in
 ;;  Agl-CmdOptimizer.lsp, with the steps checked for each one in Agl-Settings, and
-;;  all of them by Agl-PrepDrawing. The step list (MAJ:steps), PrepSuite.csv, the
+;;  all of them by Agl-PrepDrawing. The step list (*agl:prepsteps*), PrepSuite.csv, the
 ;;  redefinition and Agl:cmd-silent stay in Resources\AggioCad.mnl (PrepBeforeOutput
 ;;  region): Agl:PrepLoad loads this file the first time a redefined command needs it.
 
@@ -132,13 +132,13 @@
 ;;; A count match means no entities were added or deleted → skip switch + zoom.
 ;;; Loaded from / saved to the drawing's NOD so it persists across sessions.
 ;;; Written before _.QSAVE so no post-save dirty mark is introduced.
-(setq *MAJ:extcache* nil)
+(setq *agl:extcache* nil)
 
 ;;; Store entity COUNT for HANDLE in the session cache.
 (defun Agl:CacheExtents (handle count / old) 
-  (setq old (assoc handle *MAJ:extcache*))
-  (setq *MAJ:extcache* (cons (list handle count) 
-                             (if old (vl-remove old *MAJ:extcache*) *MAJ:extcache*)
+  (setq old (assoc handle *agl:extcache*))
+  (setq *agl:extcache* (cons (list handle count) 
+                             (if old (vl-remove old *agl:extcache*) *agl:extcache*)
                        )
   )
 )
@@ -157,7 +157,7 @@
         paper-lyts nil
   )
   ;; Reload cache from drawing data — handles session restarts and doc switches.
-  (setq *MAJ:extcache* (or (vlax-ldata-get "Agl:PrepDrawing" "extcache") nil))
+  (setq *agl:extcache* (or (vlax-ldata-get "Agl:PrepDrawing" "extcache") nil))
   ;; Collect model and paper-space layouts in one pass
   (vlax-for layout (vla-get-Layouts doc) 
     (if (= (strcase (vla-get-Name layout)) "MODEL") 
@@ -182,7 +182,7 @@
           tab          (vla-get-Name layout)
           ss           (ssget "_X" (list (cons 410 tab)))
           cur-count    (if ss (sslength ss) 0)
-          cached-count (cadr (assoc hnd *MAJ:extcache*))
+          cached-count (cadr (assoc hnd *agl:extcache*))
     )
     (if (and cached-count (= cached-count cur-count)) 
       nil ; entity count unchanged — layout already at zoom extents, skip
@@ -195,7 +195,7 @@
   )
   ;; Persist cache to drawing NOD — written before _.QSAVE so it is included
   ;; in the save and does not introduce a post-save dirty mark.
-  (vlax-ldata-put "Agl:PrepDrawing" "extcache" *MAJ:extcache*)
+  (vlax-ldata-put "Agl:PrepDrawing" "extcache" *agl:extcache*)
   (setq TBL:busy nil)
 )
 
@@ -203,7 +203,7 @@
 ;;; Base drawing preparation — layers, visibility, xrefs, datalinks, tables,
 ;;; draw order, regen.  Called before every command redefined (save, plot,
 ;;; publish, preview, regen)
-;;; with the steps turned on for it (see MAJ:steps); nothing is run if none.
+;;; with the steps turned on for it (see *agl:prepsteps*); nothing is run if none.
 ;;; ---------------------------------------------------------------------------
 (defun Agl:PrepDrawing (steps / echo ss doc n)
   (if steps 
@@ -305,8 +305,8 @@
 ;;; The caller is responsible for restoring the view after the save.
 ;;; ---------------------------------------------------------------------------
 (defun Agl:PrepDrawingForSave () 
-  (setq *MAJ:viewstate (Agl:GetViewState))
-  (Agl:PrepDrawing (mapcar 'car MAJ:steps))
+  (setq *agl:viewstate (Agl:GetViewState))
+  (Agl:PrepDrawing (mapcar 'car *agl:prepsteps*))
   (princ "\n[PrepBeforeOutput] Setting zoom extents in all layouts...")
   (Agl:ZoomExtentsAllTabs)
   (princ)
@@ -317,7 +317,7 @@
 ;; Prep Drawing
 ;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
 (defun c:Agl-PrepDrawing ()
-  (Agl:PrepDrawing (mapcar 'car MAJ:steps))
+  (Agl:PrepDrawing (mapcar 'car *agl:prepsteps*))
   (princ)
 )
 

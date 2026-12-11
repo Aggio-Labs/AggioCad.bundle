@@ -26,13 +26,13 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:AggioCad.Windows"
-        Title="AggioCad - Quick Select Similar" dyl:Win.Docs="Utilities\Dyl-QuickSelectSimilar.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Quick Select Similar" agl:Win.Docs="Utilities\Dyl-QuickSelectSimilar.htm">
   <DockPanel Margin="14">
     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-      <Button x:Name="pick" DockPanel.Dock="Left" Margin="0" Content="Pick reference &lt;" dyl:Win.Close="2"/>
+      <Button x:Name="pick" DockPanel.Dock="Left" Margin="0" Content="Pick reference &lt;" agl:Win.Close="2"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Content="OK" IsDefault="True" dyl:Win.EnabledBy="types!="/>
+        <Button Content="OK" IsDefault="True" agl:Win.EnabledBy="types!="/>
         <Button Content="Cancel" IsCancel="True"/>
         <Button x:Name="docs" Content="Open Docs"/>
       </StackPanel>
@@ -42,9 +42,9 @@
     <GroupBox DockPanel.Dock="Left" Header="Object types" Margin="0" Width="280">
       <DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-          <Button x:Name="all" Margin="0" Content="All" dyl:Win.Selects="types:*"/>
-          <Button x:Name="none" Content="None" dyl:Win.Selects="types:"/>
-          <Button x:Name="ref" Content="Reference" dyl:Win.Selects="types:@ref/sel"/>
+          <Button x:Name="all" Margin="0" Content="All" agl:Win.Selects="types:*"/>
+          <Button x:Name="none" Content="None" agl:Win.Selects="types:"/>
+          <Button x:Name="ref" Content="Reference" agl:Win.Selects="types:@ref/sel"/>
         </StackPanel>
         <ListBox x:Name="types" Height="330" SelectionMode="Extended">
           <ListBox.ItemTemplate>
@@ -54,8 +54,8 @@
                   <ColumnDefinition Width="180"/>
                   <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock TextTrimming="CharacterEllipsis" Margin="0,0,8,0" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=0}"/>
-                <TextBlock Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=1}"/>
+                <TextBlock TextTrimming="CharacterEllipsis" Margin="0,0,8,0" Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=0}"/>
+                <TextBlock Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=1}"/>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -82,19 +82,19 @@
           <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
           <CheckBox x:Name="t_layer" Grid.Row="0" Content="Layer" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_layer" Grid.Row="0" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_layer"/>
+          <TextBox x:Name="v_layer" Grid.Row="0" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_layer"/>
           <CheckBox x:Name="t_color" Grid.Row="1" Content="Color (ACI)" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_color" Grid.Row="1" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_color"/>
+          <TextBox x:Name="v_color" Grid.Row="1" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_color"/>
           <CheckBox x:Name="t_ltype" Grid.Row="2" Content="Linetype" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_ltype" Grid.Row="2" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_ltype"/>
+          <TextBox x:Name="v_ltype" Grid.Row="2" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_ltype"/>
           <CheckBox x:Name="t_lweight" Grid.Row="3" Content="Lineweight (mm)" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_lweight" Grid.Row="3" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_lweight"/>
+          <TextBox x:Name="v_lweight" Grid.Row="3" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_lweight"/>
           <CheckBox x:Name="t_tstyle" Grid.Row="4" Content="Text style" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_tstyle" Grid.Row="4" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_tstyle"/>
+          <TextBox x:Name="v_tstyle" Grid.Row="4" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_tstyle"/>
           <CheckBox x:Name="t_dstyle" Grid.Row="5" Content="Dim style" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_dstyle" Grid.Row="5" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_dstyle"/>
+          <TextBox x:Name="v_dstyle" Grid.Row="5" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_dstyle"/>
           <CheckBox x:Name="t_block" Grid.Row="6" Content="Block name" VerticalAlignment="Center" Margin="0,3,10,3"/>
-          <TextBox x:Name="v_block" Grid.Row="6" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" dyl:Win.EnabledBy="t_block"/>
+          <TextBox x:Name="v_block" Grid.Row="6" Grid.Column="1" Margin="0,3,0,3" MaxLength="256" agl:Win.EnabledBy="t_block"/>
           </Grid>
           <TextBlock Foreground="{DynamicResource Dyl.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
                      Text="Values divided by commas, with the wildcards * and ?. The styles and the block name only filter their own types."/>

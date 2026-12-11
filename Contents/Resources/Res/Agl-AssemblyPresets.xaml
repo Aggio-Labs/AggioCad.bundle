@@ -40,10 +40,10 @@
   minutes (afl load-bearing, 9; afn non-load-bearing, 10), its STC (ast, 11) and its IIC (aii,
   12), each empty when it is not known.
   The layers of the assembly shown are a list of rows edited in the window (Rows.cs), held in
-  the column 15 of the assembly (dyl:Win.RowsIn), greyed out while several assemblies are
+  the column 15 of the assembly (agl:Win.RowsIn), greyed out while several assemblies are
   selected (pst.many): a row per layer, its columns: 0 the kind ("P"), 1 its material (its
   id; the Material list shows the materials of the group of its Group list, 43:
-  dyl:Win.ListBy, lp/by the group of each material), 2 its thickness, 3 the layer key of its
+  agl:Win.ListBy, lp/by the group of each material), 2 its thickness, 3 the layer key of its
   hatch ("": the hatch layer key of its material), 4 not used;
   5 its own band settings on ("1"), 6 to 13 those settings (hatch aligned to,
   ends, extension, angle, corners, miter limit, lap, joints: edited in the Band Settings
@@ -59,7 +59,7 @@
   origin X, origin Y), 43 the group of its material (read, never saved), 44 the material of
   its framing ("" None, lfm: a discontinuous layer, the studs and the insulation between
   them, the material of the layer), 45 the share of its area in percent (lfp), 46 Variable
-  thickness (lvt) and 47 Low permeance (llp, one at most: dyl:Win.Exclusive="lock", greyed out in the
+  thickness (lvt) and 47 Low permeance (llp, one at most: agl:Win.Exclusive="lock", greyed out in the
   other rows while one has it, Free[47] in the list), the three checkboxes also checked in
   the list (Win.Toggle, small boxes: Dyl.Check).
   Each row shows the thermal resistance and the mass of its layer (P[1:2:lp/rsi:44:45:lfm/rsi:p],
@@ -76,8 +76,8 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:AggioCad.Windows"
-        Title="AggioCad - Assembly Presets" dyl:Win.Docs="Draw\Agl-AssemblyPresets.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Assembly Presets" agl:Win.Docs="Draw\Agl-AssemblyPresets.htm">
   <Window.Resources>
     <Style x:Key="Row" TargetType="DockPanel">
       <Setter Property="Margin" Value="0,3"/>
@@ -171,7 +171,7 @@
           </DockPanel>
           <TextBlock Grid.Row="1" Style="{DynamicResource Dyl.Label}" Text="Group"/>
           <DockPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Row}">
-            <dyl:OpenButton x:Name="gre" DockPanel.Dock="Left" Margin="0,0,8,0" dyl:Win.Close="8" ToolTip="Preset Groups"/>
+            <agl:OpenButton x:Name="gre" DockPanel.Dock="Left" Margin="0,0,8,0" agl:Win.Close="8" ToolTip="Preset Groups"/>
             <ComboBox x:Name="grp"/>
           </DockPanel>
           <!-- What its variants share, in a few words: -->
@@ -184,15 +184,15 @@
                and its ends, then the lines between its layers (the Border Settings window on
                the assemblies selected): -->
           <DockPanel Grid.Column="3" Grid.ColumnSpan="2" Style="{StaticResource Row}">
-            <dyl:OpenButton x:Name="abo" DockPanel.Dock="Right" ToolTip="Border Settings" dyl:Win.EnabledBy="abl"
-                            dyl:Win.Open="Agl-QuickDrawBorderSettings.xaml"
-                            dyl:Win.Columns="out:17,bco:18,bcv:19,blo:20,blt:21,bso:22,bsc:23,bwo:24,bwt:25,bto:26,btr:27"/>
+            <agl:OpenButton x:Name="abo" DockPanel.Dock="Right" ToolTip="Border Settings" agl:Win.EnabledBy="abl"
+                            agl:Win.Open="Agl-QuickDrawBorderSettings.xaml"
+                            agl:Win.Columns="out:17,bco:18,bcv:19,blo:20,blt:21,bso:22,bsc:23,bwo:24,bwt:25,bto:26,btr:27"/>
             <CheckBox x:Name="abl" Content="Border lines"/>
           </DockPanel>
           <DockPanel Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Style="{StaticResource Row}">
-            <dyl:OpenButton x:Name="ado" DockPanel.Dock="Right" ToolTip="Border Settings" dyl:Win.EnabledBy="adl"
-                            dyl:Win.Open="Agl-QuickDrawBorderSettings.xaml"
-                            dyl:Win.Columns="out:29,bco:30,bcv:31,blo:32,blt:33,bso:34,bsc:35,bwo:36,bwt:37,bto:38,btr:39"/>
+            <agl:OpenButton x:Name="ado" DockPanel.Dock="Right" ToolTip="Border Settings" agl:Win.EnabledBy="adl"
+                            agl:Win.Open="Agl-QuickDrawBorderSettings.xaml"
+                            agl:Win.Columns="out:29,bco:30,bcv:31,blo:32,blt:33,bso:34,bsc:35,bwo:36,bwt:37,bto:38,btr:39"/>
             <CheckBox x:Name="adl" Content="Dividing lines"/>
           </DockPanel>
           <!-- Which end of the layers is the outside (the low permeance ratio): -->
@@ -202,7 +202,7 @@
           </DockPanel>
         </Grid>
     </GroupBox>
-    <GroupBox Grid.Row="1" Grid.Column="2" Header="Layers" Margin="0,10,0,0" dyl:Win.EnabledBy="!pst.many">
+    <GroupBox Grid.Row="1" Grid.Column="2" Header="Layers" Margin="0,10,0,0" agl:Win.EnabledBy="!pst.many">
       <DockPanel>
         <!-- The variant shown (its name and ratings in the list), a new one copied from it,
              its name, its description and what the building code gives it (Tables
@@ -238,19 +238,19 @@
           <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="Load-bearing"/>
             <TextBox x:Name="afl" Width="70" MaxLength="4"
-                     dyl:Win.Check="empty;integer;min=0" dyl:Win.CheckMessage="The fire-resistance ratings must be whole numbers of minutes."/>
+                     agl:Win.Check="empty;integer;min=0" agl:Win.CheckMessage="The fire-resistance ratings must be whole numbers of minutes."/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Margin="20,0,8,0" Text="Non-load-bearing"/>
             <TextBox x:Name="afn" Width="70" MaxLength="4"
-                     dyl:Win.Check="empty;integer;min=0" dyl:Win.CheckMessage="The fire-resistance ratings must be whole numbers of minutes."/>
+                     agl:Win.Check="empty;integer;min=0" agl:Win.CheckMessage="The fire-resistance ratings must be whole numbers of minutes."/>
           </StackPanel>
           <TextBlock Grid.Row="4" Style="{DynamicResource Dyl.Label}" Text="Sound"/>
           <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
             <TextBlock Style="{DynamicResource Dyl.Label}" Text="STC"/>
             <TextBox x:Name="ast" Width="70" MaxLength="3"
-                     dyl:Win.Check="empty;integer;min=0" dyl:Win.CheckMessage="The STC must be a whole number."/>
+                     agl:Win.Check="empty;integer;min=0" agl:Win.CheckMessage="The STC must be a whole number."/>
             <TextBlock Style="{DynamicResource Dyl.Label}" Margin="20,0,8,0" Text="IIC"/>
             <TextBox x:Name="aii" Width="70" MaxLength="3"
-                     dyl:Win.Check="empty;integer;min=0" dyl:Win.CheckMessage="The IIC must be a whole number."/>
+                     agl:Win.Check="empty;integer;min=0" agl:Win.CheckMessage="The IIC must be a whole number."/>
           </StackPanel>
         </Grid>
         <Grid DockPanel.Dock="Top" Margin="6,0,10,4">
@@ -269,8 +269,8 @@
           <TextBlock Grid.Column="2" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Text="Thickness"/>
           <!-- The thermal resistance and the mass per area of each layer (RSI and kg/m2 in a
                metric drawing, R and lb/ft2 in an imperial one, mt.imp): -->
-          <TextBlock Grid.Column="3" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Text="RSI" dyl:Win.VisibleBy="!mt.imp"/>
-          <TextBlock Grid.Column="3" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Text="R" dyl:Win.VisibleBy="mt.imp"/>
+          <TextBlock Grid.Column="3" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Text="RSI" agl:Win.VisibleBy="!mt.imp"/>
+          <TextBlock Grid.Column="3" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Text="R" agl:Win.VisibleBy="mt.imp"/>
           <TextBlock Grid.Column="4" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Text="Mass"/>
           <!-- Load-bearing (16), Variable thickness (46) and Low permeance (47), checked in the
                list itself, by their abbreviations (their names in the legend under the list
@@ -280,11 +280,11 @@
           <TextBlock Grid.Column="7" Style="{DynamicResource Dyl.Sub}" Margin="0" VerticalAlignment="Bottom" HorizontalAlignment="Center" Text="LP" ToolTip="Low permeance"/>
         </Grid>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-          <Button x:Name="la" DockPanel.Dock="Left" Margin="0" Content="Add" dyl:Win.Do="add"/>
-          <Button x:Name="ld" DockPanel.Dock="Left" Content="Remove" dyl:Win.Do="remove"/>
-          <Button x:Name="lf" DockPanel.Dock="Right" Content="Flip" dyl:Win.Do="flip"/>
-          <Button x:Name="lv" DockPanel.Dock="Right" Content="Move down" dyl:Win.Do="down"/>
-          <Button x:Name="lu" DockPanel.Dock="Right" Content="Move up" dyl:Win.Do="up"/>
+          <Button x:Name="la" DockPanel.Dock="Left" Margin="0" Content="Add" agl:Win.Do="add"/>
+          <Button x:Name="ld" DockPanel.Dock="Left" Content="Remove" agl:Win.Do="remove"/>
+          <Button x:Name="lf" DockPanel.Dock="Right" Content="Flip" agl:Win.Do="flip"/>
+          <Button x:Name="lv" DockPanel.Dock="Right" Content="Move down" agl:Win.Do="down"/>
+          <Button x:Name="lu" DockPanel.Dock="Right" Content="Move up" agl:Win.Do="up"/>
           <Border/>
         </DockPanel>
         <!-- The names of the abbreviated columns, at the bottom: -->
@@ -294,28 +294,28 @@
              the thermal bridges of the framing), once a layer has one, and the low permeance
              ratio: the layers from
              the exterior (aex) to the one checked Low permeance, over the others: -->
-        <TextBlock x:Name="lrf" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" dyl:Win.VisibleBy="aex!=Last"
-                   dyl:Win.Summary="{}{ratio:first:1:2:lp/rsi:44:45:lfm/rsi:p@llp|Low permeance ratio #|Low permeance ratio unknown}" dyl:Win.SummaryEmpty=""/>
-        <TextBlock x:Name="lrl" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" dyl:Win.VisibleBy="aex=Last"
-                   dyl:Win.Summary="{}{ratio:last:1:2:lp/rsi:44:45:lfm/rsi:p@llp|Low permeance ratio #|Low permeance ratio unknown}" dyl:Win.SummaryEmpty=""/>
-        <TextBlock x:Name="lcm" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" dyl:Win.VisibleBy="!mt.imp"
-                   dyl:Win.Summary="{}{over:1:2:lp/rsi:44:45:lfm/rsi:p@lfm=@lfm!=|Continuous layers # m²·K/W|Continuous layers unknown}" dyl:Win.SummaryEmpty=""/>
-        <TextBlock x:Name="lcu" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" dyl:Win.VisibleBy="mt.imp"
-                   dyl:Win.Summary="{}{over:1:2:lp/rsi:44:45:lfm/rsi:p@lfm=@lfm!=|Continuous layers R #|Continuous layers unknown}" dyl:Win.SummaryEmpty=""/>
+        <TextBlock x:Name="lrf" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" agl:Win.VisibleBy="aex!=Last"
+                   agl:Win.Summary="{}{ratio:first:1:2:lp/rsi:44:45:lfm/rsi:p@llp|Low permeance ratio #|Low permeance ratio unknown}" agl:Win.SummaryEmpty=""/>
+        <TextBlock x:Name="lrl" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" agl:Win.VisibleBy="aex=Last"
+                   agl:Win.Summary="{}{ratio:last:1:2:lp/rsi:44:45:lfm/rsi:p@llp|Low permeance ratio #|Low permeance ratio unknown}" agl:Win.SummaryEmpty=""/>
+        <TextBlock x:Name="lcm" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" agl:Win.VisibleBy="!mt.imp"
+                   agl:Win.Summary="{}{over:1:2:lp/rsi:44:45:lfm/rsi:p@lfm=@lfm!=|Continuous layers # m²·K/W|Continuous layers unknown}" agl:Win.SummaryEmpty=""/>
+        <TextBlock x:Name="lcu" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" agl:Win.VisibleBy="mt.imp"
+                   agl:Win.Summary="{}{over:1:2:lp/rsi:44:45:lfm/rsi:p@lfm=@lfm!=|Continuous layers R #|Continuous layers unknown}" agl:Win.SummaryEmpty=""/>
         <!-- Under the layers: their thermal resistance and their mass per area, added up from
              the data of their materials (lp/rsi, lp/mass), in the units of the drawing, the
              layers whose material has no such data counted apart: -->
-        <TextBlock x:Name="ltm" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" dyl:Win.VisibleBy="!mt.imp"
-                   dyl:Win.Summary="Thermal resistance {per:1:2:lp/rsi:44:45:lfm/rsi:p} m²·K/W{miss:1:lp/rsi:44:45:lfm/rsi|, 1 layer unknown|, # layers unknown}  ·  Mass {per:1:2:lp/mass:44:45:lfm/mass:a} kg/m²{miss:1:lp/mass:44:45:lfm/mass|, 1 layer unknown|, # layers unknown}"
-                   dyl:Win.SummaryEmpty=""/>
-        <TextBlock x:Name="lti" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" dyl:Win.VisibleBy="mt.imp"
-                   dyl:Win.Summary="Thermal resistance R {per:1:2:lp/rsi:44:45:lfm/rsi:p}{miss:1:lp/rsi:44:45:lfm/rsi|, 1 layer unknown|, # layers unknown}  ·  Mass {per:1:2:lp/mass:44:45:lfm/mass:a} lb/ft²{miss:1:lp/mass:44:45:lfm/mass|, 1 layer unknown|, # layers unknown}"
-                   dyl:Win.SummaryEmpty=""/>
+        <TextBlock x:Name="ltm" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" agl:Win.VisibleBy="!mt.imp"
+                   agl:Win.Summary="Thermal resistance {per:1:2:lp/rsi:44:45:lfm/rsi:p} m²·K/W{miss:1:lp/rsi:44:45:lfm/rsi|, 1 layer unknown|, # layers unknown}  ·  Mass {per:1:2:lp/mass:44:45:lfm/mass:a} kg/m²{miss:1:lp/mass:44:45:lfm/mass|, 1 layer unknown|, # layers unknown}"
+                   agl:Win.SummaryEmpty=""/>
+        <TextBlock x:Name="lti" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,2,0,0" agl:Win.VisibleBy="mt.imp"
+                   agl:Win.Summary="Thermal resistance R {per:1:2:lp/rsi:44:45:lfm/rsi:p}{miss:1:lp/rsi:44:45:lfm/rsi|, 1 layer unknown|, # layers unknown}  ·  Mass {per:1:2:lp/mass:44:45:lfm/mass:a} lb/ft²{miss:1:lp/mass:44:45:lfm/mass|, 1 layer unknown|, # layers unknown}"
+                   agl:Win.SummaryEmpty=""/>
         <TextBlock x:Name="lt" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="6,8,0,0"
-                   dyl:Win.Summary="{}{count:|layer|layers}, width {sum:2}"
-                   dyl:Win.SummaryEmpty="No layers."/>
+                   agl:Win.Summary="{}{count:|layer|layers}, width {sum:2}"
+                   agl:Win.SummaryEmpty="No layers."/>
         <!-- Ctrl / Shift click: several layers edited at once: -->
-        <ListBox x:Name="ll" MinHeight="200" dyl:Win.Rows="1" dyl:Win.RowsIn="15">
+        <ListBox x:Name="ll" MinHeight="200" agl:Win.Rows="1" agl:Win.RowsIn="15">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>
@@ -344,13 +344,13 @@
                      total under the list), a dash when its material has none: -->
                 <TextBlock Grid.Column="3" HorizontalAlignment="Right" Text="{Binding P[1:2:lp/rsi:44:45:lfm/rsi:p|–]}"/>
                 <TextBlock Grid.Column="4" HorizontalAlignment="Right" Text="{Binding P[1:2:lp/mass:44:45:lfm/mass:a|–]}"/>
-                <CheckBox Grid.Column="5" Style="{DynamicResource Dyl.Check}" HorizontalAlignment="Center" ToolTip="Load-bearing" dyl:Win.Toggle="16"
-                          IsChecked="{Binding V[16], Mode=OneWay, Converter={x:Static dyl:On.Converter}}"/>
-                <CheckBox Grid.Column="6" Style="{DynamicResource Dyl.Check}" HorizontalAlignment="Center" ToolTip="Variable thickness" dyl:Win.Toggle="46"
-                          IsChecked="{Binding V[46], Mode=OneWay, Converter={x:Static dyl:On.Converter}}"/>
-                <CheckBox Grid.Column="7" Style="{DynamicResource Dyl.Check}" HorizontalAlignment="Center" ToolTip="Low permeance" dyl:Win.Toggle="47"
+                <CheckBox Grid.Column="5" Style="{DynamicResource Dyl.Check}" HorizontalAlignment="Center" ToolTip="Load-bearing" agl:Win.Toggle="16"
+                          IsChecked="{Binding V[16], Mode=OneWay, Converter={x:Static agl:On.Converter}}"/>
+                <CheckBox Grid.Column="6" Style="{DynamicResource Dyl.Check}" HorizontalAlignment="Center" ToolTip="Variable thickness" agl:Win.Toggle="46"
+                          IsChecked="{Binding V[46], Mode=OneWay, Converter={x:Static agl:On.Converter}}"/>
+                <CheckBox Grid.Column="7" Style="{DynamicResource Dyl.Check}" HorizontalAlignment="Center" ToolTip="Low permeance" agl:Win.Toggle="47"
                           IsEnabled="{Binding Free[47]}"
-                          IsChecked="{Binding V[47], Mode=OneWay, Converter={x:Static dyl:On.Converter}}"/>
+                          IsChecked="{Binding V[47], Mode=OneWay, Converter={x:Static agl:On.Converter}}"/>
               </Grid>
               <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding V[5]}" Value="0">
@@ -388,73 +388,73 @@
 
     <DockPanel Grid.Column="4" Grid.RowSpan="2">
     <!-- The layer shown (the first one selected); with none selected, the layer Add adds: -->
-    <GroupBox DockPanel.Dock="Top" Header="Parameters" Margin="0" dyl:Win.EnabledBy="!pst.many" dyl:Win.Summary="Parameters{sel| (# selected)}">
+    <GroupBox DockPanel.Dock="Top" Header="Parameters" Margin="0" agl:Win.EnabledBy="!pst.many" agl:Win.Summary="Parameters{sel| (# selected)}">
       <StackPanel>
         <!-- The group of its material (the materials of the Material list): -->
         <DockPanel Style="{StaticResource Row}">
           <TextBlock DockPanel.Dock="Left" Width="88" Style="{DynamicResource Dyl.Label}" Text="Group"/>
-          <ComboBox x:Name="lg" dyl:Win.Column="43"/>
+          <ComboBox x:Name="lg" agl:Win.Column="43"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
           <TextBlock DockPanel.Dock="Left" Width="88" Style="{DynamicResource Dyl.Label}" Text="Material"/>
-          <ComboBox x:Name="lp" dyl:Win.Column="1" dyl:Win.ListBy="lg"/>
+          <ComboBox x:Name="lp" agl:Win.Column="1" agl:Win.ListBy="lg"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
           <TextBlock DockPanel.Dock="Left" Width="88" Style="{DynamicResource Dyl.Label}" Text="Thickness"/>
-          <TextBox x:Name="lw" dyl:Win.Column="2"
-                   dyl:Win.Check="positive" dyl:Win.CheckMessage="The thickness must be a number greater than 0."/>
+          <TextBox x:Name="lw" agl:Win.Column="2"
+                   agl:Win.Check="positive" agl:Win.CheckMessage="The thickness must be a number greater than 0."/>
         </DockPanel>
         <!-- The structural layer, the line of the band on its middle (Structural layer): -->
         <DockPanel Style="{StaticResource Row}">
-          <CheckBox x:Name="lsr" Content="Load-bearing" dyl:Win.Column="16"/>
+          <CheckBox x:Name="lsr" Content="Load-bearing" agl:Win.Column="16"/>
         </DockPanel>
         <!-- A discontinuous layer: the material of its framing (the studs, "" None; the
              material of the layer is the insulation between them) and its share of the area: -->
         <DockPanel Style="{StaticResource Row}">
           <TextBlock DockPanel.Dock="Left" Width="88" Style="{DynamicResource Dyl.Label}" Text="Framing"/>
-          <ComboBox x:Name="lfm" dyl:Win.Column="44"/>
+          <ComboBox x:Name="lfm" agl:Win.Column="44"/>
         </DockPanel>
-        <DockPanel Style="{StaticResource Row}" dyl:Win.EnabledBy="lfm!=">
+        <DockPanel Style="{StaticResource Row}" agl:Win.EnabledBy="lfm!=">
           <TextBlock DockPanel.Dock="Left" Width="88" Style="{DynamicResource Dyl.Label}" Text="Framing %"/>
-          <TextBox x:Name="lfp" dyl:Win.Column="45"
-                   dyl:Win.Check="positive;max=99.9" dyl:Win.CheckMessage="The framing must be a percentage greater than 0 and less than 100."/>
+          <TextBox x:Name="lfp" agl:Win.Column="45"
+                   agl:Win.Check="positive;max=99.9" agl:Win.CheckMessage="The framing must be a percentage greater than 0 and less than 100."/>
         </DockPanel>
         <!-- What the layer is (also checked in the list): its thickness varies (a tapered
              insulation), a continuous insulation over the framing, the layer of low
              permeance (one at most): -->
         <DockPanel Style="{StaticResource Row}">
-          <CheckBox x:Name="lvt" Content="Variable thickness" dyl:Win.Column="46"/>
+          <CheckBox x:Name="lvt" Content="Variable thickness" agl:Win.Column="46"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <CheckBox x:Name="llp" Content="Low permeance" dyl:Win.Column="47" dyl:Win.Exclusive="lock"/>
+          <CheckBox x:Name="llp" Content="Low permeance" agl:Win.Column="47" agl:Win.Exclusive="lock"/>
         </DockPanel>
         <!-- Its own band settings (the Band Settings window on the layers selected), its
              hatch and its own border, in place of the lines of the assembly (the Hatch
              Settings and Border Settings windows on the layers selected: their layer key and
              the properties they override): -->
         <DockPanel Style="{StaticResource Row}">
-          <dyl:OpenButton x:Name="lbe" DockPanel.Dock="Right" ToolTip="Band Settings" dyl:Win.EnabledBy="lbs"
-                          dyl:Win.Open="Agl-QuickDrawBandSettings.xaml"
-                          dyl:Win.Columns="mht:6,men:7,mex:8,mea:9,mco:10,mml:11,mlt:12,mjo:13,msw:38,mfc:39,mor:40,moa:41,mof:42"/>
-          <CheckBox x:Name="lbs" Content="Custom band settings" dyl:Win.Column="5"/>
+          <agl:OpenButton x:Name="lbe" DockPanel.Dock="Right" ToolTip="Band Settings" agl:Win.EnabledBy="lbs"
+                          agl:Win.Open="Agl-QuickDrawBandSettings.xaml"
+                          agl:Win.Columns="mht:6,men:7,mex:8,mea:9,mco:10,mml:11,mlt:12,mjo:13,msw:38,mfc:39,mor:40,moa:41,mof:42"/>
+          <CheckBox x:Name="lbs" Content="Custom band settings" agl:Win.Column="5"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <dyl:OpenButton x:Name="lho" DockPanel.Dock="Right" ToolTip="Hatch Settings" dyl:Win.EnabledBy="lha"
-                          dyl:Win.Open="Agl-QuickDrawHatchSettings.xaml"
-                          dyl:Win.Columns="hky:3,bco:28,bcv:29,blo:30,blt:31,bso:32,bsc:33,bwo:34,bwt:35,bto:36,btr:37"/>
-          <CheckBox x:Name="lha" Content="Has a hatch" dyl:Win.Column="27"/>
+          <agl:OpenButton x:Name="lho" DockPanel.Dock="Right" ToolTip="Hatch Settings" agl:Win.EnabledBy="lha"
+                          agl:Win.Open="Agl-QuickDrawHatchSettings.xaml"
+                          agl:Win.Columns="hky:3,bco:28,bcv:29,blo:30,blt:31,bso:32,bsc:33,bwo:34,bwt:35,bto:36,btr:37"/>
+          <CheckBox x:Name="lha" Content="Has a hatch" agl:Win.Column="27"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <dyl:OpenButton x:Name="lbo" DockPanel.Dock="Right" ToolTip="Border Settings" dyl:Win.EnabledBy="lbr"
-                          dyl:Win.Open="Agl-QuickDrawBorderSettings.xaml"
-                          dyl:Win.Columns="out:15,bco:17,bcv:18,blo:19,blt:20,bso:21,bsc:22,bwo:23,bwt:24,bto:25,btr:26"/>
-          <CheckBox x:Name="lbr" Content="Has a border" dyl:Win.Column="14"/>
+          <agl:OpenButton x:Name="lbo" DockPanel.Dock="Right" ToolTip="Border Settings" agl:Win.EnabledBy="lbr"
+                          agl:Win.Open="Agl-QuickDrawBorderSettings.xaml"
+                          agl:Win.Columns="out:15,bco:17,bcv:18,blo:19,blt:20,bso:21,bsc:22,bwo:23,bwt:24,bto:25,btr:26"/>
+          <CheckBox x:Name="lbr" Content="Has a border" agl:Win.Column="14"/>
         </DockPanel>
       </StackPanel>
     </GroupBox>
     <!-- The assembly as it is drawn, a wall in plan, built as the layers are edited: -->
     <GroupBox Header="Preview" Margin="0,10,0,0">
-      <dyl:AssemblyTile MinHeight="120" Radius="6" Rows="ll" Columns="0 1 2 5 7 8 9 14 6 16 27 38 39" Specs="lp/specs" Ends="ll/ends" Paper="ll/paper" BorderLines="abl" DividingLines="adl"
+      <agl:AssemblyTile MinHeight="120" Radius="6" Rows="ll" Columns="0 1 2 5 7 8 9 14 6 16 27 38 39" Specs="lp/specs" Ends="ll/ends" Paper="ll/paper" BorderLines="abl" DividingLines="adl"
                         Ink="{DynamicResource Dyl.Text}" Fill="{DynamicResource Dyl.Input}" LabelBack="{DynamicResource Dyl.Surface}"
                         Accent="{DynamicResource Dyl.Accent}"/>
     </GroupBox>

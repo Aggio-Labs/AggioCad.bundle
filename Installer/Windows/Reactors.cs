@@ -757,7 +757,7 @@ namespace AggioCad.Windows
         }
 
         // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
-        // what changed is applied: DS:synced, SV:synced, MAJ:synced of AggioCad.mnl):
+        // what changed is applied: DS:synced, SV:synced, *agl:prepsynced* of AggioCad.mnl):
         static bool _idle;
         static void IdleOn(bool on)
         {

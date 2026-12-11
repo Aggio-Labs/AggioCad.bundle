@@ -256,11 +256,11 @@ namespace AggioCad.Startup
             if (_asked.Count == 0) { Done(null); return; }
             // FILEDIA 0: the command asks for the file at the command line; CMDECHO 0: quietly.
             string files = string.Join(" ", _asked.Select(f => "\"" + f.Replace("\\", "\\\\").Replace("\"", "") + "\""));
-            string lisp = "(progn (setq *dyl:ssreopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
+            string lisp = "(progn (setq *agl:ssreopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
                         + " (setvar \"FILEDIA\" 0) (setvar \"CMDECHO\" 0)"
                         + " (foreach f (list " + files + ") (vl-catch-all-apply 'command-s (list \"_.OPENSHEETSET\" f)))"
-                        + " (setvar \"FILEDIA\" (car *dyl:ssreopen*)) (setvar \"CMDECHO\" (cadr *dyl:ssreopen*))"
-                        + " (setq *dyl:ssreopen* nil) (princ))\n";
+                        + " (setvar \"FILEDIA\" (car *agl:ssreopen*)) (setvar \"CMDECHO\" (cadr *agl:ssreopen*))"
+                        + " (setq *agl:ssreopen* nil) (princ))\n";
             _phase = 1;
             _quietSince = Environment.TickCount;
             _status = "opening " + _asked.Count + " sheet set(s)";

@@ -25,7 +25,7 @@
 ;;  In AutoCAD, with DynALisp loaded, run Pst-DiagnosticsWitness (DIAG-WITNESS, a child of
 ;;  Agl-Diagnostics), or paste on the command line:
 ;;
-;;    (load (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
+;;    (load (strcat *agl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
 ;;
 ;;  It writes %TEMP%\DynALisp Witness <date>.zip and puts it on the clipboard, to paste where
 ;;  it goes (Ctrl+V; the Explorer opens on the folder only when it could not be zipped): that zip, its
@@ -33,8 +33,8 @@
 ;;  the files of DynALisp is read or changed, and the settings are given back as they were (the
 ;;  Dynalisp* user settings of Agl-Settings are set for a moment to each state of wt:setenvs,
 ;;  then each one put back, or deleted again when it was not there): each case is a copy of its folder in
-;;  %TEMP%, the Lisp pointed at it for a moment (*dyl:contents, *dyl:user, *agl:res,
-;;  *dyl:res, *dyl:alias) and given back its own folders after, the reads kept dropped. The
+;;  %TEMP%, the Lisp pointed at it for a moment (*agl:contents, *agl:user, *agl:res,
+;;  *agl:resources, *agl:alias) and given back its own folders after, the reads kept dropped. The
 ;;  files are read by the Lisp itself (Agl:Data, Agl:DataHead, Agl:AsmDefs, Agl:AsmRead,
 ;;  Agl:HatchDefs, Agl:MatDefs, Agl:MatBoth, Agl:AsmPats, and Agl:AsmShows of the Core
 ;;  hidden meanwhile), so the C# is compared with the
@@ -379,8 +379,8 @@
 ;;  What Quick Draw keeps of the assemblies dropped, for the session too (Remote>>Agl:SessionKept):
 (defun wt:qdfresh ()
   (setq *qd:asmdefs* nil *qd:asmcache* nil *qd:asmsorted* nil *qd:asmshows* nil)
-  (vl-bb-set '*dyl:sessionkeys*
-             (vl-remove-if '(lambda (x) (member (car x) '(*qd:asmreadbb* *qd:asmshowsbb*))) (vl-bb-ref '*dyl:sessionkeys*))
+  (vl-bb-set '*agl:sessionkeys*
+             (vl-remove-if '(lambda (x) (member (car x) '(*qd:asmreadbb* *qd:asmshowsbb*))) (vl-bb-ref '*agl:sessionkeys*))
   )
 )
 
@@ -592,7 +592,7 @@
   )
   (foreach n wt:setnames (wt:setenv n (cdr (assoc n (cdr (assoc (car s) wt:setenvs))))))
   (setvar "DIMZIN" (caddr s))
-  (setq *dyl:prep (strcat wt:in "\\Prep-" (cadddr s) ".csv"))
+  (setq *agl:prep (strcat wt:in "\\Prep-" (cadddr s) ".csv"))
   (wt:sec (strcat "set in " name))
   (foreach n wt:setnames (wt:put (wt:line (list "env" n (getenv n)))))
   (eval (list 'defun 'wt:sethid (if hide (cons '/ hide)) '(wt:setin) '(wt:setread)))
@@ -617,14 +617,14 @@
 ;;  Settings.txt: what this AutoCAD gives (the lists of the choices, the git clone, the profile,
 ;;  the product key), the files of PrepSuite.csv read (Agl:PrepRead, Agl:PrepWinVals), then
 ;;  each state of wt:setstates:
-(defun wt:settings (/ saved *dyl:prep err)
+(defun wt:settings (/ saved *agl:prep err)
   (setq saved (mapcar 'getenv wt:setnames))
   (wt:sec "set lists")
-  (foreach l (list (cons "units" (mapcar 'wt:two *ds:units*)) (cons "grids" (mapcar 'wt:two *ds:grids*)) (cons "cvlength" *dyl:cvlength*)
-                   (cons "cvarea" *dyl:cvarea*) (cons "cvprec" *dyl:cvprec*) (cons "langs" *dyl:langs*)
-                   (cons "fplangs" *fp:langs*) (cons "steps" MAJ:steps) (cons "groups" MAJ:groups)
-                   (cons "setdefs" *dyl:setdefs*) (cons "setprefs" (list *dyl:setprefs*))
-                   (cons "setdisplay" (mapcar '(lambda (d) (list (car d) (vl-symbol-name (cadr d)))) *dyl:setdisplay*))
+  (foreach l (list (cons "units" (mapcar 'wt:two *ds:units*)) (cons "grids" (mapcar 'wt:two *ds:grids*)) (cons "cvlength" *agl:cvlength*)
+                   (cons "cvarea" *agl:cvarea*) (cons "cvprec" *agl:cvprec*) (cons "langs" *agl:langs*)
+                   (cons "fplangs" *fp:langs*) (cons "steps" *agl:prepsteps*) (cons "groups" *agl:prepgroups*)
+                   (cons "setdefs" *agl:setdefs*) (cons "setprefs" (list *agl:setprefs*))
+                   (cons "setdisplay" (mapcar '(lambda (d) (list (car d) (vl-symbol-name (cadr d)))) *agl:setdisplay*))
                    (cons "fpprefs" (mapcar '(lambda (p) (list (car p) (cadr p))) *fp:prefs*))
                    (cons "lookwas" (mapcar '(lambda (p) (list (car p) (cdr p))) *ec:lookwas*))
              )
@@ -641,7 +641,7 @@
   (wt:put (wt:line (list "profile" (vla-get-ActiveProfile (vla-get-Profiles *acad:pref)))))
   (wt:put (wt:line (list "productkey" (vlax-product-key))))
   (foreach p wt:setpreps
-    (setq *dyl:prep (strcat wt:in "\\Prep-" p ".csv"))
+    (setq *agl:prep (strcat wt:in "\\Prep-" p ".csv"))
     (wt:rows (strcat "set prep " p) (Agl:PrepRead))
     (wt:sec (strcat "set prepvals " p))
     (foreach v (Agl:PrepWinVals (Agl:PrepRead)) (wt:val v))
@@ -831,11 +831,11 @@
   (wt:copy (strcat wt:in "\\" name) root)
   (Agl:UserMkdir (strcat root "\\Contents\\Resources\\Res"))
   (Agl:UserMkdir (strcat root "\\Contents\\Resources"))
-  (setq *dyl:contents   (strcat root "\\Contents")
-        *dyl:user       (strcat root "\\User")
+  (setq *agl:contents   (strcat root "\\Contents")
+        *agl:user       (strcat root "\\User")
         *agl:res     (strcat root "\\Contents\\Resources\\Res")
-        *dyl:res        (strcat root "\\Contents\\Resources")
-        *dyl:alias      (strcat root "\\Contents\\Resources\\Aliases.csv")
+        *agl:resources        (strcat root "\\Contents\\Resources")
+        *agl:alias      (strcat root "\\Contents\\Resources\\Aliases.csv")
         *pst:readcache* nil
         *grp:cache*     nil
   )
@@ -909,10 +909,10 @@
 
 (defun wt:run (/ saved err zip)
   (vl-load-com)
-  (setq wt:in     (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\In")
+  (setq wt:in     (strcat *agl:repo "\\Installer\\Core\\Tests\\Witness\\In")
         wt:outdir (strcat (getenv "TEMP") "\\DynALisp Witness " (menucmd "M=$(edtime,$(getvar,date),YYYYMODD-HHMMSS)"))
         wt:work   (strcat wt:outdir " work")
-        saved     (list *dyl:contents *dyl:user *agl:res *dyl:res *dyl:alias Agl:Data Agl:DataHead Agl:AsmDefs Agl:AsmRead
+        saved     (list *agl:contents *agl:user *agl:res *agl:resources *agl:alias Agl:Data Agl:DataHead Agl:AsmDefs Agl:AsmRead
                         Agl:HatchDefs Agl:MatDefs Agl:MatBoth Agl:AsmPats Agl:AsmShows
                   )
         wt:dimzin (getvar "DIMZIN")
@@ -947,11 +947,11 @@
       )
       ;;  The folders and functions of DynALisp given back, the reads of the cases dropped:
       (setvar "DIMZIN" wt:dimzin)
-      (setq *dyl:contents   (nth 0 saved)
-            *dyl:user       (nth 1 saved)
+      (setq *agl:contents   (nth 0 saved)
+            *agl:user       (nth 1 saved)
             *agl:res     (nth 2 saved)
-            *dyl:res        (nth 3 saved)
-            *dyl:alias      (nth 4 saved)
+            *agl:resources        (nth 3 saved)
+            *agl:alias      (nth 4 saved)
             Agl:Data        (nth 5 saved)
             Agl:DataHead    (nth 6 saved)
             Agl:AsmDefs     (nth 7 saved)

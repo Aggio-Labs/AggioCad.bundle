@@ -2939,7 +2939,7 @@
   (if (and Agl:AsmShows
            Agl:AsmPats
            (eq asms (cadr *qd:asmsorted*))
-           (setq vars (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+           (setq vars (cons *agl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
                  pats (apply 'Agl:AsmPats vars)
            )
            (setq rows (apply 'Agl:AsmShows
@@ -3006,7 +3006,7 @@
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
     (T
-     (if tabs (setq *dyl:wintab* nil))
+     (if tabs (setq *agl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)"
                                             'Agl:QuickDrawWindow
@@ -3032,7 +3032,7 @@
                 more T
           )
          )
-         ((and sta (<= 3 sta) (/= *dyl:wintabcode* sta))
+         ((and sta (<= 3 sta) (/= *agl:wintabcode* sta))
           (setq add  (cons '("resume" . T) (Agl:QuickDrawTabCode sta res))
                 more T
           )
@@ -3043,14 +3043,14 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsAggioCad."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
-     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Another tab of the Manager picked (see *agl:wintabs* in AggioCad.mnl):
+     (if (and tabs (= *agl:wintabcode* sta)) (setq *agl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:
      (if (assoc "written" (cdr res))
        (progn
          (setq *pst:readcache* nil)
-         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (vl-bb-set '*agl:datawrites* (1+ (cond ((vl-bb-ref '*agl:datawrites*)) (0))))
          (if Agl:DynApply (progn (Agl:DynApply) (Agl:AliasApply)))
        )
      )
@@ -3066,7 +3066,7 @@
 ;;  layer keys, the tabs and the Open Docs buttons:
 (defun Agl:QuickDrawTabCtx (path tabs more)
   (append
-    (list (cons "contents" *dyl:contents)
+    (list (cons "contents" *agl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickDraw")) ("")))
           (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
@@ -3074,11 +3074,11 @@
     more
     (list (cons "vals"
                 (append (if tabs
-                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                                (cons "tab/title" (nth 3 *dyl:wintabs*))
-                                (cons "tab/place" (nth 4 *dyl:wintabs*))
-                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          (list (cons "tab/list" (nth 1 *agl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *agl:wintabs*)))
+                                (cons "tab/title" (nth 3 *agl:wintabs*))
+                                (cons "tab/place" (nth 4 *agl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *agl:wintabs*)) ("")))
                           )
                         )
                         (Agl:WinDocs path)
@@ -3093,9 +3093,9 @@
 ;;  previews), see Remote>>Agl:MaterialTabUnits, and the names an alias cannot take
 ;;  (Remote>>Agl:PresetCmdsTaken):
 (defun Agl:QuickDrawTabOnce (/ pats)
-  (foreach p (append (Agl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickDraw")
+  (foreach p (append (Agl:PresetTabPats *agl:contents (getvar "DIMZIN") "QuickDraw")
                      (apply 'Agl:AsmPats
-                            (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+                            (cons *agl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
                      )
              )
     (if (not (member p pats)) (setq pats (cons p pats)))
@@ -3409,7 +3409,7 @@
 (defun Agl:QuickDrawAsmReadAll ()
   (cond
     ;;  (if, never and: and gives T, not the rows)
-    ((if Agl:AsmRead (Agl:AsmRead *dyl:contents (Agl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
+    ((if Agl:AsmRead (Agl:AsmRead *agl:contents (Agl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
     ((mapcar 'Agl:QuickDrawAsmToDwg
              (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix)
      )
@@ -3426,7 +3426,7 @@
   (if (not *qd:asmdefs*)
     (setq *qd:asmdefs*
            (cond
-             ((if Agl:AsmDefs (Agl:AsmDefs *dyl:contents)))
+             ((if Agl:AsmDefs (Agl:AsmDefs *agl:contents)))
              ((vl-remove-if-not
                 '(lambda (r) (wcmatch (strcase (car r)) (Remote>>Agl:PresetProp "QuickDrawAssembly" 'default)))
                 (mapcar 'Agl:QuickDrawAsmFix
@@ -3762,7 +3762,7 @@
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
     (T
-     (if tabs (setq *dyl:wintab* nil))
+     (if tabs (setq *agl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Agl:AsmWindow (list path (Agl:QuickDrawAsmCtx path r tabs rows ren (= 8 sta))))
              sta  (car res)
@@ -3784,16 +3784,16 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsAggioCad."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
-     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Another tab of the Manager picked (see *agl:wintabs* in AggioCad.mnl):
+     (if (and tabs (= *agl:wintabcode* sta)) (setq *agl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the assemblies is made again (see Agl:CsvWrite):
      (if (assoc "written" (cdr res))
        (progn
          (setq *qd:asmcache* nil *pst:readcache* nil)
-         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (vl-bb-set '*agl:datawrites* (1+ (cond ((vl-bb-ref '*agl:datawrites*)) (0))))
        )
      )
-     (if (and (member sta (list 1 2 *dyl:wintabcode*)) (assoc "id" (cdr res))) (list (cdr (assoc "id" (cdr res)))))
+     (if (and (member sta (list 1 2 *agl:wintabcode*)) (assoc "id" (cdr res))) (list (cdr (assoc "id" (cdr res)))))
     )
   )
 )
@@ -3808,7 +3808,7 @@
 (defun Agl:QuickDrawAsmCtx (path r tabs rows ren resume / id)
   (setq id (if r (cond ((nth *qd:layerscol* r)) (""))))
   (append
-    (list (cons "contents" *dyl:contents)
+    (list (cons "contents" *agl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickDrawAssembly")) ("")))
@@ -3817,7 +3817,7 @@
                            (setq u (Remote>>Agl:MaterialPatUnits p))
                            (list p (cond ((car u)) ("")) (cond ((cdr u)) ("")))
                          )
-                        (Agl:AsmTabPats *dyl:contents (getvar "DIMZIN"))
+                        (Agl:AsmTabPats *agl:contents (getvar "DIMZIN"))
                 )
           )
     )
@@ -3827,11 +3827,11 @@
     (if resume (list (cons "resume" T) (cons "renames" ren)))
     (list (cons "vals"
                 (append (if tabs
-                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                                (cons "tab/title" (nth 3 *dyl:wintabs*))
-                                (cons "tab/place" (nth 4 *dyl:wintabs*))
-                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          (list (cons "tab/list" (nth 1 *agl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *agl:wintabs*)))
+                                (cons "tab/title" (nth 3 *agl:wintabs*))
+                                (cons "tab/place" (nth 4 *agl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *agl:wintabs*)) ("")))
                           )
                         )
                         (Agl:WinDocs path)

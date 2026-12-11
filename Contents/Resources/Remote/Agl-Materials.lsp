@@ -89,7 +89,7 @@
 ;;    (Remote>>Agl:MaterialSummary mat)         -> one line describing a material
 
 
-(setq *dyl:presetspecs*
+(setq *agl:presetspecs*
   (cons
     '("HatchPreset"
       (file . "HatchPresets.csv")
@@ -136,11 +136,11 @@
       ;;  Page of the Documentation button (Docs folder of the Dynalisp module):
       (doc . "Draw\\Agl-HatchPresets.htm")
      )
-    (vl-remove (assoc "HatchPreset" *dyl:presetspecs*) *dyl:presetspecs*)
+    (vl-remove (assoc "HatchPreset" *agl:presetspecs*) *agl:presetspecs*)
   )
 )
 
-(setq *dyl:presetspecs*
+(setq *agl:presetspecs*
   (cons
     '("Material"
       (file . "Materials.csv")
@@ -165,7 +165,7 @@
       ;;  Page of the Documentation button (Docs folder of the Dynalisp module):
       (doc . "Draw\\Agl-Materials.htm")
      )
-    (vl-remove (assoc "Material" *dyl:presetspecs*) *dyl:presetspecs*)
+    (vl-remove (assoc "Material" *agl:presetspecs*) *agl:presetspecs*)
   )
 )
 
@@ -1116,7 +1116,7 @@
   (cond
     ;;  (read by AggioCad.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
     ;;  when the Lisp reads them:)
-    ((if Agl:HatchDefs (Agl:HatchDefs *dyl:contents (getvar "DIMZIN"))))
+    ((if Agl:HatchDefs (Agl:HatchDefs *agl:contents (getvar "DIMZIN"))))
     ((Remote>>Agl:MaterialDefsOf "HatchPreset" 'Remote>>Agl:MaterialFix '*hp:defcache* *hp:defaults*))
   )
 )
@@ -1125,7 +1125,7 @@
 ;;  read):
 (defun Remote>>Agl:MaterialRowDefs ()
   (cond
-    ((if Agl:MatDefs (Agl:MatDefs *dyl:contents)))
+    ((if Agl:MatDefs (Agl:MatDefs *agl:contents)))
     ((Remote>>Agl:MaterialDefsOf "Material" 'Remote>>Agl:MaterialRowFix '*mt:defcache* *mt:defaults*))
   )
 )
@@ -1292,7 +1292,7 @@
     ((Remote>>Agl:MaterialMigrate))
     ;;  (read by AggioCad.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
     ;;  when the Lisp reads them:)
-    ((if Agl:MatBoth (Agl:MatBoth *dyl:contents (getvar "DIMZIN"))))
+    ((if Agl:MatBoth (Agl:MatBoth *agl:contents (getvar "DIMZIN"))))
     ((list (Remote>>Agl:PresetRead "HatchPreset" (Remote>>Agl:HatchPresetDefs) 'Remote>>Agl:MaterialFix)
            (Remote>>Agl:PresetRead "Material" (Remote>>Agl:MaterialRowDefs) 'Remote>>Agl:MaterialRowFix)
      )
@@ -2579,7 +2579,7 @@
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
     (T
-     (if tabs (setq *dyl:wintab* nil))
+     (if tabs (setq *agl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" fn (list path (Remote>>Agl:MaterialTabCtx key id path tabs (append add pats))))
              sta  (car res)
@@ -2588,7 +2588,7 @@
        )
        (cond
          ((= -3 sta) (setq pats (Remote>>Agl:MaterialTabPats key) more T))
-         ((and sta (<= 3 sta) (/= *dyl:wintabcode* sta))
+         ((and sta (<= 3 sta) (/= *agl:wintabcode* sta))
           (setq add  (cons '("resume" . T) (Remote>>Agl:MaterialTabCode key sta res))
                 more T
           )
@@ -2596,16 +2596,16 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsAggioCad."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
-     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Another tab of the Manager picked (see *agl:wintabs* in AggioCad.mnl):
+     (if (and tabs (= *agl:wintabcode* sta)) (setq *agl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite):
      (if (assoc "written" (cdr res))
        (progn
          (setq *qd:asmcache* nil *pst:readcache* nil)
-         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (vl-bb-set '*agl:datawrites* (1+ (cond ((vl-bb-ref '*agl:datawrites*)) (0))))
        )
      )
-     (if (member sta (list 1 2 *dyl:wintabcode*)) (cdr (assoc "shown" (cdr res))))
+     (if (member sta (list 1 2 *agl:wintabcode*)) (cdr (assoc "shown" (cdr res))))
     )
   )
 )
@@ -2617,7 +2617,7 @@
 ;;  the tabs and the Open Docs buttons:
 (defun Remote>>Agl:MaterialTabCtx (key id path tabs more)
   (append
-    (list (cons "contents" *dyl:contents)
+    (list (cons "contents" *agl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "shw" (cond ((getenv (strcat "DynalispPresetShow" key))) ("")))
     )
@@ -2626,11 +2626,11 @@
     more
     (list (cons "vals"
                 (append (if tabs
-                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                                (cons "tab/title" (nth 3 *dyl:wintabs*))
-                                (cons "tab/place" (nth 4 *dyl:wintabs*))
-                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          (list (cons "tab/list" (nth 1 *agl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *agl:wintabs*)))
+                                (cons "tab/title" (nth 3 *agl:wintabs*))
+                                (cons "tab/place" (nth 4 *agl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *agl:wintabs*)) ("")))
                           )
                         )
                         (Agl:WinDocs path)
@@ -2661,7 +2661,7 @@
     (if (= "HatchPreset" key) (list (cons "found" mt:found)))
     (list (cons "pats"
                 (mapcar 'Remote>>Agl:MaterialTabUnits
-                        (apply 'Agl:PresetTabPats (append (list *dyl:contents (getvar "DIMZIN") key) mt:found))
+                        (apply 'Agl:PresetTabPats (append (list *agl:contents (getvar "DIMZIN") key) mt:found))
                 )
           )
     )

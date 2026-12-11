@@ -16,7 +16,7 @@
     <UseWPF>true</UseWPF>
     <OutputType>Exe</OutputType>
     <AssemblyName>AggioCad.Windows.Shots</AssemblyName>
-    <!-- The window files name the engine as this assembly (no assembly in their dyl: prefix): -->
+    <!-- The window files name the engine as this assembly (no assembly in their agl: prefix): -->
     <RootNamespace>AggioCad.Windows</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>

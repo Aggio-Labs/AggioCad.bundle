@@ -21,7 +21,7 @@
 ;;  run alone writes %TEMP%\DynALisp Diagnostics\<section>.txt and opens it in the text
 ;;  editor; Agl-Diagnostics runs them all into a DynALisp Report <date> folder of %TEMP%,
 ;;  with the DynALisp settings and the User folder, zips it, and offers to open a GitHub
-;;  issue on the releases repository (*dyl:relrepo*) to send it. Nothing is printed on the
+;;  issue on the releases repository (*agl:relrepo*) to send it. Nothing is printed on the
 ;;  command line but what to do next.
 ;;
 ;;  The reports never hold the user's profile folder, user name or computer name: they are
@@ -29,7 +29,7 @@
 ;;  public.
 ;;
 ;;  The startup keeps what it did for these reports (dyl:startup in AggioCad.mnl):
-;;  *dyl:startms*, *dyl:startwarn*, *dyl:startnote*, *dyl:loaderrs*, *dyl:loadtimes*.
+;;  *agl:startms*, *agl:startwarn*, *agl:startnote*, *agl:loaderrs*, *agl:loadtimes*.
 ;;  A tool that adds a startup step, a reactor, a data file or a setting adds its check here.
 
 (vl-load-com)
@@ -276,14 +276,14 @@
 
 ;;  The git clone: "branch main, commit 1a2b3c4d5e", nil when it is not one:
 (defun dg:git (/ head ref sha)
-  (if (and (Agl:InfoGit-p) (setq head (car (dg:lines (strcat *dyl:repo "\\.git\\HEAD") 1))))
+  (if (and (Agl:InfoGit-p) (setq head (car (dg:lines (strcat *agl:repo "\\.git\\HEAD") 1))))
     (if (= "ref: " (substr head 1 5))
       (progn
         (setq ref (substr head 6)
-              sha (car (dg:lines (strcat *dyl:repo "\\.git\\" (vl-string-translate "/" "\\" ref)) 1))
+              sha (car (dg:lines (strcat *agl:repo "\\.git\\" (vl-string-translate "/" "\\" ref)) 1))
         )
         (if (not sha)
-          (foreach l (dg:lines (strcat *dyl:repo "\\.git\\packed-refs") nil)
+          (foreach l (dg:lines (strcat *agl:repo "\\.git\\packed-refs") nil)
             (if (and (< 41 (strlen l)) (= ref (substr l 42))) (setq sha (substr l 1 40)))
           )
         )
@@ -432,18 +432,18 @@
   (dg:kv "Version" ver)
   (dg:kv "Latest release"
          (cond
-           ((eq 'NONE *dyl:latest*) "not found (offline?)")
-           (*dyl:latest*)
+           ((eq 'NONE *agl:latest*) "not found (offline?)")
+           (*agl:latest*)
            ("not checked in this drawing (Agl-Info checks it)")
          )
   )
   (dg:kv "Installed" (if (setq git (dg:git)) (strcat "git clone, " git) "with the setup"))
-  (dg:kv "Folder" *dyl:repo*)
+  (dg:kv "Folder" *agl:repo*)
   ;;  The docs open on the website, from the list of its pages (Resources\DocsPages.txt,
   ;;  Agl:DocsPages); without it, only the pages of a git clone open:
   (if Agl:DocsPages
     (if (Agl:DocsPages)
-      (dg:kv "Docs" (strcat *dyl:docsweb* " (" (itoa (length (Agl:DocsPages))) " pages)"))
+      (dg:kv "Docs" (strcat *agl:docsweb* " (" (itoa (length (Agl:DocsPages))) " pages)"))
       (dg:bad "Resources\\DocsPages.txt is missing: the Open Docs buttons find only the pages of a git clone")
     )
   )
@@ -546,7 +546,7 @@
   (if (not Agl:SimulationRead)
     (dg:bad (strcat "The simulation of a 2D detail cannot read a zone: " (dg:dll "AggioCad.Simulation.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
-  (if (not (vl-some '(lambda (r) (= (strcase r) (strcase (vl-filename-directory *dyl:repo))))
+  (if (not (vl-some '(lambda (r) (= (strcase r) (strcase (vl-filename-directory *agl:repo))))
                     (dg:pluginroots)
            )
       )
@@ -557,11 +557,11 @@
   )
   ;;  Another AggioCad, or a DynALisp of before (DYLB.txt), would load its own files and commands over these ones:
   (foreach b (dg:bundles)
-    (if (and (/= (strcase b) (strcase *dyl:repo)) (or (findfile (strcat b "\\Contents\\Resources\\AGLB.txt")) (findfile (strcat b "\\Contents\\Resources\\DYLB.txt"))))
+    (if (and (/= (strcase b) (strcase *agl:repo)) (or (findfile (strcat b "\\Contents\\Resources\\AGLB.txt")) (findfile (strcat b "\\Contents\\Resources\\DYLB.txt"))))
       (dg:bad (strcat "Another AggioCad or DynALisp is installed: " b))
     )
   )
-  (if (/= (strcase (vl-filename-directory (cond ((findfile "AGLB.txt")) ("?")))) (strcase *dyl:res))
+  (if (/= (strcase (vl-filename-directory (cond ((findfile "AGLB.txt")) ("?")))) (strcase *agl:resources))
     (dg:bad (strcat "The support path finds the AGLB.txt of another folder: " (dg:str (findfile "AGLB.txt"))))
   )
   (if (menugroup "DYNALISP")
@@ -581,39 +581,39 @@
       )
     )
   )
-  (if (findfile (strcat *dyl:repo "\\Import-Settings.txt"))
+  (if (findfile (strcat *agl:repo "\\Import-Settings.txt"))
     (dg:note "Import-Settings.txt waits to be imported by the next startup")
   )
-  (setq lst (if (vl-file-directory-p *dyl:user) (dg:files *dyl:user "*")))
+  (setq lst (if (vl-file-directory-p *agl:user) (dg:files *agl:user "*")))
   (dg:kv "User folder" (if lst (strcat (itoa (length lst)) " file(s) of your own") "none (every file is the default)"))
 )
 
 (defun dg:dyl-startup (/ lst tot)
   (dg:sub "Startup of this drawing")
-  (dg:kv "Started" (if *dyl:started* "yes" "no"))
-  (if (not *dyl:started*) (dg:bad "The AggioCad startup did not run in this drawing (S::STARTUP replaced?)"))
-  (dg:kv "Time" (if *dyl:startms* (strcat (itoa *dyl:startms*) " ms") "not recorded"))
+  (dg:kv "Started" (if *agl:started* "yes" "no"))
+  (if (not *agl:started*) (dg:bad "The AggioCad startup did not run in this drawing (S::STARTUP replaced?)"))
+  (dg:kv "Time" (if *agl:startms* (strcat (itoa *agl:startms*) " ms") "not recorded"))
   ;;  Each step of the startup, the slowest first (Agl:StartupMark of AggioCad.mnl; the
   ;;  clock of AutoCAD counts by about 16 ms):
-  (if *dyl:steptimes*
+  (if *agl:steptimes*
     (progn
       (dg:kv "Steps" "the slowest first (the clock counts by about 16 ms):")
-      (foreach s (vl-sort *dyl:steptimes* '(lambda (a b) (> (cdr a) (cdr b))))
+      (foreach s (vl-sort *agl:steptimes* '(lambda (a b) (> (cdr a) (cdr b))))
         (if (< 0 (cdr s)) (dg:item (strcat (itoa (cdr s)) " ms  " (car s))))
       )
     )
   )
-  (dg:kv "Commands / aliases" (strcat (dg:str *dyl:cmdcount*) " / " (dg:str *dyl:aliascount*)))
-  (foreach w *dyl:startwarn* (dg:bad (strcat "Startup: " w)))
-  (foreach n *dyl:startnote* (dg:note n))
-  (foreach e (reverse *dyl:loaderrs*) (dg:bad (strcat "Load error: " e)))
-  (if *dyl:loadtimes*
+  (dg:kv "Commands / aliases" (strcat (dg:str *agl:cmdcount*) " / " (dg:str *agl:aliascount*)))
+  (foreach w *agl:startwarn* (dg:bad (strcat "Startup: " w)))
+  (foreach n *agl:startnote* (dg:note n))
+  (foreach e (reverse *agl:loaderrs*) (dg:bad (strcat "Load error: " e)))
+  (if *agl:loadtimes*
     (progn
-      (setq tot (apply '+ (mapcar 'cdr *dyl:loadtimes*))
-            lst (vl-sort *dyl:loadtimes* '(lambda (a b) (> (cdr a) (cdr b))))
+      (setq tot (apply '+ (mapcar 'cdr *agl:loadtimes*))
+            lst (vl-sort *agl:loadtimes* '(lambda (a b) (> (cdr a) (cdr b))))
       )
       (dg:kv "Remote and Reactor files"
-             (strcat (itoa (length *dyl:loadtimes*)) " loaded in " (itoa tot) " ms, the slowest:")
+             (strcat (itoa (length *agl:loadtimes*)) " loaded in " (itoa tot) " ms, the slowest:")
       )
       (repeat (min 5 (length lst))
         (dg:item (strcat (itoa (cdar lst)) " ms  " (caar lst)))
@@ -624,13 +624,13 @@
   ;;  The last opening of the Manager in this drawing (a tab shown, another tab picked...),
   ;;  each of its steps the slowest first (Remote>>Agl:ManagerTimed of Remote\Agl-Manager.lsp),
   ;;  the rest the Lisp between them:
-  (if *dyl:mgrtotal*
+  (if *agl:mgrtotal*
     (progn
-      (setq tot (apply '+ (mapcar 'cdr *dyl:mgrtimes*)))
+      (setq tot (apply '+ (mapcar 'cdr *agl:mgrtimes*)))
       (dg:kv "Manager, last opening"
-             (strcat (itoa (cadr *dyl:mgrtotal*)) " ms (tab " (dg:str (car *dyl:mgrtotal*)) "), the slowest first:")
+             (strcat (itoa (cadr *agl:mgrtotal*)) " ms (tab " (dg:str (car *agl:mgrtotal*)) "), the slowest first:")
       )
-      (foreach s (vl-sort (cons (cons "the Lisp between these steps" (- (cadr *dyl:mgrtotal*) tot)) *dyl:mgrtimes*)
+      (foreach s (vl-sort (cons (cons "the Lisp between these steps" (- (cadr *agl:mgrtotal*) tot)) *agl:mgrtimes*)
                           '(lambda (a b) (> (cdr a) (cdr b)))
                  )
         (if (< 0 (cdr s)) (dg:item (strcat (itoa (cdr s)) " ms  " (car s))))
@@ -640,11 +640,11 @@
   )
   ;;  The library modules (LeeMac, gileCAD), loaded only once an App of another module
   ;;  than Dynalisp needs them (Agl:LibsLoad of AggioCad.mnl):
-  (if *dyl:libmods*
+  (if *agl:libmods*
     (dg:kv "Library modules"
-           (strcat (Agl:LM:lst->str *dyl:libmods* ", ")
-                   (if *dyl:libsloaded*
-                     (strcat ": loaded in this drawing, in " (itoa (apply '+ (mapcar 'cdr *dyl:libtimes*))) " ms")
+           (strcat (Agl:LM:lst->str *agl:libmods* ", ")
+                   (if *agl:libsloaded*
+                     (strcat ": loaded in this drawing, in " (itoa (apply '+ (mapcar 'cdr *agl:libtimes*))) " ms")
                      ": not loaded in this drawing yet (on demand)"
                    )
            )
@@ -655,10 +655,10 @@
 (defun dg:dyl-modules (/ n)
   (dg:sub "Modules (Lisp files)")
   (if (not Agl:ModuleGet) (dg:bad "The manifests of the modules are not read (Agl:ModuleGet not defined)"))
-  (foreach m (vl-remove-if '(lambda (x) (wcmatch x "*.*")) (vl-directory-files *dyl:module nil -1))
+  (foreach m (vl-remove-if '(lambda (x) (wcmatch x "*.*")) (vl-directory-files *agl:module nil -1))
     (cond
       ((not Agl:ModuleGet))
-      ((not (findfile (strcat *dyl:module "\\" m "\\Module.csv")))
+      ((not (findfile (strcat *agl:module "\\" m "\\Module.csv")))
        (dg:note (strcat m ": no Module.csv, loaded as a module of the user (its Remote at startup, its Apps given the libraries)"))
       )
       ((not (Agl:ModuleOn-p m))
@@ -680,7 +680,7 @@
               ":"
               (apply 'strcat
                      (mapcar '(lambda (f / d)
-                                (setq d (strcat *dyl:module "\\" m "\\" f))
+                                (setq d (strcat *agl:module "\\" m "\\" f))
                                 (strcat " " f " " (itoa (if (vl-file-directory-p d) (length (dg:files d "*.lsp")) 0)))
                               )
                              '("Apps" "Remote" "Reactor")
@@ -849,7 +849,7 @@
     (if (and f
              (findfile f)
              (not (member (strcase f) (mapcar 'strcase lst)))
-             (/= (strcase *dyl:repo) (strcase (substr f 1 (strlen *dyl:repo))))
+             (/= (strcase *agl:repo) (strcase (substr f 1 (strlen *agl:repo))))
              (< (length lst) 300)
         )
       (setq lst (cons f lst))
@@ -859,7 +859,7 @@
   (foreach f '("acad.lsp" "acaddoc.lsp") (add (findfile f)))
   (foreach f (dg:apploads) (if (wcmatch (strcase f) "*.LSP,*.MNL") (add f)))
   (foreach b (dg:bundles)
-    (if (/= (strcase b) (strcase *dyl:repo))
+    (if (/= (strcase b) (strcase *agl:repo))
       (foreach f (append (dg:files b "*.lsp") (dg:files b "*.mnl")) (add f))
     )
   )
@@ -930,10 +930,10 @@
                )
        )
       )
-      ((member (car p) (mapcar 'strcase *dyl:dyndefs*))
+      ((member (car p) (mapcar 'strcase *agl:dyndefs*))
        (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of an AggioCad custom preset command"))
       )
-      ((and (member (car p) (mapcar 'strcase *dyl:aliasdefs*)) (setq r (assoc (car p) als)))
+      ((and (member (car p) (mapcar 'strcase *agl:aliasdefs*)) (setq r (assoc (car p) als)))
        (dg:bad (strcat "acad.pgp alias " (car p) " (" (cdr p) ") has the name of the AggioCad alias of "
                        (cdr r) ": give " (cdr r) " another alias in Agl-Suite"
                )
@@ -947,7 +947,7 @@
 (defun dg:cf-aliases (/ n)
   (setq n 0)
   (foreach p (Agl:AliasRead)
-    (if (and (eval (read (strcat "C:" (cdr p)))) (not (member (car p) (mapcar 'strcase *dyl:aliasdefs*))))
+    (if (and (eval (read (strcat "C:" (cdr p)))) (not (member (car p) (mapcar 'strcase *agl:aliasdefs*))))
       (progn
         (setq n (1+ n))
         (dg:bad (strcat "Alias " (car p) " of " (cdr p) " not defined: " (car p) " is already "
@@ -990,9 +990,9 @@
 
 (defun dg:suite-rows (/ recs on mods m paths undef seen docs)
   (setq recs (Agl:SuiteRecs))
-  (dg:kv "File" (Agl:UserFile *dyl:suite))
-  (if (and (/= *dyl:suite (Agl:UserFile *dyl:suite))
-           (Agl:SuiteNewer-p (Agl:SuiteTime *dyl:suite) (Agl:SuiteTime (Agl:UserFile *dyl:suite)))
+  (dg:kv "File" (Agl:UserFile *agl:suite))
+  (if (and (/= *agl:suite (Agl:UserFile *agl:suite))
+           (Agl:SuiteNewer-p (Agl:SuiteTime *agl:suite) (Agl:SuiteTime (Agl:UserFile *agl:suite)))
       )
     (dg:note "The default StartupSuite.csv is newer than your copy (an update)")
   )
@@ -1060,8 +1060,8 @@
                      (mapcar '(lambda (d) (strcase (car d))) (Agl:DynList))
              )
   )
-  (dg:kv "Aliases.csv" (Agl:UserFile *dyl:alias))
-  (dg:kv "Aliases / defined" (strcat (itoa (length als)) " / " (itoa (length *dyl:aliasdefs*))))
+  (dg:kv "Aliases.csv" (Agl:UserFile *agl:alias))
+  (dg:kv "Aliases / defined" (strcat (itoa (length als)) " / " (itoa (length *agl:aliasdefs*))))
   (foreach p als
     (if (not (member (cdr p) cmds)) (dg:bad (strcat "Alias " (car p) " of a command not in the Startup Suite: " (cdr p))))
   )
@@ -1106,12 +1106,12 @@
 ;;  The user copies, and whether an update brought a newer default:
 (defun dg:set-user (/ def)
   (dg:sub "Your files (User folder)")
-  (if (vl-file-directory-p *dyl:user)
-    (foreach f (dg:files *dyl:user "*")
-      (setq def (strcat *dyl:contents (substr f (1+ (strlen *dyl:user)))))
-      (dg:item (strcat (dg:rel f *dyl:user) "  " (dg:str (dg:date f)) "  " (itoa (cond ((vl-file-size f)) (0))) " bytes"
+  (if (vl-file-directory-p *agl:user)
+    (foreach f (dg:files *agl:user "*")
+      (setq def (strcat *agl:contents (substr f (1+ (strlen *agl:user)))))
+      (dg:item (strcat (dg:rel f *agl:user) "  " (dg:str (dg:date f)) "  " (itoa (cond ((vl-file-size f)) (0))) " bytes"
                        (cond
-                         ((wcmatch (strcase f) (strcat "*" (strcase *dyl:userdirmark*))) "")
+                         ((wcmatch (strcase f) (strcat "*" (strcase *agl:userdirmark*))) "")
                          ((not (findfile def)) "  (no default)")
                          ((Agl:SuiteNewer-p (Agl:SuiteTime def) (Agl:SuiteTime f)) "  (the default is newer)")
                          ("")
@@ -1143,12 +1143,12 @@
 ;;  time to read them all:
 (defun dg:set-csv (/ files t0 tot f lines hdr sep nf odd)
   (dg:sub "Data files (CSV)")
-  (setq files (dg:files *dyl:res "*.csv"))
-  (foreach m (vl-remove-if '(lambda (x) (or (wcmatch x "*.*") (= (strcase x) (strcase (vl-filename-base *dyl:custom)))))
-                           (vl-directory-files *dyl:module nil -1)
+  (setq files (dg:files *agl:resources "*.csv"))
+  (foreach m (vl-remove-if '(lambda (x) (or (wcmatch x "*.*") (= (strcase x) (strcase (vl-filename-base *agl:custom)))))
+                           (vl-directory-files *agl:module nil -1)
              )
-    (if (vl-file-directory-p (strcat *dyl:module "\\" m "\\Res"))
-      (setq files (append files (dg:files (strcat *dyl:module "\\" m "\\Res") "*.csv")))
+    (if (vl-file-directory-p (strcat *agl:module "\\" m "\\Res"))
+      (setq files (append files (dg:files (strcat *agl:module "\\" m "\\Res") "*.csv")))
     )
   )
   (setq tot 0)
@@ -1161,14 +1161,14 @@
           odd   0
     )
     (cond
-      ((not lines) (dg:bad (strcat "Cannot be read or empty: " (dg:rel f *dyl:repo))))
+      ((not lines) (dg:bad (strcat "Cannot be read or empty: " (dg:rel f *agl:repo))))
       (T
        (setq sep (cond ((vl-string-search ";" hdr) ";") ((vl-string-search "\t" hdr) "\t") (","))
              nf  (dg:fields hdr sep)
        )
        (foreach l (cdr lines) (if (/= nf (dg:fields l sep)) (setq odd (1+ odd))))
        (if (< 0 odd)
-         (dg:note (strcat (dg:rel f *dyl:repo) ": " (itoa odd) " of " (itoa (1- (length lines)))
+         (dg:note (strcat (dg:rel f *agl:repo) ": " (itoa odd) " of " (itoa (1- (length lines)))
                           " row(s) do not have the " (itoa nf) " fields of the header"
                   )
          )
@@ -1787,7 +1787,7 @@
   )
 )
 
-;;  The new issue page of DynALisp.bundle (*dyl:gitrepo*), its title and text filled in: the
+;;  The new issue page of DynALisp.bundle (*agl:gitrepo*), its title and text filled in: the
 ;;  summary and the problems found (kept short: the whole report is in the zip):
 (defun dg:issue (zip / body n)
   (setq body (strcat "**What happened:**\n\n(what you did, what you saw, what you expected)\n\n"
@@ -1804,7 +1804,7 @@
     (if (< (strlen body) 3500) (setq body (strcat body "- " p "\n") n (1+ n)))
   )
   (if (< n (length dg:probs)) (setq body (strcat body "- ... (" (itoa (- (length dg:probs) n)) " more in the report)\n")))
-  (strcat "https://github.com/" *dyl:gitrepo* "/issues/new?title="
+  (strcat "https://github.com/" *agl:gitrepo* "/issues/new?title="
           (dg:url (strcat "Diagnostics report - AggioCad " (Agl:InfoVersion) " - " (dg:str (vl-catch-all-apply 'dg:product nil))))
           "&body=" (dg:url (dg:anon body))
   )
@@ -1813,7 +1813,7 @@
 ;;  The settings as Export settings writes them (AggioCad-Settings.txt, Name=Value), every
 ;;  Dynalisp* setting, local ones included:
 (defun dg:settingsfile (dir)
-  (dg:write (strcat dir "\\" *dyl:setsfile*)
+  (dg:write (strcat dir "\\" *agl:setsfile*)
             (cons "; AggioCad settings, written by Agl-Diagnostics"
                   (mapcar '(lambda (n) (strcat n "=" (dg:str (getenv n)))) (dg:setnames))
             )
@@ -1851,7 +1851,7 @@
     )
     (T
      (dg:settingsfile dir)
-     (if (vl-file-directory-p *dyl:user) (Agl:SetsCopy *dyl:user (strcat dir "\\User")))
+     (if (vl-file-directory-p *agl:user) (Agl:SetsCopy *agl:user (strcat dir "\\User")))
      (if (vl-file-directory-p (strcat dir "\\User\\Start")) (Agl:UserRmDir (strcat dir "\\User\\Start")))
      (setq zip (dg:zip dir))
      (if (and forissue Agl:StartPageIssue)
@@ -1993,7 +1993,7 @@
 ;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
 ;;  git clone has the Installer folder (the setup does not install it):
 (defun dg:witness (/ f)
-  (setq f (strcat *dyl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
+  (setq f (strcat *agl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
   (if (findfile f)
     (load f)
     (princ "\nDiagnostics Witness: no Installer\\Core\\Tests\\Witness\\Witness.lsp here: only a git clone of AggioCad has it.")

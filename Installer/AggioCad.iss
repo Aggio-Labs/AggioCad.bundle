@@ -108,7 +108,7 @@ const
   SettingsFile = 'AggioCad-Settings.txt';
   FormerSettingsFile = 'DynALisp-Settings.txt';
   // Settings of this computer only (stamps, profile names, paths), never saved or
-  // imported (*dyl:setslocal* in AggioCad.mnl):
+  // imported (*agl:setslocal* in AggioCad.mnl):
   LocalSettings = ',DYNALISPLASTVERSION,DYNALISPUPDATECHECKED,DYNALISPPREFAPPLIED,DYNALISPPREFBASE,DYNALISPPREFCUSTOMBASE,DYNALISPSYSVARSTAMP,DYNALISPWINDOWPLACES,DYNALISPSHEETSETS,DYNALISPRIBBONOFF,DYNALISPSETTINGSPENDING,';
   ProfileName = 'AggioCad';
   FormerProfile = 'DynALisp';

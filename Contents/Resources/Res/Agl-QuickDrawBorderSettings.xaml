@@ -20,7 +20,7 @@
   Lisp shows this one: Agl:QuickDrawBorderDialog of Apps\Draw\Agl-QuickDraw.lsp), on the
   border of the preset shown; OK gives it to every preset selected. Opened too by the open
   button of Has a border of a Hatch layer in the Assembly Presets window, by the window itself
-  (dyl:Win.Open on the columns of the layers selected), sub "1": the open buttons of the layer
+  (agl:Win.Open on the columns of the layers selected), sub "1": the open buttons of the layer
   key and of the color, which close the window for the Lisp, are greyed out there (the color
   is typed). The keys are the border tiles of *mt:bordertiles* (Remote\Agl-Materials.lsp): out
   the layer key (out/vals the keys), then each override, a checkbox and its value: bco bcv the
@@ -30,8 +30,8 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:AggioCad.Windows"
-        Title="AggioCad - Border Settings" dyl:Win.Docs="Draw\Agl-QuickDrawBorderSettings.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Border Settings" agl:Win.Docs="Draw\Agl-QuickDrawBorderSettings.htm">
   <Window.Resources>
     <Style x:Key="Row" TargetType="DockPanel">
       <Setter Property="Margin" Value="0,3"/>
@@ -43,35 +43,35 @@
       <StackPanel>
         <DockPanel Style="{StaticResource Row}">
           <ComboBox x:Name="out" DockPanel.Dock="Right" Width="160"/>
-          <dyl:OpenButton x:Name="okp" DockPanel.Dock="Right" Margin="0,0,8,0" dyl:Win.Close="6" ToolTip="Layer Keys" dyl:Win.EnabledBy="!sub"/>
+          <agl:OpenButton x:Name="okp" DockPanel.Dock="Right" Margin="0,0,8,0" agl:Win.Close="6" ToolTip="Layer Keys" agl:Win.EnabledBy="!sub"/>
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layer key"/>
         </DockPanel>
         <!-- The properties of the layer of the key the border overrides: -->
         <TextBlock Style="{DynamicResource Dyl.Sub}" Text="Layer key overrides"/>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox x:Name="bcv" DockPanel.Dock="Right" Width="160" dyl:Win.EnabledBy="bco"
-                   dyl:Win.Check="color" dyl:Win.CheckMessage="A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it."/>
-          <dyl:OpenButton x:Name="bcp" DockPanel.Dock="Right" Margin="0,0,8,0" dyl:Win.Close="11" ToolTip="Select Color" dyl:Win.EnabledBy="bco,!sub"/>
+          <TextBox x:Name="bcv" DockPanel.Dock="Right" Width="160" agl:Win.EnabledBy="bco"
+                   agl:Win.Check="color" agl:Win.CheckMessage="A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it."/>
+          <agl:OpenButton x:Name="bcp" DockPanel.Dock="Right" Margin="0,0,8,0" agl:Win.Close="11" ToolTip="Select Color" agl:Win.EnabledBy="bco,!sub"/>
           <CheckBox x:Name="bco" Content="Color"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox x:Name="blt" DockPanel.Dock="Right" Width="160" CharacterCasing="Upper" dyl:Win.EnabledBy="blo"
-                   dyl:Win.Check="text" dyl:Win.CheckMessage="The linetype cannot be empty."/>
+          <TextBox x:Name="blt" DockPanel.Dock="Right" Width="160" CharacterCasing="Upper" agl:Win.EnabledBy="blo"
+                   agl:Win.Check="text" agl:Win.CheckMessage="The linetype cannot be empty."/>
           <CheckBox x:Name="blo" Content="Linetype"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox x:Name="bsc" DockPanel.Dock="Right" Width="160" dyl:Win.EnabledBy="bso"
-                   dyl:Win.Check="positive" dyl:Win.CheckMessage="The linetype scale must be a number greater than 0."/>
+          <TextBox x:Name="bsc" DockPanel.Dock="Right" Width="160" agl:Win.EnabledBy="bso"
+                   agl:Win.Check="positive" agl:Win.CheckMessage="The linetype scale must be a number greater than 0."/>
           <CheckBox x:Name="bso" Content="Linetype scale"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <ComboBox x:Name="bwt" DockPanel.Dock="Right" Width="160" dyl:Win.EnabledBy="bwo"/>
+          <ComboBox x:Name="bwt" DockPanel.Dock="Right" Width="160" agl:Win.EnabledBy="bwo"/>
           <CheckBox x:Name="bwo" Content="Lineweight"/>
         </DockPanel>
         <TextBlock Style="{DynamicResource Dyl.Sub}" Text="Optional settings"/>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox x:Name="btr" DockPanel.Dock="Right" Width="160" dyl:Win.EnabledBy="bto"
-                   dyl:Win.Check="integer;min=0;max=90" dyl:Win.CheckMessage="The transparency must be a whole number from 0 to 90."/>
+          <TextBox x:Name="btr" DockPanel.Dock="Right" Width="160" agl:Win.EnabledBy="bto"
+                   agl:Win.Check="integer;min=0;max=90" agl:Win.CheckMessage="The transparency must be a whole number from 0 to 90."/>
           <CheckBox x:Name="bto" Content="Transparency"/>
         </DockPanel>
       </StackPanel>

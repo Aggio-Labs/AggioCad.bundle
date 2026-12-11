@@ -28,8 +28,8 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:AggioCad.Windows"
-        Title="AggioCad - Layer Keys" dyl:Win.Docs="Layer\Agl-LayerKeys.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Layer Keys" agl:Win.Docs="Layer\Agl-LayerKeys.htm">
   <DockPanel Margin="14" Width="1000">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Content="OK" IsDefault="True"/>
@@ -39,7 +39,7 @@
     <TextBlock x:Name="error" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Error}" TextWrapping="Wrap" Margin="2,10,0,0"/>
 
     <!-- The values of the key shown (several selected: a value changed goes to all of them): -->
-    <GroupBox DockPanel.Dock="Bottom" Header="Parameters" Margin="0,10,0,0" dyl:Win.Summary="Parameters{sel| (# selected)}">
+    <GroupBox DockPanel.Dock="Bottom" Header="Parameters" Margin="0,10,0,0" agl:Win.Summary="Parameters{sel| (# selected)}">
       <StackPanel>
         <Grid>
           <Grid.ColumnDefinitions>
@@ -56,35 +56,35 @@
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Key" VerticalAlignment="Center"/>
-          <TextBox x:Name="key" Grid.Column="1" Margin="0,3" MaxLength="64" CharacterCasing="Upper" dyl:Win.Column="0"
-                   dyl:Win.EnabledBy="!keys#9" dyl:Win.Unique="Another layer key already has this name." dyl:Win.Suffix="-#"
-                   dyl:Win.Check="name" dyl:Win.CheckMessage="The key cannot be empty or hold any of these characters: &lt; &gt; / \ &quot; : ; ? * | , = `"/>
+          <TextBox x:Name="key" Grid.Column="1" Margin="0,3" MaxLength="64" CharacterCasing="Upper" agl:Win.Column="0"
+                   agl:Win.EnabledBy="!keys#9" agl:Win.Unique="Another layer key already has this name." agl:Win.Suffix="-#"
+                   agl:Win.Check="name" agl:Win.CheckMessage="The key cannot be empty or hold any of these characters: &lt; &gt; / \ &quot; : ; ? * | , = `"/>
           <TextBlock Grid.Row="1" Style="{DynamicResource Dyl.Label}" Text="Layer" VerticalAlignment="Center"/>
-          <TextBox x:Name="lay" Grid.Row="1" Grid.Column="1" Margin="0,3" MaxLength="255" dyl:Win.Column="1"
-                   dyl:Win.Check="name" dyl:Win.CheckMessage="The layer name cannot be empty or hold any of these characters: &lt; &gt; / \ &quot; : ; ? * | , = `"/>
+          <TextBox x:Name="lay" Grid.Row="1" Grid.Column="1" Margin="0,3" MaxLength="255" agl:Win.Column="1"
+                   agl:Win.Check="name" agl:Win.CheckMessage="The layer name cannot be empty or hold any of these characters: &lt; &gt; / \ &quot; : ; ? * | , = `"/>
           <TextBlock Grid.Row="2" Style="{DynamicResource Dyl.Label}" Text="Description" VerticalAlignment="Center"/>
-          <TextBox x:Name="dsc" Grid.Row="2" Grid.Column="1" Margin="0,3" MaxLength="255" dyl:Win.Column="6"/>
+          <TextBox x:Name="dsc" Grid.Row="2" Grid.Column="1" Margin="0,3" MaxLength="255" agl:Win.Column="6"/>
 
           <TextBlock Grid.Column="3" Style="{DynamicResource Dyl.Label}" Text="Color" VerticalAlignment="Center"/>
           <DockPanel Grid.Column="4" Margin="0,3">
             <Button x:Name="sw" DockPanel.Dock="Right" Width="44" Margin="8,0,0,0" Padding="3" ToolTip="Select Color"
-                    dyl:Win.Close="6" dyl:Win.EnabledBy="keys!=-1">
+                    agl:Win.Close="6" agl:Win.EnabledBy="keys!=-1">
               <Border Height="14" HorizontalAlignment="Stretch" BorderThickness="1" BorderBrush="{DynamicResource Dyl.Muted}"
-                      Background="{Binding Text, ElementName=col, Converter={x:Static dyl:Aci.Converter}}"/>
+                      Background="{Binding Text, ElementName=col, Converter={x:Static agl:Aci.Converter}}"/>
             </Button>
-            <TextBox x:Name="col" dyl:Win.Column="2" dyl:Win.Check="integer;min=1;max=255" dyl:Win.CheckMessage="The color must be a number from 1 to 255."/>
+            <TextBox x:Name="col" agl:Win.Column="2" agl:Win.Check="integer;min=1;max=255" agl:Win.CheckMessage="The color must be a number from 1 to 255."/>
           </DockPanel>
           <TextBlock Grid.Row="1" Grid.Column="3" Style="{DynamicResource Dyl.Label}" Text="Linetype" VerticalAlignment="Center"/>
-          <ComboBox x:Name="ltp" Grid.Row="1" Grid.Column="4" Margin="0,3" dyl:Win.Column="3"/>
+          <ComboBox x:Name="ltp" Grid.Row="1" Grid.Column="4" Margin="0,3" agl:Win.Column="3"/>
           <TextBlock Grid.Row="2" Grid.Column="3" Style="{DynamicResource Dyl.Label}" Text="Lineweight" VerticalAlignment="Center"/>
-          <ComboBox x:Name="lwt" Grid.Row="2" Grid.Column="4" Margin="0,3" dyl:Win.Column="4"/>
+          <ComboBox x:Name="lwt" Grid.Row="2" Grid.Column="4" Margin="0,3" agl:Win.Column="4"/>
           <StackPanel Grid.Row="3" Grid.Column="4" Orientation="Horizontal" Margin="0,6,0,0">
-            <CheckBox x:Name="plt" Style="{DynamicResource Dyl.Check}" Content="Plot" dyl:Win.Column="5"/>
-            <CheckBox x:Name="kpc" Style="{DynamicResource Dyl.Check}" Content="Keep this color in every phase" Margin="18,0,0,0" dyl:Win.Column="8"/>
+            <CheckBox x:Name="plt" Style="{DynamicResource Dyl.Check}" Content="Plot" agl:Win.Column="5"/>
+            <CheckBox x:Name="kpc" Style="{DynamicResource Dyl.Check}" Content="Keep this color in every phase" Margin="18,0,0,0" agl:Win.Column="8"/>
           </StackPanel>
         </Grid>
         <TextBlock Margin="2,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Dyl.Muted}" Text="{Binding SelectedItem[10], ElementName=keys}"/>
-        <TextBlock Margin="2,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Dyl.Muted}" dyl:Win.VisibleBy="keys#7"
+        <TextBlock Margin="2,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Dyl.Muted}" agl:Win.VisibleBy="keys#7"
                    Text="AEC layer override: AIA (256 Color) values, key locked. As shipped, in AutoCAD Architecture it follows the layer key style of the drawing; edited, its own values are used."/>
       </StackPanel>
     </GroupBox>
@@ -94,19 +94,19 @@
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
           <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Filter" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <TextBox x:Name="flt" DockPanel.Dock="Left" Width="220" dyl:Win.Filter="keys:0,1,3,6"/>
+          <TextBox x:Name="flt" DockPanel.Dock="Left" Width="220" agl:Win.Filter="keys:0,1,3,6"/>
           <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Sort by" VerticalAlignment="Center" Margin="20,0,8,0"/>
-          <ComboBox x:Name="srt" DockPanel.Dock="Left" Width="140" dyl:Win.Close="5"/>
-          <TextBlock x:Name="pcn" Foreground="{DynamicResource Dyl.Muted}" VerticalAlignment="Center" Margin="16,0,0,0" dyl:Win.Summary="{}{count} layer keys"/>
+          <ComboBox x:Name="srt" DockPanel.Dock="Left" Width="140" agl:Win.Close="5"/>
+          <TextBlock x:Name="pcn" Foreground="{DynamicResource Dyl.Muted}" VerticalAlignment="Center" Margin="16,0,0,0" agl:Win.Summary="{}{count} layer keys"/>
         </DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-          <Button x:Name="new" Margin="0" Content="New" dyl:Win.Do="new"/>
-          <Button x:Name="cpy" Content="Copy" dyl:Win.Do="copy"/>
-          <Button x:Name="del" Content="Delete" dyl:Win.Do="remove" dyl:Win.EnabledBy="!keys#9"/>
-          <Button x:Name="rst" Content="Reset Key" dyl:Win.Do="resetsel"/>
-          <Button x:Name="all" Content="Restore Defaults" dyl:Win.Do="resetall"/>
+          <Button x:Name="new" Margin="0" Content="New" agl:Win.Do="new"/>
+          <Button x:Name="cpy" Content="Copy" agl:Win.Do="copy"/>
+          <Button x:Name="del" Content="Delete" agl:Win.Do="remove" agl:Win.EnabledBy="!keys#9"/>
+          <Button x:Name="rst" Content="Reset Key" agl:Win.Do="resetsel"/>
+          <Button x:Name="all" Content="Restore Defaults" agl:Win.Do="resetall"/>
         </StackPanel>
-        <TextBlock x:Name="lkt" DockPanel.Dock="Top" Foreground="{DynamicResource Dyl.Muted}" Margin="2,0,0,6" dyl:Win.VisibleBy="pick"/>
+        <TextBlock x:Name="lkt" DockPanel.Dock="Top" Foreground="{DynamicResource Dyl.Muted}" Margin="2,0,0,6" agl:Win.VisibleBy="pick"/>
         <Grid DockPanel.Dock="Top" Margin="6,0,0,4">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="200"/>
@@ -127,7 +127,7 @@
           <TextBlock Grid.Column="6" Foreground="{DynamicResource Dyl.Muted}" Text="Same color"/>
           <TextBlock Grid.Column="7" Foreground="{DynamicResource Dyl.Muted}" Text="Description"/>
         </Grid>
-        <ListBox x:Name="keys" Height="300" SelectionMode="Extended" ItemContainerStyle="{DynamicResource Dyl.Dense}" dyl:Win.Rows="1" dyl:Win.Close="4" dyl:Win.CloseBy="pick">
+        <ListBox x:Name="keys" Height="300" SelectionMode="Extended" ItemContainerStyle="{DynamicResource Dyl.Dense}" agl:Win.Rows="1" agl:Win.Close="4" agl:Win.CloseBy="pick">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>
@@ -145,13 +145,13 @@
                 <TextBlock Grid.Column="1" Text="{Binding [1]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                   <Border Width="12" Height="12" BorderThickness="1" BorderBrush="{DynamicResource Dyl.Muted}" Margin="0,0,6,0" VerticalAlignment="Center"
-                          Background="{Binding V[2], Converter={x:Static dyl:Aci.Converter}}"/>
+                          Background="{Binding V[2], Converter={x:Static agl:Aci.Converter}}"/>
                   <TextBlock Text="{Binding V[2]}"/>
                 </StackPanel>
                 <TextBlock Grid.Column="3" Text="{Binding [3]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                 <TextBlock Grid.Column="4" Text="{Binding [4]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
-                <CheckBox Grid.Column="5" Style="{DynamicResource Dyl.Check}" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[5], Converter={x:Static dyl:On.Converter}, Mode=OneWay}"/>
-                <CheckBox Grid.Column="6" Style="{DynamicResource Dyl.Check}" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[8], Converter={x:Static dyl:On.Converter}, Mode=OneWay}"/>
+                <CheckBox Grid.Column="5" Style="{DynamicResource Dyl.Check}" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[5], Converter={x:Static agl:On.Converter}, Mode=OneWay}"/>
+                <CheckBox Grid.Column="6" Style="{DynamicResource Dyl.Check}" IsHitTestVisible="False" Focusable="False" IsChecked="{Binding V[8], Converter={x:Static agl:On.Converter}, Mode=OneWay}"/>
                 <TextBlock Grid.Column="7" Text="{Binding [6]}" Foreground="{DynamicResource Dyl.Muted}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
               </Grid>
             </DataTemplate>

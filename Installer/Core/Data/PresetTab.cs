@@ -60,7 +60,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Weights = { "0", "5", "9", "13", "15", "18", "20", "25", "30", "35", "40", "50", "53", "60", "70", "80", "90",
                                                     "100", "106", "120", "140", "158", "200", "211" };
 
-        // The spec of the tool (*dyl:presetspecs*), the kind of its groups (nil: those of the
+        // The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
         // presets), its title and what its presets are called (noun), a new preset (new), the
         // controls of its values and their column (the tiles of its App part, then those of the
         // window, see Remote>>Dyl:PresetWinTiles), the columns the window compares (wncols):

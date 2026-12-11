@@ -263,7 +263,7 @@ namespace AggioCad.Windows
     // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
     // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
     // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*dyl:setslocal* of AggioCad.mnl,
+    // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
     // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
     sealed class Places : IPlaces
     {

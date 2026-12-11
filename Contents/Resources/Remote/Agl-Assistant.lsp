@@ -70,7 +70,7 @@
 )
 
 ;;  The JSON of the handles given to a tool:
-(setq *dyl:asthandles* "{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"A handle, as given by the other tools (\\\"2F1\\\")\"},\"description\":\"The handles of the objects\"}")
+(setq *agl:asthandles* "{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"A handle, as given by the other tools (\\\"2F1\\\")\"},\"description\":\"The handles of the objects\"}")
 
 (defun Remote>>Agl:AssistantTools (args)
   (list
@@ -79,7 +79,7 @@
             (Remote>>Agl:AssistantSpec
               "get_materials"
               "The regions of a 2D detail and what they are made of: the hatches and closed curves that carry an AggioCad material (the objects given, else the selection, else the current space), with their area (drawing units and m2) and AggioCad data (material, tool, preset, assembly, layer, role, climate), the total area of each material, and the data of the materials in SI (thermal conductivity, density, fixed resistance, hatch). The base of a thermal resistance or a simulation of the detail."
-              (strcat "{\"type\":\"object\",\"properties\":{\"handles\":" *dyl:asthandles*
+              (strcat "{\"type\":\"object\",\"properties\":{\"handles\":" *agl:asthandles*
                       ",\"space\":{\"type\":\"string\",\"description\":\"Read this space (\\\"current\\\", \\\"model\\\" or a layout) even when objects are selected\"}"
                       ",\"window\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"description\":\"[xmin, ymin, xmax, ymax]: only the regions whose bounding box touches it\"}"
                       ",\"untagged\":{\"type\":\"boolean\",\"description\":\"Also the hatches and closed curves without a material (default: true for the objects given or selected, false for a space)\"}"
@@ -112,7 +112,7 @@
               "Runs a tool of AggioCad on objects, in one change the user approves first and undoes with one U: assign_material gives a material to hatches and closed curves (as Pst-MaterialAssign; material \"\" takes it off), quick_draw hatches closed outlines with a Quick Draw preset, its material, hatch and border (as its method Select closed objects; draw the outline first with create_entities)."
               (strcat "{\"type\":\"object\",\"properties\":{"
                       "\"action\":{\"type\":\"string\",\"description\":\"assign_material or quick_draw\"}"
-                      ",\"handles\":" *dyl:asthandles*
+                      ",\"handles\":" *agl:asthandles*
                       ",\"material\":{\"type\":\"string\",\"description\":\"assign_material: the id of the material (list_presets, kind materials)\"}"
                       ",\"preset\":{\"type\":\"string\",\"description\":\"quick_draw: the id of the Quick Draw preset (list_presets, kind quick_draw)\"}},\"required\":[\"action\",\"handles\"]}"
               )
@@ -728,7 +728,7 @@
 ;;-------------------------=={ List presets }==--------------------------;;
 
 ;;  The kinds of list_presets: (kind call key), call the function and its argument:
-(setq *dyl:astkinds*
+(setq *agl:astkinds*
        '(("quick_draw" (Remote>>Agl:AssistantPresets '("QuickDraw")) "presets")
          ("quick_shape" (Remote>>Agl:AssistantPresets '("QuickShape")) "presets")
          ("materials" (Remote>>Agl:AssistantPresets '("Material")) "materials")
@@ -760,7 +760,7 @@
 (defun Remote>>Agl:AssistantListPresets (in / kind k v all words grp hits offset page groups)
   (setq kind (strcase (vl-princ-to-string (Remote>>Agl:AssistantIn "kind" in)) T))
   (cond
-    ((not (setq k (assoc kind *dyl:astkinds*)))
+    ((not (setq k (assoc kind *agl:astkinds*)))
      (list (cons "error" "kind: quick_draw, quick_shape, materials, hatch_presets, layer_keys or assemblies."))
     )
     ((assoc "error" (setq v (eval (cadr k)))) v)

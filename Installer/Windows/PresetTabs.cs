@@ -31,7 +31,7 @@
 // Apps\Draw\Agl-QuickDraw.lsp) gives what only it has, ctx
 // ((key . value) ...):
 //
-//   ("contents" . path)          the Contents folder of DynALisp (*dyl:contents)
+//   ("contents" . path)          the Contents folder of DynALisp (*agl:contents)
 //   ("vars" cannoscale measurement insunits lunits luprec dimzin)   the system variables
 //   ("keys" key ...)             the names of the layer keys defined (Remote>>Agl:LayerKeyRead)
 //   ("select" . id)              the preset to show (absent: the one shown last)

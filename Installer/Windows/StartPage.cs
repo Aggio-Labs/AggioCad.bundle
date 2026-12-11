@@ -519,11 +519,11 @@ namespace AggioCad.Windows
             var doc = Drawing() ?? New(null);
             if (doc == null) return;
             string f = "\"" + dst.Replace("\\", "\\\\").Replace("\"", "") + "\"";
-            string lisp = "(progn (setq *dyl:ssopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
+            string lisp = "(progn (setq *agl:ssopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
                         + " (setvar \"FILEDIA\" 0) (setvar \"CMDECHO\" 0)"
                         + " (vl-catch-all-apply 'command-s (list \"_.OPENSHEETSET\" " + f + "))"
-                        + " (setvar \"FILEDIA\" (car *dyl:ssopen*)) (setvar \"CMDECHO\" (cadr *dyl:ssopen*))"
-                        + " (setq *dyl:ssopen* nil) (princ))\n";
+                        + " (setvar \"FILEDIA\" (car *agl:ssopen*)) (setvar \"CMDECHO\" (cadr *agl:ssopen*))"
+                        + " (setq *agl:ssopen* nil) (princ))\n";
             AcApp.DocumentManager.MdiActiveDocument = doc;
             doc.SendStringToExecute(lisp, true, false, false);
         }
@@ -826,7 +826,7 @@ namespace AggioCad.Windows
 
         // ---- report a problem ----
 
-        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *dyl:gitrepo* of AggioCad.mnl
+        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *agl:gitrepo* of AggioCad.mnl
         static string _issueText;
 
         static void ReportPanel(bool show)

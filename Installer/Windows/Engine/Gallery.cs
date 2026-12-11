@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// <dyl:Gallery x:Name="gal" Group="grp" Pills="pills" Recent="Recent" Kinds="kinds"
+// <agl:Gallery x:Name="gal" Group="grp" Pills="pills" Recent="Recent" Kinds="kinds"
 //              Methods="mths" Search="find" Count="cnt"/>:
 // its items are the list of its key (gal/list), one a tile, its fields divided by tabs:
 //   name, group, spec (see HatchTile), rank (optional: 1 for the item used last, 2 the one

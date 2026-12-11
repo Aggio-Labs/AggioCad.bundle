@@ -40,7 +40,7 @@
 //
 //   (Agl:AsmDefs contents)
 //     The default assemblies of Quick Draw, fixed, as Agl:QuickDrawAsmDefs gives them (the
-//     bundle whose Contents folder is contents, *dyl:contents): ((id group name ...) ...); nil
+//     bundle whose Contents folder is contents, *agl:contents): ((id group name ...) ...); nil
 //     for none.
 //
 //   (Agl:AsmRead contents factor dimzin)
