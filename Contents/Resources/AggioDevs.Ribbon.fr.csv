@@ -1,0 +1,20 @@
+﻿Id;Macro;English;Text;Title;Description
+RBN_AGGIODEVS_TAB;;AggioDevs;AggioDevs;;
+RBN_AGGIODEVS_PANEL_DIAGNOSTICS;;Diagnostics;Diagnostics;;
+RBN_AGGIODEVS_CMD_AGL_DIAGNOSTICS;AGL-DIAGNOSTICS;Full Report;Rapport complet;Rapport complet;Écrit le rapport entier : AggioCad, AutoCAD, les conflits, la suite de démarrage, les paramètres, les réacteurs, l'interface et le dessin.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSAGGIOCAD;PST-DIAGNOSTICSAGGIOCAD;AggioCad;AggioCad;AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSAUTOCAD;PST-DIAGNOSTICSAUTOCAD;AutoCAD;AutoCAD;AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSCONFLICTS;PST-DIAGNOSTICSCONFLICTS;Conflicts;Conflits;Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSSUITE;PST-DIAGNOSTICSSUITE;Startup Suite;Suite de démarrage;Suite de démarrage;Vérifie la suite de démarrage et les alias : fichiers manquants, commandes non définies, alias sans commande.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSSETTINGS;PST-DIAGNOSTICSSETTINGS;Settings;Paramètres;Paramètres;Liste les paramètres d'AggioCad et vos fichiers, et vérifie chaque fichier de données que lit AggioCad.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSREACTORS;PST-DIAGNOSTICSREACTORS;Reactors;Réacteurs;Réacteurs;Compare les réacteurs d'AggioCad du dessin à leurs paramètres et liste chaque réacteur.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSINTERFACE;PST-DIAGNOSTICSINTERFACE;Interface;Interface;Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce qu'AggioCad change, quand, et ce qui garde encore les couleurs d'AutoCAD.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSDRAWING;PST-DIAGNOSTICSDRAWING;Drawing;Dessin;Dessin;Rapporte les unités, les espaces, les tables d'ordre de tracé, les calques, les xréfs et les objets du dessin, et son temps de régénération.
+RBN_AGGIODEVS_PANEL_TRACING;;Tracing;Traçage;;
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSREACTOREVENTS;PST-DIAGNOSTICSREACTOREVENTS;Reactor Events;Événements des réacteurs;Événements des réacteurs;Compte les événements que le dessin envoie aux réacteurs entre deux exécutions, pour trouver ce qui ralentit AutoCAD.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSRECORD;PST-DIAGNOSTICSRECORD;Record;Enregistrement;Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et AggioCad, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
+RBN_AGGIODEVS_PANEL_CODE;;Code;Code;;
+RBN_AGGIODEVS_CMD_AGL_VSCODE;AGL-VSCODE;VS Code;VS Code;VS Code;Ouvre le dossier AggioCad.bundle dans Visual Studio Code, pour lire ou changer les programmes.
+RBN_AGGIODEVS_CMD_AGL_SUITEUPDATE;AGL-SUITEUPDATE;Index Suite;Indexer la suite;Indexer la suite;Relit chaque fichier Apps pour refaire la liste des commandes de la suite de démarrage.
+RBN_AGGIODEVS_CMD_AGL_RELOAD;AGL-RELOAD;Reload;Recharger;Recharger;Recharge chaque module d'AggioCad.
+RBN_AGGIODEVS_CMD_PST_DIAGNOSTICSWITNESS;PST-DIAGNOSTICSWITNESS;Witness;Témoins;Témoins;Prend les fichiers témoins du cœur .NET : ce que le Lisp donne de ses fichiers de test, compressés pour les envoyer. Dans un clone git seulement.
