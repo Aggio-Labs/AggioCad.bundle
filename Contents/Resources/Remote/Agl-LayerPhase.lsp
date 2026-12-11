@@ -225,7 +225,7 @@
 
 ;;  Active phase code of the drawing, nil when there is none:
 (defun Remote>>Agl:PhaseGet (/ p)
-  (if (and (= 'STR (type (setq p (vlax-ldata-get "dyl-layer" "phase")))) (/= "" p)) p)
+  (if (and (= 'STR (type (setq p (Agl:DwgData "phase")))) (/= "" p)) p)
 )
 
 ;;  T when auto-phase is on (user setting, off by default):
@@ -242,7 +242,7 @@
 ;;  Set the active phase (nil: no phase). The current layer goes to the new phase when
 ;;  it is phased (A-Wall-Full-E -> A-Wall-Full-N):
 (defun Remote>>Agl:PhaseSet (code / lay)
-  (vlax-ldata-put "dyl-layer" "phase" (cond (code) ("")))
+  (Agl:DwgDataPut "phase" (cond (code) ("")))
   (if code
     (progn
       (setq lay (Remote>>Agl:PhaseLayer (getvar "CLAYER") code))

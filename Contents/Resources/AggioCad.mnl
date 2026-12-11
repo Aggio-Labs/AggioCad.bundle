@@ -191,6 +191,23 @@
   )
   (setq Dyl:ReactorsStop Agl:ReactorsStop)  ; former name, for a module of the user written before AggioCad (MyTools)
 
+  ;;  The data AggioCad keeps in a drawing (vlax-ldata of its dictionary agl-layer: the
+  ;;  active phase, the draw order preset), nil when it has none. A drawing saved before
+  ;;  AggioCad has them in dyl-layer, read while agl-layer has not got them:
+  (defun Agl:DwgData (key)
+    (cond ((vlax-ldata-get "agl-layer" key)) ((vlax-ldata-get "dyl-layer" key)))
+  )
+
+  ;;  Keep val as the data key of the drawing (nil: removed), the one of before AggioCad
+  ;;  taken off. Returns val:
+  (defun Agl:DwgDataPut (key val)
+    (cond
+      (val (vlax-ldata-put "agl-layer" key val))
+      ((vlax-ldata-get "agl-layer" key) (vlax-ldata-delete "agl-layer" key))
+    )
+    (if (vlax-ldata-get "dyl-layer" key) (vlax-ldata-delete "dyl-layer" key))
+    val
+  )
 
   ;;The folder of the host, found from the beacon file AGLB.txt of the Resources folder (DYLB.txt before AggioCad):
   (setq *dyl:res      (vl-filename-directory (findfile "AGLB.txt"))

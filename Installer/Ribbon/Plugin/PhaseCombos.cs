@@ -26,8 +26,8 @@ namespace AggioCad.Ribbon
     public class PhaseCombos
     {
         // Document.UserData keys: the phase of the drawing ("" none), the state asked once:
-        const string PhaseKey = "DynALisp.Phase";
-        const string AskedKey = "DynALisp.PhaseAsked";
+        const string PhaseKey = "AggioCad.Phase";
+        const string AskedKey = "AggioCad.PhaseAsked";
 
         static readonly List<KeyValuePair<string, string>> Defaults = new List<KeyValuePair<string, string>>
         {

@@ -26,7 +26,7 @@
 </tr>
 <tr>
 <td>Data</td>
-<td><span class="fixw">Resources\Res\AEC\Standard\Phase.csv</span> (the phases), the <span class="fixw">dyl-layer</span> dictionary of each drawing (its active phase), the user settings <span class="fixw">DynalispPhaseAuto</span> and <span class="fixw">DynalispPhaseSkip</span></td>
+<td><span class="fixw">Resources\Res\AEC\Standard\Phase.csv</span> (the phases), the <span class="fixw">agl-layer</span> dictionary of each drawing (its active phase), the user settings <span class="fixw">DynalispPhaseAuto</span> and <span class="fixw">DynalispPhaseSkip</span></td>
 </tr>
 <tr class="alt">
 <td>Uses</td>
@@ -70,7 +70,7 @@
 <h2>The Active Phase</h2>
 <div class="spacedbullets">
 <ol>
-<li>It is kept in the drawing, <span class="fixw">(vlax-ldata-get "dyl-layer" "phase")</span>, so each drawing has its own and keeps it when saved; <span class="fixw">""</span> means none. <span class="fixw">Remote&gt;&gt;Agl:PhaseGet</span> returns the code or nil.</li>
+<li>It is kept in the drawing, <span class="fixw">(Agl:DwgData "phase")</span>, the <span class="fixw">phase</span> key of its <span class="fixw">agl-layer</span> dictionary (<span class="fixw">dyl-layer</span> in a drawing saved before AggioCad, read until the phase is set again), so each drawing has its own and keeps it when saved; <span class="fixw">""</span> means none. <span class="fixw">Remote&gt;&gt;Agl:PhaseGet</span> returns the code or nil.</li>
 <li><span class="fixw">(Remote&gt;&gt;Agl:PhaseSet code)</span> writes it (nil writes <span class="fixw">""</span>), moves <span class="fixw">CLAYER</span> to <span class="fixw">(Remote&gt;&gt;Agl:PhaseLayer (getvar "CLAYER") code)</span> when that is another layer, prints the new phase (and <em>auto-phase off</em> when it does not run), then calls <span class="fixw">Remote&gt;&gt;Agl:PhaseStatus</span>.</li>
 <li>Every setter goes through it: the aliases (<span class="fixw">Pst-PhaseExisting</span> &hellip; <span class="fixw">Pst-PhaseNone</span>, each <span class="fixw">(ph:switch code)</span>), a double-click in the window, and the Phase drop-down of the ribbon, whose plugin runs <span class="fixw">(Remote&gt;&gt;Agl:PhaseSet "N")</span> when the user picks an item (<span class="fixw">PhaseCombos.cs</span>).</li>
 <li><span class="fixw">Pst-PhaseNext</span> cycles through <span class="fixw">ph:cycle</span>: <span class="fixw">E</span>, <span class="fixw">D</span>, <span class="fixw">N</span>, <span class="fixw">F</span>, then the other phases that have layers in the drawing, in the order of <span class="fixw">Phase.csv</span>; after the last one, the first again.</li>
@@ -133,7 +133,7 @@
 <div class="spacedbullets">
 <ul>
 <li>The objects are moved in a step of their own after the command, so <span class="fixw">U</span> undoes the move first.</li>
-<li><span class="fixw">UNDO</span> restores the <span class="fixw">dyl-layer</span> dictionary but no reactor sees it: the status bar, the drop-down and the reactors of C# have the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
+<li><span class="fixw">UNDO</span> restores the <span class="fixw">agl-layer</span> dictionary but no reactor sees it: the status bar, the drop-down and the reactors of C# have the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
 <li><span class="fixw">Agl:PhaseList</span> reads <span class="fixw">Phase.csv</span> on every call (each status update), and the reactors at each move of objects.</li>
 </ul>
 </div>

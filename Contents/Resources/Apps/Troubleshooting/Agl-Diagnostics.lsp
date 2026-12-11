@@ -1331,7 +1331,7 @@
   (dg:sub "Material of the objects (Pst-MaterialAssign)")
   (cond
     ((not Remote>>Agl:MaterialTags) (dg:bad "Remote\\Agl-Materials.lsp is not loaded"))
-    ((not (setq ss (ssget "_X" (list (list -3 (list *mt:app*))))))
+    ((not (setq ss (ssget "_X" (list (list -3 (list *mt:apps*))))))
      (dg:item "No object carries a material")
     )
     (T
@@ -1397,7 +1397,7 @@
     )
   )
   (if (not clims) (setq clims '("CL-INTERIOR" "CL-EXTERIOR")))
-  (if (and Remote>>Agl:MaterialTag (setq ss (ssget "_X" (list (list -3 (list *mt:app*))))))
+  (if (and Remote>>Agl:MaterialTag (setq ss (ssget "_X" (list (list -3 (list *mt:apps*))))))
     (progn
       (setq i 0)
       (repeat (sslength ss)

@@ -292,7 +292,7 @@
 
 ;;  The simulation zones of the drawing (enames):
 (defun Agl:SimZones (/ ss i e res)
-  (if (setq ss (ssget "_X" (list (list -3 (list *mt:app*)))))
+  (if (setq ss (ssget "_X" (list (list -3 (list *mt:apps*)))))
     (progn
       (setq i 0)
       (repeat (sslength ss)

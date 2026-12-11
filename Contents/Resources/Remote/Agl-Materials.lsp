@@ -1373,7 +1373,8 @@
 ;;-------------------------=={ Material of an object }==------------------------;;
 
 ;;  The material an object of the drawing is made of is written on it: the extended data of
-;;  the application DYNALISP (*mt:app*), strings "Key=value" (1000), so another tool can add
+;;  the application AGGIOCAD (*mt:app*; DYNALISP, *mt:appwas*, before AggioCad: still read,
+;;  and taken off an object when its data are written again), strings "Key=value" (1000), so another tool can add
 ;;  keys of its own (the simulation of a 2D detail reads them):
 ;;    Format    the version of these data (*mt:tagformat*), first
 ;;    Material  the id of its material (mt-Brick), never its values: a material changed in
@@ -1390,7 +1391,10 @@
 ;;  objects that carry a material are the hatches and the closed curves (see
 ;;  Remote>>Agl:MaterialTaggable-p): the region of a hatch is its boundary, that of a curve
 ;;  its inside.
-(setq *mt:app*       "DYNALISP"
+(setq *mt:app*       "AGGIOCAD"
+      *mt:appwas*    "DYNALISP"
+      ;;  Both, to select the objects that carry data (ssget "_X" (list (list -3 (list *mt:apps*)))):
+      *mt:apps*      "AGGIOCAD,DYNALISP"
       *mt:tagformat* "1"
 )
 
@@ -1411,11 +1415,11 @@
   )
 )
 
-;;  The DynALisp data of the entity e: (("Key" . "value") ...), its extended data of the
-;;  application *mt:app*, nil when it has none:
+;;  The AggioCad data of the entity e: (("Key" . "value") ...), its extended data of the
+;;  application *mt:app* (else of *mt:appwas*), nil when it has none:
 (defun Remote>>Agl:MaterialTags (e / ed i res)
-  (if (and e (setq ed (entget e (list *mt:app*))))
-    (foreach x (cdr (assoc *mt:app* (cdr (assoc -3 ed))))
+  (if (and e (setq ed (cdr (assoc -3 (entget e (list *mt:app* *mt:appwas*))))))
+    (foreach x (cdr (cond ((assoc *mt:app* ed)) ((assoc *mt:appwas* ed))))
       (if (and (= 1000 (car x)) (setq i (vl-string-search "=" (cdr x))))
         (setq res (cons (cons (substr (cdr x) 1 i) (substr (cdr x) (+ i 2))) res))
       )
@@ -1424,7 +1428,7 @@
   (reverse res)
 )
 
-;;  The value of the key k (any case) of the DynALisp data of e, nil when it has none:
+;;  The value of the key k (any case) of the AggioCad data of e, nil when it has none:
 (defun Remote>>Agl:MaterialTag (e k)
   (cdr (assoc (strcase k) (mapcar '(lambda (x) (cons (strcase (car x)) (cdr x))) (Remote>>Agl:MaterialTags e))))
 )
@@ -1434,7 +1438,7 @@
   (Remote>>Agl:MaterialTag e "Material")
 )
 
-;;  Put the keys of pairs (((key . value) ...)) in the DynALisp data of the entity e, those it
+;;  Put the keys of pairs (((key . value) ...)) in the AggioCad data of the entity e, those it
 ;;  has already replaced, the others kept; a key with nil or "" is removed, and so are the data
 ;;  once no key is left. Written with SetXData (never entmod, which would rewrite a hatch whole).
 ;;  Returns T, nil when it could not be written (a locked layer):
@@ -1457,10 +1461,20 @@
               )
             )
   )
+  ;;  Its data of before AggioCad, read above, taken off:
+  (if (and (not (vl-catch-all-error-p res)) (tblsearch "APPID" *mt:appwas*) (assoc *mt:appwas* (cdr (assoc -3 (entget e (list *mt:appwas*))))))
+    (vl-catch-all-apply
+      'vla-SetXData
+      (list o
+            (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbInteger '(0 . 0)) '(1001)))
+            (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbVariant '(0 . 0)) (list *mt:appwas*)))
+      )
+    )
+  )
   (not (vl-catch-all-error-p res))
 )
 
-;;  The DynALisp data of an object made with the material mat: its id, the keys of mt:tag
+;;  The AggioCad data of an object made with the material mat: its id, the keys of mt:tag
 ;;  (the caller's), Role Legend for a box of a legend (mt:legend):
 (defun Remote>>Agl:MaterialTagsOf (mat)
   (append (list (cons "Material" (car mat)))

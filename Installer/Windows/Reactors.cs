@@ -37,7 +37,7 @@
 // applies to every open drawing at once. What they read (the keys, the phases, the rules) is
 // the data of AggioCad.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
 // against the Lisp by its witness. The active phase and the draw order preset are kept in the
-// drawing by the Lisp (vlax-ldata "dyl-layer"), which gives them here when they change
+// drawing by the Lisp (vlax-ldata "agl-layer", Agl:DwgData), which gives them here when they change
 // (Agl:ReactorsPhase, Agl:ReactorsDrawOrder).
 //
 // Settings sync (DynalispSettingsSync): a drawing made current whose settings changed since it

@@ -1,4 +1,4 @@
-;; LayerColorWeight - Matches the lineweight of the layers with their color, or their color with their lineweight (Dyl Standard.ctb)
+;; LayerColorWeight - Matches the lineweight of the layers with their color, or their color with their lineweight (AggioCad Standard.ctb)
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;; The Dyl Standard (Res\Layer\Dyl Standard.pdf, Res\Printers\Plot Styles\Dyl Standard.ctb):
+;;; The AggioCad Standard (Res\Layer\AggioCad Standard.pdf, Res\Printers\Plot Styles\AggioCad Standard.ctb):
 ;;;   - colors 10 to 249: the last digit gives the lineweight, the tens the hue
 ;;;       ##0 0.13   ##1 0.18   ##2 0.25   ##3 0.35   ##4 0.50
 ;;;       ##5 0.70   ##6 1.00   ##7 1.40   ##8 2.00   ##9 0.13 (dark grey)
@@ -149,7 +149,7 @@
 )
 
 ;; Layer Color Weight
-;; Matches the lineweight of the layers with their color, or their color with their lineweight (Dyl Standard).
+;; Matches the lineweight of the layers with their color, or their color with their lineweight (AggioCad Standard).
 
 (defun c:Dyl-LayerColorWeight (/ mode)
   (initget "Lineweight Color")
@@ -159,12 +159,12 @@
 
 
 ;; Layer Lineweight By Color
-;; Sets the lineweight of the layers from their color (Dyl Standard: color ##0 = 0.13, ##1 = 0.18...).
+;; Sets the lineweight of the layers from their color (AggioCad Standard: color ##0 = 0.13, ##1 = 0.18...).
 
 (defun c:Pst-LayerWeightByColor () (LCW:Run nil))
 
 
 ;; Layer Color By Lineweight
-;; Sets the last digit of the layer colors from their lineweight, keeping their hue (Dyl Standard).
+;; Sets the last digit of the layer colors from their lineweight, keeping their hue (AggioCad Standard).
 
 (defun c:Pst-LayerColorByWeight () (LCW:Run T))

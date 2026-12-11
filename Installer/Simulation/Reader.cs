@@ -45,15 +45,18 @@ namespace AggioCad.Simulation
 
     static class Reader
     {
-        public const string App = "DYNALISP";
+        public const string App = "AGGIOCAD";
+        // Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
+        public const string FormerApp = "DYNALISP";
         const double ArcStep = Math.PI / 18;   // 10 degrees
         const int CurveSamples = 96;
 
-        // The Key=value strings of the DYNALISP data of an object (empty when it has none):
+        // The Key=value strings of the AGGIOCAD data of an object, else of its DYNALISP data
+        // (empty when it has none):
         public static Dictionary<string, string> Tags(DBObject o)
         {
             var res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            using (var rb = o.GetXDataForApplication(App))
+            using (var rb = o.GetXDataForApplication(App) ?? o.GetXDataForApplication(FormerApp))
             {
                 if (rb == null) return res;
                 foreach (var tv in rb)

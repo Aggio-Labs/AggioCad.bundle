@@ -94,7 +94,7 @@ The **LeeMac** module is the **sample module**: in its docs index, its pages, th
 
 - The preset tools (Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets) share one preset window, in .NET (`Installer\Core\Data\PresetTab.cs`, shown by `Installer\Windows\Engine\Presets.cs`): the same list and buttons for every tool. `Remote\Agl-Presets.lsp` reads and writes their presets and runs them as commands.
 - What an object is made of is a **material** (`mt-*`, `Materials.csv`), how it is hatched a **hatch preset** (`hp-*`, `HatchPresets.csv`), each shared by id; how a preset draws it (its method, border, hatch, band settings) belongs to the preset, never to its material.
-- An object made of a material carries the id of its material (the `DYNALISP` extended data), never its values; the data of a material are in SI units, never made up.
+- An object made of a material carries the id of its material (the `AGGIOCAD` extended data, `DYNALISP` before AggioCad still read), never its values; the data of a material are in SI units, never made up.
 
 The rest: [Conventions/PresetsAndMaterials.md](Conventions/PresetsAndMaterials.md), read before changing Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets, the groups, the previews of a hatch or the DynALisp data of an object.
 
