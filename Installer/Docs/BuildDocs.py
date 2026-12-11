@@ -228,7 +228,7 @@ def window_block(prog, wins, code, eol):
             part = PICTURE.sub('', part)
             part = re.sub(r'<p>(?:(?!</p>).)*&larr;.*?</p>', '', part, flags=re.S)
             part = re.sub(r'<(/?)h3', r'<\1h4', part)
-            part = '\n'.join(l for l in part.strip().splitlines() if l.strip())
+            part = eol.join(l for l in part.strip().splitlines() if l.strip())
             if part:
                 out.append(move(part))
         out.append('<p class="more"><a href="%s">%s &rarr;</a></p>'

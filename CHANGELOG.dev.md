@@ -17,6 +17,9 @@ commits.
 
 ## 2.2 - 2026-12-10
 
+### #94 Build the setup with the pages checked out in CRLF
+- BuildDocs.py: the section of a window shown on its program's page is joined with the line end of the page, so `--check` passes on Windows (CRLF checkout) as on Linux
+
 ### #93 Release AggioCad 2.2
 - PackageContents.xml: AppVersion 2.2
 - CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New sorted newest first in each kind, the fix of #67 added
