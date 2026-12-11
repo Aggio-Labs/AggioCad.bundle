@@ -40,6 +40,7 @@ namespace AggioCad.Lineweights
         public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
         public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
         public View Model = new View { Scale = 1 };
+        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
 
         static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
         static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
@@ -85,6 +86,30 @@ namespace AggioCad.Lineweights
             }
         }
 
+        // Whether a layer modified has another lineweight, colour or plot style than the one
+        // kept (a layer frozen or turned off is not worth a regeneration).
+        public static bool LayerChanged(LayerTableRecord l)
+        {
+            lock (Kept)
+            {
+                if (!Kept.TryGetValue(l.Database, out var s)) return false;
+                if (!s.Layers.TryGetValue(l.ObjectId, out var k)) return true;
+                return k.Lineweight != (int)l.LineWeight || k.Aci != (l.Color.IsByAci ? l.Color.ColorIndex : -1)
+                    || k.PlotStyle != Safe(() => l.PlotStyleName);
+            }
+        }
+
+        // Whether a layout modified has another plot style table than the one kept.
+        public static bool SheetChanged(Layout lay)
+        {
+            lock (Kept)
+            {
+                if (!Kept.TryGetValue(lay.Database, out var s)) return false;
+                return !s.Sheets.TryGetValue(lay.ObjectId, out var name)
+                    || !string.Equals(name, Safe(() => lay.CurrentStyleSheet), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         // The view a draw is made in: a viewport of a layout, else the Model tab.
         public View ViewOf(ObjectId viewport) =>
             !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
@@ -120,6 +145,7 @@ namespace AggioCad.Lineweights
                 foreach (DBDictionaryEntry e in layouts)
                 {
                     var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
+                    s.Sheets[lay.ObjectId] = lay.CurrentStyleSheet;
                     var table = Table(lay.CurrentStyleSheet);
                     if (lay.ModelType) { s.Model.Table = table; continue; }
                     var btr = (BlockTableRecord)tr.GetObject(lay.BlockTableRecordId, OpenMode.ForRead);

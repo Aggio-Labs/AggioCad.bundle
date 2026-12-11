@@ -58,6 +58,7 @@ namespace AggioCad.Lineweights
         static string _error;
         static readonly HashSet<Document> Stale = new HashSet<Document>();
         static bool _idle;
+        static (bool On, bool PlotStyle)? _applied;
 
         public void Initialize()
         {
@@ -96,10 +97,12 @@ namespace AggioCad.Lineweights
                 + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
         }
 
-        // Adds or removes the overrule as the setting says, and regenerates every drawing.
+        // Adds or removes the overrule as the setting says, and regenerates every drawing when
+        // what they show changed.
         static void Apply()
         {
             Settings.Read();
+            State.ReadDirs();
             try
             {
                 if (Settings.On && !_added)
@@ -119,6 +122,10 @@ namespace AggioCad.Lineweights
             }
             catch (System.Exception ex) { _error = ex.Message; }
             State.DropAll();
+            var now = (Settings.On, Settings.PlotStyle);
+            bool changed = _applied == null ? Settings.On : !_applied.Value.Equals(now) && (Settings.On || _applied.Value.On);
+            _applied = now;
+            if (!changed) return;
             lock (Stale) foreach (Document doc in AcApp.DocumentManager) Stale.Add(doc);
             Later();
         }
@@ -134,7 +141,8 @@ namespace AggioCad.Lineweights
         {
             if (!_added) return;
             var o = e.DBObject;
-            if (o is LayerTableRecord || o is Layout || (o is Viewport vp && State.ScaleChanged(vp)))
+            if ((o is LayerTableRecord l && State.LayerChanged(l)) || (o is Layout lay && State.SheetChanged(lay))
+                || (o is Viewport vp && State.ScaleChanged(vp)))
                 Dirty(sender as Database);
         }
 
