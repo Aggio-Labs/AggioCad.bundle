@@ -5550,7 +5550,28 @@
   ;; (see Agl:SetPending), applied in the first drawing that opens:
   (if (Agl:SetPending-p) (Agl:StartupStep "Settings saved" 'Agl:SetPending nil))
 
+  ;; The menu of the host (AggioCad.cuix, menu group DYNALISP) loaded again when AutoCAD
+  ;; did not load it: the first start after its CUIx was renamed (DynALisp.cuix before
+  ;; AggioCad), AutoCAD still held the former file under that group and showed no AggioCad tab:
+  (if (not (menugroup "DYNALISP")) (Agl:StartupStep "AggioCad tab" 'Agl:MenuLoad nil))
+
   ;#endregion
+)
+
+;;  Load the menu of the host, AggioCad.cuix (its menu group DYNALISP), when AutoCAD did not
+;;  (see the end of dyl:startup): what was done, or "--> ..." when it could not be:
+(defun Agl:MenuLoad (/ cuix res)
+  (cond
+    ((menugroup "DYNALISP") nil)
+    ((not (setq cuix (findfile (strcat *dyl:res "\\AggioCad.cuix"))))
+     "--> AggioCad.cuix not found: the AggioCad tab is missing (run Agl-Diagnostics)")
+    ((vl-catch-all-error-p
+       (setq res (vl-catch-all-apply 'vla-Load (list (vla-get-MenuGroups (vlax-get-acad-object)) cuix)))
+     )
+     (strcat "--> The AggioCad tab could not be loaded (" (vl-catch-all-error-message res) "): CUILOAD AggioCad.cuix")
+    )
+    ("AggioCad.cuix loaded again")
+  )
 )
 
 ;;  The startup runs once per drawing: the menus loaded again in a drawing (a profile

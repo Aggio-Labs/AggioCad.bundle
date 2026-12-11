@@ -210,9 +210,19 @@ namespace DynALisp.Startup
             _timer = null;
         }
 
+        // A line on the command line, then the prompt again when AutoCAD waits for a command
+        // (it was written once AutoCAD had shown its prompt: without it, the line looked like
+        // a question of a command still running):
         static void Say(string msg)
         {
-            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n" + msg); } catch { }
+            try
+            {
+                var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
+                if (ed == null) return;
+                ed.WriteMessage("\n" + msg);
+                if (ed.IsQuiescent) ed.PostCommandPrompt();
+            }
+            catch { }
         }
 
         static void OnTick(object sender, EventArgs e)
