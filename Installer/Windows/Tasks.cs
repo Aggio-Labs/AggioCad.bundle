@@ -1,4 +1,4 @@
-// Tasks.cs - DynALisp.Windows: the tasks of a project, for the Start page
+// Tasks.cs - AggioCad.Windows: the tasks of a project, for the Start page
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -33,9 +33,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using DynALisp.Shared;
+using AggioCad.Shared;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     static class ProjectTasksFile
     {

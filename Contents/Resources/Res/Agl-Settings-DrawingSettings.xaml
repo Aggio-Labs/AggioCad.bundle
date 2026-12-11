@@ -24,7 +24,7 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        xmlns:dyl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Drawing Settings" dyl:Win.Docs="Core\Agl-Settings.htm">
   <StackPanel Margin="16,16,16,14" Width="640">
     <GroupBox Header="Drawing Settings">

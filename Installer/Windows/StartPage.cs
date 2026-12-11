@@ -1,4 +1,4 @@
-// StartPage.cs - DynALisp.Windows: the Start page of DynALisp, in the Start tab of AutoCAD
+// StartPage.cs - AggioCad.Windows: the Start page of DynALisp, in the Start tab of AutoCAD
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -66,9 +66,9 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: CommandClass(typeof(DynALisp.Windows.StartPageLisp))]
+[assembly: CommandClass(typeof(AggioCad.Windows.StartPageLisp))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     static class StartPage
     {
@@ -433,7 +433,7 @@ namespace DynALisp.Windows
             try { if (System.IO.File.Exists(dst)) t = System.IO.File.GetLastWriteTimeUtc(dst); } catch { }
             if (_titles.TryGetValue(dst, out var c) && c.Stamp == t) return c.Title;
             string title = null;
-            if (t != DateTime.MinValue) try { title = DynALisp.Startup.SheetSetMgr.TitleOf(dst); } catch { }
+            if (t != DateTime.MinValue) try { title = AggioCad.Startup.SheetSetMgr.TitleOf(dst); } catch { }
             if (string.IsNullOrWhiteSpace(title)) title = Path.GetFileNameWithoutExtension(dst);
             _titles[dst] = (t, title.Trim());
             return title.Trim();
@@ -477,7 +477,7 @@ namespace DynALisp.Windows
             }
         }
 
-        // The palette of FileTabs.cs (DynALisp.Ribbon.dll), in its order: change them together.
+        // The palette of FileTabs.cs (AggioCad.Ribbon.dll), in its order: change them together.
         static readonly string[] Palette = { "#F28C28", "#1FB5A8", "#3D8EF0", "#A066D3", "#E8C547", "#5CB85C", "#E25D8E", "#D9443A" };
 
         static string ColourOf(string group)
@@ -486,7 +486,7 @@ namespace DynALisp.Windows
             {
                 // the colour of its file tabs while it is open, else its own colour, kept on this
                 // computer (FileTabs.ColourIndex of the ribbon plugin, User\Start\Colours.csv):
-                var t = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "DynALisp.Ribbon")?.GetType("DynALisp.Ribbon.FileTabs");
+                var t = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "AggioCad.Ribbon")?.GetType("AggioCad.Ribbon.FileTabs");
                 if (t?.GetMethod("ColourIndex", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.Invoke(null, new object[] { group }) is int k
                     && k >= 0 && k < Palette.Length)
                     return Palette[k];

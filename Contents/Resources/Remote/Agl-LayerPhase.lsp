@@ -30,8 +30,8 @@
 ;;      A-Wall-Full-N. Objects on other layers are not changed. Auto-phase is a user
 ;;      setting (DynalispPhaseAuto, off by default, see Agl-Settings): on or off in every
 ;;      drawing, from the next command. The objects are moved by the reactors of
-;;      DynALisp.Windows.dll (Installer\Windows\Reactors.cs), with what Phases.cs of
-;;      DynALisp.Core.dll gives as the functions below (checked by its witness).
+;;      AggioCad.Windows.dll (Installer\Windows\Reactors.cs), with what Phases.cs of
+;;      AggioCad.Core.dll gives as the functions below (checked by its witness).
 ;;  A missing phase layer is created from its source layer (see Remote>>Agl:PhaseMake).
 ;;  The active phase is shown in the status bar (MODEMACRO) when MODEMACRO is not used
 ;;  by something else.
@@ -234,7 +234,7 @@
 )
 
 ;;  T when auto-phase runs: on, and the DynALisp reactors on too (Agl-Settings), since it is
-;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
+;;  done by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:PhaseAutoOn-p ()
   (and (Remote>>Agl:PhaseAuto-p) (Agl:ReactorsOn-p))
 )
@@ -290,9 +290,9 @@
 
 ;;  Show the active phase in the status bar (MODEMACRO), only when MODEMACRO is empty or
 ;;  already shows the phase, and in the Auto-phase and Phase drop-downs of the ribbon
-;;  (Agl:RibbonPhase of Resources\DynALisp.Ribbon.dll, AutoCAD 2025 and later). Run on
+;;  (Agl:RibbonPhase of Resources\AggioCad.Ribbon.dll, AutoCAD 2025 and later). Run on
 ;;  every change of the phase or of auto-phase, so that both always show the current state.
-;;  The reactors of DynALisp.Windows.dll get the phase too (Agl:ReactorsPhase): it is kept in
+;;  The reactors of AggioCad.Windows.dll get the phase too (Agl:ReactorsPhase): it is kept in
 ;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Agl:PhaseStatus (/ mm code auto)
   (setq mm   (getvar "MODEMACRO")

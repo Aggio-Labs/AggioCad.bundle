@@ -1,4 +1,4 @@
-// Gallery.cs - DynALisp.Windows: a gallery of tiles, each a hatch preview and its name
+// Gallery.cs - AggioCad.Windows: a gallery of tiles, each a hatch preview and its name
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -67,7 +67,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class Gallery : ContentControl
     {

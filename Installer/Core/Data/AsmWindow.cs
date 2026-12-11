@@ -1,4 +1,4 @@
-// AsmWindow.cs - DynALisp.Core.Data: what the Assembly Presets window is given
+// AsmWindow.cs - AggioCad.Core.Data: what the Assembly Presets window is given
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -33,7 +33,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class AsmWindow
     {
@@ -70,8 +70,8 @@ namespace DynALisp.Core.Data
         {
             var both = Materials.Both(b, dimzin);
             if (both == null) return null;
-            var all = both.Value.Rows.Select((m, i) => new Mat { Id = m[0], Name = m[2], Row = i, Group = DynALisp.Core.Data.Groups.CaseOf(b, m[1], "Material") }).ToList();
-            var grps = DynALisp.Core.Data.Groups.Of(b, "Material").ToList();
+            var all = both.Value.Rows.Select((m, i) => new Mat { Id = m[0], Name = m[2], Row = i, Group = AggioCad.Core.Data.Groups.CaseOf(b, m[1], "Material") }).ToList();
+            var grps = AggioCad.Core.Data.Groups.Of(b, "Material").ToList();
             foreach (var m in all)
                 if (!grps.Any(g => Lisp.StrCase(g) == Lisp.StrCase(m.Group))) grps.Add(m.Group);
             grps = grps.Where(g => all.Any(m => Lisp.StrCase(g) == Lisp.StrCase(m.Group))).ToList();

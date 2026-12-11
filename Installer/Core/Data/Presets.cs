@@ -1,4 +1,4 @@
-// Presets.cs - DynALisp.Core.Data: the presets of the preset tools, read and written
+// Presets.cs - AggioCad.Core.Data: the presets of the preset tools, read and written
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -37,7 +37,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // The spec of a preset tool, as its entry of *dyl:presetspecs*:
     public sealed class PresetSpec

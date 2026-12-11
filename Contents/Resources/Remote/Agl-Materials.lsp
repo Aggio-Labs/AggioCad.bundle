@@ -1114,7 +1114,7 @@
 ;;  The default hatch presets (Res\HatchPresets.csv; *hp:defaults* when it cannot be read):
 (defun Remote>>Agl:HatchPresetDefs ()
   (cond
-    ;;  (read by DynALisp.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
+    ;;  (read by AggioCad.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
     ;;  when the Lisp reads them:)
     ((if Agl:HatchDefs (Agl:HatchDefs *dyl:contents (getvar "DIMZIN"))))
     ((Remote>>Agl:MaterialDefsOf "HatchPreset" 'Remote>>Agl:MaterialFix '*hp:defcache* *hp:defaults*))
@@ -1290,7 +1290,7 @@
 (defun Remote>>Agl:MaterialBoth ()
   (cond
     ((Remote>>Agl:MaterialMigrate))
-    ;;  (read by DynALisp.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
+    ;;  (read by AggioCad.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
     ;;  when the Lisp reads them:)
     ((if Agl:MatBoth (Agl:MatBoth *dyl:contents (getvar "DIMZIN"))))
     ((list (Remote>>Agl:PresetRead "HatchPreset" (Remote>>Agl:HatchPresetDefs) 'Remote>>Agl:MaterialFix)
@@ -2534,8 +2534,8 @@
 ;;-------------------------=={ Hatch Presets and Materials in .NET }==------------------------;;
 
 ;;  The Hatch Presets window (key "HatchPreset") or the Materials window ("Material"), opened
-;;  on the preset id (nil: the one shown last). Shown by DynALisp.Windows.dll, its presets made
-;;  into rows, read back, checked and saved by DynALisp.Core.dll with no Lisp in between
+;;  on the preset id (nil: the one shown last). Shown by AggioCad.Windows.dll, its presets made
+;;  into rows, read back, checked and saved by AggioCad.Core.dll with no Lisp in between
 ;;  (Agl:HatchWindow, Agl:MatWindow: Installer\Windows\PresetTabs.cs, Installer\Core\Data
 ;;  HatchTab.cs and MatTab.cs, the same values as the preset engine gave, checked by the
 ;;  witness files of Installer\Core\Tests\Witness\Kept, hptab and mattab). The
@@ -2558,7 +2558,7 @@
   (cond
     ((not (and (eval fn) Agl:PresetTabPats))
      (princ (strcat "\n--> The " (if hatch "Hatch Presets" "Materials")
-                    " need DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD)."
+                    " need AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD)."
             )
      )
      nil

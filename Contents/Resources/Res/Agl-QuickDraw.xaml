@@ -15,8 +15,8 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-  Shown by DynALisp.Windows.dll (Installer\Windows) with Agl:QuickDrawWindow, its values made by
-  DynALisp.Core.dll (QuickDrawTab, the values the preset engine gave; Agl:QuickDrawDialog of
+  Shown by AggioCad.Windows.dll (Installer\Windows) with Agl:QuickDrawWindow, its values made by
+  AggioCad.Core.dll (QuickDrawTab, the values the preset engine gave; Agl:QuickDrawDialog of
   Apps\Draw\Agl-QuickDraw.lsp), a tab of the Manager. A preset window: its list is "lst", the
   presets are edited in the window itself by the preset editor (Installer\Windows\Engine\Presets.cs:
   the list, New, Copy, Delete, the resets, the aliases, at the bottom of Parameters), the plugin
@@ -39,7 +39,7 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        xmlns:dyl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Quick Draw" dyl:Win.Docs="Draw\Agl-QuickDraw.htm">
   <Window.Resources>
     <!-- A row of a value: its label on the left, its box at the right of the column: -->

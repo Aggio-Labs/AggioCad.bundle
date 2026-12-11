@@ -169,7 +169,7 @@
 (defun Agl:CsvHead (fle / des str)
   (cond
     ((not fle) nil)
-    ;;  Read once per session by DynALisp.Core.dll (Installer\Core) when it is loaded:
+    ;;  Read once per session by AggioCad.Core.dll (Installer\Core) when it is loaded:
     (Agl:DataHead (Agl:DataHead fle))
     ((setq des (open fle "r"))
       (setq str (read-line des))
@@ -192,7 +192,7 @@
 ;;  n cells trimmed of spaces. The separator (";", tab or ",") is detected from the
 ;;  header row, so the files written by Agl:LM:writecsv are read back on any
 ;;  Windows list separator setting.
-;;  When DynALisp.Core.dll (Installer\Core) is loaded, the file is read by it, once per
+;;  When AggioCad.Core.dll (Installer\Core) is loaded, the file is read by it, once per
 ;;  session of AutoCAD for every drawing, and read again only when it changed (Agl:Data,
 ;;  the same rows); without it, it is read here.
 ;;  Arguments: fle - full path of the CSV file, n - number of cells per row
@@ -237,7 +237,7 @@
 
 
 ;;  Write the rows lst (the header first) to the CSV file csv (Agl:LM:writecsv), and tell
-;;  DynALisp.Core.dll to read it again (Agl:DataDrop): a file written twice within the same
+;;  AggioCad.Core.dll to read it again (Agl:DataDrop): a file written twice within the same
 ;;  tick of the clock, at the same size, would have the same date. Every data file read with
 ;;  Agl:CsvRead is written with it. Returns T on success, nil when the file cannot be
 ;;  written (open in Excel):

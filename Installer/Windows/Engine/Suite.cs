@@ -1,4 +1,4 @@
-// Suite.cs - DynALisp.Windows: the list of the Startup Suite window (Agl-Suite)
+// Suite.cs - AggioCad.Windows: the list of the Startup Suite window (Agl-Suite)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -64,7 +64,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
     public sealed class SuiteItem : INotifyPropertyChanged

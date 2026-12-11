@@ -1,4 +1,4 @@
-// Bridge.cs - DynALisp.Windows: the Lisp function that shows a window, (Agl:Window file values)
+// Bridge.cs - AggioCad.Windows: the Lisp function that shows a window, (Agl:Window file values)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -55,10 +55,10 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: ExtensionApplication(typeof(DynALisp.Windows.Plugin))]
-[assembly: CommandClass(typeof(DynALisp.Windows.Bridge))]
+[assembly: ExtensionApplication(typeof(AggioCad.Windows.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Windows.Bridge))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class Plugin : IExtensionApplication
     {
@@ -101,14 +101,14 @@ namespace DynALisp.Windows
             try { Activity.Flush(); } catch { }
         }
 
-        // This assembly by its name; DynALisp.Core (the data of the windows that read it,
+        // This assembly by its name; AggioCad.Core (the data of the windows that read it,
         // PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
         static Assembly Resolve(object sender, ResolveEventArgs e)
         {
             var me = typeof(Plugin).Assembly;
             string name = new AssemblyName(e.Name).Name;
             if (name == me.GetName().Name) return me;
-            if (name != "DynALisp.Core") return null;
+            if (name != "AggioCad.Core") return null;
             var got = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == name);
             if (got != null) return got;
             try

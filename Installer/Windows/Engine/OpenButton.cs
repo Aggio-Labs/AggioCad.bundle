@@ -1,4 +1,4 @@
-// OpenButton.cs - DynALisp.Windows: the square open button beside a setting
+// OpenButton.cs - AggioCad.Windows: the square open button beside a setting
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -25,7 +25,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class OpenButton : Button
     {

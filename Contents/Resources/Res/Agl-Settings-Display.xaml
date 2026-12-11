@@ -18,7 +18,7 @@
   Opened over the Settings window by the open button of Display (dyl:Win.Open of
   Agl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
   The display settings applied in every drawing while Display is on (Remote\Agl-EnvColor.lsp):
-  the look of the interface (its ribbon and palettes by DynALisp.Ribbon.dll, an experiment, its
+  the look of the interface (its ribbon and palettes by AggioCad.Ribbon.dll, an experiment, its
   model space and layouts), then the model space background and the paper of the layouts in
   place of those of the interface, and the band of colour of the file tabs by project or sheet
   set (the same plugin), first item of each: not set. More display settings go in
@@ -26,7 +26,7 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        xmlns:dyl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Display" dyl:Win.Docs="Core\Agl-Settings.htm">
   <StackPanel Margin="16,16,16,14" Width="380">
     <GroupBox Header="Display" Margin="0">

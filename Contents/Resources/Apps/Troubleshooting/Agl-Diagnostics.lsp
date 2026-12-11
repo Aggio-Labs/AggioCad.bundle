@@ -368,14 +368,14 @@
   )
 )
 
-;;  Converted units (Agl-Settings, DynalispConvertedUnits, DynALisp.Properties.dll): what the
+;;  Converted units (Agl-Settings, DynalispConvertedUnits, AggioCad.Properties.dll): what the
 ;;  plugin did, the rows of the Properties palette not added as a problem:
 (defun dg:dyl-convunits (/ st)
   (if (= "1" (getenv "DynalispConvertedUnits"))
     (progn
       (dg:sub "Converted units")
       (if (not Agl:ConvertedUnits)
-        (dg:bad (strcat "Converted units is on, but " (dg:dll "DynALisp.Properties.dll") " is not loaded: the Properties palette shows no converted area or length"))
+        (dg:bad (strcat "Converted units is on, but " (dg:dll "AggioCad.Properties.dll") " is not loaded: the Properties palette shows no converted area or length"))
         (progn
           (setq st (vl-catch-all-apply 'Agl:ConvertedUnits nil))
           (cond
@@ -392,14 +392,14 @@
 )
 
 ;;  Reopen sheet sets (Agl-Settings, DynalispSheetSetReopen, SheetSets.cs of
-;;  DynALisp.Startup.dll): what the plugin did at startup, the sheet sets remembered
+;;  AggioCad.Startup.dll): what the plugin did at startup, the sheet sets remembered
 ;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
 (defun dg:dyl-sheetsets (/ lst open)
   (if (Agl:SheetSetsOn-p)
     (progn
       (dg:sub "Reopen sheet sets")
       (if (not Agl:SheetSets)
-        (dg:bad (strcat "Reopen sheet sets is on, but " (dg:dll "DynALisp.Startup.dll") " is not loaded: no sheet set is remembered or opened again"))
+        (dg:bad (strcat "Reopen sheet sets is on, but " (dg:dll "AggioCad.Startup.dll") " is not loaded: no sheet set is remembered or opened again"))
         (progn
           (dg:kv "Startup" (Agl:SheetSets))
           (setq lst  (vl-remove "" (Agl:LM:str->lst (cond ((getenv "DynalispSheetSets")) ("")) "|"))
@@ -492,20 +492,20 @@
     (dg:kv "Plugins" (if (dg:net10-p) ".NET 10 (Resources\\Net10, AutoCAD 2027 and later)" ".NET 8 (Resources, AutoCAD 2025 and 2026)"))
   )
   ;;  The ribbon, in the language of the AutoCAD installed (Agl:LangDefault, its key), is
-  ;;  translated by DynALisp.Ribbon.dll:
+  ;;  translated by AggioCad.Ribbon.dll:
   (if Agl:LangDefault
     (dg:kv "Ribbon language" (strcat (Agl:LangDefault) " (the language of AutoCAD)"))
   )
   (if (and Agl:LangAcad (/= "en" (Agl:LangAcad)) (not Agl:RibbonLang))
-    (dg:bad (strcat "The ribbon stays in English: " (dg:dll "DynALisp.Ribbon.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
+    (dg:bad (strcat "The ribbon stays in English: " (dg:dll "AggioCad.Ribbon.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
-  ;;  The windows of DynALisp (Agl-Settings...) are shown by DynALisp.Windows.dll (the
+  ;;  The windows of DynALisp (Agl-Settings...) are shown by AggioCad.Windows.dll (the
   ;;  Windows region of AggioCad.mnl):
   (if (not Agl:Window)
-    (dg:bad (strcat "The windows of AggioCad cannot open: " (dg:dll "DynALisp.Windows.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
+    (dg:bad (strcat "The windows of AggioCad cannot open: " (dg:dll "AggioCad.Windows.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
   ;;  The data files (layer keys, materials, presets, assemblies...) are read once per session
-  ;;  by DynALisp.Core.dll (Agl:Data, Installer\Core), shared by every drawing; without it,
+  ;;  by AggioCad.Core.dll (Agl:Data, Installer\Core), shared by every drawing; without it,
   ;;  each drawing reads them again in Lisp (Remote>>Agl:CsvReadLisp):
   (if Agl:Data
     (if Agl:DataInfo
@@ -514,18 +514,18 @@
                 (strcat (itoa (cdr (assoc "Files" i))) " kept for the session, "
                         (itoa (cdr (assoc "Reads" i))) " read(s) in "
                         (rtos (cdr (assoc "ReadMs" i)) 2 1) " ms, "
-                        (itoa (cdr (assoc "Hits" i))) " given again unread (" (dg:dll "DynALisp.Core.dll") ")"
+                        (itoa (cdr (assoc "Hits" i))) " given again unread (" (dg:dll "AggioCad.Core.dll") ")"
                 )
          )
        )
         (Agl:DataInfo)
       )
     )
-    (dg:bad (strcat "Each drawing reads the data files again, slower: " (dg:dll "DynALisp.Core.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
+    (dg:bad (strcat "Each drawing reads the data files again, slower: " (dg:dll "AggioCad.Core.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
   ;;  The tabs in .NET (Agl:AsmWindow, Agl:HatchWindow, Agl:MatWindow, Agl:ShapeWindow,
-  ;;  Agl:QuickDrawWindow of DynALisp.Windows.dll)
-  ;;  read their data with DynALisp.Core.dll: they open only with both (a DLL left from before,
+  ;;  Agl:QuickDrawWindow of AggioCad.Windows.dll)
+  ;;  read their data with AggioCad.Core.dll: they open only with both (a DLL left from before,
   ;;  a pull made with AutoCAD open, has no Agl:HatchWindow):
   (foreach x '(("The Assembly Presets" Agl:AsmWindow Agl:AsmTabPats)
                ("The Hatch Presets" Agl:HatchWindow Agl:PresetTabPats)
@@ -535,16 +535,16 @@
               )
     (if (and Agl:Window (not (and (eval (cadr x)) (eval (caddr x)))))
       (dg:bad (strcat (car x) " cannot open: "
-                      (dg:dll (if (eval (cadr x)) "DynALisp.Core.dll" "DynALisp.Windows.dll"))
+                      (dg:dll (if (eval (cadr x)) "AggioCad.Core.dll" "AggioCad.Windows.dll"))
                       " is not loaded or is older than AggioCad (close AutoCAD, then git checkout -- the DLL)"
               )
       )
     )
   )
   ;;  The simulation of a 2D detail (Agl-Simulation) reads the detail with
-  ;;  DynALisp.Simulation.dll:
+  ;;  AggioCad.Simulation.dll:
   (if (not Agl:SimulationRead)
-    (dg:bad (strcat "The simulation of a 2D detail cannot read a zone: " (dg:dll "DynALisp.Simulation.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
+    (dg:bad (strcat "The simulation of a 2D detail cannot read a zone: " (dg:dll "AggioCad.Simulation.dll") " is not loaded (blocked by SECURELOAD, missing, or failed to load: see the command line at startup)"))
   )
   (if (not (vl-some '(lambda (r) (= (strcase r) (strcase (vl-filename-directory *dyl:repo))))
                     (dg:pluginroots)
@@ -784,7 +784,7 @@
 
 ;;  The display settings of Agl-Settings (Remote\Agl-EnvColor.lsp) while Display is on:
 ;;  a model space or layouts whose colors another program changed since, and the colours
-;;  of the interface and the band of the file tabs (DynALisp.Ribbon.dll), the interface
+;;  of the interface and the band of the file tabs (AggioCad.Ribbon.dll), the interface
 ;;  only in the dark theme of AutoCAD:
 (defun dg:cf-display (/ pref st)
   (if (and Remote>>Agl:DisplayOn-p (Remote>>Agl:DisplayOn-p))
@@ -799,11 +799,11 @@
           )
         )
       )
-      ;; The interface in the colours of DynALisp, by DynALisp.Ribbon.dll (Skin.cs, an
+      ;; The interface in the colours of DynALisp, by AggioCad.Ribbon.dll (Skin.cs, an
       ;; experiment): what it does, a problem when it cannot:
       (if (car pref)
         (cond
-          ((not Agl:RibbonSkin) (dg:bad (strcat "Display: Interface is " (car pref) " but DynALisp.Ribbon.dll is not loaded")))
+          ((not Agl:RibbonSkin) (dg:bad (strcat "Display: Interface is " (car pref) " but AggioCad.Ribbon.dll is not loaded")))
           ((/= 0 (getvar "COLORTHEME"))
            (dg:note (strcat "Display: Interface is " (car pref) ", applied only while AutoCAD is in its dark theme (COLORTHEME 0)"))
           )
@@ -822,7 +822,7 @@
       (if (cadddr pref)
         (cond
           ((not Agl:RibbonFileTabs)
-           (dg:bad (strcat "Display: File tabs is " (cadddr pref) " but DynALisp.Ribbon.dll is not loaded"))
+           (dg:bad (strcat "Display: File tabs is " (cadddr pref) " but AggioCad.Ribbon.dll is not loaded"))
           )
           ((wcmatch (setq st (Agl:RibbonFileTabs)) "not found*,error*")
            (dg:bad (strcat "Display: the file tabs cannot be coloured, " st
@@ -1090,10 +1090,10 @@
 (defun dg:set-values ()
   (dg:sub "AggioCad settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
-  ;; The Settings window of .NET (DynALisp.Windows.dll), and what it saved that no drawing
+  ;; The Settings window of .NET (AggioCad.Windows.dll), and what it saved that no drawing
   ;; applied (Agl:SetPending: the startup step of each drawing does):
   (if (not Agl:SettingsWindow)
-    (dg:bad "Settings window not available: DynALisp.Windows.dll is not loaded (Agl-Settings cannot open).")
+    (dg:bad "Settings window not available: AggioCad.Windows.dll is not loaded (Agl-Settings cannot open).")
   )
   (if (and Agl:SetPending-p (Agl:SetPending-p))
     (dg:bad (strcat "Settings saved but not applied in a drawing yet: " (getenv "DynalispSettingsPending")
@@ -1278,18 +1278,18 @@
   )
   (dg:kv "Counter fix (Agl:CmdTop-p)" (if Agl:CmdTop-p "loaded" "not loaded"))
   ;;  Auto layer keys, Auto-phase, Auto draw order and Settings sync are done by the
-  ;;  reactors of DynALisp.Windows.dll (Reactors.cs): what they did, the error they kept:
+  ;;  reactors of AggioCad.Windows.dll (Reactors.cs): what they did, the error they kept:
   (if Agl:Reactors
     (progn
       (setq net (Agl:Reactors))
       (foreach p net (dg:kv (strcat "C# " (car p)) (cadr p)))
-      (if (cadr (assoc "error" net)) (dg:bad (strcat "The reactors of DynALisp.Windows.dll stopped on an error: " (cadr (assoc "error" net)))))
+      (if (cadr (assoc "error" net)) (dg:bad (strcat "The reactors of AggioCad.Windows.dll stopped on an error: " (cadr (assoc "error" net)))))
       (if (and (= "" (getvar "CMDNAMES")) (< 0 (cadr (assoc "depth" net))))
         (dg:bad "The C# reactors count a command running while none is: their count is stuck")
       )
     )
     (if (and on (vl-some '(lambda (v) (= "1" (getenv v))) '("DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")))
-      (dg:bad "Auto-phase, Auto layer keys, Auto draw order or Settings sync is on, but DynALisp.Windows.dll, which does them, is not loaded")
+      (dg:bad "Auto-phase, Auto layer keys, Auto draw order or Settings sync is on, but AggioCad.Windows.dll, which does them, is not loaded")
     )
   )
   (dg:kv "MODEMACRO" (getvar "MODEMACRO"))
@@ -1569,14 +1569,14 @@
 ;;-------------------------=={ Interface }==------------------------;;
 
 ;;  The colours of the interface and the bands of the file tabs (Display of Agl-Settings,
-;;  DynALisp.Ribbon.dll, an experiment): the settings, what the plugin does with each part,
+;;  AggioCad.Ribbon.dll, an experiment): the settings, what the plugin does with each part,
 ;;  the native palettes and the web pages it found, what it did when since it loaded (the
 ;;  Timeline: a part late at startup), what still shows a blue-grey of AutoCAD (the Hosted
 ;;  report: each WPF element and native window, and where its colour comes from) and the
 ;;  colour themes of AutoCAD in C++ (read only, and only where the plugin found them: AutoCAD
 ;;  2027). The diagnostics of (Agl:RibbonSkin ...), gathered: the plugin writes its long reports
 ;;  to %TEMP%, read back here. (Agl:RibbonSkin "Hosted" "Push"), which changes the themes, is
-;;  never run. Then the Start page of DynALisp (Overrides of Agl-Settings, DynALisp.Windows.dll,
+;;  never run. Then the Start page of DynALisp (Overrides of Agl-Settings, AggioCad.Windows.dll,
 ;;  an experiment too): what it found of the Start tab, and while it is on the windows around
 ;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
@@ -1588,7 +1588,7 @@
   (dg:kv "STARTMODE" (getvar "STARTMODE"))
   (dg:startpage)
   (if (not Agl:RibbonSkin)
-    (dg:note "DynALisp.Ribbon.dll is not loaded: the interface keeps the colors of AutoCAD")
+    (dg:note "AggioCad.Ribbon.dll is not loaded: the interface keeps the colors of AutoCAD")
     (progn
       (dg:sub "What the plugin does")
       (dg:kv "Ribbon" (Agl:RibbonSkin))
@@ -1596,7 +1596,7 @@
       (if Agl:RibbonFileTabs (dg:kv "File tabs" (Agl:RibbonFileTabs)))
       ;; Parts of the plugin turned off for a test of a slowness (Pst-DiagnosticsReactorEvents):
       (if (and Agl:RibbonWork (/= (setq prt (Agl:RibbonWork "Parts")) "none off"))
-        (dg:note (strcat "Parts of DynALisp.Ribbon.dll turned off for a test: " prt " (DynalispRibbonOff; (Agl:RibbonWork \"On\" \"all\") turns them on)"))
+        (dg:note (strcat "Parts of AggioCad.Ribbon.dll turned off for a test: " prt " (DynalispRibbonOff; (Agl:RibbonWork \"On\" \"all\") turns them on)"))
       )
       ;; The guard of the WPF queue (Guard.cs): the stops of the ribbon and the palettes it saw:
       (if Agl:RibbonWork (dg:kv "WPF queue" (Agl:RibbonWork "Guard")))
@@ -1622,7 +1622,7 @@
   )
 )
 
-;;  The Start page of DynALisp (StartPage.cs of DynALisp.Windows.dll): a problem when it is on
+;;  The Start page of DynALisp (StartPage.cs of AggioCad.Windows.dll): a problem when it is on
 ;;  and not shown (the plugin not loaded, the Start tab off or not found):
 (defun dg:startpage (/ on lst)
   (setq on (= "1" (getenv "DynalispStartPage")))
@@ -1630,8 +1630,8 @@
   (cond
     ((not Agl:StartPage)
      (if on
-       (dg:bad "Start page is on, but DynALisp.Windows.dll is not loaded: the Start tab shows the page of AutoCAD")
-       (dg:note "DynALisp.Windows.dll is not loaded: no Start page of AggioCad")
+       (dg:bad "Start page is on, but AggioCad.Windows.dll is not loaded: the Start tab shows the page of AutoCAD")
+       (dg:note "AggioCad.Windows.dll is not loaded: no Start page of AggioCad")
      )
     )
     (T
@@ -1655,7 +1655,7 @@
   (dg:activity)
 )
 
-;;  Active time (Activity.cs of DynALisp.Windows.dll): what it counted and wrote (never the
+;;  Active time (Activity.cs of AggioCad.Windows.dll): what it counted and wrote (never the
 ;;  drawings: their paths are the user's), a problem when it could not write its time; the
 ;;  previews chosen on the Start page (Previews.cs), a note when one lost its picture or could
 ;;  not be made:
@@ -1664,7 +1664,7 @@
   (dg:sub "Active time (Agl:Activity)")
   (cond
     ((not Agl:Activity)
-     (if on (dg:bad "Active time is on, but DynALisp.Windows.dll is not loaded: no time is counted"))
+     (if on (dg:bad "Active time is on, but AggioCad.Windows.dll is not loaded: no time is counted"))
     )
     (T
      (dg:if-lines (setq lst (Agl:Activity)))
@@ -1895,7 +1895,7 @@
 ;;  time the work of the .NET plugins of DynALisp (on the idle of AutoCAD and on timers,
 ;;  which no reactor sees), between two runs of Pst-DiagnosticsReactorEvents in the same
 ;;  drawing, to see what makes a zoom or a pan slow. The events are counted by
-;;  Reactors.cs of DynALisp.Windows.dll ((Agl:ReactorEvents "Start"), then "Stop"), with
+;;  Reactors.cs of AggioCad.Windows.dll ((Agl:ReactorEvents "Start"), then "Stop"), with
 ;;  the reactors on or off; the plugins time their steps themselves ((Agl:RibbonWork), (Agl:SheetSets "Work")),
 ;;  and the ribbon plugin also says each time AutoCAD did not answer for 100 ms or more.
 ;;  *dg:worktest* is T while the plugins time a test started in this drawing.
@@ -1915,7 +1915,7 @@
         (foreach e (cdr res) (setq lines (append lines (list (strcat "  " (itoa (cdr e)) "  " (car e))))))
         (if (not (cdr res)) (setq lines (append lines (list "  none: no reactor ran while you worked"))))
        )
-       ((setq lines (append lines (list "Reactor events: not counted (DynALisp.Windows.dll not loaded, or the count started in another drawing)."))))
+       ((setq lines (append lines (list "Reactor events: not counted (AggioCad.Windows.dll not loaded, or the count started in another drawing)."))))
      )
      (setq lines (append lines (list "")))
      (if *dg:worktest*
@@ -1925,15 +1925,15 @@
          )
          (setq lines (append lines
                              (cond
-                               ((vl-catch-all-error-p rbn) (list (strcat "DynALisp.Ribbon.dll: " (vl-catch-all-error-message rbn))))
-                               ((= 'STR (type rbn)) (list (strcat "DynALisp.Ribbon.dll: " rbn)))
+                               ((vl-catch-all-error-p rbn) (list (strcat "AggioCad.Ribbon.dll: " (vl-catch-all-error-message rbn))))
+                               ((= 'STR (type rbn)) (list (strcat "AggioCad.Ribbon.dll: " rbn)))
                                (rbn)
-                               ((list "DynALisp.Ribbon.dll: not loaded, or no test started.")))
+                               ((list "AggioCad.Ribbon.dll: not loaded, or no test started.")))
                              (list "")
                              (cond
-                               ((vl-catch-all-error-p sht) (list (strcat "DynALisp.Startup.dll: " (vl-catch-all-error-message sht))))
+                               ((vl-catch-all-error-p sht) (list (strcat "AggioCad.Startup.dll: " (vl-catch-all-error-message sht))))
                                ((= 'STR (type sht)) (list sht))
-                               ((list "DynALisp.Startup.dll: not loaded, or no test started.")))
+                               ((list "AggioCad.Startup.dll: not loaded, or no test started.")))
                      )
          )
        )
@@ -1960,14 +1960,14 @@
 ;;-------------------------=={ Record }==------------------------;;
 
 ;;  A recording in the background, for a bug that comes and goes (Recorder.cs of
-;;  DynALisp.Ribbon.dll): run once, it starts and a red REC badge stays over AutoCAD (the time
+;;  AggioCad.Ribbon.dll): run once, it starts and a red REC badge stays over AutoCAD (the time
 ;;  it has recorded, Bug now, Stop) while the user works as usual, for minutes or hours; run
 ;;  again (or Stop on the badge), it ends and opens its file of %TEMP%\DynALisp Diagnostics.
 ;;  Only the file names of the drawings are written, never their folder (dg:anon).
 (defun dg:record (/ f)
   (cond
     ((not Agl:RibbonRecord)
-     (princ "\nDiagnostics Record: DynALisp.Ribbon.dll is not loaded, nothing can be recorded.")
+     (princ "\nDiagnostics Record: AggioCad.Ribbon.dll is not loaded, nothing can be recorded.")
     )
     ((setq f (Agl:RibbonRecord))
      (setq f (Agl:RibbonRecord "Stop"))
@@ -1988,7 +1988,7 @@
 
 ;;-------------------------=={ Witness }==------------------------;;
 
-;;  The witness files of DynALisp.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
+;;  The witness files of AggioCad.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
 ;;  header): the Lisp code the C# of the core replaces run on the test files of the git clone,
 ;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
 ;;  git clone has the Installer folder (the setup does not install it):

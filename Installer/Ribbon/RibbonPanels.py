@@ -12,7 +12,7 @@
 #     panel, linked to their pages in the language of the page
 # The tab of a module (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
 # and its section between the comments BuildRibbon: panels <Module> of the same page.
-# The drop-downs added at run time by DynALisp.Ribbon.dll are drawn after their button
+# The drop-downs added at run time by AggioCad.Ribbon.dll are drawn after their button
 # (PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
 # Plugin\TransferCombos.cs. A picture is only written when it changed, so git sees no change
 # when the ribbon is the same. Drawn at twice their size (sharp on a high-DPI screen),
@@ -64,7 +64,7 @@ def dynalisp_dark(c):
 
 THEMES = {'': {k: dynalisp_dark(c) for k, c in DARK.items()}}
 
-# The drop-downs of DynALisp.Ribbon.dll, after the button of their tool: (label, value shown).
+# The drop-downs of AggioCad.Ribbon.dll, after the button of their tool: (label, value shown).
 # In each language of the plugin (Plugin\Translations.cs); the phases are the descriptions of
 # Phase.csv (its Description.fr column in French):
 PLUGIN = {

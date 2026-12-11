@@ -192,7 +192,7 @@
   )
 )
 
-;;  The same read by DynALisp.Core when it is loaded, the same rows (checked by the witness
+;;  The same read by AggioCad.Core when it is loaded, the same rows (checked by the witness
 ;;  files): the assemblies of Quick Draw read with their own fix and defaults (Agl:AsmRead, in
 ;;  millimetres as they are written: the factor 1.0). nil for any other read, or when the Lisp
 ;;  reads them (see Installer\Core\Data\Assemblies.cs). The 860 assemblies fixed and cleaned in
@@ -351,9 +351,9 @@
 ;;-------------------------=={ Window }==------------------------;;
 
 ;;  The window of a preset tool is in .NET: each tab of the Manager (Remote\Agl-Manager.lsp)
-;;  is shown by a function of DynALisp.Windows.dll (Agl:QuickDrawWindow, Agl:AsmWindow,
+;;  is shown by a function of AggioCad.Windows.dll (Agl:QuickDrawWindow, Agl:AsmWindow,
 ;;  Agl:ShapeWindow, Agl:MatWindow, Agl:HatchWindow; Installer\Windows\PresetTabs.cs), its
-;;  values made, read back, checked and saved by DynALisp.Core.dll
+;;  values made, read back, checked and saved by AggioCad.Core.dll
 ;;  (Installer\Core\Data\PresetTab.cs), with no Lisp in between. The Lisp preset engine it
 ;;  replaced (Remote>>Dyl:PresetDialog, its DCL dialog and its WPF window) was removed once
 ;;  the witness of each window confirmed the plugin gives the same values; git keeps its code.

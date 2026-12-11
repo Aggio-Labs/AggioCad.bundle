@@ -1,4 +1,4 @@
-// Store.cs - DynALisp.Core.Data: the data files read once per session
+// Store.cs - AggioCad.Core.Data: the data files read once per session
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class Store
     {

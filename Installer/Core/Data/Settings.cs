@@ -1,4 +1,4 @@
-// Settings.cs - DynALisp.Core.Data: the settings of Agl-Settings, read and given to its window
+// Settings.cs - AggioCad.Core.Data: the settings of Agl-Settings, read and given to its window
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The Settings window (Resources\Res\Agl-Settings.xaml and its Agl-Settings-*.xaml
-// sub-windows) without the Lisp, shown by DynALisp.Windows.dll (SettingsWindow.cs). Each step
+// sub-windows) without the Lisp, shown by AggioCad.Windows.dll (SettingsWindow.cs). Each step
 // gives what the Lisp function it is named after gives, checked by the witness files
 // (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
 // matched: what it gave is kept in Witness\Kept\Settings.txt):
@@ -34,7 +34,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // What the window depends on, loaded or not (a Remote file of the host, a command
     // turned on in Agl-Suite, a .NET plugin), named as the groups of wt:sethave:

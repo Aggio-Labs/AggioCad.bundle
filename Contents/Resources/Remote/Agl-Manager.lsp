@@ -16,8 +16,8 @@
 
 ;;  The Manager: the preset windows of the drawing tools (Quick Draw, Assembly Presets, Quick
 ;;  Shape, Materials, Hatch Presets) as the tabs of one window, AggioCad - Manager. Each tab
-;;  is the window of its tool as it is, shown by its function of DynALisp.Windows.dll
-;;  (Agl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by DynALisp.Core.dll,
+;;  is the window of its tool as it is, shown by its function of AggioCad.Windows.dll
+;;  (Agl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by AggioCad.Core.dll,
 ;;  the Lisp of the tool giving it what only the Lisp has: the Manager shows the window of
 ;;  the tab picked with the tabs above it (*dyl:wintabs*, see the Windows region of
 ;;  AggioCad.mnl and Installer\Windows\Engine\Tabs.cs). Another tab picked closes the window

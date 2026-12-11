@@ -1,4 +1,4 @@
-// Start.cs - DynALisp.Windows: the controls of the Start page, and a window shown as a page
+// Start.cs - AggioCad.Windows: the controls of the Start page, and a window shown as a page
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -87,7 +87,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // A control filled from the table key/rows of the values (View.Fill):
     public interface IShowsRows

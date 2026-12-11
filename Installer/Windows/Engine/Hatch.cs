@@ -1,4 +1,4 @@
-// Hatch.cs - DynALisp.Windows: the preview of a hatch, drawn from its pattern (.pat)
+// Hatch.cs - AggioCad.Windows: the preview of a hatch, drawn from its pattern (.pat)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -54,7 +54,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // One line family of a pattern, in the units of the pattern:
     public sealed class PatLine

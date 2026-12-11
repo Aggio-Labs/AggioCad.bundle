@@ -1,4 +1,4 @@
-// Hosted.cs - DynALisp.Ribbon: the WPF parts of AutoCAD that keep colours of their own (experiment)
+// Hosted.cs - AggioCad.Ribbon: the WPF parts of AutoCAD that keep colours of their own (experiment)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -49,7 +49,7 @@ using System.ComponentModel;
 using System.Collections.Specialized;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public static class Hosted
     {

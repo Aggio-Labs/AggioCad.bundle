@@ -1,4 +1,4 @@
-// Program.cs - DynALisp.Windows.Shots: the pictures of the windows for the docs, without AutoCAD
+// Program.cs - AggioCad.Windows.Shots: the pictures of the windows for the docs, without AutoCAD
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -57,7 +57,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     static class Program
     {

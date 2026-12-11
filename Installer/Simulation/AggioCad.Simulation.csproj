@@ -1,14 +1,14 @@
 <!--
-  DynALisp.Simulation - the simulation of a 2D detail (Agl-Simulation): reads the detail in the
+  AggioCad.Simulation - the simulation of a 2D detail (Agl-Simulation): reads the detail in the
   drawing, and shows its grid, its problems and later its results over it.
 
     dotnet build Installer\Simulation -c Release
 
   Builds the same code twice, both committed and loaded by PackageContents.xml, as
-  DynALisp.Startup:
-    - net8.0-windows: Contents\Resources\DynALisp.Simulation.dll, AutoCAD 2025 and 2026
+  AggioCad.Startup:
+    - net8.0-windows: Contents\Resources\AggioCad.Simulation.dll, AutoCAD 2025 and 2026
       (.NET 8), with the references of AutoCAD 2025;
-    - net10.0-windows: Contents\Resources\Net10\DynALisp.Simulation.dll, AutoCAD 2027 and later
+    - net10.0-windows: Contents\Resources\Net10\AggioCad.Simulation.dll, AutoCAD 2027 and later
       (.NET 10), with the references of AutoCAD 2027: AutoCAD 2027 is not binary compatible
       with 2025 and 2026.
   Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both; it has no WPF, so it
@@ -22,8 +22,8 @@
   <PropertyGroup>
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <OutputType>Library</OutputType>
-    <AssemblyName>DynALisp.Simulation</AssemblyName>
-    <RootNamespace>DynALisp.Simulation</RootNamespace>
+    <AssemblyName>AggioCad.Simulation</AssemblyName>
+    <RootNamespace>AggioCad.Simulation</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
@@ -32,7 +32,7 @@
     <Deterministic>true</Deterministic>
     <Version>1.0.0</Version>
     <Company>Samuel Martineau</Company>
-    <Product>DynALisp</Product>
+    <Product>AggioCad</Product>
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>

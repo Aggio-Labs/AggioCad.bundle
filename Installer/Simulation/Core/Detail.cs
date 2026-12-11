@@ -1,4 +1,4 @@
-// Detail.cs - DynALisp.Simulation.Core: a 2D detail read on its grid
+// Detail.cs - AggioCad.Simulation.Core: a 2D detail read on its grid
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -24,7 +24,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DynALisp.Simulation.Core
+namespace AggioCad.Simulation.Core
 {
     public enum CellKind : byte { Outside = 0, Material = 1, Climate = 2, Hole = 3 }
 

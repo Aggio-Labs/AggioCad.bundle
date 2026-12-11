@@ -1,13 +1,13 @@
 <!--
-  DynALisp.Windows - the windows of DynALisp (WPF), shown from Lisp with (Dyl:Window file values).
+  AggioCad.Windows - the windows of DynALisp (WPF), shown from Lisp with (Dyl:Window file values).
 
     dotnet build Installer\Windows -c Release
 
   Builds the same code twice, both committed and loaded by PackageContents.xml, as
-  DynALisp.Startup:
-    - net8.0-windows: Contents\Resources\DynALisp.Windows.dll, AutoCAD 2025 and 2026 (.NET 8),
+  AggioCad.Startup:
+    - net8.0-windows: Contents\Resources\AggioCad.Windows.dll, AutoCAD 2025 and 2026 (.NET 8),
       with the references of AutoCAD 2025;
-    - net10.0-windows: Contents\Resources\Net10\DynALisp.Windows.dll, AutoCAD 2027 and later
+    - net10.0-windows: Contents\Resources\Net10\AggioCad.Windows.dll, AutoCAD 2027 and later
       (.NET 10), with the references of AutoCAD 2027: AutoCAD 2027 is not binary compatible
       with 2025 and 2026.
   Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both (on Linux, add
@@ -24,8 +24,8 @@
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
-    <AssemblyName>DynALisp.Windows</AssemblyName>
-    <RootNamespace>DynALisp.Windows</RootNamespace>
+    <AssemblyName>AggioCad.Windows</AssemblyName>
+    <RootNamespace>AggioCad.Windows</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
@@ -34,7 +34,7 @@
     <Deterministic>true</Deterministic>
     <Version>1.0.0</Version>
     <Company>Samuel Martineau</Company>
-    <Product>DynALisp</Product>
+    <Product>AggioCad</Product>
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
@@ -46,10 +46,10 @@
     <Page Remove="Shots\**" />
     <!-- The styles of the windows, read at run time (not compiled XAML): -->
     <Page Remove="Engine\Theme.xaml" />
-    <EmbeddedResource Include="Engine\Theme.xaml" LogicalName="DynALisp.Windows.Theme.xaml" />
+    <EmbeddedResource Include="Engine\Theme.xaml" LogicalName="AggioCad.Windows.Theme.xaml" />
   </ItemGroup>
 
-  <!-- The Sheet Set Manager called through its type library, shared with DynALisp.Startup (the
+  <!-- The Sheet Set Manager called through its type library, shared with AggioCad.Startup (the
        title of a sheet set pinned on the Start page): -->
   <ItemGroup>
     <Compile Include="..\Startup\SheetSetMgr.cs" Link="SheetSetMgr.cs" />
@@ -63,10 +63,10 @@
     <PackageReference Include="AutoCAD.NET" Version="26.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- The windows that read the data (the Assembly Presets, PresetTabs.cs) use DynALisp.Core.dll,
+  <!-- The windows that read the data (the Assembly Presets, PresetTabs.cs) use AggioCad.Core.dll,
        loaded by AutoCAD beside this DLL (never copied with it): -->
   <ItemGroup>
-    <ProjectReference Include="..\Core\DynALisp.Core.csproj" Private="false" />
+    <ProjectReference Include="..\Core\AggioCad.Core.csproj" Private="false" />
   </ItemGroup>
 
   <!-- The DLLs go where PackageContents.xml loads them: -->

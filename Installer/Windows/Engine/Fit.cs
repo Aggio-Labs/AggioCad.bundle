@@ -1,4 +1,4 @@
-// Fit.cs - DynALisp.Windows: a window that fits the screen, that the user resizes and snaps
+// Fit.cs - AggioCad.Windows: a window that fits the screen, that the user resizes and snaps
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -61,7 +61,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // Where the windows were left, by the name of their file ("Agl-Suite"): "left,top,width,
     // height,maximized" in device-independent units (Bridge.cs keeps them in the registry):

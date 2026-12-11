@@ -40,7 +40,7 @@
 <div class="spacedbullets">
 <ol>
 <li><strong>Remote</strong> &ndash; loaded at startup in every drawing, before the Apps: the phase list, the names, the active phase and its setters. Every other program (Layer Keys, Quick Draw, Layer Transfer, the ribbon) calls these functions, so they must exist before any command runs. The file ends with <span class="fixw">(Remote&gt;&gt;Agl:PhaseStatus)</span>, so each drawing opened shows its phase.</li>
-<li><strong>The reactors</strong> &ndash; in C#, <span class="fixw">Installer\Windows\Reactors.cs</span> of <span class="fixw">DynALisp.Windows.dll</span>, active only while <span class="fixw">DynalispReactors</span> and <span class="fixw">DynalispPhaseAuto</span> are on (see below).</li>
+<li><strong>The reactors</strong> &ndash; in C#, <span class="fixw">Installer\Windows\Reactors.cs</span> of <span class="fixw">AggioCad.Windows.dll</span>, active only while <span class="fixw">DynalispReactors</span> and <span class="fixw">DynalispPhaseAuto</span> are on (see below).</li>
 <li><strong>Apps</strong> &ndash; autoloaded, defined when one of its commands runs: <span class="fixw">Agl-LayerPhase</span> (the window) and its <span class="fixw">Pst-Phase*</span> children, run by the <span class="fixw">PH-*</span> aliases of <span class="fixw">Resources\Aliases.csv</span>.</li>
 </ol>
 </div>
@@ -90,7 +90,7 @@
 <h2>Auto-phase</h2>
 <p>A user setting, <span class="fixw">DynalispPhaseAuto</span> (<span class="fixw">"1"</span> on, off on a new installation), the same in every drawing. <span class="fixw">Remote&gt;&gt;Agl:PhaseAuto-p</span> reads it; <span class="fixw">Remote&gt;&gt;Agl:PhaseAutoOn-p</span> is T when it is on and the AggioCad reactors are on too, the only case where it runs. <span class="fixw">(Remote&gt;&gt;Agl:PhaseAutoSet on)</span> writes it (the reactors read it as each command starts) and updates the status; it is called by <span class="fixw">PH-AUTO</span>, the Auto-phase drop-down and the <em>Auto-phase new objects</em> toggle of <span class="fixw">Agl-Settings</span>.</p>
 <h3>The reactors</h3>
-<p>Auto-phase is done in C#, by the observer of <span class="fixw">DynALisp.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), with what <span class="fixw">Installer\Core\Data\Phases.cs</span> of <span class="fixw">DynALisp.Core.dll</span> gives as the functions of the Remote file (<span class="fixw">PhaseList</span>, <span class="fixw">PhaseOf</span>, <span class="fixw">PhaseTarget</span>, <span class="fixw">PhaseColor</span>), checked against them by the witness (<span class="fixw">Reactors.txt</span>). Change both together: <span class="fixw">*ph:defaults*</span> and <span class="fixw">*ph:skip*</span> are constants there too.</p>
+<p>Auto-phase is done in C#, by the observer of <span class="fixw">AggioCad.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), with what <span class="fixw">Installer\Core\Data\Phases.cs</span> of <span class="fixw">AggioCad.Core.dll</span> gives as the functions of the Remote file (<span class="fixw">PhaseList</span>, <span class="fixw">PhaseOf</span>, <span class="fixw">PhaseTarget</span>, <span class="fixw">PhaseColor</span>), checked against them by the witness (<span class="fixw">Reactors.txt</span>). Change both together: <span class="fixw">*ph:defaults*</span> and <span class="fixw">*ph:skip*</span> are constants there too.</p>
 <h3>One command, step by step</h3>
 <div class="spacedbullets">
 <ol>
@@ -127,7 +127,7 @@
 <p>An object a Lisp command of an App creates moves to the active phase when the command ends, as any other: an App has nothing to do for auto-phase. To draw on a phase other than the active one, take the layer with <span class="fixw">PhaseLayer</span>.</p>
 
 <h2>Diagnostics</h2>
-<p><span class="fixw">Agl-Diagnostics</span> (<a href="../Troubleshooting/Agl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Agl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">DynALisp.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
+<p><span class="fixw">Agl-Diagnostics</span> (<a href="../Troubleshooting/Agl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Agl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">AggioCad.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
 
 <h2>Known Limitations</h2>
 <div class="spacedbullets">

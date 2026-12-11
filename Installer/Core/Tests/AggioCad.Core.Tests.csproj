@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Data\DynALisp.Core.Data.csproj" />
+    <ProjectReference Include="..\Data\AggioCad.Core.Data.csproj" />
   </ItemGroup>
 
 </Project>

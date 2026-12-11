@@ -1,14 +1,14 @@
 <!--
-  DynALisp.Core - the core of DynALisp in .NET: the data files read once per session and shared
+  AggioCad.Core - the core of DynALisp in .NET: the data files read once per session and shared
   by every drawing, given to the Lisp side by (Dyl:Data ...).
 
     dotnet build Installer\Core -c Release
 
   Builds the same code twice, both committed and loaded by PackageContents.xml, as
-  DynALisp.Startup:
-    - net8.0-windows: Contents\Resources\DynALisp.Core.dll, AutoCAD 2025 and 2026 (.NET 8),
+  AggioCad.Startup:
+    - net8.0-windows: Contents\Resources\AggioCad.Core.dll, AutoCAD 2025 and 2026 (.NET 8),
       with the references of AutoCAD 2025;
-    - net10.0-windows: Contents\Resources\Net10\DynALisp.Core.dll, AutoCAD 2027 and later
+    - net10.0-windows: Contents\Resources\Net10\AggioCad.Core.dll, AutoCAD 2027 and later
       (.NET 10), with the references of AutoCAD 2027: AutoCAD 2027 is not binary compatible
       with 2025 and 2026.
   Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both; it has
@@ -22,8 +22,8 @@
   <PropertyGroup>
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <OutputType>Library</OutputType>
-    <AssemblyName>DynALisp.Core</AssemblyName>
-    <RootNamespace>DynALisp.Core</RootNamespace>
+    <AssemblyName>AggioCad.Core</AssemblyName>
+    <RootNamespace>AggioCad.Core</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
@@ -32,7 +32,7 @@
     <Deterministic>true</Deterministic>
     <Version>1.0.0</Version>
     <Company>Samuel Martineau</Company>
-    <Product>DynALisp</Product>
+    <Product>AggioCad</Product>
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>

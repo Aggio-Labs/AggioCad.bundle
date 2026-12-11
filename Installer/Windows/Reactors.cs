@@ -1,4 +1,4 @@
-// Reactors.cs - DynALisp.Windows: the reactors of AggioCad, in C# (Auto layer keys, Auto-phase,
+// Reactors.cs - AggioCad.Windows: the reactors of AggioCad, in C# (Auto layer keys, Auto-phase,
 // Auto draw order, Settings sync, the count of Pst-DiagnosticsReactorEvents)
 // Copyright (C) 2026  Samuel Martineau
 //
@@ -35,7 +35,7 @@
 // all only while the DynALisp reactors are on (DynalispReactors, the master switch of
 // Agl-Settings). The settings are read as each command starts: a change in Agl-Settings
 // applies to every open drawing at once. What they read (the keys, the phases, the rules) is
-// the data of DynALisp.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
+// the data of AggioCad.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
 // against the Lisp by its witness. The active phase and the draw order preset are kept in the
 // drawing by the Lisp (vlax-ldata "dyl-layer"), which gives them here when they change
 // (Agl:ReactorsPhase, Agl:ReactorsDrawOrder).
@@ -57,15 +57,15 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
-using L = DynALisp.Core.Data.Lisp;
+using L = AggioCad.Core.Data.Lisp;
 
 // Its Lisp functions (Agl:ReactorsPhase, Agl:ReactorsDrawOrder, Agl:Reactors, Agl:ReactorEvents)
 // are defined only for a class named here:
-[assembly: CommandClass(typeof(DynALisp.Windows.Reactors))]
+[assembly: CommandClass(typeof(AggioCad.Windows.Reactors))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class Reactors
     {
@@ -269,7 +269,7 @@ namespace DynALisp.Windows
             st.Busy = true;
             try
             {
-                var b = DynALisp.Core.Plugin.BundleOf(Path.Combine(StartPage.Root(), "Contents"));
+                var b = AggioCad.Core.Plugin.BundleOf(Path.Combine(StartPage.Root(), "Contents"));
                 var lkeys = LayerKeys.Read(b);
                 using (doc.LockDocument())
                 using (var tr = doc.Database.TransactionManager.StartTransaction())
@@ -278,7 +278,7 @@ namespace DynALisp.Windows
                                         Auto = st.PhaseAuto, Code = code };
                     if (keyIds.Count > 0) ObjectKeysRun(ctx, keyIds, ObjectKeys.Read(b));
                     if (code != null && phaseIds.Count > 0)
-                        PhaseRun(ctx, phaseIds, Phases.List(b, DynALisp.Core.Data.Settings.LangAcad(HostApplicationServices.Current.UserRegistryProductRootKey)));
+                        PhaseRun(ctx, phaseIds, Phases.List(b, AggioCad.Core.Data.Settings.LangAcad(HostApplicationServices.Current.UserRegistryProductRootKey)));
                     if (orderIds.Count > 0 || orderRef)
                     {
                         _preset.TryGetValue(doc.Database, out var dwg);

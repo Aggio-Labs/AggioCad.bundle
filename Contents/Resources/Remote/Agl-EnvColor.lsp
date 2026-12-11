@@ -29,7 +29,7 @@
 ;;      (the default, first in the list), Midnight, Blueprint, Forest, Ember or Plum
 ;;      (*ec:looks*). Its ribbon, palettes (Properties...), status bar,
 ;;      file tabs, command line and Start page, while AutoCAD is in its dark theme, by
-;;      DynALisp.Ribbon.dll (Installer\Ribbon\Plugin\Skin.cs, an experiment that Autodesk
+;;      AggioCad.Ribbon.dll (Installer\Ribbon\Plugin\Skin.cs, an experiment that Autodesk
 ;;      does not support), which reads these settings itself and again when
 ;;      (Agl:RibbonSkin) is called; and the model space background, the paper of the
 ;;      layouts and the background around it, set here. Not set: the colors of AutoCAD.
@@ -58,7 +58,7 @@
 ;;      file tab of each drawing of a project (the first folder holding a .apj from the
 ;;      folder of the drawing up, as Remote>>Agl:RevProject) or of a sheet set (a .dst, as
 ;;      Dyl-OpenFolder), the same colour for every drawing of a project: done by
-;;      DynALisp.Ribbon.dll (Installer\Ribbon\Plugin\FileTabs.cs), an experiment too, which
+;;      AggioCad.Ribbon.dll (Installer\Ribbon\Plugin\FileTabs.cs), an experiment too, which
 ;;      reads these settings itself and again when (Agl:RibbonFileTabs) is called.
 ;;
 ;;  The former settings Ribbon and Palettes (DynalispRibbonColors, DynalispPaletteColors)

@@ -68,7 +68,7 @@
   the resistance (the isothermal planes method of the building code), by their areas for the
   mass. Under the list, ltm
   (metric) and lti (imperial, mt.imp) add up the thermal resistance and the mass of the layers
-  from lp/rsi and lp/mass, the data of each material (AsmWindow.Data of DynALisp.Core). Add, Remove,
+  from lp/rsi and lp/mass, the data of each material (AsmWindow.Data of AggioCad.Core). Add, Remove,
   Move up, Move down and Flip run in the window. The preview (an AssemblyTile,
   Installer\Windows\Engine\Assembly.cs) draws the rows as they are edited: lp/specs the
   preview of each material (scaled by the thickness of a layer whose band settings say so), ll/ends the ends of the whole band, ll/paper the inches of a drawing
@@ -76,7 +76,7 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        xmlns:dyl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Assembly Presets" dyl:Win.Docs="Draw\Agl-AssemblyPresets.htm">
   <Window.Resources>
     <Style x:Key="Row" TargetType="DockPanel">

@@ -1,4 +1,4 @@
-// AsmTab.cs - DynALisp.Core.Data: the Assembly Presets window, its values and what it gives back
+// AsmTab.cs - AggioCad.Core.Data: the Assembly Presets window, its values and what it gives back
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 // The Assembly Presets window (Res\Agl-AssemblyPresets.xaml, the tab Assemblies of the Manager
 // and the open button of Assembly of Quick Draw), as the preset engine of
 // Remote\Agl-Presets.lsp ran it on the spec of Apps\Draw\Agl-QuickDraw.lsp, now shown by
-// DynALisp.Windows.dll (Bridge.cs, Agl:AsmWindow) without the Lisp: the values of the window,
+// AggioCad.Windows.dll (Bridge.cs, Agl:AsmWindow) without the Lisp: the values of the window,
 // the presets got back from it, checked, and written. Each step gives what the Lisp function it
 // is named after gave, checked by the witness files (sections asmtab). That Lisp (the spec of
 // the window and its functions in Agl-QuickDraw.lsp) is gone: what it gave is kept in
@@ -43,7 +43,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class AsmTab : PresetTab
     {

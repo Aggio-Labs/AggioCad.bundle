@@ -1,4 +1,4 @@
-// Skin.cs - DynALisp.Ribbon: the ribbon and palettes of AutoCAD in the dark of DynALisp (experiment)
+// Skin.cs - AggioCad.Ribbon: the ribbon and palettes of AutoCAD in the dark of DynALisp (experiment)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -57,7 +57,7 @@ using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     // The Lisp function of the skin (see LangCommands: a static class cannot hold it).
     public class SkinCommands

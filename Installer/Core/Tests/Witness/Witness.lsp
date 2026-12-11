@@ -1,4 +1,4 @@
-;; Witness.lsp - the witness files of DynALisp.Core: what the Lisp gives from the test files
+;; Witness.lsp - the witness files of AggioCad.Core: what the Lisp gives from the test files
 ;; Copyright (C) 2026  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The C# of DynALisp.Core (Installer\Core\Data) gives what the Lisp code it replaces gives.
+;;  The C# of AggioCad.Core (Installer\Core\Data) gives what the Lisp code it replaces gives.
 ;;  This file runs that Lisp code, in AutoCAD, on the test files of In (each folder a case: a
 ;;  Contents and a User folder of their own), and writes what it gives: the witness files the
 ;;  tests of the Core (Installer\Core\Tests\WitnessTests.cs) compare the C# with, cell for cell

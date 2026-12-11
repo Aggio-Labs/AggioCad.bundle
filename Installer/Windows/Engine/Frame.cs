@@ -1,4 +1,4 @@
-// Frame.cs - DynALisp.Windows: a frame placed on a picture, the part of it kept
+// Frame.cs - AggioCad.Windows: a frame placed on a picture, the part of it kept
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -32,7 +32,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class PictureFrame : ContentControl
     {

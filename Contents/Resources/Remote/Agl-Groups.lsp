@@ -166,7 +166,7 @@
 
 ;;-------------------------=={ Preset Groups window }==------------------------;;
 
-;;  The Preset Groups window (Res\Agl-PresetGroups.xaml, shown by DynALisp.Windows.dll): its
+;;  The Preset Groups window (Res\Agl-PresetGroups.xaml, shown by AggioCad.Windows.dll): its
 ;;  groups are a list of rows edited in the window itself (Installer\Windows\Engine\Rows.cs),
 ;;  a row per group: (name presets original), its name, how many presets use it (shown only)
 ;;  and its name in the file ("" for a group added), so that the groups renamed are renamed in

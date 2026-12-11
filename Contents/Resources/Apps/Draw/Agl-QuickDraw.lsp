@@ -2796,8 +2796,8 @@
 ;;-------------------------=={ Dialog }==------------------------;;
 
 ;;  The Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager) is shown by
-;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow, see
+;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:QuickDrawWindow, see
 ;;  Agl:QuickDrawDialog; Installer\Core\Data\QuickDrawTab.cs). The Lisp of the window it
 ;;  replaced (Dyl:QuickDrawDlg, the App part of the preset engine, and the functions it ran)
 ;;  was removed once the witness files confirmed the plugin gives the same values (section
@@ -2929,7 +2929,7 @@
   (caddr *qd:asmshows*)
 )
 
-;;  The same made by DynALisp.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
+;;  The same made by AggioCad.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
 ;;  for the session), for the assemblies sorted from those it read (*qd:asmsorted*): its rows,
 ;;  in the order the assemblies were read, put in the order of asms, the units of each pattern
 ;;  given by the Lisp (Remote>>Agl:MaterialPatUnits, found on the support path of AutoCAD); nil
@@ -2971,8 +2971,8 @@
 )
 
 ;;  Show the Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager). Shown by
-;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
+;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
 ;;  the preset engine gave, checked by the witness files, section qdtab). The Lisp gives it
 ;;  what only the Lisp has (Agl:QuickDrawTabCtx): the layer keys, then, asked once when the
@@ -3001,7 +3001,7 @@
   )
   (cond
     ((not (and Agl:QuickDrawWindow Agl:PresetTabPats Agl:AsmPats))
-     (princ "\n--> Quick Draw needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     (princ "\n--> Quick Draw needs AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD).")
      nil
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
@@ -3167,7 +3167,7 @@
 ;;-------------------------=={ Band Settings window }==------------------------;;
 
 ;;  The open button of Custom band settings (Behaviors box) opens the Band Settings window
-;;  (Res\Agl-QuickDrawBandSettings.xaml, shown by DynALisp.Windows.dll) on the preset shown:
+;;  (Res\Agl-QuickDrawBandSettings.xaml, shown by AggioCad.Windows.dll) on the preset shown:
 ;;  the tiles of *mt:bandwindows*, their values those of the material of the preset with its
 ;;  behaviors as stored (Agl:QuickDrawMatRaw; the button is greyed out while Custom band
 ;;  settings is off). The window greys out the values what is picked does not use, checks the
@@ -3371,7 +3371,7 @@
 ;;-------------------------=={ Assembly Presets window }==------------------------;;
 
 ;;  The Assembly Presets window (Res\Agl-AssemblyPresets.xaml) is shown, read back, checked
-;;  and saved by DynALisp.Windows.dll and DynALisp.Core.dll (Agl:AsmWindow,
+;;  and saved by AggioCad.Windows.dll and AggioCad.Core.dll (Agl:AsmWindow,
 ;;  Installer\Windows\PresetTabs.cs and Installer\Core\Data\AsmTab.cs), opened by the open
 ;;  button of Assembly in the Quick Draw window on the assembly of the preset shown, or by its
 ;;  tab of the Manager (see Agl:QuickDrawAsmDialog). Its presets are the assemblies (id group
@@ -3401,7 +3401,7 @@
 )
 
 ;;  The assemblies read, fixed and in the units of the drawing (see Agl:QuickDrawAsmRead): by
-;;  DynALisp.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
+;;  AggioCad.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
 ;;  same rows, checked by the witness files: read and fixed in Lisp, the 860 assemblies took
 ;;  0.9 s of the first window of each session), else here; also here for a file the core leaves
 ;;  to the Lisp (a layer of an older file made of a Quick Draw preset, see
@@ -3421,7 +3421,7 @@
 ;;  the typical assemblies of the building code, read once, as they are written (their
 ;;  thicknesses in millimetres, Units "mm"). A user copy has the ones it changed; the others
 ;;  are added to it when it is read (see Remote>>Agl:PresetRead), and Reset gives them back.
-;;  Read by DynALisp.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
+;;  Read by AggioCad.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
 (defun Agl:QuickDrawAsmDefs ()
   (if (not *qd:asmdefs*)
     (setq *qd:asmdefs*
@@ -3738,8 +3738,8 @@
 
 ;;  The Assembly Presets window, opened from the Quick Draw window (its presets qd, its preset
 ;;  shown r), on the assembly of r; a new assembly has its Border lines and Dividing lines on.
-;;  Shown by DynALisp.Windows.dll, its assemblies made into rows, read back, checked and saved by
-;;  DynALisp.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
+;;  Shown by AggioCad.Windows.dll, its assemblies made into rows, read back, checked and saved by
+;;  AggioCad.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
 ;;  Installer\Core\Data\AsmTab.cs, the same values as the preset engine gave, checked by the
 ;;  witness files): the 860 assemblies made into rows by the Core, then given to the Lisp and by
 ;;  the Lisp to the window, took most of the time of the tab. The Lisp gives it what only the
@@ -3757,7 +3757,7 @@
   (if (Remote>>Agl:MaterialOld-p) (Remote>>Agl:MaterialMigrate))
   (cond
     ((not (and Agl:AsmWindow Agl:AsmTabPats))
-     (princ "\n--> The Assembly Presets need DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     (princ "\n--> The Assembly Presets need AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD).")
      nil
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)

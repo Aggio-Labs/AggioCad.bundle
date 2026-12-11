@@ -1,4 +1,4 @@
-// FileTabs.cs - DynALisp.Ribbon: a band of colour on the file tabs, by project or sheet set (experiment)
+// FileTabs.cs - AggioCad.Ribbon: a band of colour on the file tabs, by project or sheet set (experiment)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -52,13 +52,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using DynALisp.Shared;
+using AggioCad.Shared;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     // The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
     public class FileTabCommands
@@ -91,7 +91,7 @@ namespace DynALisp.Ribbon
     {
         // The colours of the projects: saturated, readable on the dark and the light tabs, the
         // orange and the teal of the logo first.
-        // Also in StartPage.cs of DynALisp.Windows.dll (the dots of the Start page), which calls
+        // Also in StartPage.cs of AggioCad.Windows.dll (the dots of the Start page), which calls
         // ColourIndex by reflection: change them together.
         static readonly Color[] Palette =
         {
@@ -296,7 +296,7 @@ namespace DynALisp.Ribbon
             return res;
         }
 
-        // The colour of a project (its index in Palette) for the Start page of DynALisp.Windows.dll,
+        // The colour of a project (its index in Palette) for the Start page of AggioCad.Windows.dll,
         // which calls it by reflection: the colour of its tabs while it is open, else its own.
         public static int ColourIndex(string project)
         {

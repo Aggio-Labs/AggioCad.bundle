@@ -1,4 +1,4 @@
-// Guard.cs - DynALisp.Ribbon: the queue of the WPF dispatcher of AutoCAD started again when it stops
+// Guard.cs - AggioCad.Ribbon: the queue of the WPF dispatcher of AutoCAD started again when it stops
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -40,7 +40,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Threading;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public static class Guard
     {

@@ -30,12 +30,12 @@
           and its problems over the drawing (the window stays closed), ply Play (7) solves it
           and shows its temperatures, mon Monthly (8) adds up the water month by month (the
           monthly balance of ISO 13788), clr Clear (6) clears them;
-    sim.zone "1" while a zone is picked, sim.plugin "1" while DynALisp.Simulation.dll is
+    sim.zone "1" while a zone is picked, sim.plugin "1" while AggioCad.Simulation.dll is
     loaded. OK saves the climates and the grid, Cancel drops what was changed in the window.
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        xmlns:dyl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Simulation" dyl:Win.Docs="Analysis\Agl-Simulation.htm">
   <Window.Resources>
     <!-- A row of a value: its label on the left, its box at the right of the column: -->

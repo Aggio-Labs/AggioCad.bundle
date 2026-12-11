@@ -1,4 +1,4 @@
-// SheetSets.cs - DynALisp.Startup: the sheet sets open in the Sheet Set Manager, opened again
+// SheetSets.cs - AggioCad.Startup: the sheet sets open in the Sheet Set Manager, opened again
 // at the next startup
 // Copyright (C) 2026  Samuel Martineau
 //
@@ -55,7 +55,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Startup
+namespace AggioCad.Startup
 {
     public class SheetSets
     {
@@ -331,7 +331,7 @@ namespace DynALisp.Startup
                     return true;
                 }
                 if (_workSince < 0) return null;
-                string line = "DynALisp.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
+                string line = "AggioCad.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
                     + " time(s) (after each command and drawing made current), " + Ms(_saveTicks) + " ms in all, the longest "
                     + Ms(_saveMax) + " ms; sheet sets: " + _status;
                 _workSince = -1;

@@ -17,10 +17,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DynALisp.Simulation.Core;
+using AggioCad.Simulation.Core;
 using Xunit;
 
-namespace DynALisp.Simulation.Tests
+namespace AggioCad.Simulation.Tests
 {
     public class DetailTests
     {

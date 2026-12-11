@@ -1,4 +1,4 @@
-// Reader.cs - DynALisp.Simulation: the regions of a detail, read in the drawing
+// Reader.cs - AggioCad.Simulation: the regions of a detail, read in the drawing
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -29,11 +29,11 @@ using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using DynALisp.Simulation.Core;
-using Shape = DynALisp.Simulation.Core.Shape;
-using Region = DynALisp.Simulation.Core.Region;
+using AggioCad.Simulation.Core;
+using Shape = AggioCad.Simulation.Core.Shape;
+using Region = AggioCad.Simulation.Core.Region;
 
-namespace DynALisp.Simulation
+namespace AggioCad.Simulation
 {
     // An object read: its region and what it is.
     class Source

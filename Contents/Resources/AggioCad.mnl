@@ -130,7 +130,7 @@
 
   ;;; ---------------------------------------------------------------------------
   ;;; DynALisp reactors switch. The reactors of AggioCad (Auto layer keys, Auto-phase,
-  ;;; Auto draw order, Settings sync) are in C#, Reactors.cs of DynALisp.Windows.dll,
+  ;;; Auto draw order, Settings sync) are in C#, Reactors.cs of AggioCad.Windows.dll,
   ;;; which reads the switch as each command starts. A reactor of another module is
   ;;; made by a file of its Reactor folder (Modules\<Module>\Reactor), loaded at
   ;;; startup after the Remote files. The DynalispReactors user setting (off by
@@ -642,7 +642,7 @@
   ;;; ---------------------------------------------------------------------------
   ;;  User copies under the folder dir: ((FULL-PATH . FOLDER-P) ...), sorted. User\Start is
   ;;  not a copy of a default but what the Start page keeps (its active time, its pins,
-  ;;  Activity.cs of DynALisp.Windows.dll): never listed, never made a default:
+  ;;  Activity.cs of AggioCad.Windows.dll): never listed, never made a default:
   (defun Agl:UserItems (dir / lst)
     (if (findfile (strcat dir "\\" *dyl:userdirmark*))
       (list (cons dir T))
@@ -1332,7 +1332,7 @@
   ;; The CSV file fle (StartupSuite.csv, Aliases.csv): (header row ...), the header in
   ;; the keys of Agl:SuiteKey, each row as Agl:LM:csv->lst divides it with the
   ;; separator of the header (";", else a tab, else ","), the blank lines left out; nil
-  ;; when the file does not exist. Read by DynALisp.Core.dll while it is loaded
+  ;; when the file does not exist. Read by AggioCad.Core.dll while it is loaded
   ;; (Agl:Data: divided once for the session, not in each drawing that opens; each
   ;; cell trimmed of its spaces, each row of the length of the header), else here:
   (defun Agl:SuiteCsv (fle / des str sep hdr lst)
@@ -1363,7 +1363,7 @@
     )
   )
   ;; A CSV file of the Startup Suite written by Agl:LM:writecsv (ok its result): the
-  ;; rows DynALisp.Core.dll kept are dropped, so it reads the file again even when its date
+  ;; rows AggioCad.Core.dll kept are dropped, so it reads the file again even when its date
   ;; did not move (see Agl:SuiteCsv). Returns ok:
   (defun Agl:SuiteCsvDone (ok fle)
     (if Agl:DataDrop (Agl:DataDrop fle))
@@ -3118,7 +3118,7 @@
   ;;; ============================================================================
   ;;; Windows
   ;;; ----------------------------------------------------------------------------
-  ;;; The windows of DynALisp are WPF windows shown by DynALisp.Windows.dll
+  ;;; The windows of DynALisp are WPF windows shown by AggioCad.Windows.dll
   ;;; (Installer\Windows). Each one is a .xaml file of the
   ;;; Res folder of its module, read when it is shown, as a .dcl file: its controls
   ;;; are named by their key (x:Name), and it says what they do itself (greyed out
@@ -3144,7 +3144,7 @@
   ;;; A window of several tools under tabs (the Manager, Remote\Agl-Manager.lsp) binds
   ;;; *dyl:wintabs* while it runs: (file titles index title place event), the window
   ;;; file of the tab shown and its tabs. The tool of the tab gives them to its window,
-  ;;; shown by its function of DynALisp.Windows.dll (Agl:QuickDrawWindow...,
+  ;;; shown by its function of AggioCad.Windows.dll (Agl:QuickDrawWindow...,
   ;;; Installer\Windows\PresetTabs.cs), never to a window opened from it (a
   ;;; sub-window, shown by Agl:WinShow): when another tab is picked the window closes
   ;;; with *dyl:wintabcode* (90, Installer\Windows\Engine\Tabs.cs), the tool sets
@@ -3224,7 +3224,7 @@
   (defun Agl:WinShow (file vals / path res)
     (cond
       ((not Agl:Window)
-       (princ (strcat "\n--> This window needs DynALisp.Windows.dll (not blocked by SECURELOAD): " file))
+       (princ (strcat "\n--> This window needs AggioCad.Windows.dll (not blocked by SECURELOAD): " file))
        nil
       )
       ((not (setq path (Agl:WinFile file)))
@@ -4846,7 +4846,7 @@
           *dyl:startwarn* (reverse *dyl:warn*)
           *dyl:startnote* (reverse *dyl:note*)
     )
-    ;; The Start page of DynALisp (DynALisp.Windows.dll) shows the last startup, its slowest
+    ;; The Start page of DynALisp (AggioCad.Windows.dll) shows the last startup, its slowest
     ;; steps and what failed: it cannot ask the Lisp, which does not run in the Start tab:
     (if Agl:StartPageInfo
       (vl-catch-all-apply 'Agl:StartPageInfo
@@ -4871,7 +4871,7 @@
   ;;; Clean startup (Overrides in Agl-Settings, DynalispCleanStartup, off by default): once
   ;;; AutoCAD has started, the lines it printed while starting are removed from the command
   ;;; line, but the drawing created, the lines of DynALisp and the errors. Done by
-  ;;; Resources\DynALisp.Startup.dll (source in Installer\Startup), which defines
+  ;;; Resources\AggioCad.Startup.dll (source in Installer\Startup), which defines
   ;;; Agl:CleanStartup; applies from the next startup:
   (defun Agl:CleanStartupOn-p () (= "1" (getenv "DynalispCleanStartup")))
   (defun Agl:CleanStartupSet (on)
@@ -4889,7 +4889,7 @@
   ;;; Reopen sheet sets (Overrides in Agl-Settings, DynalispSheetSetReopen, off by default):
   ;;; the sheet sets open in the Sheet Set Manager of AutoCAD, which forgets them when AutoCAD
   ;;; closes, are opened again at the next startup, until the user closes them in the
-  ;;; manager. Done by Resources\DynALisp.Startup.dll (SheetSets.cs of Installer\Startup),
+  ;;; manager. Done by Resources\AggioCad.Startup.dll (SheetSets.cs of Installer\Startup),
   ;;; which defines Agl:SheetSets and keeps their list in DynalispSheetSets (a setting of this
   ;;; computer, *dyl:setslocal*). Turned on, the sheet sets open now are remembered at once;
   ;;; turned off, the list is forgotten:
@@ -4913,7 +4913,7 @@
   ;;; Converted units (Overrides in Agl-Settings, DynalispConvertedUnits, off by default): two
   ;;; rows in the Geometry of the Properties palette of AutoCAD, the area and the length of the
   ;;; objects selected in the unit chosen in its window (Agl-Settings-ConvertedUnits.xaml),
-  ;;; whatever the units of the drawing. Done by Resources\DynALisp.Properties.dll
+  ;;; whatever the units of the drawing. Done by Resources\AggioCad.Properties.dll
   ;;; (Installer\Properties), which defines Agl:ConvertedUnits and reads the settings itself:
   ;;; DynalispConvertedLength and DynalispConvertedArea (the code of a unit, the first of
   ;;; *dyl:cvlength* and *dyl:cvarea* when not set) and DynalispConvertedPrecision (a number
@@ -4968,7 +4968,7 @@
   ;;; Start page (Overrides in Agl-Settings, DynalispStartPage, off by default): the page of
   ;;; the Start tab of AutoCAD gives way to the Start page of DynALisp (what is pinned, the
   ;;; active time of each day, the recent drawings, DynALisp in a line at its foot). Done by
-  ;;; Resources\DynALisp.Windows.dll (Installer\Windows\StartPage.cs), which defines
+  ;;; Resources\AggioCad.Windows.dll (Installer\Windows\StartPage.cs), which defines
   ;;; Agl:StartPage and reads the setting itself every second (no Lisp runs in the Start tab):
   ;;; told at once when it is saved. Turned on while the Start tab is off (STARTMODE 0), the
   ;;; tab is turned back on, since the page is shown in it:
@@ -4990,7 +4990,7 @@
   ;;; Active time (Overrides in Agl-Settings, under Start page, DynalispActivity, off by
   ;;; default): the time spent working in each drawing, kept on this computer
   ;;; (User\Start\Activity) and shown on the Start page, counted only while the Start page is
-  ;;; on too. Done by Resources\DynALisp.Windows.dll (Installer\Windows\Activity.cs), which
+  ;;; on too. Done by Resources\AggioCad.Windows.dll (Installer\Windows\Activity.cs), which
   ;;; defines Agl:Activity and reads the setting itself at each count: the time counted is
   ;;; written at once when it is saved.
   (defun Agl:ActivityOn-p () (= "1" (getenv "DynalispActivity")))
@@ -5012,7 +5012,7 @@
     (princ (strcat "\nLanguage of AggioCad: " key ". The docs open in it from now on."))
   )
 
-  ;;  The ribbon in the language of the AutoCAD installed: given to DynALisp.Ribbon.dll
+  ;;  The ribbon in the language of the AutoCAD installed: given to AggioCad.Ribbon.dll
   ;;  (Installer\Ribbon\Plugin\Translations.cs), which puts the texts of
   ;;  Resources\AggioCad.Ribbon.<code>.csv on the tab. When DynALisp loads; the plugin also reads the lcid of the
   ;;  AutoCAD installed itself when it starts (T.Start), with the rule of Agl:LangAcad, so
@@ -5034,7 +5034,7 @@
   ;;; Settings
   ;;; ----------------------------------------------------------------------------
   ;;; Agl-Settings: one window for the drawing setup and the passive behaviors
-  ;;; (Resources\Res\Agl-Settings.xaml, shown by DynALisp.Windows.dll: see the
+  ;;; (Resources\Res\Agl-Settings.xaml, shown by AggioCad.Windows.dll: see the
   ;;; Windows region; its sub-windows are the Agl-Settings-*.xaml files beside it):
   ;;;
   ;;;   - Drawing defaults (Overrides, DynalispSetupOn) and its open button, the
@@ -5052,7 +5052,7 @@
   ;;;     a change sets the profile right away.
   ;;;   - Reactors (its own section, above Overrides), each with a short description under it:
   ;;;     DynALisp reactors: DynalispReactors user setting (see Agl:ReactorsOn-p),
-  ;;;     every reactor at once (Reactors.cs of DynALisp.Windows.dll, and the Reactor
+  ;;;     every reactor at once (Reactors.cs of AggioCad.Windows.dll, and the Reactor
   ;;;     folder of a module that has one). Off, the
   ;;;     reactor settings under it (auto-phase, auto draw order, settings sync)
   ;;;     are greyed out: they need the reactors
@@ -5079,7 +5079,7 @@
   ;;;     window (Agl-Settings-Display.xaml, greyed out while Display is off): the display
   ;;;     settings applied in every drawing opened while Display is on: the look of the
   ;;;     interface (DynALisp Dark or Midnight: the ribbon and the palettes by
-  ;;;     DynALisp.Ribbon.dll, Skin.cs, an experiment, and the model space and the layouts),
+  ;;;     AggioCad.Ribbon.dll, Skin.cs, an experiment, and the model space and the layouts),
   ;;;     then the model space background and the paper of the layouts in place of those
   ;;;     of the interface (Black, Default, White), and the band of colour of the file
   ;;;     tabs (Project or Sheet set, FileTabs.cs of the same plugin), each one (Not set)
@@ -5099,20 +5099,20 @@
 ;;;     when Agl-Revisions is turned off in Agl-Suite). Saving it on updates this drawing
 ;;;   - Clean startup (Overrides, DynalispCleanStartup, see Agl:CleanStartupSet): the
   ;;;     startup lines removed from the command line, from the next startup; greyed
-  ;;;     out without Resources\DynALisp.Startup.dll (Agl:CleanStartup not defined)
+  ;;;     out without Resources\AggioCad.Startup.dll (Agl:CleanStartup not defined)
 ;;;   - Reopen sheet sets (Overrides, DynalispSheetSetReopen, see Agl:SheetSetsSet): the
   ;;;     sheet sets open in the Sheet Set Manager opened again at each startup; greyed
-  ;;;     out without Resources\DynALisp.Startup.dll (Agl:SheetSets not defined)
+  ;;;     out without Resources\AggioCad.Startup.dll (Agl:SheetSets not defined)
 ;;;   - Converted units (Overrides, DynalispConvertedUnits, see Agl:ConvertedUnitsSet) and its
   ;;;     open button, the Converted units window (Agl-Settings-ConvertedUnits.xaml): the unit
   ;;;     of the area and of the length and their precision, shown in the Properties palette;
-  ;;;     greyed out without Resources\DynALisp.Properties.dll (Agl:ConvertedUnits not defined)
+  ;;;     greyed out without Resources\AggioCad.Properties.dll (Agl:ConvertedUnits not defined)
 ;;;   - Start page (Overrides, DynalispStartPage, see Agl:StartPageSet): the Start tab shows
-  ;;;     the Start page of DynALisp; greyed out without Resources\DynALisp.Windows.dll
+  ;;;     the Start page of DynALisp; greyed out without Resources\AggioCad.Windows.dll
   ;;;     (Agl:StartPage not defined)
 ;;;   - Active time (Overrides, under Start page, DynalispActivity, see Agl:ActivitySet): the
   ;;;     time spent in each drawing counted for the Start page; greyed out while Start page
-  ;;;     is off, and without Resources\DynALisp.Windows.dll (Agl:Activity not defined)
+  ;;;     is off, and without Resources\AggioCad.Windows.dll (Agl:Activity not defined)
 ;;;   - Language (Environment, the first section, DynalispLanguage, see Agl:Lang): the
   ;;;     language the docs of DynALisp open in (the ribbon is in the language of the
   ;;;     AutoCAD installed); the language of AutoCAD until it is set. Not the Language
@@ -5131,13 +5131,13 @@
   ;;;
   ;;; Every setting is for all the drawings: the drawing the window is used in
   ;;; applies it right away, the other drawings already open when they are made
-  ;;; current (Agl:SetSync, asked by Reactors.cs of DynALisp.Windows.dll; the reactors
+  ;;; current (Agl:SetSync, asked by Reactors.cs of AggioCad.Windows.dll; the reactors
   ;;; read theirs as each command starts), the drawings opened later at
   ;;; startup. While the DynALisp reactors are off, the other drawings already open
   ;;; follow them only once opened again.
   ;;;
-  ;;; The window is made in .NET (Agl:SettingsWindow of DynALisp.Windows.dll, see
-  ;;; Agl:SettingsNet), on the settings read by DynALisp.Core.dll as Agl:SetRead reads
+  ;;; The window is made in .NET (Agl:SettingsWindow of AggioCad.Windows.dll, see
+  ;;; Agl:SettingsNet), on the settings read by AggioCad.Core.dll as Agl:SetRead reads
   ;;; them. The helpers below work on the locals of Agl:SetPending (st:*) by dynamic
   ;;; scoping, prefixed so the commands it runs cannot change them by using the same
   ;;; global names.
@@ -5359,7 +5359,7 @@
   )
 
   ;;; The settings read into the values (st:*, locals of the caller: Agl:SetPending, and the
-  ;;; witness of the Core, Installer\Core\Tests\Witness\Witness.lsp); DynALisp.Core reads
+  ;;; witness of the Core, Installer\Core\Tests\Witness\Witness.lsp); AggioCad.Core reads
   ;;; them the same way, Settings.cs, checked by the witness:
   (defun Agl:SetRead ()
     (setq st:defs (Agl:SetDefsRead)
@@ -5388,8 +5388,8 @@
     )
   )
 
-  ;;; The Settings window made in .NET (Agl:SettingsWindow of DynALisp.Windows.dll,
-  ;;; Installer\Windows\SettingsWindow.cs, on the settings read by DynALisp.Core, Settings.cs),
+  ;;; The Settings window made in .NET (Agl:SettingsWindow of AggioCad.Windows.dll,
+  ;;; Installer\Windows\SettingsWindow.cs, on the settings read by AggioCad.Core, Settings.cs),
   ;;; shown by c:Agl-Settings; the Start page opens it without a drawing too.
   ;;; *dyl:setslots*: the names of the values given to Agl:SetApply, as it names them (Settings.Slots) in
   ;;; DynalispSettingsPending. *dyl:sethave*: the parts it shows when this drawing has loaded
@@ -5491,12 +5491,12 @@
   )
 
   ;;; The Settings window, made in .NET (Agl:SettingsNet): its window of Lisp was removed once
-  ;;; the witness matched (the window needs DynALisp.Windows.dll, loaded in every AutoCAD that
+  ;;; the witness matched (the window needs AggioCad.Windows.dll, loaded in every AutoCAD that
   ;;; AggioCad runs in):
   (defun c:Agl-Settings ()
     (if Agl:SettingsWindow
       (Agl:SettingsNet)
-      (princ "\n--> The Settings window needs DynALisp.Windows.dll, not loaded: run Agl-Diagnostics.")
+      (princ "\n--> The Settings window needs AggioCad.Windows.dll, not loaded: run Agl-Diagnostics.")
     )
     (princ)
   )
@@ -5505,7 +5505,7 @@
   ;;; since it applied them (DS:synced, MAJ:synced): only a change
   ;;; is applied, so Agl-RestoreCommands (this drawing only)
   ;;; and units changed by hand are kept until the setting changes again.
-  ;;; Sent to the command line by Reactors.cs (DynALisp.Windows.dll) when a drawing is
+  ;;; Sent to the command line by Reactors.cs (AggioCad.Windows.dll) when a drawing is
   ;;; made current with settings changed since it was last in front, while the DynALisp
   ;;; reactors and Settings sync are on:
   (defun Agl:SetSync (/ defs res)

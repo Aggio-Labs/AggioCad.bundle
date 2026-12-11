@@ -1,4 +1,4 @@
-// Show.cs - DynALisp.Simulation: what the simulation shows over the drawing
+// Show.cs - AggioCad.Simulation: what the simulation shows over the drawing
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -32,13 +32,13 @@ using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.GraphicsInterface;
-using DynALisp.Simulation.Core;
-using Shape = DynALisp.Simulation.Core.Shape;
-using Region = DynALisp.Simulation.Core.Region;
+using AggioCad.Simulation.Core;
+using Shape = AggioCad.Simulation.Core.Shape;
+using Region = AggioCad.Simulation.Core.Region;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using DbPolyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
-namespace DynALisp.Simulation
+namespace AggioCad.Simulation
 {
     static class Show
     {

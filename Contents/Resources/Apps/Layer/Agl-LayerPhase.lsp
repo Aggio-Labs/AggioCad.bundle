@@ -18,7 +18,7 @@
 
 ;;  The phases themselves (active phase, phase layers) are in
 ;;  Resources\Remote\Agl-LayerPhase.lsp, loaded at startup, and auto-phase is done by
-;;  the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the DynALisp
+;;  the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs, while the DynALisp
 ;;  reactors are on, see Agl-Settings), so that it works in every drawing without running a
 ;;  command first.
 

@@ -1,4 +1,4 @@
-// Assembly.cs - DynALisp.Windows: the preview of an assembly, its layers one under the other
+// Assembly.cs - AggioCad.Windows: the preview of an assembly, its layers one under the other
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -64,7 +64,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class AssemblyTile : HatchTile
     {

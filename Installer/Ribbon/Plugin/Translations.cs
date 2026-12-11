@@ -38,7 +38,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     // The Lisp functions of the translation. AutoCAD registers the LispFunction methods only of
     // the classes listed in [assembly: CommandClass] (Plugin.cs): a static class like T is not

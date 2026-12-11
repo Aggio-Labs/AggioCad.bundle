@@ -1,4 +1,4 @@
-// Plugin.cs - DynALisp.Ribbon: the live drop-downs of the DynALisp ribbon tab
+// Plugin.cs - AggioCad.Ribbon: the live drop-downs of the DynALisp ribbon tab
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -31,16 +31,16 @@ using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: ExtensionApplication(typeof(DynALisp.Ribbon.Plugin))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.PhaseCombos))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.TransferCombos))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.LangCommands))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.SkinCommands))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.FileTabCommands))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.WorkCommands))]
-[assembly: CommandClass(typeof(DynALisp.Ribbon.RecordCommands))]
+[assembly: ExtensionApplication(typeof(AggioCad.Ribbon.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.PhaseCombos))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.TransferCombos))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.LangCommands))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.SkinCommands))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.FileTabCommands))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.WorkCommands))]
+[assembly: CommandClass(typeof(AggioCad.Ribbon.RecordCommands))]
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public class Plugin : IExtensionApplication
     {
@@ -405,7 +405,7 @@ namespace DynALisp.Ribbon
         // ---- the data files ----
 
         // Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
-        // DynALisp.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
+        // AggioCad.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
         public static string Resources
         {
             get

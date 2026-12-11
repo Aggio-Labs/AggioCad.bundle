@@ -1,4 +1,4 @@
-// Previews.cs - DynALisp.Windows: the pictures the user chose for the drawings of the Start page
+// Previews.cs - AggioCad.Windows: the pictures the user chose for the drawings of the Start page
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -42,7 +42,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Media.Imaging;
-using DynALisp.Shared;
+using AggioCad.Shared;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -50,9 +50,9 @@ using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: CommandClass(typeof(DynALisp.Windows.PreviewsLisp))]
+[assembly: CommandClass(typeof(AggioCad.Windows.PreviewsLisp))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     static class Previews
     {

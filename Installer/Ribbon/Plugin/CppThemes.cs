@@ -1,4 +1,4 @@
-// CppThemes.cs - DynALisp.Ribbon: the colour themes of AutoCAD written in C++ (experiment)
+// CppThemes.cs - AggioCad.Ribbon: the colour themes of AutoCAD written in C++ (experiment)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -49,7 +49,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Media;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public static class CppThemes
     {

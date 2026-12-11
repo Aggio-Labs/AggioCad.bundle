@@ -621,8 +621,8 @@
 ;;-------------------------=={ Window }==------------------------;;
 
 ;;  Show the Quick Shape window (Res\Agl-QuickShape.xaml, a tab of the Manager). Shown by
-;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:ShapeWindow:
+;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:ShapeWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
 ;;  preset engine gave, checked by the witness files, section qstab). The Lisp gives it what
 ;;  only the Lisp has (Agl:QuickShapeTabCtx): the layer keys, then, asked once when the window
@@ -643,7 +643,7 @@
   (Remote>>Agl:MaterialMigrate)
   (cond
     ((not (and Agl:ShapeWindow Agl:PresetTabPats))
-     (princ "\n--> Quick Shape needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     (princ "\n--> Quick Shape needs AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD).")
      nil
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)

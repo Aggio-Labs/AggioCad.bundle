@@ -751,8 +751,8 @@
 ;;  from Agl-Settings too) and saved to Modules\Dynalisp\Res\ObjectLayerKeys.csv (its user
 ;;  copy, see Agl:UserFile): one row per kind, its id and its key ("": none, the object stays
 ;;  on the current layer). The objects are moved by the reactors of
-;;  DynALisp.Windows.dll (Installer\Windows\Reactors.cs, with what ObjectKeys.cs and
-;;  LayerKeys.cs of DynALisp.Core.dll give as the functions below: change both), while Auto
+;;  AggioCad.Windows.dll (Installer\Windows\Reactors.cs, with what ObjectKeys.cs and
+;;  LayerKeys.cs of AggioCad.Core.dll give as the functions below: change both), while Auto
 ;;  layer keys is on (DynalispObjectKeys, off by default, see Agl-Settings) and the DynALisp
 ;;  reactors are on.
 
@@ -832,7 +832,7 @@
 )
 
 ;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Agl-Settings), since its
-;;  objects are moved by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs):
+;;  objects are moved by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:ObjectKeysAutoOn-p ()
   (and (Remote>>Agl:ObjectKeysAuto-p) (Agl:ReactorsOn-p))
 )

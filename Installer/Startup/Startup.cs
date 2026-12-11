@@ -1,4 +1,4 @@
-// Startup.cs - DynALisp.Startup: the clean startup of the command line
+// Startup.cs - AggioCad.Startup: the clean startup of the command line
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 // found by reflection; the same in AutoCAD 2015 to 2027), the lines kept moved to
 // its end. In a version where it is not found, or is not a list, nothing is done. Built for
 // .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
-// DynALisp.Startup.csproj.
+// AggioCad.Startup.csproj.
 //
 // The same plugin opens again the sheet sets left open in the Sheet Set Manager (Reopen sheet
 // sets of Agl-Settings, SheetSets.cs).
@@ -42,11 +42,11 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: ExtensionApplication(typeof(DynALisp.Startup.Plugin))]
-[assembly: CommandClass(typeof(DynALisp.Startup.Plugin))]
-[assembly: CommandClass(typeof(DynALisp.Startup.SheetSets))]
+[assembly: ExtensionApplication(typeof(AggioCad.Startup.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Startup.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Startup.SheetSets))]
 
-namespace DynALisp.Startup
+namespace AggioCad.Startup
 {
     public class Plugin : IExtensionApplication
     {

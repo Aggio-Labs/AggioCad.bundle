@@ -1,4 +1,4 @@
-// Tabs.cs - DynALisp.Windows: the tabs of a window that holds several tools (the Manager)
+// Tabs.cs - AggioCad.Windows: the tabs of a window that holds several tools (the Manager)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -42,7 +42,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // The content of a window with tabs: the row of tabs on top, the window of the tab under
     // it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):

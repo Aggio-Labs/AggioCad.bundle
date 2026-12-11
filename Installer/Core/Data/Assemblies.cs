@@ -1,4 +1,4 @@
-// Assemblies.cs - DynALisp.Core.Data: the assembly presets, read and fixed
+// Assemblies.cs - AggioCad.Core.Data: the assembly presets, read and fixed
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -33,7 +33,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // A layer of an assembly (Remote>>Agl:MaterialLayers): its kind ("P" a material, "S" a space
     // and "L" a line of an older file), its material (or layer key of a line), its thickness;

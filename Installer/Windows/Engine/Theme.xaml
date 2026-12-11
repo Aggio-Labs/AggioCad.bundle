@@ -1,5 +1,5 @@
 <!--
-  Theme.xaml - DynALisp.Windows: the look of every DynALisp window (embedded in the DLL, read
+  Theme.xaml - AggioCad.Windows: the look of every DynALisp window (embedded in the DLL, read
   at run time by Theme.cs and merged into the resources of each window).
 
   The colours are the Dyl.* brushes, given by Theme.cs in the light or the dark theme of

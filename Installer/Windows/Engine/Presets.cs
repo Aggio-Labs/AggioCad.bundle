@@ -1,4 +1,4 @@
-// Presets.cs - DynALisp.Windows: the preset editor of a preset window (Quick Draw...)
+// Presets.cs - AggioCad.Windows: the preset editor of a preset window (Quick Draw...)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -111,7 +111,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // An item of the list of the presets, shown by the ItemTemplate of the list:
     public sealed class PresetItem : INotifyPropertyChanged

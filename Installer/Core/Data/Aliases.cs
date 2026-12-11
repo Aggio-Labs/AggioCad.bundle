@@ -1,4 +1,4 @@
-// Aliases.cs - DynALisp.Core.Data: the aliases of the commands (Resources\Aliases.csv)
+// Aliases.cs - AggioCad.Core.Data: the aliases of the commands (Resources\Aliases.csv)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -27,7 +27,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class Aliases
     {

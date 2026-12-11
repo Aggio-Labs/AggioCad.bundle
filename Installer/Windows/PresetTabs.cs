@@ -1,4 +1,4 @@
-// PresetTabs.cs - DynALisp.Windows: the preset windows whose data DynALisp.Core.dll makes
+// PresetTabs.cs - AggioCad.Windows: the preset windows whose data AggioCad.Core.dll makes
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
 //
 // The tabs of the Manager moved to .NET, each one a Lisp function of its own, (Dyl:<X>Window file
 // ctx), that shows its window (file: its .xaml in Res, full path) on the presets made and read
-// back by DynALisp.Core.dll (Data\PresetTab.cs and the class of the tab) with no Lisp in between:
+// back by AggioCad.Core.dll (Data\PresetTab.cs and the class of the tab) with no Lisp in between:
 //
 //   (Agl:AsmWindow file ctx)     the Assembly Presets (AsmTab, Res\Agl-AssemblyPresets.xaml)
 //   (Agl:HatchWindow file ctx)   the Hatch Presets (HatchTab, Res\Agl-HatchPresets.xaml)
@@ -96,14 +96,14 @@ using System.Globalization;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: CommandClass(typeof(DynALisp.Windows.PresetTabs))]
+[assembly: CommandClass(typeof(AggioCad.Windows.PresetTabs))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
-    // The Lisp functions, their types those of this assembly only: a DynALisp.Core.dll not loaded
+    // The Lisp functions, their types those of this assembly only: a AggioCad.Core.dll not loaded
     // fails the call (caught), never the plugin:
     public class PresetTabs
     {
@@ -383,7 +383,7 @@ namespace DynALisp.Windows
 
         public static object Run(TabKind k, string file, Lisp.List ctx)
         {
-            var b = DynALisp.Core.Plugin.BundleOf(One(ctx, "contents") as string);
+            var b = AggioCad.Core.Plugin.BundleOf(One(ctx, "contents") as string);
             if (b == null) throw new ArgumentException("(Agl:Window of " + k.What + " file ctx): no Contents folder given");
             var v = Get(ctx, "vars");
             var u = new Units

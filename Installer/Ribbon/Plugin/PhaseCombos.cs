@@ -21,7 +21,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public class PhaseCombos
     {

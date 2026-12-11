@@ -1,4 +1,4 @@
-// Rows.cs - DynALisp.Windows: a list of rows edited in its window (the layers of an assembly...)
+// Rows.cs - AggioCad.Windows: a list of rows edited in its window (the layers of an assembly...)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -119,7 +119,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // A row of the list, shown by the ItemTemplate of the list:
     public sealed class RowItem : INotifyPropertyChanged

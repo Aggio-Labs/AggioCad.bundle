@@ -1,4 +1,4 @@
-// Bundle.cs - DynALisp.Core.Data: the folders of DynALisp and the user copies of its files
+// Bundle.cs - AggioCad.Core.Data: the folders of DynALisp and the user copies of its files
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -30,7 +30,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class Bundle
     {

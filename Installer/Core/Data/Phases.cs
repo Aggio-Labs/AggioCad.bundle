@@ -1,4 +1,4 @@
-// Phases.cs - DynALisp.Core.Data: the phases of the layers, as Remote\Agl-LayerPhase.lsp gives them
+// Phases.cs - AggioCad.Core.Data: the phases of the layers, as Remote\Agl-LayerPhase.lsp gives them
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -25,7 +25,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class Phases
     {

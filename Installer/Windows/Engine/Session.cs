@@ -1,4 +1,4 @@
-// Session.cs - DynALisp.Windows: shows a window file (.xaml) on the values of the Lisp
+// Session.cs - AggioCad.Windows: shows a window file (.xaml) on the values of the Lisp
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -52,7 +52,7 @@ using System.Xaml;
 using System.Xml;
 using WpfXamlReader = System.Windows.Markup.XamlReader;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public sealed class Session
     {
@@ -135,13 +135,20 @@ namespace DynALisp.Windows
             return status;
         }
 
-        // A window file: its root is a Window. The dyl: prefix (clr-namespace:DynALisp.Windows,
-        // no assembly) is this assembly, wherever AutoCAD loaded it from:
+        // A window file: its root is a Window. The dyl: prefix (clr-namespace:AggioCad.Windows,
+        // no assembly) is this assembly, wherever AutoCAD loaded it from. A window of a module
+        // of the user written before AggioCad names it clr-namespace:DynALisp.Windows, the
+        // namespace of DynALisp.Windows.dll: read as the same one.
+        public const string FormerNamespace = "clr-namespace:DynALisp.Windows\"";
+
         public static Window Load(string path, bool dark)
         {
             if (!File.Exists(path)) throw new FileNotFoundException("Window file not found: " + path, path);
             object root;
-            using (var xml = XmlReader.Create(path))
+            var text = File.ReadAllText(path);
+            if (text.Contains(FormerNamespace))
+                text = text.Replace(FormerNamespace, "clr-namespace:AggioCad.Windows\"");
+            using (var xml = XmlReader.Create(new StringReader(text)))
             using (var reader = new XamlXmlReader(xml, WpfXamlReader.GetWpfSchemaContext(),
                        new XamlXmlReaderSettings { LocalAssembly = typeof(Session).Assembly }))
                 root = WpfXamlReader.Load(reader);
@@ -278,7 +285,7 @@ namespace DynALisp.Windows
         static ResourceDictionary Styles()
         {
             if (_styles != null) return _styles;
-            using (var s = typeof(Theme).Assembly.GetManifestResourceStream("DynALisp.Windows.Theme.xaml"))
+            using (var s = typeof(Theme).Assembly.GetManifestResourceStream("AggioCad.Windows.Theme.xaml"))
                 _styles = (ResourceDictionary)WpfXamlReader.Load(s);
             return _styles;
         }

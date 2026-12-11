@@ -1,4 +1,4 @@
-// Win.cs - DynALisp.Windows: what a window file (.xaml) can say to the engine
+// Win.cs - AggioCad.Windows: what a window file (.xaml) can say to the engine
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
 //
 // A window of DynALisp is a .xaml file with a Window as its root, read when it is shown
 // (Session.Show). It has no code: what it does is said with these attached properties
-// (xmlns:dyl="clr-namespace:DynALisp.Windows"), the name (x:Name) of a control being its
+// (xmlns:dyl="clr-namespace:AggioCad.Windows"), the name (x:Name) of a control being its
 // key, as the key of a DCL tile:
 //
 //   dyl:Win.Docs="Core\Agl-Settings.htm"   on the Window: its docs page, as given to
@@ -110,7 +110,7 @@
 using System.Windows;
 using System.Windows.Data;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public static class Win
     {

@@ -1,4 +1,4 @@
-// QuickDrawTab.cs - DynALisp.Core.Data: the presets of Quick Draw, its window and what it gives back
+// QuickDrawTab.cs - AggioCad.Core.Data: the presets of Quick Draw, its window and what it gives back
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
 //
 // The presets of Quick Draw (Res\QuickDraw.csv) as Apps\Draw\Agl-QuickDraw.lsp reads them, and
 // its window (Res\Agl-QuickDraw.xaml, the tab Quick Draw of the Manager) as the preset engine of
-// Remote\Agl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by DynALisp.Windows.dll
+// Remote\Agl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by AggioCad.Windows.dll
 // (Agl:QuickDrawWindow) without the Lisp. What every preset window does is in PresetTab (with
 // the aliases of a tool whose presets are commands); here the App part, each step named after
 // the Lisp function it gives what of, checked by the witness files (sections qdtab):
@@ -44,7 +44,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class QuickDrawTab : PresetTab
     {

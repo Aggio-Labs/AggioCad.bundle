@@ -1,4 +1,4 @@
-// SheetSetMgr.cs - DynALisp.Startup: the sheet set manager of AutoCAD, called through its type
+// SheetSetMgr.cs - AggioCad.Startup: the sheet set manager of AutoCAD, called through its type
 // library
 // Copyright (C) 2026  Samuel Martineau
 //
@@ -31,7 +31,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using ComTypes = System.Runtime.InteropServices.ComTypes;
 
-namespace DynALisp.Startup
+namespace AggioCad.Startup
 {
     static class SheetSetMgr
     {
@@ -145,7 +145,7 @@ namespace DynALisp.Startup
 
         // The title of the sheet set of a file (the name the Sheet Set Manager shows), read
         // from the database open in the manager, else opened for the moment and closed again;
-        // null when it cannot be read. Also compiled into DynALisp.Windows.dll (the cards of the
+        // null when it cannot be read. Also compiled into AggioCad.Windows.dll (the cards of the
         // Start page). On the thread of AutoCAD only.
         public static string TitleOf(string file)
         {
