@@ -1,0 +1,218 @@
+// Plugin.cs - AggioCad.Lineweights: the lineweights shown at their plotted width
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Scaled lineweights (the DynalispScaledLineweights user setting, off by default): the curves of
+// a drawing (lines, arcs, circles, polylines, ellipses, splines, in blocks and xrefs too) are
+// shown as a band of the width they plot at, in the units of the drawing, so the band grows
+// and shrinks with the zoom as the drawing does, where LWDISPLAY shows a width in pixels.
+//
+//   - The width is the lineweight on paper times the scale (Core\Widths.cs): in the Model tab
+//     the annotation scale (CANNOSCALE), in a viewport of a layout its own scale, in paper
+//     space 1. The lineweight is the object's (ByLayer: its layer's, Default: LWDEFAULT), or,
+//     with DynalispScaledLineweightsSource = PlotStyle, the one of the plot style table of
+//     the layout (.ctb by the colour, .stb by the plot style name), the object's when the
+//     style says "Use object lineweight" (Core\PlotStyles.cs).
+//   - A DrawableOverrule of the curves (Wide.cs) does it; what it cannot draw (a curve out of
+//     its plane, a polyline that has a width of its own, a lineweight of 0.00 mm) is drawn
+//     by AutoCAD as before. It never acts while plotting (the plot style does the plot) nor
+//     in a visual style other than 2D Wireframe.
+//   - What it reads of a drawing (its layers, its viewports and their scales, the plot style
+//     table of each layout) is kept by drawing (State.cs) and read again on the main thread
+//     when it changes: a layer, a viewport or a layout modified, CANNOSCALE or LWDEFAULT
+//     changed. Then the drawing is regenerated once, when AutoCAD is idle.
+//   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
+//     settings again and regenerates the drawings (the current one now, the others when they
+//     become current). The plugin reads its settings itself when it loads.
+// Built for .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
+// AggioCad.Lineweights.csproj.
+
+using System;
+using System.Collections.Generic;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Runtime;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
+
+[assembly: ExtensionApplication(typeof(AggioCad.Lineweights.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Lineweights.Plugin))]
+
+namespace AggioCad.Lineweights
+{
+    public class Plugin : IExtensionApplication
+    {
+        static Wide _overrule;
+        static bool _added;
+        static string _error;
+        static readonly HashSet<Document> Stale = new HashSet<Document>();
+        static bool _idle;
+
+        public void Initialize()
+        {
+            try
+            {
+                AcApp.SystemVariableChanged += OnSysVar;
+                AcApp.DocumentManager.DocumentActivated += OnActivated;
+                AcApp.DocumentManager.DocumentCreated += (s, e) => Watch(e.Document);
+                AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) => { lock (Stale) Stale.Remove(e.Document); };
+                foreach (Document doc in AcApp.DocumentManager) Watch(doc);
+                Apply();
+            }
+            catch (System.Exception ex) { _error = ex.Message; }
+        }
+
+        public void Terminate() { }
+
+        // (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
+        // settings were just changed, read them again and regenerate the drawings.
+        [LispFunction("Agl:ScaledLineweights")]
+        public static object ScaledLineweights(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
+            return Status();
+        }
+
+        static string Status()
+        {
+            if (_error != null) return "not added: " + _error;
+            if (!Settings.On) return "off";
+            return "on: " + (Settings.PlotStyle ? "plot style" : "object") + " lineweights, "
+                + Wide.Drawn + " curves drawn wide, " + Wide.Native + " left to AutoCAD"
+                + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
+        }
+
+        // Adds or removes the overrule as the setting says, and regenerates every drawing.
+        static void Apply()
+        {
+            Settings.Read();
+            try
+            {
+                if (Settings.On && !_added)
+                {
+                    _overrule ??= new Wide();
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(Curve)), _overrule, false);
+                    _overrule.SetCustomFilter();
+                    Overrule.Overruling = true;
+                    _added = true;
+                }
+                else if (!Settings.On && _added)
+                {
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(Curve)), _overrule);
+                    _added = false;
+                }
+                _error = null;
+            }
+            catch (System.Exception ex) { _error = ex.Message; }
+            State.DropAll();
+            lock (Stale) foreach (Document doc in AcApp.DocumentManager) Stale.Add(doc);
+            Later();
+        }
+
+        // The objects whose change changes the widths: noted only (a type looked up), the
+        // drawing read again and regenerated when AutoCAD is idle.
+        static void Watch(Document doc)
+        {
+            try { doc.Database.ObjectModified += OnModified; } catch { }
+        }
+
+        static void OnModified(object sender, ObjectEventArgs e)
+        {
+            if (!_added) return;
+            var o = e.DBObject;
+            if (o is LayerTableRecord || o is Layout || (o is Viewport vp && State.ScaleChanged(vp)))
+                Dirty(sender as Database);
+        }
+
+        static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
+        {
+            if (!_added) return;
+            string n = e.Name?.ToUpperInvariant();
+            if (n == "CANNOSCALE" || n == "LWDEFAULT" || n == "MEASUREMENT" || n == "PSTYLEMODE")
+            {
+                var doc = AcApp.DocumentManager.MdiActiveDocument;
+                // CANNOSCALE follows the viewport made current in a layout: only the Model tab
+                // shows it.
+                if (n == "CANNOSCALE" && doc != null && doc.Database.TileMode == false) return;
+                if (doc != null) Dirty(doc.Database);
+            }
+        }
+
+        static void Dirty(Database db)
+        {
+            if (db == null) return;
+            State.Drop(db);
+            foreach (Document doc in AcApp.DocumentManager)
+                if (doc.Database == db) lock (Stale) Stale.Add(doc);
+            Later();
+        }
+
+        static void OnActivated(object sender, DocumentCollectionEventArgs e)
+        {
+            bool stale;
+            lock (Stale) stale = e.Document != null && Stale.Contains(e.Document);
+            if (stale) Later();
+        }
+
+        static void Later()
+        {
+            if (_idle) return;
+            _idle = true;
+            AcApp.Idle += OnIdle;
+        }
+
+        // The current drawing, if it was noted, is read again and regenerated (all its
+        // viewports: the widths of the others are kept by AutoCAD until then).
+        static void OnIdle(object sender, EventArgs e)
+        {
+            AcApp.Idle -= OnIdle;
+            _idle = false;
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            lock (Stale) if (!Stale.Remove(doc)) return;
+            try
+            {
+                if (_added) State.Of(doc.Database);
+                dynamic acad = doc.GetAcadDocument();
+                acad.Regen(1);     // acAllViewports
+            }
+            catch (System.Exception ex) { Wide.LastError = ex.Message; }
+        }
+    }
+
+    // The settings (setenv / getenv: the FixedProfile\General key of the profile), read when
+    // the plugin loads and when the Lisp says they changed.
+    public static class Settings
+    {
+        public static bool On { get; private set; }
+        public static bool PlotStyle { get; private set; }   // else the lineweight of the object
+
+        public static void Read()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
+                {
+                    On = (key?.GetValue("DynalispScaledLineweights") as string) == "1";
+                    PlotStyle = string.Equals(key?.GetValue("DynalispScaledLineweightsSource") as string, "PlotStyle", StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch { On = false; }
+        }
+    }
+}

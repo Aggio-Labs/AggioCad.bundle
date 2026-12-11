@@ -71,3 +71,11 @@ Installer/Core/Data/bin/
 Installer/Core/Data/obj/
 Installer/Core/Tests/bin/
 Installer/Core/Tests/obj/
+# Build output of the lineweights plugin (Installer\Lineweights, its DLLs committed in
+# Contents\Resources), of its plot style library and of its tests:
+Installer/Lineweights/bin/
+Installer/Lineweights/obj/
+Installer/Lineweights/Core/bin/
+Installer/Lineweights/Core/obj/
+Installer/Lineweights/Tests/bin/
+Installer/Lineweights/Tests/obj/
