@@ -53,6 +53,18 @@ commits.
 - The Gallery, the Manager tabs, the custom presets and Rebuild Pat name the host Apps `AggioCad\Apps\...` (they still said `Dynalisp\Apps\...`: the Manager showed one tab); Boundary.py refuses a path of the Startup Suite that starts with a module in the Lisp of the host
 - The host says AggioCad: its messages, the reports of Agl-Diagnostics (section AggioCad, `Pst-DiagnosticsAggioCad`, its alias DIAG-INSTALL carried by `*dyl:cmdrenamed*` and `Aliases.Renamed`), the temporary files and folders (`%TEMP%\AggioCad Diagnostics`, `AggioCad Report <date>`, `AggioCad Start`, `AggioCad-Hosted.txt`...), the beacon file `AGLB.txt`; the DLLs, the looks, the profile, the Saved settings, the `DynALisp` folder of a project and the data in the drawings keep their names for now
 
+## 2.2 - 2026-12-10
+
+### #94 Build the setup with the pages checked out in CRLF
+- BuildDocs.py: the section of a window shown on its program's page is joined with the line end of the page, so `--check` passes on Windows (CRLF checkout) as on Linux
+
+### #93 Release AggioCad 2.2
+- PackageContents.xml: AppVersion 2.2
+- CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New sorted newest first in each kind, the fix of #67 added
+- Make Layers (Dyl-LayerMake): a quoted cell of a layer list called `Local>>LM:csv-replacequotes`, never defined; now `Remote>>LM:csv-replacequotes` of Dyl-Basics
+- gileCAD: `Remote>>gc:truncIf` called itself as `Remote>>gc:Trunctf` (a typo of the rename)
+- Setup: the uninstall also removes `%TEMP%\DynALisp`, where DynALisp 2.1 downloaded its updates
+
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
 - Res\QuickDraw.csv: the Quick Draw preset Mortar (`qd-Mortar`) without a border (`NoBorder` 1)
