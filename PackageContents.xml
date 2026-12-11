@@ -127,6 +127,34 @@
         />
     </Components>
 
+    <!-- Scaled lineweights of Agl-Settings (Installer\Lineweights): the lineweights shown at
+         their plotted width, at the scale of the drawing. -->
+    <Components Description="Lineweights">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R25.0"
+            SeriesMax="R25.1"
+        />
+        <ComponentEntry
+            AppName="AggioCad lineweights"
+            ModuleName="./Contents/Resources/AggioCad.Lineweights.dll"
+            LoadOnAutoCADStartup="True"
+        />
+    </Components>
+    <Components Description="Lineweights (.NET 10)">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R26.0"
+        />
+        <ComponentEntry
+            AppName="AggioCad lineweights (.NET 10)"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Lineweights.dll"
+            LoadOnAutoCADStartup="True"
+        />
+    </Components>
+
     <!-- The windows of DynALisp (Installer\Windows): WPF windows described by the .xaml files
          of the Res folders, shown from Lisp by (Dyl:Window file values). -->
     <Components Description="Windows">

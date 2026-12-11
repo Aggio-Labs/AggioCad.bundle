@@ -1,0 +1,22 @@
+<!--
+  AggioCad.Lineweights.Core - reads the plot style tables (.ctb, .stb) and works out the width
+  of a lineweight in the units of a drawing, without AutoCAD.
+
+    dotnet test Installer\Lineweights\Tests
+
+  A library of its own, with no reference to AutoCAD: it is compiled into the plugin
+  (Installer\Lineweights\AggioCad.Lineweights.csproj, which includes its files) and tested
+  alone (Installer\Lineweights\Tests), on any computer, by the Lineweights workflow.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>AggioCad.Lineweights.Core</AssemblyName>
+    <RootNamespace>AggioCad.Lineweights.Core</RootNamespace>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+</Project>

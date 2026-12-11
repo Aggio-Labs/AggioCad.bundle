@@ -1,0 +1,201 @@
+// Wide.cs - AggioCad.Lineweights: the curves drawn as a band of their plotted width
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// A DrawableOverrule of the curves. Its WorldDraw gives the draw to ViewportDraw (returns
+// false), where the viewport is known, hence its scale: the curve is drawn there as a polyline
+// of a constant width (an AcDbPolyline in memory, never added to the drawing), with the ends
+// round as a lineweight plots (a filled circle at each end), unless the plot style says butt
+// or square. What it cannot draw is given back to AutoCAD: the curve drawn again by itself,
+// the overrule standing aside for it ([ThreadStatic] _native: AutoCAD may draw on several
+// threads).
+
+using System;
+using System.Threading;
+using AggioCad.Lineweights.Core;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using Autodesk.AutoCAD.GraphicsInterface;
+using Autodesk.AutoCAD.Runtime;
+using Polyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
+
+namespace AggioCad.Lineweights
+{
+    public class Wide : DrawableOverrule
+    {
+        [ThreadStatic] static bool _native;
+        public static long Drawn, Native;
+        public static volatile string LastError;
+
+        // The curves drawn wide, of a drawing only (not the copies a command drags).
+        public override bool IsApplicable(RXObject o) =>
+            Settings.On && (o is Line || o is Arc || o is Circle || o is Polyline || o is Ellipse || o is Spline)
+            && ((DBObject)o).Database != null;
+
+        public override bool WorldDraw(Drawable d, WorldDraw wd)
+        {
+            if (_native || wd.Context.IsPlotGeneration || wd.RegenType != RegenType.StandardDisplay)
+                return base.WorldDraw(d, wd);
+            return false;      // drawn by ViewportDraw
+        }
+
+        public override void ViewportDraw(Drawable d, ViewportDraw vd)
+        {
+            if (_native) { base.ViewportDraw(d, vd); return; }
+            bool done = false;
+            try { done = Draw((Curve)d, vd); }
+            catch (System.Exception ex) { LastError = ex.Message; }
+            if (done) { Interlocked.Increment(ref Drawn); return; }
+            Interlocked.Increment(ref Native);
+            _native = true;
+            try { vd.Geometry.Draw(d); }
+            finally { _native = false; }
+        }
+
+        static bool Draw(Curve c, ViewportDraw vd)
+        {
+            var s = State.Of(c.Database);
+            var view = s.ViewOf(vd.ViewportObjectId);
+            var traits = vd.SubEntityTraits;
+            var style = Style(c, s, view.Table, traits);
+            double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t : ObjectMillimetres(c, s, traits);
+            double w = Widths.Of(mm, view.Scale, s.Metric);
+            if (w <= 0) return false;
+
+            using (var pl = Shape(c, w))
+            {
+                if (pl == null || pl.NumberOfVertices < 2) return false;
+                int n = pl.NumberOfVertices;
+                vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
+                // The round ends of a lineweight plotted (butt and square left square):
+                bool round = style == null || style.EndStyle >= 2;
+                if (round && !pl.Closed)
+                {
+                    var fill = traits.FillType;
+                    traits.FillType = FillType.FillAlways;
+                    vd.Geometry.Circle(pl.GetPoint3dAt(0), w / 2, pl.Normal);
+                    vd.Geometry.Circle(pl.GetPoint3dAt(n - 1), w / 2, pl.Normal);
+                    traits.FillType = fill;
+                }
+            }
+            return true;
+        }
+
+        // The plot style of a curve in a table: by its colour in a .ctb, by its plot style name
+        // in a .stb; null for none (no table, a true colour, a name the table does not have).
+        static PlotStyle Style(Curve c, State s, PlotStyleTable table, SubEntityTraits traits)
+        {
+            if (table == null || !Settings.PlotStyle) return null;
+            s.Layers.TryGetValue(c.LayerId, out var layer);
+            if (table.ColorDependent)
+            {
+                var col = c.Color;
+                int aci = col.IsByLayer ? layer?.Aci ?? -1
+                        : col.IsByBlock ? (traits.Color > 0 && traits.Color < 256 ? traits.Color : 7)
+                        : col.IsByAci ? col.ColorIndex : -1;
+                return aci > 0 && aci < 256 ? table.OfColor(aci) : null;
+            }
+            string name = c.PlotStyleName;
+            if (string.Equals(name, "ByLayer", StringComparison.OrdinalIgnoreCase)) name = layer?.PlotStyle;
+            return table.OfName(name);
+        }
+
+        // The lineweight of the object in millimetres: ByLayer its layer's, ByBlock the one of
+        // the block it is drawn in (as the traits give it), Default LWDEFAULT.
+        static double ObjectMillimetres(Curve c, State s, SubEntityTraits traits)
+        {
+            int lw = (int)c.LineWeight;
+            if (lw == (int)LineWeight.ByLayer)
+                lw = s.Layers.TryGetValue(c.LayerId, out var layer) ? layer.Lineweight : (int)LineWeight.ByLineWeightDefault;
+            else if (lw == (int)LineWeight.ByBlock)
+                lw = (int)traits.LineWeight;
+            return Widths.Millimetres(lw) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
+        }
+
+        // The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
+        static Polyline Shape(Curve c, double w)
+        {
+            switch (c)
+            {
+                case Line l:
+                {
+                    if (Math.Abs(l.StartPoint.Z - l.EndPoint.Z) > 1e-9) return null;
+                    var pl = New(Vector3d.ZAxis, l.StartPoint.Z);
+                    pl.AddVertexAt(0, new Point2d(l.StartPoint.X, l.StartPoint.Y), 0, w, w);
+                    pl.AddVertexAt(1, new Point2d(l.EndPoint.X, l.EndPoint.Y), 0, w, w);
+                    return pl;
+                }
+                case Arc a:
+                {
+                    var m = Matrix3d.WorldToPlane(a.Normal);
+                    var p0 = a.StartPoint.TransformBy(m);
+                    var p1 = a.EndPoint.TransformBy(m);
+                    var pl = New(a.Normal, p0.Z);
+                    pl.AddVertexAt(0, new Point2d(p0.X, p0.Y), Math.Tan(a.TotalAngle / 4), w, w);
+                    pl.AddVertexAt(1, new Point2d(p1.X, p1.Y), 0, w, w);
+                    return pl;
+                }
+                case Circle ci:
+                {
+                    var m = Matrix3d.WorldToPlane(ci.Normal);
+                    var o = ci.Center.TransformBy(m);
+                    var pl = New(ci.Normal, o.Z);
+                    pl.AddVertexAt(0, new Point2d(o.X - ci.Radius, o.Y), 1, w, w);
+                    pl.AddVertexAt(1, new Point2d(o.X + ci.Radius, o.Y), 1, w, w);
+                    pl.Closed = true;
+                    return pl;
+                }
+                case Polyline p:
+                {
+                    // A polyline that has a width of its own plots at that width: AutoCAD
+                    // draws it.
+                    if (p.ConstantWidth != 0) return null;
+                    int n = p.NumberOfVertices;
+                    for (int i = 0; i < n; i++)
+                        if (p.GetStartWidthAt(i) != 0 || p.GetEndWidthAt(i) != 0) return null;
+                    var pl = New(p.Normal, p.Elevation);
+                    for (int i = 0; i < n; i++)
+                        pl.AddVertexAt(i, p.GetPoint2dAt(i), p.GetBulgeAt(i), w, w);
+                    pl.Closed = p.Closed;
+                    return pl;
+                }
+                case Ellipse _:
+                case Spline _:
+                {
+                    if (!c.IsPlanar) return null;
+                    var normal = c.GetPlane().Normal;
+                    var m = Matrix3d.WorldToPlane(normal);
+                    double t0 = c.StartParam, t1 = c.EndParam;
+                    int count = c is Spline sp ? Math.Min(400, Math.Max(48, sp.NumControlPoints * 12)) : 96;
+                    bool closed = c.Closed;
+                    int last = closed ? count - 1 : count;
+                    Polyline pl = null;
+                    for (int i = 0; i <= last; i++)
+                    {
+                        var q = c.GetPointAtParameter(t0 + (t1 - t0) * i / count).TransformBy(m);
+                        pl ??= New(normal, q.Z);
+                        pl.AddVertexAt(i, new Point2d(q.X, q.Y), 0, w, w);
+                    }
+                    if (pl != null) pl.Closed = closed;
+                    return pl;
+                }
+            }
+            return null;
+        }
+
+        static Polyline New(Vector3d normal, double elevation) =>
+            new Polyline { Normal = normal, Elevation = elevation, Plinegen = true };
+    }
+}
