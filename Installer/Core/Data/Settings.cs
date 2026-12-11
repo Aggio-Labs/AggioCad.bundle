@@ -73,7 +73,7 @@ namespace AggioCad.Core.Data
     public sealed class SettingsValues
     {
         public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
-        public bool Aph, Ado, Prp, Dpo, Rea, Syn, Dso, Svo, Aup, Alk, Csu, Rvo, Ssr, Stp, Act;
+        public bool Aph, Ado, Prp, Dpo, Rea, Syn, Dso, Svo, Aup, Alk, Csu, Rvo, Ssr, Stp, Act, Dev;
         public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (Agl:PrepRead)
         public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
         public FilePrefs Pfp;                          // st:pfp, null without Agl-FilePrefs.lsp
@@ -306,6 +306,7 @@ namespace AggioCad.Core.Data
                 Stp = On(env, "DynalispStartPage"),
                 Act = On(env, "DynalispActivity"),
                 Cvu = ConvertedUnitsRead(env),
+                Dev = On(env, "DynalispDeveloper"),
             };
             // (Agl:SetDefsRead, Remote>>Agl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
@@ -414,6 +415,7 @@ namespace AggioCad.Core.Data
                 Dso = OnOf(v, "dso"), Aph = OnOf(v, "aph"), Ado = OnOf(v, "ado"), Alk = OnOf(v, "alk"), Rea = OnOf(v, "rea"),
                 Syn = OnOf(v, "syn"), Prp = OnOf(v, "prp"), Dpo = OnOf(v, "dpo"), Svo = OnOf(v, "svo"), Aup = OnOf(v, "aup"),
                 Csu = OnOf(v, "csu"), Ssr = OnOf(v, "ssr"), Stp = OnOf(v, "stp"), Act = OnOf(v, "act"), Rvo = OnOf(v, "rvo"),
+                Dev = OnOf(v, "dev"),
                 Cvu = new ConvertedUnits
                 {
                     On = OnOf(v, "cvo"),
@@ -453,7 +455,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev",
         };
 
         static string Key(SettingsValues s, string slot)
@@ -484,6 +486,7 @@ namespace AggioCad.Core.Data
                 case "stp": return s.Stp ? "1" : "0";
                 case "act": return s.Act ? "1" : "0";
                 case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
+                case "dev": return s.Dev ? "1" : "0";
             }
             throw new ArgumentException(slot);
         }
@@ -536,6 +539,7 @@ namespace AggioCad.Core.Data
                         break;
                     case "stp": w.Add(("DynalispStartPage", B(cur.Stp))); break;
                     case "act": w.Add(("DynalispActivity", B(cur.Act))); break;
+                    case "dev": w.Add(("DynalispDeveloper", B(cur.Dev))); break;
                     case "lng": w.Add(("DynalispLanguage", cur.Lng ?? "")); break;
                     case "rvo": w.Add(("DynalispRevisionSync", B(cur.Rvo))); break;
                     case "lkm":
@@ -613,6 +617,7 @@ namespace AggioCad.Core.Data
             v.Add(Tog("cvo", s.Cvu.On));
             v.Add(Tog("stp", s.Stp));
             v.Add(Tog("act", s.Act));
+            v.Add(Tog("dev", s.Dev));
             v.Add(Tog("lku", s.Lkm == "Update"));
             v.Add(Tog("lkk", s.Lkm == "Keep"));
             v.Add(Tog("aup", s.Aup));

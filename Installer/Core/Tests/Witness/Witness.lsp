@@ -609,7 +609,7 @@
 
 ;;  The values read (an error stops the witness: "set stopped"):
 (defun wt:setread (/ st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup
-                   st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu
+                   st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:dev
                   )
   (Agl:SetRead)
 )
