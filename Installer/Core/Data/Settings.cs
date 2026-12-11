@@ -147,13 +147,13 @@ namespace AggioCad.Core.Data
 
         // The names of the display choices of each context (Remote>>Agl:DisplayNames): the looks
         // of *ec:looks*, the backgrounds of *ec:colors*, the colours of the file tabs:
-        public static readonly string[] Looks = { "DynALisp Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
+        public static readonly string[] Looks = { "AggioCad Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
         public static readonly string[] ModelColors = { "Black", "Default", "White" };
         public static readonly string[] LayoutColors = { "White", "Black" };
         public static readonly string[] TabColors = { "Project", "Sheet set" };
 
         // *ec:lookwas*: the former names of the looks, read as their new names:
-        public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Neutral", "DynALisp Dark"), ("DynALisp", "Midnight") };
+        public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Dark", "AggioCad Dark"), ("DynALisp Neutral", "AggioCad Dark"), ("DynALisp", "Midnight") };
 
         // MAJ:steps and MAJ:groups (AggioCad.mnl): the steps of the output prep, the commands
         // redefined by group (the first of each one names its column):

@@ -31,7 +31,7 @@
 // \\t a tab, \\T a tab inside a field of a row, \\n a new line), its Open Docs
 // button enabled. Its content is drawn without the title bar of the window and without a frame,
 // at twice its size (192 dpi, shown at its true size by the website), into the PNG its docs
-// page names (<!-- picture: images/<Page>-window.png -->), in DynALisp Dark,
+// page names (<!-- picture: images/<Page>-window.png -->), in AggioCad Dark,
 // the default look of DynALisp (the dark theme of AutoCAD, in its neutral greys), shown by the
 // website in dark mode, and again in the light theme of DynALisp beside it (<Page>-window-light.png),
 // shown in light mode. Nothing is shown on the screen.
@@ -77,8 +77,8 @@ namespace AggioCad.Windows
                 else only.Add(args[i]);
             }
             if (fit && only.Contains("-trace")) { only.Remove("-trace"); Fit.Trace = Console.WriteLine; }
-            // The dark pictures in DynALisp Dark (the neutral greys of Theme):
-            Theme.LookOf = () => "DynALisp Dark";
+            // The dark pictures in AggioCad Dark (the neutral greys of Theme):
+            Theme.LookOf = () => "AggioCad Dark";
             if (fit) Console.WriteLine("Work area " + Sz(SystemParameters.WorkArea.Size) + ", screen " + SystemParameters.PrimaryScreenWidth + "x" + SystemParameters.PrimaryScreenHeight);
             int errors = 0, done = 0;
             foreach (var line in File.ReadAllLines(Path.Combine(here, "Shots.csv")))
@@ -268,7 +268,7 @@ namespace AggioCad.Windows
             }
         }
 
-        // The picture of the light theme beside the one of DynALisp Dark: <Page>-window-light.png.
+        // The picture of the light theme beside the one of AggioCad Dark: <Page>-window-light.png.
         static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
 
         // The margin of the window kept around a section:

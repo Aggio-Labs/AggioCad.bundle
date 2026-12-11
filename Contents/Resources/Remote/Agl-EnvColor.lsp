@@ -25,7 +25,7 @@
 ;;  of AutoCAD (COLORTHEME) is never set here: it is the one chosen in AutoCAD.
 ;;
 ;;  Each display setting is a name, "" or missing: not set:
-;;    - Interface (DynalispInterface): the look of the whole interface, DynALisp Dark
+;;    - Interface (DynalispInterface): the look of the whole interface, AggioCad Dark
 ;;      (the default, first in the list), Midnight, Blueprint, Forest, Ember or Plum
 ;;      (*ec:looks*). Its ribbon, palettes (Properties...), status bar,
 ;;      file tabs, command line and Start page, while AutoCAD is in its dark theme, by
@@ -39,7 +39,7 @@
 ;;    - Layouts (DynalispLayoutBackground): the paper of the layouts in place of the one
 ;;      of the interface, White or Black, the background around it left to the
 ;;      interface. Not set: the one of the interface.
-;;  Each background comes with a crosshair color that stays readable on it. DynALisp Dark
+;;  Each background comes with a crosshair color that stays readable on it. AggioCad Dark
 ;;  is a neutral grey, without hue: the model space and the background around the paper
 ;;  almost black (#121212), the paper a little lighter (#1E1E1E), the crosshairs light
 ;;  grey (#E6E6E6), the ribbon, the palettes and the DynALisp windows in greys without
@@ -63,8 +63,8 @@
 ;;
 ;;  The former settings Ribbon and Palettes (DynalispRibbonColors, DynalispPaletteColors)
 ;;  are read as the Interface while it is not set, and Theme (DynalispColorTheme) is no
-;;  longer applied. The former names of the looks (*ec:lookwas*: DynALisp Neutral, now
-;;  DynALisp Dark, and DynALisp, now Midnight) are read as their new names, and written
+;;  longer applied. The former names of the looks (*ec:lookwas*: DynALisp Dark and DynALisp
+;;  Neutral, now AggioCad Dark, and DynALisp, now Midnight) are read as their new names, and written
 ;;  so at the next save of the settings; the plugins read both.
 ;;
 ;;  Use in an App:
@@ -79,7 +79,7 @@
 ;;  The looks of the interface: (NAME MODEL MODEL-CROSSHAIR PAPER PAPER-CROSSHAIR AROUND),
 ;;  colors as OLE values: R + G*256 + B*65536.
 (setq *ec:looks*
-       '(("DynALisp Dark" 1184274 15132390 1973790 15132390 1184274) ; RGB 18,18,18 / 230,230,230 / 30,30,30
+       '(("AggioCad Dark" 1184274 15132390 1973790 15132390 1184274) ; RGB 18,18,18 / 230,230,230 / 30,30,30
          ("Midnight" 1775380 15788774 2761503 15788774 1775380) ; RGB 20,23,27 / 230,234,240 / 31,35,42
          ("Blueprint" 4598288 16248286 5978138 16248286 4598288) ; RGB 16,42,70 / 222,237,247 / 26,56,91
          ("Forest" 1515024 14543830 2239001 14543830 1515024) ; RGB 16,30,23 / 214,235,221 / 25,42,34
@@ -89,7 +89,7 @@
 )
 
 ;;  The former names of the looks, read as their new names: (FORMER . NAME).
-(setq *ec:lookwas* '(("DynALisp Neutral" . "DynALisp Dark") ("DynALisp" . "Midnight")))
+(setq *ec:lookwas* '(("DynALisp Dark" . "AggioCad Dark") ("DynALisp Neutral" . "AggioCad Dark") ("DynALisp" . "Midnight")))
 
 ;;  The backgrounds that take the place of those of the interface: (CONTEXT
 ;;  (BACKGROUND-PROP CROSSHAIR-PROP) (NAME BACKGROUND CROSSHAIR) ...).

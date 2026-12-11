@@ -4,7 +4,7 @@
 # Run by BuildRibbon.py each time it writes AggioCad.cuix, from the same panels (Ribbon.csv)
 # and icons (RibbonIcons.py), so the pictures always show the ribbon as it is built:
 #   - Docs\Plugins\Ribbon\<Panel>.png: each panel, its slide-out open under it, on the
-#     ribbon of AutoCAD in DynALisp Dark (the default look of DynALisp: its dark theme in
+#     ribbon of AutoCAD in AggioCad Dark (the default look of DynALisp: its dark theme in
 #     neutral greys), one picture in light mode as in dark mode
 #   - Docs\Plugins\Ribbon\Tab.png: every panel side by side
 #   - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
@@ -46,7 +46,7 @@ PAD = 4                    # the margin of the buttons
 CONTENT = 3 * ROW + 2 * PAD
 TITLE = 20                 # the title bar of a panel
 
-# The dark ribbon of AutoCAD, and the same in DynALisp Dark: its greys without hue, the darker
+# The dark ribbon of AutoCAD, and the same in AggioCad Dark: its greys without hue, the darker
 # ones darker still, as Plugin\Skin.cs puts them (Look.Dark: hue 0, saturation 0, Darker 0.62;
 # a colour lighter than 60 % only loses its hue).
 DARK = dict(bg=(59, 68, 83, 255), title=(47, 54, 66, 255), border=(34, 40, 50, 255),

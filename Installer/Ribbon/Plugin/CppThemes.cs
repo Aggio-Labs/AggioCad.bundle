@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // EXPERIMENT, not supported by Autodesk. Two parts of AutoCAD keep the blue-greys of its dark
-// theme under DynALisp Dark, since they draw with neither the themes of Skin.cs nor the
+// theme under AggioCad Dark, since they draw with neither the themes of Skin.cs nor the
 // CAdUiTheme of NativeThemes.cs:
 //   - the native lists and buttons of the palettes (the combo boxes of Properties, the Sheet
 //     Set Manager) read CAcColorTheme of AdUi (adui26.dll), one colour per AcThemeElement;

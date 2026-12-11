@@ -168,15 +168,15 @@ namespace AggioCad.Windows
     // The look of the windows: the styles of Theme.xaml (embedded, read once) and the Dyl.*
     // brushes of the light or the dark theme of AutoCAD (COLORTHEME 1 or 0), its blue for
     // what is picked. A dark window also gets the dark title bar of Windows. Under the
-    // DynALisp Dark interface (Agl-Settings > Display), the dark windows are in its neutral
+    // AggioCad Dark interface (Agl-Settings > Display), the dark windows are in its neutral
     // greys, as the ribbon and the palettes around them.
     public static class Theme
     {
         static ResourceDictionary _styles;
 
-        // The look of the Interface of Agl-Settings > Display (DynALisp Dark, Midnight,
+        // The look of the Interface of Agl-Settings > Display (AggioCad Dark, Midnight,
         // Blueprint, Forest, Ember, Plum), null while it is not set: read by Bridge.cs at each
-        // window ("DynALisp Dark" in Shots: the pictures of the docs are in DynALisp Dark).
+        // window ("AggioCad Dark" in Shots: the pictures of the docs are in AggioCad Dark).
         public static Func<string> LookOf;
 
         public static string Look()
@@ -185,8 +185,8 @@ namespace AggioCad.Windows
             catch { return null; }
         }
 
-        // The dark windows take the neutral greys: the Interface is DynALisp Dark.
-        public static bool Neutral() => Look() == "DynALisp Dark";
+        // The dark windows take the neutral greys: the Interface is AggioCad Dark.
+        public static bool Neutral() => Look() == "AggioCad Dark";
 
         // Dark: the grey blue of the palettes of AutoCAD (and of Midnight); light: its light greys.
         static readonly Dictionary<string, string> DarkColors = new Dictionary<string, string>
@@ -197,7 +197,7 @@ namespace AggioCad.Windows
             ["Accent"] = "#0696D7", ["AccentHover"] = "#22A9E8", ["AccentText"] = "#FFFFFF", ["ErrorText"] = "#FF8F85",
             ["TitleBar"] = "#1E2229", ["TitleText"] = "#E6EAF0", ["ButtonBack"] = "#3A4250",
         };
-        // Dark under DynALisp Dark: the same colours without their hue, a fifth darker (the
+        // Dark under AggioCad Dark: the same colours without their hue, a fifth darker (the
         // palettes of AutoCAD go from #3B4453 to #2C2C2C under it: a card #2F2F2F sits by
         // them); the texts keep their lightness, the blue of what is picked and the red stay.
         static readonly Dictionary<string, string> NeutralColors = new Dictionary<string, string>
@@ -217,7 +217,7 @@ namespace AggioCad.Windows
             ["TitleBar"] = "#FFFFFF", ["TitleText"] = "#1F2933", ["ButtonBack"] = "#FFFFFF",
         };
 
-        // The dark colours of a look: DynALisp Dark its neutral greys; the others the greys of
+        // The dark colours of a look: AggioCad Dark its neutral greys; the others the greys of
         // DarkColors in their hue and saturation, the darker ones darker still by a factor (the
         // texts keep their lightness and little of the hue, the blue of what is picked and the
         // red stay); no look, the grey blue of AutoCAD.
@@ -233,7 +233,7 @@ namespace AggioCad.Windows
 
         static Dictionary<string, string> DarkOf(string look)
         {
-            if (look == "DynALisp Dark") return NeutralColors;
+            if (look == "AggioCad Dark") return NeutralColors;
             if (look == null || !Tints.TryGetValue(look, out var t)) return DarkColors;
             lock (Tinted)
             {

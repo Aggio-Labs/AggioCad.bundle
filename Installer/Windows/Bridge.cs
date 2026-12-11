@@ -197,7 +197,7 @@ namespace AggioCad.Windows
         // The Interface of Agl-Settings > Display (DynalispInterface, the former
         // DynalispPaletteColors while it is not set), with Display on, null when it is off or
         // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
-        // DynALisp Neutral and DynALisp are given as DynALisp Dark and Midnight.
+        // DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
         internal static string InterfaceLook()
         {
             try
@@ -208,7 +208,7 @@ namespace AggioCad.Windows
                     if (key == null || key.GetValue("DynalispDisplayOn") as string != "1") return null;
                     string v = key.GetValue("DynalispInterface") as string;
                     if (string.IsNullOrEmpty(v)) v = key.GetValue("DynalispPaletteColors") as string;
-                    if (v == "DynALisp Neutral") return "DynALisp Dark";
+                    if (v == "DynALisp Dark" || v == "DynALisp Neutral") return "AggioCad Dark";
                     if (v == "DynALisp") return "Midnight";
                     return string.IsNullOrEmpty(v) ? null : v;
                 }

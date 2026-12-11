@@ -2,7 +2,7 @@
 
    A Swiss page, plain: one flat plane, the sections counted in the margin under a rule, the
    text on one axis right of their numbers. The light page has the colours of the light DynALisp
-   windows, the dark page those of DynALisp Dark (Theme.LightColors and Theme.NeutralColors of
+   windows, the dark page those of AggioCad Dark (Theme.LightColors and Theme.NeutralColors of
    Installer\Windows\Engine\Session.cs): a picture of a window sits on the page as the window on
    the screen. The links and what is chosen take the teal of the logo, the commands its orange
    (Installer\Logo\BuildLogo.py), in shades that read at 4.5:1 at least.
@@ -168,7 +168,7 @@ hr { margin: 32px 0; border: none; border-top: 1px solid var(--border); }
 
 /* Pictures: at their true size, never enlarged; one wider than the column is scaled down to
    fit. A window is drawn in both themes of DynALisp: its light picture in light mode, the one
-   of DynALisp Dark in dark mode. Its margin melts into the page (the page has the background of
+   of AggioCad Dark in dark mode. Its margin melts into the page (the page has the background of
    the windows): its box is what lines up with the text. */
 figure.shot, p.shot { margin: 28px 0; }
 figure.shot img, p.shot img { display: block; max-width: 100%; height: auto; }

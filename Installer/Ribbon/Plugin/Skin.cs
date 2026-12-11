@@ -37,8 +37,8 @@
 // says why in (Agl:RibbonSkin).
 //
 // On while Display is on in Agl-Settings (DynalispDisplayOn) and its Interface
-// (DynalispInterface) is one of the looks below (DynALisp Dark, Midnight, Blueprint, Forest,
-// Ember, Plum; DynALisp Neutral and DynALisp, the former names of the first two, still read),
+// (DynalispInterface) is one of the looks below (AggioCad Dark, Midnight, Blueprint, Forest,
+// Ember, Plum; DynALisp Dark, DynALisp Neutral and DynALisp, the former names of the first two, still read),
 // read here from the registry when the
 // plugin loads, and again when the Lisp side calls (Agl:RibbonSkin) after the settings are
 // saved; the former Palettes and Ribbon settings (DynalispPaletteColors, DynalispRibbonColors)
@@ -142,7 +142,7 @@ namespace AggioCad.Ribbon
         }
 
         public bool Wanted;
-        // The look chosen (DynALisp Dark, Midnight...), and the one the theme was put in:
+        // The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
         public Look Look = Look.Dark;
         Look _applied;
         string _fail;
@@ -262,20 +262,21 @@ namespace AggioCad.Ribbon
     // hue and saturation the greys take, and how much darker the surfaces get.
     public sealed class Look
     {
-        public readonly string Name, Was;
+        public readonly string Name;
+        public readonly string[] Was;
         public readonly double Hue, MinSat, MaxSat, Darker;
-        Look(string name, string was, double hue, double minSat, double maxSat, double darker)
+        Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
         {
-            Name = name; Was = was; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
+            Name = name; Was = was ?? new string[0]; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
         }
 
-        // DynALisp Dark, the default: a neutral grey, no hue, the panels near 17 % (#2C2C2C),
-        // beside a model space almost black (#121212). Formerly DynALisp Neutral.
-        public static readonly Look Dark = new Look("DynALisp Dark", "DynALisp Neutral", 0, 0, 0, 0.62);
+        // AggioCad Dark, the default: a neutral grey, no hue, the panels near 17 % (#2C2C2C),
+        // beside a model space almost black (#121212). Formerly DynALisp Dark, and DynALisp Neutral before it.
+        public static readonly Look Dark = new Look("AggioCad Dark", new[] { "DynALisp Dark", "DynALisp Neutral" }, 0, 0, 0, 0.62);
         // Midnight: the blue-grey of the dark DynALisp windows (#252A32, #313844: 217 degrees,
         // 10 to 16 %), darker: AutoCAD's dark panels (a lightness of about 28 %) near 20 %.
         // Formerly DynALisp.
-        public static readonly Look Midnight = new Look("Midnight", "DynALisp", 217, 0.10, 0.16, 0.70);
+        public static readonly Look Midnight = new Look("Midnight", new[] { "DynALisp" }, 217, 0.10, 0.16, 0.70);
         // The same in a hue of their own, more saturated so they tell apart at a glance:
         // Blueprint, the navy of old blueprints; Forest, a fir green; Ember, a warm charcoal;
         // Plum, an aubergine.
@@ -288,7 +289,7 @@ namespace AggioCad.Ribbon
 
         // The look of a value of the setting (its name, or the name it had before), null for
         // any other (not set, off):
-        public static Look Of(string name) => string.IsNullOrEmpty(name) ? null : All.FirstOrDefault(l => l.Name == name || l.Was == name);
+        public static Look Of(string name) => string.IsNullOrEmpty(name) ? null : All.FirstOrDefault(l => l.Name == name || l.Was.Contains(name));
     }
 
     public static class Skin
