@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // A preset window shown by DynALisp.Windows.dll without the Lisp (a tab of the Manager in .NET),
-// as the preset engine of Remote\Dyl-Presets.lsp ran it: what every tab does alike, the App
+// as the preset engine of Remote\Agl-Presets.lsp ran it: what every tab does alike, the App
 // part of each one in its own class (AsmTab the Assembly Presets, HatchTab the Hatch Presets,
 // MatTab the Materials). Each step gives what the Lisp function it is named after gave, checked
 // by the witness files (sections asmtab, hptab, mattab):
@@ -38,7 +38,7 @@ using System.Linq;
 
 namespace DynALisp.Core.Data
 {
-    // A value of a window, as the Lisp gave it to Dyl:Window: a text, a list (its key ends with
+    // A value of a window, as the Lisp gave it to Agl:Window: a text, a list (its key ends with
     // /list or /vals) or a table (its rows), in the order they are given:
     public sealed class WinVal
     {
@@ -76,7 +76,7 @@ namespace DynALisp.Core.Data
         public int Cols => Tool.Header.Length;
 
         // What the window is opened on: the bundle, the units of the drawing, the names of the
-        // layer keys defined (Remote>>Dyl:LayerKeyRead, in its order):
+        // layer keys defined (Remote>>Agl:LayerKeyRead, in its order):
         public readonly Bundle B;
         public readonly Units U;
         public List<string> Defined;
@@ -92,7 +92,7 @@ namespace DynALisp.Core.Data
 
         // A tool with commands (pst:als, pst:als0): the aliases being edited and as read, (alias
         // command) each; the names an alias cannot take, (NAME what-has-it) each, that only the
-        // Lisp knows (Remote>>Dyl:PresetCmdsTaken); true when the aliases could not be written:
+        // Lisp knows (Remote>>Agl:PresetCmdsTaken); true when the aliases could not be written:
         public List<string[]> Als, Als0;
         public List<string[]> Taken = new List<string[]>();
         public bool AliasesFailed;
@@ -186,10 +186,10 @@ namespace DynALisp.Core.Data
         // (Remote>>Dyl:PresetWinPrep): what the window is made from, before it is shown:
         public abstract void Prep();
 
-        // (Remote>>Dyl:LayerKeyMaterial-p key): a key a material may have (*lk:nomaterial*):
+        // (Remote>>Agl:LayerKeyMaterial-p key): a key a material may have (*lk:nomaterial*):
         protected static bool MaterialKey(string k) => !Lisp.Wcmatch(Lisp.StrCase(k), "G-DS-ANNO-STD-*");
 
-        // (Remote>>Dyl:MaterialDlgKeys nil used): the layer keys defined that a material may have,
+        // (Remote>>Agl:MaterialDlgKeys nil used): the layer keys defined that a material may have,
         // then those used that are not, sorted in any case:
         protected List<string> KeysOf(IEnumerable<string> used)
         {
@@ -410,7 +410,7 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // The presets given their ids (Remote>>Dyl:PresetIds), written when they or the aliases
+        // The presets given their ids (Remote>>Agl:PresetIds), written when they or the aliases
         // changed (the end of Remote>>Dyl:PresetDialog on OK, Draw or Save), then the aliases when
         // they changed (AliasesFailed when they cannot be): true once written, false when they
         // cannot be (open in Excel), null when nothing changed:
@@ -435,7 +435,7 @@ namespace DynALisp.Core.Data
         protected static bool IsDigits(string v, int min, int max) =>
             v != null && v.Length >= min && v.Length <= max && v.All(c => c >= '0' && c <= '9');
 
-        // (Remote>>Dyl:MaterialColorParse s): (n) for an AutoCAD color 1-255, (r g b) for
+        // (Remote>>Agl:MaterialColorParse s): (n) for an AutoCAD color 1-255, (r g b) for
         // "r,g,b", null when it is not one:
         public static int[] ColorParse(string s)
         {

@@ -22,7 +22,7 @@
 // are never looked at), and, when the outer command ends, does in one go, in this order:
 //   1. Auto layer keys (DynalispObjectKeys): the new objects of a kind (dimensions, text...)
 //      go to the layer of the key of their kind (ObjectLayerKeys.csv), the layer made or
-//      thawed as Remote>>Dyl:LayerKeyLayer makes it (no window asked: *lk:noask*); not the
+//      thawed as Remote>>Agl:LayerKeyLayer makes it (no window asked: *lk:noask*); not the
 //      objects of a Lisp command (the Apps put theirs on their own keys), nor of the commands
 //      of ObjectKeys.SkipAll;
 //   2. Auto-phase (DynalispPhaseAuto): the new objects on a phased layer or on the layer of a
@@ -33,21 +33,21 @@
 //      in the draw order preset of the drawing (DrawOrder.Rules), in a block edited too; the
 //      objects of a Lisp command when it ends; not those of DynalispDrawOrderSkip;
 // all only while the DynALisp reactors are on (DynalispReactors, the master switch of
-// Dyl-Settings). The settings are read as each command starts: a change in Dyl-Settings
+// Agl-Settings). The settings are read as each command starts: a change in Agl-Settings
 // applies to every open drawing at once. What they read (the keys, the phases, the rules) is
 // the data of DynALisp.Core (LayerKeys.cs, ObjectKeys.cs, Phases.cs, DrawOrder.cs), checked
 // against the Lisp by its witness. The active phase and the draw order preset are kept in the
 // drawing by the Lisp (vlax-ldata "dyl-layer"), which gives them here when they change
-// (Dyl:ReactorsPhase, Dyl:ReactorsDrawOrder).
+// (Agl:ReactorsPhase, Agl:ReactorsDrawOrder).
 //
 // Settings sync (DynalispSettingsSync): a drawing made current whose settings changed since it
 // was last in front (in another drawing, or in the Settings window of the Start page) asks the
-// Lisp to apply them (Dyl:SetSync, sent to its command line once AutoCAD waits for a command);
+// Lisp to apply them (Agl:SetSync, sent to its command line once AutoCAD waits for a command);
 // a drawing made current while Settings sync is off applies, once it is turned on, what
 // changed meanwhile. The count of the events of a drawing for Pst-DiagnosticsReactorEvents
-// (Dyl:ReactorEvents) is made here too, for a moment.
+// (Agl:ReactorEvents) is made here too, for a moment.
 //
-// An error never stops the commands: it is kept for Dyl-Diagnostics ((Dyl:Reactors)).
+// An error never stops the commands: it is kept for Agl-Diagnostics ((Agl:Reactors)).
 
 using System;
 using System.Collections.Generic;
@@ -61,7 +61,7 @@ using DynALisp.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using L = DynALisp.Core.Data.Lisp;
 
-// Its Lisp functions (Dyl:ReactorsPhase, Dyl:ReactorsDrawOrder, Dyl:Reactors, Dyl:ReactorEvents)
+// Its Lisp functions (Agl:ReactorsPhase, Agl:ReactorsDrawOrder, Agl:Reactors, Agl:ReactorEvents)
 // are defined only for a class named here:
 [assembly: CommandClass(typeof(DynALisp.Windows.Reactors))]
 
@@ -84,7 +84,7 @@ namespace DynALisp.Windows
             public readonly HashSet<string> Checked = new HashSet<string>(StringComparer.Ordinal);
             public string Stamp;         // the settings when the drawing was last in front (Settings sync)
             public bool Behind;          // made current with settings changed and Settings sync off
-            public bool Pending;         // Dyl:SetSync to send once AutoCAD waits
+            public bool Pending;         // Agl:SetSync to send once AutoCAD waits
         }
 
         static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
@@ -151,7 +151,7 @@ namespace DynALisp.Windows
 
         // ---- the commands ----
 
-        // (Dyl:CmdTop-p cmd): no other command runs (CMDNAMES empty, or cmd alone), so a count
+        // (Agl:CmdTop-p cmd): no other command runs (CMDNAMES empty, or cmd alone), so a count
         // left above 0 by an end not received starts again:
         static bool Top(string cmd)
         {
@@ -352,7 +352,7 @@ namespace DynALisp.Windows
             _moved += n;
         }
 
-        // ---- the layers of the keys (Remote>>Dyl:LayerKeyLayer, from a reactor) ----
+        // ---- the layers of the keys (Remote>>Agl:LayerKeyLayer, from a reactor) ----
 
         static LayerTable Layers(Ctx c) => (LayerTable)c.Tr.GetObject(c.Db.LayerTableId, OpenMode.ForRead);
 
@@ -366,7 +366,7 @@ namespace DynALisp.Windows
         // active phase while auto-phase is on; an existing layer that differs from its key
         // updated only when that answer is remembered (no window from here); thawed and turned
         // on. The current layer when it cannot be made. An AEC key as shipped is given its own
-        // layer: the layer key style of the drawing needs a command (Remote>>Dyl:LayerKeyAecLayer):
+        // layer: the layer key style of the drawing needs a command (Remote>>Agl:LayerKeyAecLayer):
         static string KeyLayer(Ctx c, string key)
         {
             var def = LayerKeys.Get(c.Keys, key);
@@ -374,7 +374,7 @@ namespace DynALisp.Windows
                                           c.Auto, c.Code);
             if (Layer(c, rec[1]) == null)
             {
-                if (def == null) c.Msgs.Add("Layer key " + key + " is not defined (see Dyl-LayerKeys): layer " + key + " is used.");
+                if (def == null) c.Msgs.Add("Layer key " + key + " is not defined (see Agl-LayerKeys): layer " + key + " is used.");
                 if (L.Snvalid(rec[1])) Make(c, rec);
                 c.St.Checked.Add(Checked(rec));
             }
@@ -384,7 +384,7 @@ namespace DynALisp.Windows
             return lay;
         }
 
-        // (Remote>>Dyl:LayerKeyProps lay rec): the colour, linetype (loaded from acad.lin or
+        // (Remote>>Agl:LayerKeyProps lay rec): the colour, linetype (loaded from acad.lin or
         // acadiso.lin when the drawing does not have it), lineweight and plot of the key:
         static void Props(Ctx c, LayerTableRecord ltr, string[] rec)
         {
@@ -405,7 +405,7 @@ namespace DynALisp.Windows
             ltr.IsPlottable = rec[5] == "1";
         }
 
-        // (Remote>>Dyl:LayerKeyMake rec):
+        // (Remote>>Agl:LayerKeyMake rec):
         static void Make(Ctx c, string[] rec)
         {
             try
@@ -422,11 +422,11 @@ namespace DynALisp.Windows
             catch { }
         }
 
-        // (Remote>>Dyl:LayerKeyChecked rec):
+        // (Remote>>Agl:LayerKeyChecked rec):
         static string Checked(string[] rec) =>
             string.Join("\u001f", L.StrCase(rec[1]), rec[2], L.StrCase(rec[3]), rec[4], rec[5]);
 
-        // (Remote>>Dyl:LayerKeyDiffs rec), only whether it differs:
+        // (Remote>>Agl:LayerKeyDiffs rec), only whether it differs:
         static bool Differs(Ctx c, string[] rec)
         {
             var ltr = Layer(c, rec[1]);
@@ -440,7 +440,7 @@ namespace DynALisp.Windows
                 || (ltr.IsPlottable ? "1" : "0") != rec[5];
         }
 
-        // (Remote>>Dyl:LayerKeyCheck rec) from a reactor: a layer that differs from its key is
+        // (Agl:LayerKeyCheck rec) from a reactor: a layer that differs from its key is
         // updated or kept as the answer remembered says, else left to be asked by an App:
         static void Check(Ctx c, string[] rec)
         {
@@ -457,7 +457,7 @@ namespace DynALisp.Windows
             catch { c.Msgs.Add("--> The layer " + rec[1] + " could not be updated to its layer key " + rec[0] + "."); }
         }
 
-        // (Remote>>Dyl:LayerKeyThaw lay), without the regeneration (from a reactor):
+        // (Remote>>Agl:LayerKeyThaw lay), without the regeneration (from a reactor):
         static void Thaw(Ctx c, string lay)
         {
             var ltr = Layer(c, lay);
@@ -516,7 +516,7 @@ namespace DynALisp.Windows
             return null;
         }
 
-        // (Remote>>Dyl:PhaseMake src new from to): the layer made from its source when missing
+        // (Remote>>Agl:PhaseMake src new from to): the layer made from its source when missing
         // (the colour of the phase, or of its key when it keeps it; the linetype, lineweight,
         // plot and description of the source); true when the drawing has it:
         static bool PhaseMake(Ctx c, string src, string name, string from, string to)
@@ -547,8 +547,8 @@ namespace DynALisp.Windows
         // ---- Auto draw order (was Reactor>>Dyl:DrawOrderRun) ----
 
         // The new objects go to their level in their space (a layout, or a block definition
-        // restacked: Remote>>Dyl:DrawOrderBlock-p) without moving the objects already stacked
-        // (Remote>>Dyl:DrawOrderPlace), the levels of their side stacked again when they cannot
+        // restacked: Remote>>Agl:DrawOrderBlock-p) without moving the objects already stacked
+        // (Remote>>Agl:DrawOrderPlace), the levels of their side stacked again when they cannot
         // be placed; after a command that changes layers, the current space is stacked again.
         // True when a block definition changed (the drawing is regenerated):
         static bool DrawOrderRun(Ctx c, List<ObjectId> ids, bool refresh, List<DrawOrder.Rule> rules)
@@ -601,7 +601,7 @@ namespace DynALisp.Windows
 
         static bool Layout(BlockTableRecord b) => L.Wcmatch(L.StrCase(b.Name), "`*MODEL_SPACE,`*PAPER_SPACE*");
 
-        // (Remote>>Dyl:DrawOrderBlock-p blk): a block definition restacked: not a layout, an
+        // (Remote>>Agl:DrawOrderBlock-p blk): a block definition restacked: not a layout, an
         // xref or a block of one, nor an anonymous block but those of the dynamic blocks (*U):
         static bool BlockP(BlockTableRecord b)
         {
@@ -614,7 +614,7 @@ namespace DynALisp.Windows
         static bool In(int o, int? lo, int? hi) => (lo == null || lo <= o) && (hi == null || o <= hi);
 
         // The objects of the space whose level is between lo and hi, by level
-        // (Remote>>Dyl:DrawOrderLevels, Remote>>Dyl:DrawOrderBlockLevels; the viewports of a
+        // (Remote>>Agl:DrawOrderLevels, Remote>>Agl:DrawOrderBlockLevels; the viewports of a
         // layout left out):
         static Dictionary<int, ObjectIdCollection> Levels(Ctx c, BlockTableRecord space, int? lo, int? hi, List<DrawOrder.Rule> rules)
         {
@@ -639,7 +639,7 @@ namespace DynALisp.Windows
             return (DrawOrderTable)c.Tr.GetObject(space.DrawOrderTableId, OpenMode.ForWrite);
         }
 
-        // (Remote>>Dyl:DrawOrderStack tab top bot rules): the levels above top moved to the top
+        // (Remote>>Agl:DrawOrderStack tab top bot rules): the levels above top moved to the top
         // (the lowest first), those at bot and below to the bottom (the highest first); null:
         // that side left. The number of objects moved:
         static int Stack(Ctx c, BlockTableRecord space, int? top, int? bot, List<DrawOrder.Rule> rules)
@@ -665,7 +665,7 @@ namespace DynALisp.Windows
             return n;
         }
 
-        // (Remote>>Dyl:DrawOrderPlace tab lst rules): the new objects of each level, the highest
+        // (Remote>>Agl:DrawOrderPlace tab lst rules): the new objects of each level, the highest
         // first, put right below the lowest object of the levels above it (left on top when
         // there is none). The number of objects moved; an error is thrown to the caller:
         static int Place(Ctx c, BlockTableRecord space, List<ObjectId> lst, List<DrawOrder.Rule> rules)
@@ -699,7 +699,7 @@ namespace DynALisp.Windows
             return n;
         }
 
-        // (Remote>>Dyl:DrawOrderBounds lst rules): the lowest level >= 0 of the new objects, and
+        // (Remote>>Agl:DrawOrderBounds lst rules): the lowest level >= 0 of the new objects, and
         // the highest below 0 (null: none on that side):
         static (int?, int?) Bounds(Ctx c, List<ObjectId> lst, List<DrawOrder.Rule> rules)
         {
@@ -756,8 +756,8 @@ namespace DynALisp.Windows
             st.Stamp = Stamp() ?? st.Stamp;
         }
 
-        // Once AutoCAD waits for a command in the drawing in front, its Dyl:SetSync runs (only
-        // what changed is applied: DS:synced, SV:synced, MAJ:synced of dynalisp.mnl):
+        // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
+        // what changed is applied: DS:synced, SV:synced, MAJ:synced of AggioCad.mnl):
         static bool _idle;
         static void IdleOn(bool on)
         {
@@ -783,7 +783,7 @@ namespace DynALisp.Windows
                 st.Pending = false;
                 st.Behind = false;
                 st.Stamp = Stamp() ?? st.Stamp;
-                doc.SendStringToExecute("(if Dyl:SetSync (Dyl:SetSync))\n", false, false, false);
+                doc.SendStringToExecute("(if Agl:SetSync (Agl:SetSync))\n", false, false, false);
             });
         }
 
@@ -850,10 +850,10 @@ namespace DynALisp.Windows
             return res;
         }
 
-        // (Dyl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
-        // (Dyl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
-        // (Dyl:ReactorEvents): T while a count runs in the drawing in front.
-        [LispFunction("Dyl:ReactorEvents")]
+        // (Agl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
+        // (Agl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
+        // (Agl:ReactorEvents): T while a count runs in the drawing in front.
+        [LispFunction("Agl:ReactorEvents")]
         public object ReactorEvents(ResultBuffer args)
         {
             string what = null;
@@ -889,9 +889,9 @@ namespace DynALisp.Windows
         // The active phase of the drawing of db (null: none):
         static string Phase(Database db) => db != null && _phase.TryGetValue(db, out var p) ? p : null;
 
-        // (Dyl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
-        // none), given by Remote>>Dyl:PhaseStatus each time it shows it:
-        [LispFunction("Dyl:ReactorsPhase")]
+        // (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
+        // none), given by Remote>>Agl:PhaseStatus each time it shows it:
+        [LispFunction("Agl:ReactorsPhase")]
         public object ReactorsPhase(ResultBuffer args)
         {
             var db = HostApplicationServices.WorkingDatabase;
@@ -901,10 +901,10 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // (Dyl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
+        // (Agl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
         // in (nil or "": none), given when a drawing starts and when it changes
-        // (Remote>>Dyl:DrawOrderPresetSet):
-        [LispFunction("Dyl:ReactorsDrawOrder")]
+        // (Remote>>Agl:DrawOrderPresetSet):
+        [LispFunction("Agl:ReactorsDrawOrder")]
         public object ReactorsDrawOrder(ResultBuffer args)
         {
             var db = HostApplicationServices.WorkingDatabase;
@@ -914,10 +914,10 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // (Dyl:Reactors): what the observer did, for Dyl-Diagnostics: ("drawings" n) ("runs" n)
+        // (Agl:Reactors): what the observer did, for Agl-Diagnostics: ("drawings" n) ("runs" n)
         // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
         // ("error" text):
-        [LispFunction("Dyl:Reactors")]
+        [LispFunction("Agl:Reactors")]
         public ResultBuffer State_(ResultBuffer args)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;

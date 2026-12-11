@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Draw Order &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Draw Order</h1>
+
+<p class="note">The developer docs of Draw Order: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Layer/Agl-DrawOrder.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Remote\Agl-DrawOrder.lsp</span> (the presets, the levels and the restacking, loaded at startup), <span class="fixw">Installer\Windows\Reactors.cs</span> (auto draw order, while the reactors are on, with <span class="fixw">Installer\Core\Data\DrawOrder.cs</span>), <span class="fixw">Resources\Apps\Layer\Agl-DrawOrder.lsp</span> (the window and the commands). Based on Layer Draw Order (LDOrder) by Lee Mac.</td></tr>
+<tr><td>Data</td><td><span class="fixw">Res\DrawOrder\&lt;preset&gt;.csv</span> (one file per preset, the folder copied to <span class="fixw">User</span> when saved); the preset of the drawing (saved in it); the user settings <span class="fixw">DynalispDrawOrderAuto</span>, <span class="fixw">DynalispDrawOrderPreset</span> (the preferred preset), <span class="fixw">DynalispDrawOrderSkip</span>, <span class="fixw">DynalispDrawOrderRefresh</span></td></tr>
+</table>
+</div>
+
+<h2>The Rules</h2>
+<p>A preset file has one rule per row:</p>
+<div class="code"><pre>Name;Level;Layers;Objects;Description;Order
+Annotation;8;*-Anno,*-Anno-[~R]*;;Annotation layers;10
+Hatch objects;-4;;HATCH;Hatches on any layer;20</pre></div>
+<div class="spacedbullets">
+<ul>
+<li>A rule matches an object when its <em>Layers</em> (layer name wildcard) and its <em>Objects</em> (DXF type wildcard) both match, an empty cell matching anything. The object takes the level of the rule with the lowest <em>Order</em> among those that match (the first row on a tie), 0 when none matches.</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:DrawOrderRules</span> reads the active preset (<span class="fixw">Remote&gt;&gt;Agl:DrawOrderPreset</span>: the one saved in the drawing, else the preferred one, else <span class="fixw">Default</span>; <span class="fixw">*do:defaults*</span> without any file). A file written before the <em>Order</em> column gets one from its levels, the highest first (<span class="fixw">Remote&gt;&gt;Agl:DrawOrderFill</span>), so its result does not change. <span class="fixw">Remote&gt;&gt;Agl:DrawOrderParse</span> turns the rows into rules, <span class="fixw">Remote&gt;&gt;Agl:DrawOrderRule</span> / <span class="fixw">DrawOrderOf</span> give the level of an object.</li>
+</ul>
+</div>
+
+<h2>How It Works</h2>
+<div class="spacedbullets">
+<ol>
+<li>Each level keeps the draw order of its own objects: restacking moves whole levels to the top (the lowest positive level first) or to the bottom (the highest negative level first) with the draw order table of the space.</li>
+<li>Auto draw order watches the objects added to the drawing and restacks when the command that created them ends, like <a href="../../Docs/Layer/Agl-LayerPhase.htm">auto-phase</a>. Objects created by a Lisp command are restacked when the Lisp command ends.</li>
+<li>Only the new objects are moved, right below the lowest object of the levels that must stay above them: a new line goes under the annotation, a new hatch under the lines, a new text on the top level moves nothing. The levels already stacked are left alone. When the draw order cannot be read, the levels above or below the new objects are restacked instead.</li>
+<li>Each restack adds entries to the draw order table of the space, and a large table slows down panning and zooming. <span class="fixw">DO-REBUILD</span> deletes the tables of model space, the layouts and the block definitions, then stacks the levels again from the creation order, as one undo step. The output prep step <em>Rebuild the draw order</em> (<span class="fixw">Agl-PrepSuite</span>, off by default) does the same before the commands it is checked for, in place of <em>Apply the draw order</em>. A <span class="fixw">DRAWORDER</span> set by hand within a level is lost by a rebuild.</li>
+<li>The objects of model space, of the layouts and of the block definitions are restacked: a hatch inside a block goes below the lines of that block, like in the drawing. The levels are those of the objects in the block (often layer <span class="fixw">0</span>, so the rules by object type are the ones that apply). Auto draw order restacks a block definition when objects are added to it (<span class="fixw">BLOCK</span>, <span class="fixw">BEDIT</span>, <span class="fixw">REFEDIT</span>...) and regenerates the drawing so its references show it. Xrefs and their blocks are never changed, nor the anonymous blocks AutoCAD makes again itself (dimensions, tables...); the ones of the dynamic blocks are restacked. Viewports are left out.</li>
+<li>The objects brought back by <span class="fixw">U</span>, <span class="fixw">UNDO</span>, <span class="fixw">REDO</span> and <span class="fixw">OOPS</span> are left where they are. The list can be replaced with the <span class="fixw">DynalispDrawOrderSkip</span> environment variable, and the commands that restack the current space with <span class="fixw">DynalispDrawOrderRefresh</span>, for example <span class="fixw">(setenv "DynalispDrawOrderRefresh" "LAYMCH,MATCHPROP,CHPROP")</span>.</li>
+</ol>
+</div>
+
+<h2>Restacking, In The Code</h2>
+<div class="spacedbullets">
+<ul>
+<li><span class="fixw">Remote&gt;&gt;Agl:DrawOrderTable</span> gets the <span class="fixw">SortentsTable</span> of a block (the extension dictionary of the space or of a block definition); <span class="fixw">Remote&gt;&gt;Agl:DrawOrderSpace</span> the block of a layout name.</li>
+<li><span class="fixw">(Remote&gt;&gt;Agl:DrawOrderStack tab top bot rules)</span> groups the objects of each level (<span class="fixw">Remote&gt;&gt;Agl:DrawOrderLevels</span> in a space, <span class="fixw">DrawOrderBlockLevels</span> in a block) and moves each group with <span class="fixw">MoveToTop</span> (the lowest positive level first) or <span class="fixw">MoveToBottom</span> (the highest negative level first): every level keeps the order of its own objects.</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:DrawOrderApply</span> stacks one space, or model space, every layout and every block of <span class="fixw">Remote&gt;&gt;Agl:DrawOrderBlocks</span> (not the xrefs, nor the anonymous blocks AutoCAD remakes itself, but the <span class="fixw">*U</span> of dynamic blocks).</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:DrawOrderRebuild</span> deletes the tables first, then stacks again from the creation order.</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:DrawOrderPlace</span>, used by auto draw order, moves only the new objects: right below the lowest object of the levels that must stay above them (<span class="fixw">DrawOrderAbove</span>, <span class="fixw">DrawOrderLowest</span>), or the levels around them when the table cannot be read (<span class="fixw">DrawOrderBounds</span>). <span class="fixw">DrawOrderPlaceSafe</span> catches its errors.</li>
+<li>The objects of a space are found with <span class="fixw">Remote&gt;&gt;Agl:DrawOrderSsX</span>, an <span class="fixw">(ssget "_X")</span> that gives the selection of the user back as it was (<span class="fixw">ssgetfirst</span> / <span class="fixw">sssetfirst</span>): run by the reactors when a command ended, <span class="fixw">ssget</span> left the objects it found selected, too many to show grips (<span class="fixw">GRIPOBJLIMIT</span>), and a layer picked in the Layer drop-down of the ribbon went to most of the drawing.</li>
+</ul>
+</div>
+
+<h2>Auto Draw Order</h2>
+<p>Auto draw order is done in C#, by the observer of <span class="fixw">DynALisp.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), as auto-phase is (<a href="Agl-LayerPhase.htm">Layer Phase</a>), last, after Auto layer keys and Auto-phase, so the objects are placed by the layer they end on. The rules come from <span class="fixw">Installer\Core\Data\DrawOrder.cs</span> of <span class="fixw">DynALisp.Core.dll</span> (<span class="fixw">DrawOrder.Rules</span>: the preset of the drawing, else the preferred one, else <span class="fixw">Default</span>, else the first; the parse and the level of an object checked against <span class="fixw">Remote&gt;&gt;Agl:DrawOrderParse</span> and <span class="fixw">DrawOrderRule</span> by the witness, <span class="fixw">Reactors.txt</span>): change both together. The preset of the drawing, kept with <span class="fixw">vlax-ldata</span>, is given by the Lisp (<span class="fixw">(Agl:ReactorsDrawOrder name)</span>) when a drawing starts and by <span class="fixw">Remote&gt;&gt;Agl:DrawOrderPresetSet</span>.</p>
+<ul>
+<li>The objects added while a command runs (not one of <span class="fixw">DynalispDrawOrderSkip</span>, else <span class="fixw">DrawOrder.Skip</span>) are collected; when the outer command ends (a Lisp command: when it ends), each one still there, not a viewport, is placed in its space: a layout, or a block definition restacked (<span class="fixw">BlockP</span>, as <span class="fixw">Remote&gt;&gt;Agl:DrawOrderBlock-p</span>).</li>
+<li><span class="fixw">Place</span> puts the new objects of each level, the highest first, right below the lowest object of the levels above it (<span class="fixw">DrawOrderTable.GetFullDrawOrder</span>, <span class="fixw">MoveBelow</span>: the objects already stacked do not move), as <span class="fixw">Remote&gt;&gt;Agl:DrawOrderPlace</span>; on an error, the levels of their side are stacked again (<span class="fixw">Stack</span>, <span class="fixw">Bounds</span>).</li>
+<li>After a command of <span class="fixw">DynalispDrawOrderRefresh</span>, else <span class="fixw">DrawOrder.Refresh</span> (the commands that change the layer of objects), the current space is stacked again (<span class="fixw">Stack</span> 0 -1, as <span class="fixw">Remote&gt;&gt;Agl:DrawOrderStack</span>).</li>
+<li>When a block definition changed, the drawing is regenerated.</li>
+</ul>
+
+<h2>The Window</h2>
+<p><span class="fixw">c:Agl-DrawOrder</span> shows <span class="fixw">Res\Agl-DrawOrder.xaml</span> (a <a href="../Plugins/Windows.htm">Windows</a> file). The rules of the preset shown are the rows of its list <span class="fixw">rules</span>, edited in the window with no call to the Lisp: the 6 cells of a rule, then what the drawing has of it (<span class="fixw">ldo:scan</span>: one pass over the objects, each given to the rule <span class="fixw">Remote&gt;&gt;Agl:DrawOrderRule</span> finds, counted by type and layer for the Content section, <span class="fixw">ldo:winfill</span>), the product of its objects and its place in the preset file, so a sorted list is saved in the order of the file (<span class="fixw">ldo:winstore</span>). The Objects list lists the objects of the product picked (<span class="fixw">dyl:Win.ListBy="prd"</span>, <span class="fixw">ldo:winproducts</span>: each wildcard in one item, a value typed in a preset file under <em>Custom</em>). <em>New</em>, <em>Copy</em>, <em>Delete</em> and <em>Restore Defaults</em> run in the window; every other button closes it with its number and the loop does what it asks before it shows it again: another preset (10), New, Rename and Delete a preset (11 to 13, the name asked in <span class="fixw">Res\Agl-Name.xaml</span>), Sort by (14, <span class="fixw">ldo:winsort</span>), Move Up and Down (15, 16, <span class="fixw">ldo:winmove</span>: trades the level, or the order, with the rule next to it), Recount (18), Apply to Drawing (19). Select and Zoom (17) and Select Unmatched (20) close it to select the objects of the rules selected or of none (<span class="fixw">ldo:zoomto</span>), the changes saved when the user says so. <em>Cancel</em> with changes asks first (<span class="fixw">Agl:Ask</span>). Auto draw order is saved as soon as it changes.</p>
+
+<h2>Using The Draw Order In An App</h2>
+<div class="spacedbullets">
+<ul>
+<li><span class="fixw">(Remote&gt;&gt;Agl:DrawOrderApply nil nil)</span> &ndash; restacks model space, every layout and every block definition with the rules of the active preset, returns the number of objects moved.</li>
+<li><span class="fixw">(Remote&gt;&gt;Agl:DrawOrderApply "Model" nil)</span> &ndash; restacks one space, given by its layout name. The second argument can give other rules (see <span class="fixw">Remote&gt;&gt;Agl:DrawOrderParse</span>).</li>
+<li><span class="fixw">(Remote&gt;&gt;Agl:DrawOrderRebuild nil nil)</span> &ndash; deletes the draw order tables of model space, every layout and every block definition, then restacks them; a layout name in place of the first <span class="fixw">nil</span> rebuilds one space.</li>
+<li><span class="fixw">(Remote&gt;&gt;Agl:DrawOrderPreset)</span> &ndash; returns the name of the active preset, <span class="fixw">(Remote&gt;&gt;Agl:DrawOrderPresetSet "Details")</span> saves another one in the drawing (<span class="fixw">nil</span>: the drawing uses the preferred preset), <span class="fixw">(Remote&gt;&gt;Agl:DrawOrderPresetDefault)</span> returns the preferred preset.</li>
+<li><span class="fixw">(Remote&gt;&gt;Agl:DrawOrderAutoSet T)</span> &ndash; turns auto draw order on (nil: off).</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

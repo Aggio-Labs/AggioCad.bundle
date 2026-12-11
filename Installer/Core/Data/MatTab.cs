@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Materials window (Res\Dyl-Materials.xaml, the tab Materials of the Manager and the open
+// The Materials window (Res\Agl-Materials.xaml, the tab Materials of the Manager and the open
 // button of the material of Quick Draw and Quick Shape), as the preset engine of
-// Remote\Dyl-Presets.lsp ran it on the spec of Remote>>Dyl:MaterialDlg
-// (Remote\Dyl-Materials.lsp), shown by DynALisp.Windows.dll (Dyl:MatWindow) without the Lisp.
+// Remote\Agl-Presets.lsp ran it on the spec of Remote>>Dyl:MaterialDlg
+// (Remote\Agl-Materials.lsp), shown by DynALisp.Windows.dll (Agl:MatWindow) without the Lisp.
 // What every preset window does is in PresetTab; here the App part, each step named after the
 // Lisp function it gives what of, checked by the witness files (sections mattab). That Lisp
-// (the spec of the window and its functions in Dyl-Materials.lsp) is gone: what it gave is
+// (the spec of the window and its functions in Agl-Materials.lsp) is gone: what it gave is
 // kept in Installer\Core\Tests\Witness\Kept, and git keeps its code:
 //   MatTab.Open        Remote>>Dyl:PresetDialog         the materials read, the one shown
 //   MatTab.Prep        Remote>>Dyl:PresetWinPrep        the groups, the hatch presets (mats)
@@ -30,7 +30,7 @@
 //   MatTab.WinGet      Remote>>Dyl:MaterialWinGet       the data back in SI units
 //   MatTab.ValueCheck  Remote>>Dyl:MaterialWinCheck     why a value is not valid
 // What stays in the Lisp: the units of the patterns of the hatch presets (their previews), the
-// Hatch Presets window opened from a button (the codes of Remote>>Dyl:MaterialTabCode).
+// Hatch Presets window opened from a button (the codes of Remote>>Agl:MaterialTabCode).
 
 using System;
 using System.Collections.Generic;
@@ -61,7 +61,7 @@ namespace DynALisp.Core.Data
         // SI value x factor:
         static readonly (int Col, double F)[] Data = { (5, 6.933471), (6, 0.06242796), (7, 5.678263), (8, 0.688127), (9, 0.0174784) };
 
-        // The units of a pattern (Remote>>Dyl:MaterialPatUnits), for the previews of the hatch
+        // The units of a pattern (Remote>>Agl:MaterialPatUnits), for the previews of the hatch
         // presets:
         public readonly Shows.PatUnits Pats;
 
@@ -79,7 +79,7 @@ namespace DynALisp.Core.Data
         }
 
         // (Remote>>Dyl:PresetDialog "Material" (Remote>>Dyl:MaterialDlg id)) up to the window: the
-        // materials read (Remote>>Dyl:MaterialRead), the one shown that of id select (else the
+        // materials read (Remote>>Agl:MaterialRead), the one shown that of id select (else the
         // one shown last, last, else the first), the Show group shw (the
         // DynalispPresetShowMaterial setting), the sort srt of the session. null when the Lisp
         // reads the materials (a materials file of DynALisp 1.1, a default file missing):

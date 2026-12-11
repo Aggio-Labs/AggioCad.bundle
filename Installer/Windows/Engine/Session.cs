@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A session is one call of (Dyl:Window file values): the values given by the Lisp, kept by
+// A session is one call of (Agl:Window file values): the values given by the Lisp, kept by
 // key while the window and its sub-windows are open, then given back.
 //
 //   Values  key -> value, as get_tile / set_tile of DCL: "1" / "0" for a checkbox, the
@@ -77,7 +77,7 @@ namespace DynALisp.Windows
         public IPlaces Places;
 
         // The docs of a window: "docs/<page>" -> what opens it (the address on the docs
-        // website, or a file), given by the Lisp (Dyl:WinShow), as Dyl:DocsTarget finds it:
+        // website, or a file), given by the Lisp (Agl:WinShow), as Agl:DocsTarget finds it:
         public static string DocsKey(string page) => "docs/" + (page ?? "");
 
         // Shows the window file path, then its sub-windows as they are opened. Returns the
@@ -161,13 +161,13 @@ namespace DynALisp.Windows
     // The look of the windows: the styles of Theme.xaml (embedded, read once) and the Dyl.*
     // brushes of the light or the dark theme of AutoCAD (COLORTHEME 1 or 0), its blue for
     // what is picked. A dark window also gets the dark title bar of Windows. Under the
-    // DynALisp Dark interface (Dyl-Settings > Display), the dark windows are in its neutral
+    // DynALisp Dark interface (Agl-Settings > Display), the dark windows are in its neutral
     // greys, as the ribbon and the palettes around them.
     public static class Theme
     {
         static ResourceDictionary _styles;
 
-        // The look of the Interface of Dyl-Settings > Display (DynALisp Dark, Midnight,
+        // The look of the Interface of Agl-Settings > Display (DynALisp Dark, Midnight,
         // Blueprint, Forest, Ember, Plum), null while it is not set: read by Bridge.cs at each
         // window ("DynALisp Dark" in Shots: the pictures of the docs are in DynALisp Dark).
         public static Func<string> LookOf;
@@ -1045,7 +1045,7 @@ namespace DynALisp.Windows
             return true;
         }
 
-        // An AutoCAD color: 1 to 255, or r,g,b (0 to 255 each), as Remote>>Dyl:MaterialColorParse:
+        // An AutoCAD color: 1 to 255, or r,g,b (0 to 255 each), as Remote>>Agl:MaterialColorParse:
         static bool Color(string text)
         {
             var f = text.Split(',');

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AggioCad &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>AggioCad &ndash; Developer docs</h1>
+
+        <p>How the AggioCad host works in the code: its windows, plugins and tools, their files, the data they read and write, their settings and the steps each command runs. What each tool does and how to use it is in the <a href="../Docs/index.htm">User Guide</a>; the small Lisp programs are in the <a href="../../Modules/Dynalisp/DevDocs/index.htm">DynALisp module</a>.</p>
+
+        <p class="note">Start with the <a href="../../../README.md">README</a> (installing a git clone, the structure of the bundle, the ribbon, releasing a version) and the <a href="../../../CONVENTIONS.md">conventions</a> every program follows. The developer docs are in English only.</p>
+
+<h2>AggioCad</h2>
+<p>What every module shares: the windows of AggioCad itself, the ribbon and the plugins, and the standards the programs follow.</p>
+<h3>Core</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Core/Agl-Info.htm">Info And User Files</a></td><td><span class="fixw">AggioCad.mnl</span>, <span class="fixw">CHANGELOG.md</span>, <span class="fixw">CHANGELOG.fr.md</span>, <span class="fixw">Agl-Info.xaml</span>, <span class="fixw">Agl-WhatsNew.xaml</span>, <span class="fixw">Agl-UserFiles.xaml</span></td></tr>
+<tr class="window"><td><a href="Core/Agl-WhatsNew.htm">What's New</a></td><td><span class="fixw">Agl-WhatsNew.xaml</span>, <span class="fixw">CHANGELOG.md</span>, <span class="fixw">BuildDocs.py</span></td></tr>
+<tr><td><a href="Core/Agl-StartPage.htm">Start Page</a></td><td><span class="fixw">Installer\Windows\StartPage.cs</span>, <span class="fixw">Engine\Start.cs</span>, <span class="fixw">Agl-StartPage.xaml</span></td></tr>
+<tr class="window"><td><a href="Core/Agl-StartPagePreview.htm">Preview Picture</a></td><td><span class="fixw">Engine\Frame.cs</span>, <span class="fixw">Agl-StartPagePreview.xaml</span></td></tr>
+<tr><td><a href="Core/Agl-Settings.htm">Settings</a></td><td><span class="fixw">AggioCad.mnl</span>, <span class="fixw">Agl-Settings.xaml</span></td></tr>
+<tr><td><a href="Core/Agl-Suite.htm">Startup Suite</a></td><td><span class="fixw">AggioCad.mnl</span>, <span class="fixw">Agl-Suite.xaml</span>, <span class="fixw">Suite.cs</span></td></tr>
+</table>
+</div>
+<h3>Plugins</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Plugins/AssistantExtension.htm">Assistant Extension</a></td><td><span class="fixw">Remote\Agl-Assistant.lsp</span>, <span class="fixw">Res\Assistant\Extension.txt</span></td></tr>
+<tr><td><a href="Plugins/CleanStartup.htm">Clean Startup</a></td><td><span class="fixw">DynALisp.Startup.dll</span>, <span class="fixw">DynALisp.Startup.dll</span></td></tr>
+<tr><td><a href="Plugins/ConvertedUnits.htm">Converted Units</a></td><td><span class="fixw">Installer\Properties</span> (DynALisp.Properties.dll)</td></tr>
+<tr><td><a href="Plugins/Core.htm">Core</a></td><td><span class="fixw">Installer\Core</span> (DynALisp.Core.dll), <span class="fixw">Remote\Agl-Sub.lsp</span></td></tr>
+<tr><td><a href="Plugins/SheetSets.htm">Reopen Sheet Sets</a></td><td><span class="fixw">Installer\Startup\SheetSets.cs</span> (DynALisp.Startup.dll)</td></tr>
+<tr><td><a href="Plugins/Ribbon.htm">Ribbon</a></td><td><span class="fixw">AggioCad.cuix</span>, <span class="fixw">DynALisp.Ribbon.dll</span></td></tr>
+<tr><td><a href="Plugins/Windows.htm">Windows</a></td><td><span class="fixw">DynALisp.Windows.dll</span>, the <span class="fixw">.xaml</span> files of <span class="fixw">Res</span></td></tr>
+</table>
+</div>
+<h3>Conventions</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Conventions/LayerNaming.htm">Layer Naming</a></td><td></td></tr>
+</table>
+</div>
+<h2>Tools</h2>
+<p>The tools of the host, by group. The windows a tool opens are listed under it.</p>
+<h3>Analysis</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Analysis/Agl-Simulation.htm">Simulation</a></td><td><span class="fixw">Agl-Simulation.lsp</span>, <span class="fixw">Installer\Simulation</span> (DynALisp.Simulation.dll)</td></tr>
+<tr class="window"><td><a href="Analysis/Agl-SimulationMonths.htm">Months</a></td><td><span class="fixw">Agl-Simulation.lsp</span></td></tr>
+</table>
+</div>
+<h3>Draw</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Draw/Agl-HatchPresets.htm">Hatch Presets</a></td><td><span class="fixw">Agl-HatchPresets.lsp</span>, <span class="fixw">Agl-Materials.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-Manager.htm">Manager</a></td><td><span class="fixw">Agl-Manager.lsp</span>, <span class="fixw">Agl-Manager.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-Materials.htm">Materials</a></td><td><span class="fixw">Agl-Materials.lsp</span>, <span class="fixw">Agl-Materials.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-MaterialAssign.htm">Assign Material</a></td><td><span class="fixw">Agl-Materials.lsp</span>, <span class="fixw">Agl-Materials.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-QuickDraw.htm">Quick Draw</a></td><td><span class="fixw">Agl-QuickDraw.lsp</span></td></tr>
+<tr class="window"><td><a href="Draw/Agl-AssemblyPresets.htm">Assembly Presets</a></td><td><span class="fixw">Agl-QuickDraw.lsp</span>, <span class="fixw">Agl-QuickDrawPresets.lsp</span></td></tr>
+<tr class="window"><td><a href="Draw/Agl-QuickDrawBandSettings.htm">Band Settings</a></td><td><span class="fixw">Agl-QuickDraw.lsp</span></td></tr>
+<tr class="window"><td><a href="Draw/Agl-QuickDrawBorderSettings.htm">Border Settings</a></td><td><span class="fixw">Agl-QuickDraw.lsp</span>, <span class="fixw">Agl-Materials.lsp</span></td></tr>
+<tr class="window"><td><a href="Draw/Agl-QuickDrawHatchSettings.htm">Hatch Settings</a></td><td><span class="fixw">Agl-QuickDraw.lsp</span>, <span class="fixw">Agl-Materials.lsp</span></td></tr>
+<tr class="window"><td><a href="Draw/Agl-PresetGroups.htm">Preset Groups</a></td><td><span class="fixw">Agl-Groups.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-Gallery.htm">Quick Draw Gallery</a></td><td><span class="fixw">Agl-Gallery.lsp</span>, <span class="fixw">Agl-QuickDraw.lsp</span>, <span class="fixw">Agl-Materials.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-QuickShape.htm">Quick Shape</a></td><td><span class="fixw">Agl-QuickShape.lsp</span></td></tr>
+<tr><td><a href="Draw/Agl-Shrinkwrap.htm">Shrinkwrap</a></td><td><span class="fixw">Agl-Shrinkwrap.lsp</span>, <span class="fixw">Agl-Shrinkwrap.lsp</span></td></tr>
+</table>
+</div>
+<h3>Layer</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Layer/Agl-DrawOrder.htm">Draw Order</a></td><td><span class="fixw">Agl-DrawOrder.lsp</span>, <span class="fixw">Agl-DrawOrder.lsp</span>, <span class="fixw">Reactors.cs</span></td></tr>
+<tr><td><a href="Layer/Agl-LayerKeys.htm">Layer Keys</a></td><td><span class="fixw">Agl-LayerKeys.lsp</span>, <span class="fixw">Agl-LayerKey.lsp</span></td></tr>
+<tr><td><a href="Layer/Agl-LayerPhase.htm">Layer Phase</a></td><td><span class="fixw">Agl-LayerPhase.lsp</span>, <span class="fixw">Agl-LayerPhase.lsp</span>, <span class="fixw">Reactors.cs</span></td></tr>
+<tr><td><a href="Layer/Agl-LayerTransfer.htm">Layer Transfer</a></td><td><span class="fixw">Agl-LayerTransfer.lsp</span></td></tr>
+<tr><td><a href="Layer/Agl-ObjectLayerKeys.htm">Object Layer Keys</a></td><td><span class="fixw">Agl-ObjectLayerKeys.lsp</span>, <span class="fixw">Agl-LayerKey.lsp</span>, <span class="fixw">Reactors.cs</span></td></tr>
+</table>
+</div>
+<h3>Output</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Output/Agl-CmdOptimizer.htm">Command Optimizer</a></td><td><span class="fixw">Agl-CmdOptimizer.lsp</span></td></tr>
+<tr><td><a href="Output/Agl-PrepDrawing.htm">Prep Drawing</a></td><td><span class="fixw">Agl-PrepDrawing.lsp</span></td></tr>
+<tr><td><a href="Output/Agl-Revisions.htm">Revisions</a></td><td><span class="fixw">Agl-Revisions.lsp</span>, <span class="fixw">Agl-Revisions.lsp</span></td></tr>
+</table>
+</div>
+<h3>Setup</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Setup/Agl-SetFilePrefs.htm">Set File Preferences</a></td><td><span class="fixw">Agl-SetFilePrefs.lsp</span>, <span class="fixw">Agl-FilePrefs.lsp</span>, <span class="fixw">FilePrefs.csv</span></td></tr>
+<tr><td><a href="Setup/Agl-SetUnits.htm">Set Units</a></td><td><span class="fixw">Agl-SetUnits.lsp</span></td></tr>
+<tr><td><a href="Setup/Agl-StandardGrid.htm">Standard Grid</a></td><td><span class="fixw">Agl-StandardGrid.lsp</span></td></tr>
+<tr><td><a href="Setup/Agl-SysVars.htm">System Variables</a></td><td><span class="fixw">Agl-SysVars.lsp</span>, <span class="fixw">Agl-SysVars.lsp</span></td></tr>
+</table>
+</div>
+<h3>Troubleshooting</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Troubleshooting/Agl-Diagnostics.htm">Diagnostics</a></td><td><span class="fixw">Agl-Diagnostics.lsp</span>, <span class="fixw">Agl-Diagnostics.lsp</span></td></tr>
+</table>
+</div>
+<h3>Utilities</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Source files</th></tr>
+<tr><td><a href="Utilities/Agl-RebuildPat.htm">Rebuild Patterns</a></td><td><span class="fixw">Agl-RebuildPat.lsp</span></td></tr>
+</table>
+</div>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

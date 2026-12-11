@@ -15,8 +15,8 @@
 //     list of Minor.csv being too long), and None / Unphased.
 // The lists follow the layers of the current drawing: they are read again when a drawing is
 // made current and after each command. Picking a value only chooses it: the Transfer
-// button runs Pst-TransferField of Dyl-LayerTransfer.lsp on the objects selected (it asks for
-// them when none is selected), which reads the choice with (Dyl:RibbonTransfer).
+// button runs Pst-TransferField of Agl-LayerTransfer.lsp on the objects selected (it asks for
+// them when none is selected), which reads the choice with (Agl:RibbonTransfer).
 
 using System;
 using System.Collections.Generic;
@@ -39,10 +39,10 @@ namespace DynALisp.Ribbon
 
         public static readonly TransferCombos Part = new TransferCombos();
 
-        // (Dyl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
+        // (Agl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
         // "Discipline", "Major", "Minor" or "Status", from nil for any value, "" for the layers
         // without one, to "" to remove the level. nil while no To value is picked.
-        [LispFunction("Dyl:RibbonTransfer")]
+        [LispFunction("Agl:RibbonTransfer")]
         public static object RibbonTransfer(ResultBuffer args)
         {
             var p = Part;
@@ -96,7 +96,7 @@ namespace DynALisp.Ribbon
         // The fields of an NCS layer name: discipline designator (1 or 2 letters), major group
         // (4 characters), minor groups (4 characters each, none or more), status (1 character,
         // optional). False for any other name, and for the layers of the xrefs. Same rule as
-        // Dyl-LayTransfer-Ncs of Dyl-LayerTransfer.lsp.
+        // Dyl-LayTransfer-Ncs of Agl-LayerTransfer.lsp.
         public static bool NcsName(string lay, out string disc, out string major, out List<string> minors, out string status)
         {
             disc = major = status = null;

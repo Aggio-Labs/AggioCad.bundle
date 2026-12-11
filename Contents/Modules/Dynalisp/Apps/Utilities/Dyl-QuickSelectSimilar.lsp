@@ -54,7 +54,7 @@
 ;;;     detected.
 ;;;   - The color filter compares ACI values (true colors use their ACI).
 ;;;   - The settings of the window are remembered for the current drawing session.
-;;;   - The window is Res\Dyl-QuickSelectSimilar.xaml, shown by Dyl:WinShow.
+;;;   - The window is Res\Dyl-QuickSelectSimilar.xaml, shown by Agl:WinShow.
 ;;; ==========================================================================
 
 (vl-load-com)
@@ -701,7 +701,7 @@
 ;;; qss:win-vals
 ;;;   The values of the window, from the settings.
 ;;;   Arguments : type-counts - association list ((type . count) ...)
-;;;   Returns   : ((key . value) ...), as Dyl:WinShow takes them
+;;;   Returns   : ((key . value) ...), as Agl:WinShow takes them
 ;;; --------------------------------------------------------------------------
 (defun qss:win-vals (type-counts) 
   (setq *qss:type-names* (mapcar 'car type-counts))
@@ -735,7 +735,7 @@
 ;;; --------------------------------------------------------------------------
 ;;; qss:win-save
 ;;;   Copies the values of the window into the settings.
-;;;   Arguments : vals - ((key . value) ...), as Dyl:WinShow returns them
+;;;   Arguments : vals - ((key . value) ...), as Agl:WinShow returns them
 ;;; --------------------------------------------------------------------------
 (defun qss:win-save (vals / value) 
   (qss:put "types" 
@@ -810,7 +810,7 @@
   ;; ------------------------------------------------------------------------
   (setq status 2)
   (while (= status 2) 
-    (setq res    (Dyl:WinShow 
+    (setq res    (Agl:WinShow 
                    "Dyl-QuickSelectSimilar.xaml"
                    (qss:win-vals 
                      (qss:merge-types type-counts (append *qss:ref-types* (qss:get "types")))

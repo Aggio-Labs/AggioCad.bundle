@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AggioCad Docs</title>
+    <link rel="stylesheet" href="../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="index.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    </div>
+
+    <div id="content">
+        <h1>AggioCad</h1>
+
+        <p>The frame of AggioCad and its tools: Quick Draw and the materials, the simulation, layers and phases, setup, output and diagnostics. 22 programs, 175 commands. The small Lisp programs are in the <a href="../../Modules/Dynalisp/Docs/index.htm">DynALisp module</a>.</p>
+
+        <p class="note">Every AggioCad window has an <strong>Open Docs</strong> button that opens its page. The docs open in the <a href="Core/Agl-Settings.htm#environment">Language</a> of AggioCad; EN | FR at the top switches it.</p>
+
+        <p class="note">Each program has one command, <span class="fixw">Dyl-*</span>, and short names for its presets (<span class="fixw">QD-CONCRETE</span>). Turn programs on or off, and change the short names, in <a href="Core/Agl-Suite.htm">Agl-Suite</a>.</p>
+
+        <p class="note">AggioCad is free software, for any work: see its <a href="Licence.htm">Licence</a>.</p>
+
+<h2>AggioCad</h2>
+<p>The windows of AggioCad itself, the ribbon, and the standards the programs follow.</p>
+<h3>Core</h3>
+<p>The windows of AggioCad itself.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Syntax</th></tr>
+<tr><td><a href="Core/Agl-Settings.htm">Settings</a></td><td><span class="fixw">Agl-Settings</span>: reactors and overrides (drawing settings, commands, file preferences, system variables, display)</td></tr>
+<tr><td><a href="Core/Agl-Suite.htm">Startup Suite</a></td><td><span class="fixw">Agl-Suite</span>, <span class="fixw">Agl-VSCode</span>, <span class="fixw">Agl-SuiteUpdate</span>, <span class="fixw">Agl-Reload</span></td></tr>
+<tr><td><a href="Core/Agl-Info.htm">Info And User Files</a></td><td><span class="fixw">Agl-Info</span>, <span class="fixw">Agl-UserFiles</span> and the other core commands</td></tr>
+<tr class="window"><td><a href="Core/Agl-WhatsNew.htm">What's New</a></td><td>Window of Info And User Files</td></tr>
+<tr><td><a href="Core/Agl-StartPage.htm">Start Page</a></td><td>The Start tab of AutoCAD as the Start page of AggioCad: recent drawings, startup and diagnostics (<em>Start page</em> in Agl-Settings)</td></tr>
+<tr class="window"><td><a href="Core/Agl-StartPagePreview.htm">Preview Picture</a></td><td>Window of the Start Page</td></tr>
+</table>
+</div>
+<h3>Plugins</h3>
+<p>What runs with AutoCAD, without a command.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Description</th></tr>
+<tr><td><a href="Plugins/Ribbon.htm">Ribbon</a></td><td>The AggioCad tab: a button per tool, its presets under its arrow, the drop-downs of Layer Phase and Layer Transfer</td></tr>
+<tr><td><a href="Plugins/AssistantExtension.htm">Assistant Extension</a></td><td>What Claude knows of AggioCad in the Aggio Labs Assistant, installed apart</td></tr>
+<tr><td><a href="Plugins/CleanStartup.htm">Clean Startup</a></td><td>The startup lines of AutoCAD removed from the command line</td></tr>
+<tr><td><a href="Plugins/SheetSets.htm">Reopen Sheet Sets</a></td><td>The sheet sets of the Sheet Set Manager opened again at each startup, until you close them</td></tr>
+<tr><td><a href="Plugins/ConvertedUnits.htm">Converted Units</a></td><td>The area and the length in the unit of your choice, in the Properties palette</td></tr>
+<tr><td><a href="Plugins/Core.htm">Core</a></td><td>Makes AggioCad faster when a drawing opens</td></tr>
+<tr><td><a href="Plugins/Windows.htm">Windows</a></td><td>The windows of AggioCad</td></tr>
+</table>
+</div>
+<h3>Conventions</h3>
+<p>The standards the programs follow.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Page</th><th>Description</th></tr>
+<tr><td><a href="Conventions/LayerNaming.htm">Layer Naming</a></td><td>The layer names of the NCS (AIA CAD Layer Guidelines, v5) as AggioCad writes and reads them: discipline, major and minor groups, status (phase)</td></tr>
+</table>
+</div>
+<h2>Tools</h2>
+<p>The tools of AggioCad, by group. The windows a tool opens are listed under it.</p>
+<h3>Analysis</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Analysis/Agl-Simulation.htm">Simulation</a></td><td>10</td><td><span class="fixw">Agl-Simulation</span>, <span class="fixw">SIMZONE</span> &hellip;</td></tr>
+<tr class="window"><td><a href="Analysis/Agl-SimulationMonths.htm">Months</a></td><td>&ndash;</td><td>Window of Simulation</td></tr>
+</table>
+</div>
+<h3>Draw</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Draw/Agl-HatchPresets.htm">Hatch Presets</a></td><td>1</td><td><span class="fixw">Agl-HatchPresets</span></td></tr>
+<tr><td><a href="Draw/Agl-Manager.htm">Manager</a></td><td>1</td><td><span class="fixw">Agl-Manager</span></td></tr>
+<tr><td><a href="Draw/Agl-Materials.htm">Materials</a></td><td>1</td><td><span class="fixw">Agl-Materials</span></td></tr>
+<tr><td><a href="Draw/Agl-QuickDraw.htm">Quick Draw</a></td><td>37</td><td><span class="fixw">Agl-QuickDraw</span>, <span class="fixw">QD-DEMO</span> &hellip;</td></tr>
+<tr class="window"><td><a href="Draw/Agl-AssemblyPresets.htm">Assembly Presets</a></td><td>&ndash;</td><td>Window of Quick Draw</td></tr>
+<tr class="window"><td><a href="Draw/Agl-QuickDrawBandSettings.htm">Band Settings</a></td><td>&ndash;</td><td>Window of Quick Draw</td></tr>
+<tr class="window"><td><a href="Draw/Agl-QuickDrawBorderSettings.htm">Border Settings</a></td><td>&ndash;</td><td>Window of Quick Draw</td></tr>
+<tr class="window"><td><a href="Draw/Agl-QuickDrawHatchSettings.htm">Hatch Settings</a></td><td>&ndash;</td><td>Window of Quick Draw</td></tr>
+<tr class="window"><td><a href="Draw/Agl-PresetGroups.htm">Preset Groups</a></td><td>&ndash;</td><td>Window of Quick Draw, Quick Shape, Materials and Hatch Presets</td></tr>
+<tr><td><a href="Draw/Agl-Gallery.htm">Quick Draw Gallery</a></td><td>1</td><td><span class="fixw">Agl-Gallery</span> (QDG)</td></tr>
+<tr><td><a href="Draw/Agl-QuickShape.htm">Quick Shape</a></td><td>7</td><td><span class="fixw">Agl-QuickShape</span>, <span class="fixw">QS-STUD2X4</span> &hellip;</td></tr>
+<tr><td><a href="Draw/Agl-Shrinkwrap.htm">Shrinkwrap</a></td><td>1</td><td><span class="fixw">Agl-Shrinkwrap</span></td></tr>
+</table>
+</div>
+<h3>Layer</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Layer/Agl-DrawOrder.htm">Draw Order</a></td><td>6</td><td><span class="fixw">Agl-DrawOrder</span> (DRO), <span class="fixw">DO-APPLY</span> &hellip;</td></tr>
+<tr><td><a href="Layer/Agl-LayerKeys.htm">Layer Keys</a></td><td>1</td><td><span class="fixw">Agl-LayerKeys</span></td></tr>
+<tr><td><a href="Layer/Agl-LayerPhase.htm">Layer Phase</a></td><td>9</td><td><span class="fixw">Agl-LayerPhase</span> (PH), <span class="fixw">PH-E</span> &hellip;</td></tr>
+<tr><td><a href="Layer/Agl-LayerTransfer.htm">Layer Transfer</a></td><td>59</td><td><span class="fixw">Agl-LayerTransfer</span>, <span class="fixw">E-D</span> &hellip;</td></tr>
+<tr><td><a href="Layer/Agl-ObjectLayerKeys.htm">Object Layer Keys</a></td><td>1</td><td><span class="fixw">Agl-ObjectLayerKeys</span></td></tr>
+</table>
+</div>
+<h3>Output</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Output/Agl-CmdOptimizer.htm">Command Optimizer</a></td><td>12</td><td><span class="fixw">Agl-CmdOptimizer</span>, <span class="fixw">QSAVE</span>, <span class="fixw">PLOT</span>, <span class="fixw">REGEN</span> &hellip;</td></tr>
+<tr><td><a href="Output/Agl-PrepDrawing.htm">Prep Drawing</a></td><td>1</td><td><span class="fixw">Agl-PrepDrawing</span></td></tr>
+<tr><td><a href="Output/Agl-Revisions.htm">Revisions</a></td><td>4</td><td><span class="fixw">Agl-Revisions</span>, <span class="fixw">REVS</span>, <span class="fixw">RCLOUD</span>, <span class="fixw">REVUP</span> &hellip;</td></tr>
+</table>
+</div>
+<h3>Setup</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Setup/Agl-SetFilePrefs.htm">Set File Preferences</a></td><td>1</td><td><span class="fixw">Agl-SetFilePrefs</span></td></tr>
+<tr><td><a href="Setup/Agl-SetUnits.htm">Set Units</a></td><td>5</td><td><span class="fixw">Agl-SetUnits</span>, <span class="fixw">UNITS-M0</span> &hellip;</td></tr>
+<tr><td><a href="Setup/Agl-StandardGrid.htm">Standard Grid</a></td><td>5</td><td><span class="fixw">Agl-StandardGrid</span>, <span class="fixw">GRID-IN</span> &hellip;</td></tr>
+<tr><td><a href="Setup/Agl-SysVars.htm">System Variables</a></td><td>1</td><td><span class="fixw">Agl-SysVars</span></td></tr>
+</table>
+</div>
+<h3>Troubleshooting</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Troubleshooting/Agl-Diagnostics.htm">Diagnostics</a></td><td>9</td><td><span class="fixw">Agl-Diagnostics</span> (DIAG), <span class="fixw">DIAG-ACAD</span> &hellip;</td></tr>
+</table>
+</div>
+<h3>Utilities</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Program</th><th>Commands</th><th>Syntax</th></tr>
+<tr><td><a href="Utilities/Agl-RebuildPat.htm">Rebuild Patterns</a></td><td>2</td><td><span class="fixw">Agl-RebuildPat</span> (RPAT), <span class="fixw">OPENPATS</span></td></tr>
+</table>
+</div>
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

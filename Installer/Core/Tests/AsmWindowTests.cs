@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out by hand from the data of the case Witness\In\shows and
-// from the Lisp functions of the same names (Apps\Draw\Dyl-QuickDraw.lsp); WitnessTests.cs
+// from the Lisp functions of the same names (Apps\Draw\Agl-QuickDraw.lsp); WitnessTests.cs
 // checks the same functions against what AutoCAD itself gives.
 
 using System.IO;

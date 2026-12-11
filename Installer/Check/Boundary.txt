@@ -1,0 +1,3 @@
+# The crossings between the AggioCad host and its modules still to take away
+# (written by Installer\Check\Boundary.py --write; see Conventions\Modules.md).
+# <kind>	<file of the caller>	<name>

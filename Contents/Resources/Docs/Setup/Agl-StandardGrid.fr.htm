@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Grille standard</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-StandardGrid.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Grille standard (Standard Grid)</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commandes</td>
+<td><span class="fixw">Agl-StandardGrid</span> et 4 autres &ndash; voir les <a href="#aliases">commandes</a></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td><span class="fixw alias">GRID-IN</span>, <span class="fixw alias">GRID-FT</span>, <span class="fixw alias">GRID-CM</span>, <span class="fixw alias">GRID-M</span></td>
+</tr>
+</table>
+</div>
+<h2>Description</h2>
+<p>Passez la grille et l'accrochage d'un espacement standard à l'autre : pouce, pied, centimètre et mètre. Fonctionne dans les dessins métriques et impériaux.</p>
+<!-- picture: images/Agl-StandardGrid-window.png -->
+<!-- picture: images/Agl-StandardGrid-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">GRID-IN</span>, <span class="fixw">GRID-FT</span>, <span class="fixw">GRID-CM</span> ou <span class="fixw">GRID-M</span>.</li>
+<li>Ou tapez <span class="fixw">Agl-StandardGrid</span> et double-cliquez un choix.</li>
+</ol>
+</div>
+<div class="programs commands wide">
+<table>
+<tr><th>Commande</th><th>Grille</th><th>Principale</th><th>Accrochage</th></tr>
+<tr><td><span class="fixw">GRID-IN</span></td><td>1/4 po</td><td>1 po</td><td>1/8 po</td></tr>
+<tr><td><span class="fixw">GRID-FT</span></td><td>1 po</td><td>1 pi</td><td>1/8 po</td></tr>
+<tr><td><span class="fixw">GRID-CM</span></td><td>2 mm</td><td>1 cm</td><td>1 mm</td></tr>
+<tr><td><span class="fixw">GRID-M</span></td><td>100 mm</td><td>1 m</td><td>25 mm</td></tr>
+</table>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.fr.htm">Paramètres</a> &ndash; vérifie la grille à l'ouverture de chaque dessin</li>
+</ul>
+</div>
+<h2 id="defaults">Grille de chaque dessin</h2>
+<p>Choisissez votre grille dans <a href="../Core/Agl-Settings.fr.htm#drawing">Agl-Settings &gt; Drawing Settings</a> : chaque dessin ouvert la reçoit.</p>
+<h2>Limites connues</h2>
+<div class="spacedbullets">
+<ul>
+<li>Régler une grille désactive le mode Ortho et le repérage par accrochage.</li>
+<li>Seule la fenêtre courante change.</li>
+</ul>
+</div>
+<!-- dyl:aliases -->
+<h2 id="aliases">Noms des commandes et alias</h2>
+<p>Les noms courts sont des alias de la commande : modifiez-les dans <span class="fixw">Agl-Suite</span>. Les rangées marquées &#8627; sont ses variantes, lancées par leur nom court.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Commande</th><th>Alias</th><th>Nom</th></tr>
+<tr><td><span class="fixw">Agl-StandardGrid</span></td><td>&ndash;</td><td>Standard Grid</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-IN</span></td><td>&ndash;</td><td>Grid Inch</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-FT</span></td><td>&ndash;</td><td>Grid Foot</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-CM</span></td><td>&ndash;</td><td>Grid Centimeter</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-M</span></td><td>&ndash;</td><td>Grid Meter</td></tr>
+</table>
+</div>
+<!-- /dyl:aliases -->
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+# The values of the What's New window (Res\Agl-WhatsNew.xaml) for its picture in the docs, as
+# Dyl:InfoUpdate gives them before an update from 2.0 to 2.1 (the changes of CHANGELOG.md,
+# one item each: version, title, text, picture, heading of its kind; sum their titles):
+hed=What's new from version 2.0 (this one) to 2.1:
+sum/list=A Start page made for your work|Know at a glance which project a drawing belongs to|A Manager that keeps up with you|The ribbon no longer freezes in a second drawing
+msg=Installed when you close AutoCAD (every AutoCAD window). Your edits (User folder) are kept.
+ins=Install 2.1 when AutoCAD closes
+lst=-1
+lst/list=Version 2.1 - 2026-11-27\tA Start page made for your work\tOpen AutoCAD on what matters to you: your templates, your pinned drawings, sheet sets and projects, your recent drawings with a picture of each, the time spent on each drawing day by day, and the tasks of each project. Double-click a drawing to open it. Turn it on in Agl-Settings > Overrides > Start page.\t\tNew features|\tKnow at a glance which project a drawing belongs to\tA thin bar of color on each file tab, the same for every drawing of a project or a sheet set, so the drawings of each project stand out among the open ones. Turn it on in Agl-Settings > Display > File tabs.\t\t|\tA Manager that keeps up with you\tEach tab of the Manager opens in about half a second, Assembly Presets included, without flickering.\t\tChanges|\tThe ribbon no longer freezes in a second drawing\tAfter editing a text or a dimension in a second drawing, the ribbon and the palettes could stop answering for minutes.\t\tBug fixes

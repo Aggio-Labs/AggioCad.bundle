@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 //   dotnet run -c Release                 every window of Shots.csv
-//   dotnet run -c Release -- Dyl-Settings  the rows whose window or picture has that text
+//   dotnet run -c Release -- Agl-Settings  the rows whose window or picture has that text
 //   ... -- -out <folder>                  the pictures in that folder (GitHub Actions)
 //   ... -- -fit                           no pictures: shows each window on the screen as
 //                                         AutoCAD does (Engine\Fit.cs), smallest, larger,
@@ -147,7 +147,7 @@ namespace DynALisp.Windows
                 return true;
             };
             s.Show(xaml);
-            // (by the name of its file, or the place of its tabs: Dyl-Manager)
+            // (by the name of its file, or the place of its tabs: Agl-Manager)
             string kept = places.First;
             Console.WriteLine("    place kept: " + (kept != null ? kept + " " + places.Get(kept) : "none"));
             if (kept == null) return;

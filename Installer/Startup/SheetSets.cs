@@ -15,7 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Reopen sheet sets (Overrides of Dyl-Settings, the DynalispSheetSetReopen user setting, off
+// Reopen sheet sets (Overrides of Agl-Settings, the DynalispSheetSetReopen user setting, off
 // by default): the Sheet Set Manager of AutoCAD forgets the sheet sets (.dst) it had open
 // when AutoCAD closes. While the setting is on, the plugin keeps the list of the sheet sets
 // open in it (the DynalispSheetSets user setting of this computer, the paths divided by |)
@@ -41,9 +41,9 @@
 //     set of the manager but those beside a project (a .apj in their folder).
 //   - Nothing is written before the sheet sets are opened again: AutoCAD closed before
 //     that (or started without a drawing and closed) keeps the list as it was.
-// (Dyl:SheetSets) says what it did, (Dyl:SheetSets "Open") lists the sheet sets open in the
-// manager now, (Dyl:SheetSets "Save") writes them at once (the setting just turned on),
-// (Dyl:SheetSets "Tree") writes what it finds of the palette (SheetSetPalette.cs).
+// (Agl:SheetSets) says what it did, (Agl:SheetSets "Open") lists the sheet sets open in the
+// manager now, (Agl:SheetSets "Save") writes them at once (the setting just turned on),
+// (Agl:SheetSets "Tree") writes what it finds of the palette (SheetSetPalette.cs).
 
 using System;
 using System.Collections.Generic;
@@ -159,7 +159,7 @@ namespace DynALisp.Startup
 
         // Write the sheet sets open now (and those that could not be opened at startup), once
         // they were opened again, only while the setting is on and only when it changed:
-        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Dyl:SheetSets "Work")):
+        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
         static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
         static int _saves;
         static long _saveTicks, _saveMax, _workSince = -1;
@@ -210,9 +210,19 @@ namespace DynALisp.Startup
             _timer = null;
         }
 
+        // A line on the command line, then the prompt again when AutoCAD waits for a command
+        // (it was written once AutoCAD had shown its prompt: without it, the line looked like
+        // a question of a command still running):
         static void Say(string msg)
         {
-            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n" + msg); } catch { }
+            try
+            {
+                var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
+                if (ed == null) return;
+                ed.WriteMessage("\n" + msg);
+                if (ed.IsQuiescent) ed.PostCommandPrompt();
+            }
+            catch { }
         }
 
         static void OnTick(object sender, EventArgs e)
@@ -241,7 +251,7 @@ namespace DynALisp.Startup
                 if (!File.Exists(f)) missing.Add(f);
                 else if (!IsOpen(open, f)) _asked.Add(f);
             }
-            foreach (var f in missing) Say("DynALisp: sheet set not found, no longer reopened: " + f);
+            foreach (var f in missing) Say("AggioCad: sheet set not found, no longer reopened: " + f);
             _dropped = missing.Count;
             if (_asked.Count == 0) { Done(null); return; }
             // FILEDIA 0: the command asks for the file at the command line; CMDECHO 0: quietly.
@@ -271,7 +281,7 @@ namespace DynALisp.Startup
                 catch (System.Exception ex)
                 {
                     _kept.Add(f);
-                    Say("DynALisp: sheet set not reopened (" + (ex.InnerException ?? ex).Message + "): " + f);
+                    Say("AggioCad: sheet set not reopened (" + (ex.InnerException ?? ex).Message + "): " + f);
                 }
             }
             Done(null);
@@ -287,14 +297,14 @@ namespace DynALisp.Startup
                                  + (_byManager > 0 ? " (" + _byManager + " by the manager, not OPENSHEETSET)" : "")
                                  + (_kept.Count > 0 ? ", " + _kept.Count + " could not be opened (kept)" : "")
                                  + (_dropped > 0 ? ", " + _dropped + " not found (dropped)" : ""));
-            if (status == null && n > 0) Say("DynALisp: " + _status + ".");
+            if (status == null && n > 0) Say("AggioCad: " + _status + ".");
             Save();
         }
 
-        // (Dyl:SheetSets): what the plugin did, as a text. (Dyl:SheetSets "Open"): the files of
+        // (Agl:SheetSets): what the plugin did, as a text. (Agl:SheetSets "Open"): the files of
         // the sheet sets open in the manager now (nil when it cannot be reached).
-        // (Dyl:SheetSets "Save"): the list written at once (the setting just turned on).
-        [LispFunction("Dyl:SheetSets")]
+        // (Agl:SheetSets "Save"): the list written at once (the setting just turned on).
+        [LispFunction("Agl:SheetSets")]
         public static object Lisp(ResultBuffer args)
         {
             var all = args?.AsArray();
@@ -306,7 +316,7 @@ namespace DynALisp.Startup
                 if (open.Count == 0) return null;
                 return new ResultBuffer(open.Select(f => new TypedValue((int)LispDataType.Text, f)).ToArray());
             }
-            // The palette as the plugin finds it, written to %TEMP%\DynALisp-SheetSets.txt:
+            // The palette as the plugin finds it, written to %TEMP%\AggioCad-SheetSets.txt:
             if (string.Equals(what, "Tree", StringComparison.OrdinalIgnoreCase))
             {
                 try { return SheetSetPalette.Tree(); }

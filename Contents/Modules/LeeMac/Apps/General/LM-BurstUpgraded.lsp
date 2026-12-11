@@ -366,12 +366,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-BurstUpgraded, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Burst Upgraded
 ;; Lists the Burst Upgraded commands with their aliases and runs the one picked.
 
 (defun c:LM-BurstUpgraded ()
-  (Dyl:ChildPicker "LM-BurstUpgraded.lsp" "Burst Upgraded" "Double-click a burst (or OK), then select the blocks." '*lm-burstupgraded:last*)
+  (Agl:ChildPicker "LM-BurstUpgraded.lsp" "Burst Upgraded" "Double-click a burst (or OK), then select the blocks." '*lm-burstupgraded:last*)
 )
 (princ)

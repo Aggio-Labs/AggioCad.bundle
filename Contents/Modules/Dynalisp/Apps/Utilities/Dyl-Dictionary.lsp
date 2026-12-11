@@ -17,7 +17,7 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;  Next to each custom dictionary (Res\Dictionaries\<code>.cus, set by the file
-;;  preferences, see Modules\Dynalisp\Remote\Dyl-FilePrefs.lsp), a definitions file
+;;  preferences of the host, in its Res folder, Agl:ResDir), a definitions file
 ;;  <code>-def.csv (UTF-8, its user copy under User\ when there is one) gives each word:
 ;;    Word;Forms;Type;Category;Subcategory;Definition;See also
 ;;  Forms: its plural and feminine forms of the dictionary (comma separated), searched
@@ -47,13 +47,13 @@
 
 ;;  Folder of the dictionaries (defaults under Contents):
 (defun dic:dir ()
-  (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\Dictionaries")
+  (strcat (Agl:ResDir) "\\Dictionaries")
 )
 
 ;;  Names of the definitions files (*-def.csv) of the folder and of its user copy, sorted:
 (defun dic:files (/ dir usr lst)
   (setq dir (dic:dir)
-        usr (Dyl:UserPath dir)
+        usr (Agl:UserPath dir)
   )
   (foreach d (vl-remove nil (list dir (if (and usr (vl-file-directory-p usr)) usr)))
     (foreach f (vl-directory-files d "*-def.csv" 1)
@@ -65,7 +65,7 @@
 
 ;;  File to read of the definitions file name: its user copy when there is one:
 (defun dic:path (name)
-  (Dyl:UserFile (strcat (dic:dir) "\\" name))
+  (Agl:UserFile (strcat (dic:dir) "\\" name))
 )
 
 ;;  Code of a definitions file name ("fra-def.csv" -> "fra"):
@@ -268,30 +268,30 @@
         dic:cur  e
         see      (if e (dic:split (nth 6 e)))
   )
-  (append (Dyl:WinList "dic" (cond ((mapcar 'dic:code dic:dics)) ('("(none)"))) dic:idx)
-          (Dyl:WinList "cat" dic:cats dic:cat)
-          (Dyl:WinList "sub" dic:subs dic:sub)
-          (Dyl:WinList "typ" dic:typs dic:typ)
-          (Dyl:WinList "lst" (mapcar 'dic:item dic:view) (if e i -1))
-          (Dyl:WinList "see" see (if see 0 -1))
+  (append (Agl:WinList "dic" (cond ((mapcar 'dic:code dic:dics)) ('("(none)"))) dic:idx)
+          (Agl:WinList "cat" dic:cats dic:cat)
+          (Agl:WinList "sub" dic:subs dic:sub)
+          (Agl:WinList "typ" dic:typs dic:typ)
+          (Agl:WinList "lst" (mapcar 'dic:item dic:view) (if e i -1))
+          (Agl:WinList "see" see (if see 0 -1))
           (list (cons "src" dic:src)
-                (Dyl:WinTog "ind" dic:ind)
+                (Agl:WinTog "ind" dic:ind)
                 (cons "wrd" (if e (strcat (car e) (if (/= "" (nth 2 e)) (strcat "   (" (nth 2 e) ")") "")) ""))
                 (cons "frm" (if (and e (/= "" (nth 1 e))) (strcat "Forms: " (nth 1 e)) ""))
                 (cons "def" (if e (nth 5 e) ""))
                 (cons "cls" (if e (strcat (nth 3 e) (if (/= "" (nth 4 e)) (strcat "  >  " (nth 4 e)) "")) ""))
                 (cons "msg" (cond (dic:msg) ((not dic:all) "No definitions file in Res\\Dictionaries") ("")))
           )
-          (Dyl:WinOff "edt" (not dic:dics))
+          (Agl:WinOff "edt" (not dic:dics))
   )
 )
 
 ;;  Keep what the window got back: the search typed, Also in the definitions, the word
 ;;  picked (nil: none):
 (defun dic:winget (res / i)
-  (setq dic:src (cond ((Dyl:WinGet res "src")) (""))
-        dic:ind (Dyl:WinOn-p res "ind")
-        i       (atoi (cond ((Dyl:WinGet res "lst")) ("-1")))
+  (setq dic:src (cond ((Agl:WinGet res "src")) (""))
+        dic:ind (Agl:WinOn-p res "ind")
+        i       (atoi (cond ((Agl:WinGet res "lst")) ("-1")))
         dic:cur (if (<= 0 i) (nth i dic:view))
         dic:msg nil
   )
@@ -336,8 +336,8 @@
   (setq dic:dics (dic:files)
         ;;  The file of the language of the file preferences, else the first one:
         dic:idx  (cond
-                   ((if Remote>>Dyl:PrefDictionary
-                      (vl-position (strcase (strcat (Remote>>Dyl:PrefDictionary (Remote>>Dyl:PrefGet "Language")) "-def.csv"))
+                   ((if Agl:PrefDictionary
+                      (vl-position (strcase (strcat (Agl:PrefDictionary (Agl:PrefGet "Language")) "-def.csv"))
                                    (mapcar 'strcase dic:dics)
                       )
                     )
@@ -346,22 +346,22 @@
                  )
   )
   (dic:winload)
-  (while (and (setq res (Dyl:WinShow "Dyl-Dictionary.xaml" (dic:winvals)))
+  (while (and (setq res (Agl:WinShow "Dyl-Dictionary.xaml" (dic:winvals)))
               (member (setq sta (car res)) '(2 3 4 5 6 7 9))
          )
     (dic:winget res)
     (cond
       ((= 2 sta)
-       (setq dic:idx (Dyl:WinIdx res "dic"))
+       (setq dic:idx (Agl:WinIdx res "dic"))
        (dic:winload)
       )
       ((= 3 sta)
-       (setq dic:cat (Dyl:WinIdx res "cat"))
+       (setq dic:cat (Agl:WinIdx res "cat"))
        (dic:winsubs)
       )
-      ((= 4 sta) (setq dic:sub (Dyl:WinIdx res "sub")))
-      ((= 5 sta) (setq dic:typ (Dyl:WinIdx res "typ")))
-      ((= 6 sta) (dic:winjump (Dyl:WinIdx res "see")))
+      ((= 4 sta) (setq dic:sub (Agl:WinIdx res "sub")))
+      ((= 5 sta) (setq dic:typ (Agl:WinIdx res "typ")))
+      ((= 6 sta) (dic:winjump (Agl:WinIdx res "see")))
       ((= 7 sta) (dic:wincopy))
       ((= 9 sta) (dic:winclear))
     )
@@ -370,7 +370,7 @@
   ;;  opened in Excel:
   (if (and (= 8 (car res)) (setq fle (nth dic:idx dic:dics)))
     (progn
-      (setq usr (Dyl:UserFileW (strcat (dic:dir) "\\" fle)))
+      (setq usr (Agl:UserFileW (strcat (dic:dir) "\\" fle)))
       (if (not (findfile usr)) (vl-file-copy (strcat (dic:dir) "\\" fle) usr))
       (dic:shell usr)
       (princ (strcat "\nEditing " usr " (save it as CSV UTF-8), then run Dyl-Dictionary again."))

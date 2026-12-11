@@ -1,0 +1,87 @@
+<!--
+  Agl-ObjectLayerKeys.xaml - the Object Layer Keys window: the layer key of the new objects of
+  each kind
+  Copyright (C) 2026  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Shown by Agl:ObjectKeysDialog (Apps\Layer\Agl-ObjectLayerKeys.lsp). A list of rows edited in
+  the window (Installer\Windows\Engine\Rows.cs): ol/rows, a row per kind of object, its
+  columns (id kind key layer): the id of the kind, its name, its layer key ("" none: the
+  current layer) and the layer it gives in this drawing (okk/lays, one for each key of okk,
+  follows the key picked). Reset Selected and Reset All give the default keys (ol/defs). The
+  open button beside the key closes the window with 3: the Lisp shows the Layer Keys window,
+  then this one again. ons: whether Auto layer keys is on. OK saves them.
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        Title="AggioCad - Object Layer Keys" dyl:Win.Docs="Layer\Agl-ObjectLayerKeys.htm">
+  <DockPanel Margin="14" Width="720">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button Content="OK" IsDefault="True"/>
+      <Button Content="_Cancel" IsCancel="True"/>
+      <Button x:Name="docs" Content="Open Docs"/>
+    </StackPanel>
+    <TextBlock x:Name="ons" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="2,10,0,0" TextWrapping="Wrap"/>
+
+    <!-- The kind selected (several: the key given to all of them): -->
+    <GroupBox DockPanel.Dock="Bottom" Header="Layer key" Margin="0,10,0,0" dyl:Win.Summary="Layer key{sel| (# selected)}">
+      <StackPanel>
+        <DockPanel Margin="0,3">
+          <ComboBox x:Name="okk" DockPanel.Dock="Right" Width="360" dyl:Win.Column="2"/>
+          <dyl:OpenButton x:Name="oke" DockPanel.Dock="Right" Margin="0,0,8,0" dyl:Win.Close="3" ToolTip="Layer Keys"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layer key"/>
+        </DockPanel>
+        <TextBox x:Name="oly" Visibility="Collapsed" dyl:Win.Column="3" dyl:Win.Follows="okk/lays"/>
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+          <Button x:Name="rst" Margin="0" Content="Reset Selected" dyl:Win.Do="resetsel"/>
+          <Button x:Name="all" Content="Reset All" dyl:Win.Do="reset"/>
+        </StackPanel>
+      </StackPanel>
+    </GroupBox>
+
+    <!-- The kinds of objects, their key and the layer it gives: -->
+    <GroupBox Header="Objects" Margin="0">
+      <StackPanel>
+        <Grid Margin="6,0,0,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="160"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Foreground="{DynamicResource Dyl.Muted}" Text="Object"/>
+          <TextBlock Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" Text="Layer key"/>
+          <TextBlock Grid.Column="2" Foreground="{DynamicResource Dyl.Muted}" Text="Layer"/>
+        </Grid>
+        <ListBox x:Name="ol" Height="300" SelectionMode="Extended" dyl:Win.Rows="1">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="220"/>
+                  <ColumnDefinition Width="160"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding [1]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding V[2]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="2" Foreground="{DynamicResource Dyl.Muted}" Text="{Binding V[3]}" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </GroupBox>
+  </DockPanel>
+</Window>

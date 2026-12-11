@@ -17,7 +17,7 @@
 // The main window of AutoCAD is already shown when the plugin loads (AutoCAD loads its bundles
 // after), and the theme of the ribbon can be changed only about 3 s later (it is frozen until
 // then, Skin.cs): the interface was seen in the blue-greys of AutoCAD, then changing one part
-// after the other. While the Interface of Dyl-Settings is on and AutoCAD dark, a window of the
+// after the other. While the Interface of Agl-Settings is on and AutoCAD dark, a window of the
 // dark of the look, owned by the main window and over all of it, hides that time: shown as the
 // plugin loads, taken away (faded out in 150 ms) once the ribbon and the palettes are in the
 // look, or after 6 s whatever happens. It takes no focus and no click goes through it while it
@@ -66,7 +66,7 @@ namespace DynALisp.Ribbon
                     AllowsTransparency = true,
                     Focusable = false,
                     Background = new SolidColorBrush(back),
-                    Title = "DynALisp",
+                    Title = "AggioCad",
                 };
                 var h = new WindowInteropHelper(w) { Owner = main };
                 IntPtr hwnd = h.EnsureHandle();

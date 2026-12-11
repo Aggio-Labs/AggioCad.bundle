@@ -24,11 +24,11 @@
 // the tab (the tabs of the list: down their left side), always shown: an element of DynALisp
 // added over the grid of the tab (or an adorner), which changes nothing of the control, nor its
 // size, nor any element of its template. Anything not found (another version of AcWindows)
-// leaves the tabs as they are and is said by (Dyl:RibbonFileTabs).
+// leaves the tabs as they are and is said by (Agl:RibbonFileTabs).
 //
 // The project of a drawing is found from the folder of the drawing up, as the Lisp side finds it:
 //   - Project: the first folder holding a .apj (Project Navigator of AutoCAD Architecture),
-//     Remote>>Dyl:RevProject of Remote\Dyl-Revisions.lsp;
+//     Remote>>Agl:RevProject of Remote\Agl-Revisions.lsp;
 //   - Sheet set: the first folder holding a .dst, Local>>Dyl:FindSheetSetDir of
 //     Apps\Utilities\Dyl-OpenFolder.lsp.
 // Change them together. A drawing in neither (or never saved) has no band.
@@ -37,9 +37,9 @@
 // same project, the same colour, every day and on every computer), the next one free when
 // another project open has it.
 //
-// On while Display is on in Dyl-Settings (DynalispDisplayOn) and its File tabs
+// On while Display is on in Agl-Settings (DynalispDisplayOn) and its File tabs
 // (DynalispFileTabColors) is Project or Sheet set, read here from the registry when the plugin
-// loads and again when the Lisp side calls (Dyl:RibbonFileTabs) or (Dyl:RibbonSkin). Done when
+// loads and again when the Lisp side calls (Agl:RibbonFileTabs) or (Agl:RibbonSkin). Done when
 // AutoCAD is idle (Host.OnIdle), twice a second at most; turned off, every band is removed.
 
 using System;
@@ -63,11 +63,11 @@ namespace DynALisp.Ribbon
     // The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
     public class FileTabCommands
     {
-        // (Dyl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
+        // (Agl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
         // next time AutoCAD is idle, and returns what it does: "Project (5 tabs, 2 colours)",
         // "off", "not found: ...". "Tree": what AutoCAD gives of its file tabs, in a text file
         // of %TEMP% (a diagnostic, for another version of AutoCAD).
-        [LispFunction("Dyl:RibbonFileTabs")]
+        [LispFunction("Agl:RibbonFileTabs")]
         public static object RibbonFileTabs(ResultBuffer args)
         {
             try
@@ -76,7 +76,7 @@ namespace DynALisp.Ribbon
                 string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
                 if (string.Equals(which, "Tree", StringComparison.OrdinalIgnoreCase))
                 {
-                    string file = Path.Combine(Path.GetTempPath(), "DynALisp-FileTabs.txt");
+                    string file = Path.Combine(Path.GetTempPath(), "AggioCad-FileTabs.txt");
                     var lines = FileTabs.Report();
                     File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
@@ -717,7 +717,7 @@ namespace DynALisp.Ribbon
         {
             var lines = new List<string>
             {
-                "DynALisp file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                "AggioCad file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 "Status: " + Status(),
                 "AutoCAD: " + Safe(() => AcApp.GetSystemVariable("ACADVER")) + ", FILETAB " + Safe(() => AcApp.GetSystemVariable("FILETABSTATE")),
             };

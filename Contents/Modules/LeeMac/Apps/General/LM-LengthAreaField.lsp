@@ -661,12 +661,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-LengthAreaField, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Length / Area Field
 ;; Lists the Length / Area Field commands with their aliases and runs the one picked.
 
 (defun c:LM-LengthAreaField ()
-  (Dyl:ChildPicker "LM-LengthAreaField.lsp" "Length / Area Field" "Double-click a field (or OK), then select the objects." '*lm-lengthareafield:last*)
+  (Agl:ChildPicker "LM-LengthAreaField.lsp" "Length / Area Field" "Double-click a field (or OK), then select the objects." '*lm-lengthareafield:last*)
 )
 (princ)

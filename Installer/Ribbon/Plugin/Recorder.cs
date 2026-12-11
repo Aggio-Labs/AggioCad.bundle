@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Pst-DiagnosticsRecord (DIAG-RECORD) starts it, (Dyl:RibbonRecord "Start"): while the user
+// Pst-DiagnosticsRecord (DIAG-RECORD) starts it, (Agl:RibbonRecord "Start"): while the user
 // works, for minutes or hours, what AutoCAD and the plugin do is written to a text file of
-// %TEMP%\DynALisp Diagnostics, a few lines at a time (nothing is lost if AutoCAD stops):
+// %TEMP%\AggioCad Diagnostics, a few lines at a time (nothing is lost if AutoCAD stops):
 //   - once a minute, a summary: the drawing current, the time the plugin worked and its
 //     longest steps, the Idle events of AutoCAD and the longest time without one, the times
 //     AutoCAD did not answer (a thread of its own puts a call on its dispatcher every 50 ms,
@@ -31,7 +31,7 @@
 // at once, to find the one that makes the bug, each change written in the file) and Stop. Stop (or DIAG-RECORD again) ends it, writes the
 // summary of the whole recording and opens the file. AutoCAD closed ends it too. The file
 // names the drawings by their file name only, never their folder (it may be sent in a public
-// GitHub issue, as the reports of Dyl-Diagnostics).
+// GitHub issue, as the reports of Agl-Diagnostics).
 
 using System;
 using System.Collections.Concurrent;
@@ -58,10 +58,10 @@ namespace DynALisp.Ribbon
     // The Lisp function of the recording (see LangCommands: a static class cannot hold it).
     public class RecordCommands
     {
-        // (Dyl:RibbonRecord "Start"): starts it, returns the file. (Dyl:RibbonRecord "Stop"):
-        // ends it, returns the file (nil when none ran). (Dyl:RibbonRecord "Mark"): a mark.
-        // (Dyl:RibbonRecord): the file while it records, nil when it does not.
-        [LispFunction("Dyl:RibbonRecord")]
+        // (Agl:RibbonRecord "Start"): starts it, returns the file. (Agl:RibbonRecord "Stop"):
+        // ends it, returns the file (nil when none ran). (Agl:RibbonRecord "Mark"): a mark.
+        // (Agl:RibbonRecord): the file while it records, nil when it does not.
+        [LispFunction("Agl:RibbonRecord")]
         public static object RibbonRecord(ResultBuffer args)
         {
             try
@@ -276,7 +276,7 @@ namespace DynALisp.Ribbon
         {
             if (On) return File;
             _ui = Dispatcher.CurrentDispatcher;
-            string dir = Path.Combine(Path.GetTempPath(), "DynALisp Diagnostics");
+            string dir = Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics");
             Directory.CreateDirectory(dir);
             _began = DateTime.Now;
             File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss") + ".txt");
@@ -288,7 +288,7 @@ namespace DynALisp.Ribbon
             var v = AcApp.Version;
             System.IO.File.WriteAllLines(File, new[]
             {
-                "DynALisp recording - started " + _began.ToString("yyyy-MM-dd HH:mm:ss"),
+                "AggioCad recording - started " + _began.ToString("yyyy-MM-dd HH:mm:ss"),
                 "AutoCAD " + v.Major + "." + v.Minor + ", " + Docs() + " drawing(s) open, the current one " + NameOf(AcApp.DocumentManager.MdiActiveDocument),
                 "Display " + (Env("DynalispDisplayOn") == "1" ? "on" : "off") + ", Interface " + (Env("DynalispInterface") ?? "-")
                     + ", File tabs " + (Env("DynalispFileTabColors") ?? "-") + ", parts of the plugin " + Work.PartsOff(),
@@ -304,9 +304,9 @@ namespace DynALisp.Ribbon
             dm.DocumentToBeDestroyed += OnClosing;
             AcApp.BeginQuit += OnQuit;
             _run = true;
-            _pinger = new Thread(Pinger) { IsBackground = true, Name = "DynALisp recording" };
+            _pinger = new Thread(Pinger) { IsBackground = true, Name = "AggioCad recording" };
             _pinger.Start();
-            _watcher = new Thread(Watcher) { IsBackground = true, Name = "DynALisp recording cursor" };
+            _watcher = new Thread(Watcher) { IsBackground = true, Name = "AggioCad recording cursor" };
             _watcher.Start();
             _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
             _timer.Tick += OnSecond;
@@ -503,7 +503,7 @@ namespace DynALisp.Ribbon
                         ShowInTaskbar = false,
                         ShowActivated = false,
                         SizeToContent = SizeToContent.WidthAndHeight,
-                        Title = "DynALisp recording",
+                        Title = "AggioCad recording",
                         Content = root,
                     };
                     root.MouseLeftButtonDown += (s, e) => { if (!(e.OriginalSource is DependencyObject o && Inside<Button>(o))) try { w.DragMove(); } catch { } };

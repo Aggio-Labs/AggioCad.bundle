@@ -1,4 +1,4 @@
-// SettingsWindow.cs - DynALisp.Windows: the Settings window (Dyl-Settings) made in .NET
+// SettingsWindow.cs - DynALisp.Windows: the Settings window (Agl-Settings) made in .NET
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,23 +14,23 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Modules\Dynalisp\Res\Dyl-Settings.xaml and its sub-windows) shown on the
+// The Settings window (Resources\Res\Agl-Settings.xaml and its sub-windows) shown on the
 // settings read here (Settings.cs of DynALisp.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
-//   (Dyl:SettingsWindow "open" have)    from c:Dyl-Settings: the settings read, the window shown;
-//   (Dyl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
+//   (Agl:SettingsWindow "open" have)    from c:Agl-Settings: the settings read, the window shown;
+//   (Agl:SettingsWindow "resume" have)  shown again on the values being edited, after the Lisp
 //                                       ran the command of an open button
 //
-// have: the parts the Lisp has loaded (Dyl:SetHave, the groups of SettingsHave). It returns
-// (status) as Dyl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
+// have: the parts the Lisp has loaded (Agl:SetHave, the groups of SettingsHave). It returns
+// (status) as Agl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
 // (Win.Close of the window: the Lisp runs it, then calls "resume"), with ("ado" . "1") for the
 // Draw Order button (5), which applies the Auto draw order changed first; nil when the window
 // could not be shown (the reason on the command line).
 //
-// Save writes the user settings changed (Settings.Writes, as the setters of Dyl:SetApply write
+// Save writes the user settings changed (Settings.Writes, as the setters of Agl:SetApply write
 // them) and PrepSuite.csv, and adds the values changed to DynalispSettingsPending: the Lisp
-// applies them (Dyl:SetPending: Dyl:SetApply on them only) right away when it opened the window,
+// applies them (Agl:SetPending: Agl:SetApply on them only) right away when it opened the window,
 // or when the next drawing opens when the Start page opened it without a drawing (ShowAlone): its
 // buttons that run a command are greyed out then, their tooltip saying to open a drawing.
 
@@ -51,7 +51,7 @@ namespace DynALisp.Windows
     // fails the call (caught), never the plugin:
     public class SettingsLisp
     {
-        [LispFunction("Dyl:SettingsWindow")]
+        [LispFunction("Agl:SettingsWindow")]
         public object Window(ResultBuffer args)
         {
             try
@@ -71,7 +71,7 @@ namespace DynALisp.Windows
 
     static class SettingsWindow
     {
-        const string File = "Dyl-Settings.xaml";
+        const string File = "Agl-Settings.xaml";
         const string Pending = "DynalispSettingsPending";
         const string NoDrawing = "Open a drawing to use this.";
 
@@ -83,7 +83,7 @@ namespace DynALisp.Windows
         static SettingsValues _old, _cur;
 
         static string Contents => Path.Combine(StartPage.Root(), "Contents");
-        static string Res => Path.Combine(Contents, "Modules", "Dynalisp", "Res");
+        static string Res => Path.Combine(Contents, "Resources", "Res");
         static string ProductKey => HostApplicationServices.Current.UserRegistryProductRootKey;
         static string EnvKey => ProductKey + @"\FixedProfile\General";
 
@@ -124,24 +124,24 @@ namespace DynALisp.Windows
         static Bundle Bundle => DynALisp.Core.Plugin.BundleOf(Contents);
         static string Prep => Path.Combine(Res, "PrepSuite.csv");
 
-        // The parts loaded without a drawing (no Lisp to ask): a Remote file of Dynalisp is loaded
+        // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
         // in every drawing, a plugin when AutoCAD loaded it; no command can run:
         static Func<string, bool> Alone()
         {
-            string remote = Path.Combine(Contents, "Modules", "Dynalisp", "Remote");
+            string remote = Path.Combine(Contents, "Resources", "Remote");
             bool Lsp(string f) => System.IO.File.Exists(Path.Combine(remote, f + ".lsp"));
             bool Dll(string n) => AppDomain.CurrentDomain.GetAssemblies().Any(x => x.GetName().Name == n);
             var have = new Dictionary<string, bool>
             {
-                [SettingsHave.Setup] = Lsp("Dyl-DrawingSetup"),
-                [SettingsHave.Phase] = Lsp("Dyl-LayerPhase"),
-                [SettingsHave.DrawOrder] = Lsp("Dyl-DrawOrder"),
-                [SettingsHave.LayerKey] = Lsp("Dyl-LayerKey"),
-                [SettingsHave.Display] = Lsp("Dyl-EnvColor"),
-                [SettingsHave.Prefs] = Lsp("Dyl-FilePrefs"),
-                [SettingsHave.SysVar] = Lsp("Dyl-SysVars"),
-                [SettingsHave.Revisions] = Lsp("Dyl-Revisions"),
-                [SettingsHave.Shrinkwrap] = Lsp("Dyl-Shrinkwrap"),
+                [SettingsHave.Setup] = Lsp("Agl-DrawingSetup"),
+                [SettingsHave.Phase] = Lsp("Agl-LayerPhase"),
+                [SettingsHave.DrawOrder] = Lsp("Agl-DrawOrder"),
+                [SettingsHave.LayerKey] = Lsp("Agl-LayerKey"),
+                [SettingsHave.Display] = Lsp("Agl-EnvColor"),
+                [SettingsHave.Prefs] = Lsp("Agl-FilePrefs"),
+                [SettingsHave.SysVar] = Lsp("Agl-SysVars"),
+                [SettingsHave.Revisions] = Lsp("Agl-Revisions"),
+                [SettingsHave.Shrinkwrap] = Lsp("Agl-Shrinkwrap"),
                 [SettingsHave.CleanStartup] = Dll("DynALisp.Startup"),
                 [SettingsHave.SheetSets] = Dll("DynALisp.Startup"),
                 [SettingsHave.Converted] = Dll("DynALisp.Properties"),
@@ -155,7 +155,7 @@ namespace DynALisp.Windows
         static SettingsValues Read(Func<string, bool> have) =>
             Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
 
-        // The window from c:Dyl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
+        // The window from c:Agl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
         public static ResultBuffer FromLisp(bool resume, HashSet<string> loaded)
         {
             Func<string, bool> have = loaded.Contains;
@@ -231,9 +231,9 @@ namespace DynALisp.Windows
             try { pages = new HashSet<string>(System.IO.File.ReadAllLines(Path.Combine(Contents, "Resources", "DocsPages.txt")).Select(l => l.Split('\t')[0]), StringComparer.OrdinalIgnoreCase); }
             catch { pages = new HashSet<string>(); }
             bool fr = Settings.Lang(Env, ProductKey) == "French";
-            foreach (var page in new[] { @"Core\Dyl-Settings.htm", @"Output\Dyl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Dyl-SetFilePrefs.htm" })
+            foreach (var page in new[] { @"Core\Agl-Settings.htm", @"Output\Agl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Agl-SetFilePrefs.htm" })
             {
-                string rel = "Dynalisp/" + page.Replace('\\', '/');
+                string rel = "AggioCad/" + page.Replace('\\', '/');
                 string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";
                 yield return (page, web + (fr && pages.Contains(frRel) ? frRel : rel).Replace(" ", "%20"));
             }

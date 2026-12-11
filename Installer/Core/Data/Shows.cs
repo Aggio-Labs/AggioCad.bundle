@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// What the Quick Draw window shows of each assembly preset (Apps\Draw\Dyl-QuickDraw.lsp), with
-// the previews and the data of Remote\Dyl-Materials.lsp. Each function gives what the Lisp
+// What the Quick Draw window shows of each assembly preset (Apps\Draw\Agl-QuickDraw.lsp), with
+// the previews and the data of Remote\Agl-Materials.lsp. Each function gives what the Lisp
 // function it is named after gives, step for step:
-//   Shows.Show           Dyl:QuickDrawAsmShow             what is shown of an assembly
-//   Shows.All            Dyl:QuickDrawAsmShows            the same for every assembly read
-//   Shows.Of             Dyl:QuickDrawAsmShow             the same for an assembly of no file
-//   Shows.Desc           Dyl:QuickDrawLayersDesc          the description of its layers
-//   Shows.Ratings        Dyl:QuickDrawAsmRatingsText      its ratings
-//   Shows.Preview        Dyl:QuickDrawGalleryLayers       its preview
-//   Shows.Band           Remote>>Dyl:MaterialBand         a band of a preview
-//   Shows.Data           Remote>>Dyl:MaterialAssemblyData its thermal resistance and mass
-//   Shows.DataText       Remote>>Dyl:MaterialAssemblyText the same as text
-//   Shows.Sig            Remote>>Dyl:MaterialSig          a number of 4 significant digits
-//   Shows.Patterns       the patterns whose units the Lisp gives (Remote>>Dyl:MaterialPatUnits)
+//   Shows.Show           Agl:QuickDrawAsmShow             what is shown of an assembly
+//   Shows.All            Agl:QuickDrawAsmShows            the same for every assembly read
+//   Shows.Of             Agl:QuickDrawAsmShow             the same for an assembly of no file
+//   Shows.Desc           Agl:QuickDrawLayersDesc          the description of its layers
+//   Shows.Ratings        Agl:QuickDrawAsmRatingsText      its ratings
+//   Shows.Preview        Agl:QuickDrawGalleryLayers       its preview
+//   Shows.Band           Remote>>Agl:MaterialBand         a band of a preview
+//   Shows.Data           Remote>>Agl:MaterialAssemblyData its thermal resistance and mass
+//   Shows.DataText       Remote>>Agl:MaterialAssemblyText the same as text
+//   Shows.Sig            Remote>>Agl:MaterialSig          a number of 4 significant digits
+//   Shows.Patterns       the patterns whose units the Lisp gives (Remote>>Agl:MaterialPatUnits)
 // What depends on the drawing comes from the Lisp: its system variables (Units) and the units
 // of each pattern, found by AutoCAD on its support path. A drawing whose lengths are not
 // decimal (LUNITS other than 2: rtos then writes feet and inches, or fractions) is left to the
@@ -45,18 +45,18 @@ namespace DynALisp.Core.Data
         public double? CannoScale;  // CANNOSCALEVALUE (nil: null)
         public int Measurement, Insunits, Lunits = 2, Luprec = 4, Dimzin;
 
-        // (Remote>>Dyl:MaterialUnitMetres): the metres of a drawing unit:
+        // (Remote>>Agl:MaterialUnitMetres): the metres of a drawing unit:
         public double Metres =>
             Insunits == 1 ? 0.0254 : Insunits == 2 ? 0.3048 : Insunits == 4 ? 0.001 : Insunits == 5 ? 0.01 : Insunits == 6 ? 1.0
             : Measurement == 1 ? 0.001 : 0.0254;
 
-        // (Dyl:QuickDrawAsmFactor): the drawing units in a millimetre:
+        // (Agl:QuickDrawAsmFactor): the drawing units in a millimetre:
         public double Factor => 0.001 / Metres;
 
-        // (Remote>>Dyl:MaterialImperial-p):
+        // (Remote>>Agl:MaterialImperial-p):
         public bool Imperial => Measurement == 0;
 
-        // (Remote>>Dyl:MaterialDrawScale): 1:50 -> 50.0, 1.0 when it cannot be read:
+        // (Remote>>Agl:MaterialDrawScale): 1:50 -> 50.0, 1.0 when it cannot be read:
         public double DrawScale => CannoScale is double v && v > 0 ? 1.0 / v : 1.0;
 
         public string Key => string.Join(",", (CannoScale?.ToString("R") ?? "nil"), Measurement, Insunits, Lunits, Luprec, Dimzin);
@@ -72,11 +72,11 @@ namespace DynALisp.Core.Data
         public static readonly string[] HpNone =
             new[] { "", "", "", "", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Materials.Extra).ToArray();
 
-        // The units of a pattern (Remote>>Dyl:MaterialPatUnits): "Imperial" or "Metric" and the
+        // The units of a pattern (Remote>>Agl:MaterialPatUnits): "Imperial" or "Metric" and the
         // file that defines it, null when no file does:
         public delegate (string Units, string File)? PatUnits(string pattern);
 
-        // (Remote>>Dyl:MaterialJoinAs m hps "Cut"): the material row m joined to its Cut hatch
+        // (Remote>>Agl:MaterialJoinAs m hps "Cut"): the material row m joined to its Cut hatch
         // preset:
         public static string[] Join(string[] m, List<string[]> hps)
         {
@@ -84,7 +84,7 @@ namespace DynALisp.Core.Data
             return new[] { m[0], m[1], m[2] }.Concat(hp.Skip(3)).ToArray();
         }
 
-        // (Remote>>Dyl:MaterialJoinAs m hps v): the material row m joined to its hatch preset for
+        // (Remote>>Agl:MaterialJoinAs m hps v): the material row m joined to its hatch preset for
         // the view v ("Surface": its Surface, the same as Cut when left empty; any other: its
         // Cut), without hatch (HpNone) when it has none or it no longer exists:
         public static string[] JoinAs(string[] m, List<string[]> hps, string v)
@@ -95,7 +95,7 @@ namespace DynALisp.Core.Data
             return new[] { m[0], m[1], m[2] }.Concat((hp ?? HpNone).Skip(3)).ToArray();
         }
 
-        // What a material is looked for in (Dyl:QuickDrawGalleryMat): the materials joined
+        // What a material is looked for in (Agl:QuickDrawGalleryMat): the materials joined
         // (pst:mats), by id as written, else in any case:
         sealed class Mats
         {
@@ -121,7 +121,7 @@ namespace DynALisp.Core.Data
                 }
             }
 
-            // (Dyl:QuickDrawGalleryMat id): (Remote>>Dyl:MaterialGet id) finds no other one, every
+            // (Agl:QuickDrawGalleryMat id): (Remote>>Agl:MaterialGet id) finds no other one, every
             // material being among them:
             public string[] Get(string id) =>
                 exact.TryGetValue(id, out var m) ? m : upper.TryGetValue(Lisp.StrCase(id), out m) ? m : null;
@@ -146,7 +146,7 @@ namespace DynALisp.Core.Data
 
         static double Thick(Layer l) => Lisp.Distof(l.Thick) ?? 0.0;
 
-        // (Remote>>Dyl:MaterialSig v):
+        // (Remote>>Agl:MaterialSig v):
         public static string Sig(double v, int dimzin)
         {
             if (!(0 < v)) return Lisp.NumP(v, 4, dimzin);
@@ -156,7 +156,7 @@ namespace DynALisp.Core.Data
             return Lisp.NumP(v, Math.Max(0, Math.Min(8, 3 - k)), dimzin);
         }
 
-        // (Remote>>Dyl:MaterialLayerData m): per drawing unit of thickness, (r-per-unit r-fixed
+        // (Remote>>Agl:MaterialLayerData m): per drawing unit of thickness, (r-per-unit r-fixed
         // mass-per-unit), null when not known:
         internal static (double? R, double? Fixed, double? M) LayerData(string[] m, Units u)
         {
@@ -169,7 +169,7 @@ namespace DynALisp.Core.Data
                     d is double dd ? fm * dd * metres : (double?)null);
         }
 
-        // (Remote>>Dyl:MaterialLayerOf id th mats):
+        // (Remote>>Agl:MaterialLayerOf id th mats):
         static (double? R, double? M) LayerOf(string id, double th, Mats mats, Units u)
         {
             var m = mats.Row(id);
@@ -177,7 +177,7 @@ namespace DynALisp.Core.Data
             return (d.R is double r ? th * r + d.Fixed.Value : (double?)null, d.M is double mm ? th * mm : (double?)null);
         }
 
-        // (Remote>>Dyl:MaterialLayerValues l mats):
+        // (Remote>>Agl:MaterialLayerValues l mats):
         static (double? R, double? M) LayerValues(Layer l, Mats mats, Units u)
         {
             double th = Thick(l);
@@ -192,7 +192,7 @@ namespace DynALisp.Core.Data
             return (r, m);
         }
 
-        // (Remote>>Dyl:MaterialAssemblyData ls mats ext): (resistance mass n-resistance n-mass
+        // (Remote>>Agl:MaterialAssemblyData ls mats ext): (resistance mass n-resistance n-mass
         // continuous n-continuous ratio):
         public sealed class AsmData
         {
@@ -220,7 +220,7 @@ namespace DynALisp.Core.Data
             return d;
         }
 
-        // (Remote>>Dyl:MaterialPermRatio ls mats ext): nil without a layer of low permeance, -1
+        // (Remote>>Agl:MaterialPermRatio ls mats ext): nil without a layer of low permeance, -1
         // when a layer has no thermal resistance or nothing is inboard:
         static double? PermRatio(List<Layer> ls, Mats mats, string ext, Units u)
         {
@@ -241,7 +241,7 @@ namespace DynALisp.Core.Data
 
         static string Miss(int n) => n == 0 ? "" : n == 1 ? "  (1 layer unknown)" : "  (" + n + " layers unknown)";
 
-        // (Remote>>Dyl:MaterialAssemblyText d):
+        // (Remote>>Agl:MaterialAssemblyText d):
         static string DataText(AsmData d, Units u)
         {
             string rs = u.Imperial ? "R " : "RSI ";
@@ -251,7 +251,7 @@ namespace DynALisp.Core.Data
                  + (d.Ratio == null ? "" : d.Ratio < 0 ? "\nLow permeance ratio  unknown" : "\nLow permeance ratio  " + Lisp.Rtos(d.Ratio.Value, 2, u.Dimzin));
         }
 
-        // (Dyl:QuickDrawLayersDesc ls ext):
+        // (Agl:QuickDrawLayersDesc ls ext):
         static string Desc(List<Layer> ls, string ext, Mats mats, Units u)
         {
             if (ls.Count == 0) return "";
@@ -276,14 +276,14 @@ namespace DynALisp.Core.Data
             return sb.ToString();
         }
 
-        // (Dyl:QuickDrawAsmMinutes v):
+        // (Agl:QuickDrawAsmMinutes v):
         static string Minutes(string v, int dimzin)
         {
             int n = Atoi(v);
             return 60 <= n && n % 30 == 0 ? Lisp.NumP(n / 60.0, 4, dimzin) + " h" : n + " min";
         }
 
-        // (Dyl:QuickDrawAsmRatingsText a):
+        // (Agl:QuickDrawAsmRatingsText a):
         static string Ratings(string[] a, int dimzin)
         {
             var lst = new List<string>();
@@ -294,8 +294,8 @@ namespace DynALisp.Core.Data
             return string.Join(", ", lst);
         }
 
-        // (Remote>>Dyl:MaterialBand kind mat w), mat with its No hatch off (column 64, see
-        // Remote>>Dyl:MaterialNoHatch):
+        // (Remote>>Agl:MaterialBand kind mat w), mat with its No hatch off (column 64, see
+        // Remote>>Agl:MaterialNoHatch):
         internal static string Band(string kind, string[] mat, double w, Units u, PatUnits pats)
         {
             string ws = Lisp.NumP(w, 6, u.Dimzin);
@@ -314,7 +314,7 @@ namespace DynALisp.Core.Data
                  + "?" + (mat[63] == "Model" ? "Model" : "Drafting");
         }
 
-        // (Dyl:QuickDrawGalleryLayers ls lines):
+        // (Agl:QuickDrawGalleryLayers ls lines):
         static string Preview(List<Layer> ls, string[] border, string[] dividing, Mats mats, Units u, PatUnits pats)
         {
             var res = new List<string>();   // (as the Lisp list: its first item first)
@@ -336,7 +336,7 @@ namespace DynALisp.Core.Data
             return (outline ? "O*" : "") + string.Join("*", res);
         }
 
-        // (Dyl:QuickDrawAsmShow a): what its layers are, their width, its preview and its
+        // (Agl:QuickDrawAsmShow a): what its layers are, their width, its preview and its
         // description; null when one of its layers is not a P layer (the assemblies fixed have
         // none):
         static string[] Show(string[] a, Mats mats, Units u, PatUnits pats)
@@ -359,7 +359,7 @@ namespace DynALisp.Core.Data
             };
         }
 
-        // (Dyl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
+        // (Agl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
         // file with the layers of its assembly in its own column, fixed: Assemblies.Fix): its
         // layers, width, preview and description; null when the Lisp makes it (the materials read
         // by the Lisp, a drawing whose lengths are not decimal, a layer that is not a P layer):
@@ -389,7 +389,7 @@ namespace DynALisp.Core.Data
             return res.ToList();
         }
 
-        // (Dyl:QuickDrawAsmShows asms) for the assemblies read (Assemblies.Read, in the order
+        // (Agl:QuickDrawAsmShows asms) for the assemblies read (Assemblies.Read, in the order
         // they are read): ((id layers width preview description) ...), pats the units of each
         // pattern; null when the Lisp makes them (see the header). Kept while none of the files,
         // the units nor the patterns changed:

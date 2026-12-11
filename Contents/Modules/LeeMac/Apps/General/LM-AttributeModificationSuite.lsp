@@ -738,12 +738,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-AttributeModificationSuite, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Attribute Modification Suite
 ;; Lists the Attribute Modification Suite commands with their aliases and runs the one picked.
 
 (defun c:LM-AttributeModificationSuite ()
-  (Dyl:ChildPicker "LM-AttributeModificationSuite.lsp" "Attribute Modification Suite" "Double-click a tool (or OK), then select the attributes." '*lm-attributemodificationsuite:last*)
+  (Agl:ChildPicker "LM-AttributeModificationSuite.lsp" "Attribute Modification Suite" "Double-click a tool (or OK), then select the attributes." '*lm-attributemodificationsuite:last*)
 )
 (princ)

@@ -1,4 +1,4 @@
-// Phases.cs - DynALisp.Core.Data: the phases of the layers, as Remote\Dyl-LayerPhase.lsp gives them
+// Phases.cs - DynALisp.Core.Data: the phases of the layers, as Remote\Agl-LayerPhase.lsp gives them
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The phases of Phase.csv (Modules\Dynalisp\Res\AEC\Standard, its user copy) and what a
-// layer becomes in a phase, as Remote\Dyl-LayerPhase.lsp gives them, for Auto-phase in C#.
+// The phases of Phase.csv (Resources\Res\AEC\Standard, its user copy) and what a
+// layer becomes in a phase, as Remote\Agl-LayerPhase.lsp gives them, for Auto-phase in C#.
 // A phased layer ends with "-" and the code of its phase (A-Wall-Full-E). Checked by the
 // witness (Reactors.txt).
 
@@ -55,9 +55,9 @@ namespace DynALisp.Core.Data
         // The file of the phases (read from its user copy when there is one):
         public static string File(Bundle b) => Path.Combine(b.Res, "AEC", "Standard", "Phase.csv");
 
-        // (Remote>>Dyl:PhaseList): the phases of the file at path ((code description) ...),
+        // (Agl:PhaseList): the phases of the file at path ((code description) ...),
         // Defaults when it is missing or has none. The description is that of the column
-        // Description.<lang> (lang: Dyl:LangAcad, the language of the AutoCAD installed) when
+        // Description.<lang> (lang: Agl:LangAcad, the language of the AutoCAD installed) when
         // the file has it and the cell is not empty, else the sixth cell. Read as UTF-8:
         public static List<string[]> List(string path, string lang)
         {
@@ -100,7 +100,7 @@ namespace DynALisp.Core.Data
         // The phases of the file of b:
         public static List<string[]> List(Bundle b, string lang) => List(b.UserFile(File(b)), lang);
 
-        // (Remote>>Dyl:PhaseOf lay codes): the code of the phase of a layer ("A-Wall-Full-E" ->
+        // (Agl:PhaseOf lay codes): the code of the phase of a layer ("A-Wall-Full-E" ->
         // "E"), null when it is not phased:
         public static string Of(string lay, List<string[]> codes)
         {
@@ -109,13 +109,13 @@ namespace DynALisp.Core.Data
             return codes.Any(x => x[0] == c) ? c : null;
         }
 
-        // (Remote>>Dyl:PhaseBase lay codes): the layer without its phase:
+        // (Remote>>Agl:PhaseBase lay codes): the layer without its phase:
         public static string Base(string lay, List<string[]> codes) =>
             Of(lay, codes) != null ? lay.Substring(0, lay.Length - 2) : lay;
 
-        // (Remote>>Dyl:PhaseTarget lay code codes bases): the layer an object on lay goes to in
+        // (Remote>>Agl:PhaseTarget lay code codes bases): the layer an object on lay goes to in
         // the phase code, null when it stays on lay: a phased layer takes code for its own, the
-        // layer of a key (bases, Remote>>Dyl:LayerKeyPhased) gets it added:
+        // layer of a key (bases, Remote>>Agl:LayerKeyPhased) gets it added:
         public static string Target(string lay, string code, List<string[]> codes, ICollection<string> bases)
         {
             string up = Lisp.StrCase(lay), res = null;
@@ -125,7 +125,7 @@ namespace DynALisp.Core.Data
             return res != null && !Lisp.SameCase(res, lay) ? res : null;
         }
 
-        // (Remote>>Dyl:PhaseColor aci from to): the colour of a layer moved from the phase from
+        // (Remote>>Agl:PhaseColor aci from to): the colour of a layer moved from the phase from
         // to the phase to (null: no phase): demolished 2#, existing 20# (# the last digit of aci),
         // that digit alone coming from one of them, else aci; 7 when it is no colour:
         public static int Color(int aci, string from, string to)

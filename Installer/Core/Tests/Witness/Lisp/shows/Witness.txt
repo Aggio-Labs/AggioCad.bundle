@@ -1,5 +1,5 @@
 #caseshows
-#QuickShape fileContents\Modules\Dynalisp\Res\QuickShape.csv
+#QuickShape fileContents\Resources\Res\QuickShape.csv
 #QuickShape head
 
 #QuickShape csv
@@ -7,7 +7,7 @@
 #QuickShape clean
 #QuickShape read
 #QuickShape commands
-#QuickDrawAssembly fileContents\Modules\Dynalisp\Res\QuickDrawAssemblies.csv
+#QuickDrawAssembly fileContents\Resources\Res\QuickDrawAssemblies.csv
 #QuickDrawAssembly head
 IdGroupNameLayersBorderLinesDividingLinesExteriorUnitsDescriptionFireRatingFireRatingNLBSTCIICFamilyFamilyDescription
 #QuickDrawAssembly csv
@@ -118,7 +118,7 @@ Pst-QuickDrawNoHatchCols
 Pst-QuickDrawOld
 Pst-QuickDrawOlder
 Pst-QuickDrawBrick
-#Material fileContents\Modules\Dynalisp\Res\Materials.csv
+#Material fileContents\Resources\Res\Materials.csv
 #Material head
 IdGroupNameCutSurfaceConductivityDensityResistancePermeabilityPermeance
 #Material csv
@@ -176,7 +176,7 @@ mt-Gone2GenericGone hatchhp-Gone11
 
 
 
-#HatchPreset fileContents\Modules\Dynalisp\Res\HatchPresets.csv
+#HatchPreset fileContents\Resources\Res\HatchPresets.csv
 #HatchPreset head
 IdGroupNamePatternScaleScaleMetricAngleOutlineKeyHatchKeyAnnotativeScaleDrawingScaleRefBorderColorOnBorderColorBorderLinetypeOnBorderLinetypeBorderLtScaleOnBorderLtScaleBorderLineweightOnBorderLineweightBorderTransparencyOnBorderTransparencyHatchColorOnHatchColorBackgroundOnBackgroundHatchLineweightOnHatchLineweightHatchTransparencyOnHatchTransparencyAssociativeNoBorderBehindBorderMethodWidthJustifySidesScaleWidthWidthFactorOriginOnLineOriginOffsetExistingBackgroundOnExistingBackgroundShrinkGapShrinkGapOnShrinkGapMetricOriginAlongHatchLinetypeOnHatchLinetypeHatchLtScaleOnHatchLtScaleEndsEndExtensionEndAngleCornersMiterLimitLapThroughJointsHatchFollowsAssemblyOnAssemblyEndsOnCornersOnType
 #HatchPreset csv

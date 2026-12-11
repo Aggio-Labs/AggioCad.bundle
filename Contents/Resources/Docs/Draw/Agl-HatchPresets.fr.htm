@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Préréglages de hachures</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-HatchPresets.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Préréglages de hachures (Hatch Presets)</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commande</td>
+<td><span class="fixw">Agl-HatchPresets</span></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td>Aucun</td>
+</tr>
+<tr class="alt">
+<td>Fenêtres</td>
+<td><a href="#window-presetgroups">Groupes de préréglages (Preset Groups)</a></td>
+</tr>
+</table>
+</div>
+<h2>Description</h2>
+<p>Gardez les hachures de vos matériaux au même endroit : motif, échelle, angle, calque et couleurs. Changez-en une, et chaque matériau qui l'utilise suit.</p>
+<!-- picture: images/Agl-HatchPresets-window.png -->
+<!-- picture: images/Agl-HatchPresets-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">Agl-HatchPresets</span>, ou cliquez <em>Hatch Presets</em> dans le ruban.</li>
+<li>Choisissez un préréglage de hachure, ou cliquez <strong>New</strong> ou <strong>Copy</strong>.</li>
+<li>Changez son motif, son échelle et sa clé de calque, puis cliquez <strong>OK</strong>.</li>
+</ol>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="Agl-Materials.fr.htm">Matériaux</a> &ndash; les matériaux qui les utilisent</li>
+<li><a href="../Layer/Agl-LayerKeys.fr.htm">Clés de calque</a> &ndash; le calque de chaque hachure</li>
+<li><a href="../Utilities/Agl-RebuildPat.fr.htm">Reconstruire les motifs</a> &ndash; récupère un motif manquant</li>
+<li><a href="Agl-Manager.fr.htm">Gestionnaire</a> &ndash; le règle dans un onglet</li>
+</ul>
+</div>
+<h2 id="window">La fenêtre</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>La liste</strong> &ndash; chaque hachure telle qu'elle s'imprime. Filtrez, triez, ou montrez un groupe.</li>
+<li><strong>Preview</strong> &ndash; la hachure à l'échelle du dessin ; une hachure <em>Drafting</em> à sa taille sur papier.</li>
+<li id="hatch"><strong>Hatch settings</strong> &ndash; motif, échelle, angle, clé de calque, et les couleurs, fond, transparence, annotatif, <em>Adaptive scaling</em> et associatif au choix. Les hachures livrées ne sont jamais annotatives : une hachure <em>Drafting</em> suit l'échelle du dessin (<em>Adaptive scaling</em>), son échelle étant sa taille sur papier.</li>
+<li><strong>Pick hatch...</strong> &ndash; copie une hachure du dessin. Si son motif manque, AggioCad propose de le <a href="../Utilities/Agl-RebuildPat.fr.htm">reconstruire</a>.</li>
+<li><strong>Draw legend...</strong> &ndash; dessine une case de chaque hachure choisie, avec son nom.</li>
+</ul>
+</div>
+<!-- dyl:windows -->
+<h2 id="windows">Ses fenêtres</h2>
+<h3 id="window-presetgroups">Groupes de préréglages (Preset Groups)</h3>
+<p>Classez vos préréglages et matériaux en groupes : <em>Wall</em>, <em>Section</em>, <em>Phase</em> pour les préréglages, <em>Masonry</em>, <em>Wood</em>, <em>Insulation</em> pour les matériaux.</p>
+<!-- picture: images/Agl-PresetGroups-window.png -->
+<!-- picture: images/Agl-PresetGroups-materials.png -->
+<p class="more"><a href="Agl-PresetGroups.fr.htm">Groupes de préréglages (Preset Groups) &rarr;</a></p>
+<!-- /dyl:windows -->
+<h2 id="parameters">Bon à savoir</h2>
+<div class="spacedbullets">
+<ul>
+<li>Le contour d'une hachure appartient à chaque préréglage de <a href="Agl-QuickDraw.fr.htm#border">Dessin rapide</a> et de Quick Shape.</li>
+<li>Les matériaux qui se ressemblent partagent un préréglage de hachure.</li>
+</ul>
+</div>
+<h2 id="defaults">Préréglages de hachures par défaut</h2>
+<p>AggioCad fournit un préréglage de hachure pour chacun de ses matériaux. <strong>Reset Selected</strong> et <strong>Reset All</strong> les rendent ; les vôtres sont gardés.</p>
+<h2 id="older">Matériaux d'une version antérieure</h2>
+<p>Les matériaux d'AggioCad 1.1 ou plus ancien reçoivent d'eux-mêmes leurs préréglages de hachure, vos changements gardés.</p>
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+</div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

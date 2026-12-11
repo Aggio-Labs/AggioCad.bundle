@@ -23,8 +23,8 @@
             for a module of your own (a folder of <span class="fixw">Contents\Modules</span>, with the same
             <span class="fixw">Apps</span>, <span class="fixw">Remote</span> and <span class="fixw">Docs</span> folders):</p>
         <ul>
-            <li><strong>Startup Suite</strong> &ndash; every program is indexed in <span class="fixw">Dyl-Suite</span>
-                (<span class="fixw">Dyl-SuiteUpdate</span> reads the Lisp files): turned on or off, loaded at startup,
+            <li><strong>Startup Suite</strong> &ndash; every program is indexed in <span class="fixw">Agl-Suite</span>
+                (<span class="fixw">Agl-SuiteUpdate</span> reads the Lisp files): turned on or off, loaded at startup,
                 its aliases edited and its docs page opened, without touching its code.</li>
             <li><strong>Main and child commands</strong> &ndash; one <span class="fixw">LM-*</span> main command per
                 program, its presets and variants as <span class="fixw">Pst-*</span> child commands, and the original
@@ -33,10 +33,10 @@
                 (<span class="fixw">Remote\LM-Sub.lsp</span>, <span class="fixw">Remote&gt;&gt;</span> prefix) and
                 offered in VS Code as snippets (<span class="fixw">LM-LocalSub</span>, <span class="fixw">LM-RemoteSub</span>).</li>
             <li><strong>Docs</strong> &ndash; one page per program, with its commands and aliases, opened from
-                <span class="fixw">Dyl-Suite</span>; this index opens with <span class="fixw">LM-Docs</span>.</li>
+                <span class="fixw">Agl-Suite</span>; this index opens with <span class="fixw">LM-Docs</span>.</li>
         </ul>
 
-        <p class="note">Each program has one main command named <span class="fixw">LM-*</span>. Its presets and variants are child commands (<span class="fixw">Pst-*</span>), run by their aliases (the short names, e.g. <span class="fixw">AT</span>) or picked from the main command. In <span class="fixw">Dyl-Suite</span>, a main command with children shows <span class="fixw">[+]</span> / <span class="fixw">[-]</span>: double-click it (or Fold/Unfold) to show or hide its children; double-click any other command (or Docs) to open its page, the commands without a page of their own opening this index. The list is sorted by command, aliases, name, module or group with <span class="fixw">Sort by</span>, each main command keeping its children under it. Aliases are added, renamed or removed in Dyl-Suite (saved in <span class="fixw">Resources\Aliases.csv</span>).</p>
+        <p class="note">Each program has one main command named <span class="fixw">LM-*</span>. Its presets and variants are child commands (<span class="fixw">Pst-*</span>), run by their aliases (the short names, e.g. <span class="fixw">AT</span>) or picked from the main command. In <span class="fixw">Agl-Suite</span>, a main command with children shows <span class="fixw">[+]</span> / <span class="fixw">[-]</span>: double-click it (or Fold/Unfold) to show or hide its children; double-click any other command (or Docs) to open its page, the commands without a page of their own opening this index. The list is sorted by command, aliases, name, module or group with <span class="fixw">Sort by</span>, each main command keeping its children under it. Aliases are added, renamed or removed in Agl-Suite (saved in <span class="fixw">Resources\Aliases.csv</span>).</p>
         <p class="note">The help pages are delivered for consistency purposes only, as the docs of this sample module: they
             are copies of Lee Mac's pages, and the programs and their descriptions are the work of Lee Mac, who keeps all
             the credit for them. Each page links to its original on his website, <a href="https://www.lee-mac.com" target="_blank">www.lee-mac.com</a>,

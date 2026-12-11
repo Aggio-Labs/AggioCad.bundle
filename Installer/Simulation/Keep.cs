@@ -18,7 +18,7 @@
 // its own (to print the detail with them): the isotherms as polylines, each level labelled
 // once, the line of the dew point of the interior air, and a hatch over the cells where
 // vapour condenses. Everything goes on the current layer: the Lisp puts each one on its layer
-// key (Dyl:SimKeep), so the objects are the drawing's, saved, plotted and undone as any other.
+// key (Agl:SimKeep), so the objects are the drawing's, saved, plotted and undone as any other.
 
 using System;
 using System.Collections.Generic;

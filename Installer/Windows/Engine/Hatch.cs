@@ -69,7 +69,7 @@ namespace DynALisp.Windows
         internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         // The families of the pattern name in the .pat file, nil when it is not there. Kept
-        // while the file is not written again (a pattern rebuilt by Dyl-RebuildPat is read again):
+        // while the file is not written again (a pattern rebuilt by Agl-RebuildPat is read again):
         public static List<PatLine> Read(string file, string name)
         {
             if (string.IsNullOrEmpty(file) || string.IsNullOrEmpty(name)) return null;

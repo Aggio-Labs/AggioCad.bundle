@@ -17,85 +17,85 @@
 // The data files of DynALisp (the layer keys, the materials, the hatch presets, the presets,
 // the assemblies...) are read here once per session of AutoCAD and kept for every drawing
 // (Data\Store.cs), read again only when one changed. Without this plugin, each drawing read and
-// divided them again in Lisp. Remote>>Dyl:CsvRead and Remote>>Dyl:CsvHead (Remote\Dyl-Sub.lsp)
+// divided them again in Lisp. Agl:CsvRead and Agl:CsvHead (Remote\Agl-Sub.lsp)
 // call these functions when they are defined, and read the file themselves when they are not:
 //
-//   (Dyl:Data path n)
+//   (Agl:Data path n)
 //     The rows of the CSV file at path, its header excluded, each one cut or padded with "" to
-//     n cells trimmed of their spaces, as Remote>>Dyl:CsvRead gives them: ((cell ...) ...);
+//     n cells trimmed of their spaces, as Agl:CsvRead gives them: ((cell ...) ...);
 //     nil when the file does not exist or has no row. Without n, each row as it is.
 //
-//   (Dyl:DataHead path)
-//     The names of the header of the file at path, as Remote>>Dyl:CsvHead gives them; nil when
+//   (Agl:DataHead path)
+//     The names of the header of the file at path, as Agl:CsvHead gives them; nil when
 //     the file does not exist or is empty.
 //
-//   (Dyl:DataCols path i ...)
-//     The rows of the file as Dyl:Data gives them, each with only its cells i ... (counted
+//   (Agl:DataCols path i ...)
+//     The rows of the file as Agl:Data gives them, each with only its cells i ... (counted
 //     from 0, "" for a cell it does not have): the 4 columns the startup reads of the 9 of
-//     StartupSuite.csv, the names and descriptions left in .NET. nil as Dyl:Data.
+//     StartupSuite.csv, the names and descriptions left in .NET. nil as Agl:Data.
 //
-//   (Dyl:DataDrop [path])
+//   (Agl:DataDrop [path])
 //     Forgets the file at path (every file without path): its writers call it, so a file
 //     written twice in the same instant is read again all the same. T.
 //
-//   (Dyl:AsmDefs contents)
-//     The default assemblies of Quick Draw, fixed, as Dyl:QuickDrawAsmDefs gives them (the
+//   (Agl:AsmDefs contents)
+//     The default assemblies of Quick Draw, fixed, as Agl:QuickDrawAsmDefs gives them (the
 //     bundle whose Contents folder is contents, *dyl:contents): ((id group name ...) ...); nil
 //     for none.
 //
-//   (Dyl:AsmRead contents factor dimzin)
+//   (Agl:AsmRead contents factor dimzin)
 //     The assemblies read and fixed, the defaults missing added, their thicknesses in
 //     millimetres in the units of the drawing (factor: the drawing units in a millimetre,
-//     Dyl:QuickDrawAsmFactor; dimzin: DIMZIN, which rtos follows), as
-//     Dyl:QuickDrawAsmReadAll gives them; nil when the Lisp reads them itself (a layer of an
+//     Agl:QuickDrawAsmFactor; dimzin: DIMZIN, which rtos follows), as
+//     Agl:QuickDrawAsmReadAll gives them; nil when the Lisp reads them itself (a layer of an
 //     older file made of a Quick Draw preset, see Data\Assemblies.cs) or there are none.
 //
-//   (Dyl:HatchDefs contents dimzin)
-//     The default hatch presets fixed, as Remote>>Dyl:HatchPresetDefs gives them (dimzin:
+//   (Agl:HatchDefs contents dimzin)
+//     The default hatch presets fixed, as Remote>>Agl:HatchPresetDefs gives them (dimzin:
 //     DIMZIN, which rtos follows); nil when the Lisp reads them itself (the default file
 //     missing, see Data\Materials.cs).
 //
-//   (Dyl:MatDefs contents)
-//     The default materials fixed, as Remote>>Dyl:MaterialRowDefs gives them; nil as
-//     Dyl:HatchDefs.
+//   (Agl:MatDefs contents)
+//     The default materials fixed, as Remote>>Agl:MaterialRowDefs gives them; nil as
+//     Agl:HatchDefs.
 //
-//   (Dyl:MatBoth contents dimzin)
+//   (Agl:MatBoth contents dimzin)
 //     The hatch presets and the materials read and fixed, the defaults missing added, as
-//     Remote>>Dyl:MaterialBoth gives them: (hatch-presets materials); nil when the Lisp reads
+//     Remote>>Agl:MaterialBoth gives them: (hatch-presets materials); nil when the Lisp reads
 //     them itself (a materials file of DynALisp 1.1 to split, see Data\Materials.cs).
 //
-//   (Dyl:AsmPats contents cannoscale measurement insunits lunits luprec dimzin)
+//   (Agl:AsmPats contents cannoscale measurement insunits lunits luprec dimzin)
 //     The patterns of the hatch presets (upper case, SOLID left out) whose units
-//     Dyl:AsmShows needs, found by the Lisp (Remote>>Dyl:MaterialPatUnits); the system
+//     Agl:AsmShows needs, found by the Lisp (Remote>>Agl:MaterialPatUnits); the system
 //     variables of the drawing (CANNOSCALEVALUE, MEASUREMENT, INSUNITS, LUNITS, LUPREC,
 //     DIMZIN). nil when the Lisp makes what is shown itself (see Data\Shows.cs).
 //
-//   (Dyl:AsmShows contents cannoscale measurement insunits lunits luprec dimzin [pattern units file] ...)
-//     What the Quick Draw window shows of each assembly read (Dyl:AsmRead, in its order), as
-//     Dyl:QuickDrawAsmShow gives it: ((id layers width preview description) ...); then, for
-//     each pattern of Dyl:AsmPats, its units ("Imperial", "Metric", "" when no file defines
-//     it) and its file. nil as Dyl:AsmPats.
+//   (Agl:AsmShows contents cannoscale measurement insunits lunits luprec dimzin [pattern units file] ...)
+//     What the Quick Draw window shows of each assembly read (Agl:AsmRead, in its order), as
+//     Agl:QuickDrawAsmShow gives it: ((id layers width preview description) ...); then, for
+//     each pattern of Agl:AsmPats, its units ("Imperial", "Metric", "" when no file defines
+//     it) and its file. nil as Agl:AsmPats.
 //
-//   (Dyl:AsmTabPats contents dimzin)
+//   (Agl:AsmTabPats contents dimzin)
 //     The patterns of the materials (upper case, SOLID left out) whose units the Assembly
 //     Presets window needs for the previews of its Material list, found by the Lisp
-//     (Remote>>Dyl:MaterialPatUnits) and given to Dyl:AsmWindow (DynALisp.Windows.dll). nil
+//     (Remote>>Agl:MaterialPatUnits) and given to Agl:AsmWindow (DynALisp.Windows.dll). nil
 //     when the Lisp reads the materials (see Data\AsmTab.cs).
 //
-//   (Dyl:PresetTabPats contents dimzin key [found ...])
+//   (Agl:PresetTabPats contents dimzin key [found ...])
 //     The patterns (upper case, SOLID left out) whose units the Hatch Presets window (key
 //     "HatchPreset": those of its Pattern list, made of the patterns found on the support path,
 //     found), the Materials window ("Material": those of the hatch presets, for their
 //     previews), the Quick Shape window ("QuickShape": those of the materials joined to their
 //     Cut and Surface hatch presets, for the previews of its Material list) or the Quick Draw
-//     window ("QuickDraw": the same; those of the assemblies are given by Dyl:AsmPats) needs,
-//     found by the Lisp (Remote>>Dyl:MaterialPatUnits) and given to Dyl:HatchWindow,
-//     Dyl:MatWindow, Dyl:ShapeWindow or Dyl:QuickDrawWindow (DynALisp.Windows.dll). nil when the
+//     window ("QuickDraw": the same; those of the assemblies are given by Agl:AsmPats) needs,
+//     found by the Lisp (Remote>>Agl:MaterialPatUnits) and given to Agl:HatchWindow,
+//     Agl:MatWindow, Agl:ShapeWindow or Agl:QuickDrawWindow (DynALisp.Windows.dll). nil when the
 //     Lisp reads the materials (see Data\HatchTab.cs, Data\MatTab.cs, Data\ShapeTab.cs,
 //     Data\QuickDrawTab.cs).
 //
-//   (Dyl:DataInfo)
-//     What the plugin did in this session, for Dyl-Diagnostics: (("Files" . n) ("Reads" . n)
+//   (Agl:DataInfo)
+//     What the plugin did in this session, for Agl-Diagnostics: (("Files" . n) ("Reads" . n)
 //     ("Hits" . n) ("ReadMs" . ms)), the files kept, the reads of a file, the calls given a
 //     file kept, the time spent reading.
 
@@ -135,7 +135,7 @@ namespace DynALisp.Core
             }
         }
 
-        [LispFunction("Dyl:Data")]
+        [LispFunction("Agl:Data")]
         public ResultBuffer Data(ResultBuffer args)
         {
             var a = Args(args);
@@ -156,7 +156,7 @@ namespace DynALisp.Core
             return Result(rb);
         }
 
-        [LispFunction("Dyl:DataHead")]
+        [LispFunction("Agl:DataHead")]
         public ResultBuffer DataHead(ResultBuffer args)
         {
             var a = Args(args);
@@ -170,7 +170,7 @@ namespace DynALisp.Core
             return Result(rb);
         }
 
-        [LispFunction("Dyl:DataCols")]
+        [LispFunction("Agl:DataCols")]
         public ResultBuffer DataCols(ResultBuffer args)
         {
             var a = Args(args);
@@ -192,7 +192,7 @@ namespace DynALisp.Core
             return Result(rb);
         }
 
-        [LispFunction("Dyl:DataDrop")]
+        [LispFunction("Agl:DataDrop")]
         public object DataDrop(ResultBuffer args)
         {
             var a = Args(args);
@@ -205,7 +205,7 @@ namespace DynALisp.Core
 
         // The bundle of the Contents folder contents, kept for the session (the files it reads
         // shared by every drawing); also the bundle of the windows of DynALisp.Windows.dll that
-        // read the data (Dyl:AsmWindow):
+        // read the data (Agl:AsmWindow):
         public static Bundle BundleOf(object contents)
         {
             if (!(contents is string c) || c == "") return null;
@@ -213,7 +213,7 @@ namespace DynALisp.Core
             return b;
         }
 
-        [LispFunction("Dyl:AsmDefs")]
+        [LispFunction("Agl:AsmDefs")]
         public ResultBuffer AsmDefs(ResultBuffer args)
         {
             var a = Args(args);
@@ -221,7 +221,7 @@ namespace DynALisp.Core
             return b == null ? null : Rows(Assemblies.Defs(b));
         }
 
-        [LispFunction("Dyl:AsmRead")]
+        [LispFunction("Agl:AsmRead")]
         public ResultBuffer AsmRead(ResultBuffer args)
         {
             var a = Args(args);
@@ -230,7 +230,7 @@ namespace DynALisp.Core
             return Rows(Assemblies.Read(b, f, Int(a[2])));
         }
 
-        [LispFunction("Dyl:HatchDefs")]
+        [LispFunction("Agl:HatchDefs")]
         public ResultBuffer HatchDefs(ResultBuffer args)
         {
             var a = Args(args);
@@ -238,7 +238,7 @@ namespace DynALisp.Core
             return b == null || a.Count < 2 ? null : Rows(Materials.HatchDefs(b, Int(a[1])));
         }
 
-        [LispFunction("Dyl:MatDefs")]
+        [LispFunction("Agl:MatDefs")]
         public ResultBuffer MatDefs(ResultBuffer args)
         {
             var a = Args(args);
@@ -246,7 +246,7 @@ namespace DynALisp.Core
             return b == null ? null : Rows(Materials.RowDefs(b));
         }
 
-        [LispFunction("Dyl:MatBoth")]
+        [LispFunction("Agl:MatBoth")]
         public ResultBuffer MatBoth(ResultBuffer args)
         {
             var a = Args(args);
@@ -273,7 +273,7 @@ namespace DynALisp.Core
             Dimzin = Int(a[i + 5]),
         };
 
-        [LispFunction("Dyl:AsmPats")]
+        [LispFunction("Agl:AsmPats")]
         public ResultBuffer AsmPats(ResultBuffer args)
         {
             var a = Args(args);
@@ -288,7 +288,7 @@ namespace DynALisp.Core
             return Result(rb);
         }
 
-        [LispFunction("Dyl:AsmTabPats")]
+        [LispFunction("Agl:AsmTabPats")]
         public ResultBuffer AsmTabPats(ResultBuffer args)
         {
             var a = Args(args);
@@ -302,7 +302,7 @@ namespace DynALisp.Core
             return Result(rb);
         }
 
-        [LispFunction("Dyl:PresetTabPats")]
+        [LispFunction("Agl:PresetTabPats")]
         public ResultBuffer PresetTabPats(ResultBuffer args)
         {
             var a = Args(args);
@@ -324,7 +324,7 @@ namespace DynALisp.Core
             return Result(rb);
         }
 
-        [LispFunction("Dyl:AsmShows")]
+        [LispFunction("Agl:AsmShows")]
         public ResultBuffer AsmShows(ResultBuffer args)
         {
             var a = Args(args);
@@ -367,7 +367,7 @@ namespace DynALisp.Core
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
         }
 
-        [LispFunction("Dyl:DataInfo")]
+        [LispFunction("Agl:DataInfo")]
         public ResultBuffer DataInfo(ResultBuffer args)
         {
             var rb = new ResultBuffer();

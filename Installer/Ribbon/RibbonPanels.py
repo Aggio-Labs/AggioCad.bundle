@@ -1,7 +1,7 @@
-# RibbonPanels.py - the pictures of the DynALisp ribbon for its docs page
+# RibbonPanels.py - the pictures of the ribbon tabs of AggioCad for their docs page
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
-# Run by BuildRibbon.py each time it writes DynALisp.cuix, from the same panels (Ribbon.csv)
+# Run by BuildRibbon.py each time it writes AggioCad.cuix, from the same panels (Ribbon.csv)
 # and icons (RibbonIcons.py), so the pictures always show the ribbon as it is built:
 #   - Docs\Plugins\Ribbon\<Panel>.png: each panel, its slide-out open under it, on the
 #     ribbon of AutoCAD in DynALisp Dark (the default look of DynALisp: its dark theme in
@@ -10,6 +10,8 @@
 #   - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
 #     (Ribbon.fr.htm), between their two BuildRibbon comments: a picture and the tools of each
 #     panel, linked to their pages in the language of the page
+# The tab of a module (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
+# and its section between the comments BuildRibbon: panels <Module> of the same page.
 # The drop-downs added at run time by DynALisp.Ribbon.dll are drawn after their button
 # (PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
 # Plugin\TransferCombos.cs. A picture is only written when it changed, so git sees no change
@@ -28,11 +30,14 @@ import RibbonIcons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-DOCS = os.path.join(REPO, 'Contents', 'Modules', 'Dynalisp', 'Docs')
+DOCS = os.path.join(REPO, 'Contents', 'Resources', 'Docs')
 PAGE = os.path.join(DOCS, 'Plugins', 'Ribbon.htm')
 OUT = os.path.join(DOCS, 'Plugins', 'Ribbon')
-PHASES = os.path.join(REPO, 'Contents', 'Modules', 'Dynalisp', 'Res', 'AEC', 'Standard', 'Phase.csv')
+PHASES = os.path.join(REPO, 'Contents', 'Resources', 'Res', 'AEC', 'Standard', 'Phase.csv')
 BEGIN, END = '<!-- BuildRibbon: panels -->', '<!-- /BuildRibbon: panels -->'
+KEY = ''                   # the tab written: '' the host, else its module (write)
+TAB = 'AggioCad'
+CONTENTS = os.path.join(REPO, 'Contents')
 
 S = 2                      # drawn at twice the size
 FONT = 'C:/Windows/Fonts/segoeui.ttf'
@@ -63,7 +68,7 @@ THEMES = {'': {k: dynalisp_dark(c) for k, c in DARK.items()}}
 # In each language of the plugin (Plugin\Translations.cs); the phases are the descriptions of
 # Phase.csv (its Description.fr column in French):
 PLUGIN = {
-    'DYL-LAYERPHASE': ({'en': 'Auto-phase and Phase', 'fr': 'Auto-phase et Phase'},
+    'AGL-LAYERPHASE': ({'en': 'Auto-phase and Phase', 'fr': 'Auto-phase et Phase'},
                        {'en': [('', 'Auto-phase On'), ('', 'N - New Work')],
                         'fr': [('', 'Auto-phase activée'), ('', 'N - Travaux neufs')]}),
     'PST-TRANSFERFIELD': ({'en': 'Level, From and To', 'fr': 'Niveau, De et À'},
@@ -73,9 +78,9 @@ PLUGIN = {
 
 # The pages of the core commands (not in StartupSuite.csv), relative to Docs\Plugins:
 CORE = {
-    'DYL-SETTINGS': '../Core/Dyl-Settings.htm', 'DYL-SUITE': '../Core/Dyl-Suite.htm',
-    'DYL-USERFILES': '../Core/Dyl-Info.htm', 'DYL-INFO': '../Core/Dyl-Info.htm',
-    'DYL-DOCS': '../Core/Dyl-Info.htm', 'DYL-RELOAD': '../Core/Dyl-Suite.htm',
+    'AGL-SETTINGS': '../Core/Agl-Settings.htm', 'AGL-SUITE': '../Core/Agl-Suite.htm',
+    'AGL-USERFILES': '../Core/Agl-Info.htm', 'AGL-INFO': '../Core/Agl-Info.htm',
+    'AGL-DOCS': '../Core/Agl-Info.htm', 'AGL-RELOAD': '../Core/Agl-Suite.htm',
 }
 
 _fonts = {}
@@ -308,19 +313,21 @@ def slug(name):
 
 def doc_link(cmd, cmds):
     """The page of cmd relative to Docs\\Plugins: the page named as the command (a Pst-* child
-    with a page of its own), else the page of its file."""
+    with a page of its own), else the page of its file, in the docs of its module (the first
+    folder of its Path: AggioCad, the host, is Contents\\Resources)."""
     if cmd in CORE:
         return CORE[cmd]
     r = cmds.get(cmd)
     if not r or not r.get('Path'):
         return None
-    d = os.path.join(DOCS, os.path.dirname(r['Path']).split('\\Apps\\', 1)[-1].replace('\\', os.sep))
-    group = os.path.basename(d)
+    mod, _, rest = r['Path'].partition('\\Apps\\')
+    root = os.path.join(CONTENTS, 'Resources') if mod == 'AggioCad' else os.path.join(CONTENTS, 'Modules', mod)
+    d = os.path.join(root, 'Docs', os.path.dirname(rest.replace('\\', '/')))
     names = {f.lower(): f for f in os.listdir(d)} if os.path.isdir(d) else {}
-    for base in ('DYL-' + cmd[4:] if cmd.startswith('PST-') else cmd, os.path.splitext(r.get('File') or '')[0]):
+    for base in ('AGL-' + cmd[4:] if cmd.startswith('PST-') else cmd, 'DYL-' + cmd[4:], os.path.splitext(r.get('File') or '')[0]):
         f = names.get(base.lower() + '.htm')
         if f:
-            return '../%s/%s' % (group, f)
+            return os.path.relpath(os.path.join(d, f), os.path.join(DOCS, 'Plugins')).replace(os.sep, '/')
     return None
 
 
@@ -329,17 +336,17 @@ def doc_link(cmd, cmds):
 TEXT = {
     'en': dict(intro='The whole tab, then each panel with its slide-out open under its title. '
                      'The drop-downs show sample values.',
-               tab='The DynALisp tab of the ribbon', panel='The %s panel', slide='In the slide-out:',
+               tab='The %s tab of the ribbon', panel='The %s panel', slide='In the slide-out:',
                drops=' and its %s drop-downs'),
     'fr': dict(intro="L'onglet entier, puis chaque groupe de fonctions avec sa partie déroulante ouverte "
                      "sous son titre. Les listes déroulantes montrent des valeurs d'exemple.",
-               tab="L'onglet DynALisp du ruban", panel='Le groupe de fonctions %s',
+               tab="L'onglet %s du ruban", panel='Le groupe de fonctions %s',
                slide='Dans la partie déroulante :', drops=' et ses listes déroulantes %s'),
 }
 
 
 def localized(link, lang):
-    """The link to the page in lang when it has a copy in it (Dyl-LayerKeys.fr.htm)."""
+    """The link to the page in lang when it has a copy in it (Agl-LayerKeys.fr.htm)."""
     if not link or lang == 'en':
         return link
     loc = link[:-4] + '.' + lang + '.htm'
@@ -357,7 +364,8 @@ def tool(it, cmds, lang):
 
 def picture(base, w, alt):
     """A picture at its true size (drawn at twice it), never stretched to the column."""
-    return '<p class="shot"><img src="Ribbon/%s.png" width="%d" alt="%s"></p>' % (base, w, html.escape(alt))
+    return '<p class="shot"><img src="Ribbon/%s%s.png" width="%d" alt="%s"></p>' % (
+        KEY + '/' if KEY else '', base, w, html.escape(alt))
 
 
 def localized_panels(panels, lang, panel_tr):
@@ -380,24 +388,36 @@ def localized_panels(panels, lang, panel_tr):
 def section(panels, sizes, cmds, lang, panel_tr=None):
     w = TEXT[lang]
     tab = 'Tab' + ('' if lang == 'en' else '-' + lang)
-    out = [BEGIN, '<p>%s</p>' % html.escape(w['intro'], quote=False), picture(tab, sizes[tab], w['tab'])]
+    out = [begin(), '<p>%s</p>' % html.escape(w['intro'], quote=False), picture(tab, sizes[tab], w['tab'] % TAB)]
     for (name, _), (title, items, base) in zip(panels, localized_panels(panels, lang, panel_tr)):
         main = [tool(it, cmds, lang) for it in items if not it.get('sep') and not it['stack'].startswith('>')]
         more = [tool(it, cmds, lang) for it in items if not it.get('sep') and it['stack'].startswith('>')]
-        out.append('<h3 id="panel-%s">%s</h3>' % (slug(name).lower(), html.escape(title)))
+        out.append('<h3 id="panel-%s%s">%s</h3>' % (KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title)))
         out.append(picture(base, sizes[base], w['panel'] % title))
         p = ', '.join(main) + '.'
         if more:
             p += ' ' + w['slide'] + ' ' + ', '.join(more) + '.'
         out.append('<p>' + p + '</p>')
-    out.append(END)
+    out.append(end())
     return '\n'.join(out)
 
 
-def write(panels, cmds, panel_tr=None):
+def begin():
+    return BEGIN if not KEY else BEGIN.replace(' -->', ' %s -->' % KEY)
+
+
+def end():
+    return END if not KEY else END.replace(' -->', ' %s -->' % KEY)
+
+
+def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
     """The pictures and the Panels section of the page, in each language of TEXT (the French
-    pictures: Draw-fr.png); returns the files written."""
-    os.makedirs(OUT, exist_ok=True)
+    pictures: Draw-fr.png), for the tab of the host (key '') or of the module key; returns the
+    files written."""
+    global KEY, TAB
+    KEY, TAB = key, tab
+    out_dir = os.path.join(OUT, key) if key else OUT
+    os.makedirs(out_dir, exist_ok=True)
     written, sizes, keep = [], {}, set()
     for lang in TEXT:
         lp = localized_panels(panels, lang, panel_tr)
@@ -410,11 +430,11 @@ def write(panels, cmds, panel_tr=None):
                 sizes[base] = im.width // S
                 f = '%s%s.png' % (base, suffix)
                 keep.add(f.lower())
-                if save(im, os.path.join(OUT, f)):
+                if save(im, os.path.join(out_dir, f)):
                     written.append(f)
-    for f in os.listdir(OUT):
+    for f in os.listdir(out_dir):
         if f.endswith('.png') and f.lower() not in keep:
-            os.remove(os.path.join(OUT, f))
+            os.remove(os.path.join(out_dir, f))
             written.append(f + ' (removed)')
     for lang in TEXT:
         path = PAGE if lang == 'en' else PAGE[:-4] + '.' + lang + '.htm'
@@ -422,12 +442,12 @@ def write(panels, cmds, panel_tr=None):
             continue
         with open(path, encoding='utf-8', newline='') as f:
             page = f.read()
-        i, j = page.find(BEGIN), page.find(END)
+        i, j = page.find(begin()), page.find(end())
         if i < 0 or j < 0:
-            written.append('(no %s in %s: its Panels section is not written)' % (BEGIN, os.path.basename(path)))
+            written.append('(no %s in %s: its Panels section is not written)' % (begin(), os.path.basename(path)))
             continue
         eol = '\r\n' if '\r\n' in page else '\n'
-        new = page[:i] + section(panels, sizes, cmds, lang, panel_tr).replace('\n', eol) + page[j + len(END):]
+        new = page[:i] + section(panels, sizes, cmds, lang, panel_tr).replace('\n', eol) + page[j + len(end()):]
         if new != page:
             with open(path, 'w', encoding='utf-8', newline='') as f:
                 f.write(new)

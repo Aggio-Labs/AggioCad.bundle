@@ -1,4 +1,4 @@
-// LayerKeys.cs - DynALisp.Core.Data: the layer keys, as Remote\Dyl-LayerKey.lsp reads them
+// LayerKeys.cs - DynALisp.Core.Data: the layer keys, as Remote\Agl-LayerKey.lsp reads them
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The layer keys of LayerKeys.csv (Modules\Dynalisp\Res, its user copy), read and cleaned as
-// Remote>>Dyl:LayerKeyRead does, and what a key gives in a drawing (its layer in the active
+// The layer keys of LayerKeys.csv (Resources\Res, its user copy), read and cleaned as
+// Remote>>Agl:LayerKeyRead does, and what a key gives in a drawing (its layer in the active
 // phase, its colour, its lineweight), for the reactors in C# (Auto layer keys, Auto-phase).
 // Checked against AutoCAD by the witness (Tests\Witness, Reactors.txt). A key is a row of 9
 // cells: key layer color linetype lineweight plot description aec keepcolor.
@@ -167,7 +167,7 @@ namespace DynALisp.Core.Data
         // *lk:file*: the default file (read from its user copy when there is one):
         public static string File(Bundle b) => Path.Combine(b.Res, "LayerKeys.csv");
 
-        // (Remote>>Dyl:LayerKeyWeight str): the item of Weights of a lineweight cell, "Default"
+        // (Remote>>Agl:LayerKeyWeight str): the item of Weights of a lineweight cell, "Default"
         // when it is none:
         public static string Weight(string str)
         {
@@ -178,7 +178,7 @@ namespace DynALisp.Core.Data
             return "Default";
         }
 
-        // (Remote>>Dyl:LayerKeyFix row): a row of the file cleaned, null when its key or layer
+        // (Remote>>Agl:LayerKeyFix row): a row of the file cleaned, null when its key or layer
         // is not a valid name, or its key is no longer used:
         public static string[] Fix(string[] row)
         {
@@ -201,7 +201,7 @@ namespace DynALisp.Core.Data
             };
         }
 
-        // The keys of rows (Remote>>Dyl:CsvRead of the file, 9 cells each): each row cleaned,
+        // The keys of rows (Agl:CsvRead of the file, 9 cells each): each row cleaned,
         // the first of a key kept, then the default keys missing from them:
         public static List<string[]> Of(IEnumerable<string[]> rows)
         {
@@ -217,19 +217,19 @@ namespace DynALisp.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:LayerKeyRead): the keys of the file of b:
+        // (Remote>>Agl:LayerKeyRead): the keys of the file of b:
         public static List<string[]> Read(Bundle b) => Of(b.Rows(b.UserFile(File(b)), 9));
 
-        // (Remote>>Dyl:LayerKeyGet key): the key of that name (any case), null when none:
+        // (Remote>>Agl:LayerKeyGet key): the key of that name (any case), null when none:
         public static string[] Get(List<string[]> keys, string key) =>
             keys.FirstOrDefault(r => r[0] == Lisp.StrCase(key));
 
-        // (Remote>>Dyl:LayerKeyLw rec): its lineweight as AutoCAD keeps it, hundredths of a
+        // (Remote>>Agl:LayerKeyLw rec): its lineweight as AutoCAD keeps it, hundredths of a
         // millimetre, -3 for Default:
         public static int Lw(string[] rec) =>
             rec[4] == "Default" ? -3 : (int)Math.Floor(0.5 + 100 * Lisp.Distof(rec[4]).Value);
 
-        // (Remote>>Dyl:LayerKeyKeepColor lay): the colour of the key whose layer is lay when it
+        // (Remote>>Agl:LayerKeyKeepColor lay): the colour of the key whose layer is lay when it
         // keeps its colour in every phase, null otherwise:
         public static int? KeepColor(List<string[]> keys, string lay)
         {
@@ -238,16 +238,16 @@ namespace DynALisp.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:LayerKeyOfLayer base): the key whose layer is base, null when none:
+        // (Remote>>Agl:LayerKeyOfLayer base): the key whose layer is base, null when none:
         public static string[] OfLayer(List<string[]> keys, string bas) =>
             keys.FirstOrDefault(r => Lisp.SameCase(bas, r[1]));
 
-        // (Remote>>Dyl:LayerKeyName rec): its layer, in the phase while auto-phase is on and
+        // (Remote>>Agl:LayerKeyName rec): its layer, in the phase while auto-phase is on and
         // the drawing has one (A-Detl-Thin-E):
         public static string Name(string[] rec, bool auto, string phase) =>
             auto && phase != null ? rec[1] + "-" + phase : rec[1];
 
-        // (Remote>>Dyl:LayerKeyInDrawing rec): the key as its layer is in the drawing, in the
+        // (Remote>>Agl:LayerKeyInDrawing rec): the key as its layer is in the drawing, in the
         // phase with its colour (the colour of the key when it keeps it):
         public static string[] InDrawing(string[] rec, bool auto, string phase)
         {
@@ -257,7 +257,7 @@ namespace DynALisp.Core.Data
             return Lisp.Subst(res, 2, rec[8] == "1" ? rec[2] : Phases.Color(Lisp.Atoi(rec[2]), null, phase).ToString());
         }
 
-        // (Remote>>Dyl:LayerKeyPhased): the layers of the keys, in capitals:
+        // (Remote>>Agl:LayerKeyPhased): the layers of the keys, in capitals:
         public static List<string> Phased(List<string[]> keys) => keys.Select(r => Lisp.StrCase(r[1])).ToList();
     }
 }

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A window of several tools (the Manager of Remote\Dyl-Manager.lsp: Quick Draw, Assembly
+// A window of several tools (the Manager of Remote\Agl-Manager.lsp: Quick Draw, Assembly
 // Presets, Quick Shape, Materials, Hatch Presets) is the window of the tool of its tab shown
 // under a row of tabs. The Lisp gives, with the values of that window:
 //
 //   ("tab/list" "Quick Draw" "Materials" ...)   the titles of the tabs
 //   ("tab" . "1")                               the tab shown
-//   ("tab/title" . "DynALisp - Manager")        the title of the window (else that one)
-//   ("tab/place" . "Dyl-Manager")               where the window is kept (Fit.cs, else that)
+//   ("tab/title" . "AggioCad - Manager")        the title of the window (else that one)
+//   ("tab/place" . "Agl-Manager")               where the window is kept (Fit.cs, else that)
 //
 // Each tab is its own window file, run by its own Lisp: nothing calls the Lisp back while a
 // window is open, so another tab picked (a click, Ctrl+Tab, Ctrl+Shift+Tab) ends the window
@@ -89,7 +89,7 @@ namespace DynALisp.Windows
             cur = Math.Max(0, Math.Min(titles.Count - 1, cur));
             s.Values.TryGetValue("tab/title", out string title);
             s.Values.TryGetValue("tab/place", out string place);
-            w.Title = string.IsNullOrEmpty(title) ? "DynALisp - Manager" : title;
+            w.Title = string.IsNullOrEmpty(title) ? "AggioCad - Manager" : title;
 
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             for (int i = 0; i < titles.Count; i++) row.Children.Add(Tab(titles[i], i == cur, i, k => Pick(view, s, cur, k)));
@@ -97,7 +97,7 @@ namespace DynALisp.Windows
             strip.SetResourceReference(Border.BorderBrushProperty, "Dyl.Border");
 
             w.Content = null;
-            var host = new TabHost(strip, string.IsNullOrEmpty(place) ? "Dyl-Manager" : place) { Body = body };
+            var host = new TabHost(strip, string.IsNullOrEmpty(place) ? "Agl-Manager" : place) { Body = body };
             host.Current = cur;
             host.PickTab = k => Pick(view, s, cur, k);
             w.Content = host;
@@ -168,7 +168,7 @@ namespace DynALisp.Windows
     }
 
     // The Manager is modeless: the user draws while it is open. Nothing calls the Lisp back
-    // while a window is open, so each call of (Dyl:Window file values) on a window with tabs
+    // while a window is open, so each call of (Agl:Window file values) on a window with tabs
     // (the Lisp gives "tab/event", the expression that runs the tab again) is one step:
     //
     //   - no window open: the window is shown, without a modal loop, and the call returns nil
@@ -177,11 +177,11 @@ namespace DynALisp.Windows
     //     the window stays on the screen, disabled, and "tab/event" is run in the current
     //     drawing (Run, Bridge.cs: at the command line, the command running cancelled first).
     //     The Lisp of the tab runs again as it did when the window closed; its call of
-    //     Dyl:Window on that window gets the button and the values of the window at once;
+    //     Agl:Window on that window gets the button and the values of the window at once;
     //   - the Lisp shows a window with tabs again (the same tab on its new values, another
     //     tab): it is shown over the window, at its place, without the animation of Windows,
     //     and the window under it is closed once it is drawn; the call returns nil;
-    //   - the Lisp is done (Dyl:WindowDone, Remote>>Dyl:ManagerEvent): a window whose button
+    //   - the Lisp is done (Agl:WindowDone, Remote>>Agl:ManagerEvent): a window whose button
     //     the Lisp took and did not show again is closed (OK, Save, Draw);
     //   - asked again by a command while it is open: the tab asked is picked, as a click.
     //

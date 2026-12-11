@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // What a detail is made of is read from the extended data of the application DYNALISP, strings
-// Key=value (Remote>>Dyl:MaterialTagPut of Remote\Dyl-Materials.lsp writes them):
+// Key=value (Remote>>Agl:MaterialTagPut of Remote\Agl-Materials.lsp writes them):
 //   - a hatch or a closed curve with Material=<id>: a region of that material (a hatch inside
 //     its loops, a curve inside itself);
 //   - a hatch without Material: a region of no material, shown as a problem;

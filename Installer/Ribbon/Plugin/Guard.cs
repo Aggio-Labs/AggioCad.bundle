@@ -29,8 +29,8 @@
 // message is posted again, every 2 s while the call waits (posted to the message-only window
 // of the dispatcher, as WPF itself does): an extra one does nothing when the queue is empty.
 // Each stop is kept, with whether the message posted again ended it, for the recording of
-// Pst-DiagnosticsRecord and the Interface section of Dyl-Diagnostics ((Dyl:RibbonWork "Guard")).
-// (Dyl:RibbonWork "Off" "guard") stops it.
+// Pst-DiagnosticsRecord and the Interface section of Agl-Diagnostics ((Agl:RibbonWork "Guard")).
+// (Agl:RibbonWork "Off" "guard") stops it.
 
 using System;
 using System.Collections.Concurrent;
@@ -81,7 +81,7 @@ namespace DynALisp.Ribbon
             }
             catch (System.Exception ex) { _fail = ex.Message; return; }
             _run = true;
-            _thread = new Thread(Run) { IsBackground = true, Name = "DynALisp guard of the WPF queue" };
+            _thread = new Thread(Run) { IsBackground = true, Name = "AggioCad guard of the WPF queue" };
             _thread.Start();
         }
 

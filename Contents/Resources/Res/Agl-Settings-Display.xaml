@@ -1,0 +1,62 @@
+<!--
+  Agl-Settings-Display.xaml - the Display window of Agl-Settings
+  Copyright (C) 2023  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Opened over the Settings window by the open button of Display (dyl:Win.Open of
+  Agl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
+  The display settings applied in every drawing while Display is on (Remote\Agl-EnvColor.lsp):
+  the look of the interface (its ribbon and palettes by DynALisp.Ribbon.dll, an experiment, its
+  model space and layouts), then the model space background and the paper of the layouts in
+  place of those of the interface, and the band of colour of the file tabs by project or sheet
+  set (the same plugin), first item of each: not set. More display settings go in
+  this box, one row each (*dyl:setdisplay*, Settings.Vals, Settings.Get).
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dyl="clr-namespace:DynALisp.Windows"
+        Title="AggioCad - Display" dyl:Win.Docs="Core\Agl-Settings.htm">
+  <StackPanel Margin="16,16,16,14" Width="380">
+    <GroupBox Header="Display" Margin="0">
+      <StackPanel>
+        <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Applied in every drawing."/>
+        <DockPanel Margin="0,0,0,6">
+          <ComboBox x:Name="ifc" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Interface"/>
+        </DockPanel>
+        <DockPanel Margin="0,0,0,6">
+          <ComboBox x:Name="bkg" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Model space"/>
+        </DockPanel>
+        <DockPanel Margin="0,0,0,6">
+          <ComboBox x:Name="lbk" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layouts"/>
+        </DockPanel>
+        <DockPanel>
+          <ComboBox x:Name="ftb" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="File tabs"/>
+        </DockPanel>
+      </StackPanel>
+    </GroupBox>
+    <DockPanel Margin="0,14,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+      <Button Content="OK" IsDefault="True"/>
+      <Button Content="_Cancel" IsCancel="True"/>
+      <Button x:Name="docs" Content="Open Docs"/>
+      </StackPanel>
+      <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,0,0,0" VerticalAlignment="Center" Text="Saved when Settings is saved."/>
+    </DockPanel>
+  </StackPanel>
+</Window>

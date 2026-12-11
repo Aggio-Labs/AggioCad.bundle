@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The presets of Quick Draw (Res\QuickDraw.csv) as Apps\Draw\Dyl-QuickDraw.lsp reads them, and
-// its window (Res\Dyl-QuickDraw.xaml, the tab Quick Draw of the Manager) as the preset engine of
-// Remote\Dyl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by DynALisp.Windows.dll
-// (Dyl:QuickDrawWindow) without the Lisp. What every preset window does is in PresetTab (with
+// The presets of Quick Draw (Res\QuickDraw.csv) as Apps\Draw\Agl-QuickDraw.lsp reads them, and
+// its window (Res\Agl-QuickDraw.xaml, the tab Quick Draw of the Manager) as the preset engine of
+// Remote\Agl-Presets.lsp ran it on the spec of Dyl:QuickDrawDlg, shown by DynALisp.Windows.dll
+// (Agl:QuickDrawWindow) without the Lisp. What every preset window does is in PresetTab (with
 // the aliases of a tool whose presets are commands); here the App part, each step named after
 // the Lisp function it gives what of, checked by the witness files (sections qdtab):
-//   QuickDrawTab.Fix         Dyl:QuickDrawFix                 a preset read, fixed
-//   QuickDrawTab.Default     Dyl:QuickDrawDefault             a default preset (DefsOf: *qd:defaults*)
+//   QuickDrawTab.Fix         Agl:QuickDrawFix                 a preset read, fixed
+//   QuickDrawTab.Default     Agl:QuickDrawDefault             a default preset (DefsOf: *qd:defaults*)
 //   QuickDrawTab.Open        Remote>>Dyl:PresetDialog          the presets read, the one shown
 //   QuickDrawTab.Prep        Remote>>Dyl:PresetWinPrep and     the groups, the materials joined to
 //                            Dyl:QuickDrawWinPrep              their Cut and Surface, the layer
@@ -35,10 +35,10 @@
 // What stays in the Lisp: the layer keys (their names given), the units of the patterns of the
 // previews, the names an alias cannot take and the commands of AutoCAD, the windows opened from
 // this one (Band Settings, Border Settings, Hatch Settings, Assembly Presets, Materials, Preset
-// Groups: the codes of Dyl:QuickDrawTabCode), the migration of the assemblies of an older file
-// (Dyl:QuickDrawAsmMigrate, before the window opens), and the drawing of a preset (Draw). What is
+// Groups: the codes of Agl:QuickDrawTabCode), the migration of the assemblies of an older file
+// (Agl:QuickDrawAsmMigrate, before the window opens), and the drawing of a preset (Draw). What is
 // shown of the assemblies when the C# cannot make it (a drawing whose lengths are not decimal,
-// the assemblies read by the Lisp) is given by the Lisp (Dyl:QuickDrawTabAsms, status -1).
+// the assemblies read by the Lisp) is given by the Lisp (Agl:QuickDrawTabAsms, status -1).
 
 using System;
 using System.Collections.Generic;
@@ -151,7 +151,7 @@ namespace DynALisp.Core.Data
 
         // ----- the presets read -----
 
-        // (Dyl:QuickDrawPad row): at least 55 columns (a copy: the rows read are shared):
+        // (Agl:QuickDrawPad row): at least 55 columns (a copy: the rows read are shared):
         static string[] Pad(string[] row)
         {
             var r = new List<string>(row);
@@ -159,7 +159,7 @@ namespace DynALisp.Core.Data
             return r.ToArray();
         }
 
-        // (Dyl:QuickDrawMatRaw mat r): the material mat with the behaviors and the border of the
+        // (Agl:QuickDrawMatRaw mat r): the material mat with the behaviors and the border of the
         // preset r in its columns:
         static string[] MatRaw(string[] mat, string[] r)
         {
@@ -170,7 +170,7 @@ namespace DynALisp.Core.Data
             return Materials.BorderPut(m, r, Border, NoBorder);
         }
 
-        // (Dyl:QuickDrawFrom r mat): the preset r with the behaviors and the border of mat:
+        // (Agl:QuickDrawFrom r mat): the preset r with the behaviors and the border of mat:
         static string[] From(string[] r, string[] mat)
         {
             var res = (string[])r.Clone();
@@ -180,12 +180,12 @@ namespace DynALisp.Core.Data
             return Materials.BorderOf(res, mat, Border, NoBorder);
         }
 
-        // (Dyl:QuickDrawOverride r ovr mat): behaviors of its own (those of mat, else of a new
+        // (Agl:QuickDrawOverride r ovr mat): behaviors of its own (those of mat, else of a new
         // preset), Override "1"; ovr false: Override "0":
         static string[] OverrideOf(string[] r, bool ovr, string[] mat) =>
             Lisp.Subst(From(r, ovr && mat != null ? mat : Materials.New), Override, ovr ? "1" : "0");
 
-        // (Dyl:QuickDrawFix row): 55 columns; its view Cut or Surface, its material and view after
+        // (Agl:QuickDrawFix row): 55 columns; its view Cut or Surface, its material and view after
         // Materials.Moved; one gap (13, the metric gap 15 of an older file when it has none);
         // its group as in the groups of the presets; its method a key of *qd:modes* ("" else); a
         // preset of an older file drawn with the behaviors of its material (Override not "1")
@@ -217,7 +217,7 @@ namespace DynALisp.Core.Data
             return HatchFix(BandFix(r));
         }
 
-        // (Dyl:QuickDrawHatchFix row): a preset without its hatch columns the key and the
+        // (Agl:QuickDrawHatchFix row): a preset without its hatch columns the key and the
         // properties of its material, a hatch; the key in upper case:
         static string[] HatchFix(string[] r)
         {
@@ -228,7 +228,7 @@ namespace DynALisp.Core.Data
             return r;
         }
 
-        // (Dyl:QuickDrawBandFix row): Custom band settings "1" or "0", its ends and corners on the
+        // (Agl:QuickDrawBandFix row): Custom band settings "1" or "0", its ends and corners on the
         // same; a preset of an older file, without it, gets it on when its band was not drawn as
         // the defaults, the ends or corners it did not have of its own set to the defaults:
         static string[] BandFix(string[] r)
@@ -257,7 +257,7 @@ namespace DynALisp.Core.Data
             return r;
         }
 
-        // (Dyl:QuickDrawDefault row): a default preset, the behaviors and the border of its default
+        // (Agl:QuickDrawDefault row): a default preset, the behaviors and the border of its default
         // material (Materials.Defs: its hatch preset as shipped), fixed:
         public static string[] Default(Bundle b, int dimzin, string[] row)
         {
@@ -272,7 +272,7 @@ namespace DynALisp.Core.Data
             return DefRows.Select(r => Default(b, dimzin, r)).ToList();
         }
 
-        // (Dyl:QuickDrawRead): the presets read and fixed, the defaults missing added; null when
+        // (Agl:QuickDrawRead): the presets read and fixed, the defaults missing added; null when
         // the Lisp reads the materials:
         public static List<string[]> Read(Bundle b, int dimzin)
         {
@@ -289,7 +289,7 @@ namespace DynALisp.Core.Data
         // ----- the assemblies -----
 
         // An assembly preset as the window lists it: its id, its name, whether a layer is
-        // load-bearing, and what is shown of it (Dyl:QuickDrawAsmShow: what its layers are, their
+        // load-bearing, and what is shown of it (Agl:QuickDrawAsmShow: what its layers are, their
         // width, its preview, its description):
         public sealed class Asm
         {
@@ -298,7 +298,7 @@ namespace DynALisp.Core.Data
             public string[] Show;
         }
 
-        // (Dyl:QuickDrawNatKey str): in upper case, its numbers padded with zeros to 8 digits, so
+        // (Agl:QuickDrawNatKey str): in upper case, its numbers padded with zeros to 8 digits, so
         // W2a comes before W10a:
         public static string NatKey(string str)
         {
@@ -322,7 +322,7 @@ namespace DynALisp.Core.Data
             return sb.ToString();
         }
 
-        // (Dyl:QuickDrawAsmSorted) and (Dyl:QuickDrawAsmShows): the assemblies read (Assemblies.Read,
+        // (Agl:QuickDrawAsmSorted) and (Agl:QuickDrawAsmShows): the assemblies read (Assemblies.Read,
         // in the units of the drawing) sorted by group and name (NatKey, ordinal; vl-sort-i gives
         // the later of two equal keys first), with what is shown of each one (Shows.All); null
         // when the Lisp makes them (see the header):
@@ -346,7 +346,7 @@ namespace DynALisp.Core.Data
                              .ToList();
         }
 
-        // The same given by the Lisp (Dyl:QuickDrawTabAsms): (id name bearing layers width preview
+        // The same given by the Lisp (Agl:QuickDrawTabAsms): (id name bearing layers width preview
         // description) each, sorted:
         public static List<Asm> AsmsFrom(IEnumerable<string[]> rows) =>
             rows.Where(r => r.Length > 0).Select(r => new Asm
@@ -355,7 +355,7 @@ namespace DynALisp.Core.Data
                 Show = new[] { Lisp.Nth(r, 3) ?? "", Lisp.Nth(r, 4) ?? "", Lisp.Nth(r, 5) ?? "", Lisp.Nth(r, 6) ?? "" },
             }).ToList();
 
-        // The assemblies of the window, sorted, and found by id (Dyl:QuickDrawAsmGet: as it is
+        // The assemblies of the window, sorted, and found by id (Agl:QuickDrawAsmGet: as it is
         // written, else in any case); those the Lisp gave (null: made by the C#):
         public List<Asm> Asms;
         Dictionary<string, Asm> asmExact, asmUpper;
@@ -389,7 +389,7 @@ namespace DynALisp.Core.Data
         // True when the C# makes what is shown of the assemblies (else the Lisp gives it):
         public static bool AsmsByCore(Bundle b, Units u, Shows.PatUnits pats) => AsmsOf(b, u, pats) != null;
 
-        // (Dyl:QuickDrawAsmRow v) and (Dyl:QuickDrawAsmShow a): what is shown of the assembly v (an
+        // (Agl:QuickDrawAsmRow v) and (Agl:QuickDrawAsmShow a): what is shown of the assembly v (an
         // id, or the layers themselves in a preset of an older file) and whether a layer of it is
         // load-bearing; null for none:
         (string[] Show, bool Bearing)? AsmOf(string v)
@@ -406,12 +406,12 @@ namespace DynALisp.Core.Data
             return null;
         }
 
-        // (Dyl:QuickDrawAsmShow nil): an assembly of no layers:
+        // (Agl:QuickDrawAsmShow nil): an assembly of no layers:
         string[] NoAsm() => new[] { "No layers", Lisp.NumP(0.0, 4, U.Dimzin), "", "" };
 
         // ----- the window -----
 
-        // The units of a pattern (Remote>>Dyl:MaterialPatUnits, from the Lisp):
+        // The units of a pattern (Remote>>Agl:MaterialPatUnits, from the Lisp):
         public readonly Shows.PatUnits Pats;
 
         // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
@@ -444,7 +444,7 @@ namespace DynALisp.Core.Data
 
         // The patterns of the materials joined to their Cut and Surface hatch presets (those of the
         // Material list), whose units the Lisp gives; those of the assemblies are given by
-        // Dyl:AsmPats (Shows.Patterns). null when the Lisp reads the materials:
+        // Agl:AsmPats (Shows.Patterns). null when the Lisp reads the materials:
         public static List<string> Patterns(Bundle b, int dimzin) => ShapeTab.Patterns(b, dimzin);
 
         // (Remote>>Dyl:PresetWinPrep) and (Dyl:QuickDrawWinPrep): the groups, the materials, the
@@ -472,7 +472,7 @@ namespace DynALisp.Core.Data
             return (m == "Linear" || m == "Offset" || m == "") && Lisp.Nth(r, AsmOn) == "1";
         }
 
-        // (Dyl:QuickDrawNoHatch-p r): drawn without hatch (No hatch, not Replace hatches):
+        // (Agl:QuickDrawNoHatch-p r): drawn without hatch (No hatch, not Replace hatches):
         static bool NoHatchP(string[] r) => Lisp.Nth(r, NoHatch) == "1" && Lisp.Nth(r, Method) != "Replace";
 
         // (Dyl:QuickDrawPropsText k v): a layer key k and the properties it overrides (10 values)

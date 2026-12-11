@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Préréglages d'assemblage (Assembly Presets)</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-AssemblyPresets.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Préréglages d'assemblage (Assembly Presets)</h1>
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Ouverte par</td>
+<td>Le bouton carré à côté d'<em>Assembly</em> dans <a href="Agl-QuickDraw.fr.htm">Dessin rapide</a>, et son onglet du <a href="Agl-Manager.fr.htm">Gestionnaire</a></td>
+</tr>
+</table>
+</div>
+
+<p>Créez les murs, planchers et toits que <a href="Agl-QuickDraw.fr.htm#assembly">Dessin rapide</a> dessine en une bande de plusieurs couches. Les assemblages du code du bâtiment sont prêts, avec leurs cotes de résistance au feu et d'isolement acoustique, et la fenêtre additionne leur résistance thermique.</p>
+<!-- picture: images/Agl-AssemblyPresets-window.png -->
+<!-- picture: images/Agl-AssemblyPresets-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Dans <a href="Agl-QuickDraw.fr.htm">Dessin rapide</a>, choisissez un préréglage Linear ou Offset, cochez <em>Assembly</em> et cliquez le bouton carré à côté. Ou ouvrez l'onglet <em>Assembly Presets</em> du <a href="Agl-Manager.fr.htm">Gestionnaire</a>.</li>
+<li>Choisissez un assemblage du code (tapez <em>W1a</em> dans le filtre) et sa variante, ou cliquez <strong>New</strong>.</li>
+<li>Ajoutez ses couches, d'une face à l'autre.</li>
+<li>Cliquez OK.</li>
+</ol>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="Agl-Materials.fr.htm">Matériaux</a> &ndash; le matériau de chaque couche</li>
+</ul>
+</div>
+<h2>Fenêtre Assembly Presets</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>Assemblies</strong> &ndash; filtrez, triez, ou montrez un groupe.</li>
+<li><strong>Name</strong>, <strong>Group</strong>, <strong>Description</strong> &ndash; de l'assemblage.</li>
+<li><strong>Border lines</strong> et <strong>Dividing lines</strong> &ndash; les lignes de ses faces, et entre ses couches.</li>
+<li><strong>Variant</strong> &ndash; ses versions, chacune avec ses couches et ses cotes. <strong>New variant</strong> en ajoute une.</li>
+<li><strong>Fire-resistance rating</strong>, <strong>Sound</strong> &ndash; tels que le code les donne.</li>
+<li><strong>Exterior</strong> &ndash; quel bout des couches est dehors.</li>
+<li><strong>Layers</strong> &ndash; chaque couche : son <strong>Material</strong>, son <strong>Thickness</strong>, et si elle est porteuse (<strong>Load-bearing</strong>), a une ossature (<strong>Framing</strong> : montants avec isolant entre), une épaisseur variable (<strong>Variable thickness</strong>) ou une faible perméance (<strong>Low permeance</strong>).</li>
+<li><strong>Add</strong>, <strong>Remove</strong>, <strong>Move up</strong>, <strong>Move down</strong>, <strong>Flip</strong> &ndash; modifiez les couches. Sélectionnez-en plusieurs pour les changer ensemble.</li>
+<li><strong>Preview</strong> &ndash; l'assemblage tel qu'il se dessine.</li>
+<li><strong>Reset Selected</strong>, <strong>Reset All</strong> &ndash; rendent les assemblages du code.</li>
+</ul>
+</div>
+<h2 id="code">Assemblages du code du bâtiment</h2>
+<p>Les murs et planchers du Code national du bâtiment du Canada, partie 9, tableaux 9.10.3.1.-A et -B (2020), avec leur degré de résistance au feu et leur indice de transmission du son : des assemblages qui ne demandent aucun essai.</p>
+<div class="programs commands">
+<table>
+<tr><th>Numéros</th><th>Groupe</th><th>Assemblages</th></tr>
+<tr><td>W1 à W16</td><td>Wall</td><td>Montants de bois : une rangée, deux rangées en quinconce sur une lisse, deux rangées sur des lisses distinctes; avec ou sans matériau absorbant et profilés souples</td></tr>
+<tr class="alt"><td>EW1 à EW3</td><td>Wall</td><td>Murs extérieurs à montants de bois (revêtement intermédiaire et parement, revêtement intermédiaire de plâtre, ou placage de maçonnerie)</td></tr>
+<tr><td>S1 à S9</td><td>Wall</td><td>Montants d'acier non porteurs</td></tr>
+<tr class="alt"><td>S10 à S15</td><td>Wall</td><td>Montants d'acier porteurs</td></tr>
+<tr><td>B1 à B10</td><td>Wall</td><td>Blocs de béton, nus ou avec plaques, fourrures, montants ou profilés</td></tr>
+<tr class="alt"><td>F1, F2</td><td>Floor</td><td>Dalles et tabliers de béton, poutrelles à âme ajourée et solives d'acier formé à froid</td></tr>
+<tr><td>F3 à F21</td><td>Floor</td><td>Solives de bois et solives en I avec leurs plafonds, nues ou sous une chape de béton de gypse ou de béton</td></tr>
+<tr class="alt"><td>F22 à F38</td><td>Floor</td><td>Fermes de plancher en bois, nues ou sous une chape</td></tr>
+<tr><td>F39 à F61</td><td>Floor</td><td>Solives d'acier formé à froid, nues, sous une chape ou sous une dalle de béton sur tablier d'acier</td></tr>
+<tr class="alt"><td>R1</td><td>Roof</td><td>Fermes de toit en bois avec leur plafond</td></tr>
+<tr><td>M1, M2</td><td>Ceiling</td><td>Membranes de plafond en plaques de plâtre</td></tr>
+</table>
+</div>
+<p>Vous pouvez les changer ; <strong>Reset</strong> les rend. Vérifiez le code en vigueur là où vous construisez.</p>
+<h2 id="data">Résistance thermique et masse</h2>
+<p>Sous les couches, la fenêtre additionne la résistance thermique (RSI, ou R dans un dessin impérial) et la masse de l'assemblage, à partir des <a href="Agl-Materials.fr.htm#data">données de ses matériaux</a>. Une couche dont le matériau n'a pas de valeur est laissée de côté, et la fenêtre le dit.</p>
+<h3 id="discontinuous">Couches discontinues</h3>
+<p>Une couche avec une <em>Framing</em> compte ses montants et son isolant côte à côte, comme le demande le code (9.36.2.4). Donnez-lui la part de son ossature :</p>
+<div class="programs commands">
+<table>
+<tr><th>Espacement</th><th>% d'ossature</th></tr>
+<tr><td>304 mm (12 po)</td><td>24,5</td></tr>
+<tr class="alt"><td>406 mm (16 po)</td><td>23</td></tr>
+<tr><td>488 mm (19,2 po)</td><td>21,5</td></tr>
+<tr class="alt"><td>610 mm (24 po)</td><td>20</td></tr>
+</table>
+</div>
+<h3 id="continuous">Couches continues</h3>
+<p>Dès qu'une couche a une ossature, la fenêtre montre aussi la résistance thermique des couches qui passent dessus sans interruption.</p>
+<h3 id="lowperm">Ratio de faible perméance</h3>
+<p>Une couche qui laisse passer peu de vapeur, du côté froid, doit rester assez chaude (code 9.25.5.2). La fenêtre donne le rapport entre la résistance thermique à l'extérieur de la couche et celle à l'intérieur ; il doit atteindre :</p>
+<div class="programs commands">
+<table>
+<tr><th>Degrés-jours de chauffage</th><th>Ratio minimal</th></tr>
+<tr><td>Jusqu'à 4999</td><td>0,20</td></tr>
+<tr class="alt"><td>5000 à 5999</td><td>0,30</td></tr>
+<tr><td>6000 à 6999</td><td>0,35</td></tr>
+<tr class="alt"><td>7000 à 7999</td><td>0,40</td></tr>
+<tr><td>8000 à 8999</td><td>0,50</td></tr>
+<tr class="alt"><td>9000 à 9999</td><td>0,55</td></tr>
+<tr><td>10000 à 10999</td><td>0,60</td></tr>
+<tr class="alt"><td>11000 à 11999</td><td>0,65</td></tr>
+<tr><td>12000 ou plus</td><td>0,75</td></tr>
+</table>
+</div>
+<p>Ces ratios sont ceux du code de la Colombie-Britannique ; vérifiez celui en vigueur là où vous construisez.</p>
+<p><a href="Agl-QuickDraw.fr.htm">&larr; Dessin rapide</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

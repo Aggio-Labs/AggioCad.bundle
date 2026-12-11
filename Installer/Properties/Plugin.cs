@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Converted units (Overrides of Dyl-Settings, the DynalispConvertedUnits user setting, off by
+// Converted units (Overrides of Agl-Settings, the DynalispConvertedUnits user setting, off by
 // default): two rows in the Geometry of the Properties palette, the area and the length of the
 // objects selected in the unit chosen (DynalispConvertedLength, DynalispConvertedArea: m, m2...)
 // whatever the units of the drawing (Converted.cs). Their precision: DynalispConvertedPrecision,
 // a number of decimals, or empty for the one of the drawing (LUPREC).
 //
 //   - The rows are added to the palette (Opm.cs) only once the setting is on: when the plugin
-//     loads, or when it is turned on, (Dyl:ConvertedUnits "On") of the Lisp side. Added, they
+//     loads, or when it is turned on, (Agl:ConvertedUnits "On") of the Lisp side. Added, they
 //     stay for the session; turned off, they hide themselves (they read the setting each
 //     time the palette shows them), so nothing is undone.
 //   - The plugin reads its settings itself (the FixedProfile\General key of the profile, as
 //     getenv), never from a Lisp call made while DynALisp loads.
-//   - (Dyl:ConvertedUnits) says what it did: "off", "on: ..." or why the rows could not be
-//     added (Dyl-Diagnostics shows it).
+//   - (Agl:ConvertedUnits) says what it did: "off", "on: ..." or why the rows could not be
+//     added (Agl-Diagnostics shows it).
 // Built for .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
 // DynALisp.Properties.csproj.
 
@@ -78,10 +78,10 @@ namespace DynALisp.Properties
             Add();
         }
 
-        // (Dyl:ConvertedUnits): what the plugin did. (Dyl:ConvertedUnits "On"): the setting was
-        // just turned on, the rows are added now (once a session). Dyl-Settings greys out
+        // (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
+        // just turned on, the rows are added now (once a session). Agl-Settings greys out
         // Converted units when it is not defined (the plugin not loaded).
-        [LispFunction("Dyl:ConvertedUnits")]
+        [LispFunction("Agl:ConvertedUnits")]
         public static object ConvertedUnits(ResultBuffer args)
         {
             string what = null;

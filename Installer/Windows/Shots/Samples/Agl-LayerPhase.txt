@@ -1,0 +1,5 @@
+# The values of the Layer Phases window (Res\Agl-LayerPhase.xaml) for its picture in the docs, as
+# c:Agl-LayerPhase gives them for a drawing of existing walls and new work, N active:
+act=Active phase: N - New Work      Current layer: A-Wall-Full-N
+lst/list=   \tUnphased\t42\t0\tShown|   E\tExisting To Remain\t12\t318\tShown|   D\tExisting To Demolish\t8\t96\tHidden|> N\tNew Work\t15\t204\tShown|   T\tTemporary Work\t0\t0\t-|   M\tItem To Be Moved\t0\t0\t-|   S\tExisting To Be Saved\t0\t0\t-|   R\tExisting To Be Refurbished\t0\t0\t-|   A\tAbandoned Work\t0\t0\t-|   F\tFuture Work\t3\t27\tPartial|   X\tNot In Contract\t0\t0\t-
+lst=3

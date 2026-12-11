@@ -131,7 +131,7 @@ namespace DynALisp.Core.Tests
         static List<string> Case(string name, string root, string sep, Encoding enc, List<string> names, List<string> lisp = null)
         {
             Copy(Path.Combine(In, name), root);
-            Directory.CreateDirectory(Path.Combine(root, "Contents", "Modules", "Dynalisp", "Res"));
+            Directory.CreateDirectory(Path.Combine(root, "Contents", "Resources", "Res"));
             Directory.CreateDirectory(Path.Combine(root, "Contents", "Resources"));
             var b = new Bundle(Path.Combine(root, "Contents"), sep, enc, null);
             var o = new Out();
@@ -952,7 +952,7 @@ namespace DynALisp.Core.Tests
             }
         }
 
-        // ----- Settings.txt: the settings of Dyl-Settings (Settings.cs) -----
+        // ----- Settings.txt: the settings of Agl-Settings (Settings.cs) -----
 
         // The section "set lists": the lists of the choices, as Witness.lsp writes them:
         static List<string> SettingsLists()

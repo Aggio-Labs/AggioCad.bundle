@@ -15,8 +15,8 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out by hand from the data of the case Witness\In\shows and
-// from the Lisp functions QuickDrawTab follows (Apps\Draw\Dyl-QuickDraw.lsp,
-// Remote\Dyl-Presets.lsp); WitnessTests.cs checks the same functions against what AutoCAD
+// from the Lisp functions QuickDrawTab follows (Apps\Draw\Agl-QuickDraw.lsp,
+// Remote\Agl-Presets.lsp); WitnessTests.cs checks the same functions against what AutoCAD
 // itself gives (sections qdtab).
 
 using System.Collections.Generic;

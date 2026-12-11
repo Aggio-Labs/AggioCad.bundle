@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Info et fichiers utilisateur</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-Info.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Info et fichiers utilisateur</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commandes</td>
+<td><span class="fixw">Agl-Info</span>, <span class="fixw">Agl-UserFiles</span></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td>Aucun</td>
+</tr>
+<tr class="alt">
+<td>Fenêtres</td>
+<td><a href="#window-whatsnew">What's New</a></td>
+</tr>
+</table>
+</div>
+<h2>Description</h2>
+<p><span class="fixw">Agl-Info</span> montre votre version d'AggioCad, ses mises à jour et ses docs. <span class="fixw">Agl-UserFiles</span> garde la trace de ce que vous avez modifié : préréglages, alias, clés de calque.</p>
+<!-- picture: images/Agl-Info-window.png -->
+<!-- picture: images/Agl-Info-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">Agl-Info</span>.</li>
+<li>Quand une nouvelle version est sortie, cliquez <strong>Update to...</strong>. Elle s'installe à la fermeture d'AutoCAD.</li>
+<li>Tapez <span class="fixw">Agl-UserFiles</span> pour réinitialiser, exporter ou importer vos modifications.</li>
+</ol>
+</div>
+<h2 id="info">Fenêtre Info</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>AggioCad</strong> &ndash; votre version et s'il en existe une nouvelle. <strong>What's new</strong> montre ce qu'apporte chaque version.</li>
+<li><strong>Module docs</strong> &ndash; ouvre les docs d'un module.</li>
+<li><strong>Core commands</strong> &ndash; double-cliquez une commande pour la lancer.</li>
+</ul>
+</div>
+<div class="programs commands wide">
+<table>
+<tr><th>Commande</th><th>Ce qu'elle fait</th></tr>
+<tr><td><span class="fixw">Agl-Info</span></td><td>Cette fenêtre.</td></tr>
+<tr><td><span class="fixw">Agl-Suite</span></td><td>Active ou désactive les commandes et leur donne des noms courts (<a href="Agl-Suite.fr.htm">Startup Suite</a>).</td></tr>
+<tr><td><span class="fixw">Agl-Settings</span></td><td>Ce qu'AggioCad fait dans chaque dessin (<a href="Agl-Settings.fr.htm">Paramètres</a>).</td></tr>
+<tr><td><span class="fixw">Agl-PrepSuite</span></td><td>Le nettoyage fait avant l'enregistrement ou le traçage (<a href="../Output/Agl-PrepDrawing.fr.htm">Prep Drawing</a>).</td></tr>
+<tr><td><span class="fixw">Agl-UserFiles</span></td><td>Vos modifications : les réinitialiser, les exporter ou les importer (<a href="#userfiles">plus bas</a>).</td></tr>
+<tr><td><span class="fixw">Agl-Docs</span></td><td>Ouvre le <a href="https://aggio-labs.github.io/AggioCad.docs/" target="_blank">site des docs</a>. <span class="fixw">LM-Docs</span> ouvre les docs des programmes de Lee Mac.</td></tr>
+<tr><td><span class="fixw">Agl-Reload</span></td><td>Recharge les commandes.</td></tr>
+<tr><td><span class="fixw">Agl-SuiteUpdate</span></td><td>Met à jour la liste des commandes.</td></tr>
+<tr><td><span class="fixw">Agl-VSCode</span></td><td>Ouvre AggioCad dans Visual Studio Code, pour lire ou modifier les programmes.</td></tr>
+<tr><td><span class="fixw">CMDINDEX</span></td><td>Liste les commandes d'un dossier de programmes dans un fichier de tableur.</td></tr>
+<tr><td><span class="fixw">Agl-RestoreCommands</span></td><td>Utilise les commandes habituelles d'enregistrement et de traçage d'AutoCAD pour cette session (<a href="../Output/Agl-CmdOptimizer.fr.htm">Command Optimizer</a>).</td></tr>
+<tr><td><span class="fixw">TBLFIX</span></td><td>Ajuste chaque rangée de tableau à son texte.</td></tr>
+</table>
+</div>
+<!-- dyl:windows -->
+<h2 id="windows">Ses fenêtres</h2>
+<h3 id="window-whatsnew">What's New</h3>
+<p>Ce qu'une version d'AggioCad vous apporte : ce qui est nouveau, ce qui a changé et ce qui a été corrigé. Cette page liste toutes les versions.</p>
+<!-- picture: images/Agl-Info-whatsnew.png -->
+<p class="more"><a href="Agl-WhatsNew.fr.htm">What's New &rarr;</a></p>
+<!-- /dyl:windows -->
+<h2 id="updates">Mises à jour</h2>
+<p><strong>Update to&hellip;</strong> montre les nouveautés, puis installe la nouvelle version à la fermeture d'AutoCAD. Vos modifications sont gardées. Avec <em>Install updates automatically</em> dans les <a href="Agl-Settings.fr.htm#updates">Paramètres</a>, AggioCad s'en charge pour vous.</p>
+<p>Après une mise à jour, la fenêtre What's New montre ce que vous pouvez faire de nouveau. Chaque version liste ses nouveautés, puis ses modifications, puis ses corrections de bogues.</p>
+<h2 id="userfiles">Fichiers utilisateur</h2>
+<p>Ce que vous modifiez dans AggioCad est gardé à part : une mise à jour ne le perd jamais. <span class="fixw">Agl-UserFiles</span> le liste :</p>
+<!-- picture: images/Agl-Info-userfiles.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Open</strong> &ndash; ouvre le fichier choisi.</li>
+<li><strong>Reset to default</strong> &ndash; abandonne vos modifications de ce fichier.</li>
+<li><strong>Make it the default</strong> &ndash; votre version devient celle livrée avec AggioCad.</li>
+<li><strong>Export settings&hellip;</strong> &ndash; enregistre vos réglages et modifications dans un dossier, pour les garder ou les passer à un autre ordinateur.</li>
+<li><strong>Import settings&hellip;</strong> &ndash; les ramène. Redémarrez AutoCAD ensuite.</li>
+</ul>
+</div>
+<h2 id="uninstall">Désinstallation</h2>
+<p>Désinstallez AggioCad depuis Paramètres Windows &gt; Applications. Il propose d'abord d'enregistrer vos réglages, puis retire AggioCad. Le programme d'installation peut ramener les réglages enregistrés.</p>
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

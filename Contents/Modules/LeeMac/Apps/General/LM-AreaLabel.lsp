@@ -582,12 +582,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-AreaLabel, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Area Label
 ;; Lists the Area Label commands with their aliases and runs the one picked.
 
 (defun c:LM-AreaLabel ()
-  (Dyl:ChildPicker "LM-AreaLabel.lsp" "Area Label" "Double-click a mode (or OK), then pick the areas." '*lm-arealabel:last*)
+  (Agl:ChildPicker "LM-AreaLabel.lsp" "Area Label" "Double-click a mode (or OK), then pick the areas." '*lm-arealabel:last*)
 )
 (princ)

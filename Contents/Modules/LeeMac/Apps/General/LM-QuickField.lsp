@@ -322,12 +322,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-QuickField, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Quick Field
 ;; Lists the Quick Field commands with their aliases and runs the one picked.
 
 (defun c:LM-QuickField ()
-  (Dyl:ChildPicker "LM-QuickField.lsp" "Quick Field" "Double-click a field (or OK)." '*lm-quickfield:last*)
+  (Agl:ChildPicker "LM-QuickField.lsp" "Quick Field" "Double-click a field (or OK)." '*lm-quickfield:last*)
 )
 (princ)

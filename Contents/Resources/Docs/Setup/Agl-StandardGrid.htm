@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Standard Grid</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="Agl-StandardGrid.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    </div>
+
+    <div id="content">
+        <h1>Standard Grid</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commands</td>
+<td><span class="fixw">Agl-StandardGrid</span> and 4 others &ndash; see the <a href="#aliases">commands</a></td>
+</tr>
+<tr>
+<td>Default aliases</td>
+<td><span class="fixw alias">GRID-IN</span>, <span class="fixw alias">GRID-FT</span>, <span class="fixw alias">GRID-CM</span>, <span class="fixw alias">GRID-M</span></td>
+</tr>
+</table>
+</div>
+<h2>Program Description</h2>
+<p>Switch the grid and snap between four standard spacings: inch, foot, centimeter and meter. Works in metric and imperial drawings.</p>
+<!-- picture: images/Agl-StandardGrid-window.png -->
+<!-- picture: images/Agl-StandardGrid-use.gif -->
+<h2>How To Use</h2>
+<div class="spacedbullets">
+<ol>
+<li>Type <span class="fixw">GRID-IN</span>, <span class="fixw">GRID-FT</span>, <span class="fixw">GRID-CM</span> or <span class="fixw">GRID-M</span>.</li>
+<li>Or type <span class="fixw">Agl-StandardGrid</span> and double-click a choice.</li>
+</ol>
+</div>
+<div class="programs commands wide">
+<table>
+<tr><th>Command</th><th>Grid</th><th>Major</th><th>Snap</th></tr>
+<tr><td><span class="fixw">GRID-IN</span></td><td>1/4 in</td><td>1 in</td><td>1/8 in</td></tr>
+<tr><td><span class="fixw">GRID-FT</span></td><td>1 in</td><td>1 ft</td><td>1/8 in</td></tr>
+<tr><td><span class="fixw">GRID-CM</span></td><td>2 mm</td><td>1 cm</td><td>1 mm</td></tr>
+<tr><td><span class="fixw">GRID-M</span></td><td>100 mm</td><td>1 m</td><td>25 mm</td></tr>
+</table>
+</div>
+<h2 id="workswith">Works With</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.htm">Settings</a> &ndash; checks the grid as each drawing opens</li>
+</ul>
+</div>
+<h2 id="defaults">Grid Of Every Drawing</h2>
+<p>Pick your grid in <a href="../Core/Agl-Settings.htm#drawing">Agl-Settings &gt; Drawing Settings</a>: each drawing you open gets it.</p>
+<h2>Known Limitations</h2>
+<div class="spacedbullets">
+<ul>
+<li>Setting a grid turns Ortho and object snap tracking off.</li>
+<li>Only the current viewport changes.</li>
+</ul>
+</div>
+<!-- dyl:aliases -->
+<h2 id="aliases">Command Names And Aliases</h2>
+<p>The short names are aliases of the command: change them in <span class="fixw">Agl-Suite</span>. The rows marked &#8627; are its variants, run by their short name.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Command</th><th>Aliases</th><th>Name</th></tr>
+<tr><td><span class="fixw">Agl-StandardGrid</span></td><td>&ndash;</td><td>Standard Grid</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-IN</span></td><td>&ndash;</td><td>Grid Inch</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-FT</span></td><td>&ndash;</td><td>Grid Foot</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-CM</span></td><td>&ndash;</td><td>Grid Centimeter</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">GRID-M</span></td><td>&ndash;</td><td>Grid Meter</td></tr>
+</table>
+</div>
+<!-- /dyl:aliases -->
+<p><a href="../index.htm">&larr; AggioCad docs index</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

@@ -15,6 +15,45 @@ commits.
 
 ## Next
 
+### #92 Separate the AggioCad host from the DynALisp module
+- Step 1, write the boundary between the AggioCad host and its modules
+- Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
+- Installer/Check/Boundary.py: the crossings between host and modules (call, api, path, ribbon), compared with Boundary.txt (100 at the start)
+- Conventions: Modules, the whole split on one branch (`feature/aggiocad-host-split`) and the names of the host renamed `Agl` in three times (API, inner functions, user data)
+- Step 2, the host API: the 32 functions of the table defined under `Agl:` (`Agl:WinShow`, `Agl:UserFile`, `Agl:CsvRead`...), each former name an alias for the host (`(setq Dyl:WinShow Agl:WinShow)`); the Dynalisp and LeeMac modules call only the `Agl:` names; Boundary.py refuses a former name in a module
+- Remote\Agl-Basics.lsp (host): the functions of Lee Mac the host uses, under `Agl:LM:`; Dyl-Basics.lsp keeps only `lst->str`, `str->lst`, `csv->lst` (the module's)
+- Data Links and Layer Transfer keep their own copy of `MAJ:cmd-silent` (`Dyl:DataLinkCmd`) and `Remote>>Dyl:ListSubst` (`Dyl-LayTransfer-Subst`)
+- Boundary.txt: 102 -> 61 crossings (0 call, 1 api: `Dyl:RibbonTransfer`, for the ribbons step)
+- Step 3, the manifests: `Module.csv` of Dynalisp, LeeMac and gileCAD (Name, Title, Prefix, MinHost, Library, UsesLibraries, DocsCommand); dynalisp.mnl reads them (`Agl:ModulesRead`, `Agl:ModuleGet`, `Agl:ModuleOn-p`, `*agl:api*` 1): the library modules (`*dyl:libmods*`), the Apps that need them (`Dyl:LibsFor-p`), `LM-Docs` and its row of Dyl-Info come from them; a module that needs a later host API is not loaded (startup warning, Dyl-Diagnostics); `*dyl:lmapps` removed
+- Step 4, the files of the host leave the Dynalisp module: 21 Apps to `Contents\Resources\Apps`, 17 Remote files to `Contents\Resources\Remote`, the data files, windows, templates, plot styles and dictionaries of the host to `Contents\Resources\Res` (the module keeps Data Links, Dictionary and Quick Select Similar, its layer lists)
+- dynalisp.mnl: the host is a module rooted at `Contents\Resources` (`AggioCad` in `*agl:modules*`, `Agl:ModuleRoot`, `Agl:ModPath`, `Agl:ModRel`, `*agl:res`, `Agl:ResDir`); StartupSuite.csv names its Apps `AggioCad\Apps\...`; `*dyl:dyl`, `*dyl:dylres` and `*dyl:apps` left to the module (Dyl-Paths.lsp)
+- User copies made before a default moved are still read (`*agl:moved*`, `Agl:UserFormer`, `Agl:FormerDefault`; Bundle.cs `Moved`, `UserFormer`; the ribbon plugin), written at the new path; the File Preferences carry the custom dictionary and the plot styles folder to the new path
+- DynALisp.Core, Windows and Ribbon built again (.NET 8 and 10); witness files and tests at the new paths; Shots.csv; BuildDocs.py reads the Apps of the host; Boundary.txt 60 -> 31 (1 api, 1 path: the user copies of the ribbon plugin, 29 ribbon)
+- Conventions: Folders and Settings in the core, Modules (the host laid out as a module, files moved between them)
+- Step 5, the docs on two levels: the pages of the host (its tools, their windows, Core, Plugins, Conventions, the Licence) and their pictures to `Contents\Resources\Docs` and `DevDocs`, an index of their own (AggioCad, Tools); the index of the Dynalisp module keeps its Apps; every link made again
+- BuildDocs.py and BuildSite.py: the host is the module `AggioCad` rooted at `Contents\Resources` (`root_of`, `roots`, `split_path`); its pages are `AggioCad/<path>` on the website, the home and the column list AggioCad, then the Modules
+- dynalisp.mnl: `Dyl:DocsRel` through `Agl:ModRel`, `Dyl:DocsIndexes` (Dyl-Docs, Dyl-Info, the DocsCommand of a manifest); SettingsWindow.cs and StartPage.cs open `AggioCad/...`; DynALisp.Windows built again
+- Shots.csv, CHANGELOG pictures, RibbonPanels.py, BuildAssemblies.py, Build.ps1, docs.yml and ribbon.yml at the new paths; Ribbon page: the AggioCad panel picture (was DynALisp.png)
+- Conventions: Folders (the indexes of the host and of a module), Docs, Windows; README
+- Step 4b, the functions of the host renamed `Agl:`: those of dynalisp.mnl (206), of `Contents\Resources\Remote` (`Remote>>Agl:`), of its Apps, and the 47 Lisp functions of its .NET plugins (`Agl:Data`, `Agl:RibbonSkin`, `Agl:StartPage`...), with their calls, the witness and the docs; `Dyl:RibbonTransfer` waits for the ribbons step
+- The 32 former names of the host API stay aliases for a module of the user written before AggioCad (MyTools); nothing of AggioCad calls them; the `vlax-ldata` key `MAJ:PrepDrawing` kept in the drawings keeps its name
+- Conventions: AggioCad And DynALisp (the host names its functions `Agl:`), Modules (Host API, Names Of The Host)
+- Step 6a, Layer Transfer moves to the host (it works on the layer standards and has drop-downs in the ribbon plugin of the host): its App, its pages, its rows of the Startup Suite and of the docs indexes; `Dyl:RibbonTransfer` -> `Agl:RibbonTransfer`; the pages of the host link back to the AggioCad docs index
+- Step 6b, a ribbon tab per module: BuildRibbon.py builds the AggioCad tab (`Contents\Resources\DynALisp.cuix`, menu group `DYNALISP` kept) and the tab of each module with a `Ribbon` line in its manifest (`Modules\Dynalisp\DynALispModule.cuix`, tab DynALisp, menu group `DYNALISPMODULE`, from `Modules\Dynalisp\Ribbon\Ribbon.csv` and `Ribbon.fr.csv`); RibbonPanels.py draws its pictures (`Docs\Plugins\Ribbon\Dynalisp`) and its Panels section, links to the pages of every module; the Layer Keys button joins Drawing Behaviors, Rebuild Pat the Draw slide-out; host key tip AG
+- Ribbon plugin: `Translations.cs` translates the tab of each module (found from the manifests, its file beside its CUIx); `Host.Resources` and `Host.Bundle` found from the DLL in `Net10` too (AutoCAD 2027 read its data files and translations from the wrong folder)
+- PackageContents.xml loads the module tab; Dyl-Diagnostics checks the menu of each module tab; ribbon.yml builds and commits the module CUIx and the Ribbon pages; Boundary.py checks the tab of a module holds only its commands; Boundary.txt 28 -> 1
+- Conventions: Modules (Ribbons, the manifest key Ribbon), Ribbon, the core
+- Step 7, the commands of the host named `Agl-*`: its 22 Apps commands and the 10 commands of dynalisp.mnl (`Agl-Settings`, `Agl-Suite`, `Agl-Info`... `Agl-Reload`, `Agl-RestoreCommands`), Quick Draw Gallery as `Agl-Gallery`; its Apps, Remote and Res files, docs pages, pictures and window samples `Dyl-*` -> `Agl-*` (301 files, `git mv` first), then every line that names them (ribbon UIDs `RBN_DYL_CMD_AGL_*`, icons, translations, witness, workflows)
+- Carried over for the user: aliases of a user copy of Aliases.csv (`*dyl:cmdrenamed*`, `Aliases.Renamed`), Load values of a user copy of StartupSuite.csv (`*agl:filerenamed*` in `Agl:SuiteBuild`), window places (`Places.Get` reads the former name), a host window asked as `Dyl-*.xaml` (`Agl:WinFile`)
+- `Agl-*` is a main command prefix like `Dyl-*` and `LM-*` (`Agl:SuiteRecs`, `Agl:SuiteChild-p`, Agl-Diagnostics, BuildRibbon.py, the alias checks of Suite.cs and Presets.cs); every .NET plugin built again
+- Conventions: AggioCad And DynALisp, Commands, Modules (Names Of The Host)
+- Boundary.py: the former folder of a user copy, read where it is declared (`FORMER`), is not a crossing; a verbatim path (`@"\Modules\Dynalisp"`) is seen, a line of comment is not; Boundary.txt 1 -> 0
+- windows.yml: runs for the windows of the host (`Contents\Resources\Res`) and commits their pictures (`Contents\Resources\Docs`), pulls with `--autostash`
+- `dynalisp.mnl` -> `AggioCad.mnl` with `DynALisp.cuix` -> `AggioCad.cuix` (AutoCAD loads the MNL named as the CUIx) and `AggioCad.Ribbon.fr.csv`; menu group `DYNALISP` and UIDs `RBN_DYL_*` kept (workspaces, quick access toolbar); PackageContents.xml, BuildRibbon.py, ribbon.yml, Translations.cs, Agl-Diagnostics
+- The Gallery, the Manager tabs, the custom presets and Rebuild Pat name the host Apps `AggioCad\Apps\...` (they still said `Dynalisp\Apps\...`: the Manager showed one tab); Boundary.py refuses a path of the Startup Suite that starts with a module in the Lisp of the host
+- The host says AggioCad: its messages, the reports of Agl-Diagnostics (section AggioCad, `Pst-DiagnosticsAggioCad`, its alias DIAG-INSTALL carried by `*dyl:cmdrenamed*` and `Aliases.Renamed`), the temporary files and folders (`%TEMP%\AggioCad Diagnostics`, `AggioCad Report <date>`, `AggioCad Start`, `AggioCad-Hosted.txt`...), the beacon file `AGLB.txt`; the DLLs, the looks, the profile, the Saved settings, the `DynALisp` folder of a project and the data in the drawings keep their names for now
+- AggioCad.mnl: `Agl:MenuLoad`, the last startup step, loads AggioCad.cuix again when its menu group `DYNALISP` is not loaded (the first start after the rename of the CUIx showed no AggioCad tab); SheetSets.cs: `Say` shows the command prompt again after its line
+
 ## 2.2 - 2026-12-10
 
 ### #94 Build the setup with the pages checked out in CRLF

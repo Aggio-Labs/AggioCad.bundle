@@ -571,12 +571,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-BoundingBoxReactor, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Bounding Box Reactor
 ;; Lists the Bounding Box Reactor commands with their aliases and runs the one picked.
 
 (defun c:LM-BoundingBoxReactor ()
-  (Dyl:ChildPicker "LM-BoundingBoxReactor.lsp" "Bounding Box Reactor" "Double-click an action (or OK)." '*lm-boundingboxreactor:last*)
+  (Agl:ChildPicker "LM-BoundingBoxReactor.lsp" "Bounding Box Reactor" "Double-click an action (or OK)." '*lm-boundingboxreactor:last*)
 )
 (princ)

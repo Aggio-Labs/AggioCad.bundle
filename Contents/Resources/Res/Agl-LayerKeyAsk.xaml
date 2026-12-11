@@ -1,0 +1,34 @@
+<!--
+  Agl-LayerKeyAsk.xaml - the question asked when a layer differs from its layer key
+  Copyright (C) 2026  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Shown by Remote>>Agl:LayerKeyAsk (Remote\Agl-LayerKey.lsp): msg the layer and what differs
+  (a line each), rem Remember my answer. Yes (Enter, 1) updates the layer, No (Esc, 0) keeps
+  it; rem on, the answer is remembered in the Settings (Layer keys).
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AggioCad - Layer Key">
+  <StackPanel Margin="18,16,18,14" Width="520">
+    <TextBlock x:Name="msg" TextWrapping="Wrap" LineHeight="19"/>
+    <TextBlock Margin="0,12,0,0" Text="Update the layer to the values of its layer key?"/>
+    <CheckBox x:Name="rem" Margin="0,10,0,0" Content="Remember my answer and do not ask again"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button Content="Yes" MinWidth="80" IsDefault="True"/>
+      <Button Content="No" MinWidth="80" IsCancel="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

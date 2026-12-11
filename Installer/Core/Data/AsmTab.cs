@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Assembly Presets window (Res\Dyl-AssemblyPresets.xaml, the tab Assemblies of the Manager
+// The Assembly Presets window (Res\Agl-AssemblyPresets.xaml, the tab Assemblies of the Manager
 // and the open button of Assembly of Quick Draw), as the preset engine of
-// Remote\Dyl-Presets.lsp ran it on the spec of Apps\Draw\Dyl-QuickDraw.lsp, now shown by
-// DynALisp.Windows.dll (Bridge.cs, Dyl:AsmWindow) without the Lisp: the values of the window,
+// Remote\Agl-Presets.lsp ran it on the spec of Apps\Draw\Agl-QuickDraw.lsp, now shown by
+// DynALisp.Windows.dll (Bridge.cs, Agl:AsmWindow) without the Lisp: the values of the window,
 // the presets got back from it, checked, and written. Each step gives what the Lisp function it
 // is named after gave, checked by the witness files (sections asmtab). That Lisp (the spec of
-// the window and its functions in Dyl-QuickDraw.lsp) is gone: what it gave is kept in
+// the window and its functions in Agl-QuickDraw.lsp) is gone: what it gave is kept in
 // Installer\Core\Tests\Witness\Kept, and git keeps its code:
 //   AsmTab.Open    Remote>>Dyl:PresetDialog          the presets read, the one shown, Show
 //   AsmTab.Prep    Remote>>Dyl:PresetWinPrep and     the groups, the materials, the layer keys,
@@ -56,7 +56,7 @@ namespace DynALisp.Core.Data
         protected override int NCols => 16;
 
         // The layer key of the border of the Quick Draw preset the window was opened from (null:
-        // from no preset), the units of a pattern (Remote>>Dyl:MaterialPatUnits):
+        // from no preset), the units of a pattern (Remote>>Agl:MaterialPatUnits):
         public readonly string QdBorder;
         public readonly Shows.PatUnits Pats;
 
@@ -74,7 +74,7 @@ namespace DynALisp.Core.Data
             Pats = pats ?? (p => null);
         }
 
-        // (Remote>>Dyl:PresetRead "QuickDrawAssembly" (Dyl:QuickDrawAsmDefs) 'Dyl:QuickDrawAsmFix):
+        // (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix):
         // the presets as saved, fixed, the defaults missing added, in millimetres; null when the
         // Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
         // materials (a materials file of DynALisp 1.1, a default file missing). The assemblies
@@ -299,7 +299,7 @@ namespace DynALisp.Core.Data
             return (res, null);
         }
 
-        // The message of the first value of checks not valid (Remote>>Dyl:MaterialDlgCheck); a
+        // The message of the first value of checks not valid (Remote>>Agl:MaterialDlgCheck); a
         // check of no key (default) is left out:
         static string First(params (string Key, string Val)[] checks)
         {
@@ -315,7 +315,7 @@ namespace DynALisp.Core.Data
                   .Select(c => Lisp.Nth(x, from + c.Item2) == "1" ? (c.Item1, Lisp.Nth(x, from + c.Item2 + 1)) : default((string, string)))
                   .ToArray());
 
-        // (Remote>>Dyl:MaterialDlgCheck key val) for the values of a layer and of the lines:
+        // (Remote>>Agl:MaterialDlgCheck key val) for the values of a layer and of the lines:
         public static string DlgCheck(string key, string val)
         {
             switch (key)

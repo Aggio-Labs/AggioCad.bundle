@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The DynALisp tab is generated into DynALisp.cuix (Installer\Ribbon\BuildRibbon.py), but a
+// The DynALisp tab is generated into AggioCad.cuix (Installer\Ribbon\BuildRibbon.py), but a
 // CUIx only holds buttons: a drop-down that shows a state can only be added at run time. Each
 // group of drop-downs (a Part: PhaseCombos, TransferCombos) is a stack of drop-downs that the
 // Host puts in the panel of its tool (Drawing Behaviors, Layer Transfer), after the button of the tool
@@ -76,8 +76,8 @@ namespace DynALisp.Ribbon
     // A stack of drop-downs added after the button of a tool.
     public abstract class Part
     {
-        public abstract string ButtonId { get; }      // RBN_DYL_CMD_DYL_LAYERPHASE
-        public abstract string Command { get; }       // DYL-LAYERPHASE (to find the button by its macro)
+        public abstract string ButtonId { get; }      // RBN_DYL_CMD_AGL_LAYERPHASE
+        public abstract string Command { get; }       // AGL-LAYERPHASE (to find the button by its macro)
         public virtual string Label => null;          // the label of the button, when not its command name
         public abstract string PanelId { get; }       // its panel (BuildRibbon.py): RBN_DYL_PANEL_<title>
         public abstract string PanelTitle { get; }    // Drawing Behaviors
@@ -127,7 +127,7 @@ namespace DynALisp.Ribbon
             else RibbonServices.RibbonPaletteSetCreated += (s, e) => WatchPaletteSet();
         }
 
-        // The Idle event of AutoCAD handled, or no longer (Dyl:RibbonWork "Off" "idle"):
+        // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
         static bool _listening;
         public static void Listen(bool on)
         {
@@ -165,7 +165,7 @@ namespace DynALisp.Ribbon
 
         public static void Log(string msg)
         {
-            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nDynALisp ribbon: " + msg); } catch { }
+            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nAggioCad ribbon: " + msg); } catch { }
         }
 
         public static Document Doc => AcApp.DocumentManager.MdiActiveDocument;
@@ -404,15 +404,38 @@ namespace DynALisp.Ribbon
 
         // ---- the data files ----
 
-        // The folder of the bundle (DynALisp.bundle): Contents\Resources\DynALisp.Ribbon.dll.
-        static string Bundle => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(Host).Assembly.Location), "..", ".."));
+        // Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
+        // DynALisp.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
+        public static string Resources
+        {
+            get
+            {
+                string dir = Path.GetDirectoryName(typeof(Host).Assembly.Location);
+                for (string d = dir; d != null; d = Path.GetDirectoryName(d))
+                    if (string.Equals(Path.GetFileName(d), "Resources", StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(Path.GetFileName(Path.GetDirectoryName(d) ?? ""), "Contents", StringComparison.OrdinalIgnoreCase))
+                        return d;
+                return dir;
+            }
+        }
 
-        // A data file of Contents (rel: Modules\Dynalisp\Res\...), its user copy when there is
-        // one (DynALisp.bundle\User\..., see Dyl:UserFile):
+        // The folder of the bundle (AggioCad.bundle), above Contents\Resources:
+        public static string Bundle => Path.GetFullPath(Path.Combine(Resources, "..", ".."));
+
+        // A data file of Contents (rel: Resources\Res\...), its user copy when there is one
+        // (DynALisp.bundle\User\..., see Agl:UserFile), else the copy made before the data files
+        // of the host left the Dynalisp module (User\Modules\Dynalisp\Res\..., *agl:moved*):
         public static string UserFile(string rel)
         {
             string usr = Path.Combine(Bundle, "User", rel);
-            return File.Exists(usr) ? usr : Path.Combine(Bundle, "Contents", rel);
+            if (File.Exists(usr)) return usr;
+            string res = Path.Combine("Resources", "Res") + Path.DirectorySeparatorChar;
+            if (rel.StartsWith(res, StringComparison.OrdinalIgnoreCase))
+            {
+                string old = Path.Combine(Bundle, "User", "Modules", "Dynalisp", "Res", rel.Substring(res.Length));
+                if (File.Exists(old)) return old;
+            }
+            return Path.Combine(Bundle, "Contents", rel);
         }
 
         // The fields of a CSV line: a field in quotes may hold the separator ("Mixing Box, Dual
@@ -446,7 +469,7 @@ namespace DynALisp.Ribbon
             var lst = new List<KeyValuePair<string, string>>();
             try
             {
-                string path = UserFile(Path.Combine("Modules", "Dynalisp", "Res", "AEC", "Standard", name + ".csv"));
+                string path = UserFile(Path.Combine("Resources", "Res", "AEC", "Standard", name + ".csv"));
                 if (!File.Exists(path)) return lst;
                 var lines = File.ReadAllLines(path);
                 if (lines.Length == 0) return lst;

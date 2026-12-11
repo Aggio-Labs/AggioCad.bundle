@@ -1,4 +1,4 @@
-// Suite.cs - DynALisp.Windows: the list of the Startup Suite window (Dyl-Suite)
+// Suite.cs - DynALisp.Windows: the list of the Startup Suite window (Agl-Suite)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Startup Suite window (Res\Dyl-Suite.xaml, c:Dyl-Suite of dynalisp.mnl) lists every
+// The Startup Suite window (Res\Agl-Suite.xaml, c:Agl-Suite of AggioCad.mnl) lists every
 // command of the modules: turned on or off, with its aliases, its name, its module and its
 // group, the children of a main command folded under it. All of it runs in the window, as
 // the DCL dialog did with its callbacks: the filters, the sort, the folding, On/Off, the
@@ -22,7 +22,7 @@
 // with the aliases as edited, and saves them.
 //
 // A window is the Startup Suite window when its list is a ListBox named "lst" and the Lisp
-// gives ste/rows (c:Dyl-Suite, Dyl:SuiteWinRow), a row per command, in the order of the list
+// gives ste/rows (c:Agl-Suite, Agl:SuiteWinRow), a row per command, in the order of the list
 // (each child right after the main command of its file):
 //
 //   0 on ("1" / "0")   1 command ("" for a file without command)   2 file   3 module
@@ -740,7 +740,7 @@ namespace DynALisp.Windows
         {
             if (a.Length == 0) return "Type an alias name.";
             if (!a.All(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) return "Use letters, digits, - and _ only.";
-            if (a.StartsWith("DYL-") || a.StartsWith("LM-") || a.StartsWith("PST-")) return "An alias is a short name: no Dyl-, LM- or Pst- prefix.";
+            if (a.StartsWith("AGL-") || a.StartsWith("DYL-") || a.StartsWith("LM-") || a.StartsWith("PST-")) return "An alias is a short name: no Agl-, Dyl-, LM- or Pst- prefix.";
             if (a == old) return "The name did not change.";
             if (a == _acmd) return "This is the name of the command itself.";
             var x = _als.FirstOrDefault(p => p.Length > 1 && Ic.Equals(p[0], a));

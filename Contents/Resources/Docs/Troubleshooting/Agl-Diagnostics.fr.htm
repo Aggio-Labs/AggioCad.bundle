@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diagnostics</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-Diagnostics.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Diagnostics</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commandes</td>
+<td><span class="fixw">Agl-Diagnostics</span> et 11 autres &ndash; voir les <a href="#aliases">commandes</a></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td><span class="fixw alias">DIAG</span>, <span class="fixw alias">DIAG-INSTALL</span>, <span class="fixw alias">DIAG-ACAD</span>, <span class="fixw alias">DIAG-CONFLICTS</span>, <span class="fixw alias">DIAG-SUITE</span>, <span class="fixw alias">DIAG-SETTINGS</span> et 6 autres &ndash; voir les <a href="#aliases">commandes</a></td>
+</tr>
+<tr class="alt">
+<td>Requis</td>
+<td>Un compte GitHub pour envoyer le rapport</td>
+</tr>
+</table>
+</div>
+<h2>Description</h2>
+<p>Trouvez pourquoi quelque chose ne fonctionne pas. Diagnostics vérifie AggioCad, AutoCAD et votre dessin, et liste les problèmes avec quoi faire.</p>
+<!-- picture: images/Agl-Diagnostics-window.png -->
+<!-- picture: images/Agl-Diagnostics-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">DIAG</span>. Le rapport s'ouvre.</li>
+<li>Lisez les problèmes en haut : chacun dit quoi faire.</li>
+<li>Pour obtenir de l'aide, répondez <strong>Open issue</strong>, dites ce qui s'est passé et joignez le rapport (voir <a href="#sending">plus bas</a>).</li>
+</ol>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-StartPage.fr.htm">Page de démarrage</a> &ndash; <em>Report a problem</em> le lance pour vous</li>
+</ul>
+</div>
+<h2 id="sending">Envoyer un rapport</h2>
+<p>Le rapport va dans un ticket GitHub public que vous relisez avant de le soumettre. Il ne contient jamais votre nom, le nom de votre ordinateur ni votre dessin. <strong>Report a problem</strong> sur la <a href="../Core/Agl-StartPage.fr.htm">page de démarrage</a> fait tout pour vous.</p>
+<h2>Quand AutoCAD est lent</h2>
+<div class="spacedbullets">
+<ul>
+<li><span class="fixw">DIAG-EVENTS</span> &ndash; lancez-le, travaillez 20 secondes là où c'est lent, relancez-le : le rapport montre ce qui occupait AutoCAD.</li>
+<li><span class="fixw">DIAG-RECORD</span> &ndash; pour un problème qui va et vient. Un badge rouge <b>REC</b> montre l'enregistrement. Cliquez <b>Bogue maintenant</b> quand ça arrive, <b>Arrêter</b> pour finir. Pendant que ça arrive, <b>Couleurs</b> désactive une partie des couleurs : si le problème cesse, c'est cette partie. Elle reste désactivée jusqu'à ce que vous la réactiviez là.</li>
+<li><span class="fixw">DIAG-DWG</span> &ndash; chronomètre une régénération du dessin.</li>
+<li><span class="fixw">DIAG-INTERFACE</span> &ndash; quand une partie d'AutoCAD garde les mauvaises couleurs.</li>
+</ul>
+</div>
+<!-- dyl:aliases -->
+<h2 id="aliases">Noms des commandes et alias</h2>
+<p>Les noms courts sont des alias de la commande : modifiez-les dans <span class="fixw">Agl-Suite</span>.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Commande</th><th>Alias</th><th>Nom</th></tr>
+<tr><td><span class="fixw">Agl-Diagnostics</span></td><td>DIAG</td><td>Diagnostics</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsAggioCad</span></td><td>DIAG-INSTALL</td><td>Diagnostics AggioCad</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsAutocad</span></td><td>DIAG-ACAD</td><td>Diagnostics AutoCAD</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsConflicts</span></td><td>DIAG-CONFLICTS</td><td>Diagnostics Conflicts</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsSuite</span></td><td>DIAG-SUITE</td><td>Diagnostics Startup Suite</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsSettings</span></td><td>DIAG-SETTINGS</td><td>Diagnostics Settings</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsReactors</span></td><td>DIAG-REACTORS</td><td>Diagnostics Reactors</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsReactorEvents</span></td><td>DIAG-EVENTS</td><td>Diagnostics Reactor Events</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsRecord</span></td><td>DIAG-RECORD</td><td>Diagnostics Record</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsInterface</span></td><td>DIAG-INTERFACE</td><td>Diagnostics Interface</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsDrawing</span></td><td>DIAG-DWG</td><td>Diagnostics Drawing</td></tr>
+<tr><td><span class="fixw">Pst-DiagnosticsWitness</span></td><td>DIAG-WITNESS</td><td>Diagnostics Witness</td></tr>
+</table>
+</div>
+<!-- /dyl:aliases -->
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

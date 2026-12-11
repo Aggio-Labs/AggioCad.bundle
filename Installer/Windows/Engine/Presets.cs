@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // A preset window edits the presets of a tool, as the preset dialog of the Lisp engine
-// (Remote>>Dyl:PresetDialog, Remote\Dyl-Presets.lsp), whose rules it follows: its list
+// (Remote>>Dyl:PresetDialog, Remote\Agl-Presets.lsp), whose rules it follows: its list
 // (filter, sort, Show group), the presets selected (several: a value changed is given to
 // all of them), New, Copy, Delete, Reset Selected, Reset All, the aliases of the command of
 // the preset shown. All of it in the window, with no call to the Lisp: the Lisp gives the
@@ -570,7 +570,7 @@ namespace DynALisp.Windows
         }
 
         // The preview of a preset that is a hatch (pst/hatch: the columns of its pattern, scale,
-        // angle, annotative, adaptive scaling and type), as Remote>>Dyl:MaterialBand draws it:
+        // angle, annotative, adaptive scaling and type), as Remote>>Agl:MaterialBand draws it:
         // no pattern a space, SOLID a fill, else its pattern, from the .pat file pst/pats gives
         // it ((PATTERN file metric) ...: "1" a metric pattern, its scale in mm), its scale in
         // inches on paper divided by the drawing scale pst/ds, unless it keeps its size on paper
@@ -606,7 +606,7 @@ namespace DynALisp.Windows
             cmd == null ? new List<string>() :
             _als.Where(a => a.Length > 1 && Ic.Equals(a[1], cmd)).Select(a => a[0]).OrderBy(a => a, Ic).ToList();
 
-        // "Modular brick 2" -> "ModularBrick2" (Remote>>Dyl:PresetCamel):
+        // "Modular brick 2" -> "ModularBrick2" (Remote>>Agl:PresetCamel):
         static string Camel(string name)
         {
             var sb = new System.Text.StringBuilder();
@@ -621,7 +621,7 @@ namespace DynALisp.Windows
             return sb.ToString();
         }
 
-        // A custom id for the preset at index i, from its name, unique (Remote>>Dyl:PresetIds):
+        // A custom id for the preset at index i, from its name, unique (Remote>>Agl:PresetIds):
         void GiveId(int i)
         {
             if (Cell(_rows[i], 0).Length > 0) return;
@@ -1367,7 +1367,7 @@ namespace DynALisp.Windows
             if (!a.All(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) return "Use letters, digits, - and _ only.";
             if (a == old) return "The name did not change.";
             if (Acmd != null && a == Acmd) return "This is the name of the command itself.";
-            if (a.StartsWith("DYL-") || a.StartsWith("LM-") || a.StartsWith("PST-")) return "An alias is a short name, never a name starting with Dyl-, LM- or Pst-.";
+            if (a.StartsWith("AGL-") || a.StartsWith("DYL-") || a.StartsWith("LM-") || a.StartsWith("PST-")) return "An alias is a short name, never a name starting with Agl-, Dyl-, LM- or Pst-.";
             var x = _als.FirstOrDefault(p => p.Length > 1 && Ic.Equals(p[0], a));
             if (x != null) return a + " is already an alias of " + x[1] + ".";
             if (_taken.TryGetValue(a, out string what)) return a + " is already " + what + ".";

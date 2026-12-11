@@ -61,7 +61,8 @@
   (cond
     ((= "R" *opt) (Local>>Dyl:Explore *dyl:repo))
     ((= "C" *opt) (Local>>Dyl:Explore (getvar 'dwgprefix)))
-    ((= "T" *opt) (Local>>Dyl:Explore *dyl:template))
+    ;;  the folder of the templates of the file preferences (set by the host):
+    ((= "T" *opt) (Local>>Dyl:Explore (vla-get-TemplateDwgPath (vla-get-Files (vla-get-Preferences (vlax-get-acad-object))))))
     ((= "S" *opt)
      (if (setq *dir (Local>>Dyl:FindSheetSetDir (getvar 'dwgprefix)))
        (Local>>Dyl:Explore *dir)

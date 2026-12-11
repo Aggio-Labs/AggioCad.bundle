@@ -1068,7 +1068,7 @@ namespace DynALisp.Windows
             return sp != null && PerOf(r, sp, out double x) ? Sig(x) : none;
         }
 
-        // The number v with 4 significant digits at most (as Remote>>Dyl:MaterialSig):
+        // The number v with 4 significant digits at most (as Remote>>Agl:MaterialSig):
         static string Sig(double v)
         {
             if (v <= 0 || double.IsNaN(v) || double.IsInfinity(v)) return "0";

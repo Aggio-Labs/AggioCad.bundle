@@ -541,7 +541,7 @@ def i_quickdrawgallery(c):
 
 # ---------------------------------------------------------------- gallery groups
 # The items under the arrow of the Quick Draw button (the groups of the gallery, see the
-# @ items of Ribbon.csv): their key is DYL-QUICKDRAWGALLERY=<group>.
+# @ items of Ribbon.csv): their key is AGL-GALLERY=<group>.
 
 def g_all(c):
     # every preset: a grid of nine tiles
@@ -1157,31 +1157,31 @@ def i_simulation(c):
 
 ICONS = {
     # core
-    'DYL-SETTINGS': i_settings,
-    'DYL-SUITE': i_suite,
-    'DYL-USERFILES': i_userfiles,
-    'DYL-INFO': i_info,
-    'DYL-DOCS': i_docs,
-    'DYL-RELOAD': i_reload,
+    'AGL-SETTINGS': i_settings,
+    'AGL-SUITE': i_suite,
+    'AGL-USERFILES': i_userfiles,
+    'AGL-INFO': i_info,
+    'AGL-DOCS': i_docs,
+    'AGL-RELOAD': i_reload,
     # draw
-    'DYL-QUICKDRAW': i_quickdraw,
-    'DYL-QUICKDRAWGALLERY': i_quickdrawgallery,
-    'DYL-QUICKSHAPE': i_quickshape,
-    'DYL-SHRINKWRAP': i_shrinkwrap,
-    'DYL-MATERIALS': i_materials,
+    'AGL-QUICKDRAW': i_quickdraw,
+    'AGL-GALLERY': i_quickdrawgallery,
+    'AGL-QUICKSHAPE': i_quickshape,
+    'AGL-SHRINKWRAP': i_shrinkwrap,
+    'AGL-MATERIALS': i_materials,
     # the material tools that work on objects, buttons of their own (the Materials window
     # is a tab of the Manager):
     'PST-MATERIALASSIGN': i_materials,
     'PST-MATERIALMATCH': i_materials,
     'PST-MATERIALSHOW': i_materials,
-    'DYL-HATCHPRESETS': i_hatchpresets,
-    'DYL-MANAGER': i_manager,
+    'AGL-HATCHPRESETS': i_hatchpresets,
+    'AGL-MANAGER': i_manager,
     # layers
-    'DYL-LAYERKEYS': i_layerkeys,
-    'DYL-OBJECTLAYERKEYS': i_objectlayerkeys,
-    'DYL-LAYERPHASE': i_layerphase,
+    'AGL-LAYERKEYS': i_layerkeys,
+    'AGL-OBJECTLAYERKEYS': i_objectlayerkeys,
+    'AGL-LAYERPHASE': i_layerphase,
     'PST-TRANSFERFIELD': i_layertransfer,
-    'DYL-LAYERTRANSFER': i_layertransfermanager,
+    'AGL-LAYERTRANSFER': i_layertransfermanager,
     'DYL-LAYERMAKE': i_layermake,
     'DYL-LAYERIMPORTFROMCSV': i_layerimportfromcsv,
     'DYL-LAYEREXPORTTOCSV': i_layerexporttocsv,
@@ -1191,21 +1191,21 @@ ICONS = {
     'DYL-LAYERLIST': i_layerlist,
     'DYL-LAYERPENCOLORS': i_layerpencolors,
     'DYL-LAYERCOLORWEIGHT': i_layercolorweight,
-    'DYL-DRAWORDER': i_draworder,
+    'AGL-DRAWORDER': i_draworder,
     # cleaning
     'DYL-COLORBYLAYER': i_colorbylayer,
     'DYL-DATALINKS': i_datalinks,
     'DYL-SETBYBLOCK': i_setbyblock,
     # navigate, output, setup
     'DYL-SWITCHDRAWINGSCALE': i_switchdrawingscale,
-    'DYL-PREPDRAWING': i_prepdrawing,
-    'DYL-CMDOPTIMIZER': i_cmdoptimizer,
-    'DYL-REVISIONS': i_revisions,
+    'AGL-PREPDRAWING': i_prepdrawing,
+    'AGL-CMDOPTIMIZER': i_cmdoptimizer,
+    'AGL-REVISIONS': i_revisions,
     'PST-REVISIONCLOUD': i_revisioncloud,
-    'DYL-SETFILEPREFS': i_setfileprefs,
-    'DYL-SETUNITS': i_setunits,
-    'DYL-STANDARDGRID': i_standardgrid,
-    'DYL-SYSVARS': i_sysvars,
+    'AGL-SETFILEPREFS': i_setfileprefs,
+    'AGL-SETUNITS': i_setunits,
+    'AGL-STANDARDGRID': i_standardgrid,
+    'AGL-SYSVARS': i_sysvars,
     # utilities
     'DYL-ADDPREFIXSUFFIX': i_addprefixsuffix,
     'DYL-QUICKADDPREFIXSUFFIX': i_quickaddprefixsuffix,
@@ -1218,14 +1218,14 @@ ICONS = {
     'DYL-MULTILEADERLIST': i_multileaderlist,
     'DYL-OPENFOLDER': i_openfolder,
     'DYL-QUICKSELECTSIMILAR': i_quickselectsimilar,
-    'DYL-REBUILDPAT': i_rebuildpat,
+    'AGL-REBUILDPAT': i_rebuildpat,
     'DYL-RESETLINETYPESCALE': i_resetlinetypescale,
     'DYL-UNGROUPNEXT': i_ungroupnext,
     'DYL-VIEWPORTTOPAPERSPACE': i_viewporttopaperspace,
     # analysis
-    'DYL-SIMULATION': i_simulation,
+    'AGL-SIMULATION': i_simulation,
     # troubleshooting
-    'DYL-DIAGNOSTICS': i_diagnostics,
+    'AGL-DIAGNOSTICS': i_diagnostics,
     # children with an icon of their own
     'PST-CHANGECOLOR': i_changecolor,
     'PST-DATALINKPURGE': i_purgedatalinks,
@@ -1237,7 +1237,7 @@ for _g, _f in (('All', g_all), ('Phase', g_phase), ('Section', g_section), ('Det
                ('Elevation', g_elevation), ('Floor', g_floor), ('Ceiling', g_ceiling), ('Roof', g_roof),
                ('Finish', g_finish), ('Structural', g_structural), ('Site', g_site), ('Wall', g_wall),
                ('Area', g_area), ('Annotation', g_annotation), ('Generic', g_generic)):
-    ICONS['DYL-QUICKDRAWGALLERY=' + _g] = _f
+    ICONS['AGL-GALLERY=' + _g] = _f
 for _p in PHASES:
     ICONS['PST-PHASE' + _p] = phase_icon(_p)
 for _cmd, _mode in (('PST-SHOWALLLAYERS', 'open'), ('PST-HIDEALLLAYERS', 'closed'),

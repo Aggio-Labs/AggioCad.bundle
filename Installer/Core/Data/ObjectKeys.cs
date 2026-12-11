@@ -15,8 +15,8 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The kinds of objects of Auto layer keys and the key of each (ObjectLayerKeys.csv), as
-// Remote\Dyl-LayerKey.lsp gives them (*olk:objects*, Remote>>Dyl:ObjectKeysRead,
-// Remote>>Dyl:ObjectKeysKind), for the reactor in C#. Checked by the witness (Reactors.txt).
+// Remote\Agl-LayerKey.lsp gives them (*olk:objects*, Remote>>Agl:ObjectKeysRead,
+// Remote>>Agl:ObjectKeysKind), for the reactor in C#. Checked by the witness (Reactors.txt).
 
 using System;
 using System.Collections.Generic;
@@ -51,13 +51,13 @@ namespace DynALisp.Core.Data
         // *olk:skip*: the commands whose new objects are left on their layer:
         public const string Skip = "COPY,MIRROR,ARRAY*,-ARRAY*,OFFSET,ROTATE,SCALE,MOVE,STRETCH,GRIP_*,COPYCLIP,CUTCLIP,COPYBASE,INSERT,-INSERT,CLASSICINSERT,XATTACH,XREF,-XREF,IMAGEATTACH,BLOCK,-BLOCK,WBLOCK,ATTSYNC,BATTMAN,DIMDISASSOCIATE,DIMREASSOCIATE,DIMBREAK,DIMSPACE,TXT2MTXT,TEXTALIGN,MLEADERCOLLECT,MLEADERALIGN,COPYM,LAYOUT,-LAYOUT,LAYOUTWIZARD,MVSETUP,CHSPACE,MATCHPROP,PURGE,-PURGE,UNDO,U";
 
-        // (Remote>>Dyl:ObjectKeysSkip): Skip and those of auto-phase (Phases.Skip):
+        // (Remote>>Agl:ObjectKeysSkip): Skip and those of auto-phase (Phases.Skip):
         public static string SkipAll() => Skip + "," + Phases.Skip;
 
         // *olk:file*: the default file (read from its user copy when there is one):
         public static string File(Bundle b) => Path.Combine(b.Res, "ObjectLayerKeys.csv");
 
-        // The keys of the kinds ((id key) ...) of rows (Remote>>Dyl:CsvRead of the file, 2 cells
+        // The keys of the kinds ((id key) ...) of rows (Agl:CsvRead of the file, 2 cells
         // each), in the order of Objects: the key of its first row (in capitals), else its default:
         public static List<string[]> Of(IEnumerable<string[]> rows)
         {
@@ -70,10 +70,10 @@ namespace DynALisp.Core.Data
             return Objects.Select(o => new[] { o[0], keys.TryGetValue(Lisp.StrCase(o[0]), out var k) ? k : o[4] }).ToList();
         }
 
-        // (Remote>>Dyl:ObjectKeysRead): the keys of the kinds of the file of b:
+        // (Remote>>Agl:ObjectKeysRead): the keys of the kinds of the file of b:
         public static List<string[]> Read(Bundle b) => Of(b.Rows(b.UserFile(File(b)), 2));
 
-        // (Remote>>Dyl:ObjectKeysKind typ cmd): the kind of an object of the DXF type typ made
+        // (Remote>>Agl:ObjectKeysKind typ cmd): the kind of an object of the DXF type typ made
         // by the command cmd (both in capitals), null when none:
         public static string[] Kind(string typ, string cmd) =>
             Objects.FirstOrDefault(o => Lisp.Wcmatch(typ, o[2]) && (o[3] == null || Lisp.Wcmatch(cmd, o[3])));

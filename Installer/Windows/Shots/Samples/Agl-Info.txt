@@ -1,0 +1,12 @@
+# The values of the Info window (Res\Agl-Info.xaml) for its picture in the docs, as c:Agl-Info
+# gives them: a setup installation, up to date, the core commands defined.
+ver=Version: 1.1
+upd=Up to date (latest: 1.1).
+acv=AutoCAD: AutoCAD 25.0s (LMS Tech)
+pth=Folder: C:\Users\<user>\AppData\Roaming\Autodesk\ApplicationPlugins\DynALisp.bundle
+dwn=Update
+dwn/off=1
+mod/list=Dynalisp|LeeMac
+mod=0
+cmd/list=Agl-Info\tThis window: version, updates, links and core commands|Agl-Suite\tTurn the module commands on or off, edit their aliases, open their docs|Agl-Settings\tDrawing settings, file preferences, reactors, commands|Agl-PrepSuite\tOutput prep: the steps run before the saves, prints and REGEN|Agl-UserFiles\tYour edited files (presets, aliases...): open, reset or make default|Agl-Docs\tOpen the docs of the DynALisp module|LM-Docs\tOpen the docs of the LeeMac sample module|Agl-Reload\tLoad the module commands again, as turned on in Agl-Suite|Agl-SuiteUpdate\tRebuild the command index (StartupSuite.csv) from the Lisp files|Agl-VSCode\tOpen the DynALisp folder in Visual Studio Code to read or edit it|CMDINDEX\tExport the commands of a Lisp folder to a CSV file|Agl-RestoreCommands\tUse the native save, plot, publish, preview and regen commands this session|TBLFIX\tFit every table row of the drawing to its text height now
+cmd=0

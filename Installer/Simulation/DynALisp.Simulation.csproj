@@ -1,5 +1,5 @@
 <!--
-  DynALisp.Simulation - the simulation of a 2D detail (Dyl-Simulation): reads the detail in the
+  DynALisp.Simulation - the simulation of a 2D detail (Agl-Simulation): reads the detail in the
   drawing, and shows its grid, its problems and later its results over it.
 
     dotnet build Installer\Simulation -c Release

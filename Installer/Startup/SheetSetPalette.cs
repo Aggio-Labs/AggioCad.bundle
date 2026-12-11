@@ -17,7 +17,7 @@
 // The sheet set manager of AutoCAD (AcSmSheetSetMgr) holds every sheet set loaded in the
 // session, those the palette shows and those another part of AutoCAD loaded without it (the
 // sheet set of the current project of the Project Navigator of AutoCAD Architecture). Only
-// the palette knows which ones the user opened, and it has no API. (Dyl:SheetSets "Tree")
+// the palette knows which ones the user opened, and it has no API. (Agl:SheetSets "Tree")
 // writes what this plugin finds of it, to read its list: every window of AutoCAD whose text
 // names the Sheet Set Manager, its children with their class, text and items (combo boxes,
 // lists, trees), and the WPF elements of those that are WPF. The palette must be shown.
@@ -195,7 +195,7 @@ namespace DynALisp.Startup
         public static string Tree()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("DynALisp - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine("AggioCad - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             sb.AppendLine("AutoCAD " + Autodesk.AutoCAD.ApplicationServices.Application.Version);
             sb.AppendLine();
             uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
@@ -236,7 +236,7 @@ namespace DynALisp.Startup
                 sb.AppendLine("shown: " + (shown == null ? "cannot tell, " + why : string.Join(" | ", shown)));
             }
             catch (Exception ex) { sb.AppendLine("error: " + ex.Message); }
-            string path = Path.Combine(Path.GetTempPath(), "DynALisp-SheetSets.txt");
+            string path = Path.Combine(Path.GetTempPath(), "AggioCad-SheetSets.txt");
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
             return path;
         }

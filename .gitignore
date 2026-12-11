@@ -1,7 +1,7 @@
 # Personal and company tools module (MyTools, including JCA), never committed:
 Contents/Modules/MyTools/
 
-# User copies of the editable files (aliases, Startup Suite, presets...), see Dyl-UserFiles.
+# User copies of the editable files (aliases, Startup Suite, presets...), see Agl-UserFiles.
 # Their defaults under Contents are the ones committed:
 /User/
 

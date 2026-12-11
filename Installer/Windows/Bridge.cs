@@ -1,4 +1,4 @@
-// Bridge.cs - DynALisp.Windows: the Lisp function that shows a window, (Dyl:Window file values)
+// Bridge.cs - DynALisp.Windows: the Lisp function that shows a window, (Agl:Window file values)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// (Dyl:Window file values) shows the window file (a .xaml of a Res folder, full path) over
+// (Agl:Window file values) shows the window file (a .xaml of a Res folder, full path) over
 // AutoCAD, modal, on the values ((key . value) ...):
 //
 //   ("rea" . "1")                 the value of a key, a string as set_tile takes it
@@ -25,25 +25,25 @@
 //                                 a preset window)
 //   ("pst/rows" ("a" "b") ...)    rows of strings, a table (the presets of a preset window,
 //                                 Engine\Presets.cs)
-//   ("docs/Core\\Dyl-Settings.htm" . "https://...")   what the Open Docs button of the
-//                                 window of that page opens (Dyl:WinShow gives them)
+//   ("docs/Core\\Agl-Settings.htm" . "https://...")   what the Open Docs button of the
+//                                 window of that page opens (Agl:WinShow gives them)
 //
 // It returns (status (key . value) ...): the button that closed it (0 Cancel, 1 OK / Save, or
 // its Win.Close) and the value of every key, as get_tile gives it, then the tables the window
 // gives back as (key row ...) (the presets edited: ("pst/rows" ("a" "b") ...)), nil when the
-// window could not be shown (the reason on the command line). Called through Dyl:WinShow of
-// dynalisp.mnl, which finds the file and the docs; the Lisp checks (if Dyl:Window ...) first.
+// window could not be shown (the reason on the command line). Called through Agl:WinShow of
+// AggioCad.mnl, which finds the file and the docs; the Lisp checks (if Agl:Window ...) first.
 //
 // The window is the only thing running while it is open: no callback to the Lisp. A button
 // that must run Lisp (a command, another window of the Lisp) closes it with its number
 // (Win.Close), and the Lisp opens it again, as a DCL window does with done_dialog.
 //
 // A window with tabs given its event ("tab/event": the Manager) is modeless instead, so the
-// user can draw while it is open (Modeless of Engine\Tabs.cs): Dyl:Window shows it and
+// user can draw while it is open (Modeless of Engine\Tabs.cs): Agl:Window shows it and
 // returns nil at once. A button that needs the Lisp leaves it open, disabled, and runs its
 // event at the command line; the Lisp shows the window again, and that call returns the
 // button and the values of the window (as a modal one would), then the window shown again
-// replaces it in place. (Dyl:WindowDone) closes it when the Lisp did not show it again.
+// replaces it in place. (Agl:WindowDone) closes it when the Lisp did not show it again.
 
 using System;
 using System.Collections;
@@ -74,7 +74,7 @@ namespace DynALisp.Windows
             // places every window, a window of tabs the same way for every tab)
             Modeless.ShowWindow = w => AcApp.ShowModelessWindow(Bridge.MainWindow(), w, false);
             Modeless.Run = Run;
-            // The dark windows in the colours of the Interface of Dyl-Settings > Display:
+            // The dark windows in the colours of the Interface of Agl-Settings > Display:
             Theme.LookOf = Bridge.InterfaceLook;
             // The Start page of DynALisp in the Start tab, while it is on (StartPage.cs):
             StartPage.Init();
@@ -122,14 +122,14 @@ namespace DynALisp.Windows
 
     public class Bridge
     {
-        [LispFunction("Dyl:Window")]
+        [LispFunction("Agl:Window")]
         public object Window(ResultBuffer args)
         {
             try
             {
                 var a = Lisp.Read(args);
                 string file = a.Count > 0 ? a[0] as string : null;
-                if (string.IsNullOrEmpty(file)) throw new ArgumentException("(Dyl:Window file values): no file given");
+                if (string.IsNullOrEmpty(file)) throw new ArgumentException("(Agl:Window file values): no file given");
                 var s = new Session { ShowRoot = w => AcApp.ShowModalWindow(MainWindow(), w, false), Dark = DarkTheme(), FitToScreen = true, Places = new Places() };
                 if (a.Count > 1 && a[1] is Lisp.List vals) Give(s, vals);
                 // A window with tabs and its event: modeless (nil once shown), or the values
@@ -155,9 +155,9 @@ namespace DynALisp.Windows
             catch { return IntPtr.Zero; }
         }
 
-        // (Dyl:WindowDone): the Lisp is done with the button of a modeless window it took
+        // (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
         // (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
-        [LispFunction("Dyl:WindowDone")]
+        [LispFunction("Agl:WindowDone")]
         public object Done(ResultBuffer args)
         {
             try { Modeless.Done(); } catch { }
@@ -194,7 +194,7 @@ namespace DynALisp.Windows
             return rb;
         }
 
-        // The Interface of Dyl-Settings > Display (DynalispInterface, the former
+        // The Interface of Agl-Settings > Display (DynalispInterface, the former
         // DynalispPaletteColors while it is not set), with Display on, null when it is off or
         // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
         // DynALisp Neutral and DynALisp are given as DynALisp Dark and Midnight.
@@ -262,8 +262,8 @@ namespace DynALisp.Windows
 
     // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
     // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
-    // "Dyl-Suite:left,top,width,height,maximized|Dyl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*dyl:setslocal* of dynalisp.mnl,
+    // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
+    // (its screens): never saved with the settings (*dyl:setslocal* of AggioCad.mnl,
     // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
     sealed class Places : IPlaces
     {
@@ -285,7 +285,14 @@ namespace DynALisp.Windows
 
         public string Get(string name)
         {
-            try { return Read().TryGetValue(name, out string v) ? v : null; }
+            // a window of the host left before AggioCad named it Agl-* (Agl-Suite) is kept by
+            // its former name (Dyl-Suite):
+            try
+            {
+                var d = Read();
+                if (d.TryGetValue(name, out string v)) return v;
+                return name.StartsWith("Agl-") && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
+            }
             catch { return null; }
         }
 

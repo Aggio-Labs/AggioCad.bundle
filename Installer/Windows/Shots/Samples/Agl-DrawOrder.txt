@@ -1,0 +1,27 @@
+# The values of the Draw Order window (Res\Agl-DrawOrder.xaml) for its picture in the docs, as
+# c:Agl-DrawOrder gives them for the default preset, Annotation selected:
+# +key=a\tb a row of the table key (rules/rows: name, level, layers, objects, description,
+# order, objects in the drawing, product, content, place in the file).
++rules/rows=Annotation\t5\t*-Anno,*-Anno-*\t\tText, dimensions and notes\t10\t412\tAny object\tMTEXT / A-Anno-Note: 120\nDIMENSION / A-Anno-Dims: 212\nMULTILEADER / A-Anno-Note: 80\t0
++rules/rows=Text and dimensions\t4\t\tTEXT,MTEXT,ARCALIGNEDTEXT,*DIMENSION,*LEADER,TOLERANCE,ACAD_TABLE,ATTDEF\tAnnotation on any layer\t20\t36\tAutoCAD\tTEXT / 0: 36\t1
++rules/rows=Details\t2\t*-Detl,*-Detl-*\t\tDetail lines\t30\t1530\tAny object\tLINE / A-Detl-Thin: 1100\nLWPOLYLINE / A-Detl-Medm: 430\t2
++rules/rows=Hatches\t-2\t*-Patt,*-Patt-*\t\tHatch patterns\t40\t218\tAny object\tHATCH / A-Detl-Patt: 218\t3
++rules/rows=Backgrounds\t-5\t*-Scrn,*-Scrn-*\t\tScreened backgrounds\t50\t64\tAny object\tHATCH / A-Detl-Scrn: 64\t4
++rules/rows=Images\t-9\t\tIMAGE,*UNDERLAY,POINTCLOUD*\tImages and underlays\t60\t2\tAutoCAD\tPDFUNDERLAY / 0: 2\t5
+rules.sel=0
+prd/list=Any object|AutoCAD|AutoCAD Architecture
+obj/list=(Any object)|Annotation|Images and underlays|All Architecture objects
+obj/vals=|TEXT,MTEXT,ARCALIGNEDTEXT,*DIMENSION,*LEADER,TOLERANCE,ACAD_TABLE,ATTDEF|IMAGE,*UNDERLAY,POINTCLOUD*|AEC_*
+obj/by=Any object|AutoCAD|AutoCAD|AutoCAD Architecture
+pst/list=Default   (active)|Plans
+pst=0
+pdf/list=Default|Plans
+pdf=0
+pdw/list=Preferred preset (Default)|Default|Plans
+pdw=0
+srt/list=Level|Order|Type|Name
+srt=0
+oth=57 object(s) match no rule: they stay at level 0.
+aut=1
+msg=
+error=

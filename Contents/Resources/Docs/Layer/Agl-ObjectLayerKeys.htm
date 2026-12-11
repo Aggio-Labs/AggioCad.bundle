@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Object Layer Keys</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="Agl-ObjectLayerKeys.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    </div>
+
+    <div id="content">
+        <h1>Object Layer Keys</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Command</td>
+<td><span class="fixw">Agl-ObjectLayerKeys</span></td>
+</tr>
+<tr>
+<td>Default alias</td>
+<td>None</td>
+</tr>
+</table>
+</div>
+<h2>Program Description</h2>
+<p>Each kind of object goes to its own layer by itself: dimensions on the dimension layer, texts on the notes layer, revision clouds on the revisions layer.</p>
+<!-- picture: images/Agl-ObjectLayerKeys-window.png -->
+<!-- picture: images/Agl-ObjectLayerKeys-use.gif -->
+<h2>How To Use</h2>
+<div class="spacedbullets">
+<ol>
+<li>In <span class="fixw">Agl-Settings</span>, turn on <em>Auto layer keys</em>.</li>
+<li>Draw as usual.</li>
+<li>To choose the layer of a kind, type <span class="fixw">Agl-ObjectLayerKeys</span>, pick the kind and its <a href="Agl-LayerKeys.htm">layer key</a>.</li>
+</ol>
+</div>
+<h2 id="workswith">Works With</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="Agl-LayerKeys.htm">Layer Keys</a> &ndash; the layers it uses</li>
+<li><a href="../Core/Agl-Settings.htm">Settings</a> &ndash; turns it on (Auto layer keys)</li>
+</ul>
+</div>
+<h2>Default Layers</h2>
+<div class="programs commands wide">
+<table>
+<tr><th>Objects</th><th>Layer</th></tr>
+<tr><td>Dimensions, tolerances</td><td>G-Anno-Dims</td></tr>
+<tr><td>Leaders, multileaders, texts</td><td>G-Anno-Note</td></tr>
+<tr><td>Tables</td><td>G-Schd</td></tr>
+<tr><td>Revision clouds</td><td>G-Anno-Revs</td></tr>
+<tr><td>Hatches</td><td>A-Detl-Patt</td></tr>
+<tr><td>Wipeouts</td><td>G-Anno-Mask</td></tr>
+<tr><td>Viewports</td><td>G-View-Nplt</td></tr>
+<tr><td>Images</td><td>The current layer</td></tr>
+</table>
+</div>
+<h2>Known Limitations</h2>
+<div class="spacedbullets">
+<ul>
+<li>Objects drawn by some other add-ons stay where they are.</li>
+</ul>
+</div>
+<!-- dyl:aliases -->
+<h2 id="aliases">Command Names And Aliases</h2>
+<p>The short names are aliases of the command: change them in <span class="fixw">Agl-Suite</span>.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Command</th><th>Aliases</th><th>Name</th></tr>
+<tr><td><span class="fixw">Agl-ObjectLayerKeys</span></td><td>&ndash;</td><td>Object Layer Keys</td></tr>
+</table>
+</div>
+<!-- /dyl:aliases -->
+<p><a href="../index.htm">&larr; AggioCad docs index</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

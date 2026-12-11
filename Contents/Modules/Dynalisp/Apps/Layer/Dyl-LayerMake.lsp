@@ -57,8 +57,8 @@
   (if (= *typ "Csv")
     (foreach *fle *lst
       (setq *fle (strcat *dyl:layerlist "\\" (if *dir (strcat *dir "\\") "") *fle))
-      (if (findfile (Dyl:UserFile *fle))
-        (setq *data (append *data (cdr (Local>>LM:readcsv (Dyl:UserFile *fle)))))
+      (if (findfile (Agl:UserFile *fle))
+        (setq *data (append *data (cdr (Local>>LM:readcsv (Agl:UserFile *fle)))))
         (prompt (strcat "\nLayer list not found: " *fle))
       )
     )
@@ -491,7 +491,7 @@
 
 ;; The description of a major group in the AEC standard (Major.csv), else the group itself.
 (defun Local>>MajorDesc (maj / row res)
-  (foreach row (Local>>LM:readcsv (Dyl:UserFile (strcat *dyl:dylres "\\AEC\\Standard\\Major.csv")))
+  (foreach row (Local>>LM:readcsv (Agl:UserFile (strcat (Agl:ResDir) "\\AEC\\Standard\\Major.csv")))
     (if (and (not res) (= (strcase maj) (strcase (vl-string-left-trim "\357\273\277" (car row)))) (nth 5 row) (/= "" (nth 5 row)))
       (setq res (nth 5 row))
     )
@@ -647,7 +647,7 @@
 ;; Lists the layer sets with their aliases and creates the layers of the one picked.
 
 (defun c:Dyl-LayerMake ()
-  (Dyl:ChildPicker "Dyl-LayerMake.lsp" "Make Layers" "Double-click a layer set (or OK) to create its layers." '*lm:last*)
+  (Agl:ChildPicker "Dyl-LayerMake.lsp" "Make Layers" "Double-click a layer set (or OK) to create its layers." '*lm:last*)
 )
 
   ;#region layer list

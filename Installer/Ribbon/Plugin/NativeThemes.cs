@@ -88,7 +88,7 @@ namespace DynALisp.Ribbon
         static ThemeFn _suspend, _resume, _send;
         static List<string> _names = new();
         static bool _searched;
-        // What the search saw, for (Dyl:RibbonSkin "Native"): the words, the modules, the time,
+        // What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
         // and the module each theme name was found in.
         static int _words, _modules;
         static long _ms;
@@ -109,7 +109,7 @@ namespace DynALisp.Ribbon
             public bool GaveUp;
         }
         const int Limit = 3;
-        // The names of the functions of CAdUiTheme exported, for (Dyl:RibbonSkin "Native" "Exports"):
+        // The names of the functions of CAdUiTheme exported, for (Agl:RibbonSkin "Native" "Exports"):
         static readonly List<string> Exported = new();
         static readonly List<Done> Changed = new();
 
@@ -120,7 +120,7 @@ namespace DynALisp.Ribbon
             return "native palettes " + string.Join(", ", Changed.Select(d => d.Name)) + " (" + Changed.Sum(d => d.Colours.Count) + " colours)";
         }
 
-        // The names of the themes found in AutoCAD 2026 (the search of (Dyl:RibbonSkin "Native"
+        // The names of the themes found in AutoCAD 2026 (the search of (Agl:RibbonSkin "Native"
         // "Search")): asked first, so the search of every module runs only when none is there.
         static readonly string[] Known = {
             "ACTIVETHEME", "OwnerDrawButton", "DockControlBar", "DockBar", "PaletteSet", "DialogWorksheet",
@@ -226,7 +226,7 @@ namespace DynALisp.Ribbon
 
         static bool Key(uint c) => (c & 0xFF) <= 3 && ((c >> 8) & 0xFF) <= 3 && ((c >> 16) & 0xFF) <= 3;
 
-        // What was found and done, one line each, for (Dyl:RibbonSkin "Native"):
+        // What was found and done, one line each, for (Agl:RibbonSkin "Native"):
         public static List<string> Report(bool exports = false)
         {
             var r = new List<string>();
@@ -244,7 +244,7 @@ namespace DynALisp.Ribbon
         }
 
         // The elements of the themes changed that had one of these colours (COLORREF), for
-        // (Dyl:RibbonSkin "Hosted"): which theme draws what kept the colours of AutoCAD.
+        // (Agl:RibbonSkin "Hosted"): which theme draws what kept the colours of AutoCAD.
         // After CppThemes gave the current CAcColorTheme to the themes (CAdUiTheme::SetColorTheme):
         // the colours it set there come from the colours of DynALisp already, so they are taken
         // as given, never put through Skin.Map again (it darkens each time); one still in a
@@ -376,7 +376,7 @@ namespace DynALisp.Ribbon
 
         // Every word of the read-only data of the modules of the AutoCAD folder asked of the
         // manager: the names of the themes of another version of AutoCAD, added to those known.
-        // About a second: run when none of the names known is there, or by (Dyl:RibbonSkin
+        // About a second: run when none of the names known is there, or by (Agl:RibbonSkin
         // "Native" "Search").
         public static void Search()
         {

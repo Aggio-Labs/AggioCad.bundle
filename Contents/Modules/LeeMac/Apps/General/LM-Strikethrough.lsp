@@ -366,12 +366,12 @@
 ;;-------------------------=={ DynALisp }==------------------------;;
 
 ;;  The commands above are child commands (Pst-*) of LM-Strikethrough, run by their
-;;  aliases or picked in its dialog (Dyl:ChildPicker, dynalisp.mnl).
+;;  aliases or picked in its dialog (Agl:ChildPicker, AggioCad.mnl).
 
 ;; Strikethrough
 ;; Lists the Strikethrough commands with their aliases and runs the one picked.
 
 (defun c:LM-Strikethrough ()
-  (Dyl:ChildPicker "LM-Strikethrough.lsp" "Strikethrough" "Double-click a style (or OK), then select the text." '*lm-strikethrough:last*)
+  (Agl:ChildPicker "LM-Strikethrough.lsp" "Strikethrough" "Double-click a style (or OK), then select the text." '*lm-strikethrough:last*)
 )
 (princ)

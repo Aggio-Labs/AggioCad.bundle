@@ -1,3 +1,2 @@
-Id;Group;Name;Cut;Surface;Conductivity;Density;Resistance;Permeability;Permeance
-mt-Brick;Masonry;Brick;hp-Brick;;0,8;;;;
-mt-Air;Air;Air space;;;;;;;
+Id,Group,Name,Pattern,Scale
+mt-Brick,Masonry,Brick,ANSI31,1

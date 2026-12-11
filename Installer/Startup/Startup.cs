@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Clean startup (Overrides of Dyl-Settings, the DynalispCleanStartup user setting, off by
+// Clean startup (Overrides of Agl-Settings, the DynalispCleanStartup user setting, off by
 // default): once AutoCAD has started (DynALisp loaded, no command running and the command
 // line quiet for 2 seconds), the lines AutoCAD and its verticals printed while starting
 // (Loading AEC..., Customization file loaded..., the palettes and startup commands of the
@@ -30,7 +30,7 @@
 // DynALisp.Startup.csproj.
 //
 // The same plugin opens again the sheet sets left open in the Sheet Set Manager (Reopen sheet
-// sets of Dyl-Settings, SheetSets.cs).
+// sets of Agl-Settings, SheetSets.cs).
 
 using System;
 using System.Collections;
@@ -78,9 +78,9 @@ namespace DynALisp.Startup
 
         public void Terminate() { }
 
-        // (Dyl:CleanStartup): T, the plugin is loaded. Dyl-Settings greys out Clean startup
+        // (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
         // when it is not defined (the plugin not loaded).
-        [LispFunction("Dyl:CleanStartup")]
+        [LispFunction("Agl:CleanStartup")]
         public static object CleanStartup(ResultBuffer args) => true;
 
         // The user setting (setenv / getenv: the FixedProfile\General key of the profile):
@@ -160,7 +160,7 @@ namespace DynALisp.Startup
             if (l.StartsWith("command:")) l = l.Substring(8).Trim();
             if (l == "") return false;
             return l.Contains("drawing created using")
-                   || l.StartsWith("aggiocad") || l.StartsWith("dynalisp") || l.StartsWith("dyl-settings to change") || l.StartsWith("-->")
+                   || l.StartsWith("aggiocad") || l.StartsWith("dynalisp") || l.StartsWith("agl-settings to change") || l.StartsWith("-->")
                    || Reports.Any(r => l.Contains(r));
         }
 

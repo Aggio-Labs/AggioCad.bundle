@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The expected values are worked out by hand from the data of the case Witness\In\shows and
-// from the Lisp functions AsmTab follows (Remote\Dyl-Presets.lsp, Apps\Draw\Dyl-QuickDraw.lsp);
+// from the Lisp functions AsmTab follows (Remote\Agl-Presets.lsp, Apps\Draw\Agl-QuickDraw.lsp);
 // WitnessTests.cs checks the same functions against what AutoCAD itself gives (sections asmtab).
 
 using System.Collections.Generic;

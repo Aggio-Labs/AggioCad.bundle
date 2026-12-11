@@ -19,8 +19,8 @@
 // (xmlns:dyl="clr-namespace:DynALisp.Windows"), the name (x:Name) of a control being its
 // key, as the key of a DCL tile:
 //
-//   dyl:Win.Docs="Core\Dyl-Settings.htm"   on the Window: its docs page, as given to
-//                                           Dyl:DocsTile (its button is named "docs")
+//   dyl:Win.Docs="Core\Agl-Settings.htm"   on the Window: its docs page, as given to
+//                                           Agl:DocsTile (its button is named "docs")
 //   dyl:Win.EnabledBy="rea,!lkk"            enabled while every key is on ("1"), or off with !
 //   dyl:Win.VisibleBy="prp"                 shown while every key is on (or off with !)
 //   dyl:Win.Excludes="lkk"                  on a checkbox: turning it on turns those off
@@ -46,7 +46,7 @@
 //   dyl:Win.Jump="lst"                      on a ListBox: its item i clicked scrolls the list lst
 //                                           to its item i, at the top (the contents of What's
 //                                           New), and is picked no more
-//   dyl:Win.Open="Dyl-Settings-Display.xaml" on a button: opens that window over this one,
+//   dyl:Win.Open="Agl-Settings-Display.xaml" on a button: opens that window over this one,
 //                                           beside this file; its OK keeps its values,
 //                                           its Cancel puts them back
 //   dyl:Win.SetAll="1"                      on a button: every checkbox of the window on

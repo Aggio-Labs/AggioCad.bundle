@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The expected values are those Remote>>LM:csv->lst, Remote>>Dyl:CsvRead and
-// Remote>>Dyl:CsvHead give from the same text (worked out step by step from their code).
+// The expected values are those Agl:LM:csv->lst, Agl:CsvRead and
+// Agl:CsvHead give from the same text (worked out step by step from their code).
 
 using System;
 using System.IO;
@@ -121,7 +121,7 @@ namespace DynALisp.Core.Tests
         [Fact]
         public void EveryDataFileOfDynalispIsRead()
         {
-            var res = Path.Combine(Root(), "Contents", "Modules", "Dynalisp", "Res");
+            var res = Path.Combine(Root(), "Contents", "Resources", "Res");
             var files = Directory.GetFiles(res, "*.csv", SearchOption.AllDirectories);
             Assert.NotEmpty(files);
             foreach (var f in files)
@@ -137,7 +137,7 @@ namespace DynALisp.Core.Tests
         }
 
         // The files of the Startup Suite (Contents\Resources), read at the startup of each drawing
-        // (Dyl:SuiteCsv of dynalisp.mnl): every row with the cells the startup reads.
+        // (Agl:SuiteCsv of AggioCad.mnl): every row with the cells the startup reads.
         [Fact]
         public void TheStartupSuiteIsRead()
         {

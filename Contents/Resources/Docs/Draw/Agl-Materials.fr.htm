@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Matériaux</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-Materials.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Matériaux (Materials)</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commandes</td>
+<td><span class="fixw">Agl-Materials</span> et 3 autres &ndash; voir les <a href="#aliases">commandes</a></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td><span class="fixw alias">MTASSIGN</span>, <span class="fixw alias">MTMATCH</span>, <span class="fixw alias">MTSHOW</span></td>
+</tr>
+<tr class="alt">
+<td>Fenêtres</td>
+<td><a href="#window-presetgroups">Groupes de préréglages (Preset Groups)</a></td>
+</tr>
+</table>
+</div>
+<h2>Description</h2>
+<p>Dites de quoi vos objets sont faits : brique, béton, isolant. Un matériau donne sa hachure, en coupe et en élévation, et ses données pour la résistance thermique de vos assemblages.</p>
+<!-- picture: images/Agl-Materials-window.png -->
+<!-- picture: images/Agl-Materials-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">Agl-Materials</span>, ou cliquez <em>Materials</em> dans le ruban.</li>
+<li>Choisissez un matériau, ou cliquez <strong>New</strong> ou <strong>Copy</strong> ; donnez-lui un nom et un groupe.</li>
+<li>Choisissez sa hachure <em>Cut</em>, et sa hachure <em>Surface</em> quand il paraît autrement en élévation.</li>
+<li>Tapez les données que vous connaissez ; laissez les autres vides. Cliquez <strong>OK</strong>.</li>
+</ol>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="Agl-HatchPresets.fr.htm">Préréglages de hachures</a> &ndash; la hachure de chaque matériau, en coupe et en élévation</li>
+<li><a href="Agl-MaterialAssign.fr.htm">Assign Material</a> &ndash; donne un matériau à ce qui est déjà dessiné</li>
+<li><a href="Agl-QuickDraw.fr.htm">Dessin rapide</a> &ndash; dessine avec eux</li>
+<li><a href="Agl-QuickShape.fr.htm">Forme rapide</a> &ndash; dessine avec eux</li>
+<li><a href="Agl-AssemblyPresets.fr.htm">Préréglages d'assemblage</a> &ndash; le matériau de chaque couche d'un assemblage</li>
+<li><a href="../Analysis/Agl-Simulation.fr.htm">Simulation</a> &ndash; utilise leurs données</li>
+<li><a href="Agl-Manager.fr.htm">Gestionnaire</a> &ndash; le règle dans un onglet</li>
+</ul>
+</div>
+<h2 id="window">La fenêtre</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>La liste</strong> &ndash; filtrez, triez, ou montrez un groupe. Sélectionnez-en plusieurs pour les changer ensemble.</li>
+<li><strong>Cut</strong>, <strong>Surface</strong> &ndash; ses <a href="Agl-HatchPresets.fr.htm">préréglages de hachures</a> ; le bouton carré à côté de chacun le modifie.</li>
+<li><strong>Preview</strong> &ndash; sa hachure telle qu'elle s'imprime.</li>
+<li><strong>Data</strong> &ndash; plus bas.</li>
+</ul>
+</div>
+<!-- dyl:windows -->
+<h2 id="windows">Ses fenêtres</h2>
+<h3 id="window-presetgroups">Groupes de préréglages (Preset Groups)</h3>
+<p>Classez vos préréglages et matériaux en groupes : <em>Wall</em>, <em>Section</em>, <em>Phase</em> pour les préréglages, <em>Masonry</em>, <em>Wood</em>, <em>Insulation</em> pour les matériaux.</p>
+<!-- picture: images/Agl-PresetGroups-window.png -->
+<!-- picture: images/Agl-PresetGroups-materials.png -->
+<p class="more"><a href="Agl-PresetGroups.fr.htm">Groupes de préréglages (Preset Groups) &rarr;</a></p>
+<!-- /dyl:windows -->
+<h2 id="objects">Matériau des objets</h2>
+<p>Ce que dessinent Quick Draw et Quick Shape connaît son matériau, et suit un matériau que vous changez. <a href="Agl-MaterialAssign.fr.htm">Assign Material</a> en donne un au reste :</p>
+<div class="spacedbullets">
+<ul>
+<li><span class="fixw">MTASSIGN</span> &ndash; donne un matériau à des hachures et des contours.</li>
+<li><span class="fixw">MTMATCH</span> &ndash; le copie d'un objet sur d'autres.</li>
+<li><span class="fixw">MTSHOW</span> &ndash; dit de quoi des objets sont faits.</li>
+</ul>
+</div>
+<h2 id="data">Données</h2>
+<p>Affichées dans les unités du dessin, métriques ou impériales. Vides quand elles sont inconnues : AggioCad n'en invente jamais.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Valeur</th><th>Métrique</th><th>Impérial</th></tr>
+<tr><td>Conductivité thermique</td><td>W/m&middot;K</td><td>Btu&middot;po/h&middot;pi&sup2;&middot;&deg;F</td></tr>
+<tr><td>Masse volumique</td><td>kg/m&sup3;</td><td>lb/pi&sup3;</td></tr>
+<tr><td>Résistance thermique (lame d'air, membrane)</td><td>m&sup2;&middot;K/W (RSI)</td><td>h&middot;pi&sup2;&middot;&deg;F/Btu (R)</td></tr>
+<tr><td>Perméabilité à la vapeur</td><td>ng/Pa&middot;s&middot;m</td><td>perm&middot;po</td></tr>
+<tr><td>Perméance à la vapeur (membrane, enduit)</td><td>ng/Pa&middot;s&middot;m&sup2;</td><td>perm</td></tr>
+</table>
+</div>
+<h2 id="defaults">Matériaux par défaut</h2>
+<p>AggioCad fournit plus d'une centaine de matériaux. Leurs valeurs sont génériques et prudentes, tirées du Code national du bâtiment du Canada et des tableaux Novoclimat du Québec : une fiche technique peut en donner une meilleure, à saisir.</p>
+<h2 id="older">Matériaux d'une version antérieure</h2>
+<p>Les matériaux d'AggioCad 1.1 ou plus ancien sont mis à jour d'eux-mêmes et se dessinent comme avant (voir <a href="Agl-HatchPresets.fr.htm#older">Préréglages de hachures</a>).</p>
+<!-- dyl:aliases -->
+<h2 id="aliases">Noms des commandes et alias</h2>
+<p>Les noms courts sont des alias de la commande : modifiez-les dans <span class="fixw">Agl-Suite</span>. Les rangées marquées &#8627; sont ses variantes, lancées par leur nom court.</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Commande</th><th>Alias</th><th>Nom</th></tr>
+<tr><td><span class="fixw">Agl-Materials</span></td><td>&ndash;</td><td>Materials</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">Pst-MaterialAssign</span></td><td><span class="fixw">MTASSIGN</span></td><td>Material Assign</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">Pst-MaterialMatch</span></td><td><span class="fixw">MTMATCH</span></td><td>Material Match</td></tr>
+<tr><td>&nbsp;&nbsp;&#8627; <span class="fixw">Pst-MaterialShow</span></td><td><span class="fixw">MTSHOW</span></td><td>Material Show</td></tr>
+</table>
+</div>
+<!-- /dyl:aliases -->
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

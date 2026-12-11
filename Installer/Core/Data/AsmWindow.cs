@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// What the Assembly Presets window (Res\Dyl-AssemblyPresets.xaml) is given of the assemblies
+// What the Assembly Presets window (Res\Agl-AssemblyPresets.xaml) is given of the assemblies
 // and of the materials. Each function gives what the Lisp function it is named after gave,
 // step for step (that Lisp is gone with the Lisp window code: what it gave is kept in
 // Installer\Core\Tests\Witness\Kept, sections asmwin):
@@ -26,7 +26,7 @@
 //   AsmWindow.Rows    Dyl:QuickDrawLayersRows         the rows of the layers of an assembly
 //   AsmWindow.Extra   Dyl:QuickDrawAsmExtra           the columns the window adds to an assembly
 // The layer keys (LayerKeys.csv) stay in the Lisp: it makes the list of the keys from those
-// the assemblies use (Remote>>Dyl:MaterialDlgKeys), and the row Add starts from on its first
+// the assemblies use (Remote>>Agl:MaterialDlgKeys), and the row Add starts from on its first
 // key, given back to Rows and Extra.
 
 using System;

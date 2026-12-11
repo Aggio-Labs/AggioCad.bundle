@@ -16,7 +16,7 @@
 //
 // Transient graphics (TransientManager, AutoCAD 2015 and later): drawn over the drawing, never
 // added to it, so nothing is left to erase, nothing is plotted and nothing is undone. Kept by
-// drawing until they are cleared (Dyl:SimulationClear, a new read of a zone, or the drawing
+// drawing until they are cleared (Agl:SimulationClear, a new read of a zone, or the drawing
 // closed). The grid in grey, the holes filled in red, the objects with a problem outlined in
 // red and the zone outlined in orange; after a run, the temperatures (blue at the exterior,
 // white between, red at the interior) or the relative humidity (white to dark blue), the line

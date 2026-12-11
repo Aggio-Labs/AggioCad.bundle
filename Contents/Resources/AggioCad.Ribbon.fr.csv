@@ -1,0 +1,82 @@
+﻿Id;Macro;English;Text;Title;Description
+RBN_DYL_TAB;;AggioCad;AggioCad;;
+RBN_DYL_PANEL_AGGIOCAD;;AggioCad;AggioCad;;
+RBN_DYL_CMD_AGL_SETTINGS;AGL-SETTINGS;Settings;Paramètres;Paramètres;Ouvre les paramètres d'AggioCad : la langue, les réacteurs, les dérogations et les mises à jour.
+RBN_DYL_CMD_AGL_SUITE;AGL-SUITE;Suite;Suite;Suite;Active ou désactive chaque commande, modifie ses alias et ouvre ses docs.
+RBN_DYL_CMD_AGL_USERFILES;AGL-USERFILES;User Files;Fichiers utilisateur;Fichiers utilisateur;Liste vos copies des fichiers de données, les réinitialise, et exporte ou importe vos paramètres.
+RBN_DYL_CMD_AGL_INFO;AGL-INFO;Info;Info;Info;Montre la version d'AggioCad et ce qui a changé, et vérifie les mises à jour.
+RBN_DYL_CMD_AGL_DOCS;AGL-DOCS;Docs;Docs;Docs;Ouvre les docs de chaque module installé.
+RBN_DYL_CMD_AGL_RELOAD;AGL-RELOAD;Reload;Recharger;Recharger;Recharge chaque module d'AggioCad.
+RBN_DYL_PANEL_DRAW;;Draw;Dessin;;
+RBN_DYL_CMD_AGL_GALLERY;AGL-GALLERY;Gallery;Galerie;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
+RBN_DYL_CMD_AGL_MANAGER;AGL-MANAGER;Manager;Gestionnaire;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
+RBN_DYL_CMD_PST_MATERIALASSIGN;PST-MATERIALASSIGN;Assign Material;Attribuer un matériau;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans AggioCad sache de quoi il est fait.
+RBN_DYL_CMD_PST_MATERIALMATCH;PST-MATERIALMATCH;Match Material;Copier le matériau;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
+RBN_DYL_CMD_PST_MATERIALSHOW;PST-MATERIALSHOW;Show Material;Afficher le matériau;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
+RBN_DYL_CMD_AGL_SHRINKWRAP;AGL-SHRINKWRAP;Shrinkwrap;Contour extérieur;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
+RBN_DYL_0224;;Rebuild Patterns;Reconstruire les motifs;;
+RBN_DYL_CMD_AGL_REBUILDPAT;AGL-REBUILDPAT;Rebuild Patterns;Reconstruire les motifs;Reconstruire les motifs;Reconstruit les fichiers .pat des motifs de hachures absents du chemin de support.
+RBN_DYL_CMD_PST_OPENPATS;PST-OPENPATS;Open Patterns Folder;Ouvrir le dossier des motifs;Ouvrir le dossier des motifs;Ouvre dans l'Explorateur Windows le dossier des motifs utilisé par Agl-RebuildPat.
+RBN_DYL_PANEL_DRAWING_BEHAVIORS;;Drawing Behaviors;Comportements du dessin;;
+RBN_DYL_CMD_AGL_LAYERPHASE;AGL-LAYERPHASE;Layer Phase;Phase des calques;Phase des calques;Liste les phases du dessin pour choisir la phase active et les afficher ou les masquer.
+RBN_DYL_CMD_AGL_LAYERKEYS;AGL-LAYERKEYS;Layer Keys;Clés de calque;Clés de calque;Ouvre une fenêtre pour créer et modifier les clés de calque utilisées par les Apps Dynalisp.
+RBN_DYL_CMD_AGL_OBJECTLAYERKEYS;AGL-OBJECTLAYERKEYS;Object Layer Keys;Clés de calque des objets;Clés de calque des objets;Ouvre une fenêtre pour attribuer une clé de calque aux nouvelles cotes, lignes de repère, textes et autres objets courants.
+RBN_DYL_0237;;Draw Order;Ordre de tracé;;
+RBN_DYL_CMD_AGL_DRAWORDER;AGL-DRAWORDER;Draw Order;Ordre de tracé;Ordre de tracé;Modifie les niveaux d'ordre de tracé des calques Dynalisp (annotation dessus, hachures dessous), choisit les préréglages préféré et du dessin et réempile le dessin.
+RBN_DYL_CMD_PST_DRAWORDERAPPLY;PST-DRAWORDERAPPLY;Apply;Appliquer;Ordre de tracé Appliquer;Réempile l'espace objet, chaque présentation et chaque définition de bloc par niveau selon le préréglage actif : annotation dessus, hachures et arrière-plans dessous.
+RBN_DYL_CMD_PST_DRAWORDERAUTOTOGGLE;PST-DRAWORDERAUTOTOGGLE;Auto Toggle;Auto activer/désactiver;Ordre de tracé Auto activer/désactiver;Active ou désactive l'ordre de tracé automatique : les objets créés par une commande sont placés à leur niveau à la fin de celle-ci.
+RBN_DYL_CMD_PST_DRAWORDERCOUNT;PST-DRAWORDERCOUNT;Count;Compter;Ordre de tracé Compter;Compte les entrées de la table d'ordre de tracé de l'espace objet par rapport aux objets de l'espace objet.
+RBN_DYL_CMD_PST_DRAWORDERRESET;PST-DRAWORDERRESET;Reset;Réinitialiser;Ordre de tracé Réinitialiser;Supprime la table d'ordre de tracé de l'espace objet : les objets reprennent leur ordre de création (U l'annule).
+RBN_DYL_CMD_PST_DRAWORDERREBUILD;PST-DRAWORDERREBUILD;Rebuild;Reconstruire;Ordre de tracé Reconstruire;Supprime les tables d'ordre de tracé de l'espace objet, des présentations et des définitions de blocs, puis les réempile par niveau à partir de zéro pour garder le panoramique rapide.
+RBN_DYL_PANEL_LAYER_TRANSFER;;Layer Transfer;Transfert de calques;;
+RBN_DYL_CMD_PST_TRANSFERFIELD;PST-TRANSFERFIELD;Transfer;Transférer;Transférer;Transfère les objets sélectionnés de la valeur De à la valeur À du Niveau choisi dans les listes déroulantes.
+RBN_DYL_CMD_AGL_LAYERTRANSFER;AGL-LAYERTRANSFER;Manager;Gestion;Gestion;Liste les transferts de calques avec leurs alias et exécute celui choisi sur les objets sélectionnés.
+RBN_DYL_PANEL_OUTPUT;;Output;Sortie;;
+RBN_DYL_CMD_AGL_PREPDRAWING;AGL-PREPDRAWING;Prep Drawing;Préparer le dessin;Préparer le dessin;Exécute maintenant chaque étape de préparation de sortie : calques, objets masqués, xréfs, liaisons de données, tableaux, ordre de tracé et régénération.
+RBN_DYL_0252;;Revisions;Révisions;;
+RBN_DYL_CMD_AGL_REVISIONS;AGL-REVISIONS;Revisions;Révisions;Révisions;Ouvre les révisions du projet, comme dans Revit : leur numérotation, leurs dates et descriptions, et les feuilles qui les ont.
+RBN_DYL_CMD_PST_REVISIONCLOUD;PST-REVISIONCLOUD;Revision Cloud;Nuage de révision;Nuage de révision;Dessine un nuage de révision sur la présentation pour une révision du projet, puis son étiquette, et met à jour le cartouche.
+RBN_DYL_CMD_PST_REVISIONSUPDATE;PST-REVISIONSUPDATE;Update Revisions;Mettre à jour les révisions;Mettre à jour les révisions;Met à jour les cartouches et les étiquettes de révision de cette feuille avec les révisions de son projet.
+RBN_DYL_CMD_PST_REVISIONTITLEBLOCKS;PST-REVISIONTITLEBLOCKS;Revision Title Blocks;Cartouches de révision;Cartouches de révision;Ouvre les cartouches qui affichent les révisions, et les attributs de leurs lignes de révision.
+RBN_DYL_CMD_AGL_CMDOPTIMIZER;AGL-CMDOPTIMIZER;Command Optimizer;Optimiseur de commandes;Optimiseur de commandes;Active ou désactive la redéfinition des commandes d'enregistrement et d'impression et de REGEN, comme dans Agl-Settings.
+RBN_DYL_PANEL_SETUP;;Setup;Configuration;;
+RBN_DYL_0265;;Set Units;Régler les unités;;
+RBN_DYL_CMD_AGL_SETUNITS;AGL-SETUNITS;Set Units;Régler les unités;Régler les unités;Liste les réglages d'unités avec leurs alias et applique celui choisi.
+RBN_DYL_CMD_PST_UNITSMETRICMM;PST-UNITSMETRICMM;Metric 1 mm;métriques 1 mm;Unités métriques 1 mm;Règle les unités du dessin en décimales avec une précision de 1 mm.
+RBN_DYL_CMD_PST_UNITSMETRICTENTHMM;PST-UNITSMETRICTENTHMM;Metric 0.1 mm;métriques 0,1 mm;Unités métriques 0,1 mm;Règle les unités du dessin en décimales avec une précision de 0,1 mm.
+RBN_DYL_CMD_PST_UNITSMETRICHUNDREDTHMM;PST-UNITSMETRICHUNDREDTHMM;Metric 0.01 mm;métriques 0,01 mm;Unités métriques 0,01 mm;Règle les unités du dessin en décimales avec une précision de 0,01 mm.
+RBN_DYL_CMD_PST_UNITSIMPERIALSIXTEENTHIN;PST-UNITSIMPERIALSIXTEENTHIN;Imperial 1/16 in;impériales 1/16 po;Unités impériales 1/16 po;Règle les unités du dessin en architecture avec une précision de 1/16 po.
+RBN_DYL_0273;;Standard Grid;Grille standard;;
+RBN_DYL_CMD_AGL_STANDARDGRID;AGL-STANDARDGRID;Standard Grid;Grille standard;Grille standard;Liste les réglages de grille avec leurs alias et applique celui choisi.
+RBN_DYL_CMD_PST_GRIDINCH;PST-GRIDINCH;Inch;Pouce;Grille Pouce;Règle une grille de 1/4 po avec une grille principale de 1 po et un accrochage de 1/8 po, convertis dans les dessins métriques.
+RBN_DYL_CMD_PST_GRIDFOOT;PST-GRIDFOOT;Foot;Pied;Grille Pied;Règle une grille de 1 po avec une grille principale de 1 pi et un accrochage de 1/8 po, convertis dans les dessins métriques.
+RBN_DYL_CMD_PST_GRIDCENTIMETER;PST-GRIDCENTIMETER;Centimeter;Centimètre;Grille Centimètre;Règle une grille de 2 mm avec une grille principale de 1 cm et un accrochage de 1 mm, convertis dans les dessins impériaux.
+RBN_DYL_CMD_PST_GRIDMETER;PST-GRIDMETER;Meter;Mètre;Grille Mètre;Règle une grille de 100 mm avec une grille principale de 1 m et un accrochage de 25 mm, convertis dans les dessins impériaux.
+RBN_DYL_CMD_AGL_SYSVARS;AGL-SYSVARS;System Variables;Variables système;Variables système;Modifie les profils de variables système : les valeurs préférées appliquées à chaque dessin tant que System variables est activé (Agl-Settings).
+RBN_DYL_CMD_AGL_SETFILEPREFS;AGL-SETFILEPREFS;Set File Preferences;Préférences de fichiers;Préférences de fichiers;Demande les préférences de fichiers et règle le profil DynALisp à partir d'elles.
+RBN_DYL_PANEL_ANALYSIS;;Analysis;Analyse;;
+RBN_DYL_0287;;Simulation;Simulation;;
+RBN_DYL_CMD_AGL_SIMULATION;AGL-SIMULATION;Simulation;Simulation;Simulation;Ouvre une fenêtre pour choisir la zone de simulation d'un détail 2D, modifier les climats, placer les zones de climat, vérifier le détail et simuler la chaleur qui le traverse.
+RBN_DYL_CMD_PST_SIMULATIONZONE;PST-SIMULATIONZONE;Zone;Zone;Simulation Zone;Dessine la zone de simulation d'un détail 2D (un rectangle) ou en fait une d'une polyligne fermée choisie.
+RBN_DYL_CMD_PST_SIMULATIONCLIMATE;PST-SIMULATIONCLIMATE;Climate;Climat;Simulation Climat;Dessine une zone de climat (intérieur, extérieur...) sur l'air d'un côté d'un détail 2D, ou en fait une d'une polyligne fermée choisie.
+RBN_DYL_CMD_PST_SIMULATIONCHECK;PST-SIMULATIONCHECK;Check;Vérifier;Simulation Vérifier;Lit le détail d'une zone de simulation et montre sa grille et ses problèmes sur le dessin : hachures sans matériau, matériaux sans données, trous.
+RBN_DYL_CMD_PST_SIMULATIONPLAY;PST-SIMULATIONPLAY;Play;Lancer;Simulation Lancer;Calcule la chaleur et la vapeur qui traversent le détail d'une zone de simulation et montre ses températures sur le dessin, le point de rosée, la surface intérieure la plus froide et où la vapeur condense.
+RBN_DYL_CMD_PST_SIMULATIONMONTHLY;PST-SIMULATIONMONTHLY;Monthly;Mensuel;Simulation Mensuel;Cumule mois par mois l'eau qui condense dans le détail d'une zone de simulation et qui en sèche (le bilan mensuel de l'ISO 13788), à partir des climats de chaque mois.
+RBN_DYL_CMD_PST_SIMULATIONPROBE;PST-SIMULATIONPROBE;Probe;Sonder;Simulation Sonder;Donne la température, l'humidité relative et le matériau aux points choisis dans le détail de la dernière simulation.
+RBN_DYL_CMD_PST_SIMULATIONKEEP;PST-SIMULATIONKEEP;Keep;Garder;Simulation Garder;Ajoute le résultat de la dernière simulation au dessin, pour l'imprimer : ses isothermes, la ligne du point de rosée et une hachure là où la vapeur condense, sur leurs clés de calque.
+RBN_DYL_CMD_PST_SIMULATIONREPORT;PST-SIMULATIONREPORT;Report;Rapport;Simulation Rapport;Écrit un rapport texte de la dernière simulation : la zone, les climats, les matériaux et leurs données, les résultats et les méthodes.
+RBN_DYL_CMD_PST_SIMULATIONCLEAR;PST-SIMULATIONCLEAR;Clear;Effacer;Simulation Effacer;Efface ce que la simulation montre sur le dessin.
+RBN_DYL_PANEL_TROUBLESHOOTING;;Troubleshooting;Dépannage;;
+RBN_DYL_0301;;Diagnostics;Diagnostics;;
+RBN_DYL_CMD_AGL_DIAGNOSTICS;AGL-DIAGNOSTICS;Diagnostics;Diagnostics;Diagnostics;Écrit un rapport complet d'AggioCad, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
+RBN_DYL_CMD_PST_DIAGNOSTICSAGGIOCAD;PST-DIAGNOSTICSAGGIOCAD;AggioCad;AggioCad;Diagnostics AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
+RBN_DYL_CMD_PST_DIAGNOSTICSAUTOCAD;PST-DIAGNOSTICSAUTOCAD;AutoCAD;AutoCAD;Diagnostics AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
+RBN_DYL_CMD_PST_DIAGNOSTICSCONFLICTS;PST-DIAGNOSTICSCONFLICTS;Conflicts;Conflits;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.
+RBN_DYL_CMD_PST_DIAGNOSTICSSUITE;PST-DIAGNOSTICSSUITE;Startup Suite;Suite de démarrage;Diagnostics Suite de démarrage;Vérifie la suite de démarrage et les alias : fichiers manquants, commandes non définies, alias sans commande.
+RBN_DYL_CMD_PST_DIAGNOSTICSSETTINGS;PST-DIAGNOSTICSSETTINGS;Settings;Paramètres;Diagnostics Paramètres;Liste les paramètres d'AggioCad et vos fichiers, et vérifie chaque fichier de données que lit AggioCad.
+RBN_DYL_CMD_PST_DIAGNOSTICSREACTORS;PST-DIAGNOSTICSREACTORS;Reactors;Réacteurs;Diagnostics Réacteurs;Compare les réacteurs d'AggioCad du dessin à leurs paramètres et liste chaque réacteur.
+RBN_DYL_CMD_PST_DIAGNOSTICSREACTOREVENTS;PST-DIAGNOSTICSREACTOREVENTS;Reactor Events;Événements des réacteurs;Diagnostics Événements des réacteurs;Compte les événements que le dessin envoie aux réacteurs entre deux exécutions, pour trouver ce qui ralentit AutoCAD.
+RBN_DYL_CMD_PST_DIAGNOSTICSRECORD;PST-DIAGNOSTICSRECORD;Record;Enregistrement;Diagnostics Enregistrement;Enregistre en arrière-plan ce que font AutoCAD et AggioCad, pour un bogue intermittent : une pastille rouge REC montre qu'il est actif, relancer ou Arrêter pour le terminer.
+RBN_DYL_CMD_PST_DIAGNOSTICSINTERFACE;PST-DIAGNOSTICSINTERFACE;Interface;Interface;Diagnostics Interface;Rapporte les couleurs de l'interface et des onglets de fichiers : ce qu'AggioCad change, quand, et ce qui garde encore les couleurs d'AutoCAD.
+RBN_DYL_CMD_PST_DIAGNOSTICSDRAWING;PST-DIAGNOSTICSDRAWING;Drawing;Dessin;Diagnostics Dessin;Rapporte les unités, les espaces, les tables d'ordre de tracé, les calques, les xréfs et les objets du dessin, et son temps de régénération.
+RBN_DYL_CMD_PST_DIAGNOSTICSWITNESS;PST-DIAGNOSTICSWITNESS;Witness;Témoins;Diagnostics Témoins;Prend les fichiers témoins du cœur .NET : ce que le Lisp donne de ses fichiers de test, compressés pour les envoyer. Dans un clone git seulement.
