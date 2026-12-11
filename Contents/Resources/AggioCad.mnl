@@ -502,21 +502,23 @@
   )
 
   ;;; ---------------------------------------------------------------------------
-  ;;; Saved settings: a "DynALisp Settings <date>" folder, made by Export settings
+  ;;; Saved settings: an "AggioCad Settings <date>" folder, made by Export settings
   ;;; of Agl-UserFiles or by the uninstall of the setup, read by Import settings or
-  ;;; by the setup of a new installation:
-  ;;;   DynALisp-Settings.txt   the options of Agl-Settings: Name=Value lines of the
+  ;;; by the setup of a new installation (a "DynALisp Settings <date>" folder and its
+  ;;; DynALisp-Settings.txt, saved before AggioCad, read the same):
+  ;;;   AggioCad-Settings.txt   the options of Agl-Settings: Name=Value lines of the
   ;;;                           Dynalisp* user settings (lines starting with ; skipped)
   ;;;   User\...                the User folder (the edited files)
   ;;;   Modules\MyTools\...     the personal module (from the uninstall: every module
-  ;;;                           not shipped with DynALisp)
+  ;;;                           not shipped with AggioCad)
   ;;; The settings of this computer (stamps, profile names, paths: *dyl:setslocal*)
   ;;; are never saved or imported. The setup of a new installation copies the
   ;;; folders and leaves the settings file as Import-Settings.txt next to Contents,
   ;;; applied by the next startup (Agl:SetsPending). Installer\AggioCad.iss does the
   ;;; same in Pascal: change both together.
   ;;; ---------------------------------------------------------------------------
-  (setq *dyl:setsfile*  "DynALisp-Settings.txt"
+  (setq *dyl:setsfile*  "AggioCad-Settings.txt"
+        *dyl:setsfilewas* "DynALisp-Settings.txt"
         *dyl:setslocal* '("DYNALISPLASTVERSION" "DYNALISPUPDATECHECKED" "DYNALISPPREFAPPLIED" "DYNALISPPREFBASE"
                           "DYNALISPPREFCUSTOMBASE" "DYNALISPSYSVARSTAMP" "DYNALISPWINDOWPLACES" "DYNALISPSHEETSETS" "DYNALISPRIBBONOFF"
                           "DYNALISPSETTINGSPENDING"
@@ -555,16 +557,16 @@
     )
   )
 
-  ;;  Save the settings in a new "DynALisp Settings <date>" folder of dir. Returns a
+  ;;  Save the settings in a new "AggioCad Settings <date>" folder of dir. Returns a
   ;;  status line ("-->" when it failed):
   (defun Agl:SetsExport (dir / dst des n)
-    (setq dst (strcat dir "\\DynALisp Settings " (menucmd "m=$(edtime,$(getvar,date),YYYY-MO-DD)")))
+    (setq dst (strcat dir "\\AggioCad Settings " (menucmd "m=$(edtime,$(getvar,date),YYYY-MO-DD)")))
     (if (vl-file-directory-p dst) (setq dst (strcat dst " " (menucmd "m=$(edtime,$(getvar,date),HHMMSS)"))))
     (Agl:UserMkdir dst)
     (cond
       ((not (setq des (open (strcat dst "\\" *dyl:setsfile*) "w"))) (strcat "--> Unable to write in " dst "."))
       (T
-       (write-line "; DynALisp settings (Agl-UserFiles > Import settings, or the setup, imports them)" des)
+       (write-line "; AggioCad settings (Agl-UserFiles > Import settings, or the setup, imports them)" des)
        (setq n 0)
        (foreach k (Agl:SetsNames)
          (if (getenv k) (progn (write-line (strcat k "=" (getenv k)) des) (setq n (1+ n))))
@@ -600,14 +602,23 @@
     n
   )
 
-  ;;  Import the saved settings of the folder dir (the one holding DynALisp-Settings.txt):
+  ;;  The settings file of the saved settings of the folder dir (AggioCad-Settings.txt, or
+  ;;  DynALisp-Settings.txt saved before AggioCad), nil when it has none:
+  (defun Agl:SetsFileIn (dir)
+    (cond
+      ((findfile (strcat dir "\\" *dyl:setsfile*)))
+      ((findfile (strcat dir "\\" *dyl:setsfilewas*)))
+    )
+  )
+
+  ;;  Import the saved settings of the folder dir (the one holding AggioCad-Settings.txt):
   ;;  the options set, the User folder and the modules copied over the ones here.
   ;;  Returns a status line ("-->" when it failed):
-  (defun Agl:SetsImport (dir / n)
+  (defun Agl:SetsImport (dir / fil n)
     (cond
-      ((not (findfile (strcat dir "\\" *dyl:setsfile*))) (strcat "--> No " *dyl:setsfile* " in " dir "."))
+      ((not (setq fil (Agl:SetsFileIn dir))) (strcat "--> No " *dyl:setsfile* " in " dir "."))
       (T
-       (setq n (Agl:SetsApply (strcat dir "\\" *dyl:setsfile*)))
+       (setq n (Agl:SetsApply fil))
        (if (vl-file-directory-p (strcat dir "\\User")) (Agl:SetsCopy (strcat dir "\\User") *dyl:user))
        (if (vl-file-directory-p (strcat dir "\\Modules"))
          (foreach m (vl-remove-if '(lambda (x) (member x '("." ".."))) (vl-directory-files (strcat dir "\\Modules") nil -1))
@@ -739,10 +750,10 @@
     )
   )
 
-  ;;  Import settings button of Agl-UserFiles: a DynALisp-Settings.txt picked, its folder
+  ;;  Import settings button of Agl-UserFiles: an AggioCad-Settings.txt picked, its folder
   ;;  imported. Returns the line shown under the list:
   (defun Agl:UserWinImport (/ fil)
-    (if (setq fil (getfiled "Import DynALisp Settings (DynALisp-Settings.txt)" "" "txt" 0))
+    (if (setq fil (getfiled "Import AggioCad Settings (AggioCad-Settings.txt)" "" "txt" 0))
       (progn
         (setq fil     (Agl:SetsImport (vl-filename-directory fil))
               uf:done (or uf:done (not (vl-string-search "-->" fil)))
@@ -4263,7 +4274,7 @@
   ;; Revisions is on in Agl-Settings (see Resources\Remote\Agl-Revisions.lsp):
   (if Remote>>Agl:RevisionsWatch (Agl:StartupStep "Revisions" 'Remote>>Agl:RevisionsWatch nil))
 
-  ;; DynALisp profile set from the file preferences chosen in Agl-Settings: only checked,
+  ;; AggioCad profile set from the file preferences chosen in Agl-Settings: only checked,
   ;; a profile made current while a drawing opens reloads the menus of every drawing (see
   ;; Resources\Remote\Agl-FilePrefs.lsp):
   (if Remote>>Agl:PrefApply (Agl:StartupStep "File preferences" 'Remote>>Agl:PrefApply '(nil)))
@@ -5043,10 +5054,10 @@
   ;;;     checked each time a drawing opens and set when the drawing differs (user
   ;;;     settings, see Resources\Remote\Agl-DrawingSetup.lsp). Saving a
   ;;;     change checks the current drawing right away.
-  ;;;   - DynALisp profile (Overrides) and its open button, the file preferences
+  ;;;   - AggioCad profile (Overrides) and its open button, the file preferences
   ;;;     window (Agl-Settings-FilePreferences.xaml, greyed out while the profile is off): the AEC
   ;;;     library classification, the drawing units and the language, which set the
-  ;;;     paths and the main dictionary of the DynALisp profile when it is on, and
+  ;;;     paths and the main dictionary of the AggioCad profile when it is on, and
   ;;;     whether the DynALisp custom dictionary of the language is used (when it has
   ;;;     one) (user settings, see Resources\Remote\Agl-FilePrefs.lsp). Saving
   ;;;     a change sets the profile right away.
@@ -5327,7 +5338,7 @@
         )
       )
     )
-    ;; File preferences: the DynALisp profile set again, or the previous profile back when
+    ;; File preferences: the AggioCad profile set again, or the previous profile back when
     ;; turned off. Also set again when on and not current or not set from them yet (a new
     ;; version of the way it is set, FilePrefs.csv changed), even if none was changed:
     (if (and st:pfp
@@ -5346,7 +5357,7 @@
         (princ (strcat "\nFile preferences saved, "
                        (cond
                          ((Remote>>Agl:PrefApply T))
-                         ((strcat "DynALisp profile off, current profile: "
+                         ((strcat "AggioCad profile off, current profile: "
                                   (vla-get-ActiveProfile (vla-get-Profiles *acad:pref))
                           )
                          )

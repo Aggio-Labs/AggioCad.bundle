@@ -1810,7 +1810,7 @@
   )
 )
 
-;;  The settings as Export settings writes them (DynALisp-Settings.txt, Name=Value), every
+;;  The settings as Export settings writes them (AggioCad-Settings.txt, Name=Value), every
 ;;  Dynalisp* setting, local ones included:
 (defun dg:settingsfile (dir)
   (dg:write (strcat dir "\\" *dyl:setsfile*)

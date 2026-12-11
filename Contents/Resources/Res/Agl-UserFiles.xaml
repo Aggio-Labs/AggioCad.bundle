@@ -60,7 +60,7 @@
     </GroupBox>
 
     <!-- Saved settings (Agl:SetsExport / Agl:SetsImport): the User folder, the settings and
-         the MyTools module, in a "DynALisp Settings <date>" folder: -->
+         the MyTools module, in an "AggioCad Settings <date>" folder: -->
     <GroupBox Header="Saved settings">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">

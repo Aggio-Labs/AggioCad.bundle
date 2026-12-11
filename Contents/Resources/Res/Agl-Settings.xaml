@@ -102,7 +102,7 @@
             <dyl:OpenButton x:Name="prs" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-OutputPrep.xaml"/>
             <CheckBox x:Name="prp" Content="Commands"/>
           </DockPanel>
-          <!-- The DynALisp profile (Remote\Agl-FilePrefs.lsp): -->
+          <!-- The AggioCad profile (Remote\Agl-FilePrefs.lsp): -->
           <DockPanel>
             <dyl:OpenButton x:Name="pfm" DockPanel.Dock="Right" dyl:Win.Open="Agl-Settings-FilePreferences.xaml" dyl:Win.EnabledBy="pfo"/>
             <CheckBox x:Name="pfo" Content="File Preferences"/>

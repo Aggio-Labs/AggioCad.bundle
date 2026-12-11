@@ -55,7 +55,7 @@ pun=0
 pla/list=English|French|German|Italian|Spanish
 pla=1
 pcd=1
-pfs=Current profile: DynALisp
+pfs=Current profile: AggioCad
 # Output Prep (t_<STEP>_<COLUMN>):
 t_LAYERS_SAVE=1
 t_LAYERS_PLOT=1

@@ -54,7 +54,7 @@ namespace AggioCad.Core.Data
         };
     }
 
-    // The file preferences being edited (st:pfp): the DynALisp profile toggle, the keys of
+    // The file preferences being edited (st:pfp): the AggioCad profile toggle, the keys of
     // *fp:prefs* (Class, Units, Language), the custom dictionaries:
     public sealed class FilePrefs
     {
