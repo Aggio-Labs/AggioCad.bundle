@@ -41,7 +41,7 @@ PST-GRIDFOOT;Grille Pied;Règle une grille de 1 po avec une grille principale de
 PST-GRIDCENTIMETER;Grille Centimètre;Règle une grille de 2 mm avec une grille principale de 1 cm et un accrochage de 1 mm, convertis dans les dessins impériaux.
 PST-GRIDMETER;Grille Mètre;Règle une grille de 100 mm avec une grille principale de 1 m et un accrochage de 25 mm, convertis dans les dessins impériaux.
 AGL-SYSVARS;Variables système;Modifie les profils de variables système : les valeurs préférées appliquées à chaque dessin tant que System variables est activé (Agl-Settings).
-AGL-SETFILEPREFS;Préférences de fichiers;Demande les préférences de fichiers et règle le profil DynALisp à partir d'elles.
+AGL-SETFILEPREFS;Préférences de fichiers;Demande les préférences de fichiers et règle le profil AggioCad à partir d'elles.
 AGL-REBUILDPAT;Reconstruire les motifs;Reconstruit les fichiers .pat des motifs de hachures absents du chemin de support.
 PST-OPENPATS;Ouvrir le dossier des motifs;Ouvre dans l'Explorateur Windows le dossier des motifs utilisé par Agl-RebuildPat.
 AGL-SIMULATION;Simulation;Ouvre une fenêtre pour choisir la zone de simulation d'un détail 2D, modifier les climats, placer les zones de climat, vérifier le détail et simuler la chaleur qui le traverse.

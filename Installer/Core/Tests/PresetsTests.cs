@@ -24,10 +24,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 using Xunit;
 
-namespace DynALisp.Core.Tests
+namespace AggioCad.Core.Tests
 {
     public class PresetsTests
     {
@@ -176,7 +176,7 @@ namespace DynALisp.Core.Tests
             Assert.Equal(new[] { "QD-A" }, Aliases.Of("PST-QUICKDRAWA", als));
         }
 
-        // The specs of the C# are those of *dyl:presetspecs* in the Lisp files:
+        // The specs of the C# are those of *agl:presetspecs* in the Lisp files:
         [Fact]
         public void TheSpecsAreThoseOfTheLisp()
         {

@@ -1,4 +1,4 @@
-// Thermal.cs - DynALisp.Simulation.Core: the steady heat flow through a 2D detail
+// Thermal.cs - AggioCad.Simulation.Core: the steady heat flow through a 2D detail
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -33,7 +33,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DynALisp.Simulation.Core
+namespace AggioCad.Simulation.Core
 {
     public class Thermal
     {

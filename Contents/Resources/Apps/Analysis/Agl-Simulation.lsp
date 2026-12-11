@@ -24,7 +24,7 @@
 ;;    a simulation zone  Role=SimulationZone, Grid=Coarse|Medium|Fine (the size of its cells)
 ;;    a climate zone     Role=Climate, Climate=<id> (cl-Interior: a row of Climates.csv)
 ;;  The climates are a data file (Res\Climates.csv, its user copy), shared by every drawing:
-;;  changing Interior changes every detail. The plugin DynALisp.Simulation.dll
+;;  changing Interior changes every detail. The plugin AggioCad.Simulation.dll
 ;;  (Installer\Simulation) reads the detail of a zone in the drawing, builds its grid and
 ;;  shows it over the drawing with its problems (Agl:SimulationRead, Agl:SimulationClear),
 ;;  solves the heat and the vapour through it and shows its temperatures (Agl:SimulationRun),
@@ -292,7 +292,7 @@
 
 ;;  The simulation zones of the drawing (enames):
 (defun Agl:SimZones (/ ss i e res)
-  (if (setq ss (ssget "_X" (list (list -3 (list *mt:app*)))))
+  (if (setq ss (ssget "_X" (list (list -3 (list *mt:apps*)))))
     (progn
       (setq i 0)
       (repeat (sslength ss)
@@ -515,7 +515,7 @@
 (defun Agl:SimCheck (z / grid m res rep)
   (cond
     ((not Agl:SimulationRead)
-     (setq rep "The check needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
+     (setq rep "The check needs AggioCad.Simulation.dll (not blocked by SECURELOAD).")
     )
     (T
      (setq grid (Agl:SimZoneGrid z)
@@ -650,7 +650,7 @@
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
     ((not Agl:SimulationRun)
-     (setq rep "Play needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
+     (setq rep "Play needs AggioCad.Simulation.dll (not blocked by SECURELOAD).")
     )
     (T
      (setq grid (Agl:SimZoneGrid z)
@@ -785,7 +785,7 @@
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
     ((not Agl:SimulationMonthly)
-     (setq rep "The monthly balance needs DynALisp.Simulation.dll (not blocked by SECURELOAD).")
+     (setq rep "The monthly balance needs AggioCad.Simulation.dll (not blocked by SECURELOAD).")
     )
     (T
      (setq grid (Agl:SimZoneGrid z)
@@ -862,7 +862,7 @@
         rows  (Agl:SimClimates)
   )
   (cond
-    ((not Agl:SimulationProbe) (princ "\nThe probe needs DynALisp.Simulation.dll."))
+    ((not Agl:SimulationProbe) (princ "\nThe probe needs AggioCad.Simulation.dll."))
     (T
      (while (setq p (getpoint "\nPoint to probe <done>: "))
        (setq r (Agl:SimulationProbe (trans p 1 0)))
@@ -900,7 +900,7 @@
         sc  (Remote>>Agl:MaterialDrawScale)
   )
   (cond
-    ((not Agl:SimulationKeep) (princ "\nKeep needs DynALisp.Simulation.dll."))
+    ((not Agl:SimulationKeep) (princ "\nKeep needs AggioCad.Simulation.dll."))
     (T
      (initget 4)
      (setq st (getreal (strcat "\nIsotherms every how many degrees, 0 for none <"

@@ -1,4 +1,4 @@
-// Activity.cs - DynALisp.Windows: the active time of each drawing, and the pins of the Start page
+// Activity.cs - AggioCad.Windows: the active time of each drawing, and the pins of the Start page
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -67,15 +67,15 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Threading;
-using DynALisp.Shared;
+using AggioCad.Shared;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: CommandClass(typeof(DynALisp.Windows.ActivityLisp))]
+[assembly: CommandClass(typeof(AggioCad.Windows.ActivityLisp))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // What a day and a drawing count: the seconds of each time, the counts (by the names of
     // the columns of the month files, in their order: V).

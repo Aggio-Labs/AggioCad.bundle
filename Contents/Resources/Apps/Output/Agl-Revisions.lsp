@@ -708,7 +708,7 @@
      )
      (cond
        ((not done) (princ "\nRevisions unchanged."))
-       ((not (Agl:RevSave)) (alert "Error: the revisions could not be saved in the DynALisp folder of the project (is a file open in Excel?)."))
+       ((not (Agl:RevSave)) (alert "Error: the revisions could not be saved in the AggioCad folder of the project (is a file open in Excel?)."))
        ((setq files (if (= 2 done) (Remote>>Agl:RevSheetFiles rv:prj) (Agl:RevToUpdate)))
         (princ "\nRevisions saved.")
         (Agl:RevReport (Remote>>Agl:RevUpdateFiles rv:prj files))

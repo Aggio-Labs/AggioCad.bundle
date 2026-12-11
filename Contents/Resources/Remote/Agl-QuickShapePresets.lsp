@@ -22,7 +22,7 @@
 ;;  Remote\Agl-Presets.lsp for the preset engine and the meaning of each property.
 
 
-(setq *dyl:presetspecs*
+(setq *agl:presetspecs*
   (cons
     '("QuickShape"
       (file . "QuickShape.csv")
@@ -48,7 +48,7 @@
       (get . Agl:QuickShapeGet)
       (run . Agl:QuickShapeRun)
      )
-    (vl-remove (assoc "QuickShape" *dyl:presetspecs*) *dyl:presetspecs*)
+    (vl-remove (assoc "QuickShape" *agl:presetspecs*) *agl:presetspecs*)
   )
 )
 

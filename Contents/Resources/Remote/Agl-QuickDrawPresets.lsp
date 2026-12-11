@@ -22,7 +22,7 @@
 ;;  for the preset engine and the meaning of each property.
 
 
-(setq *dyl:presetspecs*
+(setq *agl:presetspecs*
   (cons
     '("QuickDraw"
       (file . "QuickDraw.csv")
@@ -70,7 +70,7 @@
       (get . Agl:QuickDrawGet)
       (run . Agl:QuickDrawRun)
      )
-    (vl-remove (assoc "QuickDraw" *dyl:presetspecs*) *dyl:presetspecs*)
+    (vl-remove (assoc "QuickDraw" *agl:presetspecs*) *agl:presetspecs*)
   )
 )
 
@@ -90,7 +90,7 @@
 ;;  family: the variants of one assembly (B6a to B6e, which differ by their boards, their
 ;;  insulation or their spacing) are one family (B6), listed once in the window, the variants
 ;;  picked under it (see Agl:QuickDrawAsmFix):
-(setq *dyl:presetspecs*
+(setq *agl:presetspecs*
   (cons
     '("QuickDrawAssembly"
       (file . "QuickDrawAssemblies.csv")
@@ -101,7 +101,7 @@
       (title . "Assembly Presets")
       (doc . "Draw\\Agl-AssemblyPresets.htm")
      )
-    (vl-remove (assoc "QuickDrawAssembly" *dyl:presetspecs*) *dyl:presetspecs*)
+    (vl-remove (assoc "QuickDrawAssembly" *agl:presetspecs*) *agl:presetspecs*)
   )
 )
 

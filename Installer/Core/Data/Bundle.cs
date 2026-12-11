@@ -1,4 +1,4 @@
-// Bundle.cs - DynALisp.Core.Data: the folders of DynALisp and the user copies of its files
+// Bundle.cs - AggioCad.Core.Data: the folders of DynALisp and the user copies of its files
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -15,10 +15,10 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The folders the data files are read from, as the Lisp side names them:
-//   Contents   *dyl:contents  DynALisp.bundle\Contents, the defaults (in git)
-//   User       *dyl:user      DynALisp.bundle\User, the user's copies (out of git)
+//   Contents   *agl:contents  DynALisp.bundle\Contents, the defaults (in git)
+//   User       *agl:user      DynALisp.bundle\User, the user's copies (out of git)
 //   Res        *agl:res       Contents\Resources\Res, the data files of the host
-//   Resources  *dyl:res       Contents\Resources, the files of the core (Aliases.csv)
+//   Resources  *agl:resources       Contents\Resources, the files of the core (Aliases.csv)
 // A file under Contents is read from its copy at the same path under User when there is one
 // (Agl:UserFile of AggioCad.mnl), else from the copy made before its default moved (Moved,
 // *agl:moved*), and always written at the same path (Agl:UserFileW). The files are read
@@ -30,7 +30,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class Bundle
     {
@@ -40,7 +40,7 @@ namespace DynALisp.Core.Data
         public readonly Store Store;
 
         // The files written by DynALisp in the session (Agl:CsvWrite counts them in
-        // *dyl:datawrites*): what is made from them is made again after a write:
+        // *agl:datawrites*): what is made from them is made again after a write:
         public int Writes { get; private set; }
 
         // The presets read (Presets.Read), dropped by each write:

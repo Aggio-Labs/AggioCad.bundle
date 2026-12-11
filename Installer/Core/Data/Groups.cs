@@ -1,4 +1,4 @@
-// Groups.cs - DynALisp.Core.Data: the groups of the presets and of the materials
+// Groups.cs - AggioCad.Core.Data: the groups of the presets and of the materials
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -29,7 +29,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class GroupKind
     {

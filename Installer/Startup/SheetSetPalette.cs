@@ -1,4 +1,4 @@
-// SheetSetPalette.cs - DynALisp.Startup: what the Sheet Set Manager palette shows
+// SheetSetPalette.cs - AggioCad.Startup: what the Sheet Set Manager palette shows
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -32,7 +32,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace DynALisp.Startup
+namespace AggioCad.Startup
 {
     static class SheetSetPalette
     {

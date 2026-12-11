@@ -16,7 +16,7 @@
 #              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) or a path of the Startup Suite
 #              that starts with a module ("Dynalisp\\Apps\\...") in Lisp, or the folder of a
 #              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
-#              Modules\\Dynalisp or @"\Modules\Dynalisp"); *dyl:custom, the folder of MyTools, the
+#              Modules\\Dynalisp or @"\Modules\Dynalisp"); *agl:custom, the folder of MyTools, the
 #              user's own module, is the host's (Saved settings, the setup); the former folder of
 #              a user copy made before its default moved to the host (FORMER below) is not one
 #   (the plugins are also checked for a Lisp function of a module that they send, as a call)

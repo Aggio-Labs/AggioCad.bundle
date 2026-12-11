@@ -1,4 +1,4 @@
-// Grid.cs - DynALisp.Simulation.Core: the grid of the calculation
+// Grid.cs - AggioCad.Simulation.Core: the grid of the calculation
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -23,7 +23,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DynALisp.Simulation.Core
+namespace AggioCad.Simulation.Core
 {
     public class Grid
     {

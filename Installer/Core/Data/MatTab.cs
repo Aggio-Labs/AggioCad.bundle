@@ -1,4 +1,4 @@
-// MatTab.cs - DynALisp.Core.Data: the Materials window, its values and what it gives back
+// MatTab.cs - AggioCad.Core.Data: the Materials window, its values and what it gives back
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 // The Materials window (Res\Agl-Materials.xaml, the tab Materials of the Manager and the open
 // button of the material of Quick Draw and Quick Shape), as the preset engine of
 // Remote\Agl-Presets.lsp ran it on the spec of Remote>>Dyl:MaterialDlg
-// (Remote\Agl-Materials.lsp), shown by DynALisp.Windows.dll (Agl:MatWindow) without the Lisp.
+// (Remote\Agl-Materials.lsp), shown by AggioCad.Windows.dll (Agl:MatWindow) without the Lisp.
 // What every preset window does is in PresetTab; here the App part, each step named after the
 // Lisp function it gives what of, checked by the witness files (sections mattab). That Lisp
 // (the spec of the window and its functions in Agl-Materials.lsp) is gone: what it gave is
@@ -36,7 +36,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class MatTab : PresetTab
     {

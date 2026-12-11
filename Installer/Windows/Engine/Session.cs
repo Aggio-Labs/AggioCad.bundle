@@ -1,4 +1,4 @@
-// Session.cs - DynALisp.Windows: shows a window file (.xaml) on the values of the Lisp
+// Session.cs - AggioCad.Windows: shows a window file (.xaml) on the values of the Lisp
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -52,7 +52,7 @@ using System.Xaml;
 using System.Xml;
 using WpfXamlReader = System.Windows.Markup.XamlReader;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public sealed class Session
     {
@@ -135,13 +135,20 @@ namespace DynALisp.Windows
             return status;
         }
 
-        // A window file: its root is a Window. The dyl: prefix (clr-namespace:DynALisp.Windows,
-        // no assembly) is this assembly, wherever AutoCAD loaded it from:
+        // A window file: its root is a Window. The agl: prefix (clr-namespace:AggioCad.Windows,
+        // no assembly) is this assembly, wherever AutoCAD loaded it from. A window of a module
+        // of the user written before AggioCad names it clr-namespace:DynALisp.Windows, the
+        // namespace of DynALisp.Windows.dll: read as the same one.
+        public const string FormerNamespace = "clr-namespace:DynALisp.Windows\"";
+
         public static Window Load(string path, bool dark)
         {
             if (!File.Exists(path)) throw new FileNotFoundException("Window file not found: " + path, path);
             object root;
-            using (var xml = XmlReader.Create(path))
+            var text = File.ReadAllText(path);
+            if (text.Contains(FormerNamespace))
+                text = text.Replace(FormerNamespace, "clr-namespace:AggioCad.Windows\"");
+            using (var xml = XmlReader.Create(new StringReader(text)))
             using (var reader = new XamlXmlReader(xml, WpfXamlReader.GetWpfSchemaContext(),
                        new XamlXmlReaderSettings { LocalAssembly = typeof(Session).Assembly }))
                 root = WpfXamlReader.Load(reader);
@@ -161,15 +168,15 @@ namespace DynALisp.Windows
     // The look of the windows: the styles of Theme.xaml (embedded, read once) and the Dyl.*
     // brushes of the light or the dark theme of AutoCAD (COLORTHEME 1 or 0), its blue for
     // what is picked. A dark window also gets the dark title bar of Windows. Under the
-    // DynALisp Dark interface (Agl-Settings > Display), the dark windows are in its neutral
+    // AggioCad Dark interface (Agl-Settings > Display), the dark windows are in its neutral
     // greys, as the ribbon and the palettes around them.
     public static class Theme
     {
         static ResourceDictionary _styles;
 
-        // The look of the Interface of Agl-Settings > Display (DynALisp Dark, Midnight,
+        // The look of the Interface of Agl-Settings > Display (AggioCad Dark, Midnight,
         // Blueprint, Forest, Ember, Plum), null while it is not set: read by Bridge.cs at each
-        // window ("DynALisp Dark" in Shots: the pictures of the docs are in DynALisp Dark).
+        // window ("AggioCad Dark" in Shots: the pictures of the docs are in AggioCad Dark).
         public static Func<string> LookOf;
 
         public static string Look()
@@ -178,8 +185,8 @@ namespace DynALisp.Windows
             catch { return null; }
         }
 
-        // The dark windows take the neutral greys: the Interface is DynALisp Dark.
-        public static bool Neutral() => Look() == "DynALisp Dark";
+        // The dark windows take the neutral greys: the Interface is AggioCad Dark.
+        public static bool Neutral() => Look() == "AggioCad Dark";
 
         // Dark: the grey blue of the palettes of AutoCAD (and of Midnight); light: its light greys.
         static readonly Dictionary<string, string> DarkColors = new Dictionary<string, string>
@@ -190,7 +197,7 @@ namespace DynALisp.Windows
             ["Accent"] = "#0696D7", ["AccentHover"] = "#22A9E8", ["AccentText"] = "#FFFFFF", ["ErrorText"] = "#FF8F85",
             ["TitleBar"] = "#1E2229", ["TitleText"] = "#E6EAF0", ["ButtonBack"] = "#3A4250",
         };
-        // Dark under DynALisp Dark: the same colours without their hue, a fifth darker (the
+        // Dark under AggioCad Dark: the same colours without their hue, a fifth darker (the
         // palettes of AutoCAD go from #3B4453 to #2C2C2C under it: a card #2F2F2F sits by
         // them); the texts keep their lightness, the blue of what is picked and the red stay.
         static readonly Dictionary<string, string> NeutralColors = new Dictionary<string, string>
@@ -210,7 +217,7 @@ namespace DynALisp.Windows
             ["TitleBar"] = "#FFFFFF", ["TitleText"] = "#1F2933", ["ButtonBack"] = "#FFFFFF",
         };
 
-        // The dark colours of a look: DynALisp Dark its neutral greys; the others the greys of
+        // The dark colours of a look: AggioCad Dark its neutral greys; the others the greys of
         // DarkColors in their hue and saturation, the darker ones darker still by a factor (the
         // texts keep their lightness and little of the hue, the blue of what is picked and the
         // red stay); no look, the grey blue of AutoCAD.
@@ -226,7 +233,7 @@ namespace DynALisp.Windows
 
         static Dictionary<string, string> DarkOf(string look)
         {
-            if (look == "DynALisp Dark") return NeutralColors;
+            if (look == "AggioCad Dark") return NeutralColors;
             if (look == null || !Tints.TryGetValue(look, out var t)) return DarkColors;
             lock (Tinted)
             {
@@ -278,7 +285,7 @@ namespace DynALisp.Windows
         static ResourceDictionary Styles()
         {
             if (_styles != null) return _styles;
-            using (var s = typeof(Theme).Assembly.GetManifestResourceStream("DynALisp.Windows.Theme.xaml"))
+            using (var s = typeof(Theme).Assembly.GetManifestResourceStream("AggioCad.Windows.Theme.xaml"))
                 _styles = (ResourceDictionary)WpfXamlReader.Load(s);
             return _styles;
         }

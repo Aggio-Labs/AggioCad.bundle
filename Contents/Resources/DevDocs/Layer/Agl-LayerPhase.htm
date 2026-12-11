@@ -26,7 +26,7 @@
 </tr>
 <tr>
 <td>Data</td>
-<td><span class="fixw">Resources\Res\AEC\Standard\Phase.csv</span> (the phases), the <span class="fixw">dyl-layer</span> dictionary of each drawing (its active phase), the user settings <span class="fixw">DynalispPhaseAuto</span> and <span class="fixw">DynalispPhaseSkip</span></td>
+<td><span class="fixw">Resources\Res\AEC\Standard\Phase.csv</span> (the phases), the <span class="fixw">agl-layer</span> dictionary of each drawing (its active phase), the user settings <span class="fixw">DynalispPhaseAuto</span> and <span class="fixw">DynalispPhaseSkip</span></td>
 </tr>
 <tr class="alt">
 <td>Uses</td>
@@ -40,7 +40,7 @@
 <div class="spacedbullets">
 <ol>
 <li><strong>Remote</strong> &ndash; loaded at startup in every drawing, before the Apps: the phase list, the names, the active phase and its setters. Every other program (Layer Keys, Quick Draw, Layer Transfer, the ribbon) calls these functions, so they must exist before any command runs. The file ends with <span class="fixw">(Remote&gt;&gt;Agl:PhaseStatus)</span>, so each drawing opened shows its phase.</li>
-<li><strong>The reactors</strong> &ndash; in C#, <span class="fixw">Installer\Windows\Reactors.cs</span> of <span class="fixw">DynALisp.Windows.dll</span>, active only while <span class="fixw">DynalispReactors</span> and <span class="fixw">DynalispPhaseAuto</span> are on (see below).</li>
+<li><strong>The reactors</strong> &ndash; in C#, <span class="fixw">Installer\Windows\Reactors.cs</span> of <span class="fixw">AggioCad.Windows.dll</span>, active only while <span class="fixw">DynalispReactors</span> and <span class="fixw">DynalispPhaseAuto</span> are on (see below).</li>
 <li><strong>Apps</strong> &ndash; autoloaded, defined when one of its commands runs: <span class="fixw">Agl-LayerPhase</span> (the window) and its <span class="fixw">Pst-Phase*</span> children, run by the <span class="fixw">PH-*</span> aliases of <span class="fixw">Resources\Aliases.csv</span>.</li>
 </ol>
 </div>
@@ -70,7 +70,7 @@
 <h2>The Active Phase</h2>
 <div class="spacedbullets">
 <ol>
-<li>It is kept in the drawing, <span class="fixw">(vlax-ldata-get "dyl-layer" "phase")</span>, so each drawing has its own and keeps it when saved; <span class="fixw">""</span> means none. <span class="fixw">Remote&gt;&gt;Agl:PhaseGet</span> returns the code or nil.</li>
+<li>It is kept in the drawing, <span class="fixw">(Agl:DwgData "phase")</span>, the <span class="fixw">phase</span> key of its <span class="fixw">agl-layer</span> dictionary (<span class="fixw">dyl-layer</span> in a drawing saved before AggioCad, read until the phase is set again), so each drawing has its own and keeps it when saved; <span class="fixw">""</span> means none. <span class="fixw">Remote&gt;&gt;Agl:PhaseGet</span> returns the code or nil.</li>
 <li><span class="fixw">(Remote&gt;&gt;Agl:PhaseSet code)</span> writes it (nil writes <span class="fixw">""</span>), moves <span class="fixw">CLAYER</span> to <span class="fixw">(Remote&gt;&gt;Agl:PhaseLayer (getvar "CLAYER") code)</span> when that is another layer, prints the new phase (and <em>auto-phase off</em> when it does not run), then calls <span class="fixw">Remote&gt;&gt;Agl:PhaseStatus</span>.</li>
 <li>Every setter goes through it: the aliases (<span class="fixw">Pst-PhaseExisting</span> &hellip; <span class="fixw">Pst-PhaseNone</span>, each <span class="fixw">(ph:switch code)</span>), a double-click in the window, and the Phase drop-down of the ribbon, whose plugin runs <span class="fixw">(Remote&gt;&gt;Agl:PhaseSet "N")</span> when the user picks an item (<span class="fixw">PhaseCombos.cs</span>).</li>
 <li><span class="fixw">Pst-PhaseNext</span> cycles through <span class="fixw">ph:cycle</span>: <span class="fixw">E</span>, <span class="fixw">D</span>, <span class="fixw">N</span>, <span class="fixw">F</span>, then the other phases that have layers in the drawing, in the order of <span class="fixw">Phase.csv</span>; after the last one, the first again.</li>
@@ -90,7 +90,7 @@
 <h2>Auto-phase</h2>
 <p>A user setting, <span class="fixw">DynalispPhaseAuto</span> (<span class="fixw">"1"</span> on, off on a new installation), the same in every drawing. <span class="fixw">Remote&gt;&gt;Agl:PhaseAuto-p</span> reads it; <span class="fixw">Remote&gt;&gt;Agl:PhaseAutoOn-p</span> is T when it is on and the AggioCad reactors are on too, the only case where it runs. <span class="fixw">(Remote&gt;&gt;Agl:PhaseAutoSet on)</span> writes it (the reactors read it as each command starts) and updates the status; it is called by <span class="fixw">PH-AUTO</span>, the Auto-phase drop-down and the <em>Auto-phase new objects</em> toggle of <span class="fixw">Agl-Settings</span>.</p>
 <h3>The reactors</h3>
-<p>Auto-phase is done in C#, by the observer of <span class="fixw">DynALisp.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), with what <span class="fixw">Installer\Core\Data\Phases.cs</span> of <span class="fixw">DynALisp.Core.dll</span> gives as the functions of the Remote file (<span class="fixw">PhaseList</span>, <span class="fixw">PhaseOf</span>, <span class="fixw">PhaseTarget</span>, <span class="fixw">PhaseColor</span>), checked against them by the witness (<span class="fixw">Reactors.txt</span>). Change both together: <span class="fixw">*ph:defaults*</span> and <span class="fixw">*ph:skip*</span> are constants there too.</p>
+<p>Auto-phase is done in C#, by the observer of <span class="fixw">AggioCad.Windows.dll</span> (<span class="fixw">Installer\Windows\Reactors.cs</span>, see <a href="../Plugins/Windows.htm#reactors">Windows</a>), with what <span class="fixw">Installer\Core\Data\Phases.cs</span> of <span class="fixw">AggioCad.Core.dll</span> gives as the functions of the Remote file (<span class="fixw">PhaseList</span>, <span class="fixw">PhaseOf</span>, <span class="fixw">PhaseTarget</span>, <span class="fixw">PhaseColor</span>), checked against them by the witness (<span class="fixw">Reactors.txt</span>). Change both together: <span class="fixw">*ph:defaults*</span> and <span class="fixw">*ph:skip*</span> are constants there too.</p>
 <h3>One command, step by step</h3>
 <div class="spacedbullets">
 <ol>
@@ -105,7 +105,7 @@
 <h2>The Layer Phases Window</h2>
 <div class="spacedbullets">
 <ul>
-<li><span class="fixw">c:Agl-LayerPhase</span> shows <span class="fixw">Res\Agl-LayerPhase.xaml</span> (<span class="fixw">Agl:WinShow</span>, its values made by <span class="fixw">ph:winvals</span>) and works on its locals: <span class="fixw">ph:codes</span> (the phase list after <span class="fixw">("" "Unphased")</span>), <span class="fixw">ph:sel</span> (the codes selected, <span class="fixw">ph:winsel</span>) and <span class="fixw">ph:stat</span>. Every button changes the drawing, so it closes the window with its number (4 a phase double-clicked, 5 Show, 6 Hide, 7 Isolate phase, 3 Layer Keys); the Lisp does it and shows the window again on the phases selected. Show, Hide and Isolate phase are greyed out while no phase is selected (<span class="fixw">dyl:Win.EnabledBy="lst!="</span>).</li>
+<li><span class="fixw">c:Agl-LayerPhase</span> shows <span class="fixw">Res\Agl-LayerPhase.xaml</span> (<span class="fixw">Agl:WinShow</span>, its values made by <span class="fixw">ph:winvals</span>) and works on its locals: <span class="fixw">ph:codes</span> (the phase list after <span class="fixw">("" "Unphased")</span>), <span class="fixw">ph:sel</span> (the codes selected, <span class="fixw">ph:winsel</span>) and <span class="fixw">ph:stat</span>. Every button changes the drawing, so it closes the window with its number (4 a phase double-clicked, 5 Show, 6 Hide, 7 Isolate phase, 3 Layer Keys); the Lisp does it and shows the window again on the phases selected. Show, Hide and Isolate phase are greyed out while no phase is selected (<span class="fixw">agl:Win.EnabledBy="lst!="</span>).</li>
 <li><span class="fixw">ph:stats</span> counts, per phase, the layers (<span class="fixw">tblnext</span>), the layers shown (positive color and not frozen) and the objects (<span class="fixw">(ssget "_X" '((8 . "*?-E")))</span>); the objects of <em>Unphased</em> are all the objects less the phased ones. The visibility is <em>Shown</em>, <em>Hidden</em>, <em>Partial</em> or <span class="fixw">-</span> (no layer).</li>
 <li><span class="fixw">ph:show</span> turns the layers of the phases selected on and thaws them, or off and freezes them (the current layer is only turned off); xref layers included. <em>Isolate phase</em> hides every other phase but <em>Unphased</em>. The drawing is regenerated before the window shows again.</li>
 <li><em>Layer Keys...</em> closes the window with code 3, runs <span class="fixw">(Remote&gt;&gt;Agl:LayerKeyDialog nil)</span>, and the loop opens the window again.</li>
@@ -127,13 +127,13 @@
 <p>An object a Lisp command of an App creates moves to the active phase when the command ends, as any other: an App has nothing to do for auto-phase. To draw on a phase other than the active one, take the layer with <span class="fixw">PhaseLayer</span>.</p>
 
 <h2>Diagnostics</h2>
-<p><span class="fixw">Agl-Diagnostics</span> (<a href="../Troubleshooting/Agl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Agl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">DynALisp.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
+<p><span class="fixw">Agl-Diagnostics</span> (<a href="../Troubleshooting/Agl-Diagnostics.htm">Diagnostics</a>) reports, in its Reactors section, <span class="fixw">DynalispPhaseAuto</span> and what the C# reactors did (<span class="fixw">(Agl:Reactors)</span>: the drawings followed, the runs, the objects moved, the commands counted running, the objects waiting, the phase they have, the last error); a count above 0 with no command running is a count stuck, and auto-phase on without <span class="fixw">AggioCad.Windows.dll</span> a problem; and the active phase in its Drawing section.</p>
 
 <h2>Known Limitations</h2>
 <div class="spacedbullets">
 <ul>
 <li>The objects are moved in a step of their own after the command, so <span class="fixw">U</span> undoes the move first.</li>
-<li><span class="fixw">UNDO</span> restores the <span class="fixw">dyl-layer</span> dictionary but no reactor sees it: the status bar, the drop-down and the reactors of C# have the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
+<li><span class="fixw">UNDO</span> restores the <span class="fixw">agl-layer</span> dictionary but no reactor sees it: the status bar, the drop-down and the reactors of C# have the restored phase only at the next <span class="fixw">PhaseStatus</span>.</li>
 <li><span class="fixw">Agl:PhaseList</span> reads <span class="fixw">Phase.csv</span> on every call (each status update), and the reactors at each move of objects.</li>
 </ul>
 </div>

@@ -28,7 +28,7 @@
 ;;  or those of the materials in the Materials window), edited in the Preset Groups window opened by the open
 ;;  button beside it (Remote>>Agl:GroupsDialogOf). A group renamed there is renamed in the
 ;;  files of every preset tool of that kind ((groups . "Material") of its spec in
-;;  *dyl:presetspecs*, see Remote>>Agl:GroupsRenameOf). This file loads before
+;;  *agl:presetspecs*, see Remote>>Agl:GroupsRenameOf). This file loads before
 ;;  Agl-Materials.lsp and Dyl-Paths.lsp (the readers of the presets files use it).
 ;;
 ;;    (Remote>>Agl:Groups)              -> the groups of the presets, in their order
@@ -139,7 +139,7 @@
 )
 
 ;;  Rename the groups of the renames pairs ((old . new) ...) of the kind k in the files of
-;;  every preset tool of that kind (*dyl:presetspecs*: its (groups . k), none for the groups
+;;  every preset tool of that kind (*agl:presetspecs*: its (groups . k), none for the groups
 ;;  of the presets: Quick Draw, Quick Shape, the hatch presets...; "Material": the
 ;;  materials), saved now: each file as it is on disk (the user's copy, else the default),
 ;;  its other values kept. Returns the tools whose file could not be written:
@@ -150,7 +150,7 @@
   ;;  A materials file of DynALisp 1.1 and older is split first (its user copy is not read as
   ;;  it is, see Remote>>Agl:PresetFile, and would be written over):
   (if Remote>>Agl:MaterialMigrate (Remote>>Agl:MaterialMigrate))
-  (foreach spec *dyl:presetspecs*
+  (foreach spec *agl:presetspecs*
     (setq key  (car spec)
           rows (if (= k (car (Remote>>Agl:GroupsKind (cdr (assoc 'groups (cdr spec)))))) (Remote>>Agl:PresetCsv key))
           new  (mapcar '(lambda (r) (cons (car r) (cons (Remote>>Agl:GroupRenamed (nth 1 r) pairs) (cddr r)))) rows)
@@ -166,7 +166,7 @@
 
 ;;-------------------------=={ Preset Groups window }==------------------------;;
 
-;;  The Preset Groups window (Res\Agl-PresetGroups.xaml, shown by DynALisp.Windows.dll): its
+;;  The Preset Groups window (Res\Agl-PresetGroups.xaml, shown by AggioCad.Windows.dll): its
 ;;  groups are a list of rows edited in the window itself (Installer\Windows\Engine\Rows.cs),
 ;;  a row per group: (name presets original), its name, how many presets use it (shown only)
 ;;  and its name in the file ("" for a group added), so that the groups renamed are renamed in

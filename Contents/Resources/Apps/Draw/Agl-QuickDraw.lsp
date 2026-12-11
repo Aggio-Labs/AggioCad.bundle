@@ -2796,8 +2796,8 @@
 ;;-------------------------=={ Dialog }==------------------------;;
 
 ;;  The Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager) is shown by
-;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow, see
+;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:QuickDrawWindow, see
 ;;  Agl:QuickDrawDialog; Installer\Core\Data\QuickDrawTab.cs). The Lisp of the window it
 ;;  replaced (Dyl:QuickDrawDlg, the App part of the preset engine, and the functions it ran)
 ;;  was removed once the witness files confirmed the plugin gives the same values (section
@@ -2929,7 +2929,7 @@
   (caddr *qd:asmshows*)
 )
 
-;;  The same made by DynALisp.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
+;;  The same made by AggioCad.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
 ;;  for the session), for the assemblies sorted from those it read (*qd:asmsorted*): its rows,
 ;;  in the order the assemblies were read, put in the order of asms, the units of each pattern
 ;;  given by the Lisp (Remote>>Agl:MaterialPatUnits, found on the support path of AutoCAD); nil
@@ -2939,7 +2939,7 @@
   (if (and Agl:AsmShows
            Agl:AsmPats
            (eq asms (cadr *qd:asmsorted*))
-           (setq vars (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+           (setq vars (cons *agl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
                  pats (apply 'Agl:AsmPats vars)
            )
            (setq rows (apply 'Agl:AsmShows
@@ -2971,8 +2971,8 @@
 )
 
 ;;  Show the Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager). Shown by
-;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
+;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
 ;;  the preset engine gave, checked by the witness files, section qdtab). The Lisp gives it
 ;;  what only the Lisp has (Agl:QuickDrawTabCtx): the layer keys, then, asked once when the
@@ -3001,12 +3001,12 @@
   )
   (cond
     ((not (and Agl:QuickDrawWindow Agl:PresetTabPats Agl:AsmPats))
-     (princ "\n--> Quick Draw needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     (princ "\n--> Quick Draw needs AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD).")
      nil
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
     (T
-     (if tabs (setq *dyl:wintab* nil))
+     (if tabs (setq *agl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)"
                                             'Agl:QuickDrawWindow
@@ -3032,7 +3032,7 @@
                 more T
           )
          )
-         ((and sta (<= 3 sta) (/= *dyl:wintabcode* sta))
+         ((and sta (<= 3 sta) (/= *agl:wintabcode* sta))
           (setq add  (cons '("resume" . T) (Agl:QuickDrawTabCode sta res))
                 more T
           )
@@ -3043,14 +3043,14 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsAggioCad."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
-     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Another tab of the Manager picked (see *agl:wintabs* in AggioCad.mnl):
+     (if (and tabs (= *agl:wintabcode* sta)) (setq *agl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:
      (if (assoc "written" (cdr res))
        (progn
          (setq *pst:readcache* nil)
-         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (vl-bb-set '*agl:datawrites* (1+ (cond ((vl-bb-ref '*agl:datawrites*)) (0))))
          (if Agl:DynApply (progn (Agl:DynApply) (Agl:AliasApply)))
        )
      )
@@ -3066,7 +3066,7 @@
 ;;  layer keys, the tabs and the Open Docs buttons:
 (defun Agl:QuickDrawTabCtx (path tabs more)
   (append
-    (list (cons "contents" *dyl:contents)
+    (list (cons "contents" *agl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickDraw")) ("")))
           (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
@@ -3074,11 +3074,11 @@
     more
     (list (cons "vals"
                 (append (if tabs
-                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                                (cons "tab/title" (nth 3 *dyl:wintabs*))
-                                (cons "tab/place" (nth 4 *dyl:wintabs*))
-                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          (list (cons "tab/list" (nth 1 *agl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *agl:wintabs*)))
+                                (cons "tab/title" (nth 3 *agl:wintabs*))
+                                (cons "tab/place" (nth 4 *agl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *agl:wintabs*)) ("")))
                           )
                         )
                         (Agl:WinDocs path)
@@ -3093,9 +3093,9 @@
 ;;  previews), see Remote>>Agl:MaterialTabUnits, and the names an alias cannot take
 ;;  (Remote>>Agl:PresetCmdsTaken):
 (defun Agl:QuickDrawTabOnce (/ pats)
-  (foreach p (append (Agl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickDraw")
+  (foreach p (append (Agl:PresetTabPats *agl:contents (getvar "DIMZIN") "QuickDraw")
                      (apply 'Agl:AsmPats
-                            (cons *dyl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
+                            (cons *agl:contents (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
                      )
              )
     (if (not (member p pats)) (setq pats (cons p pats)))
@@ -3167,7 +3167,7 @@
 ;;-------------------------=={ Band Settings window }==------------------------;;
 
 ;;  The open button of Custom band settings (Behaviors box) opens the Band Settings window
-;;  (Res\Agl-QuickDrawBandSettings.xaml, shown by DynALisp.Windows.dll) on the preset shown:
+;;  (Res\Agl-QuickDrawBandSettings.xaml, shown by AggioCad.Windows.dll) on the preset shown:
 ;;  the tiles of *mt:bandwindows*, their values those of the material of the preset with its
 ;;  behaviors as stored (Agl:QuickDrawMatRaw; the button is greyed out while Custom band
 ;;  settings is off). The window greys out the values what is picked does not use, checks the
@@ -3371,7 +3371,7 @@
 ;;-------------------------=={ Assembly Presets window }==------------------------;;
 
 ;;  The Assembly Presets window (Res\Agl-AssemblyPresets.xaml) is shown, read back, checked
-;;  and saved by DynALisp.Windows.dll and DynALisp.Core.dll (Agl:AsmWindow,
+;;  and saved by AggioCad.Windows.dll and AggioCad.Core.dll (Agl:AsmWindow,
 ;;  Installer\Windows\PresetTabs.cs and Installer\Core\Data\AsmTab.cs), opened by the open
 ;;  button of Assembly in the Quick Draw window on the assembly of the preset shown, or by its
 ;;  tab of the Manager (see Agl:QuickDrawAsmDialog). Its presets are the assemblies (id group
@@ -3401,7 +3401,7 @@
 )
 
 ;;  The assemblies read, fixed and in the units of the drawing (see Agl:QuickDrawAsmRead): by
-;;  DynALisp.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
+;;  AggioCad.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
 ;;  same rows, checked by the witness files: read and fixed in Lisp, the 860 assemblies took
 ;;  0.9 s of the first window of each session), else here; also here for a file the core leaves
 ;;  to the Lisp (a layer of an older file made of a Quick Draw preset, see
@@ -3409,7 +3409,7 @@
 (defun Agl:QuickDrawAsmReadAll ()
   (cond
     ;;  (if, never and: and gives T, not the rows)
-    ((if Agl:AsmRead (Agl:AsmRead *dyl:contents (Agl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
+    ((if Agl:AsmRead (Agl:AsmRead *agl:contents (Agl:QuickDrawAsmFactor) (getvar "DIMZIN"))))
     ((mapcar 'Agl:QuickDrawAsmToDwg
              (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix)
      )
@@ -3421,12 +3421,12 @@
 ;;  the typical assemblies of the building code, read once, as they are written (their
 ;;  thicknesses in millimetres, Units "mm"). A user copy has the ones it changed; the others
 ;;  are added to it when it is read (see Remote>>Agl:PresetRead), and Reset gives them back.
-;;  Read by DynALisp.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
+;;  Read by AggioCad.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
 (defun Agl:QuickDrawAsmDefs ()
   (if (not *qd:asmdefs*)
     (setq *qd:asmdefs*
            (cond
-             ((if Agl:AsmDefs (Agl:AsmDefs *dyl:contents)))
+             ((if Agl:AsmDefs (Agl:AsmDefs *agl:contents)))
              ((vl-remove-if-not
                 '(lambda (r) (wcmatch (strcase (car r)) (Remote>>Agl:PresetProp "QuickDrawAssembly" 'default)))
                 (mapcar 'Agl:QuickDrawAsmFix
@@ -3738,8 +3738,8 @@
 
 ;;  The Assembly Presets window, opened from the Quick Draw window (its presets qd, its preset
 ;;  shown r), on the assembly of r; a new assembly has its Border lines and Dividing lines on.
-;;  Shown by DynALisp.Windows.dll, its assemblies made into rows, read back, checked and saved by
-;;  DynALisp.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
+;;  Shown by AggioCad.Windows.dll, its assemblies made into rows, read back, checked and saved by
+;;  AggioCad.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
 ;;  Installer\Core\Data\AsmTab.cs, the same values as the preset engine gave, checked by the
 ;;  witness files): the 860 assemblies made into rows by the Core, then given to the Lisp and by
 ;;  the Lisp to the window, took most of the time of the tab. The Lisp gives it what only the
@@ -3757,12 +3757,12 @@
   (if (Remote>>Agl:MaterialOld-p) (Remote>>Agl:MaterialMigrate))
   (cond
     ((not (and Agl:AsmWindow Agl:AsmTabPats))
-     (princ "\n--> The Assembly Presets need DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     (princ "\n--> The Assembly Presets need AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD).")
      nil
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
     (T
-     (if tabs (setq *dyl:wintab* nil))
+     (if tabs (setq *agl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Agl:AsmWindow (list path (Agl:QuickDrawAsmCtx path r tabs rows ren (= 8 sta))))
              sta  (car res)
@@ -3784,16 +3784,16 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsAggioCad."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
-     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Another tab of the Manager picked (see *agl:wintabs* in AggioCad.mnl):
+     (if (and tabs (= *agl:wintabcode* sta)) (setq *agl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the assemblies is made again (see Agl:CsvWrite):
      (if (assoc "written" (cdr res))
        (progn
          (setq *qd:asmcache* nil *pst:readcache* nil)
-         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (vl-bb-set '*agl:datawrites* (1+ (cond ((vl-bb-ref '*agl:datawrites*)) (0))))
        )
      )
-     (if (and (member sta (list 1 2 *dyl:wintabcode*)) (assoc "id" (cdr res))) (list (cdr (assoc "id" (cdr res)))))
+     (if (and (member sta (list 1 2 *agl:wintabcode*)) (assoc "id" (cdr res))) (list (cdr (assoc "id" (cdr res)))))
     )
   )
 )
@@ -3808,7 +3808,7 @@
 (defun Agl:QuickDrawAsmCtx (path r tabs rows ren resume / id)
   (setq id (if r (cond ((nth *qd:layerscol* r)) (""))))
   (append
-    (list (cons "contents" *dyl:contents)
+    (list (cons "contents" *agl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickDrawAssembly")) ("")))
@@ -3817,7 +3817,7 @@
                            (setq u (Remote>>Agl:MaterialPatUnits p))
                            (list p (cond ((car u)) ("")) (cond ((cdr u)) ("")))
                          )
-                        (Agl:AsmTabPats *dyl:contents (getvar "DIMZIN"))
+                        (Agl:AsmTabPats *agl:contents (getvar "DIMZIN"))
                 )
           )
     )
@@ -3827,11 +3827,11 @@
     (if resume (list (cons "resume" T) (cons "renames" ren)))
     (list (cons "vals"
                 (append (if tabs
-                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                                (cons "tab/title" (nth 3 *dyl:wintabs*))
-                                (cons "tab/place" (nth 4 *dyl:wintabs*))
-                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          (list (cons "tab/list" (nth 1 *agl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *agl:wintabs*)))
+                                (cons "tab/title" (nth 3 *agl:wintabs*))
+                                (cons "tab/place" (nth 4 *agl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *agl:wintabs*)) ("")))
                           )
                         )
                         (Agl:WinDocs path)

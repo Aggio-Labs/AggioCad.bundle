@@ -1,4 +1,4 @@
-// HatchTab.cs - DynALisp.Core.Data: the Hatch Presets window, its values and what it gives back
+// HatchTab.cs - AggioCad.Core.Data: the Hatch Presets window, its values and what it gives back
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 // The Hatch Presets window (Res\Agl-HatchPresets.xaml, the tab Hatch Presets of the Manager and
 // the open buttons of a hatch preset), as the preset engine of Remote\Agl-Presets.lsp ran it on
 // the spec of Remote>>Dyl:HatchPresetDlg (Remote\Agl-Materials.lsp), shown by
-// DynALisp.Windows.dll (Agl:HatchWindow) without the Lisp. What every preset window does is in
+// AggioCad.Windows.dll (Agl:HatchWindow) without the Lisp. What every preset window does is in
 // PresetTab; here the App part, each step named after the Lisp function it gives what of,
 // checked by the witness files (sections hptab). That Lisp (the spec of the window and its
 // functions in Agl-Materials.lsp) is gone: what it gave is kept in
@@ -36,7 +36,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class HatchTab : PresetTab
     {

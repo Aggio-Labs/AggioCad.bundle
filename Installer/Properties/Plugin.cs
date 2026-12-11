@@ -1,4 +1,4 @@
-// Plugin.cs - DynALisp.Properties: the converted area and length in the Properties palette
+// Plugin.cs - AggioCad.Properties: the converted area and length in the Properties palette
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -29,7 +29,7 @@
 //   - (Agl:ConvertedUnits) says what it did: "off", "on: ..." or why the rows could not be
 //     added (Agl-Diagnostics shows it).
 // Built for .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
-// DynALisp.Properties.csproj.
+// AggioCad.Properties.csproj.
 
 using System;
 using System.Collections.Generic;
@@ -38,10 +38,10 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: ExtensionApplication(typeof(DynALisp.Properties.Plugin))]
-[assembly: CommandClass(typeof(DynALisp.Properties.Plugin))]
+[assembly: ExtensionApplication(typeof(AggioCad.Properties.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Properties.Plugin))]
 
-namespace DynALisp.Properties
+namespace AggioCad.Properties
 {
     public class Plugin : IExtensionApplication
     {

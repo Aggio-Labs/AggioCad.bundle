@@ -1,4 +1,4 @@
-// SettingsWindow.cs - DynALisp.Windows: the Settings window (Agl-Settings) made in .NET
+// SettingsWindow.cs - AggioCad.Windows: the Settings window (Agl-Settings) made in .NET
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The Settings window (Resources\Res\Agl-Settings.xaml and its sub-windows) shown on the
-// settings read here (Settings.cs of DynALisp.Core: what the Lisp reads, checked by the witness),
+// settings read here (Settings.cs of AggioCad.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
 //   (Agl:SettingsWindow "open" have)    from c:Agl-Settings: the settings read, the window shown;
@@ -40,14 +40,14 @@ using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: CommandClass(typeof(DynALisp.Windows.SettingsLisp))]
+[assembly: CommandClass(typeof(AggioCad.Windows.SettingsLisp))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
-    // The Lisp function, its types those of this assembly only: a DynALisp.Core.dll not loaded
+    // The Lisp function, its types those of this assembly only: a AggioCad.Core.dll not loaded
     // fails the call (caught), never the plugin:
     public class SettingsLisp
     {
@@ -121,7 +121,7 @@ namespace DynALisp.Windows
             catch { return 0; }
         }
 
-        static Bundle Bundle => DynALisp.Core.Plugin.BundleOf(Contents);
+        static Bundle Bundle => AggioCad.Core.Plugin.BundleOf(Contents);
         static string Prep => Path.Combine(Res, "PrepSuite.csv");
 
         // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
@@ -142,12 +142,12 @@ namespace DynALisp.Windows
                 [SettingsHave.SysVar] = Lsp("Agl-SysVars"),
                 [SettingsHave.Revisions] = Lsp("Agl-Revisions"),
                 [SettingsHave.Shrinkwrap] = Lsp("Agl-Shrinkwrap"),
-                [SettingsHave.CleanStartup] = Dll("DynALisp.Startup"),
-                [SettingsHave.SheetSets] = Dll("DynALisp.Startup"),
-                [SettingsHave.Converted] = Dll("DynALisp.Properties"),
+                [SettingsHave.CleanStartup] = Dll("AggioCad.Startup"),
+                [SettingsHave.SheetSets] = Dll("AggioCad.Startup"),
+                [SettingsHave.Converted] = Dll("AggioCad.Properties"),
                 [SettingsHave.StartPage] = true,
                 [SettingsHave.Activity] = true,
-                [SettingsHave.FileTabs] = Dll("DynALisp.Ribbon"),
+                [SettingsHave.FileTabs] = Dll("AggioCad.Ribbon"),
             };
             return g => have.TryGetValue(g, out bool on) && on;
         }

@@ -33,7 +33,7 @@
 # The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
 # their file is in the images folder beside the page, at their true size: a PNG drawn at
 # 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
-# column (a picture wider than the column is scaled down to fit). A window is drawn in DynALisp Dark,
+# column (a picture wider than the column is scaled down to fit). A window is drawn in AggioCad Dark,
 # shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
 #
 # Every page has the same frame (docs.css): the header (the logo, which leads to the home of
@@ -482,7 +482,7 @@ def show_pictures(text_, src):
         alt = html.escape('%s: %s' % (title, what))
         img = '<img src="%s"%s alt="%s">' % (html.escape(name), wh, alt)
         # a window drawn in the light theme too (<Page>-window-light.png, by Shots): that one in
-        # light mode, the one of DynALisp Dark in dark mode (docs.css)
+        # light mode, the one of AggioCad Dark in dark mode (docs.css)
         light = re.sub(r'(\.png)$', r'-light\1', name, flags=re.I)
         lpath = os.path.join(os.path.dirname(src), *light.split('/'))
         if light != name and os.path.exists(lpath):

@@ -1,4 +1,4 @@
-// Csv.cs - DynALisp.Core.Data: the reading of a CSV file of DynALisp, as the Lisp side reads it
+// Csv.cs - AggioCad.Core.Data: the reading of a CSV file of DynALisp, as the Lisp side reads it
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -37,7 +37,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // A CSV file read: its header (null when the file is empty) and its rows, header excluded:
     public sealed class Table

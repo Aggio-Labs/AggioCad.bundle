@@ -27,7 +27,8 @@
 ;;  the first folder holding a .apj file, from the folder of the drawing up. Its sheets are
 ;;  the drawings of its sheet folder (SheetLocation of the .apj, Sheets\ by default). The
 ;;  revisions are project data, shared by every user of the project: they are kept in the
-;;  project, in its DynALisp folder (<project>\DynALisp), never in the DynALisp settings:
+;;  project, in its AggioCad folder (<project>\AggioCad, or DynALisp, its name before
+;;  AggioCad, while the project has only that one), never in the AggioCad settings:
 ;;
 ;;    Revisions.csv         the revisions, in their sequence (the order of the rows):
 ;;                          Id;Numbering;Date;Description;IssuedTo;IssuedBy;Issued
@@ -134,7 +135,7 @@
 
 ;;  The project of the folder dir (the folder of a drawing): the first folder holding a
 ;;  .apj, from dir up. Returns (root apj name number sheets data), nil when none:
-;;  root the folder of the .apj, sheets the folder of its sheets, data its DynALisp folder.
+;;  root the folder of the .apj, sheets the folder of its sheets, data its AggioCad folder.
 (defun Remote>>Agl:RevProject (dir / apj prv n des str name num loc)
   (setq dir (vl-string-right-trim "\\/" (cond (dir) (""))) n 0)
   (while (and (not apj) (/= "" dir) (< n 40))
@@ -175,9 +176,21 @@
             (cond (name) ((vl-filename-base apj)))
             (cond (num) (""))
             (if (wcmatch loc "?:*,\\\\*") loc (strcat dir "\\" loc))
-            (strcat dir "\\DynALisp")
+            (Remote>>Agl:RevFolder dir)
       )
     )
+  )
+)
+
+;;  The folder of AggioCad in the folder dir of a project: AggioCad, or DynALisp, its name
+;;  before AggioCad, while the project has only that one (kept there: the users of an older
+;;  version read it too), AggioCad for a new one. Tasks.cs of AggioCad.Windows.dll
+;;  (ProjectTasksFile.Folder) does the same:
+(defun Remote>>Agl:RevFolder (dir)
+  (cond
+    ((vl-file-directory-p (strcat dir "\\AggioCad")) (strcat dir "\\AggioCad"))
+    ((vl-file-directory-p (strcat dir "\\DynALisp")) (strcat dir "\\DynALisp"))
+    ((strcat dir "\\AggioCad"))
   )
 )
 
@@ -186,7 +199,7 @@
   (if (= 1 (getvar "DWGTITLED")) (Remote>>Agl:RevProject (getvar "DWGPREFIX")))
 )
 
-;;  A file of the DynALisp folder of the project prj:
+;;  A file of the AggioCad folder of the project prj:
 (defun Remote>>Agl:RevPath (prj name) (strcat (nth 5 prj) "\\" name))
 
 ;;  Path of the drawing file relative to the project (as Sheets.csv keeps it), or the

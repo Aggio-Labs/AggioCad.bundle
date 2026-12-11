@@ -1,4 +1,4 @@
-// OpenButton.cs - DynALisp.Windows: the square open button beside a setting
+// OpenButton.cs - AggioCad.Windows: the square open button beside a setting
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// <dyl:OpenButton x:Name="dsm" dyl:Win.Open="..."/>: the button that opens the window editing
+// <agl:OpenButton x:Name="dsm" agl:Win.Open="..."/>: the button that opens the window editing
 // a setting (Windows convention), the same icon as Agl:MoreTile draws in a DCL window: a box
 // open at its top-right corner, an arrow coming out of it. Its look is the Dyl.OpenButton
 // style of Theme.xaml; the icon takes the colour of the text, greyed out with the button.
@@ -25,7 +25,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class OpenButton : Button
     {

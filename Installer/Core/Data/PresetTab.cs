@@ -1,4 +1,4 @@
-// PresetTab.cs - DynALisp.Core.Data: a preset window of the Manager, its values and what it gives back
+// PresetTab.cs - AggioCad.Core.Data: a preset window of the Manager, its values and what it gives back
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A preset window shown by DynALisp.Windows.dll without the Lisp (a tab of the Manager in .NET),
+// A preset window shown by AggioCad.Windows.dll without the Lisp (a tab of the Manager in .NET),
 // as the preset engine of Remote\Agl-Presets.lsp ran it: what every tab does alike, the App
 // part of each one in its own class (AsmTab the Assembly Presets, HatchTab the Hatch Presets,
 // MatTab the Materials). Each step gives what the Lisp function it is named after gave, checked
@@ -36,7 +36,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // A value of a window, as the Lisp gave it to Agl:Window: a text, a list (its key ends with
     // /list or /vals) or a table (its rows), in the order they are given:
@@ -60,7 +60,7 @@ namespace DynALisp.Core.Data
         public static readonly string[] Weights = { "0", "5", "9", "13", "15", "18", "20", "25", "30", "35", "40", "50", "53", "60", "70", "80", "90",
                                                     "100", "106", "120", "140", "158", "200", "211" };
 
-        // The spec of the tool (*dyl:presetspecs*), the kind of its groups (nil: those of the
+        // The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
         // presets), its title and what its presets are called (noun), a new preset (new), the
         // controls of its values and their column (the tiles of its App part, then those of the
         // window, see Remote>>Dyl:PresetWinTiles), the columns the window compares (wncols):

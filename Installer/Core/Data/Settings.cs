@@ -1,4 +1,4 @@
-// Settings.cs - DynALisp.Core.Data: the settings of Agl-Settings, read and given to its window
+// Settings.cs - AggioCad.Core.Data: the settings of Agl-Settings, read and given to its window
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The Settings window (Resources\Res\Agl-Settings.xaml and its Agl-Settings-*.xaml
-// sub-windows) without the Lisp, shown by DynALisp.Windows.dll (SettingsWindow.cs). Each step
+// sub-windows) without the Lisp, shown by AggioCad.Windows.dll (SettingsWindow.cs). Each step
 // gives what the Lisp function it is named after gives, checked by the witness files
 // (Settings.txt; the window of Lisp, Dyl:SetWinVals and Dyl:SetWinGet, was removed once they
 // matched: what it gave is kept in Witness\Kept\Settings.txt):
@@ -34,7 +34,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // What the window depends on, loaded or not (a Remote file of the host, a command
     // turned on in Agl-Suite, a .NET plugin), named as the groups of wt:sethave:
@@ -54,7 +54,7 @@ namespace DynALisp.Core.Data
         };
     }
 
-    // The file preferences being edited (st:pfp): the DynALisp profile toggle, the keys of
+    // The file preferences being edited (st:pfp): the AggioCad profile toggle, the keys of
     // *fp:prefs* (Class, Units, Language), the custom dictionaries:
     public sealed class FilePrefs
     {
@@ -99,7 +99,7 @@ namespace DynALisp.Core.Data
             ("Centimeter", "Centimeter: 2 mm grid, 1 cm major, 1 mm snap"), ("Meter", "Meter: 100 mm grid, 1 m major, 25 mm snap"),
         };
 
-        // *dyl:cvlength*, *dyl:cvarea*, *dyl:cvprec* (AggioCad.mnl): (code label):
+        // *agl:cvlength*, *agl:cvarea*, *agl:cvprec* (AggioCad.mnl): (code label):
         public static readonly (string Key, string Label)[] CvLength =
         {
             ("m", "Meters"), ("mm", "Millimeters"), ("cm", "Centimeters"), ("km", "Kilometers"), ("in", "Inches"),
@@ -117,7 +117,7 @@ namespace DynALisp.Core.Data
             ("5", "0.00000"), ("6", "0.000000"), ("7", "0.0000000"), ("8", "0.00000000"),
         };
 
-        // *dyl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
+        // *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
 
         // *fp:prefs* (Remote\Agl-FilePrefs.lsp): (what label choices), the first choice the default:
@@ -147,15 +147,15 @@ namespace DynALisp.Core.Data
 
         // The names of the display choices of each context (Remote>>Agl:DisplayNames): the looks
         // of *ec:looks*, the backgrounds of *ec:colors*, the colours of the file tabs:
-        public static readonly string[] Looks = { "DynALisp Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
+        public static readonly string[] Looks = { "AggioCad Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
         public static readonly string[] ModelColors = { "Black", "Default", "White" };
         public static readonly string[] LayoutColors = { "White", "Black" };
         public static readonly string[] TabColors = { "Project", "Sheet set" };
 
         // *ec:lookwas*: the former names of the looks, read as their new names:
-        public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Neutral", "DynALisp Dark"), ("DynALisp", "Midnight") };
+        public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Dark", "AggioCad Dark"), ("DynALisp Neutral", "AggioCad Dark"), ("DynALisp", "Midnight") };
 
-        // MAJ:steps and MAJ:groups (AggioCad.mnl): the steps of the output prep, the commands
+        // *agl:prepsteps* and *agl:prepgroups* (AggioCad.mnl): the steps of the output prep, the commands
         // redefined by group (the first of each one names its column):
         public static readonly (string Key, string Label)[] PrepSteps =
         {
@@ -174,16 +174,16 @@ namespace DynALisp.Core.Data
         };
         public static IEnumerable<string> PrepCmds => PrepGroups.SelectMany(g => g);
 
-        // *dyl:setdefs*: the drawing defaults, (what kind tile):
+        // *agl:setdefs*: the drawing defaults, (what kind tile):
         public static readonly (string What, string Kind, string Tile)[] SetDefs =
         {
             ("Units", "Imperial", "uim"), ("Units", "Metric", "umt"), ("Grid", "Imperial", "gim"), ("Grid", "Metric", "gmt"),
         };
 
-        // *dyl:setprefs*: the tiles of *fp:prefs* in the File Preferences window:
+        // *agl:setprefs*: the tiles of *fp:prefs* in the File Preferences window:
         public static readonly string[] SetPrefs = { "pcl", "pun", "pla" };
 
-        // *dyl:setdisplay* with *ec:prefs*: the popups of the Display window, (tile context
+        // *agl:setdisplay* with *ec:prefs*: the popups of the Display window, (tile context
         // setting), the context named as Remote>>Agl:DisplayNames names it:
         public static readonly (string Tile, string Context, string Env)[] SetDisplay =
         {
@@ -449,7 +449,7 @@ namespace DynALisp.Core.Data
             return s;
         }
 
-        // The values of Agl:SetApply, named as *dyl:setslots* of AggioCad.mnl, in its order:
+        // The values of Agl:SetApply, named as *agl:setslots* of AggioCad.mnl, in its order:
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",

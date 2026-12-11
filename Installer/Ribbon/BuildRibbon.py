@@ -51,7 +51,7 @@
 #
 # A CUIx holds no drop-down of its own: the drop-downs (Auto-phase and Phase after the
 # Layer Phase button of the Drawing Behaviors panel; Level, From and To in the Layer Transfer panel,
-# between its Transfer and Manager buttons) are added at run time by DynALisp.Ribbon.dll
+# between its Transfer and Manager buttons) are added at run time by AggioCad.Ribbon.dll
 # (Plugin, this folder: dotnet build Installer\Ribbon\Plugin -c Release), which finds the
 # tab, the panels and the buttons by their UIDs, titles or labels (RBN_DYL_TAB,
 # RBN_DYL_PANEL_DRAWING_BEHAVIORS / Drawing Behaviors, RBN_DYL_PANEL_LAYER_TRANSFER / Layer Transfer,

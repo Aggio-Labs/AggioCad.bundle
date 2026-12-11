@@ -1,4 +1,4 @@
-// WebPages.cs - DynALisp.Ribbon: the web pages of AutoCAD (Start) in the dark of DynALisp (experiment)
+// WebPages.cs - AggioCad.Ribbon: the web pages of AutoCAD (Start) in the dark of DynALisp (experiment)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -40,7 +40,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public static class WebPages
     {

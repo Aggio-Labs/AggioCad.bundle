@@ -1,4 +1,4 @@
-// Reveal.cs - DynALisp.Windows: a window shown only once it is drawn
+// Reveal.cs - AggioCad.Windows: a window shown only once it is drawn
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -30,7 +30,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public static class Reveal
     {
