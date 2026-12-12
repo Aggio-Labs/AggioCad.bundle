@@ -71,3 +71,11 @@ Installer/Core/Data/bin/
 Installer/Core/Data/obj/
 Installer/Core/Tests/bin/
 Installer/Core/Tests/obj/
+# Build output of the display colors plugin (Installer\DisplayColors, its DLLs committed in
+# Contents\Resources), of its library of modes and of its tests:
+Installer/DisplayColors/bin/
+Installer/DisplayColors/obj/
+Installer/DisplayColors/Core/bin/
+Installer/DisplayColors/Core/obj/
+Installer/DisplayColors/Tests/bin/
+Installer/DisplayColors/Tests/obj/

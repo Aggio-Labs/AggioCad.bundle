@@ -1,0 +1,22 @@
+<!--
+  AggioCad.DisplayColors.Core - reads the colours of each mode (DisplayColors.csv) and finds the
+  colour a layer is shown in, from the fields of its name, without AutoCAD.
+
+    dotnet test Installer\DisplayColors\Tests
+
+  A library of its own, with no reference to AutoCAD: it is compiled into the plugin
+  (Installer\DisplayColors\AggioCad.DisplayColors.csproj, which includes its files) and tested
+  alone (Installer\DisplayColors\Tests), on any computer, by the DisplayColors workflow.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>AggioCad.DisplayColors.Core</AssemblyName>
+    <RootNamespace>AggioCad.DisplayColors.Core</RootNamespace>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+</Project>
