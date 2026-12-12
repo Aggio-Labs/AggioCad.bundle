@@ -10,6 +10,9 @@ français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
 
 ## Next
 
+### Nouveau : Voir le dessin aux couleurs de ses disciplines, groupes ou phases
+Agl-Settings > Display > Display colors montre chaque objet dans la couleur d'un code du nom de son calque : Black and White (noir sur un fond clair, blanc sur un fond foncé), Designator (une couleur par discipline), Major group ou Phases. Le bouton d'ouverture à côté choisit la couleur de chaque code. Seul l'écran change : les tracés et les PDF gardent les couleurs des objets, et rien n'est écrit dans le dessin.
+
 ### Modification : Les petits programmes ont leur propre onglet DynALisp
 L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
 

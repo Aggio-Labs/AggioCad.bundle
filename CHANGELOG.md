@@ -25,6 +25,9 @@ shows the picture from the website when this computer does not have it. Plain AS
 
 ## Next
 
+### New: Show your drawing in the colors of its disciplines, groups or phases
+Agl-Settings > Display > Display colors shows every object in the color of a code of its layer name: Black and White (black on a light background, white on a dark one), Designator (one color per discipline), Major group or Phases. The open button beside it picks the color of each code. Only the screen changes: plots and PDFs keep the colors of the objects, and nothing is written in the drawing.
+
 ### Change: The small programs get a DynALisp tab of their own
 The AggioCad tab keeps the tools of AggioCad: drawing, layer standards, output, setup and diagnostics. The small programs of the DynALisp module (layer lists, text, cleaning, utilities, drawing scales) are now on a DynALisp tab beside it.
 

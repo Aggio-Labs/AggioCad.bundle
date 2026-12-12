@@ -15,6 +15,12 @@ commits.
 
 ## Next
 
+### #100 Show objects in the colour of a mode (Display colors)
+- New plugin `AggioCad.DisplayColors.dll` (`Installer\DisplayColors`, .NET 8 and 10, in PackageContents.xml): a `DrawableOverrule` of `Entity` sets the colour of the traits from the layer name (`Core\Modes.cs`, xunit tests, workflow `displaycolors.yml`), layer 0 in a block ByBlock, nothing while plotting; `(Agl:DisplayColors)` status and `"Apply"`
+- Setting `DynalispDisplayColors` (`BlackWhite`, `Designator`, `MajorGroup`, `Phase`), popup `dcl` of the Display window of Agl-Settings (`Settings.cs`, witness `Kept\Settings.txt`, `Agl:DisplayColorsSet` in `Agl:SetApply`); colours in `Res\DisplayColors.csv` (`Mode,Code,Color`), edited in `Agl-Settings-DisplayColors.xaml` (`SettingsColors.cs`)
+- Windows engine: `agl:Win.PickColor` opens the colour window of AutoCAD (`Session.ColorPicker`, given by `Bridge.PickColor`); `agl:Aci.Converter` reads `r,g,b`; a sub-window cancelled gives the rows back as they were
+- Agl-Diagnostics: `dg:agl-displaycolors` in the Interface section
+
 ### #99 Name the plot styles and templates Agl
 - Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs; templates `AggioCad ... .dwt` -> `Agl ... .dwt`
 

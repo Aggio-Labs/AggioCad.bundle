@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Display Colors</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="DisplayColors.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    </div>
+
+    <div id="content">
+        <h1>Display Colors</h1>
+
+<div class="programs">
+<table>
+<tr>
+<td>Requires</td>
+<td>AutoCAD 2025 or later for Windows</td>
+</tr>
+<tr class="alt">
+<td>Licence</td>
+<td>GNU General Public License v3</td>
+</tr>
+</table>
+</div>
+
+<h2>Description</h2>
+<p>Shows every object of the drawing in the color of a mode, whatever its own color, on the screen only: all in black and white, or a color for each discipline, each building system or each phase of its layer. Printing is not changed.</p>
+<!-- picture: images/DisplayColors-use.gif -->
+<h2>How To Use</h2>
+<div class="spacedbullets">
+<ol>
+<li>In <span class="fixw">Agl-Settings</span>, turn on <em>Display</em> and click its open button.</li>
+<li>In <em>Display colors</em>, pick a mode: <em>Black and White</em>, <em>Designator</em>, <em>Major group</em> or <em>Phases</em>.</li>
+<li>To change the color of a discipline, a group or a phase, click the open button beside it, pick a row and click its color swatch.</li>
+<li>Click OK, then Save: the drawing is shown again in the colors of the mode. Pick <em>(Not set)</em> to show the colors of the objects again.</li>
+</ol>
+</div>
+<h2>The Modes</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>Black and White</strong> &ndash; every object in black on a light background, in white on a dark one.</li>
+<li><strong>Designator</strong> &ndash; the color of the discipline of the layer: <em>A</em> of <em>A-Wall</em>. A designator of two letters (<em>AD</em>) takes the color of its first letter unless it has its own.</li>
+<li><strong>Major group</strong> &ndash; the color of the building system of the layer: <em>Wall</em> of <em>A-Wall-Full</em>.</li>
+<li><strong>Phases</strong> &ndash; the color of the phase of the layer: <em>N</em> of <em>A-Wall-Full-N</em>. The row <em>-</em> gives the color of the layers without a phase.</li>
+</ul>
+</div>
+<p>The row <em>*</em> of each mode gives the color of the other layers: a code without a row of its own, or a layer that is not named as the <a href="../Conventions/LayerNaming.htm">Layer Naming</a> standard says (0, Defpoints). Without a color, they keep their own.</p>
+<h2>Display Colors Window</h2>
+<!-- picture: images/Agl-Settings-DisplayColors.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Filter</strong> &ndash; shows the rows of the mode chosen; clear it to see every mode.</li>
+<li><strong>Mode</strong>, <strong>Code</strong> &ndash; the mode of the row and the code of the layer names it colors.</li>
+<li><strong>Color</strong> &ndash; a color number (1 to 255) or a true color (red,green,blue); the swatch opens the color window of AutoCAD. Empty: the objects keep their own color.</li>
+<li><strong>Add</strong>, <strong>Remove</strong> &ndash; a row for another code, or the rows selected taken away. <strong>Reset</strong> puts back the colors of AggioCad.</li>
+</ul>
+</div>
+<h2>Works With</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.htm#display">Settings</a> &ndash; where it is turned on, in the Display window.</li>
+<li><a href="../Conventions/LayerNaming.htm">Layer Naming</a> &ndash; the fields of the layer names the modes read.</li>
+<li>Scaled Lineweights &ndash; the wide lines take the color of the mode too.</li>
+</ul>
+</div>
+<h2>Good To Know</h2>
+<div class="spacedbullets">
+<ul>
+<li>Nothing is written in the drawing: someone without AggioCad sees it as before, and printing, its preview and PDF keep the colors of the objects.</li>
+<li>In a block, an object on layer 0 takes the color of the block reference, as with ByLayer.</li>
+<li>The layers of an xref are read without the name of the xref: <em>Plan|A-Wall</em> is <em>A-Wall</em>.</li>
+<li>A layer renamed to another code changes color at once.</li>
+</ul>
+</div>
+<h2>Known Limitations</h2>
+<div class="spacedbullets">
+<ul>
+<li>The colors written inside a multiline text, and the colors of the cells of a table, are kept.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad docs index</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

@@ -70,6 +70,8 @@ AggioCad/Plugins/ConvertedUnits.fr.htm
 AggioCad/Plugins/ConvertedUnits.htm
 AggioCad/Plugins/Core.fr.htm
 AggioCad/Plugins/Core.htm
+AggioCad/Plugins/DisplayColors.fr.htm
+AggioCad/Plugins/DisplayColors.htm
 AggioCad/Plugins/Ribbon.fr.htm
 AggioCad/Plugins/Ribbon.htm
 AggioCad/Plugins/SheetSets.fr.htm

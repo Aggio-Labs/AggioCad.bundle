@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Couleurs d'affichage</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="DisplayColors.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Couleurs d'affichage</h1>
+
+<div class="programs">
+<table>
+<tr>
+<td>Requis</td>
+<td>AutoCAD 2025 ou plus récent pour Windows</td>
+</tr>
+<tr class="alt">
+<td>Licence</td>
+<td>Licence publique générale GNU v3</td>
+</tr>
+</table>
+</div>
+
+<h2>Description</h2>
+<p>Affiche chaque objet du dessin dans la couleur d'un mode, peu importe sa propre couleur, à l'écran seulement : tout en noir et blanc, ou une couleur par discipline, par système du bâtiment ou par phase de son calque. L'impression ne change pas.</p>
+<!-- picture: images/DisplayColors-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Dans <span class="fixw">Agl-Settings</span>, activez <em>Display</em> et cliquez sur son bouton d'ouverture.</li>
+<li>Dans <em>Display colors</em>, choisissez un mode : <em>Black and White</em>, <em>Designator</em>, <em>Major group</em> ou <em>Phases</em>.</li>
+<li>Pour changer la couleur d'une discipline, d'un groupe ou d'une phase, cliquez sur le bouton d'ouverture à côté, choisissez une ligne et cliquez sur sa pastille de couleur.</li>
+<li>Cliquez sur OK, puis sur Save : le dessin s'affiche de nouveau dans les couleurs du mode. Choisissez <em>(Not set)</em> pour revoir les couleurs des objets.</li>
+</ol>
+</div>
+<h2>Les modes</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>Black and White</strong> &ndash; chaque objet en noir sur un fond clair, en blanc sur un fond foncé.</li>
+<li><strong>Designator</strong> &ndash; la couleur de la discipline du calque : <em>A</em> de <em>A-Wall</em>. Un désignateur de deux lettres (<em>AD</em>) prend la couleur de sa première lettre, sauf s'il a la sienne.</li>
+<li><strong>Major group</strong> &ndash; la couleur du système du bâtiment du calque : <em>Wall</em> de <em>A-Wall-Full</em>.</li>
+<li><strong>Phases</strong> &ndash; la couleur de la phase du calque : <em>N</em> de <em>A-Wall-Full-N</em>. La ligne <em>-</em> donne la couleur des calques sans phase.</li>
+</ul>
+</div>
+<p>La ligne <em>*</em> de chaque mode donne la couleur des autres calques : un code sans ligne à lui, ou un calque qui n'est pas nommé selon la norme <a href="../Conventions/LayerNaming.fr.htm">Noms de calques</a> (0, Defpoints). Sans couleur, ils gardent la leur.</p>
+<h2>Fenêtre Display colors</h2>
+<!-- picture: images/Agl-Settings-DisplayColors.png -->
+<div class="spacedbullets">
+<ul>
+<li><strong>Filter</strong> &ndash; montre les lignes du mode choisi ; videz-le pour voir tous les modes.</li>
+<li><strong>Mode</strong>, <strong>Code</strong> &ndash; le mode de la ligne et le code des noms de calques qu'elle colore.</li>
+<li><strong>Color</strong> &ndash; un numéro de couleur (1 à 255) ou une couleur vraie (rouge,vert,bleu) ; la pastille ouvre la fenêtre des couleurs d'AutoCAD. Vide : les objets gardent leur propre couleur.</li>
+<li><strong>Add</strong>, <strong>Remove</strong> &ndash; une ligne pour un autre code, ou les lignes sélectionnées retirées. <strong>Reset</strong> remet les couleurs d'AggioCad.</li>
+</ul>
+</div>
+<h2>Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.fr.htm#display">Settings</a> &ndash; où on l'active, dans la fenêtre Display.</li>
+<li><a href="../Conventions/LayerNaming.fr.htm">Noms de calques</a> &ndash; les champs des noms de calques que lisent les modes.</li>
+<li>Épaisseurs à l'échelle &ndash; les lignes larges prennent aussi la couleur du mode.</li>
+</ul>
+</div>
+<h2>Bon à savoir</h2>
+<div class="spacedbullets">
+<ul>
+<li>Rien n'est écrit dans le dessin : quelqu'un sans AggioCad le voit comme avant, et l'impression, son aperçu et le PDF gardent les couleurs des objets.</li>
+<li>Dans un bloc, un objet sur le calque 0 prend la couleur de la référence de bloc, comme avec DuCalque.</li>
+<li>Les calques d'une xréf sont lus sans le nom de la xréf : <em>Plan|A-Wall</em> est <em>A-Wall</em>.</li>
+<li>Un calque renommé avec un autre code change de couleur aussitôt.</li>
+</ul>
+</div>
+<h2>Limites connues</h2>
+<div class="spacedbullets">
+<ul>
+<li>Les couleurs écrites dans un texte multiligne et les couleurs des cellules d'un tableau sont gardées.</li>
+</ul>
+</div>
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>
