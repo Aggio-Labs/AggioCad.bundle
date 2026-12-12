@@ -23,6 +23,9 @@ commits.
 - TRUSTEDPATHS: the folder of AggioCad with `\...` added when the mode is turned on and at each startup while on (`Agl:DeveloperTrust`), never removed when it is turned off
 - Agl-Diagnostics: `dg:agl-developer` in the AggioCad section
 
+### #99 Name the plot styles and templates Agl
+- Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs; templates `AggioCad ... .dwt` -> `Agl ... .dwt`
+
 ### #96 Rename the inner names of the host to AggioCad
 - .NET plugins: projects, assemblies and namespaces `AggioCad.*` (Core, Windows, Ribbon, Startup, Properties, Simulation), PackageContents.xml, reflection lookups, Agl-Diagnostics; `Session.Load` reads `clr-namespace:DynALisp.Windows` as `AggioCad.Windows`
 - Looks: DynALisp Dark is AggioCad Dark (`*ec:lookwas*`, `Settings.LookWas`, `Look.Was` now a list, `Bridge.InterfaceLook`), witness updated
