@@ -56,6 +56,11 @@
 # Bug fixes), each its title, its text and its picture, the path of the picture made relative to
 # the page. The window shows one version; its All releases button opens that page.
 #
+# --notes <version> <file> writes only the notes of the GitHub release of that version (Build.ps1
+# runs it): its section of CHANGELOG.md, a heading per kind (New features, Changes, Bug fixes)
+# and one bullet per change, its title in bold before its text, never the kind repeated on each
+# change; its picture under it from the docs website, at its true size.
+#
 # A page is written only when it changed, its line endings kept. --check writes nothing: it
 # fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
 # credit to Lee Mac (the docs workflow and Build.ps1 run it).
@@ -483,6 +488,77 @@ def releases_block(path, eol):
     return eol.join(out)
 
 
+SITE = 'https://aggio-labs.github.io/AggioCad.docs/'
+
+
+def site_url(pic):
+    """The picture pic, from the root of the repository, on the docs website."""
+    m = re.match(r'Contents/Modules/([^/]+)/Docs/(.+)$', pic)
+    if m:
+        return SITE + m.group(1) + '/' + m.group(2)
+    m = re.match(r'Contents/Resources/Docs/(.+)$', pic)
+    return SITE + 'AggioCad/' + m.group(1) if m else pic
+
+
+def true_width(pic):
+    """The width in pixels at which the picture pic, from the root of the repository, keeps
+    its true size: its pixels at its dpi (the docs draw them at 192 dpi, twice their size on
+    screen). None when it is not a PNG this computer has."""
+    try:
+        with open(os.path.join(REPO, *pic.split('/')), 'rb') as f:
+            data = f.read()
+    except OSError:
+        return None
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        return None
+    width = int.from_bytes(data[16:20], 'big')
+    i = data.find(b'pHYs')
+    if i > 0 and data[i + 12] == 1:
+        dpi = int.from_bytes(data[i + 4:i + 8], 'big') * 0.0254
+        if dpi > 0:
+            return round(width * 96 / dpi)
+    return width
+
+
+def release_notes(version):
+    """The notes of the GitHub release of version (its section of CHANGELOG.md): a heading
+    per kind (New features, Changes, Bug fixes), then one bullet per change, its title in
+    bold and its text after it, its picture under it from the docs website at its true size
+    (an <img> with its width: a Markdown picture would fill the column). None when
+    CHANGELOG.md has no section for version."""
+    for head, chgs in changelog('en'):
+        if head.split(' ')[0].lstrip('v') != version:
+            continue
+        out = []
+        for kind in (0, 1, 2, None):
+            mine = [c for c in chgs if c[0] == kind]
+            if not mine:
+                continue
+            if out:
+                out.append('')
+            if kind is not None:
+                out += ['## ' + KIND_HEADS['en'][kind], '']
+            for _, title, lines, pic in mine:
+                para, items = [], []
+                for l in lines:
+                    if l.startswith('- '):
+                        items.append(l[2:])
+                    elif items:
+                        items[-1] += ' ' + l
+                    else:
+                        para.append(l)
+                text = ' '.join(para)
+                out.append('- **%s**%s' % (title.rstrip('.'), ': ' + text if text else ''))
+                out += ['  - ' + i for i in items]
+                if pic:
+                    out.append('')
+                    w = true_width(pic)
+                    out.append('  <img src="%s" alt=""%s>' % (site_url(pic), ' width="%d"' % w if w else ''))
+                    out.append('')
+        return '\n'.join(l for i, l in enumerate(out) if l or (i and out[i - 1])).strip() + '\n'
+    return None
+
+
 def html_text(t):
     return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
@@ -615,6 +691,17 @@ def pictures(path):
 
 
 def main():
+    if '--notes' in sys.argv:
+        i = sys.argv.index('--notes')
+        version, dest = sys.argv[i + 1], sys.argv[i + 2]
+        notes = release_notes(version)
+        if notes is None:
+            print("CHANGELOG.md has no notes for version %s (a '## %s' section)." % (version, version))
+            sys.exit(1)
+        with open(dest, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(notes)
+        print('Notes of the release of %s written: %s' % (version, dest))
+        return
     check_only = '--check' in sys.argv
     missing = '--missing' in sys.argv
     pages = sorted(p for _, r in roots() for k in ('Docs', 'DevDocs')

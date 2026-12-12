@@ -5,7 +5,7 @@
 #
 # The version is the AppVersion of PackageContents.xml, and CHANGELOG.md (What's New) must
 # have its "## <version>" section (written to Releases\build\notes.md, the notes of the
-# GitHub release, its pictures and links to the docs pointed to the docs website). The
+# GitHub release, grouped by kind by Installer\Docs\BuildDocs.py --notes). The
 # setup holds the files git knows (committed or new,
 # never the ignored ones: User, MyTools...), without the dev files (Installer,
 # .github, .vscode, CLAUDE.md, CONVENTIONS.md, Conventions) and without the Docs (User Guide) and
@@ -22,24 +22,10 @@ $out   = Join-Path $repo 'Releases'
 $build = Join-Path $out 'build'
 $stage = Join-Path $build 'bundle'
 
-# Version, and what it brings in CHANGELOG.md (What's New):
+# Version:
 [xml]$pkg = Get-Content -Raw -LiteralPath (Join-Path $repo 'PackageContents.xml')
 $version = $pkg.ApplicationPackage.AppVersion
 if (-not $version) { throw 'No AppVersion in PackageContents.xml.' }
-$notes = @()
-$in = $false
-foreach ($line in Get-Content -LiteralPath (Join-Path $repo 'CHANGELOG.md') -Encoding UTF8) {
-    if ($line -match '^##\s+v?(\S+)') {
-        $in = ($Matches[1] -eq $version)
-    } elseif ($in) {
-        $notes += $line
-    }
-}
-if (-not ($notes -match '\S')) { throw "CHANGELOG.md has no notes for version $version (a '## $version' section)." }
-# Its paths are from the root of the repository (Contents/Resources/Docs/Core/...):
-# on the release page, the pictures and the pages of the docs website.
-$notes = $notes | ForEach-Object { $_ -replace '\]\(Contents/Modules/([^/)]+)/Docs/', '](https://aggio-labs.github.io/AggioCad.docs/$1/' `
-                                         -replace '\]\(Contents/Resources/Docs/', '](https://aggio-labs.github.io/AggioCad.docs/AggioCad/' }
 
 # The list of the pages of the docs website, installed in place of the Docs folders, must
 # have every page (BuildDocs.py run and committed), or their Open Docs buttons are greyed out:
@@ -47,6 +33,14 @@ $python = @('python', 'py', 'python3') | Where-Object { Get-Command $_ -ErrorAct
 if (-not $python) { throw 'Python 3 not found: it checks the list of the docs pages (Installer\Docs\BuildDocs.py --check).' }
 & $python (Join-Path $PSScriptRoot 'Docs\BuildDocs.py') --check
 if ($LASTEXITCODE -ne 0) { throw 'The docs are not up to date: run python Installer\Docs\BuildDocs.py, then commit what it changed.' }
+
+# What it brings, the section of the version in CHANGELOG.md (What's New), as the notes of
+# the GitHub release: a heading per kind, a bullet per change, its pictures from the docs
+# website at their true size (BuildDocs.py --notes):
+if (Test-Path -LiteralPath $build) { Remove-Item -LiteralPath $build -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+& $python (Join-Path $PSScriptRoot 'Docs\BuildDocs.py') --notes $version (Join-Path $build 'notes.md')
+if ($LASTEXITCODE -ne 0) { throw "CHANGELOG.md has no notes for version $version (a '## $version' section)." }
 
 # ISCC.exe of Inno Setup 6:
 if (-not $Iscc) {
@@ -61,8 +55,6 @@ if (-not $Iscc) {
 if (-not $Iscc) { throw 'Inno Setup 6 not found (https://jrsoftware.org/isinfo.php, or winget install JRSoftware.InnoSetup).' }
 
 # Stage the files:
-if (Test-Path -LiteralPath $build) { Remove-Item -LiteralPath $build -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $devOnly = '^(\.github|\.vscode|Installer|Releases|Conventions)/|^Contents/Modules/[^/]+/(Docs|DevDocs)/|^(\.gitignore|\.gitattributes|CLAUDE\.md|CONVENTIONS\.md)$'
 $files = git -C $repo -c core.quotepath=false ls-files --cached --others --exclude-standard
@@ -83,7 +75,6 @@ foreach ($f in ($files | Where-Object { $_ -notmatch $devOnly } | Sort-Object -U
 $shipped = @(Get-ChildItem -LiteralPath (Join-Path $stage 'Contents\Modules') -Directory | ForEach-Object { $_.Name })
 $modules = $shipped | ForEach-Object { 'Type: filesandordirs; Name: "{app}\Contents\Modules\' + $_ + '"' }
 Set-Content -LiteralPath (Join-Path $build 'Modules.iss') -Value $modules -Encoding ASCII
-Set-Content -LiteralPath (Join-Path $build 'notes.md') -Value ($notes -join "`n").Trim() -Encoding UTF8
 
 Write-Host "AggioCad $version : $count files staged, building the setup..."
 & $Iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/DBuildDir=$build" "/DShippedModules=$($shipped -join ';')" "/DOutDir=$out" (Join-Path $PSScriptRoot 'AggioCad.iss')
