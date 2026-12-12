@@ -17,6 +17,8 @@ commits.
 
 ### #103 Group the release notes by kind in a list
 - Release notes: written by `BuildDocs.py --notes` (a heading per kind, one bullet per change, pictures at their true size), called by `Build.ps1` in place of its own slicing of `CHANGELOG.md`
+- Release notes: pictures 600 px wide at most
+- What's New: the entries of Next, 2.2 and 2.1 shortened and grouped (one or two sentences, their purpose, never every option), in both languages; the rule in `CHANGELOG.md` and VersionsAndUpdates.md
 - Conventions: how the notes look, in VersionsAndUpdates.md
 
 ### #97 Add a Developer mode with the AggioDevs tab
