@@ -18,7 +18,7 @@
 
 ;;  The kinds of objects, their keys (ObjectLayerKeys.csv) and the Auto layer keys setting are
 ;;  in Resources\Remote\Agl-LayerKey.lsp (Object layer keys); the reactors that move
-;;  the new objects are those of DynALisp.Windows.dll (Installer\Windows\Reactors.cs).
+;;  the new objects are those of AggioCad.Windows.dll (Installer\Windows\Reactors.cs).
 
 ;;-------------------------=={ Object Layer Keys window }==------------------------;;
 

@@ -1,4 +1,4 @@
-// Materials.cs - DynALisp.Core.Data: the materials and the hatch presets, read and fixed
+// Materials.cs - AggioCad.Core.Data: the materials and the hatch presets, read and fixed
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -42,7 +42,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class Materials
     {

@@ -1,4 +1,4 @@
-// Vapour.cs - DynALisp.Simulation.Core: the steady diffusion of water vapour through a 2D detail
+// Vapour.cs - AggioCad.Simulation.Core: the steady diffusion of water vapour through a 2D detail
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -39,7 +39,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DynALisp.Simulation.Core
+namespace AggioCad.Simulation.Core
 {
     public class Vapour
     {

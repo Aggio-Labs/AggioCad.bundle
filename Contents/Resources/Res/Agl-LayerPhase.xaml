@@ -24,18 +24,18 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Layer Phases" dyl:Win.Docs="Layer\Agl-LayerPhase.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Layer Phases" agl:Win.Docs="Layer\Agl-LayerPhase.htm">
   <DockPanel Margin="14" Width="640">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Content="Close" IsDefault="True" IsCancel="True"/>
       <Button x:Name="docs" Content="Open Docs"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-      <Button x:Name="vis" Margin="0" Content="Show" dyl:Win.Close="5" dyl:Win.EnabledBy="lst!="/>
-      <Button x:Name="hid" Content="Hide" dyl:Win.Close="6" dyl:Win.EnabledBy="lst!="/>
-      <Button x:Name="iso" Content="Isolate phase" dyl:Win.Close="7" dyl:Win.EnabledBy="lst!="/>
-      <Button x:Name="lks" Content="Layer Keys..." dyl:Win.Close="3"/>
+      <Button x:Name="vis" Margin="0" Content="Show" agl:Win.Close="5" agl:Win.EnabledBy="lst!="/>
+      <Button x:Name="hid" Content="Hide" agl:Win.Close="6" agl:Win.EnabledBy="lst!="/>
+      <Button x:Name="iso" Content="Isolate phase" agl:Win.Close="7" agl:Win.EnabledBy="lst!="/>
+      <Button x:Name="lks" Content="Layer Keys..." agl:Win.Close="3"/>
     </StackPanel>
     <TextBlock x:Name="act" DockPanel.Dock="Top" Margin="2,0,0,8"/>
 
@@ -56,7 +56,7 @@
           <TextBlock Grid.Column="3" Foreground="{DynamicResource Dyl.Muted}" Text="Objects"/>
           <TextBlock Grid.Column="4" Foreground="{DynamicResource Dyl.Muted}" Text="Shown"/>
         </Grid>
-        <ListBox x:Name="lst" Height="320" SelectionMode="Extended" dyl:Win.Close="4">
+        <ListBox x:Name="lst" Height="320" SelectionMode="Extended" agl:Win.Close="4">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>
@@ -67,13 +67,13 @@
                   <ColumnDefinition Width="90"/>
                   <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=0}" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=0}" Margin="0,0,8,0"/>
                 <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
-                           Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=1}"/>
-                <TextBlock Grid.Column="2" Margin="0,0,8,0" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=2}"/>
-                <TextBlock Grid.Column="3" Margin="0,0,8,0" Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=3}"/>
+                           Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=1}"/>
+                <TextBlock Grid.Column="2" Margin="0,0,8,0" Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=2}"/>
+                <TextBlock Grid.Column="3" Margin="0,0,8,0" Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=3}"/>
                 <TextBlock Grid.Column="4" Foreground="{DynamicResource Dyl.Muted}"
-                           Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=4}"/>
+                           Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=4}"/>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>

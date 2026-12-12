@@ -20,16 +20,16 @@
 <p class="note">The developer docs of the simulation of a 2D detail. What it does and how to use it are in its <a href="../../Docs/Analysis/Agl-Simulation.htm">User Guide</a> page.</p>
 <div class="programs">
 <table>
-<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Apps\Analysis\Agl-Simulation.lsp</span> (the commands, the window, the zones, the climates), <span class="fixw">Installer\Simulation</span> (the plugin <span class="fixw">DynALisp.Simulation.dll</span>: <span class="fixw">Plugin.cs</span>, <span class="fixw">Reader.cs</span>, <span class="fixw">Check.cs</span>, <span class="fixw">Show.cs</span>), <span class="fixw">Installer\Simulation\Core</span> (the calculation, without AutoCAD) and <span class="fixw">Installer\Simulation\Tests</span> (its tests)</td></tr>
-<tr><td>Data</td><td><span class="fixw">Res\Climates.csv</span> (its user copy), the window <span class="fixw">Res\Agl-Simulation.xaml</span>, the layer keys <span class="fixw">SIMZONE</span> and <span class="fixw">SIMCLIMATE</span> (not plotted), <span class="fixw">SIMISOTHERM</span>, <span class="fixw">SIMDEWPOINT</span> and <span class="fixw">SIMCONDENSATION</span> (what Keep adds, plotted: <span class="fixw">*sim:keepkeys*</span>) (<span class="fixw">Res\LayerKeys.csv</span>), the extended data <span class="fixw">DYNALISP</span> of the zones and of the regions</td></tr>
-<tr class="alt"><td>Plugin</td><td><span class="fixw">Contents\Resources\DynALisp.Simulation.dll</span> (.NET 8, AutoCAD 2025 and 2026) and <span class="fixw">Contents\Resources\Net10\DynALisp.Simulation.dll</span> (.NET 10, AutoCAD 2027 and later), two components of <span class="fixw">PackageContents.xml</span></td></tr>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Apps\Analysis\Agl-Simulation.lsp</span> (the commands, the window, the zones, the climates), <span class="fixw">Installer\Simulation</span> (the plugin <span class="fixw">AggioCad.Simulation.dll</span>: <span class="fixw">Plugin.cs</span>, <span class="fixw">Reader.cs</span>, <span class="fixw">Check.cs</span>, <span class="fixw">Show.cs</span>), <span class="fixw">Installer\Simulation\Core</span> (the calculation, without AutoCAD) and <span class="fixw">Installer\Simulation\Tests</span> (its tests)</td></tr>
+<tr><td>Data</td><td><span class="fixw">Res\Climates.csv</span> (its user copy), the window <span class="fixw">Res\Agl-Simulation.xaml</span>, the layer keys <span class="fixw">SIMZONE</span> and <span class="fixw">SIMCLIMATE</span> (not plotted), <span class="fixw">SIMISOTHERM</span>, <span class="fixw">SIMDEWPOINT</span> and <span class="fixw">SIMCONDENSATION</span> (what Keep adds, plotted: <span class="fixw">*sim:keepkeys*</span>) (<span class="fixw">Res\LayerKeys.csv</span>), the extended data <span class="fixw">AGGIOCAD</span> of the zones and of the regions</td></tr>
+<tr class="alt"><td>Plugin</td><td><span class="fixw">Contents\Resources\AggioCad.Simulation.dll</span> (.NET 8, AutoCAD 2025 and 2026) and <span class="fixw">Contents\Resources\Net10\AggioCad.Simulation.dll</span> (.NET 10, AutoCAD 2027 and later), two components of <span class="fixw">PackageContents.xml</span></td></tr>
 <tr><td>Follows</td><td>The <a href="../../../../Conventions/PresetsAndMaterials.md">Presets And Materials</a> convention (the material of an object) and the <a href="../../../../Conventions/VersionsAndUpdates.md">Versions And Updates</a> convention (a plugin built twice)</td></tr>
 </table>
 </div>
 <h2 id="parts">How It Is Split</h2>
 <p>The Lisp keeps what it already does: the materials and their user copies, the climates, the units, the window. The plugin reads the geometry from the database of the drawing, much faster than Lisp, and the calculation lives in a library with no reference to AutoCAD (<span class="fixw">Core</span>, <span class="fixw">netstandard2.0</span>), compiled into the plugin and tested alone with <span class="fixw">dotnet test Installer\Simulation\Tests</span>, on any computer: the <span class="fixw">Simulation</span> workflow runs the tests and builds the plugin on each push that changes <span class="fixw">Installer\Simulation</span>. The plugin has no WPF, so it builds on Linux too (<span class="fixw">dotnet build Installer\Simulation -c Release</span>, which copies both DLLs to <span class="fixw">Contents\Resources</span>; commit them with the source).</p>
 <h2 id="data">The Data In The Drawing</h2>
-<p>The zones carry the extended data of the application <span class="fixw">DYNALISP</span>, as a region carries its material (see <a href="../Draw/Agl-MaterialAssign.htm">Assign Material</a>), written with <span class="fixw">Remote&gt;&gt;Agl:MaterialTagPut</span>:</p>
+<p>The zones carry the extended data of the application <span class="fixw">AGGIOCAD</span>, as a region carries its material (see <a href="../Draw/Agl-MaterialAssign.htm">Assign Material</a>), written with <span class="fixw">Remote&gt;&gt;Agl:MaterialTagPut</span>:</p>
 <div class="programs commands wide">
 <table>
 <tr><th>Object</th><th>Keys</th></tr>
@@ -115,7 +115,7 @@
 </div>
 <h2 id="diagnostics">Diagnostics</h2>
 <ul>
-<li>AggioCad section: <span class="fixw">DynALisp.Simulation.dll</span> not loaded (always a problem: every AutoCAD AggioCad runs in loads it).</li>
+<li>AggioCad section: <span class="fixw">AggioCad.Simulation.dll</span> not loaded (always a problem: every AutoCAD AggioCad runs in loads it).</li>
 <li>Drawing section (<span class="fixw">dg:dwg-simulation</span>): the climates of the file and a note for those without a temperature (Play refuses them), the climates with their months and a note for those with some months and not all (the monthly balance refuses them), the simulation zones and the climate zones of the drawing, and a problem for a climate zone of a climate the file no longer has.</li>
 </ul>
 <h2 id="limits">Limits</h2>

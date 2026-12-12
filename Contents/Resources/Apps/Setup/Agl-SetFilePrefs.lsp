@@ -29,7 +29,7 @@
 
 
 ;; Set File Preferences
-;; Prompts for the file preferences and sets the DynALisp profile from them.
+;; Prompts for the file preferences and sets the AggioCad profile from them.
 
 (defun c:Agl-SetFilePrefs (/ kws cur res)
   (foreach p *fp:prefs*

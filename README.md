@@ -108,12 +108,12 @@ Each module has the same folders, and so does the host in `Contents\Resources`:
 
 | Folder | What it builds |
 | --- | --- |
-| `Core` | `DynALisp.Core.dll`: the core in .NET, reads the data files once per session for every drawing |
-| `Windows` | `DynALisp.Windows.dll`: shows the WPF windows of the `Res` folders (`Agl:WinShow`); `Shots`: their pictures for the docs |
-| `Ribbon` | `AggioCad.cuix` and its icons (`BuildRibbon.py`), and `DynALisp.Ribbon.dll` (translations, drop-downs) |
-| `Startup` | `DynALisp.Startup.dll`: the clean startup of the command line |
-| `Properties` | `DynALisp.Properties.dll`: the converted area and length of the Properties palette |
-| `Simulation` | `DynALisp.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
+| `Core` | `AggioCad.Core.dll`: the core in .NET, reads the data files once per session for every drawing |
+| `Windows` | `AggioCad.Windows.dll`: shows the WPF windows of the `Res` folders (`Agl:WinShow`); `Shots`: their pictures for the docs |
+| `Ribbon` | `AggioCad.cuix` and its icons (`BuildRibbon.py`), and `AggioCad.Ribbon.dll` (translations, drop-downs) |
+| `Startup` | `AggioCad.Startup.dll`: the clean startup of the command line |
+| `Properties` | `AggioCad.Properties.dll`: the converted area and length of the Properties palette |
+| `Simulation` | `AggioCad.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
 | `Assemblies` | The assemblies of Quick Draw, from `Walls.txt` and `Floors.txt` |
 | `Docs` | The docs switch and index (`BuildDocs.py`) and the docs website (`BuildSite.py`) |
 | `Logo` | The logo and the banner of the README (`BuildLogo.py`) |

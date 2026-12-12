@@ -39,21 +39,21 @@
 <div class="spacedbullets">
 <ol>
 <li>In <span class="fixw">Agl-Settings</span>, check <em>File Preferences</em> (Overrides), choose the preferences in its window (its <em>open</em> button) and Save. <span class="fixw">AGL-SETFILEPREFS</span> asks for the same preferences on the command line (Enter keeps the current one) and turns the profile on.</li>
-<li>The first time, the <span class="fixw">DynALisp</span> profile is made as a copy of the current profile, which is remembered as its base.</li>
+<li>The first time, the <span class="fixw">AggioCad</span> profile is made as a copy of the current profile, which is remembered as its base.</li>
 <li>The rows of <span class="fixw">Res\FilePrefs.csv</span> that match the preferences give the paths. For each setting, the first matching row whose file or folder exists is used; the next rows are fallbacks. A setting with no matching row is left as it is.</li>
 <li>The registry options of AutoCAD Architecture are written while the profile is not current, then the profile is made current. AutoCAD keeps the current profile in memory and reads a profile again when it is made current. The options of the <em>Files</em> tab are then set in the current profile, the main dictionary of the language with them.</li>
 <li>Each drawing opened only checks the profile: a warning on the last line of the startup summary (<span class="fixw">--&gt; ... run Agl-SetFilePrefs ...</span>) tells you to run <span class="fixw">AGL-SETFILEPREFS</span> when the profile is not current, or when the preferences or <span class="fixw">FilePrefs.csv</span> changed since it was set. A drawing never makes the profile current itself: a profile made current while a drawing opens reloads the menus of every open drawing and can stop AutoCAD. It does set the main and custom dictionaries of the preferences, in whichever profile is current, so a shortcut that starts AutoCAD with another profile (<span class="fixw">/p "AutoCAD Architecture (Global)"</span>) still gets the right spelling.</li>
-<li>Turned off in <span class="fixw">Agl-Settings</span>, the base profile is made current again. The <span class="fixw">DynALisp</span> profile is kept.</li>
+<li>Turned off in <span class="fixw">Agl-Settings</span>, the base profile is made current again. The <span class="fixw">AggioCad</span> profile is kept.</li>
 </ol>
 </div>
 <p>In the code, <span class="fixw">(Remote&gt;&gt;Agl:PrefApply T)</span> (from <span class="fixw">Agl-SetFilePrefs</span> and the Save of <span class="fixw">Agl-Settings</span>):</p>
 <div class="spacedbullets">
 <ol>
-<li>When the DynALisp profile is not current: it is copied from the current one when it does not exist (<span class="fixw">vla-CopyProfile</span>), the current one is kept as its base (<span class="fixw">DynalispPrefBase</span>), and the base is made current, so that the DynALisp profile can be written while it is not.</li>
+<li>When the AggioCad profile is not current: it is copied from the current one when it does not exist (<span class="fixw">vla-CopyProfile</span>), the current one is kept as its base (<span class="fixw">DynalispPrefBase</span>), and the base is made current, so that the AggioCad profile can be written while it is not. A profile named <span class="fixw">DynALisp</span>, its name before AggioCad (<span class="fixw">*fp:profilewas*</span>, <span class="fixw">Remote&gt;&gt;Agl:PrefOurs-p</span>), is renamed AggioCad then, once it is not current (<span class="fixw">Remote&gt;&gt;Agl:PrefRename</span>); the version 5 of the way the profile is set (<span class="fixw">*fp:version*</span>) asks for it at the next startup.</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:PrefContent</span> finds the AutoCAD Architecture content folder of the language, <span class="fixw">Remote&gt;&gt;Agl:PrefContents</span> the content of every installed language (the chosen one first).</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:PrefTargets</span> reads <span class="fixw">FilePrefs.csv</span> (the user copy first) and keeps, per setting, the first row that matches the preferences (<span class="fixw">Remote&gt;&gt;Agl:PrefMatch-p</span>: the key, <span class="fixw">*</span> or empty) and whose path exists, after <span class="fixw">Remote&gt;&gt;Agl:PrefExpand</span> (the tokens) and <span class="fixw">Remote&gt;&gt;Agl:PrefResolve</span> (the wildcards). It returns the targets and the settings not found.</li>
 <li>The <span class="fixw">Reg:</span> rows are written under the key of the profile and the <span class="fixw">Aec:</span> rows under <span class="fixw">AEC\&lt;version&gt;</span> (<span class="fixw">Remote&gt;&gt;Agl:PrefWrite</span>); a <span class="fixw">Db:</span> row gets the id of its database (<span class="fixw">Remote&gt;&gt;Agl:PrefDbGuid</span>: the id of a database already registered, else the one written inside the file, read with PowerShell, the database then added to the list) and becomes <span class="fixw">Current</span> under <span class="fixw">Defaults\AecRcpBase80\Databases</span>.</li>
-<li>The DynALisp profile is made current; then the <span class="fixw">Files:</span> rows are put on <span class="fixw">(vla-get-Files (vla-get-Preferences acad))</span>, the custom dictionary aside.</li>
+<li>The AggioCad profile is made current; then the <span class="fixw">Files:</span> rows are put on <span class="fixw">(vla-get-Files (vla-get-Preferences acad))</span>, the custom dictionary aside.</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:PrefDictionarySet</span> sets <span class="fixw">DCTMAIN</span> to the dictionary of the language (<span class="fixw">enu</span> when AutoCAD has none) and the custom dictionary of the language when it is on and AggioCad has one (<span class="fixw">{DYLU}</span>: the user copy, made from its default), or, when an AggioCad one was current, the one it replaced (<span class="fixw">DynalispPrefCustomBase</span>, else the <span class="fixw">sample.cus</span> of AutoCAD).</li>
 <li><span class="fixw">DynalispPrefApplied</span> takes the stamp of the preferences and the file, and a status line is returned (paths set, dictionaries, what was not found).</li>
 </ol>
@@ -90,7 +90,7 @@
 <table>
 <tr><th>Call</th><th>Returns</th></tr>
 <tr><td><span class="fixw">(Agl:PrefGet "Units")</span></td><td><span class="fixw">"Metric"</span>, a key of the preference.</td></tr>
-<tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefOn-p)</span></td><td>T when the DynALisp profile is on.</td></tr>
+<tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefOn-p)</span></td><td>T when the AggioCad profile is on.</td></tr>
 <tr><td><span class="fixw">(Remote&gt;&gt;Agl:PrefApply T)</span></td><td>Sets the profile now, returns its status line.</td></tr>
 </table>
 </div>

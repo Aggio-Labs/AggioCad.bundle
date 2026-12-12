@@ -1,4 +1,4 @@
-// Start.cs - DynALisp.Windows: the controls of the Start page, and a window shown as a page
+// Start.cs - AggioCad.Windows: the controls of the Start page, and a window shown as a page
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -19,7 +19,7 @@
 // and does what they ask (open a drawing, pin it), the pictures tool of the docs (Shots\) draws
 // the page on sample rows.
 //
-// <dyl:PinnedItems x:Name="pin" Graph="act" CardWidth="340"/>: the cards of what is pinned, as
+// <agl:PinnedItems x:Name="pin" Graph="act" CardWidth="340"/>: the cards of what is pinned, as
 // wide as the row they fill (CardWidth at least), the fields of a row:
 //   path, name, kind ("Drawing", "Sheet set" or "Project"), where (its folder, not shown: the
 //   path is only in the tip of the card), time (not shown: the time of a pin is in the graph,
@@ -31,7 +31,7 @@
 // is opened (Opened: a drawing, a sheet set; Folder: a project). Its right-click menu: Open (a drawing, a sheet
 // set), Show its active time, Show in folder (Folder), Unpin (Unpinned).
 //
-// <dyl:ActivityGraph x:Name="act"/>: the active time of each day, as a grid of the weeks of
+// <agl:ActivityGraph x:Name="act"/>: the active time of each day, as a grid of the weeks of
 // the year (a square a day, darker for more), the rows: date (yyyy-MM-dd), Working seconds,
 // drawing, Active seconds, Editing seconds, Active editing seconds, edits, plugin edits,
 // objects added, objects erased (a row of 3 fields: Working only), group and colour (the sheet
@@ -44,18 +44,18 @@
 // raises Opened. It takes the width it is given, its squares as large as the card lets them
 // (its grid fills it), the years at the right of its total.
 //
-// <dyl:TemplateList x:Name="tpl"/>: the templates to start a drawing from, the fields of a row:
+// <agl:TemplateList x:Name="tpl"/>: the templates to start a drawing from, the fields of a row:
 //   path, name, default ("1": the template of QNEW); one clicked raises New, Browse
 //   templates... raises Browse.
 //
-// <dyl:ProjectTasks x:Name="tsk"/>: a card for each project or sheet set pinned, with the bar
+// <agl:ProjectTasks x:Name="tsk"/>: a card for each project or sheet set pinned, with the bar
 // of its tasks done and its tasks, the fields of a row:
 //   project (its .apj or .dst), name, kind, id ("": the project without a task), done ("1"),
 //   text, error (its tasks could not be read)
 // A task checked raises Checked, deleted from its right-click menu Removed, typed in the box
 // under them (Enter) Added.
 //
-// <dyl:RecentDrawings x:Name="rec" Search="find" Count="cnt" Rows="2" TileWidth="150"/>: a tile
+// <agl:RecentDrawings x:Name="rec" Search="find" Count="cnt" Rows="2" TileWidth="150"/>: a tile
 // for each drawing opened last, as wide as the row they fill (TileWidth at least), the fields
 // of a row:
 //   path, name, folder (not shown: the path is only in the tip of the tile), when (the text of
@@ -87,7 +87,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // A control filled from the table key/rows of the values (View.Fill):
     public interface IShowsRows
@@ -1065,7 +1065,7 @@ namespace DynALisp.Windows
 
     // ---- the columns picked ----
 
-    // <dyl:ColumnChoice x:Name="pnc" Target="pin" Choices="1,2,3,4"/>: the columns of the cards
+    // <agl:ColumnChoice x:Name="pnc" Target="pin" Choices="1,2,3,4"/>: the columns of the cards
     // of Target (an IColumns), as small pills; its value the columns picked ("" or 0: as many
     // as fit), given by the plugin, Picked raised when the user picks one (to keep it).
     public class ColumnChoice : ContentControl

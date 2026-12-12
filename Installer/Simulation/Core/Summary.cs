@@ -1,4 +1,4 @@
-// Summary.cs - DynALisp.Simulation.Core: what a simulation tells, and the vapour of the air
+// Summary.cs - AggioCad.Simulation.Core: what a simulation tells, and the vapour of the air
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -29,7 +29,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DynALisp.Simulation.Core
+namespace AggioCad.Simulation.Core
 {
     public class Summary
     {

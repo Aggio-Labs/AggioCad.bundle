@@ -25,7 +25,7 @@
         />
         <ComponentEntry
             AppName="AggioCad core"
-            ModuleName="./Contents/Resources/DynALisp.Core.dll"
+            ModuleName="./Contents/Resources/AggioCad.Core.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -37,7 +37,7 @@
         />
         <ComponentEntry
             AppName="AggioCad core (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Core.dll"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Core.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -55,7 +55,7 @@
         />
         <ComponentEntry
             AppName="AggioCad ribbon drop-downs"
-            ModuleName="./Contents/Resources/DynALisp.Ribbon.dll"
+            ModuleName="./Contents/Resources/AggioCad.Ribbon.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -67,7 +67,7 @@
         />
         <ComponentEntry
             AppName="AggioCad ribbon drop-downs (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Ribbon.dll"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Ribbon.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -82,7 +82,7 @@
         />
         <ComponentEntry
             AppName="AggioCad clean startup"
-            ModuleName="./Contents/Resources/DynALisp.Startup.dll"
+            ModuleName="./Contents/Resources/AggioCad.Startup.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -94,7 +94,7 @@
         />
         <ComponentEntry
             AppName="AggioCad clean startup (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Startup.dll"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Startup.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -110,7 +110,7 @@
         />
         <ComponentEntry
             AppName="AggioCad properties"
-            ModuleName="./Contents/Resources/DynALisp.Properties.dll"
+            ModuleName="./Contents/Resources/AggioCad.Properties.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -122,7 +122,7 @@
         />
         <ComponentEntry
             AppName="AggioCad properties (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Properties.dll"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Properties.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -138,7 +138,7 @@
         />
         <ComponentEntry
             AppName="AggioCad windows"
-            ModuleName="./Contents/Resources/DynALisp.Windows.dll"
+            ModuleName="./Contents/Resources/AggioCad.Windows.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -150,7 +150,7 @@
         />
         <ComponentEntry
             AppName="AggioCad windows (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Windows.dll"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Windows.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -167,7 +167,7 @@
         />
         <ComponentEntry
             AppName="AggioCad simulation"
-            ModuleName="./Contents/Resources/DynALisp.Simulation.dll"
+            ModuleName="./Contents/Resources/AggioCad.Simulation.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>
@@ -179,7 +179,7 @@
         />
         <ComponentEntry
             AppName="AggioCad simulation (.NET 10)"
-            ModuleName="./Contents/Resources/Net10/DynALisp.Simulation.dll"
+            ModuleName="./Contents/Resources/Net10/AggioCad.Simulation.dll"
             LoadOnAutoCADStartup="True"
         />
     </Components>

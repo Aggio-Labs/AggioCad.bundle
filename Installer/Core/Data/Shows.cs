@@ -1,4 +1,4 @@
-// Shows.cs - DynALisp.Core.Data: what the Quick Draw window shows of each assembly
+// Shows.cs - AggioCad.Core.Data: what the Quick Draw window shows of each assembly
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -37,7 +37,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     // The system variables of the drawing that what is shown depends on:
     public sealed class Units

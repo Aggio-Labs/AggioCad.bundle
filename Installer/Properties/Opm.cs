@@ -1,4 +1,4 @@
-// Opm.cs - DynALisp.Properties: the dynamic properties of the Properties palette of AutoCAD
+// Opm.cs - AggioCad.Properties: the dynamic properties of the Properties palette of AutoCAD
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -42,7 +42,7 @@ using System.Runtime.InteropServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 
-namespace DynALisp.Properties
+namespace AggioCad.Properties
 {
     // A property of the palette (dynprops.h). The palette calls it for each object selected
     // (pUnk: its COM wrapper, IAcadObject).

@@ -1,26 +1,25 @@
 <!--
-  DynALisp.Properties - the area and the length of an object in the unit of one's choice, two
-  rows of the Geometry of the Properties palette of AutoCAD (Converted units of Agl-Settings).
+  AggioCad.Ribbon - the live drop-downs of the DynALisp ribbon tab (AutoCAD 2025 and later).
 
-    dotnet build Installer\Properties -c Release
+    dotnet build Installer\Ribbon\Plugin -c Release
 
   Builds the same code twice, both committed and loaded by PackageContents.xml:
-    - net8.0-windows: Contents\Resources\DynALisp.Properties.dll, AutoCAD 2025 and 2026
-      (.NET 8), with the references of AutoCAD 2025;
-    - net10.0-windows: Contents\Resources\Net10\DynALisp.Properties.dll, AutoCAD 2027 and later
+    - net8.0-windows: Contents\Resources\AggioCad.Ribbon.dll, AutoCAD 2025 and 2026 (.NET 8),
+      with the references of AutoCAD 2025;
+    - net10.0-windows: Contents\Resources\Net10\AggioCad.Ribbon.dll, AutoCAD 2027 and later
       (.NET 10), with the references of AutoCAD 2027: AutoCAD 2027 is not binary compatible
       with 2025 and 2026.
-  Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both.
+  Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both (on
+  Linux, add -p:EnableWindowsTargeting=true).
 -->
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
-    <UseWPF>false</UseWPF>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
-    <AssemblyName>DynALisp.Properties</AssemblyName>
-    <RootNamespace>DynALisp.Properties</RootNamespace>
+    <AssemblyName>AggioCad.Ribbon</AssemblyName>
+    <RootNamespace>AggioCad.Ribbon</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
@@ -29,10 +28,16 @@
     <Deterministic>true</Deterministic>
     <Version>1.0.0</Version>
     <Company>Samuel Martineau</Company>
-    <Product>DynALisp</Product>
+    <Product>AggioCad</Product>
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
+
+  <!-- The data files of the user rewritten only in a format known, shared with AggioCad.Windows
+       (the colours of the projects): -->
+  <ItemGroup>
+    <Compile Include="..\..\Windows\Engine\KeptFile.cs" Link="KeptFile.cs" />
+  </ItemGroup>
 
   <!-- Compile only: AutoCAD gives its own assemblies at run time. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
@@ -45,7 +50,7 @@
   <!-- The DLLs go where PackageContents.xml loads them: -->
   <Target Name="CopyToResources" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' != ''">
     <PropertyGroup>
-      <ResourcesDir>$(MSBuildThisFileDirectory)..\..\Contents\Resources</ResourcesDir>
+      <ResourcesDir>$(MSBuildThisFileDirectory)..\..\..\Contents\Resources</ResourcesDir>
       <ResourcesDir Condition="'$(TargetFramework)' == 'net10.0-windows'">$(ResourcesDir)\Net10</ResourcesDir>
     </PropertyGroup>
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ResourcesDir)" />

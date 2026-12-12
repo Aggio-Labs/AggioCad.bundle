@@ -53,7 +53,7 @@ RBN_DYL_CMD_PST_GRIDFOOT;PST-GRIDFOOT;Foot;Pied;Grille Pied;Règle une grille de
 RBN_DYL_CMD_PST_GRIDCENTIMETER;PST-GRIDCENTIMETER;Centimeter;Centimètre;Grille Centimètre;Règle une grille de 2 mm avec une grille principale de 1 cm et un accrochage de 1 mm, convertis dans les dessins impériaux.
 RBN_DYL_CMD_PST_GRIDMETER;PST-GRIDMETER;Meter;Mètre;Grille Mètre;Règle une grille de 100 mm avec une grille principale de 1 m et un accrochage de 25 mm, convertis dans les dessins impériaux.
 RBN_DYL_CMD_AGL_SYSVARS;AGL-SYSVARS;System Variables;Variables système;Variables système;Modifie les profils de variables système : les valeurs préférées appliquées à chaque dessin tant que System variables est activé (Agl-Settings).
-RBN_DYL_CMD_AGL_SETFILEPREFS;AGL-SETFILEPREFS;Set File Preferences;Préférences de fichiers;Préférences de fichiers;Demande les préférences de fichiers et règle le profil DynALisp à partir d'elles.
+RBN_DYL_CMD_AGL_SETFILEPREFS;AGL-SETFILEPREFS;Set File Preferences;Préférences de fichiers;Préférences de fichiers;Demande les préférences de fichiers et règle le profil AggioCad à partir d'elles.
 RBN_DYL_PANEL_ANALYSIS;;Analysis;Analyse;;
 RBN_DYL_0287;;Simulation;Simulation;;
 RBN_DYL_CMD_AGL_SIMULATION;AGL-SIMULATION;Simulation;Simulation;Simulation;Ouvre une fenêtre pour choisir la zone de simulation d'un détail 2D, modifier les climats, placer les zones de climat, vérifier le détail et simuler la chaleur qui le traverse.

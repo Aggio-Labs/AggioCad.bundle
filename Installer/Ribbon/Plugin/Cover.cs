@@ -1,4 +1,4 @@
-// Cover.cs - DynALisp.Ribbon: a dark cover over AutoCAD while the interface takes its colours
+// Cover.cs - AggioCad.Ribbon: a dark cover over AutoCAD while the interface takes its colours
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -31,7 +31,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public static class Cover
     {
@@ -48,7 +48,7 @@ namespace DynALisp.Ribbon
         const uint SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
 
         // Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
-        // DynALisp Dark):
+        // AggioCad Dark):
         public static void Show(Look look)
         {
             if (_w != null) return;

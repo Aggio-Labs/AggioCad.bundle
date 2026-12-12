@@ -1,4 +1,4 @@
-// Fit.cs - DynALisp.Windows: a window that fits the screen, that the user resizes and snaps
+// Fit.cs - AggioCad.Windows: a window that fits the screen, that the user resizes and snaps
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -21,15 +21,15 @@
 //     off the screen.
 //   - Its lists grow with it: every ListBox, Gallery, or TextBox of several lines with a
 //     Height (a ListBox with a MinHeight, or none at all, gets one: its MinHeight, 240), not
-//     a MaxHeight (the chips of the aliases), or any element with dyl:Win.Grow="1"
-//     (dyl:Win.Grow="0": never). Such a window can be resized: by its borders, maximized,
+//     a MaxHeight (the chips of the aliases), or any element with agl:Win.Grow="1"
+//     (agl:Win.Grow="0": never). Such a window can be resized: by its borders, maximized,
 //     snapped to a side of the screen as any window of Windows (Aero Snap, Win+arrows), never
 //     minimized (it is modal). The height the window has more or less than its content goes
 //     to its lists, shared by the lists one above the other in proportion to their height
 //     (each list beside them gets it all), down to 100 (a Gallery 200) and up without end;
 //     the width it has more goes to what holds them: the Width of their panels and the
 //     column of a Grid of a fixed width they are in (or the ColumnDefinition of that Grid with
-//     dyl:Win.Grow="1"), shared the same way by those side by side. It is never narrower
+//     agl:Win.Grow="1"), shared the same way by those side by side. It is never narrower
 //     than its content, but for what of it has a MinWidth below its Width (a column of a
 //     Grid, a panel): it gets narrower, down to that MinWidth, when the window is, the
 //     width missing taken from those side by side in proportion to what each can give. A
@@ -61,7 +61,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     // Where the windows were left, by the name of their file ("Agl-Suite"): "left,top,width,
     // height,maximized" in device-independent units (Bridge.cs keeps them in the registry):
@@ -218,7 +218,7 @@ namespace DynALisp.Windows
         }
 
         // What holds the lists and has a fixed width: the Width of a panel, the fixed column
-        // of a Grid (or its column marked dyl:Win.Grow="1"), a list of a fixed Width itself:
+        // of a Grid (or its column marked agl:Win.Grow="1"), a list of a fixed Width itself:
         void Widen()
         {
             var seen = new HashSet<object>();

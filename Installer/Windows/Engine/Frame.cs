@@ -1,4 +1,4 @@
-// Frame.cs - DynALisp.Windows: a frame placed on a picture, the part of it kept
+// Frame.cs - AggioCad.Windows: a frame placed on a picture, the part of it kept
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// dyl:PictureFrame (the preview picture of the Start page, Res\Agl-StartPagePreview.xaml):
+// agl:PictureFrame (the preview picture of the Start page, Res\Agl-StartPagePreview.xaml):
 // its value is the file of a picture, shown whole in the control, with a frame of the shape
 // Aspect (width / height) over it, the rest darkened. The frame is dragged to move it, its
 // corner handle dragged (or the mouse wheel turned) to size it, never out of the picture; a
@@ -32,7 +32,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class PictureFrame : ContentControl
     {

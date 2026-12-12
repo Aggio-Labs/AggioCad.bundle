@@ -23,7 +23,7 @@
 ;;  then the native command: the "_." prefix always calls it (even when undefined),
 ;;  and (initdia) forces its dialog box to be displayed.
 ;;  The commands of a group share its steps: the All saves column for the saves, All
-;;  prints for the prints (MAJ:groups and Agl:PrepCol). REGEN
+;;  prints for the prints (*agl:prepgroups* and Agl:PrepCol). REGEN
 ;;  runs by default only the draw order (the active preset applied to the drawing,
 ;;  while auto draw order is on).
 ;;  Agl-CmdOptimizer turns the redefinition on or off, as the "Command optimizer"

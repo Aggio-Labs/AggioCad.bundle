@@ -1,4 +1,4 @@
-// Bridge.cs - DynALisp.Windows: the Lisp function that shows a window, (Agl:Window file values)
+// Bridge.cs - AggioCad.Windows: the Lisp function that shows a window, (Agl:Window file values)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -55,10 +55,10 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-[assembly: ExtensionApplication(typeof(DynALisp.Windows.Plugin))]
-[assembly: CommandClass(typeof(DynALisp.Windows.Bridge))]
+[assembly: ExtensionApplication(typeof(AggioCad.Windows.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Windows.Bridge))]
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     public class Plugin : IExtensionApplication
     {
@@ -101,14 +101,14 @@ namespace DynALisp.Windows
             try { Activity.Flush(); } catch { }
         }
 
-        // This assembly by its name; DynALisp.Core (the data of the windows that read it,
+        // This assembly by its name; AggioCad.Core (the data of the windows that read it,
         // PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
         static Assembly Resolve(object sender, ResolveEventArgs e)
         {
             var me = typeof(Plugin).Assembly;
             string name = new AssemblyName(e.Name).Name;
             if (name == me.GetName().Name) return me;
-            if (name != "DynALisp.Core") return null;
+            if (name != "AggioCad.Core") return null;
             var got = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == name);
             if (got != null) return got;
             try
@@ -197,7 +197,7 @@ namespace DynALisp.Windows
         // The Interface of Agl-Settings > Display (DynalispInterface, the former
         // DynalispPaletteColors while it is not set), with Display on, null when it is off or
         // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
-        // DynALisp Neutral and DynALisp are given as DynALisp Dark and Midnight.
+        // DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
         internal static string InterfaceLook()
         {
             try
@@ -208,7 +208,7 @@ namespace DynALisp.Windows
                     if (key == null || key.GetValue("DynalispDisplayOn") as string != "1") return null;
                     string v = key.GetValue("DynalispInterface") as string;
                     if (string.IsNullOrEmpty(v)) v = key.GetValue("DynalispPaletteColors") as string;
-                    if (v == "DynALisp Neutral") return "DynALisp Dark";
+                    if (v == "DynALisp Dark" || v == "DynALisp Neutral") return "AggioCad Dark";
                     if (v == "DynALisp") return "Midnight";
                     return string.IsNullOrEmpty(v) ? null : v;
                 }
@@ -263,7 +263,7 @@ namespace DynALisp.Windows
     // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
     // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
     // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*dyl:setslocal* of AggioCad.mnl,
+    // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
     // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
     sealed class Places : IPlaces
     {

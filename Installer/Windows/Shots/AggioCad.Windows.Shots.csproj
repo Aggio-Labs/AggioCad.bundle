@@ -1,5 +1,5 @@
 <!--
-  DynALisp.Windows.Shots - the pictures of the windows of DynALisp for the docs, drawn without
+  AggioCad.Windows.Shots - the pictures of the windows of DynALisp for the docs, drawn without
   AutoCAD from the window files themselves (the .xaml of the Res folders).
 
     dotnet run -c Release (in Installer\Windows\Shots)
@@ -15,9 +15,9 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <OutputType>Exe</OutputType>
-    <AssemblyName>DynALisp.Windows.Shots</AssemblyName>
-    <!-- The window files name the engine as this assembly (no assembly in their dyl: prefix): -->
-    <RootNamespace>DynALisp.Windows</RootNamespace>
+    <AssemblyName>AggioCad.Windows.Shots</AssemblyName>
+    <!-- The window files name the engine as this assembly (no assembly in their agl: prefix): -->
+    <RootNamespace>AggioCad.Windows</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <DebugType>none</DebugType>
@@ -25,7 +25,7 @@
 
   <ItemGroup>
     <Compile Include="..\Engine\*.cs" Link="Engine\%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\Engine\Theme.xaml" LogicalName="DynALisp.Windows.Theme.xaml" Link="Engine\Theme.xaml" />
+    <EmbeddedResource Include="..\Engine\Theme.xaml" LogicalName="AggioCad.Windows.Theme.xaml" Link="Engine\Theme.xaml" />
   </ItemGroup>
 
 </Project>

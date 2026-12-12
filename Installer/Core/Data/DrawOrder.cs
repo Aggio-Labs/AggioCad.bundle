@@ -1,4 +1,4 @@
-// DrawOrder.cs - DynALisp.Core.Data: the rules of the draw order, as Remote\Agl-DrawOrder.lsp gives them
+// DrawOrder.cs - AggioCad.Core.Data: the rules of the draw order, as Remote\Agl-DrawOrder.lsp gives them
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -23,7 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class DrawOrder
     {

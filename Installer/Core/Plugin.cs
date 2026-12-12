@@ -1,4 +1,4 @@
-// Plugin.cs - DynALisp.Core: the Lisp functions of the core of DynALisp in .NET
+// Plugin.cs - AggioCad.Core: the Lisp functions of the core of DynALisp in .NET
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -40,7 +40,7 @@
 //
 //   (Agl:AsmDefs contents)
 //     The default assemblies of Quick Draw, fixed, as Agl:QuickDrawAsmDefs gives them (the
-//     bundle whose Contents folder is contents, *dyl:contents): ((id group name ...) ...); nil
+//     bundle whose Contents folder is contents, *agl:contents): ((id group name ...) ...); nil
 //     for none.
 //
 //   (Agl:AsmRead contents factor dimzin)
@@ -79,7 +79,7 @@
 //   (Agl:AsmTabPats contents dimzin)
 //     The patterns of the materials (upper case, SOLID left out) whose units the Assembly
 //     Presets window needs for the previews of its Material list, found by the Lisp
-//     (Remote>>Agl:MaterialPatUnits) and given to Agl:AsmWindow (DynALisp.Windows.dll). nil
+//     (Remote>>Agl:MaterialPatUnits) and given to Agl:AsmWindow (AggioCad.Windows.dll). nil
 //     when the Lisp reads the materials (see Data\AsmTab.cs).
 //
 //   (Agl:PresetTabPats contents dimzin key [found ...])
@@ -90,7 +90,7 @@
 //     Cut and Surface hatch presets, for the previews of its Material list) or the Quick Draw
 //     window ("QuickDraw": the same; those of the assemblies are given by Agl:AsmPats) needs,
 //     found by the Lisp (Remote>>Agl:MaterialPatUnits) and given to Agl:HatchWindow,
-//     Agl:MatWindow, Agl:ShapeWindow or Agl:QuickDrawWindow (DynALisp.Windows.dll). nil when the
+//     Agl:MatWindow, Agl:ShapeWindow or Agl:QuickDrawWindow (AggioCad.Windows.dll). nil when the
 //     Lisp reads the materials (see Data\HatchTab.cs, Data\MatTab.cs, Data\ShapeTab.cs,
 //     Data\QuickDrawTab.cs).
 //
@@ -106,11 +106,11 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 
-[assembly: CommandClass(typeof(DynALisp.Core.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.Core.Plugin))]
 
-namespace DynALisp.Core
+namespace AggioCad.Core
 {
     public class Plugin
     {
@@ -204,7 +204,7 @@ namespace DynALisp.Core
         static readonly Dictionary<string, Bundle> bundles = new Dictionary<string, Bundle>(StringComparer.OrdinalIgnoreCase);
 
         // The bundle of the Contents folder contents, kept for the session (the files it reads
-        // shared by every drawing); also the bundle of the windows of DynALisp.Windows.dll that
+        // shared by every drawing); also the bundle of the windows of AggioCad.Windows.dll that
         // read the data (Agl:AsmWindow):
         public static Bundle BundleOf(object contents)
         {

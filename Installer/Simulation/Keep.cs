@@ -1,4 +1,4 @@
-// Keep.cs - DynALisp.Simulation: the result of a simulation drawn on purpose
+// Keep.cs - AggioCad.Simulation: the result of a simulation drawn on purpose
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -26,10 +26,10 @@ using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using DynALisp.Simulation.Core;
+using AggioCad.Simulation.Core;
 using DbPolyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
-namespace DynALisp.Simulation
+namespace AggioCad.Simulation
 {
     static class Keep
     {

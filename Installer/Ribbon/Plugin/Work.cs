@@ -1,4 +1,4 @@
-// Work.cs - DynALisp.Ribbon: what the plugin does while AutoCAD is slow (a diagnostic)
+// Work.cs - AggioCad.Ribbon: what the plugin does while AutoCAD is slow (a diagnostic)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -49,7 +49,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     // The Lisp function of the test (see LangCommands: a static class cannot hold it).
     public class WorkCommands
@@ -301,7 +301,7 @@ namespace DynALisp.Ribbon
             var r = new List<string>();
             int docs = 0;
             try { foreach (var _ in AcApp.DocumentManager) docs++; } catch { }
-            r.Add("DynALisp.Ribbon.dll, during the test (" + (Ms(span) / 1000.0).ToString("0.0") + " s, " + docs + " drawing(s) open):");
+            r.Add("AggioCad.Ribbon.dll, during the test (" + (Ms(span) / 1000.0).ToString("0.0") + " s, " + docs + " drawing(s) open):");
             long stallMs = stalls.Sum(s => Ms(s.Ticks));
             r.Add("  AutoCAD did not answer for 100 ms or more " + stalls.Count + " time(s), " + (stallMs / 1000.0).ToString("0.0")
                   + " s in all; the longest " + Ms(worst) + " ms (" + answers + " checks)");

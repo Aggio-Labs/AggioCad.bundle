@@ -8,14 +8,14 @@
 // knows it (or the file is empty): a file of a newer format is left as it is, read for what can
 // be read, and said in the report, never rewritten in an older format (its new columns lost).
 //
-// Shared by DynALisp.Windows and DynALisp.Ribbon (linked in its .csproj).
+// Shared by AggioCad.Windows and AggioCad.Ribbon (linked in its .csproj).
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DynALisp.Shared
+namespace AggioCad.Shared
 {
     internal static class KeptFile
     {

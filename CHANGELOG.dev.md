@@ -20,6 +20,20 @@ commits.
 - BuildSite.py: writes the AGENTS.md and CLAUDE.md of the generated AggioCad.docs repository
 - Conventions: AI Models in the core; `docs/<name>` among the branch prefixes
 
+### #99 Name the plot styles and templates Agl
+- Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs; templates `AggioCad ... .dwt` -> `Agl ... .dwt`
+
+### #96 Rename the inner names of the host to AggioCad
+- .NET plugins: projects, assemblies and namespaces `AggioCad.*` (Core, Windows, Ribbon, Startup, Properties, Simulation), PackageContents.xml, reflection lookups, Agl-Diagnostics; `Session.Load` reads `clr-namespace:DynALisp.Windows` as `AggioCad.Windows`
+- Looks: DynALisp Dark is AggioCad Dark (`*ec:lookwas*`, `Settings.LookWas`, `Look.Was` now a list, `Bridge.InterfaceLook`), witness updated
+- Saved settings: `AggioCad Settings <date>`, `AggioCad-Settings.txt` (`Agl:SetsFileIn` reads the former file; the setup filter takes both)
+- File Preferences: profile `AggioCad` (`*fp:profilewas*`, `Remote>>Agl:PrefOurs-p`, `Remote>>Agl:PrefRename`, `*fp:version*` 5); AggioCad.iss `RemoveProfile` for both names
+- Project folder `AggioCad`, the `DynALisp` one kept while it is the only one (`Remote>>Agl:RevFolder`, `ProjectTasksFile.Folder`)
+- Drawing data: XData `AGGIOCAD` (`*mt:app*`, `*mt:appwas*`, `*mt:apps*`, `Reader.FormerApp`), dictionary `agl-layer` (`Agl:DwgData`, `Agl:DwgDataPut`), `Agl:PrepDrawing` cache, phase keys `AggioCad.Phase` of the ribbon plugin
+- Plot styles `AggioCad *.ctb` and their PDFs, templates `AggioCad ... .dwt`, AggioCad Standard
+- Host globals `*dyl:*` -> `*agl:*` (`*dyl:res` -> `*agl:resources`; path variables keep a `*dyl:` alias), `MAJ:*` -> `*agl:prep*`, window prefix `agl:`
+- All plugins built again (.NET 8 and 10)
+
 ### #92 Separate the AggioCad host from the DynALisp module
 - Step 1, write the boundary between the AggioCad host and its modules
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core

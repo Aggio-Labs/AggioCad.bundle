@@ -10,7 +10,7 @@
 # from the User Guide (the Docs folder of the host and of each module), the Developer docs (their DevDocs),
 # README.md and CONVENTIONS.md, and pushes it to the public repository
 # Aggio-Labs/AggioCad.docs, whose GitHub Pages publish it at
-# https://aggio-labs.github.io/AggioCad.docs/ (*dyl:docsweb* in AggioCad.mnl). The docs are
+# https://aggio-labs.github.io/AggioCad.docs/ (*agl:docsweb* in AggioCad.mnl). The docs are
 # edited only in this repository: AggioCad.docs is made again by every run, the pages it
 # already has kept (the versions of DynALisp installed open them).
 #

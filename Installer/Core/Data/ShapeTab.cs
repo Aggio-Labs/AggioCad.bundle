@@ -1,4 +1,4 @@
-// ShapeTab.cs - DynALisp.Core.Data: the presets of Quick Shape, its window and what it gives back
+// ShapeTab.cs - AggioCad.Core.Data: the presets of Quick Shape, its window and what it gives back
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 // The presets of Quick Shape (Res\QuickShape.csv) as Apps\Draw\Agl-QuickShape.lsp reads them,
 // and its window (Res\Agl-QuickShape.xaml, the tab Quick Shape of the Manager) as the preset
 // engine of Remote\Agl-Presets.lsp ran it on the spec of Dyl:QuickShapeDlg, shown by
-// DynALisp.Windows.dll (Agl:ShapeWindow) without the Lisp. What every preset window does is in
+// AggioCad.Windows.dll (Agl:ShapeWindow) without the Lisp. What every preset window does is in
 // PresetTab (with the aliases of a tool whose presets are commands); here the App part, each
 // step named after the Lisp function it gives what of, checked by the witness files (sections
 // qstab). The Lisp of the window (Dyl:QuickShapeDlg, Dyl:QuickShapeWinPrep,
@@ -42,7 +42,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public sealed class ShapeTab : PresetTab
     {

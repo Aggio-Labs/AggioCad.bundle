@@ -1,4 +1,4 @@
-// NativeThemes.cs - DynALisp.Ribbon: the native palettes of AutoCAD in the dark of DynALisp (experiment)
+// NativeThemes.cs - AggioCad.Ribbon: the native palettes of AutoCAD in the dark of DynALisp (experiment)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -45,7 +45,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Media;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     public static class NativeThemes
     {

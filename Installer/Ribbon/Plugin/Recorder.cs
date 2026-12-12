@@ -1,4 +1,4 @@
-// Recorder.cs - DynALisp.Ribbon: a recording in the background, for a bug that comes and goes
+// Recorder.cs - AggioCad.Ribbon: a recording in the background, for a bug that comes and goes
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -53,7 +53,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Ribbon
+namespace AggioCad.Ribbon
 {
     // The Lisp function of the recording (see LangCommands: a static class cannot hold it).
     public class RecordCommands
