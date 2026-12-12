@@ -59,7 +59,7 @@
 # --notes <version> <file> writes only the notes of the GitHub release of that version (Build.ps1
 # runs it): its section of CHANGELOG.md, a heading per kind (New features, Changes, Bug fixes)
 # and one bullet per change, its title in bold before its text, never the kind repeated on each
-# change; its picture under it from the docs website, at its true size.
+# change; its picture under it from the docs website, at its true size (600 px wide at most).
 #
 # A page is written only when it changed, its line endings kept. --check writes nothing: it
 # fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
@@ -520,11 +520,15 @@ def true_width(pic):
     return width
 
 
+# The widest a picture of the release notes is shown, so a large window never fills the page:
+NOTES_WIDTH = 600
+
+
 def release_notes(version):
     """The notes of the GitHub release of version (its section of CHANGELOG.md): a heading
     per kind (New features, Changes, Bug fixes), then one bullet per change, its title in
-    bold and its text after it, its picture under it from the docs website at its true size
-    (an <img> with its width: a Markdown picture would fill the column). None when
+    bold and its text after it, its picture under it from the docs website at its true size,
+    NOTES_WIDTH at most (an <img> with its width: a Markdown picture would fill the column). None when
     CHANGELOG.md has no section for version."""
     for head, chgs in changelog('en'):
         if head.split(' ')[0].lstrip('v') != version:
@@ -552,8 +556,8 @@ def release_notes(version):
                 out += ['  - ' + i for i in items]
                 if pic:
                     out.append('')
-                    w = true_width(pic)
-                    out.append('  <img src="%s" alt=""%s>' % (site_url(pic), ' width="%d"' % w if w else ''))
+                    w = min(true_width(pic) or NOTES_WIDTH, NOTES_WIDTH)
+                    out.append('  <img src="%s" alt=""%s>' % (site_url(pic), ' width="%d"' % w))
                     out.append('')
         return '\n'.join(l for i, l in enumerate(out) if l or (i and out[i - 1])).strip() + '\n'
     return None
