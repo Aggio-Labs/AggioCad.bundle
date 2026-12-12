@@ -139,7 +139,7 @@ Open AutoCAD on what matters to you: your templates, your pinned drawings, sheet
 ![](Contents/Resources/Docs/Core/images/Agl-StartPage-window.png)
 
 ### New: A dark AutoCAD from top to bottom
-The ribbon, the palettes, Properties, the status bar, the file tabs, the title bar and the Start tab all take the same dark colors as the DynALisp windows, and the drawing area can follow: easier on the eyes over a long day of drawing. Pick it in Dyl-Settings > Display > Interface. An experiment that Autodesk does not support.
+The ribbon, the palettes, Properties, the status bar, the file tabs, the title bar and the Start tab all take the same dark colors as the AggioCad windows, and the drawing area can follow: easier on the eyes over a long day of drawing. Pick it in Dyl-Settings > Display > Interface. An experiment that Autodesk does not support.
 
 ### New: Know at a glance which project a drawing belongs to
 A thin bar of color on each file tab, the same for every drawing of a project or a sheet set, so the drawings of each project stand out among the open ones. Handy when several projects are open at once. Turn it on in Dyl-Settings > Display > File tabs.
@@ -162,7 +162,7 @@ Type DIAG-RECORD, click Bug now when it happens, then Stop, and send the recordi
 ## 2.0 - 2026-11-25
 
 ### Change: Ready for AutoCAD 2025, 2026 and 2027
-DynALisp 2.0 is made for AutoCAD 2025 and later. Still on AutoCAD 2015 to 2024? Keep DynALisp 1.2: it still gets fixes, and its setup is on the releases page.
+AggioCad 2.0 is made for AutoCAD 2025 and later. Still on AutoCAD 2015 to 2024? Keep version 1.2: it still gets fixes, and its setup is on the releases page.
 
 ## 1.2 - 2026-11-25
 
@@ -185,7 +185,7 @@ Give a material to what you draw, copy it from one object to another, and show w
 Every window fits your screen, can be resized and opens again where you left it. Hatch previews show the Drafting patterns at 1:1.
 
 ### Change: Drawings open faster
-DynALisp now adds only about 0.4 s when a drawing opens.
+AggioCad now adds only about 0.4 s when a drawing opens.
 
 ### Fix: SAVE and SAVEAS no longer answer Unknown command
 
@@ -194,10 +194,10 @@ DynALisp now adds only about 0.4 s when a drawing opens.
 ## 1.1 - 2026-11-20
 
 ### New: The docs on the web, in English and French
-Every Open Docs button opens the page of its tool on the docs website, in the language you chose in Dyl-Settings > Environment. Read them on any computer, even one without DynALisp.
+Every Open Docs button opens the page of its tool on the docs website, in the language you chose in Dyl-Settings > Environment. Read them on any computer, even one without AggioCad.
 
 ### New: The ribbon speaks your language
-The DynALisp ribbon is in the language of your AutoCAD, its panels and buttons alike. Nothing to set: it follows the AutoCAD you open.
+The AggioCad ribbon is in the language of your AutoCAD, its panels and buttons alike. Nothing to set: it follows the AutoCAD you open.
 
 ### New: Revisions shared by the whole team
 Keep the revisions of a Project Navigator project and of its sheets in one place, stored with the project, so everyone working on it sees the same list.
@@ -227,7 +227,7 @@ The empty groups too.
 ## 1.0 - 2026-11-09
 
 ### New: The first release
-About 40 DynALisp tools and over 100 tools by Lee Mac, each with its page in the docs, in one setup.
+About 40 AggioCad tools and over 100 tools by Lee Mac, each with its page in the docs, in one setup.
 - Dyl-Suite: turn each command on or off, choose its aliases, open its docs.
 - Dyl-Settings: every setting in one place, from the drawings to the display.
 - Dyl-UserFiles: your edits survive every update, and move to another computer with Export and Import settings.

@@ -124,7 +124,7 @@ Ouvrez AutoCAD sur ce qui compte pour vous : vos gabarits, vos dessins, jeux de 
 ![](Contents/Resources/Docs/Core/images/Agl-StartPage-window.png)
 
 ### Nouveau : Un AutoCAD sombre de haut en bas
-Le ruban, les palettes, Propriétés, la barre d'état, les onglets de fichiers, la barre de titre et l'onglet Début prennent les mêmes couleurs sombres que les fenêtres de DynALisp, et la zone de dessin peut suivre : plus reposant pour les yeux au long d'une journée de dessin. À choisir dans Dyl-Settings > Display > Interface. Une expérience qu'Autodesk ne prend pas en charge.
+Le ruban, les palettes, Propriétés, la barre d'état, les onglets de fichiers, la barre de titre et l'onglet Début prennent les mêmes couleurs sombres que les fenêtres d'AggioCad, et la zone de dessin peut suivre : plus reposant pour les yeux au long d'une journée de dessin. À choisir dans Dyl-Settings > Display > Interface. Une expérience qu'Autodesk ne prend pas en charge.
 
 ### Nouveau : Le projet de chaque dessin d'un coup d'œil
 Une fine barre de couleur sur chaque onglet de fichier, la même pour tous les dessins d'un projet ou d'un jeu de feuilles : les dessins de chaque projet se repèrent parmi ceux qui sont ouverts. Pratique quand plusieurs projets sont ouverts à la fois. À activer dans Dyl-Settings > Display > File tabs.
@@ -147,7 +147,7 @@ Tapez DIAG-RECORD, cliquez Bug now quand il arrive, puis Stop, et envoyez l'enre
 ## 2.0 - 2026-11-25
 
 ### Modification : Prêt pour AutoCAD 2025, 2026 et 2027
-DynALisp 2.0 est fait pour AutoCAD 2025 et plus récent. Encore sur AutoCAD 2015 à 2024 ? Gardez DynALisp 1.2 : il reçoit encore des correctifs, et son programme d'installation est sur la page des versions.
+AggioCad 2.0 est fait pour AutoCAD 2025 et plus récent. Encore sur AutoCAD 2015 à 2024 ? Gardez la version 1.2 : elle reçoit encore des correctifs, et son programme d'installation est sur la page des versions.
 
 ## 1.2 - 2026-11-25
 
@@ -170,7 +170,7 @@ Donnez un matériau à ce que vous dessinez, copiez-le d'un objet à un autre et
 Chaque fenêtre tient dans votre écran, se redimensionne et se rouvre là où vous l'avez laissée. Les aperçus de hachures montrent les motifs Drafting à 1:1.
 
 ### Modification : Des dessins qui s'ouvrent plus vite
-DynALisp n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
+AggioCad n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
 
 ### Correction : SAVE et SAVEAS ne répondent plus Commande inconnue
 
@@ -179,10 +179,10 @@ DynALisp n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
 ## 1.1 - 2026-11-20
 
 ### Nouveau : La documentation sur le Web, en anglais et en français
-Chaque bouton Open Docs ouvre la page de son outil sur le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment. Lisez-la sur n'importe quel ordinateur, même sans DynALisp.
+Chaque bouton Open Docs ouvre la page de son outil sur le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment. Lisez-la sur n'importe quel ordinateur, même sans AggioCad.
 
 ### Nouveau : Le ruban parle votre langue
-Le ruban de DynALisp est dans la langue de votre AutoCAD, ses groupes comme ses boutons. Rien à régler : il suit l'AutoCAD que vous ouvrez.
+Le ruban d'AggioCad est dans la langue de votre AutoCAD, ses groupes comme ses boutons. Rien à régler : il suit l'AutoCAD que vous ouvrez.
 
 ### Nouveau : Des révisions partagées par toute l'équipe
 Gardez les révisions d'un projet du Project Navigator et de ses feuilles au même endroit, rangées avec le projet : tous ceux qui y travaillent voient la même liste.
@@ -212,7 +212,7 @@ Même les vides.
 ## 1.0 - 2026-11-09
 
 ### Nouveau : La première version
-Une quarantaine d'outils DynALisp et plus de 100 outils de Lee Mac, chacun avec sa page de documentation, dans un seul programme d'installation.
+Une quarantaine d'outils AggioCad et plus de 100 outils de Lee Mac, chacun avec sa page de documentation, dans un seul programme d'installation.
 - Dyl-Suite : activez ou désactivez chaque commande, choisissez ses alias, ouvrez sa documentation.
 - Dyl-Settings : tous les réglages au même endroit, des dessins à l'affichage.
 - Dyl-UserFiles : vos modifications survivent à chaque mise à jour, et passent à un autre ordinateur avec Export et Import settings.
