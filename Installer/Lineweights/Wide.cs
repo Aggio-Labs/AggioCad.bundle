@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A DrawableOverrule of the curves. Its WorldDraw gives the draw to ViewportDraw (returns
-// false), where the viewport is known, hence its scale: the curve is drawn there as a polyline
+// A DrawableOverrule of the curves and hatches (the lines of their pattern). Its WorldDraw
+// gives the draw to ViewportDraw (returns false), where the viewport is known, hence its
+// scale: the curve is drawn there as a polyline
 // of a constant width (an AcDbPolyline in memory, never added to the drawing), with the ends
 // round as a lineweight plots (a filled circle at each end), unless the plot style says butt
 // or square. What it cannot draw is given back to AutoCAD: the curve drawn again by itself,
@@ -39,9 +40,10 @@ namespace AggioCad.Lineweights
         public static long Drawn, Native, Unknown;
         public static volatile string LastError;
 
-        // The curves drawn wide, of a drawing only (not the copies a command drags).
+        // The curves and the hatches drawn wide, of a drawing only (not the copies a command
+        // drags).
         public override bool IsApplicable(RXObject o) =>
-            Settings.On && (o is Line || o is Arc || o is Circle || o is Polyline || o is Ellipse || o is Spline)
+            Settings.On && (o is Line || o is Arc || o is Circle || o is Polyline || o is Ellipse || o is Spline || o is Hatch)
             && ((DBObject)o).Database != null;
 
         public override bool WorldDraw(Drawable d, WorldDraw wd)
@@ -55,7 +57,7 @@ namespace AggioCad.Lineweights
         {
             if (_native) { base.ViewportDraw(d, vd); return; }
             bool done = false;
-            try { done = Draw((Curve)d, vd); }
+            try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
             catch (System.Exception ex) { LastError = ex.Message; }
             if (done) { Interlocked.Increment(ref Drawn); return; }
             Interlocked.Increment(ref Native);
@@ -64,24 +66,35 @@ namespace AggioCad.Lineweights
             finally { _native = false; }
         }
 
-        static bool Draw(Curve c, ViewportDraw vd)
+        // The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
+        // is left to AutoCAD; style: the plot style it plots with, null for none.
+        static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
         {
-            var s = State.Of(c.Database);
+            style = null;
+            var s = State.Of(e.Database);
             // The view of the viewport, from the drawing it belongs to (an object of an xref
             // is of the drawing of the xref, the viewport of the drawing open):
             var vid = vd.ViewportObjectId;
-            var host = !vid.IsNull && vid.Database != null && vid.Database != c.Database ? State.Of(vid.Database) : s;
+            var host = !vid.IsNull && vid.Database != null && vid.Database != e.Database ? State.Of(vid.Database) : s;
             var view = host.ViewOf(vid);
-            if (!Resolve(c, s, Context.Top, out var p)) return false;
-            var style = Style(p, s, view.Table);
+            if (!Resolve(e, s, Context.Top, out var p)) return 0;
+            style = Style(p, s, view.Table);
             double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t
                       : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
             double w = Widths.Of(mm, view.Scale, host.Metric);
+            if (w <= 0) return 0;
+            // In a block inserted at a scale (a symbol, a tag, an annotative block), the object
+            // is drawn in the coordinates of the block: its width is divided by that scale.
+            w /= BlockScale(vd.Geometry.ModelToWorldTransform, normal);
+            return w > 0 && !double.IsNaN(w) && !double.IsInfinity(w) ? w : 0;
+        }
+
+        static bool Draw(Curve c, ViewportDraw vd)
+        {
+            Vector3d normal;
+            try { normal = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { normal = Vector3d.ZAxis; }
+            double w = Width(c, normal, vd, out var style);
             if (w <= 0) return false;
-            // In a block inserted at a scale (a symbol, a tag, an annotative block), the curve is
-            // drawn in the coordinates of the block: its width is divided by that scale.
-            w /= BlockScale(vd.Geometry.ModelToWorldTransform, c);
-            if (w <= 0 || double.IsNaN(w) || double.IsInfinity(w)) return false;
 
             var traits = vd.SubEntityTraits;
             using (var pl = Shape(c, w))
@@ -103,13 +116,52 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        // The scale of the blocks a curve is drawn in (all their transforms): the mean of how
-        // much they stretch two directions of the plane of the curve; 1 at the top level.
-        static double BlockScale(Matrix3d m, Curve c)
+        // The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
+        // the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
+        // is left to AutoCAD, which draws its fill.
+        static bool DrawHatch(Hatch h, ViewportDraw vd)
+        {
+            if (h.IsSolidFill || h.IsGradient || h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID") return false;
+            try { if (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None) return false; }
+            catch { }
+            var normal = h.Normal;
+            double w = Width(h, normal, vd, out _);
+            if (w <= 0) return false;
+            int n = h.NumberOfHatchLines;
+            if (n <= 0) return false;
+            var traits = vd.SubEntityTraits;
+            var m = Matrix3d.PlaneToWorld(normal);
+            double z = h.Elevation;
+            using (var pl = New(normal, z))
+            {
+                pl.AddVertexAt(0, Point2d.Origin, 0, w, w);
+                pl.AddVertexAt(1, new Point2d(1, 0), 0, w, w);
+                for (int i = 0; i < n; i++)
+                {
+                    var l = h.GetHatchLineDataAt(i);
+                    var a = l.StartPoint;
+                    var b = l.EndPoint;
+                    if (a.GetDistanceTo(b) < w * 1e-3)
+                    {
+                        var fill = traits.FillType;
+                        traits.FillType = FillType.FillAlways;
+                        vd.Geometry.Circle(new Point3d(a.X, a.Y, z).TransformBy(m), w / 2, normal);
+                        traits.FillType = fill;
+                        continue;
+                    }
+                    pl.SetPointAt(0, a);
+                    pl.SetPointAt(1, b);
+                    vd.Geometry.Polyline(pl, 0, 1);
+                }
+            }
+            return true;
+        }
+
+        // The scale of the blocks an object is drawn in (all their transforms): the mean of how
+        // much they stretch two directions of its plane; 1 at the top level.
+        static double BlockScale(Matrix3d m, Vector3d n)
         {
             if (m.IsEqualTo(Matrix3d.Identity)) return 1;
-            Vector3d n;
-            try { n = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { n = Vector3d.ZAxis; }
             var u = n.GetPerpendicularVector().GetNormal();
             var v = n.CrossProduct(u).GetNormal();
             double k = Math.Sqrt(u.TransformBy(m).Length * v.TransformBy(m).Length);
