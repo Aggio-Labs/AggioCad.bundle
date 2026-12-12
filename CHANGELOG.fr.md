@@ -10,6 +10,9 @@ français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
 
 ## Next
 
+### Nouveau : Le mode développeur et son onglet AggioDevs
+Pour ceux qui modifient AggioCad lui-même. Activez Developer mode dans Agl-Settings pour avoir l'onglet AggioDevs dans le ruban : un bouton pour chaque partie des diagnostics, les événements des réacteurs et l'enregistreur, et les outils pour ouvrir le code dans VS Code, réindexer la suite de démarrage et recharger. AutoCAD ne demande plus non plus avant de charger les fichiers d'AggioCad, même quand ils changent. Désactivé, l'onglet est caché ; le réglage reste le même quelle que soit la version d'AggioCad que vous lancez.
+
 ### Modification : Les petits programmes ont leur propre onglet DynALisp
 L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
 

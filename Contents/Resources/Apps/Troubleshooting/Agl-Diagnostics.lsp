@@ -303,6 +303,36 @@
   (dg:try 'dg:agl-assistant)
   (dg:try 'dg:dyl-sheetsets)
   (dg:try 'dg:dyl-convunits)
+  (dg:try 'dg:agl-developer)
+)
+
+;;  Developer mode (Agl-Settings, DynalispDeveloper, Agl:DeveloperSet of AggioCad.mnl): the
+;;  AggioDevs tab (AggioDevs.cuix, menu group AGGIODEVS, shown or hidden by Developer.cs of
+;;  AggioCad.Ribbon.dll) and the folder of AggioCad in TRUSTEDPATHS (kept once the mode is off):
+(defun dg:agl-developer (/ st)
+  (dg:sub "Developer mode")
+  (dg:kv "Developer mode" (if (Agl:DeveloperOn-p) "on" "off"))
+  (if (menugroup "AGGIODEVS")
+    (dg:kv "Menu" "AggioDevs.cuix loaded")
+    (dg:bad "The AggioDevs menu (AggioDevs.cuix) is not loaded: no AggioDevs tab in the Developer mode")
+  )
+  (cond
+    ((not Agl:RibbonDeveloper)
+     (if (Agl:DeveloperOn-p)
+       (dg:bad (strcat "Developer mode is on, but " (dg:dll "AggioCad.Ribbon.dll") " is not loaded: the AggioDevs tab is shown as AutoCAD left it"))
+     )
+    )
+    ((wcmatch (setq st (Agl:RibbonDeveloper)) "*not found*,error*")
+     (if (Agl:DeveloperOn-p) (dg:bad (strcat "AggioDevs tab: " st)) (dg:note (strcat "AggioDevs tab: " st)))
+    )
+    ((dg:kv "AggioDevs tab" st))
+  )
+  (cond
+    ((Agl:DeveloperTrusted-p) (dg:kv "Trusted folder" "AggioCad and its sub-folders (TRUSTEDPATHS)"))
+    ((Agl:DeveloperOn-p)
+     (dg:bad "Developer mode is on, but the folder of AggioCad is not in TRUSTEDPATHS: AutoCAD may ask before loading its files (a drawing opened adds it, or says why it cannot)")
+    )
+  )
 )
 
 ;;  The Assistant, the Aggio Labs Assistant for AutoCAD, a plugin installed on its own, runs

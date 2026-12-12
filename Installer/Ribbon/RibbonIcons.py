@@ -1155,6 +1155,128 @@ def i_simulation(c):
     c.rect(x0, y0, x1, y1, None, INK)
 
 
+
+# ---------------------------------------------------------------- AggioDevs
+# The tools of the AggioDevs tab (Installer\Ribbon\AggioDevs): each part of the report of
+# Agl-Diagnostics is its sheet with the sign of its part over its lower right corner; the
+# children of Agl-Diagnostics show them under its arrow on the AggioCad tab too.
+
+def diag_sheet(c):
+    """The sheet of a report, on the left, its lower right corner left free for a sign."""
+    sheet(c, 2, 2, 20, 28)
+    text_lines(c, 5.5, 8, 16.5, 2 if c.small else 3, 4 if c.small else 3.5)
+
+
+def badge(c, fill=PAPER):
+    """The ground of the sign of a report: a disc over the corner of its sheet."""
+    c.circle(22, 22, 9, fill, INK)
+
+
+def i_diag_aggiocad(c):
+    """The bundle of AggioCad: a box, its lid in the orange of the logo."""
+    diag_sheet(c)
+    c.poly([(14, 18), (22, 14), (30, 18), (22, 22)], ORANGE_L, INK)
+    c.poly([(14, 18), (22, 22), (22, 30), (14, 26)], ORANGE, INK)
+    c.poly([(22, 22), (30, 18), (30, 26), (22, 30)], TEAL_L, INK)
+
+
+def i_diag_autocad(c):
+    """AutoCAD: a red tile with a white A drawn in strokes."""
+    diag_sheet(c)
+    c.rect(13.5, 13.5, 30, 30, RED, INK, r=2)
+    px = 1.4 if c.small else 2.2
+    c.line([(16.5, 27), (21.75, 16.5), (27, 27)], PAPER, px)
+    c.line([(18.8, 23), (24.7, 23)], PAPER, px)
+
+
+def i_diag_conflicts(c):
+    """Two programs that meet: two arrows crossing, orange and teal."""
+    diag_sheet(c)
+    badge(c)
+    arrow(c, (16.5, 27.5), (27.5, 16.5), ORANGE)
+    arrow(c, (16.5, 16.5), (27.5, 27.5), TEAL)
+
+
+def i_diag_suite(c):
+    """The Startup Suite: its four tiles."""
+    diag_sheet(c)
+    c.rect(14, 14, 21.5, 21.5, TEAL, INK, r=1)
+    c.rect(22.5, 14, 30, 21.5, ORANGE_L, INK, r=1)
+    c.rect(14, 22.5, 21.5, 30, GRAY_L, INK, r=1)
+    c.rect(22.5, 22.5, 30, 30, TEAL_L, INK, r=1)
+
+
+def i_diag_settings(c):
+    """The settings: the gear of Agl-Settings."""
+    diag_sheet(c)
+    gear(c, 22, 22, 9, TEAL_L, 8)
+
+
+def i_diag_reactors(c):
+    """The reactors: a flash, what acts as you draw."""
+    diag_sheet(c)
+    badge(c, YELLOW)
+    c.poly([(23.5, 14.5), (17.5, 23.5), (21.5, 23.5), (20, 29.5), (26.5, 20), (22.5, 20)], ORANGE, INK,
+           0.8 if c.small else 1.1)
+
+
+def i_diag_interface(c):
+    """The interface: a window with its title bar and its ribbon."""
+    diag_sheet(c)
+    c.rect(12, 14, 30, 29, PAPER, INK, r=1)
+    c.rect(12, 14, 30, 18, TEAL, INK)
+    c.rect(12, 18, 30, 21, ORANGE_L, INK)
+
+
+def i_diag_drawing(c):
+    """The drawing: a set square over a piece of hatch."""
+    diag_sheet(c)
+    pattern(c, 'ansi31', 13, 17, 30, 30, ORANGE_L, INK)
+    c.rect(13, 17, 30, 30, None, INK)
+    c.poly([(15, 14), (15, 28), (28, 28)], TEAL_L, INK)
+    if not c.small:
+        c.poly([(18, 21), (18, 25), (22, 25)], PAPER, INK, 1.1)
+
+
+def i_diag_events(c):
+    """The events counted: a pulse on a dark screen, as the lens of Agl-Diagnostics."""
+    c.rect(2, 5, 30, 27, GRAY_D, INK, r=2)
+    c.line([(5, 17), (10, 17), (12.5, 10), (16, 24), (19, 13), (21, 17), (27, 17)], TEAL_L,
+           1.2 if c.small else 1.8)
+    c.line([(5, 22.5), (27, 22.5)], GRAY, 0.8 if c.small else 1, caps=False)
+
+
+def i_diag_record(c):
+    """The recorder: the red REC dot in its ring."""
+    c.circle(16, 16, 14, PAPER, INK)
+    c.circle(16, 16, 9, RED, None)
+
+
+def i_diag_witness(c):
+    """The witness files: an eye over the sheet of what the Lisp gave."""
+    diag_sheet(c)
+    eye(c, 21, 22, 19)
+
+
+def i_vscode(c):
+    """The code: the brackets of a tag, in the blue of the editor."""
+    c.rect(2, 4, 30, 28, PAPER, INK, r=3)
+    px = 1.6 if c.small else 2.4
+    c.line([(11, 10), (6, 16), (11, 22)], BLUE, px)
+    c.line([(21, 10), (26, 16), (21, 22)], BLUE, px)
+    c.line([(18, 9), (14, 23)], ORANGE, px)
+
+
+def i_suiteupdate(c):
+    """The Startup Suite indexed again: its tiles and the arrow of Reload."""
+    c.rect(2, 2, 12.5, 12.5, TEAL, INK, r=1.5)
+    c.rect(14.5, 2, 25, 12.5, ORANGE_L, INK, r=1.5)
+    c.rect(2, 14.5, 12.5, 25, GRAY_L, INK, r=1.5)
+    c.circle(22, 22, 9.5, PAPER, INK)
+    curved_arrow(c, 22, 22, 5.5, 200, 340, TEAL)
+    curved_arrow(c, 22, 22, 5.5, 20, 160, ORANGE)
+
+
 ICONS = {
     # core
     'AGL-SETTINGS': i_settings,
@@ -1224,8 +1346,21 @@ ICONS = {
     'DYL-VIEWPORTTOPAPERSPACE': i_viewporttopaperspace,
     # analysis
     'AGL-SIMULATION': i_simulation,
-    # troubleshooting
+    # troubleshooting, and the AggioDevs tab
     'AGL-DIAGNOSTICS': i_diagnostics,
+    'PST-DIAGNOSTICSAGGIOCAD': i_diag_aggiocad,
+    'PST-DIAGNOSTICSAUTOCAD': i_diag_autocad,
+    'PST-DIAGNOSTICSCONFLICTS': i_diag_conflicts,
+    'PST-DIAGNOSTICSSUITE': i_diag_suite,
+    'PST-DIAGNOSTICSSETTINGS': i_diag_settings,
+    'PST-DIAGNOSTICSREACTORS': i_diag_reactors,
+    'PST-DIAGNOSTICSINTERFACE': i_diag_interface,
+    'PST-DIAGNOSTICSDRAWING': i_diag_drawing,
+    'PST-DIAGNOSTICSREACTOREVENTS': i_diag_events,
+    'PST-DIAGNOSTICSRECORD': i_diag_record,
+    'PST-DIAGNOSTICSWITNESS': i_diag_witness,
+    'AGL-VSCODE': i_vscode,
+    'AGL-SUITEUPDATE': i_suiteupdate,
     # children with an icon of their own
     'PST-CHANGECOLOR': i_changecolor,
     'PST-DATALINKPURGE': i_purgedatalinks,

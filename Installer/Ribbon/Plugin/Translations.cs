@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// A CUIx holds one language: AggioCad.cuix (the AggioCad tab) and the CUIx of each module that has a
+// A CUIx holds one language: AggioCad.cuix (the AggioCad tab), AggioDevs.cuix (its AggioDevs tab) and the CUIx of each module that has a
 // tab (the Ribbon line of its Modules\<Module>\Module.csv, DynALispModule.cuix) are in English. A tab is in the language of the
 // AutoCAD installed (the lcid ending its product key), never in the Language of Agl-Settings,
 // which is only the language of the docs: the plugin reads it when it starts (T.Start), and
@@ -198,11 +198,16 @@ namespace AggioCad.Ribbon
         public static void Dirty() { _dirty = true; _tries = 0; }
         public static bool Due => _dirty && _entries != null;
 
-        // The tabs: the host (AggioCad.cuix, menu group DYNALISP), then each module whose manifest
-        // has a Ribbon line, with their CUIx: (tab UID, the file of its texts without its language).
+        // The tabs: the host (AggioCad.cuix, menu group DYNALISP), its AggioDevs tab (AggioDevs.cuix,
+        // Developer.cs), then each module whose manifest has a Ribbon line, with their CUIx: (tab UID,
+        // the file of its texts without its language).
         static List<(string Tab, string Base, bool Host)> Tabs()
         {
-            var tabs = new List<(string, string, bool)> { ("RBN_DYL_TAB", Path.Combine(Host.Resources, "AggioCad.Ribbon"), true) };
+            var tabs = new List<(string, string, bool)>
+            {
+                ("RBN_DYL_TAB", Path.Combine(Host.Resources, "AggioCad.Ribbon"), true),
+                ("RBN_AGGIODEVS_TAB", Path.Combine(Host.Resources, "AggioDevs.Ribbon"), false),
+            };
             try
             {
                 string mods = Path.Combine(Host.Bundle, "Contents", "Modules");

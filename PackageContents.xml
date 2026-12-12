@@ -197,6 +197,20 @@
         />
     </Components>
 
+    <!-- The AggioDevs tab, the tools of the developers of AggioCad, a partial CUIx of its own,
+         hidden by AggioCad.Ribbon.dll while the Developer mode of Agl-Settings is off: -->
+    <Components Description="AggioDevs tab">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R25.0"
+        />
+        <ComponentEntry
+            AppName="AggioDevs tab"
+            ModuleName="./Contents/Resources/AggioDevs.cuix"
+        />
+    </Components>
+
     <!-- The tab of each module that has one (the Ribbon line of its Module.csv), a partial CUIx of
          its own, never named as an MNL file (AutoCAD would load it with the CUIx): -->
     <Components Description="DynALisp module tab">

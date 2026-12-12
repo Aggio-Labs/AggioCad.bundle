@@ -25,6 +25,9 @@ shows the picture from the website when this computer does not have it. Plain AS
 
 ## Next
 
+### New: Developer mode and its AggioDevs tab
+For those who change AggioCad itself. Turn on Developer mode in Agl-Settings to get the AggioDevs tab in the ribbon: a button for each part of the diagnostics, the reactor events and the recorder, and the tools to open the code in VS Code, index the Startup Suite again and reload. AutoCAD also stops asking before it loads the files of AggioCad, even when they change. Turned off, the tab is hidden; the setting stays the same whichever version of AggioCad you run.
+
 ### Change: The small programs get a DynALisp tab of their own
 The AggioCad tab keeps the tools of AggioCad: drawing, layer standards, output, setup and diagnostics. The small programs of the DynALisp module (layer lists, text, cleaning, utilities, drawing scales) are now on a DynALisp tab beside it.
 

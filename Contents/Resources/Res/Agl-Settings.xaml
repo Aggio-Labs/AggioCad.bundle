@@ -23,8 +23,8 @@
   what they changed. An open button that runs a command closes this window with its number
   (agl:Win.Close): c:Agl-Settings runs the command, then opens the window again.
 
-  Two columns of about the same height (Windows convention): Environment and Reactors on
-  the left, Overrides, Layer keys and Updates on the right. Allow Lisp of the Assistant is in
+  Two columns of about the same height (Windows convention): Environment, Reactors and
+  Developer on the left, Overrides, Layer keys and Updates on the right. Allow Lisp of the Assistant is in
   the menu of its own palette.
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -82,6 +82,17 @@
           <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Puts new dimensions, text on their key."/>
           <CheckBox x:Name="syn" Content="Settings sync" agl:Win.EnabledBy="rea"/>
           <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Open drawings follow saved settings."/>
+        </StackPanel>
+      </GroupBox>
+
+      <!-- Developer mode (DynalispDeveloper, Agl:DeveloperSet of AggioCad.mnl): the AggioDevs tab
+           of the ribbon (Developer.cs of AggioCad.Ribbon.dll) and the folder of AggioCad trusted by
+           AutoCAD (TRUSTEDPATHS), still trusted once the mode is turned off: -->
+      <GroupBox Header="Developer" Margin="0">
+        <StackPanel>
+          <TextBlock Style="{DynamicResource Dyl.Desc}" Text="For those who change AggioCad."/>
+          <CheckBox x:Name="dev" Content="Developer mode"/>
+          <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="AggioDevs tab, AggioCad folder trusted."/>
         </StackPanel>
       </GroupBox>
     </StackPanel>

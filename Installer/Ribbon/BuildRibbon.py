@@ -1,5 +1,6 @@
-# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host (Contents\Resources\AggioCad.cuix)
-# and the tab of each module that has one (Modules\Dynalisp\DynALispModule.cuix)
+# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host (Contents\Resources\AggioCad.cuix),
+# its AggioDevs tab (Contents\Resources\AggioDevs.cuix) and the tab of each module that has one
+# (Modules\Dynalisp\DynALispModule.cuix)
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
 #   python Installer\Ribbon\BuildRibbon.py [--sheet <icons.png>] [--pictures]
@@ -9,6 +10,12 @@
 #     Contents\Resources\AggioCad.cuix (AutoCAD loads AggioCad.mnl by the name of this CUIx; menu
 #     group DYNALISP, tab AggioCad, UIDs RBN_DYL_*: the names AutoCAD keeps in the workspaces, renamed
 #     later with the user's data) and Contents\Resources\AggioCad.Ribbon.<code>.csv
+#   - the AggioDevs tab of the host, the tools of its developers (Developer mode of Agl-Settings:
+#     AggioCad.Ribbon.dll hides the tab while it is off): Ribbon.csv and Ribbon.<code>.csv of
+#     AggioDevs (this folder) -> Contents\Resources\AggioDevs.cuix (menu group AGGIODEVS, tab
+#     AggioDevs, UIDs RBN_AGGIODEVS_*) and Contents\Resources\AggioDevs.Ribbon.<code>.csv. It holds
+#     commands of the host that are on the AggioCad tab too (Diagnostics, Reload): it is not
+#     checked for the main commands missing from it
 #   - a module whose manifest (Modules\<Module>\Module.csv) has a Ribbon line (DynALispModule.cuix):
 #     Ribbon.csv and Ribbon.<code>.csv of Modules\<Module>\Ribbon -> Modules\<Module>\<Ribbon>
 #     (menu group: its name in capitals, DYNALISPMODULE; tab: the Title of the manifest; UIDs
@@ -89,7 +96,7 @@ import RibbonPanels  # noqa: E402
 class Target:
     """A tab of the ribbon and its CUIx: the host, or a module (see the top of this file)."""
 
-    def __init__(self, key, src, cuix, menugroup, tab, tag, keytip, modules, context=None):
+    def __init__(self, key, src, cuix, menugroup, tab, tag, keytip, modules, context=None, complete=True):
         self.key = key              # '' for the host, else the folder of the module (Dynalisp)
         self.src = src              # the folder of its Ribbon.csv and Ribbon.<code>.csv
         self.cuix = cuix
@@ -99,12 +106,15 @@ class Target:
         self.keytip = keytip
         self.modules = modules      # the modules (Module of StartupSuite.csv) of its commands
         self.context = context      # its ContextMenus.csv
+        self.complete = complete    # every main command of its modules on it (warned otherwise)
 
 
 def targets():
-    """The host, then each module whose manifest has a Ribbon line."""
+    """The host, its AggioDevs tab, then each module whose manifest has a Ribbon line."""
     out = [Target('', HERE, TEMPLATE, 'DYNALISP', 'AggioCad', 'DYL', 'AG', {'AggioCad'},
-                  os.path.join(HERE, 'ContextMenus.csv'))]
+                  os.path.join(HERE, 'ContextMenus.csv')),
+           Target('AggioDevs', os.path.join(HERE, 'AggioDevs'), os.path.join(REPO, 'Contents', 'Resources', 'AggioDevs.cuix'),
+                  'AGGIODEVS', 'AggioDevs', 'AGGIODEVS', 'AD', {'AggioCad'}, complete=False)]
     for m in sorted(os.listdir(MODULES_DIR)) if os.path.isdir(MODULES_DIR) else []:
         man = os.path.join(MODULES_DIR, m, 'Module.csv')
         if not os.path.exists(man):
@@ -485,7 +495,7 @@ def build():
     # main commands of the module that are not on the ribbon (but those of a window of the
     # Gallery or the Manager, opened by their two buttons):
     on = {it['cmd'] for _, its in panels for it in its} | IN_GALLERY_MANAGER
-    for c, r in cmds.items():
+    for c, r in (cmds.items() if T.complete else []):
         if c.startswith(('AGL-', 'DYL-')) and (r.get('Module') or '') in T.modules and c not in on:
             b.warnings.append('%s (%s) is not on the ribbon: add it to Ribbon.csv.' % (c, r.get('Name')))
 

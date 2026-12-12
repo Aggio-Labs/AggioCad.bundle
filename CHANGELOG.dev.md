@@ -15,6 +15,14 @@ commits.
 
 ## Next
 
+### #97 Add a Developer mode with the AggioDevs tab
+- Agl-Settings: Developer section, `DynalispDeveloper` (slot `dev` of `Settings.cs` and `*agl:setslots*`, `Agl:DeveloperSet`), its line added to each state of `Witness\Kept\Settings.txt`
+- Ribbon: AggioDevs tab, `AggioDevs.cuix` from `Installer\Ribbon\AggioDevs\Ribbon.csv` (menu group `AGGIODEVS`, a `Target` of `BuildRibbon.py` not checked for missing commands), in `PackageContents.xml` and the Ribbon workflow
+- Ribbon plugin: `Developer.cs` hides the tab while the mode is off, `(Agl:RibbonDeveloper)`; `Translations.cs` translates the tab
+- Icons: the parts of Agl-Diagnostics, VS Code and Index Suite (`RibbonIcons.py`)
+- TRUSTEDPATHS: the folder of AggioCad with `\...` added when the mode is turned on and at each startup while on (`Agl:DeveloperTrust`), never removed when it is turned off
+- Agl-Diagnostics: `dg:agl-developer` in the AggioCad section
+
 ### #98 Add AGENTS.md for every AI model
 - AGENTS.md: the entry point of every AI model or coding agent (what the repository is, the conventions to read first, the checks to run, the git rules); CLAUDE.md only imports it and CONVENTIONS.md
 - BuildSite.py: writes the AGENTS.md and CLAUDE.md of the generated AggioCad.docs repository

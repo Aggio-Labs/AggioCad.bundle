@@ -4948,6 +4948,71 @@
     )
   )
 
+  ;;; Developer mode (Developer in Agl-Settings, DynalispDeveloper, off by default): the
+  ;;; AggioDevs tab of the ribbon (Resources\AggioDevs.cuix, the tools of the developers of
+  ;;; AggioCad, loaded with the bundle and hidden by AggioCad.Ribbon.dll while the mode is off,
+  ;;; Developer.cs, which reads the setting itself when it starts and is given it by
+  ;;; Agl:RibbonDeveloper when it changes), and the folder of AggioCad and its sub-folders trusted
+  ;;; by AutoCAD (TRUSTEDPATHS of the current profile, AggioCad.bundle\...), so the files of a git
+  ;;; clone, which change with each branch, load without a question of SECURELOAD. The setting is
+  ;;; kept in the registry, the same on every branch. Turned off, the tab is hidden and the folder
+  ;;; stays trusted (Samuel, 2026-12-11): the uninstall removes it with the other paths into the
+  ;;; folder (CleanProduct of Installer\AggioCad.iss):
+  (defun Agl:DeveloperOn-p () (= "1" (getenv "DynalispDeveloper")))
+  (defun Agl:DeveloperSet (on / res)
+    (setenv "DynalispDeveloper" (if on "1" "0"))
+    (if Agl:RibbonDeveloper (vl-catch-all-apply 'Agl:RibbonDeveloper (list (if on "1" "0"))))
+    (setq res (if on (Agl:DeveloperTrust)))
+    (princ (strcat "\nDeveloper mode "
+                   (cond
+                     ((not on) "off: the AggioDevs tab is hidden (the folder of AggioCad stays trusted)")
+                     ((not Agl:RibbonDeveloper)
+                      (strcat "on, --> the AggioDevs tab needs AggioCad.Ribbon.dll (not loaded)" (if res (strcat ", " res) "")))
+                     ((strcat "on: the AggioDevs tab is shown" (if res (strcat ", " res) "")))
+                   )
+                   "."
+           )
+    )
+  )
+
+  ;;; The trusted path of the Developer mode: the folder of AggioCad and its sub-folders
+  ;;; (C:\...\AggioCad.bundle\...):
+  (defun Agl:DeveloperPath () (strcat *agl:repo "\\..."))
+
+  ;;; T when TRUSTEDPATHS of the current profile has the folder of AggioCad with its sub-folders:
+  (defun Agl:DeveloperTrusted-p ()
+    (and (member (strcase (Agl:DeveloperPath))
+                 (mapcar '(lambda (p) (strcase (vl-string-trim " " p))) (Agl:LM:str->lst (getvar "TRUSTEDPATHS") ";"))
+         )
+         T
+    )
+  )
+
+  ;;; The folder of AggioCad and its sub-folders added to TRUSTEDPATHS of the current profile,
+  ;;; after the paths already there (never in their place), when it is not there yet: in the
+  ;;; Developer mode, when it is turned on and at each startup (a profile made current since).
+  ;;; What it did, nil when the folder was already trusted:
+  (defun Agl:DeveloperTrust (/ res)
+    (cond
+      ((Agl:DeveloperTrusted-p) nil)
+      ((vl-catch-all-error-p
+         (setq res (vl-catch-all-apply 'setvar
+                                       (list "TRUSTEDPATHS"
+                                             (vl-string-left-trim ";"
+                                                                  (strcat (vl-string-right-trim ";" (getvar "TRUSTEDPATHS")) ";" (Agl:DeveloperPath))
+                                             )
+                                       )
+                   )
+         )
+       )
+       (strcat "--> the folder of AggioCad could not be trusted (" (vl-catch-all-error-message res) "): add "
+               (Agl:DeveloperPath) " to the Trusted Locations of OPTIONS, Files"
+       )
+      )
+      ((strcat "the folder of AggioCad trusted (" (Agl:DeveloperPath) ")"))
+    )
+  )
+
   ;;; Converted units (Overrides in Agl-Settings, DynalispConvertedUnits, off by default): two
   ;;; rows in the Geometry of the Properties palette of AutoCAD, the area and the length of the
   ;;; objects selected in the unit chosen in its window (Agl-Settings-ConvertedUnits.xaml),
@@ -5151,6 +5216,9 @@
 ;;;   - Active time (Overrides, under Start page, DynalispActivity, see Agl:ActivitySet): the
   ;;;     time spent in each drawing counted for the Start page; greyed out while Start page
   ;;;     is off, and without Resources\AggioCad.Windows.dll (Agl:Activity not defined)
+;;;   - Developer mode (Developer, DynalispDeveloper, see Agl:DeveloperSet): the AggioDevs tab
+  ;;;     of the ribbon shown, and the folder of AggioCad trusted by AutoCAD (kept trusted when
+  ;;;     the mode is turned off)
 ;;;   - Language (Environment, the first section, DynalispLanguage, see Agl:Lang): the
   ;;;     language the docs of DynALisp open in (the ribbon is in the language of the
   ;;;     AutoCAD installed); the language of AutoCAD until it is set. Not the Language
@@ -5297,6 +5365,7 @@
     (if (not (equal st:cvu (nth 22 old))) (Agl:ConvertedUnitsSet st:cvu))
     (if (not (eq st:stp (nth 20 old))) (Agl:StartPageSet st:stp))
     (if (not (eq st:act (nth 21 old))) (Agl:ActivitySet st:act))
+    (if (not (eq st:dev (nth 23 old))) (Agl:DeveloperSet st:dev))
     (if (/= st:lng (nth 17 old)) (Agl:LangSet st:lng))
     ;; Revisions: turned on, this drawing updated right away when it is a sheet of a project:
     (if (and Remote>>Agl:RevSyncSet (not (eq st:rvo (nth 18 old))))
@@ -5423,6 +5492,7 @@
           st:stp  (Agl:StartPageOn-p)
           st:act  (Agl:ActivityOn-p)
           st:cvu  (Agl:ConvertedUnitsRead)
+          st:dev  (Agl:DeveloperOn-p)
     )
   )
 
@@ -5433,7 +5503,7 @@
   ;;; DynalispSettingsPending. *agl:sethave*: the parts it shows when this drawing has loaded
   ;;; them (SettingsHave, the same groups as wt:sethave in the witness):
   (setq *agl:setslots* '("aph" "ado" "prp" "cfg" "defs" "bkg" "pfp" "rea" "syn" "dso" "dpo" "svo" "gaps" "aup" "lkm" "alk"
-                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu"
+                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu" "dev"
                         )
         *agl:sethave*  '(("setup" Remote>>Agl:SetupDefault Remote>>Agl:SetupDefaultSet Remote>>Agl:SetupOn-p Remote>>Agl:SetupOnSet)
                          ("phase" Remote>>Agl:PhaseAuto-p Remote>>Agl:PhaseAutoSet)
@@ -5473,7 +5543,7 @@
   ;;; applied...) for those values only. Right away when a drawing opened the window, at the
   ;;; next drawing that opens when the Start page opened it without one (its startup step):
   (defun Agl:SetPending-p () (/= "" (cond ((getenv "DynalispSettingsPending")) (""))))
-  (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+  (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:dev)
     (setq names (Agl:LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
     (setenv "DynalispSettingsPending" "")
     (Agl:SetRead)
@@ -5481,7 +5551,7 @@
     (Agl:SetApply
       (mapcar '(lambda (slot v) (cond ((not (member slot names)) v) ((= "lng" slot) "") ('dyl:changed)))
               *agl:setslots*
-              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:dev)
       )
     )
     (if (vl-remove "" names) (strcat "applied: " (Agl:LM:lst->str (vl-remove "" names) ", ")))
@@ -5592,6 +5662,10 @@
   ;; did not load it: the first start after its CUIx was renamed (DynALisp.cuix before
   ;; AggioCad), AutoCAD still held the former file under that group and showed no AggioCad tab:
   (if (not (menugroup "DYNALISP")) (Agl:StartupStep "AggioCad tab" 'Agl:MenuLoad nil))
+
+  ;; Developer mode: the folder of AggioCad trusted in the current profile too (a profile made
+  ;; current since the mode was turned on), see Agl:DeveloperSet:
+  (if (Agl:DeveloperOn-p) (Agl:StartupStep "Developer mode" 'Agl:DeveloperTrust nil))
 
   ;#endregion
 )
