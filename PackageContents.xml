@@ -127,6 +127,35 @@
         />
     </Components>
 
+    <!-- Display colors of Agl-Settings (Installer\DisplayColors): the objects shown in the
+         colour of a mode (Black and White, designator, major group, phase), on the screen
+         only. -->
+    <Components Description="DisplayColors">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R25.0"
+            SeriesMax="R25.1"
+        />
+        <ComponentEntry
+            AppName="AggioCad display colors"
+            ModuleName="./Contents/Resources/AggioCad.DisplayColors.dll"
+            LoadOnAutoCADStartup="True"
+        />
+    </Components>
+    <Components Description="DisplayColors (.NET 10)">
+        <RuntimeRequirements
+            OS="Win64"
+            Platform="AutoCAD|AutoCAD*"
+            SeriesMin="R26.0"
+        />
+        <ComponentEntry
+            AppName="AggioCad display colors (.NET 10)"
+            ModuleName="./Contents/Resources/Net10/AggioCad.DisplayColors.dll"
+            LoadOnAutoCADStartup="True"
+        />
+    </Components>
+
     <!-- The windows of DynALisp (Installer\Windows): WPF windows described by the .xaml files
          of the Res folders, shown from Lisp by (Dyl:Window file values). -->
     <Components Description="Windows">

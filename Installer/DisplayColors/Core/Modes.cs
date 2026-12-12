@@ -1,0 +1,206 @@
+// Modes.cs - AggioCad.DisplayColors.Core: the colour a layer is shown in, by mode
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// The modes of Display colors (the DynalispDisplayColors user setting):
+//   ByLayer     nothing changed (the default)
+//   BlackWhite  every object in colour 7, black on a light background, white on a dark one
+//   Designator  the colour of the discipline designator of its layer (A-Wall: A)
+//   MajorGroup  the colour of the major group of its layer (A-Wall-Full: Wall)
+//   Phase       the colour of the status of its layer (A-Wall-Full-N: N)
+// A layer name is read as Conventions\LayerNaming.htm writes it: the designator (1 or 2
+// letters), the major group (4 characters), the minor groups, the status (1 character); the
+// name of an xref layer without its xref (Plan|A-Wall). The colours of each code are the rows
+// of Res\DisplayColors.csv (Mode,Code,Color), its user copy when there is one:
+//   - a designator of 2 letters takes its own row, else the row of its first letter (AD, A);
+//   - the code * is every layer whose code has no row, or that is not named as the standard
+//     says (0, Defpoints, Walls), the code - the layers without a status (Phase only);
+//   - a Color is an index of AutoCAD (1 to 255) or a true colour (#RRGGBB); empty, the object
+//     keeps its own colour.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace AggioCad.DisplayColors.Core
+{
+    public enum Mode { ByLayer, BlackWhite, Designator, MajorGroup, Phase }
+
+    // A colour to show: an index of AutoCAD (Aci) or a true colour (R, G, B, Aci 0).
+    public sealed class Paint
+    {
+        public int Aci;
+        public byte R, G, B;
+        public bool True => Aci == 0;
+
+        public static readonly Paint White = new Paint { Aci = 7 };
+
+        // "1" to "255" or "#RRGGBB"; null for an empty or unknown value (the object keeps its
+        // own colour).
+        public static Paint Parse(string s)
+        {
+            s = (s ?? "").Trim();
+            if (s.Length == 0) return null;
+            if (s[0] == '#' && s.Length == 7
+                && int.TryParse(s.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int rgb))
+                return new Paint { R = (byte)(rgb >> 16), G = (byte)(rgb >> 8), B = (byte)rgb };
+            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int aci) && aci >= 1 && aci <= 255)
+                return new Paint { Aci = aci };
+            return null;
+        }
+
+        public override string ToString() =>
+            True ? "#" + R.ToString("X2") + G.ToString("X2") + B.ToString("X2") : Aci.ToString(CultureInfo.InvariantCulture);
+    }
+
+    public static class Modes
+    {
+        public const string Other = "*", Unphased = "-";
+
+        // The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
+        public static Mode Parse(string s)
+        {
+            foreach (Mode m in Enum.GetValues(typeof(Mode)))
+                if (string.Equals(m.ToString(), (s ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) return m;
+            return Mode.ByLayer;
+        }
+
+        // The fields of a layer name as the standard writes it, null when it is not one: the
+        // designator, the major group and the status ("" when it has none). The xref is left out.
+        public static (string Designator, string Major, string Status)? Fields(string layer)
+        {
+            if (string.IsNullOrEmpty(layer)) return null;
+            int bar = layer.LastIndexOf('|');
+            if (bar >= 0) layer = layer.Substring(bar + 1);
+            var f = layer.Split('-');
+            if (f.Length < 2) return null;
+            string dd = f[0], mj = f[1];
+            if (dd.Length < 1 || dd.Length > 2 || !IsLetters(dd) || mj.Length != 4) return null;
+            string st = f.Length >= 3 && f[f.Length - 1].Length == 1 ? f[f.Length - 1] : "";
+            return (dd.ToUpperInvariant(), mj, st.ToUpperInvariant());
+        }
+
+        static bool IsLetters(string s)
+        {
+            foreach (char c in s) if (!(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z')) return false;
+            return true;
+        }
+
+        // The colour a layer is shown in, in a mode, with the colours of table; null: its own.
+        public static Paint Of(Mode mode, string layer, ColorTable table)
+        {
+            switch (mode)
+            {
+                case Mode.ByLayer: return null;
+                case Mode.BlackWhite: return Paint.White;
+            }
+            var rows = table?.Of(mode);
+            if (rows == null) return null;
+            var f = Fields(layer);
+            Paint p;
+            if (f == null) return rows.TryGetValue(Other, out p) ? p : null;
+            var (dd, mj, st) = f.Value;
+            switch (mode)
+            {
+                case Mode.Designator:
+                    if (rows.TryGetValue(dd, out p)) return p;
+                    if (dd.Length == 2 && rows.TryGetValue(dd.Substring(0, 1), out p)) return p;
+                    break;
+                case Mode.MajorGroup:
+                    if (rows.TryGetValue(mj, out p)) return p;
+                    break;
+                case Mode.Phase:
+                    if (rows.TryGetValue(st.Length == 0 ? Unphased : st, out p)) return p;
+                    break;
+            }
+            return rows.TryGetValue(Other, out p) ? p : null;
+        }
+    }
+
+    // The colours of each mode, the rows of DisplayColors.csv (Mode,Code,Color).
+    public sealed class ColorTable
+    {
+        readonly Dictionary<Mode, Dictionary<string, Paint>> _rows = new Dictionary<Mode, Dictionary<string, Paint>>();
+
+        public Dictionary<string, Paint> Of(Mode m) => _rows.TryGetValue(m, out var r) ? r : null;
+
+        // The table of a text: its header names the columns Mode, Code and Color (in any order,
+        // any case), divided by commas, semicolons or tabs (Agl:CsvWrite writes the list
+        // separator of Windows). A row of an unknown mode is left out; a code is compared without
+        // its case; a code given twice keeps its first row.
+        public static ColorTable Parse(string text)
+        {
+            var t = new ColorTable();
+            if (string.IsNullOrEmpty(text)) return t;
+            var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            if (lines.Length == 0) return t;
+            string head = lines[0].TrimStart('﻿');
+            char sep = head.IndexOf(';') >= 0 ? ';' : head.IndexOf('\t') >= 0 ? '\t' : ',';
+            var names = Split(head, sep);
+            int cm = names.FindIndex(n => n.Equals("Mode", StringComparison.OrdinalIgnoreCase));
+            int cc = names.FindIndex(n => n.Equals("Code", StringComparison.OrdinalIgnoreCase));
+            int cl = names.FindIndex(n => n.Equals("Color", StringComparison.OrdinalIgnoreCase));
+            if (cm < 0 || cc < 0 || cl < 0) return t;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                var row = Split(lines[i], sep);
+                string ms = Cell(row, cm), code = Cell(row, cc);
+                var mode = Modes.Parse(ms);
+                if (mode == Mode.ByLayer || mode == Mode.BlackWhite || code.Length == 0) continue;
+                if (!t._rows.TryGetValue(mode, out var rows))
+                    t._rows[mode] = rows = new Dictionary<string, Paint>(StringComparer.OrdinalIgnoreCase);
+                if (!rows.ContainsKey(code)) rows[code] = Paint.Parse(Cell(row, cl));
+            }
+            return t;
+        }
+
+        // The table of a file (UTF-8, else the ANSI code page of Windows as Agl:CsvWrite
+        // writes it; the codes and colours are ASCII either way), an empty one when it cannot be
+        // read.
+        public static ColorTable Read(string path)
+        {
+            try
+            {
+                if (path == null || !File.Exists(path)) return new ColorTable();
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (var sr = new StreamReader(fs, new UTF8Encoding(false), true))
+                    return Parse(sr.ReadToEnd());
+            }
+            catch (IOException) { return new ColorTable(); }
+            catch (UnauthorizedAccessException) { return new ColorTable(); }
+        }
+
+        static string Cell(List<string> row, int i) => i < row.Count ? row[i].Trim().Trim('"').Trim() : "";
+
+        // A line of CSV divided by sep, the quotes of a cell kept out ("a,b" is one cell).
+        static List<string> Split(string line, char sep)
+        {
+            var res = new List<string>();
+            var cur = new StringBuilder();
+            bool q = false;
+            foreach (char c in line)
+            {
+                if (c == '"') q = !q;
+                else if (c == sep && !q) { res.Add(cur.ToString()); cur.Clear(); }
+                else cur.Append(c);
+            }
+            res.Add(cur.ToString());
+            return res;
+        }
+    }
+}
