@@ -81,6 +81,7 @@ namespace AggioCad.Core.Data
         public string Lkm;                             // st:lkm: "Update", "Keep", null (asked)
         public string Lng;                             // st:lng
         public ConvertedUnits Cvu;                     // st:cvu
+        public string Slw;                             // st:slw: Scaled lineweights, a key of Lineweights, null (not set)
     }
 
     public static class Settings
@@ -116,6 +117,10 @@ namespace AggioCad.Core.Data
             ("", "As the drawing"), ("0", "0"), ("1", "0.0"), ("2", "0.00"), ("3", "0.000"), ("4", "0.0000"),
             ("5", "0.00000"), ("6", "0.000000"), ("7", "0.0000000"), ("8", "0.00000000"),
         };
+
+        // *agl:lineweights* (AggioCad.mnl): Scaled lineweights of the Display window, where the
+        // lineweights come from (key label), not set: AutoCAD shows them (LWDISPLAY):
+        public static readonly (string Key, string Label)[] Lineweights = { ("Object", "Object"), ("PlotStyle", "Plot style") };
 
         // *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
@@ -262,6 +267,14 @@ namespace AggioCad.Core.Data
             return v is double d && 0 < d ? d : kind == "Metric" ? 25.0 : 1.0;
         }
 
+        // (Agl:ScaledLineweightsRead): the key of DynalispScaledLineweights, null when it is not
+        // one:
+        public static string LineweightsRead(Func<string, string> env)
+        {
+            string k = env("DynalispScaledLineweights");
+            return Lineweights.Any(l => l.Key == k) ? k : null;
+        }
+
         // (Agl:ConvertedUnitsRead):
         public static ConvertedUnits ConvertedUnitsRead(Func<string, string> env)
         {
@@ -306,6 +319,7 @@ namespace AggioCad.Core.Data
                 Stp = On(env, "DynalispStartPage"),
                 Act = On(env, "DynalispActivity"),
                 Cvu = ConvertedUnitsRead(env),
+                Slw = LineweightsRead(env),
             };
             // (Agl:SetDefsRead, Remote>>Agl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
@@ -421,6 +435,7 @@ namespace AggioCad.Core.Data
                     Area = NthOf(CvArea.Select(c => c.Key).ToList(), Idx(v, "cva")),
                     Precision = NthOf(CvPrec.Select(c => c.Key).ToList(), Idx(v, "cvp")),
                 },
+                Slw = NthOf(new string[] { null }.Concat(Lineweights.Select(l => l.Key)).ToList(), Idx(v, "slw")),
                 Lng = NthOf(Langs.Select(l => l.Key).ToList(), Idx(v, "lng")),
                 Lkm = OnOf(v, "lku") ? "Update" : OnOf(v, "lkk") ? "Keep" : null,
                 Cfg = PrepGet(v),
@@ -453,7 +468,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "slw",
         };
 
         static string Key(SettingsValues s, string slot)
@@ -484,6 +499,7 @@ namespace AggioCad.Core.Data
                 case "stp": return s.Stp ? "1" : "0";
                 case "act": return s.Act ? "1" : "0";
                 case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
+                case "slw": return s.Slw;
             }
             throw new ArgumentException(slot);
         }
@@ -534,6 +550,7 @@ namespace AggioCad.Core.Data
                         w.Add(("DynalispConvertedArea", cur.Cvu.Area ?? ""));
                         w.Add(("DynalispConvertedPrecision", cur.Cvu.Precision ?? ""));
                         break;
+                    case "slw": w.Add(("DynalispScaledLineweights", cur.Slw ?? "")); break;
                     case "stp": w.Add(("DynalispStartPage", B(cur.Stp))); break;
                     case "act": w.Add(("DynalispActivity", B(cur.Act))); break;
                     case "lng": w.Add(("DynalispLanguage", cur.Lng ?? "")); break;
@@ -663,6 +680,13 @@ namespace AggioCad.Core.Data
             }
             v.AddRange(Off(!have(SettingsHave.Display), SetDisplay.Select(d => d.Tile).ToArray()));
             v.AddRange(Off(!have(SettingsHave.FileTabs), "ftb"));
+            // Scaled lineweights (AggioCad.Lineweights.dll, which reads its setting itself):
+            {
+                var items = new string[] { null }.Concat(have(SettingsHave.Display) ? Lineweights.Select(l => l.Key) : new string[0]).ToList();
+                int pos = items.IndexOf(s.Slw);
+                v.AddRange(List("slw", items.Select(k => k == null ? "(Not set)" : Lineweights.First(l => l.Key == k).Label), pos < 0 ? 0 : pos));
+                v.AddRange(Off(!have(SettingsHave.Display), "slw"));
+            }
             // (Dyl:SetConvVals):
             var cv = new[] { ("cvl", s.Cvu.Length, CvLength), ("cva", s.Cvu.Area, CvArea), ("cvp", s.Cvu.Precision, CvPrec) };
             foreach (var (k, code, lst) in cv)

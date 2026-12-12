@@ -5216,6 +5216,29 @@
   ;;; Agl-EnvColor.lsp): (KEY CONTEXT):
   (setq *agl:setdisplay* '(("ifc" interface) ("bkg" model) ("lbk" layout) ("ftb" tabs)))
 
+  ;;; Scaled lineweights, the last popup of the display window (DynalispScaledLineweights:
+  ;;; Object or PlotStyle, not set: AutoCAD shows the lineweights, LWDISPLAY), applied while
+  ;;; Display is on: the lineweights shown at their plotted width, at the scale of the drawing,
+  ;;; by Resources\AggioCad.Lineweights.dll, which reads its settings itself and is told they
+  ;;; changed by (Agl:ScaledLineweights "Apply"). (key label), as Settings.Lineweights:
+  (setq *agl:lineweights* '(("Object" "Object") ("PlotStyle" "Plot style")))
+  (defun Agl:ScaledLineweightsRead (/ k)
+    (if (assoc (setq k (getenv "DynalispScaledLineweights")) *agl:lineweights*) k)
+  )
+  (defun Agl:ScaledLineweightsSet (key on / r)
+    (setenv "DynalispScaledLineweights" (cond (key) ("")))
+    (if Agl:ScaledLineweights (setq r (vl-catch-all-apply 'Agl:ScaledLineweights '("Apply"))))
+    (princ (strcat "\nScaled lineweights "
+                   (cond
+                     ((not (and key on)) "off: AutoCAD shows the lineweights (LWDISPLAY).")
+                     ((not Agl:ScaledLineweights) "chosen, but AggioCad.Lineweights.dll is not loaded: run Agl-Diagnostics.")
+                     ((vl-catch-all-error-p r) (strcat "--> " (vl-catch-all-error-message r) "."))
+                     ((strcat "on, lineweights of the " (if (= key "PlotStyle") "plot style" "objects") " at the scale of the drawing."))
+                   )
+           )
+    )
+  )
+
   ;;; Shrinkwrap gap steps of the imperial and metric drawings (texts, see
   ;;; Remote>>Agl:ShrinkwrapStep):
   (defun Agl:SetGapsRead ()
@@ -5365,6 +5388,8 @@
         )
       )
     )
+    ;; Scaled lineweights (the Display window), applied while Display is on:
+    (if (not (and (equal st:slw (nth 23 old)) (eq st:dpo (nth 10 old)))) (Agl:ScaledLineweightsSet st:slw st:dpo))
     ;; File preferences: the AggioCad profile set again, or the previous profile back when
     ;; turned off. Also set again when on and not current or not set from them yet (a new
     ;; version of the way it is set, FilePrefs.csv changed), even if none was changed:
@@ -5423,6 +5448,7 @@
           st:stp  (Agl:StartPageOn-p)
           st:act  (Agl:ActivityOn-p)
           st:cvu  (Agl:ConvertedUnitsRead)
+          st:slw  (Agl:ScaledLineweightsRead)
     )
   )
 
@@ -5433,7 +5459,7 @@
   ;;; DynalispSettingsPending. *agl:sethave*: the parts it shows when this drawing has loaded
   ;;; them (SettingsHave, the same groups as wt:sethave in the witness):
   (setq *agl:setslots* '("aph" "ado" "prp" "cfg" "defs" "bkg" "pfp" "rea" "syn" "dso" "dpo" "svo" "gaps" "aup" "lkm" "alk"
-                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu"
+                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu" "slw"
                         )
         *agl:sethave*  '(("setup" Remote>>Agl:SetupDefault Remote>>Agl:SetupDefaultSet Remote>>Agl:SetupOn-p Remote>>Agl:SetupOnSet)
                          ("phase" Remote>>Agl:PhaseAuto-p Remote>>Agl:PhaseAutoSet)
@@ -5473,7 +5499,7 @@
   ;;; applied...) for those values only. Right away when a drawing opened the window, at the
   ;;; next drawing that opens when the Start page opened it without one (its startup step):
   (defun Agl:SetPending-p () (/= "" (cond ((getenv "DynalispSettingsPending")) (""))))
-  (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+  (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:slw)
     (setq names (Agl:LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
     (setenv "DynalispSettingsPending" "")
     (Agl:SetRead)
@@ -5481,7 +5507,7 @@
     (Agl:SetApply
       (mapcar '(lambda (slot v) (cond ((not (member slot names)) v) ((= "lng" slot) "") ('dyl:changed)))
               *agl:setslots*
-              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:slw)
       )
     )
     (if (vl-remove "" names) (strcat "applied: " (Agl:LM:lst->str (vl-remove "" names) ", ")))

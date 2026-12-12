@@ -21,7 +21,9 @@
   the look of the interface (its ribbon and palettes by AggioCad.Ribbon.dll, an experiment, its
   model space and layouts), then the model space background and the paper of the layouts in
   place of those of the interface, and the band of colour of the file tabs by project or sheet
-  set (the same plugin), first item of each: not set. More display settings go in
+  set (the same plugin), and the lineweights shown at their plotted width for the scale of
+  the drawing, from the objects or the plot style (AggioCad.Lineweights.dll), first item of
+  each: not set. More display settings go in
   this box, one row each (*agl:setdisplay*, Settings.Vals, Settings.Get).
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -44,9 +46,15 @@
           <ComboBox x:Name="lbk" DockPanel.Dock="Right" Width="180"/>
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layouts"/>
         </DockPanel>
-        <DockPanel>
+        <DockPanel Margin="0,0,0,6">
           <ComboBox x:Name="ftb" DockPanel.Dock="Right" Width="180"/>
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="File tabs"/>
+        </DockPanel>
+        <!-- Scaled lineweights (DynalispScaledLineweights, AggioCad.Lineweights.dll): the
+             lineweights at their plotted width for the scale, of the objects or the plot style: -->
+        <DockPanel>
+          <ComboBox x:Name="slw" DockPanel.Dock="Right" Width="180"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Scaled lineweights"/>
         </DockPanel>
       </StackPanel>
     </GroupBox>
