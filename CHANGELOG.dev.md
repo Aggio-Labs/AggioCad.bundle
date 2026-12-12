@@ -20,6 +20,11 @@ commits.
 - BuildSite.py: writes the AGENTS.md and CLAUDE.md of the generated AggioCad.docs repository
 - Conventions: AI Models in the core; `docs/<name>` among the branch prefixes
 
+### #95 Name the product AggioCad in the conventions and old What's New
+- Conventions (CLAUDE.md, CONVENTIONS.md, Conventions/*.md): the product is AggioCad; DynALisp only the module and technical names (DynALisp Dark, DLLs, settings, project folder)
+- New rule in AggioCad And DynALisp: no former name of the product in the docs, READMEs, What's New or conventions
+- What's New 1.0 to 2.1 (EN and FR) and Agl-WhatsNew pages: AggioCad in place of DynALisp
+
 ### #99 Name the plot styles and templates Agl
 - Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs; templates `AggioCad ... .dwt` -> `Agl ... .dwt`
 
