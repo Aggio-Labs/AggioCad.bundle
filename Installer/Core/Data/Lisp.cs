@@ -1,4 +1,4 @@
-// Lisp.cs - DynALisp.Core.Data: the functions of AutoLISP the data of DynALisp is made with
+// Lisp.cs - AggioCad.Core.Data: the functions of AutoLISP the data of DynALisp is made with
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class Lisp
     {

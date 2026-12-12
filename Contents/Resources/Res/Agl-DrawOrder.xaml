@@ -30,8 +30,8 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - Draw Order" dyl:Win.Docs="Layer\Agl-DrawOrder.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Draw Order" agl:Win.Docs="Layer\Agl-DrawOrder.htm">
   <DockPanel Margin="14">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Content="OK" IsDefault="True"/>
@@ -40,7 +40,7 @@
     </StackPanel>
     <TextBlock x:Name="error" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Error}" TextWrapping="Wrap" Margin="2,8,0,0"/>
     <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-      <Button x:Name="app" DockPanel.Dock="Left" Margin="0" Content="Apply to Drawing" dyl:Win.Close="19"/>
+      <Button x:Name="app" DockPanel.Dock="Left" Margin="0" Content="Apply to Drawing" agl:Win.Close="19"/>
       <TextBlock x:Name="msg" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Dyl.Muted}"/>
     </DockPanel>
     <CheckBox x:Name="aut" DockPanel.Dock="Bottom" Margin="0,12,0,0"
@@ -54,10 +54,10 @@
       <StackPanel>
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Edit" Width="60" VerticalAlignment="Center"/>
-          <ComboBox x:Name="pst" Width="300" dyl:Win.Close="10"/>
-          <Button x:Name="pnw" Content="New..." dyl:Win.Close="11"/>
-          <Button x:Name="prn" Content="Rename..." dyl:Win.Close="12"/>
-          <Button x:Name="pdl" Content="Delete" dyl:Win.Close="13"/>
+          <ComboBox x:Name="pst" Width="300" agl:Win.Close="10"/>
+          <Button x:Name="pnw" Content="New..." agl:Win.Close="11"/>
+          <Button x:Name="prn" Content="Rename..." agl:Win.Close="12"/>
+          <Button x:Name="pdl" Content="Delete" agl:Win.Close="13"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Preferred (every drawing)" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -71,7 +71,7 @@
     <!-- The rule shown (several selected: a value changed goes to all of them) and what it
          gives its level to: -->
     <StackPanel DockPanel.Dock="Right" Width="380" Margin="12,10,0,0">
-      <GroupBox Header="Rule" Margin="0" dyl:Win.Summary="Rule{sel| (# selected)}">
+      <GroupBox Header="Rule" Margin="0" agl:Win.Summary="Rule{sel| (# selected)}">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="86"/>
@@ -88,20 +88,20 @@
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
           <TextBlock Grid.Row="0" Style="{DynamicResource Dyl.Label}" Text="Name" VerticalAlignment="Center"/>
-          <TextBox x:Name="lvl" Grid.Row="0" Grid.Column="1" Margin="0,3" MaxLength="64" dyl:Win.Column="0" dyl:Win.Unique="Another rule already has this name." dyl:Win.Suffix=" #" dyl:Win.Check="text" dyl:Win.CheckMessage="The name cannot be empty."/>
+          <TextBox x:Name="lvl" Grid.Row="0" Grid.Column="1" Margin="0,3" MaxLength="64" agl:Win.Column="0" agl:Win.Unique="Another rule already has this name." agl:Win.Suffix=" #" agl:Win.Check="text" agl:Win.CheckMessage="The name cannot be empty."/>
           <TextBlock Grid.Row="1" Style="{DynamicResource Dyl.Label}" Text="Description" VerticalAlignment="Center"/>
-          <TextBox x:Name="dsc" Grid.Row="1" Grid.Column="1" Margin="0,3" MaxLength="255" dyl:Win.Column="4"/>
+          <TextBox x:Name="dsc" Grid.Row="1" Grid.Column="1" Margin="0,3" MaxLength="255" agl:Win.Column="4"/>
           <TextBlock Grid.Row="2" Style="{DynamicResource Dyl.Label}" Text="Level" VerticalAlignment="Center"/>
-          <TextBox x:Name="ord" Grid.Row="2" Grid.Column="1" Width="60" HorizontalAlignment="Left" Margin="0,3" MaxLength="3" dyl:Win.Column="1" dyl:Win.Check="integer;min=-99;max=99" dyl:Win.CheckMessage="The level must be a whole number from -99 to 99 (positive: above the other objects, negative: below)."/>
+          <TextBox x:Name="ord" Grid.Row="2" Grid.Column="1" Width="60" HorizontalAlignment="Left" Margin="0,3" MaxLength="3" agl:Win.Column="1" agl:Win.Check="integer;min=-99;max=99" agl:Win.CheckMessage="The level must be a whole number from -99 to 99 (positive: above the other objects, negative: below)."/>
           <TextBlock Grid.Row="3" Style="{DynamicResource Dyl.Label}" Text="Order" VerticalAlignment="Center"/>
-          <TextBox x:Name="pri" Grid.Row="3" Grid.Column="1" Width="60" HorizontalAlignment="Left" Margin="0,3" MaxLength="3" dyl:Win.Column="5" dyl:Win.Check="integer;min=1;max=999" dyl:Win.CheckMessage="The order must be a whole number from 1 to 999 (when several rules match an object, the lowest order wins)."/>
+          <TextBox x:Name="pri" Grid.Row="3" Grid.Column="1" Width="60" HorizontalAlignment="Left" Margin="0,3" MaxLength="3" agl:Win.Column="5" agl:Win.Check="integer;min=1;max=999" agl:Win.CheckMessage="The order must be a whole number from 1 to 999 (when several rules match an object, the lowest order wins)."/>
           <TextBlock Grid.Row="4" Style="{DynamicResource Dyl.Label}" Text="Layers" VerticalAlignment="Center"/>
-          <TextBox x:Name="lay" Grid.Row="4" Grid.Column="1" Margin="0,3" MaxLength="255" dyl:Win.Column="2" ToolTip="Layer names or wildcards divided by commas (*-Anno,*-Anno-*); empty: every layer"/>
+          <TextBox x:Name="lay" Grid.Row="4" Grid.Column="1" Margin="0,3" MaxLength="255" agl:Win.Column="2" ToolTip="Layer names or wildcards divided by commas (*-Anno,*-Anno-*); empty: every layer"/>
           <TextBlock Grid.Row="5" Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" FontSize="11" Margin="0,0,0,4" Text="Wildcards divided by commas; empty: every layer."/>
           <TextBlock Grid.Row="6" Style="{DynamicResource Dyl.Label}" Text="Product" VerticalAlignment="Center"/>
-          <ComboBox x:Name="prd" Grid.Row="6" Grid.Column="1" Margin="0,3" dyl:Win.Column="7"/>
+          <ComboBox x:Name="prd" Grid.Row="6" Grid.Column="1" Margin="0,3" agl:Win.Column="7"/>
           <TextBlock Grid.Row="7" Style="{DynamicResource Dyl.Label}" Text="Objects" VerticalAlignment="Center"/>
-          <ComboBox x:Name="obj" Grid.Row="7" Grid.Column="1" Margin="0,3" dyl:Win.Column="3" dyl:Win.ListBy="prd"/>
+          <ComboBox x:Name="obj" Grid.Row="7" Grid.Column="1" Margin="0,3" agl:Win.Column="3" agl:Win.ListBy="prd"/>
         </Grid>
       </GroupBox>
       <GroupBox Header="Content" Margin="0,10,0,0">
@@ -110,8 +110,8 @@
             <TextBlock TextWrapping="Wrap" Text="{Binding SelectedItem[8], ElementName=rules}"/>
           </ScrollViewer>
           <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-            <Button x:Name="czm" Margin="0" Content="Select and Zoom" dyl:Win.Close="17" dyl:Win.EnabledBy="rules!=-1"/>
-            <Button x:Name="cnr" Content="Recount" dyl:Win.Close="18"/>
+            <Button x:Name="czm" Margin="0" Content="Select and Zoom" agl:Win.Close="17" agl:Win.EnabledBy="rules!=-1"/>
+            <Button x:Name="cnr" Content="Recount" agl:Win.Close="18"/>
           </StackPanel>
         </StackPanel>
       </GroupBox>
@@ -122,19 +122,19 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Sort by" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="srt" Width="140" dyl:Win.Close="14"/>
+          <ComboBox x:Name="srt" Width="140" agl:Win.Close="14"/>
         </StackPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-          <Button x:Name="unm" DockPanel.Dock="Right" Content="Select Unmatched" dyl:Win.Close="20"/>
+          <Button x:Name="unm" DockPanel.Dock="Right" Content="Select Unmatched" agl:Win.Close="20"/>
           <TextBlock x:Name="oth" Foreground="{DynamicResource Dyl.Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-          <Button x:Name="new" Margin="0" Content="New" dyl:Win.Do="new"/>
-          <Button x:Name="cpy" Content="Copy" dyl:Win.Do="copy"/>
-          <Button x:Name="del" Content="Delete" dyl:Win.Do="remove"/>
-          <Button x:Name="mup" Content="Move Up" dyl:Win.Close="15" dyl:Win.EnabledBy="rules!=-1"/>
-          <Button x:Name="mdn" Content="Move Down" dyl:Win.Close="16" dyl:Win.EnabledBy="rules!=-1"/>
-          <Button x:Name="def" Content="Restore Defaults" dyl:Win.Do="reset"/>
+          <Button x:Name="new" Margin="0" Content="New" agl:Win.Do="new"/>
+          <Button x:Name="cpy" Content="Copy" agl:Win.Do="copy"/>
+          <Button x:Name="del" Content="Delete" agl:Win.Do="remove"/>
+          <Button x:Name="mup" Content="Move Up" agl:Win.Close="15" agl:Win.EnabledBy="rules!=-1"/>
+          <Button x:Name="mdn" Content="Move Down" agl:Win.Close="16" agl:Win.EnabledBy="rules!=-1"/>
+          <Button x:Name="def" Content="Restore Defaults" agl:Win.Do="reset"/>
         </StackPanel>
         <Grid DockPanel.Dock="Top" Margin="6,0,0,4">
           <Grid.ColumnDefinitions>
@@ -152,7 +152,7 @@
             <TextBlock Grid.Column="4" Foreground="{DynamicResource Dyl.Muted}" Text="Objects"/>
             <TextBlock Grid.Column="5" Foreground="{DynamicResource Dyl.Muted}" Text="In drawing"/>
         </Grid>
-        <ListBox x:Name="rules" Height="380" Width="640" SelectionMode="Extended" dyl:Win.Rows="1">
+        <ListBox x:Name="rules" Height="380" Width="640" SelectionMode="Extended" agl:Win.Rows="1">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>

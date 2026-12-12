@@ -1,4 +1,4 @@
-;; Agl-FilePrefs - DynALisp profile set from the file preferences
+;; Agl-FilePrefs - AggioCad profile set from the file preferences
 ;; Copyright (C) 2023  Samuel Martineau
 ;;
 ;; This program is free software: you can redistribute it and/or modify
@@ -24,13 +24,13 @@
 ;;    DynalispPrefUnits     drawing units: Metric or Imperial
 ;;    DynalispPrefLanguage  language of the content and of the spell checker: one of the
 ;;                          languages AutoCAD is installed in (English, French, German...)
-;;    DynalispPrefProfile   "1": AutoCAD uses the DynALisp profile
+;;    DynalispPrefProfile   "1": AutoCAD uses the AggioCad profile
 ;;    DynalispPrefCustomDict "0": the DynALisp custom dictionary of the language is not
 ;;                          used (off by default, used only when the language has one)
 ;;    DynalispPrefCustomBase custom dictionary before a DynALisp one was made current,
 ;;                          made current again when it is not used
 ;;
-;;  On, the DynALisp profile (Options > Profiles) is made current. It is made once, as a
+;;  On, the AggioCad profile (Options > Profiles) is made current. It is made once, as a
 ;;  copy of the profile current then (DynalispPrefBase, made current again when it is
 ;;  turned off). Its main dictionary (Files tab, DCTMAIN) is the one of the language, the
 ;;  English one when AutoCAD has none for it (Support\<code>.dct, see *fp:langs*). Its
@@ -65,7 +65,7 @@
 ;;
 ;;  Use in an App:
 ;;    (Agl:PrefGet "Units")  -> "Metric"
-;;    (Remote>>Agl:PrefApply T)      -> sets the DynALisp profile now, returns a status line
+;;    (Remote>>Agl:PrefApply T)      -> sets the AggioCad profile now, returns a status line
 
 (vl-load-com)
 
@@ -94,12 +94,15 @@
                       )
                      )
                     )
-      *fp:profile* "DynALisp"
+      *fp:profile* "AggioCad"
+      ;;  Its name before AggioCad: renamed AggioCad when the profile is set again
+      ;;  (Agl-SetFilePrefs, or Settings saved), once it is not current:
+      *fp:profilewas* "DynALisp"
       ;;  Changed when the way the profile is set changes: every profile is set again
       ;;  (2: the detail databases are registered under the id of their file, 3: the main
       ;;  dictionary of the language, 4: the templates and dictionaries in the Res of the
-      ;;  host, Resources\Res, no longer Modules\Dynalisp\Res):
-      *fp:version* "4"
+      ;;  host, Resources\Res, no longer Modules\Dynalisp\Res, 5: the profile named AggioCad):
+      *fp:version* "5"
       ;;  Each language AutoCAD is installed in: (language code lcid). code is the folder
       ;;  of the language in the AutoCAD Architecture content and the name of its main
       ;;  dictionary (Support\<code>.dct, none for chs, cht, hun, jpn, kor and plk); lcid
@@ -145,7 +148,7 @@
   (setenv (strcat "DynalispPref" what) key)
 )
 
-;;  T when AutoCAD uses the DynALisp profile (off by default):
+;;  T when AutoCAD uses the AggioCad profile (off by default):
 (defun Remote>>Agl:PrefOn-p ()
   (= "1" (getenv "DynalispPrefProfile"))
 )
@@ -542,33 +545,50 @@
   (= (strcase a) (strcase b))
 )
 
-;;  Profile made current while the DynALisp profile is written, or when it is turned off:
+;;  T when name is the profile of AggioCad, or of DynALisp before it:
+(defun Remote>>Agl:PrefOurs-p (name)
+  (or (Remote>>Agl:PrefIs-p name *fp:profile*) (Remote>>Agl:PrefIs-p name *fp:profilewas*))
+)
+
+;;  The profile of DynALisp renamed AggioCad, when there is no AggioCad one yet. Done only
+;;  while it is not current (AutoCAD keeps the current profile in memory):
+(defun Remote>>Agl:PrefRename (prf / names)
+  (setq names (Remote>>Agl:PrefNames prf))
+  (if (and (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profilewas*)) names)
+           (not (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profile*)) names))
+           (not (Remote>>Agl:PrefIs-p (vla-get-ActiveProfile prf) *fp:profilewas*))
+      )
+    (vl-catch-all-apply 'vla-RenameProfile (list prf *fp:profilewas* *fp:profile*))
+  )
+)
+
+;;  Profile made current while the AggioCad profile is written, or when it is turned off:
 ;;  the one it was made from, else another one, else a copy of it:
 (defun Remote>>Agl:PrefBase (prf / names base)
-  (setq names (vl-remove-if '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profile*)) (Remote>>Agl:PrefNames prf))
+  (setq names (vl-remove-if 'Remote>>Agl:PrefOurs-p (Remote>>Agl:PrefNames prf))
         base  (getenv "DynalispPrefBase")
   )
   (cond
     ((and base (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n base)) names)) base)
     ((car names))
     (T
-     (vla-CopyProfile prf *fp:profile* (strcat *fp:profile* " (Base)"))
+     (vla-CopyProfile prf (car (vl-remove-if-not 'Remote>>Agl:PrefOurs-p (Remote>>Agl:PrefNames prf))) (strcat *fp:profile* " (Base)"))
      (strcat *fp:profile* " (Base)")
     )
   )
 )
 
-;;  Turn the DynALisp profile on or off (saved for every drawing). Off, the profile it was
+;;  Turn the AggioCad profile on or off (saved for every drawing). Off, the profile it was
 ;;  made from is made current again; on, it is set by Remote>>Agl:PrefApply:
 (defun Remote>>Agl:PrefProfileSet (on / prf)
   (setenv "DynalispPrefProfile" (if on "1" "0"))
   (setq prf (Remote>>Agl:PrefProfiles))
-  (if (and (not on) (Remote>>Agl:PrefIs-p (vla-get-ActiveProfile prf) *fp:profile*))
+  (if (and (not on) (Remote>>Agl:PrefOurs-p (vla-get-ActiveProfile prf)))
     (vla-put-ActiveProfile prf (Remote>>Agl:PrefBase prf))
   )
 )
 
-;;  Make the DynALisp profile current with the paths of the preferences, when it is on
+;;  Make the AggioCad profile current with the paths of the preferences, when it is on
 ;;  (force T, from a command). Without force (a drawing opened) it is only checked: a
 ;;  profile made current while a drawing opens reloads the menus of every drawing, runs
 ;;  their startup again and can stop AutoCAD with an unknown exception. The registry
@@ -593,14 +613,14 @@
     )
     ((not force) (strcat *fp:profile* " profile, " (Remote>>Agl:PrefLabel)))
     (T
-     (if (not (Remote>>Agl:PrefIs-p act *fp:profile*))
-       (progn
-         (if (not (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profile*)) (Remote>>Agl:PrefNames prf)))
-           (vla-CopyProfile prf act *fp:profile*)
-         )
-         (setenv "DynalispPrefBase" act)
-       )
+     (if (Remote>>Agl:PrefOurs-p act)
        (vla-put-ActiveProfile prf (Remote>>Agl:PrefBase prf))
+       (setenv "DynalispPrefBase" act)
+     )
+     ;;  The AggioCad profile takes its new name, now that it is not current:
+     (Remote>>Agl:PrefRename prf)
+     (if (not (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profile*)) (Remote>>Agl:PrefNames prf)))
+       (vla-CopyProfile prf act *fp:profile*)
      )
      (setq aca (Remote>>Agl:PrefContent *fp:profile* (Agl:PrefGet "Language"))
            tgt (Remote>>Agl:PrefTargets aca (Remote>>Agl:PrefContents *fp:profile* (Agl:PrefGet "Language")) nil)

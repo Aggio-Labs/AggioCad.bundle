@@ -75,7 +75,8 @@ setdisplayftbTABS
 fpprefsClassAEC library classification
 fpprefsUnitsDrawing units
 fpprefsLanguageLanguage
-lookwasDynALisp NeutralDynALisp Dark
+lookwasDynALisp DarkAggioCad Dark
+lookwasDynALisp NeutralAggioCad Dark
 lookwasDynALispMidnight
 fpchoiceClassCAWSNBS CAWS (Global)
 fpchoiceClassMasterFormatCSI MasterFormat (US)
@@ -96,7 +97,7 @@ fpchoiceLanguagePolishPolish
 fpchoiceLanguagePortuguesePortuguese (Brazil)
 fpchoiceLanguageRussianRussian
 fpchoiceLanguageSpanishSpanish
-namesINTERFACEDynALisp DarkMidnightBlueprintForestEmberPlum
+namesINTERFACEAggioCad DarkMidnightBlueprintForestEmberPlum
 namesMODELBlackDefaultWhite
 namesLAYOUTWhiteBlack
 namesTABSProjectSheet set

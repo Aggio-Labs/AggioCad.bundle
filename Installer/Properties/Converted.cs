@@ -1,4 +1,4 @@
-// Converted.cs - DynALisp.Properties: the converted area and length, rows of the Properties palette
+// Converted.cs - AggioCad.Properties: the converted area and length, rows of the Properties palette
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -35,7 +35,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Autodesk.AutoCAD.DatabaseServices;
 
-namespace DynALisp.Properties
+namespace AggioCad.Properties
 {
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
     public class ConvertedProperty : IDynamicProperty2, ICategorizeProperties

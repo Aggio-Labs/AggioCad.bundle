@@ -1,4 +1,4 @@
-// Monthly.cs - DynALisp.Simulation.Core: the water that a 2D detail holds month by month
+// Monthly.cs - AggioCad.Simulation.Core: the water that a 2D detail holds month by month
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -33,7 +33,7 @@
 
 using System;
 
-namespace DynALisp.Simulation.Core
+namespace AggioCad.Simulation.Core
 {
     public class Monthly
     {

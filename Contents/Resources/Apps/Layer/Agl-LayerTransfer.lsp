@@ -1197,7 +1197,7 @@
 
 ;;  Run by the Transfer button of the ribbon (and its alias LTF): it transfers with the
 ;;  Level, From and To of the drop-downs, read with (Agl:RibbonTransfer) of
-;;  Resources\DynALisp.Ribbon.dll: (level from to), level "Discipline", "Major", "Minor" or
+;;  Resources\AggioCad.Ribbon.dll: (level from to), level "Discipline", "Major", "Minor" or
 ;;  "Status", from nil for any value, "" for the layers without one (minor group, status),
 ;;  to "" to remove the level. Without the drop-downs (AutoCAD before 2025) or before a To
 ;;  value is picked, it asks for them.

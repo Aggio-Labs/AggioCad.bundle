@@ -4,7 +4,7 @@
 # Run by BuildRibbon.py each time it writes AggioCad.cuix, from the same panels (Ribbon.csv)
 # and icons (RibbonIcons.py), so the pictures always show the ribbon as it is built:
 #   - Docs\Plugins\Ribbon\<Panel>.png: each panel, its slide-out open under it, on the
-#     ribbon of AutoCAD in DynALisp Dark (the default look of DynALisp: its dark theme in
+#     ribbon of AutoCAD in AggioCad Dark (the default look of DynALisp: its dark theme in
 #     neutral greys), one picture in light mode as in dark mode
 #   - Docs\Plugins\Ribbon\Tab.png: every panel side by side
 #   - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
@@ -12,7 +12,7 @@
 #     panel, linked to their pages in the language of the page
 # The tab of a module (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
 # and its section between the comments BuildRibbon: panels <Module> of the same page.
-# The drop-downs added at run time by DynALisp.Ribbon.dll are drawn after their button
+# The drop-downs added at run time by AggioCad.Ribbon.dll are drawn after their button
 # (PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
 # Plugin\TransferCombos.cs. A picture is only written when it changed, so git sees no change
 # when the ribbon is the same. Drawn at twice their size (sharp on a high-DPI screen),
@@ -46,7 +46,7 @@ PAD = 4                    # the margin of the buttons
 CONTENT = 3 * ROW + 2 * PAD
 TITLE = 20                 # the title bar of a panel
 
-# The dark ribbon of AutoCAD, and the same in DynALisp Dark: its greys without hue, the darker
+# The dark ribbon of AutoCAD, and the same in AggioCad Dark: its greys without hue, the darker
 # ones darker still, as Plugin\Skin.cs puts them (Look.Dark: hue 0, saturation 0, Darker 0.62;
 # a colour lighter than 60 % only loses its hue).
 DARK = dict(bg=(59, 68, 83, 255), title=(47, 54, 66, 255), border=(34, 40, 50, 255),
@@ -64,7 +64,7 @@ def dynalisp_dark(c):
 
 THEMES = {'': {k: dynalisp_dark(c) for k, c in DARK.items()}}
 
-# The drop-downs of DynALisp.Ribbon.dll, after the button of their tool: (label, value shown).
+# The drop-downs of AggioCad.Ribbon.dll, after the button of their tool: (label, value shown).
 # In each language of the plugin (Plugin\Translations.cs); the phases are the descriptions of
 # Phase.csv (its Description.fr column in French):
 PLUGIN = {

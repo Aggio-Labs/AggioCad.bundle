@@ -1,5 +1,5 @@
 <!--
-  Theme.xaml - DynALisp.Windows: the look of every DynALisp window (embedded in the DLL, read
+  Theme.xaml - AggioCad.Windows: the look of every DynALisp window (embedded in the DLL, read
   at run time by Theme.cs and merged into the resources of each window).
 
   The colours are the Dyl.* brushes, given by Theme.cs in the light or the dark theme of
@@ -738,7 +738,7 @@
 
   <!-- A sketch of a choice (the ends and corners of Quick Draw), drawn in the window file as the
        sketches of its docs page: a Dyl.Sketch box, holding a Grid of the size of the drawing in a
-       Viewbox, one Canvas per item shown by a rule (dyl:Win.VisibleBy="men=Round"). Its paths:
+       Viewbox, one Canvas per item shown by a rule (agl:Win.VisibleBy="men=Round"). Its paths:
        Dyl.Sketch.Outline the border, Dyl.Sketch.Center the line drawn (dashed, in the accent),
        Dyl.Sketch.Ghost what is not drawn (dashed), Dyl.Sketch.Dim a dimension, Dyl.Sketch.Point
        a point picked, Dyl.Sketch.HatchA and HatchB the hatches (Dyl.HatchA, Dyl.HatchB of

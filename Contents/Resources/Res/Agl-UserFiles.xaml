@@ -24,8 +24,8 @@
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dyl="clr-namespace:DynALisp.Windows"
-        Title="AggioCad - User Files" dyl:Win.Docs="Core\Agl-Info.htm">
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - User Files" agl:Win.Docs="Core\Agl-Info.htm">
   <StackPanel Margin="14" Width="860">
     <!-- The user copies, read in place of their default under Contents: -->
     <GroupBox Header="Your files" Margin="0">
@@ -33,7 +33,7 @@
         <TextBlock x:Name="loc" TextTrimming="CharacterEllipsis" Margin="0,0,0,2"/>
         <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="0,0,0,8"
                    Text="Your edits are saved there; the defaults under Contents are never changed by the commands."/>
-        <ListBox x:Name="lst" Height="330" dyl:Win.Close="2">
+        <ListBox x:Name="lst" Height="330" agl:Win.Close="2">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>
@@ -41,31 +41,31 @@
                   <ColumnDefinition Width="560"/>
                   <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=0}"
+                <TextBlock Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=0}"
                            TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                 <TextBlock Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" TextTrimming="CharacterEllipsis"
-                           Text="{Binding Converter={x:Static dyl:Cell.Converter}, ConverterParameter=1}"/>
+                           Text="{Binding Converter={x:Static agl:Cell.Converter}, ConverterParameter=1}"/>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
         <TextBlock x:Name="msg" Foreground="{DynamicResource Dyl.Accent}" TextWrapping="Wrap" Margin="0,8,0,0"/>
         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-          <Button x:Name="opn" Margin="0" Content="_Open" dyl:Win.Close="2" dyl:Win.EnabledBy="lst!=-1"/>
-          <Button x:Name="dir" Content="Open User folder" dyl:Win.Close="3"/>
-          <Button x:Name="rst" Margin="24,0,0,0" Content="_Reset to default" dyl:Win.Close="4" dyl:Win.EnabledBy="lst!=-1"/>
-          <Button x:Name="pub" Content="_Make it the default" dyl:Win.Close="5" dyl:Win.EnabledBy="lst!=-1"/>
+          <Button x:Name="opn" Margin="0" Content="_Open" agl:Win.Close="2" agl:Win.EnabledBy="lst!=-1"/>
+          <Button x:Name="dir" Content="Open User folder" agl:Win.Close="3"/>
+          <Button x:Name="rst" Margin="24,0,0,0" Content="_Reset to default" agl:Win.Close="4" agl:Win.EnabledBy="lst!=-1"/>
+          <Button x:Name="pub" Content="_Make it the default" agl:Win.Close="5" agl:Win.EnabledBy="lst!=-1"/>
         </StackPanel>
       </StackPanel>
     </GroupBox>
 
     <!-- Saved settings (Agl:SetsExport / Agl:SetsImport): the User folder, the settings and
-         the MyTools module, in a "DynALisp Settings <date>" folder: -->
+         the MyTools module, in an "AggioCad Settings <date>" folder: -->
     <GroupBox Header="Saved settings">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
-          <Button x:Name="exp" Margin="0" Content="_Export settings..." dyl:Win.Close="6"/>
-          <Button x:Name="imp" Content="_Import settings..." dyl:Win.Close="7"/>
+          <Button x:Name="exp" Margin="0" Content="_Export settings..." agl:Win.Close="6"/>
+          <Button x:Name="imp" Content="_Import settings..." agl:Win.Close="7"/>
         </StackPanel>
         <TextBlock Style="{DynamicResource Dyl.Desc}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0"
                    Text="Your files, the settings and MyTools, to keep or move to another computer."/>

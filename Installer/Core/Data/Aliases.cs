@@ -1,4 +1,4 @@
-// Aliases.cs - DynALisp.Core.Data: the aliases of the commands (Resources\Aliases.csv)
+// Aliases.cs - AggioCad.Core.Data: the aliases of the commands (Resources\Aliases.csv)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -27,11 +27,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
     public static class Aliases
     {
-        // *dyl:alias, the default file:
+        // *agl:alias, the default file:
         public static string File(Bundle b) => Path.Combine(b.Resources, "Aliases.csv");
 
         // (Agl:SuiteKey name): a name of the header, its letters only, in capitals:
@@ -48,7 +48,7 @@ namespace DynALisp.Core.Data
         public static bool NameOk(string s) =>
             !string.IsNullOrEmpty(s) && s.All(c => (c > 47 && c < 58) || (c > 64 && c < 91) || c == 45 || c == 95);
 
-        // *dyl:cmdrenamed*: the commands renamed (former, new): an alias of a user copy saved
+        // *agl:cmdrenamed*: the commands renamed (former, new): an alias of a user copy saved
         // before the rename is read as an alias of the new name (the commands of the host, Dyl-*
         // until AggioCad named them Agl-*):
         public static readonly Dictionary<string, string> Renamed = new Dictionary<string, string>(StringComparer.Ordinal)

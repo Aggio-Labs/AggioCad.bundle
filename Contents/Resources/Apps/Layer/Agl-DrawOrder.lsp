@@ -20,7 +20,7 @@
 
 ;;  The levels (rules of the presets, Modules\Dynalisp\Res\DrawOrder\<preset>.csv) are in
 ;;  Resources\Remote\Agl-DrawOrder.lsp, loaded at startup, and auto draw order is
-;;  done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs, while the
+;;  done by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs, while the
 ;;  DynALisp reactors are on, see Agl-Settings), so that it works in every drawing without
 ;;  running a command first.
 

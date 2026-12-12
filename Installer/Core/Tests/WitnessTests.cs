@@ -1,4 +1,4 @@
-// WitnessTests.cs - the C# of DynALisp.Core compared with what the Lisp gives in AutoCAD
+// WitnessTests.cs - the C# of AggioCad.Core compared with what the Lisp gives in AutoCAD
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -26,10 +26,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 using Xunit;
 
-namespace DynALisp.Core.Tests
+namespace AggioCad.Core.Tests
 {
     public partial class WitnessTests
     {

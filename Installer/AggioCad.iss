@@ -30,15 +30,17 @@
 ; (/VERYSILENT, started by Agl-Info or the automatic updates), in the background;
 ; otherwise it asks.
 ;
-; Saved settings: a "DynALisp Settings <date>" folder (DynALisp-Settings.txt, User\,
+; Saved settings: an "AggioCad Settings <date>" folder (AggioCad-Settings.txt, User\,
 ; Modules\<module>\), the same as Export settings of Agl-UserFiles (see Agl:SetsExport
-; in AggioCad.mnl: change both together).
-;   - The Import page of the setup (or /IMPORT="...\DynALisp-Settings.txt") copies its
+; in AggioCad.mnl: change both together); a "DynALisp Settings <date>" folder saved
+; before AggioCad (DynALisp-Settings.txt) is read the same.
+;   - The Import page of the setup (or /IMPORT="...\AggioCad-Settings.txt") copies its
 ;     folders and leaves its settings file as Import-Settings.txt, applied by the next
 ;     startup of AutoCAD.
 ;   - The uninstall asks first whether to save them, and where. Then it removes
 ;     everything: the whole folder (User and MyTools too), the temp folder of the
-;     updates, the Dynalisp* user settings of every AutoCAD, the DynALisp profile
+;     updates, the Dynalisp* user settings of every AutoCAD, the AggioCad profile (and
+;     the DynALisp one, its name before AggioCad)
 ;     (its base profile made current again) and the paths into the folder left in the
 ;     AutoCAD profiles (support, trusted paths, custom dictionary...).
 
@@ -92,9 +94,10 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 
 [UninstallDelete]
 ; Everything: the folder with what AggioCad made in it (User, MyTools, Import-Settings.txt...),
-; and the setups downloaded by the updates (Agl:InfoInstall):
+; and the setups downloaded by the updates (Agl:InfoInstall; DynALisp up to 2.1):
 Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{%TEMP}\AggioCad"
+Type: filesandordirs; Name: "{%TEMP}\DynALisp"
 
 [Messages]
 FinishedLabel=AggioCad is installed. Start AutoCAD to use it: type Agl-Info for help.
@@ -102,11 +105,13 @@ FinishedLabel=AggioCad is installed. Start AutoCAD to use it: type Agl-Info for 
 [Code]
 const
   AcadKey = 'Software\Autodesk\AutoCAD';
-  SettingsFile = 'DynALisp-Settings.txt';
+  SettingsFile = 'AggioCad-Settings.txt';
+  FormerSettingsFile = 'DynALisp-Settings.txt';
   // Settings of this computer only (stamps, profile names, paths), never saved or
-  // imported (*dyl:setslocal* in AggioCad.mnl):
+  // imported (*agl:setslocal* in AggioCad.mnl):
   LocalSettings = ',DYNALISPLASTVERSION,DYNALISPUPDATECHECKED,DYNALISPPREFAPPLIED,DYNALISPPREFBASE,DYNALISPPREFCUSTOMBASE,DYNALISPSYSVARSTAMP,DYNALISPWINDOWPLACES,DYNALISPSHEETSETS,DYNALISPRIBBONOFF,DYNALISPSETTINGSPENDING,';
-  ProfileName = 'DynALisp';
+  ProfileName = 'AggioCad';
+  FormerProfile = 'DynALisp';
 
 var
   ImportPage: TInputFileWizardPage;
@@ -273,7 +278,7 @@ begin
   Lines[N] := Name + '=' + Value;
 end;
 
-// The lines of DynALisp-Settings.txt: a comment, then the Dynalisp* user settings
+// The lines of AggioCad-Settings.txt: a comment, then the Dynalisp* user settings
 // (FixedProfile\General of each AutoCAD, the newest release winning):
 function SettingsLines(): TArrayOfString;
 var
@@ -282,7 +287,7 @@ var
   Key, Value: String;
 begin
   SetArrayLength(Result, 1);
-  Result[0] := '; DynALisp settings, saved by the uninstall of version {#AppVersion} (Agl-UserFiles > Import settings, or the setup, imports them)';
+  Result[0] := '; AggioCad settings, saved by the uninstall of version {#AppVersion} (Agl-UserFiles > Import settings, or the setup, imports them)';
   Products := AcadProducts();
   for I := 0 to GetArrayLength(Products) - 1 do
   begin
@@ -302,9 +307,9 @@ begin
   ImportPage := CreateInputFilePage(wpLicense, 'Import Saved Settings',
     'Do you have AggioCad settings saved from another installation?',
     'To import them (your edited files, the options of Agl-Settings and your own modules), pick the ' +
-    SettingsFile + ' file of the "DynALisp Settings" folder saved by the uninstall or by Agl-UserFiles > ' +
+    SettingsFile + ' file of the "AggioCad Settings" folder (' + FormerSettingsFile + ' of a "DynALisp Settings" folder before AggioCad) saved by the uninstall or by Agl-UserFiles > ' +
     'Export settings. Leave it empty to start with the default settings.');
-  ImportPage.Add('Settings file (optional):', 'DynALisp settings|' + SettingsFile + '|Text files|*.txt', '.txt');
+  ImportPage.Add('Settings file (optional):', 'AggioCad settings|' + SettingsFile + ';' + FormerSettingsFile + '|Text files|*.txt', '.txt');
   ImportPage.Values[0] := ExpandConstant('{param:IMPORT|}');
 end;
 
@@ -395,13 +400,13 @@ begin
             HasOwnModules(ExpandConstant('{app}\Contents\Modules'));
 end;
 
-// Save the settings in a new "DynALisp Settings <date>" folder of Dir (SavedTo):
+// Save the settings in a new "AggioCad Settings <date>" folder of Dir (SavedTo):
 function SaveSettings(Dir: String): Boolean;
 var
   App, Dst: String;
 begin
   App := ExpandConstant('{app}');
-  Dst := AddBackslash(Dir) + 'DynALisp Settings ' + GetDateTimeString('yyyy/mm/dd', '-', ':');
+  Dst := AddBackslash(Dir) + 'AggioCad Settings ' + GetDateTimeString('yyyy/mm/dd', '-', ':');
   if DirExists(Dst) then
     Dst := Dst + ' ' + GetDateTimeString('hhnnss', #0, #0);
   Result := ForceDirectories(Dst) and SaveStringsToFile(Dst + '\' + SettingsFile, SettingsLines(), False);
@@ -510,7 +515,13 @@ begin
     end;
 end;
 
-// A profile of the product Key other than the DynALisp one, '' if none:
+// T for the AggioCad profile, or the DynALisp profile it was named before AggioCad:
+function IsOurProfile(Name: String): Boolean;
+begin
+  Result := (CompareText(Name, ProfileName) = 0) or (CompareText(Name, FormerProfile) = 0);
+end;
+
+// A profile of the product Key other than the AggioCad one, '' if none:
 function OtherProfile(Key: String): String;
 var
   Profiles: TArrayOfString;
@@ -519,8 +530,31 @@ begin
   Result := '';
   if RegGetSubkeyNames(HKCU, Key + '\Profiles', Profiles) then
     for I := 0 to GetArrayLength(Profiles) - 1 do
-      if (Result = '') and (CompareText(Profiles[I], ProfileName) <> 0) then
+      if (Result = '') and not IsOurProfile(Profiles[I]) then
         Result := Profiles[I];
+end;
+
+// The profile Name of AggioCad (File Preferences of Agl-Settings): the profile it was made
+// from (Base) made current again, then deleted (kept when it is the only one):
+procedure RemoveProfile(Key, Name: String; var Base: String);
+var
+  Cur: String;
+begin
+  if not RegKeyExists(HKCU, Key + '\Profiles\' + Name) then Exit;
+  Cur := '';
+  RegQueryStringValue(HKCU, Key + '\Profiles', '', Cur);
+  if CompareText(Cur, Name) = 0 then
+  begin
+    if (Base = '') or IsOurProfile(Base) or not RegKeyExists(HKCU, Key + '\Profiles\' + Base) then
+      Base := OtherProfile(Key);
+    if Base <> '' then
+    begin
+      RegWriteStringValue(HKCU, Key + '\Profiles', '', Base);
+      Cur := Base;
+    end;
+  end;
+  if CompareText(Cur, Name) <> 0 then
+    RegDeleteKeyIncludingSubkeys(HKCU, Key + '\Profiles\' + Name);
 end;
 
 // What DynALisp left in the AutoCAD product Key: its user settings, its profile and
@@ -529,7 +563,7 @@ procedure CleanProduct(Key, App: String);
 var
   Names, Profiles, Subs: TArrayOfString;
   I, J: Integer;
-  Gen, Cur, Base, CustomBase: String;
+  Gen, Base, CustomBase: String;
 begin
   Gen := Key + '\FixedProfile\General';
   Base := '';
@@ -540,25 +574,9 @@ begin
     for I := 0 to GetArrayLength(Names) - 1 do
       if IsDynalispSetting(Names[I]) then
         RegDeleteValue(HKCU, Gen, Names[I]);
-  // The DynALisp profile (File Preferences of Agl-Settings): the profile it was made
-  // from made current again, then deleted (kept when it is the only one):
-  if RegKeyExists(HKCU, Key + '\Profiles\' + ProfileName) then
-  begin
-    Cur := '';
-    RegQueryStringValue(HKCU, Key + '\Profiles', '', Cur);
-    if CompareText(Cur, ProfileName) = 0 then
-    begin
-      if (Base = '') or (CompareText(Base, ProfileName) = 0) or not RegKeyExists(HKCU, Key + '\Profiles\' + Base) then
-        Base := OtherProfile(Key);
-      if Base <> '' then
-      begin
-        RegWriteStringValue(HKCU, Key + '\Profiles', '', Base);
-        Cur := Base;
-      end;
-    end;
-    if CompareText(Cur, ProfileName) <> 0 then
-      RegDeleteKeyIncludingSubkeys(HKCU, Key + '\Profiles\' + ProfileName);
-  end;
+  // The AggioCad profile, and the DynALisp one it was named before AggioCad:
+  RemoveProfile(Key, ProfileName, Base);
+  RemoveProfile(Key, FormerProfile, Base);
   // The paths into the folder (support, trusted paths, dictionary...) in each profile:
   CleanPaths(Gen, App, CustomBase);
   if RegGetSubkeyNames(HKCU, Key + '\Profiles', Profiles) then

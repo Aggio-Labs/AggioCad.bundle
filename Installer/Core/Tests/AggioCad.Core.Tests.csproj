@@ -1,9 +1,9 @@
 <!--
-  The tests of the calculation of the simulation (Installer\Simulation\Core), without AutoCAD:
+  The tests of the reading of the data files (Installer\Core\Data), without AutoCAD:
 
-    dotnet test Installer\Simulation\Tests
+    dotnet test Installer\Core\Tests
 
-  Run by the Simulation workflow on every push that changes Installer\Simulation.
+  Run by the Core workflow on every push that changes Installer\Core.
 -->
 <Project Sdk="Microsoft.NET.Sdk">
 
@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Core\DynALisp.Simulation.Core.csproj" />
+    <ProjectReference Include="..\Data\AggioCad.Core.Data.csproj" />
   </ItemGroup>
 
 </Project>

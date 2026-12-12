@@ -1,4 +1,4 @@
-// SheetSets.cs - DynALisp.Startup: the sheet sets open in the Sheet Set Manager, opened again
+// SheetSets.cs - AggioCad.Startup: the sheet sets open in the Sheet Set Manager, opened again
 // at the next startup
 // Copyright (C) 2026  Samuel Martineau
 //
@@ -55,7 +55,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
-namespace DynALisp.Startup
+namespace AggioCad.Startup
 {
     public class SheetSets
     {
@@ -210,9 +210,19 @@ namespace DynALisp.Startup
             _timer = null;
         }
 
+        // A line on the command line, then the prompt again when AutoCAD waits for a command
+        // (it was written once AutoCAD had shown its prompt: without it, the line looked like
+        // a question of a command still running):
         static void Say(string msg)
         {
-            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n" + msg); } catch { }
+            try
+            {
+                var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
+                if (ed == null) return;
+                ed.WriteMessage("\n" + msg);
+                if (ed.IsQuiescent) ed.PostCommandPrompt();
+            }
+            catch { }
         }
 
         static void OnTick(object sender, EventArgs e)
@@ -246,11 +256,11 @@ namespace DynALisp.Startup
             if (_asked.Count == 0) { Done(null); return; }
             // FILEDIA 0: the command asks for the file at the command line; CMDECHO 0: quietly.
             string files = string.Join(" ", _asked.Select(f => "\"" + f.Replace("\\", "\\\\").Replace("\"", "") + "\""));
-            string lisp = "(progn (setq *dyl:ssreopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
+            string lisp = "(progn (setq *agl:ssreopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
                         + " (setvar \"FILEDIA\" 0) (setvar \"CMDECHO\" 0)"
                         + " (foreach f (list " + files + ") (vl-catch-all-apply 'command-s (list \"_.OPENSHEETSET\" f)))"
-                        + " (setvar \"FILEDIA\" (car *dyl:ssreopen*)) (setvar \"CMDECHO\" (cadr *dyl:ssreopen*))"
-                        + " (setq *dyl:ssreopen* nil) (princ))\n";
+                        + " (setvar \"FILEDIA\" (car *agl:ssreopen*)) (setvar \"CMDECHO\" (cadr *agl:ssreopen*))"
+                        + " (setq *agl:ssreopen* nil) (princ))\n";
             _phase = 1;
             _quietSince = Environment.TickCount;
             _status = "opening " + _asked.Count + " sheet set(s)";
@@ -321,7 +331,7 @@ namespace DynALisp.Startup
                     return true;
                 }
                 if (_workSince < 0) return null;
-                string line = "DynALisp.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
+                string line = "AggioCad.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
                     + " time(s) (after each command and drawing made current), " + Ms(_saveTicks) + " ms in all, the longest "
                     + Ms(_saveMax) + " ms; sheet sets: " + _status;
                 _workSince = -1;

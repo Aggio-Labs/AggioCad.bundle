@@ -20,6 +20,20 @@ commits.
 - New rule in AggioCad And DynALisp: no former name of the product in the docs, READMEs, What's New or conventions
 - What's New 1.0 to 2.1 (EN and FR) and Agl-WhatsNew pages: AggioCad in place of DynALisp
 
+### #99 Name the plot styles and templates Agl
+- Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs; templates `AggioCad ... .dwt` -> `Agl ... .dwt`
+
+### #96 Rename the inner names of the host to AggioCad
+- .NET plugins: projects, assemblies and namespaces `AggioCad.*` (Core, Windows, Ribbon, Startup, Properties, Simulation), PackageContents.xml, reflection lookups, Agl-Diagnostics; `Session.Load` reads `clr-namespace:DynALisp.Windows` as `AggioCad.Windows`
+- Looks: DynALisp Dark is AggioCad Dark (`*ec:lookwas*`, `Settings.LookWas`, `Look.Was` now a list, `Bridge.InterfaceLook`), witness updated
+- Saved settings: `AggioCad Settings <date>`, `AggioCad-Settings.txt` (`Agl:SetsFileIn` reads the former file; the setup filter takes both)
+- File Preferences: profile `AggioCad` (`*fp:profilewas*`, `Remote>>Agl:PrefOurs-p`, `Remote>>Agl:PrefRename`, `*fp:version*` 5); AggioCad.iss `RemoveProfile` for both names
+- Project folder `AggioCad`, the `DynALisp` one kept while it is the only one (`Remote>>Agl:RevFolder`, `ProjectTasksFile.Folder`)
+- Drawing data: XData `AGGIOCAD` (`*mt:app*`, `*mt:appwas*`, `*mt:apps*`, `Reader.FormerApp`), dictionary `agl-layer` (`Agl:DwgData`, `Agl:DwgDataPut`), `Agl:PrepDrawing` cache, phase keys `AggioCad.Phase` of the ribbon plugin
+- Plot styles `AggioCad *.ctb` and their PDFs, templates `AggioCad ... .dwt`, AggioCad Standard
+- Host globals `*dyl:*` -> `*agl:*` (`*dyl:res` -> `*agl:resources`; path variables keep a `*dyl:` alias), `MAJ:*` -> `*agl:prep*`, window prefix `agl:`
+- All plugins built again (.NET 8 and 10)
+
 ### #92 Separate the AggioCad host from the DynALisp module
 - Step 1, write the boundary between the AggioCad host and its modules
 - Conventions: Modules (host and modules, the four conditions of a DynALisp App, the host API to publish as `Agl:`, the manifest, a ribbon tab per module, the steps of the split); Host And Modules in the core
@@ -57,6 +71,19 @@ commits.
 - `dynalisp.mnl` -> `AggioCad.mnl` with `DynALisp.cuix` -> `AggioCad.cuix` (AutoCAD loads the MNL named as the CUIx) and `AggioCad.Ribbon.fr.csv`; menu group `DYNALISP` and UIDs `RBN_DYL_*` kept (workspaces, quick access toolbar); PackageContents.xml, BuildRibbon.py, ribbon.yml, Translations.cs, Agl-Diagnostics
 - The Gallery, the Manager tabs, the custom presets and Rebuild Pat name the host Apps `AggioCad\Apps\...` (they still said `Dynalisp\Apps\...`: the Manager showed one tab); Boundary.py refuses a path of the Startup Suite that starts with a module in the Lisp of the host
 - The host says AggioCad: its messages, the reports of Agl-Diagnostics (section AggioCad, `Pst-DiagnosticsAggioCad`, its alias DIAG-INSTALL carried by `*dyl:cmdrenamed*` and `Aliases.Renamed`), the temporary files and folders (`%TEMP%\AggioCad Diagnostics`, `AggioCad Report <date>`, `AggioCad Start`, `AggioCad-Hosted.txt`...), the beacon file `AGLB.txt`; the DLLs, the looks, the profile, the Saved settings, the `DynALisp` folder of a project and the data in the drawings keep their names for now
+- AggioCad.mnl: `Agl:MenuLoad`, the last startup step, loads AggioCad.cuix again when its menu group `DYNALISP` is not loaded (the first start after the rename of the CUIx showed no AggioCad tab); SheetSets.cs: `Say` shows the command prompt again after its line
+
+## 2.2 - 2026-12-10
+
+### #94 Build the setup with the pages checked out in CRLF
+- BuildDocs.py: the section of a window shown on its program's page is joined with the line end of the page, so `--check` passes on Windows (CRLF checkout) as on Linux
+
+### #93 Release AggioCad 2.2
+- PackageContents.xml: AppVersion 2.2
+- CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New sorted newest first in each kind, the fix of #67 added
+- Make Layers (Dyl-LayerMake): a quoted cell of a layer list called `Local>>LM:csv-replacequotes`, never defined; now `Remote>>LM:csv-replacequotes` of Dyl-Basics
+- gileCAD: `Remote>>gc:truncIf` called itself as `Remote>>gc:Trunctf` (a typo of the rename)
+- Setup: the uninstall also removes `%TEMP%\DynALisp`, where DynALisp 2.1 downloaded its updates
 
 ### #90 Set the default mortar hatch to 2, without a border
 - Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1

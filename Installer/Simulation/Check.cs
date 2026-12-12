@@ -1,4 +1,4 @@
-// Check.cs - DynALisp.Simulation: the detail of a simulation zone read and checked
+// Check.cs - AggioCad.Simulation: the detail of a simulation zone read and checked
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -25,11 +25,11 @@ using System.Collections.Generic;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using DynALisp.Simulation.Core;
-using Shape = DynALisp.Simulation.Core.Shape;
-using Region = DynALisp.Simulation.Core.Region;
+using AggioCad.Simulation.Core;
+using Shape = AggioCad.Simulation.Core.Shape;
+using Region = AggioCad.Simulation.Core.Region;
 
-namespace DynALisp.Simulation
+namespace AggioCad.Simulation
 {
     class Check
     {

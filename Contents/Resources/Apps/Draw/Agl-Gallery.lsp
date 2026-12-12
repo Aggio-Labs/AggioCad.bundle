@@ -19,7 +19,7 @@
 ;;-------------------------=={ Gallery }==------------------------;;
 
 ;;  The Gallery window (Agl-Gallery, Res\Agl-Gallery.xaml, shown by
-;;  DynALisp.Windows.dll), only to draw: the presets are set in the Quick Draw and Quick Shape
+;;  AggioCad.Windows.dll), only to draw: the presets are set in the Quick Draw and Quick Shape
 ;;  tabs of the Manager (Agl-QuickDraw, Agl-QuickShape). Two tabs, Quick Draw and Quick Shape
 ;;  (shown when Quick Shape is turned on), a gallery each: a tile for each preset, the preview
 ;;  of its hatch as it plots (drawn by the plugin from its pattern, see

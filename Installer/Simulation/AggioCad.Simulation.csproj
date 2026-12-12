@@ -1,31 +1,29 @@
 <!--
-  DynALisp.Windows - the windows of DynALisp (WPF), shown from Lisp with (Dyl:Window file values).
+  AggioCad.Simulation - the simulation of a 2D detail (Agl-Simulation): reads the detail in the
+  drawing, and shows its grid, its problems and later its results over it.
 
-    dotnet build Installer\Windows -c Release
+    dotnet build Installer\Simulation -c Release
 
   Builds the same code twice, both committed and loaded by PackageContents.xml, as
-  DynALisp.Startup:
-    - net8.0-windows: Contents\Resources\DynALisp.Windows.dll, AutoCAD 2025 and 2026 (.NET 8),
-      with the references of AutoCAD 2025;
-    - net10.0-windows: Contents\Resources\Net10\DynALisp.Windows.dll, AutoCAD 2027 and later
+  AggioCad.Startup:
+    - net8.0-windows: Contents\Resources\AggioCad.Simulation.dll, AutoCAD 2025 and 2026
+      (.NET 8), with the references of AutoCAD 2025;
+    - net10.0-windows: Contents\Resources\Net10\AggioCad.Simulation.dll, AutoCAD 2027 and later
       (.NET 10), with the references of AutoCAD 2027: AutoCAD 2027 is not binary compatible
       with 2025 and 2026.
-  Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both (on Linux, add
-  -p:EnableWindowsTargeting=true).
+  Close AutoCAD first: it keeps the DLLs open. Needs the .NET 10 SDK, which builds both; it has no WPF, so it
+  builds on Linux too (EnableWindowsTargeting).
 
-  Engine\ holds the code that shows a window (no AutoCAD in it), also compiled by the
-  pictures tool of the docs (Shots\, which renders the windows without AutoCAD);
-  Bridge.cs is the Lisp side (the Lisp function, AutoCAD). The windows themselves are the
-  .xaml files of the Res folders of the modules, read when they are shown.
+  Core\ is the calculation, without AutoCAD (a library of its own, tested by Tests\): its files
+  are compiled into this DLL, so the plugin is one file.
 -->
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
-    <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
-    <AssemblyName>DynALisp.Windows</AssemblyName>
-    <RootNamespace>DynALisp.Windows</RootNamespace>
+    <AssemblyName>AggioCad.Simulation</AssemblyName>
+    <RootNamespace>AggioCad.Simulation</RootNamespace>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
@@ -34,25 +32,17 @@
     <Deterministic>true</Deterministic>
     <Version>1.0.0</Version>
     <Company>Samuel Martineau</Company>
-    <Product>DynALisp</Product>
+    <Product>AggioCad</Product>
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
-  <!-- The pictures tool is a project of its own: -->
+  <!-- The library and its tests are projects of their own; only the code of the library is
+       compiled here: -->
   <ItemGroup>
-    <Compile Remove="Shots\**" />
-    <None Remove="Shots\**" />
-    <Page Remove="Shots\**" />
-    <!-- The styles of the windows, read at run time (not compiled XAML): -->
-    <Page Remove="Engine\Theme.xaml" />
-    <EmbeddedResource Include="Engine\Theme.xaml" LogicalName="DynALisp.Windows.Theme.xaml" />
-  </ItemGroup>
-
-  <!-- The Sheet Set Manager called through its type library, shared with DynALisp.Startup (the
-       title of a sheet set pinned on the Start page): -->
-  <ItemGroup>
-    <Compile Include="..\Startup\SheetSetMgr.cs" Link="SheetSetMgr.cs" />
+    <Compile Remove="Tests\**;Core\bin\**;Core\obj\**" />
+    <None Remove="Tests\**;Core\bin\**;Core\obj\**" />
   </ItemGroup>
 
   <!-- Compile only: AutoCAD gives its own assemblies at run time. -->
@@ -61,12 +51,6 @@
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
     <PackageReference Include="AutoCAD.NET" Version="26.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
-  </ItemGroup>
-
-  <!-- The windows that read the data (the Assembly Presets, PresetTabs.cs) use DynALisp.Core.dll,
-       loaded by AutoCAD beside this DLL (never copied with it): -->
-  <ItemGroup>
-    <ProjectReference Include="..\Core\DynALisp.Core.csproj" Private="false" />
   </ItemGroup>
 
   <!-- The DLLs go where PackageContents.xml loads them: -->

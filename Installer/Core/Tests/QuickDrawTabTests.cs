@@ -23,10 +23,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using DynALisp.Core.Data;
+using AggioCad.Core.Data;
 using Xunit;
 
-namespace DynALisp.Core.Tests
+namespace AggioCad.Core.Tests
 {
     public class QuickDrawTabTests
     {

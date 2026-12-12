@@ -621,8 +621,8 @@
 ;;-------------------------=={ Window }==------------------------;;
 
 ;;  Show the Quick Shape window (Res\Agl-QuickShape.xaml, a tab of the Manager). Shown by
-;;  DynALisp.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by DynALisp.Core.dll with no Lisp in between (Agl:ShapeWindow:
+;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:ShapeWindow:
 ;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
 ;;  preset engine gave, checked by the witness files, section qstab). The Lisp gives it what
 ;;  only the Lisp has (Agl:QuickShapeTabCtx): the layer keys, then, asked once when the window
@@ -643,12 +643,12 @@
   (Remote>>Agl:MaterialMigrate)
   (cond
     ((not (and Agl:ShapeWindow Agl:PresetTabPats))
-     (princ "\n--> Quick Shape needs DynALisp.Windows.dll and DynALisp.Core.dll (not blocked by SECURELOAD).")
+     (princ "\n--> Quick Shape needs AggioCad.Windows.dll and AggioCad.Core.dll (not blocked by SECURELOAD).")
      nil
     )
     ((not path) (princ (strcat "\n--> Window file not found: " file)) nil)
     (T
-     (if tabs (setq *dyl:wintab* nil))
+     (if tabs (setq *agl:wintab* nil))
      (while more
        (setq res  (Remote>>Agl:ManagerTimed "Window shown (Core)" 'Agl:ShapeWindow (list path (Agl:QuickShapeTabCtx path tabs (if add add once))))
              sta  (car res)
@@ -662,7 +662,7 @@
                 more T
           )
          )
-         ((and sta (<= 3 sta) (/= 4 sta) (/= *dyl:wintabcode* sta))
+         ((and sta (<= 3 sta) (/= 4 sta) (/= *agl:wintabcode* sta))
           (setq add  (cons '("resume" . T) (Agl:QuickShapeTabCode sta res))
                 more T
           )
@@ -670,14 +670,14 @@
        )
      )
      (if (= -2 sta) (princ "\n--> The materials could not be read: see Pst-DiagnosticsAggioCad."))
-     ;;  Another tab of the Manager picked (see *dyl:wintabs* in AggioCad.mnl):
-     (if (and tabs (= *dyl:wintabcode* sta)) (setq *dyl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
+     ;;  Another tab of the Manager picked (see *agl:wintabs* in AggioCad.mnl):
+     (if (and tabs (= *agl:wintabcode* sta)) (setq *agl:wintab* (atoi (cond ((cdr (assoc "tab" (cdr res)))) ("0")))))
      ;;  Saved: what the Lisp kept of the presets is made again (see Agl:CsvWrite), the
      ;;  commands of the custom presets and the aliases follow the files saved:
      (if (assoc "written" (cdr res))
        (progn
          (setq *pst:readcache* nil)
-         (vl-bb-set '*dyl:datawrites* (1+ (cond ((vl-bb-ref '*dyl:datawrites*)) (0))))
+         (vl-bb-set '*agl:datawrites* (1+ (cond ((vl-bb-ref '*agl:datawrites*)) (0))))
          (if Agl:DynApply (progn (Agl:DynApply) (Agl:AliasApply)))
        )
      )
@@ -694,7 +694,7 @@
 ;;  Open Docs buttons:
 (defun Agl:QuickShapeTabCtx (path tabs more)
   (append
-    (list (cons "contents" *dyl:contents)
+    (list (cons "contents" *agl:contents)
           (cons "vars" (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN")))
           (cons "shw" (cond ((getenv "DynalispPresetShowQuickShape")) ("")))
           (cons "keys" (mapcar 'car (Remote>>Agl:LayerKeyRead)))
@@ -702,11 +702,11 @@
     more
     (list (cons "vals"
                 (append (if tabs
-                          (list (cons "tab/list" (nth 1 *dyl:wintabs*))
-                                (cons "tab" (itoa (nth 2 *dyl:wintabs*)))
-                                (cons "tab/title" (nth 3 *dyl:wintabs*))
-                                (cons "tab/place" (nth 4 *dyl:wintabs*))
-                                (cons "tab/event" (cond ((nth 5 *dyl:wintabs*)) ("")))
+                          (list (cons "tab/list" (nth 1 *agl:wintabs*))
+                                (cons "tab" (itoa (nth 2 *agl:wintabs*)))
+                                (cons "tab/title" (nth 3 *agl:wintabs*))
+                                (cons "tab/place" (nth 4 *agl:wintabs*))
+                                (cons "tab/event" (cond ((nth 5 *agl:wintabs*)) ("")))
                           )
                         )
                         (Agl:WinDocs path)
@@ -720,7 +720,7 @@
 ;;  materials (their previews, Remote>>Agl:MaterialTabUnits), the names an alias cannot take
 ;;  (Remote>>Agl:PresetCmdsTaken) and the shapes of the libraries (Agl:QuickShapeList):
 (defun Agl:QuickShapeTabOnce ()
-  (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (Agl:PresetTabPats *dyl:contents (getvar "DIMZIN") "QuickShape")))
+  (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (Agl:PresetTabPats *agl:contents (getvar "DIMZIN") "QuickShape")))
         (cons "taken" (Remote>>Agl:PresetCmdsTaken))
         (cons "shapes" (Agl:QuickShapeList))
   )

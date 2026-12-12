@@ -123,7 +123,7 @@
 
 ;;  Preset saved in the drawing (nil: none, or its file is missing on this computer):
 (defun Remote>>Agl:DrawOrderPresetDwg ()
-  (Remote>>Agl:DrawOrderPresetValid (vlax-ldata-get "dyl-layer" "draworder"))
+  (Remote>>Agl:DrawOrderPresetValid (Agl:DwgData "draworder"))
 )
 
 ;;  Preferred preset of the user, for the drawings that have none (DynalispDrawOrderPreset
@@ -144,13 +144,10 @@
 )
 
 ;;  Save name as the preset of the drawing (nil: none, the drawing uses the preferred one).
-;;  The reactors of DynALisp.Windows.dll get it too (Agl:ReactorsDrawOrder): it is kept in
+;;  The reactors of AggioCad.Windows.dll get it too (Agl:ReactorsDrawOrder): it is kept in
 ;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Agl:DrawOrderPresetSet (name)
-  (if name
-    (vlax-ldata-put "dyl-layer" "draworder" name)
-    (vlax-ldata-delete "dyl-layer" "draworder")
-  )
+  (Agl:DwgDataPut "draworder" name)
   (if Agl:ReactorsDrawOrder (vl-catch-all-apply 'Agl:ReactorsDrawOrder (list name)))
   (setq *do:stamp* nil)
 )
@@ -164,7 +161,7 @@
 ;;  Preset old renamed new: the drawing and the preferred preset using it follow (the
 ;;  other drawings saved with it use the preferred preset until another one is chosen):
 (defun Remote>>Agl:DrawOrderPresetRenamed (old new / p)
-  (if (and (= 'STR (type (setq p (vlax-ldata-get "dyl-layer" "draworder")))) (= (strcase p) (strcase old)))
+  (if (and (= 'STR (type (setq p (Agl:DwgData "draworder")))) (= (strcase p) (strcase old)))
     (Remote>>Agl:DrawOrderPresetSet new)
   )
   (if (and (setq p (getenv "DynalispDrawOrderPreset")) (= (strcase p) (strcase old)))
@@ -565,9 +562,9 @@
 
 ;;-------------------------=={ Auto draw order }==------------------------;;
 
-;;  Auto draw order is done by the reactors of DynALisp.Windows.dll (Installer\Windows\Reactors.cs),
+;;  Auto draw order is done by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs),
 ;;  while the DynALisp reactors are on (Agl-Settings), with what DrawOrder.cs of
-;;  DynALisp.Core.dll gives as the functions above (*do:defaults*, *do:skip* and *do:refresh*
+;;  AggioCad.Core.dll gives as the functions above (*do:defaults*, *do:skip* and *do:refresh*
 ;;  are constants there too, checked by its witness: change both). They are given the preset
 ;;  of each drawing that starts (below) and of Remote>>Agl:DrawOrderPresetSet.
 
@@ -588,9 +585,9 @@
   )
 )
 
-;;  Each drawing that starts gives its preset to the reactors of DynALisp.Windows.dll:
+;;  Each drawing that starts gives its preset to the reactors of AggioCad.Windows.dll:
 (if Agl:ReactorsDrawOrder
-  (vl-catch-all-apply 'Agl:ReactorsDrawOrder (list (vlax-ldata-get "dyl-layer" "draworder")))
+  (vl-catch-all-apply 'Agl:ReactorsDrawOrder (list (Agl:DwgData "draworder")))
 )
 
 (princ)

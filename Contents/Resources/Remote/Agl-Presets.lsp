@@ -31,7 +31,7 @@
 ;;  tool (see Agl:DynList in AggioCad.mnl): defined when the main command is turned on,
 ;;  listed under it in Agl-Suite and run by the aliases given to it there.
 ;;
-;;  A tool adds its spec to *dyl:presetspecs* from a Remote file, so the commands of its
+;;  A tool adds its spec to *agl:presetspecs* from a Remote file, so the commands of its
 ;;  custom presets exist before its App is loaded (see Remote\Agl-QuickDrawPresets.lsp):
 ;;
 ;;    ("QuickDraw"                                      ; key of the tool
@@ -58,7 +58,7 @@
 
 ;;  Value of the property prop of the spec of the tool key:
 (defun Remote>>Agl:PresetProp (key prop)
-  (cdr (assoc prop (cdr (assoc key *dyl:presetspecs*))))
+  (cdr (assoc prop (cdr (assoc key *agl:presetspecs*))))
 )
 
 ;;  Default presets file of the tool key:
@@ -192,7 +192,7 @@
   )
 )
 
-;;  The same read by DynALisp.Core when it is loaded, the same rows (checked by the witness
+;;  The same read by AggioCad.Core when it is loaded, the same rows (checked by the witness
 ;;  files): the assemblies of Quick Draw read with their own fix and defaults (Agl:AsmRead, in
 ;;  millimetres as they are written: the factor 1.0). nil for any other read, or when the Lisp
 ;;  reads them (see Installer\Core\Data\Assemblies.cs). The 860 assemblies fixed and cleaned in
@@ -204,7 +204,7 @@
            Agl:QuickDrawAsmDefs
            (equal defs (Agl:QuickDrawAsmDefs))
       )
-    (Agl:AsmRead *dyl:contents 1.0 (getvar "DIMZIN"))
+    (Agl:AsmRead *agl:contents 1.0 (getvar "DIMZIN"))
   )
 )
 
@@ -214,7 +214,7 @@
 ;;  default. Read again when one of them changes, in DynALisp or out of it (Excel):
 (defun Remote>>Agl:PresetStamps ()
   (mapcar '(lambda (f) (list f (vl-file-systime f) (vl-file-size f)))
-          (append (mapcar '(lambda (s) (Agl:UserFile (Remote>>Agl:PresetDefault (car s)))) *dyl:presetspecs*)
+          (append (mapcar '(lambda (s) (Agl:UserFile (Remote>>Agl:PresetDefault (car s)))) *agl:presetspecs*)
                   (mapcar '(lambda (k) (Agl:UserFile (Remote>>Agl:GroupsFileOf (car k)))) *grp:kinds*)
           )
   )
@@ -229,18 +229,18 @@
 ;;  made from differs from the key kept: key (what the caller adds: the units of the drawing...)
 ;;  with Remote>>Agl:SessionStamps. A drawing opened after the first one gets it without making
 ;;  it. vl-bb-ref gives a copy of what it holds, so the keys are kept apart
-;;  (*dyl:sessionkeys*: ((name . key) ...)), and the value is copied only when its key is the
+;;  (*agl:sessionkeys*: ((name . key) ...)), and the value is copied only when its key is the
 ;;  one asked. Each part is timed in the Manager (Pst-DiagnosticsAggioCad):
 (defun Remote>>Agl:SessionKept (name key f args / keys v)
   (setq key  (cons (Remote>>Agl:SessionStamps) key)
-        keys (vl-bb-ref '*dyl:sessionkeys*)
+        keys (vl-bb-ref '*agl:sessionkeys*)
   )
   (if (and (assoc name keys) (equal key (cdr (assoc name keys))))
     (Remote>>Agl:ManagerTimed (strcat "Kept for the session, copied (" (vl-symbol-name name) ")") 'vl-bb-ref (list name))
     (progn
       (setq v (Remote>>Agl:ManagerTimed (strcat "Kept for the session, made (" (vl-symbol-name name) ")") f args))
       (vl-bb-set name v)
-      (vl-bb-set '*dyl:sessionkeys* (cons (cons name key) (vl-remove (assoc name keys) keys)))
+      (vl-bb-set '*agl:sessionkeys* (cons (cons name key) (vl-remove (assoc name keys) keys)))
       v
     )
   )
@@ -248,15 +248,15 @@
 
 ;;  What every drawing reads alike: the date and size of every presets file and groups file
 ;;  (Remote>>Agl:PresetStamps: the presets, the assemblies, the materials, the hatch presets),
-;;  the count of the data files written by DynALisp in the session (*dyl:datawrites*, see
+;;  the count of the data files written by DynALisp in the session (*agl:datawrites*, see
 ;;  Agl:CsvWrite: a file written twice in the same second at the same size), and the
 ;;  date of the defaults of the presets (read with a user copy: the default assemblies) and of
 ;;  the files of the code that makes what is kept (both changed by a git pull in the session):
 (defun Remote>>Agl:SessionStamps ()
   (list (Remote>>Agl:PresetStamps)
-        (vl-bb-ref '*dyl:datawrites*)
-        (mapcar '(lambda (s) (vl-file-systime (Remote>>Agl:PresetDefault (car s)))) *dyl:presetspecs*)
-        (mapcar '(lambda (f) (vl-file-systime (strcat *dyl:res f)))
+        (vl-bb-ref '*agl:datawrites*)
+        (mapcar '(lambda (s) (vl-file-systime (Remote>>Agl:PresetDefault (car s)))) *agl:presetspecs*)
+        (mapcar '(lambda (f) (vl-file-systime (strcat *agl:resources f)))
                 '("\\Apps\\Draw\\Agl-QuickDraw.lsp" "\\Remote\\Agl-Materials.lsp" "\\Remote\\Agl-Presets.lsp" "\\Remote\\Agl-Groups.lsp")
         )
   )
@@ -302,7 +302,7 @@
 ;;  The custom presets of every tool (with commands) as dynamic children of its main command:
 ;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Agl:DynList in AggioCad.mnl.
 (defun Remote>>Agl:PresetChildren (/ key res)
-  (foreach spec *dyl:presetspecs*
+  (foreach spec *agl:presetspecs*
     (setq key (car spec))
     (foreach r (if (Remote>>Agl:PresetProp key 'cmd) (Remote>>Agl:PresetClean key (Remote>>Agl:PresetCsv key) nil))
       (if (wcmatch (strcase (car r)) "CU-*")
@@ -344,16 +344,16 @@
 )
 
 ;;  Register the provider of the custom preset commands (once):
-(if (not (member 'Remote>>Agl:PresetChildren *dyl:dynproviders*))
-  (setq *dyl:dynproviders* (cons 'Remote>>Agl:PresetChildren *dyl:dynproviders*))
+(if (not (member 'Remote>>Agl:PresetChildren *agl:dynproviders*))
+  (setq *agl:dynproviders* (cons 'Remote>>Agl:PresetChildren *agl:dynproviders*))
 )
 
 ;;-------------------------=={ Window }==------------------------;;
 
 ;;  The window of a preset tool is in .NET: each tab of the Manager (Remote\Agl-Manager.lsp)
-;;  is shown by a function of DynALisp.Windows.dll (Agl:QuickDrawWindow, Agl:AsmWindow,
+;;  is shown by a function of AggioCad.Windows.dll (Agl:QuickDrawWindow, Agl:AsmWindow,
 ;;  Agl:ShapeWindow, Agl:MatWindow, Agl:HatchWindow; Installer\Windows\PresetTabs.cs), its
-;;  values made, read back, checked and saved by DynALisp.Core.dll
+;;  values made, read back, checked and saved by AggioCad.Core.dll
 ;;  (Installer\Core\Data\PresetTab.cs), with no Lisp in between. The Lisp preset engine it
 ;;  replaced (Remote>>Dyl:PresetDialog, its DCL dialog and its WPF window) was removed once
 ;;  the witness of each window confirmed the plugin gives the same values; git keeps its code.
@@ -364,7 +364,7 @@
 ;;  commands of AutoCAD are checked once the window is closed (getcname, status -4 of the
 ;;  window):
 (defun Remote>>Agl:PresetCmdsTaken (/ defs res v)
-  (setq defs (mapcar 'strcase *dyl:aliasdefs*))
+  (setq defs (mapcar 'strcase *agl:aliasdefs*))
   (foreach a (atoms-family 1)
     (if (and (wcmatch (strcase a) "C:?*")
              (not (member (substr (strcase a) 3) defs))

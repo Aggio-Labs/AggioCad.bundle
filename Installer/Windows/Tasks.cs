@@ -1,4 +1,4 @@
-// Tasks.cs - DynALisp.Windows: the tasks of a project, for the Start page
+// Tasks.cs - AggioCad.Windows: the tasks of a project, for the Start page
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -18,8 +18,8 @@
 // They are the user's (CONVENTIONS.md, User Files): kept on this computer, in
 // User\Start\Tasks\<name>-<key>.csv (the name of the .apj or .dst, the key a hash of its path),
 // until the user keeps them with the project (Keep tasks with the project, the right-click
-// menu of its card): then in the DynALisp folder beside its .apj or its .dst
-// (<project>\DynALisp\Tasks.csv, Conventions\ProjectFiles.md), so everyone who works on it
+// menu of its card): then in the AggioCad folder beside its .apj or its .dst (Folder)
+// (<project>\AggioCad\Tasks.csv, or DynALisp, Conventions\ProjectFiles.md), so everyone who works on it
 // sees the same tasks; that file found, it is the one read. Moved either way, the tasks are
 // added to those the other file has (by their id), and the file left deleted.
 // A row a task, "Id;Done;Task;Added;DoneOn" (UTF-8, divided by ;, the ; of a task made a ,):
@@ -33,9 +33,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using DynALisp.Shared;
+using AggioCad.Shared;
 
-namespace DynALisp.Windows
+namespace AggioCad.Windows
 {
     static class ProjectTasksFile
     {
@@ -50,8 +50,16 @@ namespace DynALisp.Windows
 
         // The file kept with the project, the file of the user, the one used (the first while
         // it is there):
-        internal static string SharedFile(string project) =>
-            Path.Combine(Path.GetDirectoryName(project) ?? "", "DynALisp", "Tasks.csv");
+        internal static string SharedFile(string project) => Path.Combine(Folder(project), "Tasks.csv");
+
+        // The folder of AggioCad beside the project: AggioCad, or DynALisp, its name before
+        // AggioCad, while the project has only that one (kept there: the users of an older
+        // version read it too), AggioCad for a new one (Remote>>Agl:RevFolder does the same):
+        internal static string Folder(string project)
+        {
+            string dir = Path.GetDirectoryName(project) ?? "", now = Path.Combine(dir, "AggioCad"), was = Path.Combine(dir, "DynALisp");
+            return !Directory.Exists(now) && Directory.Exists(was) ? was : now;
+        }
 
         internal static string UserFile(string project)
         {
@@ -82,7 +90,7 @@ namespace DynALisp.Windows
                     if (!had.Any(h => h.Id == t.Id)) had.Add(t);
             });
             if (File.Exists(from)) File.Delete(from);
-            // the DynALisp folder of the project left empty is removed:
+            // the AggioCad folder of the project left empty is removed:
             if (!on)
                 try
                 {

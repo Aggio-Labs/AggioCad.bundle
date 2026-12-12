@@ -1,4 +1,4 @@
-// Presets.cs - DynALisp.Core.Data: the presets of the preset tools, read and written
+// Presets.cs - AggioCad.Core.Data: the presets of the preset tools, read and written
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 //   Presets.DefsOf    Remote>>Agl:MaterialDefsOf the default presets, from the default file
 //   Presets.Write     Remote>>Agl:PresetWrite    the presets written to the user copy
 //   Presets.Command   Remote>>Agl:PresetCommand  the command of a preset
-// The specs are those of *dyl:presetspecs* (Remote\Agl-QuickDrawPresets.lsp,
+// The specs are those of *agl:presetspecs* (Remote\Agl-QuickDrawPresets.lsp,
 // Remote\Agl-QuickShapePresets.lsp, Remote\Agl-Materials.lsp); a test checks their headers
 // against the Lisp files. What a tool does to each row (its fix: the values in capitals, the
 // columns of an older file...) and its defaults are given by the tool.
@@ -37,9 +37,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DynALisp.Core.Data
+namespace AggioCad.Core.Data
 {
-    // The spec of a preset tool, as its entry of *dyl:presetspecs*:
+    // The spec of a preset tool, as its entry of *agl:presetspecs*:
     public sealed class PresetSpec
     {
         public string Key;          // key of the tool ("QuickDraw")
@@ -123,7 +123,7 @@ namespace DynALisp.Core.Data
             Header = Cols("Id", "Group", "Name", "Cut", "Surface", "Conductivity", "Density", "Resistance", "Permeability", "Permeance"),
         };
 
-        // The specs in the order of *dyl:presetspecs* (each Remote file puts its own first, in
+        // The specs in the order of *agl:presetspecs* (each Remote file puts its own first, in
         // the order the Remote files load: Agl-Materials, Agl-QuickDrawPresets,
         // Agl-QuickShapePresets), which the stamps of a read follow:
         public static readonly PresetSpec[] All = { QuickShape, QuickDrawAssembly, QuickDraw, Material, HatchPreset };
