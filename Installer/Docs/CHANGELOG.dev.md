@@ -38,6 +38,25 @@ commits.
   the Display window (`Settings.cs`, slot 24 of `Agl:SetApply`, its line in
   `Witness\Kept\Settings.txt`); check `dg:agl-lineweights` in Agl-Diagnostics
 
+### #100 Show objects in the colour of a mode (Display colors)
+
+- New host plugin `AggioCad.DisplayColors.dll` (`Installer\DisplayColors`, .NET
+  8 and .NET 10, PackageContents components *DisplayColors*): a
+  `DrawableOverrule` of `Entity` sets the colour of the traits from the layer
+  name (`Core\Modes.cs`, 30 xunit tests, workflow `displaycolors.yml`), layer 0
+  in a block ByBlock, nothing while plotting; Lisp `Agl:DisplayColors` (status,
+  `"Apply"`)
+- Setting `DynalispDisplayColors` (`BlackWhite`, `Designator`, `MajorGroup`,
+  `Phase`), popup `dcl` of the Display window (`Settings.cs`, slot 25 of
+  `Agl:SetApply`, its lines in `Witness\Kept\Settings.txt`); colours in
+  `Res\DisplayColors.csv` (`Mode,Code,Color`), edited in
+  `Agl-Settings-DisplayColors.xaml` (`SettingsColors.cs`)
+- Windows engine: `agl:Win.PickColor` opens the colour window of AutoCAD
+  (`Session.ColorPicker`, given by `Bridge.PickColor`); `agl:Aci.Converter`
+  reads `r,g,b`; a sub-window cancelled gives its rows back; the colour swatch
+  of Layer Keys shown again (a fixed width)
+- Check `dg:agl-displaycolors` in Agl-Diagnostics (Interface)
+
 ### #111 Fix the HTML and Python errors
 
 - Docs: a stray `</tr>` of the Windows plugin page; the domain of the Lee Mac

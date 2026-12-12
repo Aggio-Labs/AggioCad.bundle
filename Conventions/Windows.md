@@ -139,9 +139,12 @@ agreed, add it here, with the reason for it.
       double-click on the list closes the window only while `agl:Win.CloseBy`
       holds (Pick of Layer Keys); the search box of a list of rows searches its
       columns; the check `"name"` refuses a name AutoCAD refuses for a layer or
-      a linetype; and a colour index is shown as its colour with
-      `agl:Aci.Converter`. A sub-window on the rows (the Band Settings of a
-      layer) is opened by the window itself (`agl:Win.Open` with
+      a linetype; and a colour index (or `r,g,b`) is shown as its colour with
+      `agl:Aci.Converter`, a button beside its box opening the colour window of
+      AutoCAD for it (`agl:Win.PickColor="col"`: the box gets the index or
+      `r,g,b` picked; the plugin gives the engine `Session.ColorPicker`, so a
+      window drawn by Shots has none). A sub-window on the rows (the Band
+      Settings of a layer) is opened by the window itself (`agl:Win.Open` with
       `agl:Win.Columns="men:7,..."`): it edits the columns of the rows selected
       as its own keys; the same button outside a list of rows in a preset window
       edits the columns of the presets selected (the Border lines of an

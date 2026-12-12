@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Display Colors &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Display Colors</h1>
+
+<p class="note">The developer docs of Display Colors: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Plugins/DisplayColors.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Installer\DisplayColors</span>: <span class="fixw">Plugin.cs</span> (the plugin, its setting, the regenerations), <span class="fixw">Paints.cs</span> (the overrule), <span class="fixw">State.cs</span> (the colour of each layer of a drawing), <span class="fixw">Core\Modes.cs</span> (the modes, the fields of a layer name, the reading of the colours; no AutoCAD, tested by <span class="fixw">Tests\ModesTests.cs</span> and the <span class="fixw">DisplayColors</span> workflow), <span class="fixw">AggioCad.DisplayColors.csproj</span>, built twice and committed: <span class="fixw">Contents\Resources\AggioCad.DisplayColors.dll</span> (.NET 8, AutoCAD 2025 and 2026) and <span class="fixw">Contents\Resources\Net10\AggioCad.DisplayColors.dll</span> (.NET 10, AutoCAD 2027 and later). The popup and its window: <span class="fixw">Agl:DisplayColorsRead</span>, <span class="fixw">Agl:DisplayColorsSet</span> in <span class="fixw">AggioCad.mnl</span>, <span class="fixw">Settings.DisplayColors</span> of <span class="fixw">Installer\Core\Data\Settings.cs</span>, <span class="fixw">Res\Agl-Settings-DisplayColors.xaml</span> and <span class="fixw">Installer\Windows\SettingsColors.cs</span></td></tr>
+<tr><td>Data</td><td>The user setting <span class="fixw">DynalispDisplayColors</span> (<span class="fixw">BlackWhite</span>, <span class="fixw">Designator</span>, <span class="fixw">MajorGroup</span>, <span class="fixw">Phase</span>; empty: not set), applied while <span class="fixw">DynalispDisplayOn</span> is <span class="fixw">"1"</span>; the colours of each code, <span class="fixw">Res\DisplayColors.csv</span> of the host (<span class="fixw">Mode,Code,Color</span>; its user copy when there is one): a code of the layer name (<span class="fixw">*</span> every other layer, <span class="fixw">-</span> the layers without a status), a colour <span class="fixw">1</span> to <span class="fixw">255</span>, <span class="fixw">r,g,b</span> or <span class="fixw">#RRGGBB</span>, empty for the colour of the object. The descriptions shown in the window come from <span class="fixw">Res\AEC\Standard</span> (<span class="fixw">Dd1</span>, <span class="fixw">Dd2</span>, <span class="fixw">Major</span>, <span class="fixw">Phase</span>), never saved</td></tr>
+<tr class="alt"><td>Follows</td><td>The <a href="../../../../Conventions/VersionsAndUpdates.md">Versions And Updates</a> convention on plugins every version needs</td></tr>
+</table>
+</div>
+<h2>How It Works</h2>
+<div class="spacedbullets">
+<ol>
+<li>A <span class="fixw">DrawableOverrule</span> of <span class="fixw">Entity</span> (<span class="fixw">Paints</span>) is added while a mode is set. Its <span class="fixw">SetAttributes</span> calls the entity's own, then sets <span class="fixw">Color</span> and <span class="fixw">TrueColor</span> of the traits: colour 7 for <em>BlackWhite</em> (AutoCAD shows it black on a light background, white on a dark one), else the colour of the layer of the object. An object on layer 0 drawn in a block (its <span class="fixw">BlockId</span> not a layout) is set ByBlock, so it takes the colour its block reference is shown in. Nothing is set for an object of no database (the copies a command drags).</li>
+<li>The layer name is read by <span class="fixw">Modes.Fields</span> as <a href="../../Docs/Conventions/LayerNaming.htm">Layer Naming</a> writes it, the xref left out: the designator (1 or 2 letters), the major group (4 characters) and the status (a last field of 1 character). <span class="fixw">Modes.Of</span> gives the colour of the code (a designator of 2 letters, its own row or that of its first letter), else the row <span class="fixw">*</span>, else none.</li>
+<li>The colour of each layer is worked out on the main thread (<span class="fixw">State.Of</span>) when the mode is applied and when a drawing becomes current, and again for a layer added or renamed (<span class="fixw">ObjectAppended</span>, <span class="fixw">ObjectModified</span>), with the blocks of the layouts; a draw only looks them up and never opens an object. A layer whose colour changed regenerates its drawing when AutoCAD is idle.</li>
+<li>From <span class="fixw">BeginPlot</span> to <span class="fixw">EndPlot</span> (<span class="fixw">PlotReactorManager</span>) the overrule sets nothing: a plot, its preview and a PDF keep the colours of the objects.</li>
+<li><span class="fixw">(Agl:DisplayColors)</span> says what it does (<span class="fixw">"off"</span>, <span class="fixw">"on: Designator, colours of ..., n objects painted"</span>, or why the overrule was not added); <span class="fixw">(Agl:DisplayColors "Apply")</span> reads the setting and the colours again and regenerates the drawings (the current one at once, the others when they become current). <span class="fixw">Agl:SetApply</span> calls it through <span class="fixw">Agl:DisplayColorsSet</span> when <span class="fixw">dcl</span> or <span class="fixw">DynalispDisplayOn</span> changed, or when the window saved new colours (<span class="fixw">dcl</span> added to <span class="fixw">DynalispSettingsPending</span>).</li>
+<li>The Display colors window is a list of rows (<span class="fixw">dcr/rows</span>: mode label, code, colour, description; <span class="fixw">dcr/defs</span> the default file for Reset), its filter on the mode chosen. Its swatch is <span class="fixw">agl:Win.PickColor</span>: the plugin gives the engine <span class="fixw">Session.ColorPicker</span>, the <span class="fixw">ColorDialog</span> of AutoCAD made by its name (<span class="fixw">Bridge.PickColor</span>). Save writes the user copy of <span class="fixw">DisplayColors.csv</span> when the rows changed; a code given twice in a mode keeps its first row.</li>
+<li><span class="fixw">Agl-Diagnostics</span> (Interface section, <span class="fixw">dg:agl-displaycolors</span>): while a mode is set, what the plugin does; the plugin not loaded, or the overrule not added, is a problem.</li>
+</ol>
+</div>
+<h2>Limits</h2>
+<div class="spacedbullets">
+<ul>
+<li>Only the colour of the object is set: the colours an object gives the parts it draws itself (the inline colours of an Mtext, the cells of a table) are kept.</li>
+<li>A plot made in the background keeps the overrule aside while it runs: a drawing regenerated on the screen meanwhile shows its own colours until the next regeneration.</li>
+<li>Works beside Scaled Lineweights (<span class="fixw">AggioCad.Lineweights.dll</span>): its wide lines are drawn with the traits, so in the colour of the mode.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>
