@@ -116,15 +116,21 @@ namespace AggioCad.Lineweights
                 case Curve c:
                     Add(path + Row(c, s, view, outer, scale), rows, order);
                     return;
+                case Hatch h:
+                    Add(path + Row(h, s, view, outer, scale), rows, order);
+                    return;
             }
             if (depth == 0) Add(e.GetRXClass().DxfName + ": not a curve, shown by AutoCAD.", rows, order);
         }
 
-        static string Row(Curve c, State s, State.View view, Wide.Props? outer, double scale)
+        static string Row(Entity c, State s, State.View view, Wide.Props? outer, double scale)
         {
             string type = c.GetRXClass().DxfName;
-            if (!(c is Line || c is Arc || c is Circle || c is Polyline || c is Ellipse || c is Spline))
+            if (!(c is Line || c is Arc || c is Circle || c is Polyline || c is Ellipse || c is Spline || c is Hatch))
                 return type + " on layer " + c.Layer + ": shown by AutoCAD (Scaled lineweights does not draw this kind of curve).";
+            if (c is Hatch h && (h.IsSolidFill || h.IsGradient || h.PatternName == "SOLID"
+                                 || h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None))
+                return type + " " + h.PatternName + " on layer " + c.Layer + ": a fill, shown by AutoCAD.";
             if (!Wide.Resolve(c, s, outer, out var p))
                 return type + " on layer " + c.Layer + ": shown by AutoCAD (its block reference is unknown).";
             s.Layers.TryGetValue(p.Layer, out var layer);
@@ -156,9 +162,10 @@ namespace AggioCad.Lineweights
             }
             double w = Widths.Of(mm, view.Scale, s.Metric);
             if (w <= 0) return sb.Append(", 0 mm: shown by AutoCAD as the thinnest line.").ToString();
-            using (var pl = Wide.Shape(c, w))
-                if (pl == null) return sb.Append("; shown by AutoCAD (" + (c is Polyline ? "a polyline with a width of its own" : "not flat in its plane") + ").").ToString();
-            sb.Append(" x scale " + N(view.Scale) + " = " + N(w) + " drawing units wide");
+            if (c is Curve cv)
+                using (var pl = Wide.Shape(cv, w))
+                    if (pl == null) return sb.Append("; shown by AutoCAD (" + (c is Polyline ? "a polyline with a width of its own" : "not flat in its plane") + ").").ToString();
+            sb.Append(" x scale " + N(view.Scale) + " = " + N(w) + " drawing units wide" + (c is Hatch ? " (each line of the pattern)" : ""));
             if (Math.Abs(scale - 1) > 1e-9) sb.Append(", " + N(w / scale) + " in the units of its block (scale " + N(scale) + ")");
             return sb.Append(".").ToString();
         }
