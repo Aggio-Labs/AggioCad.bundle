@@ -11,6 +11,17 @@ UTF-8.
 
 ## Next
 
+### Nouveau : Les épaisseurs de ligne à leur largeur imprimée
+
+Les lignes peuvent maintenant s'afficher à l'écran aussi larges qu'à
+l'impression, à l'échelle du dessin, au lieu des lignes minces d'AutoCAD qui ne
+suivent pas le zoom. Choisissez l'épaisseur de chaque objet, ou la plume du
+style de tracé de la présentation : une plume épaisse paraît épaisse avant
+d'imprimer. Dans l'onglet Objet, l'échelle d'annotation donne la largeur ; dans
+une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
+Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
+ligne paraît trop épaisse.
+
 ### Correction : Make Layers demande la pile, la discipline et le groupe
 
 Une liste de calques qui les laisse ouverts vous les demande avant de créer les

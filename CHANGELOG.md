@@ -31,6 +31,16 @@ heading, lines of 80 characters at most.
 
 ## Next
 
+### New: Lineweights at their printed width
+
+The lines can now show on the screen as wide as they print, for the scale of the
+drawing, in place of the thin lines of AutoCAD that do not follow the zoom. Pick
+the lineweight of each object, or the pen of the plot style of the layout, so a
+heavy pen shows heavy before you print. In the Model tab the annotation scale
+sets the width; in a layout each viewport shows its own scale. Turn it on in
+Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line
+looks too thick.
+
 ### Fix: Make Layers asks for the stack, the discipline and the group
 
 A layer list that leaves them open asks you for them before it makes the layers.
