@@ -164,7 +164,7 @@ namespace AggioCad.Lineweights
         // The plot style of what an object plots with in a table: by its colour in a .ctb, by
         // its plot style name in a .stb; null for none (no table, a true colour, a name the
         // table does not have).
-        static PlotStyle Style(Props p, State s, PlotStyleTable table)
+        internal static PlotStyle Style(Props p, State s, PlotStyleTable table)
         {
             if (table == null || !Settings.PlotStyle) return null;
             if (table.ColorDependent) return p.Aci > 0 && p.Aci < 256 ? table.OfColor(p.Aci) : null;
@@ -172,7 +172,7 @@ namespace AggioCad.Lineweights
         }
 
         // The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
-        static Polyline Shape(Curve c, double w)
+        internal static Polyline Shape(Curve c, double w)
         {
             switch (c)
             {
