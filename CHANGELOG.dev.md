@@ -15,6 +15,13 @@ commits.
 
 ## Next
 
+### #101 Show lineweights at their plotted width for the drawing scale
+- New host plugin `AggioCad.Lineweights.dll` (`Installer\Lineweights`, .NET 8 and .NET 10, PackageContents components *Lineweights*): `DrawableOverrule` `Wide` on curves and hatches draws a wide in-memory polyline in `ViewportDraw` (lineweight mm in paper units x CANNOSCALE, or x the viewport scale, divided by the block scale); native while plotting and out of 2D Wireframe
+- `Context` overrule of BlockReference and Dimension: a `[ThreadStatic]` stack of the resolved layer, colour, lineweight and plot style (layer 0 floats, ByBlock from the insert)
+- CTB/STB reader `Installer\Lineweights\Core` (`PlotStyleTable`, `Widths`) with 11 xunit tests, workflow `lineweights.yml`
+- Lisp `Agl:ScaledLineweights` (status, `"Apply"`, `"Explain" handle`); Assistant read tool `explain_lineweights`
+- Setting `DynalispScaledLineweights` (`Object`, `PlotStyle`), popup `slw` of the Display window (`Settings.cs`, `Agl:SetApply` slot 23, witness `Kept/Settings.txt`); check `dg:agl-lineweights` in Agl-Diagnostics
+
 ### #99 Name the plot styles and templates Agl
 - Plot styles `AggioCad *.ctb` -> `Agl *.ctb` with their PDFs, `Res\Layer\Agl Standard.pdf` of the Dynalisp module, Layer Color Weight comments and docs; templates `AggioCad ... .dwt` -> `Agl ... .dwt`
 
