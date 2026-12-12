@@ -20,6 +20,7 @@ commits.
 ### #103 Group the release notes by kind in a list
 - Release notes: `BuildDocs.py --notes` writes them (a heading per kind, a bullet per change, pictures 600 px at most); `Build.ps1` calls it
 - What's New: Next, 2.2 and 2.1 shortened and grouped, in both languages; What's New for Developers tightened
+- Docs website: What's New for Developers shows each version larger, under a rule, its date apart (`.devnews h2` of docs.css)
 - Conventions: VersionsAndUpdates.md (how the notes look, how long an entry is)
 
 ### #97 Add a Developer mode with the AggioDevs tab

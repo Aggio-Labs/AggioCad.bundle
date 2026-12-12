@@ -782,8 +782,10 @@ def dev_news():
         md = f.read()
     md = md[md.find('\n## ') + 1:] if '\n## ' in md else md
     body = markdown.markdown(md, extensions=['sane_lists'])
-    body = re.sub(r'<h2>(\d+(?:\.\d+)+)(.*?)</h2>', lambda m: '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
-                  'releases/tag/v%s">%s</a>%s</h2>' % (m.group(1), m.group(1), m.group(2)), body)
+    # A version: its number linked to its release, its date apart (smaller):
+    body = re.sub(r'<h2>(\d+(?:\.\d+)+)(?:\s*-\s*)?(.*?)</h2>', lambda m: '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
+                  'releases/tag/v%s">%s</a>%s</h2>' % (m.group(1), m.group(1),
+                                                       ' <span class="date">%s</span>' % m.group(2) if m.group(2) else ''), body)
     body = re.sub(r'<h3>#(\d+) ', lambda m: '<h3><a class="num" href="%s/pull/%s">#%s</a> ' % (SOURCE, m.group(1), m.group(1)),
                   body)
     body = ('<h1>What\'s New for Developers</h1>\n<p>Every change merged, newest first: each pull request '
