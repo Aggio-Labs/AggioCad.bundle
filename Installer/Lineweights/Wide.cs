@@ -36,7 +36,7 @@ namespace AggioCad.Lineweights
     public class Wide : DrawableOverrule
     {
         [ThreadStatic] static bool _native;
-        public static long Drawn, Native;
+        public static long Drawn, Native, Unknown;
         public static volatile string LastError;
 
         // The curves drawn wide, of a drawing only (not the copies a command drags).
@@ -67,13 +67,19 @@ namespace AggioCad.Lineweights
         static bool Draw(Curve c, ViewportDraw vd)
         {
             var s = State.Of(c.Database);
-            var view = s.ViewOf(vd.ViewportObjectId);
-            var traits = vd.SubEntityTraits;
-            var style = Style(c, s, view.Table, traits);
-            double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t : ObjectMillimetres(c, s, traits);
-            double w = Widths.Of(mm, view.Scale, s.Metric);
+            // The view of the viewport, from the drawing it belongs to (an object of an xref
+            // is of the drawing of the xref, the viewport of the drawing open):
+            var vid = vd.ViewportObjectId;
+            var host = !vid.IsNull && vid.Database != null && vid.Database != c.Database ? State.Of(vid.Database) : s;
+            var view = host.ViewOf(vid);
+            if (!Resolve(c, s, Context.Top, out var p)) return false;
+            var style = Style(p, s, view.Table);
+            double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t
+                      : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
+            double w = Widths.Of(mm, view.Scale, host.Metric);
             if (w <= 0) return false;
 
+            var traits = vd.SubEntityTraits;
             using (var pl = Shape(c, w))
             {
                 if (pl == null || pl.NumberOfVertices < 2) return false;
@@ -93,35 +99,59 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        // The plot style of a curve in a table: by its colour in a .ctb, by its plot style name
-        // in a .stb; null for none (no table, a true colour, a name the table does not have).
-        static PlotStyle Style(Curve c, State s, PlotStyleTable table, SubEntityTraits traits)
+        // What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0
+        // takes the layer of the block reference, ByBlock its colour, lineweight or plot style
+        // (the block reference resolved the same way in the block that holds it). Top level,
+        // ByBlock is white, the default lineweight and the Normal plot style.
+        public struct Props
         {
-            if (table == null || !Settings.PlotStyle) return null;
-            s.Layers.TryGetValue(c.LayerId, out var layer);
-            if (table.ColorDependent)
-            {
-                var col = c.Color;
-                int aci = col.IsByLayer ? layer?.Aci ?? -1
-                        : col.IsByBlock ? (traits.Color > 0 && traits.Color < 256 ? traits.Color : 7)
-                        : col.IsByAci ? col.ColorIndex : -1;
-                return aci > 0 && aci < 256 ? table.OfColor(aci) : null;
-            }
-            string name = c.PlotStyleName;
-            if (string.Equals(name, "ByLayer", StringComparison.OrdinalIgnoreCase)) name = layer?.PlotStyle;
-            return table.OfName(name);
+            public ObjectId Layer;
+            public int Aci;            // 1 to 255, -1 for a true colour
+            public int Lineweight;     // hundredths of mm, or -3 (Default)
+            public string PlotStyle;
         }
 
-        // The lineweight of the object in millimetres: ByLayer its layer's, ByBlock the one of
-        // the block it is drawn in (as the traits give it), Default LWDEFAULT.
-        static double ObjectMillimetres(Curve c, State s, SubEntityTraits traits)
+        // False when the object depends on a block reference that is not known (AutoCAD drew
+        // the block apart from its references): it is left to AutoCAD rather than drawn with
+        // the width of layer 0.
+        public static bool Resolve(Entity e, State s, Props? outer, out Props p)
         {
-            int lw = (int)c.LineWeight;
-            if (lw == (int)LineWeight.ByLayer)
-                lw = s.Layers.TryGetValue(c.LayerId, out var layer) ? layer.Lineweight : (int)LineWeight.ByLineWeightDefault;
-            else if (lw == (int)LineWeight.ByBlock)
-                lw = (int)traits.LineWeight;
-            return Widths.Millimetres(lw) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
+            p = default;
+            bool nested = !s.Spaces.Contains(e.BlockId);
+            bool floating = nested && e.LayerId == s.LayerZero;
+            var col = e.Color;
+            int lw = (int)e.LineWeight;
+            string ps = Safe(e);
+            bool byBlock = col.IsByBlock || lw == (int)LineWeight.ByBlock || string.Equals(ps, "ByBlock", StringComparison.OrdinalIgnoreCase);
+            if (nested && outer == null && (floating || byBlock))
+            {
+                Interlocked.Increment(ref Unknown);
+                return false;
+            }
+            p.Layer = floating && outer != null ? outer.Value.Layer : e.LayerId;
+            s.Layers.TryGetValue(p.Layer, out var layer);
+            p.Aci = col.IsByLayer ? layer?.Aci ?? 7
+                  : col.IsByBlock ? outer?.Aci ?? 7
+                  : col.IsByAci ? col.ColorIndex : -1;
+            p.Lineweight = lw == (int)LineWeight.ByLayer ? layer?.Lineweight ?? -3
+                         : lw == (int)LineWeight.ByBlock ? outer?.Lineweight ?? -3
+                         : lw;
+            p.PlotStyle = string.Equals(ps, "ByLayer", StringComparison.OrdinalIgnoreCase) ? layer?.PlotStyle
+                        : string.Equals(ps, "ByBlock", StringComparison.OrdinalIgnoreCase) ? outer?.PlotStyle ?? "Normal"
+                        : ps;
+            return true;
+        }
+
+        static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
+
+        // The plot style of what an object plots with in a table: by its colour in a .ctb, by
+        // its plot style name in a .stb; null for none (no table, a true colour, a name the
+        // table does not have).
+        static PlotStyle Style(Props p, State s, PlotStyleTable table)
+        {
+            if (table == null || !Settings.PlotStyle) return null;
+            if (table.ColorDependent) return p.Aci > 0 && p.Aci < 256 ? table.OfColor(p.Aci) : null;
+            return table.OfName(p.PlotStyle);
         }
 
         // The polyline of a curve, of a constant width w, or null when it cannot be drawn so.

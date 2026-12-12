@@ -35,6 +35,8 @@ namespace AggioCad.Lineweights
         public sealed class View { public double Scale; public PlotStyleTable Table; }
 
         public bool Metric;
+        public ObjectId LayerZero;
+        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
         public bool ColorDependent;
         public int LwDefault = 25;
         public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
@@ -121,6 +123,7 @@ namespace AggioCad.Lineweights
             var s = new State
             {
                 Metric = db.Measurement == MeasurementValue.Metric,
+                LayerZero = db.LayerZero,
                 ColorDependent = db.PlotStyleMode,
             };
             try { s.LwDefault = Convert.ToInt32(AcApp.GetSystemVariable("LWDEFAULT")); } catch { }
@@ -146,6 +149,7 @@ namespace AggioCad.Lineweights
                 {
                     var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
                     s.Sheets[lay.ObjectId] = lay.CurrentStyleSheet;
+                    s.Spaces.Add(lay.BlockTableRecordId);
                     var table = Table(lay.CurrentStyleSheet);
                     if (lay.ModelType) { s.Model.Table = table; continue; }
                     var btr = (BlockTableRecord)tr.GetObject(lay.BlockTableRecordId, OpenMode.ForRead);

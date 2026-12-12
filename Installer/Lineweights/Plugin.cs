@@ -54,6 +54,7 @@ namespace AggioCad.Lineweights
     public class Plugin : IExtensionApplication
     {
         static Wide _overrule;
+        static Context _context;
         static bool _added;
         static string _error;
         static readonly HashSet<Document> Stale = new HashSet<Document>();
@@ -93,7 +94,8 @@ namespace AggioCad.Lineweights
             if (_error != null) return "not added: " + _error;
             if (!Settings.On) return "off";
             return "on: " + (Settings.PlotStyle ? "plot style" : "object") + " lineweights, "
-                + Wide.Drawn + " curves drawn wide, " + Wide.Native + " left to AutoCAD"
+                + Wide.Drawn + " curves drawn wide, " + Wide.Native + " left to AutoCAD ("
+                + Wide.Unknown + " in a block drawn apart from its references)"
                 + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
         }
 
@@ -110,12 +112,18 @@ namespace AggioCad.Lineweights
                     _overrule ??= new Wide();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Curve)), _overrule, false);
                     _overrule.SetCustomFilter();
+                    _context ??= new Context();
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _context, false);
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(Dimension)), _context, false);
+                    _context.SetCustomFilter();
                     Overrule.Overruling = true;
                     _added = true;
                 }
                 else if (!Settings.On && _added)
                 {
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Curve)), _overrule);
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _context);
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(Dimension)), _context);
                     _added = false;
                 }
                 _error = null;
