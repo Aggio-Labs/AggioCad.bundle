@@ -25,6 +25,8 @@
 //     with DynalispScaledLineweightsSource = PlotStyle, the one of the plot style table of
 //     the layout (.ctb by the colour, .stb by the plot style name), the object's when the
 //     style says "Use object lineweight" (Core\PlotStyles.cs).
+//     In a block, an object on layer 0 takes the layer of the block reference and ByBlock
+//     its colour, lineweight and plot style, as when plotting (Context.cs).
 //   - A DrawableOverrule of the curves (Wide.cs) does it; what it cannot draw (a curve out of
 //     its plane, a polyline that has a width of its own, a lineweight of 0.00 mm) is drawn
 //     by AutoCAD as before. It never acts while plotting (the plot style does the plot) nor
