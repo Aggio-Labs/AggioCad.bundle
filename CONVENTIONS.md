@@ -169,7 +169,7 @@ The rest: [Conventions/VersionsAndUpdates.md](Conventions/VersionsAndUpdates.md)
 Claude commits and pushes as the work goes, without being asked: each commit is pushed to the branch it was made on. It merges into `main` and tags only when asked.
 
 - **Branches**: `main` always loads in AutoCAD, since git clones `git pull` it and releases are tagged from it.
-  - Work of several steps (a new tool, a rename across files, a window rebuilt) goes on a branch made from `main` before its first edit: `feature/<name>`, `fix/<name>` or `refactor/<name>`, in lower case with hyphens (`feature/object-layer-keys`).
+  - Work of several steps (a new tool, a rename across files, a window rebuilt) goes on a branch made from `main` before its first edit: `feature/<name>`, `fix/<name>`, `refactor/<name>` or `docs/<name>`, in lower case with hyphens (`feature/object-layer-keys`).
   - A change of one step (a small fix, a docs page, a convention) can go straight on `main`, or on the work branch already open for the batch.
   - A branch the user is asked to try is **up to date with `main` first** (`main` merged into it, the DLLs built again when both changed them): the user's files (`User`) stay when a git clone changes branch, and a branch older than `main` would run the code `main` replaced against them (no active time, no colour kept, on a branch made before them).
   - A branch is merged into `main` with `git merge --no-ff` once the user has tried it in AutoCAD and asks for it, then deleted. Work found on `main` at the start of a session that is not committed is committed first, or moved to its branch, before anything new.
@@ -184,6 +184,14 @@ Claude commits and pushes as the work goes, without being asked: each commit is 
 - **Never**: force push, rebase or amend a commit already pushed, skip the hooks, or commit to `main` work that does not load yet. A version raised (`AppVersion` and its `CHANGELOG.md` section) is one commit of its own; the `v<version>` tag is pushed only when the user asks for the release.
 
 *Why: `main` is what every git clone runs and what every release is built from, so it must always work; a commit pushed at once is never lost with the computer or the session it was made in, while merging and tagging, which change what users get, stay the user's call; small commits by path keep each change easy to review and undo, keep the user's own edits and the files made by AutoCAD out of them, and let git follow a file through its renames; each merge is a `git pull`, an index of the Startup Suite made again and a test in AutoCAD for the user, so changes tried and merged in batches cost that once, not after every fix.*
+
+## AI Models
+
+- `AGENTS.md`, at the root of each repository of AggioCad (`AggioCad.bundle`, `AggioCad`, `AggioCad.docs`), is the entry point of every AI model or coding agent (Claude Code, Codex, Cursor, Copilot, Gemini...): what the repository is, the conventions to read first, the checks to run. It only points to the rules: they live in `CONVENTIONS.md` and the files of `Conventions`, never in `AGENTS.md`.
+- `CLAUDE.md` only imports it (`@AGENTS.md`), with `@CONVENTIONS.md` in this repository so Claude Code loads the core in every session; nothing else is written there.
+- The `AGENTS.md` and `CLAUDE.md` of `AggioCad.docs` are written by `Installer\Docs\BuildSite.py` (`AGENTS`), like its README, never edited in that repository.
+
+*Why: every model reads `AGENTS.md`, Claude Code reads `CLAUDE.md`; with one file importing the other and both pointing to the conventions, every model follows the same rules, kept in one place.*
 
 ## Ribbon
 

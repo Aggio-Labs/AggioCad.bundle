@@ -15,6 +15,11 @@ commits.
 
 ## Next
 
+### #98 Add AGENTS.md for every AI model
+- AGENTS.md: the entry point of every AI model or coding agent (what the repository is, the conventions to read first, the checks to run, the git rules); CLAUDE.md only imports it and CONVENTIONS.md
+- BuildSite.py: writes the AGENTS.md and CLAUDE.md of the generated AggioCad.docs repository
+- Conventions: AI Models in the core; `docs/<name>` among the branch prefixes
+
 ### #95 Name the product AggioCad in the conventions and old What's New
 - Conventions (CLAUDE.md, CONVENTIONS.md, Conventions/*.md): the product is AggioCad; DynALisp only the module and technical names (DynALisp Dark, DLLs, settings, project folder)
 - New rule in AggioCad And DynALisp: no former name of the product in the docs, READMEs, What's New or conventions
