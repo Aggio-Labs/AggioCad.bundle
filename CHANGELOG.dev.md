@@ -15,6 +15,10 @@ commits.
 
 ## Next
 
+### #103 Group the release notes by kind in a list
+- Release notes: written by `BuildDocs.py --notes` (a heading per kind, one bullet per change, pictures at their true size), called by `Build.ps1` in place of its own slicing of `CHANGELOG.md`
+- Conventions: how the notes look, in VersionsAndUpdates.md
+
 ### #97 Add a Developer mode with the AggioDevs tab
 - Agl-Settings: Developer section, `DynalispDeveloper` (slot `dev` of `Settings.cs` and `*agl:setslots*`, `Agl:DeveloperSet`), its line added to each state of `Witness\Kept\Settings.txt`
 - Ribbon: AggioDevs tab, `AggioDevs.cuix` from `Installer\Ribbon\AggioDevs\Ribbon.csv` (menu group `AGGIODEVS`, a `Target` of `BuildRibbon.py` not checked for missing commands), in `PackageContents.xml` and the Ribbon workflow
