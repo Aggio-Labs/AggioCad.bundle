@@ -9,7 +9,7 @@ on:
   push:
     paths:
       - 'Installer/Lineweights/**'
-      - '.github/workflows/simulation.yml'
+      - '.github/workflows/lineweights.yml'
   workflow_dispatch:
 
 permissions:
