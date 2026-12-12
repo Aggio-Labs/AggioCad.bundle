@@ -10,17 +10,19 @@ français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
 
 ## Next
 
+## 2.3 - 2026-12-11
+
 ### Nouveau : Le mode développeur et son onglet AggioDevs
 Pour ceux qui modifient AggioCad lui-même. Activez Developer mode dans Agl-Settings pour avoir l'onglet AggioDevs dans le ruban : un bouton pour chaque partie des diagnostics, les événements des réacteurs et l'enregistreur, et les outils pour ouvrir le code dans VS Code, réindexer la suite de démarrage et recharger. AutoCAD ne demande plus non plus avant de charger les fichiers d'AggioCad, même quand ils changent. Désactivé, l'onglet est caché ; le réglage reste le même quelle que soit la version d'AggioCad que vous lancez.
 
-### Modification : Les petits programmes ont leur propre onglet DynALisp
-L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
+### Modification : AggioCad nomme ses fichiers et réglages AggioCad
+L'apparence de l'interface que vous aviez garde ses couleurs et s'appelle maintenant AggioCad Dark. Les réglages sauvegardés sont un dossier AggioCad Settings (vos DynALisp Settings s'importent toujours), le profil des préférences de fichiers devient AggioCad la prochaine fois que vous lancez Agl-SetFilePrefs, les styles de tracé sont Agl Standard, Black, HalfColor et Thinner, et les gabarits Agl Detail et Agl Architectural Detail. Les matériaux, la phase et l'ordre de tracé de vos dessins sont toujours lus.
 
 ### Modification : Les commandes d'AggioCad commencent par Agl-
 Les outils d'AggioCad lui-même s'appellent maintenant Agl- : Agl-Settings, Agl-Gallery, Agl-Manager, Agl-QuickDraw, Agl-Diagnostics et les autres. Tapez Agl dans la ligne de commande pour les voir. Vos noms courts (QD, DIAG...) fonctionnent toujours, et les petits programmes du module DynALisp gardent leurs noms Dyl-. Les messages et les rapports de diagnostic d'AggioCad le nomment aussi AggioCad (Pst-DiagnosticsAggioCad, toujours DIAG-INSTALL).
 
-### Modification : AggioCad nomme ses fichiers et réglages AggioCad
-L'apparence de l'interface que vous aviez garde ses couleurs et s'appelle maintenant AggioCad Dark. Les réglages sauvegardés sont un dossier AggioCad Settings (vos DynALisp Settings s'importent toujours), le profil des préférences de fichiers devient AggioCad la prochaine fois que vous lancez Agl-SetFilePrefs, les styles de tracé sont Agl Standard, Black, HalfColor et Thinner, et les gabarits Agl Detail et Agl Architectural Detail. Les matériaux, la phase et l'ordre de tracé de vos dessins sont toujours lus.
+### Modification : Les petits programmes ont leur propre onglet DynALisp
+L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
 
 ## 2.2 - 2026-12-10
 

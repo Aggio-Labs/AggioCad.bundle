@@ -1,10 +1,5 @@
-# docs.yml - publish the DynALisp docs website
+# docs.yml - publish the AggioCad docs website
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
-#
-# TEMPORARY, while DynALisp is developed: on every push to ANY branch that changes the docs
-# (not main only), the website is built from that branch, so the last push wins. To go back,
-# set branches to [main] below, drop the branch from the commit message, and update the Docs
-# website bullet of CONVENTIONS.md (Windows section).
 #
 # On every push to main that changes the docs, builds the website (Installer/Docs/BuildSite.py)
 # from the User Guide (the Docs folder of the host and of each module), the Developer docs (their DevDocs),
@@ -12,7 +7,7 @@
 # Aggio-Labs/AggioCad.docs, whose GitHub Pages publish it at
 # https://aggio-labs.github.io/AggioCad.docs/ (*agl:docsweb* in AggioCad.mnl). The docs are
 # edited only in this repository: AggioCad.docs is made again by every run, the pages it
-# already has kept (the versions of DynALisp installed open them).
+# already has kept (the versions of AggioCad installed open them).
 #
 # Needs the secret DOCS_DEPLOY_KEY: the private key of a deploy key of AggioCad.docs that
 # can write. Run it by hand (Actions > Docs > Run workflow) to publish again.
@@ -21,7 +16,7 @@ name: Docs
 
 on:
   push:
-    branches: ['**']   # TEMPORARY: [main] once the development period is over
+    branches: [main]
     paths:
       - 'Contents/Modules/*/Docs/**'
       - 'Contents/Modules/*/DevDocs/**'
@@ -90,5 +85,5 @@ jobs:
             echo "The website is up to date."
             exit 0
           fi
-          git commit -q -m "Publish the docs (DynALisp ${GITHUB_SHA::7}, ${GITHUB_REF_NAME})"
+          git commit -q -m "Publish the docs (AggioCad ${GITHUB_SHA::7})"
           git push origin HEAD:main

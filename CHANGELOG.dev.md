@@ -15,6 +15,12 @@ commits.
 
 ## Next
 
+## 2.3 - 2026-12-11
+
+### #102 Release AggioCad 2.3
+- Version 2.3: AppVersion, `## 2.3 - 2026-12-11` in the three CHANGELOGs, What's New sorted newest first per kind
+- `docs.yml`: the docs website is published from `main` only again
+
 ### #97 Add a Developer mode with the AggioDevs tab
 - Agl-Settings: Developer section, `DynalispDeveloper` (slot `dev` of `Settings.cs` and `*agl:setslots*`, `Agl:DeveloperSet`), its line added to each state of `Witness\Kept\Settings.txt`
 - Ribbon: AggioDevs tab, `AggioDevs.cuix` from `Installer\Ribbon\AggioDevs\Ribbon.csv` (menu group `AGGIODEVS`, a `Target` of `BuildRibbon.py` not checked for missing commands), in `PackageContents.xml` and the Ribbon workflow
