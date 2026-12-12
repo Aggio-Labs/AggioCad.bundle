@@ -5216,6 +5216,33 @@
   ;;; Agl-EnvColor.lsp): (KEY CONTEXT):
   (setq *agl:setdisplay* '(("ifc" interface) ("bkg" model) ("lbk" layout) ("ftb" tabs)))
 
+  ;;; Display colors, a popup of the display window (DynalispDisplayColors: BlackWhite,
+  ;;; Designator, MajorGroup or Phase; not set: the objects keep their own colours), applied
+  ;;; while Display is on: the objects shown in the colour of the mode, on the screen only, by
+  ;;; Resources\AggioCad.DisplayColors.dll, which reads its setting and the colours of each mode
+  ;;; (Res\DisplayColors.csv, edited in the Display colors window) itself and is told they
+  ;;; changed by (Agl:DisplayColors "Apply"). (key label), as Settings.DisplayColors:
+  (setq *agl:displaycolors* '(("BlackWhite" "Black and White") ("Designator" "Designator") ("MajorGroup" "Major group")
+                              ("Phase" "Phases")
+                             )
+  )
+  (defun Agl:DisplayColorsRead (/ k)
+    (if (assoc (setq k (getenv "DynalispDisplayColors")) *agl:displaycolors*) k)
+  )
+  (defun Agl:DisplayColorsSet (key on / r)
+    (setenv "DynalispDisplayColors" (cond (key) ("")))
+    (if Agl:DisplayColors (setq r (vl-catch-all-apply 'Agl:DisplayColors '("Apply"))))
+    (princ (strcat "\nDisplay colors "
+                   (cond
+                     ((not (and key on)) "off: the objects show their own colours.")
+                     ((not Agl:DisplayColors) "chosen, but AggioCad.DisplayColors.dll is not loaded: run Agl-Diagnostics.")
+                     ((vl-catch-all-error-p r) (strcat "--> " (vl-catch-all-error-message r) "."))
+                     ((strcat "on: " (cadr (assoc key *agl:displaycolors*)) ", on the screen only."))
+                   )
+           )
+    )
+  )
+
   ;;; Shrinkwrap gap steps of the imperial and metric drawings (texts, see
   ;;; Remote>>Agl:ShrinkwrapStep):
   (defun Agl:SetGapsRead ()
@@ -5365,6 +5392,11 @@
         )
       )
     )
+    ;; Display colors (the Display window), applied while Display is on; its colours saved
+    ;; by the window are read again by the plugin (dcl given to Agl:SetPending with them):
+    (if (and (or st:dcl (nth 23 old)) (not (and (equal st:dcl (nth 23 old)) (eq st:dpo (nth 10 old)))))
+      (Agl:DisplayColorsSet st:dcl st:dpo)
+    )
     ;; File preferences: the AggioCad profile set again, or the previous profile back when
     ;; turned off. Also set again when on and not current or not set from them yet (a new
     ;; version of the way it is set, FilePrefs.csv changed), even if none was changed:
@@ -5423,6 +5455,7 @@
           st:stp  (Agl:StartPageOn-p)
           st:act  (Agl:ActivityOn-p)
           st:cvu  (Agl:ConvertedUnitsRead)
+          st:dcl  (Agl:DisplayColorsRead)
     )
   )
 
@@ -5433,7 +5466,7 @@
   ;;; DynalispSettingsPending. *agl:sethave*: the parts it shows when this drawing has loaded
   ;;; them (SettingsHave, the same groups as wt:sethave in the witness):
   (setq *agl:setslots* '("aph" "ado" "prp" "cfg" "defs" "bkg" "pfp" "rea" "syn" "dso" "dpo" "svo" "gaps" "aup" "lkm" "alk"
-                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu"
+                         "csu" "lng" "rvo" "ssr" "stp" "act" "cvu" "dcl"
                         )
         *agl:sethave*  '(("setup" Remote>>Agl:SetupDefault Remote>>Agl:SetupDefaultSet Remote>>Agl:SetupOn-p Remote>>Agl:SetupOnSet)
                          ("phase" Remote>>Agl:PhaseAuto-p Remote>>Agl:PhaseAutoSet)
@@ -5473,7 +5506,7 @@
   ;;; applied...) for those values only. Right away when a drawing opened the window, at the
   ;;; next drawing that opens when the Start page opened it without one (its startup step):
   (defun Agl:SetPending-p () (/= "" (cond ((getenv "DynalispSettingsPending")) (""))))
-  (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+  (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:dcl)
     (setq names (Agl:LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
     (setenv "DynalispSettingsPending" "")
     (Agl:SetRead)
@@ -5481,7 +5514,7 @@
     (Agl:SetApply
       (mapcar '(lambda (slot v) (cond ((not (member slot names)) v) ((= "lng" slot) "") ('dyl:changed)))
               *agl:setslots*
-              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu)
+              (list st:aph st:ado st:prp st:cfg st:defs st:bkg st:pfp st:rea st:syn st:dso st:dpo st:svo st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:dcl)
       )
     )
     (if (vl-remove "" names) (strcat "applied: " (Agl:LM:lst->str (vl-remove "" names) ", ")))

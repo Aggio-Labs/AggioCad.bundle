@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Display colors (the DynalispDisplayColors user setting, ByLayer by default): the objects of
+// Display colors (the Display window of Agl-Settings: DynalispDisplayColors, applied while
+// DynalispDisplayOn is 1; not set by default): the objects of
 // a drawing are shown in the colour of a mode, whatever their own colour, on the screen only:
 // the drawing is never changed, and a plot, its preview or a PDF keep the colours of the
 // objects.
@@ -217,8 +218,10 @@ namespace AggioCad.DisplayColors
             try
             {
                 string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                // A mode of the Display window of Agl-Settings, applied while Display is on:
                 using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
-                    Mode = Modes.Parse(key?.GetValue("DynalispDisplayColors") as string);
+                    Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
+                        ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
             }
             catch { Mode = Mode.ByLayer; }
             try

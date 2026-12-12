@@ -29,7 +29,8 @@
 // could not be shown (the reason on the command line).
 //
 // Save writes the user settings changed (Settings.Writes, as the setters of Agl:SetApply write
-// them) and PrepSuite.csv, and adds the values changed to DynalispSettingsPending: the Lisp
+// them), PrepSuite.csv and DisplayColors.csv (SettingsColors.cs), and adds the values changed
+// to DynalispSettingsPending: the Lisp
 // applies them (Agl:SetPending: Agl:SetApply on them only) right away when it opened the window,
 // or when the next drawing opens when the Start page opened it without a drawing (ShowAlone): its
 // buttons that run a command are greyed out then, their tooltip saying to open a drawing.
@@ -82,6 +83,10 @@ namespace AggioCad.Windows
         // command of an open button:
         static SettingsValues _old, _cur;
 
+        // The colours of Display colors when the window opened and being edited (mode key, code,
+        // color; SettingsColors.cs), kept the same way:
+        static List<string[]> _colorsOld, _colorsCur;
+
         static string Contents => Path.Combine(StartPage.Root(), "Contents");
         static string Res => Path.Combine(Contents, "Resources", "Res");
         static string ProductKey => HostApplicationServices.Current.UserRegistryProductRootKey;
@@ -122,6 +127,16 @@ namespace AggioCad.Windows
         }
 
         static Bundle Bundle => AggioCad.Core.Plugin.BundleOf(Contents);
+
+        // The colours of Display colors (Res\DisplayColors.csv, its user copy):
+        static List<string[]> ReadColors() => SettingsColors.Read(Bundle, Bundle.UserFile(SettingsColors.File(Res)));
+
+        // The code of the language of AggioCad ("en", "fr"):
+        static string LangCode()
+        {
+            string lang = Settings.Lang(Env, ProductKey);
+            return Settings.Langs.Where(l => l.Key == lang).Select(l => l.Code).FirstOrDefault() ?? "en";
+        }
         static string Prep => Path.Combine(Res, "PrepSuite.csv");
 
         // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
@@ -163,6 +178,8 @@ namespace AggioCad.Windows
             {
                 _old = Read(have);
                 _cur = Read(have);
+                _colorsOld = ReadColors();
+                _colorsCur = ReadColors();
             }
             else
             {
@@ -182,7 +199,7 @@ namespace AggioCad.Windows
                 rb.Add(new TypedValue((int)LispDataType.DottedPair));
             }
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            if (status < 4) _old = _cur = null;
+            if (status < 4) { _old = _cur = null; _colorsOld = _colorsCur = null; }
             return rb;
         }
 
@@ -193,8 +210,10 @@ namespace AggioCad.Windows
             var have = Alone();
             _old = Read(have);
             _cur = Read(have);
+            _colorsOld = ReadColors();
+            _colorsCur = ReadColors();
             try { Show(have, false); }
-            finally { _old = _cur = null; }
+            finally { _old = _cur = null; _colorsOld = _colorsCur = null; }
         }
 
         // The window shown on _cur; Save writes what changed. Returns the button that closed it:
@@ -215,9 +234,11 @@ namespace AggioCad.Windows
                     s.Tips[k] = NoDrawing;
                 }
             foreach (var (page, target) in Docs()) s.Values[Session.DocsKey(page)] = target;
+            SettingsColors.Give(s, Bundle, Res, _colorsCur, _cur.Dcl, LangCode());
             int status = s.Show(Path.Combine(Res, File));
             if (status == 0) return 0;
             _cur = Settings.Get(_cur, s.Values, have);
+            _colorsCur = SettingsColors.Got(s) ?? _colorsCur;
             if (status == 1) Save(drawing);
             return status;
         }
@@ -244,7 +265,17 @@ namespace AggioCad.Windows
         static void Save(bool drawing)
         {
             var changed = Settings.Changed(_old, _cur);
-            if (changed.Count == 0) return;
+            // the colours of Display colors changed: written, and dcl given to the Lisp, which tells
+            // the plugin (Agl:DisplayColorsSet):
+            bool colors = _colorsOld != null && _colorsCur != null && !SettingsColors.Same(_colorsOld, _colorsCur);
+            if (colors)
+            {
+                var b = Bundle;
+                if (!SettingsColors.Write(b, Res, _colorsCur))
+                    System.Windows.MessageBox.Show("Unable to write:\n" + b.UserFileW(SettingsColors.File(Res)) + "\n\nClose it in Excel (or any other program) and try again.",
+                                                   "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            }
+            if (changed.Count == 0 && !colors) return;
             foreach (var (name, value) in Settings.Writes(_cur, changed, Env)) SetEnv(name, value);
             if (changed.Contains("cfg"))
             {
@@ -254,7 +285,7 @@ namespace AggioCad.Windows
                                                    "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             }
             var pending = (Env(Pending) ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
-            SetEnv(Pending, string.Join(",", pending.Union(changed)));
+            SetEnv(Pending, string.Join(",", pending.Union(changed).Union(colors ? new[] { "dcl" } : new string[0])));
             if (!drawing)
             {
                 // (what this plugin does itself follows at once: the Start page, the active time)

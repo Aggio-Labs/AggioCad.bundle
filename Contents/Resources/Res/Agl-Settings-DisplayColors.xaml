@@ -1,0 +1,119 @@
+<!--
+  Agl-Settings-DisplayColors.xaml - the Display colors window of Agl-Settings
+  Copyright (C) 2026  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Opened over the Display window by the open button of Display colors (agl:Win.Open of
+  Agl-Settings-Display.xaml), on its values: OK keeps them, saved with the other settings by
+  Save (Res\DisplayColors.csv, its user copy: SettingsWindow.cs). A list of rows edited in the
+  window (Installer\Windows\Engine\Rows.cs): dcr/rows, a row per code, its columns (mode code
+  color description): the mode (a label of dmo/list), the code of the layer name (A, Wall, N;
+  * the other layers, - the layers without a status), the colour (1 to 255 or r,g,b; empty:
+  the objects keep their own) and what the code means (shown, never saved). The filter starts
+  on the mode chosen in the Display window. The swatch opens the color window of AutoCAD
+  (agl:Win.PickColor). Reset puts back the default colours (dcr/defs).
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Display colors" agl:Win.Docs="Core\Agl-Settings.htm">
+  <DockPanel Margin="16,16,16,14" Width="560">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="OK" IsDefault="True"/>
+        <Button Content="_Cancel" IsCancel="True"/>
+        <Button x:Name="docs" Content="Open Docs"/>
+      </StackPanel>
+      <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,0,0,0" VerticalAlignment="Center" Text="Saved when Settings is saved."/>
+    </DockPanel>
+    <TextBlock x:Name="error" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Error}" Margin="2,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+    <!-- The code selected: its mode, its code and its colour; Add, Remove, Reset: -->
+    <GroupBox DockPanel.Dock="Bottom" Header="Color" Margin="0,12,0,0">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,6">
+          <ComboBox x:Name="dmo" DockPanel.Dock="Right" Width="200" agl:Win.Column="0"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Mode"/>
+        </DockPanel>
+        <DockPanel Margin="0,0,0,6">
+          <TextBox x:Name="dcc" DockPanel.Dock="Right" Width="200" MaxLength="4" agl:Win.Column="1"
+                   agl:Win.Check="text;plain" agl:Win.CheckMessage="Type a code of the layer names: A, Wall, N, * or -."/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Code"/>
+        </DockPanel>
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Right" Width="200">
+            <Button x:Name="dcp" DockPanel.Dock="Right" Width="44" Margin="8,0,0,0" Padding="3" ToolTip="Select Color" agl:Win.PickColor="dco">
+              <Border Height="14" HorizontalAlignment="Stretch" BorderThickness="1" BorderBrush="{DynamicResource Dyl.Muted}"
+                      Background="{Binding Text, ElementName=dco, Converter={x:Static agl:Aci.Converter}}"/>
+            </Button>
+            <TextBox x:Name="dco" agl:Win.Column="2" agl:Win.Check="empty;color"
+                     agl:Win.CheckMessage="The color is a number from 1 to 255 or r,g,b, or empty for the own color of the objects."/>
+          </DockPanel>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Color"/>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+          <Button x:Name="dca" Margin="0" Content="Add" agl:Win.Do="add"/>
+          <Button x:Name="dcd" Content="Remove" agl:Win.Do="remove"/>
+          <Button x:Name="dcz" Content="Reset" agl:Win.Do="reset"/>
+        </StackPanel>
+      </StackPanel>
+    </GroupBox>
+
+    <!-- The codes of every mode, filtered by mode: -->
+    <GroupBox Header="Display colors" Margin="0">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Filter" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBox x:Name="flt" DockPanel.Dock="Left" Width="200" agl:Win.Filter="dcr:0,1,3"/>
+          <Border/>
+        </DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="6,0,0,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="110"/>
+            <ColumnDefinition Width="60"/>
+            <ColumnDefinition Width="110"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Foreground="{DynamicResource Dyl.Muted}" Text="Mode"/>
+          <TextBlock Grid.Column="1" Foreground="{DynamicResource Dyl.Muted}" Text="Code"/>
+          <TextBlock Grid.Column="2" Foreground="{DynamicResource Dyl.Muted}" Text="Color"/>
+          <TextBlock Grid.Column="3" Foreground="{DynamicResource Dyl.Muted}" Text="Description"/>
+        </Grid>
+        <ListBox x:Name="dcr" Height="300" SelectionMode="Extended" ItemContainerStyle="{DynamicResource Dyl.Dense}" agl:Win.Rows="1">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="110"/>
+                  <ColumnDefinition Width="60"/>
+                  <ColumnDefinition Width="110"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding V[0]}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding V[1]}"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                  <Border Width="22" Height="12" Margin="0,0,6,0" BorderThickness="1" BorderBrush="{DynamicResource Dyl.Muted}"
+                          Background="{Binding V[2], Converter={x:Static agl:Aci.Converter}}"/>
+                  <TextBlock Text="{Binding V[2]}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="3" Foreground="{DynamicResource Dyl.Muted}" Text="{Binding V[3]}" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </GroupBox>
+  </DockPanel>
+</Window>

@@ -391,6 +391,28 @@
   )
 )
 
+;;  Display colors (Display of Agl-Settings, DynalispDisplayColors, applied while Display is
+;;  on, AggioCad.DisplayColors.dll): the mode the objects are shown in and where its colours
+;;  come from, the DLL not loaded or the overrule not added as a problem.
+(defun dg:agl-displaycolors (/ k st)
+  (if (setq k (Agl:DisplayColorsRead))
+    (progn
+      (dg:sub "Display colors")
+      (cond
+        ((/= "1" (getenv "DynalispDisplayOn")) (dg:note (strcat "Display colors is " k ", but Display is off: the objects show their own colors")))
+        ((not Agl:DisplayColors)
+         (dg:bad (strcat "Display colors is on, but " (dg:dll "AggioCad.DisplayColors.dll") " is not loaded: the objects show their own colors"))
+        )
+        ((vl-catch-all-error-p (setq st (vl-catch-all-apply 'Agl:DisplayColors nil)))
+         (dg:bad (strcat "Display colors: " (vl-catch-all-error-message st)))
+        )
+        ((wcmatch st "not added*") (dg:bad (strcat "Display colors: " st)))
+        ((dg:kv "Shown" st))
+      )
+    )
+  )
+)
+
 ;;  Reopen sheet sets (Agl-Settings, DynalispSheetSetReopen, SheetSets.cs of
 ;;  AggioCad.Startup.dll): what the plugin did at startup, the sheet sets remembered
 ;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
@@ -1581,12 +1603,13 @@
 ;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
   (dg:sub "Settings")
-  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
+  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispDisplayColors" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
     (dg:kv k (getenv k))
   )
   (dg:kv "COLORTHEME" (getvar "COLORTHEME"))
   (dg:kv "STARTMODE" (getvar "STARTMODE"))
   (dg:startpage)
+  (dg:agl-displaycolors)
   (if (not Agl:RibbonSkin)
     (dg:note "AggioCad.Ribbon.dll is not loaded: the interface keeps the colors of AutoCAD")
     (progn

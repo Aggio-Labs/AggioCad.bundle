@@ -21,7 +21,9 @@
   the look of the interface (its ribbon and palettes by AggioCad.Ribbon.dll, an experiment, its
   model space and layouts), then the model space background and the paper of the layouts in
   place of those of the interface, and the band of colour of the file tabs by project or sheet
-  set (the same plugin), first item of each: not set. More display settings go in
+  set (the same plugin), and the colour the objects are shown in, by mode
+  (AggioCad.DisplayColors.dll), its open button the colours of each mode
+  (Agl-Settings-DisplayColors.xaml), first item of each: not set. More display settings go in
   this box, one row each (*agl:setdisplay*, Settings.Vals, Settings.Get).
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -44,9 +46,17 @@
           <ComboBox x:Name="lbk" DockPanel.Dock="Right" Width="180"/>
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layouts"/>
         </DockPanel>
-        <DockPanel>
+        <DockPanel Margin="0,0,0,6">
           <ComboBox x:Name="ftb" DockPanel.Dock="Right" Width="180"/>
           <TextBlock Style="{DynamicResource Dyl.Label}" Text="File tabs"/>
+        </DockPanel>
+        <!-- Display colors (DynalispDisplayColors, AggioCad.DisplayColors.dll): the objects shown
+             in the colour of a mode, on the screen only; the colours of each mode in their
+             window: -->
+        <DockPanel>
+          <ComboBox x:Name="dcl" DockPanel.Dock="Right" Width="180"/>
+          <agl:OpenButton x:Name="dcm" DockPanel.Dock="Right" Margin="0,0,6,0" agl:Win.Open="Agl-Settings-DisplayColors.xaml"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Display colors"/>
         </DockPanel>
       </StackPanel>
     </GroupBox>

@@ -81,6 +81,7 @@ namespace AggioCad.Core.Data
         public string Lkm;                             // st:lkm: "Update", "Keep", null (asked)
         public string Lng;                             // st:lng
         public ConvertedUnits Cvu;                     // st:cvu
+        public string Dcl;                             // st:dcl: Display colors, a key of DisplayColors, null (not set)
     }
 
     public static class Settings
@@ -116,6 +117,11 @@ namespace AggioCad.Core.Data
             ("", "As the drawing"), ("0", "0"), ("1", "0.0"), ("2", "0.00"), ("3", "0.000"), ("4", "0.0000"),
             ("5", "0.00000"), ("6", "0.000000"), ("7", "0.0000000"), ("8", "0.00000000"),
         };
+
+        // *agl:displaycolors* (AggioCad.mnl): Display colors of the Display window, the mode the
+        // objects are shown in (key label), not set: their own colours (ByLayer):
+        public static readonly (string Key, string Label)[] DisplayColors =
+            { ("BlackWhite", "Black and White"), ("Designator", "Designator"), ("MajorGroup", "Major group"), ("Phase", "Phases") };
 
         // *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
@@ -262,6 +268,13 @@ namespace AggioCad.Core.Data
             return v is double d && 0 < d ? d : kind == "Metric" ? 25.0 : 1.0;
         }
 
+        // (Agl:DisplayColorsRead): the key of DynalispDisplayColors, null when it is not one:
+        public static string DisplayColorsRead(Func<string, string> env)
+        {
+            string k = env("DynalispDisplayColors");
+            return DisplayColors.Any(l => l.Key == k) ? k : null;
+        }
+
         // (Agl:ConvertedUnitsRead):
         public static ConvertedUnits ConvertedUnitsRead(Func<string, string> env)
         {
@@ -306,6 +319,7 @@ namespace AggioCad.Core.Data
                 Stp = On(env, "DynalispStartPage"),
                 Act = On(env, "DynalispActivity"),
                 Cvu = ConvertedUnitsRead(env),
+                Dcl = DisplayColorsRead(env),
             };
             // (Agl:SetDefsRead, Remote>>Agl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
@@ -421,6 +435,7 @@ namespace AggioCad.Core.Data
                     Area = NthOf(CvArea.Select(c => c.Key).ToList(), Idx(v, "cva")),
                     Precision = NthOf(CvPrec.Select(c => c.Key).ToList(), Idx(v, "cvp")),
                 },
+                Dcl = NthOf(new string[] { null }.Concat(DisplayColors.Select(l => l.Key)).ToList(), Idx(v, "dcl")),
                 Lng = NthOf(Langs.Select(l => l.Key).ToList(), Idx(v, "lng")),
                 Lkm = OnOf(v, "lku") ? "Update" : OnOf(v, "lkk") ? "Keep" : null,
                 Cfg = PrepGet(v),
@@ -453,7 +468,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dcl",
         };
 
         static string Key(SettingsValues s, string slot)
@@ -484,6 +499,7 @@ namespace AggioCad.Core.Data
                 case "stp": return s.Stp ? "1" : "0";
                 case "act": return s.Act ? "1" : "0";
                 case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
+                case "dcl": return s.Dcl;
             }
             throw new ArgumentException(slot);
         }
@@ -534,6 +550,7 @@ namespace AggioCad.Core.Data
                         w.Add(("DynalispConvertedArea", cur.Cvu.Area ?? ""));
                         w.Add(("DynalispConvertedPrecision", cur.Cvu.Precision ?? ""));
                         break;
+                    case "dcl": w.Add(("DynalispDisplayColors", cur.Dcl ?? "")); break;
                     case "stp": w.Add(("DynalispStartPage", B(cur.Stp))); break;
                     case "act": w.Add(("DynalispActivity", B(cur.Act))); break;
                     case "lng": w.Add(("DynalispLanguage", cur.Lng ?? "")); break;
@@ -663,6 +680,14 @@ namespace AggioCad.Core.Data
             }
             v.AddRange(Off(!have(SettingsHave.Display), SetDisplay.Select(d => d.Tile).ToArray()));
             v.AddRange(Off(!have(SettingsHave.FileTabs), "ftb"));
+            // Display colors (AggioCad.DisplayColors.dll, which reads its setting itself), its
+            // colours window (dcm) greyed out with it:
+            {
+                var items = new string[] { null }.Concat(have(SettingsHave.Display) ? DisplayColors.Select(l => l.Key) : new string[0]).ToList();
+                int pos = items.IndexOf(s.Dcl);
+                v.AddRange(List("dcl", items.Select(k => k == null ? "(Not set)" : DisplayColors.First(l => l.Key == k).Label), pos < 0 ? 0 : pos));
+                v.AddRange(Off(!have(SettingsHave.Display), "dcl", "dcm"));
+            }
             // (Dyl:SetConvVals):
             var cv = new[] { ("cvl", s.Cvu.Length, CvLength), ("cva", s.Cvu.Area, CvArea), ("cvp", s.Cvu.Precision, CvPrec) };
             foreach (var (k, code, lst) in cv)
