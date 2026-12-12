@@ -35,6 +35,8 @@
 //     table of each layout) is kept by drawing (State.cs) and read again on the main thread
 //     when it changes: a layer, a viewport or a layout modified, CANNOSCALE or LWDEFAULT
 //     changed. Then the drawing is regenerated once, when AutoCAD is idle.
+//   - (Agl:ScaledLineweights "Explain" handle) says why an object is as wide as it is
+//     (Explain.cs), for the Assistant.
 //   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
 //     settings again and regenerates the drawings (the current one now, the others when they
 //     become current). The plugin reads its settings itself when it loads.
@@ -88,6 +90,14 @@ namespace AggioCad.Lineweights
             if (args != null)
                 foreach (TypedValue tv in args) { what = tv.Value as string; break; }
             if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
+            if (string.Equals(what, "Explain", StringComparison.OrdinalIgnoreCase))
+            {
+                string handle = null;
+                int i = 0;
+                foreach (TypedValue tv in args) if (i++ == 1) handle = tv.Value as string;
+                try { return Explain.Of(handle ?? ""); }
+                catch (System.Exception ex) { return "Could not explain: " + ex.Message; }
+            }
             return Status();
         }
 
