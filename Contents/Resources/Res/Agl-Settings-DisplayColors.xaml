@@ -55,7 +55,7 @@
         <DockPanel>
           <DockPanel DockPanel.Dock="Right" Width="200">
             <Button x:Name="dcp" DockPanel.Dock="Right" Width="44" Margin="8,0,0,0" Padding="3" ToolTip="Select Color" agl:Win.PickColor="dco">
-              <Border Height="14" HorizontalAlignment="Stretch" BorderThickness="1" BorderBrush="{DynamicResource Dyl.Muted}"
+              <Border Width="28" Height="14" BorderThickness="1" BorderBrush="{DynamicResource Dyl.Muted}"
                       Background="{Binding Text, ElementName=dco, Converter={x:Static agl:Aci.Converter}}"/>
             </Button>
             <TextBox x:Name="dco" agl:Win.Column="2" agl:Win.Check="empty;color"
