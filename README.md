@@ -198,7 +198,7 @@ AggioCad is developed with [Claude Code](https://claude.com/claude-code), Anthro
 
 ### Working on AggioCad with Claude Code
 
-- **Start it in the bundle folder.** [CLAUDE.md](CLAUDE.md) loads [CONVENTIONS.md](CONVENTIONS.md) in every session, so each change follows the AggioCad rules without repeating them; Claude reads the file of `Conventions` of a topic before changing what it covers.
+- **Start it in the bundle folder.** [CLAUDE.md](CLAUDE.md) loads [AGENTS.md](AGENTS.md), the entry point any AI model reads, and [CONVENTIONS.md](CONVENTIONS.md) in every session, so each change follows the AggioCad rules without repeating them; Claude reads the file of `Conventions` of a topic before changing what it covers.
 - **Ask for the result, one change at a time.** Name the tool and the window, say what should happen ("in Quick Draw, grey out the material when Assembly is checked"); a short request reviewed and tested beats a long one.
 - **Plan the large changes first.** For a new tool or a window redesign, ask for a plan and answer its questions before any code is written.
 - **Make new rules conventions.** When you agree on how something should always be done, ask Claude to add it to the conventions, with its reason: the next sessions will follow it.
