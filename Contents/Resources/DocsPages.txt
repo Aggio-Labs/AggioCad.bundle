@@ -72,6 +72,8 @@ AggioCad/Plugins/Core.fr.htm
 AggioCad/Plugins/Core.htm
 AggioCad/Plugins/Ribbon.fr.htm
 AggioCad/Plugins/Ribbon.htm
+AggioCad/Plugins/ScaledLineweights.fr.htm
+AggioCad/Plugins/ScaledLineweights.htm
 AggioCad/Plugins/SheetSets.fr.htm
 AggioCad/Plugins/SheetSets.htm
 AggioCad/Plugins/Windows.fr.htm

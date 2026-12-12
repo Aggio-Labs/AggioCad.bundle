@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scaled Lineweights &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Scaled Lineweights</h1>
+
+<p class="note">The developer docs of Scaled Lineweights: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Plugins/ScaledLineweights.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Installer\Lineweights</span>: <span class="fixw">Plugin.cs</span> (the plugin, its settings, its events, its Lisp function), <span class="fixw">State.cs</span> (what it keeps of each drawing), <span class="fixw">Wide.cs</span> (the overrule of the curves and hatches), <span class="fixw">Context.cs</span> (the overrule of the blocks and dimensions), <span class="fixw">Explain.cs</span> (why a line is as wide as it is), <span class="fixw">AggioCad.Lineweights.csproj</span>, built twice and committed: <span class="fixw">Contents\Resources\AggioCad.Lineweights.dll</span> (.NET 8, AutoCAD 2025 and 2026) and <span class="fixw">Contents\Resources\Net10\AggioCad.Lineweights.dll</span> (.NET 10, AutoCAD 2027 and later). Its reader of plot style tables, without AutoCAD: <span class="fixw">Installer\Lineweights\Core</span> (<span class="fixw">PlotStyles.cs</span>, <span class="fixw">Widths.cs</span>), tested by <span class="fixw">Installer\Lineweights\Tests</span> (workflow <span class="fixw">lineweights.yml</span>). The popup: <span class="fixw">Agl:ScaledLineweightsRead</span> and <span class="fixw">Agl:ScaledLineweightsSet</span> in <span class="fixw">AggioCad.mnl</span>, <span class="fixw">Res\Agl-Settings-Display.xaml</span>, <span class="fixw">Settings.cs</span> of the core</td></tr>
+<tr><td>Data</td><td>The user setting <span class="fixw">DynalispScaledLineweights</span> (<span class="fixw">Object</span>, <span class="fixw">PlotStyle</span>, empty when not set), on only while <span class="fixw">DynalispDisplayOn</span> is <span class="fixw">"1"</span>; read by the plugin in <span class="fixw">FixedProfile\General</span> of the product key when <span class="fixw">(Agl:ScaledLineweights "Apply")</span> is called. The plot style tables (<span class="fixw">.ctb</span>, <span class="fixw">.stb</span>) of the folders of <span class="fixw">PrinterStyleSheetPath</span>, read only, kept by path and date. Nothing is written in the drawing.</td></tr>
+<tr class="alt"><td>Follows</td><td>The <a href="../../../../Conventions/VersionsAndUpdates.md">Versions And Updates</a> convention on plugins every version needs</td></tr>
+</table>
+</div>
+<h2>How It Works</h2>
+<div class="spacedbullets">
+<ol>
+<li>A <span class="fixw">DrawableOverrule</span> (<span class="fixw">Wide</span>) on <span class="fixw">Curve</span> and <span class="fixw">Hatch</span>, filtered to lines, arcs, circles, polylines, ellipses, splines and hatches of a database (<span class="fixw">IsApplicable</span>). Its <span class="fixw">WorldDraw</span> returns false so that AutoCAD calls <span class="fixw">ViewportDraw</span> for each viewport, which gives the viewport (<span class="fixw">ViewportObjectId</span>) and so its scale. It draws nothing of its own while plotting (<span class="fixw">Context.IsPlotGeneration</span>) or out of 2D Wireframe (<span class="fixw">RegenType</span> other than <span class="fixw">StandardDisplay</span>): the object is then drawn by AutoCAD (<span class="fixw">Geometry.Draw</span> with a <span class="fixw">[ThreadStatic]</span> flag that lets <span class="fixw">WorldDraw</span> through).</li>
+<li>The width is the lineweight in millimetres, in paper units (millimetres, or inches when <span class="fixw">MEASUREMENT</span> is 0), times the drawing units of one paper unit, as an annotative text: <span class="fixw">CANNOSCALE</span> in the Model tab, 1 / the custom scale of a viewport of a layout, 1 in paper space (<span class="fixw">Widths.Of</span>). It is divided by the scale of the block it is drawn in (<span class="fixw">ModelToWorldTransform</span> of the geometry), so a block inserted at 10 does not draw its lines 10 times wider.</li>
+<li>The lineweight: <span class="fixw">Object</span> takes the one of the object, <span class="fixw">ByLayer</span> the one of its layer, <span class="fixw">ByBlock</span> the one of the block, <span class="fixw">Default</span> <span class="fixw">LWDEFAULT</span>. <span class="fixw">PlotStyle</span> takes the pen of the plot style table of the layout (or of the Model tab): its colour in a <span class="fixw">.ctb</span> (<span class="fixw">PSTYLEMODE</span> 1), its plot style name in a <span class="fixw">.stb</span>; a pen that uses the lineweight of the object (index 255) falls back to it. <span class="fixw">Context</span> (an overrule of <span class="fixw">BlockReference</span> and <span class="fixw">Dimension</span>) keeps a stack of what each block gives the objects inside it: layer 0 takes the layer of the block, ByBlock its colour, lineweight and plot style, as when plotting (<span class="fixw">Wide.Resolve</span>). A curve inside a block drawn with no block on the stack is left to AutoCAD, and counted.</li>
+<li>The shape is an in-memory polyline of constant width drawn by <span class="fixw">Geometry.Polyline</span>, with round ends (filled circles): a line, an arc (its bulge in the plane of its normal), a circle (two half circles), a polyline copied (one with a width of its own is left as it is), an ellipse or a spline divided into segments when it is flat. A hatch draws each line of its pattern (<span class="fixw">GetHatchLineDataAt</span>) the same way, a dot as a filled circle; a solid fill, a gradient, the <span class="fixw">SOLID</span> pattern or a hatch with a background colour is left to AutoCAD.</li>
+<li><span class="fixw">State</span> keeps, for each drawing, its units, its type of plot styles, its layers (lineweight, colour, plot style), the plot style table of each layout and the scale of each viewport. The drawing is regenerated (<span class="fixw">Regen</span> of COM, when AutoCAD is idle) only when one of them changed: a layer, a layout, a viewport (<span class="fixw">ObjectModified</span>), <span class="fixw">CANNOSCALE</span> in the Model tab, <span class="fixw">LWDEFAULT</span>, <span class="fixw">MEASUREMENT</span>, <span class="fixw">PSTYLEMODE</span>; a drawing changed while it was not in front is regenerated when it comes back.</li>
+<li><span class="fixw">Agl:ScaledLineweights</span> is its Lisp function: <span class="fixw">(Agl:ScaledLineweights)</span> says what it does (<span class="fixw">"off"</span>, <span class="fixw">"on: plot style lineweights, N curves drawn wide, M left to AutoCAD ..."</span> or why it was not added); <span class="fixw">"Apply"</span> reads the setting again and adds or removes the overrules (called by <span class="fixw">Agl:ScaledLineweightsSet</span> when the Settings window is saved); <span class="fixw">"Explain" handle</span> gives a text that says, for the object and each object of a block, its colour and lineweight and where they come from, the pen of the plot style, the scale of the view and of the block, and the width drawn (<span class="fixw">Explain.cs</span>).</li>
+<li>The Assistant reads that text with its tool <span class="fixw">explain_lineweights</span> (<span class="fixw">Remote\Agl-Assistant.lsp</span>, <a href="AssistantExtension.htm">Assistant Extension</a>), so Claude, or any model that calls the function, can tell why a line looks too thick.</li>
+<li><span class="fixw">Agl-Diagnostics</span> (Interface section, <span class="fixw">dg:agl-lineweights</span>): while it is on, what the plugin drew; the plugin not loaded, or its overrules not added, is a problem. <span class="fixw">LWDISPLAY</span> on is a note: AutoCAD still draws the texts and solid fills with it.</li>
+</ol>
+</div>
+<h2>Limits</h2>
+<div class="spacedbullets">
+<ul>
+<li>A colour of a true colour with a <span class="fixw">.ctb</span> has no pen: the lineweight of the object is used.</li>
+<li>A curve of a block drawn apart from its references (when AutoCAD keeps the graphics of a block) has no block on the stack: it is left to AutoCAD and counted in <span class="fixw">(Agl:ScaledLineweights)</span>.</li>
+<li>Out of 2D Wireframe, and when plotting, the lines are those of AutoCAD.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>
