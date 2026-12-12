@@ -14,15 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Scaled lineweights (the DynalispScaledLineweights user setting, off by default): the curves of
-// a drawing (lines, arcs, circles, polylines, ellipses, splines, in blocks and xrefs too) are
+// Scaled lineweights (the Display window of Agl-Settings: DynalispScaledLineweights, Object or
+// PlotStyle, applied while DynalispDisplayOn is 1; not set by default): the curves of
+// a drawing (lines, arcs, circles, polylines, ellipses, splines, the lines of the patterns of
+// the hatches, in blocks and xrefs too) are
 // shown as a band of the width they plot at, in the units of the drawing, so the band grows
 // and shrinks with the zoom as the drawing does, where LWDISPLAY shows a width in pixels.
 //
 //   - The width is the lineweight on paper times the scale (Core\Widths.cs): in the Model tab
 //     the annotation scale (CANNOSCALE), in a viewport of a layout its own scale, in paper
 //     space 1. The lineweight is the object's (ByLayer: its layer's, Default: LWDEFAULT), or,
-//     with DynalispScaledLineweightsSource = PlotStyle, the one of the plot style table of
+//     with PlotStyle, the one of the plot style table of
 //     the layout (.ctb by the colour, .stb by the plot style name), the object's when the
 //     style says "Use object lineweight" (Core\PlotStyles.cs).
 //     In a block, an object on layer 0 takes the layer of the block reference and ByBlock
@@ -236,8 +238,10 @@ namespace AggioCad.Lineweights
                 string root = HostApplicationServices.Current.UserRegistryProductRootKey;
                 using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
                 {
-                    On = (key?.GetValue("DynalispScaledLineweights") as string) == "1";
-                    PlotStyle = string.Equals(key?.GetValue("DynalispScaledLineweightsSource") as string, "PlotStyle", StringComparison.OrdinalIgnoreCase);
+                    // Object or PlotStyle (Display of Agl-Settings), applied while Display is on:
+                    string k = key?.GetValue("DynalispScaledLineweights") as string;
+                    On = (k == "Object" || k == "PlotStyle") && (key?.GetValue("DynalispDisplayOn") as string) == "1";
+                    PlotStyle = k == "PlotStyle";
                 }
             }
             catch { On = false; }
