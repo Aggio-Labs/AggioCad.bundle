@@ -391,6 +391,29 @@
   )
 )
 
+;;  Scaled lineweights (Display of Agl-Settings, DynalispScaledLineweights, applied while
+;;  Display is on, AggioCad.Lineweights.dll): what the plugin draws, the DLL not loaded as a
+;;  problem. Why one object is as wide as it is: (Agl:ScaledLineweights "Explain" handle).
+(defun dg:agl-lineweights (/ k st)
+  (if (setq k (Agl:ScaledLineweightsRead))
+    (progn
+      (dg:sub "Scaled lineweights")
+      (cond
+        ((/= "1" (getenv "DynalispDisplayOn")) (dg:note (strcat "Scaled lineweights is " k ", but Display is off: AutoCAD shows the lineweights")))
+        ((not Agl:ScaledLineweights)
+         (dg:bad (strcat "Scaled lineweights is on, but " (dg:dll "AggioCad.Lineweights.dll") " is not loaded: AutoCAD shows the lineweights"))
+        )
+        ((vl-catch-all-error-p (setq st (vl-catch-all-apply 'Agl:ScaledLineweights nil)))
+         (dg:bad (strcat "Scaled lineweights: " (vl-catch-all-error-message st)))
+        )
+        ((wcmatch st "not added*") (dg:bad (strcat "Scaled lineweights: " st)))
+        ((dg:kv "Drawn" st))
+      )
+      (if (= 1 (getvar "LWDISPLAY")) (dg:note "LWDISPLAY is on: the objects Scaled lineweights does not draw (texts, solid fills) show their lineweight in pixels"))
+    )
+  )
+)
+
 ;;  Reopen sheet sets (Agl-Settings, DynalispSheetSetReopen, SheetSets.cs of
 ;;  AggioCad.Startup.dll): what the plugin did at startup, the sheet sets remembered
 ;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
@@ -1581,12 +1604,13 @@
 ;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
   (dg:sub "Settings")
-  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
+  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispScaledLineweights" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
     (dg:kv k (getenv k))
   )
   (dg:kv "COLORTHEME" (getvar "COLORTHEME"))
   (dg:kv "STARTMODE" (getvar "STARTMODE"))
   (dg:startpage)
+  (dg:agl-lineweights)
   (if (not Agl:RibbonSkin)
     (dg:note "AggioCad.Ribbon.dll is not loaded: the interface keeps the colors of AutoCAD")
     (progn

@@ -10,6 +10,9 @@ français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
 
 ## Next
 
+### Nouveau : Les épaisseurs de ligne à leur largeur imprimée
+Les lignes peuvent maintenant s'afficher à l'écran aussi larges qu'à l'impression, à l'échelle du dessin, au lieu des lignes minces d'AutoCAD qui ne suivent pas le zoom. Choisissez l'épaisseur de chaque objet, ou la plume du style de tracé de la présentation : une plume épaisse paraît épaisse avant d'imprimer. Dans l'onglet Objet, l'échelle d'annotation donne la largeur ; dans une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une ligne paraît trop épaisse.
+
 ### Modification : Les petits programmes ont leur propre onglet DynALisp
 L'onglet AggioCad garde les outils d'AggioCad : dessin, normes de calques, sortie, configuration et diagnostics. Les petits programmes du module DynALisp (listes de calques, texte, nettoyage, utilitaires, échelles de dessin) sont maintenant dans un onglet DynALisp à côté.
 

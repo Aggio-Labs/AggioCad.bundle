@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scaled Lineweights</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="ScaledLineweights.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    </div>
+
+    <div id="content">
+        <h1>Scaled Lineweights</h1>
+
+<div class="programs">
+<table>
+<tr>
+<td>Requires</td>
+<td>AutoCAD 2025 or later for Windows</td>
+</tr>
+<tr class="alt">
+<td>Licence</td>
+<td>GNU General Public License v3</td>
+</tr>
+</table>
+</div>
+
+<h2>Description</h2>
+<p>Shows the lineweights at the width they print at, for the scale of the drawing, in place of the thin lines in pixels of AutoCAD. A wall drawn at 0.50 mm looks as heavy on the screen as on the sheet, and the lines grow and shrink with the zoom like the drawing itself.</p>
+<!-- picture: images/ScaledLineweights-use.gif -->
+<h2>How To Use</h2>
+<div class="spacedbullets">
+<ol>
+<li>In <span class="fixw">Agl-Settings</span>, turn on <em>Display</em> and click its open button.</li>
+<li>In <em>Scaled lineweights</em>, pick <em>Object</em> to show the lineweight of each object (or of its layer), or <em>Plot style</em> to show the lineweight of the plot style of the layout (its pen).</li>
+<li>Click OK, then Save: the drawing is shown again with its lines at their printed width.</li>
+<li>In the Model tab, change the annotation scale to see the lines at another scale. In a layout, each viewport shows them at its own scale.</li>
+</ol>
+</div>
+<h2>Works With</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.htm#display">Settings</a> &ndash; where it is turned on, in the Display window.</li>
+<li><a href="AssistantExtension.htm">Assistant</a> &ndash; ask it why a line looks too thick: it reads where its width comes from.</li>
+</ul>
+</div>
+<h2>Good To Know</h2>
+<div class="spacedbullets">
+<ul>
+<li>Lines, arcs, circles, polylines, ellipses, splines and the lines of hatch patterns are shown wide, in blocks, xrefs and dimensions too. Texts and solid fills keep the display of AutoCAD.</li>
+<li>In a block, an object on layer 0 takes the layer of the block, and ByBlock its color and lineweight, as when printing.</li>
+<li>Nothing is written in the drawing: someone without AggioCad sees it as before, and printing is not changed.</li>
+<li>A polyline that has a width of its own keeps it.</li>
+<li>A heavy pen of the plot style (1.58 or 2.11 mm) is very wide at a large scale: it prints that wide too.</li>
+</ul>
+</div>
+<h2>Known Limitations</h2>
+<div class="spacedbullets">
+<ul>
+<li>Shown in the 2D Wireframe visual style only.</li>
+<li>A line that is not flat (its ends at two heights) keeps the display of AutoCAD.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad docs index</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

@@ -25,6 +25,9 @@ shows the picture from the website when this computer does not have it. Plain AS
 
 ## Next
 
+### New: Lineweights at their printed width
+The lines can now show on the screen as wide as they print, for the scale of the drawing, in place of the thin lines of AutoCAD that do not follow the zoom. Pick the lineweight of each object, or the pen of the plot style of the layout, so a heavy pen shows heavy before you print. In the Model tab the annotation scale sets the width; in a layout each viewport shows its own scale. Turn it on in Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line looks too thick.
+
 ### Change: The small programs get a DynALisp tab of their own
 The AggioCad tab keeps the tools of AggioCad: drawing, layer standards, output, setup and diagnostics. The small programs of the DynALisp module (layer lists, text, cleaning, utilities, drawing scales) are now on a DynALisp tab beside it.
 

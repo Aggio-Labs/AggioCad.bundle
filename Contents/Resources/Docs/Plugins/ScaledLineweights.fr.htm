@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Épaisseurs à l'échelle</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="ScaledLineweights.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Épaisseurs à l'échelle</h1>
+
+<div class="programs">
+<table>
+<tr>
+<td>Requis</td>
+<td>AutoCAD 2025 ou plus récent pour Windows</td>
+</tr>
+<tr class="alt">
+<td>Licence</td>
+<td>Licence publique générale GNU v3</td>
+</tr>
+</table>
+</div>
+
+<h2>Description</h2>
+<p>Affiche les épaisseurs de ligne à la largeur où elles s'impriment, pour l'échelle du dessin, au lieu des traits fins en pixels d'AutoCAD. Un mur dessiné à 0,50 mm paraît aussi lourd à l'écran que sur la feuille, et les lignes grossissent et rapetissent avec le zoom comme le dessin lui-même.</p>
+<!-- picture: images/ScaledLineweights-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Dans <span class="fixw">Agl-Settings</span>, cochez <em>Display</em> et cliquez sur son bouton d'ouverture.</li>
+<li>Dans <em>Scaled lineweights</em>, choisissez <em>Object</em> pour l'épaisseur de chaque objet (ou de son calque), ou <em>Plot style</em> pour l'épaisseur du style de tracé de la présentation (sa plume).</li>
+<li>Cliquez sur OK, puis Save : le dessin s'affiche de nouveau avec ses lignes à leur largeur imprimée.</li>
+<li>Dans l'onglet Objet, changez l'échelle d'annotation pour voir les lignes à une autre échelle. Dans une présentation, chaque fenêtre les montre à sa propre échelle.</li>
+</ol>
+</div>
+<h2>Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.fr.htm#display">Paramètres</a> &ndash; où l'activer, dans la fenêtre Display.</li>
+<li><a href="AssistantExtension.fr.htm">Assistant</a> &ndash; demandez-lui pourquoi une ligne paraît trop épaisse : il lit d'où vient sa largeur.</li>
+</ul>
+</div>
+<h2>Bon à savoir</h2>
+<div class="spacedbullets">
+<ul>
+<li>Les lignes, arcs, cercles, polylignes, ellipses, splines et les lignes des motifs de hachure s'affichent larges, aussi dans les blocs, les xréfs et les cotes. Les textes et les remplissages pleins gardent l'affichage d'AutoCAD.</li>
+<li>Dans un bloc, un objet sur le calque 0 prend le calque du bloc, et DuBloc sa couleur et son épaisseur, comme à l'impression.</li>
+<li>Rien n'est écrit dans le dessin : quelqu'un sans AggioCad le voit comme avant, et l'impression ne change pas.</li>
+<li>Une polyligne qui a sa propre largeur la garde.</li>
+<li>Une plume épaisse du style de tracé (1,58 ou 2,11 mm) est très large à grande échelle : elle s'imprime aussi large.</li>
+</ul>
+</div>
+<h2>Limitations connues</h2>
+<div class="spacedbullets">
+<ul>
+<li>Affiché dans le style visuel Filaire 2D seulement.</li>
+<li>Une ligne qui n'est pas à plat (ses bouts à deux hauteurs) garde l'affichage d'AutoCAD.</li>
+</ul>
+</div>
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>
