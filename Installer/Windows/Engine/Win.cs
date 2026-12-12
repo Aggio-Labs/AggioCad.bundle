@@ -49,6 +49,10 @@
 //   agl:Win.Open="Agl-Settings-Display.xaml" on a button: opens that window over this one,
 //                                           beside this file; its OK keeps its values,
 //                                           its Cancel puts them back
+//   agl:Win.PickColor="col"                 on a button: the color window of AutoCAD, on the
+//                                           color of the text box col (1 to 255 or r,g,b),
+//                                           the color picked put in it (Session.ColorPicker,
+//                                           given by the plugin; nothing without AutoCAD)
 //   agl:Win.SetAll="1"                      on a button: every checkbox of the window on
 //                                           ("1") or off ("0")
 //   agl:Win.Selects="lst:*"                 on a button: selects every item of the list lst;
@@ -169,6 +173,10 @@ namespace AggioCad.Windows
         public static string GetOpen(DependencyObject o) => (string)o.GetValue(OpenProperty);
         public static void SetOpen(DependencyObject o, string v) => o.SetValue(OpenProperty, v);
 
+        public static readonly DependencyProperty PickColorProperty = Prop("PickColor");
+        public static string GetPickColor(DependencyObject o) => (string)o.GetValue(PickColorProperty);
+        public static void SetPickColor(DependencyObject o, string v) => o.SetValue(PickColorProperty, v);
+
         public static readonly DependencyProperty SelectsProperty = Prop("Selects");
         public static string GetSelects(DependencyObject o) => (string)o.GetValue(SelectsProperty);
         public static void SetSelects(DependencyObject o, string v) => o.SetValue(SelectsProperty, v);
@@ -252,9 +260,22 @@ namespace AggioCad.Windows
         public static readonly Aci Converter = new Aci();
         public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c)
         {
-            if (!int.TryParse((value as string ?? "").Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
+            var s = (value as string ?? "").Trim();
+            var f = s.Split(',');
+            System.Windows.Media.Color col;
+            if (f.Length == 3)
+            {
+                // a true color, r,g,b:
+                var rgb = new byte[3];
+                for (int i = 0; i < 3; i++)
+                    if (!byte.TryParse(f[i].Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out rgb[i]))
+                        return System.Windows.Media.Brushes.Transparent;
+                col = System.Windows.Media.Color.FromRgb(rgb[0], rgb[1], rgb[2]);
+            }
+            else if (!int.TryParse(s, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
                 || n < 1 || n > 255) return System.Windows.Media.Brushes.Transparent;
-            var b = new System.Windows.Media.SolidColorBrush(Rgb(n));
+            else col = Rgb(n);
+            var b = new System.Windows.Media.SolidColorBrush(col);
             b.Freeze();
             return b;
         }

@@ -27,8 +27,8 @@
 //   - a designator of 2 letters takes its own row, else the row of its first letter (AD, A);
 //   - the code * is every layer whose code has no row, or that is not named as the standard
 //     says (0, Defpoints, Walls), the code - the layers without a status (Phase only);
-//   - a Color is an index of AutoCAD (1 to 255) or a true colour (#RRGGBB); empty, the object
-//     keeps its own colour.
+//   - a Color is an index of AutoCAD (1 to 255) or a true colour (r,g,b as the windows write it,
+//     or #RRGGBB); empty, the object keeps its own colour.
 
 using System;
 using System.Collections.Generic;
@@ -49,8 +49,8 @@ namespace AggioCad.DisplayColors.Core
 
         public static readonly Paint White = new Paint { Aci = 7 };
 
-        // "1" to "255" or "#RRGGBB"; null for an empty or unknown value (the object keeps its
-        // own colour).
+        // "1" to "255", "r,g,b" or "#RRGGBB"; null for an empty or unknown value (the object
+        // keeps its own colour).
         public static Paint Parse(string s)
         {
             s = (s ?? "").Trim();
@@ -58,13 +58,21 @@ namespace AggioCad.DisplayColors.Core
             if (s[0] == '#' && s.Length == 7
                 && int.TryParse(s.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int rgb))
                 return new Paint { R = (byte)(rgb >> 16), G = (byte)(rgb >> 8), B = (byte)rgb };
+            var f = s.Split(',');
+            if (f.Length == 3)
+            {
+                var c = new int[3];
+                for (int i = 0; i < 3; i++)
+                    if (!int.TryParse(f[i].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out c[i]) || c[i] > 255) return null;
+                return new Paint { R = (byte)c[0], G = (byte)c[1], B = (byte)c[2] };
+            }
             if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int aci) && aci >= 1 && aci <= 255)
                 return new Paint { Aci = aci };
             return null;
         }
 
         public override string ToString() =>
-            True ? "#" + R.ToString("X2") + G.ToString("X2") + B.ToString("X2") : Aci.ToString(CultureInfo.InvariantCulture);
+            True ? R + "," + G + "," + B : Aci.ToString(CultureInfo.InvariantCulture);
     }
 
     public static class Modes

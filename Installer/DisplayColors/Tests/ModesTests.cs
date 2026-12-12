@@ -56,7 +56,7 @@ public class ModesTests
         var s = Modes.Of(Mode.Designator, "S-Cols", t);
         Assert.True(s.True);
         Assert.Equal((255, 128, 0), (s.R, s.G, s.B));
-        Assert.Equal("#FF8000", s.ToString());
+        Assert.Equal("255,128,0", s.ToString());
         Assert.Null(Modes.Of(Mode.Designator, "M-Duct", t));                   // * is empty
         Assert.Null(Modes.Of(Mode.Designator, "0", t));
 
@@ -78,7 +78,10 @@ public class ModesTests
     [InlineData("red", null)]
     [InlineData("#12345", null)]
     [InlineData(" 30 ", "30")]
-    [InlineData("#a0b1c2", "#A0B1C2")]
+    [InlineData("#a0b1c2", "160,177,194")]
+    [InlineData(" 10, 0 ,255", "10,0,255")]
+    [InlineData("1,2", null)]
+    [InlineData("1,2,256", null)]
     public void ReadsTheColours(string s, string expected) => Assert.Equal(expected, Paint.Parse(s)?.ToString());
 
     [Theory]
@@ -101,6 +104,17 @@ public class ModesTests
         Assert.Null(Modes.Of(Mode.Phase, "A-Wall-Full", t));
         foreach (var m in new[] { Mode.Designator, Mode.MajorGroup, Mode.Phase })
             Assert.True(t.Of(m).ContainsKey(Modes.Other), m + " has its row *");
+    }
+
+    // A true colour as the Display colors window writes it, in a file of commas (Agl:CsvWrite
+    // quotes the cell):
+    [Fact]
+    public void ReadsATrueColourQuoted()
+    {
+        var t = ColorTable.Parse("Mode,Code,Color\nPhase,N,\"0,128,255\"\nPhase,E,8\n");
+        var p = Modes.Of(Mode.Phase, "A-Wall-N", t);
+        Assert.Equal((true, 0, 128, 255), (p.True, (int)p.R, (int)p.G, (int)p.B));
+        Assert.Equal(8, Modes.Of(Mode.Phase, "A-Wall-E", t).Aci);
     }
 
     [Fact]
