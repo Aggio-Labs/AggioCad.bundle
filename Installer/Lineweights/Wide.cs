@@ -78,6 +78,10 @@ namespace AggioCad.Lineweights
                       : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
             double w = Widths.Of(mm, view.Scale, host.Metric);
             if (w <= 0) return false;
+            // In a block inserted at a scale (a symbol, a tag, an annotative block), the curve is
+            // drawn in the coordinates of the block: its width is divided by that scale.
+            w /= BlockScale(vd.Geometry.ModelToWorldTransform, c);
+            if (w <= 0 || double.IsNaN(w) || double.IsInfinity(w)) return false;
 
             var traits = vd.SubEntityTraits;
             using (var pl = Shape(c, w))
@@ -97,6 +101,19 @@ namespace AggioCad.Lineweights
                 }
             }
             return true;
+        }
+
+        // The scale of the blocks a curve is drawn in (all their transforms): the mean of how
+        // much they stretch two directions of the plane of the curve; 1 at the top level.
+        static double BlockScale(Matrix3d m, Curve c)
+        {
+            if (m.IsEqualTo(Matrix3d.Identity)) return 1;
+            Vector3d n;
+            try { n = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { n = Vector3d.ZAxis; }
+            var u = n.GetPerpendicularVector().GetNormal();
+            var v = n.CrossProduct(u).GetNormal();
+            double k = Math.Sqrt(u.TransformBy(m).Length * v.TransformBy(m).Length);
+            return k > 1e-12 ? k : 1;
         }
 
         // What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0
