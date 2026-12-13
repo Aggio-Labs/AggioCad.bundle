@@ -125,7 +125,6 @@ AggioCad.bundle
 ├─ PackageContents.xml  Autodesk bundle manifest (AppVersion: the version)
 ├─ CHANGELOG.md         What's New: what each version brings, shown by Agl-Info
 ├─ CHANGELOG.fr.md      Its French copy
-├─ CHANGELOG.dev.md     What's New for Developers: what each PR changed
 ├─ CONVENTIONS.md       The rules every change follows; Conventions\: by topic
 ├─ Contents
 │  ├─ Resources         Core: AggioCad.mnl, Startup Suite, aliases, ribbon,

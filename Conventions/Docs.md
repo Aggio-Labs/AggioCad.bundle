@@ -142,7 +142,7 @@ it here, with the reason for it.
       from it, even when it is renamed, moved or deleted in the docs: an
       installed version still opens it at the path of its own list.
     - The *What's New* of the Developer docs, `dev/whats-new.html`, is made by
-      `BuildSite.py` from `CHANGELOG.dev.md` (see [Versions And
+      `BuildSite.py` from `Installer\Docs\CHANGELOG.dev.md` (see [Versions And
       Updates](VersionsAndUpdates.md)), each pull request number linked to
       GitHub. The two What's New lead to each other by the link of the column to
       the other set.

@@ -139,7 +139,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
                 'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.'}}
 # The texts of the Developer home (in English only, as the Developer docs):
 DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
-# The What's New of the Developer docs: every change merged, from CHANGELOG.dev.md (dev_news):
+# The What's New of the Developer docs: every change merged, from Installer\Docs\CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
 LABELS = {'AggioCad': {'en': 'AggioCad'},
@@ -779,7 +779,7 @@ def dev_news():
     """What's New of the Developer docs, from CHANGELOG.dev.md (kept by each pull request when it is
     merged): its versions, each pull request (its number linked to GitHub) and its lines; the
     version of a release linked to its page; the explanation above the first version left out."""
-    with open(os.path.join(REPO, 'CHANGELOG.dev.md'), encoding='utf-8') as f:
+    with open(os.path.join(REPO, 'Installer', 'Docs', 'CHANGELOG.dev.md'), encoding='utf-8') as f:
         md = f.read()
     md = md[md.find('\n## ') + 1:] if '\n## ' in md else md
     body = markdown.markdown(md, extensions=['sane_lists'])

@@ -71,8 +71,9 @@ topic is agreed, add it here, with the reason for it.
       setting that turns it on, a window whose change it does not show (one new
       list in a large window) or a picture already shown by another change; most
       changes, and nearly every fix, have none.
-- `CHANGELOG.dev.md` is **What's New for Developers**, the What's New of the
-  Developer docs (`dev/whats-new.html`, written by `BuildSite.py`), in English:
+- `Installer\Docs\CHANGELOG.dev.md` is **What's New for Developers**, the
+  What's New of the Developer docs (`dev/whats-new.html`, written by
+  `BuildSite.py`, beside it), in English:
   every pull request adds its `### #<number> <title>` section at the top of its
   `## Next` when it is merged, with a bullet for each change (the part it
   touches, then what changed, in a few words: one short bullet, the main names

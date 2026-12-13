@@ -54,8 +54,9 @@ Follow the *Git* section of the conventions: work of several steps goes on a
 branch made from `main` (`feature/<name>`, `fix/<name>`, `refactor/<name>`,
 `docs/<name>`), one commit per step that leaves AggioCad loading, files staged
 by path, never a force push. Merging into `main` and tagging a release are the
-owner's call. Each pull request adds its section to `CHANGELOG.dev.md`, and a
-change users see adds its entry to `CHANGELOG.md` and `CHANGELOG.fr.md`.
+owner's call. Each pull request adds its section to
+`Installer/Docs/CHANGELOG.dev.md`, and a change users see adds its entry to
+`CHANGELOG.md` and `CHANGELOG.fr.md`.
 
 The User Guide is in English and French; the Developer docs, the code and this
 file are in English only.

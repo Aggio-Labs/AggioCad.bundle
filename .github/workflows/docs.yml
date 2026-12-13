@@ -31,7 +31,6 @@ on:
       - 'Contents/Resources/Icons/aggiocad-banner*.svg'
       - 'Contents/Resources/Icons/aggiocad-logo*.svg'
       - 'README.md'
-      - 'CHANGELOG.dev.md'
       - 'Conventions/**'
       - 'Contents/Resources/docs.css'
       - 'Contents/Resources/DocsPages.txt'

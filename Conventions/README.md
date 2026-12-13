@@ -574,9 +574,9 @@ before changing data kept with a project (the revisions).
   told the most, a fix in its title and one sentence at most), to `## Next` when
   it is merged, a picture only when it shows what the text cannot (shown at its
   true size, never enlarged), no link; never how the code changed.
-- `CHANGELOG.dev.md` is **What's New for Developers**: each pull request adds
-  its `### #<number> <title>` section and a line per change to its `## Next`
-  when it is merged, in English, what users see or not.
+- `Installer\Docs\CHANGELOG.dev.md` is **What's New for Developers**: each pull
+  request adds its `### #<number> <title>` section and a line per change to its
+  `## Next` when it is merged, in English, what users see or not.
 - AggioCad 2.0 runs in AutoCAD 2025 and later; 1.x, for AutoCAD 2015 to 2024,
   lives on the branch `release/1.x` (fixes only).
 - A .NET plugin is built for .NET 8 (AutoCAD 2025 and 2026) and for .NET 10
