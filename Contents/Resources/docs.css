@@ -287,6 +287,10 @@ body.home #content > h2 ~ :not(h2), body.home #modules > * { margin-left: 0; }
 #content .modcards a:hover { border-color: var(--border-strong); }
 
 /* What's New for Developers: each pull request and its lines */
+#content .devnews h2 { display: block; font: 600 40px/1.1 var(--font-sans); letter-spacing: -.03em; margin: 84px 0 10px; padding-top: 20px; border-top: 3px solid var(--border-strong); }
+#content .devnews h2:first-child { margin-top: 40px; }
+#content .devnews h2::before { content: none; }
+#content .devnews h2 .date { font: 500 15px/1 var(--font-mono); letter-spacing: 0; color: var(--muted); margin-left: 14px; vertical-align: middle; }
 #content .devnews h3 { font: 600 17px/1.35 var(--font-sans); text-transform: none; letter-spacing: normal; color: var(--heading); margin: 24px 0 6px; }
 #content .devnews h3 .num { margin-right: 4px; }
 #content .devnews ul { margin-top: 4px; font-size: 15px; }
