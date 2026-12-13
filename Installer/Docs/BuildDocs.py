@@ -60,12 +60,17 @@
 # runs it): its section of CHANGELOG.md, a heading per kind (New features, Changes, Bug fixes)
 # and one bullet per change, its title in bold before its text, never the kind repeated on each
 # change; its picture under it from the docs website, at its true size (600 px wide at most).
+# It follows markdownlint (.markdownlint.jsonc) but for three rules it turns off in its first
+# line, which GitHub does not show: a release shows each line end as a line break, so a bullet
+# stays on one line (MD013); a picture needs its width, an <img> (MD033); the release has its
+# title apart, so the notes start with the heading of a kind (MD041).
 #
 # A page is written only when it changed, its line endings kept. --check writes nothing: it
 # fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
 # credit to Lee Mac (the docs workflow and Build.ps1 run it).
 
 import glob
+import html
 import os
 import re
 import subprocess
@@ -522,6 +527,8 @@ def true_width(pic):
 
 # The widest a picture of the release notes is shown, so a large window never fills the page:
 NOTES_WIDTH = 600
+# The rules of markdownlint the release notes turn off (see --notes above), hidden by GitHub:
+NOTES_LINT = '<!-- markdownlint-disable MD013 MD033 MD041 -->'
 
 
 def release_notes(version):
@@ -533,12 +540,12 @@ def release_notes(version):
     for head, chgs in changelog('en'):
         if head.split(' ')[0].lstrip('v') != version:
             continue
-        out = []
+        out = [NOTES_LINT, '']
         for kind in (0, 1, 2, None):
             mine = [c for c in chgs if c[0] == kind]
             if not mine:
                 continue
-            if out:
+            if out[-1]:
                 out.append('')
             if kind is not None:
                 out += ['## ' + KIND_HEADS['en'][kind], '']
@@ -553,11 +560,12 @@ def release_notes(version):
                         para.append(l)
                 text = ' '.join(para)
                 out.append('- **%s**%s' % (title.rstrip('.'), ': ' + text if text else ''))
-                out += ['  - ' + i for i in items]
+                out += ['    - ' + i for i in items]
                 if pic:
                     out.append('')
                     w = min(true_width(pic) or NOTES_WIDTH, NOTES_WIDTH)
-                    out.append('  <img src="%s" alt=""%s>' % (site_url(pic), ' width="%d"' % w))
+                    out.append('  <img src="%s" alt="%s"%s>' % (site_url(pic), html.escape(title.rstrip('.')),
+                                                               ' width="%d"' % w))
                     out.append('')
         return '\n'.join(l for i, l in enumerate(out) if l or (i and out[i - 1])).strip() + '\n'
     return None
