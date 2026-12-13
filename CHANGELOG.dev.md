@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #104 Make every Markdown file follow markdownlint
+
+- Markdown: every file passes the latest markdownlint (`.markdownlint.jsonc`),
+  wrapped at 80, nested lists indented by 4 for the docs website
+- BuildSite.py: the README, `AGENTS.md` and `CLAUDE.md` of AggioCad.docs pass
+  too
+- Conventions: a Markdown section in `CONVENTIONS.md`; `markdown.yml` checks
+  each push
+
 ### #103 Group the release notes by kind in a list
 
 - Release notes: `BuildDocs.py --notes` writes them (a heading per kind, a
