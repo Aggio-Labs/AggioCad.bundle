@@ -27,7 +27,7 @@
 //   - Use its own preview: the picture of DynALisp forgotten.
 // A sheet set or a project pinned takes a picture too (not an area).
 //
-// What the user chose is theirs, kept on this computer only (CONVENTIONS.md, User Files):
+// What the user chose is theirs, kept on this computer only (Conventions/README.md, User Files):
 // User\Start\Previews\<key>-<stamp>.png, a picture made at most 960 pixels wide or high, and
 // User\Start\Previews.csv, a row per drawing, "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing" (the
 // drawing last: its path can hold a ;): the layout (Model, or a layout's name), the space of

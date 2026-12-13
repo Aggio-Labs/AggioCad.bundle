@@ -191,10 +191,10 @@ files for the Lee Mac subfunctions: `LM-LocalSub` inserts one as local code,
 `LM-RemoteSub` as a call to its `Remote>>` copy. `.vscode\lmsnippets.py`
 regenerates them from `LM-Sub.lsp`.
 
-Before writing a tool, read [CONVENTIONS.md](CONVENTIONS.md): command naming
-(`Dyl-*` main command, `Pst-*` children, aliases), where files go, settings,
-reactors, user files and git, then the file of `Conventions` for each topic the
-tool touches (its windows, its docs, its ribbon, its presets...).
+Before writing a tool, read [the conventions](Conventions/README.md): command
+naming (`Dyl-*` main command, `Pst-*` children, aliases), where files go,
+settings, reactors, user files and git, then the file of `Conventions` for each
+topic the tool touches (its windows, its docs, its ribbon, its presets...).
 
 &nbsp;
 
@@ -273,11 +273,11 @@ knows.
 
 ## Contributing
 
-- **Read the conventions first.** [CONVENTIONS.md](CONVENTIONS.md) is the core,
-  read for every change; the larger topics (presets and materials, windows,
-  docs, ribbon, versions, Claude, simulation...) have their file in
-  `Conventions`, read before changing what they cover. A new rule goes there,
-  with its reason, in the same change.
+- **Read the conventions first.** Their core,
+  [Conventions/README.md](Conventions/README.md), is read for every change; the
+  larger topics (presets and materials, windows, docs, ribbon, versions, Claude,
+  simulation...) have their file in `Conventions`, read before changing what
+  they cover. A new rule goes there, with its reason, in the same change.
 - **Branches.** `main` always loads in AutoCAD. Work of several steps goes on a
   branch made from `main`: `feature/<name>`, `fix/<name>` or `refactor/<name>`.
   The changes of a period of work are tried in AutoCAD together, then merged
@@ -322,8 +322,8 @@ workflow by hand with the tag).
 AggioCad is developed with [Claude Code](https://claude.com/claude-code),
 Anthropic's coding assistant: the ribbon and its icons, the windows, the Quick
 Draw gallery and assemblies, the layer keys, the .NET plugins, the docs and the
-[conventions](CONVENTIONS.md) were written with it. AggioCad itself never asks
-Claude: the [Aggio Labs Assistant for
+[conventions](Conventions/README.md) were written with it. AggioCad itself
+never asks Claude: the [Aggio Labs Assistant for
 AutoCAD](https://github.com/Aggio-Labs/Assistant-forAutocad), a plugin of its
 own, does, and AggioCad is one of its extensions
 ([Conventions/Claude.md](Conventions/Claude.md)).
@@ -331,10 +331,10 @@ own, does, and AggioCad is one of its extensions
 ### Working on AggioCad with Claude Code
 
 - **Start it in the bundle folder.** [CLAUDE.md](CLAUDE.md) loads
-  [AGENTS.md](AGENTS.md), the entry point any AI model reads, and
-  [CONVENTIONS.md](CONVENTIONS.md) in every session, so each change follows the
-  AggioCad rules without repeating them; Claude reads the file of `Conventions`
-  of a topic before changing what it covers.
+  [AGENTS.md](AGENTS.md), the entry point any AI model reads, and the core of
+  [the conventions](Conventions/README.md) in every session, so each change
+  follows the AggioCad rules without repeating them; Claude reads the file of
+  `Conventions` of a topic before changing what it covers.
 - **Ask for the result, one change at a time.** Name the tool and the window,
   say what should happen ("in Quick Draw, grey out the material when Assembly is
   checked"); a short request reviewed and tested beats a long one.

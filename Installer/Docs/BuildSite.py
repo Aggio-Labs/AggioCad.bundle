@@ -20,7 +20,7 @@
 #   <folder>\<Module>\...           the User Guide of a module: Contents\Modules\<Module>\Docs
 #   <folder>\dev\index.html         the Developer home: as the User Guide home, for programmers
 #   <folder>\dev\readme.html        README.md
-#   <folder>\dev\conventions.html   CONVENTIONS.md, the core of the conventions
+#   <folder>\dev\conventions.html   Conventions\README.md, the core of the conventions
 #   <folder>\dev\conventions\...    Conventions\<Topic>.md, the conventions of each larger topic
 #   <folder>\dev\AggioCad\...       the Developer docs of the host: Contents\Resources\DevDocs
 #   <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
@@ -93,13 +93,14 @@ NEWS = 'AggioCad/Core/Agl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
 MARKDOWN = [('README.md', 'dev/readme.html', 'Read Me'),
-            ('CONVENTIONS.md', 'dev/conventions.html', 'AggioCad Conventions'),
+            (os.path.join('Conventions', 'README.md'), 'dev/conventions.html', 'AggioCad Conventions'),
             (os.path.join('Contents', 'Modules', 'LeeMac', 'LEE-MAC-LICENCE.md'), 'dev/licences/LEE-MAC-LICENCE.html',
              'Lee Mac Licence')]
-# The conventions of each larger topic, Conventions\<Topic>.md, titled by their first heading:
+# The conventions of each larger topic, Conventions\<Topic>.md, titled by their first heading (the
+# core, Conventions\README.md, is above):
 CONVENTIONS = os.path.join(REPO, 'Conventions')
 for _name in sorted(os.listdir(CONVENTIONS)) if os.path.isdir(CONVENTIONS) else []:
-    if _name.lower().endswith('.md'):
+    if _name.lower().endswith('.md') and _name.lower() != 'readme.md':
         with open(os.path.join(CONVENTIONS, _name), encoding='utf-8') as _f:
             _h1 = re.match(r'#\s+(.*)', _f.readline())
         MARKDOWN.append((os.path.join('Conventions', _name), 'dev/conventions/%s.html' % _name[:-3],

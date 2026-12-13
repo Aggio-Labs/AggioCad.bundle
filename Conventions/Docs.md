@@ -1,7 +1,7 @@
 # Docs
 
 The Docs conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing a docs page, the docs
+Conventions](README.md): read before changing a docs page, the docs
 website or their translation. When a new convention of this topic is agreed, add
 it here, with the reason for it.
 
@@ -86,7 +86,7 @@ it here, with the reason for it.
       never the same text in both.
     - The Developer home of the website is made by `BuildSite.py` as the User
       Guide home; `README.md` is its page *Read me* (`dev/readme.html`), and its
-      conventions `CONVENTIONS.md` and the files of `Conventions`, all rendered
+      conventions, the files of `Conventions`, all rendered
       by `BuildSite.py` (`dev/conventions.html`,
       `dev/conventions/<Topic>.html`): a link of theirs to a file that is not on
       the website keeps its text only, and is reported.

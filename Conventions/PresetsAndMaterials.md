@@ -1,7 +1,7 @@
 # Presets And Materials
 
 The Presets And Materials conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing Quick Draw, Quick Shape,
+Conventions](README.md): read before changing Quick Draw, Quick Shape,
 the assemblies, the materials, the hatch presets, the groups, the previews of a
 hatch or the AggioCad data of an object. When a new convention of this topic is
 agreed, add it here, with the reason for it.

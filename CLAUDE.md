@@ -1,4 +1,4 @@
 # Claude Code
 
 @AGENTS.md
-@CONVENTIONS.md
+@Conventions/README.md

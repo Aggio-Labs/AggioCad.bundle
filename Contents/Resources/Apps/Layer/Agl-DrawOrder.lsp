@@ -224,7 +224,7 @@
 ;;  the drawing it gives its level to, 7 the product of its objects (the Product list, which
 ;;  lists the objects of that product), 8 those objects by type and layer, 9 its place in the
 ;;  preset file (kept when the list is sorted; "" for a rule added). Several rules can be
-;;  selected and edited at once (see CONVENTIONS.md, Windows): a value changed goes to every
+;;  selected and edited at once (see Conventions/Windows.md): a value changed goes to every
 ;;  rule selected, the name and Copy for one rule only. Every other button closes the window
 ;;  with its number; c:Agl-DrawOrder does what it asks and shows it again.
 ;;

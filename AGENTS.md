@@ -13,19 +13,20 @@ expected, see *AggioCad And DynALisp* in the conventions.
 
 ## Read the conventions first
 
-- **[CONVENTIONS.md](CONVENTIONS.md)** is the core: the rules every program,
-  window, setting and data file follows. Read it before any change.
+- **[Conventions/README.md](Conventions/README.md)** is the core: the rules
+  every program, window, setting and data file follows. Read it before any
+  change.
 - The larger topics (modules, presets and materials, windows, docs, ribbon,
   versions, Claude, simulation, project files, spell dictionaries) keep their
   full rules in a file of their own, `Conventions\<Topic>.md`, listed in the
-  table at the top of `CONVENTIONS.md`. Read the file of a topic before changing
+  table at the top of the core. Read the file of a topic before changing
   anything it covers, even when its summary in the core seems enough.
 - When a new convention is agreed (a rule for how programs, windows, settings or
-  data files are made), add it to `CONVENTIONS.md`, or to the file of its topic,
-  in its section and with the reason for it, in the same change. A rule every
-  change must know goes in the core, with a line in the summary of its topic
-  when it has one. These files are the reference for the conventions: keep them
-  up to date when one changes.
+  data files are made), add it to the core, or to the file of its topic, in its
+  section and with the reason for it, in the same change. A rule every change
+  must know goes in the core, with a line in the summary of its topic when it
+  has one. These files are the reference for the conventions: keep them up to
+  date when one changes.
 - The rules live in the conventions, never in this file: it only says where to
   find them.
 
@@ -49,7 +50,7 @@ applies before each commit:
 
 ## Work and commits
 
-Follow the *Git* section of `CONVENTIONS.md`: work of several steps goes on a
+Follow the *Git* section of the conventions: work of several steps goes on a
 branch made from `main` (`feature/<name>`, `fix/<name>`, `refactor/<name>`,
 `docs/<name>`), one commit per step that leaves AggioCad loading, files staged
 by path, never a force push. Merging into `main` and tagging a release are the

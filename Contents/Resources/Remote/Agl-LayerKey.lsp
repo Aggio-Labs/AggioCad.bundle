@@ -853,7 +853,7 @@
 ;;  keys are the rows of its list "keys", edited in the window (Installer\Windows\Engine\
 ;;  Rows.cs): the 9 values of a key, then 9 "1" for a default key (its key locked, never
 ;;  deleted) and 10 what its layer is in this drawing (for the keys as saved). Several keys
-;;  can be selected and edited at once (see CONVENTIONS.md, Windows): a value changed goes to
+;;  can be selected and edited at once (see Conventions/Windows.md): a value changed goes to
 ;;  every key selected; the key name and Copy are for one key only; Delete is for custom keys
 ;;  only, Reset key for the default keys modified. Sort by and the color swatch close the
 ;;  window, and the Lisp shows it again on the keys as edited.
