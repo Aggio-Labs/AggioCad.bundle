@@ -823,37 +823,42 @@ def render_md(src, dst, title, missing):
 
 README = """# AggioCad Docs
 
-The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad), published at
-{url}:
-the **User Guide** (what each tool does and how to use it) and the **Developer docs**
-(`dev/`: how the code works).
+The documentation of [AggioCad](https://github.com/Aggio-Labs/AggioCad),
+published at <{url}>:
+the **User Guide** (what each tool does and how to use it) and the **Developer
+docs** (`dev/`: how the code works).
 
 This repository is **generated**: every push to the main branch of the source,
 [AggioCad.bundle](https://github.com/Aggio-Labs/AggioCad.bundle), rebuilds it
-(`Installer/Docs/BuildSite.py`, `.github/workflows/docs.yml`). Do not edit it here: a
-change made here is overwritten by the next publication. A page the docs no longer have
-is kept, for the versions of AggioCad installed that still open it.
+(`Installer/Docs/BuildSite.py`, `.github/workflows/docs.yml`). Do not edit it
+here: a change made here is overwritten by the next publication. A page the docs
+no longer have is kept, for the versions of AggioCad installed that still open
+it.
 
-The pages of the LeeMac sample module are copies of the help pages of Lee Mac's programs,
-delivered for consistency purposes only: the programs and their descriptions are the work
-of Lee Mac (https://www.lee-mac.com), who keeps all the credit for them, and each page
-links to its original.
+The pages of the LeeMac sample module are copies of the help pages of Lee Mac's
+programs, delivered for consistency purposes only: the programs and their
+descriptions are the work of Lee Mac (<https://www.lee-mac.com>), who keeps all
+the credit for them, and each page links to its original.
 """
-
-
-# AGENTS.md is the entry point of every AI model or coding agent, CLAUDE.md imports it for
-# Claude Code (CONVENTIONS.md, AI Models): the docs repository is generated, so they say so.
 AGENTS = """# AggioCad Docs
 
-Instructions for any AI model or coding agent working in this repository (Claude Code, Codex,
-Cursor, Copilot, Gemini...). `CLAUDE.md` only imports this file.
+Instructions for any AI model or coding agent working in this repository (Claude
+Code, Codex, Cursor, Copilot, Gemini...). `CLAUDE.md` only imports this file.
 
-This repository is the docs website of AggioCad ({url}), and it is **generated**:
-`Installer/Docs/BuildSite.py` of [AggioCad.bundle](https://github.com/Aggio-Labs/AggioCad.bundle)
-writes every file of it, this one too, and `.github/workflows/docs.yml` pushes it here. Never
-edit, add or remove a file here: the next publication overwrites the change. Make it in
-AggioCad.bundle instead (the `Docs` and `DevDocs` folders of the host and of each module, or
-`BuildSite.py`), following its `AGENTS.md` and `CONVENTIONS.md`.
+This repository is the docs website of AggioCad
+(<{url}>), and it is **generated**:
+`Installer/Docs/BuildSite.py` of
+[AggioCad.bundle](https://github.com/Aggio-Labs/AggioCad.bundle) writes every
+file of it, this one too, and `.github/workflows/docs.yml` pushes it here. Never
+edit, add or remove a file here: the next publication overwrites the change.
+Make it in AggioCad.bundle instead (the `Docs` and `DevDocs` folders of the host
+and of each module, or `BuildSite.py`), following its `AGENTS.md` and
+`CONVENTIONS.md`.
+"""
+# The CLAUDE.md of the docs repository: a heading (markdownlint) and the import of AGENTS.md.
+CLAUDE = """# Claude Code
+
+@AGENTS.md
 """
 
 
@@ -935,7 +940,7 @@ def main():
     write(out, DEV_NEWS, dev_news())
     write(out, 'README.md', README.format(url=URL))
     write(out, 'AGENTS.md', AGENTS.format(url=URL))
-    write(out, 'CLAUDE.md', '@AGENTS.md\n')
+    write(out, 'CLAUDE.md', CLAUDE)
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:
         print('Not on the website: %s links to %s' % (dst, file))
