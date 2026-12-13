@@ -1,14 +1,15 @@
 // The rules of markdownlint (https://github.com/DavidAnson/markdownlint) every Markdown file
-// of AggioCad follows: all of them, as they come, but for these settings (see the Markdown
-// section of CONVENTIONS.md).
+// of Aggio Labs follows: all of them, as they come, but for these settings. The rule is
+// conventions/Markdown.md of Aggio-Labs/.github, and this file lives there: each repository
+// keeps an exact copy at its root, checked by the shared workflow, never edited apart.
 {
   "default": true,
-  // A list inside a list is indented by 4: Python-Markdown, which writes the docs website,
+  // A list inside a list is indented by 4: Python-Markdown, which writes the docs websites,
   // nests a list only at 4 spaces (at 2 it shows the items one after the other).
   "MD007": { "indent": 4 },
   // A row of a table cannot be wrapped: the prose and the code are, at 80 characters.
   "MD013": { "tables": false },
-  // What's New repeats the same heading in each version (Commits on main).
+  // A changelog repeats the same heading in each version.
   "MD024": { "siblings_only": true },
   // The banner of a README, its dark copy in dark mode: GitHub has no Markdown for it.
   "MD033": { "allowed_elements": ["h1", "picture", "source", "img"] }

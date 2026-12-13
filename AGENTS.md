@@ -40,8 +40,9 @@ applies before each commit:
   docs page, or changing a command or a default alias; `--check` only checks.
 - `python Installer/Ribbon/BuildRibbon.py` after changing a `Ribbon.csv` (needs
   `pillow`).
-- `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (see
-  *Markdown* in the conventions).
+- `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (the
+  Markdown convention of Aggio Labs, `conventions/Markdown.md` of
+  `Aggio-Labs/.github`, and *Markdown* in the conventions).
 - `dotnet test Installer/Core/Tests` and `dotnet test
   Installer/Simulation/Tests`; `dotnet build Installer/<Plugin> -c Debug` for a
   .NET plugin changed.
