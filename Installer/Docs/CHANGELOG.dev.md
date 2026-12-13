@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #106 Keep the root short: AGENTS.md only, the conventions in Conventions
+
+- Conventions: `CONVENTIONS.md` is now `Conventions/README.md`, every link
+  follows it; `CHANGELOG.dev.md` moved to `Installer/Docs`
+- AI models: no `CLAUDE.md`, `AGENTS.md` imports `@Conventions/README.md`;
+  BuildSite.py removes the `CLAUDE.md` of AggioCad.docs
+- Setup: `AGENTS.md` and the settings of the editor and markdownlint left out;
+  README: the map of the root up to date
+
 ### #105 Follow the shared Markdown convention of Aggio Labs
 
 - Markdown: the convention, its settings and its workflow now live in

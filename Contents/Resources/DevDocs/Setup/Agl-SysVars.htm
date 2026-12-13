@@ -36,7 +36,7 @@
 </div>
 <div class="spacedbullets">
 <ul>
-<li><span class="fixw">Remote&gt;&gt;Agl:SysVarDir</span> is the folder read (the user copy when there is one, <span class="fixw">Agl:UserDir</span>), <span class="fixw">Remote&gt;&gt;Agl:SysVarDirW</span> the one written (the whole folder copied the first time, <span class="fixw">Agl:UserDirW</span>): profiles are added and deleted, so the folder is a user copy as a whole (<a href="../../../../CONVENTIONS.md#user-files">User Files</a>).</li>
+<li><span class="fixw">Remote&gt;&gt;Agl:SysVarDir</span> is the folder read (the user copy when there is one, <span class="fixw">Agl:UserDir</span>), <span class="fixw">Remote&gt;&gt;Agl:SysVarDirW</span> the one written (the whole folder copied the first time, <span class="fixw">Agl:UserDirW</span>): profiles are added and deleted, so the folder is a user copy as a whole (<a href="../../../../Conventions/README.md#user-files">User Files</a>).</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:SysVarRead</span> returns the rows of a profile, <span class="fixw">(("PICKADD" "2") ...)</span>, the names in upper case; <span class="fixw">Remote&gt;&gt;Agl:SysVarKeep</span> the protected rows.</li>
 <li><span class="fixw">Remote&gt;&gt;Agl:SysVarValue</span> turns a text into the type of the current value of its variable: the text itself, a whole number (refused when it has decimals), a real (<span class="fixw">distof</span>), or a point of the same number of coordinates. nil means the value is not valid. <span class="fixw">Remote&gt;&gt;Agl:SysVarText</span> writes a value back (a real without its trailing zeros, a point as <span class="fixw">x,y</span>).</li>
 </ul>

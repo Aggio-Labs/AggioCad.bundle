@@ -1,7 +1,7 @@
 # Modules
 
 The Modules conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing what the AggioCad host
+Conventions](README.md): read before changing what the AggioCad host
 gives a module, what a module asks of the host, or before moving a file between
 them. When a new convention of this topic is agreed, add it here, with the
 reason for it.
@@ -65,7 +65,7 @@ Quick Draw, the materials, the Manager and the simulation go to the host).*
   function), or the API gets it, in a change of this file.
 - A module never calls another module, except a library module (LeeMac, gileCAD)
   loaded on demand by the host; the Dynalisp module never does (see
-  [Folders](../CONVENTIONS.md#folders)).
+  [Folders](README.md#folders)).
 - **`Installer\Check\Boundary.py` finds every crossing** (a host call into a
   module, a module call outside the API, a module path named by the host, a
   module command on the host ribbon), compared with the list of those known,
@@ -93,7 +93,7 @@ module of AggioCad that calls it is refused by `Boundary.py`.
 
 | Function | Former name | What it gives |
 | --- | --- | --- |
-| `Agl:UserFile` | `Dyl:UserFile` | The file to read: the user's copy of a data file of the module, else its default (see [User Files](../CONVENTIONS.md#user-files)) |
+| `Agl:UserFile` | `Dyl:UserFile` | The file to read: the user's copy of a data file of the module, else its default (see [User Files](README.md#user-files)) |
 | `Agl:UserFileW` | `Dyl:UserFileW` | The file to write: the user's copy, its folders made |
 | `Agl:UserPath` | `Dyl:UserPath` | The path of the user's copy of a file under `Contents` |
 | `Agl:UserDir` | `Dyl:UserDir` | The folder to read: the user's copy of a folder of the module, else its default |
@@ -228,7 +228,7 @@ the files of the module alone.*
 
 The seven steps go on one branch, `feature/aggiocad-host-split`, one pull
 request, tried in AutoCAD once when they are all done (see Batches in
-[Git](../CONVENTIONS.md#git)); `main` is merged into it as it goes. Each step is
+[Git](README.md#git)); `main` is merged into it as it goes. Each step is
 one commit or a few, a file moved in a commit of its own; `Boundary.txt` shrinks
 with each one, and is empty at the end.
 
@@ -268,7 +268,7 @@ module keeps `Dyl`. The names are changed in four times:
    Gallery is `Agl-Gallery`, `Dyl-reload` and `Dyl-RESTORECOMMANDS` spelled
    `Agl-Reload` and `Agl-RestoreCommands`), the files in a commit of their own
    (`git mv`), then the lines that name them; the former names of the commands
-   are not kept (see [Commands](../CONVENTIONS.md#commands)). What the user kept
+   are not kept (see [Commands](README.md#commands)). What the user kept
    under them is carried over where it is read: an alias of a user copy of
    `Aliases.csv` by `*agl:cmdrenamed*` (and `Aliases.Renamed` of the core), the
    Load values of a user copy of `StartupSuite.csv` by `*agl:filerenamed*`
@@ -279,7 +279,7 @@ module keeps `Dyl`. The names are changed in four times:
    migration and test; 2026-12-11): the .NET plugins, the looks, the saved
    settings, the profile, the folder beside a project, the data of the objects
    and drawings, the plot styles; a new name keeps reading its former one (see
-   [AggioCad And DynALisp](../CONVENTIONS.md#aggiocad-and-dynalisp)). The
+   [AggioCad And DynALisp](README.md#aggiocad-and-dynalisp)). The
    `Dynalisp*` settings and the menu group `DYNALISP` of the host and its UIDs
    `RBN_DYL_*` keep their names.
 

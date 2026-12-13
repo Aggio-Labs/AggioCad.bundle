@@ -1,7 +1,7 @@
 # Ribbon
 
 The Ribbon conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing the ribbon, its icons, its
+Conventions](README.md): read before changing the ribbon, its icons, its
 translations, its plugin or a right-click menu. When a new convention of this
 topic is agreed, add it here, with the reason for it.
 
@@ -30,7 +30,7 @@ topic is agreed, add it here, with the reason for it.
   group `AGGIODEVS`), loaded with the bundle as every tab
   (`PackageContents.xml`), and hidden by the plugin (`Developer.cs`) while the
   Developer mode of Agl-Settings is off (`DynalispDeveloper`, see Settings in
-  [the core](../CONVENTIONS.md#settings)): shown or hidden when AutoCAD is idle,
+  [the core](README.md#settings)): shown or hidden when AutoCAD is idle,
   again when AutoCAD makes the ribbon again, never removed. It may hold commands
   of the AggioCad tab too (Diagnostics, Reload), so `BuildRibbon.py` does not
   check it for the main commands missing from it. A command of the host meant

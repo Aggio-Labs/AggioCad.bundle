@@ -1,7 +1,7 @@
 # Markdown: checks every Markdown file of the repository with the shared workflow of
 # Aggio Labs (Aggio-Labs/.github: the latest markdownlint, the settings of its
 # .markdownlint.jsonc, of which ours is a copy), on each push that changes one, so a file that
-# breaks a rule shows on the branch before it is merged (see Markdown in CONVENTIONS.md).
+# breaks a rule shows on the branch before it is merged (see Markdown in Conventions/README.md).
 # The release notes of the version, written by BuildDocs.py --notes, are checked too.
 name: Markdown
 

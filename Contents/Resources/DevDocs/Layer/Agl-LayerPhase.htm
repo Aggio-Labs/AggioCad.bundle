@@ -36,7 +36,7 @@
 </div>
 
 <h2>The Files</h2>
-<p>The work is split by when it must be loaded, as the <a href="../../../../CONVENTIONS.md#folders">Folders</a> and <a href="../../../../CONVENTIONS.md#reactors">Reactors</a> conventions ask:</p>
+<p>The work is split by when it must be loaded, as the <a href="../../../../Conventions/README.md#folders">Folders</a> and <a href="../../../../Conventions/README.md#reactors">Reactors</a> conventions ask:</p>
 <div class="spacedbullets">
 <ol>
 <li><strong>Remote</strong> &ndash; loaded at startup in every drawing, before the Apps: the phase list, the names, the active phase and its setters. Every other program (Layer Keys, Quick Draw, Layer Transfer, the ribbon) calls these functions, so they must exist before any command runs. The file ends with <span class="fixw">(Remote&gt;&gt;Agl:PhaseStatus)</span>, so each drawing opened shows its phase.</li>

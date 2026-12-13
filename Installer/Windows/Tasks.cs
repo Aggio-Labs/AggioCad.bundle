@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The tasks of each project or sheet set pinned on the Start page, with the bar of those done.
-// They are the user's (CONVENTIONS.md, User Files): kept on this computer, in
+// They are the user's (Conventions/README.md, User Files): kept on this computer, in
 // User\Start\Tasks\<name>-<key>.csv (the name of the .apj or .dst, the key a hash of its path),
 // until the user keeps them with the project (Keep tasks with the project, the right-click
 // menu of its card): then in the AggioCad folder beside its .apj or its .dst (Folder)

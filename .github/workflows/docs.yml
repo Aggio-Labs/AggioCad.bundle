@@ -4,11 +4,11 @@
 # TEMPORARY, while DynALisp is developed: on every push to ANY branch that changes the docs
 # (not main only), the website is built from that branch, so the last push wins. To go back,
 # set branches to [main] below, drop the branch from the commit message, and update the Docs
-# website bullet of CONVENTIONS.md (Windows section).
+# website bullet of Conventions/Docs.md.
 #
 # On every push to main that changes the docs, builds the website (Installer/Docs/BuildSite.py)
 # from the User Guide (the Docs folder of the host and of each module), the Developer docs (their DevDocs),
-# README.md and CONVENTIONS.md, and pushes it to the public repository
+# README.md and the conventions (Conventions), and pushes it to the public repository
 # Aggio-Labs/AggioCad.docs, whose GitHub Pages publish it at
 # https://aggio-labs.github.io/AggioCad.docs/ (*agl:docsweb* in AggioCad.mnl). The docs are
 # edited only in this repository: AggioCad.docs is made again by every run, the pages it
@@ -31,8 +31,6 @@ on:
       - 'Contents/Resources/Icons/aggiocad-banner*.svg'
       - 'Contents/Resources/Icons/aggiocad-logo*.svg'
       - 'README.md'
-      - 'CONVENTIONS.md'
-      - 'CHANGELOG.dev.md'
       - 'Conventions/**'
       - 'Contents/Resources/docs.css'
       - 'Contents/Resources/DocsPages.txt'
@@ -63,7 +61,7 @@ jobs:
       - name: Install markdown
         run: pip install markdown
 
-      # BuildDocs.py must have been run before the commit (as CONVENTIONS.md asks): a page or
+      # BuildDocs.py must have been run before the commit (as the conventions ask): a page or
       # DocsPages.txt not up to date, or a LeeMac page without its credit, stops the job, so
       # the list installed by the setup always matches the website.
       - name: Check the docs

@@ -20,12 +20,12 @@
 #   <folder>\<Module>\...           the User Guide of a module: Contents\Modules\<Module>\Docs
 #   <folder>\dev\index.html         the Developer home: as the User Guide home, for programmers
 #   <folder>\dev\readme.html        README.md
-#   <folder>\dev\conventions.html   CONVENTIONS.md, the core of the conventions
+#   <folder>\dev\conventions.html   Conventions\README.md, the core of the conventions
 #   <folder>\dev\conventions\...    Conventions\<Topic>.md, the conventions of each larger topic
 #   <folder>\dev\AggioCad\...       the Developer docs of the host: Contents\Resources\DevDocs
 #   <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
 #   <folder>\dev\licences\...       the licences the README links to
-#   <folder>\docs.css, images\, README.md, AGENTS.md, CLAUDE.md (AGENTS), .nojekyll
+#   <folder>\docs.css, images\, README.md, AGENTS.md (AGENTS), .nojekyll; a CLAUDE.md there is removed
 #
 # Every relative link of a page is pointed to the place of its target on the website (a
 # guide page linking to its dev page, the stylesheet...). The link of the column to the other set
@@ -93,13 +93,14 @@ NEWS = 'AggioCad/Core/Agl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
 MARKDOWN = [('README.md', 'dev/readme.html', 'Read Me'),
-            ('CONVENTIONS.md', 'dev/conventions.html', 'AggioCad Conventions'),
+            (os.path.join('Conventions', 'README.md'), 'dev/conventions.html', 'AggioCad Conventions'),
             (os.path.join('Contents', 'Modules', 'LeeMac', 'LEE-MAC-LICENCE.md'), 'dev/licences/LEE-MAC-LICENCE.html',
              'Lee Mac Licence')]
-# The conventions of each larger topic, Conventions\<Topic>.md, titled by their first heading:
+# The conventions of each larger topic, Conventions\<Topic>.md, titled by their first heading (the
+# core, Conventions\README.md, is above):
 CONVENTIONS = os.path.join(REPO, 'Conventions')
 for _name in sorted(os.listdir(CONVENTIONS)) if os.path.isdir(CONVENTIONS) else []:
-    if _name.lower().endswith('.md'):
+    if _name.lower().endswith('.md') and _name.lower() != 'readme.md':
         with open(os.path.join(CONVENTIONS, _name), encoding='utf-8') as _f:
             _h1 = re.match(r'#\s+(.*)', _f.readline())
         MARKDOWN.append((os.path.join('Conventions', _name), 'dev/conventions/%s.html' % _name[:-3],
@@ -138,7 +139,7 @@ TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New"
                 'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.'}}
 # The texts of the Developer home (in English only, as the Developer docs):
 DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
-# The What's New of the Developer docs: every change merged, from CHANGELOG.dev.md (dev_news):
+# The What's New of the Developer docs: every change merged, from Installer\Docs\CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
 LABELS = {'AggioCad': {'en': 'AggioCad'},
@@ -778,7 +779,7 @@ def dev_news():
     """What's New of the Developer docs, from CHANGELOG.dev.md (kept by each pull request when it is
     merged): its versions, each pull request (its number linked to GitHub) and its lines; the
     version of a release linked to its page; the explanation above the first version left out."""
-    with open(os.path.join(REPO, 'CHANGELOG.dev.md'), encoding='utf-8') as f:
+    with open(os.path.join(REPO, 'Installer', 'Docs', 'CHANGELOG.dev.md'), encoding='utf-8') as f:
         md = f.read()
     md = md[md.find('\n## ') + 1:] if '\n## ' in md else md
     body = markdown.markdown(md, extensions=['sane_lists'])
@@ -843,7 +844,8 @@ the credit for them, and each page links to its original.
 AGENTS = """# AggioCad Docs
 
 Instructions for any AI model or coding agent working in this repository (Claude
-Code, Codex, Cursor, Copilot, Gemini...). `CLAUDE.md` only imports this file.
+Code, Codex, Cursor, Copilot, Gemini...). There is no `CLAUDE.md`: Claude Code
+reads this file too.
 
 This repository is the docs website of AggioCad
 (<{url}>), and it is **generated**:
@@ -852,13 +854,8 @@ This repository is the docs website of AggioCad
 file of it, this one too, and `.github/workflows/docs.yml` pushes it here. Never
 edit, add or remove a file here: the next publication overwrites the change.
 Make it in AggioCad.bundle instead (the `Docs` and `DevDocs` folders of the host
-and of each module, or `BuildSite.py`), following its `AGENTS.md` and
-`CONVENTIONS.md`.
-"""
-# The CLAUDE.md of the docs repository: a heading (markdownlint) and the import of AGENTS.md.
-CLAUDE = """# Claude Code
-
-@AGENTS.md
+and of each module, or `BuildSite.py`), following its `AGENTS.md` and its
+conventions (`Conventions/README.md`).
 """
 
 
@@ -940,7 +937,9 @@ def main():
     write(out, DEV_NEWS, dev_news())
     write(out, 'README.md', README.format(url=URL))
     write(out, 'AGENTS.md', AGENTS.format(url=URL))
-    write(out, 'CLAUDE.md', CLAUDE)
+    # No CLAUDE.md, so Claude Code reads AGENTS.md (the one written before 2026-12-13 removed):
+    if os.path.exists(os.path.join(out, 'CLAUDE.md')):
+        os.remove(os.path.join(out, 'CLAUDE.md'))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:
         print('Not on the website: %s links to %s' % (dst, file))
