@@ -20,6 +20,12 @@ commits.
 
 ## Next
 
+### #105 Follow the shared Markdown convention of Aggio Labs
+
+- Markdown: the convention, its settings and its workflow now live in
+  `Aggio-Labs/.github`; `.markdownlint.jsonc` is their copy, `markdown.yml`
+  calls the shared workflow (the release notes still checked here)
+
 ### #104 Make every Markdown file follow markdownlint
 
 - Markdown: every file passes the latest markdownlint (`.markdownlint.jsonc`),

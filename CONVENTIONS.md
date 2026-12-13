@@ -669,39 +669,29 @@ changes tried and merged in batches cost that once, not after every fix.*
   `Installer\Docs\BuildSite.py` (`AGENTS`, `CLAUDE`), like its README, never
   edited in that repository.
 
-## Markdown
-
-- Every Markdown file of AggioCad follows the rules of **markdownlint** in its
-  latest version (<https://github.com/DavidAnson/markdownlint>, its `doc`
-  folder): the files of each repository (`AggioCad.bundle`, `AggioCad`,
-  `.github`) and those a program writes (the What's New, the README, `AGENTS.md`
-  and `CLAUDE.md` of `AggioCad.docs`, the release notes). Every rule applies as
-  it comes, but for the settings of `.markdownlint.jsonc`, the same in each
-  repository: a list inside a list indented by 4 (Python-Markdown, which writes
-  the docs website, nests a list only at 4 spaces), a row of a table never
-  wrapped, a heading repeated in each version of What's New, the banner of a
-  README in HTML.
-- Check before each commit that changes a Markdown file:
-  `npx markdownlint-cli2@latest "**/*.md"`; the *Markdown* workflow checks each
-  pull request the same way.
-- The prose and the code blocks are wrapped at 80 characters: a paragraph or a
-  bullet goes on over its lines, the lines of a bullet indented under it, and
-  no line starts with what Markdown would read as a new block (`-`, `#`, `>`,
-  `|`, a number and a dot). A picture stays on a line of its own, with a text
-  that says what it shows (`![The Gallery](<path>)`). A program that reads a
-  Markdown file joins its lines (What's New in AutoCAD, `BuildDocs.py`).
-- A file that cannot follow a rule turns it off in its own first line, and the
-  program that writes it says why: the release notes turn off MD013, MD033 and
-  MD041 (GitHub shows each line end of a release as a line break, a picture
-  needs its width, the title of the release is apart).
-
-*Why: one style for every Markdown file, checked by a tool rather than by eye,
-so a file reads the same in an editor, on GitHub and on the docs website, and a
-change shows as the lines it touches (Samuel, 2026-12-13).*
-
 *Why: every model reads `AGENTS.md`, Claude Code reads `CLAUDE.md`; with one
 file importing the other and both pointing to the conventions, every model
 follows the same rules, kept in one place.*
+
+## Markdown
+
+- Every Markdown file of AggioCad follows the **Markdown convention of Aggio
+  Labs**, kept in `Aggio-Labs/.github` with its settings and its workflow
+  (`conventions/Markdown.md` there): the latest markdownlint, every rule as it
+  comes but for the settings of `.markdownlint.jsonc` (an exact copy of the one
+  of `Aggio-Labs/.github`, never edited here), the prose and the code wrapped at
+  80 characters. It covers the files a program writes too: What's New, the
+  README, `AGENTS.md` and `CLAUDE.md` of `AggioCad.docs`, the release notes.
+- Check before each commit that changes a Markdown file:
+  `npx markdownlint-cli2@latest "**/*.md"`; the *Markdown* workflow calls the
+  shared one on each push, and checks the release notes of the version too.
+- What's New in AutoCAD and `BuildDocs.py` join the lines of a paragraph or a
+  bullet. The release notes keep each bullet on one line (GitHub shows each line
+  end of a release as a line break) and turn off MD013, MD033 and MD041 in their
+  first line (a picture needs its width, the title of the release is apart).
+
+*Why: one style for every Markdown file of Aggio Labs, checked by a tool, kept
+in one place so it is the same in every repository (Samuel, 2026-12-13).*
 
 ## Ribbon
 
