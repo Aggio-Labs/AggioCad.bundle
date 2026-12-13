@@ -1,0 +1,35 @@
+# Markdown: checks every Markdown file of the repository with the latest markdownlint
+# (markdownlint-cli2, the rules and settings of .markdownlint.jsonc), on each push that changes
+# one, so a file that breaks a rule shows on the branch before it is merged (see Markdown in
+# CONVENTIONS.md). The release notes, written by BuildDocs.py --notes, are checked too.
+name: Markdown
+
+on:
+  push:
+    paths:
+      - '**/*.md'
+      - '.markdownlint.jsonc'
+      - 'Installer/Docs/BuildDocs.py'
+      - '.github/workflows/markdown.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  markdownlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the Markdown files
+        run: npx --yes markdownlint-cli2@latest "**/*.md"
+
+      - name: Check the release notes of the version
+        run: |
+          version=$(grep -oP '(?<=AppVersion=")[^"]+' PackageContents.xml)
+          if python3 Installer/Docs/BuildDocs.py --notes "$version" "$RUNNER_TEMP/notes.md"; then
+            npx --yes markdownlint-cli2@latest "$RUNNER_TEMP/notes.md"
+          else
+            echo "No section for $version in CHANGELOG.md yet: nothing to check."
+          fi
