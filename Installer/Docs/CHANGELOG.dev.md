@@ -20,6 +20,11 @@ commits.
 
 ## Next
 
+### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
+
+- Conventions: the plain tags and GitHub Actions pushing to `main` are rules
+  of AggioCad, written in its *Git* section, no longer in Aggio-Labs/.github
+
 ### #106 Keep the root short: AGENTS.md only, the conventions in Conventions
 
 - Conventions: `CONVENTIONS.md` is now `Conventions/README.md`, every link
