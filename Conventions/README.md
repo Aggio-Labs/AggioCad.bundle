@@ -644,6 +644,15 @@ asked.
   hooks, or commit to `main` work that does not load yet. A version raised
   (`AppVersion` and its `CHANGELOG.md` section) is one commit of its own; the
   `v<version>` tag is pushed only when the user asks for the release.
+- **Tags**: a plain tag (`git tag v2.3 origin/main`), never an annotated one
+  (`-a`): an annotated tag carries the email of its author, and GitHub refuses
+  it when that email is private (GH007).
+- **Rules of GitHub**: the rulesets of the Git convention of Aggio Labs
+  (`rulesets` of `Aggio-Labs/.github`), with GitHub Actions allowed to push to
+  `main` in the copy of `main.json` of this repository (`"bypass_actors"`:
+  `{ "actor_id": 15368, "actor_type": "Integration", "bypass_mode": "always" }`),
+  since its workflows push the pictures of the windows and the ribbon built
+  again.
 
 *Why: `main` is what every git clone runs and what every release is built from,
 so it must always work; a commit pushed at once is never lost with the computer
@@ -652,7 +661,9 @@ users get, stay the user's call; small commits by path keep each change easy to
 review and undo, keep the user's own edits and the files made by AutoCAD out of
 them, and let git follow a file through its renames; each merge is a `git pull`,
 an index of the Startup Suite made again and a test in AutoCAD for the user, so
-changes tried and merged in batches cost that once, not after every fix.*
+changes tried and merged in batches cost that once, not after every fix. These
+rules come from AggioCad and stay here; the Git convention of Aggio Labs holds
+only what every repository shares (Samuel, 2026-12-13).*
 
 ## AI Models
 
