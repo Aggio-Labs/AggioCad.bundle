@@ -1,68 +1,108 @@
 # Nouveautés
 
 Ce que chaque version d'AggioCad apporte à ceux qui dessinent avec lui, la plus
-récente d'abord : la copie française de CHANGELOG.md (son format y est décrit), montrée
-par la fenêtre What's New quand AggioCad est en français (Dyl-Settings > Environment >
-Language). Mêmes versions, mêmes changements, mêmes images ; une version qui
-n'y est pas encore est montrée en anglais. Le type de chaque changement est en
-français : `### Nouveau : <titre>`, `### Modification : <titre>` ou
-`### Correction : <titre>`, dans cet ordre. En UTF-8.
+récente d'abord : la copie française de CHANGELOG.md (son format y est décrit),
+montrée par la fenêtre What's New quand AggioCad est en français (Dyl-Settings >
+Environment > Language). Mêmes versions, mêmes changements, mêmes images ; une
+version qui n'y est pas encore est montrée en anglais. Le type de chaque
+changement est en français : `### Nouveau : <titre>`,
+`### Modification : <titre>` ou `### Correction : <titre>`, dans cet ordre. En
+UTF-8.
 
 ## Next
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs
-Pour ceux qui modifient AggioCad lui-même : activez Developer mode dans Agl-Settings pour avoir l'onglet AggioDevs, avec les diagnostics et les outils du code, et AutoCAD ne demande plus avant de charger les fichiers d'AggioCad.
+
+Pour ceux qui modifient AggioCad lui-même : activez Developer mode dans
+Agl-Settings pour avoir l'onglet AggioDevs, avec les diagnostics et les outils
+du code, et AutoCAD ne demande plus avant de charger les fichiers d'AggioCad.
 
 ### Modification : AggioCad a son propre onglet et ses commandes
-Les outils d'AggioCad s'appellent maintenant Agl- (Agl-Settings, Agl-Gallery...), et les petits programmes du module DynALisp passent dans un onglet à eux. Vos noms courts, réglages, apparences et dessins suivent tels quels.
+
+Les outils d'AggioCad s'appellent maintenant Agl- (Agl-Settings,
+Agl-Gallery...), et les petits programmes du module DynALisp passent dans un
+onglet à eux. Vos noms courts, réglages, apparences et dessins suivent tels
+quels.
 
 ## 2.2 - 2026-12-10
 
 ### Nouveau : Votre temps et vos modifications sur la page Start
-Le graphe de la page Start peut maintenant montrer votre temps actif, votre temps de modification, vos modifications ou les objets dessinés et effacés, pour chaque dessin et chaque projet. Voyez le temps qu'un projet a vraiment pris.
+
+Le graphe de la page Start peut maintenant montrer votre temps actif, votre
+temps de modification, vos modifications ou les objets dessinés et effacés, pour
+chaque dessin et chaque projet. Voyez le temps qu'un projet a vraiment pris.
 
 ### Nouveau : L'aire et la longueur dans l'unité qu'il vous faut
-La palette Propriétés donne aussi l'aire et la longueur d'un objet en mètres carrés, hectares, pieds carrés, acres, mètres ou pieds, quelles que soient les unités du dessin ; cliquez sur une valeur pour la copier. À activer dans Settings > Overrides > Converted units.
-![](Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png)
+
+La palette Propriétés donne aussi l'aire et la longueur d'un objet en mètres
+carrés, hectares, pieds carrés, acres, mètres ou pieds, quelles que soient les
+unités du dessin ; cliquez sur une valeur pour la copier. À activer dans
+Settings > Overrides > Converted units.
+![Unités converties dans la palette Propriétés](Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png)
 
 ### Nouveau : Cinq nouvelles apparences pour AutoCAD
-Blueprint, Forest, Ember, Plum et Midnight colorent le ruban, les palettes, les onglets de fichiers et les fenêtres d'AggioCad. À choisir dans Settings > Display > Interface.
+
+Blueprint, Forest, Ember, Plum et Midnight colorent le ruban, les palettes, les
+onglets de fichiers et les fenêtres d'AggioCad. À choisir dans Settings >
+Display > Interface.
 
 ### Modification : Une galerie pour dessiner, un gestionnaire pour régler
-Quick Draw et Quick Shape partagent maintenant une galerie légère, plus rapide pour choisir et dessiner à la volée : tapez pour chercher dès qu'elle s'ouvre. Un clic droit sur une tuile ouvre ses réglages dans le Manager.
-![](Contents/Resources/Docs/Draw/images/Agl-Gallery-shapes.png)
+
+Quick Draw et Quick Shape partagent maintenant une galerie légère, plus rapide
+pour choisir et dessiner à la volée : tapez pour chercher dès qu'elle s'ouvre.
+Un clic droit sur une tuile ouvre ses réglages dans le Manager.
+![La galerie](Contents/Resources/Docs/Draw/images/Agl-Gallery-shapes.png)
 
 ### Modification : Quick Draw respecte ce qui est déjà dessiné
-Hachurer une zone ne dessine plus une seconde bordure par-dessus les lignes déjà là, et un calque caché vous est signalé au lieu d'être rallumé dans votre dos.
 
-### Modification : Layer Keys, Draw Order et quatre autres outils dans de nouvelles fenêtres
-Ils s'ouvrent dans des fenêtres comme le reste d'AggioCad : à vos couleurs, redimensionnables, et modifiées sur place.
+Hachurer une zone ne dessine plus une seconde bordure par-dessus les lignes déjà
+là, et un calque caché vous est signalé au lieu d'être rallumé dans votre dos.
+
+### Modification : De nouvelles fenêtres pour Layer Keys, Draw Order et 4 autres
+
+Ils s'ouvrent dans des fenêtres comme le reste d'AggioCad : à vos couleurs,
+redimensionnables, et modifiées sur place.
 
 ### Modification : Des hachures à la bonne taille
-Les préréglages de hachures livrés ne sont plus beaucoup trop gros, et gardent leur taille sur papier à toutes les échelles. Vos propres préréglages sont gardés.
+
+Les préréglages de hachures livrés ne sont plus beaucoup trop gros, et gardent
+leur taille sur papier à toutes les échelles. Vos propres préréglages sont
+gardés.
 
 ### Modification : Plus de pause après les grosses commandes
-Auto layer keys, Auto-phase et Auto draw order traitent d'un seul coup des milliers d'objets collés ou décomposés.
+
+Auto layer keys, Auto-phase et Auto draw order traitent d'un seul coup des
+milliers d'objets collés ou décomposés.
 
 ### Modification : Les paramètres s'ouvrent depuis la page Start
+
 Plus besoin d'ouvrir d'abord un dessin vide.
 
 ### Modification : Les nouveautés et la documentation, plus faciles à lire
-Les nouveautés montrent une version à la fois, classées en nouveautés, modifications et corrections, et chaque outil a une page courte sur le site de la documentation.
+
+Les nouveautés montrent une version à la fois, classées en nouveautés,
+modifications et corrections, et chaque outil a une page courte sur le site de
+la documentation.
 
 ### Modification : L'Assistant a son propre programme d'installation
-Installez l'Assistant Aggio Labs pour AutoCAD seulement si vous voulez Claude dans vos dessins.
+
+Installez l'Assistant Aggio Labs pour AutoCAD seulement si vous voulez Claude
+dans vos dessins.
 
 ### Correction : Make Layers lit les listes modifiées dans Excel
+
 Une virgule dans une description ne l'arrête plus.
 
 ### Correction : Pick hachure seulement la zone cliquée
+
 Une seule hachure, comme HACHURES, sans rien qui déborde autour d'objets cachés.
 
 ### Correction : La page Start compte votre temps, chaque projet garde sa couleur
-Le temps actif s'affiche de nouveau, deux projets ne partagent plus une couleur, et la bande de l'onglet d'un dessin verrouillé est à sa place.
 
-### Correction : Une version plus ancienne n'écrase plus votre temps, vos tâches et vos couleurs
+Le temps actif s'affiche de nouveau, deux projets ne partagent plus une couleur,
+et la bande de l'onglet d'un dessin verrouillé est à sa place.
+
+### Correction : Une ancienne version garde votre temps, vos tâches et couleurs
 
 ### Correction : Le ruban ne gèle plus dans un deuxième dessin
 
@@ -71,56 +111,93 @@ Le temps actif s'affiche de nouveau, deux projets ne partagent plus une couleur,
 ## 2.1 - 2026-11-27
 
 ### Nouveau : Une page Début faite pour votre travail
-Ouvrez AutoCAD sur vos gabarits, vos dessins épinglés et récents, vos projets, le temps passé sur chacun et leurs tâches. À activer dans Settings > Overrides > Start page.
-![](Contents/Resources/Docs/Core/images/Agl-StartPage-window.png)
+
+Ouvrez AutoCAD sur vos gabarits, vos dessins épinglés et récents, vos projets,
+le temps passé sur chacun et leurs tâches. À activer dans Settings > Overrides >
+Start page.
+![La page Début](Contents/Resources/Docs/Core/images/Agl-StartPage-window.png)
 
 ### Nouveau : Un AutoCAD sombre de haut en bas
-Le ruban, les palettes, les onglets et la barre de titre prennent les couleurs sombres des fenêtres d'AggioCad, plus reposantes pour les yeux. À choisir dans Settings > Display > Interface.
+
+Le ruban, les palettes, les onglets et la barre de titre prennent les couleurs
+sombres des fenêtres d'AggioCad, plus reposantes pour les yeux. À choisir dans
+Settings > Display > Interface.
 
 ### Nouveau : Le projet de chaque dessin d'un coup d'œil
-Une fine bande de couleur sur chaque onglet de fichier, la même pour tous les dessins d'un projet. À activer dans Settings > Display > File tabs.
+
+Une fine bande de couleur sur chaque onglet de fichier, la même pour tous les
+dessins d'un projet. À activer dans Settings > Display > File tabs.
 
 ### Nouveau : Vos jeux de feuilles reviennent au démarrage
-Avec Reopen sheet sets activé (Settings > Overrides), les jeux de feuilles que vous aviez ouverts reviennent à chaque démarrage.
+
+Avec Reopen sheet sets activé (Settings > Overrides), les jeux de feuilles que
+vous aviez ouverts reviennent à chaque démarrage.
 
 ### Modification : Les assemblages du code, sans la longue liste
-Chaque assemblage du code apparaît une seule fois, et vous choisissez sa variante (B6a à B6e) dans une liste.
+
+Chaque assemblage du code apparaît une seule fois, et vous choisissez sa
+variante (B6a à B6e) dans une liste.
 
 ### Modification : Un Manager qui suit votre rythme
+
 Chaque onglet s'ouvre en une demi-seconde environ, sans clignoter.
 
 ### Modification : Des nouveautés pour vous
+
 Cette fenêtre raconte maintenant ce que chaque version vous apporte.
 
-### Correction : Un zoom ou un panoramique qui gèle de temps en temps peut être attrapé
-Tapez DIAG-RECORD, cliquez Bug now quand il arrive, et envoyez l'enregistrement avec votre rapport.
+### Correction : Un zoom ou un panoramique qui gèle parfois peut être attrapé
+
+Tapez DIAG-RECORD, cliquez Bug now quand il arrive, et envoyez l'enregistrement
+avec votre rapport.
 
 ## 2.0 - 2026-11-25
 
 ### Modification : Prêt pour AutoCAD 2025, 2026 et 2027
-AggioCad 2.0 est fait pour AutoCAD 2025 et plus récent. Encore sur AutoCAD 2015 à 2024 ? Gardez la version 1.2 : elle reçoit encore des correctifs, et son programme d'installation est sur la page des versions.
+
+AggioCad 2.0 est fait pour AutoCAD 2025 et plus récent. Encore sur AutoCAD 2015
+à 2024 ? Gardez la version 1.2 : elle reçoit encore des correctifs, et son
+programme d'installation est sur la page des versions.
 
 ## 1.2 - 2026-11-25
 
 ### Nouveau : Le Manager, tous vos préréglages dans une fenêtre
-Quick Draw, Assembly Presets, Quick Shape, Materials et Hatch Presets deviennent les onglets d'une seule fenêtre : passez d'un préréglage à son assemblage, à son matériau et à sa hachure d'un clic, et gardez-la ouverte pendant que vous dessinez.
-![](Contents/Resources/Docs/Draw/images/Agl-Manager-window.png)
+
+Quick Draw, Assembly Presets, Quick Shape, Materials et Hatch Presets deviennent
+les onglets d'une seule fenêtre : passez d'un préréglage à son assemblage, à son
+matériau et à sa hachure d'un clic, et gardez-la ouverte pendant que vous
+dessinez.
+![Le Manager](Contents/Resources/Docs/Draw/images/Agl-Manager-window.png)
 
 ### Nouveau : Voir comment votre détail se comporte face à la chaleur et à l'humidité
-Dyl-Simulation montre par où la chaleur s'échappe d'un détail 2D dessiné avec des matériaux, où la vapeur risque de condenser et comment l'humidité s'accumule mois par mois, selon les méthodes des normes ISO 10211, 6946 et 13788. Repérez les points faibles d'un détail pendant qu'il est encore sur papier.
-![](Contents/Resources/Docs/Analysis/images/Agl-Simulation-window.png)
+
+Dyl-Simulation montre par où la chaleur s'échappe d'un détail 2D dessiné avec
+des matériaux, où la vapeur risque de condenser et comment l'humidité s'accumule
+mois par mois, selon les méthodes des normes ISO 10211, 6946 et 13788. Repérez
+les points faibles d'un détail pendant qu'il est encore sur papier.
+![Un détail simulé](Contents/Resources/Docs/Analysis/images/Agl-Simulation-window.png)
 
 ### Nouveau : Posez vos questions à Claude sur le dessin
-Posez une question sur le dessin en mots simples, ou demandez une modification : l'Assistant la fait une fois que vous l'approuvez. Text Fix corrige d'un coup les textes d'un dessin. Désactivé tant que vous ne l'activez pas.
+
+Posez une question sur le dessin en mots simples, ou demandez une modification :
+l'Assistant la fait une fois que vous l'approuvez. Text Fix corrige d'un coup
+les textes d'un dessin. Désactivé tant que vous ne l'activez pas.
 
 ### Nouveau : Savoir de quoi chaque objet est fait
-Donnez un matériau à ce que vous dessinez, copiez-le d'un objet à un autre et voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment viennent avec leur résistance au feu et leur indice de transmission du son, prêts à vérifier selon le code.
-![](Contents/Resources/Docs/Draw/images/Agl-MaterialAssign-window.png)
+
+Donnez un matériau à ce que vous dessinez, copiez-le d'un objet à un autre et
+voyez de quoi chaque objet est fait. Les assemblages du code du bâtiment
+viennent avec leur résistance au feu et leur indice de transmission du son,
+prêts à vérifier selon le code.
+![Les matériaux d'un dessin](Contents/Resources/Docs/Draw/images/Agl-MaterialAssign-window.png)
 
 ### Modification : Des fenêtres à la taille de votre écran
-Chaque fenêtre tient dans votre écran, se redimensionne et se rouvre là où vous l'avez laissée. Les aperçus de hachures montrent les motifs Drafting à 1:1.
+
+Chaque fenêtre tient dans votre écran, se redimensionne et se rouvre là où vous
+l'avez laissée. Les aperçus de hachures montrent les motifs Drafting à 1:1.
 
 ### Modification : Des dessins qui s'ouvrent plus vite
+
 AggioCad n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
 
 ### Correction : SAVE et SAVEAS ne répondent plus Commande inconnue
@@ -130,41 +207,67 @@ AggioCad n'ajoute plus qu'environ 0,4 s à l'ouverture d'un dessin.
 ## 1.1 - 2026-11-20
 
 ### Nouveau : La documentation sur le Web, en anglais et en français
-Chaque bouton Open Docs ouvre la page de son outil sur le site de la documentation, dans la langue choisie dans Dyl-Settings > Environment. Lisez-la sur n'importe quel ordinateur, même sans AggioCad.
+
+Chaque bouton Open Docs ouvre la page de son outil sur le site de la
+documentation, dans la langue choisie dans Dyl-Settings > Environment. Lisez-la
+sur n'importe quel ordinateur, même sans AggioCad.
 
 ### Nouveau : Le ruban parle votre langue
-Le ruban d'AggioCad est dans la langue de votre AutoCAD, ses groupes comme ses boutons. Rien à régler : il suit l'AutoCAD que vous ouvrez.
+
+Le ruban d'AggioCad est dans la langue de votre AutoCAD, ses groupes comme ses
+boutons. Rien à régler : il suit l'AutoCAD que vous ouvrez.
 
 ### Nouveau : Des révisions partagées par toute l'équipe
-Gardez les révisions d'un projet du Project Navigator et de ses feuilles au même endroit, rangées avec le projet : tous ceux qui y travaillent voient la même liste.
-![](Contents/Resources/Docs/Output/images/Agl-Revisions-window.png)
+
+Gardez les révisions d'un projet du Project Navigator et de ses feuilles au même
+endroit, rangées avec le projet : tous ceux qui y travaillent voient la même
+liste.
+![La fenêtre des révisions](Contents/Resources/Docs/Output/images/Agl-Revisions-window.png)
 
 ### Nouveau : Préréglages de hachures et groupes
-Enregistrez vos hachures comme préréglages, rangez tous les outils de préréglages dans les mêmes groupes, et reconstruisez un motif manquant à partir d'une hachure du dessin avec Pick hatch.
-![](Contents/Resources/Docs/Draw/images/Agl-HatchPresets-window.png)
+
+Enregistrez vos hachures comme préréglages, rangez tous les outils de
+préréglages dans les mêmes groupes, et reconstruisez un motif manquant à partir
+d'une hachure du dessin avec Pick hatch.
+![Les préréglages de hachures](Contents/Resources/Docs/Draw/images/Agl-HatchPresets-window.png)
 
 ### Nouveau : Moins de clics, une ligne de commande plus propre
-Choisissez Auto-phase, Phase et les niveaux de Layer Transfer directement dans le ruban. Avec Clean startup (Dyl-Settings > Overrides), la ligne de commande ne garde que les lignes utiles une fois AutoCAD démarré.
+
+Choisissez Auto-phase, Phase et les niveaux de Layer Transfer directement dans
+le ruban. Avec Clean startup (Dyl-Settings > Overrides), la ligne de commande ne
+garde que les lignes utiles une fois AutoCAD démarré.
 
 ### Nouveau : Un rapport à envoyer quand quelque chose ne va pas
-Dyl-Diagnostics écrit en un clic un rapport de votre installation, de vos réglages et du dessin. Lisez-le, puis joignez-le à un signalement : rien n'est envoyé sans vous.
+
+Dyl-Diagnostics écrit en un clic un rapport de votre installation, de vos
+réglages et du dessin. Lisez-le, puis joignez-le à un signalement : rien n'est
+envoyé sans vous.
 
 ### Modification : Plus de mots connus du dictionnaire français
+
 Le dictionnaire orthographique français connaît plus de mots.
 
 ### Correction : Fonctionne dans AutoCAD en français et dans d'autres langues
 
 ### Correction : AutoCAD Architecture ne gèle plus avec auto-phase activé
+
 Il pouvait geler au premier dessin ouvert.
 
 ### Correction : La galerie Quick Draw montre tous les groupes
+
 Même les vides.
 
 ## 1.0 - 2026-11-09
 
 ### Nouveau : La première version
-Une quarantaine d'outils AggioCad et plus de 100 outils de Lee Mac, chacun avec sa page de documentation, dans un seul programme d'installation.
-- Dyl-Suite : activez ou désactivez chaque commande, choisissez ses alias, ouvrez sa documentation.
+
+Une quarantaine d'outils AggioCad et plus de 100 outils de Lee Mac, chacun avec
+sa page de documentation, dans un seul programme d'installation.
+
+- Dyl-Suite : activez ou désactivez chaque commande, choisissez ses alias,
+  ouvrez sa documentation.
 - Dyl-Settings : tous les réglages au même endroit, des dessins à l'affichage.
-- Dyl-UserFiles : vos modifications survivent à chaque mise à jour, et passent à un autre ordinateur avec Export et Import settings.
-- Dyl-Info : vous dit quand une nouvelle version est sortie et l'installe à la fermeture d'AutoCAD.
+- Dyl-UserFiles : vos modifications survivent à chaque mise à jour, et passent à
+  un autre ordinateur avec Export et Import settings.
+- Dyl-Info : vous dit quand une nouvelle version est sortie et l'installe à la
+  fermeture d'AutoCAD.

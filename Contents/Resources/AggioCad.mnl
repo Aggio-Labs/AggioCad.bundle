@@ -3506,7 +3506,8 @@
   ;;; What's New: what each version brings to the user, CHANGELOG.md (its format is
   ;;; at its top: a "### <kind>: <title>" heading for each change of a "## <version> -
   ;;; <date>" section, its kind New, Change or Fix (Nouveau, Modification, Correction in
-  ;;; the French copy), its text and a picture), in the language of
+  ;;; the French copy), its text (wrapped at 80 characters: its lines are joined, a line
+  ;;; indented under a bullet goes on with it) and a picture), in the language of
   ;;; DynALisp when this folder has its copy (CHANGELOG.fr.md; a version the copy does
   ;;; not have is shown in English). "## Next", what is merged and not released yet, is
   ;;; shown by a git clone only. Each change is a row of the list of
@@ -3622,6 +3623,10 @@
          (setq txt (strcat (if txt (strcat txt "\n") "") (Agl:InfoMd s))
                bul T
          )
+        )
+        ;; a line indented under a bullet: the bullet goes on (its text wrapped)
+        ((and bul (wcmatch l " *,\t*"))
+         (setq txt (strcat txt " " (Agl:InfoMd s)))
         )
         (T
          (setq txt (cond

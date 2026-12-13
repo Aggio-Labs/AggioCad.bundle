@@ -1,117 +1,198 @@
 # What's New for Developers
 
-Every change merged into `main`, newest first, for the people who read or change the code:
-each pull request under its number and title, then a line for each thing it changed. The
-docs website shows it as the What's New of the Developer docs (`dev/whats-new.html`, written
-by `Installer/Docs/BuildSite.py`); the What's New of the users is `CHANGELOG.md`. English only.
+Every change merged into `main`, newest first, for the people who read or change
+the code: each pull request under its number and title, then a line for each
+thing it changed. The docs website shows it as the What's New of the Developer
+docs (`dev/whats-new.html`, written by `Installer/Docs/BuildSite.py`); the
+What's New of the users is `CHANGELOG.md`. English only.
 
-A pull request adds its `### #<number> <title>` section at the top of `## Next` when it is
-merged (its number is known once it is opened), with a `- ` line for each change: the part it
-touches first (a tool, a window, a plugin, a file, the docs), then what changed, in a few words:
-one short line (under 150 characters), the main names in backticks, a handful of lines per pull
-request, related changes on one line. The details stay in the pull request and in git.
-Changes made on `main` directly go under `### Commits on main`. A release renames `## Next`
-to `## <version> - <date>`, as in `CHANGELOG.md`, and starts a new `## Next`. The versions up
-to 2.1 were filled in once from the history of git: their lines are the summary lines of the
+A pull request adds its `### #<number> <title>` section at the top of `## Next`
+when it is merged (its number is known once it is opened), with a bullet for
+each change: the part it touches first (a tool, a window, a plugin, a file, the
+docs), then what changed, in a few words: one short bullet (under 150
+characters, its lines wrapped at 80), the main names in backticks, a handful of
+lines per pull request, related changes on one line. The details stay in the
+pull request and in git. Changes made on `main` directly go under
+`### Commits on main`. A release renames `## Next` to `## <version> - <date>`,
+as in `CHANGELOG.md`, and starts a new `## Next`. The versions up to 2.1 were
+filled in once from the history of git: their lines are the summary lines of the
 commits.
 
 ## Next
 
 ### #103 Group the release notes by kind in a list
-- Release notes: `BuildDocs.py --notes` writes them (a heading per kind, a bullet per change, pictures 600 px at most); `Build.ps1` calls it
-- What's New: Next, 2.2 and 2.1 shortened and grouped, in both languages; What's New for Developers tightened
-- Docs website: What's New for Developers shows each version larger, under a rule, its date apart (`.devnews h2` of docs.css)
+
+- Release notes: `BuildDocs.py --notes` writes them (a heading per kind, a
+  bullet per change, pictures 600 px at most); `Build.ps1` calls it
+- What's New: Next, 2.2 and 2.1 shortened and grouped, in both languages; What's
+  New for Developers tightened
+- Docs website: What's New for Developers shows each version larger, under a
+  rule, its date apart (`.devnews h2` of docs.css)
 - Conventions: VersionsAndUpdates.md (how the notes look, how long an entry is)
+- Markdown: the What's New files follow markdownlint (`.markdownlint.jsonc`),
+  wrapped at 80; What's New joins the lines of a wrapped bullet
 
 ### #97 Add a Developer mode with the AggioDevs tab
-- Agl-Settings: Developer section, setting `DynalispDeveloper` (`Agl:DeveloperSet`, slot `dev` of `Settings.cs`)
-- Ribbon: AggioDevs tab (`AggioDevs.cuix`, from `Installer\Ribbon\AggioDevs\Ribbon.csv`), hidden while the mode is off (`Developer.cs`)
-- TRUSTEDPATHS: the AggioCad folder added when the mode is on (`Agl:DeveloperTrust`), never removed
+
+- Agl-Settings: Developer section, setting `DynalispDeveloper`
+  (`Agl:DeveloperSet`, slot `dev` of `Settings.cs`)
+- Ribbon: AggioDevs tab (`AggioDevs.cuix`, from
+  `Installer\Ribbon\AggioDevs\Ribbon.csv`), hidden while the mode is off
+  (`Developer.cs`)
+- TRUSTEDPATHS: the AggioCad folder added when the mode is on
+  (`Agl:DeveloperTrust`), never removed
 - Agl-Diagnostics: `dg:agl-developer`
 
 ### #98 Add AGENTS.md for every AI model
-- AGENTS.md: the entry point of every AI model (what the repository is, what to read, the checks); CLAUDE.md only imports it
+
+- AGENTS.md: the entry point of every AI model (what the repository is, what to
+  read, the checks); CLAUDE.md only imports it
 - BuildSite.py writes the AGENTS.md and CLAUDE.md of AggioCad.docs
 
 ### #95 Name the product AggioCad in the conventions and old What's New
-- Conventions, What's New 1.0 to 2.1 and the Agl-WhatsNew pages: AggioCad is the product, DynALisp only the module
+
+- Conventions, What's New 1.0 to 2.1 and the Agl-WhatsNew pages: AggioCad is the
+  product, DynALisp only the module
 
 ### #99 Name the plot styles and templates Agl
-- `AggioCad *.ctb` -> `Agl *.ctb` (with their PDFs), `AggioCad ... .dwt` -> `Agl ... .dwt`
+
+- `AggioCad *.ctb` -> `Agl *.ctb` (with their PDFs), `AggioCad ... .dwt` ->
+  `Agl ... .dwt`
 
 ### #96 Rename the inner names of the host to AggioCad
-- .NET plugins: assemblies and namespaces `AggioCad.*` (a window naming `DynALisp.Windows` is still read)
-- Renamed, the former name still read: look AggioCad Dark, Saved settings, profile, project folder, XData `AGGIOCAD`, dictionary `agl-layer`
-- Host globals `*dyl:*` -> `*agl:*` (path variables keep a `*dyl:` alias), `MAJ:*` -> `*agl:prep*`, window prefix `agl:`
+
+- .NET plugins: assemblies and namespaces `AggioCad.*` (a window naming
+  `DynALisp.Windows` is still read)
+- Renamed, the former name still read: look AggioCad Dark, Saved settings,
+  profile, project folder, XData `AGGIOCAD`, dictionary `agl-layer`
+- Host globals `*dyl:*` -> `*agl:*` (path variables keep a `*dyl:` alias),
+  `MAJ:*` -> `*agl:prep*`, window prefix `agl:`
 
 ### #92 Separate the AggioCad host from the DynALisp module
-- Conventions/Modules.md: what the host and a module are, the host API, the manifest, a ribbon tab per module
-- `Installer/Check/Boundary.py`: finds the crossings between host and modules (102 at the start, 0 at the end, `Boundary.txt`)
-- Host API: 32 functions under `Agl:` (`Agl:WinShow`, `Agl:UserFile`...), their former names kept as aliases for the user's modules
-- Manifests: `Module.csv` of each module (`Agl:ModulesRead`); a module needing a later host API is not loaded
-- Files: the Apps, Remote, Res and docs of the host move to `Contents\Resources`; user copies at the former paths still read (`*agl:moved*`)
-- Docs: an index for the host and one per module; BuildDocs.py and BuildSite.py know the host as the module `AggioCad`
-- Names: host functions `Agl:` (206 in the MNL, 47 in the plugins), host commands `Agl-*` (301 files, `git mv` first); aliases, Load values and window places carried over
-- Ribbon: a tab per module (`DynALispModule.cuix`); Layer Transfer moves to the host
-- `dynalisp.mnl` -> `AggioCad.mnl`, `DynALisp.cuix` -> `AggioCad.cuix` (menu group `DYNALISP` and UIDs `RBN_DYL_*` kept); `Agl:MenuLoad` reloads the CUIx when missing
-- The host speaks AggioCad: messages, Agl-Diagnostics (`Pst-DiagnosticsAggioCad`), temporary files, beacon `AGLB.txt`
+
+- Conventions/Modules.md: what the host and a module are, the host API, the
+  manifest, a ribbon tab per module
+- `Installer/Check/Boundary.py`: finds the crossings between host and modules
+  (102 at the start, 0 at the end, `Boundary.txt`)
+- Host API: 32 functions under `Agl:` (`Agl:WinShow`, `Agl:UserFile`...), their
+  former names kept as aliases for the user's modules
+- Manifests: `Module.csv` of each module (`Agl:ModulesRead`); a module needing a
+  later host API is not loaded
+- Files: the Apps, Remote, Res and docs of the host move to
+  `Contents\Resources`; user copies at the former paths still read
+  (`*agl:moved*`)
+- Docs: an index for the host and one per module; BuildDocs.py and BuildSite.py
+  know the host as the module `AggioCad`
+- Names: host functions `Agl:` (206 in the MNL, 47 in the plugins), host
+  commands `Agl-*` (301 files, `git mv` first); aliases, Load values and window
+  places carried over
+- Ribbon: a tab per module (`DynALispModule.cuix`); Layer Transfer moves to the
+  host
+- `dynalisp.mnl` -> `AggioCad.mnl`, `DynALisp.cuix` -> `AggioCad.cuix` (menu
+  group `DYNALISP` and UIDs `RBN_DYL_*` kept); `Agl:MenuLoad` reloads the CUIx
+  when missing
+- The host speaks AggioCad: messages, Agl-Diagnostics
+  (`Pst-DiagnosticsAggioCad`), temporary files, beacon `AGLB.txt`
 
 ## 2.2 - 2026-12-10
 
 ### #94 Build the setup with the pages checked out in CRLF
-- BuildDocs.py: the section of a window shown on its program's page is joined with the line end of the page, so `--check` passes on Windows (CRLF checkout) as on Linux
+
+- BuildDocs.py: the section of a window shown on its program's page is joined
+  with the line end of the page, so `--check` passes on Windows (CRLF checkout)
+  as on Linux
 
 ### #93 Release AggioCad 2.2
+
 - PackageContents.xml: AppVersion 2.2
-- CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New sorted newest first in each kind, the fix of #67 added
-- Make Layers (Dyl-LayerMake): a quoted cell of a layer list called `Local>>LM:csv-replacequotes`, never defined; now `Remote>>LM:csv-replacequotes` of Dyl-Basics
-- gileCAD: `Remote>>gc:truncIf` called itself as `Remote>>gc:Trunctf` (a typo of the rename)
-- Setup: the uninstall also removes `%TEMP%\DynALisp`, where DynALisp 2.1 downloaded its updates
+- CHANGELOG.md, CHANGELOG.fr.md, CHANGELOG.dev.md: Next becomes 2.2; What's New
+  sorted newest first in each kind, the fix of #67 added
+- Make Layers (Dyl-LayerMake): a quoted cell of a layer list called
+  `Local>>LM:csv-replacequotes`, never defined; now
+  `Remote>>LM:csv-replacequotes` of Dyl-Basics
+- gileCAD: `Remote>>gc:truncIf` called itself as `Remote>>gc:Trunctf` (a typo of
+  the rename)
+- Setup: the uninstall also removes `%TEMP%\DynALisp`, where DynALisp 2.1
+  downloaded its updates
 
 ### #90 Set the default mortar hatch to 2, without a border
-- Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2 instead of 6 (`*hp:defaults*` too), `NoBorder` 1
-- Res\QuickDraw.csv: the Quick Draw preset Mortar (`qd-Mortar`) without a border (`NoBorder` 1)
+
+- Res\HatchPresets.csv: Mortar (`hp-Mortar`, GENERAL_STIPPLE, metric) at 2
+  instead of 6 (`*hp:defaults*` too), `NoBorder` 1
+- Res\QuickDraw.csv: the Quick Draw preset Mortar (`qd-Mortar`) without a border
+  (`NoBorder` 1)
 
 ### #89 Ask before replacing the border with Pick, Select and Replace
-- Quick Draw (Dyl-QuickDraw): Pick, Select and Replace never add the border of the preset; `Dyl:QuickDrawBorderAsk` asks whether it replaces the existing border
-- Quick Draw: Yes erases the existing border (`Dyl:QuickDrawBorderOld`, `Dyl:QuickDrawBorderRenew`) and draws it again, phased by Auto-phase
-- Quick Draw: Pick hatches with the points picked in `-HATCH` itself (`Dyl:QuickDrawPick`), not the polylines of `-BOUNDARY`
-- Quick Draw: Replace recreates the boundary of each hatch (`Dyl:QuickDrawReplaceBorder`, `-HATCHEDIT` recreate Boundary)
-- Remote>>Dyl:MaterialHatchAt: outlines kept without border (`mt:keepouts`) stay on their layer
-- Conventions: Presets And Materials (Pick, Select and Replace and the border)
-- Quick Draw, Quick Shape: a layer off or frozen is asked about (`Remote>>Dyl:LayerKeyAskHidden`: Yes / No / Phase), not turned on silently
-- Theme.xaml (`Dyl.Search`): the caret where the hint starts (Padding applied twice), the hint hidden while the box has the caret
-- Gallery.cs: the search box has the keyboard focus as the window opens (`FocusSearch`); DynALisp.Windows.dll built again (.NET 8 and 10)
-- Gallery, Quick Shape tab: each tile shows its shape (`Dyl:QuickShapeGeomSpec`, read with ObjectDBX; `G` part of a spec in Hatch.cs)
 
-### #87 Gallery with Quick Draw and Quick Shape tabs, Scale and Sort lists, ribbon simplified
-- Gallery (Dyl-QuickDrawGallery): Scale list; previews made at a probe drawing scale (`*mt:drawscaleat*`), rescaled in C# (`HatchTile.DrawScale`)
-- Gallery: Quick Draw and Quick Shape tabs, two `dyl:Gallery` in one window switched by pills (`tqd`/`tqs`, `Win.VisibleBy`); title AggioCad - Gallery
-- Gallery.cs: `DrawOnClick` (a tile clicked draws), `Scale`, `Sort` (Recent, Name, Type, in the window itself)
-- Quick Shape: presets drawn last kept for the session (`*qs:recent*`, `Dyl:QuickShapeRecentAdd`)
-- Ribbon: Draw panel down to Gallery and Manager (`IN_GALLERY_MANAGER` of `BuildRibbon.py`); AggioCad panel at the left end
-- Conventions: Windows (the tabs of the Gallery) and Ribbon (two buttons, AggioCad panel first)
+- Quick Draw (Dyl-QuickDraw): Pick, Select and Replace never add the border of
+  the preset; `Dyl:QuickDrawBorderAsk` asks whether it replaces the existing
+  border
+- Quick Draw: Yes erases the existing border (`Dyl:QuickDrawBorderOld`,
+  `Dyl:QuickDrawBorderRenew`) and draws it again, phased by Auto-phase
+- Quick Draw: Pick hatches with the points picked in `-HATCH` itself
+  (`Dyl:QuickDrawPick`), not the polylines of `-BOUNDARY`
+- Quick Draw: Replace recreates the boundary of each hatch
+  (`Dyl:QuickDrawReplaceBorder`, `-HATCHEDIT` recreate Boundary)
+- Remote>>Dyl:MaterialHatchAt: outlines kept without border (`mt:keepouts`) stay
+  on their layer
+- Conventions: Presets And Materials (Pick, Select and Replace and the border)
+- Quick Draw, Quick Shape: a layer off or frozen is asked about
+  (`Remote>>Dyl:LayerKeyAskHidden`: Yes / No / Phase), not turned on silently
+- Theme.xaml (`Dyl.Search`): the caret where the hint starts (Padding applied
+  twice), the hint hidden while the box has the caret
+- Gallery.cs: the search box has the keyboard focus as the window opens
+  (`FocusSearch`); DynALisp.Windows.dll built again (.NET 8 and 10)
+- Gallery, Quick Shape tab: each tile shows its shape (`Dyl:QuickShapeGeomSpec`,
+  read with ObjectDBX; `G` part of a spec in Hatch.cs)
+
+### #87 Gallery with Quick Draw and Quick Shape tabs, Scale and Sort lists
+
+- Gallery (Dyl-QuickDrawGallery): Scale list; previews made at a probe drawing
+  scale (`*mt:drawscaleat*`), rescaled in C# (`HatchTile.DrawScale`)
+- Gallery: Quick Draw and Quick Shape tabs, two `dyl:Gallery` in one window
+  switched by pills (`tqd`/`tqs`, `Win.VisibleBy`); title AggioCad - Gallery
+- Gallery.cs: `DrawOnClick` (a tile clicked draws), `Scale`, `Sort` (Recent,
+  Name, Type, in the window itself)
+- Quick Shape: presets drawn last kept for the session (`*qs:recent*`,
+  `Dyl:QuickShapeRecentAdd`)
+- Ribbon: Draw panel down to Gallery and Manager (`IN_GALLERY_MANAGER` of
+  `BuildRibbon.py`); AggioCad panel at the left end
+- Conventions: Windows (the tabs of the Gallery) and Ribbon (two buttons,
+  AggioCad panel first)
 
 ### #88 Name the product AggioCad in the docs, switch sets from the column
-- Docs pages (User Guide and Developer docs, EN and FR): "DynALisp" as the product becomes "AggioCad"; the module and the technical names keep DynALisp
-- README, README of AggioCad.docs, What's New: no "formerly DynALisp", no note on the name
-- Docs website: the User Guide | Developers switch moves from the header to the top of the navigation column
-- Docs website: What's New moves from the header to the foot of the column, above the Licence
-- Docs website: the two homes built alike (banner, two buttons, search box, modules), no lead text or tiles
-- Docs website: README.md becomes the Read me page of the Developer docs (`dev/readme.html`)
-- Docs website: What's New for Developers, written from `CHANGELOG.dev.md` (new), kept by each pull request; 1.1 to 2.1 filled in once from git
+
+- Docs pages (User Guide and Developer docs, EN and FR): "DynALisp" as the
+  product becomes "AggioCad"; the module and the technical names keep DynALisp
+- README, README of AggioCad.docs, What's New: no "formerly DynALisp", no note
+  on the name
+- Docs website: the User Guide | Developers switch moves from the header to the
+  top of the navigation column
+- Docs website: What's New moves from the header to the foot of the column,
+  above the Licence
+- Docs website: the two homes built alike (banner, two buttons, search box,
+  modules), no lead text or tiles
+- Docs website: README.md becomes the Read me page of the Developer docs
+  (`dev/readme.html`)
+- Docs website: What's New for Developers, written from `CHANGELOG.dev.md`
+  (new), kept by each pull request; 1.1 to 2.1 filled in once from git
 - docs.css: page titles smaller (60 px at most, from 88)
-- Docs website: the column groups the modules under a Modules section, a sub-section each (DynALisp, LeeMac), in both sets
-- Conventions: Docs and Versions And Updates say how the column, the homes and this file work
+- Docs website: the column groups the modules under a Modules section, a
+  sub-section each (DynALisp, LeeMac), in both sets
+- Conventions: Docs and Versions And Updates say how the column, the homes and
+  this file work
 
 ### #86 Use the origami ag logo of AggioCad
+
 - Use the origami ag logo of AggioCad from the brand kit
 
 ### #85 Read the patterns of AutoCAD Architecture as metric
+
 - Set the default concrete hatch to 2.5
 - Read the patterns of AutoCAD Architecture as metric
 
 ### #83 Move the last DCL windows to WPF
+
 - Draw the pictures of the windows
 - Make the Layer Keys list denser, with small check boxes
 - Build the ribbon
@@ -129,14 +210,17 @@ commits.
 - Move the Object Layer Keys window to WPF
 
 ### #84 Set the default hatch presets to a true-to-life scale
+
 - Start a new hatch preset with Adaptive scaling
 - Set the default hatch presets to a true-to-life scale
 
 ### #78 Count plugin edits and objects added and erased on the Start page
+
 - Draw the pictures of the windows
 - Count plugin edits and objects added and erased on the Start page
 
 ### #82 Move the reactors to C#
+
 - Draw the pictures of the windows
 - List Reactors in CommandClass
 - Take the witness of the reactors
@@ -146,6 +230,7 @@ commits.
 - Read the data of the reactors in the Core
 
 ### #81 Settings window in .NET
+
 - Remove the Lisp code of the Settings window
 - Show the Settings window in .NET
 - Read back and write the settings in the Core
@@ -154,9 +239,11 @@ commits.
 - Read the settings of Dyl-Settings in the core
 
 ### #80 Remove the Lisp of the Manager windows
+
 - Remove the Lisp of the Manager windows
 
 ### #79 Quick Draw window in .NET
+
 - Remove the Lisp of the Quick Draw window
 - Take the witness of the Quick Draw window
 - Draw the pictures of the windows
@@ -165,22 +252,27 @@ commits.
 - Make the data of the Quick Draw window in the Core
 
 ### #77 Use the AggioCad banner and logo from the brand kit
+
 - Remove the DynALisp banner, replaced by the AggioCad one
 - Use the AggioCad banner and logo from the Aggio Labs brand kit
 
 ### #75 Never rewrite a user's file of a newer format
+
 - Add the conventions of kept files and up-to-date branches
 - Never rewrite a user's file of a newer format
 
 ### #76 Rename DynALisp to AggioCad in the README and the docs website
+
 - Name the docs website AggioCad
 - Rename DynALisp to AggioCad in the README
 
 ### #74 Locked tab band and project colours
+
 - Give each project a colour of its own, kept on this computer
 - Put the file tab band before the padlock of a locked drawing
 
 ### #73 Start page active time in five measures
+
 - Draw the pictures of the windows
 - Group the time of the drawings by sheet set or project
 - Count the edits of the session only once saved
@@ -188,6 +280,7 @@ commits.
 - Count the active time when the Start tab stays behind a drawing
 
 ### #72 What's New sorted by kind
+
 - Add a What's New tab to the header of the docs website
 - Draw the pictures of the windows
 - Check the kind of each change and tell new features the most
@@ -203,6 +296,7 @@ commits.
 - Show the changes of What's New by kind
 
 ### #70 Quick Shape window in .NET
+
 - Draw the pictures of the windows
 - Build the ribbon
 - Remove the Lisp of the Quick Shape window
@@ -213,6 +307,7 @@ commits.
 - Fix the names an alias cannot take in the preset windows
 
 ### #71 DynALisp becomes AggioCad
+
 - Draw the pictures of the windows
 - Build the ribbon
 - Describe AggioCad and its DynALisp module
@@ -223,6 +318,7 @@ commits.
 - Point to the Aggio-Labs repositories of AggioCad
 
 ### #69 The Assistant leaves DynALisp
+
 - Build the ribbon
 - Say that DynALisp has no command of the Assistant
 - Keep only the extension dynalisp of the Assistant
@@ -235,6 +331,7 @@ commits.
 - Remove the Assistant plugin, now Aggio Labs Assistant for AutoCAD
 
 ### #68 Redesign the docs website
+
 - Add the new docs website to What's New
 - Draw the pictures of the windows
 - Show the commands and default aliases apart in the docs
@@ -251,19 +348,23 @@ commits.
 - Draw the docs pictures without the title bar, section by section
 
 ### #66 Start the WPF queue again when it stops, and find the colour part that freezes
+
 - Add the frozen ribbon fix to What's New
 - Start the WPF queue again when a message loop takes its message
 - Turn a part of the colours off from the recording badge
 
 ### #67 Give the selection back after auto draw order
+
 - Give the selection back after auto draw order finds the objects
 
 ### #65 Converted area and length in the Properties palette
+
 - Draw the pictures of the windows
 - Let the converted values be clicked and copied
 - Add Converted units to the Properties palette
 
 ### #64 The Assistant as a core and an AutoCAD plugin
+
 - Give the tools of an extension their input as Lisp text
 - Draw the pictures of the windows
 - Split the Assistant into a core and an AutoCAD plugin
@@ -271,6 +372,7 @@ commits.
 - Move the Assistant sources into Core and AutoCAD folders
 
 ### #62 Shorter docs, DynALisp Dark and new looks
+
 - Add the looks and the shorter docs to What's New
 - Write down the short user guide and the looks in the conventions
 - Drop the technical rows of the program tables
@@ -293,10 +395,12 @@ commits.
 ## 2.1 - 2026-11-27
 
 ### #61 DynALisp 2.1
+
 - Raise the version to 2.1
 - Add DIAG-RECORD to What's New
 
 ### #60 Previews and tasks of the Start page
+
 - Draw the pictures of the windows
 - Keep the tasks of the Start page in the user's folder
 - Fill the frames of the Start page with every picture
@@ -304,6 +408,7 @@ commits.
 - Let the user choose the preview of a drawing of the Start page
 
 ### #59 The Hatch Presets and Materials tabs in .NET
+
 - Draw the pictures of the windows
 - Remove the Lisp window code of the Hatch Presets and Materials
 - Retake the witness with the Hatch Presets and Materials tabs
@@ -313,6 +418,7 @@ commits.
 - Add the data of the Hatch Presets and Materials tabs to the Core
 
 ### #56 The Start page of DynALisp
+
 - Draw the pictures of the windows
 - Build the ribbon
 - Show the sheet set or project of each drawing of the Start page
@@ -336,11 +442,13 @@ commits.
 - Add the Start page of DynALisp
 
 ### #57 Make What's New speak to the users
+
 - Draw the pictures of the windows
 - Make What's New speak to the users
 - Show pictures and links in the lists of the windows
 
 ### #58 Diagnostics of the lag and DIAG-RECORD
+
 - Build the ribbon
 - Keep the semicolon out of the description of Diagnostics Record
 - Record in the background for a bug that comes and goes
@@ -351,6 +459,7 @@ commits.
 - Time the work of the plugins in the reactor events test
 
 ### #55 Add Reopen sheet sets
+
 - Find the sheet sets of the palette by their sheet set object
 - Remember only the sheet sets the palette shows
 - Write what the plugin finds of the Sheet Set Manager palette
@@ -359,6 +468,7 @@ commits.
 - Add Reopen sheet sets
 
 ### #54 Show the Assembly Presets tab in .NET
+
 - Draw the pictures of the windows
 - Name the C# of the Assembly Presets in the docs left
 - Remove the Lisp window code of the Assembly Presets
@@ -373,10 +483,12 @@ commits.
 - Witness the values and the edits of the Assembly Presets window
 
 ### #53 An Interface section in Dyl-Diagnostics for the colour diagnostics
+
 - Build the ribbon
 - Add the Interface section to Dyl-Diagnostics
 
 ### #51 Give the Assembly Presets window its data from the Core
+
 - Read materials of the group Section in the Core
 - Time the calls to the Core of the Assembly Presets window
 - Read the assemblies of the window through the Core
@@ -384,6 +496,7 @@ commits.
 - Give the Assembly Presets window its data from the Core
 
 ### #50 One Interface setting for the colours of AutoCAD
+
 - Cover AutoCAD while the interface takes its colours at startup
 - Wait for the ribbon theme again: a copy draws the toolbar light
 - Copy the frozen ribbon theme part by part at startup
@@ -406,19 +519,23 @@ commits.
 - Add DynALisp Neutral, a darker neutral grey look
 
 ### #52 Colour the file tabs by project or sheet set
+
 - Show the file tab band always, slanted left of the title
 - Draw the pictures of the windows
 - Colour the file tabs by project or sheet set
 
 ### #49 What Quick Draw shows of each assembly, made by DynALisp.Core
+
 - Retake the witness with the case shows
 - Make in the Core what Quick Draw shows of each assembly
 
 ### #48 Read the materials and hatch presets in the Core
+
 - Take the witness of the materials, never change a row read
 - Read the materials and hatch presets in the Core
 
 ### #47 Read the assemblies in the .NET core, add Pst-DiagnosticsWitness
+
 - Say in the Core docs how distof and rtos work
 - Take the witness of the assemblies, read and write numbers as AutoCAD
 - Give the rows of the core, not T, to Quick Draw
@@ -427,9 +544,11 @@ commits.
 - Add Pst-DiagnosticsWitness
 
 ### #46 Take the witness again with the short descriptions
+
 - Take the witness again with the short descriptions
 
 ### #44 Ribbon, palettes, Properties and Start page colours
+
 - Document the Start page and the native colours set together
 - Run the Start page script every 150 ms, on a timer
 - Run the colour script in the browsers of AcWebView
@@ -446,6 +565,7 @@ commits.
 - Add the ribbon in the colours of DynALisp (experiment)
 
 ### #45 List the assemblies once each, their variants picked under Layers
+
 - Draw the pictures of the windows
 - Call them assemblies, with short descriptions
 - Take the witness again with the families of assemblies
@@ -454,6 +574,7 @@ commits.
 - Give the assemblies their family and its short description
 
 ### #40 Show every window only once it is drawn (no white Manager, no tab flicker)
+
 - Draw the pictures of the windows
 - Show every window only once it is drawn
 - Keep the Manager hidden until drawn when it opens too
@@ -461,25 +582,30 @@ commits.
 - Show the next tab of the Manager once it is drawn
 
 ### #43 Display settings: layouts, theme and DynALisp dark
+
 - Draw the pictures of the windows
 - Darken DynALisp model space and set the background around the paper
 - Add layouts, theme and DynALisp dark to Display settings
 
 ### #42 DynALisp.Core: the presets, groups and aliases in C#
+
 - Add the first witness of the Lisp and sort aliases as acad_strlsort
 - Check the presets of the core against witness files of the Lisp
 - Add the presets, groups and aliases to DynALisp.Core.Data
 
 ### #41 Rewrite the README for programmers and power users
+
 - Rewrite the README for programmers and power users
 
 ### #39 DynALisp.Core: read the Startup Suite and the aliases
+
 - Read the Startup Suite once for the tabs of the Manager
 - Time the rest of the Quick Draw tab of the Manager
 - Give the Startup Suite to the Lisp faster
 - Read the Startup Suite and the aliases with DynALisp.Core
 
 ### #38 DynALisp.Core: read the data files once per session
+
 - Keep the assemblies read by Quick Draw for the session
 - Keep the assemblies shown by Quick Draw for the session
 - Time each step of the Manager for Dyl-Diagnostics
@@ -489,6 +615,7 @@ commits.
 ## 2.0 - 2026-11-25
 
 ### #37 DynALisp 2.0 for AutoCAD 2025 and later
+
 - Leave the time What's new stays open out of the startup time
 - Define the language before the startup shows What's new
 - Raise the version to 2.0
@@ -497,14 +624,17 @@ commits.
 - Build the plugins for .NET 8 and .NET 10, not .NET Framework
 
 ### #34 Keep the Manager one window, and make its tabs fast
+
 - Speed up opening and changing tabs of the Manager
 - Keep one size and place for every tab of the Manager
 
 ### #35 A core of conventions and topic files
+
 - Batch changes and try them once before a merge
 - Split CONVENTIONS.md into a core and topic files
 
 ### #33 Start a drawing in 0.4 s
+
 - Undefine the output commands once per session, not per drawing
 - Index again only the Apps files changed since the index
 - Time the Startup Suite index apart from the commands
@@ -514,24 +644,30 @@ commits.
 - Load the LeeMac and gileCAD libraries on demand
 
 ### #32 The Drafting hatch previews at 1:1
+
 - Draw the pictures of the windows
 - Draw every Drafting hatch preview at the same 1:1 scale
 
 ### #31 Draw while the Manager is open
+
 - Make the Manager modeless so the user can draw while it is open
 
 ### #30 The rows sent to preset windows fix
+
 - Send the rows to preset windows, not the presets
 
 ### #29 The Manager speed fix and SAVE / SAVEAS kept working
+
 - Keep SAVE and SAVEAS working when the startup or a prep step fails
 - Make the Manager tabs fast: save only what changed
 
 ### #28 The Assembly Presets tab fix and the Manager kept open
+
 - Keep the Manager window open between two tabs
 - Open the Assembly Presets tab of the Manager
 
 ### #25 The simulation: heat, vapour, condensation and monthly balance
+
 - Build the ribbon
 - Draw the pictures of the windows
 - Widen the Simulation window for the Monthly button
@@ -546,6 +682,7 @@ commits.
 - Add the steady heat solver of the simulation
 
 ### #24 The Assistant: read the drawing, change it, materials, AutoLISP
+
 - Draw the pictures of the windows
 - Build the ribbon
 - Give the Assistant the materials, Quick Draw, AutoLISP and resume
@@ -554,6 +691,7 @@ commits.
 - Give the Assistant the tools of the drawing
 
 ### #27 The Manager: the preset windows as tabs of one window
+
 - Draw the pictures of the windows
 - Show the shape in the picture of the Quick Shape window
 - Build the ribbon
@@ -561,21 +699,25 @@ commits.
 - Add the Manager: the preset windows as tabs of one window
 
 ### #26 Assembly Presets fit through Claude Code
+
 - Draw the pictures of the windows
 - Let the three columns of Assembly Presets get narrower
 - Fit the Assembly Presets window to the screen
 
 ### #23 Text Fix through Claude Code
+
 - Build the ribbon
 - Send Text Fix through Claude Code
 - Rename Claude Text Fix to Text Fix
 
 ### Hatch Presets window in WPF
+
 - Draw the pictures of the windows
 - Build DynALisp.Windows.dll for the Hatch Presets window
 - Move the Hatch Presets window to WPF
 
 ### Dyl-Simulation
+
 - Draw the pictures of the windows
 - Build the ribbon
 - Add Dyl-Simulation: simulation zones, climates and checks
@@ -583,6 +725,7 @@ commits.
 - Add the simulation calculation library and its tests
 
 ### Windows fitted to the screen and resizable
+
 - Fit: a bar under a content wider than the room the other bar leaves
 - Draw the pictures of the windows
 - Fit: again while the content does not fit, back when a list holds no room
@@ -592,18 +735,21 @@ commits.
 - Fit the windows to the screen and let them be resized
 
 ### #21 Assistant palette and Dyl:ClaudeRun
+
 - Build the ribbon
 - Check and uninstall the Assistant
 - Add Dyl-Assistant
 - Add the Assistant plugin
 
 ### Material Assign, Match and Show
+
 - Draw the pictures of the windows
 - Build the ribbon
 - Add Material Assign, Match and Show
 - Write the material on the hatches it is made of
 
 ### Code assemblies with fire and sound ratings
+
 - Update the code assemblies to NBC 2020
 - Add the Gypsum Concrete and Steel Deck materials
 - Draw the pictures of the windows
@@ -611,9 +757,11 @@ commits.
 - Add the materials of the code assemblies
 
 ### Claude Text Fix argument fix
+
 - Fix "too few arguments" in Claude Text Fix
 
 ### The WPF windows into main
+
 - Open the Quick Draw window with presets without assembly
 - Fix the kind of the material groups
 - Draw the pictures of the windows
@@ -631,10 +779,12 @@ commits.
 - Move the Startup Suite window to WPF
 
 ### Make Layers and Batch Insert fixes
+
 - Fix Batch Insert
 - Fix Make Layers
 
 ### Commits on main
+
 - Build the ribbon
 - Open the Quick Draw window with presets without assembly
 - Fix the kind of the material groups
@@ -783,6 +933,7 @@ commits.
 ## 1.1 - 2026-11-20 (and earlier)
 
 ### Docs website, User Guide and Developer docs
+
 - Rewrite the Core, Plugins and Conventions docs in both sets
 - Rewrite the Utilities docs in both sets
 - Rewrite the Draw docs in both sets
@@ -805,19 +956,23 @@ commits.
 - Credit Lee Mac on every page of the LeeMac docs
 
 ### Saving and numbering of the Revisions window
+
 - Move the Revisions windows to Res\Dyl-Revisions.dcl
 - Fix saving and numbering of the Revisions window
 
 ### Ribbon in the language of AutoCAD
+
 - Rebuild DynALisp.Ribbon.dll
 - Say the phases follow the language of AutoCAD
 - Keep the ribbon in the language of AutoCAD
 
 ### Revisions of a project
+
 - Update the sheets of a project when they open
 - Add Revisions
 
 ### English and French docs, Language setting
+
 - Translate the Draw docs pages to French
 - Point the French docs to the new Layer pages
 - Translate the remaining Layer docs pages to French
@@ -846,15 +1001,18 @@ commits.
 - Move the Layer Naming docs page to Docs\Conventions
 
 ### Clean startup
+
 - Add Clean startup: keep only the useful startup lines
 
 ### Diagnostics
+
 - Rename the DO and CL aliases, drop the LISP Styler leftovers
 - Refuse acad.pgp alias names and fix the alias checks
 - Add Diagnostics
 - Keep the startup's errors and times for the diagnostics
 
 ### Live ribbon drop-downs
+
 - Change the ribbon only at idle time, never in a loop
 - Rename Layers to Drawing Behaviors, move layer tools to Layer Tools
 - Move Layer Transfer to a panel of its own: Transfer, Manager
@@ -868,13 +1026,16 @@ commits.
 - Add live Auto-phase and Phase drop-downs to the ribbon
 
 ### Hatch preset from hatch
+
 - Rebuild a missing pattern when a hatch is picked
 - Add Pick hatch to the Hatch Presets window
 
 ### Reactor command depth
+
 - Reset the reactors' command count at each top-level command
 
 ### Commits on main
+
 - Raise the version to 1.1
 - Call AutoCAD commands by their international names
 - Add isopropylique and other alcohols and solvents to the dictionary

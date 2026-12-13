@@ -1,0 +1,11 @@
+// The rules of markdownlint (https://github.com/DavidAnson/markdownlint) every Markdown file
+// of AggioCad follows: all of them, as they come, but for these settings (see the Markdown
+// section of CONVENTIONS.md).
+{
+  "default": true,
+  // A list inside a list is indented by 4: Python-Markdown, which writes the docs website,
+  // nests a list only at 4 spaces (at 2 it shows the items one after the other).
+  "MD007": { "indent": 4 },
+  // What's New repeats the same heading in each version (Commits on main).
+  "MD024": { "siblings_only": true }
+}
