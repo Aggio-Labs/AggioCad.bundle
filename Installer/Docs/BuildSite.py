@@ -25,7 +25,7 @@
 #   <folder>\dev\AggioCad\...       the Developer docs of the host: Contents\Resources\DevDocs
 #   <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
 #   <folder>\dev\licences\...       the licences the README links to
-#   <folder>\docs.css, images\, README.md, AGENTS.md, CLAUDE.md (AGENTS), .nojekyll
+#   <folder>\docs.css, images\, README.md, AGENTS.md (AGENTS), .nojekyll; a CLAUDE.md there is removed
 #
 # Every relative link of a page is pointed to the place of its target on the website (a
 # guide page linking to its dev page, the stylesheet...). The link of the column to the other set
@@ -844,7 +844,8 @@ the credit for them, and each page links to its original.
 AGENTS = """# AggioCad Docs
 
 Instructions for any AI model or coding agent working in this repository (Claude
-Code, Codex, Cursor, Copilot, Gemini...). `CLAUDE.md` only imports this file.
+Code, Codex, Cursor, Copilot, Gemini...). There is no `CLAUDE.md`: Claude Code
+reads this file too.
 
 This repository is the docs website of AggioCad
 (<{url}>), and it is **generated**:
@@ -853,13 +854,8 @@ This repository is the docs website of AggioCad
 file of it, this one too, and `.github/workflows/docs.yml` pushes it here. Never
 edit, add or remove a file here: the next publication overwrites the change.
 Make it in AggioCad.bundle instead (the `Docs` and `DevDocs` folders of the host
-and of each module, or `BuildSite.py`), following its `AGENTS.md` and
-`CONVENTIONS.md`.
-"""
-# The CLAUDE.md of the docs repository: a heading (markdownlint) and the import of AGENTS.md.
-CLAUDE = """# Claude Code
-
-@AGENTS.md
+and of each module, or `BuildSite.py`), following its `AGENTS.md` and its
+conventions (`Conventions/README.md`).
 """
 
 
@@ -941,7 +937,9 @@ def main():
     write(out, DEV_NEWS, dev_news())
     write(out, 'README.md', README.format(url=URL))
     write(out, 'AGENTS.md', AGENTS.format(url=URL))
-    write(out, 'CLAUDE.md', CLAUDE)
+    # No CLAUDE.md, so Claude Code reads AGENTS.md (the one written before 2026-12-13 removed):
+    if os.path.exists(os.path.join(out, 'CLAUDE.md')):
+        os.remove(os.path.join(out, 'CLAUDE.md'))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:
         print('Not on the website: %s links to %s' % (dst, file))

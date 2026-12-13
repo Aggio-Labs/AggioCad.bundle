@@ -660,18 +660,22 @@ changes tried and merged in batches cost that once, not after every fix.*
   `AggioCad`, `AggioCad.docs`), is the entry point of every AI model or coding
   agent (Claude Code, Codex, Cursor, Copilot, Gemini...): what the repository
   is, the conventions to read first, the checks to run. It only points to the
-  rules: they live in `CONVENTIONS.md` and the files of `Conventions`, never in
-  `AGENTS.md`.
-- `CLAUDE.md` only imports it (`@AGENTS.md`), with `@CONVENTIONS.md` in this
-  repository so Claude Code loads the core in every session; nothing else is
-  written there but its heading (`# Claude Code`, which markdownlint asks for).
-- The `AGENTS.md` and `CLAUDE.md` of `AggioCad.docs` are written by
-  `Installer\Docs\BuildSite.py` (`AGENTS`, `CLAUDE`), like its README, never
-  edited in that repository.
+  rules: they live in the files of `Conventions`, never in `AGENTS.md`.
+- In this repository it ends by importing the core (`@Conventions/README.md`),
+  which Claude Code loads in every session; the other models read that line as
+  a pointer.
+- A repository of AggioCad has **no `CLAUDE.md`**, and no `CLAUDE.local.md`:
+  Claude Code (2.1.281 and later) reads `AGENTS.md` only when neither is there.
+  Instructions of one's own for Claude go in `~/.claude/CLAUDE.md`, or with
+  **Project instructions** set to `claude-md-and-agents-md` in `/config`.
+- The `AGENTS.md` of `AggioCad.docs` is written by `Installer\Docs\BuildSite.py`
+  (`AGENTS`), like its README, never edited in that repository; `BuildSite.py`
+  removes a `CLAUDE.md` left there.
 
-*Why: every model reads `AGENTS.md`, Claude Code reads `CLAUDE.md`; with one
-file importing the other and both pointing to the conventions, every model
-follows the same rules, kept in one place.*
+*Why: every model reads `AGENTS.md`, Claude Code too when no `CLAUDE.md` takes
+its place; one entry file pointing to the conventions keeps the rules in one
+place and the root of the repository short (Samuel, 2026-12-13; see
+`conventions/NewRepository.md` of `Aggio-Labs/.github`).*
 
 ## Markdown
 
@@ -681,7 +685,7 @@ follows the same rules, kept in one place.*
   comes but for the settings of `.markdownlint.jsonc` (an exact copy of the one
   of `Aggio-Labs/.github`, never edited here), the prose and the code wrapped at
   80 characters. It covers the files a program writes too: What's New, the
-  README, `AGENTS.md` and `CLAUDE.md` of `AggioCad.docs`, the release notes.
+  README and `AGENTS.md` of `AggioCad.docs`, the release notes.
 - Check before each commit that changes a Markdown file:
   `npx markdownlint-cli2@latest "**/*.md"`; the *Markdown* workflow calls the
   shared one on each push, and checks the release notes of the version too.

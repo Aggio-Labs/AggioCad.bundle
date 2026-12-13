@@ -1,8 +1,8 @@
 # AggioCad
 
 Instructions for any AI model or coding agent working in this repository (Claude
-Code, Codex, Cursor, Copilot, Gemini...). `CLAUDE.md` only imports this file, so
-every model reads the same rules.
+Code, Codex, Cursor, Copilot, Gemini...). There is no `CLAUDE.md`: Claude Code
+reads this file too, so every model reads the same rules.
 
 AggioCad is a plugin for AutoCAD 2025 and later, by Aggio Labs: AutoLISP
 programs and .NET 8/10 plugins (C#, WPF), installed as `AggioCad.bundle`. Its
@@ -60,3 +60,7 @@ owner's call. Each pull request adds its section to
 
 The User Guide is in English and French; the Developer docs, the code and this
 file are in English only.
+
+## The core of the conventions
+
+@Conventions/README.md

@@ -125,7 +125,9 @@ AggioCad.bundle
 ├─ PackageContents.xml  Autodesk bundle manifest (AppVersion: the version)
 ├─ CHANGELOG.md         What's New: what each version brings, shown by Agl-Info
 ├─ CHANGELOG.fr.md      Its French copy
-├─ CONVENTIONS.md       The rules every change follows; Conventions\: by topic
+├─ AGENTS.md            What an AI model reads first: the conventions, the checks
+├─ Conventions          The rules every change follows: README.md the core,
+│                       then a file per topic
 ├─ Contents
 │  ├─ Resources         Core: AggioCad.mnl, Startup Suite, aliases, ribbon,
 │  │                    plugins (Net10\: .NET 10 builds), docs.css, and the
@@ -136,10 +138,11 @@ AggioCad.bundle
 │     ├─ gileCAD        The gileCAD subfunctions
 │     └─ MyTools        Your own module (not in git)
 ├─ User                 Your edited copies of the data files (not in git)
-├─ Licences             Licences of the third-party code
+├─ LICENSE              The licence of AggioCad (GPL v3)
 ├─ Installer            The setup and the sources of all that is built (below)
 ├─ .github              The workflows: release, docs website, builds and tests
-└─ .vscode              VS Code settings and subfunction snippets
+├─ .vscode              VS Code settings and subfunction snippets
+└─ .markdownlint.jsonc  The settings of markdownlint (copy of Aggio-Labs/.github)
 ```
 
 Each module has the same folders, and so does the host in `Contents\Resources`:
@@ -169,8 +172,9 @@ Each module has the same folders, and so does the host in `Contents\Resources`:
 | `Properties` | `AggioCad.Properties.dll`: the converted area and length of the Properties palette |
 | `Simulation` | `AggioCad.Simulation.dll`: the simulation of a 2D detail, its calculation tested alone |
 | `Assemblies` | The assemblies of Quick Draw, from `Walls.txt` and `Floors.txt` |
-| `Docs` | The docs switch and index (`BuildDocs.py`) and the docs website (`BuildSite.py`) |
+| `Docs` | The docs switch and index (`BuildDocs.py`) and the docs website (`BuildSite.py`), with What's New for Developers (`CHANGELOG.dev.md`) |
 | `Logo` | The logo and the banner of the README (`BuildLogo.py`) |
+| `Check` | The checks run before a commit (`Boundary.py`: the host and the modules) |
 | `AggioCad.iss`, `Build.ps1` | The setup (Inno Setup) and its build script |
 
 &nbsp;
@@ -329,11 +333,13 @@ own, does, and AggioCad is one of its extensions
 
 ### Working on AggioCad with Claude Code
 
-- **Start it in the bundle folder.** [CLAUDE.md](CLAUDE.md) loads
-  [AGENTS.md](AGENTS.md), the entry point any AI model reads, and the core of
-  [the conventions](Conventions/README.md) in every session, so each change
-  follows the AggioCad rules without repeating them; Claude reads the file of
-  `Conventions` of a topic before changing what it covers.
+- **Start it in the bundle folder.** [AGENTS.md](AGENTS.md), the entry point
+  any AI model reads, loads the core of [the conventions](Conventions/README.md)
+  in every session, so each change follows the AggioCad rules without repeating
+  them; Claude reads the file of `Conventions` of a topic before changing what
+  it covers. There is no `CLAUDE.md`: Claude Code 2.1.281 and later reads
+  `AGENTS.md` when there is none. Keep your own instructions in
+  `~/.claude/CLAUDE.md`.
 - **Ask for the result, one change at a time.** Name the tool and the window,
   say what should happen ("in Quick Draw, grey out the material when Assembly is
   checked"); a short request reviewed and tested beats a long one.
@@ -375,7 +381,7 @@ own, does, and AggioCad is one of its extensions
 ## Licence
 
 AggioCad is released under the [GNU GPL v3](LICENSE). The Lee Mac tools keep
-their own licence: see [LEE-MAC-LICENCE](Licences/LEE-MAC-LICENCE.md).
+their own licence: see [LEE-MAC-LICENCE](Contents/Modules/LeeMac/LEE-MAC-LICENCE.md).
 
 ## Credit
 
