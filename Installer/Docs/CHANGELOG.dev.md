@@ -26,6 +26,9 @@ commits.
   (`BeginPlot` to `EndPlot`) and while a command runs
 - Multileader block content: `Context` frame of `MLeader` (layer, block
   colour, content scale counted when the transform lacks it, `Wide.Lack`)
+- The overrules are added to the classes `Hatch` (Wide) and `MLeader`
+  (Context): `IsApplicable` named them, but only `Curve` and `BlockReference`
+  were registered
 
 ### #101 Show lineweights at their plotted width for the drawing scale
 

@@ -145,10 +145,12 @@ namespace AggioCad.Lineweights
                 {
                     _overrule ??= new Wide();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Curve)), _overrule, false);
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(Hatch)), _overrule, false);
                     _overrule.SetCustomFilter();
                     _context ??= new Context();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _context, false);
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Dimension)), _context, false);
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(MLeader)), _context, false);
                     _context.SetCustomFilter();
                     Overrule.Overruling = true;
                     _added = true;
@@ -156,8 +158,10 @@ namespace AggioCad.Lineweights
                 else if (!Settings.On && _added)
                 {
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Curve)), _overrule);
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(Hatch)), _overrule);
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _context);
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Dimension)), _context);
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(MLeader)), _context);
                     _added = false;
                 }
                 _error = null;
