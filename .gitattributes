@@ -1,3 +1,17 @@
+# The line ends every repository of Aggio Labs keeps (conventions/Files.md of
+# Aggio-Labs/.github): each repository starts its .gitattributes with these lines, down to
+# "# --- This repository ---", then adds its own (the files whose bytes must stay as they are:
+# -text). Git keeps LF in the repository and gives each computer its own line ends.
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# --- This repository ---
+
 # The witness files of AggioCad.Core: their bytes are what is compared (Witness.lsp,
 # WitnessTests.cs), never converted to the line ends of the computer:
 Installer/Core/Tests/Witness/** -text
+
+# The list of the pages of the website, written with CRLF by Installer\Docs\BuildDocs.py,
+# which checks it byte for byte (--check):
+Contents/Resources/DocsPages.txt -text
