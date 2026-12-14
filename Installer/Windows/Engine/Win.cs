@@ -46,7 +46,7 @@
 //   agl:Win.Jump="lst"                      on a ListBox: its item i clicked scrolls the list lst
 //                                           to its item i, at the top (the contents of What's
 //                                           New), and is picked no more
-//   agl:Win.Open="Agl-Settings-Display.xaml" on a button: opens that window over this one,
+//   agl:Win.Open="Agl-Settings-DisplayColors.xaml" on a button: opens that window over this one,
 //                                           beside this file; its OK keeps its values,
 //                                           its Cancel puts them back
 //   agl:Win.PickColor="col"                 on a button: the color window of AutoCAD, on the

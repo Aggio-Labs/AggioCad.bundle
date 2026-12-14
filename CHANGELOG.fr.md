@@ -34,6 +34,20 @@ Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
 noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
 Model space.
 
+### Modification : Les paramètres en pages, avec une barre latérale et une recherche
+
+Agl-Settings montre maintenant une page à la fois, choisie dans une barre
+latérale, et une recherche trouve tout réglage par son nom. Les réglages qui
+avaient leur propre fenêtre sont des sections de ces pages, chacune activée par
+l'interrupteur à côté de son titre.
+
+![La fenêtre des paramètres et sa barre latérale](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
+
+### Modification : Open Docs devient un petit lien
+
+Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
+loin des boutons qui ferment la fenêtre.
+
 ## 2.3 - 2026-12-14
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs

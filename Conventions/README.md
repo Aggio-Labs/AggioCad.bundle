@@ -353,13 +353,20 @@ changing the simulation, its zones, its climates or what it shows.
   run. The Assistant, a plugin of its own (the Aggio Labs Assistant for
   AutoCAD), keeps its settings in the menu of its palette, never in AggioCad
   (see [Claude](Claude.md)).
-- The window keeps **on/off toggles**, in the sections after **Environment**:
-  **Reactors** (the master switch, then one toggle per reactor, each with a
-  short grey description under it), **Overrides** (Drawing Settings, Commands,
-  File Preferences, System variables, Display), **Layer keys**, **Updates**
-  (Install updates automatically) and **Developer** (Developer mode). A toggle
-  with more settings has a small square *open* button that opens them in their
-  own window, greyed out while the toggle is off.
+- The window is a **window of pages** (`Engine\Pages.cs`, see
+  [Windows](Windows.md)): a side bar picks the page shown, a search box finds a
+  setting in every page, the page scrolls. Its pages: **General** (Language,
+  Updates), **Display**, **Startup** (Clean startup, Reopen sheet sets, Start
+  page), **Overrides** (Drawing Settings, File Preferences, Converted units,
+  System variables, Commands, Revisions), **Layer keys**, **Reactors** (the
+  master switch, then one toggle per reactor, each with a short grey
+  description under it) and **Developer** (Developer mode), at the foot of the
+  side bar. A section whose settings turn on with one switch has it at the
+  right of its title, its settings under it, greyed out while it is off; a list
+  or a grid of its own (Display colors, the steps of Commands) or another tool
+  (System variables, Revisions) opens from a small square *open* button. A new
+  setting goes in the section it belongs to, a new section in its page, a new
+  page in the side bar, never a window of its own.
 - Every setting applies to **all drawings**, never to one drawing only: it is a
   `Dynalisp*` user setting (`getenv` / `setenv`). Open drawings catch up when
   they become current (Settings sync), applying only what changed since they
@@ -368,8 +375,8 @@ changing the simulation, its zones, its climates or what it shows.
 - Every on/off setting is **off on a new installation**, and on only once the
   user turns it on: read it with `(= "1" (getenv "Dynalisp..."))`, never
   `(/= "0" ...)`.
-- **Environment**, the first section, holds the choices about AggioCad itself,
-  not the drawings: the **Language** of AggioCad (`DynalispLanguage`, `Agl:Lang`
+- **General**, the first page, holds the choices about AggioCad itself, not
+  the drawings: the **Language** of AggioCad (`DynalispLanguage`, `Agl:Lang`
   at the top of the Docs region of `AggioCad.mnl`, defined before the startup
   steps that open a window), the language its docs open in, and nothing else:
   the ribbon and the phases are always in the language of the AutoCAD installed
@@ -402,12 +409,14 @@ changing the simulation, its zones, its climates or what it shows.
   back.
 
 *Why: one place for every setting, and nothing changes in a drawing until the
-user asks for it; a git clone changes its files with each branch, and AutoCAD
-asked again before loading each one, while a setting of the registry stays the
-same on every branch (Samuel, 2026-12-11); the language AggioCad speaks to the
-user is not the language of the drawings (an English office may draw in French),
-so each is chosen on its own; an answer remembered is a setting like any other,
-so it can always be seen and undone.*
+user asks for it; a page at a time, found by its side bar or by a search, keeps
+the window small and lets it grow with what AggioCad adds (Samuel, 2026-12-14,
+after the settings of Vivaldi and Blender); a git clone changes its files with
+each branch, and AutoCAD asked again before loading each one, while a setting
+of the registry stays the same on every branch (Samuel, 2026-12-11); the
+language AggioCad speaks to the user is not the language of the drawings (an
+English office may draw in French), so each is chosen on its own; an answer
+remembered is a setting like any other, so it can always be seen and undone.*
 
 ## Reactors
 
