@@ -471,8 +471,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "slw",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev", "slw",
         };
 
         static string Key(SettingsValues s, string slot)
