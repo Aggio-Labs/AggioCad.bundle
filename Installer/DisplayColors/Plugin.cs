@@ -60,7 +60,9 @@ namespace AggioCad.DisplayColors
     {
         static Paints _overrule;
         static Parts _parts;
-        static readonly Type[] PartTypes = { typeof(MText), typeof(MLeader), typeof(Table) };
+        static Context _context;
+        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Table) };
+        static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
         static bool _added;
         static string _error;
         static PlotReactorManager _plots;
@@ -163,6 +165,8 @@ namespace AggioCad.DisplayColors
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Entity)), _overrule, false);
                     _parts ??= new Parts();
                     foreach (var t in PartTypes) Overrule.AddOverrule(RXObject.GetClass(t), _parts, false);
+                    _context ??= new Context();
+                    foreach (var t in ContextTypes) Overrule.AddOverrule(RXObject.GetClass(t), _context, false);
                     Overrule.Overruling = true;
                     _added = true;
                 }
@@ -170,6 +174,7 @@ namespace AggioCad.DisplayColors
                 {
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Entity)), _overrule);
                     foreach (var t in PartTypes) Overrule.RemoveOverrule(RXObject.GetClass(t), _parts);
+                    foreach (var t in ContextTypes) Overrule.RemoveOverrule(RXObject.GetClass(t), _context);
                     _added = false;
                 }
                 _error = null;
