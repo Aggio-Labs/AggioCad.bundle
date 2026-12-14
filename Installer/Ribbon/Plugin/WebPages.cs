@@ -31,6 +31,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -79,8 +80,8 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         static Look _look = Look.Dark;
         static string _script;
-        static string Script => _script ??= Template.Replace("$NAME", _look.Name)
-            .Replace("$HUE", N(_look.Hue)).Replace("$MIN", N(_look.MinSat)).Replace("$MAX", N(_look.MaxSat)).Replace("$DARK", N(_look.Darker));
+        static string Script => _script ??= Template.Replace("$NAME", _look.Name, StringComparison.Ordinal)
+            .Replace("$HUE", N(_look.Hue), StringComparison.Ordinal).Replace("$MIN", N(_look.MinSat), StringComparison.Ordinal).Replace("$MAX", N(_look.MaxSat), StringComparison.Ordinal).Replace("$DARK", N(_look.Darker), StringComparison.Ordinal);
         static string N(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         const string UndoScript = "window.__dylUndo && window.__dylUndo();";
@@ -254,7 +255,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                 .FirstOrDefault(m => m.ModuleName.Equals("AcWebView.dll", StringComparison.OrdinalIgnoreCase));
             if (mod == null) { _nFail = "no AcWebView.dll"; _nLooked = false; return false; }   // asked again: it may load later
             var ex = new Dictionary<string, IntPtr>();
-            NativeThemes.Exports(mod.BaseAddress, ex, n => n.Contains("@WebView@Autodesk@@"));
+            NativeThemes.Exports(mod.BaseAddress, ex, n => n.Contains("@WebView@Autodesk@@", StringComparison.Ordinal));
             var need = new[] { NameInstance, NameIterator, NameDone, NameCurrent, NameNext, NameIterEnd, NameFind, NameFindUrl, NameExecute, NameName, NameUrl };
             var missing = need.Where(n => !ex.ContainsKey(n)).ToList();
             if (missing.Count > 0) { _nFail = "AcWebView functions " + string.Join(" ", missing.Select(n => n.TrimStart('?').Split('@')[0])); return false; }
@@ -404,9 +405,9 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                 const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
                 foreach (var t in types.OrderBy(t => t.FullName))
                 {
-                    if (t.Name.Contains("<")) continue;
+                    if (t.Name.Contains("<", StringComparison.Ordinal)) continue;
                     var members = t.GetMembers(all)
-                        .Where(x => !x.Name.Contains("<") && !(x is MethodInfo mi && mi.IsSpecialName))
+                        .Where(x => !x.Name.Contains("<", StringComparison.Ordinal) && !(x is MethodInfo mi && mi.IsSpecialName))
                         .Select(x => x switch
                         {
                             MethodInfo mi => (mi.IsStatic ? "static " : "") + mi.Name + "(" + string.Join(", ", mi.GetParameters().Select(p => p.ParameterType.Name)) + ")",
@@ -461,7 +462,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                 var core = Get(c, "CoreWebView2");
                 string src = (core != null ? Get(core, "Source") : Get(c, "Address") ?? Get(c, "Source"))?.ToString();
                 bool hooked = Done.Any(h => ReferenceEquals(h.Control.Target, c));
-                r.Add("control " + c.GetType().FullName + ": " + (src ?? "no page") + (hooked ? ", in the colours of AggioCad" : core == null && c.GetType().FullName.Contains("WebView2") ? ", not ready" : ""));
+                r.Add("control " + c.GetType().FullName + ": " + (src ?? "no page") + (hooked ? ", in the colours of AggioCad" : core == null && c.GetType().FullName.Contains("WebView2", StringComparison.Ordinal) ? ", not ready" : ""));
             }
             if (ctls.Count == 0) r.Add("no browser control found");
             try

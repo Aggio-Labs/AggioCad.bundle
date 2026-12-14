@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #108 Give the C# plugins their culture
+
+- Plugins: numbers and dates for files, the Lisp and reports are invariant,
+  text compares ordinal (CA1305, CA1307, CA1310), the tests too
+- Build: `Installer/Analyzers.globalconfig` makes these rules errors for every
+  project of `Installer` (`Directory.Build.props`)
+
 ### #109 Fix the other C# warnings that hide a defect
 
 - Plugins: the results of the Win32 calls and `TryParse` are checked or

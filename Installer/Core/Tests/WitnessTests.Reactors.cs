@@ -21,6 +21,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -152,7 +153,7 @@ namespace AggioCad.Core.Tests
             }
             var lisp = ReadLines(file);
             var ext = lisp.Select(l => l.Split(Us)).FirstOrDefault(c => c[0] == "extnames");
-            Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1]) : 1));
+            Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));
         }
     }
 }

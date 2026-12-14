@@ -18,6 +18,7 @@
 // from the Lisp functions AsmTab follows (Remote\Agl-Presets.lsp, Apps\Draw\Agl-QuickDraw.lsp);
 // WitnessTests.cs checks the same functions against what AutoCAD itself gives (sections asmtab).
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -112,11 +113,11 @@ namespace AggioCad.Core.Tests
             Assert.Equal(("Edited name", "A description", "Family", "Short"), (name[2], name[8], name[13], name[14]));
             Assert.Null(e["ratingsok"].Check);
             Assert.Equal("45", e["ratingsok"].Out[0][9]);
-            Assert.StartsWith("P:mt-Gyp:12.5|", e["thick"].Out[0][3]);
-            Assert.Contains(":mt-Void~23.5", e["framing"].Out[0][3].Split('|')[0]);
+            Assert.StartsWith("P:mt-Gyp:12.5|", e["thick"].Out[0][3], StringComparison.Ordinal);
+            Assert.Contains(":mt-Void~23.5", e["framing"].Out[0][3].Split('|')[0], StringComparison.Ordinal);
             Assert.Equal(2, e["delete"].Out.Count);
             Assert.Equal(new[] { e["same"].Out[1][0], e["same"].Out[0][0] }, e["move"].Out.Take(2).Select(r => r[0]));
-            Assert.StartsWith("cu-Added", e["new"].Out[3][0]);
+            Assert.StartsWith("cu-Added", e["new"].Out[3][0], StringComparison.Ordinal);
         }
 
         [Fact]
@@ -139,12 +140,12 @@ namespace AggioCad.Core.Tests
             Assert.Null(e["bandok"].Check);
             Assert.Equal(n + "No layer key for the border: add one in the Layer Keys window.", e["border"].Check);
             Assert.Null(e["borderok"].Check);
-            Assert.StartsWith(n + "A color is", e["borderbad"].Check);
+            Assert.StartsWith(n + "A color is", e["borderbad"].Check, StringComparison.Ordinal);
             Assert.Equal(n + "The transparency must be a whole number from 0 to 90.", e["hatchbad"].Check);
             Assert.Null(e["hatchkey"].Check);
             Assert.Equal(n + "Border lines: no layer key, add one in the Layer Keys window.", e["lines"].Check);
             Assert.Null(e["linesok"].Check);
-            Assert.StartsWith(n + "A color is", e["linesbad"].Check);
+            Assert.StartsWith(n + "A color is", e["linesbad"].Check, StringComparison.Ordinal);
             Assert.Equal("Added: No layers: add one.", e["new"].Check);
             Assert.Equal("New assembly: No layers: add one.", e["newempty"].Check);
         }

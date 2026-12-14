@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -114,7 +115,7 @@ namespace AggioCad.Core.Tests
             foreach (var dz in Dimzins)
                 foreach (var n in new[] { 0, 2, 4, 8 })
                     foreach (var v in Reals)
-                        o.Put(Line(new[] { dz.ToString(), n.ToString(), Lisp.Rtos(v, n, dz), Lisp.NumP(v, n, dz) }));
+                        o.Put(Line(new[] { dz.ToString(CultureInfo.InvariantCulture), n.ToString(CultureInfo.InvariantCulture), Lisp.Rtos(v, n, dz), Lisp.NumP(v, n, dz) }));
             return o.Lines;
         }
 
@@ -238,8 +239,8 @@ namespace AggioCad.Core.Tests
 
         // The units of a pattern in the witness (wt:pat), never those of the computer:
         static (string, string)? Pat(string p) =>
-            p.Contains("ISO") || p.StartsWith("AR-") ? ("Metric", "C:\\Pat\\" + p + ".pat")
-            : p.StartsWith("NO") ? null
+            p.Contains("ISO", StringComparison.Ordinal) || p.StartsWith("AR-", StringComparison.Ordinal) ? ("Metric", "C:\\Pat\\" + p + ".pat")
+            : p.StartsWith("NO", StringComparison.Ordinal) ? null
             : ("Imperial", "C:\\Pat\\acad.pat");
 
         // What the Quick Draw window shows of each assembly of the case (wt:shows), at the drawing
@@ -338,7 +339,7 @@ namespace AggioCad.Core.Tests
                 foreach (var (name, bdr, asm) in new[] { ("manager", (string)null, (string)null), ("quickdraw", "WALL", "1"), ("unknown", "NOSUCHKEY", "as-NoSuchAssembly") })
                 {
                     string id = asm == "1" ? (read.Count > 1 ? read[1][0] : read.Count > 0 ? read[0][0] : "") : asm;
-                    string select = id != null && id != "" && !id.Contains(':') ? id : null;
+                    string select = id != null && id != "" && !id.Contains(':', StringComparison.Ordinal) ? id : null;
                     var t = AsmTab.Open(b, u, null, select, null, "", "Name", keys, bdr, p => Pat(p));
                     t.Prep();
                     var vals = t.Vals(null);
@@ -711,7 +712,7 @@ namespace AggioCad.Core.Tests
         {
             if (v.Text != null) o.Put(Line(new[] { v.Key, "S", Nl(v.Text) }));
             else if (counts && v.Rows != null && v.Rows.Count > 0 && (v.Key == "pst/rows" || v.Key == "pst/defs"))
-                o.Put(Line(new[] { v.Key, "N", v.Rows.Count.ToString() }));
+                o.Put(Line(new[] { v.Key, "N", v.Rows.Count.ToString(CultureInfo.InvariantCulture) }));
             else if (v.Rows != null && v.Rows.Count > 0)
                 foreach (var r in v.Rows) o.Put(Line(new[] { v.Key, "R" }.Concat(r.Select(Nl))));
             else o.Put(Line(new[] { v.Key, "L" }.Concat((v.List ?? new List<string>()).Select(Nl))));
@@ -833,7 +834,7 @@ namespace AggioCad.Core.Tests
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             var digits = new string((name ?? "").Where(char.IsDigit).ToArray());
-            return digits.Length > 0 ? Encoding.GetEncoding(int.Parse(digits)) : Encoding.GetEncoding(1252);
+            return digits.Length > 0 ? Encoding.GetEncoding(int.Parse(digits, CultureInfo.InvariantCulture)) : Encoding.GetEncoding(1252);
         }
 
         // The sections of both, the first line that differs in each, all of them at once:
@@ -869,7 +870,7 @@ namespace AggioCad.Core.Tests
             List<string> cur = null;
             foreach (var l in lines)
             {
-                if (l.StartsWith("#"))
+                if (l.StartsWith("#", StringComparison.Ordinal))
                 {
                     // (a section with its value on its line: #name<US>value)
                     var head = l.Split(Us);
@@ -925,12 +926,12 @@ namespace AggioCad.Core.Tests
                     foreach (var (mark, cases, prefix, kept) in ReadByLisp)
                     {
                         // (a window whose sections came after the witness was taken: neither has them)
-                        if (kept != "" && !lines.Contains("#" + kept) && !lines.Any(l => l.StartsWith("#" + kept + Us))
-                            && !cs.Any(l => l == "#" + kept || l.StartsWith("#" + kept + Us))) continue;
+                        if (kept != "" && !lines.Contains("#" + kept) && !lines.Any(l => l.StartsWith("#" + kept + Us, StringComparison.Ordinal))
+                            && !cs.Any(l => l == "#" + kept || l.StartsWith("#" + kept + Us, StringComparison.Ordinal))) continue;
                         Assert.True(cases.Contains(name) == cs.Contains("#" + mark), name + ": #" + mark + (cases.Contains(name) ? " expected" : " not expected"));
                         if (!cs.Contains("#" + mark)) continue;
                         // (the rows read by the Lisp alone left out, the one kept still compared:)
-                        var keep = Sections(lines).Where(x => !(x.Key.StartsWith(prefix) && x.Key != kept));
+                        var keep = Sections(lines).Where(x => !(x.Key.StartsWith(prefix, StringComparison.Ordinal) && x.Key != kept));
                         lines = keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).ToList();
                         cs = cs.Where(l => l != "#" + mark).ToList();
                     }
@@ -1006,7 +1007,7 @@ namespace AggioCad.Core.Tests
         {
             var parts = state.Split(' ');
             var s = Settings.Read(n => env.TryGetValue(n, out var x) ? x : null, g => have[g], Prep(parts[3], enc),
-                                  inputs["productkey"], int.Parse(parts[2]));
+                                  inputs["productkey"], int.Parse(parts[2], CultureInfo.InvariantCulture));
             var o = new Out();
             o.Sec("set vals " + state);
             foreach (var v in Settings.Vals(s, g => have[g], inputs["git"] == "T", inputs["profile"])) Val(o, v);
@@ -1039,13 +1040,13 @@ namespace AggioCad.Core.Tests
             var keptFile = Path.Combine(KeptDir, "Settings.txt");
             Assert.True(File.Exists(keptFile), "No kept witness of the settings (Witness\\Kept\\Settings.txt).");
             var kept = Sections(ReadLines(keptFile));
-            Assert.False(lisp.Keys.Any(k => k.StartsWith("set stopped")), "The witness stopped: " + string.Join(", ", lisp.Keys.Where(k => k.StartsWith("set stopped"))));
+            Assert.False(lisp.Keys.Any(k => k.StartsWith("set stopped", StringComparison.Ordinal)), "The witness stopped: " + string.Join(", ", lisp.Keys.Where(k => k.StartsWith("set stopped", StringComparison.Ordinal))));
             var inputs = lisp["set inputs"].Select(l => l.Split(Us)).ToDictionary(c => c[0], c => c.Length > 1 && c[1] != Nil.ToString() ? c[1] : null);
             var cs = new List<string>();
             cs.AddRange(SettingsLists());
             cs.AddRange(SettingsPreps(enc));
             var vals = new List<string>();
-            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ")))
+            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ", StringComparison.Ordinal)))
             {
                 var state = key.Substring("set in ".Length);
                 Assert.True(kept.ContainsKey("set vals " + state), "No kept values of the state " + state + " (Witness\\Kept\\Settings.txt): a state added after the window of Lisp was removed cannot be taken.");
@@ -1062,7 +1063,7 @@ namespace AggioCad.Core.Tests
                 Assert.Equal(SettingsHave.All.OrderBy(x => x), have.Keys.OrderBy(x => x));
                 cs.AddRange(SettingsVals(state, env, have, inputs, enc));
             }
-            var keep = lisp.Where(x => x.Key != "set inputs" && !x.Key.StartsWith("set in ") && !x.Key.StartsWith("set vals "));
+            var keep = lisp.Where(x => x.Key != "set inputs" && !x.Key.StartsWith("set in ", StringComparison.Ordinal) && !x.Key.StartsWith("set vals ", StringComparison.Ordinal));
             Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).Concat(vals).ToList(), cs);
         }
 
@@ -1077,7 +1078,7 @@ namespace AggioCad.Core.Tests
             var enc = CodePage(Info()["codepage"]);
             var lisp = Sections(ReadLines(file));
             var inputs = lisp["set inputs"].Select(l => l.Split(Us)).ToDictionary(c => c[0], c => c.Length > 1 && c[1] != Nil.ToString() ? c[1] : null);
-            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ")))
+            foreach (var key in lisp.Keys.Where(k => k.StartsWith("set in ", StringComparison.Ordinal)))
             {
                 var parts = key.Substring("set in ".Length).Split(' ');
                 var env = new Dictionary<string, string>();
@@ -1089,24 +1090,24 @@ namespace AggioCad.Core.Tests
                     else if (c[0] == "have") have[c[1]] = val == "T";
                 }
                 string Env(string n) => env.TryGetValue(n, out var x) ? x : null;
-                int dz = int.Parse(parts[2]);
+                int dz = int.Parse(parts[2], CultureInfo.InvariantCulture);
                 var prep = Prep(parts[3], enc);
                 var s = Settings.Read(Env, g => have[g], prep, inputs["productkey"], dz);
                 Dictionary<string, string> Shown(SettingsValues v) => Settings.Vals(v, g => have[g], false, "p")
-                    .Where(w => w.Text != null && !w.Key.Contains('/')).GroupBy(w => w.Key).ToDictionary(g => g.Key, g => g.First().Text);
+                    .Where(w => w.Text != null && !w.Key.Contains('/', StringComparison.Ordinal)).GroupBy(w => w.Key).ToDictionary(g => g.Key, g => g.First().Text);
                 var back = Settings.Get(s, Shown(s), g => have[g]);
                 Assert.True(Settings.Changed(s, back).Count == 0, key + ": " + string.Join(", ", Settings.Changed(s, back)));
                 // every toggle turned over, every list on its last item, the gap steps changed:
                 var vals = Shown(s);
                 // (not what the window greys out: it cannot be changed)
-                var off = Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/off")).Select(w => w.Key.Substring(0, w.Key.Length - 4)).ToHashSet();
+                var off = Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/off", StringComparison.Ordinal)).Select(w => w.Key.Substring(0, w.Key.Length - 4)).ToHashSet();
                 foreach (var k in vals.Keys.Where(k => !off.Contains(k)).ToList())
                 {
                     if (vals[k] == "1") vals[k] = "0";
-                    else if (vals[k] == "0" && !k.StartsWith("t_")) vals[k] = "1";
+                    else if (vals[k] == "0" && !k.StartsWith("t_", StringComparison.Ordinal)) vals[k] = "1";
                 }
-                foreach (var w in Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/list") && !off.Contains(w.Key.Substring(0, w.Key.Length - 5))))
-                    vals[w.Key.Substring(0, w.Key.Length - 5)] = (w.List.Count - 1).ToString();
+                foreach (var w in Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/list", StringComparison.Ordinal) && !off.Contains(w.Key.Substring(0, w.Key.Length - 5))))
+                    vals[w.Key.Substring(0, w.Key.Length - 5)] = (w.List.Count - 1).ToString(CultureInfo.InvariantCulture);
                 if (!off.Contains("lku")) { vals["lku"] = "1"; vals["lkk"] = "0"; }
                 if (!off.Contains("gpi")) { vals["gpi"] = " 2.5 "; vals["gpm"] = "40"; }
                 var cur = Settings.Get(s, vals, g => have[g]);

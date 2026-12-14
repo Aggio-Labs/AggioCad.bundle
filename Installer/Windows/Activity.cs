@@ -332,7 +332,7 @@ namespace AggioCad.Windows
             if (doc == null) return;
             var db = doc.Database;
             if (!_cmd.TryGetValue(db, out var t) || t.Depth <= 0 || t.Plugin) return;
-            try { if (Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")) != 0) return; }
+            try { if (Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) != 0) return; }
             catch { return; }
             t.Depth = 0;
             Finish(db, t);
@@ -440,7 +440,7 @@ namespace AggioCad.Windows
                         bool active = idle < ActiveMs;
                         // a change not saved: its Editing times, kept at the save
                         int dbmod = 0;
-                        try { dbmod = Convert.ToInt32(AcApp.GetSystemVariable("DBMOD")); } catch { }
+                        try { dbmod = Convert.ToInt32(AcApp.GetSystemVariable("DBMOD"), CultureInfo.InvariantCulture); } catch { }
                         if ((dbmod & 1) != 0)
                         {
                             Add(_unsaved, doc.Database, Today(), new Counts { Editing = sec, ActiveEditing = active ? sec : 0 });

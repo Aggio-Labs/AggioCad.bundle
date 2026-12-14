@@ -34,6 +34,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -419,20 +420,20 @@ namespace AggioCad.Ribbon
             return h >= 200 && h <= 235 && s >= 0.12 && s <= 0.32 && l >= 0.08 && l <= 0.5;
         }
 
-        static string Hex(Color c) => "#" + c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2");
+        static string Hex(Color c) => "#" + c.R.ToString("X2", CultureInfo.InvariantCulture) + c.G.ToString("X2", CultureInfo.InvariantCulture) + c.B.ToString("X2", CultureInfo.InvariantCulture);
 
         public static List<string> Report(bool colours = false)
         {
             var r = new List<string>();
             if (colours)
             {
-                r.Add("AggioCad - the colour themes of AutoCAD in C++ (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+                r.Add("AggioCad - the colour themes of AutoCAD in C++ (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
                 try { Colours2(r); } catch (System.Exception ex) { r.Add("error: " + ex.Message); }
                 r.Add("");
                 try { CppThemes.Copies(r); } catch (System.Exception ex) { r.Add("copies, error: " + ex.Message); }
                 return r;
             }
-            r.Add("AggioCad - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+            r.Add("AggioCad - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
             r.Add("look: " + _look.Name + ", on: " + _on + ", ribbon: " + Skin.Ribbon.Status() + ", palettes: " + Skin.Palettes.Status());
             r.Add(Status() + "; " + _walked + " elements walked in " + _ms + " ms");
             foreach (var f in Themes.Values)
@@ -463,7 +464,7 @@ namespace AggioCad.Ribbon
                         var b = BindingOperations.GetBindingExpression(d, dp);
                         if (b != null) from += ", binding " + b.ParentBinding?.Path?.Path + " of " + (b.ResolvedSource?.GetType().FullName ?? b.DataItem?.GetType().FullName ?? "?");
                         var rr = d.ReadLocalValue(dp);
-                        if (rr != null && rr.GetType().Name.Contains("ResourceReference")) from += ", resource reference";
+                        if (rr != null && rr.GetType().Name.Contains("ResourceReference", StringComparison.Ordinal)) from += ", resource reference";
                         r.Add("  " + top + " : " + Trim(path) + "." + dp.Name + " " + Hex(c.Value) + " (" + from + ")" + (d is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " name " + fe.Name : ""));
                         count++;
                     }
@@ -524,7 +525,7 @@ namespace AggioCad.Ribbon
                     try { v = get(theme, e); }
                     catch (System.Exception x) { r.Add("  element " + e + ": " + x.GetType().Name + ", stopped"); break; }
                     var col = Color.FromRgb((byte)(v & 0xFF), (byte)(v >> 8 & 0xFF), (byte)(v >> 16 & 0xFF));
-                    line.Append(e.ToString().PadLeft(4) + " " + Hex(col) + (v >> 24 != 0 ? "/" + (v >> 24).ToString("X2") : "   ") + (Blue(col) ? "*" : " "));
+                    line.Append(e.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " " + Hex(col) + (v >> 24 != 0 ? "/" + (v >> 24).ToString("X2", CultureInfo.InvariantCulture) : "   ") + (Blue(col) ? "*" : " "));
                     if (e % 8 == 7) { r.Add(line.ToString()); line.Clear(); }
                 }
                 if (line.Length > 0) r.Add(line.ToString());
@@ -550,8 +551,8 @@ namespace AggioCad.Ribbon
                     bool frame = m.ModuleName.StartsWith("AdApplicationFrame", StringComparison.OrdinalIgnoreCase)
                         || m.ModuleName.StartsWith("AdImp", StringComparison.OrdinalIgnoreCase);
                     NativeThemes.Exports(m.BaseAddress, into, x => frame
-                        || x.Contains("ColorTheme") || x.Contains("ColourTheme") || x.Contains("ThemeColor")
-                        || (x.Contains("ApplicationFrame") || x.Contains("TitleBar")) && (x.Contains("Color") || x.Contains("Theme")));
+                        || x.Contains("ColorTheme", StringComparison.Ordinal) || x.Contains("ColourTheme", StringComparison.Ordinal) || x.Contains("ThemeColor", StringComparison.Ordinal)
+                        || (x.Contains("ApplicationFrame", StringComparison.Ordinal) || x.Contains("TitleBar", StringComparison.Ordinal)) && (x.Contains("Color", StringComparison.Ordinal) || x.Contains("Theme", StringComparison.Ordinal)));
                 }
                 catch { continue; }
                 foreach (var k in into.Keys.OrderBy(k => k))
@@ -661,7 +662,7 @@ namespace AggioCad.Ribbon
                 string chain = ClassOf(h);
                 for (IntPtr p = GetParent(h); p != IntPtr.Zero; p = GetParent(p)) chain = ClassOf(p) + " > " + chain;
                 r.Add("  " + chain + " \"" + TextOf(h) + "\" " + (rc.Right - rc.Left) + "x" + (rc.Bottom - rc.Top) + " at " + rc.Left + "," + rc.Top
-                    + ": " + e.N * 4 + " px (" + string.Join(" ", e.Cols.OrderByDescending(kv => kv.Value).Take(4).Select(kv => "#" + kv.Key.ToString("X6") + " " + kv.Value * 4))
+                    + ": " + e.N * 4 + " px (" + string.Join(" ", e.Cols.OrderByDescending(kv => kv.Value).Take(4).Select(kv => "#" + kv.Key.ToString("X6", CultureInfo.InvariantCulture) + " " + kv.Value * 4))
                     + ")" + (src != null ? ", WPF " + src.RootVisual?.GetType().FullName : ""));
             }
         }

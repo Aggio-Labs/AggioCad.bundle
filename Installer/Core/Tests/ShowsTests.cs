@@ -18,6 +18,7 @@
 // thermal resistance of a framed layer by the parallel path); WitnessTests.cs checks the same
 // functions against what AutoCAD itself gives.
 
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -53,12 +54,12 @@ namespace AggioCad.Core.Tests
             var a = rows.First(r => r[0] == "as-A");
             Assert.Equal("3 layers", a[1]);
             Assert.Equal("114.4", a[2]);
-            Assert.StartsWith("O*P?12.7?GENERAL_TEXTURE?acad.pat?0.5?0?1?Drafting*L?0*", a[3]);
+            Assert.StartsWith("O*P?12.7?GENERAL_TEXTURE?acad.pat?0.5?0?1?Drafting*L?0*", a[3], StringComparison.Ordinal);
             // gypsum 2 x 0.0127 / 0.16; studs at 23 % in parallel with the wool, 0.089 thick;
             // the gypsum alone continuous:
-            Assert.Contains("Mineral Wool + Wood Stud 23%  89.0000  (load-bearing)", a[4]);
-            Assert.Contains("Thermal resistance  RSI 1.683\nMass  32.61 kg/m2\nContinuous layers  RSI 0.1588", a[4]);
-            Assert.EndsWith("Fire-resistance rating 45 min, STC 50\n\nWood studs 400 o.c.", a[4]);
+            Assert.Contains("Mineral Wool + Wood Stud 23%  89.0000  (load-bearing)", a[4], StringComparison.Ordinal);
+            Assert.Contains("Thermal resistance  RSI 1.683\nMass  32.61 kg/m2\nContinuous layers  RSI 0.1588", a[4], StringComparison.Ordinal);
+            Assert.EndsWith("Fire-resistance rating 45 min, STC 50\n\nWood studs 400 o.c.", a[4], StringComparison.Ordinal);
             Assert.Same(rows, Shows.All(b, Metric, pats.ToDictionary(p => p, p => ((string, string)?)("Imperial", "acad.pat"))));
         }
 

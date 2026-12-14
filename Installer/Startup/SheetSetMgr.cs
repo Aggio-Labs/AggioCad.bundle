@@ -26,6 +26,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -223,7 +224,7 @@ namespace AggioCad.Startup
 
         static void Check(int hr, string name)
         {
-            if (hr < 0) throw new COMException(name + " failed (0x" + hr.ToString("X8") + ")", hr);
+            if (hr < 0) throw new COMException(name + " failed (0x" + hr.ToString("X8", CultureInfo.InvariantCulture) + ")", hr);
         }
 
         // The interface iface of the object unk (AddRef'd):
@@ -233,7 +234,7 @@ namespace AggioCad.Startup
 #pragma warning disable CS9191   // ref in .NET 8, in in .NET 10: the same code for both builds
             int hr = Marshal.QueryInterface(unk, ref iid, out IntPtr p);
 #pragma warning restore CS9191
-            if (hr < 0 || p == IntPtr.Zero) throw new InvalidCastException(iface + " not given by the object (0x" + hr.ToString("X8") + ")");
+            if (hr < 0 || p == IntPtr.Zero) throw new InvalidCastException(iface + " not given by the object (0x" + hr.ToString("X8", CultureInfo.InvariantCulture) + ")");
             return p;
         }
 
