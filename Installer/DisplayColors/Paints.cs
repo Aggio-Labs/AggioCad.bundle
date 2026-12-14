@@ -116,6 +116,9 @@ namespace AggioCad.DisplayColors
                 }
                 return true;
             }
+            // A multileader, a leader or a table in a block or an xref is left to AutoCAD: its parts
+            // were drawn out of place through a viewport.
+            if (!s.InLayout(e.BlockId)) return false;
             var table = s.TableOf(e.BlockId);
             var parts = new DBObjectCollection();
             e.Explode(parts);
