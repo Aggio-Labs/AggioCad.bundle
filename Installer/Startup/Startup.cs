@@ -157,11 +157,11 @@ namespace AggioCad.Startup
         static bool Keep(string t)
         {
             string l = (t ?? "").Trim().ToLowerInvariant();
-            if (l.StartsWith("command:")) l = l.Substring(8).Trim();
+            if (l.StartsWith("command:", StringComparison.Ordinal)) l = l.Substring(8).Trim();
             if (l == "") return false;
-            return l.Contains("drawing created using")
-                   || l.StartsWith("aggiocad") || l.StartsWith("dynalisp") || l.StartsWith("agl-settings to change") || l.StartsWith("-->")
-                   || Reports.Any(r => l.Contains(r));
+            return l.Contains("drawing created using", StringComparison.Ordinal)
+                   || l.StartsWith("aggiocad", StringComparison.Ordinal) || l.StartsWith("dynalisp", StringComparison.Ordinal) || l.StartsWith("agl-settings to change", StringComparison.Ordinal) || l.StartsWith("-->", StringComparison.Ordinal)
+                   || Reports.Any(r => l.Contains(r, StringComparison.Ordinal));
         }
 
         // The lines kept go to the end of the list (the command line shows its last lines),

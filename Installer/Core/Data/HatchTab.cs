@@ -34,6 +34,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -178,7 +179,7 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("typ/vals", Types));
             res.Add(WinVal.L("hat/list", Marked(Keys)));
             res.Add(WinVal.L("hat/vals", Keys));
-            res.Add(WinVal.L("hwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w) / 100.0, 2, U.Dimzin) + " mm")));
+            res.Add(WinVal.L("hwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w, CultureInfo.InvariantCulture) / 100.0, 2, U.Dimzin) + " mm")));
             res.Add(WinVal.L("hwt/vals", Weights));
             res.Add(WinVal.S("sinf", "This drawing is at 1:" + Lisp.NumP(U.DrawScale, 4, U.Dimzin) + ": hatch scale x"
                                      + Lisp.NumP(U.DrawScale, 4, U.Dimzin) + "."));
@@ -206,7 +207,7 @@ namespace AggioCad.Core.Data
                 case "hlt": return val == "" ? "The linetype cannot be empty." : null;
                 case "hsc": return !Assemblies.ScaleP(val) ? "The linetype scale must be a number greater than 0." : null;
                 case "htr":
-                    return !(IsDigits(val, 1, 2) && int.Parse(val) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
+                    return !(IsDigits(val, 1, 2) && int.Parse(val, CultureInfo.InvariantCulture) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
                 case "ang": return Lisp.Distof(val) == null ? "The angle must be a number." : null;
             }
             return null;

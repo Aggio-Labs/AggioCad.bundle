@@ -97,16 +97,16 @@ namespace AggioCad.Windows
             foreach (var raw in lines)
             {
                 string line = raw.Trim();
-                if (line.StartsWith("*"))
+                if (line.StartsWith("*", StringComparison.Ordinal))
                 {
                     if (res != null) break;
-                    int comma = line.IndexOf(',');
+                    int comma = line.IndexOf(',', StringComparison.Ordinal);
                     string n = (comma < 0 ? line.Substring(1) : line.Substring(1, comma - 1)).Trim();
                     if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase)) res = new List<PatLine>();
                     continue;
                 }
-                if (res == null || line.Length == 0 || line.StartsWith(";")) continue;
-                int semi = line.IndexOf(';');
+                if (res == null || line.Length == 0 || line.StartsWith(";", StringComparison.Ordinal)) continue;
+                int semi = line.IndexOf(';', StringComparison.Ordinal);
                 if (semi >= 0) line = line.Substring(0, semi);
                 var v = new List<double>();
                 foreach (var f in line.Split(','))

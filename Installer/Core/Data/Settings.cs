@@ -32,6 +32,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -391,8 +392,8 @@ namespace AggioCad.Core.Data
             int i = 0, n = 0;
             // (atoi s): the digits at its start, after its spaces and sign:
             s = s.TrimStart(' ', '\t');
-            bool neg = s.StartsWith("-");
-            if (s.StartsWith("-") || s.StartsWith("+")) i = 1;
+            bool neg = s.StartsWith("-", StringComparison.Ordinal);
+            if (s.StartsWith("-", StringComparison.Ordinal) || s.StartsWith("+", StringComparison.Ordinal)) i = 1;
             for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = n * 10 + (s[i] - '0');
             return Math.Max(0, neg ? -n : n);
         }
@@ -582,7 +583,7 @@ namespace AggioCad.Core.Data
         // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
         static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
         static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
-            new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString()) };
+            new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString(CultureInfo.InvariantCulture)) };
         static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
             off ? keys.Select(k => WinVal.S(k + "/off", "1")) : Enumerable.Empty<WinVal>();
 

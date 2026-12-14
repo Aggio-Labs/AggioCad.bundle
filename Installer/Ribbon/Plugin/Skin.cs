@@ -48,6 +48,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Windows;
@@ -93,7 +94,7 @@ namespace AggioCad.Ribbon
                     // What was done when since the plugin loaded, in a text file of %TEMP%:
                     string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AggioCad-Timeline.txt");
                     var lines = Skin.TimelineReport();
-                    lines.Insert(0, "AggioCad - the colours of the interface, what was done when (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+                    lines.Insert(0, "AggioCad - the colours of the interface, what was done when (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
                     System.IO.File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
                 }
@@ -337,7 +338,7 @@ namespace AggioCad.Ribbon
 
         public static void Mark(string what)
         {
-            if (Timeline.Count < 400) Timeline.Add(Clock.ElapsedMilliseconds.ToString().PadLeft(7) + " ms  " + what);
+            if (Timeline.Count < 400) Timeline.Add(Clock.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture).PadLeft(7) + " ms  " + what);
         }
 
         static void Timed(string name, Action step)
@@ -435,7 +436,7 @@ namespace AggioCad.Ribbon
 
         public static bool Dark()
         {
-            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME")) == 0; }
+            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
             catch { return true; }
         }
 

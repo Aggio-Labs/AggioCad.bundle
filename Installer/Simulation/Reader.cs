@@ -63,7 +63,7 @@ namespace AggioCad.Simulation
                 {
                     if (tv.TypeCode != (int)DxfCode.ExtendedDataAsciiString) continue;
                     var s = tv.Value as string;
-                    int k = s == null ? -1 : s.IndexOf('=');
+                    int k = s == null ? -1 : s.IndexOf('=', StringComparison.Ordinal);
                     if (k > 0) res[s.Substring(0, k)] = s.Substring(k + 1);
                 }
             }

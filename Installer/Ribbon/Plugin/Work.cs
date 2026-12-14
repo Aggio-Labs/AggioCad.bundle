@@ -41,6 +41,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -199,7 +200,7 @@ namespace AggioCad.Ribbon
                     if (c != IntPtr.Zero) CursorNames[c] = n;
                 }
             if (h == IntPtr.Zero) return "hidden";
-            return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X");
+            return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture);
         }
 
         static void Watch()
@@ -301,19 +302,19 @@ namespace AggioCad.Ribbon
             var r = new List<string>();
             int docs = 0;
             try { foreach (var _ in AcApp.DocumentManager) docs++; } catch { }
-            r.Add("AggioCad.Ribbon.dll, during the test (" + (Ms(span) / 1000.0).ToString("0.0") + " s, " + docs + " drawing(s) open):");
+            r.Add("AggioCad.Ribbon.dll, during the test (" + (Ms(span) / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " s, " + docs + " drawing(s) open):");
             long stallMs = stalls.Sum(s => Ms(s.Ticks));
-            r.Add("  AutoCAD did not answer for 100 ms or more " + stalls.Count + " time(s), " + (stallMs / 1000.0).ToString("0.0")
+            r.Add("  AutoCAD did not answer for 100 ms or more " + stalls.Count + " time(s), " + (stallMs / 1000.0).ToString("0.0", CultureInfo.InvariantCulture)
                   + " s in all; the longest " + Ms(worst) + " ms (" + answers + " checks)");
             // The time of the plugin, the longest first:
             long total = Stats.Values.Sum(s => s.Ticks);
-            r.Add("  The plugin worked " + Ms(total) + " ms in all (" + (span > 0 ? (100.0 * total / span).ToString("0.0") : "0") + " % of the test). Its steps, the longest first:");
+            r.Add("  The plugin worked " + Ms(total) + " ms in all (" + (span > 0 ? (100.0 * total / span).ToString("0.0", CultureInfo.InvariantCulture) : "0") + " % of the test). Its steps, the longest first:");
             foreach (var kv in Stats.OrderByDescending(kv => kv.Value.Ticks).ThenByDescending(kv => kv.Value.Count))
             {
                 var s = kv.Value;
                 r.Add(s.Ticks == 0
-                    ? "    " + s.Count.ToString().PadLeft(6) + " x  " + kv.Key
-                    : "    " + (Ms(s.Ticks) + " ms").PadLeft(9) + "  " + s.Count.ToString().PadLeft(6) + " x, longest " + Ms(s.Max) + " ms  " + kv.Key);
+                    ? "    " + s.Count.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + kv.Key
+                    : "    " + (Ms(s.Ticks) + " ms").PadLeft(9) + "  " + s.Count.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x, longest " + Ms(s.Max) + " ms  " + kv.Key);
             }
             if (Stats.Count == 0) r.Add("    none");
             // The stalls, each with the steps of 5 ms or more that ran in it:
@@ -325,7 +326,7 @@ namespace AggioCad.Ribbon
                     var inIt = Long.Where(l => l.At + l.Ticks >= st.At && l.At <= st.At + st.Ticks).ToList();
                     string what = inIt.Count == 0 ? "none of the plugin"
                         : string.Join(", ", inIt.GroupBy(l => l.Name).Select(g => g.Key + " " + Ms(g.Sum(x => x.Ticks)) + " ms"));
-                    r.Add("    at " + (Ms(st.At - _since) / 1000.0).ToString("0.00").PadLeft(6) + " s, " + (Ms(st.Ticks) + " ms").PadLeft(7) + ": " + what);
+                    r.Add("    at " + (Ms(st.At - _since) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture).PadLeft(6) + " s, " + (Ms(st.Ticks) + " ms").PadLeft(7) + ": " + what);
                 }
             }
             Cursor(r);
@@ -341,7 +342,7 @@ namespace AggioCad.Ribbon
             lock (Ends) ends = Ends.OrderBy(e => e.End).ToList();
             r.Add("  The cursor changed " + changes.Count + " time(s) during the test" + (changes.Count == 0 ? "." : ", the most frequent first:"));
             foreach (var g in changes.GroupBy(c => CursorName(c.From) + " -> " + CursorName(c.To)).OrderByDescending(g => g.Count()).Take(12))
-                r.Add("    " + g.Count().ToString().PadLeft(6) + " x  " + g.Key);
+                r.Add("    " + g.Count().ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + g.Key);
             if (changes.Count < 2) return;
             // How often: the time between two changes (a rhythm tells which timer).
             var gaps = changes.Zip(changes.Skip(1), (a, b) => Ms(b.At - a.At)).OrderBy(x => x).ToList();
@@ -362,12 +363,12 @@ namespace AggioCad.Ribbon
             }
             r.Add("  The steps of the plugin that ended in the 40 ms before a change of the cursor (changes / runs of the step):");
             foreach (var kv in before.OrderByDescending(kv => kv.Value))
-                r.Add("    " + kv.Value.ToString().PadLeft(6) + " / " + (Stats.TryGetValue(kv.Key, out var s) ? s.Count : 0).ToString().PadRight(6) + " " + kv.Key);
-            r.Add("    " + none.ToString().PadLeft(6) + " change(s) with no step of the plugin just before");
+                r.Add("    " + kv.Value.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " / " + (Stats.TryGetValue(kv.Key, out var s) ? s.Count : 0).ToString(CultureInfo.InvariantCulture).PadRight(6) + " " + kv.Key);
+            r.Add("    " + none.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " change(s) with no step of the plugin just before");
             // The first changes, as they came:
             r.Add("  The first 30 changes, from the start of the test:");
             foreach (var c in changes.Take(30))
-                r.Add("    at " + (Ms(c.At - _since) / 1000.0).ToString("0.000").PadLeft(7) + " s  " + CursorName(c.From) + " -> " + CursorName(c.To));
+                r.Add("    at " + (Ms(c.At - _since) / 1000.0).ToString("0.000", CultureInfo.InvariantCulture).PadLeft(7) + " s  " + CursorName(c.From) + " -> " + CursorName(c.To));
         }
     }
 }

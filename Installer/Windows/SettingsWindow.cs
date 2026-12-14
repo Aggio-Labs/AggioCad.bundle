@@ -36,6 +36,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -117,7 +118,7 @@ namespace AggioCad.Windows
 
         static int Dimzin()
         {
-            try { return AcApp.DocumentManager.MdiActiveDocument != null ? Convert.ToInt32(AcApp.GetSystemVariable("DIMZIN")) : 0; }
+            try { return AcApp.DocumentManager.MdiActiveDocument != null ? Convert.ToInt32(AcApp.GetSystemVariable("DIMZIN"), CultureInfo.InvariantCulture) : 0; }
             catch { return 0; }
         }
 
@@ -235,7 +236,7 @@ namespace AggioCad.Windows
             {
                 string rel = "AggioCad/" + page.Replace('\\', '/');
                 string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";
-                yield return (page, web + (fr && pages.Contains(frRel) ? frRel : rel).Replace(" ", "%20"));
+                yield return (page, web + (fr && pages.Contains(frRel) ? frRel : rel).Replace(" ", "%20", StringComparison.Ordinal));
             }
         }
 

@@ -41,6 +41,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -192,7 +193,7 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("hky/vals", new[] { "" }.Concat(Keys)));
             res.Add(WinVal.L("out/list", mark));
             res.Add(WinVal.L("out/vals", Keys));
-            res.Add(WinVal.L("bwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w) / 100.0, 2, U.Dimzin) + " mm")));
+            res.Add(WinVal.L("bwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w, CultureInfo.InvariantCulture) / 100.0, 2, U.Dimzin) + " mm")));
             res.Add(WinVal.L("bwt/vals", Weights));
             res.Add(WinVal.S("sub", "1"));
             res.Add(WinVal.L("lp/specs/list", mats.Select(m =>
@@ -326,7 +327,7 @@ namespace AggioCad.Core.Data
                 case "blt": return val == "" ? "The linetype cannot be empty." : null;
                 case "bsc": return !Assemblies.ScaleP(val) ? "The linetype scale must be a number greater than 0." : null;
                 case "btr":
-                    return !(IsDigits(val, 1, 2) && int.Parse(val) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
+                    return !(IsDigits(val, 1, 2) && int.Parse(val, CultureInfo.InvariantCulture) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
                 case "mfc": return !Assemblies.ScaleP(val) ? "The width factor must be a number greater than 0." : null;
                 case "mof": return Lisp.Distof(val) == null ? "The origin Y offset must be a number (0: on the line)." : null;
                 case "moa": return Lisp.Distof(val) == null ? "The origin X offset must be a number (0: at the start of the segment)." : null;
@@ -347,7 +348,7 @@ namespace AggioCad.Core.Data
         public override string RowCheck(string[] r)
         {
             string ls = Lisp.Nth(r, 3) ?? "";
-            if (ls.Contains('\t')) return LayersOf(Decode(ls), Def).Msg;
+            if (ls.Contains('\t', StringComparison.Ordinal)) return LayersOf(Decode(ls), Def).Msg;
             if (Assemblies.Layers(ls).Count == 0) return "No layers: add one.";
             var m = LinesCheck(Assemblies.Lines(Lisp.Nth(r, 4)), "Border lines") ?? LinesCheck(Assemblies.Lines(Lisp.Nth(r, 5)), "Dividing lines");
             if (m != null) return m;

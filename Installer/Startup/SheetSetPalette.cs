@@ -24,6 +24,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -195,7 +196,7 @@ namespace AggioCad.Startup
         public static string Tree()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("AggioCad - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine("AggioCad - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
             sb.AppendLine("AutoCAD " + Autodesk.AutoCAD.ApplicationServices.Application.Version);
             sb.AppendLine();
             uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
@@ -218,8 +219,8 @@ namespace AggioCad.Startup
             {
                 var dbs = SheetSetMgr.OpenDbs();
                 foreach (var d in dbs)
-                    sb.AppendLine("db 0x" + d.Ptr.ToString("X") + " unknown 0x" + d.Unk.ToString("X") + " sheet set 0x" + d.Ss.ToString("X")
-                                  + " unknown 0x" + d.SsUnk.ToString("X") + " \"" + d.Name + "\" " + d.File);
+                    sb.AppendLine("db 0x" + d.Ptr.ToString("X", CultureInfo.InvariantCulture) + " unknown 0x" + d.Unk.ToString("X", CultureInfo.InvariantCulture) + " sheet set 0x" + d.Ss.ToString("X", CultureInfo.InvariantCulture)
+                                  + " unknown 0x" + d.SsUnk.ToString("X", CultureInfo.InvariantCulture) + " \"" + d.Name + "\" " + d.File);
                 IntPtr pal = _pal = FindPalette();
                 sb.AppendLine("palette: " + (pal == IntPtr.Zero ? "not found" : Line(pal)) + (pal == IntPtr.Zero ? "" : ", showing \"" + Current(pal) + "\""));
                 if (pal != IntPtr.Zero)
@@ -228,8 +229,8 @@ namespace AggioCad.Startup
                     foreach (var it in ComboItems(pal) ?? new List<(long, long[])>())
                     {
                         var hit = dbs.Find(d => Hit(d, it));
-                        sb.AppendLine("item " + i++ + ": 0x" + it.Data.ToString("X") + (hit.File != null ? "  = " + hit.File : ""));
-                        if (it.Words.Length > 0) sb.AppendLine("    " + string.Join(" ", Array.ConvertAll(it.Words, w => w.ToString("X"))));
+                        sb.AppendLine("item " + i++ + ": 0x" + it.Data.ToString("X", CultureInfo.InvariantCulture) + (hit.File != null ? "  = " + hit.File : ""));
+                        if (it.Words.Length > 0) sb.AppendLine("    " + string.Join(" ", Array.ConvertAll(it.Words, w => w.ToString("X", CultureInfo.InvariantCulture))));
                     }
                 }
                 var shown = Shown(dbs, out string why);
@@ -254,7 +255,7 @@ namespace AggioCad.Startup
 
         static string Line(IntPtr h) =>
             Class(h) + " \"" + Text(h) + "\" id=" + GetDlgCtrlID(h) + (IsWindowVisible(h) ? "" : " (hidden)")
-            + " style=0x" + ((long)GetWindowLongPtr(h, GWL_STYLE)).ToString("X");
+            + " style=0x" + ((long)GetWindowLongPtr(h, GWL_STYLE)).ToString("X", CultureInfo.InvariantCulture);
 
         static void Dump(IntPtr h, StringBuilder sb, int depth, HashSet<IntPtr> done)
         {

@@ -101,7 +101,7 @@ namespace AggioCad.Ribbon
         {
             disc = major = status = null;
             minors = null;
-            if (lay.Contains('|')) return false;
+            if (lay.Contains('|', StringComparison.Ordinal)) return false;
             var p = lay.Split('-');
             if (p.Length < 2 || p[0].Length < 1 || p[0].Length > 2 || !p[0].All(char.IsLetter) || p[1].Length != 4) return false;
             int end = p.Length;

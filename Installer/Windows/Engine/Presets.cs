@@ -248,7 +248,7 @@ namespace AggioCad.Windows
                 }
                 foreach (var x in (Val("pst/famlabel") ?? "").Split(','))
                 {
-                    int cut = x.IndexOf(':');
+                    int cut = x.IndexOf(':', StringComparison.Ordinal);
                     int col = Int(cut < 0 ? x : x.Substring(0, cut), -1);
                     if (col >= 0) _famLabel.Add(new KeyValuePair<int, string>(col, cut < 0 ? "" : x.Substring(cut + 1)));
                 }
@@ -639,7 +639,7 @@ namespace AggioCad.Windows
             string v = Cell(r, Int(f[0], -1));
             foreach (var p in f.Skip(1))
             {
-                int eq = p.IndexOf('=');
+                int eq = p.IndexOf('=', StringComparison.Ordinal);
                 if (eq < 0) continue;
                 string k = p.Substring(0, eq);
                 if (k == "*" || Ic.Equals(k, v)) return p.Substring(eq + 1);
@@ -926,8 +926,8 @@ namespace AggioCad.Windows
 
         // What one preset is called (pst/noun without its plural: "preset", "material",
         // "assembly"):
-        string One => _noun.EndsWith("ies") ? _noun.Substring(0, _noun.Length - 3) + "y"
-                    : _noun.EndsWith("s") ? _noun.Substring(0, _noun.Length - 1) : _noun;
+        string One => _noun.EndsWith("ies", StringComparison.Ordinal) ? _noun.Substring(0, _noun.Length - 3) + "y"
+                    : _noun.EndsWith("s", StringComparison.Ordinal) ? _noun.Substring(0, _noun.Length - 1) : _noun;
 
         int Ncols => Int(Val("pst/ncols"), int.MaxValue);
 
@@ -1357,7 +1357,7 @@ namespace AggioCad.Windows
         string Typed()
         {
             string a = (_aln?.Text ?? "").Trim().ToUpperInvariant();
-            return a.StartsWith("C:") ? a.Substring(2) : a;
+            return a.StartsWith("C:", StringComparison.Ordinal) ? a.Substring(2) : a;
         }
 
         // Why the alias a cannot be given (old: the alias renamed), null when it can:
@@ -1367,7 +1367,7 @@ namespace AggioCad.Windows
             if (!a.All(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) return "Use letters, digits, - and _ only.";
             if (a == old) return "The name did not change.";
             if (Acmd != null && a == Acmd) return "This is the name of the command itself.";
-            if (a.StartsWith("AGL-") || a.StartsWith("DYL-") || a.StartsWith("LM-") || a.StartsWith("PST-")) return "An alias is a short name, never a name starting with Agl-, Dyl-, LM- or Pst-.";
+            if (a.StartsWith("AGL-", StringComparison.Ordinal) || a.StartsWith("DYL-", StringComparison.Ordinal) || a.StartsWith("LM-", StringComparison.Ordinal) || a.StartsWith("PST-", StringComparison.Ordinal)) return "An alias is a short name, never a name starting with Agl-, Dyl-, LM- or Pst-.";
             var x = _als.FirstOrDefault(p => p.Length > 1 && Ic.Equals(p[0], a));
             if (x != null) return a + " is already an alias of " + x[1] + ".";
             if (_taken.TryGetValue(a, out string what)) return a + " is already " + what + ".";

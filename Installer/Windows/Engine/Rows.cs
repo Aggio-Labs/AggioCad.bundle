@@ -359,7 +359,7 @@ namespace AggioCad.Windows
         static IEnumerable<string[]> Decode(string cell) =>
             (cell ?? "").Split('\n').Where(l => l.Trim().Length > 0).Select(l => l.TrimEnd('\r').Split('\t'));
 
-        string Encode() => string.Join("\n", _rows.Select(r => string.Join("\t", r.Select(c => (c ?? "").Replace("\t", " ").Replace("\n", " ")))));
+        string Encode() => string.Join("\n", _rows.Select(r => string.Join("\t", r.Select(c => (c ?? "").Replace("\t", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal)))));
 
         // A change given back to the preset shown (RowsIn):
         void Store()
@@ -768,7 +768,7 @@ namespace AggioCad.Windows
         string UniqueText(Field f, string t)
         {
             string u = t, suffix = Win.GetSuffix(f.El) ?? " (#)";
-            for (int n = 2; _rows.Any(r => Ic.Equals(Cell(r, f.Col), u)); n++) u = t + suffix.Replace("#", n.ToString(CultureInfo.InvariantCulture));
+            for (int n = 2; _rows.Any(r => Ic.Equals(Cell(r, f.Col), u)); n++) u = t + suffix.Replace("#", n.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
             return u;
         }
 
@@ -873,7 +873,7 @@ namespace AggioCad.Windows
                         var f = (specs != null && j >= 0 && j < specs.Count ? specs[j] : "X?1").Split('?');
                         if (f.Length > 1) f[1] = w;
                         // a hatch scale from the thickness: "w" and the ppu of a unit of it:
-                        if (f.Length > 4 && f[4].StartsWith("w")
+                        if (f.Length > 4 && f[4].StartsWith("w", StringComparison.Ordinal)
                             && double.TryParse(f[4].Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture, out double pw)
                             && double.TryParse(w, NumberStyles.Float, CultureInfo.InvariantCulture, out double th))
                             f[4] = (pw * th).ToString("R", CultureInfo.InvariantCulture);
@@ -909,7 +909,7 @@ namespace AggioCad.Windows
                 switch (m.Groups[1].Value)
                 {
                     case "sel":
-                        return nsel >= 2 ? (rest.StartsWith("|") ? rest.Substring(1) : rest).Replace("#", nsel.ToString(CultureInfo.InvariantCulture)) : "";
+                        return nsel >= 2 ? (rest.StartsWith("|", StringComparison.Ordinal) ? rest.Substring(1) : rest).Replace("#", nsel.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "";
                     case "per":
                     case "miss":
                         var a = rest.TrimStart(':').Split('|');
@@ -925,7 +925,7 @@ namespace AggioCad.Windows
                         }
                         if (per) return Sig(tot);
                         if (nmiss == 0) return "";
-                        return (nmiss == 1 || a.Length < 3 ? (a.Length > 1 ? a[1] : "") : a[2]).Replace("#", nmiss.ToString(CultureInfo.InvariantCulture));
+                        return (nmiss == 1 || a.Length < 3 ? (a.Length > 1 ? a[1] : "") : a[2]).Replace("#", nmiss.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
                     case "over":
                     case "ratio":
                         return Over(rest.TrimStart(':'), m.Groups[1].Value == "ratio");
@@ -987,9 +987,9 @@ namespace AggioCad.Windows
                 if (!PerOf(rows[i], sp, out double x)) return unknown;
                 if (ratio && i > first) inb += x; else tot += x;
             }
-            if (!ratio) return text.Replace("#", Sig(tot));
+            if (!ratio) return text.Replace("#", Sig(tot), StringComparison.Ordinal);
             if (inb <= 0) return unknown;
-            return text.Replace("#", (tot / inb).ToString("0.00", CultureInfo.InvariantCulture));
+            return text.Replace("#", (tot / inb).ToString("0.00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
         }
 
         // What a {per} or {miss} adds up: the field of column M (its items' data in the list
@@ -1075,7 +1075,7 @@ namespace AggioCad.Windows
             int e = (int)Math.Floor(Math.Log10(v));
             int d = Math.Max(0, Math.Min(8, 3 - e));
             string s = v.ToString("F" + d.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            return s.Contains(".") ? s.TrimEnd('0').TrimEnd('.') : s;
+            return s.Contains(".", StringComparison.Ordinal) ? s.TrimEnd('0').TrimEnd('.') : s;
         }
 
         // Before the window closes: a value not valid is shown (false), every row is checked

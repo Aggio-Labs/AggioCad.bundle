@@ -65,7 +65,7 @@ namespace AggioCad.Windows
         {
             string key;
             using (var sha = System.Security.Cryptography.SHA1.Create())
-                key = BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(Path.GetFullPath(project).ToUpperInvariant()))).Replace("-", "").Substring(0, 8);
+                key = BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(Path.GetFullPath(project).ToUpperInvariant()))).Replace("-", "", StringComparison.Ordinal).Substring(0, 8);
             string name = new string(Path.GetFileNameWithoutExtension(project).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
             return Path.Combine(Activity.Folder, "Tasks", name + "-" + key + ".csv");
         }

@@ -159,7 +159,7 @@ namespace AggioCad.Windows
         static string Key(string path)
         {
             using (var sha = System.Security.Cryptography.SHA1.Create())
-                return BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(path.ToUpperInvariant()))).Replace("-", "").Substring(0, 16);
+                return BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(path.ToUpperInvariant()))).Replace("-", "", StringComparison.Ordinal).Substring(0, 16);
         }
 
         static string Full(string path)
