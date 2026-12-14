@@ -1656,7 +1656,7 @@
 ;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
   (dg:sub "Settings")
-  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispScaledLineweights" "DynalispDisplayColors" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
+  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispScaledLineweights" "DynalispDisplayColors" "DynalispDisplayColorsNoPlot" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
     (dg:kv k (getenv k))
   )
   (dg:kv "COLORTHEME" (getvar "COLORTHEME"))

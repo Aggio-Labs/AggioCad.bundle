@@ -84,6 +84,7 @@ namespace AggioCad.Core.Data
         public ConvertedUnits Cvu;                     // st:cvu
         public string Slw;                             // st:slw: Scaled lineweights, a key of Lineweights, null (not set)
         public string Dcl;                             // st:dcl: Display colors, a key of DisplayColors, null (not set)
+        public bool Dcn;                               // st:dcn: Display colors keeps the colours of the layers that do not plot
     }
 
     public static class Settings
@@ -127,7 +128,7 @@ namespace AggioCad.Core.Data
         // *agl:displaycolors* (AggioCad.mnl): Display colors of the Display window, the mode the
         // objects are shown in (key label), not set: their own colours (ByLayer):
         public static readonly (string Key, string Label)[] DisplayColors =
-            { ("BlackWhite", "Black and White"), ("Designator", "Designator"), ("MajorGroup", "Major group"), ("Phase", "Phases") };
+            { ("PlotStyle", "Plot style"), ("Designator", "Designator"), ("MajorGroup", "Major group"), ("Phase", "Phases") };
 
         // *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
@@ -286,6 +287,7 @@ namespace AggioCad.Core.Data
         public static string DisplayColorsRead(Func<string, string> env)
         {
             string k = env("DynalispDisplayColors");
+            if (k == "BlackWhite") k = "PlotStyle";     // its former mode (Samuel, 2026-12-14)
             return DisplayColors.Any(l => l.Key == k) ? k : null;
         }
 
@@ -336,6 +338,7 @@ namespace AggioCad.Core.Data
                 Dev = On(env, "DynalispDeveloper"),
                 Slw = LineweightsRead(env),
                 Dcl = DisplayColorsRead(env),
+                Dcn = On(env, "DynalispDisplayColorsNoPlot"),
             };
             // (Agl:SetDefsRead, Remote>>Agl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
@@ -454,6 +457,7 @@ namespace AggioCad.Core.Data
                 },
                 Slw = NthOf(new string[] { null }.Concat(Lineweights.Select(l => l.Key)).ToList(), Idx(v, "slw")),
                 Dcl = NthOf(new string[] { null }.Concat(DisplayColors.Select(l => l.Key)).ToList(), Idx(v, "dcl")),
+                Dcn = OnOf(v, "dcn"),
                 Lng = NthOf(Langs.Select(l => l.Key).ToList(), Idx(v, "lng")),
                 Lkm = OnOf(v, "lku") ? "Update" : OnOf(v, "lkk") ? "Keep" : null,
                 Cfg = PrepGet(v),
@@ -486,7 +490,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev", "slw", "dcl",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev", "slw", "dcl", "dcn",
         };
 
         static string Key(SettingsValues s, string slot)
@@ -520,6 +524,7 @@ namespace AggioCad.Core.Data
                 case "dev": return s.Dev ? "1" : "0";
                 case "slw": return s.Slw;
                 case "dcl": return s.Dcl;
+                case "dcn": return s.Dcn ? "1" : "0";
             }
             throw new ArgumentException(slot);
         }
@@ -572,6 +577,7 @@ namespace AggioCad.Core.Data
                         break;
                     case "slw": w.Add(("DynalispScaledLineweights", cur.Slw ?? "")); break;
                     case "dcl": w.Add(("DynalispDisplayColors", cur.Dcl ?? "")); break;
+                    case "dcn": w.Add(("DynalispDisplayColorsNoPlot", B(cur.Dcn))); break;
                     case "stp": w.Add(("DynalispStartPage", B(cur.Stp))); break;
                     case "act": w.Add(("DynalispActivity", B(cur.Act))); break;
                     case "dev": w.Add(("DynalispDeveloper", B(cur.Dev))); break;
@@ -711,12 +717,13 @@ namespace AggioCad.Core.Data
                 v.AddRange(Off(!have(SettingsHave.Display), "slw"));
             }
             // Display colors (AggioCad.DisplayColors.dll, which reads its setting itself), its
-            // colours window (dcm) greyed out with it:
+            // colours window (dcm) and Keep non-plotting layers (dcn, in that window) greyed out with it:
             {
                 var items = new string[] { null }.Concat(have(SettingsHave.Display) ? DisplayColors.Select(l => l.Key) : new string[0]).ToList();
                 int pos = items.IndexOf(s.Dcl);
                 v.AddRange(List("dcl", items.Select(k => k == null ? "(Not set)" : DisplayColors.First(l => l.Key == k).Label), pos < 0 ? 0 : pos));
-                v.AddRange(Off(!have(SettingsHave.Display), "dcl", "dcm"));
+                v.Add(Tog("dcn", s.Dcn));
+                v.AddRange(Off(!have(SettingsHave.Display), "dcl", "dcm", "dcn"));
             }
             // (Dyl:SetConvVals):
             var cv = new[] { ("cvl", s.Cvu.Length, CvLength), ("cva", s.Cvu.Area, CvArea), ("cvp", s.Cvu.Precision, CvPrec) };

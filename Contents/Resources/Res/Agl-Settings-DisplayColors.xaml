@@ -23,7 +23,9 @@
   * the other layers, - the layers without a status), the colour (1 to 255 or r,g,b; empty:
   the objects keep their own) and what the code means (shown, never saved). The filter starts
   on the mode chosen in the Display window. The swatch opens the color window of AutoCAD
-  (agl:Win.PickColor). Reset puts back the default colours (dcr/defs).
+  (agl:Win.PickColor). Reset puts back the default colours (dcr/defs). Keep non-plotting
+  layers (dcn) is a setting of Agl-Settings (DynalispDisplayColorsNoPlot, Settings.cs), for
+  every mode, Plot style too.
 -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -39,6 +41,14 @@
       <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,0,0,0" VerticalAlignment="Center" Text="Saved when Settings is saved."/>
     </DockPanel>
     <TextBlock x:Name="error" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Error}" Margin="2,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+    <!-- Keep non-plotting layers (dcn, DynalispDisplayColorsNoPlot), for every mode: -->
+    <GroupBox DockPanel.Dock="Top" Header="Every mode" Margin="0,0,0,12">
+      <StackPanel>
+        <CheckBox x:Name="dcn" Content="Keep non-plotting layers"/>
+        <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Objects on a layer that does not plot keep their own color."/>
+      </StackPanel>
+    </GroupBox>
 
     <!-- The code selected: its mode, its code and its colour; Add, Remove, Reset: -->
     <GroupBox DockPanel.Dock="Bottom" Header="Color" Margin="0,12,0,0">

@@ -4,6 +4,7 @@
 using System;
 using System.IO;
 using AggioCad.DisplayColors.Core;
+using AggioCad.Lineweights.Core;
 using Xunit;
 
 public class ModesTests
@@ -48,7 +49,7 @@ public class ModesTests
     {
         var t = ColorTable.Parse(Sample);
         Assert.Null(Modes.Of(Mode.ByLayer, "A-Wall", t));
-        Assert.Equal(7, Modes.Of(Mode.BlackWhite, "Anything", t).Aci);
+        Assert.Null(Modes.Of(Mode.PlotStyle, "A-Wall", t));                    // by object
 
         Assert.Equal(7, Modes.Of(Mode.Designator, "A-Wall", t).Aci);
         Assert.Equal(1, Modes.Of(Mode.Designator, "AD-Wall", t).Aci);         // its own row
@@ -86,7 +87,8 @@ public class ModesTests
 
     [Theory]
     [InlineData("designator", Mode.Designator)]
-    [InlineData("BlackWhite", Mode.BlackWhite)]
+    [InlineData("PlotStyle", Mode.PlotStyle)]
+    [InlineData("BlackWhite", Mode.PlotStyle)]                // the former name
     [InlineData("", Mode.ByLayer)]
     [InlineData(null, Mode.ByLayer)]
     [InlineData("Phases", Mode.ByLayer)]
@@ -124,5 +126,48 @@ public class ModesTests
         Assert.Null(t.Of(Mode.Designator));
         Assert.Null(Modes.Of(Mode.Designator, "A-Wall", t));
         Assert.Null(ColorTable.Parse("Code,Color\nA,1").Of(Mode.Designator));   // no column Mode
+    }
+
+    // Plot style: the pen, else the object's colour (colour 7 plots black), grey, screened;
+    // black shown in colour 7.
+    [Theory]
+    [InlineData(0x000000, 0xFF0000, false, false, 100, "7")]          // a black pen
+    [InlineData(null, 0xFF0000, false, false, 100, "255,0,0")]        // the object's colour
+    [InlineData(null, 0xFFFFFF, true, false, 100, "7")]               // colour 7 plots black
+    [InlineData(0x000000, 0xFF0000, false, false, 50, "128,128,128")] // screened black stays grey
+    [InlineData(0x000000, 0xFF0000, false, false, 25, "192,192,192")]
+    [InlineData(0x000000, 0xFF0000, false, false, 0, "255,255,255")]
+    [InlineData(null, 0xFF0000, false, true, 100, "76,76,76")]        // grayscale
+    [InlineData(0x545454, 0, false, false, 100, "84,84,84")]
+    public void ShowsTheColourPlotted(int? pen, int rgb, bool aci7, bool gray, int screen, string expected) =>
+        Assert.Equal(expected, Modes.Plotted(pen, rgb, aci7, gray, screen).ToString());
+
+    // The colours of a plot style table: color -1 or 0xC3FFFFFF the object's, else mode_color.
+    [Fact]
+    public void ReadsThePensOfATable()
+    {
+        var t = PlotStyleTable.Parse("aci_table_available=TRUE\nplot_style{\n 0{\n  name=\"Color_1\n  color=-1023410176\n"
+            + "  mode_color=-1023410176\n  color_policy=5\n  screen=100\n }\n 7{\n  name=\"Color_8\n  color=-1023410176\n"
+            + "  mode_color=-1023410176\n  color_policy=5\n  screen=50\n }\n 2{\n  name=\"Color_3\n  color=-1006632961\n"
+            + "  color_policy=3\n  screen=100\n }\n 3{\n  name=\"Color_4\n  color=-1023410176\n  mode_color=-1018932140\n }\n}\n");
+        Assert.Equal(0, t.OfColor(1).Rgb);
+        Assert.Equal(50, t.OfColor(8).Screen);
+        Assert.Null(t.OfColor(3).Rgb);
+        Assert.True(t.OfColor(3).Grayscale);
+        Assert.Equal(0x445454, t.OfColor(4).Rgb);
+        Assert.Equal("128,128,128", Modes.Plotted(t.OfColor(8).Rgb, 0xFFFF00, false, t.OfColor(8).Grayscale, t.OfColor(8).Screen).ToString());
+    }
+
+    // The colours shipped: Agl Standard.ctb plots colour 8 and 9 screened (grey), 1 black.
+    [Fact]
+    public void ReadsTheStandardPlotStyle()
+    {
+        string ctb = Path.Combine(Path.GetDirectoryName(Shipped()), "Printers", "Plot Styles", "Agl Standard.ctb");
+        var t = PlotStyleTable.Read(ctb);
+        Assert.True(t.ColorDependent);
+        Assert.Equal("7", Modes.Plotted(t.OfColor(1).Rgb, 0xFF0000, false, t.OfColor(1).Grayscale, t.OfColor(1).Screen).ToString());
+        var grey = Modes.Plotted(t.OfColor(8).Rgb, 0x808080, false, t.OfColor(8).Grayscale, t.OfColor(8).Screen);
+        Assert.True(grey.True);
+        Assert.InRange(grey.R, 64, 224);
     }
 }

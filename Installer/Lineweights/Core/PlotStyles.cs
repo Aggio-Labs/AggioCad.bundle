@@ -1,4 +1,5 @@
-// PlotStyles.cs - AggioCad.Lineweights.Core: the lineweights of a plot style table (.ctb, .stb)
+// PlotStyles.cs - AggioCad.Lineweights.Core: the lineweights and colours of a plot style table
+// (.ctb, .stb), read by Scaled lineweights and by Display colors (its Plot style mode)
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -23,6 +24,10 @@
 //   plot_style{
 //    0{                             (the index of the style: colour 1 in a .ctb)
 //     name="Color_1                 (a value in quotes has no closing quote)
+//     color=-1006632961             (its colour: -1 or 0xC3FFFFFF, the object's; else
+//     mode_color=-1023410176         the red, green and blue of mode_color, the low 3 bytes)
+//     color_policy=5                (bits: 1 dithering, 2 grayscale, 4 a named colour)
+//     screen=100                    (the intensity, 0 white to 100 full)
 //     lineweight=7                  (an index of custom_lineweight_table)
 //     end_style=2                   (0 butt, 1 square, 2 round, 3 diamond, 4 the object's)
 //     join_style=2                  (0 miter, 1 bevel, 2 round, 3 diamond, 5 the object's)
@@ -51,6 +56,16 @@ namespace AggioCad.Lineweights.Core
         public int Lineweight;     // an index of the lineweight table (255: the object's)
         public int EndStyle = 4;
         public int JoinStyle = 5;
+        public int Color = -1;     // as written: -1 or -1006632961, the object's colour
+        public int? ModeColor;     // the colour chosen, its red, green and blue in the low 3 bytes
+        public int ColorPolicy = 1;
+        public int Screen = 100;
+
+        // The red, green and blue it plots in (0xRRGGBB), null for the object's colour.
+        public int? Rgb => Color == -1 || Color == -1006632961 ? (int?)null : (ModeColor ?? Color) & 0xFFFFFF;
+
+        // Whether it plots its colour in grey.
+        public bool Grayscale => (ColorPolicy & 2) != 0;
     }
 
     public sealed class PlotStyleTable
@@ -128,6 +143,10 @@ namespace AggioCad.Lineweights.Core
                         case "lineweight": style.Lineweight = n; break;
                         case "end_style": style.EndStyle = n; break;
                         case "join_style": style.JoinStyle = n; break;
+                        case "color": style.Color = n; break;
+                        case "mode_color": style.ModeColor = n; break;
+                        case "color_policy": style.ColorPolicy = n; break;
+                        case "screen": style.Screen = n; break;
                     }
                 }
             }

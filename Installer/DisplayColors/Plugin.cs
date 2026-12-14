@@ -20,15 +20,18 @@
 // the drawing is never changed, and a plot, its preview or a PDF keep the colours of the
 // objects.
 //
-//   - The modes and their colours: Core\Modes.cs. BlackWhite shows every object in colour 7,
-//     which AutoCAD shows black on a light background and white on a dark one. Designator,
-//     MajorGroup and Phase read the name of the layer (A-Wall-Full-N) and take the colour of
-//     its code in Res\DisplayColors.csv (its user copy when there is one).
+//   - The modes and their colours: Core\Modes.cs. PlotStyle shows every object in the colour
+//     it plots in with the plot style table of the layout (the pen, grey, screened; black in
+//     colour 7, black on a light background and white on a dark one). Designator, MajorGroup
+//     and Phase read the name of the layer (A-Wall-Full-N) and take the colour of its code in
+//     Res\DisplayColors.csv (its user copy when there is one). With DynalispDisplayColorsNoPlot
+//     (Keep non-plotting layers of the Display colors window), an object on a layer that does
+//     not plot keeps its own colour.
 //   - A DrawableOverrule of every entity (Paints.cs) sets the colour after the entity set its
 //     own (SetAttributes). It stands aside while a plot is made (BeginPlot to EndPlot).
-//   - The colour of each layer is worked out once by drawing (State.cs), when the mode is
-//     applied, and again for a layer added or renamed, on the main thread: a draw only looks
-//     it up.
+//   - The colour of each layer and the plot style table of each layout are read once by
+//     drawing (State.cs), when the mode is applied, and again for a layer added or changed, a
+//     layout changed or made current, on the main thread: a draw only looks them up.
 //   - (Agl:DisplayColors) says what it does; (Agl:DisplayColors "Apply") reads the setting and
 //     the colours again and regenerates the drawings (the current one now, the others when
 //     they become current). The plugin reads its setting itself when it loads.
@@ -58,7 +61,7 @@ namespace AggioCad.DisplayColors
         static PlotReactorManager _plots;
         static readonly HashSet<Document> Stale = new HashSet<Document>();
         static bool _idle;
-        static (Mode Mode, DateTime Colors)? _applied;
+        static (Mode Mode, DateTime Colors, bool NoPlot)? _applied;
 
         public void Initialize()
         {
@@ -75,6 +78,11 @@ namespace AggioCad.DisplayColors
                 _plots = new PlotReactorManager();
                 _plots.BeginPlot += (s, e) => Paints.Plotting = true;
                 _plots.EndPlot += (s, e) => Paints.Plotting = false;
+                LayoutManager.Current.LayoutSwitched += (s, e) =>
+                {
+                    var db = AcApp.DocumentManager.MdiActiveDocument?.Database;
+                    if (_added && Settings.Mode == Mode.PlotStyle && db != null && State.LayoutChanged(db)) Dirty(db);
+                };
                 Apply();
             }
             catch (System.Exception ex) { _error = ex.Message; }
@@ -98,8 +106,12 @@ namespace AggioCad.DisplayColors
         {
             if (_error != null) return "not added: " + _error;
             if (Settings.Mode == Mode.ByLayer) return "off";
-            return "on: " + Settings.Mode + ", colours of " + (Settings.ColorsFile ?? "(none)")
-                + ", " + Paints.Painted + " objects painted"
+            return "on: " + Settings.Mode
+                + (Settings.Mode == Mode.PlotStyle
+                    ? (State.Missing != null ? ", plot style table not found: " + State.Missing : "")
+                    : ", colours of " + (Settings.ColorsFile ?? "(none)"))
+                + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
+                + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
                 + (Paints.LastError != null ? ", last error: " + Paints.LastError : "");
         }
 
@@ -108,6 +120,8 @@ namespace AggioCad.DisplayColors
         static void Apply()
         {
             Settings.Read();
+            State.ReadDirs();
+            State.Missing = null;
             try
             {
                 bool on = Settings.Mode != Mode.ByLayer;
@@ -129,7 +143,7 @@ namespace AggioCad.DisplayColors
             State.DropAll();
             if (_added)
                 foreach (Document doc in AcApp.DocumentManager) State.Of(doc.Database);
-            var now = (Settings.Mode, Settings.ColorsTime);
+            var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot);
             bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
             _applied = now;
             if (!changed) return;
@@ -146,7 +160,10 @@ namespace AggioCad.DisplayColors
             {
                 doc.Database.ObjectAppended += OnObject;
                 doc.Database.ObjectModified += OnObject;
-                doc.Database.ObjectErased += (s, e) => { if (_added && e.DBObject is Layout) State.Drop(s as Database); };
+                doc.Database.ObjectErased += (s, e) =>
+                {
+                    if (_added && e.DBObject is Layout) { State.Drop(s as Database); Dirty(s as Database); }
+                };
             }
             catch { }
         }
@@ -159,8 +176,10 @@ namespace AggioCad.DisplayColors
             {
                 if (State.LayerChanged(l)) Dirty(sender as Database);
             }
-            else if (o is Layout lay)
-                State.LayoutAdded(lay);
+            else if (o is Layout)
+            {
+                if (State.LayoutChanged(sender as Database)) Dirty(sender as Database);
+            }
         }
 
         static void Dirty(Database db)
@@ -212,6 +231,7 @@ namespace AggioCad.DisplayColors
         public static ColorTable Colors { get; private set; } = new ColorTable();
         public static string ColorsFile { get; private set; }
         public static DateTime ColorsTime { get; private set; }
+        public static bool KeepNoPlot { get; private set; }
 
         public static void Read()
         {
@@ -220,8 +240,11 @@ namespace AggioCad.DisplayColors
                 string root = HostApplicationServices.Current.UserRegistryProductRootKey;
                 // A mode of the Display window of Agl-Settings, applied while Display is on:
                 using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
+                {
                     Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
                         ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
+                    KeepNoPlot = (key?.GetValue("DynalispDisplayColorsNoPlot") as string) == "1";
+                }
             }
             catch { Mode = Mode.ByLayer; }
             try

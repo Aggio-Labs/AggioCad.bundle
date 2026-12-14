@@ -1,4 +1,4 @@
-// State.cs - AggioCad.DisplayColors: the colour of each layer of a drawing
+// State.cs - AggioCad.DisplayColors: the colours of the layers and the plot styles of a drawing
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -15,27 +15,63 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // Kept by drawing, read on the main thread (Plugin.cs) when the mode is applied, a layer added
-// or renamed: the colour each layer is shown in (null: its own), layer 0 and the blocks of the
-// layouts (Model and the paper spaces). A draw (Paints.cs) only looks them up and never opens
-// an object.
+// or changed, a layout changed or made current: for each layer the colour it is shown in by a
+// mode of layers (null: its own), its own colour, plot style and whether it plots; layer 0;
+// the blocks of the layouts (Model and the paper spaces) and the plot style table of each
+// layout, and of the one current (Plot style mode). A draw (Paints.cs) only looks them up and
+// never opens an object.
 
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using AggioCad.DisplayColors.Core;
+using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.DatabaseServices;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.DisplayColors
 {
     public sealed class State
     {
-        sealed class Layer { public string Name; public Paint Paint; }
+        public sealed class Layer
+        {
+            public string Name;
+            public Paint Paint;        // the colour of a mode of layers, null: its own
+            public int Aci;            // its colour: 1 to 255, or -1 for a true colour
+            public int Rgb;            // its colour as 0xRRGGBB
+            public string PlotStyle;
+            public bool NoPlot;
+        }
 
         readonly ConcurrentDictionary<ObjectId, Layer> _layers = new ConcurrentDictionary<ObjectId, Layer>();
+        readonly ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
         readonly ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
         public ObjectId Layer0;
+        public ObjectId ModelSpace;
+        public PlotStyleTable Current;     // the table of the layout current (Model or a layout)
+        string _sheetsKey = "";            // the names of the tables, to see one changed
 
         static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+        static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables =
+            new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
+
+        // The folders of the plot styles (Options > Files), read on the main thread by the
+        // plugin: the COM of AutoCAD is not read from a draw.
+        public static string[] Dirs = Array.Empty<string>();
+        public static string Missing;      // the last table not found, for (Agl:DisplayColors)
+
+        public static void ReadDirs()
+        {
+            try
+            {
+                dynamic prefs = AcApp.Preferences;
+                string p = prefs.Files.PrinterStyleSheetPath;
+                Dirs = (p ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+            }
+            catch { }
+        }
 
         // The state of a drawing, read when it is not kept: on the main thread only.
         public static State Of(Database db)
@@ -58,62 +94,139 @@ namespace AggioCad.DisplayColors
         public static void Drop(Database db) { if (db != null) lock (Kept) Kept.Remove(db); }
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
-        // The colour of a layer (null: its own); false when the layer is not known.
-        public bool PaintOf(ObjectId layer, out Paint p)
-        {
-            if (_layers.TryGetValue(layer, out var l)) { p = l.Paint; return true; }
-            p = null;
-            return false;
-        }
+        // A layer, null when it is not known.
+        public Layer LayerOf(ObjectId layer) => _layers.TryGetValue(layer, out var l) ? l : null;
 
         // Whether an object of the block id is drawn in a layout (not in a block).
         public bool InLayout(ObjectId block) => _layouts.ContainsKey(block);
 
-        // A layer added or modified: its colour worked out again. True when a layer that was
-        // known changes colour (its objects must be regenerated).
+        // The plot style table an object of the block id plots with: its own layout's for an
+        // object of a paper space, else the one of the layout current (the model space is
+        // plotted by the layout it is seen in).
+        public PlotStyleTable TableOf(ObjectId block) =>
+            block != ModelSpace && _sheets.TryGetValue(block, out var t) ? t : Current;
+
+        // A layer added or modified: worked out again. True when a layer that was known changes
+        // what its objects are shown in (they must be regenerated).
         public static bool LayerChanged(LayerTableRecord l)
         {
             var s = Find(l.Database);
             if (s == null) return false;
-            string name;
-            try { name = l.Name; } catch { return false; }
-            if (s._layers.TryGetValue(l.ObjectId, out var k) && string.Equals(k.Name, name, StringComparison.Ordinal)) return false;
-            var p = Modes.Of(Settings.Mode, name, Settings.Colors);
-            s._layers[l.ObjectId] = new Layer { Name = name, Paint = p };
-            return k != null && !Same(k.Paint, p);
+            Layer n;
+            try { n = Of(l); } catch { return false; }
+            s._layers.TryGetValue(l.ObjectId, out var k);
+            s._layers[l.ObjectId] = n;
+            return k != null && !(k.Name == n.Name && Same(k.Paint, n.Paint) && k.Aci == n.Aci && k.Rgb == n.Rgb
+                                  && k.PlotStyle == n.PlotStyle && k.NoPlot == n.NoPlot);
         }
 
-        // A layout added or modified: its block noted.
-        public static void LayoutAdded(Layout lay)
+        // A layout added, modified or made current: true when the tables it plots with changed
+        // (the drawing is read again and regenerated).
+        public static bool LayoutChanged(Database db)
         {
-            var s = Find(lay.Database);
-            if (s == null) return;
-            try { if (!lay.BlockTableRecordId.IsNull) s._layouts[lay.BlockTableRecordId] = true; } catch { }
+            var s = Find(db);
+            if (s == null) return false;
+            string key;
+            try { key = SheetsKey(db); } catch { return false; }
+            if (key == s._sheetsKey) return false;
+            Drop(db);
+            return true;
+        }
+
+        static Layer Of(LayerTableRecord l)
+        {
+            var c = l.Color;
+            string ps = null;
+            try { ps = l.PlotStyleName; } catch { }
+            return new Layer
+            {
+                Name = l.Name,
+                Paint = Modes.Of(Settings.Mode, l.Name, Settings.Colors),
+                Aci = c.IsByAci ? c.ColorIndex : -1,
+                Rgb = (c.ColorValue.R << 16) | (c.ColorValue.G << 8) | c.ColorValue.B,
+                PlotStyle = ps,
+                NoPlot = !l.IsPlottable,
+            };
         }
 
         static bool Same(Paint a, Paint b) =>
             a == null ? b == null : b != null && a.Aci == b.Aci && a.R == b.R && a.G == b.G && a.B == b.B;
 
+        // The block of the layout current and the name of the table of each layout.
+        static string SheetsKey(Database db)
+        {
+            var parts = new List<string> { db.TileMode ? "Model" : "Paper" };
+            using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                parts.Add(H(bt[BlockTableRecord.PaperSpace]));
+                var layouts = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
+                foreach (DBDictionaryEntry e in layouts)
+                {
+                    var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
+                    parts.Add(H(lay.BlockTableRecordId) + "=" + lay.CurrentStyleSheet);
+                }
+                tr.Commit();
+            }
+            return string.Join("|", parts);
+        }
+
+        static string H(ObjectId id) => id.Handle.Value.ToString(CultureInfo.InvariantCulture);
+
         static State Read(Database db)
         {
             var s = new State { Layer0 = db.LayerZero };
+            s._sheetsKey = SheetsKey(db);
             using (var tr = db.TransactionManager.StartOpenCloseTransaction())
             {
                 var lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
                 foreach (ObjectId id in lt)
-                {
-                    var l = (LayerTableRecord)tr.GetObject(id, OpenMode.ForRead);
-                    s._layers[id] = new Layer { Name = l.Name, Paint = Modes.Of(Settings.Mode, l.Name, Settings.Colors) };
-                }
+                    s._layers[id] = Of((LayerTableRecord)tr.GetObject(id, OpenMode.ForRead));
+                var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                s.ModelSpace = bt[BlockTableRecord.ModelSpace];
+                var paper = bt[BlockTableRecord.PaperSpace];
+                bool plotStyle = Settings.Mode == Mode.PlotStyle;
                 var layouts = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
                 foreach (DBDictionaryEntry e in layouts)
                 {
                     var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
                     s._layouts[lay.BlockTableRecordId] = true;
+                    if (!plotStyle) continue;
+                    var table = Table(lay.CurrentStyleSheet);
+                    if (table != null) s._sheets[lay.BlockTableRecordId] = table;
+                    if (lay.ModelType ? db.TileMode : !db.TileMode && lay.BlockTableRecordId == paper) s.Current = table;
                 }
                 tr.Commit();
             }
             return s;
+        }
+
+        // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
+        // again only when its file changed; null when it is not found or not read.
+        static PlotStyleTable Table(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            string path = null;
+            try
+            {
+                if (Path.IsPathRooted(name) && File.Exists(name)) path = name;
+                else
+                    foreach (string d in Dirs)
+                    {
+                        string p = Path.Combine(d.Trim(), name);
+                        if (File.Exists(p)) { path = p; break; }
+                    }
+                if (path == null) { Missing = name; return null; }
+                var time = File.GetLastWriteTimeUtc(path);
+                lock (Tables)
+                {
+                    if (Tables.TryGetValue(path, out var t) && t.Time == time) return t.Table;
+                    var table = PlotStyleTable.Read(path);
+                    Tables[path] = (time, table);
+                    return table;
+                }
+            }
+            catch (System.Exception ex) { Paints.LastError = name + ": " + ex.Message; return null; }
         }
     }
 }

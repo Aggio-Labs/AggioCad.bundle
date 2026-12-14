@@ -19,4 +19,9 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
+  <!-- The reader of the plot style tables of Scaled lineweights, for the Plot style mode: -->
+  <ItemGroup>
+    <Compile Include="..\..\Lineweights\Core\PlotStyles.cs" Link="PlotStyles.cs" />
+  </ItemGroup>
+
 </Project>

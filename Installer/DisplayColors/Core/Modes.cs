@@ -16,7 +16,10 @@
 //
 // The modes of Display colors (the DynalispDisplayColors user setting):
 //   ByLayer     nothing changed (the default)
-//   BlackWhite  every object in colour 7, black on a light background, white on a dark one
+//   PlotStyle   the colour each object plots in with the plot style table of the layout
+//               (.ctb by its colour, .stb by its plot style): its pen, in grey when the style
+//               says so and lighter when it is screened; black shown in colour 7, black on a
+//               light background and white on a dark one (Plotted)
 //   Designator  the colour of the discipline designator of its layer (A-Wall: A)
 //   MajorGroup  the colour of the major group of its layer (A-Wall-Full: Wall)
 //   Phase       the colour of the status of its layer (A-Wall-Full-N: N)
@@ -38,7 +41,7 @@ using System.Text;
 
 namespace AggioCad.DisplayColors.Core
 {
-    public enum Mode { ByLayer, BlackWhite, Designator, MajorGroup, Phase }
+    public enum Mode { ByLayer, PlotStyle, Designator, MajorGroup, Phase }
 
     // A colour to show: an index of AutoCAD (Aci) or a true colour (R, G, B, Aci 0).
     public sealed class Paint
@@ -82,6 +85,8 @@ namespace AggioCad.DisplayColors.Core
         // The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
         public static Mode Parse(string s)
         {
+            // Black and White, the first mode, became Plot style (Samuel, 2026-12-14):
+            if (string.Equals((s ?? "").Trim(), "BlackWhite", StringComparison.OrdinalIgnoreCase)) return Mode.PlotStyle;
             foreach (Mode m in Enum.GetValues(typeof(Mode)))
                 if (string.Equals(m.ToString(), (s ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) return m;
             return Mode.ByLayer;
@@ -113,8 +118,8 @@ namespace AggioCad.DisplayColors.Core
         {
             switch (mode)
             {
-                case Mode.ByLayer: return null;
-                case Mode.BlackWhite: return Paint.White;
+                case Mode.ByLayer:
+                case Mode.PlotStyle: return null;     // by object, not by layer (Plotted)
             }
             var rows = table?.Of(mode);
             if (rows == null) return null;
@@ -136,6 +141,27 @@ namespace AggioCad.DisplayColors.Core
                     break;
             }
             return rows.TryGetValue(Other, out p) ? p : null;
+        }
+
+        // The colour an object is shown in by the Plot style mode: the colour it plots in
+        // (pen, 0xRRGGBB; null: the colour of the object, rgb), in grey (its luminance) when
+        // grayscale, screened toward white (screen: 0 white to 100 full). An object in colour 7
+        // with the object's colour plots black. Black is shown in colour 7 (black on a light
+        // background, white on a dark one), as the paper shows it; a screened black stays grey.
+        public static Paint Plotted(int? pen, int rgb, bool aci7, bool grayscale, int screen)
+        {
+            int c = pen ?? (aci7 ? 0 : rgb);
+            int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+            if (grayscale) r = g = b = (int)Math.Round(0.299 * r + 0.587 * g + 0.114 * b);
+            if (screen < 100)
+            {
+                int k = Math.Max(0, screen);
+                r = 255 - (255 - r) * k / 100;
+                g = 255 - (255 - g) * k / 100;
+                b = 255 - (255 - b) * k / 100;
+            }
+            if (r == 0 && g == 0 && b == 0) return Paint.White;
+            return new Paint { R = (byte)r, G = (byte)g, B = (byte)b };
         }
     }
 
@@ -169,7 +195,7 @@ namespace AggioCad.DisplayColors.Core
                 var row = Split(lines[i], sep);
                 string ms = Cell(row, cm), code = Cell(row, cc);
                 var mode = Modes.Parse(ms);
-                if (mode == Mode.ByLayer || mode == Mode.BlackWhite || code.Length == 0) continue;
+                if (mode == Mode.ByLayer || mode == Mode.PlotStyle || code.Length == 0) continue;
                 if (!t._rows.TryGetValue(mode, out var rows))
                     t._rows[mode] = rows = new Dictionary<string, Paint>(StringComparer.OrdinalIgnoreCase);
                 if (!rows.ContainsKey(code)) rows[code] = Paint.Parse(Cell(row, cl));

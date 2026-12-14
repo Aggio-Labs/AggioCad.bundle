@@ -1,6 +1,7 @@
 <!--
   AggioCad.DisplayColors - the objects shown in the colour of a mode (Display colors of
-  Agl-Settings): Black and White, or by the designator, major group or phase of their layer.
+  Agl-Settings): the colour they plot in, or by the designator, major group or phase of their
+  layer.
 
     dotnet build Installer\DisplayColors -c Release
 
@@ -58,5 +59,10 @@
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ResourcesDir)" />
     <Message Importance="high" Text="Copied $(TargetFileName) ($(TargetFramework)) to $(ResourcesDir)" />
   </Target>
+
+  <!-- The reader of the plot style tables of Scaled lineweights, for the Plot style mode: -->
+  <ItemGroup>
+    <Compile Include="..\Lineweights\Core\PlotStyles.cs" Link="Core\PlotStyles.cs" />
+  </ItemGroup>
 
 </Project>

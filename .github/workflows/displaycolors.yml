@@ -10,6 +10,8 @@ on:
     paths:
       - 'Installer/DisplayColors/**'
       - 'Contents/Resources/Res/DisplayColors.csv'
+      - 'Installer/Lineweights/Core/PlotStyles.cs'
+      - 'Contents/Resources/Res/Printers/Plot Styles/Agl Standard.ctb'
       - '.github/workflows/displaycolors.yml'
   workflow_dispatch:
 

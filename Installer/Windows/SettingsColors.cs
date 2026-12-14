@@ -37,7 +37,7 @@ namespace AggioCad.Windows
 
         // The modes that have colours of their own (key label), as Settings.DisplayColors:
         static IEnumerable<(string Key, string Label)> Modes =>
-            Settings.DisplayColors.Where(m => m.Key != "BlackWhite");
+            Settings.DisplayColors.Where(m => m.Key != "PlotStyle");
 
         public static string File(string res) => Path.Combine(res, "DisplayColors.csv");
 
