@@ -46,8 +46,9 @@ namespace AggioCad.DisplayColors
         }
 
         readonly ConcurrentDictionary<ObjectId, Layer> _layers = new ConcurrentDictionary<ObjectId, Layer>();
-        readonly ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
-        readonly ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
+        // The layouts, replaced whole when they change (a draw reads the ones it finds).
+        ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
+        ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
         public ObjectId Layer0;
         public ObjectId ModelSpace;
         public PlotStyleTable Current;     // the table of the layout current (Model or a layout)
@@ -120,8 +121,10 @@ namespace AggioCad.DisplayColors
                                   && k.PlotStyle == n.PlotStyle && k.NoPlot == n.NoPlot);
         }
 
-        // A layout added, modified or made current: true when the tables it plots with changed
-        // (the drawing is read again and regenerated).
+        // A layout added, modified, erased or made current, checked when AutoCAD is idle: the
+        // layouts are read again in place (the drawing stays painted). True only when the tables
+        // its objects plot with changed (Plot style: the drawing must be regenerated); never
+        // for a mode of layers, nor for a switch between layouts of the same table.
         public static bool LayoutChanged(Database db)
         {
             var s = Find(db);
@@ -129,7 +132,29 @@ namespace AggioCad.DisplayColors
             string key;
             try { key = SheetsKey(db); } catch { return false; }
             if (key == s._sheetsKey) return false;
-            Drop(db);
+            var n = new State();
+            try
+            {
+                using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    ReadLayouts(db, tr, n);
+                    tr.Commit();
+                }
+            }
+            catch { return false; }
+            bool changed = !ReferenceEquals(n.Current, s.Current) || !SameSheets(s._sheets, n._sheets);
+            s._layouts = n._layouts;
+            s._sheets = n._sheets;
+            s.Current = n.Current;
+            s._sheetsKey = key;
+            return changed;
+        }
+
+        static bool SameSheets(ConcurrentDictionary<ObjectId, PlotStyleTable> a, ConcurrentDictionary<ObjectId, PlotStyleTable> b)
+        {
+            if (a.Count != b.Count) return false;
+            foreach (var kv in a)
+                if (!b.TryGetValue(kv.Key, out var t) || !ReferenceEquals(t, kv.Value)) return false;
             return true;
         }
 
@@ -182,23 +207,29 @@ namespace AggioCad.DisplayColors
                 var lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
                 foreach (ObjectId id in lt)
                     s._layers[id] = Of((LayerTableRecord)tr.GetObject(id, OpenMode.ForRead));
-                var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
-                s.ModelSpace = bt[BlockTableRecord.ModelSpace];
-                var paper = bt[BlockTableRecord.PaperSpace];
-                bool plotStyle = Settings.Mode == Mode.PlotStyle;
-                var layouts = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
-                foreach (DBDictionaryEntry e in layouts)
-                {
-                    var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
-                    s._layouts[lay.BlockTableRecordId] = true;
-                    if (!plotStyle) continue;
-                    var table = Table(lay.CurrentStyleSheet);
-                    if (table != null) s._sheets[lay.BlockTableRecordId] = table;
-                    if (lay.ModelType ? db.TileMode : !db.TileMode && lay.BlockTableRecordId == paper) s.Current = table;
-                }
+                ReadLayouts(db, tr, s);
                 tr.Commit();
             }
             return s;
+        }
+
+        // The layouts of a drawing, and with Plot style the table each one plots with.
+        static void ReadLayouts(Database db, Transaction tr, State s)
+        {
+            var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            s.ModelSpace = bt[BlockTableRecord.ModelSpace];
+            var paper = bt[BlockTableRecord.PaperSpace];
+            bool plotStyle = Settings.Mode == Mode.PlotStyle;
+            var layouts = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
+            foreach (DBDictionaryEntry e in layouts)
+            {
+                var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
+                s._layouts[lay.BlockTableRecordId] = true;
+                if (!plotStyle) continue;
+                var table = Table(lay.CurrentStyleSheet);
+                if (table != null) s._sheets[lay.BlockTableRecordId] = table;
+                if (lay.ModelType ? db.TileMode : !db.TileMode && lay.BlockTableRecordId == paper) s.Current = table;
+            }
         }
 
         // The plot style table of a name (a .ctb or .stb of the plot styles folders), read

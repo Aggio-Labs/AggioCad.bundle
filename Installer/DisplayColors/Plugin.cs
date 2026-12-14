@@ -60,6 +60,7 @@ namespace AggioCad.DisplayColors
         static string _error;
         static PlotReactorManager _plots;
         static readonly HashSet<Document> Stale = new HashSet<Document>();
+        static readonly HashSet<Database> Layouts = new HashSet<Database>();
         static bool _idle;
         static (Mode Mode, DateTime Colors, bool NoPlot)? _applied;
 
@@ -71,7 +72,7 @@ namespace AggioCad.DisplayColors
                 AcApp.DocumentManager.DocumentCreated += (s, e) => Watch(e.Document);
                 AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
                 {
-                    lock (Stale) Stale.Remove(e.Document);
+                    lock (Stale) { Stale.Remove(e.Document); Layouts.Remove(e.Document.Database); }
                     State.Drop(e.Document.Database);
                 };
                 foreach (Document doc in AcApp.DocumentManager) Watch(doc);
@@ -80,8 +81,7 @@ namespace AggioCad.DisplayColors
                 _plots.EndPlot += (s, e) => Paints.Plotting = false;
                 LayoutManager.Current.LayoutSwitched += (s, e) =>
                 {
-                    var db = AcApp.DocumentManager.MdiActiveDocument?.Database;
-                    if (_added && Settings.Mode == Mode.PlotStyle && db != null && State.LayoutChanged(db)) Dirty(db);
+                    if (_added) Check(AcApp.DocumentManager.MdiActiveDocument?.Database);
                 };
                 Apply();
             }
@@ -162,7 +162,7 @@ namespace AggioCad.DisplayColors
                 doc.Database.ObjectModified += OnObject;
                 doc.Database.ObjectErased += (s, e) =>
                 {
-                    if (_added && e.DBObject is Layout) { State.Drop(s as Database); Dirty(s as Database); }
+                    if (_added && e.DBObject is Layout) Check(s as Database);
                 };
             }
             catch { }
@@ -176,10 +176,7 @@ namespace AggioCad.DisplayColors
             {
                 if (State.LayerChanged(l)) Dirty(sender as Database);
             }
-            else if (o is Layout)
-            {
-                if (State.LayoutChanged(sender as Database)) Dirty(sender as Database);
-            }
+            else if (o is Layout) Check(sender as Database);
         }
 
         static void Dirty(Database db)
@@ -190,10 +187,20 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
+        // A layout of a drawing changed or switched: checked once when AutoCAD is idle, however
+        // many times it changed (a switch modifies its layouts several times), never from the
+        // event.
+        static void Check(Database db)
+        {
+            if (db == null) return;
+            lock (Stale) Layouts.Add(db);
+            Later();
+        }
+
         static void OnActivated(object sender, DocumentCollectionEventArgs e)
         {
             bool stale;
-            lock (Stale) stale = e.Document != null && Stale.Contains(e.Document);
+            lock (Stale) stale = e.Document != null && (Stale.Contains(e.Document) || Layouts.Contains(e.Document.Database));
             if (stale) Later();
         }
 
@@ -204,17 +211,24 @@ namespace AggioCad.DisplayColors
             AcApp.Idle += OnIdle;
         }
 
-        // The current drawing, if it was noted, is read again and regenerated (all its
-        // viewports).
+        // The current drawing: its layouts checked if one changed; if it was noted, or its
+        // plot style tables changed, read again and regenerated (all its viewports).
         static void OnIdle(object sender, EventArgs e)
         {
             AcApp.Idle -= OnIdle;
             _idle = false;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
-            lock (Stale) if (!Stale.Remove(doc)) return;
+            bool regen, check;
+            lock (Stale)
+            {
+                regen = Stale.Remove(doc);
+                check = Layouts.Remove(doc.Database);
+            }
             try
             {
+                if (check && _added && State.LayoutChanged(doc.Database)) regen = true;
+                if (!regen) return;
                 if (_added) State.Of(doc.Database);
                 dynamic acad = doc.GetAcadDocument();
                 acad.Regen(1);     // acAllViewports
