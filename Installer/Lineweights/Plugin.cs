@@ -53,6 +53,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.PlottingServices;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
@@ -71,6 +72,8 @@ namespace AggioCad.Lineweights
         static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
         static long _regens, _checked;
         static string _lastRegen;
+        static PlotReactorManager _plots;
+        static volatile bool _plotting;
         static bool _idle;
         static (bool On, bool PlotStyle)? _applied;
 
@@ -87,6 +90,9 @@ namespace AggioCad.Lineweights
                     lock (Checks) Checks.Remove(e.Document.Database);
                 };
                 foreach (Document doc in AcApp.DocumentManager) Watch(doc);
+                _plots = new PlotReactorManager();
+                _plots.BeginPlot += (s, e) => _plotting = true;
+                _plots.EndPlot += (s, e) => _plotting = false;
                 Apply();
             }
             catch (System.Exception ex) { _error = ex.Message; }
@@ -139,10 +145,12 @@ namespace AggioCad.Lineweights
                 {
                     _overrule ??= new Wide();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Curve)), _overrule, false);
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(Hatch)), _overrule, false);
                     _overrule.SetCustomFilter();
                     _context ??= new Context();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _context, false);
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Dimension)), _context, false);
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(MLeader)), _context, false);
                     _context.SetCustomFilter();
                     Overrule.Overruling = true;
                     _added = true;
@@ -150,8 +158,10 @@ namespace AggioCad.Lineweights
                 else if (!Settings.On && _added)
                 {
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Curve)), _overrule);
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(Hatch)), _overrule);
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _context);
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Dimension)), _context);
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(MLeader)), _context);
                     _added = false;
                 }
                 _error = null;
@@ -228,9 +238,13 @@ namespace AggioCad.Lineweights
         // viewports: the widths of the others are kept by AutoCAD until then).
         static void OnIdle(object sender, EventArgs e)
         {
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            // Never while a plot or its preview is made, nor while a command runs: a
+            // regeneration there broke the preview (a title block drawn twice, the layout left
+            // empty). The work waits for the next idle moment after it.
+            if (doc != null && (_plotting || !doc.Editor.IsQuiescent)) return;
             AcApp.Idle -= OnIdle;
             _idle = false;
-            var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
             bool forced, check;
             string why;

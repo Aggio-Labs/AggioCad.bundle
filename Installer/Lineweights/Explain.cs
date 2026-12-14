@@ -113,6 +113,19 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, scale, path + "dimension > ", depth + 1, rows, order);
                     return;
                 }
+                case MLeader ml:
+                {
+                    if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
+                    Wide.Resolve(ml, s, outer, out var p);
+                    Context.Content(ml, s, 1, ref p);
+                    var btr = (BlockTableRecord)tr.GetObject(ml.BlockContentId, OpenMode.ForRead);
+                    double k = scale * p.Content;
+                    p.ContentBlock = ObjectId.Null;
+                    string sub = path + "multileader block " + btr.Name + (Math.Abs(k - 1) > 1e-9 ? " (scale " + N(k) + ")" : "") + " > ";
+                    foreach (ObjectId cid in btr)
+                        if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, k, sub, depth + 1, rows, order);
+                    return;
+                }
                 case Curve c:
                     Add(path + Row(tr, c, s, view, outer, scale), rows, order);
                     return;
