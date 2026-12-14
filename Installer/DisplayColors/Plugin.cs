@@ -60,7 +60,7 @@ namespace AggioCad.DisplayColors
         static Paints _overrule;
         static Parts _parts;
         static Context _context;
-        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Table) };
+        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Leader), typeof(Table) };
         static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
         static bool _added;
         static string _error;

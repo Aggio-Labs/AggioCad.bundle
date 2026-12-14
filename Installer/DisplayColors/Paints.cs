@@ -28,7 +28,8 @@
 //   - with Keep non-plotting layers (Settings.KeepNoPlot), an object on a layer that does not
 //     plot keeps its own colour.
 // A text (an Mtext, a text, an attribute) sets its own colour when it draws, after
-// SetAttributes, and a multileader and a table the colours of their parts: WorldDraw (Parts)
+// SetAttributes, and a multileader, a leader and a table the colours of their parts (a leader
+// draws its lines ByBlock, which AutoCAD resolves with its colour in the drawing): WorldDraw (Parts)
 // draws a text as a copy in the colour of the mode (an Mtext without its colour codes), the
 // others in parts (Explode), each part resolved as an object of the block. Nothing is set while a plot is made (Plotting, from BeginPlot to
 // EndPlot, or a draw for a plot), nor for an object of no drawing
@@ -262,15 +263,15 @@ namespace AggioCad.DisplayColors
     }
 
     // The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
-    // multileader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on their classes only, so that no other
-    // object goes through a WorldDraw of the plugin.
+    // multileader, a leader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on
+    // their classes only, so that no other object goes through a WorldDraw of the plugin.
     public class Parts : DrawableOverrule
     {
         public override bool WorldDraw(Drawable d, WorldDraw wd)
         {
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
                 || !(d is Entity e) || e.Database == null
-                || !(e is MLeader || e is Table
+                || !(e is MLeader || e is Leader || e is Table
                      || e is DBText && Settings.Texts == 2
                      || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
                 return base.WorldDraw(d, wd);
