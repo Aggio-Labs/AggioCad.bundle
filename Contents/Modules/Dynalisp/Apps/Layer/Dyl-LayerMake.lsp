@@ -537,7 +537,9 @@
      )
   )
 )
-(defun Local>>getMatching (*pat *lol) 
+;; "Yes" when a string of the lists of strings *lol matches the pattern *pat, else "No"
+;; (given back at the end: the result of the loop is a list, never "Yes"):
+(defun Local>>getMatching (*pat *lol / *trd) 
   (setq *trd "No")
   (mapcar 
     (function 
@@ -550,6 +552,7 @@
     )
     *lol
   )
+  *trd
 )
 
 
