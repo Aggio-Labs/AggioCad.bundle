@@ -655,7 +655,7 @@
 ;; Make Basic Drawing Layers
 ;; Creates the basic drawing layers from the Dynalisp CSV layer list.
 
-(defun c:Pst-MakeBasicDrawingLayers () 
+(defun c:Pst-MakeBasicDrawingLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Dyl\\Drawing\\Basic.csv")
@@ -666,7 +666,7 @@
 ;; Make Architectural Elevation Layers
 ;; Creates the architectural elevation, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalElevationLayers () 
+(defun c:Pst-MakeArchitecturalElevationLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Elevation.csv" "Architecture\\A-Anno.csv")
@@ -677,7 +677,7 @@
 ;; Make Architectural Section Layers
 ;; Creates the architectural section, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalSectionLayers () 
+(defun c:Pst-MakeArchitecturalSectionLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Elevation.csv" "Architecture\\A-Anno.csv")
@@ -688,7 +688,7 @@
 ;; Make Architectural Detail Layers
 ;; Creates the architectural detail, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalDetailLayers () 
+(defun c:Pst-MakeArchitecturalDetailLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Detail.csv" "Architecture\\A-Anno.csv")
@@ -699,7 +699,7 @@
 ;; Make Architectural Floor Plan Layers
 ;; Creates the architectural floor plan, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalFloorPlanLayers () 
+(defun c:Pst-MakeArchitecturalFloorPlanLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Dyl\\Model\\Floor.csv" "Architecture\\A-Anno.csv")
@@ -710,7 +710,7 @@
 ;; Make Architectural Roof Plan Layers
 ;; Creates the architectural roof plan, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalRoofPlanLayers () 
+(defun c:Pst-MakeArchitecturalRoofPlanLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Roof.csv" "Architecture\\A-Anno.csv")
@@ -721,7 +721,7 @@
 ;; Make Architectural Ceiling Plan Layers
 ;; Creates the architectural ceiling plan, floor, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalCeilingPlanLayers () 
+(defun c:Pst-MakeArchitecturalCeilingPlanLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Ceiling.csv" "Architecture\\A-Anno.csv")
@@ -732,7 +732,7 @@
 ;; Make Architectural Furniture Plan Layers
 ;; Creates the architectural furniture plan, floor and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalFurniturePlanLayers () 
+(defun c:Pst-MakeArchitecturalFurniturePlanLayers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("Dyl\\Model\\Furniture.csv" "Dyl\\Model\\Floor.csv" "Architecture\\A-Anno.csv")
@@ -743,7 +743,7 @@
 ;; Make NCS Level 1 Layers
 ;; Creates the NCS level 1 layers of every discipline from the CSV layer lists.
 
-(defun c:Pst-MakeNCSLevel1Layers () 
+(defun c:Pst-MakeNCSLevel1Layers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("NCSv5\\1\\Architectural.csv" "NCSv5\\1\\Civil.csv" "NCSv5\\1\\Interior.csv" "NCSv5\\1\\Landscape.csv" "NCSv5\\1\\Structural.csv" "NCSv5\\1\\Plumbing.csv" "NCSv5\\1\\Electrical.csv" "NCSv5\\1\\Mechanical.csv")
@@ -754,7 +754,7 @@
 ;; Make NCS Level 2 Layers
 ;; Creates the NCS level 2 layers of every discipline from the CSV layer lists.
 
-(defun c:Pst-MakeNCSLevel2Layers () 
+(defun c:Pst-MakeNCSLevel2Layers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("NCSv5\\2\\Architectural.csv" "NCSv5\\2\\Civil.csv" "NCSv5\\2\\Interior.csv" "NCSv5\\2\\Landscape.csv" "NCSv5\\2\\Structural.csv" "NCSv5\\2\\Plumbing.csv" "NCSv5\\2\\Electrical.csv" "NCSv5\\2\\Mechanical.csv")
@@ -765,7 +765,7 @@
 ;; Make NCS Level 3 Layers
 ;; Creates the NCS level 3 layers of every discipline from the CSV layer lists.
 
-(defun c:Pst-MakeNCSLevel3Layers () 
+(defun c:Pst-MakeNCSLevel3Layers (/ *dir *lst *typ) 
   (setq *typ "Csv"
         *dir nil
         *lst '("NCSv5\\3\\Architectural.csv" "NCSv5\\3\\Civil.csv" "NCSv5\\2\\Interior.csv" "NCSv5\\3\\Landscape.csv" "NCSv5\\3\\Structural.csv" "NCSv5\\2\\Plumbing.csv" "NCSv5\\3\\Electrical.csv" "NCSv5\\3\\Mechanical.csv")
