@@ -246,6 +246,14 @@ namespace AggioCad.DisplayColors
             return PaintOf(f, s, s.TableOf(e.BlockId), mode);
         }
 
+        // An annotative object is drawn at the annotation scale of each viewport: a copy or its
+        // parts (of no drawing, or at the scale of its own drawing) would be drawn out of place
+        // and at another size, in an xref above all: it is left to AutoCAD.
+        internal static bool Annotative(Entity e)
+        {
+            try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
+        }
+
         static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
 
         static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
@@ -270,7 +278,7 @@ namespace AggioCad.DisplayColors
         public override bool WorldDraw(Drawable d, WorldDraw wd)
         {
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
-                || !(d is Entity e) || e.Database == null
+                || !(d is Entity e) || e.Database == null || Paints.Annotative(e)
                 || !(e is MLeader || e is Leader || e is Table
                      || e is DBText && Settings.Texts == 2
                      || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))

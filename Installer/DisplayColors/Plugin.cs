@@ -70,6 +70,7 @@ namespace AggioCad.DisplayColors
         static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
         static int _regens;
         static bool _idle;
+        static bool _waiting;      // a check waits for the end of a command or a plot
         static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
 
         public void Initialize()
@@ -86,7 +87,7 @@ namespace AggioCad.DisplayColors
                 foreach (Document doc in AcApp.DocumentManager) Watch(doc);
                 _plots = new PlotReactorManager();
                 _plots.BeginPlot += (s, e) => Paints.Plotting = true;
-                _plots.EndPlot += (s, e) => Paints.Plotting = false;
+                _plots.EndPlot += (s, e) => { Paints.Plotting = false; Resume(); };
                 LayoutManager.Current.LayoutSwitched += (s, e) =>
                 {
                     if (_added) Check(AcApp.DocumentManager.MdiActiveDocument?.Database);
@@ -202,6 +203,9 @@ namespace AggioCad.DisplayColors
         {
             try
             {
+                doc.CommandEnded += (s, e) => Resume();
+                doc.CommandCancelled += (s, e) => Resume();
+                doc.CommandFailed += (s, e) => Resume();
                 doc.Database.ObjectAppended += OnObject;
                 doc.Database.ObjectModified += OnObject;
                 doc.Database.ObjectErased += (s, e) =>
@@ -270,6 +274,13 @@ namespace AggioCad.DisplayColors
             if (stale) Later();
         }
 
+        static void Resume()
+        {
+            if (!_waiting) return;
+            _waiting = false;
+            Later();
+        }
+
         static void Later()
         {
             if (_idle) return;
@@ -285,6 +296,11 @@ namespace AggioCad.DisplayColors
             _idle = false;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+            // Never in a plot, its preview or a command (a regeneration there broke the preview
+            // and left the layout empty): taken up again at the end of the command or plot.
+            bool busy;
+            try { busy = Paints.Plotting || !doc.Editor.IsQuiescent; } catch { busy = true; }
+            if (busy) { _waiting = true; return; }
             bool regen, check;
             lock (Stale)
             {

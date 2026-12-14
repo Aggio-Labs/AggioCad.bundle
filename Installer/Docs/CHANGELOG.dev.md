@@ -20,9 +20,11 @@ commits.
 
 ## Next
 
-### #112 Draw leaders in the colour of the display mode
+### #112 Fix leaders, annotative objects and plot preview in Display colors
 
 - Display colors: a `Leader` (its lines ByBlock) drawn in parts by `Parts`
+- Display colors: annotative objects left to AutoCAD (copies drawn out of place);
+  no regeneration during a plot, its preview or a command
 
 ### #101 Show lineweights at their plotted width for the drawing scale
 
