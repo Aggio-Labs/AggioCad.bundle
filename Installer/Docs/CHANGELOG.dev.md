@@ -20,10 +20,12 @@ commits.
 
 ## Next
 
-### #113 Never regenerate for the lineweights during a plot or a command
+### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview
   (`BeginPlot` to `EndPlot`) and while a command runs
+- Multileader block content: `Context` frame of `MLeader` (layer, block
+  colour, content scale counted when the transform lacks it, `Wide.Lack`)
 
 ### #101 Show lineweights at their plotted width for the drawing scale
 

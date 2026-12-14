@@ -23,6 +23,7 @@
 using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.GraphicsInterface;
 using Autodesk.AutoCAD.Runtime;
 
@@ -35,33 +36,60 @@ namespace AggioCad.Lineweights
         public static Wide.Props? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 
         public override bool IsApplicable(RXObject o) =>
-            Settings.On && (o is BlockReference || o is Dimension) && ((DBObject)o).Database != null;
+            Settings.On && (o is BlockReference || o is Dimension || o is MLeader) && ((DBObject)o).Database != null;
 
         public override bool WorldDraw(Drawable d, WorldDraw wd)
         {
-            Push((Entity)d);
+            Push((Entity)d, wd.Geometry.ModelToWorldTransform);
             try { return base.WorldDraw(d, wd); }
             finally { Pop(); }
         }
 
         public override void ViewportDraw(Drawable d, ViewportDraw vd)
         {
-            Push((Entity)d);
+            Push((Entity)d, vd.Geometry.ModelToWorldTransform);
             try { base.ViewportDraw(d, vd); }
             finally { Pop(); }
         }
 
-        static void Push(Entity e)
+        static void Push(Entity e, Matrix3d m)
         {
             _stack ??= new List<Wide.Props?>();
             Wide.Props? p = null;
             try
             {
                 var s = State.Of(e.Database);
-                if (Wide.Resolve(e, s, Top, out var r)) p = r;
+                var top = Top;
+                if (Wide.Resolve(e, s, top, out var r))
+                {
+                    double k = Wide.BlockScale(m, Vector3d.ZAxis);
+                    // The scale lacked by what this reference draws, as the objects of its block:
+                    r.Lack = Wide.Lack(top, e.BlockId, k);
+                    if (e is MLeader ml) Content(ml, s, k, ref r);
+                    p = r;
+                }
             }
             catch (System.Exception ex) { Wide.LastError = ex.Message; }
             _stack.Add(p);
+        }
+
+        // The block content of a multileader: an object on layer 0 takes the layer of the
+        // multileader, ByBlock its block colour and its lineweight; its block scale and overall
+        // scale are counted when the transform of the draw does not hold them.
+        internal static void Content(MLeader ml, State s, double k, ref Wide.Props r)
+        {
+            if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
+            r.ContentBlock = ml.BlockContentId;
+            r.Outer = k;
+            var bs = ml.BlockScale;
+            double c = Math.Sqrt(Math.Abs(bs.X * bs.Y)) * (ml.Scale > 0 ? ml.Scale : 1);
+            r.Content = c > 1e-12 ? c : 1;
+            var col = ml.BlockColor;
+            if (col != null && !col.IsByBlock)
+            {
+                s.Layers.TryGetValue(r.Layer, out var layer);
+                r.Aci = col.IsByLayer ? layer?.Aci ?? 7 : col.IsByAci ? col.ColorIndex : -1;
+            }
         }
 
         static void Pop()

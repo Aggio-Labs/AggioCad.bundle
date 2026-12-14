@@ -89,7 +89,8 @@ namespace AggioCad.Lineweights
             if (w <= 0) return 0;
             // In a block inserted at a scale (a symbol, a tag, an annotative block), the object
             // is drawn in the coordinates of the block: its width is divided by that scale.
-            w /= BlockScale(vd.Geometry.ModelToWorldTransform, normal);
+            double k = BlockScale(vd.Geometry.ModelToWorldTransform, normal);
+            w /= k * Lack(Context.Top, e.BlockId, k);
             return w > 0 && !double.IsNaN(w) && !double.IsInfinity(w) ? w : 0;
         }
 
@@ -163,7 +164,7 @@ namespace AggioCad.Lineweights
 
         // The scale of the blocks an object is drawn in (all their transforms): the mean of how
         // much they stretch two directions of its plane; 1 at the top level.
-        static double BlockScale(Matrix3d m, Vector3d n)
+        internal static double BlockScale(Matrix3d m, Vector3d n)
         {
             if (m.IsEqualTo(Matrix3d.Identity)) return 1;
             var u = n.GetPerpendicularVector().GetNormal();
@@ -182,6 +183,26 @@ namespace AggioCad.Lineweights
             public int Aci;            // 1 to 255, -1 for a true colour
             public int Lineweight;     // hundredths of mm, or -3 (Default)
             public string PlotStyle;
+            // The scale the transform of the draw lacks (0: none). A multileader draws the
+            // block of its content itself: ContentBlock is that block, Outer the scale of the
+            // transform the multileader is drawn in, Content the scale of its block (its block
+            // scale times its overall scale), counted only when the transform does not hold it.
+            public double Lack;
+            public ObjectId ContentBlock;
+            public double Outer, Content;
+        }
+
+        // The scale the transform lacks for an object of the block owner, drawn in a transform
+        // of scale actual, under the frame f of the stack.
+        internal static double Lack(Props? f, ObjectId owner, double actual)
+        {
+            if (f == null) return 1;
+            var t = f.Value;
+            double lack = t.Lack > 0 ? t.Lack : 1;
+            if (!t.ContentBlock.IsNull && t.ContentBlock == owner && t.Content > 0
+                && Math.Abs(actual - t.Outer) <= 1e-6 * Math.Max(1, t.Outer))
+                return lack * t.Content;
+            return lack;
         }
 
         // False when the object depends on a block reference that is not known (AutoCAD drew
