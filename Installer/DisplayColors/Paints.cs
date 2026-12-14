@@ -91,9 +91,7 @@ namespace AggioCad.DisplayColors
         {
             var mode = Settings.Mode;
             var s = State.ForDraw(e.Database);
-            // An object of an xref is left to AutoCAD: its copy or its parts, of no drawing, were
-            // drawn out of place (its text styles are those of the xref).
-            if (s == null || s.Host != null) return false;
+            if (s == null) return false;
             if (!Resolve(e, s, Context.Top, out var f)) return false;
             var p = PaintOf(f, s, s.TableOf(e.BlockId), mode);
             if (p == null) return false;
