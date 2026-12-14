@@ -123,6 +123,8 @@
   (setvar "nomutt" nMutt)
 )
 
+;; Sets the drawing scale of its caller, a Pst-DrawingScale1-* command: met in a metric
+;; drawing, fti in an imperial one (meq, the imperial ratio, is not read), its locals.
 (defun Dyl-SetDrawingScale (/ scale) 
   (vl-load-com)
   (setq scale (if (= 1 (getvar "measurement")) met fti))
@@ -206,7 +208,7 @@
 ;; Drawing Scale 1:1
 ;; Sets the annotation scale to 1:1 in metric drawings or 1 ft = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-1 () 
+(defun c:Pst-DrawingScale1-1 (/ fti meq met) 
   (setq fti "1'-0\" = 1'-0\""
         meq "1:1"
         met "1:1"
@@ -217,7 +219,7 @@
 ;; Drawing Scale 1:2
 ;; Sets the annotation scale to 1:2 in metric drawings or 6 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-2 () 
+(defun c:Pst-DrawingScale1-2 (/ fti meq met) 
   (setq fti "6\" = 1'-0\""
         meq "1:2"
         met "1:2"
@@ -228,7 +230,7 @@
 ;; Drawing Scale 1:5
 ;; Sets the annotation scale to 1:5 in metric drawings or 3 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-5 () 
+(defun c:Pst-DrawingScale1-5 (/ fti meq met) 
   (setq fti "3\" = 1'-0\""
         meq "1:4"
         met "1:5"
@@ -239,7 +241,7 @@
 ;; Drawing Scale 1:10
 ;; Sets the annotation scale to 1:10 in metric drawings or 1 1/2 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-10 () 
+(defun c:Pst-DrawingScale1-10 (/ fti meq met) 
   (setq fti "1 1/2\" = 1'-0\""
         meq "1:8"
         met "1:10"
@@ -250,7 +252,7 @@
 ;; Drawing Scale 1:20
 ;; Sets the annotation scale to 1:20 in metric drawings or 3/4 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-20 () 
+(defun c:Pst-DrawingScale1-20 (/ fti meq met) 
   (setq fti "3/4\" = 1'-0\""
         meq "1:16"
         met "1:20"
@@ -261,7 +263,7 @@
 ;; Drawing Scale 1:25
 ;; Sets the annotation scale to 1:25 in metric drawings or 1/2 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-25 () 
+(defun c:Pst-DrawingScale1-25 (/ fti meq met) 
   (setq fti "1/2\" = 1'-0\""
         meq "1:24"
         met "1:25"
@@ -272,7 +274,7 @@
 ;; Drawing Scale 1:40
 ;; Sets the annotation scale to 1:40 in metric drawings or 3/8 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-40 () 
+(defun c:Pst-DrawingScale1-40 (/ fti meq met) 
   (setq fti "3/8\" = 1'-0\""
         meq "1:32"
         met "1:40"
@@ -283,7 +285,7 @@
 ;; Drawing Scale 1:50
 ;; Sets the annotation scale to 1:50 in metric drawings or 1/4 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-50 () 
+(defun c:Pst-DrawingScale1-50 (/ fti meq met) 
   (setq fti "1/4\" = 1'-0\""
         meq "1:48"
         met "1:50"
@@ -294,7 +296,7 @@
 ;; Drawing Scale 1:75
 ;; Sets the annotation scale to 1:75 in metric drawings or 3/16 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-75 () 
+(defun c:Pst-DrawingScale1-75 (/ fti meq met) 
   (setq fti "3/16\" = 1'-0\""
         meq "1:64"
         met "1:75"
@@ -305,7 +307,7 @@
 ;; Drawing Scale 1:100
 ;; Sets the annotation scale to 1:100 in metric drawings or 1/8 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-100 () 
+(defun c:Pst-DrawingScale1-100 (/ fti meq met) 
   (setq fti "1/8\" = 1'-0\""
         meq "1:96"
         met "1:100"
@@ -316,7 +318,7 @@
 ;; Drawing Scale 1:125
 ;; Sets the annotation scale to 1:125 in metric drawings or 3/32 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-125 () 
+(defun c:Pst-DrawingScale1-125 (/ fti meq met) 
   (setq fti "3/32\" = 1'-0\""
         meq "1:128"
         met "1:125"
@@ -327,7 +329,7 @@
 ;; Drawing Scale 1:150
 ;; Sets the annotation scale to 1:150 in metric drawings or 5/64 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-150 () 
+(defun c:Pst-DrawingScale1-150 (/ fti meq met) 
   (setq fti "5/64\" = 1'-0\""
         meq "1:153.6"
         met "1:150"
@@ -338,7 +340,7 @@
 ;; Drawing Scale 1:200
 ;; Sets the annotation scale to 1:200 in metric drawings or 1/16 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-200 () 
+(defun c:Pst-DrawingScale1-200 (/ fti meq met) 
   (setq fti "1/16\" = 1'-0\""
         meq "1:192"
         met "1:200"
@@ -349,7 +351,7 @@
 ;; Drawing Scale 1:250
 ;; Sets the annotation scale to 1:250 in metric drawings or 3/64 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-250 () 
+(defun c:Pst-DrawingScale1-250 (/ fti meq met) 
   (setq fti "3/64\" = 1'-0\""
         meq "1:256"
         met "1:250"
@@ -360,7 +362,7 @@
 ;; Drawing Scale 1:500
 ;; Sets the annotation scale to 1:500 in metric drawings or 1/32 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-500 () 
+(defun c:Pst-DrawingScale1-500 (/ fti meq met) 
   (setq fti "1/32\" = 1'-0\""
         meq "1:384"
         met "1:500"
@@ -371,7 +373,7 @@
 ;; Drawing Scale 1:750
 ;; Sets the annotation scale to 1:750 in metric drawings or 1/64 in = 1 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-750 () 
+(defun c:Pst-DrawingScale1-750 (/ fti meq met) 
   (setq fti "1/64\" = 1'-0\""
         meq "1:768"
         met "1:750"
@@ -382,7 +384,7 @@
 ;; Drawing Scale 1:1000
 ;; Sets the annotation scale to 1:1000 in metric drawings or 1 in = 80 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-1000 () 
+(defun c:Pst-DrawingScale1-1000 (/ fti meq met) 
   (setq fti "1\" = 80'"
         meq "1:960"
         met "1:1000"
@@ -393,7 +395,7 @@
 ;; Drawing Scale 1:1250
 ;; Sets the annotation scale to 1:1250 in metric drawings or 1 in = 100 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-1250 () 
+(defun c:Pst-DrawingScale1-1250 (/ fti meq met) 
   (setq fti "1\" = 100'"
         meq "1:1200"
         met "1:1250"
@@ -404,7 +406,7 @@
 ;; Drawing Scale 1:2000
 ;; Sets the annotation scale to 1:2000 in metric drawings or 1 in = 160 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-2000 () 
+(defun c:Pst-DrawingScale1-2000 (/ fti meq met) 
   (setq fti "1\" = 160'"
         meq "1:1920"
         met "1:2000"
@@ -415,7 +417,7 @@
 ;; Drawing Scale 1:2500
 ;; Sets the annotation scale to 1:2500 in metric drawings or 1 in = 200 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-2500 () 
+(defun c:Pst-DrawingScale1-2500 (/ fti meq met) 
   (setq fti "1\" = 200'"
         meq "1:2400"
         met "1:2500"
@@ -426,7 +428,7 @@
 ;; Drawing Scale 1:5000
 ;; Sets the annotation scale to 1:5000 in metric drawings or 1 in = 400 ft in imperial drawings.
 
-(defun c:Pst-DrawingScale1-5000 () 
+(defun c:Pst-DrawingScale1-5000 (/ fti meq met) 
   (setq fti "1\" = 400'"
         meq "1:4800"
         met "1:5000"
@@ -440,7 +442,7 @@
 ;; Drawing Scale 3 in = 1 ft
 ;; Sets the annotation scale to 3 in = 1 ft (1:4) in imperial drawings or 1:5 in metric drawings.
 
-(defun c:Pst-DrawingScale1-4 () 
+(defun c:Pst-DrawingScale1-4 (/ fti meq met) 
   (setq fti "3\" = 1'-0\""
         meq "1:4"
         met "1:5"
@@ -451,7 +453,7 @@
 ;; Drawing Scale 1 1/2 in = 1 ft
 ;; Sets the annotation scale to 1 1/2 in = 1 ft (1:8) in imperial drawings or 1:10 in metric drawings.
 
-(defun c:Pst-DrawingScale1-8 () 
+(defun c:Pst-DrawingScale1-8 (/ fti meq met) 
   (setq fti "1 1/2\" = 1'-0\""
         meq "1:8"
         met "1:10"
@@ -462,7 +464,7 @@
 ;; Drawing Scale 1 in = 1 ft
 ;; Sets the annotation scale to 1 in = 1 ft (1:12) in imperial drawings or 1:10 in metric drawings.
 
-(defun c:Pst-DrawingScale1-12 () 
+(defun c:Pst-DrawingScale1-12 (/ fti meq met) 
   (setq fti "1\" = 1'-0\""
         meq "1:12"
         met "1:10"
@@ -473,7 +475,7 @@
 ;; Drawing Scale 3/4 in = 1 ft
 ;; Sets the annotation scale to 3/4 in = 1 ft (1:16) in imperial drawings or 1:20 in metric drawings.
 
-(defun c:Pst-DrawingScale1-16 () 
+(defun c:Pst-DrawingScale1-16 (/ fti meq met) 
   (setq fti "3/4\" = 1'-0\""
         meq "1:16"
         met "1:20"
@@ -484,7 +486,7 @@
 ;; Drawing Scale 1/2 in = 1 ft
 ;; Sets the annotation scale to 1/2 in = 1 ft (1:24) in imperial drawings or 1:25 in metric drawings.
 
-(defun c:Pst-DrawingScale1-24 () 
+(defun c:Pst-DrawingScale1-24 (/ fti meq met) 
   (setq fti "1/2\" = 1'-0\""
         meq "1:24"
         met "1:25"
@@ -495,7 +497,7 @@
 ;; Drawing Scale 3/8 in = 1 ft
 ;; Sets the annotation scale to 3/8 in = 1 ft (1:32) in imperial drawings or 1:40 in metric drawings.
 
-(defun c:Pst-DrawingScale1-32 () 
+(defun c:Pst-DrawingScale1-32 (/ fti meq met) 
   (setq fti "3/8\" = 1'-0\""
         meq "1:32"
         met "1:40"
@@ -506,7 +508,7 @@
 ;; Drawing Scale 1/4 in = 1 ft
 ;; Sets the annotation scale to 1/4 in = 1 ft (1:48) in imperial drawings or 1:50 in metric drawings.
 
-(defun c:Pst-DrawingScale1-48 () 
+(defun c:Pst-DrawingScale1-48 (/ fti meq met) 
   (setq fti "1/4\" = 1'-0\""
         meq "1:48"
         met "1:50"
@@ -517,7 +519,7 @@
 ;; Drawing Scale 3/16 in = 1 ft
 ;; Sets the annotation scale to 3/16 in = 1 ft (1:64) in imperial drawings or 1:75 in metric drawings.
 
-(defun c:Pst-DrawingScale1-64 () 
+(defun c:Pst-DrawingScale1-64 (/ fti meq met) 
   (setq fti "3/16\" = 1'-0\""
         meq "1:64"
         met "1:75"
@@ -528,7 +530,7 @@
 ;; Drawing Scale 1/8 in = 1 ft
 ;; Sets the annotation scale to 1/8 in = 1 ft (1:96) in imperial drawings or 1:100 in metric drawings.
 
-(defun c:Pst-DrawingScale1-96 () 
+(defun c:Pst-DrawingScale1-96 (/ fti meq met) 
   (setq fti "1/8\" = 1'-0\""
         meq "1:96"
         met "1:100"
@@ -539,7 +541,7 @@
 ;; Drawing Scale 3/32 in = 1 ft
 ;; Sets the annotation scale to 3/32 in = 1 ft (1:128) in imperial drawings or 1:125 in metric drawings.
 
-(defun c:Pst-DrawingScale1-128 () 
+(defun c:Pst-DrawingScale1-128 (/ fti meq met) 
   (setq fti "3/32\" = 1'-0\""
         meq "1:128"
         met "1:125"
@@ -550,7 +552,7 @@
 ;; Drawing Scale 1/16 in = 1 ft
 ;; Sets the annotation scale to 1/16 in = 1 ft (1:192) in imperial drawings or 1:200 in metric drawings.
 
-(defun c:Pst-DrawingScale1-192 () 
+(defun c:Pst-DrawingScale1-192 (/ fti meq met) 
   (setq fti "1/16\" = 1'-0\""
         meq "1:192"
         met "1:200"
@@ -561,7 +563,7 @@
 ;; Drawing Scale 1/32 in = 1 ft
 ;; Sets the annotation scale to 1/32 in = 1 ft (1:384) in imperial drawings or 1:500 in metric drawings.
 
-(defun c:Pst-DrawingScale1-384 () 
+(defun c:Pst-DrawingScale1-384 (/ fti meq met) 
   (setq fti "1\" = 1'-0\""
         meq "1:384"
         met "1:500"
@@ -572,7 +574,7 @@
 ;; Drawing Scale 1/64 in = 1 ft
 ;; Sets the annotation scale to 1/64 in = 1 ft (1:768) in imperial drawings or 1:750 in metric drawings.
 
-(defun c:Pst-DrawingScale1-768 () 
+(defun c:Pst-DrawingScale1-768 (/ fti meq met) 
   (setq fti "1/64\" = 1'-0\""
         meq "1:768"
         met "1:750"
@@ -583,7 +585,7 @@
 ;; Drawing Scale 1 in = 80 ft
 ;; Sets the annotation scale to 1 in = 80 ft (1:960) in imperial drawings or 1:1000 in metric drawings.
 
-(defun c:Pst-DrawingScale1-960 () 
+(defun c:Pst-DrawingScale1-960 (/ fti meq met) 
   (setq fti "1\" = 80'"
         meq "1:960"
         met "1:1000"
@@ -594,7 +596,7 @@
 ;; Drawing Scale 1 in = 100 ft
 ;; Sets the annotation scale to 1 in = 100 ft (1:1200) in imperial drawings or 1:1250 in metric drawings.
 
-(defun c:Pst-DrawingScale1-1200 () 
+(defun c:Pst-DrawingScale1-1200 (/ fti meq met) 
   (setq fti "1\" = 100'"
         meq "1:1200"
         met "1:1250"
@@ -605,7 +607,7 @@
 ;; Drawing Scale 1 in = 160 ft
 ;; Sets the annotation scale to 1 in = 160 ft (1:1920) in imperial drawings or 1:2000 in metric drawings.
 
-(defun c:Pst-DrawingScale1-1920 () 
+(defun c:Pst-DrawingScale1-1920 (/ fti meq met) 
   (setq fti "1\" = 160'"
         meq "1:1920"
         met "1:2000"
@@ -616,7 +618,7 @@
 ;; Drawing Scale 1 in = 200 ft
 ;; Sets the annotation scale to 1 in = 200 ft (1:2400) in imperial drawings or 1:2500 in metric drawings.
 
-(defun c:Pst-DrawingScale1-2400 () 
+(defun c:Pst-DrawingScale1-2400 (/ fti meq met) 
   (setq fti "1\" = 200'"
         meq "1:2400"
         met "1:2500"
@@ -627,7 +629,7 @@
 ;; Drawing Scale 1 in = 400 ft
 ;; Sets the annotation scale to 1 in = 400 ft (1:4800) in imperial drawings or 1:5000 in metric drawings.
 
-(defun c:Pst-DrawingScale1-4800 () 
+(defun c:Pst-DrawingScale1-4800 (/ fti meq met) 
   (setq fti "1\" = 400'"
         meq "1:4800"
         met "1:5000"
