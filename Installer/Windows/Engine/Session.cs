@@ -356,7 +356,7 @@ namespace AggioCad.Windows
                 var hwnd = new WindowInteropHelper(w).Handle;
                 int on = 1;
                 if (DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int)) != 0)
-                    DwmSetWindowAttribute(hwnd, 19, ref on, sizeof(int));
+                    _ = DwmSetWindowAttribute(hwnd, 19, ref on, sizeof(int));  // (else the title bar stays light)
             }
             catch { }
         }

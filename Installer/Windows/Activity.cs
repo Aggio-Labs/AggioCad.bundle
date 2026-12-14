@@ -127,7 +127,6 @@ namespace AggioCad.Windows
     {
         public int Depth;
         public bool Skip, Plugin, Changed;
-        public int Added, Erased;
         // the layouts (or blocks) of the objects added and erased, told apart at the end:
         public readonly List<ObjectId> AddedIn = new List<ObjectId>(), ErasedIn = new List<ObjectId>();
     }
@@ -479,7 +478,7 @@ namespace AggioCad.Windows
         {
             IntPtr fg = GetForegroundWindow();
             if (fg == IntPtr.Zero) return false;
-            GetWindowThreadProcessId(fg, out uint pid);
+            _ = GetWindowThreadProcessId(fg, out uint pid);
             return pid == (uint)Process.GetCurrentProcess().Id;
         }
 
