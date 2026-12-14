@@ -20,6 +20,10 @@ commits.
 
 ## Next
 
+### #112 Draw leaders in the colour of the display mode
+
+- Display colors: a `Leader` (its lines ByBlock) drawn in parts by `Parts`
+
 ### #101 Show lineweights at their plotted width for the drawing scale
 
 - New host plugin `AggioCad.Lineweights.dll` (`Installer\Lineweights`, .NET 8
