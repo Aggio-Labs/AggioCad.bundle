@@ -37,35 +37,34 @@ commits.
 - Setting `DynalispScaledLineweights` (`Object`, `PlotStyle`), popup `slw` of
   the Display window (`Settings.cs`, slot 24 of `Agl:SetApply`, its line in
   `Witness\Kept\Settings.txt`); check `dg:agl-lineweights` in Agl-Diagnostics
+- Regenerates only when a width changes (`State.Refresh` when idle), never on
+  a switch between the Model tab and a layout
 
 ### #100 Show objects in the colour of a mode (Display colors)
 
 - New host plugin `AggioCad.DisplayColors.dll` (`Installer\DisplayColors`, .NET
-  8 and .NET 10, PackageContents components *DisplayColors*): a
-  `DrawableOverrule` of `Entity` sets the colour of the traits from the layer
-  name (`Core\Modes.cs`, 30 xunit tests, workflow `displaycolors.yml`), layer 0
-  in a block ByBlock, nothing while plotting; Lisp `Agl:DisplayColors` (status,
-  `"Apply"`)
+  8 and .NET 10, PackageContents *DisplayColors*): `Paints` overrule of
+  `Entity` sets the traits colour (`Core\Modes.cs`, xunit tests, workflow
+  `displaycolors.yml`); Lisp `Agl:DisplayColors` (status, `"Apply"`)
 - Setting `DynalispDisplayColors` (`PlotStyle`, `Designator`, `MajorGroup`,
-  `Phase`; `BlackWhite` read as `PlotStyle`), popup `dcl` of the Display window
-  (`Settings.cs`, slot 25 of `Agl:SetApply`, its lines in
-  `Witness\Kept\Settings.txt`); colours in `Res\DisplayColors.csv`
-  (`Mode,Code,Color`), edited in `Agl-Settings-DisplayColors.xaml`
-  (`SettingsColors.cs`), with its toggle `dcn` (`DynalispDisplayColorsNoPlot`,
-  slot 26: non-plotting layers keep their colours)
-- `PlotStyle`: the pen of the .ctb/.stb of the layout (`Modes.Plotted`:
-  grayscale, screen, black in colour 7), read by `PlotStyles.cs` of
-  `Installer\Lineweights\Core` (now reads `color`, `mode_color`, `color_policy`,
-  `screen`), compiled in
-- Mtext with colour codes, multileaders and tables drawn in parts in `WorldDraw`
-  (an Mtext copy without its codes, the others exploded)
+  `Phase`), popup `dcl` (slot 25) and toggle `dcn` (slot 26, non-plotting
+  layers kept); colours in `Res\DisplayColors.csv`, edited in
+  `Agl-Settings-DisplayColors.xaml`
+- `PlotStyle`: the pen of the .ctb/.stb of the layout, read by `PlotStyles.cs`
+  of `Installer\Lineweights\Core` (now with `mode_color`, `screen`...)
+- `Context` overrule of block references and dimensions resolves layer 0 and
+  ByBlock; `Parts` draws Mtexts as copies, multileaders and tables exploded
+- State read for the drawing and its xrefs on the main thread when idle, never
+  from a draw
 - Windows engine: `agl:Win.PickColor` opens the colour window of AutoCAD
-  (`Session.ColorPicker`, given by `Bridge.PickColor`); `agl:Aci.Converter`
-  reads `r,g,b`; a sub-window cancelled gives its rows back; the colour swatch
-  of Layer Keys shown again (a fixed width)
-- Check `dg:agl-displaycolors` in Agl-Diagnostics (Interface)
-- Model space backgrounds Dark gray (#282828) and Dark blue (#142D50) in
-`*ec:colors*` (`Agl-EnvColor.lsp`) and `Settings.ModelColors`
+- Model space backgrounds Dark gray and Dark blue (`*ec:colors*`)
+
+## 2.3 - 2026-12-14
+
+### #102 Release AggioCad 2.3
+
+- Version 2.3: AppVersion, `## 2.3 - 2026-12-14` in the three CHANGELOGs
+- `docs.yml`: the docs website is published from `main` only again
 
 ### #111 Fix the HTML and Python errors
 

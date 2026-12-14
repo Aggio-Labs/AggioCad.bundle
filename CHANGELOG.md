@@ -43,24 +43,16 @@ looks too thick.
 
 ### New: Your drawing in the colors it prints in, or of its disciplines
 
-Every object can now show on the screen in the color it prints in with the plot
-style of the layout (Plot style: a black pen shows black on a light background
-and white on a dark one, a screened pen shows gray), or in the color of a code
-of its layer name: Designator (one color per discipline), Major group or Phases.
-The open button beside the setting picks the color of each code, and can keep
-the colors of the layers that do not print. Texts, multileaders and tables take
-the color too. Only the screen changes: plots and PDFs keep the colors of the
-objects, and nothing is written in the drawing. Turn it on in Agl-Settings >
-Display > Display colors.
+Show every object on the screen in the color it prints in (Plot style), or in
+the color of its discipline, major group or phase, without changing plots. Turn
+it on in Agl-Settings > Display > Display colors.
 
 ### New: Two softer model space backgrounds
 
 Dark gray and Dark blue, the navy of old blueprints, are softer than black under
 white lines. Pick one in Agl-Settings > Display > Model space.
 
-### Fix: Make Layers asks for the stack, the discipline and the group
-
-A layer list that leaves them open asks you for them before it makes the layers.
+## 2.3 - 2026-12-14
 
 ### New: Developer mode and its AggioDevs tab
 
@@ -73,6 +65,10 @@ AutoCAD stops asking before it loads the files of AggioCad.
 The tools of AggioCad are now named Agl- (Agl-Settings, Agl-Gallery...), and the
 small programs of the DynALisp module move to a tab of their own. Your short
 names, settings, looks and drawings carry over as they are.
+
+### Fix: Make Layers asks for the stack, the discipline and the group
+
+A layer list that leaves them open asks you for them before it makes the layers.
 
 ## 2.2 - 2026-12-10
 

@@ -24,16 +24,9 @@ ligne paraît trop épaisse.
 
 ### Nouveau : Le dessin dans les couleurs où il s'imprime, ou de ses disciplines
 
-Chaque objet peut maintenant s'afficher à l'écran dans la couleur où il
-s'imprime avec le style de tracé de la présentation (Plot style : une plume
-noire paraît noire sur un fond clair et blanche sur un fond foncé, une plume
-tramée paraît grise), ou dans la couleur d'un code du nom de son calque :
-Designator (une couleur par discipline), Major group ou Phases. Le bouton
-d'ouverture à côté du réglage choisit la couleur de chaque code, et peut garder
-les couleurs des calques qui ne s'impriment pas. Les textes, les multileaders et
-les tableaux prennent aussi la couleur. Seul l'écran change : les tracés et les
-PDF gardent les couleurs des objets, et rien n'est écrit dans le dessin.
-Activez-le dans Agl-Settings > Display > Display colors.
+Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style), ou
+dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
+tracés. Activez-le dans Agl-Settings > Display > Display colors.
 
 ### Nouveau : Deux fonds plus doux pour l'espace objet
 
@@ -41,10 +34,7 @@ Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
 noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
 Model space.
 
-### Correction : Make Layers demande la pile, la discipline et le groupe
-
-Une liste de calques qui les laisse ouverts vous les demande avant de créer les
-calques.
+## 2.3 - 2026-12-14
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs
 
@@ -58,6 +48,11 @@ Les outils d'AggioCad s'appellent maintenant Agl- (Agl-Settings,
 Agl-Gallery...), et les petits programmes du module DynALisp passent dans un
 onglet à eux. Vos noms courts, réglages, apparences et dessins suivent tels
 quels.
+
+### Correction : Make Layers demande la pile, la discipline et le groupe
+
+Une liste de calques qui les laisse ouverts vous les demande avant de créer les
+calques.
 
 ## 2.2 - 2026-12-10
 
