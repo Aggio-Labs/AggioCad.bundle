@@ -464,7 +464,7 @@
                     "DynalispLayerKeyUpdate" "DynalispLayerKeyKeep" "DynalispObjectKeys" "DynalispCleanStartup"
                     "DynalispLanguage" "DynalispRevisionSync" "DynalispSheetSetReopen" "DynalispStartPage"
                     "DynalispActivity" "DynalispConvertedUnits" "DynalispConvertedLength"
-                    "DynalispConvertedArea" "DynalispConvertedPrecision" "DynalispScaledLineweights"
+                    "DynalispConvertedArea" "DynalispConvertedPrecision"
                    )
       wt:setenvs  '(("empty")
                     ("on" ("DynalispUnitsImperial" . "ImperialSixteenthIn") ("DynalispUnitsMetric" . "MetricTenthMm")
