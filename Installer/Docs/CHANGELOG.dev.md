@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #111 Fix the HTML and Python errors
+
+- Docs: a stray `</tr>` of the Windows plugin page; the domain of the Lee Mac
+  licence escaped, shown on the website
+- Python: the functions made in a loop bind their variables (B023), two
+  unused imports removed
+
 ### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
 
 - Conventions: the plain tags and GitHub Actions pushing to `main` are rules
