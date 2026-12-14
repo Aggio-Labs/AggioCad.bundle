@@ -51,6 +51,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -156,7 +157,7 @@ namespace AggioCad.Windows
         static bool Top(string cmd)
         {
             string cur = "";
-            try { cur = Convert.ToString(AcApp.GetSystemVariable("CMDNAMES")) ?? ""; } catch { }
+            try { cur = Convert.ToString(AcApp.GetSystemVariable("CMDNAMES"), CultureInfo.InvariantCulture) ?? ""; } catch { }
             return cur == "" || L.SameCase(cur, cmd);
         }
 
@@ -379,7 +380,7 @@ namespace AggioCad.Windows
                 c.St.Checked.Add(Checked(rec));
             }
             else if (def != null) Check(c, rec);
-            string lay = Layer(c, rec[1]) != null ? rec[1] : Convert.ToString(AcApp.GetSystemVariable("CLAYER"));
+            string lay = Layer(c, rec[1]) != null ? rec[1] : Convert.ToString(AcApp.GetSystemVariable("CLAYER"), CultureInfo.InvariantCulture);
             Thaw(c, lay);
             return lay;
         }
@@ -394,7 +395,7 @@ namespace AggioCad.Windows
                 try
                 {
                     string file = HostApplicationServices.Current.FindFile(
-                        Convert.ToInt32(AcApp.GetSystemVariable("MEASUREMENT")) == 1 ? "acadiso.lin" : "acad.lin", c.Db, FindFileHint.Default);
+                        Convert.ToInt32(AcApp.GetSystemVariable("MEASUREMENT"), CultureInfo.InvariantCulture) == 1 ? "acadiso.lin" : "acad.lin", c.Db, FindFileHint.Default);
                     if (!string.IsNullOrEmpty(file)) c.Db.LoadLineTypeFile(rec[3], file);
                 }
                 catch { }

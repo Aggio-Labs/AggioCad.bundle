@@ -240,7 +240,7 @@ namespace AggioCad.Ribbon
                     return;
                 }
                 if (string.Equals(cur, code, StringComparison.OrdinalIgnoreCase)) return;
-                Host.Run("(progn (if Remote>>Agl:PhaseSet (Remote>>Agl:PhaseSet " + (code == "" ? "nil" : "\"" + code.Replace("\"", "") + "\"") + ")) (princ))");
+                Host.Run("(progn (if Remote>>Agl:PhaseSet (Remote>>Agl:PhaseSet " + (code == "" ? "nil" : "\"" + code.Replace("\"", "", StringComparison.Ordinal) + "\"") + ")) (princ))");
             }
         }
     }

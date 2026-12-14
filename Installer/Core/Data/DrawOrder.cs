@@ -21,6 +21,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -45,7 +46,7 @@ namespace AggioCad.Core.Data
             }
 
             // As the witness writes it:
-            public string[] Cells() => new[] { Name, Level.ToString(), Layers, Objects, Description, Order.ToString() };
+            public string[] Cells() => new[] { Name, Level.ToString(CultureInfo.InvariantCulture), Layers, Objects, Description, Order.ToString(CultureInfo.InvariantCulture) };
         }
 
         public static readonly string[] Header = { "Name", "Level", "Layers", "Objects", "Description", "Order" };
@@ -95,7 +96,7 @@ namespace AggioCad.Core.Data
             foreach (var p in prs.OrderByDescending(p => p.Level).ThenBy(p => p.I))
                 order[p.I] = Math.Min(999, top + 10 * ++k);
             return rows.Select((r, i) => order.TryGetValue(i, out var o)
-                ? new[] { Lisp.Nth(r, 0), Lisp.Nth(r, 1), Lisp.Nth(r, 2), Lisp.Nth(r, 3), Lisp.Nth(r, 4), o.ToString() }
+                ? new[] { Lisp.Nth(r, 0), Lisp.Nth(r, 1), Lisp.Nth(r, 2), Lisp.Nth(r, 3), Lisp.Nth(r, 4), o.ToString(CultureInfo.InvariantCulture) }
                 : r).ToList();
         }
 

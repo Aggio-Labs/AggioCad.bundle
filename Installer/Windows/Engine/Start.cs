@@ -36,7 +36,7 @@
 // drawing, Active seconds, Editing seconds, Active editing seconds, edits, plugin edits,
 // objects added, objects erased (a row of 3 fields: Working only), group and colour (the sheet
 // set or project of the drawing and its dot, as for the pins: the drawings of one listed under
-// its line, with its total). The measure shown is picked in the pills over it (Measure, one of
+// its line, with its total). The measure shown is picked in the pills over it (MeasureShown, one of
 // Measures; MeasurePicked raised when the user picks one, to keep it), the count saved this
 // session (SessionSaved, by measure) beside the total of a count. The last 12 months, or a year picked over it; a day clicked lists the drawings
 // worked on that day under it (a month clicked over the grid: that month), the most recent
@@ -659,7 +659,7 @@ namespace AggioCad.Windows
         Dictionary<string, double> _session = new Dictionary<string, double>();
 
         // The measure shown (Working when unknown):
-        public string Measure
+        public string MeasureShown
         {
             get => _measure;
             set

@@ -255,7 +255,7 @@ namespace AggioCad.Startup
             _dropped = missing.Count;
             if (_asked.Count == 0) { Done(null); return; }
             // FILEDIA 0: the command asks for the file at the command line; CMDECHO 0: quietly.
-            string files = string.Join(" ", _asked.Select(f => "\"" + f.Replace("\\", "\\\\").Replace("\"", "") + "\""));
+            string files = string.Join(" ", _asked.Select(f => "\"" + f.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "", StringComparison.Ordinal) + "\""));
             string lisp = "(progn (setq *agl:ssreopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
                         + " (setvar \"FILEDIA\" 0) (setvar \"CMDECHO\" 0)"
                         + " (foreach f (list " + files + ") (vl-catch-all-apply 'command-s (list \"_.OPENSHEETSET\" f)))"

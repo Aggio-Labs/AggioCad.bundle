@@ -127,7 +127,6 @@ namespace AggioCad.Windows
     {
         public int Depth;
         public bool Skip, Plugin, Changed;
-        public int Added, Erased;
         // the layouts (or blocks) of the objects added and erased, told apart at the end:
         public readonly List<ObjectId> AddedIn = new List<ObjectId>(), ErasedIn = new List<ObjectId>();
     }
@@ -333,7 +332,7 @@ namespace AggioCad.Windows
             if (doc == null) return;
             var db = doc.Database;
             if (!_cmd.TryGetValue(db, out var t) || t.Depth <= 0 || t.Plugin) return;
-            try { if (Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")) != 0) return; }
+            try { if (Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) != 0) return; }
             catch { return; }
             t.Depth = 0;
             Finish(db, t);
@@ -441,7 +440,7 @@ namespace AggioCad.Windows
                         bool active = idle < ActiveMs;
                         // a change not saved: its Editing times, kept at the save
                         int dbmod = 0;
-                        try { dbmod = Convert.ToInt32(AcApp.GetSystemVariable("DBMOD")); } catch { }
+                        try { dbmod = Convert.ToInt32(AcApp.GetSystemVariable("DBMOD"), CultureInfo.InvariantCulture); } catch { }
                         if ((dbmod & 1) != 0)
                         {
                             Add(_unsaved, doc.Database, Today(), new Counts { Editing = sec, ActiveEditing = active ? sec : 0 });
@@ -479,7 +478,7 @@ namespace AggioCad.Windows
         {
             IntPtr fg = GetForegroundWindow();
             if (fg == IntPtr.Zero) return false;
-            GetWindowThreadProcessId(fg, out uint pid);
+            _ = GetWindowThreadProcessId(fg, out uint pid);
             return pid == (uint)Process.GetCurrentProcess().Id;
         }
 

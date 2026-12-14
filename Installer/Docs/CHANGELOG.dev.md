@@ -29,6 +29,20 @@ commits.
 - Make Layers: `Local>>getMatching` gives back "Yes", so the stack, the
   discipline and the major group are asked
 
+### #108 Give the C# plugins their culture
+
+- Plugins: numbers and dates for files, the Lisp and reports are invariant,
+  text compares ordinal (CA1305, CA1307, CA1310), the tests too
+- Build: `Installer/Analyzers.globalconfig` makes these rules errors for every
+  project of `Installer` (`Directory.Build.props`)
+
+### #109 Fix the other C# warnings that hide a defect
+
+- Plugins: the results of the Win32 calls and `TryParse` are checked or
+  discarded with a reason (CA1806), `checked` pointers (CA2020)
+- Code: `Assembly.DrawScale` is `PaperScale`, `Start.Measure` is
+  `MeasureShown`; SHA1 kept with its reason (CA5350)
+
 ### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
 
 - Conventions: the plain tags and GitHub Actions pushing to `main` are rules

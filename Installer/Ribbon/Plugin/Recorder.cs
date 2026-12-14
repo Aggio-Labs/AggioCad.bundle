@@ -37,6 +37,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -246,13 +247,13 @@ namespace AggioCad.Ribbon
         static void OnEnd(object s, CommandEventArgs e)
         {
             if (_command != null && Ms(Now - _commandAt) >= SlowCommand)
-                Line("command " + e.GlobalCommandName + ": " + (Ms(Now - _commandAt) / 1000.0).ToString("0.0") + " s");
+                Line("command " + e.GlobalCommandName + ": " + (Ms(Now - _commandAt) / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " s");
             _command = null;
         }
 
         // ---- the file ----
 
-        static void Line(string text) => Pending.Add(DateTime.Now.ToString("HH:mm:ss") + "  " + text);
+        static void Line(string text) => Pending.Add(DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + text);
 
         static void Flush()
         {
@@ -279,7 +280,7 @@ namespace AggioCad.Ribbon
             string dir = Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics");
             Directory.CreateDirectory(dir);
             _began = DateTime.Now;
-            File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss") + ".txt");
+            File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
             Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear();
             while (Stalls.TryDequeue(out _)) { }
             _lastIdle = -1; _noIdleMinute = 0; _idlesMinute = 0; _seconds = 0;
@@ -288,7 +289,7 @@ namespace AggioCad.Ribbon
             var v = AcApp.Version;
             System.IO.File.WriteAllLines(File, new[]
             {
-                "AggioCad recording - started " + _began.ToString("yyyy-MM-dd HH:mm:ss"),
+                "AggioCad recording - started " + _began.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
                 "AutoCAD " + v.Major + "." + v.Minor + ", " + Docs() + " drawing(s) open, the current one " + NameOf(AcApp.DocumentManager.MdiActiveDocument),
                 "Display " + (Env("DynalispDisplayOn") == "1" ? "on" : "off") + ", Interface " + (Env("DynalispInterface") ?? "-")
                     + ", File tabs " + (Env("DynalispFileTabColors") ?? "-") + ", parts of the plugin " + Work.PartsOff(),
@@ -369,7 +370,7 @@ namespace AggioCad.Ribbon
                  + (_command != null ? ", command " + _command : "") + ", parts of the plugin " + Work.PartsOff() + " ***");
             Line("    the last 15 s: " + _idlesMinute + " Idle this minute, the longest without " + Ms(_noIdleMinute) + " ms, cursor changed "
                  + _cursorMinute + " x this minute; steps of the plugin:");
-            foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString().PadLeft(6) + " x  " + name);
+            foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + name);
             if (steps.Count == 0) Line("      none");
             Line("");
             Flush();
@@ -400,12 +401,12 @@ namespace AggioCad.Ribbon
             var span = DateTime.Now - _began;
             long work = Whole.Values.Sum(a => a.Ticks);
             Line("");
-            Line("Ended after " + span.ToString(@"h\:mm\:ss") + ": " + _marks + " Bug now, AutoCAD not answering 100 ms+ " + _stallsWhole + " x"
+            Line("Ended after " + span.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) + ": " + _marks + " Bug now, AutoCAD not answering 100 ms+ " + _stallsWhole + " x"
                  + (_stallsWhole > 0 ? " (the longest " + Ms(_stallMaxWhole) + " ms)" : "") + ", cursor changed " + _cursorWhole + " x, "
                  + _commandsWhole + " command(s).");
             Line("The plugin worked " + Ms(work) + " ms in all; its steps, the longest first:");
             foreach (var kv in Whole.OrderByDescending(kv => kv.Value.Ticks).ThenByDescending(kv => kv.Value.Count).Take(25))
-                Line("    " + (Ms(kv.Value.Ticks) + " ms").PadLeft(9) + "  " + kv.Value.Count.ToString().PadLeft(8) + " x  " + kv.Key);
+                Line("    " + (Ms(kv.Value.Ticks) + " ms").PadLeft(9) + "  " + kv.Value.Count.ToString(CultureInfo.InvariantCulture).PadLeft(8) + " x  " + kv.Key);
             Flush();
             var dm = AcApp.DocumentManager;
             try
@@ -508,7 +509,7 @@ namespace AggioCad.Ribbon
                     };
                     root.MouseLeftButtonDown += (s, e) => { if (!(e.OriginalSource is DependencyObject o && Inside<Button>(o))) try { w.DragMove(); } catch { } };
                     IntPtr main = AcApp.MainWindow.Handle;
-                    new WindowInteropHelper(w) { Owner = main };
+                    _ = new WindowInteropHelper(w) { Owner = main };  // (sets the owner of w; the helper is not kept)
                     w.Loaded += (s, e) =>
                     {
                         // Top right of AutoCAD, under the title bar and the ribbon, in the pixels of its screen:
@@ -560,7 +561,7 @@ namespace AggioCad.Ribbon
                 return false;
             }
 
-            public static void Time(TimeSpan t) { if (_time != null) _time.Text = t.ToString(@"h\:mm\:ss"); }
+            public static void Time(TimeSpan t) { if (_time != null) _time.Text = t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture); }
 
             static DispatcherTimer _clear;
 

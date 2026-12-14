@@ -21,6 +21,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -78,7 +79,7 @@ namespace AggioCad.Core.Data
                 if (lines.Count > 0)
                 {
                     string head = lines[0];
-                    char sep = head.IndexOf(';') >= 0 ? ';' : head.IndexOf('\t') >= 0 ? '\t' : ',';
+                    char sep = head.IndexOf(';', StringComparison.Ordinal) >= 0 ? ';' : head.IndexOf('\t', StringComparison.Ordinal) >= 0 ? '\t' : ',';
                     var names = Csv.Split(head, sep).Select(h => Lisp.StrCase(h.Trim(' ', '\t', '"'))).ToList();
                     int col = lang != null && lang != "en" ? names.IndexOf("DESCRIPTION." + Lisp.StrCase(lang)) : -1;
                     var seen = new HashSet<string>(StringComparer.Ordinal);

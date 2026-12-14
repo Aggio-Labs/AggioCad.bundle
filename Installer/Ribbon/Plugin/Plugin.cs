@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -251,7 +252,7 @@ namespace AggioCad.Ribbon
             if (IdIs(it.Id, p.ButtonId)) return true;
             static string Bare(string s) => new string((s ?? "").Where(ch => !char.IsWhiteSpace(ch)).ToArray());
             string text = Bare(it.Text);
-            string name = p.Label != null ? Bare(p.Label) : p.Command.Substring(p.Command.IndexOf('-') + 1);
+            string name = p.Label != null ? Bare(p.Label) : p.Command.Substring(p.Command.IndexOf('-', StringComparison.Ordinal) + 1);
             if (text.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
             return it is RibbonButton b && b.CommandParameter is string m
                    && m.TrimEnd().EndsWith(p.Command, StringComparison.OrdinalIgnoreCase);
@@ -403,7 +404,7 @@ namespace AggioCad.Ribbon
             var doc = Doc;
             if (doc == null) return;
             bool busy = false;
-            try { busy = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")) != 0; } catch { }
+            try { busy = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) != 0; } catch { }
             doc.SendStringToExecute((busy ? "\x03\x03" : "") + text + "\n", true, false, false);
         }
 
@@ -478,7 +479,7 @@ namespace AggioCad.Ribbon
                 if (!File.Exists(path)) return lst;
                 var lines = File.ReadAllLines(path);
                 if (lines.Length == 0) return lst;
-                char sep = lines[0].Contains(';') ? ';' : lines[0].Contains('\t') ? '\t' : ',';
+                char sep = lines[0].Contains(';', StringComparison.Ordinal) ? ';' : lines[0].Contains('\t', StringComparison.Ordinal) ? '\t' : ',';
                 var head = Fields(lines[0], sep);
                 int desc = Array.FindIndex(head, h => h.Trim().Trim('﻿').Equals("Description", StringComparison.OrdinalIgnoreCase));
                 // The description in the language of the AutoCAD installed (Description.fr), the English one

@@ -20,6 +20,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace AggioCad.Core.Data
 {
@@ -189,7 +190,7 @@ namespace AggioCad.Core.Data
         {
             if (string.IsNullOrEmpty(s) || s.Length > 255) return false;
             foreach (char c in s)
-                if (c < ' ' || "<>/\\\":;?*|,=`".IndexOf(c) >= 0) return false;
+                if (c < ' ' || "<>/\\\":;?*|,=`".IndexOf(c, StringComparison.Ordinal) >= 0) return false;
             return true;
         }
 
@@ -242,13 +243,13 @@ namespace AggioCad.Core.Data
                 decimal r = Math.Round(d, k, MidpointRounding.AwayFromZero);
                 if (r == 0) r = Math.Abs(r);
                 s = r.ToString("F" + k, inv);
-                if (s.StartsWith("-") && s.Trim('-', '0', '.') == "") s = s.Substring(1);
+                if (s.StartsWith("-", StringComparison.Ordinal) && s.Trim('-', '0', '.') == "") s = s.Substring(1);
             }
-            if ((dimzin & 8) != 0 && s.Contains('.')) s = s.TrimEnd('0').TrimEnd('.');
+            if ((dimzin & 8) != 0 && s.Contains('.', StringComparison.Ordinal)) s = s.TrimEnd('0').TrimEnd('.');
             if ((dimzin & 4) != 0)
             {
-                if (s.StartsWith("0.")) s = s.Substring(1);
-                else if (s.StartsWith("-0.")) s = "-" + s.Substring(2);
+                if (s.StartsWith("0.", StringComparison.Ordinal)) s = s.Substring(1);
+                else if (s.StartsWith("-0.", StringComparison.Ordinal)) s = "-" + s.Substring(2);
             }
             return s;
         }
@@ -258,7 +259,7 @@ namespace AggioCad.Core.Data
         public static string NumP(double v, int n, int dimzin)
         {
             string s = Rtos(v, n, dimzin);
-            return s.Contains('.') ? s.TrimEnd('0').TrimEnd('.') : s;
+            return s.Contains('.', StringComparison.Ordinal) ? s.TrimEnd('0').TrimEnd('.') : s;
         }
 
         // (Remote>>Agl:ListSubst row i v): a copy of row with its cell i made v (unchanged when

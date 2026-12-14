@@ -1,0 +1,14 @@
+# Analyzers.globalconfig - the rules of the .NET analyzers that break the build
+# Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
+#
+# Read by every .NET project of Installer (Directory.Build.props). A rule turned on here is an
+# error: the code that breaks it does not build, on the computer as in the workflows.
+is_global = true
+
+# Culture: Windows set to French writes and reads 2,5 where the files, the registry and the
+# Lisp hold 2.5. A number or a date given to a file, the Lisp, the registry or a report is
+# written with CultureInfo.InvariantCulture, and text compared by the program with
+# StringComparison.Ordinal; what the user reads in a window names CultureInfo.CurrentCulture.
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1310.severity = error

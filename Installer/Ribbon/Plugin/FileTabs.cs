@@ -44,6 +44,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -172,7 +173,7 @@ namespace AggioCad.Ribbon
 
         static bool Hidden()
         {
-            try { return Convert.ToInt32(AcApp.GetSystemVariable("FILETABSTATE")) == 0; }
+            try { return Convert.ToInt32(AcApp.GetSystemVariable("FILETABSTATE"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
         }
 
@@ -337,7 +338,7 @@ namespace AggioCad.Ribbon
                     if (stamp != DateTime.MinValue)
                         foreach (var line in File.ReadAllLines(file).Skip(1))
                         {
-                            int i = line.IndexOf(';');
+                            int i = line.IndexOf(';', StringComparison.Ordinal);
                             if (i > 0 && int.TryParse(line.Substring(0, i), out int c) && c >= 0 && c < Palette.Length)
                                 Own[line.Substring(i + 1)] = c;
                         }
@@ -531,7 +532,7 @@ namespace AggioCad.Ribbon
                 FrameworkElement on = (FrameworkElement)_over ?? _strip;
                 if (on == null) return;
                 string key;
-                try { key = RuntimeHelpers.GetHashCode(fill) + "|" + side + "|" + on.RenderSize + "|" + TextLeft(on, _tab).ToString("0.0"); }
+                try { key = RuntimeHelpers.GetHashCode(fill) + "|" + side + "|" + on.RenderSize + "|" + TextLeft(on, _tab).ToString("0.0", CultureInfo.InvariantCulture); }
                 catch { key = null; }
                 if (key != null && key == _key) return;
                 _key = key;
@@ -717,7 +718,7 @@ namespace AggioCad.Ribbon
         {
             var lines = new List<string>
             {
-                "AggioCad file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                "AggioCad file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
                 "Status: " + Status(),
                 "AutoCAD: " + Safe(() => AcApp.GetSystemVariable("ACADVER")) + ", FILETAB " + Safe(() => AcApp.GetSystemVariable("FILETABSTATE")),
             };
@@ -781,7 +782,7 @@ namespace AggioCad.Ribbon
 
         static string Safe(Func<object> f)
         {
-            try { return Convert.ToString(f()); } catch (System.Exception ex) { return "(" + ex.GetType().Name + ")"; }
+            try { return Convert.ToString(f(), CultureInfo.InvariantCulture); } catch (System.Exception ex) { return "(" + ex.GetType().Name + ")"; }
         }
     }
 }

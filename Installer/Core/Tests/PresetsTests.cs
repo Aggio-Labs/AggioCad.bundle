@@ -21,6 +21,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -193,7 +194,7 @@ namespace AggioCad.Core.Tests
                 Assert.Equal(p["file"], s.File);
                 Assert.Equal(p["default"], s.Default);
                 Assert.Equal(p.ContainsKey("blank3"), s.Blank3);
-                Assert.Equal(p.TryGetValue("head", out var h) ? Convert.ToInt32(h) : 0, s.Head);
+                Assert.Equal(p.TryGetValue("head", out var h) ? Convert.ToInt32(h, CultureInfo.InvariantCulture) : 0, s.Head);
                 Assert.Equal(p.TryGetValue("groups", out var g) ? g : null, s.Groups);
                 Assert.Equal(p.TryGetValue("base", out var ba) ? ba : null, s.Base);
                 Assert.Equal(p.TryGetValue("cmd", out var c) ? c : null, s.Cmd);
@@ -327,14 +328,14 @@ namespace AggioCad.Core.Tests
         public static void FindSpecs(object form, Dictionary<string, Dictionary<string, object>> specs)
         {
             if (!(form is List<object> l)) return;
-            if (l.Count == 2 && Equals(l[0], "#quote") && l[1] is List<object> q && q.Count > 1 && q[0] is string key && !key.StartsWith("#")
-                && q.Skip(1).All(x => x is List<object> p && p.Count > 0 && p[0] is string ps && ps.StartsWith("#")))
+            if (l.Count == 2 && Equals(l[0], "#quote") && l[1] is List<object> q && q.Count > 1 && q[0] is string key && !key.StartsWith("#", StringComparison.Ordinal)
+                && q.Skip(1).All(x => x is List<object> p && p.Count > 0 && p[0] is string ps && ps.StartsWith("#", StringComparison.Ordinal)))
             {
                 var props = new Dictionary<string, object>();
                 foreach (List<object> p in q.Skip(1))
                 {
                     string name = ((string)p[0]).Substring(1);
-                    if (p.Count == 3 && Equals(p[1], "#.")) props[name] = p[2] is string sv && sv.StartsWith("#") ? sv.Substring(1) : p[2];
+                    if (p.Count == 3 && Equals(p[1], "#.")) props[name] = p[2] is string sv && sv.StartsWith("#", StringComparison.Ordinal) ? sv.Substring(1) : p[2];
                     else props[name] = p.Skip(1).ToList();
                 }
                 specs[key] = props;

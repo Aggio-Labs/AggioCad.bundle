@@ -732,7 +732,7 @@ namespace AggioCad.Windows
         string Typed()
         {
             string a = (_aln?.Text ?? "").Trim().ToUpperInvariant();
-            return a.StartsWith("C:") ? a.Substring(2) : a;
+            return a.StartsWith("C:", StringComparison.Ordinal) ? a.Substring(2) : a;
         }
 
         // Why the alias a cannot be given (old: the alias renamed), null when it can:
@@ -740,7 +740,7 @@ namespace AggioCad.Windows
         {
             if (a.Length == 0) return "Type an alias name.";
             if (!a.All(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) return "Use letters, digits, - and _ only.";
-            if (a.StartsWith("AGL-") || a.StartsWith("DYL-") || a.StartsWith("LM-") || a.StartsWith("PST-")) return "An alias is a short name: no Agl-, Dyl-, LM- or Pst- prefix.";
+            if (a.StartsWith("AGL-", StringComparison.Ordinal) || a.StartsWith("DYL-", StringComparison.Ordinal) || a.StartsWith("LM-", StringComparison.Ordinal) || a.StartsWith("PST-", StringComparison.Ordinal)) return "An alias is a short name: no Agl-, Dyl-, LM- or Pst- prefix.";
             if (a == old) return "The name did not change.";
             if (a == _acmd) return "This is the name of the command itself.";
             var x = _als.FirstOrDefault(p => p.Length > 1 && Ic.Equals(p[0], a));
