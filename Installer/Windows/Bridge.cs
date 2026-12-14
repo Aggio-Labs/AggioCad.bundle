@@ -76,6 +76,8 @@ namespace AggioCad.Windows
             Modeless.Run = Run;
             // The dark windows in the colours of the Interface of Agl-Settings > Display:
             Theme.LookOf = Bridge.InterfaceLook;
+            // The swatches of the windows (agl:Win.PickColor) open the color window of AutoCAD:
+            Session.ColorPicker = PickColor;
             // The Start page of DynALisp in the Start tab, while it is on (StartPage.cs):
             StartPage.Init();
             // The active time of each drawing, while it is on (Activity.cs):
@@ -84,6 +86,27 @@ namespace AggioCad.Windows
             Previews.Init();
             // The reactors of AggioCad (Auto layer keys, Auto-phase, Auto draw order, Settings sync) (Reactors.cs):
             Reactors.Init();
+        }
+
+        // The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
+        // Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
+        // r,g,b), the color picked as text, null for Cancel:
+        static string PickColor(string text, System.Windows.Window owner)
+        {
+            var type = typeof(AcApp).Assembly.GetType("Autodesk.AutoCAD.Windows.ColorDialog", true);
+            dynamic d = Activator.CreateInstance(type);
+            d.IncludeByBlockByLayer = false;
+            var f = (text ?? "").Split(',').Select(x => x.Trim()).ToArray();
+            if (f.Length == 3 && f.All(x => byte.TryParse(x, NumberStyles.None, CultureInfo.InvariantCulture, out _)))
+                d.Color = Autodesk.AutoCAD.Colors.Color.FromRgb(byte.Parse(f[0], CultureInfo.InvariantCulture), byte.Parse(f[1], CultureInfo.InvariantCulture), byte.Parse(f[2], CultureInfo.InvariantCulture));
+            else if (short.TryParse((text ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out short n) && n >= 1 && n <= 255)
+                d.Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, n);
+            object res = d.ShowDialog();
+            if (res == null || res.ToString() != "OK") return null;
+            Autodesk.AutoCAD.Colors.Color c = d.Color;
+            if (c == null) return null;
+            if (c.IsByAci) return c.ColorIndex.ToString(CultureInfo.InvariantCulture);
+            return c.Red.ToString(CultureInfo.InvariantCulture) + "," + c.Green.ToString(CultureInfo.InvariantCulture) + "," + c.Blue.ToString(CultureInfo.InvariantCulture);
         }
 
         static bool Run(string expr)

@@ -1,0 +1,362 @@
+// Plugin.cs - AggioCad.DisplayColors: the colour the objects are shown in, by mode
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Display colors (the Display window of Agl-Settings: DynalispDisplayColors, applied while
+// DynalispDisplayOn is 1; not set by default): the objects of
+// a drawing are shown in the colour of a mode, whatever their own colour, on the screen only:
+// the drawing is never changed, and a plot, its preview or a PDF keep the colours of the
+// objects.
+//
+//   - The modes and their colours: Core\Modes.cs. PlotStyle shows every object in the colour
+//     it plots in with the plot style table of the layout (the pen, grey, screened; black in
+//     colour 7, black on a light background and white on a dark one). Designator, MajorGroup
+//     and Phase read the name of the layer (A-Wall-Full-N) and take the colour of its code in
+//     Res\DisplayColors.csv (its user copy when there is one). With DynalispDisplayColorsNoPlot
+//     (Keep non-plotting layers of the Display colors window), an object on a layer that does
+//     not plot keeps its own colour.
+//   - A DrawableOverrule of every entity (Paints.cs) sets the colour after the entity set its
+//     own (SetAttributes). It stands aside while a plot is made (BeginPlot to EndPlot).
+//   - The colour of each layer and the plot style table of each layout are read once by
+//     drawing and each of its xrefs (their objects are in their own database) (State.cs),
+//     when the mode is applied or the drawing opened, and again for a layer added or
+//     changed, a layout changed or made current, an xref loaded, always on the main thread
+//     when AutoCAD is idle: a draw only looks them up (a drawing being opened is drawn).
+//   - (Agl:DisplayColors) says what it does; (Agl:DisplayColors "Apply") reads the setting and
+//     the colours again and regenerates the drawings (the current one now, the others when
+//     they become current). The plugin reads its setting itself when it loads.
+// Built for .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
+// AggioCad.DisplayColors.csproj.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using AggioCad.DisplayColors.Core;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.PlottingServices;
+using Autodesk.AutoCAD.Runtime;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
+
+[assembly: ExtensionApplication(typeof(AggioCad.DisplayColors.Plugin))]
+[assembly: CommandClass(typeof(AggioCad.DisplayColors.Plugin))]
+
+namespace AggioCad.DisplayColors
+{
+    public class Plugin : IExtensionApplication
+    {
+        static Paints _overrule;
+        static Parts _parts;
+        static Context _context;
+        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Table) };
+        static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
+        static bool _added;
+        static string _error;
+        static PlotReactorManager _plots;
+        static readonly HashSet<Document> Stale = new HashSet<Document>();
+        static readonly HashSet<Database> Layouts = new HashSet<Database>();
+        static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
+        static int _regens;
+        static bool _idle;
+        static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
+
+        public void Initialize()
+        {
+            try
+            {
+                AcApp.DocumentManager.DocumentActivated += OnActivated;
+                AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Opened(e.Document); };
+                AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
+                {
+                    lock (Stale) { Stale.Remove(e.Document); Layouts.Remove(e.Document.Database); }
+                    State.Drop(e.Document.Database);
+                };
+                foreach (Document doc in AcApp.DocumentManager) Watch(doc);
+                _plots = new PlotReactorManager();
+                _plots.BeginPlot += (s, e) => Paints.Plotting = true;
+                _plots.EndPlot += (s, e) => Paints.Plotting = false;
+                LayoutManager.Current.LayoutSwitched += (s, e) =>
+                {
+                    if (_added) Check(AcApp.DocumentManager.MdiActiveDocument?.Database);
+                };
+                Apply();
+            }
+            catch (System.Exception ex) { _error = ex.Message; }
+        }
+
+        public void Terminate() { }
+
+        // (Agl:DisplayColors): what the plugin does. (Agl:DisplayColors "Apply"): the setting or
+        // the colours were just changed, read them again and regenerate the drawings.
+        [LispFunction("Agl:DisplayColors")]
+        public static object DisplayColors(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
+            return Status();
+        }
+
+        static string Status()
+        {
+            if (_error != null) return "not added: " + _error;
+            if (Settings.Mode == Mode.ByLayer) return "off";
+            return "on: " + Settings.Mode
+                + (Settings.Mode == Mode.PlotStyle
+                    ? (State.Missing != null ? ", plot style table not found: " + State.Missing : "")
+                    : ", colours of " + (Settings.ColorsFile ?? "(none)"))
+                + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
+                + (Settings.Texts == 1 ? "" : Settings.Texts == 0 ? ", texts left to AutoCAD" : ", texts and attributes copied")
+                + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
+                + (Paints.LastError != null ? ", last error: " + Paints.LastError : "")
+                + ", " + _regens + " regenerations" + Asked()
+                + ", " + Built();
+        }
+
+        // Why the regenerations were asked, the most frequent first (for (Agl:DisplayColors)).
+        static void Note(string why)
+        {
+            lock (Why) Why[why] = Why.TryGetValue(why, out int n) ? n + 1 : 1;
+        }
+
+        static string Asked()
+        {
+            lock (Why)
+            {
+                if (Why.Count == 0) return "";
+                var l = new List<KeyValuePair<string, int>>(Why);
+                l.Sort((a, b) => b.Value.CompareTo(a.Value));
+                var parts = new List<string>();
+                for (int i = 0; i < l.Count && i < 6; i++)
+                    parts.Add(l[i].Key + " x" + l[i].Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return " (asked for: " + string.Join("; ", parts) + ")";
+            }
+        }
+
+        // The build of the DLL loaded (to tell an old DLL left by a pull with AutoCAD open).
+        static string Built() => "build " + typeof(Plugin).Assembly.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
+
+        // Adds or removes the overrule as the setting says, and regenerates every drawing when
+        // what they show changed.
+        static void Apply()
+        {
+            Settings.Read();
+            State.ReadDirs();
+            State.Missing = null;
+            try
+            {
+                bool on = Settings.Mode != Mode.ByLayer;
+                if (on && !_added)
+                {
+                    _overrule ??= new Paints();
+                    Overrule.AddOverrule(RXObject.GetClass(typeof(Entity)), _overrule, false);
+                    _parts ??= new Parts();
+                    foreach (var t in PartTypes) Overrule.AddOverrule(RXObject.GetClass(t), _parts, false);
+                    _context ??= new Context();
+                    foreach (var t in ContextTypes) Overrule.AddOverrule(RXObject.GetClass(t), _context, false);
+                    Overrule.Overruling = true;
+                    _added = true;
+                }
+                else if (!on && _added)
+                {
+                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(Entity)), _overrule);
+                    foreach (var t in PartTypes) Overrule.RemoveOverrule(RXObject.GetClass(t), _parts);
+                    foreach (var t in ContextTypes) Overrule.RemoveOverrule(RXObject.GetClass(t), _context);
+                    _added = false;
+                }
+                _error = null;
+            }
+            catch (System.Exception ex) { _error = ex.Message; }
+            State.DropAll();
+            if (_added)
+            {
+                foreach (Document doc in AcApp.DocumentManager) State.Of(doc.Database);
+                SetActive();
+            }
+            var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot, Settings.Texts);
+            bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
+            _applied = now;
+            if (!changed) return;
+            Note("setting applied");
+            lock (Stale) foreach (Document doc in AcApp.DocumentManager) Stale.Add(doc);
+            Later();
+        }
+
+        // The layers added or renamed: their colour worked out at once (a draw only looks it
+        // up), the drawing regenerated when AutoCAD is idle if a layer that has objects changed
+        // colour. A layout added or removed: what is a block of a layout read again.
+        static void Watch(Document doc)
+        {
+            try
+            {
+                doc.Database.ObjectAppended += OnObject;
+                doc.Database.ObjectModified += OnObject;
+                doc.Database.ObjectErased += (s, e) =>
+                {
+                    if (_added && e.DBObject is Layout) Check(s as Database);
+                };
+            }
+            catch { }
+        }
+
+        static void OnObject(object sender, ObjectEventArgs e)
+        {
+            if (!_added) return;
+            var o = e.DBObject;
+            if (o is LayerTableRecord l)
+            {
+                string why = State.LayerChanged(l);
+                if (why != null) Dirty(sender as Database, why);
+            }
+            else if (o is Layout) Check(sender as Database);
+            else if (o is BlockTableRecord b && b.IsFromExternalReference) Check(sender as Database);
+        }
+
+        static void Dirty(Database db, string why)
+        {
+            if (db == null) return;
+            Note(why);
+            foreach (Document doc in AcApp.DocumentManager)
+                if (doc.Database == db) lock (Stale) Stale.Add(doc);
+            Later();
+        }
+
+        // A layout of a drawing changed or switched, or an xref (re)loaded: checked once when
+        // AutoCAD is idle, however many times it changed (a switch modifies its layouts several
+        // times), never from the event.
+        static void Check(Database db)
+        {
+            if (db == null) return;
+            lock (Stale) Layouts.Add(db);
+            Later();
+        }
+
+        // A drawing opened (or made current) while the plugin is on, not read yet: it was drawn
+        // without its state, so it is read and regenerated when AutoCAD is idle.
+        static void Opened(Document doc)
+        {
+            if (!_added || doc == null || State.Find(doc.Database) != null) return;
+            Note("drawing opened");
+            lock (Stale) Stale.Add(doc);
+            Later();
+        }
+
+        // The state of the drawing current, the host of an xref read from a draw.
+        static void SetActive()
+        {
+            var db = AcApp.DocumentManager.MdiActiveDocument?.Database;
+            State.Active = db != null ? State.Find(db) : null;
+        }
+
+        static void OnActivated(object sender, DocumentCollectionEventArgs e)
+        {
+            SetActive();
+            Opened(e.Document);
+            bool stale;
+            lock (Stale) stale = e.Document != null && (Stale.Contains(e.Document) || Layouts.Contains(e.Document.Database));
+            if (stale) Later();
+        }
+
+        static void Later()
+        {
+            if (_idle) return;
+            _idle = true;
+            AcApp.Idle += OnIdle;
+        }
+
+        // The current drawing: its layouts checked if one changed; if it was noted, or its
+        // plot style tables changed, read again and regenerated (all its viewports).
+        static void OnIdle(object sender, EventArgs e)
+        {
+            AcApp.Idle -= OnIdle;
+            _idle = false;
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            bool regen, check;
+            lock (Stale)
+            {
+                regen = Stale.Remove(doc);
+                check = Layouts.Remove(doc.Database);
+            }
+            try
+            {
+                if (check && _added && State.LayoutChanged(doc.Database)) { regen = true; Note("plot style tables of the layouts"); }
+                if (check && _added && State.ReadXrefs(doc.Database) > 0) { regen = true; Note("xref loaded"); }
+                if (!regen) return;
+                if (_added) { State.Of(doc.Database); SetActive(); }
+                dynamic acad = doc.GetAcadDocument();
+                acad.Regen(1);     // acAllViewports
+                _regens++;
+            }
+            catch (System.Exception ex) { Paints.LastError = ex.Message; }
+        }
+    }
+
+    // The setting (setenv / getenv: the FixedProfile\General key of the profile) and the
+    // colours of the modes, read when the plugin loads and when the Lisp says they changed.
+    public static class Settings
+    {
+        public static Mode Mode { get; private set; }
+        public static ColorTable Colors { get; private set; } = new ColorTable();
+        public static string ColorsFile { get; private set; }
+        public static DateTime ColorsTime { get; private set; }
+        public static bool KeepNoPlot { get; private set; }
+        public static int Texts { get; private set; } = 1;
+
+        public static void Read()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                // A mode of the Display window of Agl-Settings, applied while Display is on:
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
+                {
+                    Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
+                        ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
+                    KeepNoPlot = (key?.GetValue("DynalispDisplayColorsNoPlot") as string) == "1";
+                    // What texts are drawn as a copy, not in Agl-Settings (DynalispDisplayColorsTexts):
+                    // "0" only an Mtext with colour codes, (default) every Mtext, "2" also texts
+                    // and attributes (a copy of them crashed AutoCAD opening a drawing, 2026-12-14).
+                    string t = key?.GetValue("DynalispDisplayColorsTexts") as string;
+                    Texts = t == "0" ? 0 : t == "2" ? 2 : 1;
+                }
+            }
+            catch { Mode = Mode.ByLayer; }
+            try
+            {
+                ColorsFile = File();
+                ColorsTime = ColorsFile != null ? System.IO.File.GetLastWriteTimeUtc(ColorsFile) : default;
+                Colors = ColorTable.Read(ColorsFile);
+            }
+            catch (System.Exception ex) { Colors = new ColorTable(); Paints.LastError = ex.Message; }
+        }
+
+        // Res\DisplayColors.csv of the host, its user copy when there is one (Agl:UserFile):
+        // the same path under User, beside Contents. The DLL is in Contents\Resources or
+        // Contents\Resources\Net10.
+        static string File()
+        {
+            var dir = new DirectoryInfo(Path.GetDirectoryName(typeof(Settings).Assembly.Location));
+            while (dir != null && !dir.Name.Equals("Contents", StringComparison.OrdinalIgnoreCase)) dir = dir.Parent;
+            if (dir == null) return null;
+            string rel = Path.Combine("Resources", "Res", "DisplayColors.csv");
+            string usr = Path.Combine(dir.Parent.FullName, "User", rel);
+            if (System.IO.File.Exists(usr)) return usr;
+            string def = Path.Combine(dir.FullName, rel);
+            return System.IO.File.Exists(def) ? def : null;
+        }
+    }
+}

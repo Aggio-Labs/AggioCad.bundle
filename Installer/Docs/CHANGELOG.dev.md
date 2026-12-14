@@ -40,6 +40,25 @@ commits.
 - Regenerates only when a width changes (`State.Refresh` when idle), never on
   a switch between the Model tab and a layout
 
+### #100 Show objects in the colour of a mode (Display colors)
+
+- New host plugin `AggioCad.DisplayColors.dll` (`Installer\DisplayColors`, .NET
+  8 and .NET 10, PackageContents *DisplayColors*): `Paints` overrule of
+  `Entity` sets the traits colour (`Core\Modes.cs`, xunit tests, workflow
+  `displaycolors.yml`); Lisp `Agl:DisplayColors` (status, `"Apply"`)
+- Setting `DynalispDisplayColors` (`PlotStyle`, `Designator`, `MajorGroup`,
+  `Phase`), popup `dcl` (slot 25) and toggle `dcn` (slot 26, non-plotting
+  layers kept); colours in `Res\DisplayColors.csv`, edited in
+  `Agl-Settings-DisplayColors.xaml`
+- `PlotStyle`: the pen of the .ctb/.stb of the layout, read by `PlotStyles.cs`
+  of `Installer\Lineweights\Core` (now with `mode_color`, `screen`...)
+- `Context` overrule of block references and dimensions resolves layer 0 and
+  ByBlock; `Parts` draws Mtexts as copies, multileaders and tables exploded
+- State read for the drawing and its xrefs on the main thread when idle, never
+  from a draw
+- Windows engine: `agl:Win.PickColor` opens the colour window of AutoCAD
+- Model space backgrounds Dark gray and Dark blue (`*ec:colors*`)
+
 ## 2.3 - 2026-12-14
 
 ### #102 Release AggioCad 2.3

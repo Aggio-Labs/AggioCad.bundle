@@ -41,6 +41,17 @@ sets the width; in a layout each viewport shows its own scale. Turn it on in
 Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line
 looks too thick.
 
+### New: Your drawing in the colors it prints in, or of its disciplines
+
+Show every object on the screen in the color it prints in (Plot style), or in
+the color of its discipline, major group or phase, without changing plots. Turn
+it on in Agl-Settings > Display > Display colors.
+
+### New: Two softer model space backgrounds
+
+Dark gray and Dark blue, the navy of old blueprints, are softer than black under
+white lines. Pick one in Agl-Settings > Display > Model space.
+
 ## 2.3 - 2026-12-14
 
 ### New: Developer mode and its AggioDevs tab

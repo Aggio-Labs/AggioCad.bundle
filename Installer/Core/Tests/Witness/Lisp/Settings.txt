@@ -98,7 +98,7 @@ fpchoiceLanguagePortuguesePortuguese (Brazil)
 fpchoiceLanguageRussianRussian
 fpchoiceLanguageSpanishSpanish
 namesINTERFACEAggioCad DarkMidnightBlueprintForestEmberPlum
-namesMODELBlackDefaultWhite
+namesMODELBlackDefaultWhiteDark grayDark blue
 namesLAYOUTWhiteBlack
 namesTABSProjectSheet set
 #set inputs

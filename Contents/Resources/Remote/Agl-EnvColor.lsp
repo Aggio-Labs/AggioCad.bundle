@@ -34,8 +34,11 @@
 ;;      (Agl:RibbonSkin) is called; and the model space background, the paper of the
 ;;      layouts and the background around it, set here. Not set: the colors of AutoCAD.
 ;;    - Model space (DynalispBackground): the model space background in place of the one
-;;      of the interface, Black, Default (blue-grey, the AutoCAD default) or White, the
-;;      rest of the interface left as it is. Not set: the one of the interface.
+;;      of the interface, Black, Default (blue-grey, the AutoCAD default), White, Dark gray
+;;      (#282828) or Dark blue (#142D50, the navy of old blueprints), the rest of the interface
+;;      left as it is. Not set: the one of the interface. Dark gray and Dark blue are softer
+;;      than black under white lines (Samuel, 2026-12-14), and never one of the greys of the
+;;      drawings (colours 8, 9 and 250 to 255: 128, 192, 51, 80, 105, 130, 190).
 ;;    - Layouts (DynalispLayoutBackground): the paper of the layouts in place of the one
 ;;      of the interface, White or Black, the background around it left to the
 ;;      interface. Not set: the one of the interface.
@@ -98,6 +101,8 @@
                 ("Black" 0 16777215)
                 ("Default" 3155999 16777215) ; RGB 33,40,48
                 ("White" 16777215 0)
+                ("Dark gray" 2631720 15132390) ; RGB 40,40,40 / 230,230,230
+                ("Dark blue" 5254420 16248286) ; RGB 20,45,80 / 222,237,247
          )
          (layout (graphicswinlayoutbackgrndcolor layoutcrosshaircolor)
                  ("White" 16777215 0)

@@ -22,6 +22,18 @@ une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
 Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
 ligne paraît trop épaisse.
 
+### Nouveau : Le dessin dans les couleurs où il s'imprime, ou de ses disciplines
+
+Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style), ou
+dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
+tracés. Activez-le dans Agl-Settings > Display > Display colors.
+
+### Nouveau : Deux fonds plus doux pour l'espace objet
+
+Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
+noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
+Model space.
+
 ## 2.3 - 2026-12-14
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs

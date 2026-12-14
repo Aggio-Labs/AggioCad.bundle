@@ -8,6 +8,7 @@
 Contents/Resources/Res/Agl-Settings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-window.png
 Contents/Resources/Res/Agl-Settings-DrawingSettings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-DrawingSettings.png
 Contents/Resources/Res/Agl-Settings-Display.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-Display.png
+Contents/Resources/Res/Agl-Settings-DisplayColors.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-DisplayColors.png
 Contents/Resources/Res/Agl-Settings-ConvertedUnits.xaml;Agl-Settings.txt;Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png
 Contents/Resources/Res/Agl-Settings-FilePreferences.xaml;Agl-Settings.txt;Contents/Resources/Docs/Setup/images/Agl-SetFilePrefs-window.png
 Contents/Resources/Res/Agl-Settings-OutputPrep.xaml;Agl-Settings.txt;Contents/Resources/Docs/Output/images/Agl-CmdOptimizer-window.png

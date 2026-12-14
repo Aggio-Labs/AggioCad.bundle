@@ -126,14 +126,23 @@ namespace AggioCad.Windows
         internal int ShowSub(string path, Window owner)
         {
             var before = new Dictionary<string, string>(Values, StringComparer.Ordinal);
+            // (the rows of a list of rows too, each row copied: Rows.cs edits them)
+            var rows = Rows.ToDictionary(kv => kv.Key, kv => kv.Value.Select(r => (string[])r.Clone()).ToList(), StringComparer.Ordinal);
             int status = Show(path, owner);
             if (status == 0)
             {
                 Values.Clear();
                 foreach (var kv in before) Values[kv.Key] = kv.Value;
+                Rows.Clear();
+                foreach (var kv in rows) Rows[kv.Key] = kv.Value;
             }
             return status;
         }
+
+        // The color window of AutoCAD (agl:Win.PickColor), given by the plugin: the color of
+        // the box (1 to 255, r,g,b or empty) and the window over which it shows, the color
+        // picked (null: none, Cancel). Null without AutoCAD (Shots): the button does nothing.
+        public static Func<string, Window, string> ColorPicker;
 
         // A window file: its root is a Window. The agl: prefix (clr-namespace:AggioCad.Windows,
         // no assembly) is this assembly, wherever AutoCAD loaded it from. A window of a module
@@ -951,6 +960,19 @@ namespace AggioCad.Windows
             if (Suite != null && Suite.Click(b)) { Refresh(); return; }
             string sel = Win.GetSelects(b);
             if (sel != null) { Selects(sel); return; }
+            string pick = Win.GetPickColor(b);
+            if (pick != null)
+            {
+                // the color window of AutoCAD (given by the plugin), the color put in the box:
+                if (Session.ColorPicker != null && Find(pick) is TextBox box)
+                {
+                    string col = null;
+                    try { col = Session.ColorPicker(box.Text, Window); }
+                    catch (Exception e) { Error("Unable to show the color window: " + e.Message); }
+                    if (col != null) box.Text = col;
+                }
+                return;
+            }
             string all = Win.GetSetAll(b);
             if (all != null)
             {
