@@ -27,10 +27,10 @@
 //     references (not known) leaves it ByBlock;
 //   - with Keep non-plotting layers (Settings.KeepNoPlot), an object on a layer that does not
 //     plot keeps its own colour.
-// A text (Mtext, text, attribute) sets its own colour when it draws, a multileader and a table
-// the colours of their parts: WorldDraw (Parts) draws a text as a copy in the colour of the
-// mode (an Mtext without its colour codes), the others in parts (Explode), each part resolved
-// as an object of the block. Nothing is set while a plot is made (Plotting, from BeginPlot to
+// An Mtext with colours in its text, a multileader and a table set the colours of their parts
+// themselves, after SetAttributes: WorldDraw (Parts) draws an Mtext as a copy in the colour of
+// the mode without its colour codes, the others in parts (Explode), each part resolved as an
+// object of the block. Nothing is set while a plot is made (Plotting, from BeginPlot to
 // EndPlot, or a draw for a plot), nor for an object of no drawing
 // (the copies a command drags, the parts drawn here).
 
@@ -84,9 +84,8 @@ namespace AggioCad.DisplayColors
         }
 
         // An object drawn in parts, each in the colour of the mode; false when it is left to
-        // AutoCAD (its colour taken from a block reference not known, or its own). A text is
-        // drawn as a copy in that colour (an Mtext without its colour codes): it sets its own
-        // colour when it draws, over the one SetAttributes gave.
+        // AutoCAD (its colour taken from a block reference not known, or its own). An Mtext with
+        // colour codes is drawn as a copy in that colour, without its codes.
         internal static bool DrawParts(Entity e, WorldDraw wd)
         {
             var mode = Settings.Mode;
@@ -100,16 +99,6 @@ namespace AggioCad.DisplayColors
                 using (var c = (MText)mt.Clone())
                 {
                     c.Contents = ColorCodes.Replace(mt.Contents ?? "", "$1");
-                    c.Color = ColorOf(p);
-                    wd.Geometry.Draw(c);
-                }
-                return true;
-            }
-            if (e is DBText t)
-            {
-                if (t is AttributeReference a && a.Invisible) return false;
-                using (var c = (DBText)t.Clone())
-                {
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
@@ -230,7 +219,7 @@ namespace AggioCad.DisplayColors
         }
     }
 
-    // The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
+    // The objects that set the colours of their parts themselves (an Mtext with colour codes, a
     // multileader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on their classes only, so that no other
     // object goes through a WorldDraw of the plugin.
     public class Parts : DrawableOverrule
@@ -239,7 +228,7 @@ namespace AggioCad.DisplayColors
         {
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
                 || !(d is Entity e) || e.Database == null
-                || !(e is MLeader || e is Table || e is MText || e is DBText))
+                || !(e is MLeader || e is Table || e is MText mt && Paints.ColorCodes.IsMatch(mt.Contents ?? "")))
                 return base.WorldDraw(d, wd);
             try
             {

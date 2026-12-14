@@ -53,8 +53,8 @@ namespace AggioCad.DisplayColors
         // The drawing open an xref is drawn in, null for a drawing open: every object of an xref
         // is in a block (its insert), and plots with the table of the drawing open.
         public State Host;
-        // The state of the drawing current, set by the plugin on the main thread: the host of
-        // an xref read from a draw.
+        // The state of the drawing current, set by the plugin on the main thread: the table of
+        // the objects of an xref.
         public static volatile State Active;
         public ObjectId ModelSpace;
         public PlotStyleTable Current;     // the table of the layout current (Model or a layout)
@@ -114,22 +114,10 @@ namespace AggioCad.DisplayColors
             Host != null ? (Active ?? Host).Current : block != ModelSpace && _sheets.TryGetValue(block, out var t) ? t : Current;
 
         // The state of the drawing of an object: a drawing open, or an xref (its objects are in
-        // the database of the xref), read once here if the drawing open did not read it (an
-        // xref loaded since); null when there is none.
-        public static State ForDraw(Database db)
-        {
-            var s = Find(db);
-            if (s != null) return s;
-            var host = Active;
-            if (host == null || db == null) return null;
-            try
-            {
-                s = Of(db);
-                if (s.Host == null && !ReferenceEquals(s, host)) s.Host = host;
-                return s;
-            }
-            catch { return null; }
-        }
+        // the database of the xref); null when it was not read. A draw never reads a drawing (a
+        // drawing being opened or an xref being loaded may be drawn): the plugin reads them when
+        // AutoCAD is idle.
+        public static State ForDraw(Database db) => db == null ? null : Find(db);
 
         // A layer added or modified: worked out again. What changed in a layer that was known
         // and that changes what its objects are shown in (they must be regenerated), null when
@@ -243,18 +231,31 @@ namespace AggioCad.DisplayColors
                 ReadLayouts(db, tr, s);
                 tr.Commit();
             }
-            // Its xrefs (their objects are in their own database), nested ones too:
+            ReadXrefs(db, s);
+            return s;
+        }
+
+        // The xrefs of a drawing (their objects are in their own database), nested ones too,
+        // those not read yet (loaded or reloaded since): on the main thread only.
+        // Returns how many were read.
+        public static int ReadXrefs(Database db, State host = null)
+        {
+            host ??= Find(db);
+            if (host == null) return 0;
+            int read = 0;
             foreach (var x in Xrefs(db))
             {
                 if (ReferenceEquals(x, db)) continue;
                 try
                 {
-                    var xs = Of(x);
-                    xs.Host ??= s.Host ?? s;
+                    if (Find(x) is State known) { read += ReadXrefs(x, known); continue; }
+                    var xs = Of(x);     // reads its own xrefs too
+                    xs.Host ??= host.Host ?? host;
+                    read++;
                 }
                 catch { }
             }
-            return s;
+            return read;
         }
 
         static List<Database> Xrefs(Database db)

@@ -30,11 +30,10 @@
 //   - A DrawableOverrule of every entity (Paints.cs) sets the colour after the entity set its
 //     own (SetAttributes). It stands aside while a plot is made (BeginPlot to EndPlot).
 //   - The colour of each layer and the plot style table of each layout are read once by
-//     drawing and each of its xrefs (their objects are in their own database; an xref
-//     loaded later is read at its first draw) (State.cs), when the mode is applied or the
-//     drawing opened, and again for a
-//     layer added or changed, a layout changed or made current, on the main thread: a draw
-//     only looks them up.
+//     drawing and each of its xrefs (their objects are in their own database) (State.cs),
+//     when the mode is applied or the drawing opened, and again for a layer added or
+//     changed, a layout changed or made current, an xref loaded, always on the main thread
+//     when AutoCAD is idle: a draw only looks them up (a drawing being opened is drawn).
 //   - (Agl:DisplayColors) says what it does; (Agl:DisplayColors "Apply") reads the setting and
 //     the colours again and regenerates the drawings (the current one now, the others when
 //     they become current). The plugin reads its setting itself when it loads.
@@ -61,7 +60,7 @@ namespace AggioCad.DisplayColors
         static Paints _overrule;
         static Parts _parts;
         static Context _context;
-        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Table) };
+        static readonly Type[] PartTypes = { typeof(MText), typeof(MLeader), typeof(Table) };
         static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
         static bool _added;
         static string _error;
@@ -222,6 +221,7 @@ namespace AggioCad.DisplayColors
                 if (why != null) Dirty(sender as Database, why);
             }
             else if (o is Layout) Check(sender as Database);
+            else if (o is BlockTableRecord b && b.IsFromExternalReference) Check(sender as Database);
         }
 
         static void Dirty(Database db, string why)
@@ -233,9 +233,9 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
-        // A layout of a drawing changed or switched: checked once when AutoCAD is idle, however
-        // many times it changed (a switch modifies its layouts several times), never from the
-        // event.
+        // A layout of a drawing changed or switched, or an xref (re)loaded: checked once when
+        // AutoCAD is idle, however many times it changed (a switch modifies its layouts several
+        // times), never from the event.
         static void Check(Database db)
         {
             if (db == null) return;
@@ -293,6 +293,7 @@ namespace AggioCad.DisplayColors
             try
             {
                 if (check && _added && State.LayoutChanged(doc.Database)) { regen = true; Note("plot style tables of the layouts"); }
+                if (check && _added && State.ReadXrefs(doc.Database) > 0) { regen = true; Note("xref loaded"); }
                 if (!regen) return;
                 if (_added) { State.Of(doc.Database); SetActive(); }
                 dynamic acad = doc.GetAcadDocument();
