@@ -53,6 +53,11 @@ the color too. Only the screen changes: plots and PDFs keep the colors of the
 objects, and nothing is written in the drawing. Turn it on in Agl-Settings >
 Display > Display colors.
 
+### New: Two softer model space backgrounds
+
+Dark gray and Dark blue, the navy of old blueprints, are softer than black under
+white lines. Pick one in Agl-Settings > Display > Model space.
+
 ### Fix: Make Layers asks for the stack, the discipline and the group
 
 A layer list that leaves them open asks you for them before it makes the layers.

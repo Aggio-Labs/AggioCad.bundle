@@ -64,6 +64,8 @@ commits.
   reads `r,g,b`; a sub-window cancelled gives its rows back; the colour swatch
   of Layer Keys shown again (a fixed width)
 - Check `dg:agl-displaycolors` in Agl-Diagnostics (Interface)
+- Model space backgrounds Dark gray (#282828) and Dark blue (#142D50) in
+`*ec:colors*` (`Agl-EnvColor.lsp`) and `Settings.ModelColors`
 
 ### #111 Fix the HTML and Python errors
 

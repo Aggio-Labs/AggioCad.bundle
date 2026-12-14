@@ -36,7 +36,7 @@ gpm=25
 # Display:
 ifc/list=(Not set)|AggioCad Dark|Midnight|Blueprint|Forest|Ember|Plum
 ifc=1
-bkg/list=(Not set)|Black|Default|White
+bkg/list=(Not set)|Black|Default|White|Dark gray|Dark blue
 bkg=0
 lbk/list=(Not set)|White|Black
 lbk=0

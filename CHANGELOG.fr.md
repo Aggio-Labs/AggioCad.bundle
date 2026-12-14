@@ -35,6 +35,12 @@ les tableaux prennent aussi la couleur. Seul l'écran change : les tracés et le
 PDF gardent les couleurs des objets, et rien n'est écrit dans le dessin.
 Activez-le dans Agl-Settings > Display > Display colors.
 
+### Nouveau : Deux fonds plus doux pour l'espace objet
+
+Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
+noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
+Model space.
+
 ### Correction : Make Layers demande la pile, la discipline et le groupe
 
 Une liste de calques qui les laisse ouverts vous les demande avant de créer les
