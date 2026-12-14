@@ -304,7 +304,7 @@ namespace AggioCad.Core.Data
             {
                 Lst = Back(rows);
                 if (Cmds && als != null) Als = als.Where(p => p.Length > 1).Select(p => new[] { p[0], p[1] }).ToList();
-                int.TryParse(idx ?? "0", out int i);
+                int i = int.TryParse(idx ?? "0", out int n) ? n : 0;
                 Idx = Math.Max(0, Math.Min(i, Lst.Count - 1));
                 var s = new List<int>();
                 foreach (var x in (sel ?? "").Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries))
@@ -313,7 +313,7 @@ namespace AggioCad.Core.Data
             }
             Flt = flt ?? "";
             if (shw != null) Shw = shw;
-            int.TryParse(srt ?? "", out int si);
+            int si = int.TryParse(srt ?? "", out int sn) ? sn : 0;
             Srt = si >= 0 && si < Sorts.Length ? Sorts[si] : "Name";
         }
 

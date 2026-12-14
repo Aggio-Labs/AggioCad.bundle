@@ -372,7 +372,7 @@ namespace AggioCad.Windows
             {
                 var h = new WindowInteropHelper(w).Handle;
                 int on = 1;
-                if (h != IntPtr.Zero) DwmSetWindowAttribute(h, 3, ref on, sizeof(int));
+                if (h != IntPtr.Zero) _ = DwmSetWindowAttribute(h, 3, ref on, sizeof(int));  // (else it animates, nothing more)
             }
             catch { }
         }

@@ -597,23 +597,25 @@ namespace AggioCad.Ribbon
             public int Size, Width, Height; public short Planes, BitCount; public int Compression, SizeImage, XPels, YPels, ClrUsed, ClrImportant;
         }
 
-        static string ClassOf(IntPtr h) { var sb = new StringBuilder(256); GetClassName(h, sb, 256); return sb.ToString(); }
-        static string TextOf(IntPtr h) { var sb = new StringBuilder(128); GetWindowText(h, sb, 128); return sb.ToString(); }
+        static string ClassOf(IntPtr h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
+        static string TextOf(IntPtr h) { var sb = new StringBuilder(128); return GetWindowText(h, sb, 128) > 0 ? sb.ToString() : ""; }
 
         static void Pixels(List<string> r)
         {
             int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77), vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
             byte[] bits = new byte[vw * vh * 4];
             IntPtr sdc = GetDC(IntPtr.Zero), mdc = CreateCompatibleDC(sdc), bmp = CreateCompatibleBitmap(sdc, vw, vh);
+            bool read;
             try
             {
                 var old = SelectObject(mdc, bmp);
                 BitBlt(mdc, 0, 0, vw, vh, sdc, vx, vy, 0x00CC0020);
                 SelectObject(mdc, old);
                 var bi = new BITMAPINFO { Size = 40, Width = vw, Height = -vh, Planes = 1, BitCount = 32 };
-                GetDIBits(mdc, bmp, 0, (uint)vh, bits, ref bi, 0);
+                read = GetDIBits(mdc, bmp, 0, (uint)vh, bits, ref bi, 0) != 0;
             }
-            finally { DeleteObject(bmp); DeleteDC(mdc); ReleaseDC(IntPtr.Zero, sdc); }
+            finally { DeleteObject(bmp); DeleteDC(mdc); _ = ReleaseDC(IntPtr.Zero, sdc); }
+            if (!read) { r.Add("The screen could not be read (GetDIBits): no pixels counted."); return; }
 
             // Each pixel given to the last (deepest, topmost child) visible window of AutoCAD over it:
             uint pid = (uint)Process.GetCurrentProcess().Id;
@@ -625,7 +627,7 @@ namespace AggioCad.Ribbon
                 EnumChildWindows(h, (c, _) => { if (GetParent(c) == h) Add(c, depth + 1); return true; }, IntPtr.Zero);
             }
             var tops = new List<IntPtr>();
-            EnumWindows((h, _) => { GetWindowThreadProcessId(h, out uint p); if (p == pid) tops.Add(h); return true; }, IntPtr.Zero);
+            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint p); if (p == pid) tops.Add(h); return true; }, IntPtr.Zero);
             // EnumWindows gives the topmost first: the last added wins, so the tops go in reverse.
             tops.Reverse();
             foreach (var h in tops) Add(h, 0);

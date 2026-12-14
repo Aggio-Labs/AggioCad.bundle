@@ -316,7 +316,7 @@ namespace AggioCad.Windows
             {
                 act.Opened += (f, ro) => Do(() => Open(f, ro));
                 // the measure shown, kept for the next time (a view choice of the page, as the columns):
-                act.Measure = Env(MeasureSetting);
+                act.MeasureShown = Env(MeasureSetting);
                 act.MeasurePicked += m => Do(() => SetEnv(MeasureSetting, m));
             }
             // the columns picked for the pins and the recent drawings, kept for the next time:
@@ -986,8 +986,10 @@ namespace AggioCad.Windows
             string ext = Path.GetExtension(dwg).ToLowerInvariant();
             if (ext != ".dwg" && ext != ".dwt" && ext != ".dws") return null;
             string key;
+#pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
                 key = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(dwg.ToUpperInvariant() + "|" + t.Ticks + "|" + size))).Replace("-", "").Substring(0, 20);
+#pragma warning restore CA5350
             string png = Path.Combine(cache, key + ".png");
             if (System.IO.File.Exists(png)) return png;
             string none = Path.Combine(cache, key + ".none");
@@ -1234,8 +1236,7 @@ namespace AggioCad.Windows
         static string Class(IntPtr h)
         {
             var sb = new StringBuilder(256);
-            GetClassName(h, sb, sb.Capacity);
-            return sb.ToString();
+            return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";
         }
     }
 

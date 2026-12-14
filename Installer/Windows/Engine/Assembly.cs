@@ -88,8 +88,9 @@ namespace AggioCad.Windows
         public string Ends { get; set; }
         public string Paper { get; set; }
 
-        // The inches of a drawing unit and the drawing scale (0: not given), set by the editor:
-        internal double Unit, DrawScale;
+        // The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
+        // the DrawScale of HatchTile, the scale its hatches are drawn at):
+        internal double Unit, PaperScale;
 
         // Where the wall starts on the left (its open side), on the screen:
         double _xs;
@@ -143,15 +144,15 @@ namespace AggioCad.Windows
             double avail = r.Height - 2 * padY - (ShowScale ? labelH : 0);
             double tot = wide.Sum(l => l.B.Width);
             double zoom, label;
-            bool real = Unit > 0 && DrawScale > 0;
+            bool real = Unit > 0 && PaperScale > 0;
             if (real)
             {
                 // The scale that fits the wall in the tile (a step of Steps), the hatches at it:
-                double paper = tot * Unit / DrawScale * Dpi;
-                double s = DrawScale * paper / avail;
+                double paper = tot * Unit / PaperScale * Dpi;
+                double s = PaperScale * paper / avail;
                 label = Steps.FirstOrDefault(x => x >= s - 1e-9);
                 if (label <= 0) label = Math.Ceiling(s);
-                zoom = label / DrawScale;
+                zoom = label / PaperScale;
             }
             else
             {
@@ -162,7 +163,7 @@ namespace AggioCad.Windows
                 label = wide.Where(l => l.B.Kind == "P").Select(l => l.B.Scale).DefaultIfEmpty(1).Max() * zoom;
             }
             // The thickness of each layer on the screen (2 at least), the screen units a unit:
-            double k = real ? Unit / DrawScale * Dpi / zoom : avail / tot;
+            double k = real ? Unit / PaperScale * Dpi / zoom : avail / tot;
             var hs = wide.Select(l => Math.Max(2.0, l.B.Width * k)).ToList();
             double h = hs.Sum();
             if (!real && h > avail) { hs = hs.Select(x => x * avail / h).ToList(); h = avail; }

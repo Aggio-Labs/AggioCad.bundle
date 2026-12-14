@@ -95,8 +95,8 @@ namespace AggioCad.Windows
             public double Give => Nat - Min;
         }
 
-        // What Distribute does, for Shots -fit (null in AutoCAD):
-        internal static Action<string> Trace;
+        // What Distribute does, for Shots -fit (null in AutoCAD; set by Shots, in its own assembly):
+        internal static Action<string> Trace = null;
 
         const double ListLeast = 100, GalleryLeast = 200, ListDefault = 240;
         // the least size of a window of several tabs (its content, under the tabs):
@@ -123,8 +123,9 @@ namespace AggioCad.Windows
         // never scroll)
         internal static void Attach(Window w, string name, IPlaces places)
         {
-            if (w.Content is TabHost h) { if (h.Body is FrameworkElement b) new Fit(w, b, name, places, h); }
-            else if (w.Content is FrameworkElement c) new Fit(w, c, name, places, null);
+            // (a Fit lives on the events of its window: it is not kept here)
+            if (w.Content is TabHost h) { if (h.Body is FrameworkElement b) _ = new Fit(w, b, name, places, h); }
+            else if (w.Content is FrameworkElement c) _ = new Fit(w, c, name, places, null);
         }
 
         readonly TabHost _tabs;
@@ -601,7 +602,7 @@ namespace AggioCad.Windows
         static void NoMinimize(IntPtr hwnd)
         {
             const int GWL_STYLE = -16, WS_MINIMIZEBOX = 0x20000;
-            SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MINIMIZEBOX);
+            _ = SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MINIMIZEBOX);  // (a window without it is only drawn otherwise)
         }
     }
 }

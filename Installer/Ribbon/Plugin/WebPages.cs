@@ -379,8 +379,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         static string Class(IntPtr h)
         {
             var sb = new StringBuilder(256);
-            GetClassName(h, sb, sb.Capacity);
-            return sb.ToString();
+            return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";
         }
 
         // What AutoCAD gives to reach its browser, for (Agl:RibbonSkin "Web" "Detail"): the

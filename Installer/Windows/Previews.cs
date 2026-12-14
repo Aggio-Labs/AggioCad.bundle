@@ -158,8 +158,10 @@ namespace AggioCad.Windows
 
         static string Key(string path)
         {
+#pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
                 return BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(path.ToUpperInvariant()))).Replace("-", "").Substring(0, 16);
+#pragma warning restore CA5350
         }
 
         static string Full(string path)

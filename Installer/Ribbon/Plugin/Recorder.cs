@@ -508,7 +508,7 @@ namespace AggioCad.Ribbon
                     };
                     root.MouseLeftButtonDown += (s, e) => { if (!(e.OriginalSource is DependencyObject o && Inside<Button>(o))) try { w.DragMove(); } catch { } };
                     IntPtr main = AcApp.MainWindow.Handle;
-                    new WindowInteropHelper(w) { Owner = main };
+                    _ = new WindowInteropHelper(w) { Owner = main };  // (sets the owner of w; the helper is not kept)
                     w.Loaded += (s, e) =>
                     {
                         // Top right of AutoCAD, under the title bar and the ribbon, in the pixels of its screen:

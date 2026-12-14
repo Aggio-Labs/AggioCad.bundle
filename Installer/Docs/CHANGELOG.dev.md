@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #109 Fix the other C# warnings that hide a defect
+
+- Plugins: the results of the Win32 calls and `TryParse` are checked or
+  discarded with a reason (CA1806), `checked` pointers (CA2020)
+- Code: `Assembly.DrawScale` is `PaperScale`, `Start.Measure` is
+  `MeasureShown`; SHA1 kept with its reason (CA5350)
+
 ### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
 
 - Conventions: the plain tags and GitHub Actions pushing to `main` are rules

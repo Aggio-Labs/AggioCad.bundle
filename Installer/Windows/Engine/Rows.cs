@@ -851,7 +851,7 @@ namespace AggioCad.Windows
                     && double.TryParse(paper[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double ds))
                 {
                     t.Unit = u;
-                    t.DrawScale = ds;
+                    t.PaperScale = ds;
                 }
                 string End(int i) => ends != null && i < ends.Count ? ends[i] : "";
                 t.Justify = t.Line != null ? _v.Stored(t.Line) ?? "" : "";

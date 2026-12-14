@@ -75,13 +75,13 @@ namespace AggioCad.Startup
             if (a < 0x10000 || a % IntPtr.Size != 0) return new long[0];
             for (long p = a; p < a + len;)
             {
-                if (VirtualQuery((IntPtr)p, out var m, (IntPtr)Marshal.SizeOf<MEMORY_BASIC_INFORMATION>()) == IntPtr.Zero) return new long[0];
+                if (VirtualQuery(checked((IntPtr)p), out var m, (IntPtr)Marshal.SizeOf<MEMORY_BASIC_INFORMATION>()) == IntPtr.Zero) return new long[0];
                 const uint readable = 0x02 | 0x04 | 0x08 | 0x20 | 0x40 | 0x80;
                 if (m.State != 0x1000 || (m.Protect & readable) == 0 || (m.Protect & 0x100) != 0) return new long[0];
                 p = (long)m.BaseAddress + (long)m.RegionSize;
             }
             var w = new long[PeekWords];
-            for (int i = 0; i < PeekWords; i++) w[i] = (long)Marshal.ReadIntPtr((IntPtr)(a + i * IntPtr.Size));
+            for (int i = 0; i < PeekWords; i++) w[i] = (long)Marshal.ReadIntPtr(checked((IntPtr)(a + i * IntPtr.Size)));
             return w;
         }
 
@@ -106,7 +106,7 @@ namespace AggioCad.Startup
         {
             uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
             var tops = new List<IntPtr>();
-            EnumWindows((h, l) => { GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, IntPtr.Zero);
+            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, IntPtr.Zero);
             var found = new List<IntPtr>();
             foreach (var t in tops) Find(t, found, 0);
             foreach (var h in found)
@@ -200,7 +200,7 @@ namespace AggioCad.Startup
             sb.AppendLine();
             uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
             var tops = new List<IntPtr>();
-            EnumWindows((h, l) => { GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, IntPtr.Zero);
+            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, IntPtr.Zero);
             var found = new List<IntPtr>();
             foreach (var t in tops) Find(t, found, 0);
             if (found.Count == 0) sb.AppendLine("No window names the Sheet Set Manager: show its palette (SHEETSET) and run it again.");
@@ -249,8 +249,8 @@ namespace AggioCad.Startup
             for (var c = GetWindow(h, GW_CHILD); c != IntPtr.Zero; c = GetWindow(c, GW_HWNDNEXT)) Find(c, found, depth + 1);
         }
 
-        static string Class(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
-        static string Text(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, 512); return s.ToString(); }
+        static string Class(IntPtr h) { var s = new StringBuilder(256); return GetClassName(h, s, 256) > 0 ? s.ToString() : ""; }
+        static string Text(IntPtr h) { var s = new StringBuilder(512); return GetWindowText(h, s, 512) > 0 ? s.ToString() : ""; }
 
         static string Line(IntPtr h) =>
             Class(h) + " \"" + Text(h) + "\" id=" + GetDlgCtrlID(h) + (IsWindowVisible(h) ? "" : " (hidden)")

@@ -64,8 +64,10 @@ namespace AggioCad.Windows
         internal static string UserFile(string project)
         {
             string key;
+#pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
                 key = BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(Path.GetFullPath(project).ToUpperInvariant()))).Replace("-", "").Substring(0, 8);
+#pragma warning restore CA5350
             string name = new string(Path.GetFileNameWithoutExtension(project).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
             return Path.Combine(Activity.Folder, "Tasks", name + "-" + key + ".csv");
         }
