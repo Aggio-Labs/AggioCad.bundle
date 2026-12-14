@@ -57,11 +57,15 @@ namespace AggioCad.DisplayColors
     public class Plugin : IExtensionApplication
     {
         static Paints _overrule;
+        static Parts _parts;
+        static readonly Type[] PartTypes = { typeof(MText), typeof(MLeader), typeof(Table) };
         static bool _added;
         static string _error;
         static PlotReactorManager _plots;
         static readonly HashSet<Document> Stale = new HashSet<Document>();
         static readonly HashSet<Database> Layouts = new HashSet<Database>();
+        static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
+        static int _regens;
         static bool _idle;
         static (Mode Mode, DateTime Colors, bool NoPlot)? _applied;
 
@@ -114,7 +118,28 @@ namespace AggioCad.DisplayColors
                 + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
                 + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
                 + (Paints.LastError != null ? ", last error: " + Paints.LastError : "")
+                + ", " + _regens + " regenerations" + Asked()
                 + ", " + Built();
+        }
+
+        // Why the regenerations were asked, the most frequent first (for (Agl:DisplayColors)).
+        static void Note(string why)
+        {
+            lock (Why) Why[why] = Why.TryGetValue(why, out int n) ? n + 1 : 1;
+        }
+
+        static string Asked()
+        {
+            lock (Why)
+            {
+                if (Why.Count == 0) return "";
+                var l = new List<KeyValuePair<string, int>>(Why);
+                l.Sort((a, b) => b.Value.CompareTo(a.Value));
+                var parts = new List<string>();
+                for (int i = 0; i < l.Count && i < 6; i++)
+                    parts.Add(l[i].Key + " x" + l[i].Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return " (asked for: " + string.Join("; ", parts) + ")";
+            }
         }
 
         // The build of the DLL loaded (to tell an old DLL left by a pull with AutoCAD open).
@@ -134,12 +159,15 @@ namespace AggioCad.DisplayColors
                 {
                     _overrule ??= new Paints();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Entity)), _overrule, false);
+                    _parts ??= new Parts();
+                    foreach (var t in PartTypes) Overrule.AddOverrule(RXObject.GetClass(t), _parts, false);
                     Overrule.Overruling = true;
                     _added = true;
                 }
                 else if (!on && _added)
                 {
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(Entity)), _overrule);
+                    foreach (var t in PartTypes) Overrule.RemoveOverrule(RXObject.GetClass(t), _parts);
                     _added = false;
                 }
                 _error = null;
@@ -152,6 +180,7 @@ namespace AggioCad.DisplayColors
             bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
             _applied = now;
             if (!changed) return;
+            Note("setting applied");
             lock (Stale) foreach (Document doc in AcApp.DocumentManager) Stale.Add(doc);
             Later();
         }
@@ -179,14 +208,16 @@ namespace AggioCad.DisplayColors
             var o = e.DBObject;
             if (o is LayerTableRecord l)
             {
-                if (State.LayerChanged(l)) Dirty(sender as Database);
+                string why = State.LayerChanged(l);
+                if (why != null) Dirty(sender as Database, why);
             }
             else if (o is Layout) Check(sender as Database);
         }
 
-        static void Dirty(Database db)
+        static void Dirty(Database db, string why)
         {
             if (db == null) return;
+            Note(why);
             foreach (Document doc in AcApp.DocumentManager)
                 if (doc.Database == db) lock (Stale) Stale.Add(doc);
             Later();
@@ -207,6 +238,7 @@ namespace AggioCad.DisplayColors
         static void Opened(Document doc)
         {
             if (!_added || doc == null || State.Find(doc.Database) != null) return;
+            Note("drawing opened");
             lock (Stale) Stale.Add(doc);
             Later();
         }
@@ -242,11 +274,12 @@ namespace AggioCad.DisplayColors
             }
             try
             {
-                if (check && _added && State.LayoutChanged(doc.Database)) regen = true;
+                if (check && _added && State.LayoutChanged(doc.Database)) { regen = true; Note("plot style tables of the layouts"); }
                 if (!regen) return;
                 if (_added) State.Of(doc.Database);
                 dynamic acad = doc.GetAcadDocument();
                 acad.Regen(1);     // acAllViewports
+                _regens++;
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
         }

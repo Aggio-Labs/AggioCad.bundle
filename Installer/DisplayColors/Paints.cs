@@ -53,7 +53,7 @@ namespace AggioCad.DisplayColors
         public static volatile string LastError;
 
         // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
-        static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
+        internal static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
 
         public override int SetAttributes(Drawable d, DrawableTraits traits)
         {
@@ -80,23 +80,9 @@ namespace AggioCad.DisplayColors
             return flags;
         }
 
-        public override bool WorldDraw(Drawable d, WorldDraw wd)
-        {
-            if (Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
-                || !(d is Entity e) || e.Database == null
-                || !(e is MLeader || e is Table || e is MText mt && ColorCodes.IsMatch(mt.Contents ?? "")))
-                return base.WorldDraw(d, wd);
-            try
-            {
-                if (DrawParts(e, wd)) { Interlocked.Increment(ref Parted); return true; }
-            }
-            catch (System.Exception ex) { LastError = ex.Message; }
-            return base.WorldDraw(d, wd);
-        }
-
         // An object drawn in parts, each in the colour of the mode; false when it is left to
         // AutoCAD (its colour taken from its block reference, or its own).
-        static bool DrawParts(Entity e, WorldDraw wd)
+        internal static bool DrawParts(Entity e, WorldDraw wd)
         {
             var mode = Settings.Mode;
             var s = State.Find(e.Database);
@@ -199,6 +185,26 @@ namespace AggioCad.DisplayColors
                 traits.Color = (short)p.Aci;
                 traits.TrueColor = new EntityColor(ColorMethod.ByAci, (short)p.Aci);
             }
+        }
+    }
+
+    // The objects that set the colours of their parts themselves (an Mtext, a multileader, a
+    // table): drawn in parts (Paints.DrawParts). Added on their classes only, so that no other
+    // object goes through a WorldDraw of the plugin.
+    public class Parts : DrawableOverrule
+    {
+        public override bool WorldDraw(Drawable d, WorldDraw wd)
+        {
+            if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
+                || !(d is Entity e) || e.Database == null
+                || !(e is MLeader || e is Table || e is MText mt && Paints.ColorCodes.IsMatch(mt.Contents ?? "")))
+                return base.WorldDraw(d, wd);
+            try
+            {
+                if (Paints.DrawParts(e, wd)) { Interlocked.Increment(ref Paints.Parted); return true; }
+            }
+            catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            return base.WorldDraw(d, wd);
         }
     }
 }

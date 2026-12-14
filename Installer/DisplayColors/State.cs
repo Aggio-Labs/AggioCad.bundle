@@ -107,18 +107,27 @@ namespace AggioCad.DisplayColors
         public PlotStyleTable TableOf(ObjectId block) =>
             block != ModelSpace && _sheets.TryGetValue(block, out var t) ? t : Current;
 
-        // A layer added or modified: worked out again. True when a layer that was known changes
-        // what its objects are shown in (they must be regenerated).
-        public static bool LayerChanged(LayerTableRecord l)
+        // A layer added or modified: worked out again. What changed in a layer that was known
+        // and that changes what its objects are shown in (they must be regenerated), null when
+        // nothing did: with a mode of layers only its colour of the mode, with Plot style its
+        // colour and plot style; with Keep non-plotting layers its Plot.
+        public static string LayerChanged(LayerTableRecord l)
         {
             var s = Find(l.Database);
-            if (s == null) return false;
+            if (s == null) return null;
             Layer n;
-            try { n = Of(l); } catch { return false; }
+            try { n = Of(l); } catch { return null; }
             s._layers.TryGetValue(l.ObjectId, out var k);
+            if (k != null && n.PlotStyle == null) n.PlotStyle = k.PlotStyle;   // not readable now
             s._layers[l.ObjectId] = n;
-            return k != null && !(k.Name == n.Name && Same(k.Paint, n.Paint) && k.Aci == n.Aci && k.Rgb == n.Rgb
-                                  && k.PlotStyle == n.PlotStyle && k.NoPlot == n.NoPlot);
+            if (k == null) return null;
+            bool plotStyle = Settings.Mode == Mode.PlotStyle;
+            string what = k.Name != n.Name && !plotStyle ? "name" : null;
+            if (what == null && !Same(k.Paint, n.Paint)) what = "colour of the mode";
+            if (what == null && plotStyle && (k.Aci != n.Aci || k.Rgb != n.Rgb)) what = "colour";
+            if (what == null && plotStyle && !string.Equals(k.PlotStyle, n.PlotStyle, StringComparison.OrdinalIgnoreCase)) what = "plot style";
+            if (what == null && Settings.KeepNoPlot && k.NoPlot != n.NoPlot) what = "plot";
+            return what == null ? null : "layer " + n.Name + " " + what;
         }
 
         // A layout added, modified, erased or made current, checked when AutoCAD is idle: the
