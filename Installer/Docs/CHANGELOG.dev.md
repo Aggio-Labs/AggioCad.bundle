@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #111 Fix the HTML and Python errors
+
+- Docs: a stray `</tr>` of the Windows plugin page; the domain of the Lee Mac
+  licence escaped, shown on the website
+- Python: the functions made in a loop bind their variables (B023), two
+  unused imports removed
+
 ### #110 Declare the variables the Lisp functions leak
 
 - Check: `Installer/Check/Lisp.py` lists the variables set without being

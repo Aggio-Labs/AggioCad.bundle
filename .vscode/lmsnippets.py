@@ -7,7 +7,6 @@ come from LM-Sub.lsp; existing non-empty descriptions are kept.
 import json
 import re
 import sys
-from collections import OrderedDict
 
 root = sys.argv[1]
 src = f"{root}/Contents/Modules/LeeMac/Remote/LM-Sub.lsp"
