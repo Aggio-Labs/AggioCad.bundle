@@ -30,7 +30,9 @@
 //   - A DrawableOverrule of every entity (Paints.cs) sets the colour after the entity set its
 //     own (SetAttributes). It stands aside while a plot is made (BeginPlot to EndPlot).
 //   - The colour of each layer and the plot style table of each layout are read once by
-//     drawing (State.cs), when the mode is applied or the drawing opened, and again for a
+//     drawing and each of its xrefs (their objects are in their own database; an xref
+//     loaded later is read at its first draw) (State.cs), when the mode is applied or the
+//     drawing opened, and again for a
 //     layer added or changed, a layout changed or made current, on the main thread: a draw
 //     only looks them up.
 //   - (Agl:DisplayColors) says what it does; (Agl:DisplayColors "Apply") reads the setting and
@@ -175,7 +177,10 @@ namespace AggioCad.DisplayColors
             catch (System.Exception ex) { _error = ex.Message; }
             State.DropAll();
             if (_added)
+            {
                 foreach (Document doc in AcApp.DocumentManager) State.Of(doc.Database);
+                SetActive();
+            }
             var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot);
             bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
             _applied = now;
@@ -243,8 +248,16 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
+        // The state of the drawing current, the host of an xref read from a draw.
+        static void SetActive()
+        {
+            var db = AcApp.DocumentManager.MdiActiveDocument?.Database;
+            State.Active = db != null ? State.Find(db) : null;
+        }
+
         static void OnActivated(object sender, DocumentCollectionEventArgs e)
         {
+            SetActive();
             Opened(e.Document);
             bool stale;
             lock (Stale) stale = e.Document != null && (Stale.Contains(e.Document) || Layouts.Contains(e.Document.Database));
@@ -276,7 +289,7 @@ namespace AggioCad.DisplayColors
             {
                 if (check && _added && State.LayoutChanged(doc.Database)) { regen = true; Note("plot style tables of the layouts"); }
                 if (!regen) return;
-                if (_added) State.Of(doc.Database);
+                if (_added) { State.Of(doc.Database); SetActive(); }
                 dynamic acad = doc.GetAcadDocument();
                 acad.Regen(1);     // acAllViewports
                 _regens++;

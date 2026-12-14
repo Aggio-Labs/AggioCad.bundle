@@ -50,6 +50,12 @@ namespace AggioCad.DisplayColors
         ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
         ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
         public ObjectId Layer0;
+        // The drawing open an xref is drawn in, null for a drawing open: every object of an xref
+        // is in a block (its insert), and plots with the table of the drawing open.
+        public State Host;
+        // The state of the drawing current, set by the plugin on the main thread: the host of
+        // an xref read from a draw.
+        public static volatile State Active;
         public ObjectId ModelSpace;
         public PlotStyleTable Current;     // the table of the layout current (Model or a layout)
         string _sheetsKey = "";            // the names of the tables, to see one changed
@@ -86,7 +92,7 @@ namespace AggioCad.DisplayColors
             }
         }
 
-        // The state kept, null when the drawing was not read yet (a draw never reads it).
+        // The state kept, null when the drawing was not read yet.
         public static State Find(Database db)
         {
             lock (Kept) return Kept.TryGetValue(db, out var s) ? s : null;
@@ -99,13 +105,31 @@ namespace AggioCad.DisplayColors
         public Layer LayerOf(ObjectId layer) => _layers.TryGetValue(layer, out var l) ? l : null;
 
         // Whether an object of the block id is drawn in a layout (not in a block).
-        public bool InLayout(ObjectId block) => _layouts.ContainsKey(block);
+        public bool InLayout(ObjectId block) => Host == null && _layouts.ContainsKey(block);
 
         // The plot style table an object of the block id plots with: its own layout's for an
         // object of a paper space, else the one of the layout current (the model space is
         // plotted by the layout it is seen in).
         public PlotStyleTable TableOf(ObjectId block) =>
-            block != ModelSpace && _sheets.TryGetValue(block, out var t) ? t : Current;
+            Host != null ? (Active ?? Host).Current : block != ModelSpace && _sheets.TryGetValue(block, out var t) ? t : Current;
+
+        // The state of the drawing of an object: a drawing open, or an xref (its objects are in
+        // the database of the xref), read once here if the drawing open did not read it (an
+        // xref loaded since); null when there is none.
+        public static State ForDraw(Database db)
+        {
+            var s = Find(db);
+            if (s != null) return s;
+            var host = Active;
+            if (host == null || db == null) return null;
+            try
+            {
+                s = Of(db);
+                if (s.Host == null && !ReferenceEquals(s, host)) s.Host = host;
+                return s;
+            }
+            catch { return null; }
+        }
 
         // A layer added or modified: worked out again. What changed in a layer that was known
         // and that changes what its objects are shown in (they must be regenerated), null when
@@ -219,7 +243,40 @@ namespace AggioCad.DisplayColors
                 ReadLayouts(db, tr, s);
                 tr.Commit();
             }
+            // Its xrefs (their objects are in their own database), nested ones too:
+            foreach (var x in Xrefs(db))
+            {
+                if (ReferenceEquals(x, db)) continue;
+                try
+                {
+                    var xs = Of(x);
+                    xs.Host ??= s.Host ?? s;
+                }
+                catch { }
+            }
             return s;
+        }
+
+        static List<Database> Xrefs(Database db)
+        {
+            var list = new List<Database>();
+            try
+            {
+                using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                    foreach (ObjectId id in bt)
+                    {
+                        var b = (BlockTableRecord)tr.GetObject(id, OpenMode.ForRead);
+                        if (!b.IsFromExternalReference || !b.IsResolved) continue;
+                        var x = b.GetXrefDatabase(false);
+                        if (x != null) list.Add(x);
+                    }
+                    tr.Commit();
+                }
+            }
+            catch { }
+            return list;
         }
 
         // The layouts of a drawing, and with Plot style the table each one plots with.

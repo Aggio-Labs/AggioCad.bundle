@@ -64,7 +64,7 @@ namespace AggioCad.DisplayColors
                 if (!(d is Entity e) || e.Database == null) return flags;
                 var mode = Settings.Mode;
                 if (mode == Mode.ByLayer) return flags;
-                var s = State.Find(e.Database);
+                var s = State.ForDraw(e.Database);
                 if (s == null) return flags;
                 var p = Target(e, s, mode, out bool byBlock);
                 if (byBlock)
@@ -85,7 +85,7 @@ namespace AggioCad.DisplayColors
         internal static bool DrawParts(Entity e, WorldDraw wd)
         {
             var mode = Settings.Mode;
-            var s = State.Find(e.Database);
+            var s = State.ForDraw(e.Database);
             if (s == null) return false;
             var p = Target(e, s, mode, out bool byBlock);
             if (byBlock || p == null) return false;
