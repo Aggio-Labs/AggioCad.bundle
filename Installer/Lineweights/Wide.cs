@@ -24,6 +24,7 @@
 // threads).
 
 using System;
+using System.Diagnostics;
 using System.Threading;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -38,6 +39,7 @@ namespace AggioCad.Lineweights
     {
         [ThreadStatic] static bool _native;
         public static long Drawn, Native, Unknown;
+        public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
 
         // The curves and the hatches drawn wide, of a drawing only (not the copies a command
@@ -57,8 +59,10 @@ namespace AggioCad.Lineweights
         {
             if (_native) { base.ViewportDraw(d, vd); return; }
             bool done = false;
+            long t0 = Stopwatch.GetTimestamp();
             try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
             catch (System.Exception ex) { LastError = ex.Message; }
+            Interlocked.Add(ref Ticks, Stopwatch.GetTimestamp() - t0);
             if (done) { Interlocked.Increment(ref Drawn); return; }
             Interlocked.Increment(ref Native);
             _native = true;
