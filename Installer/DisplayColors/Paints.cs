@@ -17,8 +17,9 @@
 // A DrawableOverrule of every entity of a drawing. SetAttributes lets the entity set its own
 // colour, layer and linetype, then sets the colour of the mode in its place (Target):
 //   - PlotStyle: the colour the object plots in (Modes.Plotted): the pen of its plot style in
-//     the table of its layout (.ctb: the style of its colour, its nearest index for a true
-//     colour; .stb: its plot style), or its own colour, then grey, screened;
+//     the table of its layout (.ctb: the style of its colour; .stb: its plot style), or its
+//     own colour, then grey, screened; an object in a true colour (r,g,b, its own or its
+//     layer's) keeps it;
 //   - the other modes: the colour of the layer of the object (State.cs); none (null), the
 //     object keeps its own;
 //   - an object on layer 0, or ByBlock, in a block (a block, a dimension, an xref) takes what
@@ -28,7 +29,8 @@
 //   - with Keep non-plotting layers (Settings.KeepNoPlot), an object on a layer that does not
 //     plot keeps its own colour.
 // A text (an Mtext, a text, an attribute) sets its own colour when it draws, after
-// SetAttributes, and a multileader and a table the colours of their parts: WorldDraw (Parts)
+// SetAttributes, and a multileader, a leader and a table the colours of their parts (a leader
+// draws its lines ByBlock, which AutoCAD resolves with its colour in the drawing): WorldDraw (Parts)
 // draws a text as a copy in the colour of the mode (an Mtext without its colour codes), the
 // others in parts (Explode), each part resolved as an object of the block. Nothing is set while a plot is made (Plotting, from BeginPlot to
 // EndPlot, or a draw for a plot), nor for an object of no drawing
@@ -115,6 +117,9 @@ namespace AggioCad.DisplayColors
                 }
                 return true;
             }
+            // A multileader, a leader or a table in a block or an xref is left to AutoCAD: its parts
+            // were drawn out of place through a viewport.
+            if (!s.InLayout(e.BlockId)) return false;
             var table = s.TableOf(e.BlockId);
             var parts = new DBObjectCollection();
             e.Explode(parts);
@@ -224,10 +229,11 @@ namespace AggioCad.DisplayColors
         {
             if (Settings.KeepNoPlot && f.NoPlot) return null;
             if (mode != Mode.PlotStyle) return f.LayerPaint;
+            if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
             PlotStyle style = null;
             if (table != null)
                 style = table.ColorDependent
-                    ? table.OfColor(f.Aci > 0 ? f.Aci : EntityColor.LookUpAci((byte)(f.Rgb >> 16), (byte)(f.Rgb >> 8), (byte)f.Rgb))
+                    ? table.OfColor(f.Aci)
                     : table.OfName(f.PlotStyle);
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
@@ -243,6 +249,14 @@ namespace AggioCad.DisplayColors
                 return null;
             }
             return PaintOf(f, s, s.TableOf(e.BlockId), mode);
+        }
+
+        // An annotative object is drawn at the annotation scale of each viewport: a copy or its
+        // parts (of no drawing, or at the scale of its own drawing) would be drawn out of place
+        // and at another size, in an xref above all: it is left to AutoCAD.
+        internal static bool Annotative(Entity e)
+        {
+            try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
         }
 
         static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
@@ -262,15 +276,15 @@ namespace AggioCad.DisplayColors
     }
 
     // The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
-    // multileader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on their classes only, so that no other
-    // object goes through a WorldDraw of the plugin.
+    // multileader, a leader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on
+    // their classes only, so that no other object goes through a WorldDraw of the plugin.
     public class Parts : DrawableOverrule
     {
         public override bool WorldDraw(Drawable d, WorldDraw wd)
         {
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
-                || !(d is Entity e) || e.Database == null
-                || !(e is MLeader || e is Table
+                || !(d is Entity e) || e.Database == null || Paints.Annotative(e)
+                || !(e is MLeader || e is Leader || e is Table
                      || e is DBText && Settings.Texts == 2
                      || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
                 return base.WorldDraw(d, wd);
