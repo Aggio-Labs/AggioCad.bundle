@@ -20,6 +20,14 @@ commits.
 
 ## Next
 
+### #115 Copy the shared settings of Aggio Labs
+
+- Settings: `.editorconfig`, `.gitattributes` and `.github/linters` copied from
+  Aggio-Labs/.github, with the exceptions of AggioCad; `Sample.pat` stored LF
+- VS Code: the AutoLISP formatter, the linters and the recommended extensions
+- Conventions: *Code And Files* added, *Git* and *Markdown* point to Aggio
+  Labs; BuildSite.py gives AggioCad.docs its settings
+
 ### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview
