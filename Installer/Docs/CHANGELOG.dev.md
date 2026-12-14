@@ -23,8 +23,8 @@ commits.
 ### #112 Fix leaders, annotative objects and plot preview in Display colors
 
 - Display colors: a `Leader` (its lines ByBlock) drawn in parts by `Parts`
-- Display colors: annotative objects, and multileaders, leaders and tables in a
-  block or an xref, left to AutoCAD (drawn out of place);
+- Display colors: annotative objects, texts of xrefs, and multileaders, leaders
+  and tables of blocks, left to AutoCAD (drawn out of place);
   no regeneration during a plot, its preview or a command
 
 ### #101 Show lineweights at their plotted width for the drawing scale
