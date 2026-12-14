@@ -95,7 +95,7 @@ namespace AggioCad.Lineweights.Core
                     if (style != null && path.Count == 1) { t.Add(style); style = null; }
                     continue;
                 }
-                if (line.EndsWith("{"))
+                if (line.EndsWith("{", StringComparison.Ordinal))
                 {
                     string name = line.Substring(0, line.Length - 1).Trim();
                     path.Add(name);
@@ -103,11 +103,11 @@ namespace AggioCad.Lineweights.Core
                         style = new PlotStyle { Index = idx };
                     continue;
                 }
-                int eq = line.IndexOf('=');
+                int eq = line.IndexOf('=', StringComparison.Ordinal);
                 if (eq <= 0) continue;
                 string key = line.Substring(0, eq).Trim();
                 string value = line.Substring(eq + 1).Trim();
-                if (value.StartsWith("\"")) value = value.Substring(1).TrimEnd('"');
+                if (value.StartsWith("\"", StringComparison.Ordinal)) value = value.Substring(1).TrimEnd('"');
                 string block = path.Count > 0 ? path[0] : "";
                 if (path.Count == 0)
                 {

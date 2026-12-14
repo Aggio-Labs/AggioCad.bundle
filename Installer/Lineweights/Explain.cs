@@ -114,16 +114,16 @@ namespace AggioCad.Lineweights
                     return;
                 }
                 case Curve c:
-                    Add(path + Row(c, s, view, outer, scale), rows, order);
+                    Add(path + Row(tr, c, s, view, outer, scale), rows, order);
                     return;
                 case Hatch h:
-                    Add(path + Row(h, s, view, outer, scale), rows, order);
+                    Add(path + Row(tr, h, s, view, outer, scale), rows, order);
                     return;
             }
             if (depth == 0) Add(e.GetRXClass().DxfName + ": not a curve, shown by AutoCAD.", rows, order);
         }
 
-        static string Row(Entity c, State s, State.View view, Wide.Props? outer, double scale)
+        static string Row(Transaction tr, Entity c, State s, State.View view, Wide.Props? outer, double scale)
         {
             string type = c.GetRXClass().DxfName;
             if (!(c is Line || c is Arc || c is Circle || c is Polyline || c is Ellipse || c is Spline || c is Hatch))
@@ -134,7 +134,7 @@ namespace AggioCad.Lineweights
             if (!Wide.Resolve(c, s, outer, out var p))
                 return type + " on layer " + c.Layer + ": shown by AutoCAD (its block reference is unknown).";
             s.Layers.TryGetValue(p.Layer, out var layer);
-            string layerName = Name(p.Layer);
+            string layerName = Name(tr, p.Layer);
             bool floated = p.Layer != c.LayerId;
             var sb = new StringBuilder(type + " on layer " + c.Layer + (floated ? " (layer 0 of a block: takes the layer " + layerName + " of the block reference)" : ""));
 
@@ -173,9 +173,9 @@ namespace AggioCad.Lineweights
         static string Lw(int lw, State s) =>
             Widths.Millimetres(lw) is double mm ? N(mm) + " mm" : "Default (" + N(Widths.Millimetres(s.LwDefault) ?? 0.25) + " mm)";
 
-        static string Name(ObjectId layer)
+        static string Name(Transaction tr, ObjectId layer)
         {
-            try { using (var l = (LayerTableRecord)layer.Open(OpenMode.ForRead)) return l.Name; }
+            try { return ((LayerTableRecord)tr.GetObject(layer, OpenMode.ForRead)).Name; }
             catch { return "?"; }
         }
 

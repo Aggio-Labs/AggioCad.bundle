@@ -21,6 +21,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -126,7 +127,7 @@ namespace AggioCad.Lineweights
                 LayerZero = db.LayerZero,
                 ColorDependent = db.PlotStyleMode,
             };
-            try { s.LwDefault = Convert.ToInt32(AcApp.GetSystemVariable("LWDEFAULT")); } catch { }
+            try { s.LwDefault = Convert.ToInt32(AcApp.GetSystemVariable("LWDEFAULT"), CultureInfo.InvariantCulture); } catch { }
             using (var tr = db.TransactionManager.StartOpenCloseTransaction())
             {
                 var lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
