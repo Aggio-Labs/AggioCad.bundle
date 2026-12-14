@@ -1067,6 +1067,22 @@ namespace AggioCad.Core.Tests
             Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).Concat(vals).ToList(), cs);
         }
 
+        // The slots of the window are those of *agl:setslots* in AggioCad.mnl, in the same order,
+        // each once: Agl:SetApply reads the values it was given by their place.
+        [Fact]
+        public void TheSlotsAreThoseOfTheLisp()
+        {
+            var mnl = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "AggioCad.mnl"), Encoding.Latin1);
+            int at = mnl.IndexOf("(setq *agl:setslots* '(", StringComparison.Ordinal);
+            Assert.True(at >= 0, "*agl:setslots* not found in AggioCad.mnl");
+            int from = mnl.IndexOf("'(", at, StringComparison.Ordinal) + 2;
+            var lisp = mnl.Substring(from, mnl.IndexOf(')', from) - from)
+                .Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
+                .Select(w => w.Trim('"')).ToArray();
+            Assert.Equal(Settings.Slots.Length, Settings.Slots.Distinct().Count());
+            Assert.Equal(lisp, Settings.Slots);
+        }
+
         // The window given back as it was shown gives the values it was shown on (Get), and the
         // values edited, written (Writes), are read back as they were edited, in each state of
         // the witness:

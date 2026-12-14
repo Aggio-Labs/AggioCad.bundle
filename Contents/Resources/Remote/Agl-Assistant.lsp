@@ -108,6 +108,13 @@
               "Reading the presets"
             )
             (Remote>>Agl:AssistantSpec
+              "explain_lineweights"
+              "Why objects are shown as wide as they are with Scaled lineweights of AggioCad (lineweights drawn at their plotted width for the scale of the view, in place of LWDISPLAY): the setting, the scale of the current view, the plot style table, then each curve of each object (those of a block or a dimension grouped when alike) with its layer, colour and lineweight and where they come from (ByLayer, ByBlock, layer 0 of a block), the pen of the plot style table, the scale of the blocks it is in and the width drawn, or why AutoCAD shows it. Ask it when a line looks too thick or too thin."
+              (strcat "{\"type\":\"object\",\"properties\":{\"handles\":" *agl:asthandles* "},\"required\":[\"handles\"]}")
+              nil
+              "Reading the lineweights"
+            )
+            (Remote>>Agl:AssistantSpec
               "dynalisp_action"
               "Runs a tool of AggioCad on objects, in one change the user approves first and undoes with one U: assign_material gives a material to hatches and closed curves (as Pst-MaterialAssign; material \"\" takes it off), quick_draw hatches closed outlines with a Quick Draw preset, its material, hatch and border (as its method Select closed objects; draw the outline first with create_entities)."
               (strcat "{\"type\":\"object\",\"properties\":{"
@@ -147,6 +154,7 @@
     ((= tool "get_assembly") (Remote>>Agl:AssistantAssembly (list (Remote>>Agl:AssistantIn "id" in))))
     ((= tool "list_presets") (Remote>>Agl:AssistantListPresets in))
     ((= tool "dynalisp_action") (Remote>>Agl:AssistantAction in))
+    ((= tool "explain_lineweights") (Remote>>Agl:AssistantLineweights in))
     ((list (cons "error" (strcat "Unknown tool of AggioCad: " (vl-princ-to-string tool)))))
   )
 )
@@ -551,6 +559,26 @@
                (cons "made" (reverse made))
          )
        )
+     )
+    )
+  )
+)
+
+;;-------------------------=={ Lineweights }==---------------------------;;
+
+;;  explain_lineweights: the text of AggioCad.Lineweights.dll for each handle
+;;  ((Agl:ScaledLineweights "Explain" handle), Explain.cs), the same any program running Lisp
+;;  can read:
+(defun Remote>>Agl:AssistantLineweights (in / hs)
+  (setq hs (Remote>>Agl:AssistantHandles in))
+  (cond
+    ((not Agl:ScaledLineweights)
+     (list (cons "error" "Scaled lineweights is not loaded (AggioCad.Lineweights.dll): AutoCAD shows the lineweights itself."))
+    )
+    ((not hs) (list (cons "error" "Give the handles of the objects.")))
+    ((list (cons "objects"
+                 (mapcar '(lambda (h) (list (cons "handle" h) (cons "explanation" (Agl:ScaledLineweights "Explain" h)))) hs)
+           )
      )
     )
   )
