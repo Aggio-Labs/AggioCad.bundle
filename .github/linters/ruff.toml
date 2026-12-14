@@ -1,0 +1,18 @@
+# The rules of Ruff (https://docs.astral.sh/ruff/) every Python file of Aggio Labs follows:
+# PEP 8 and PEP 257. The rule is conventions/Python.md of Aggio-Labs/.github, and this file
+# lives there: each repository keeps an exact copy in .github/linters, never edited apart.
+line-length = 100
+target-version = "py310"
+
+[lint]
+# pycodestyle (E, W), Pyflakes (F), isort (I), pep8-naming (N), pydocstyle (D), pyupgrade (UP),
+# flake8-bugbear (B), flake8-simplify (SIM).
+select = ["E", "W", "F", "I", "N", "D", "UP", "B", "SIM"]
+
+[lint.pydocstyle]
+convention = "pep257"
+
+[format]
+# The quotes of the scripts already written: single, double inside a docstring.
+quote-style = "single"
+docstring-code-format = true
