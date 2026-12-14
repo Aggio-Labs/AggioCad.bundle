@@ -41,9 +41,7 @@ sets the width; in a layout each viewport shows its own scale. Turn it on in
 Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line
 looks too thick.
 
-### Fix: Make Layers asks for the stack, the discipline and the group
-
-A layer list that leaves them open asks you for them before it makes the layers.
+## 2.3 - 2026-12-14
 
 ### New: Developer mode and its AggioDevs tab
 
@@ -56,6 +54,10 @@ AutoCAD stops asking before it loads the files of AggioCad.
 The tools of AggioCad are now named Agl- (Agl-Settings, Agl-Gallery...), and the
 small programs of the DynALisp module move to a tab of their own. Your short
 names, settings, looks and drawings carry over as they are.
+
+### Fix: Make Layers asks for the stack, the discipline and the group
+
+A layer list that leaves them open asks you for them before it makes the layers.
 
 ## 2.2 - 2026-12-10
 

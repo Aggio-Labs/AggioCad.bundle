@@ -22,10 +22,7 @@ une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
 Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
 ligne paraît trop épaisse.
 
-### Correction : Make Layers demande la pile, la discipline et le groupe
-
-Une liste de calques qui les laisse ouverts vous les demande avant de créer les
-calques.
+## 2.3 - 2026-12-14
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs
 
@@ -39,6 +36,11 @@ Les outils d'AggioCad s'appellent maintenant Agl- (Agl-Settings,
 Agl-Gallery...), et les petits programmes du module DynALisp passent dans un
 onglet à eux. Vos noms courts, réglages, apparences et dessins suivent tels
 quels.
+
+### Correction : Make Layers demande la pile, la discipline et le groupe
+
+Une liste de calques qui les laisse ouverts vous les demande avant de créer les
+calques.
 
 ## 2.2 - 2026-12-10
 

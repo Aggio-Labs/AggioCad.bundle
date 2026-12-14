@@ -37,6 +37,15 @@ commits.
 - Setting `DynalispScaledLineweights` (`Object`, `PlotStyle`), popup `slw` of
   the Display window (`Settings.cs`, slot 24 of `Agl:SetApply`, its line in
   `Witness\Kept\Settings.txt`); check `dg:agl-lineweights` in Agl-Diagnostics
+- Regenerates only when a width changes (`State.Refresh` when idle), never on
+  a switch between the Model tab and a layout
+
+## 2.3 - 2026-12-14
+
+### #102 Release AggioCad 2.3
+
+- Version 2.3: AppVersion, `## 2.3 - 2026-12-14` in the three CHANGELOGs
+- `docs.yml`: the docs website is published from `main` only again
 
 ### #111 Fix the HTML and Python errors
 
