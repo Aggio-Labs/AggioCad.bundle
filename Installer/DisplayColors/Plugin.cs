@@ -117,16 +117,8 @@ namespace AggioCad.DisplayColors
                 + ", " + Built();
         }
 
-        // When the DLL loaded was built (to tell an old DLL left by a pull with AutoCAD open).
-        static string Built()
-        {
-            try
-            {
-                return "built " + File.GetLastWriteTimeUtc(typeof(Plugin).Assembly.Location)
-                    .ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture);
-            }
-            catch { return "built ?"; }
-        }
+        // The build of the DLL loaded (to tell an old DLL left by a pull with AutoCAD open).
+        static string Built() => "build " + typeof(Plugin).Assembly.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
 
         // Adds or removes the overrule as the setting says, and regenerates every drawing when
         // what they show changed.
