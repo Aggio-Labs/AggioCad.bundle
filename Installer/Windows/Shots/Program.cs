@@ -83,12 +83,12 @@ namespace AggioCad.Windows
             int errors = 0, done = 0;
             foreach (var line in File.ReadAllLines(Path.Combine(here, "Shots.csv")))
             {
-                if (line.Trim() == "" || line.TrimStart().StartsWith("#")) continue;
+                if (line.Trim() == "" || line.TrimStart().StartsWith("#", StringComparison.Ordinal)) continue;
                 var f = line.Split(';').Select(x => x.Trim()).ToArray();
                 if (f.Length < 3) continue;
                 string section = f.Length > 3 ? f[3] : "";
                 int rows = f.Length > 4 && int.TryParse(f[4], out var n) ? n : 0;
-                if (only.Count > 0 && !only.Any(o => f[0].Contains(o) || f[2].Contains(o))) continue;
+                if (only.Count > 0 && !only.Any(o => f[0].Contains(o, StringComparison.Ordinal) || f[2].Contains(o, StringComparison.Ordinal))) continue;
                 string xaml = Path.Combine(root, f[0]), sample = Path.Combine(here, "Samples", f[1]);
                 string png = outDir != null ? Path.Combine(outDir, f[2]) : Path.Combine(root, f[2]);
                 if (fit)
@@ -201,7 +201,7 @@ namespace AggioCad.Windows
         // The items of a list, divided by |; \| is a | inside an item (a shape of Quick Shape,
         // Library|Block):
         static List<string> Items(string value) =>
-            value.Replace("\\|", "\u0001").Split('|').Select(x => x.Replace("\u0001", "|")).ToList();
+            value.Replace("\\|", "\u0001", StringComparison.Ordinal).Split('|').Select(x => x.Replace("\u0001", "|", StringComparison.Ordinal)).ToList();
 
         // The values of a sample file, as the Lisp gives them:
         static void Read(Session s, string sample)
@@ -210,23 +210,23 @@ namespace AggioCad.Windows
             foreach (var raw in File.ReadAllLines(sample))
             {
                 string line = raw.Trim();
-                if (line == "" || line.StartsWith("#")) continue;
-                int eq = line.IndexOf('=');
+                if (line == "" || line.StartsWith("#", StringComparison.Ordinal)) continue;
+                int eq = line.IndexOf('=', StringComparison.Ordinal);
                 if (eq < 1) continue;
                 string key = line.Substring(0, eq).Trim(), value = line.Substring(eq + 1).Trim();
                 // {samples}: the folder of the sample (its .pat files); \t: a tab:
                 // (\T: a tab inside a field of a row, as the rows of a column that holds rows:
                 // Win.RowsIn)
-                value = value.Replace("\\n", "\n").Replace("{samples}", Path.GetDirectoryName(Path.GetFullPath(sample))).Replace("\\t", "\t");
-                if (key.EndsWith("/list")) s.Lists[key.Substring(0, key.Length - 5)] = Items(value);
-                else if (key.EndsWith("/vals")) s.Lists[key] = Items(value);
-                else if (key.StartsWith("+"))
+                value = value.Replace("\\n", "\n", StringComparison.Ordinal).Replace("{samples}", Path.GetDirectoryName(Path.GetFullPath(sample)), StringComparison.Ordinal).Replace("\\t", "\t", StringComparison.Ordinal);
+                if (key.EndsWith("/list", StringComparison.Ordinal)) s.Lists[key.Substring(0, key.Length - 5)] = Items(value);
+                else if (key.EndsWith("/vals", StringComparison.Ordinal)) s.Lists[key] = Items(value);
+                else if (key.StartsWith("+", StringComparison.Ordinal))
                 {
                     string table = key.Substring(1);
                     if (!s.Rows.TryGetValue(table, out var rows)) s.Rows[table] = rows = new List<string[]>();
-                    rows.Add(value.Split('\t').Select(f => f.Replace("\\T", "\t")).ToArray());
+                    rows.Add(value.Split('\t').Select(f => f.Replace("\\T", "\t", StringComparison.Ordinal)).ToArray());
                 }
-                else if (key.EndsWith("/off")) { if (value == "1") s.Off.Add(key.Substring(0, key.Length - 4)); }
+                else if (key.EndsWith("/off", StringComparison.Ordinal)) { if (value == "1") s.Off.Add(key.Substring(0, key.Length - 4)); }
                 else s.Values[key] = value;
             }
         }
@@ -234,7 +234,7 @@ namespace AggioCad.Windows
         // The part of a window a Section names (see the top of this file):
         static FrameworkElement Part(DependencyObject root, string spec)
         {
-            int colon = spec.IndexOf(':');
+            int colon = spec.IndexOf(':', StringComparison.Ordinal);
             string type = colon > 0 ? spec.Substring(0, colon) : null, name = colon > 0 ? spec.Substring(colon + 1) : spec;
             FrameworkElement First(Func<FrameworkElement, bool> match)
             {

@@ -22,6 +22,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -191,7 +192,7 @@ namespace AggioCad.Core.Data
             {
                 Lisp.StrCase(key),
                 lay,
-                (aci >= 1 && aci <= 255 ? aci : 7).ToString(),
+                (aci >= 1 && aci <= 255 ? aci : 7).ToString(CultureInfo.InvariantCulture),
                 ltp == "" ? "CONTINUOUS" : Lisp.StrCase(ltp),
                 Weight(Lisp.Nth(row, 4)),
                 Lisp.Nth(row, 5) == "0" ? "0" : "1",
@@ -254,7 +255,7 @@ namespace AggioCad.Core.Data
             string lay = Name(rec, auto, phase);
             if (lay == rec[1]) return rec;
             var res = Lisp.Subst(rec, 1, lay);
-            return Lisp.Subst(res, 2, rec[8] == "1" ? rec[2] : Phases.Color(Lisp.Atoi(rec[2]), null, phase).ToString());
+            return Lisp.Subst(res, 2, rec[8] == "1" ? rec[2] : Phases.Color(Lisp.Atoi(rec[2]), null, phase).ToString(CultureInfo.InvariantCulture));
         }
 
         // (Remote>>Agl:LayerKeyPhased): the layers of the keys, in capitals:

@@ -44,6 +44,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
@@ -366,7 +367,7 @@ namespace AggioCad.Ribbon
         {
             var b = new byte[n];
             Marshal.Copy(p, b, 0, n);
-            return BitConverter.ToString(b).Replace("-", " ");
+            return BitConverter.ToString(b).Replace("-", " ", StringComparison.Ordinal);
         }
 
         // ---- given to the native themes of the palettes ----
@@ -414,22 +415,22 @@ namespace AggioCad.Ribbon
             return null;
         }
 
-        static string Hex(IntPtr p) => "0x" + p.ToInt64().ToString("X");
-        static string Col(uint v) => "#" + (v & 0xFF).ToString("X2") + (v >> 8 & 0xFF).ToString("X2") + (v >> 16 & 0xFF).ToString("X2");
+        static string Hex(IntPtr p) => "0x" + p.ToInt64().ToString("X", CultureInfo.InvariantCulture);
+        static string Col(uint v) => "#" + (v & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + (v >> 8 & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + (v >> 16 & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
 
         // The colours of a theme in its object (offset, 4 bytes a colour) or behind one of its
         // first 32 pointers:
         static string Where(IntPtr theme, uint[] vals, List<(string, IntPtr)> ptrs)
         {
             int at = Find(theme, 0x2000, vals);
-            if (at >= 0) return "the theme +0x" + at.ToString("X");
+            if (at >= 0) return "the theme +0x" + at.ToString("X", CultureInfo.InvariantCulture);
             for (int i = 0; i < 32; i++)
             {
                 IntPtr p;
                 try { if (!Readable(theme + i * 8, 8)) break; p = Marshal.ReadIntPtr(theme + i * 8); } catch { break; }
                 if (p == IntPtr.Zero || !Readable(p, 16)) continue;
                 int k = Find(p, 0x2000, vals);
-                if (k >= 0) return "the pointer at +0x" + (i * 8).ToString("X") + " (" + Hex(p) + ") +0x" + k.ToString("X");
+                if (k >= 0) return "the pointer at +0x" + (i * 8).ToString("X", CultureInfo.InvariantCulture) + " (" + Hex(p) + ") +0x" + k.ToString("X", CultureInfo.InvariantCulture);
             }
             return "not found within 0x2000 bytes of the theme or of its pointers";
         }

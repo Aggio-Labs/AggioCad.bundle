@@ -35,6 +35,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -129,7 +130,7 @@ namespace AggioCad.Ribbon
             if (_fail != null) return "guard of the WPF queue: " + _fail;
             if (_thread == null) return "guard of the WPF queue not started";
             return "guard of the WPF queue: " + (_stops == 0 ? "no stop of 2 s or more"
-                : _stops + " stop(s) of 2 s or more, the longest " + (_longest / 1000.0).ToString("0.0") + " s, "
+                : _stops + " stop(s) of 2 s or more, the longest " + (_longest / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " s, "
                   + _helped + " ended by its message posted again (" + _posts + " posted)");
         }
     }

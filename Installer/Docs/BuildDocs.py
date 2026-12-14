@@ -237,20 +237,21 @@ def window_block(prog, wins, code, eol):
         body = re.sub(r'<div class="programs">.*?</div>', '', body, count=1, flags=re.S)
         body = RELEASES.sub('', body)  # the versions of What's New stay on its page
 
-        def move(fragment):
+        # (w and there bound as they are now: move is called in this turn of the loop only)
+        def move(fragment, w=w, there=there):
             """The links of a fragment of w pointed from the page prog, without its ids."""
-            def sub(m):
-                href = m.group(2)
+            def sub(link):
+                href = link.group(2)
                 if href.startswith('#'):
-                    return m.group(1) + os.path.basename(w) + href + '"'
+                    return link.group(1) + os.path.basename(w) + href + '"'
                 file, _, anchor = href.partition('#')
                 if re.match(r'[a-z]+:', file):
-                    return m.group(0)
+                    return link.group(0)
                 target = os.path.normpath(os.path.join(there, file))
                 if os.path.normcase(lang_of(target)[1]) == os.path.normcase(prog):
-                    return m.group(1) + ('#' + anchor if anchor else '#') + '"'
+                    return link.group(1) + ('#' + anchor if anchor else '#') + '"'
                 new = os.path.relpath(target, here).replace(os.sep, '/')
-                return m.group(1) + new + ('#' + anchor if anchor else '') + '"'
+                return link.group(1) + new + ('#' + anchor if anchor else '') + '"'
             fragment = re.sub(r'((?:href|src)=")([^"]*)"', sub, fragment)
             return re.sub(r' id="[^"]*"', '', fragment)
         anchor = 'window-' + re.sub(r'^(agl|dyl)-', '', os.path.basename(w)[:-4].lower())

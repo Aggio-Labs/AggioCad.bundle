@@ -16,7 +16,8 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-(defun Dyl:LayGroup (/ *lcl *obj *lyr *nme *ent *len *tst *ctr *lst) 
+(defun Dyl:LayGroup (/ *lcl *obj *lyr *nme *ent *len *tst *ctr *lst *tst:nme *dscp *grp1 *grp2 *grp3
+                      *grp4 _root _dict _datalist _xname) 
 
   ;;  *lcl : Layers collection
   ;;  *lyr : Layer entity
@@ -26,7 +27,10 @@
   ;;  *tst : Test
   ;;  *ctr : Counter
   ;;  *lst : List
-  ;;  *grp : Group
+  ;;  *grp1 to *grp4 : Groups
+  ;;  *dscp : Layers of the group
+  ;;  *tst:nme : Former name of the group
+  ;;  _root, _dict, _datalist, _xname : The dictionaries and the record made
 
   (vl-load-com) ;; load ActiveX support
 
@@ -873,13 +877,6 @@
   ;#endregion
 )
 
-
-(defun Dyl-A () 
-  (setq *dic  "Architectural"
-        *obj  "Dyl-A"
-        *obj2 "Dyl-A-Detail"
-  )
-)
 
 ;; Layer Groups
 ;; Creates the standard Dynalisp layer group filters in the Layer Properties Manager.

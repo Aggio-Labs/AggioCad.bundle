@@ -1,7 +1,7 @@
 # Claude
 
 The Claude conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing the extension of the
+Conventions](README.md): read before changing the extension of the
 Assistant or anything that asks Claude. When a new convention of this topic is
 agreed, add it here, with the reason for it.
 

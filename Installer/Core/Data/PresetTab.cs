@@ -34,6 +34,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -152,7 +153,7 @@ namespace AggioCad.Core.Data
             {
                 var r = Lst[i];
                 string line = Lisp.StrCase(Lisp.Nth(r, 1) + "\t" + Lisp.Nth(r, 2) + "\t" + (Lisp.Nth(r, 3) ?? ""));
-                if (InShow(r) && (f == "" || line.Contains(f))) lst.Add(i);
+                if (InShow(r) && (f == "" || line.Contains(f, StringComparison.Ordinal))) lst.Add(i);
             }
             Func<int, string> key = i => Lisp.StrCase(Srt == "Group" ? Lst[i][1] + "\t" + Lst[i][2] : Lst[i][2]);
             return lst.OrderBy(key, StringComparer.Ordinal).ThenBy(i => i).ToList();
@@ -220,9 +221,9 @@ namespace AggioCad.Core.Data
                 WinVal.R("pst/rows", Sent),
                 WinVal.R("pst/defs", Rows(Defs)),
                 WinVal.R("pst/new", Rows(new[] { NewRow })),
-                WinVal.S("pst/ncols", NCols.ToString()),
+                WinVal.S("pst/ncols", NCols.ToString(CultureInfo.InvariantCulture)),
                 WinVal.S("pst/tiles", TilesText),
-                WinVal.S("pst.idx", Idx.ToString()),
+                WinVal.S("pst.idx", Idx.ToString(CultureInfo.InvariantCulture)),
                 WinVal.S("pst.sel", string.Join(" ", SelOf())),
                 WinVal.S("pst.shw", Shw),
                 WinVal.S("flt", Flt ?? ""),
@@ -230,7 +231,7 @@ namespace AggioCad.Core.Data
                 WinVal.S("pst/noun", Noun),
                 WinVal.S("error", err ?? ""),
                 WinVal.L("srt/list", Sorts),
-                WinVal.S("srt", (srt < 0 ? 0 : srt).ToString()),
+                WinVal.S("srt", (srt < 0 ? 0 : srt).ToString(CultureInfo.InvariantCulture)),
             };
             if (Grps != null && Grps.Count > 0) res.Add(WinVal.L("grp/list", Grps));
             if (Cmds)
@@ -304,7 +305,7 @@ namespace AggioCad.Core.Data
             {
                 Lst = Back(rows);
                 if (Cmds && als != null) Als = als.Where(p => p.Length > 1).Select(p => new[] { p[0], p[1] }).ToList();
-                int.TryParse(idx ?? "0", out int i);
+                int i = int.TryParse(idx ?? "0", out int n) ? n : 0;
                 Idx = Math.Max(0, Math.Min(i, Lst.Count - 1));
                 var s = new List<int>();
                 foreach (var x in (sel ?? "").Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries))
@@ -313,7 +314,7 @@ namespace AggioCad.Core.Data
             }
             Flt = flt ?? "";
             if (shw != null) Shw = shw;
-            int.TryParse(srt ?? "", out int si);
+            int si = int.TryParse(srt ?? "", out int sn) ? sn : 0;
             Srt = si >= 0 && si < Sorts.Length ? Sorts[si] : "Name";
         }
 
@@ -440,10 +441,10 @@ namespace AggioCad.Core.Data
         public static int[] ColorParse(string s)
         {
             s = (s ?? "").Trim(' ');
-            if (IsDigits(s, 1, 3) && int.Parse(s) is int n && n >= 1 && n <= 255) return new[] { n };
+            if (IsDigits(s, 1, 3) && int.Parse(s, CultureInfo.InvariantCulture) is int n && n >= 1 && n <= 255) return new[] { n };
             var l = s.Split(',');
-            if (l.Length == 3 && l.All(x => IsDigits(x.Trim(' '), 1, 3) && int.Parse(x.Trim(' ')) <= 255))
-                return l.Select(x => int.Parse(x.Trim(' '))).ToArray();
+            if (l.Length == 3 && l.All(x => IsDigits(x.Trim(' '), 1, 3) && int.Parse(x.Trim(' '), CultureInfo.InvariantCulture) <= 255))
+                return l.Select(x => int.Parse(x.Trim(' '), CultureInfo.InvariantCulture)).ToArray();
             return null;
         }
     }

@@ -188,7 +188,7 @@ namespace AggioCad.Core.Data
         public static string[] Extra(string[] p, double f, int dimzin, string[] def, string bk, Func<string, string> group)
         {
             string ls = Lisp.Nth(p, 0) ?? "", enc;
-            if (ls.Contains('\t')) enc = ls;
+            if (ls.Contains('\t', StringComparison.Ordinal)) enc = ls;
             else
             {
                 var row = new[] { "", "", "", ls, "", "", "", Lisp.Nth(p, 3) ?? "" };

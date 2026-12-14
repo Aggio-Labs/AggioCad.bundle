@@ -1,7 +1,7 @@
 # Simulation
 
 The Simulation conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing the simulation, its zones,
+Conventions](README.md): read before changing the simulation, its zones,
 its climates or what it shows. When a new convention of this topic is agreed,
 add it here, with the reason for it.
 

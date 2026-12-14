@@ -13,16 +13,16 @@ carries only the rules of its work.*
 
 | Topic | Read before changing |
 | --- | --- |
-| [Modules](Conventions/Modules.md) | What the host gives a module or a module asks of the host, or a file moved between them |
-| [Presets And Materials](Conventions/PresetsAndMaterials.md) | Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets, the groups, the previews of a hatch or the AggioCad data of an object |
-| [Simulation](Conventions/Simulation.md) | The simulation, its zones, its climates or what it shows |
-| [Project Files](Conventions/ProjectFiles.md) | Data kept with a project (the revisions) |
-| [Versions And Updates](Conventions/VersionsAndUpdates.md) | The version, a release, the setup or the uninstall, or a .NET plugin |
-| [Ribbon](Conventions/Ribbon.md) | The ribbon, its icons, its translations, its plugin or a right-click menu |
-| [Windows](Conventions/Windows.md) | A window (WPF or DCL), its picture in the docs or the Manager |
-| [Docs](Conventions/Docs.md) | A docs page, the docs website or their translation |
-| [Claude](Conventions/Claude.md) | The extension of the Assistant or anything that asks Claude |
-| [Spell Dictionaries](Conventions/SpellDictionaries.md) | A spell dictionary |
+| [Modules](Modules.md) | What the host gives a module or a module asks of the host, or a file moved between them |
+| [Presets And Materials](PresetsAndMaterials.md) | Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets, the groups, the previews of a hatch or the AggioCad data of an object |
+| [Simulation](Simulation.md) | The simulation, its zones, its climates or what it shows |
+| [Project Files](ProjectFiles.md) | Data kept with a project (the revisions) |
+| [Versions And Updates](VersionsAndUpdates.md) | The version, a release, the setup or the uninstall, or a .NET plugin |
+| [Ribbon](Ribbon.md) | The ribbon, its icons, its translations, its plugin or a right-click menu |
+| [Windows](Windows.md) | A window (WPF or DCL), its picture in the docs or the Manager |
+| [Docs](Docs.md) | A docs page, the docs website or their translation |
+| [Claude](Claude.md) | The extension of the Assistant or anything that asks Claude |
+| [Spell Dictionaries](SpellDictionaries.md) | A spell dictionary |
 
 ## AggioCad And DynALisp
 
@@ -62,7 +62,7 @@ carries only the rules of its work.*
   `Remote>>Agl:PhaseSet`, the Lisp functions of its .NET plugins); the DynALisp
   module keeps `Dyl:`. The former names of the host API stay aliases for a
   module of the user written before AggioCad (see [Names Of The
-  Host](Conventions/Modules.md#names-of-the-host)).
+  Host](Modules.md#names-of-the-host)).
 - The branch `release/1.x` (AutoCAD 2015 to 2024) holds version 1.x, its names
   unchanged.
 
@@ -83,12 +83,12 @@ its own migration and test.*
   host.
 - The host never names a function, file or folder of a module, and a module
   calls only the **host API** (the table of
-  [Conventions/Modules.md](Conventions/Modules.md)). `python
+  [Conventions/Modules.md](Modules.md)). `python
   Installer\Check\Boundary.py` finds every crossing: run it before each commit
   that touches the host or a module; a new crossing is refused, one taken away
   leaves `Installer\Check\Boundary.txt` in the same commit (`--write`).
 
-The rest: [Conventions/Modules.md](Conventions/Modules.md), read before changing
+The rest: [Conventions/Modules.md](Modules.md), read before changing
 what the host gives a module or a module asks of the host, or before moving a
 file between them.
 
@@ -138,7 +138,7 @@ with these sub-folders:
   pictures in an `images` folder beside the pages.
 - **DevDocs** - the **Developer docs** of the module: the same group folders and
   page names (`DevDocs\Draw\Agl-QuickDraw.htm`), plus `index.htm`.
-    - Both are published on the docs website (see [Docs](Conventions/Docs.md))
+    - Both are published on the docs website (see [Docs](Docs.md))
       and neither is installed by the setup: only a git clone has them.
     - The index of the host (`Contents\Resources\Docs\index.htm`) has two
       sections. **AggioCad** holds what every module shares, which is not a
@@ -156,7 +156,7 @@ with these sub-folders:
       the page of the App, in its group folder, named after its window file
       (`Docs\Draw\Agl-QuickDrawBandSettings.htm` for
       `Res\Agl-QuickDrawBandSettings.xaml`), and the page of the App shows it
-      under *Its Windows* (see [Docs](Conventions/Docs.md)). The index of the
+      under *Its Windows* (see [Docs](Docs.md)). The index of the
       module lists it too, in the rows just under its App
       (`<tr class="window">`, indented, *Window of Quick Draw* in place of its
       syntax), in the User Guide as in the Developer docs, so every page can be
@@ -329,7 +329,7 @@ startup.*
   data of a material are in SI units, never made up.
 
 The rest:
-[Conventions/PresetsAndMaterials.md](Conventions/PresetsAndMaterials.md), read
+[Conventions/PresetsAndMaterials.md](PresetsAndMaterials.md), read
 before changing Quick Draw, Quick Shape, the assemblies, the materials, the
 hatch presets, the groups, the previews of a hatch or the AggioCad data of an
 object.
@@ -342,7 +342,7 @@ object.
 - What it shows over the drawing is transient; only `Pst-SimulationKeep` adds
   objects to the drawing.
 
-The rest: [Conventions/Simulation.md](Conventions/Simulation.md), read before
+The rest: [Conventions/Simulation.md](Simulation.md), read before
 changing the simulation, its zones, its climates or what it shows.
 
 ## Settings
@@ -352,7 +352,7 @@ changing the simulation, its zones, its climates or what it shows.
   dialog or command of its own. It holds settings only, no list of commands to
   run. The Assistant, a plugin of its own (the Aggio Labs Assistant for
   AutoCAD), keeps its settings in the menu of its palette, never in AggioCad
-  (see [Claude](Conventions/Claude.md)).
+  (see [Claude](Claude.md)).
 - The window keeps **on/off toggles**, in the sections after **Environment**:
   **Reactors** (the master switch, then one toggle per reactor, each with a
   short grey description under it), **Overrides** (Drawing Settings, Commands,
@@ -373,7 +373,7 @@ changing the simulation, its zones, its climates or what it shows.
   at the top of the Docs region of `AggioCad.mnl`, defined before the startup
   steps that open a window), the language its docs open in, and nothing else:
   the ribbon and the phases are always in the language of the AutoCAD installed
-  (`Agl:LangAcad`, see [Ribbon](Conventions/Ribbon.md)). A popup, not a toggle:
+  (`Agl:LangAcad`, see [Ribbon](Ribbon.md)). A popup, not a toggle:
   until it is saved, it is the language of the AutoCAD installed (the lcid
   ending its product key), English for a language AggioCad does not have yet. It
   is never the Language of the File Preferences (`DynalispPrefLanguage`), which
@@ -384,7 +384,7 @@ changing the simulation, its zones, its climates or what it shows.
   `index.<code>.html`).
 - **Developer mode** (`DynalispDeveloper`, `Agl:DeveloperSet`) is for those who
   change AggioCad from a git clone: it shows the **AggioDevs** tab of the ribbon
-  (the tools of the developers, see [Ribbon](Conventions/Ribbon.md)) and adds
+  (the tools of the developers, see [Ribbon](Ribbon.md)) and adds
   the folder of AggioCad and its sub-folders to `TRUSTEDPATHS` of the current
   profile, after the paths already there, again at each startup while it is on.
   Turned off, it hides the tab and leaves the folder trusted; the uninstall
@@ -561,7 +561,7 @@ active time would have read their columns as the name of the drawing).*
   never in a setting or the `User` folder, and read again just before it is
   written.
 
-The rest: [Conventions/ProjectFiles.md](Conventions/ProjectFiles.md), read
+The rest: [Conventions/ProjectFiles.md](ProjectFiles.md), read
 before changing data kept with a project (the revisions).
 
 ## Versions And Updates
@@ -574,9 +574,9 @@ before changing data kept with a project (the revisions).
   told the most, a fix in its title and one sentence at most), to `## Next` when
   it is merged, a picture only when it shows what the text cannot (shown at its
   true size, never enlarged), no link; never how the code changed.
-- `CHANGELOG.dev.md` is **What's New for Developers**: each pull request adds
-  its `### #<number> <title>` section and a line per change to its `## Next`
-  when it is merged, in English, what users see or not.
+- `Installer\Docs\CHANGELOG.dev.md` is **What's New for Developers**: each pull
+  request adds its `### #<number> <title>` section and a line per change to its
+  `## Next` when it is merged, in English, what users see or not.
 - AggioCad 2.0 runs in AutoCAD 2025 and later; 1.x, for AutoCAD 2015 to 2024,
   lives on the branch `release/1.x` (fixes only).
 - A .NET plugin is built for .NET 8 (AutoCAD 2025 and 2026) and for .NET 10
@@ -590,7 +590,7 @@ before changing data kept with a project (the revisions).
   goes once they are in .NET.
 
 The rest:
-[Conventions/VersionsAndUpdates.md](Conventions/VersionsAndUpdates.md), read
+[Conventions/VersionsAndUpdates.md](VersionsAndUpdates.md), read
 before changing the version, a release, the setup or the uninstall, or a .NET
 plugin.
 
@@ -632,8 +632,8 @@ asked.
   made when the step is done, never one commit for a whole session.
     - A step is committed whole: a tool with its docs page, its rows of
       `StartupSuite.csv` and `Aliases.csv`, its ribbon row with `AggioCad.cuix`
-      built again, and the convention it brings in `CONVENTIONS.md` or the file
-      of its topic.
+      built again, and the convention it brings in the core or the file of its
+      topic.
     - A rename is a commit of its own (`git mv`, then the lines that name it),
       before the file is edited, so that git follows its history.
     - The message is a short summary line in the imperative (*Add Object Layer
@@ -644,6 +644,15 @@ asked.
   hooks, or commit to `main` work that does not load yet. A version raised
   (`AppVersion` and its `CHANGELOG.md` section) is one commit of its own; the
   `v<version>` tag is pushed only when the user asks for the release.
+- **Tags**: a plain tag (`git tag v2.3 origin/main`), never an annotated one
+  (`-a`): an annotated tag carries the email of its author, and GitHub refuses
+  it when that email is private (GH007).
+- **Rules of GitHub**: the rulesets of the Git convention of Aggio Labs
+  (`rulesets` of `Aggio-Labs/.github`), with GitHub Actions allowed to push to
+  `main` in the copy of `main.json` of this repository (`"bypass_actors"`:
+  `{ "actor_id": 15368, "actor_type": "Integration", "bypass_mode": "always" }`),
+  since its workflows push the pictures of the windows and the ribbon built
+  again.
 
 *Why: `main` is what every git clone runs and what every release is built from,
 so it must always work; a commit pushed at once is never lost with the computer
@@ -652,7 +661,9 @@ users get, stay the user's call; small commits by path keep each change easy to
 review and undo, keep the user's own edits and the files made by AutoCAD out of
 them, and let git follow a file through its renames; each merge is a `git pull`,
 an index of the Startup Suite made again and a test in AutoCAD for the user, so
-changes tried and merged in batches cost that once, not after every fix.*
+changes tried and merged in batches cost that once, not after every fix. These
+rules come from AggioCad and stay here; the Git convention of Aggio Labs holds
+only what every repository shares (Samuel, 2026-12-13).*
 
 ## AI Models
 
@@ -660,48 +671,42 @@ changes tried and merged in batches cost that once, not after every fix.*
   `AggioCad`, `AggioCad.docs`), is the entry point of every AI model or coding
   agent (Claude Code, Codex, Cursor, Copilot, Gemini...): what the repository
   is, the conventions to read first, the checks to run. It only points to the
-  rules: they live in `CONVENTIONS.md` and the files of `Conventions`, never in
-  `AGENTS.md`.
-- `CLAUDE.md` only imports it (`@AGENTS.md`), with `@CONVENTIONS.md` in this
-  repository so Claude Code loads the core in every session; nothing else is
-  written there but its heading (`# Claude Code`, which markdownlint asks for).
-- The `AGENTS.md` and `CLAUDE.md` of `AggioCad.docs` are written by
-  `Installer\Docs\BuildSite.py` (`AGENTS`, `CLAUDE`), like its README, never
-  edited in that repository.
+  rules: they live in the files of `Conventions`, never in `AGENTS.md`.
+- In this repository it ends by importing the core (`@Conventions/README.md`),
+  which Claude Code loads in every session; the other models read that line as
+  a pointer.
+- A repository of AggioCad has **no `CLAUDE.md`**, and no `CLAUDE.local.md`:
+  Claude Code (2.1.281 and later) reads `AGENTS.md` only when neither is there.
+  Instructions of one's own for Claude go in `~/.claude/CLAUDE.md`, or with
+  **Project instructions** set to `claude-md-and-agents-md` in `/config`.
+- The `AGENTS.md` of `AggioCad.docs` is written by `Installer\Docs\BuildSite.py`
+  (`AGENTS`), like its README, never edited in that repository; `BuildSite.py`
+  removes a `CLAUDE.md` left there.
+
+*Why: every model reads `AGENTS.md`, Claude Code too when no `CLAUDE.md` takes
+its place; one entry file pointing to the conventions keeps the rules in one
+place and the root of the repository short (Samuel, 2026-12-13; see
+`conventions/NewRepository.md` of `Aggio-Labs/.github`).*
 
 ## Markdown
 
-- Every Markdown file of AggioCad follows the rules of **markdownlint** in its
-  latest version (<https://github.com/DavidAnson/markdownlint>, its `doc`
-  folder): the files of each repository (`AggioCad.bundle`, `AggioCad`,
-  `.github`) and those a program writes (the What's New, the README, `AGENTS.md`
-  and `CLAUDE.md` of `AggioCad.docs`, the release notes). Every rule applies as
-  it comes, but for the settings of `.markdownlint.jsonc`, the same in each
-  repository: a list inside a list indented by 4 (Python-Markdown, which writes
-  the docs website, nests a list only at 4 spaces), a row of a table never
-  wrapped, a heading repeated in each version of What's New, the banner of a
-  README in HTML.
+- Every Markdown file of AggioCad follows the **Markdown convention of Aggio
+  Labs**, kept in `Aggio-Labs/.github` with its settings and its workflow
+  (`conventions/Markdown.md` there): the latest markdownlint, every rule as it
+  comes but for the settings of `.markdownlint.jsonc` (an exact copy of the one
+  of `Aggio-Labs/.github`, never edited here), the prose and the code wrapped at
+  80 characters. It covers the files a program writes too: What's New, the
+  README and `AGENTS.md` of `AggioCad.docs`, the release notes.
 - Check before each commit that changes a Markdown file:
-  `npx markdownlint-cli2@latest "**/*.md"`; the *Markdown* workflow checks each
-  pull request the same way.
-- The prose and the code blocks are wrapped at 80 characters: a paragraph or a
-  bullet goes on over its lines, the lines of a bullet indented under it, and
-  no line starts with what Markdown would read as a new block (`-`, `#`, `>`,
-  `|`, a number and a dot). A picture stays on a line of its own, with a text
-  that says what it shows (`![The Gallery](<path>)`). A program that reads a
-  Markdown file joins its lines (What's New in AutoCAD, `BuildDocs.py`).
-- A file that cannot follow a rule turns it off in its own first line, and the
-  program that writes it says why: the release notes turn off MD013, MD033 and
-  MD041 (GitHub shows each line end of a release as a line break, a picture
-  needs its width, the title of the release is apart).
+  `npx markdownlint-cli2@latest "**/*.md"`; the *Markdown* workflow calls the
+  shared one on each push, and checks the release notes of the version too.
+- What's New in AutoCAD and `BuildDocs.py` join the lines of a paragraph or a
+  bullet. The release notes keep each bullet on one line (GitHub shows each line
+  end of a release as a line break) and turn off MD013, MD033 and MD041 in their
+  first line (a picture needs its width, the title of the release is apart).
 
-*Why: one style for every Markdown file, checked by a tool rather than by eye,
-so a file reads the same in an editor, on GitHub and on the docs website, and a
-change shows as the lines it touches (Samuel, 2026-12-13).*
-
-*Why: every model reads `AGENTS.md`, Claude Code reads `CLAUDE.md`; with one
-file importing the other and both pointing to the conventions, every model
-follows the same rules, kept in one place.*
+*Why: one style for every Markdown file of Aggio Labs, checked by a tool, kept
+in one place so it is the same in every repository (Samuel, 2026-12-13).*
 
 ## Ribbon
 
@@ -713,7 +718,7 @@ follows the same rules, kept in one place.*
   command gets its row on the tab of its module, its icon and its row in each
   `Ribbon.<code>.csv` in the same change.
 
-The rest: [Conventions/Ribbon.md](Conventions/Ribbon.md), read before changing
+The rest: [Conventions/Ribbon.md](Ribbon.md), read before changing
 the ribbon, its icons, its translations, its plugin or a right-click menu.
 
 ## Windows
@@ -727,7 +732,7 @@ the ribbon, its icons, its translations, its plugin or a right-click menu.
   hidden until its layout has settled (`Engine\Reveal.cs`), as `Session.Show`
   and the Manager do for every window.
 
-The rest: [Conventions/Windows.md](Conventions/Windows.md), read before changing
+The rest: [Conventions/Windows.md](Windows.md), read before changing
 a window (WPF or DCL), its picture in the docs or the Manager.
 
 ## Docs
@@ -748,7 +753,7 @@ a window (WPF or DCL), its picture in the docs or the Manager.
   sections gets one picture per section, each with its buttons described under
   it.
 
-The rest: [Conventions/Docs.md](Conventions/Docs.md), read before changing a
+The rest: [Conventions/Docs.md](Docs.md), read before changing a
 docs page, the docs website or their translation.
 
 ## Claude
@@ -759,7 +764,7 @@ docs page, the docs website or their translation.
   asks Claude, and is only its extension (`Remote\Agl-Assistant.lsp`), quiet
   without it.
 
-The rest: [Conventions/Claude.md](Conventions/Claude.md), read before changing
+The rest: [Conventions/Claude.md](Claude.md), read before changing
 the extension of the Assistant or anything that asks Claude.
 
 ## Diagnostics
@@ -801,5 +806,5 @@ seeing it first.*
 - The custom dictionaries are `Res\Dictionaries\<code>.cus` with their
   `<code>-def.csv`; `DCTCUST` is never set again automatically.
 
-The rest: [Conventions/SpellDictionaries.md](Conventions/SpellDictionaries.md),
+The rest: [Conventions/SpellDictionaries.md](SpellDictionaries.md),
 read before changing a spell dictionary.

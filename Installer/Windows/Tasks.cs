@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // The tasks of each project or sheet set pinned on the Start page, with the bar of those done.
-// They are the user's (CONVENTIONS.md, User Files): kept on this computer, in
+// They are the user's (Conventions/README.md, User Files): kept on this computer, in
 // User\Start\Tasks\<name>-<key>.csv (the name of the .apj or .dst, the key a hash of its path),
 // until the user keeps them with the project (Keep tasks with the project, the right-click
 // menu of its card): then in the AggioCad folder beside its .apj or its .dst (Folder)
@@ -64,8 +64,10 @@ namespace AggioCad.Windows
         internal static string UserFile(string project)
         {
             string key;
+#pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
-                key = BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(Path.GetFullPath(project).ToUpperInvariant()))).Replace("-", "").Substring(0, 8);
+                key = BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(Path.GetFullPath(project).ToUpperInvariant()))).Replace("-", "", StringComparison.Ordinal).Substring(0, 8);
+#pragma warning restore CA5350
             string name = new string(Path.GetFileNameWithoutExtension(project).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
             return Path.Combine(Activity.Folder, "Tasks", name + "-" + key + ".csv");
         }

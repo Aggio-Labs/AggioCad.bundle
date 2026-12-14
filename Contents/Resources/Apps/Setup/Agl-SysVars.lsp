@@ -32,7 +32,7 @@
 ;;    sv:old  - names of the profiles when the window opened (their files)
 ;;    sv:idx  - index of the row shown in the edit boxes of the profile list
 ;;    sv:sel  - indexes of the rows selected in the profile list (Ctrl / Shift click, see
-;;              CONVENTIONS.md, Windows): Remove removes them all; the edit boxes show
+;;              Conventions/Windows.md): Remove removes them all; the edit boxes show
 ;;              the first one (a value is for one variable: Add adds or replaces one)
 ;;    sv:keep - the protected variables being edited: ((variable value) ...), sorted. Their
 ;;              value is set in every drawing whatever the profile, no profile changes

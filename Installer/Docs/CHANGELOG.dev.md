@@ -20,12 +20,62 @@ commits.
 
 ## Next
 
-## 2.3 - 2026-12-13
+## 2.3 - 2026-12-14
 
 ### #102 Release AggioCad 2.3
 
-- Version 2.3: AppVersion, `## 2.3 - 2026-12-13` in the three CHANGELOGs
+- Version 2.3: AppVersion, `## 2.3 - 2026-12-14` in the three CHANGELOGs
 - `docs.yml`: the docs website is published from `main` only again
+
+### #111 Fix the HTML and Python errors
+
+- Docs: a stray `</tr>` of the Windows plugin page; the domain of the Lee Mac
+  licence escaped, shown on the website
+- Python: the functions made in a loop bind their variables (B023), two
+  unused imports removed
+
+### #110 Declare the variables the Lisp functions leak
+
+- Check: `Installer/Check/Lisp.py` lists the variables set without being
+  declared, `Lisp.txt` those set on purpose for another function
+- Lisp: the child commands and workers of DrawingScale, Layer Filter, Layer
+  Groups, Make Layers, Layer Transfer and `Agl:load` declare what they set
+- Make Layers: `Local>>getMatching` gives back "Yes", so the stack, the
+  discipline and the major group are asked
+
+### #108 Give the C# plugins their culture
+
+- Plugins: numbers and dates for files, the Lisp and reports are invariant,
+  text compares ordinal (CA1305, CA1307, CA1310), the tests too
+- Build: `Installer/Analyzers.globalconfig` makes these rules errors for every
+  project of `Installer` (`Directory.Build.props`)
+
+### #109 Fix the other C# warnings that hide a defect
+
+- Plugins: the results of the Win32 calls and `TryParse` are checked or
+  discarded with a reason (CA1806), `checked` pointers (CA2020)
+- Code: `Assembly.DrawScale` is `PaperScale`, `Start.Measure` is
+  `MeasureShown`; SHA1 kept with its reason (CA5350)
+
+### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
+
+- Conventions: the plain tags and GitHub Actions pushing to `main` are rules
+  of AggioCad, written in its *Git* section, no longer in Aggio-Labs/.github
+
+### #106 Keep the root short: AGENTS.md only, the conventions in Conventions
+
+- Conventions: `CONVENTIONS.md` is now `Conventions/README.md`, every link
+  follows it; `CHANGELOG.dev.md` moved to `Installer/Docs`
+- AI models: no `CLAUDE.md`, `AGENTS.md` imports `@Conventions/README.md`;
+  BuildSite.py removes the `CLAUDE.md` of AggioCad.docs
+- Setup: `AGENTS.md` and the settings of the editor and markdownlint left out;
+  README: the map of the root up to date
+
+### #105 Follow the shared Markdown convention of Aggio Labs
+
+- Markdown: the convention, its settings and its workflow now live in
+  `Aggio-Labs/.github`; `.markdownlint.jsonc` is their copy, `markdown.yml`
+  calls the shared workflow (the release notes still checked here)
 
 ### #104 Make every Markdown file follow markdownlint
 

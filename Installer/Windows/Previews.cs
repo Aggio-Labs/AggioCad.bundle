@@ -27,7 +27,7 @@
 //   - Use its own preview: the picture of DynALisp forgotten.
 // A sheet set or a project pinned takes a picture too (not an area).
 //
-// What the user chose is theirs, kept on this computer only (CONVENTIONS.md, User Files):
+// What the user chose is theirs, kept on this computer only (Conventions/README.md, User Files):
 // User\Start\Previews\<key>-<stamp>.png, a picture made at most 960 pixels wide or high, and
 // User\Start\Previews.csv, a row per drawing, "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing" (the
 // drawing last: its path can hold a ;): the layout (Model, or a layout's name), the space of
@@ -158,8 +158,10 @@ namespace AggioCad.Windows
 
         static string Key(string path)
         {
+#pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
-                return BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(path.ToUpperInvariant()))).Replace("-", "").Substring(0, 16);
+                return BitConverter.ToString(sha.ComputeHash(Utf8.GetBytes(path.ToUpperInvariant()))).Replace("-", "", StringComparison.Ordinal).Substring(0, 16);
+#pragma warning restore CA5350
         }
 
         static string Full(string path)

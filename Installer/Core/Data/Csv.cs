@@ -71,7 +71,7 @@ namespace AggioCad.Core.Data
             var lines = Lines(text);
             if (lines.Count == 0) return t;
             string head = lines[0];
-            char sep = head.IndexOf(';') >= 0 ? ';' : head.IndexOf('\t') >= 0 ? '\t' : ',';
+            char sep = head.IndexOf(';', StringComparison.Ordinal) >= 0 ? ';' : head.IndexOf('\t', StringComparison.Ordinal) >= 0 ? '\t' : ',';
             t.Header = Trim(Split(head.TrimStart('ï', '»', '¿', '﻿'), sep));
             for (int i = 1; i < lines.Count; i++)
             {
@@ -150,7 +150,7 @@ namespace AggioCad.Core.Data
         }
 
         // Agl:LM:csv-replacequotes: each "" made ", from the left:
-        static string Unquote(string s) => s.Replace("\"\"", "\"");
+        static string Unquote(string s) => s.Replace("\"\"", "\"", StringComparison.Ordinal);
 
         // The end of a line written by write-line:
         public const string LineEnd = "\r\n";
@@ -160,7 +160,7 @@ namespace AggioCad.Core.Data
         public static string Quote(string cell, string sep)
         {
             if (cell.IndexOfAny((sep + "\"").ToCharArray()) < 0) return cell;
-            return "\"" + cell.Replace("\"", "\"\"") + "\"";
+            return "\"" + cell.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
         }
 
         // (Agl:LM:lst->csv row sep): the line of a row:

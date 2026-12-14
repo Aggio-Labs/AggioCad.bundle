@@ -1,7 +1,7 @@
 # Spell Dictionaries
 
 The Spell Dictionaries conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing a spell dictionary. When a
+Conventions](README.md): read before changing a spell dictionary. When a
 new convention of this topic is agreed, add it here, with the reason for it.
 
 - The custom dictionaries are `Res\Dictionaries\<code>.cus` (UTF-16 BE with BOM,

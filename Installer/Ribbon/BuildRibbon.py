@@ -395,7 +395,7 @@ def item_translations(cmd, name, kids, static, langs, b):
     English text where a translation is missing (with a warning)."""
     out = {}
     for lang, table in langs.items():
-        def get(key, en):
+        def get(key, en, table=table, lang=lang):
             t = table.get(key)
             if not t or not t[0]:
                 b.warnings.append('No %s name for %s in Ribbon.%s.csv.' % (lang, key, lang))

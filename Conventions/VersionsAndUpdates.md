@@ -1,7 +1,7 @@
 # Versions And Updates
 
 The Versions And Updates conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing the version, a release,
+Conventions](README.md): read before changing the version, a release,
 the setup or the uninstall, or a .NET plugin. When a new convention of this
 topic is agreed, add it here, with the reason for it.
 
@@ -71,8 +71,9 @@ topic is agreed, add it here, with the reason for it.
       setting that turns it on, a window whose change it does not show (one new
       list in a large window) or a picture already shown by another change; most
       changes, and nearly every fix, have none.
-- `CHANGELOG.dev.md` is **What's New for Developers**, the What's New of the
-  Developer docs (`dev/whats-new.html`, written by `BuildSite.py`), in English:
+- `Installer\Docs\CHANGELOG.dev.md` is **What's New for Developers**, the
+  What's New of the Developer docs (`dev/whats-new.html`, written by
+  `BuildSite.py`, beside it), in English:
   every pull request adds its `### #<number> <title>` section at the top of its
   `## Next` when it is merged, with a bullet for each change (the part it
   touches, then what changed, in a few words: one short bullet, the main names
@@ -103,7 +104,7 @@ topic is agreed, add it here, with the reason for it.
   the shipped folders before copying the new ones, waits for AutoCAD to close,
   and never installs over a git clone. A git clone is updated with `git pull`.
 - The uninstall is **clean**: it offers to save the settings first (see [User
-  Files](../CONVENTIONS.md#user-files)), then removes the whole folder and
+  Files](README.md#user-files)), then removes the whole folder and
   everything AggioCad added outside it (the `Dynalisp*` user settings, the
   AggioCad profile (and the DynALisp one, its name before AggioCad), the paths
   into the folder in the AutoCAD profiles). Anything new that AggioCad adds
@@ -144,7 +145,7 @@ topic is agreed, add it here, with the reason for it.
 - **The core of AggioCad in .NET** (`Installer\Core`, `AggioCad.Core.dll`, plan
   B) takes over, one step at a time, what Lisp does slowly in each drawing,
   never all at once: its first step reads the data files once per session
-  (`Agl:Data`, see [User Files](../CONVENTIONS.md#user-files)). A function of
+  (`Agl:Data`, see [User Files](README.md#user-files)). A function of
   the core gives exactly what the Lisp code it replaces gives, so the Lisp side
   calls it when it is defined and keeps its own code for when it is not
   (`Remote>>Agl:CsvReadLisp`), tested by the tests of its library on the data
@@ -213,7 +214,7 @@ topic is agreed, add it here, with the reason for it.
       with it: the one AutoCAD loaded), and only a class of its own uses it, so
       the other windows open without it.
 - A file edited by AggioCad at run time never goes under `Contents` (see [User
-  Files](../CONVENTIONS.md#user-files)): an update replaces the shipped folders
+  Files](README.md#user-files)): an update replaces the shipped folders
   whole.
 
 *Why: AutoCAD 2025 and later run .NET 8 and .NET 10 only, so one kind of build

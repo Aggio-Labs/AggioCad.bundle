@@ -1,7 +1,7 @@
 # Project Files
 
 The Project Files conventions of AggioCad, part of the [AggioCad
-Conventions](../CONVENTIONS.md): read before changing data kept with a project
+Conventions](README.md): read before changing data kept with a project
 (the revisions). When a new convention of this topic is agreed, add it here,
 with the reason for it.
 
@@ -21,7 +21,7 @@ with the reason for it.
   folder (`RevisionSettings.csv`), edited in the window of the tool, not in the
   Settings window. What works the same in every project (the title blocks and
   their attributes, `RevisionBlocks.csv`) stays a data file of AggioCad (see
-  [User Files](../CONVENTIONS.md#user-files)).
+  [User Files](README.md#user-files)).
 - The project files are CSV divided by `;`, in UTF-8 when AutoCAD can write it,
   and **read again just before they are written**, since another user may have
   changed them:

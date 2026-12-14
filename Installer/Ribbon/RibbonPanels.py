@@ -424,8 +424,10 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
         lp = localized_panels(panels, lang, panel_tr)
         tab = 'Tab' + ('' if lang == 'en' else '-' + lang)
         for suffix, t in THEMES.items():
-            jobs = [(tab, lambda: tab_image([(ti, its) for ti, its, _ in lp], t, lang))]
-            jobs += [(base, (lambda ti=ti, its=its: panel_image(ti, its, t, lang=lang))) for ti, its, base in lp]
+            # (each draw is bound to the values of this turn of the loop)
+            jobs = [(tab, lambda lp=lp, t=t, lang=lang: tab_image([(ti, its) for ti, its, _ in lp], t, lang))]
+            jobs += [(base, (lambda ti=ti, its=its, t=t, lang=lang: panel_image(ti, its, t, lang=lang)))
+                     for ti, its, base in lp]
             for base, draw in jobs:
                 im = draw()
                 sizes[base] = im.width // S

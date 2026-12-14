@@ -1,8 +1,8 @@
 # AggioCad
 
 Instructions for any AI model or coding agent working in this repository (Claude
-Code, Codex, Cursor, Copilot, Gemini...). `CLAUDE.md` only imports this file, so
-every model reads the same rules.
+Code, Codex, Cursor, Copilot, Gemini...). There is no `CLAUDE.md`: Claude Code
+reads this file too, so every model reads the same rules.
 
 AggioCad is a plugin for AutoCAD 2025 and later, by Aggio Labs: AutoLISP
 programs and .NET 8/10 plugins (C#, WPF), installed as `AggioCad.bundle`. Its
@@ -13,19 +13,20 @@ expected, see *AggioCad And DynALisp* in the conventions.
 
 ## Read the conventions first
 
-- **[CONVENTIONS.md](CONVENTIONS.md)** is the core: the rules every program,
-  window, setting and data file follows. Read it before any change.
+- **[Conventions/README.md](Conventions/README.md)** is the core: the rules
+  every program, window, setting and data file follows. Read it before any
+  change.
 - The larger topics (modules, presets and materials, windows, docs, ribbon,
   versions, Claude, simulation, project files, spell dictionaries) keep their
   full rules in a file of their own, `Conventions\<Topic>.md`, listed in the
-  table at the top of `CONVENTIONS.md`. Read the file of a topic before changing
+  table at the top of the core. Read the file of a topic before changing
   anything it covers, even when its summary in the core seems enough.
 - When a new convention is agreed (a rule for how programs, windows, settings or
-  data files are made), add it to `CONVENTIONS.md`, or to the file of its topic,
-  in its section and with the reason for it, in the same change. A rule every
-  change must know goes in the core, with a line in the summary of its topic
-  when it has one. These files are the reference for the conventions: keep them
-  up to date when one changes.
+  data files are made), add it to the core, or to the file of its topic, in its
+  section and with the reason for it, in the same change. A rule every change
+  must know goes in the core, with a line in the summary of its topic when it
+  has one. These files are the reference for the conventions: keep them up to
+  date when one changes.
 - The rules live in the conventions, never in this file: it only says where to
   find them.
 
@@ -36,24 +37,32 @@ applies before each commit:
 
 - `python Installer/Check/Boundary.py`: the crossings between the host and the
   modules (`--write` when one is taken away).
+- `python Installer/Check/Lisp.py` after changing AutoLISP code: the variables
+  a function sets without declaring them (`--write` when one is taken away).
 - `python Installer/Docs/BuildDocs.py` after adding, moving or translating a
   docs page, or changing a command or a default alias; `--check` only checks.
 - `python Installer/Ribbon/BuildRibbon.py` after changing a `Ribbon.csv` (needs
   `pillow`).
-- `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (see
-  *Markdown* in the conventions).
+- `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (the
+  Markdown convention of Aggio Labs, `conventions/Markdown.md` of
+  `Aggio-Labs/.github`, and *Markdown* in the conventions).
 - `dotnet test Installer/Core/Tests` and `dotnet test
   Installer/Simulation/Tests`; `dotnet build Installer/<Plugin> -c Debug` for a
   .NET plugin changed.
 
 ## Work and commits
 
-Follow the *Git* section of `CONVENTIONS.md`: work of several steps goes on a
+Follow the *Git* section of the conventions: work of several steps goes on a
 branch made from `main` (`feature/<name>`, `fix/<name>`, `refactor/<name>`,
 `docs/<name>`), one commit per step that leaves AggioCad loading, files staged
 by path, never a force push. Merging into `main` and tagging a release are the
-owner's call. Each pull request adds its section to `CHANGELOG.dev.md`, and a
-change users see adds its entry to `CHANGELOG.md` and `CHANGELOG.fr.md`.
+owner's call. Each pull request adds its section to
+`Installer/Docs/CHANGELOG.dev.md`, and a change users see adds its entry to
+`CHANGELOG.md` and `CHANGELOG.fr.md`.
 
 The User Guide is in English and French; the Developer docs, the code and this
 file are in English only.
+
+## The core of the conventions
+
+@Conventions/README.md

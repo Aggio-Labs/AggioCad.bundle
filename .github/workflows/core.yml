@@ -17,6 +17,8 @@ on:
       - 'Contents/Resources/Remote/Agl-QuickShapePresets.lsp'
       - 'Contents/Resources/Remote/Agl-Groups.lsp'
       - '.gitattributes'
+      - 'Installer/Directory.Build.props'
+      - 'Installer/Analyzers.globalconfig'
       - '.github/workflows/core.yml'
   workflow_dispatch:
 

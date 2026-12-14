@@ -28,7 +28,7 @@ namespace AggioCad.Shared
         internal static string Head(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
-            int n = text.IndexOf('\n');
+            int n = text.IndexOf('\n', StringComparison.Ordinal);
             return (n < 0 ? text : text.Substring(0, n)).TrimEnd('\r').TrimStart('﻿');
         }
 
