@@ -1,0 +1,218 @@
+# The editor settings every repository of Aggio Labs follows (https://editorconfig.org). The
+# rule is conventions/Files.md of Aggio-Labs/.github, and this file lives there: each
+# repository starts its .editorconfig with an exact copy of it, down to the line
+# "# --- This repository ---", then adds its own sections below that line (its third-party
+# code, the files AutoCAD or a tool writes in a format of their own).
+
+root = true
+
+# Every text file: UTF-8 without BOM, indented with spaces, a final line end, no space at the
+# end of a line. The line ends are left to git (* text=auto of .gitattributes): LF in the
+# repository, the line ends of the computer in the working copy.
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Indented by 2: AutoLISP, XAML and the other XML files, the .NET projects, JSON, YAML.
+[*.{lsp,mnl,dcl,xaml,xml,csproj,props,targets,json,jsonc,yml,yaml,svg}]
+indent_size = 2
+
+# Markdown (conventions/Markdown.md): two spaces at the end of a line are a line break.
+[*.md]
+trim_trailing_whitespace = false
+
+# Code is wrapped at 120 characters, Python at 100 (conventions/Python.md); read by the
+# editors that show a margin.
+[*.{cs,lsp,mnl,ps1,psm1,psd1,htm,html,css,js}]
+max_line_length = 120
+
+[*.py]
+max_line_length = 100
+
+# Windows-only scripts keep CRLF.
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# C# (conventions/CSharp.md): the .NET coding conventions of Microsoft, its naming rules, and
+# the analyzers of .NET and StyleCop with the rules chosen there.
+[*.cs]
+
+# Layout: braces on their own line, usings outside the namespace and System first.
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = false
+csharp_new_line_before_members_in_anonymous_types = false
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_preserve_single_line_statements = true
+csharp_preserve_single_line_blocks = true
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+dotnet_diagnostic.IDE0055.severity = warning
+
+# Explicit and plain: the type when it is not obvious, the accessibility always written
+# (checked by StyleCop: SA1400, and SA1519, SA1520 for the braces).
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_elsewhere = false:suggestion
+dotnet_style_require_accessibility_modifiers = always:suggestion
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_readonly_field = true:suggestion
+dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity:suggestion
+dotnet_style_parentheses_in_other_binary_operators = always_for_clarity:suggestion
+csharp_prefer_braces = when_multiline:suggestion
+
+# The newer forms of C#, proposed by the editor and taken in new code, never imposed on old code.
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+
+# Names: PascalCase for types, members, constants and public fields; IPascalCase for
+# interfaces; TPascalCase for type parameters; camelCase for parameters and locals; _camelCase
+# for private and internal fields, static or not.
+dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum, delegate, namespace
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_symbols.members.applicable_kinds = method, property, event, local_function
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public, protected, protected_internal
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, internal, private_protected
+dotnet_naming_symbols.locals.applicable_kinds = parameter, local
+
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_style.camel.capitalization = camel_case
+dotnet_naming_style.i_pascal.capitalization = pascal_case
+dotnet_naming_style.i_pascal.required_prefix = I
+dotnet_naming_style.t_pascal.capitalization = pascal_case
+dotnet_naming_style.t_pascal.required_prefix = T
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_style.underscore_camel.required_prefix = _
+
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = i_pascal
+dotnet_naming_rule.interfaces.severity = warning
+dotnet_naming_rule.type_parameters.symbols = type_parameters
+dotnet_naming_rule.type_parameters.style = t_pascal
+dotnet_naming_rule.type_parameters.severity = warning
+dotnet_naming_rule.types.symbols = types
+dotnet_naming_rule.types.style = pascal
+dotnet_naming_rule.types.severity = warning
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.constants.style = pascal
+dotnet_naming_rule.constants.severity = warning
+dotnet_naming_rule.members.symbols = members
+dotnet_naming_rule.members.style = pascal
+dotnet_naming_rule.members.severity = warning
+dotnet_naming_rule.public_fields.symbols = public_fields
+dotnet_naming_rule.public_fields.style = pascal
+dotnet_naming_rule.public_fields.severity = warning
+dotnet_naming_rule.private_fields.symbols = private_fields
+dotnet_naming_rule.private_fields.style = underscore_camel
+dotnet_naming_rule.private_fields.severity = warning
+dotnet_naming_rule.locals.symbols = locals
+dotnet_naming_rule.locals.style = camel
+dotnet_naming_rule.locals.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning
+
+# The analyzers of .NET (AnalysisLevel latest-Recommended in each project), and these choices:
+# numbers and texts always with a culture, since AutoCAD runs in every language.
+dotnet_diagnostic.CA1304.severity = warning
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA1307.severity = warning
+dotnet_diagnostic.CA1309.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+dotnet_diagnostic.CA1311.severity = warning
+# The small data classes and the windows keep public fields.
+dotnet_diagnostic.CA1051.severity = none
+# Every type and member that is not private has its XML comment (GenerateDocumentationFile).
+dotnet_diagnostic.CS1591.severity = warning
+
+# StyleCop (stylecop.json): every rule, but those that go against the choices above.
+# this. is never written (SA1101); private fields start with _ (SA1309); the header of a file
+# is its comment of conventions/Files.md, not the XML of StyleCop (SA1633 to SA1641); usings
+# outside the namespace (SA1200); no comma after the last item (SA1413); a short statement may
+# stay on one line, its braces left out when it is (SA1501, SA1502, SA1503); "" is as plain as
+# string.Empty (SA1122); public fields (SA1401); a file may hold the small types of its main
+# one (SA1402).
+dotnet_diagnostic.SA1101.severity = none
+dotnet_diagnostic.SA1309.severity = none
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1634.severity = none
+dotnet_diagnostic.SA1635.severity = none
+dotnet_diagnostic.SA1636.severity = none
+dotnet_diagnostic.SA1637.severity = none
+dotnet_diagnostic.SA1638.severity = none
+dotnet_diagnostic.SA1639.severity = none
+dotnet_diagnostic.SA1640.severity = none
+dotnet_diagnostic.SA1641.severity = none
+dotnet_diagnostic.SA1200.severity = none
+dotnet_diagnostic.SA1413.severity = none
+dotnet_diagnostic.SA1501.severity = none
+dotnet_diagnostic.SA1502.severity = none
+dotnet_diagnostic.SA1503.severity = none
+dotnet_diagnostic.SA1122.severity = none
+dotnet_diagnostic.SA1401.severity = none
+dotnet_diagnostic.SA1402.severity = none
+
+# --- This repository ---
+
+# The code of Lee Mac and gileCAD (their Apps, Remote and Trash), kept as it comes: never
+# re-encoded (17 files of Lee Mac are ANSI), re-indented or trimmed. The docs pages of the
+# LeeMac module are ours and follow the rules above.
+[Contents/Modules/{LeeMac,gileCAD}/{Apps,Remote,Trash}/**]
+charset = unset
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+max_line_length = unset
+
+# The files of the project templates, written by AutoCAD in its own formats (UTF-8 with BOM,
+# ANSI sheet sets, CRLF): kept as AutoCAD wrote them.
+[Contents/Resources/Res/Templates/**]
+charset = unset
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# The witness files of AggioCad.Core: their bytes are what the tests compare
+# (.gitattributes keeps them as they are too).
+[Installer/Core/Tests/Witness/**]
+charset = unset
+indent_style = unset
+indent_size = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# The data files, written by AutoCAD, by AggioCad (Agl:CsvWrite) or edited in Excel: their
+# encoding is the one they have (UTF-8 with BOM for Excel, ANSI for some), and their cells
+# keep their spaces. The lists written by the tools (DocsPages.txt in CRLF, Boundary.txt) are
+# left as the tools write them.
+[*.{csv,txt}]
+charset = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# The rules of Installer/Analyzers.globalconfig stay errors: this file is read after it and
+# would make them warnings.
+[Installer/**.cs]
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1310.severity = error
