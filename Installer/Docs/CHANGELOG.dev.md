@@ -20,6 +20,16 @@ commits.
 
 ## Next
 
+### #114 Settings in pages with a side bar and a search
+
+- Windows engine: windows of pages, `Engine/Pages.cs`, `Win.Page`,
+  `Win.Search`, `Win.PageTitle`, the search marks what it finds (`Dyl.Mark`)
+- `Agl-Settings.xaml` rebuilt as pages; the Display, Drawing Settings, File
+  Preferences and Converted units windows are now sections of its pages
+- Open Docs is a small link at the bottom left of every window
+  (`Dyl.DocsLink`), a test before the Windows convention changes
+- Shots: a section of a window of pages is drawn on its page (`ShowOf`)
+
 ### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview
