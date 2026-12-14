@@ -30,8 +30,9 @@
 //   - A DrawableOverrule of every entity (Paints.cs) sets the colour after the entity set its
 //     own (SetAttributes). It stands aside while a plot is made (BeginPlot to EndPlot).
 //   - The colour of each layer and the plot style table of each layout are read once by
-//     drawing (State.cs), when the mode is applied, and again for a layer added or changed, a
-//     layout changed or made current, on the main thread: a draw only looks them up.
+//     drawing (State.cs), when the mode is applied or the drawing opened, and again for a
+//     layer added or changed, a layout changed or made current, on the main thread: a draw
+//     only looks them up.
 //   - (Agl:DisplayColors) says what it does; (Agl:DisplayColors "Apply") reads the setting and
 //     the colours again and regenerates the drawings (the current one now, the others when
 //     they become current). The plugin reads its setting itself when it loads.
@@ -69,7 +70,7 @@ namespace AggioCad.DisplayColors
             try
             {
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
-                AcApp.DocumentManager.DocumentCreated += (s, e) => Watch(e.Document);
+                AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Opened(e.Document); };
                 AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
                 {
                     lock (Stale) { Stale.Remove(e.Document); Layouts.Remove(e.Document.Database); }
@@ -112,7 +113,19 @@ namespace AggioCad.DisplayColors
                     : ", colours of " + (Settings.ColorsFile ?? "(none)"))
                 + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
                 + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
-                + (Paints.LastError != null ? ", last error: " + Paints.LastError : "");
+                + (Paints.LastError != null ? ", last error: " + Paints.LastError : "")
+                + ", " + Built();
+        }
+
+        // When the DLL loaded was built (to tell an old DLL left by a pull with AutoCAD open).
+        static string Built()
+        {
+            try
+            {
+                return "built " + File.GetLastWriteTimeUtc(typeof(Plugin).Assembly.Location)
+                    .ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch { return "built ?"; }
         }
 
         // Adds or removes the overrule as the setting says, and regenerates every drawing when
@@ -197,8 +210,18 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
+        // A drawing opened (or made current) while the plugin is on, not read yet: it was drawn
+        // without its state, so it is read and regenerated when AutoCAD is idle.
+        static void Opened(Document doc)
+        {
+            if (!_added || doc == null || State.Find(doc.Database) != null) return;
+            lock (Stale) Stale.Add(doc);
+            Later();
+        }
+
         static void OnActivated(object sender, DocumentCollectionEventArgs e)
         {
+            Opened(e.Document);
             bool stale;
             lock (Stale) stale = e.Document != null && (Stale.Contains(e.Document) || Layouts.Contains(e.Document.Database));
             if (stale) Later();
