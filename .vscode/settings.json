@@ -1,4 +1,11 @@
 {
+  "autolispext.format.CloseParenthesisStyle": "New line with outer indentation",
+  "autolispext.format.LongListFormatStyle": "Fill to margin",
+  "autolispext.format.MaxLineChars": 120,
+  "autolispext.format.NarrowStyleIndent": 2,
+  "ruff.configuration": ".github/linters/ruff.toml",
+  "stylelint.configFile": ".github/linters/.stylelintrc.json",
+  "powershell.scriptAnalysis.settingsPath": ".github/linters/PSScriptAnalyzerSettings.psd1",
   "files.exclude": {
     "*.fas": true,
     "*.ob": true,
