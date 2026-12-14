@@ -5022,7 +5022,7 @@
 
   ;;; Converted units (Overrides in Agl-Settings, DynalispConvertedUnits, off by default): two
   ;;; rows in the Geometry of the Properties palette of AutoCAD, the area and the length of the
-  ;;; objects selected in the unit chosen in its window (Agl-Settings-ConvertedUnits.xaml),
+  ;;; objects selected in the unit chosen in its section of the Settings window (cvm),
   ;;; whatever the units of the drawing. Done by Resources\AggioCad.Properties.dll
   ;;; (Installer\Properties), which defines Agl:ConvertedUnits and reads the settings itself:
   ;;; DynalispConvertedLength and DynalispConvertedArea (the code of a unit, the first of
@@ -5145,16 +5145,16 @@
   ;;; ----------------------------------------------------------------------------
   ;;; Agl-Settings: one window for the drawing setup and the passive behaviors
   ;;; (Resources\Res\Agl-Settings.xaml, shown by AggioCad.Windows.dll: see the
-  ;;; Windows region; its sub-windows are the Agl-Settings-*.xaml files beside it):
+  ;;; Windows region; a window of pages, its side bar and its search, Engine\Pages.cs; its
+  ;;; sub-windows, Display colors and Output Prep, are Agl-Settings-*.xaml files beside it):
   ;;;
-  ;;;   - Drawing defaults (Overrides, DynalispSetupOn) and its open button, the
-  ;;;     drawing defaults window (Agl-Settings-DrawingSettings.xaml, available while
-  ;;;     the check is off): the unit and grid presets of the imperial and metric drawings,
+  ;;;   - Drawing defaults (Overrides, DynalispSetupOn) and its section (dsm, available
+  ;;;     while the switch is off): the unit and grid presets of the imperial and metric drawings,
   ;;;     checked each time a drawing opens and set when the drawing differs (user
   ;;;     settings, see Resources\Remote\Agl-DrawingSetup.lsp). Saving a
   ;;;     change checks the current drawing right away.
-  ;;;   - AggioCad profile (Overrides) and its open button, the file preferences
-  ;;;     window (Agl-Settings-FilePreferences.xaml, greyed out while the profile is off): the AEC
+  ;;;   - AggioCad profile (Overrides) and its section, File Preferences (pfm, greyed
+  ;;;     out while the profile is off): the AEC
   ;;;     library classification, the drawing units and the language, which set the
   ;;;     paths and the main dictionary of the AggioCad profile when it is on, and
   ;;;     whether the DynALisp custom dictionary of the language is used (when it has
@@ -5185,8 +5185,8 @@
   ;;;     the System Variable Monitor) and opens it again (greyed out while off or
   ;;;     when Agl-SysVars is turned off): the active profile set in every drawing
   ;;;     opened (see Resources\Remote\Agl-SysVars.lsp)
-  ;;;   - Display (Overrides, DynalispDisplayOn) and its open button, the display
-  ;;;     window (Agl-Settings-Display.xaml, greyed out while Display is off): the display
+  ;;;   - Display (its page, DynalispDisplayOn) and its section (dpm, greyed out
+  ;;;     while Display is off): the display
   ;;;     settings applied in every drawing opened while Display is on: the look of the
   ;;;     interface (AggioCad Dark or Midnight: the ribbon and the palettes by
   ;;;     AggioCad.Ribbon.dll, Skin.cs, an experiment, and the model space and the layouts),
@@ -5196,7 +5196,7 @@
   ;;;     or a name (DynalispInterface, DynalispBackground, DynalispLayoutBackground,
   ;;;     DynalispFileTabColors, see
   ;;;     Resources\Remote\Agl-EnvColor.lsp). st:bkg holds them, in the order of
-  ;;;     *ec:prefs*; more display settings go in that window (Settings.Vals of the Core) and
+  ;;;     *ec:prefs*; more display settings go in that section (Settings.Vals of the Core) and
   ;;;     in that list
   ;;;   - Layer keys: the answer remembered to "update this layer to its layer key?"
 ;;;     (Agl:LayerKeyCheck): Update them without asking (DynalispLayerKeyUpdate)
@@ -5214,7 +5214,7 @@
   ;;;     sheet sets open in the Sheet Set Manager opened again at each startup; greyed
   ;;;     out without Resources\AggioCad.Startup.dll (Agl:SheetSets not defined)
 ;;;   - Converted units (Overrides, DynalispConvertedUnits, see Agl:ConvertedUnitsSet) and its
-  ;;;     open button, the Converted units window (Agl-Settings-ConvertedUnits.xaml): the unit
+  ;;;     section (cvm): the unit
   ;;;     of the area and of the length and their precision, shown in the Properties palette;
   ;;;     greyed out without Resources\AggioCad.Properties.dll (Agl:ConvertedUnits not defined)
 ;;;   - Start page (Overrides, DynalispStartPage, see Agl:StartPageSet): the Start tab shows
@@ -5276,7 +5276,7 @@
   ;;; when the DynALisp custom dictionaries are used (the last item, after the ones
   ;;; of *fp:prefs*), nil when Agl-FilePrefs.lsp is not loaded. on is the DynALisp
   ;;; profile toggle (pfo) of the settings window, the others are in the file
-  ;;; preferences window (Agl-Settings-FilePreferences.xaml): their lists, in the *fp:prefs* order, then
+  ;;; preferences section of the Settings window (pfm): their lists, in the *fp:prefs* order, then
   ;;; the custom dictionary toggle (pcd):
   (setq *agl:setprefs* '("pcl" "pun" "pla"))
   (defun Agl:SetPrefsRead ()

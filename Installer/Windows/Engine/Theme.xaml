@@ -478,6 +478,106 @@
     </Setter>
   </Style>
 
+  <!-- A window of pages (Pages.cs: the Settings window). Its side bar, darker than the page: -->
+  <Style x:Key="Dyl.Side" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Dyl.TitleBar}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Dyl.Border}"/>
+    <Setter Property="BorderThickness" Value="0,0,1,0"/>
+    <Setter Property="Padding" Value="8,12,8,12"/>
+  </Style>
+
+  <!-- The caption of a group of pages in the side bar: -->
+  <Style x:Key="Dyl.SideCaption" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Dyl.Muted}"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Margin" Value="10,10,0,4"/>
+  </Style>
+
+  <!-- A page of the side bar: its icon (its Tag, a glyph of the icons of Windows), its label; the
+       page shown on a lighter ground, a blue mark at its left: -->
+  <Style x:Key="Dyl.SideItem" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Dyl.Text}"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="Margin" Value="0,1"/>
+    <Setter Property="Padding" Value="10,0,8,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent">
+            <Border x:Name="bd" CornerRadius="4" Background="Transparent" SnapsToDevicePixels="True"/>
+            <Border x:Name="bar" Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Margin="0,8"
+                    Background="{DynamicResource Dyl.Accent}" Visibility="Collapsed"/>
+            <DockPanel Margin="{TemplateBinding Padding}">
+              <TextBlock x:Name="ic" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Width="18" Margin="0,0,10,0"
+                         VerticalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource Dyl.Muted}"/>
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource Dyl.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource Dyl.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource Dyl.Surface}"/>
+              <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="ic" Property="Foreground" Value="{DynamicResource Dyl.Text}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Dyl.Heading}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- The name of the page shown, over it: -->
+  <Style x:Key="Dyl.PageTitle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Dyl.Heading}"/>
+    <Setter Property="FontSize" Value="18"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+
+  <!-- Open Docs: a small link at the left of the buttons of the window, its page opened: -->
+  <Style x:Key="Dyl.DocsLink" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Dyl.Muted}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Margin" Value="0,0,16,0"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <TextBlock x:Name="tx" Background="Transparent" Padding="0,2"
+                     Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"/>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Dyl.Accent}"/>
+              <Setter TargetName="tx" Property="TextDecorations" Value="Underline"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Dyl.Accent}"/>
+              <Setter TargetName="tx" Property="TextDecorations" Value="Underline"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Dyl.Disabled}"/>
+              <Setter Property="Cursor" Value="Arrow"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- A pill of a gallery (Gallery.cs, its Pills): one group shown at a time, the one picked
        filled with the blue of AutoCAD: -->
   <Style x:Key="Dyl.Pill" TargetType="RadioButton">

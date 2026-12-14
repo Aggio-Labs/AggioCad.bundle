@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Resources\Res\Agl-Settings.xaml and its sub-windows) shown on the
+// The Settings window (Resources\Res\Agl-Settings.xaml, its pages, and its sub-windows) shown on the
 // settings read here (Settings.cs of AggioCad.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
@@ -253,7 +253,7 @@ namespace AggioCad.Windows
             try { pages = new HashSet<string>(System.IO.File.ReadAllLines(Path.Combine(Contents, "Resources", "DocsPages.txt")).Select(l => l.Split('\t')[0]), StringComparer.OrdinalIgnoreCase); }
             catch { pages = new HashSet<string>(); }
             bool fr = Settings.Lang(Env, ProductKey) == "French";
-            foreach (var page in new[] { @"Core\Agl-Settings.htm", @"Output\Agl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Agl-SetFilePrefs.htm" })
+            foreach (var page in new[] { @"Core\Agl-Settings.htm", @"Output\Agl-CmdOptimizer.htm" })
             {
                 string rel = "AggioCad/" + page.Replace('\\', '/');
                 string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";

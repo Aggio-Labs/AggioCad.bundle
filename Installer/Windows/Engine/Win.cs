@@ -90,6 +90,15 @@
 //   agl:Win.Summary="{count} rows"          on a TextBlock or a GroupBox: what the rows hold
 //   agl:Win.SummaryEmpty="No rows."         in its place while there is no row
 //
+// A window of pages (Pages.cs: the Settings window), a side bar of pages and a search box:
+//
+//   agl:Win.Page="overrides"                on a RadioButton of the side bar: shows that page;
+//                                           on a GroupBox: a section of that page
+//   agl:Win.Search="1"                      on a TextBox without a name: finds what is typed
+//                                           in the sections of every page
+//   agl:Win.PageTitle="Search results"      on a TextBlock: the name of the page shown, this
+//                                           text while a search is shown
+//
 // A button with IsDefault closes the window with 1 (OK, Save), one with IsCancel with 0.
 //
 // Shown over AutoCAD, a window fits the screen and its lists grow with it (Fit.cs):
@@ -236,6 +245,18 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty SummaryProperty = Prop("Summary");
         public static string GetSummary(DependencyObject o) => (string)o.GetValue(SummaryProperty);
         public static void SetSummary(DependencyObject o, string v) => o.SetValue(SummaryProperty, v);
+
+        public static readonly DependencyProperty PageProperty = Prop("Page");
+        public static string GetPage(DependencyObject o) => (string)o.GetValue(PageProperty);
+        public static void SetPage(DependencyObject o, string v) => o.SetValue(PageProperty, v);
+
+        public static readonly DependencyProperty SearchProperty = Prop("Search");
+        public static string GetSearch(DependencyObject o) => (string)o.GetValue(SearchProperty);
+        public static void SetSearch(DependencyObject o, string v) => o.SetValue(SearchProperty, v);
+
+        public static readonly DependencyProperty PageTitleProperty = Prop("PageTitle");
+        public static string GetPageTitle(DependencyObject o) => (string)o.GetValue(PageTitleProperty);
+        public static void SetPageTitle(DependencyObject o, string v) => o.SetValue(PageTitleProperty, v);
 
         public static readonly DependencyProperty SummaryEmptyProperty = Prop("SummaryEmpty");
         public static string GetSummaryEmpty(DependencyObject o) => (string)o.GetValue(SummaryEmptyProperty);
