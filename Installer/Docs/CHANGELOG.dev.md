@@ -26,6 +26,8 @@ commits.
 - Display colors: annotative objects, and multileaders, leaders and tables in a
   block or an xref, left to AutoCAD (drawn out of place);
   no regeneration during a plot, its preview or a command
+- Display colors, Plot style: objects in a true colour (their own or their
+  layer's) keep it
 
 ### #101 Show lineweights at their plotted width for the drawing scale
 

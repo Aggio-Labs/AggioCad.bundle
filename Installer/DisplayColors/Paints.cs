@@ -17,8 +17,9 @@
 // A DrawableOverrule of every entity of a drawing. SetAttributes lets the entity set its own
 // colour, layer and linetype, then sets the colour of the mode in its place (Target):
 //   - PlotStyle: the colour the object plots in (Modes.Plotted): the pen of its plot style in
-//     the table of its layout (.ctb: the style of its colour, its nearest index for a true
-//     colour; .stb: its plot style), or its own colour, then grey, screened;
+//     the table of its layout (.ctb: the style of its colour; .stb: its plot style), or its
+//     own colour, then grey, screened; an object in a true colour (r,g,b, its own or its
+//     layer's) keeps it;
 //   - the other modes: the colour of the layer of the object (State.cs); none (null), the
 //     object keeps its own;
 //   - an object on layer 0, or ByBlock, in a block (a block, a dimension, an xref) takes what
@@ -228,10 +229,11 @@ namespace AggioCad.DisplayColors
         {
             if (Settings.KeepNoPlot && f.NoPlot) return null;
             if (mode != Mode.PlotStyle) return f.LayerPaint;
+            if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
             PlotStyle style = null;
             if (table != null)
                 style = table.ColorDependent
-                    ? table.OfColor(f.Aci > 0 ? f.Aci : EntityColor.LookUpAci((byte)(f.Rgb >> 16), (byte)(f.Rgb >> 8), (byte)f.Rgb))
+                    ? table.OfColor(f.Aci)
                     : table.OfName(f.PlotStyle);
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
