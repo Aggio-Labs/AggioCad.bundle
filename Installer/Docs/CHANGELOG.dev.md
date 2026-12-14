@@ -20,6 +20,11 @@ commits.
 
 ## Next
 
+### #113 Never regenerate for the lineweights during a plot or a command
+
+- Scaled lineweights: the idle check waits during a plot or its preview
+  (`BeginPlot` to `EndPlot`) and while a command runs
+
 ### #101 Show lineweights at their plotted width for the drawing scale
 
 - New host plugin `AggioCad.Lineweights.dll` (`Installer\Lineweights`, .NET 8
