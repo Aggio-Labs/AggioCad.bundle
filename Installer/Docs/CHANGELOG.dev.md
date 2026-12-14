@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+## 2.3 - 2026-12-14
+
+### #102 Release AggioCad 2.3
+
+- Version 2.3: AppVersion, `## 2.3 - 2026-12-14` in the three CHANGELOGs
+- `docs.yml`: the docs website is published from `main` only again
+
 ### #111 Fix the HTML and Python errors
 
 - Docs: a stray `</tr>` of the Windows plugin page; the domain of the Lee Mac

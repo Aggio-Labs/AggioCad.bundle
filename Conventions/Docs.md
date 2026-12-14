@@ -123,20 +123,18 @@ it here, with the reason for it.
   `Docs` folders, which the setup does not install:
     - They are edited only in this repository, in the `Docs` and `DevDocs`
       folders of the host (`Contents\Resources`) and of each module. Every push
-      to `main` that changes them publishes them (`.github/workflows/docs.yml`;
-      **temporarily, during development, every push to any branch**, the last
-      push winning: `branches: ['**']` in `docs.yml`, back to `[main]`
-      afterwards): `Installer\Docs\BuildSite.py` builds the website (the User
-      Guide of the host, `AggioCad/`, and of each module in a folder of its own,
-      the Developer docs under `dev/`, `docs.css` at its root, the User Guide
-      home listing AggioCad and its modules at its root, with a search box that
-      filters the tools of every module by name, command, alias or keyword (read
-      from the module indexes and the pages and written in the home itself, so
-      it fetches nothing), the link to the other set at the top of the
-      navigation column of every page, and *What's New* near its foot, leading
-      in the User Guide to the page of every version released for the users,
-      `Resources\Docs\Core\Agl-WhatsNew.htm`, in the language of the page) and
-      the workflow pushes it to the public repository
+      to `main` that changes them publishes them (`.github/workflows/docs.yml`,
+      `main` only since version 2.3): `Installer\Docs\BuildSite.py` builds the
+      website (the User Guide of the host, `AggioCad/`, and of each module in a
+      folder of its own, the Developer docs under `dev/`, `docs.css` at its
+      root, the User Guide home listing AggioCad and its modules at its root,
+      with a search box that filters the tools of every module by name, command,
+      alias or keyword (read from the module indexes and the pages and written
+      in the home itself, so it fetches nothing), the link to the other set at
+      the top of the navigation column of every page, and *What's New* near its
+      foot, leading in the User Guide to the page of every version released for
+      the users, `Resources\Docs\Core\Agl-WhatsNew.htm`, in the language of the
+      page) and the workflow pushes it to the public repository
       `Aggio-Labs/AggioCad.docs`, whose GitHub Pages publish it. That repository
       is generated: it is never edited. A page the website has is never removed
       from it, even when it is renamed, moved or deleted in the docs: an
