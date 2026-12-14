@@ -16,7 +16,8 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-(defun Dyl-LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun Dyl-LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg / *error* *cme *xrl *blk *nam *rst *dir *fll
+                        *inp *ctr *out *lst *ss *vps *vpa *dyl-marked *dyl-in-error) 
 
   ;;  Arguments:
   ;;  *shw = [lst] layer name patterns to turn ON and thaw (primary set)
@@ -42,6 +43,8 @@
   ;;  *lst = [lst] current list being expanded inside the foreach loop over *inp
   ;;  *ss  = [sel] user selection set (paper space only, used to pick viewports)
   ;;  *vps = [sel] viewport-only subset of *ss (paper space only)
+  ;;  *vpa = [lst] the VPLAYER command built for the viewports, *dyl-marked = an undo mark set,
+  ;;  *dyl-in-error = *error* running (locals of this function, seen by its *error*)
 
 
   ;;---------------------------------------------------------------------------------------
@@ -487,7 +490,7 @@
 ;; Architectural Floor Plan Filter
 ;; Sets the layer visibility to show only the architectural floor plan layers.
 
-(defun c:Pst-ArchitecturalFloorPlanFilter (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ArchitecturalFloorPlanFilter (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("A-Flor")
         *hid '()
@@ -508,7 +511,7 @@
 ;; Show All Layers
 ;; Turns on and thaws every layer of the drawing, xrefs included.
 
-(defun c:Pst-ShowAllLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ShowAllLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '("*")
         *hid '()
@@ -524,7 +527,7 @@
 ;; Show Non-Plotting Layers
 ;; Turns on and thaws the Defpoints, non-plotting and readme layers.
 
-(defun c:Pst-ShowNonPlottingLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ShowNonPlottingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '("Defpoints" "*Nptl*" "*Rdme*")
         *hid '()
@@ -540,7 +543,7 @@
 ;; Show New Work Layers
 ;; Turns on and thaws the new work phase layers.
 
-(defun c:Pst-ShowNewWorkLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ShowNewWorkLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '("Neww")
         *hid '()
@@ -556,7 +559,7 @@
 ;; Show Demolition Layers
 ;; Turns on and thaws the existing to demolish phase layers.
 
-(defun c:Pst-ShowDemolitionLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ShowDemolitionLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '("Demo")
         *hid '()
@@ -572,7 +575,7 @@
 ;; Show Existing Layers
 ;; Turns on and thaws the existing to remain phase layers.
 
-(defun c:Pst-ShowExistingLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ShowExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '("Exst")
         *hid '()
@@ -588,7 +591,7 @@
 ;; Show Key Plan Layers
 ;; Turns on and thaws the key plan layers.
 
-(defun c:Pst-ShowKeyPlanLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ShowKeyPlanLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '("*-Keyp*")
         *hid '()
@@ -608,7 +611,7 @@
 ;; Hide All Layers
 ;; Turns off and freezes every layer of the drawing, xrefs included.
 
-(defun c:Pst-HideAllLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideAllLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -624,7 +627,7 @@
 ;; Hide Annotation Layers
 ;; Turns off and freezes the annotation layers.
 
-(defun c:Pst-HideAnnotationLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideAnnotationLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -640,7 +643,7 @@
 ;; Hide Membrane Layers
 ;; Turns off and freezes the vapour, air and water membrane layers.
 
-(defun c:Pst-HideMembraneLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideMembraneLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -656,7 +659,7 @@
 ;; Screen Existing Layers
 ;; Applies a 50 percent screening transparency to the existing layers.
 
-(defun c:Pst-ScreenExistingLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ScreenExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -672,7 +675,7 @@
 ;; Hide Non-Plotting Layers
 ;; Turns off and freezes the Defpoints, non-plotting and readme layers.
 
-(defun c:Pst-HideNonPlottingLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideNonPlottingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -688,7 +691,7 @@
 ;; Hide New Work Layers
 ;; Turns off and freezes the new work phase layers.
 
-(defun c:Pst-HideNewWorkLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideNewWorkLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -704,7 +707,7 @@
 ;; Hide Demolition Layers
 ;; Turns off and freezes the existing to demolish phase layers.
 
-(defun c:Pst-HideDemolitionLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideDemolitionLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -720,7 +723,7 @@
 ;; Hide Existing Layers
 ;; Turns off and freezes the existing to remain phase layers.
 
-(defun c:Pst-HideExistingLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -736,7 +739,7 @@
 ;; Hide Key Plan Layers
 ;; Turns off and freezes the key plan layers.
 
-(defun c:Pst-HideKeyPlanLayers (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-HideKeyPlanLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -756,7 +759,7 @@
 ;; Existing View Stack 0001
 ;; Shows the existing to remain layers of stack 0001 with the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0001 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -772,7 +775,7 @@
 ;; Existing View Stack 0002
 ;; Shows the existing to remain layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0002 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*")
@@ -788,7 +791,7 @@
 ;; Existing View Stack 0003
 ;; Shows the existing to remain layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0003 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*")
@@ -804,7 +807,7 @@
 ;; Existing View Stack 0004
 ;; Shows the existing to remain layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
 
-(Defun c:Pst-ExistingViewStack0004 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(Defun c:Pst-ExistingViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*")
@@ -820,7 +823,7 @@
 ;; Existing View Stack 0005
 ;; Shows the existing to remain layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0005 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*")
@@ -836,7 +839,7 @@
 ;; Existing View Stack 0006
 ;; Shows the existing to remain layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0006 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*")
@@ -852,7 +855,7 @@
 ;; Existing View Stack 0007
 ;; Shows the existing to remain layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0007 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*")
@@ -868,7 +871,7 @@
 ;; Existing View Stack 0008
 ;; Shows the existing to remain layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-ExistingViewStack0008 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
@@ -886,7 +889,7 @@
 ;; Existing View Stack 0009
 ;; Shows the existing to remain layers of stack 0009 with the lower stacks hidden.
 
-(defun c:Pst-ExistingViewStack0009 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-ExistingViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
@@ -904,7 +907,7 @@
 ;; Demolition View Architecture
 ;; Shows the existing and demolition layers with the new architectural group screened.
 
-(defun c:Pst-DemolitionViewArchitecture (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewArchitecture (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -921,7 +924,7 @@
 ;; Demolition View Stack 0001
 ;; Shows the existing and demolition layers of stack 0001 with the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0001 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -937,7 +940,7 @@
 ;; Demolition View Stack 0002
 ;; Shows the existing and demolition layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0002 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*")
@@ -953,7 +956,7 @@
 ;; Demolition View Stack 0003
 ;; Shows the existing and demolition layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0003 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*")
@@ -969,7 +972,7 @@
 ;; Demolition View Stack 0004
 ;; Shows the existing and demolition layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
 
-(Defun c:Pst-DemolitionViewStack0004 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(Defun c:Pst-DemolitionViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*")
@@ -985,7 +988,7 @@
 ;; Demolition View Stack 0005
 ;; Shows the existing and demolition layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0005 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*")
@@ -1001,7 +1004,7 @@
 ;; Demolition View Stack 0006
 ;; Shows the existing and demolition layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0006 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*")
@@ -1017,7 +1020,7 @@
 ;; Demolition View Stack 0007
 ;; Shows the existing and demolition layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0007 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*")
@@ -1033,7 +1036,7 @@
 ;; Demolition View Stack 0008
 ;; Shows the existing and demolition layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-DemolitionViewStack0008 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
@@ -1051,7 +1054,7 @@
 ;; Demolition View Stack 0009
 ;; Shows the existing and demolition layers of stack 0009 with the lower stacks hidden.
 
-(defun c:Pst-DemolitionViewStack0009 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-DemolitionViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
@@ -1069,7 +1072,7 @@
 ;; New Work View Architecture
 ;; Shows the existing and new work layers with the new architectural group screened.
 
-(defun c:Pst-NewWorkViewArchitecture (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewArchitecture (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -1085,7 +1088,7 @@
 ;; New Work View Structure
 ;; Shows the existing and new work layers with the new structural group screened.
 
-(defun c:Pst-NewWorkViewStructure (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStructure (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -1103,7 +1106,7 @@
 ;; New Work View Stack 0001
 ;; Shows the existing and new work layers of stack 0001 with the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0001 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -1119,7 +1122,7 @@
 ;; New Work View Stack 0002
 ;; Shows the existing and new work layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0002 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*")
@@ -1135,7 +1138,7 @@
 ;; New Work View Stack 0003
 ;; Shows the existing and new work layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0003 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*")
@@ -1151,7 +1154,7 @@
 ;; New Work View Stack 0004
 ;; Shows the existing and new work layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
 
-(Defun c:Pst-NewWorkViewStack0004 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(Defun c:Pst-NewWorkViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*")
@@ -1167,7 +1170,7 @@
 ;; New Work View Stack 0005
 ;; Shows the existing and new work layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0005 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*")
@@ -1183,7 +1186,7 @@
 ;; New Work View Stack 0006
 ;; Shows the existing and new work layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0006 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*")
@@ -1199,7 +1202,7 @@
 ;; New Work View Stack 0007
 ;; Shows the existing and new work layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0007 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*")
@@ -1215,7 +1218,7 @@
 ;; New Work View Stack 0008
 ;; Shows the existing and new work layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
 
-(defun c:Pst-NewWorkViewStack0008 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
@@ -1233,7 +1236,7 @@
 ;; New Work View Stack 0009
 ;; Shows the existing and new work layers of stack 0009 with the lower stacks hidden.
 
-(defun c:Pst-NewWorkViewStack0009 (/ *shw *hid *sh2 *hi2 *scn *lck *msg) 
+(defun c:Pst-NewWorkViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 

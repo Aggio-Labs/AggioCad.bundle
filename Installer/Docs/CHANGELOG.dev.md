@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #110 Declare the variables the Lisp functions leak
+
+- Check: `Installer/Check/Lisp.py` lists the variables set without being
+  declared, `Lisp.txt` those set on purpose for another function
+- Lisp: the child commands and workers of DrawingScale, Layer Filter, Layer
+  Groups, Make Layers, Layer Transfer and `Agl:load` declare what they set
+- Make Layers: `Local>>getMatching` gives back "Yes", so the stack, the
+  discipline and the major group are asked
+
 ### #108 Give the C# plugins their culture
 
 - Plugins: numbers and dates for files, the Lisp and reports are invariant,

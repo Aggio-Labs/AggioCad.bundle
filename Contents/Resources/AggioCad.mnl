@@ -1020,7 +1020,8 @@
   )
 
   ;; Default Dynalisp loading command :
-  (defun Agl:load ()
+  ;; *error* and *scr are its locals: the handler goes away when the load ends.
+  (defun Agl:load (/ *error* *scr)
 
     ;; Error handler:
     (defun *error* (*msg) 
@@ -2211,7 +2212,8 @@
   ;; a child, the number of children of a main command, preset child (Pst-*),
   ;; dynamic child, main command of its file, what opens its docs page ("" none),
   ;; the page it would have, its Lisp file (full path, "" missing). The docs and
-  ;; the Lisp file of each file are found once (docs: ((PATH target page lisp) ...)):
+  ;; the Lisp file of each file are found once (docs, a local of c:Agl-Suite:
+  ;; ((PATH target page lisp) ...)):
   (defun Agl:SuiteWinRow (r / d f)
     (if (not (setq d (assoc (nth 5 r) docs)))
       (setq d    (list (nth 5 r)
