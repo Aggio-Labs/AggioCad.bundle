@@ -41,14 +41,17 @@ sets the width; in a layout each viewport shows its own scale. Turn it on in
 Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line
 looks too thick.
 
-### New: Your drawing in the colors of its disciplines, groups or phases
+### New: Your drawing in the colors it prints in, or of its disciplines
 
-Every object can now show on the screen in the color of a code of its layer
-name: Black and White (black on a light background, white on a dark one),
-Designator (one color per discipline), Major group or Phases. The open button
-beside the setting picks the color of each code. Only the screen changes: plots
-and PDFs keep the colors of the objects, and nothing is written in the drawing.
-Turn it on in Agl-Settings > Display > Display colors.
+Every object can now show on the screen in the color it prints in with the plot
+style of the layout (Plot style: a black pen shows black on a light background
+and white on a dark one, a screened pen shows gray), or in the color of a code
+of its layer name: Designator (one color per discipline), Major group or Phases.
+The open button beside the setting picks the color of each code, and can keep
+the colors of the layers that do not print. Texts, multileaders and tables take
+the color too. Only the screen changes: plots and PDFs keep the colors of the
+objects, and nothing is written in the drawing. Turn it on in Agl-Settings >
+Display > Display colors.
 
 ### Fix: Make Layers asks for the stack, the discipline and the group
 

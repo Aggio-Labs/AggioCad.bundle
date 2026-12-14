@@ -22,15 +22,18 @@ une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
 Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
 ligne paraît trop épaisse.
 
-### Nouveau : Le dessin aux couleurs de ses disciplines, groupes ou phases
+### Nouveau : Le dessin dans les couleurs où il s'imprime, ou de ses disciplines
 
-Chaque objet peut maintenant s'afficher à l'écran dans la couleur d'un code du
-nom de son calque : Black and White (noir sur un fond clair, blanc sur un fond
-foncé), Designator (une couleur par discipline), Major group ou Phases. Le
-bouton d'ouverture à côté du réglage choisit la couleur de chaque code. Seul
-l'écran change : les tracés et les PDF gardent les couleurs des objets, et rien
-n'est écrit dans le dessin. Activez-le dans Agl-Settings > Display > Display
-colors.
+Chaque objet peut maintenant s'afficher à l'écran dans la couleur où il
+s'imprime avec le style de tracé de la présentation (Plot style : une plume
+noire paraît noire sur un fond clair et blanche sur un fond foncé, une plume
+tramée paraît grise), ou dans la couleur d'un code du nom de son calque :
+Designator (une couleur par discipline), Major group ou Phases. Le bouton
+d'ouverture à côté du réglage choisit la couleur de chaque code, et peut garder
+les couleurs des calques qui ne s'impriment pas. Les textes, les multileaders et
+les tableaux prennent aussi la couleur. Seul l'écran change : les tracés et les
+PDF gardent les couleurs des objets, et rien n'est écrit dans le dessin.
+Activez-le dans Agl-Settings > Display > Display colors.
 
 ### Correction : Make Layers demande la pile, la discipline et le groupe
 

@@ -31,13 +31,13 @@
 </div>
 
 <h2>Description</h2>
-<p>Affiche chaque objet du dessin dans la couleur d'un mode, peu importe sa propre couleur, à l'écran seulement : tout en noir et blanc, ou une couleur par discipline, par système du bâtiment ou par phase de son calque. L'impression ne change pas.</p>
+<p>Affiche chaque objet du dessin dans la couleur d'un mode, peu importe sa propre couleur, à l'écran seulement : la couleur où il s'imprime, ou une couleur par discipline, par système du bâtiment ou par phase de son calque. L'impression ne change pas.</p>
 <!-- picture: images/DisplayColors-use.gif -->
 <h2>Utilisation</h2>
 <div class="spacedbullets">
 <ol>
 <li>Dans <span class="fixw">Agl-Settings</span>, activez <em>Display</em> et cliquez sur son bouton d'ouverture.</li>
-<li>Dans <em>Display colors</em>, choisissez un mode : <em>Black and White</em>, <em>Designator</em>, <em>Major group</em> ou <em>Phases</em>.</li>
+<li>Dans <em>Display colors</em>, choisissez un mode : <em>Plot style</em>, <em>Designator</em>, <em>Major group</em> ou <em>Phases</em>.</li>
 <li>Pour changer la couleur d'une discipline, d'un groupe ou d'une phase, cliquez sur le bouton d'ouverture à côté, choisissez une ligne et cliquez sur sa pastille de couleur.</li>
 <li>Cliquez sur OK, puis sur Save : le dessin s'affiche de nouveau dans les couleurs du mode. Choisissez <em>(Not set)</em> pour revoir les couleurs des objets.</li>
 </ol>
@@ -45,7 +45,7 @@
 <h2>Les modes</h2>
 <div class="spacedbullets">
 <ul>
-<li><strong>Black and White</strong> &ndash; chaque objet en noir sur un fond clair, en blanc sur un fond foncé.</li>
+<li><strong>Plot style</strong> &ndash; chaque objet dans la couleur où il s'imprime, avec le style de tracé de la présentation : une plume noire paraît noire sur un fond clair et blanche sur un fond foncé, une plume tramée ou grise paraît grise, une plume qui garde la couleur de l'objet montre cette couleur.</li>
 <li><strong>Designator</strong> &ndash; la couleur de la discipline du calque : <em>A</em> de <em>A-Wall</em>. Un désignateur de deux lettres (<em>AD</em>) prend la couleur de sa première lettre, sauf s'il a la sienne.</li>
 <li><strong>Major group</strong> &ndash; la couleur du système du bâtiment du calque : <em>Wall</em> de <em>A-Wall-Full</em>.</li>
 <li><strong>Phases</strong> &ndash; la couleur de la phase du calque : <em>N</em> de <em>A-Wall-Full-N</em>. La ligne <em>-</em> donne la couleur des calques sans phase.</li>
@@ -60,6 +60,7 @@
 <li><strong>Mode</strong>, <strong>Code</strong> &ndash; le mode de la ligne et le code des noms de calques qu'elle colore.</li>
 <li><strong>Color</strong> &ndash; un numéro de couleur (1 à 255) ou une couleur vraie (rouge,vert,bleu) ; la pastille ouvre la fenêtre des couleurs d'AutoCAD. Vide : les objets gardent leur propre couleur.</li>
 <li><strong>Add</strong>, <strong>Remove</strong> &ndash; une ligne pour un autre code, ou les lignes sélectionnées retirées. <strong>Reset</strong> remet les couleurs d'AggioCad.</li>
+<li><strong>Keep non-plotting layers</strong> &ndash; les objets sur un calque qui ne s'imprime pas gardent leur propre couleur, dans tous les modes.</li>
 </ul>
 </div>
 <h2>Fonctionne avec</h2>
@@ -82,7 +83,8 @@
 <h2>Limites connues</h2>
 <div class="spacedbullets">
 <ul>
-<li>Les couleurs écrites dans un texte multiligne et les couleurs des cellules d'un tableau sont gardées.</li>
+<li>Un texte multiligne dont des mots ont leur propre couleur s'affiche d'une seule couleur, celle du texte, dans tous les modes.</li>
+<li>Avec <em>Plot style</em>, l'espace objet vu dans une présentation prend le style de tracé de la présentation où vous êtes.</li>
 </ul>
 </div>
 <p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>

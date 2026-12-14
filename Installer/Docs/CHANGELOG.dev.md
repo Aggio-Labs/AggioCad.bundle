@@ -46,11 +46,19 @@ commits.
   name (`Core\Modes.cs`, 30 xunit tests, workflow `displaycolors.yml`), layer 0
   in a block ByBlock, nothing while plotting; Lisp `Agl:DisplayColors` (status,
   `"Apply"`)
-- Setting `DynalispDisplayColors` (`BlackWhite`, `Designator`, `MajorGroup`,
-  `Phase`), popup `dcl` of the Display window (`Settings.cs`, slot 25 of
-  `Agl:SetApply`, its lines in `Witness\Kept\Settings.txt`); colours in
-  `Res\DisplayColors.csv` (`Mode,Code,Color`), edited in
-  `Agl-Settings-DisplayColors.xaml` (`SettingsColors.cs`)
+- Setting `DynalispDisplayColors` (`PlotStyle`, `Designator`, `MajorGroup`,
+  `Phase`; `BlackWhite` read as `PlotStyle`), popup `dcl` of the Display window
+  (`Settings.cs`, slot 25 of `Agl:SetApply`, its lines in
+  `Witness\Kept\Settings.txt`); colours in `Res\DisplayColors.csv`
+  (`Mode,Code,Color`), edited in `Agl-Settings-DisplayColors.xaml`
+  (`SettingsColors.cs`), with its toggle `dcn` (`DynalispDisplayColorsNoPlot`,
+  slot 26: non-plotting layers keep their colours)
+- `PlotStyle`: the pen of the .ctb/.stb of the layout (`Modes.Plotted`:
+  grayscale, screen, black in colour 7), read by `PlotStyles.cs` of
+  `Installer\Lineweights\Core` (now reads `color`, `mode_color`, `color_policy`,
+  `screen`), compiled in
+- Mtext with colour codes, multileaders and tables drawn in parts in `WorldDraw`
+  (an Mtext copy without its codes, the others exploded)
 - Windows engine: `agl:Win.PickColor` opens the colour window of AutoCAD
   (`Session.ColorPicker`, given by `Bridge.PickColor`); `agl:Aci.Converter`
   reads `r,g,b`; a sub-window cancelled gives its rows back; the colour swatch
