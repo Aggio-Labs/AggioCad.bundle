@@ -20,18 +20,23 @@
 //
 //   agl:Win.Page="overrides"    on a RadioButton of the side bar (Dyl.SideItem, its icon its
 //                               Tag): shows that page; on a GroupBox: a section of that page
+//   agl:Win.Page="*"            on a RadioButton of the side bar: the main page, every section
+//                               of every page one under the other, in the order of the side
+//                               bar, each page under its name (Dyl.PageHead)
 //   agl:Win.Search="1"          on a TextBox without a name (Dyl.Search): finds what is typed in
 //                               the sections of every page
 //   agl:Win.PageTitle="..."     on a TextBlock: the name of the page shown (the label of its
 //                               item), this text while a search is shown
 //
-// The first page of the side bar is shown when the window opens (the one shown last when it
-// opens again in the same session of AutoCAD, the value win/page when the caller gives it). A search shows, from every page, the sections
+// The first page of the side bar (the main page, when the window has one) is shown when the
+// window opens (the one shown last when it opens again in the same session of AutoCAD, the
+// value win/page when the caller gives it). A search shows, from every page, the sections
 // whose title holds every word typed (accents and case ignored, as Win.Filter), whole, and in
 // the others the rows that hold them (a row: each element of the section, the descriptions
-// under it, Dyl.Desc, going with it), the words marked; each section with the name of its page
-// before its title, each item of the side bar with the number of its sections found (the
-// items without any faded). Clicking an item of the side bar leaves the search for its page.
+// under it, Dyl.Desc, going with it, and its hint, the tooltip shown on hover), the words
+// marked; each section with the name of its page before its title, each item of the side bar
+// with the number of its sections found (the items without any faded). Clicking an item of the
+// side bar leaves the search for its page.
 // Ctrl+F puts the caret in the search box.
 //
 // The rules of the window (Win.VisibleBy) still hold on the sections and their rows: the
@@ -67,6 +72,8 @@ namespace AggioCad.Windows
         readonly View _view;
         readonly List<RadioButton> _items;
         readonly List<Section> _sections = new List<Section>();
+        // the name of each page above its first section, shown on the main page:
+        readonly Dictionary<string, TextBlock> _heads = new Dictionary<string, TextBlock>(StringComparer.Ordinal);
         readonly TextBox _search;
         readonly List<TextBlock> _titles;
         readonly Dictionary<RadioButton, (TextBlock Label, Border Badge, TextBlock Count)> _parts =
@@ -111,6 +118,16 @@ namespace AggioCad.Windows
                 r.PreviewMouseLeftButtonDown += (a, b) => { if (_words.Length > 0) { b.Handled = true; Pick(Win.GetPage(r)); } };
             }
             foreach (var g in all.OfType<GroupBox>().Where(g => Win.GetPage(g) != null)) _sections.Add(Read(g));
+            foreach (var r in items.Where(r => Win.GetPage(r) != All))
+            {
+                string page = Win.GetPage(r);
+                var s = _sections.FirstOrDefault(x => x.Page == page);
+                if (s == null || _heads.ContainsKey(page) || !(LogicalTreeHelper.GetParent(s.Box) is Panel body)) continue;
+                var head = new TextBlock { Text = _parts[r].Label.Text, Visibility = Visibility.Collapsed };
+                head.SetResourceReference(FrameworkElement.StyleProperty, "Dyl.PageHead");
+                body.Children.Insert(body.Children.IndexOf(s.Box), head);
+                _heads[page] = head;
+            }
             if (_search != null) _search.TextChanged += (a, b) => Find(_search.Text);
             view.Window.PreviewKeyDown += (a, e) =>
             {
@@ -132,6 +149,9 @@ namespace AggioCad.Windows
         }
 
         string WindowKey() => _view.Window.Title ?? "";
+
+        // The main page: every section, one page under the other.
+        const string All = "*";
 
         // A section: its title (its header, the texts of a header that holds a switch), its rows:
         Section Read(GroupBox g)
@@ -168,6 +188,8 @@ namespace AggioCad.Windows
                     // the description of the section, before its first row, is part of its title:
                     if (row == null && Desc(c)) { s.Heads.Add(c); continue; }
                     if (row != null && Desc(c)) { row.Add(c); continue; }
+                    // its hint shown on hover even while the row is greyed out:
+                    if (c.ToolTip != null) ToolTipService.SetShowOnDisabled(c, true);
                     row = new List<FrameworkElement> { c };
                     s.Rows.Add(row);
                 }
@@ -224,6 +246,8 @@ namespace AggioCad.Windows
         {
             Unmark();
             bool searching = _words.Length > 0;
+            bool main = !searching && _page == All;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             var found = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var s in _sections)
             {
@@ -236,7 +260,8 @@ namespace AggioCad.Windows
                     any |= searching && !whole && show && Rule(row[0]);
                     foreach (var e in row) e.Visibility = show && Rule(e) ? Visibility.Visible : Visibility.Collapsed;
                 }
-                bool shown = rule && (searching ? whole || any : s.Page == _page);
+                bool shown = rule && (searching ? whole || any : main || s.Page == _page);
+                if (shown) seen.Add(s.Page);
                 s.Box.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
                 s.Crumb.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
                 s.Crumb.Text = PageName(s.Page) + "  ›";
@@ -248,10 +273,12 @@ namespace AggioCad.Windows
                         foreach (var e in row) Mark(e);
                 }
             }
+            foreach (var kv in _heads)
+                kv.Value.Visibility = main && seen.Contains(kv.Key) ? Visibility.Visible : Visibility.Collapsed;
             foreach (var r in _items)
             {
                 var (_, badge, count) = _parts[r];
-                found.TryGetValue(Win.GetPage(r), out int n);
+                int n = Win.GetPage(r) == All ? found.Values.Sum() : found.TryGetValue(Win.GetPage(r), out int m) ? m : 0;
                 badge.Visibility = searching && n > 0 ? Visibility.Visible : Visibility.Collapsed;
                 count.Text = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 r.Opacity = searching && n == 0 ? 0.45 : 1;
@@ -273,9 +300,11 @@ namespace AggioCad.Windows
         }
 
         // The texts of an element as the user reads them: its labels and descriptions, the
-        // labels of its switches and buttons; never what a list holds or a box was given:
+        // labels of its switches and buttons, its hint (its tooltip); never what a list holds or
+        // a box was given:
         static IEnumerable<string> Texts(FrameworkElement e)
         {
+            if (e.ToolTip is string tip) yield return tip;
             switch (e)
             {
                 case TextBlock t: yield return t.Text; yield break;

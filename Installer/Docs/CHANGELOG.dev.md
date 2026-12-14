@@ -22,8 +22,9 @@ commits.
 
 ### #114 Settings in pages with a side bar and a search
 
-- Windows engine: windows of pages, `Engine/Pages.cs`, `Win.Page`,
-  `Win.Search`, `Win.PageTitle`, the search marks what it finds (`Dyl.Mark`)
+- Windows engine: windows of pages, `Engine/Pages.cs`, `Win.Page` (`"*"` the
+  main page), `Win.Search`, `Win.PageTitle`, the search marks what it finds
+  (`Dyl.Mark`) and reads the tooltips, the hints of the rows
 - `Agl-Settings.xaml` rebuilt as pages; the Display, Drawing Settings, File
   Preferences and Converted units windows are now sections of its pages
 - Open Docs is a small link at the bottom left of every window

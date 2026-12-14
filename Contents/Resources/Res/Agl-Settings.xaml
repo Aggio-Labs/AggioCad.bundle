@@ -23,7 +23,8 @@
   its number (agl:Win.Close): c:Agl-Settings runs the command, then opens the window again.
 
   A window of pages (Installer\Windows\Engine\Pages.cs): the side bar at the left picks the
-  page (agl:Win.Page on its RadioButton and on the GroupBox of each section), the search box
+  page (agl:Win.Page on its RadioButton and on the GroupBox of each section; All settings, the
+  first, shows every page one under the other), the search box
   finds a setting in every page (agl:Win.Search), the page scrolls (the ScrollViewer grows
   with the window, agl:Win.Grow). A section whose settings turn on with one switch has it at
   the right of its title, its settings greyed out while it is off (the named StackPanel under
@@ -43,7 +44,8 @@
       <DockPanel>
         <RadioButton DockPanel.Dock="Bottom" GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE943;" agl:Win.Page="developer" Content="Developer"/>
         <StackPanel>
-          <TextBlock Style="{DynamicResource Dyl.SideCaption}" Margin="10,0,0,4" Text="AGGIOCAD"/>
+          <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE71D;" agl:Win.Page="*" Content="All settings"/>
+          <TextBlock Style="{DynamicResource Dyl.SideCaption}" Text="AGGIOCAD"/>
           <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE713;" agl:Win.Page="general" Content="General"/>
           <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE7F4;" agl:Win.Page="display" Content="Display"/>
           <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE768;" agl:Win.Page="startup" Content="Startup"/>
@@ -80,7 +82,7 @@
           <GroupBox Header="Language" agl:Win.Page="general">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The language the docs open in."/>
-              <DockPanel>
+              <DockPanel ToolTip="English or French.">
                 <ComboBox x:Name="lng" DockPanel.Dock="Right" Width="260"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Language"/>
               </DockPanel>
@@ -116,27 +118,27 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Applied in every drawing."/>
               <StackPanel x:Name="dpm" agl:Win.EnabledBy="dpo">
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="Ribbon, palettes and windows, light or dark.">
                   <ComboBox x:Name="ifc" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Interface"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="The background of the drawing.">
                   <ComboBox x:Name="bkg" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Model space"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="The paper and the background around it.">
                   <ComboBox x:Name="lbk" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layouts"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="A color band by project or sheet set.">
                   <ComboBox x:Name="ftb" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="File tabs"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="Lines as wide as they print, at scale.">
                   <ComboBox x:Name="slw" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Scaled lineweights"/>
                 </DockPanel>
-                <DockPanel>
+                <DockPanel ToolTip="By plot color, discipline, group or phase.">
                   <ComboBox x:Name="dcl" DockPanel.Dock="Right" Width="260"/>
                   <agl:OpenButton x:Name="dcm" DockPanel.Dock="Right" Margin="0,0,6,0" agl:Win.Open="Agl-Settings-DisplayColors.xaml"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Display colors"/>
@@ -188,7 +190,7 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Checked in every drawing: one that differs is set to its default."/>
               <StackPanel x:Name="dsm">
-                <Grid>
+                <Grid ToolTip="Units, grid and snap spacing, Shrinkwrap gap.">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="200"/>
@@ -229,19 +231,19 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The folders, units and language of your drawings."/>
               <StackPanel x:Name="pfm" agl:Win.EnabledBy="pfo">
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="NBS CAWS, MasterFormat or OmniClass.">
                   <ComboBox x:Name="pcl" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="AEC library classification"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="Imperial or metric templates and content.">
                   <ComboBox x:Name="pun" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Drawing units"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="Templates, content and spell checker.">
                   <ComboBox x:Name="pla" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Content language"/>
                 </DockPanel>
-                <CheckBox x:Name="pcd" Content="Use the custom dictionary of the language"/>
+                <CheckBox ToolTip="Building and drafting words." x:Name="pcd" Content="Use the custom dictionary of the language"/>
                 <TextBlock x:Name="pfs" Style="{DynamicResource Dyl.Desc}" Margin="0,6,0,0"/>
               </StackPanel>
             </StackPanel>
@@ -259,15 +261,15 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The area and the length in the Properties palette."/>
               <StackPanel x:Name="cvm" agl:Win.EnabledBy="cvo">
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="Length of lines and curves.">
                   <ComboBox x:Name="cvl" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Length"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6" ToolTip="Area of hatches and closed shapes.">
                   <ComboBox x:Name="cva" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Area"/>
                 </DockPanel>
-                <DockPanel>
+                <DockPanel ToolTip="Decimal places.">
                   <ComboBox x:Name="cvp" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Precision"/>
                 </DockPanel>
@@ -284,7 +286,7 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Your preferred AutoCAD variables."/>
-              <DockPanel>
+              <DockPanel ToolTip="AutoCAD variables set in each drawing.">
                 <agl:OpenButton x:Name="svm" DockPanel.Dock="Right" agl:Win.Close="6" agl:Win.EnabledBy="svo"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Profiles" agl:Win.EnabledBy="svo"/>
               </DockPanel>
@@ -301,7 +303,7 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Cleans up the drawing before you save or plot."/>
-              <DockPanel>
+              <DockPanel ToolTip="Thaw layers, reload xrefs, update data links...">
                 <agl:OpenButton x:Name="prs" DockPanel.Dock="Right" agl:Win.Open="Agl-Settings-OutputPrep.xaml"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Steps before each command"/>
               </DockPanel>
@@ -317,7 +319,7 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Title blocks updated with the revisions when a sheet opens."/>
-              <DockPanel>
+              <DockPanel ToolTip="Title blocks that list the revisions.">
                 <agl:OpenButton x:Name="rvm" DockPanel.Dock="Right" agl:Win.Close="8"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Title blocks"/>
               </DockPanel>

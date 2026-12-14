@@ -36,8 +36,9 @@ Model space.
 
 ### Modification : Les paramètres en pages, avec une barre latérale et une recherche
 
-Agl-Settings montre maintenant une page à la fois, choisie dans une barre
-latérale, et une recherche trouve tout réglage par son nom. Les réglages qui
+Agl-Settings montre maintenant tous ses réglages, page après page, ou une seule
+page choisie dans une barre latérale, et une recherche trouve tout réglage par
+son nom ou par ce qu'il fait. Les réglages qui
 avaient leur propre fenêtre sont des sections de ces pages, chacune activée par
 l'interrupteur à côté de son titre.
 

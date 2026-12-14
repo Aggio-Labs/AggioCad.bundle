@@ -355,7 +355,8 @@ changing the simulation, its zones, its climates or what it shows.
   (see [Claude](Claude.md)).
 - The window is a **window of pages** (`Engine\Pages.cs`, see
   [Windows](Windows.md)): a side bar picks the page shown, a search box finds a
-  setting in every page, the page scrolls. Its pages: **General** (Language,
+  setting in every page, the page scrolls. **All settings**, its first item,
+  shows every page one under the other; then its pages: **General** (Language,
   Updates), **Display**, **Startup** (Clean startup, Reopen sheet sets, Start
   page), **Overrides** (Drawing Settings, File Preferences, Converted units,
   System variables, Commands, Revisions), **Layer keys**, **Reactors** (the
@@ -366,7 +367,9 @@ changing the simulation, its zones, its climates or what it shows.
   or a grid of its own (Display colors, the steps of Commands) or another tool
   (System variables, Revisions) opens from a small square *open* button. A new
   setting goes in the section it belongs to, a new section in its page, a new
-  page in the side bar, never a window of its own.
+  page in the side bar, never a window of its own. A row without a description
+  has a short hint, its tooltip, shown on hover and read by the search, never
+  a line more under it (Samuel, 2026-12-14: a window that stays light).
 - Every setting applies to **all drawings**, never to one drawing only: it is a
   `Dynalisp*` user setting (`getenv` / `setenv`). Open drawings catch up when
   they become current (Settings sync), applying only what changed since they

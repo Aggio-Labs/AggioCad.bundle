@@ -54,8 +54,9 @@ white lines. Pick one in Agl-Settings > Display > Model space.
 
 ### Change: Settings in pages, with a side bar and a search
 
-Agl-Settings now shows one page at a time, picked in a side bar, and a search
-finds any setting by its name. The settings that had their own window are
+Agl-Settings now shows all its settings one page under the other, or one page
+picked in a side bar, and a search finds any setting by its name or by what it
+does. The settings that had their own window are
 sections of these pages, each turned on by the switch next to its title.
 
 ![The Settings window and its side bar](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)

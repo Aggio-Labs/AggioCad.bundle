@@ -1,7 +1,7 @@
 # Sample values of the Settings window and its sub-windows (Settings.Vals of Installer\Core\Data\Settings.cs),
 # as the Lisp gives them: key=value, key/list=item|item, key/off=1.
 # The page the whole window is drawn on (Pages.cs):
-win/page=overrides
+win/page=*
 lng/list=English|French
 lng=0
 rea=1
