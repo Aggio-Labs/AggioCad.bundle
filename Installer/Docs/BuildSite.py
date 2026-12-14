@@ -26,6 +26,8 @@
 #   <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
 #   <folder>\dev\licences\...       the licences the README links to
 #   <folder>\docs.css, images\, README.md, AGENTS.md (AGENTS), .nojekyll; a CLAUDE.md there is removed
+#   <folder>\.editorconfig, .gitattributes  the parts of Aggio Labs of the ones of this repository
+#                                   (down to their line "# --- This repository ---", SHARED_END)
 #
 # Every relative link of a page is pointed to the place of its target on the website (a
 # guide page linking to its dev page, the stylesheet...). The link of the column to the other set
@@ -854,9 +856,24 @@ This repository is the docs website of AggioCad
 file of it, this one too, and `.github/workflows/docs.yml` pushes it here. Never
 edit, add or remove a file here: the next publication overwrites the change.
 Make it in AggioCad.bundle instead (the `Docs` and `DevDocs` folders of the host
-and of each module, or `BuildSite.py`), following its `AGENTS.md` and its
-conventions (`Conventions/README.md`).
+and of each module, or `BuildSite.py`), following its `AGENTS.md`, its
+conventions (`Conventions/README.md`) and those of Aggio Labs
+(<https://github.com/Aggio-Labs/.github/tree/main/conventions>).
 """
+# The line that ends the part of Aggio Labs of .editorconfig and .gitattributes (conventions/Files.md
+# of Aggio-Labs/.github); the website takes that part of the copies of this repository, then:
+SHARED_END = '# --- This repository ---'
+SHARED_OWN = """
+# Every file of this repository is written by Installer/Docs/BuildSite.py of
+# AggioCad.bundle, this one too: it has no settings of its own.
+"""
+
+
+def shared(name):
+    """Give the part of Aggio Labs of the file name of this repository, then SHARED_OWN."""
+    with open(os.path.join(REPO, name), encoding='utf-8') as f:
+        lines = f.read().split('\n')
+    return '\n'.join(lines[:lines.index(SHARED_END) + 1]) + '\n' + SHARED_OWN
 
 
 def inside(path, folder):
@@ -937,6 +954,8 @@ def main():
     write(out, DEV_NEWS, dev_news())
     write(out, 'README.md', README.format(url=URL))
     write(out, 'AGENTS.md', AGENTS.format(url=URL))
+    for name in ('.editorconfig', '.gitattributes'):
+        write(out, name, shared(name))
     # No CLAUDE.md, so Claude Code reads AGENTS.md (the one written before 2026-12-13 removed):
     if os.path.exists(os.path.join(out, 'CLAUDE.md')):
         os.remove(os.path.join(out, 'CLAUDE.md'))
