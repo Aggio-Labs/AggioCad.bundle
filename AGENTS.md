@@ -16,6 +16,11 @@ expected, see *AggioCad And DynALisp* in the conventions.
 - **[Conventions/README.md](Conventions/README.md)** is the core: the rules
   every program, window, setting and data file follows. Read it before any
   change.
+- The **conventions of Aggio Labs**, in
+  <https://github.com/Aggio-Labs/.github/tree/main/conventions>: Git, Files,
+  Markdown, and those of the languages used here (C#, Python, AutoLISP, HTML,
+  CSS, PowerShell). Their settings are copied here (`.editorconfig`,
+  `.gitattributes`, `.github/linters`); the core says what AggioCad adds.
 - The larger topics (modules, presets and materials, windows, docs, ribbon,
   versions, Claude, simulation, project files, spell dictionaries) keep their
   full rules in a file of their own, `Conventions\<Topic>.md`, listed in the
@@ -52,10 +57,10 @@ applies before each commit:
 
 ## Work and commits
 
-Follow the *Git* section of the conventions: work of several steps goes on a
-branch made from `main` (`feature/<name>`, `fix/<name>`, `refactor/<name>`,
-`docs/<name>`), one commit per step that leaves AggioCad loading, files staged
-by path, never a force push. Merging into `main` and tagging a release are the
+Follow the Git convention of Aggio Labs and the *Git* section of the core: work
+goes on a branch made from `main` (`feature/`, `fix/`, `refactor/`, `docs/`,
+`chore/`), one commit per step that leaves AggioCad loading, files staged by
+path, never a force push. Merging into `main` and tagging a release are the
 owner's call. Each pull request adds its section to
 `Installer/Docs/CHANGELOG.dev.md`, and a change users see adds its entry to
 `CHANGELOG.md` and `CHANGELOG.fr.md`.
