@@ -42,7 +42,7 @@
 <h2>Limits</h2>
 <div class="spacedbullets">
 <ul>
-<li>An Mtext with colour codes is shown in one colour. A text is copied, a multileader or a table exploded, at each regeneration: a drawing with thousands of them regenerates slower. <span class="fixw">(setenv "DynalispDisplayColorsTexts" "0")</span> then <span class="fixw">(Agl:DisplayColors "Apply")</span> leaves the texts to AutoCAD (a safety switch, not in Agl-Settings).</li>
+<li>An Mtext with colour codes is shown in one colour. A text is copied, a multileader or a table exploded, at each regeneration: a drawing with thousands of them regenerates slower. <span class="fixw">DynalispDisplayColorsTexts</span> (setenv, then <span class="fixw">(Agl:DisplayColors "Apply")</span>; not in Agl-Settings) says which texts are copied: <span class="fixw">"0"</span> only an Mtext with colour codes, by default every Mtext, <span class="fixw">"2"</span> also texts and attributes (a copy of them crashed AutoCAD opening a drawing of xrefs, so it is off until found safe).</li>
 <li>In <em>PlotStyle</em>, the model space seen through a viewport takes the table of the layout current, not one per viewport.</li>
 <li>A plot made in the background keeps the overrule aside while it runs: a drawing regenerated on the screen meanwhile shows its own colours until the next regeneration.</li>
 <li>Works beside Scaled Lineweights (<span class="fixw">AggioCad.Lineweights.dll</span>): its wide lines are drawn with the traits, so in the colour of the mode.</li>

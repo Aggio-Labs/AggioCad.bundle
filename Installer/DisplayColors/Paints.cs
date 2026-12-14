@@ -271,7 +271,8 @@ namespace AggioCad.DisplayColors
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
                 || !(d is Entity e) || e.Database == null
                 || !(e is MLeader || e is Table
-                     || (Settings.Texts ? e is MText || e is DBText : e is MText mt && Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
+                     || e is DBText && Settings.Texts == 2
+                     || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
                 return base.WorldDraw(d, wd);
             try
             {

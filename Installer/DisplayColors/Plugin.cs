@@ -70,7 +70,7 @@ namespace AggioCad.DisplayColors
         static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
         static int _regens;
         static bool _idle;
-        static (Mode Mode, DateTime Colors, bool NoPlot, bool Texts)? _applied;
+        static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
 
         public void Initialize()
         {
@@ -119,7 +119,7 @@ namespace AggioCad.DisplayColors
                     ? (State.Missing != null ? ", plot style table not found: " + State.Missing : "")
                     : ", colours of " + (Settings.ColorsFile ?? "(none)"))
                 + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
-                + (Settings.Texts ? "" : ", texts left to AutoCAD")
+                + (Settings.Texts == 1 ? "" : Settings.Texts == 0 ? ", texts left to AutoCAD" : ", texts and attributes copied")
                 + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
                 + (Paints.LastError != null ? ", last error: " + Paints.LastError : "")
                 + ", " + _regens + " regenerations" + Asked()
@@ -314,7 +314,7 @@ namespace AggioCad.DisplayColors
         public static string ColorsFile { get; private set; }
         public static DateTime ColorsTime { get; private set; }
         public static bool KeepNoPlot { get; private set; }
-        public static bool Texts { get; private set; } = true;
+        public static int Texts { get; private set; } = 1;
 
         public static void Read()
         {
@@ -327,9 +327,11 @@ namespace AggioCad.DisplayColors
                     Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
                         ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
                     KeepNoPlot = (key?.GetValue("DynalispDisplayColorsNoPlot") as string) == "1";
-                    // A safety switch, not in Agl-Settings: (setenv "DynalispDisplayColorsTexts"
-                    // "0") draws the texts as AutoCAD does (only an Mtext with colour codes copied).
-                    Texts = (key?.GetValue("DynalispDisplayColorsTexts") as string) != "0";
+                    // What texts are drawn as a copy, not in Agl-Settings (DynalispDisplayColorsTexts):
+                    // "0" only an Mtext with colour codes, (default) every Mtext, "2" also texts
+                    // and attributes (a copy of them crashed AutoCAD opening a drawing, 2026-12-14).
+                    string t = key?.GetValue("DynalispDisplayColorsTexts") as string;
+                    Texts = t == "0" ? 0 : t == "2" ? 2 : 1;
                 }
             }
             catch { Mode = Mode.ByLayer; }
