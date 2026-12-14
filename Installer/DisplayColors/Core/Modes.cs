@@ -154,10 +154,10 @@ namespace AggioCad.DisplayColors.Core
         {
             var t = new ColorTable();
             if (string.IsNullOrEmpty(text)) return t;
-            var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
             if (lines.Length == 0) return t;
             string head = lines[0].TrimStart('﻿');
-            char sep = head.IndexOf(';') >= 0 ? ';' : head.IndexOf('\t') >= 0 ? '\t' : ',';
+            char sep = head.IndexOf(';', StringComparison.Ordinal) >= 0 ? ';' : head.IndexOf('\t', StringComparison.Ordinal) >= 0 ? '\t' : ',';
             var names = Split(head, sep);
             int cm = names.FindIndex(n => n.Equals("Mode", StringComparison.OrdinalIgnoreCase));
             int cc = names.FindIndex(n => n.Equals("Code", StringComparison.OrdinalIgnoreCase));
