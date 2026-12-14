@@ -34,9 +34,11 @@
 //     by AutoCAD as before. It never acts while plotting (the plot style does the plot) nor
 //     in a visual style other than 2D Wireframe.
 //   - What it reads of a drawing (its layers, its viewports and their scales, the plot style
-//     table of each layout) is kept by drawing (State.cs) and read again on the main thread
-//     when it changes: a layer, a viewport or a layout modified, CANNOSCALE or LWDEFAULT
-//     changed. Then the drawing is regenerated once, when AutoCAD is idle.
+//     table of each layout) is kept by drawing (State.cs) and read again on the main thread,
+//     when AutoCAD is idle, after a layer, a viewport or a layout was modified or CANNOSCALE,
+//     LWDEFAULT, MEASUREMENT or PSTYLEMODE changed. The drawing is regenerated only when a
+//     curve would be drawn wider or thinner (State.Refresh): switching between the Model tab
+//     and a layout changes none, and is not followed by a regeneration.
 //   - (Agl:ScaledLineweights "Explain" handle) says why an object is as wide as it is
 //     (Explain.cs), for the Assistant.
 //   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
@@ -47,6 +49,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
@@ -63,7 +67,10 @@ namespace AggioCad.Lineweights
         static Context _context;
         static bool _added;
         static string _error;
-        static readonly HashSet<Document> Stale = new HashSet<Document>();
+        static readonly HashSet<Document> Stale = new HashSet<Document>();          // regenerated when idle
+        static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
+        static long _regens, _checked;
+        static string _lastRegen;
         static bool _idle;
         static (bool On, bool PlotStyle)? _applied;
 
@@ -74,7 +81,11 @@ namespace AggioCad.Lineweights
                 AcApp.SystemVariableChanged += OnSysVar;
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
                 AcApp.DocumentManager.DocumentCreated += (s, e) => Watch(e.Document);
-                AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) => { lock (Stale) Stale.Remove(e.Document); };
+                AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
+                {
+                    lock (Stale) Stale.Remove(e.Document);
+                    lock (Checks) Checks.Remove(e.Document.Database);
+                };
                 foreach (Document doc in AcApp.DocumentManager) Watch(doc);
                 Apply();
             }
@@ -107,9 +118,12 @@ namespace AggioCad.Lineweights
         {
             if (_error != null) return "not added: " + _error;
             if (!Settings.On) return "off";
+            double s = (double)Wide.Ticks / Stopwatch.Frequency;
             return "on: " + (Settings.PlotStyle ? "plot style" : "object") + " lineweights, "
-                + Wide.Drawn + " curves drawn wide, " + Wide.Native + " left to AutoCAD ("
-                + Wide.Unknown + " in a block drawn apart from its references)"
+                + Wide.Drawn + " curves drawn wide in " + s.ToString("0.00", CultureInfo.InvariantCulture) + " s, "
+                + Wide.Native + " left to AutoCAD (" + Wide.Unknown + " in a block drawn apart from its references), "
+                + _regens + " regenerations asked" + (_lastRegen != null ? " (last: " + _lastRegen + ")" : "")
+                + ", " + _checked + " changes that needed none"
                 + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
         }
 
@@ -149,6 +163,7 @@ namespace AggioCad.Lineweights
             _applied = now;
             if (!changed) return;
             lock (Stale) foreach (Document doc in AcApp.DocumentManager) Stale.Add(doc);
+            _lastRegen = "the setting";
             Later();
         }
 
@@ -163,9 +178,9 @@ namespace AggioCad.Lineweights
         {
             if (!_added) return;
             var o = e.DBObject;
-            if ((o is LayerTableRecord l && State.LayerChanged(l)) || (o is Layout lay && State.SheetChanged(lay))
-                || (o is Viewport vp && State.ScaleChanged(vp)))
-                Dirty(sender as Database);
+            if (o is LayerTableRecord l && State.LayerChanged(l)) Check(sender as Database, "a layer");
+            else if (o is Layout lay && State.SheetChanged(lay)) Check(sender as Database, "a layout");
+            else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
         }
 
         static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
@@ -178,16 +193,19 @@ namespace AggioCad.Lineweights
                 // CANNOSCALE follows the viewport made current in a layout: only the Model tab
                 // shows it.
                 if (n == "CANNOSCALE" && doc != null && doc.Database.TileMode == false) return;
-                if (doc != null) Dirty(doc.Database);
+                if (doc != null) Check(doc.Database, n);
             }
         }
 
-        static void Dirty(Database db)
+        // A change that may change the widths: the drawing is read again when AutoCAD is idle,
+        // and regenerated only when a width did change. Switching between the Model tab and a
+        // layout modifies the layouts and viewports and gives CANNOSCALE back: none of it
+        // changes a width, and a regeneration of every viewport froze AutoCAD for a second or
+        // two in a drawing of many xrefs.
+        static void Check(Database db, string why)
         {
             if (db == null) return;
-            State.Drop(db);
-            foreach (Document doc in AcApp.DocumentManager)
-                if (doc.Database == db) lock (Stale) Stale.Add(doc);
+            lock (Checks) Checks[db] = why;
             Later();
         }
 
@@ -195,6 +213,7 @@ namespace AggioCad.Lineweights
         {
             bool stale;
             lock (Stale) stale = e.Document != null && Stale.Contains(e.Document);
+            if (!stale && e.Document != null) lock (Checks) stale = Checks.ContainsKey(e.Document.Database);
             if (stale) Later();
         }
 
@@ -213,10 +232,20 @@ namespace AggioCad.Lineweights
             _idle = false;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
-            lock (Stale) if (!Stale.Remove(doc)) return;
+            bool forced, check;
+            string why;
+            lock (Stale) forced = Stale.Remove(doc);
+            lock (Checks) { check = Checks.TryGetValue(doc.Database, out why); Checks.Remove(doc.Database); }
+            if (!forced && !check) return;
             try
             {
-                if (_added) State.Of(doc.Database);
+                bool changed = _added && State.Refresh(doc.Database);
+                if (!forced)
+                {
+                    if (!changed) { _checked++; return; }
+                    _lastRegen = why;
+                }
+                _regens++;
                 dynamic acad = doc.GetAcadDocument();
                 acad.Regen(1);     // acAllViewports
             }
