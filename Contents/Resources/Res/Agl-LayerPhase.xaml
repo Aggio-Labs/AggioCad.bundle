@@ -27,10 +27,12 @@
         xmlns:agl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Layer Phases" agl:Win.Docs="Layer\Agl-LayerPhase.htm">
   <DockPanel Margin="14" Width="640">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button Content="Close" IsDefault="True" IsCancel="True"/>
-      <Button x:Name="docs" Content="Open Docs"/>
-    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Close" IsDefault="True" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
       <Button x:Name="vis" Margin="0" Content="Show" agl:Win.Close="5" agl:Win.EnabledBy="lst!="/>
       <Button x:Name="hid" Content="Hide" agl:Win.Close="6" agl:Win.EnabledBy="lst!="/>

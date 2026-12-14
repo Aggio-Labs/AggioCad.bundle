@@ -28,10 +28,12 @@
         xmlns:agl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Data Links" agl:Win.Docs="Cleaning\Dyl-DataLinks.htm">
   <DockPanel Margin="14" Width="820">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button Content="Close" IsDefault="True" IsCancel="True"/>
-      <Button x:Name="docs" Content="Open Docs"/>
-    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Close" IsDefault="True" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
     <TextBlock x:Name="error" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Error}" TextWrapping="Wrap" Margin="2,10,0,0"/>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
       <Button x:Name="unu" Margin="0" Content="Select unused" agl:Win.Close="5"/>
