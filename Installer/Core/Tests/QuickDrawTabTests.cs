@@ -19,6 +19,7 @@
 // Remote\Agl-Presets.lsp); WitnessTests.cs checks the same functions against what AutoCAD
 // itself gives (sections qdtab).
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -124,10 +125,10 @@ namespace AggioCad.Core.Tests
         {
             var t = Open();
             var r = Lisp.Subst(Lisp.Subst(Row(t, "Structural alone"), 4, "Linear"), 37, "0");
-            Assert.StartsWith("Load-bearing layers is the line of an assembly", t.RowCheck(r));
+            Assert.StartsWith("Load-bearing layers is the line of an assembly", t.RowCheck(r), StringComparison.Ordinal);
             // (cu-C: no layer load-bearing)
             var c = Lisp.Subst(Lisp.Subst(r, 37, "1"), 38, "cu-C");
-            Assert.StartsWith("its assembly has no load-bearing layer", t.RowCheck(c));
+            Assert.StartsWith("its assembly has no load-bearing layer", t.RowCheck(c), StringComparison.Ordinal);
             // (another method: any justification)
             Assert.Null(t.RowCheck(Lisp.Subst(r, 4, "Polyline")));
         }

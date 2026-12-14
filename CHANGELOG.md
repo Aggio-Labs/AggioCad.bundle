@@ -31,6 +31,10 @@ heading, lines of 80 characters at most.
 
 ## Next
 
+### Fix: Make Layers asks for the stack, the discipline and the group
+
+A layer list that leaves them open asks you for them before it makes the layers.
+
 ### New: Developer mode and its AggioDevs tab
 
 For those who change AggioCad itself: turn on Developer mode in Agl-Settings to

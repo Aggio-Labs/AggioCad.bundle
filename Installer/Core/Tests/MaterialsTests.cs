@@ -18,6 +18,7 @@
 // (Remote\Agl-Materials.lsp); WitnessTests.cs checks the same functions against what AutoCAD
 // itself gives.
 
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -36,14 +37,14 @@ namespace AggioCad.Core.Tests
         public void TheDefaultsOfTheCodeMatchTheLisp()
         {
             var lsp = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Agl-Materials.lsp"), Encoding.Latin1);
-            int i = lsp.IndexOf("(setq *mt:extra* '(");
-            int j = lsp.IndexOf("\n)", i);
+            int i = lsp.IndexOf("(setq *mt:extra* '(", StringComparison.Ordinal);
+            int j = lsp.IndexOf("\n)", i, StringComparison.Ordinal);
             var cells = System.Text.RegularExpressions.Regex.Matches(lsp.Substring(i, j - i), "\"([^\"]*)\"").Select(m => m.Groups[1].Value);
             Assert.Equal(Materials.Extra, cells);
-            Assert.Contains("(setq *mt:toggles* '(" + string.Join(" ", Materials.Toggles) + "))", lsp);
+            Assert.Contains("(setq *mt:toggles* '(" + string.Join(" ", Materials.Toggles) + "))", lsp, StringComparison.Ordinal);
             // the id and group of each material of *mt:defaults*:
-            i = lsp.IndexOf("(setq *mt:defaults*");
-            j = lsp.IndexOf("\n)", i);
+            i = lsp.IndexOf("(setq *mt:defaults*", StringComparison.Ordinal);
+            j = lsp.IndexOf("\n)", i, StringComparison.Ordinal);
             var defs = System.Text.RegularExpressions.Regex.Matches(lsp.Substring(i, j - i), "\\(\"([^\"]*)\" \"([^\"]*)\"")
                                                              .Select(m => (m.Groups[1].Value, m.Groups[2].Value));
             Assert.Equal(defs, Materials.CodeGroups);

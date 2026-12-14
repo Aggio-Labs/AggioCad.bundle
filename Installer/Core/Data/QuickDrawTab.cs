@@ -42,6 +42,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -395,7 +396,7 @@ namespace AggioCad.Core.Data
         (string[] Show, bool Bearing)? AsmOf(string v)
         {
             if (string.IsNullOrEmpty(v)) return null;
-            if (v.Contains(':'))
+            if (v.Contains(':', StringComparison.Ordinal))
             {
                 var a = Assemblies.Fix(new[] { "", "", "", v }, Assemblies.Defs(B), g => Groups.CaseOf(B, g, null));
                 var s = Shows.Of(B, U, Pats, a);
@@ -524,7 +525,7 @@ namespace AggioCad.Core.Data
         // justifications, the layer keys of the border, the lineweights, the views:
         protected override void More(List<WinVal> res)
         {
-            res.Add(WinVal.S("pst/mat", MatCol.ToString()));
+            res.Add(WinVal.S("pst/mat", MatCol.ToString(CultureInfo.InvariantCulture)));
             res.Add(WinVal.S("pst/matnoun", "material"));
             res.Add(WinVal.S("pst/matfree", "0"));
             res.Add(WinVal.R("pst/mats", Mats.Select((m, i) => new[]
@@ -532,7 +533,7 @@ namespace AggioCad.Core.Data
                 m[0], Lisp.Nth(m, 1), Lisp.Nth(m, 2), Shows.Band("P", m, 1.0, U, Pats), Lisp.StrCase(Lisp.Nth(m, 3)),
                 Shows.Band("P", SMats[i], 1.0, U, Pats), Lisp.StrCase(Lisp.Nth(SMats[i], 3)),
             })));
-            res.Add(WinVal.S("pst/matview", ViewCol.ToString()));
+            res.Add(WinVal.S("pst/matview", ViewCol.ToString(CultureInfo.InvariantCulture)));
             res.Add(WinVal.L("mgr/list", MatGroups));
             res.Add(WinVal.S("pst/spec", "58"));
             res.Add(WinVal.S("pst/specby", "mas,mth=Linear|Offset|"));
@@ -545,7 +546,7 @@ namespace AggioCad.Core.Data
             foreach (var r in Lst)
             {
                 string v = Lisp.Nth(r, AsmCol) ?? "";
-                if (v != "" && !v.Contains(':') && ups.Add(Lisp.StrCase(v))) miss.Add(v);
+                if (v != "" && !v.Contains(':', StringComparison.Ordinal) && ups.Add(Lisp.StrCase(v))) miss.Add(v);
             }
             res.Add(WinVal.L("mak/list", Asms.Select(a => a.Name).Concat(miss.Select(v => v + "   (missing assembly)"))));
             res.Add(WinVal.L("mak/vals", ids.Concat(miss)));
@@ -558,7 +559,7 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("mjs/vals", Materials.Justify));
             res.Add(WinVal.L("out/list", Marked(Keys)));
             res.Add(WinVal.L("out/vals", Keys));
-            res.Add(WinVal.L("bwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w) / 100.0, 2, U.Dimzin) + " mm")));
+            res.Add(WinVal.L("bwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w, CultureInfo.InvariantCulture) / 100.0, 2, U.Dimzin) + " mm")));
             res.Add(WinVal.L("bwt/vals", Weights));
             res.Add(WinVal.L("mvw/list", ShapeTab.Views));
             res.Add(WinVal.L("mvw/vals", ShapeTab.Views));

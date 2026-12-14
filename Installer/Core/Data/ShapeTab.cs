@@ -40,6 +40,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -223,7 +224,7 @@ namespace AggioCad.Core.Data
         // the border (marked when not defined), the lineweights:
         protected override void More(List<WinVal> res)
         {
-            res.Add(WinVal.S("pst/mat", MatCol.ToString()));
+            res.Add(WinVal.S("pst/mat", MatCol.ToString(CultureInfo.InvariantCulture)));
             res.Add(WinVal.S("pst/matnoun", "material"));
             res.Add(WinVal.S("pst/matfree", "0"));
             res.Add(WinVal.R("pst/mats", Mats.Select((m, i) => new[]
@@ -231,7 +232,7 @@ namespace AggioCad.Core.Data
                 m[0], Lisp.Nth(m, 1), Lisp.Nth(m, 2), Shows.Band("P", m, 1.0, U, Pats), Lisp.StrCase(Lisp.Nth(m, 3)),
                 Shows.Band("P", SMats[i], 1.0, U, Pats), Lisp.StrCase(Lisp.Nth(SMats[i], 3)),
             })));
-            res.Add(WinVal.S("pst/matview", ViewCol.ToString()));
+            res.Add(WinVal.S("pst/matview", ViewCol.ToString(CultureInfo.InvariantCulture)));
             res.Add(WinVal.L("mgr/list", MatGroups));
             res.Add(WinVal.S("pst/outline", "scl!="));
             res.Add(WinVal.L("shp/list", Refs.Select(s => Shapes.Contains(s) ? Sub(s) : Sub(s) + "   (missing shape)")));
@@ -240,14 +241,14 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("mvw/vals", Views));
             res.Add(WinVal.L("out/list", Marked(Keys)));
             res.Add(WinVal.L("out/vals", Keys));
-            res.Add(WinVal.L("bwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w) / 100.0, 2, U.Dimzin) + " mm")));
+            res.Add(WinVal.L("bwt/list", Weights.Select(w => Lisp.Rtos(int.Parse(w, CultureInfo.InvariantCulture) / 100.0, 2, U.Dimzin) + " mm")));
             res.Add(WinVal.L("bwt/vals", Weights));
         }
 
         // (vl-string-subst ": " "|" s): its first "|" made ": ":
         static string Sub(string s)
         {
-            int i = s.IndexOf('|');
+            int i = s.IndexOf('|', StringComparison.Ordinal);
             return i < 0 ? s : s.Substring(0, i) + ": " + s.Substring(i + 1);
         }
 

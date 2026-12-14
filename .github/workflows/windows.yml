@@ -11,6 +11,8 @@ on:
       - 'Installer/Windows/**'
       - 'Contents/Modules/*/Res/*.xaml'
       - 'Contents/Resources/Res/*.xaml'
+      - 'Installer/Directory.Build.props'
+      - 'Installer/Analyzers.globalconfig'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
 

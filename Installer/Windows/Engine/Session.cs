@@ -146,8 +146,8 @@ namespace AggioCad.Windows
             if (!File.Exists(path)) throw new FileNotFoundException("Window file not found: " + path, path);
             object root;
             var text = File.ReadAllText(path);
-            if (text.Contains(FormerNamespace))
-                text = text.Replace(FormerNamespace, "clr-namespace:AggioCad.Windows\"");
+            if (text.Contains(FormerNamespace, StringComparison.Ordinal))
+                text = text.Replace(FormerNamespace, "clr-namespace:AggioCad.Windows\"", StringComparison.Ordinal);
             using (var xml = XmlReader.Create(new StringReader(text)))
             using (var reader = new XamlXmlReader(xml, WpfXamlReader.GetWpfSchemaContext(),
                        new XamlXmlReaderSettings { LocalAssembly = typeof(Session).Assembly }))
@@ -241,7 +241,7 @@ namespace AggioCad.Windows
                 var d = new Dictionary<string, string>();
                 foreach (var kv in DarkColors)
                 {
-                    if (kv.Key.StartsWith("Accent") || kv.Key == "ErrorText") { d[kv.Key] = kv.Value; continue; }
+                    if (kv.Key.StartsWith("Accent", StringComparison.Ordinal) || kv.Key == "ErrorText") { d[kv.Key] = kv.Value; continue; }
                     var c = (Color)ColorConverter.ConvertFromString(kv.Value);
                     ToHsl(c, out _, out double sat, out double l);
                     if (l < 0.6) { l *= t.Darker; sat = t.Sat; }
@@ -279,7 +279,7 @@ namespace AggioCad.Windows
                 return p;
             }
             int B(double v) => (int)Math.Round(Math.Max(0, Math.Min(1, v)) * 255);
-            return string.Format("#{0:X2}{1:X2}{2:X2}", B(Ch(k + 1.0 / 3)), B(Ch(k)), B(Ch(k - 1.0 / 3)));
+            return string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", B(Ch(k + 1.0 / 3)), B(Ch(k)), B(Ch(k - 1.0 / 3)));
         }
 
         static ResourceDictionary Styles()
@@ -356,7 +356,7 @@ namespace AggioCad.Windows
                 var hwnd = new WindowInteropHelper(w).Handle;
                 int on = 1;
                 if (DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int)) != 0)
-                    DwmSetWindowAttribute(hwnd, 19, ref on, sizeof(int));
+                    _ = DwmSetWindowAttribute(hwnd, 19, ref on, sizeof(int));  // (else the title bar stays light)
             }
             catch { }
         }
@@ -516,7 +516,7 @@ namespace AggioCad.Windows
         // none, "lst:@key" the indexes held by the value of key:
         void Selects(string s)
         {
-            int c = s.IndexOf(':');
+            int c = s.IndexOf(':', StringComparison.Ordinal);
             if (c < 0 || !(Find(s.Substring(0, c)) is ListBox l)) return;
             string what = s.Substring(c + 1);
             string v;
@@ -525,7 +525,7 @@ namespace AggioCad.Windows
                 var all = l.ItemsSource as System.Collections.IList ?? l.Items;
                 v = string.Join(" ", Enumerable.Range(0, all.Count).Select(i => i.ToString(CultureInfo.InvariantCulture)));
             }
-            else if (what.StartsWith("@")) _s.Values.TryGetValue(what.Substring(1), out v);
+            else if (what.StartsWith("@", StringComparison.Ordinal)) _s.Values.TryGetValue(what.Substring(1), out v);
             else v = what;
             SelectList(l, v);
             l.Focus();
@@ -562,7 +562,7 @@ namespace AggioCad.Windows
             var f = item.Split('\t');
             foreach (var part in Keys(fills))
             {
-                int c = part.IndexOf(':');
+                int c = part.IndexOf(':', StringComparison.Ordinal);
                 if (c < 1 || !int.TryParse(part.Substring(c + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)) continue;
                 string v = n >= 0 && n < f.Length ? f[n] : "";
                 switch (Find(part.Substring(0, c)))
@@ -589,13 +589,13 @@ namespace AggioCad.Windows
             string spec = Win.GetFilter(x);
             if (string.IsNullOrEmpty(spec)) return;
             var parts = spec.Split(';');
-            int c = parts[0].IndexOf(':');
+            int c = parts[0].IndexOf(':', StringComparison.Ordinal);
             string key = c > 0 ? parts[0].Substring(0, c) : parts[0];
             if (!(Find(key) is ListBox l) || !(l.ItemsSource is System.Collections.IList src)) return;
             string cols = c > 0 ? parts[0].Substring(c + 1) : null;
             foreach (var alt in parts.Skip(1))
             {
-                int ac = alt.IndexOf(':');
+                int ac = alt.IndexOf(':', StringComparison.Ordinal);
                 if (ac > 0 && _s.Values.TryGetValue(alt.Substring(0, ac).Trim(), out string on) && on == "1") cols = alt.Substring(ac + 1);
             }
             var idx = cols == null ? null : Keys(cols).Select(k => int.TryParse(k, out int n) ? n : -1).Where(n => n >= 0).ToList();
@@ -685,7 +685,7 @@ namespace AggioCad.Windows
             _s.Values[key] = value;
             // a checkbox that changes the columns a text box filters (Win.Filter "...;ind:5"):
             if (from is ToggleButton)
-                foreach (var x in _all.OfType<TextBox>().Where(t => (Win.GetFilter(t) ?? "").Contains(";" + key + ":"))) Filter(x);
+                foreach (var x in _all.OfType<TextBox>().Where(t => (Win.GetFilter(t) ?? "").Contains(";" + key + ":", StringComparison.Ordinal))) Filter(x);
             Presets?.Changed(key);
             Rows?.Changed(key);
             Suite?.Changed(key);
@@ -918,7 +918,7 @@ namespace AggioCad.Windows
         {
             foreach (var k in Keys(rule))
             {
-                int ne = k.IndexOf("!=", StringComparison.Ordinal), eq = k.IndexOf('=');
+                int ne = k.IndexOf("!=", StringComparison.Ordinal), eq = k.IndexOf('=', StringComparison.Ordinal);
                 if (ne > 0 || eq > 0)
                 {
                     bool not = ne > 0;
@@ -929,7 +929,7 @@ namespace AggioCad.Windows
                 }
                 else
                 {
-                    bool not = k.StartsWith("!");
+                    bool not = k.StartsWith("!", StringComparison.Ordinal);
                     bool on = get(not ? k.Substring(1) : k) == "1";
                     if (on == not) return false;
                 }
@@ -1041,7 +1041,7 @@ namespace AggioCad.Windows
                         break;
                     case "color": if (!Color(text)) return false; break;
                     default:
-                        if (k.StartsWith("min=") || k.StartsWith("max="))
+                        if (k.StartsWith("min=", StringComparison.Ordinal) || k.StartsWith("max=", StringComparison.Ordinal))
                         {
                             if (!num || !double.TryParse(k.Substring(4), NumberStyles.Float, CultureInfo.InvariantCulture, out double lim)) return false;
                             if (k[1] == 'i' ? d < lim : d > lim) return false;

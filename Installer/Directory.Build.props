@@ -1,0 +1,12 @@
+<!--
+  Directory.Build.props - settings shared by every .NET project of Installer
+  Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
+
+  MSBuild reads this file before each project of this folder and its sub-folders.
+-->
+<Project>
+  <ItemGroup>
+    <!-- The rules of the analyzers that break the build (see that file): -->
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Analyzers.globalconfig" />
+  </ItemGroup>
+</Project>

@@ -316,7 +316,7 @@ namespace AggioCad.Windows
             {
                 act.Opened += (f, ro) => Do(() => Open(f, ro));
                 // the measure shown, kept for the next time (a view choice of the page, as the columns):
-                act.Measure = Env(MeasureSetting);
+                act.MeasureShown = Env(MeasureSetting);
                 act.MeasurePicked += m => Do(() => SetEnv(MeasureSetting, m));
             }
             // the columns picked for the pins and the recent drawings, kept for the next time:
@@ -518,7 +518,7 @@ namespace AggioCad.Windows
         {
             var doc = Drawing() ?? New(null);
             if (doc == null) return;
-            string f = "\"" + dst.Replace("\\", "\\\\").Replace("\"", "") + "\"";
+            string f = "\"" + dst.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "", StringComparison.Ordinal) + "\"";
             string lisp = "(progn (setq *agl:ssopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
                         + " (setvar \"FILEDIA\" 0) (setvar \"CMDECHO\" 0)"
                         + " (vl-catch-all-apply 'command-s (list \"_.OPENSHEETSET\" " + f + "))"
@@ -551,7 +551,7 @@ namespace AggioCad.Windows
             if (string.IsNullOrEmpty(t) || !System.IO.File.Exists(t))
             {
                 int mi = 0;
-                try { mi = Convert.ToInt32(AcApp.GetSystemVariable("MEASUREINIT")); } catch { }
+                try { mi = Convert.ToInt32(AcApp.GetSystemVariable("MEASUREINIT"), CultureInfo.InvariantCulture); } catch { }
                 t = mi == 1 ? "acadiso.dwt" : "acad.dwt";
             }
             return AcApp.DocumentManager.Add(t);
@@ -986,8 +986,10 @@ namespace AggioCad.Windows
             string ext = Path.GetExtension(dwg).ToLowerInvariant();
             if (ext != ".dwg" && ext != ".dwt" && ext != ".dws") return null;
             string key;
+#pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
-                key = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(dwg.ToUpperInvariant() + "|" + t.Ticks + "|" + size))).Replace("-", "").Substring(0, 20);
+                key = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(dwg.ToUpperInvariant() + "|" + t.Ticks + "|" + size))).Replace("-", "", StringComparison.Ordinal).Substring(0, 20);
+#pragma warning restore CA5350
             string png = Path.Combine(cache, key + ".png");
             if (System.IO.File.Exists(png)) return png;
             string none = Path.Combine(cache, key + ".none");
@@ -1145,7 +1147,7 @@ namespace AggioCad.Windows
 
         static bool Dark()
         {
-            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME")) == 0; }
+            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
         }
 
@@ -1234,8 +1236,7 @@ namespace AggioCad.Windows
         static string Class(IntPtr h)
         {
             var sb = new StringBuilder(256);
-            GetClassName(h, sb, sb.Capacity);
-            return sb.ToString();
+            return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";
         }
     }
 
@@ -1330,8 +1331,8 @@ namespace AggioCad.Windows
                     "ms=" + i.Ms, "commands=" + i.Commands, "aliases=" + i.Aliases, "drawing=" + i.Drawing,
                     "time=" + i.Time.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
                 };
-                lines.AddRange(i.Warnings.Select(w => "warning=" + w.Replace("\n", " ")));
-                lines.AddRange(i.Errors.Select(e => "error=" + e.Replace("\n", " ")));
+                lines.AddRange(i.Warnings.Select(w => "warning=" + w.Replace("\n", " ", StringComparison.Ordinal)));
+                lines.AddRange(i.Errors.Select(e => "error=" + e.Replace("\n", " ", StringComparison.Ordinal)));
                 lines.AddRange(i.Steps.Select(s => "step=" + s.Key + "\t" + s.Value.ToString(CultureInfo.InvariantCulture)));
                 Directory.CreateDirectory(Path.GetDirectoryName(LastFile));
                 System.IO.File.WriteAllLines(LastFile, lines, Encoding.UTF8);
@@ -1348,7 +1349,7 @@ namespace AggioCad.Windows
                 var i = new StartupInfo { Earlier = true };
                 foreach (var l in System.IO.File.ReadAllLines(LastFile, Encoding.UTF8))
                 {
-                    int eq = l.IndexOf('=');
+                    int eq = l.IndexOf('=', StringComparison.Ordinal);
                     if (eq < 1) continue;
                     string k = l.Substring(0, eq), v = l.Substring(eq + 1);
                     int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n);

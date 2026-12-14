@@ -31,6 +31,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -267,7 +268,7 @@ namespace AggioCad.Core.Data
         // other as it is, and one whose layers hold tabs (rows the window gave back not valid):
         public static string[] Scale(string[] row, double f, int n, int dimzin)
         {
-            if (Lisp.Nth(row, 7) != "mm" || f == 1.0 || row[3].Contains('\t')) return row;
+            if (Lisp.Nth(row, 7) != "mm" || f == 1.0 || row[3].Contains('\t', StringComparison.Ordinal)) return row;
             var ls = Layers(row[3]).Select(l => Lisp.Distof(l.Thick) is double v ? l.With(Lisp.NumP(f * v, n, dimzin)) : l);
             return Lisp.Subst(row, 3, LayersStr(ls));
         }
@@ -278,10 +279,10 @@ namespace AggioCad.Core.Data
         // layer the Lisp reads (NeedsLisp). Kept while none of the files changed:
         public static List<string[]> Read(Bundle b, double f, int dimzin)
         {
-            string stamp = Presets.Stamps(b) + "|" + f.ToString("R") + "|" + dimzin;
+            string stamp = Presets.Stamps(b) + "|" + f.ToString("R", CultureInfo.InvariantCulture) + "|" + dimzin;
             // (kept for each factor: the Assembly Presets window reads them unscaled, Quick Draw
             // in the units of the drawing)
-            string key = "Assemblies|" + f.ToString("R");
+            string key = "Assemblies|" + f.ToString("R", CultureInfo.InvariantCulture);
             if (b.Reads.TryGetValue(key, out var o) && o is Kept k && k.Stamp == stamp) return k.Rows;
             var rows = Presets.Csv(b, Spec);
             List<string[]> res = null;

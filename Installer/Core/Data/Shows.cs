@@ -35,6 +35,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -59,7 +60,7 @@ namespace AggioCad.Core.Data
         // (Remote>>Agl:MaterialDrawScale): 1:50 -> 50.0, 1.0 when it cannot be read:
         public double DrawScale => CannoScale is double v && v > 0 ? 1.0 / v : 1.0;
 
-        public string Key => string.Join(",", (CannoScale?.ToString("R") ?? "nil"), Measurement, Insunits, Lunits, Luprec, Dimzin);
+        public string Key => string.Join(",", (CannoScale?.ToString("R", CultureInfo.InvariantCulture) ?? "nil"), Measurement, Insunits, Lunits, Luprec, Dimzin);
     }
 
     public static class Shows

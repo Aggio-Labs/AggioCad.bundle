@@ -11,6 +11,11 @@ UTF-8.
 
 ## Next
 
+### Correction : Make Layers demande la pile, la discipline et le groupe
+
+Une liste de calques qui les laisse ouverts vous les demande avant de créer les
+calques.
+
 ### Nouveau : Le mode développeur et son onglet AggioDevs
 
 Pour ceux qui modifient AggioCad lui-même : activez Developer mode dans

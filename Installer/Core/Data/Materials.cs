@@ -40,6 +40,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace AggioCad.Core.Data
@@ -123,7 +124,7 @@ namespace AggioCad.Core.Data
             row = r.ToArray();
             row[63] = Lisp.StrCase(row[63]) == "MODEL" ? "Model" : "Drafting";
             if (row[63] == "Model") row[9] = row[10] = "0";
-            if (row[60].Contains(':')) row[60] = Assemblies.LayersStr(Assemblies.Layers(row[60]));
+            if (row[60].Contains(':', StringComparison.Ordinal)) row[60] = Assemblies.LayersStr(Assemblies.Layers(row[60]));
             foreach (var (i, keys) in new[] { (51, Ends), (54, Corners), (56, Laps), (57, Joints), (58, HatchModes) })
                 row[i] = KeyOf(row[i], keys) ?? Ex(i);
             if (!Num(row[52], v => 0 <= v)) row[52] = "";
@@ -142,7 +143,7 @@ namespace AggioCad.Core.Data
             if (Widths(row[34]) == null) row[34] = "";
             if (Lisp.StrCase(row[35]) == "LEFT" || Lisp.StrCase(row[35]) == "RIGHT") row[35] = "Edge";
             row[35] = KeyOf(row[35], Justify) ?? "Center";
-            if (!(Digits4(row[36]) && int.Parse(row[36]) is int n && 3 <= n && n <= 1024)) row[36] = "";
+            if (!(Digits4(row[36]) && int.Parse(row[36], CultureInfo.InvariantCulture) is int n && 3 <= n && n <= 1024)) row[36] = "";
             row[1] = groupCase(row[1]);
             foreach (var i in new[] { 3, 7, 8, 15, 48 }) row[i] = Lisp.StrCase(row[i]);
             foreach (var i in new[] { 7, 8 })
@@ -392,7 +393,7 @@ namespace AggioCad.Core.Data
                     break;
                 case "btr":
                 case "htr":
-                    if (!(val.Length >= 1 && val.Length <= 2 && val.All(c => c >= '0' && c <= '9') && int.Parse(val) <= 90))
+                    if (!(val.Length >= 1 && val.Length <= 2 && val.All(c => c >= '0' && c <= '9') && int.Parse(val, CultureInfo.InvariantCulture) <= 90))
                         return "The transparency must be a whole number from 0 to 90.";
                     break;
                 case "mwd":
@@ -412,7 +413,7 @@ namespace AggioCad.Core.Data
                     if (!Is(d => true)) return "The origin X offset must be a number (0: at the start of the segment).";
                     break;
                 case "msd":
-                    if (val != "" && !(Digits4(val) && int.Parse(val) is int n && 3 <= n && n <= 1024))
+                    if (val != "" && !(Digits4(val) && int.Parse(val, CultureInfo.InvariantCulture) is int n && 3 <= n && n <= 1024))
                         return "The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).";
                     break;
                 case "ang":

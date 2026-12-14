@@ -8,6 +8,8 @@ on:
   push:
     paths:
       - 'Installer/Simulation/**'
+      - 'Installer/Directory.Build.props'
+      - 'Installer/Analyzers.globalconfig'
       - '.github/workflows/simulation.yml'
   workflow_dispatch:
 

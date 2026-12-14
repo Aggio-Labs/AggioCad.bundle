@@ -91,7 +91,7 @@ namespace AggioCad.Windows
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return false;
             bool busy = false;
-            try { busy = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE")) != 0; } catch { }
+            try { busy = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) != 0; } catch { }
             doc.SendStringToExecute((busy ? "\x03\x03" : "") + expr + "\n", true, false, false);
             return true;
         }
@@ -170,7 +170,7 @@ namespace AggioCad.Windows
             var rb = new ResultBuffer();
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             rb.Add(new TypedValue((int)LispDataType.Int16, (short)status));
-            foreach (var kv in s.Values.Where(kv => kv.Key.IndexOf('/') < 0))
+            foreach (var kv in s.Values.Where(kv => kv.Key.IndexOf('/', StringComparison.Ordinal) < 0))
             {
                 rb.Add(new TypedValue((int)LispDataType.ListBegin));
                 rb.Add(new TypedValue((int)LispDataType.Text, kv.Key));
@@ -219,7 +219,7 @@ namespace AggioCad.Windows
         // The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
         internal static bool DarkTheme()
         {
-            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME")) == 0; }
+            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
         }
 
@@ -277,7 +277,7 @@ namespace AggioCad.Windows
             using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
                 foreach (var item in ((key?.GetValue(Setting) as string) ?? "").Split('|'))
                 {
-                    int c = item.IndexOf(':');
+                    int c = item.IndexOf(':', StringComparison.Ordinal);
                     if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
                 }
             return d;
@@ -291,7 +291,7 @@ namespace AggioCad.Windows
             {
                 var d = Read();
                 if (d.TryGetValue(name, out string v)) return v;
-                return name.StartsWith("Agl-") && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
+                return name.StartsWith("Agl-", StringComparison.Ordinal) && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
             }
             catch { return null; }
         }

@@ -27,6 +27,29 @@ commits.
 - Python: the functions made in a loop bind their variables (B023), two
   unused imports removed
 
+### #110 Declare the variables the Lisp functions leak
+
+- Check: `Installer/Check/Lisp.py` lists the variables set without being
+  declared, `Lisp.txt` those set on purpose for another function
+- Lisp: the child commands and workers of DrawingScale, Layer Filter, Layer
+  Groups, Make Layers, Layer Transfer and `Agl:load` declare what they set
+- Make Layers: `Local>>getMatching` gives back "Yes", so the stack, the
+  discipline and the major group are asked
+
+### #108 Give the C# plugins their culture
+
+- Plugins: numbers and dates for files, the Lisp and reports are invariant,
+  text compares ordinal (CA1305, CA1307, CA1310), the tests too
+- Build: `Installer/Analyzers.globalconfig` makes these rules errors for every
+  project of `Installer` (`Directory.Build.props`)
+
+### #109 Fix the other C# warnings that hide a defect
+
+- Plugins: the results of the Win32 calls and `TryParse` are checked or
+  discarded with a reason (CA1806), `checked` pointers (CA2020)
+- Code: `Assembly.DrawScale` is `PaperScale`, `Start.Measure` is
+  `MeasureShown`; SHA1 kept with its reason (CA5350)
+
 ### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
 
 - Conventions: the plain tags and GitHub Actions pushing to `main` are rules

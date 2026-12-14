@@ -25,7 +25,7 @@
 ;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
 ;;  Result stored in global *lst
 
-(defun Remote>>Agl:fle->Lst (*dir *fle) 
+(defun Remote>>Agl:fle->Lst (*dir *fle / *id *row) 
   (setq *id (open (strcat *dir *fle) "r"))
   (setq *lst '())
   (while (setq *row (read-line *id)) 
@@ -93,7 +93,7 @@
 ;;  Requires global *lst to be set
 ;;  Result stored in global *str
 
-(defun Remote>>Agl:Lst->CmaStr () 
+(defun Remote>>Agl:Lst->CmaStr (/ *ctr) 
   (setq *ctr 0)
   (setq *str "")
   (while (< *ctr (length *lst)) 

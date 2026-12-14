@@ -32,6 +32,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -145,7 +146,7 @@ namespace AggioCad.Ribbon
         // and a few items not found (their id | label | macro).
         public static object RibbonLangInfo(ResultBuffer args)
         {
-            return string.Format(
+            return string.Format(CultureInfo.InvariantCulture, 
                 "Language: {0} (at startup: {13}, given by Lisp: {1}); texts: {2} ({3}); AggioCad tab: {4}; panels: {5} of {6}; " +
                 "items: {7} of {8} (by id {9}, by macro {10}, by label {11}); applied: {14}; not found: {12}",
                 Lang, _asked ? "yes" : "no", _entries?.Count ?? 0, _file ?? "none",
@@ -344,7 +345,7 @@ namespace AggioCad.Ribbon
                 // The drop-downs of the parts (DYL_*) and their items are the plugin's own: they
                 // are made in the language (T.S), never touched here (a RibbonCombo is also a
                 // RibbonListButton, its items would get back a text kept from before):
-                if ((it.Id != null && it.Id.StartsWith("DYL_")) || it is RibbonCombo) continue;
+                if ((it.Id != null && it.Id.StartsWith("DYL_", StringComparison.Ordinal)) || it is RibbonCombo) continue;
                 Item(it);
                 if (it is RibbonRowPanel rp) Walk(rp.Items);
                 else if (it is RibbonListButton lb) Walk(lb.Items.OfType<RibbonItem>());
@@ -355,7 +356,7 @@ namespace AggioCad.Ribbon
         {
             // Only the buttons of the CUIx: not the separators, breaks, labels and drop-downs:
             if (!(it is RibbonButton)) return;
-            if (it.Id != null && it.Id.StartsWith("DYL_")) return;   // the items of the parts
+            if (it.Id != null && it.Id.StartsWith("DYL_", StringComparison.Ordinal)) return;   // the items of the parts
             var org = Originals.GetValue(it, _ =>
                 it.ToolTip is RibbonToolTip t0 ? new Original { Text = it.Text, Title = t0.Title, Content = t0.Content }
                                                : new Original { Text = it.Text, Tip = it.ToolTip, Plain = true });
@@ -396,8 +397,8 @@ namespace AggioCad.Ribbon
         static string Lines(string text, string org)
         {
             if (org == null) return text;
-            string br = org.Contains("\r\n") ? "\r\n" : org.Contains('\r') ? "\r" : org.Contains('\n') ? "\n" : null;
-            if (br == null || text.Contains('\r') || text.Contains('\n')) return text;
+            string br = org.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : org.Contains('\r', StringComparison.Ordinal) ? "\r" : org.Contains('\n', StringComparison.Ordinal) ? "\n" : null;
+            if (br == null || text.Contains('\r', StringComparison.Ordinal) || text.Contains('\n', StringComparison.Ordinal)) return text;
             int best = -1;
             for (int i = 0; i < text.Length; i++)
                 if (text[i] == ' ' && (best < 0 || Math.Abs(i - text.Length / 2.0) < Math.Abs(best - text.Length / 2.0))) best = i;

@@ -504,7 +504,7 @@
 ;; Transfer Existing To Demolition
 ;; Moves the selected objects from their existing to remain phase layer to the matching existing to demolish layer.
 
-(defun c:Pst-TransferExistingToDemolition (/ *pat *new) 
+(defun c:Pst-TransferExistingToDemolition (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-D"
         *typ "Phase"
@@ -516,7 +516,7 @@
 ;; Transfer Existing To New Work
 ;; Moves the selected objects from their existing to remain phase layer to the matching new work layer.
 
-(defun c:Pst-TransferExistingToNewWork (/ *pat *new) 
+(defun c:Pst-TransferExistingToNewWork (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-N"
         *typ "Phase"
@@ -528,7 +528,7 @@
 ;; Transfer Existing To Refurbished
 ;; Moves the selected objects from their existing to remain phase layer to the matching being refurbished layer.
 
-(defun c:Pst-TransferExistingToRefurbished (/ *pat *new) 
+(defun c:Pst-TransferExistingToRefurbished (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-R"
         *typ "Phase"
@@ -540,7 +540,7 @@
 ;; Transfer Existing To Moved
 ;; Moves the selected objects from their existing to remain phase layer to the matching being moved layer.
 
-(defun c:Pst-TransferExistingToMoved (/ *pat *new) 
+(defun c:Pst-TransferExistingToMoved (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-M"
         *typ "Phase"
@@ -552,7 +552,7 @@
 ;; Transfer Existing To Saved
 ;; Moves the selected objects from their existing to remain phase layer to the matching to be saved layer.
 
-(defun c:Pst-TransferExistingToSaved (/ *pat *new) 
+(defun c:Pst-TransferExistingToSaved (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-S"
         *typ "Phase"
@@ -564,7 +564,7 @@
 ;; Transfer Existing To Abandoned
 ;; Moves the selected objects from their existing to remain phase layer to the matching abandoned layer.
 
-(defun c:Pst-TransferExistingToAbandoned (/ *pat *new) 
+(defun c:Pst-TransferExistingToAbandoned (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-A"
         *typ "Phase"
@@ -576,7 +576,7 @@
 ;; Transfer Existing To Future
 ;; Moves the selected objects from their existing to remain phase layer to the matching future work layer.
 
-(defun c:Pst-TransferExistingToFuture (/ *pat *new) 
+(defun c:Pst-TransferExistingToFuture (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-F"
         *typ "Phase"
@@ -588,7 +588,7 @@
 ;; Transfer Existing To Temporary
 ;; Moves the selected objects from their existing to remain phase layer to the matching temporary work layer.
 
-(defun c:Pst-TransferExistingToTemporary (/ *pat *new) 
+(defun c:Pst-TransferExistingToTemporary (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-T"
         *typ "Phase"
@@ -600,7 +600,7 @@
 ;; Transfer Existing To Not In Contract
 ;; Moves the selected objects from their existing to remain phase layer to the matching not in contract layer.
 
-(defun c:Pst-TransferExistingToNotInContract (/ *pat *new) 
+(defun c:Pst-TransferExistingToNotInContract (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new "-X"
         *typ "Phase"
@@ -617,7 +617,7 @@
 ;; Transfer Demolition To Existing
 ;; Moves the selected objects from their existing to demolish phase layer to the matching existing to remain layer.
 
-(defun c:Pst-TransferDemolitionToExisting (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToExisting (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-E"
         *typ "Phase"
@@ -629,7 +629,7 @@
 ;; Transfer Demolition To New Work
 ;; Moves the selected objects from their existing to demolish phase layer to the matching new work layer.
 
-(defun c:Pst-TransferDemolitionToNewWork (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToNewWork (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-N"
         *typ "Phase"
@@ -641,7 +641,7 @@
 ;; Transfer Demolition To Refurbished
 ;; Moves the selected objects from their existing to demolish phase layer to the matching being refurbished layer.
 
-(defun c:Pst-TransferDemolitionToRefurbished (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToRefurbished (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-R"
         *typ "Phase"
@@ -653,7 +653,7 @@
 ;; Transfer Demolition To Moved
 ;; Moves the selected objects from their existing to demolish phase layer to the matching being moved layer.
 
-(defun c:Pst-TransferDemolitionToMoved (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToMoved (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-M"
         *typ "Phase"
@@ -665,7 +665,7 @@
 ;; Transfer Demolition To Saved
 ;; Moves the selected objects from their existing to demolish phase layer to the matching to be saved layer.
 
-(defun c:Pst-TransferDemolitionToSaved (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToSaved (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-S"
         *typ "Phase"
@@ -677,7 +677,7 @@
 ;; Transfer Demolition To Abandoned
 ;; Moves the selected objects from their existing to demolish phase layer to the matching abandoned layer.
 
-(defun c:Pst-TransferDemolitionToAbandoned (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToAbandoned (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-A"
         *typ "Phase"
@@ -689,7 +689,7 @@
 ;; Transfer Demolition To Future
 ;; Moves the selected objects from their existing to demolish phase layer to the matching future work layer.
 
-(defun c:Pst-TransferDemolitionToFuture (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToFuture (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-F"
         *typ "Phase"
@@ -701,7 +701,7 @@
 ;; Transfer Demolition To Temporary
 ;; Moves the selected objects from their existing to demolish phase layer to the matching temporary work layer.
 
-(defun c:Pst-TransferDemolitionToTemporary (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToTemporary (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-T"
         *typ "Phase"
@@ -713,7 +713,7 @@
 ;; Transfer Demolition To Not In Contract
 ;; Moves the selected objects from their existing to demolish phase layer to the matching not in contract layer.
 
-(defun c:Pst-TransferDemolitionToNotInContract (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToNotInContract (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new "-X"
         *typ "Phase"
@@ -729,7 +729,7 @@
 ;; Transfer New Work To Demolition
 ;; Moves the selected objects from their new work phase layer to the matching existing to demolish layer.
 
-(defun c:Pst-TransferNewWorkToDemolition (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToDemolition (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-D"
         *typ "Phase"
@@ -741,7 +741,7 @@
 ;; Transfer New Work To Existing
 ;; Moves the selected objects from their new work phase layer to the matching existing to remain layer.
 
-(defun c:Pst-TransferNewWorkToExisting (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToExisting (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-E"
         *typ "Phase"
@@ -753,7 +753,7 @@
 ;; Transfer New Work To Refurbished
 ;; Moves the selected objects from their new work phase layer to the matching being refurbished layer.
 
-(defun c:Pst-TransferNewWorkToRefurbished (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToRefurbished (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-R"
         *typ "Phase"
@@ -765,7 +765,7 @@
 ;; Transfer New Work To Moved
 ;; Moves the selected objects from their new work phase layer to the matching being moved layer.
 
-(defun c:Pst-TransferNewWorkToMoved (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToMoved (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-M"
         *typ "Phase"
@@ -777,7 +777,7 @@
 ;; Transfer New Work To Saved
 ;; Moves the selected objects from their new work phase layer to the matching to be saved layer.
 
-(defun c:Pst-TransferNewWorkToSaved (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToSaved (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-S"
         *typ "Phase"
@@ -789,7 +789,7 @@
 ;; Transfer New Work To Abandoned
 ;; Moves the selected objects from their new work phase layer to the matching abandoned layer.
 
-(defun c:Pst-TransferNewWorkToAbandoned (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToAbandoned (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-A"
         *typ "Phase"
@@ -801,7 +801,7 @@
 ;; Transfer New Work To Future
 ;; Moves the selected objects from their new work phase layer to the matching future work layer.
 
-(defun c:Pst-TransferNewWorkToFuture (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToFuture (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-F"
         *typ "Phase"
@@ -813,7 +813,7 @@
 ;; Transfer New Work To Temporary
 ;; Moves the selected objects from their new work phase layer to the matching temporary work layer.
 
-(defun c:Pst-TransferNewWorkToTemporary (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToTemporary (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-T"
         *typ "Phase"
@@ -825,7 +825,7 @@
 ;; Transfer New Work To Not In Contract
 ;; Moves the selected objects from their new work phase layer to the matching not in contract layer.
 
-(defun c:Pst-TransferNewWorkToNotInContract (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToNotInContract (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new "-X"
         *typ "Phase"
@@ -841,7 +841,7 @@
 ;; Transfer New Work To Unphased
 ;; Moves the selected objects from their new work phase layer to the matching unphased layer (phase suffix removed).
 
-(defun c:Pst-TransferNewWorkToUnphased (/ *pat *new) 
+(defun c:Pst-TransferNewWorkToUnphased (/ *pat *new *msg *typ) 
   (setq *pat "-N"
         *new ""
         *typ "Phase"
@@ -853,7 +853,7 @@
 ;; Transfer Demolition To Unphased
 ;; Moves the selected objects from their existing to demolish phase layer to the matching unphased layer (phase suffix removed).
 
-(defun c:Pst-TransferDemolitionToUnphased (/ *pat *new) 
+(defun c:Pst-TransferDemolitionToUnphased (/ *pat *new *msg *typ) 
   (setq *pat "-D"
         *new ""
         *typ "Phase"
@@ -865,7 +865,7 @@
 ;; Transfer Existing To Unphased
 ;; Moves the selected objects from their existing to remain phase layer to the matching unphased layer (phase suffix removed).
 
-(defun c:Pst-TransferExistingToUnphased (/ *pat *new) 
+(defun c:Pst-TransferExistingToUnphased (/ *pat *new *msg *typ) 
   (setq *pat "-E"
         *new ""
         *typ "Phase"
@@ -883,7 +883,7 @@
 ;; Transfer General To Architectural
 ;; Moves the selected objects from their general discipline layer to the matching architectural layer.
 
-(defun c:Pst-TransferGeneralToArchitectural (/ *pat *new) 
+(defun c:Pst-TransferGeneralToArchitectural (/ *pat *new *typ) 
   (setq *pat "G"
         *new "A"
         *typ "Designator"
@@ -894,7 +894,7 @@
 ;; Transfer General To Structural
 ;; Moves the selected objects from their general discipline layer to the matching structural layer.
 
-(defun c:Pst-TransferGeneralToStructural (/ *pat *new) 
+(defun c:Pst-TransferGeneralToStructural (/ *pat *new *typ) 
   (setq *pat "G"
         *new "S"
         *typ "Designator"
@@ -905,7 +905,7 @@
 ;; Transfer Structural To Architectural
 ;; Moves the selected objects from their structural discipline layer to the matching architectural layer.
 
-(defun c:Pst-TransferStructuralToArchitectural (/ *pat *new) 
+(defun c:Pst-TransferStructuralToArchitectural (/ *pat *new *typ) 
   (setq *pat "S"
         *new "A"
         *typ "Designator"
@@ -916,7 +916,7 @@
 ;; Transfer Architectural To Structural
 ;; Moves the selected objects from their architectural discipline layer to the matching structural layer.
 
-(defun c:Pst-TransferArchitecturalToStructural (/ *pat *new) 
+(defun c:Pst-TransferArchitecturalToStructural (/ *pat *new *typ) 
   (setq *pat "A"
         *new "S"
         *typ "Designator"
@@ -931,7 +931,7 @@
 ;; Transfer Line To Hidden
 ;; Moves the selected objects from their Line minor layer to the matching Hidd layer.
 
-(defun c:Pst-TransferLineToHidden (/ *pat *new) 
+(defun c:Pst-TransferLineToHidden (/ *pat *new *typ) 
   (setq *pat "Line"
         *new "Hidd"
         *typ "Minor"
@@ -942,7 +942,7 @@
 ;; Transfer Hidden To Line
 ;; Moves the selected objects from their Hidd minor layer to the matching Line layer.
 
-(defun c:Pst-TransferHiddenToLine (/ *pat *new) 
+(defun c:Pst-TransferHiddenToLine (/ *pat *new *typ) 
   (setq *pat "Hidd"
         *new "Line"
         *typ "Minor"
@@ -953,7 +953,7 @@
 ;; Transfer Stack 0001 To 0002
 ;; Moves the selected objects from their stack 0001 layer to the matching stack 0002 layer.
 
-(defun c:Pst-TransferStack0001To0002 (/ *pat *new) 
+(defun c:Pst-TransferStack0001To0002 (/ *pat *new *typ) 
   (setq *pat "0001"
         *new "0002"
         *typ "Minor"
@@ -964,7 +964,7 @@
 ;; Transfer Stack 0001 To 0003
 ;; Moves the selected objects from their stack 0001 layer to the matching stack 0003 layer.
 
-(defun c:Pst-TransferStack0001To0003 (/ *pat *new) 
+(defun c:Pst-TransferStack0001To0003 (/ *pat *new *typ) 
   (setq *pat "0001"
         *new "0003"
         *typ "Minor"
@@ -975,7 +975,7 @@
 ;; Transfer Stack 0001 To 0004
 ;; Moves the selected objects from their stack 0001 layer to the matching stack 0004 layer.
 
-(defun c:Pst-TransferStack0001To0004 (/ *pat *new) 
+(defun c:Pst-TransferStack0001To0004 (/ *pat *new *typ) 
   (setq *pat "0001"
         *new "0004"
         *typ "Minor"
@@ -986,7 +986,7 @@
 ;; Transfer Stack 0001 To 0005
 ;; Moves the selected objects from their stack 0001 layer to the matching stack 0005 layer.
 
-(defun c:Pst-TransferStack0001To0005 (/ *pat *new) 
+(defun c:Pst-TransferStack0001To0005 (/ *pat *new *typ) 
   (setq *pat "0001"
         *new "0005"
         *typ "Minor"
@@ -997,7 +997,7 @@
 ;; Transfer Stack 0002 To 0001
 ;; Moves the selected objects from their stack 0002 layer to the matching stack 0001 layer.
 
-(defun c:Pst-TransferStack0002To0001 (/ *pat *new) 
+(defun c:Pst-TransferStack0002To0001 (/ *pat *new *typ) 
   (setq *pat "0002"
         *new "0001"
         *typ "Minor"
@@ -1008,7 +1008,7 @@
 ;; Transfer Stack 0002 To 0003
 ;; Moves the selected objects from their stack 0002 layer to the matching stack 0003 layer.
 
-(defun c:Pst-TransferStack0002To0003 (/ *pat *new) 
+(defun c:Pst-TransferStack0002To0003 (/ *pat *new *typ) 
   (setq *pat "0002"
         *new "0003"
         *typ "Minor"
@@ -1019,7 +1019,7 @@
 ;; Transfer Stack 0002 To 0004
 ;; Moves the selected objects from their stack 0002 layer to the matching stack 0004 layer.
 
-(defun c:Pst-TransferStack0002To0004 (/ *pat *new) 
+(defun c:Pst-TransferStack0002To0004 (/ *pat *new *typ) 
   (setq *pat "0002"
         *new "0004"
         *typ "Minor"
@@ -1030,7 +1030,7 @@
 ;; Transfer Stack 0002 To 0005
 ;; Moves the selected objects from their stack 0002 layer to the matching stack 0005 layer.
 
-(defun c:Pst-TransferStack0002To0005 (/ *pat *new) 
+(defun c:Pst-TransferStack0002To0005 (/ *pat *new *typ) 
   (setq *pat "0002"
         *new "0005"
         *typ "Minor"
@@ -1041,7 +1041,7 @@
 ;; Transfer Stack 0003 To 0001
 ;; Moves the selected objects from their stack 0003 layer to the matching stack 0001 layer.
 
-(defun c:Pst-TransferStack0003To0001 (/ *pat *new) 
+(defun c:Pst-TransferStack0003To0001 (/ *pat *new *typ) 
   (setq *pat "0003"
         *new "0001"
         *typ "Minor"
@@ -1052,7 +1052,7 @@
 ;; Transfer Stack 0003 To 0002
 ;; Moves the selected objects from their stack 0003 layer to the matching stack 0002 layer.
 
-(defun c:Pst-TransferStack0003To0002 (/ *pat *new) 
+(defun c:Pst-TransferStack0003To0002 (/ *pat *new *typ) 
   (setq *pat "0003"
         *new "0002"
         *typ "Minor"
@@ -1063,7 +1063,7 @@
 ;; Transfer Stack 0003 To 0004
 ;; Moves the selected objects from their stack 0003 layer to the matching stack 0004 layer.
 
-(defun c:Pst-TransferStack0003To0004 (/ *pat *new) 
+(defun c:Pst-TransferStack0003To0004 (/ *pat *new *typ) 
   (setq *pat "0003"
         *new "0004"
         *typ "Minor"
@@ -1074,7 +1074,7 @@
 ;; Transfer Stack 0003 To 0005
 ;; Moves the selected objects from their stack 0003 layer to the matching stack 0005 layer.
 
-(defun c:Pst-TransferStack0003To0005 (/ *pat *new) 
+(defun c:Pst-TransferStack0003To0005 (/ *pat *new *typ) 
   (setq *pat "0003"
         *new "0005"
         *typ "Minor"
@@ -1085,7 +1085,7 @@
 ;; Transfer Stack 0004 To 0001
 ;; Moves the selected objects from their stack 0004 layer to the matching stack 0001 layer.
 
-(defun c:Pst-TransferStack0004To0001 (/ *pat *new) 
+(defun c:Pst-TransferStack0004To0001 (/ *pat *new *typ) 
   (setq *pat "0004"
         *new "0001"
         *typ "Minor"
@@ -1096,7 +1096,7 @@
 ;; Transfer Stack 0004 To 0002
 ;; Moves the selected objects from their stack 0004 layer to the matching stack 0002 layer.
 
-(defun c:Pst-TransferStack0004To0002 (/ *pat *new) 
+(defun c:Pst-TransferStack0004To0002 (/ *pat *new *typ) 
   (setq *pat "0004"
         *new "0002"
         *typ "Minor"
@@ -1107,7 +1107,7 @@
 ;; Transfer Stack 0004 To 0003
 ;; Moves the selected objects from their stack 0004 layer to the matching stack 0003 layer.
 
-(defun c:Pst-TransferStack0004To0003 (/ *pat *new) 
+(defun c:Pst-TransferStack0004To0003 (/ *pat *new *typ) 
   (setq *pat "0004"
         *new "0003"
         *typ "Minor"
@@ -1118,7 +1118,7 @@
 ;; Transfer Stack 0004 To 0005
 ;; Moves the selected objects from their stack 0004 layer to the matching stack 0005 layer.
 
-(defun c:Pst-TransferStack0004To0005 (/ *pat *new) 
+(defun c:Pst-TransferStack0004To0005 (/ *pat *new *typ) 
   (setq *pat "0004"
         *new "0005"
         *typ "Minor"
@@ -1129,7 +1129,7 @@
 ;; Transfer Stack 0005 To 0001
 ;; Moves the selected objects from their stack 0005 layer to the matching stack 0001 layer.
 
-(defun c:Pst-TransferStack0005To0001 (/ *pat *new) 
+(defun c:Pst-TransferStack0005To0001 (/ *pat *new *typ) 
   (setq *pat "0005"
         *new "0001"
         *typ "Minor"
@@ -1140,7 +1140,7 @@
 ;; Transfer Stack 0005 To 0002
 ;; Moves the selected objects from their stack 0005 layer to the matching stack 0002 layer.
 
-(defun c:Pst-TransferStack0005To0002 (/ *pat *new) 
+(defun c:Pst-TransferStack0005To0002 (/ *pat *new *typ) 
   (setq *pat "0005"
         *new "0002"
         *typ "Minor"
@@ -1151,7 +1151,7 @@
 ;; Transfer Stack 0005 To 0003
 ;; Moves the selected objects from their stack 0005 layer to the matching stack 0003 layer.
 
-(defun c:Pst-TransferStack0005To0003 (/ *pat *new) 
+(defun c:Pst-TransferStack0005To0003 (/ *pat *new *typ) 
   (setq *pat "0005"
         *new "0003"
         *typ "Minor"
@@ -1162,7 +1162,7 @@
 ;; Transfer Stack 0005 To 0004
 ;; Moves the selected objects from their stack 0005 layer to the matching stack 0004 layer.
 
-(defun c:Pst-TransferStack0005To0004 (/ *pat *new) 
+(defun c:Pst-TransferStack0005To0004 (/ *pat *new *typ) 
   (setq *pat "0005"
         *new "0004"
         *typ "Minor"
@@ -1173,7 +1173,7 @@
 ;; Transfer Detail To Section
 ;; Moves the selected objects from their Detl major layer to the matching Sect layer.
 
-(defun c:Pst-TransferDetailToSection (/ *pat *new) 
+(defun c:Pst-TransferDetailToSection (/ *pat *new *typ) 
   (setq *pat "Detl"
         *new "Sect"
         *typ "Major"
@@ -1184,7 +1184,7 @@
 ;; Transfer Section To Detail
 ;; Moves the selected objects from their Sect major layer to the matching Detl layer.
 
-(defun c:Pst-TransferSectionToDetail (/ *pat *new) 
+(defun c:Pst-TransferSectionToDetail (/ *pat *new *typ) 
   (setq *pat "Sect"
         *new "Detl"
         *typ "Major"
@@ -1201,7 +1201,7 @@
 ;;  "Status", from nil for any value, "" for the layers without one (minor group, status),
 ;;  to "" to remove the level. Without the drop-downs (AutoCAD before 2025) or before a To
 ;;  value is picked, it asks for them.
-(defun c:Pst-TransferField (/ *pat *new *lt:fld *lt:src *lt:dst arg ok)
+(defun c:Pst-TransferField (/ *pat *new *lt:fld *lt:src *lt:dst arg ok *typ)
   (if Agl:RibbonTransfer (setq arg (Agl:RibbonTransfer)))
   (if arg
     (progn

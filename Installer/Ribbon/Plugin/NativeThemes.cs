@@ -40,6 +40,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -300,7 +301,7 @@ namespace AggioCad.Ribbon
             return r;
         }
 
-        static string Hex(uint c) => "#" + (c & 0xFF).ToString("X2") + ((c >> 8) & 0xFF).ToString("X2") + ((c >> 16) & 0xFF).ToString("X2");
+        static string Hex(uint c) => "#" + (c & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((c >> 8) & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((c >> 16) & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
 
         static void Back(Done d)
         {
@@ -348,8 +349,8 @@ namespace AggioCad.Ribbon
             IntPtr F(string name) => exports.TryGetValue(name, out var p) ? p : IntPtr.Zero;
             var need = new[] { NameGetTheme, NameHasTheme, NameRelease, NameGetColor, NameSetColor, NameIsDark };
             var missing = need.Where(n => F(n) == IntPtr.Zero).ToList();
-            var getter = exports.Where(kv => kv.Key.StartsWith("?") && kv.Key.EndsWith(ManagerSuffix)).Select(kv => kv.Value).ToList();
-            if (missing.Count > 0) { _fail = "functions " + string.Join(" ", missing.Select(n => n.Substring(1, n.IndexOf('@') - 1))); return false; }
+            var getter = exports.Where(kv => kv.Key.StartsWith("?", StringComparison.Ordinal) && kv.Key.EndsWith(ManagerSuffix, StringComparison.Ordinal)).Select(kv => kv.Value).ToList();
+            if (missing.Count > 0) { _fail = "functions " + string.Join(" ", missing.Select(n => n.Substring(1, n.IndexOf('@', StringComparison.Ordinal) - 1))); return false; }
             if (getter.Count != 1) { _fail = getter.Count + " functions returning the theme manager"; return false; }
 
             _getTheme = Marshal.GetDelegateForFunctionPointer<GetThemeFn>(F(NameGetTheme));
@@ -400,7 +401,7 @@ namespace AggioCad.Ribbon
             }
             _ms = clock.ElapsedMilliseconds;
             _searched = true;
-            if (_names.Count > 0 && _fail != null && _fail.StartsWith("no theme name")) _fail = null;
+            if (_names.Count > 0 && _fail != null && _fail.StartsWith("no theme name", StringComparison.Ordinal)) _fail = null;
         }
 
         // The names and addresses of the functions a module exports (its export table):
@@ -419,7 +420,7 @@ namespace AggioCad.Ribbon
             for (int i = 0; i < count; i++)
             {
                 string name = Marshal.PtrToStringAnsi(b + Marshal.ReadInt32(b, names + 4 * i));
-                if (name == null || !(keep != null ? keep(name) : name.Contains("CAdUiTheme"))) continue;
+                if (name == null || !(keep != null ? keep(name) : name.Contains("CAdUiTheme", StringComparison.Ordinal))) continue;
                 int ord = (ushort)Marshal.ReadInt16(b, ords + 2 * i);
                 into[name] = b + Marshal.ReadInt32(b, funcs + 4 * ord);
             }
