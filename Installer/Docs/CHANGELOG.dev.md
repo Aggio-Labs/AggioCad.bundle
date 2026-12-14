@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #108 Give the C# plugins their culture
+
+- Plugins: numbers and dates for files, the Lisp and reports are invariant,
+  text compares ordinal (CA1305, CA1307, CA1310), the tests too
+- Build: `Installer/Analyzers.globalconfig` makes these rules errors for every
+  project of `Installer` (`Directory.Build.props`)
+
 ### #107 Keep the tags and the ruleset bypass in the Git rules of AggioCad
 
 - Conventions: the plain tags and GitHub Actions pushing to `main` are rules
