@@ -60,7 +60,7 @@ namespace AggioCad.DisplayColors
         static Paints _overrule;
         static Parts _parts;
         static Context _context;
-        static readonly Type[] PartTypes = { typeof(MText), typeof(MLeader), typeof(Table) };
+        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Table) };
         static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
         static bool _added;
         static string _error;
@@ -70,7 +70,7 @@ namespace AggioCad.DisplayColors
         static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
         static int _regens;
         static bool _idle;
-        static (Mode Mode, DateTime Colors, bool NoPlot)? _applied;
+        static (Mode Mode, DateTime Colors, bool NoPlot, bool Texts)? _applied;
 
         public void Initialize()
         {
@@ -119,6 +119,7 @@ namespace AggioCad.DisplayColors
                     ? (State.Missing != null ? ", plot style table not found: " + State.Missing : "")
                     : ", colours of " + (Settings.ColorsFile ?? "(none)"))
                 + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
+                + (Settings.Texts ? "" : ", texts left to AutoCAD")
                 + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
                 + (Paints.LastError != null ? ", last error: " + Paints.LastError : "")
                 + ", " + _regens + " regenerations" + Asked()
@@ -185,7 +186,7 @@ namespace AggioCad.DisplayColors
                 foreach (Document doc in AcApp.DocumentManager) State.Of(doc.Database);
                 SetActive();
             }
-            var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot);
+            var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot, Settings.Texts);
             bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
             _applied = now;
             if (!changed) return;
@@ -313,6 +314,7 @@ namespace AggioCad.DisplayColors
         public static string ColorsFile { get; private set; }
         public static DateTime ColorsTime { get; private set; }
         public static bool KeepNoPlot { get; private set; }
+        public static bool Texts { get; private set; } = true;
 
         public static void Read()
         {
@@ -325,6 +327,9 @@ namespace AggioCad.DisplayColors
                     Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
                         ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
                     KeepNoPlot = (key?.GetValue("DynalispDisplayColorsNoPlot") as string) == "1";
+                    // A safety switch, not in Agl-Settings: (setenv "DynalispDisplayColorsTexts"
+                    // "0") draws the texts as AutoCAD does (only an Mtext with colour codes copied).
+                    Texts = (key?.GetValue("DynalispDisplayColorsTexts") as string) != "0";
                 }
             }
             catch { Mode = Mode.ByLayer; }
