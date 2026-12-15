@@ -10,6 +10,23 @@ using Xunit;
 
 public class PlotStylesTests
 {
+    [Fact]
+    public void ReadsTheStandardCtb()
+    {
+        var t = PlotStyleTable.Read(Res("Agl Standard.ctb"));
+        Assert.True(t.ColorDependent);
+        Assert.Equal(255, t.Styles.Count);
+        Assert.Equal(27, t.Lineweights.Count);
+        Assert.Equal(0.35, t.Lineweights[10]);
+        var red = t.OfColor(1);
+        Assert.Equal("Color_1", red.Name);
+        Assert.Equal(7, red.Lineweight);
+        Assert.Equal(0.20, t.Millimetres(red));
+        Assert.Equal(2, red.EndStyle);
+        Assert.Null(t.OfColor(0));
+        Assert.Null(t.OfColor(256));
+    }
+
     private static string Res(string name)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -33,23 +50,6 @@ public class PlotStylesTests
         head.Write(packed.ToArray());
         Assert.Equal(60 + packed.Length, head.Length);
         return head.ToArray();
-    }
-
-    [Fact]
-    public void ReadsTheStandardCtb()
-    {
-        var t = PlotStyleTable.Read(Res("Agl Standard.ctb"));
-        Assert.True(t.ColorDependent);
-        Assert.Equal(255, t.Styles.Count);
-        Assert.Equal(27, t.Lineweights.Count);
-        Assert.Equal(0.35, t.Lineweights[10]);
-        var red = t.OfColor(1);
-        Assert.Equal("Color_1", red.Name);
-        Assert.Equal(7, red.Lineweight);
-        Assert.Equal(0.20, t.Millimetres(red));
-        Assert.Equal(2, red.EndStyle);
-        Assert.Null(t.OfColor(0));
-        Assert.Null(t.OfColor(256));
     }
 
     [Fact]

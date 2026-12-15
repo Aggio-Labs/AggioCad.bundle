@@ -95,6 +95,11 @@ namespace AggioCad.Windows
             Reactors.Init();
         }
 
+        public void Terminate()
+        {
+            try { Activity.Flush(); } catch { }
+        }
+
         // The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
         // Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
         // r,g,b), the color picked as text, null for Cancel:
@@ -124,11 +129,6 @@ namespace AggioCad.Windows
             try { busy = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) != 0; } catch { }
             doc.SendStringToExecute((busy ? "\x03\x03" : "") + expr + "\n", true, false, false);
             return true;
-        }
-
-        public void Terminate()
-        {
-            try { Activity.Flush(); } catch { }
         }
 
         // This assembly by its name; AggioCad.Core (the data of the windows that read it,
@@ -180,13 +180,6 @@ namespace AggioCad.Windows
             }
         }
 
-        // The main window of AutoCAD, the owner of the windows shown:
-        internal static nint MainWindow()
-        {
-            try { return AcApp.MainWindow.Handle; }
-            catch { return nint.Zero; }
-        }
-
         // (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
         // (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
         [LispFunction("Agl:WindowDone")]
@@ -194,6 +187,35 @@ namespace AggioCad.Windows
         {
             try { Modeless.Done(); } catch { }
             return null;
+        }
+
+        // The main window of AutoCAD, the owner of the windows shown:
+        internal static nint MainWindow()
+        {
+            try { return AcApp.MainWindow.Handle; }
+            catch { return nint.Zero; }
+        }
+
+        // The Interface of Agl-Settings > Display (DynalispInterface, the former
+        // DynalispPaletteColors while it is not set), with Display on, null when it is off or
+        // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
+        // DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
+        internal static string InterfaceLook()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
+                {
+                    if (key == null || key.GetValue("DynalispDisplayOn") as string != "1") return null;
+                    string v = key.GetValue("DynalispInterface") as string;
+                    if (string.IsNullOrEmpty(v)) v = key.GetValue("DynalispPaletteColors") as string;
+                    if (v == "DynALisp Dark" || v == "DynALisp Neutral") return "AggioCad Dark";
+                    if (v == "DynALisp") return "Midnight";
+                    return string.IsNullOrEmpty(v) ? null : v;
+                }
+            }
+            catch { return null; }
         }
 
         // (status (key . value) ... (table row ...) ...) of the window of s:
@@ -227,28 +249,6 @@ namespace AggioCad.Windows
 
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return rb;
-        }
-
-        // The Interface of Agl-Settings > Display (DynalispInterface, the former
-        // DynalispPaletteColors while it is not set), with Display on, null when it is off or
-        // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
-        // DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
-        internal static string InterfaceLook()
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
-                {
-                    if (key == null || key.GetValue("DynalispDisplayOn") as string != "1") return null;
-                    string v = key.GetValue("DynalispInterface") as string;
-                    if (string.IsNullOrEmpty(v)) v = key.GetValue("DynalispPaletteColors") as string;
-                    if (v == "DynALisp Dark" || v == "DynALisp Neutral") return "AggioCad Dark";
-                    if (v == "DynALisp") return "Midnight";
-                    return string.IsNullOrEmpty(v) ? null : v;
-                }
-            }
-            catch { return null; }
         }
 
         // The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
@@ -308,64 +308,10 @@ namespace AggioCad.Windows
         }
     }
 
-    // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
-    // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
-    // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
-    // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
-    internal sealed class Places : IPlaces
-    {
-        private const string Setting = "DynalispWindowPlaces";
-
-        private static string KeyPath => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
-
-        private static Dictionary<string, string> Read()
-        {
-            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
-            {
-                foreach (var item in ((key?.GetValue(Setting) as string) ?? "").Split('|'))
-                {
-                    int c = item.IndexOf(':', StringComparison.Ordinal);
-                    if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
-                }
-            }
-
-            return d;
-        }
-
-        public string Get(string name)
-        {
-            // a window of the host left before AggioCad named it Agl-* (Agl-Suite) is kept by
-            // its former name (Dyl-Suite):
-            try
-            {
-                var d = Read();
-                if (d.TryGetValue(name, out string v)) return v;
-                return name.StartsWith("Agl-", StringComparison.Ordinal) && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
-            }
-            catch { return null; }
-        }
-
-        public void Set(string name, string value)
-        {
-            try
-            {
-                var d = Read();
-                d[name] = value;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath))
-                    key?.SetValue(Setting, string.Join("|", d.Select(kv => kv.Key + ":" + kv.Value)));
-            }
-            catch { }
-        }
-    }
-
     // A Lisp value read from a ResultBuffer: a string, a number, true (T), null (nil) or a
     // List (Dotted for a dotted pair, (a . b)):
     internal static class Lisp
     {
-        public sealed class List : List<object> { public bool Dotted; }
-
         public static List Read(ResultBuffer rb)
         {
             var root = new List();
@@ -419,5 +365,59 @@ namespace AggioCad.Windows
 
         public static bool True(object o) =>
             o != null && !(o is bool b && !b) && !(o is string s && (s == "" || s == "0")) && !(o is IList l && l.Count == 0);
+
+        public sealed class List : List<object> { public bool Dotted; }
+    }
+
+    // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
+    // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
+    // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
+    // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
+    // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
+    internal sealed class Places : IPlaces
+    {
+        private const string Setting = "DynalispWindowPlaces";
+
+        private static string KeyPath => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
+
+        public string Get(string name)
+        {
+            // a window of the host left before AggioCad named it Agl-* (Agl-Suite) is kept by
+            // its former name (Dyl-Suite):
+            try
+            {
+                var d = Read();
+                if (d.TryGetValue(name, out string v)) return v;
+                return name.StartsWith("Agl-", StringComparison.Ordinal) && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
+            }
+            catch { return null; }
+        }
+
+        private static Dictionary<string, string> Read()
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
+            {
+                foreach (var item in ((key?.GetValue(Setting) as string) ?? "").Split('|'))
+                {
+                    int c = item.IndexOf(':', StringComparison.Ordinal);
+                    if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
+                }
+            }
+
+            return d;
+        }
+
+        public void Set(string name, string value)
+        {
+            try
+            {
+                var d = Read();
+                d[name] = value;
+                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath))
+                    key?.SetValue(Setting, string.Join("|", d.Select(kv => kv.Key + ":" + kv.Value)));
+            }
+            catch { }
+        }
     }
 }

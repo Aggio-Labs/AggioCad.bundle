@@ -62,13 +62,13 @@ namespace AggioCad.Windows
             return res;
         }
 
+        public static bool Same(List<string[]> a, List<string[]> b) =>
+            a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(s => s);
+
         private static int Col(string[] head, string name) =>
             Array.FindIndex(head, h => string.Equals((h ?? "").Trim().Trim('﻿', '"'), name, StringComparison.OrdinalIgnoreCase));
 
         private static string Cell(string[] r, int i) => i < r.Length ? (r[i] ?? "").Trim() : "";
-
-        public static bool Same(List<string[]> a, List<string[]> b) =>
-            a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(s => s);
 
         // The rows, the defaults (Reset), the new row and the modes given to the window; its
         // filter on the mode chosen (key, null: none):

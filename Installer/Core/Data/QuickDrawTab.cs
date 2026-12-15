@@ -49,14 +49,6 @@ namespace AggioCad.Core.Data
 {
     public sealed class QuickDrawTab : PresetTab
     {
-        public static PresetSpec Spec => Presets.QuickDraw;
-        public override PresetSpec Tool => Spec;
-        protected override string Title => Spec.Title;
-        protected override string Noun => "presets";
-        public override string[] NewRow => New;
-        protected override string TilesText => Tiles;
-        protected override string Prefix => "4|Polyline=PL-|*=QD-";
-
         // The columns of a preset: its material, its method, Override, the border (*qd:border*,
         // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
         // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
@@ -168,9 +160,6 @@ namespace AggioCad.Core.Data
                 .Concat(TileCols.Select(x => x.Key + ":" + x.Col + (x.Key == "out" || x.Key == "blt" ? ":up" : "")))
                 .Concat(new[] { "mat:3", "hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61" }));
 
-        // *qd:hatchnew*: the hatch of a preset of an older file, without it (columns 42 to 53):
-        private static readonly string[] HatchNew = new[] { "" }.Concat(Materials.Extra.Take(10)).Concat(new[] { "0" }).ToArray();
-
         // The default presets of *qd:defrows* (id group name material method), before Default
         // gives them the behaviors and the border of their material:
         public static readonly string[][] DefRows =
@@ -224,41 +213,48 @@ namespace AggioCad.Core.Data
 
         public static readonly string[] JustifyLabels = { "Ask when drawn", "Center", "Edge", "Load-bearing layers" };
 
-        // ----- the presets read -----
+        // ----- the window -----
 
-        // (Agl:QuickDrawPad row): at least 55 columns (a copy: the rows read are shared):
-        private static string[] Pad(string[] row)
+        // The units of a pattern (Remote>>Agl:MaterialPatUnits, from the Lisp):
+        public readonly Shows.PatUnits Pats;
+
+        public string[] New;
+
+        // The assemblies of the window, sorted, and found by id (Agl:QuickDrawAsmGet: as it is
+        // written, else in any case); those the Lisp gave (null: made by the C#):
+        public List<Asm> Asms;
+
+        public List<string[]> LispAsms;
+        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
+        // their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
+        // (mt:keys):
+        public List<string[]> Mats;
+
+        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
+        // their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
+        // (mt:keys):
+        public List<string[]> SMats;
+
+        public List<string> MatGroups;
+        public List<string> Keys;
+        // *qd:hatchnew*: the hatch of a preset of an older file, without it (columns 42 to 53):
+        private static readonly string[] HatchNew = new[] { "" }.Concat(Materials.Extra.Take(10)).Concat(new[] { "0" }).ToArray();
+
+        private Dictionary<string, Asm> asmExact, asmUpper;
+        private QuickDrawTab(Bundle b, Units u, List<string> defined, Shows.PatUnits pats) : base(b, u, defined)
         {
-            var r = new List<string>(row);
-            while (r.Count < Cols55) r.Add("");
-            return r.ToArray();
+            Pats = pats ?? (p => null);
         }
 
-        // (Agl:QuickDrawMatRaw mat r): the material mat with the behaviors and the border of the
-        // preset r in its columns:
-        private static string[] MatRaw(string[] mat, string[] r)
-        {
-            var m = (string[])mat.Clone();
-            foreach (var x in Behaviors)
-                if (x.Mat < m.Length) m[x.Mat] = Lisp.Nth(r, x.Col);
-            if (m.Length > MatLayers) m[MatLayers] = Lisp.Nth(r, AsmCol);
-            return Materials.BorderPut(m, r, Border, NoBorder);
-        }
+        public static PresetSpec Spec => Presets.QuickDraw;
+        public override PresetSpec Tool => Spec;
+        public override string[] NewRow => New;
+        protected override string Title => Spec.Title;
+        protected override string Noun => "presets";
+        protected override string TilesText => Tiles;
+        protected override string Prefix => "4|Polyline=PL-|*=QD-";
 
-        // (Agl:QuickDrawFrom r mat): the preset r with the behaviors and the border of mat:
-        private static string[] From(string[] r, string[] mat)
-        {
-            var res = (string[])r.Clone();
-            foreach (var x in Behaviors)
-                if (x.Col < res.Length) res[x.Col] = Lisp.Nth(mat, x.Mat);
-            if (res.Length > AsmCol) res[AsmCol] = Lisp.Nth(mat, MatLayers);
-            return Materials.BorderOf(res, mat, Border, NoBorder);
-        }
-
-        // (Agl:QuickDrawOverride r ovr mat): behaviors of its own (those of mat, else of a new
-        // preset), Override "1"; ovr false: Override "0":
-        private static string[] OverrideOf(string[] r, bool ovr, string[] mat) =>
-            Lisp.Subst(From(r, ovr && mat != null ? mat : Materials.New), Override, ovr ? "1" : "0");
+        protected override (string Key, int Col)[] Checks => TileCols;
 
         // (Agl:QuickDrawFix row): 55 columns; its view Cut or Surface, its material and view after
         // Materials.Moved; one gap (13, the metric gap 15 of an older file when it has none);
@@ -293,51 +289,6 @@ namespace AggioCad.Core.Data
             return HatchFix(BandFix(r));
         }
 
-        // (Agl:QuickDrawHatchFix row): a preset without its hatch columns the key and the
-        // properties of its material, a hatch; the key in upper case:
-        private static string[] HatchFix(string[] r)
-        {
-            r = (string[])r.Clone();
-            if (r[NoHatch] != "0" && r[NoHatch] != "1")
-                for (int i = 0; i < HatchNew.Length; i++) r[Hatch + i] = HatchNew[i];
-            r[Hatch] = Lisp.StrCase((r[Hatch] ?? "").Trim(' '));
-            return r;
-        }
-
-        // (Agl:QuickDrawBandFix row): Custom band settings "1" or "0", its ends and corners on the
-        // same; a preset of an older file, without it, gets it on when its band was not drawn as
-        // the defaults, the ends or corners it did not have of its own set to the defaults:
-        private static string[] BandFix(string[] r)
-        {
-            r = (string[])r.Clone();
-            bool on;
-            if (r[BandOn] == "0" || r[BandOn] == "1")
-            {
-                on = r[BandOn] == "1";
-            }
-            else
-            {
-                on = r[39] == "1" || r[40] == "1" || r[36] == "Origin" || r[9] == "1" || r[11] == "1";
-                if (on && r[39] != "1")
-                {
-                    r[29] = "Square";
-                    r[30] = "";
-                    r[31] = "45";
-                }
-
-                if (on && r[40] != "1")
-                {
-                    r[32] = "Mitered";
-                    r[33] = "4";
-                    r[34] = "First";
-                    r[35] = "Interrupted";
-                }
-            }
-
-            r[BandOn] = r[39] = r[40] = on ? "1" : "0";
-            return r;
-        }
-
         // (Agl:QuickDrawDefault row): a default preset, the behaviors and the border of its default
         // material (Materials.Defs: its hatch preset as shipped), fixed:
         public static string[] Default(Bundle b, int dimzin, string[] row)
@@ -364,20 +315,6 @@ namespace AggioCad.Core.Data
         // The new preset of the window ((new ...) of Dyl:QuickDrawDlg): the behaviors of a new
         // preset, fixed:
         public static string[] NewOf(Bundle b, int dimzin) => Fix(b, dimzin, OverrideOf(Pad(NewRaw), true, null));
-
-        public string[] New;
-
-        // ----- the assemblies -----
-
-        // An assembly preset as the window lists it: its id, its name, whether a layer is
-        // load-bearing, and what is shown of it (Agl:QuickDrawAsmShow: what its layers are, their
-        // width, its preview, its description):
-        public sealed class Asm
-        {
-            public string Id, Name;
-            public bool Bearing;
-            public string[] Show;
-        }
 
         // (Agl:QuickDrawNatKey str): in upper case, its numbers padded with zeros to 8 digits, so
         // W2a comes before W10a:
@@ -441,84 +378,8 @@ namespace AggioCad.Core.Data
                 Show = new[] { Lisp.Nth(r, 3) ?? "", Lisp.Nth(r, 4) ?? "", Lisp.Nth(r, 5) ?? "", Lisp.Nth(r, 6) ?? "" },
             }).ToList();
 
-        // The assemblies of the window, sorted, and found by id (Agl:QuickDrawAsmGet: as it is
-        // written, else in any case); those the Lisp gave (null: made by the C#):
-        public List<Asm> Asms;
-        private Dictionary<string, Asm> asmExact, asmUpper;
-        public List<string[]> LispAsms;
-
-        // The assemblies given by the Lisp, when the C# cannot make them:
-        public void AsmsAre(List<string[]> rows) => LispAsms = rows;
-
-        private void AsmsMake()
-        {
-            Asms = LispAsms != null ? AsmsFrom(LispAsms) : AsmsOf(B, U, Pats) ?? new List<Asm>();
-            asmExact = new Dictionary<string, Asm>(StringComparer.Ordinal);
-            asmUpper = new Dictionary<string, Asm>(StringComparer.Ordinal);
-
-            // (the first one read wins: the assemblies in the order they are read)
-            IEnumerable<Asm> order = Asms;
-            if (LispAsms == null)
-            {
-                var read = Assemblies.Read(B, U.Factor, U.Dimzin);
-                var pos = read == null ? null : read.Select((a, i) => (a[0], i)).GroupBy(x => x.Item1, StringComparer.Ordinal)
-                                                    .ToDictionary(g => g.Key, g => g.First().i, StringComparer.Ordinal);
-                if (pos != null) order = Asms.OrderBy(a => pos.TryGetValue(a.Id, out var i) ? i : int.MaxValue);
-            }
-
-            foreach (var a in order)
-            {
-                if (!asmExact.ContainsKey(a.Id)) asmExact[a.Id] = a;
-                var up = Lisp.StrCase(a.Id);
-                if (!asmUpper.ContainsKey(up)) asmUpper[up] = a;
-            }
-        }
-
         // True when the C# makes what is shown of the assemblies (else the Lisp gives it):
         public static bool AsmsByCore(Bundle b, Units u, Shows.PatUnits pats) => AsmsOf(b, u, pats) != null;
-
-        // (Agl:QuickDrawAsmRow v) and (Agl:QuickDrawAsmShow a): what is shown of the assembly v (an
-        // id, or the layers themselves in a preset of an older file) and whether a layer of it is
-        // load-bearing; null for none:
-        private (string[] Show, bool Bearing)? AsmOf(string v)
-        {
-            if (string.IsNullOrEmpty(v)) return null;
-            if (v.Contains(':', StringComparison.Ordinal))
-            {
-                var a = Assemblies.Fix(new[] { "", "", "", v }, Assemblies.Defs(B), g => Groups.CaseOf(B, g, null));
-                var s = Shows.Of(B, U, Pats, a);
-                return (s ?? NoAsm(), Assemblies.Layers(a[3]).Any(l => l.Bearing == "1"));
-            }
-
-            if (asmExact == null) AsmsMake();
-            if (asmExact.TryGetValue(v, out var x) || asmUpper.TryGetValue(Lisp.StrCase(v), out x)) return (x.Show, x.Bearing);
-            return null;
-        }
-
-        // (Agl:QuickDrawAsmShow nil): an assembly of no layers:
-        private string[] NoAsm() => new[] { "No layers", Lisp.NumP(0.0, 4, U.Dimzin), "", "" };
-
-        // ----- the window -----
-
-        // The units of a pattern (Remote>>Agl:MaterialPatUnits, from the Lisp):
-        public readonly Shows.PatUnits Pats;
-
-        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
-        // their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
-        // (mt:keys):
-        public List<string[]> Mats;
-
-        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
-        // their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
-        // (mt:keys):
-        public List<string[]> SMats;
-        public List<string> MatGroups;
-        public List<string> Keys;
-
-        private QuickDrawTab(Bundle b, Units u, List<string> defined, Shows.PatUnits pats) : base(b, u, defined)
-        {
-            Pats = pats ?? (p => null);
-        }
 
         // (Remote>>Dyl:PresetDialog "QuickDraw" (Dyl:QuickDrawDlg)) up to the window: the presets
         // read (Read), the one shown that of id select (else the one shown last, last, else the
@@ -542,6 +403,9 @@ namespace AggioCad.Core.Data
         // Agl:AsmPats (Shows.Patterns). null when the Lisp reads the materials:
         public static List<string> Patterns(Bundle b, int dimzin) => ShapeTab.Patterns(b, dimzin);
 
+        // The assemblies given by the Lisp, when the C# cannot make them:
+        public void AsmsAre(List<string[]> rows) => LispAsms = rows;
+
         // (Remote>>Dyl:PresetWinPrep) and (Dyl:QuickDrawWinPrep): the groups, the materials, the
         // layer keys (those defined, then those of the borders of the defaults and of the presets
         // that are not), the assemblies (made again: they may have been edited in the Assembly
@@ -559,56 +423,31 @@ namespace AggioCad.Core.Data
             AsmsMake();
         }
 
-        // (Dyl:QuickDrawAsmDlgAssembly-p r): drawn as an assembly (Linear, Offset or a method asked,
-        // Assembly checked):
-        private static bool AsmP(string[] r)
-        {
-            string m = Lisp.Nth(r, Method);
-            return (m == "Linear" || m == "Offset" || m == "") && Lisp.Nth(r, AsmOn) == "1";
-        }
-
-        // (Agl:QuickDrawNoHatch-p r): drawn without hatch (No hatch, not Replace hatches):
-        private static bool NoHatchP(string[] r) => Lisp.Nth(r, NoHatch) == "1" && Lisp.Nth(r, Method) != "Replace";
-
-        // (Dyl:QuickDrawPropsText k v): a layer key k and the properties it overrides (10 values)
-        // as a summary: MED, Color 1, Lineweight 0.35 mm:
-        private string PropsText(string k, string[] v)
-        {
-            var res = new List<string> { k };
-            foreach (var (i, label) in new[] { (0, "Color "), (2, "Linetype "), (4, "Linetype scale "), (6, "Lineweight "), (8, "Transparency ") })
-                if (Lisp.Nth(v, i) == "1")
-                    res.Add(label + (i == 6 ? Lisp.Rtos(Shows.Atoi(Lisp.Nth(v, 7) ?? "0") / 100.0, 2, U.Dimzin) + " mm" : Lisp.Nth(v, i + 1) ?? ""));
-            return string.Join(", ", res);
-        }
-
-        private static string[] Sub(string[] r, int start, int n) => Enumerable.Range(start, n).Select(i => Lisp.Nth(r, i)).ToArray();
-
-        // (Dyl:QuickDrawBorderText r), (Dyl:QuickDrawHatchText r):
-        private string BorderText(string[] r) => PropsText(Lisp.Nth(r, Border) ?? "", Sub(r, Border + 1, 10));
-
-        private string HatchText(string[] r)
-        {
-            string k = Lisp.Nth(r, Hatch) ?? "";
-            return PropsText(k != "" ? k : "From material", Sub(r, Hatch + 1, 10));
-        }
-
-        // (Dyl:QuickDrawWinExtra r): the columns 55 to 61 the window shows after those of a preset:
-        // what the layers of its assembly are, the ends and corners of its band (MaterialBandText
-        // of its material drawn with Custom band settings on: its own, Square and Mitered for an
-        // assembly), the width of its layers, their preview, their description, the summary of
-        // its border and of its hatch:
-        private string[] Extra(string[] r)
-        {
-            var s = AsmOf(Lisp.Nth(r, AsmCol))?.Show ?? NoAsm();
-            bool asm = AsmP(r);
-            string band = (asm ? "Square" : Lisp.Nth(r, 29)) + ", " + (asm ? "Mitered" : Lisp.Nth(r, 32));
-            return new[] { s[0], band, s[1], s[2], s[3], BorderText(r), HatchText(r) };
-        }
-
         public override List<string[]> Rows(IEnumerable<string[]> lst)
         {
             if (asmExact == null) AsmsMake();
             return lst.Select(r => r.Concat(Extra(r)).ToArray()).ToList();
+        }
+
+        // (Dyl:QuickDrawDlgRowCheck r), after the check of its values: a preset draws a hatch or
+        // a border (but an assembly: its layers have their own); Load-bearing layers is the line
+        // of an assembly that has a load-bearing layer (Linear):
+        public override string RowCheck(string[] r)
+        {
+            if (base.RowCheck(r) is string m) return m;
+            bool asm = AsmP(r);
+            if (NoHatchP(r) && Lisp.Nth(r, NoBorder) == "1" && !asm)
+                return "it has neither a hatch nor a border: check Has a hatch or Has a border.";
+            string meth = Lisp.Nth(r, Method);
+            if (Lisp.Nth(r, Justify) == "Structural" && (meth == "Linear" || meth == "")
+                && !(asm && (AsmOf(Lisp.Nth(r, AsmCol))?.Bearing ?? false)))
+            {
+                return asm
+                        ? "its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification."
+                        : "Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification.";
+            }
+
+            return null;
         }
 
         // The values of Remote>>Dyl:PresetWinVals for a window with a material (the materials of
@@ -660,30 +499,191 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("mvw/vals", ShapeTab.Views));
         }
 
-        protected override (string Key, int Col)[] Checks => TileCols;
-
         // (Dyl:QuickDrawDlgCheck key val): as the values of a material (Materials.DlgCheck):
         protected override string ValueCheck(string key, string val) => Materials.DlgCheck(key, val);
 
-        // (Dyl:QuickDrawDlgRowCheck r), after the check of its values: a preset draws a hatch or
-        // a border (but an assembly: its layers have their own); Load-bearing layers is the line
-        // of an assembly that has a load-bearing layer (Linear):
-        public override string RowCheck(string[] r)
+        // ----- the presets read -----
+
+        // (Agl:QuickDrawPad row): at least 55 columns (a copy: the rows read are shared):
+        private static string[] Pad(string[] row)
         {
-            if (base.RowCheck(r) is string m) return m;
-            bool asm = AsmP(r);
-            if (NoHatchP(r) && Lisp.Nth(r, NoBorder) == "1" && !asm)
-                return "it has neither a hatch nor a border: check Has a hatch or Has a border.";
-            string meth = Lisp.Nth(r, Method);
-            if (Lisp.Nth(r, Justify) == "Structural" && (meth == "Linear" || meth == "")
-                && !(asm && (AsmOf(Lisp.Nth(r, AsmCol))?.Bearing ?? false)))
+            var r = new List<string>(row);
+            while (r.Count < Cols55) r.Add("");
+            return r.ToArray();
+        }
+
+        // (Agl:QuickDrawMatRaw mat r): the material mat with the behaviors and the border of the
+        // preset r in its columns:
+        private static string[] MatRaw(string[] mat, string[] r)
+        {
+            var m = (string[])mat.Clone();
+            foreach (var x in Behaviors)
+                if (x.Mat < m.Length) m[x.Mat] = Lisp.Nth(r, x.Col);
+            if (m.Length > MatLayers) m[MatLayers] = Lisp.Nth(r, AsmCol);
+            return Materials.BorderPut(m, r, Border, NoBorder);
+        }
+
+        // (Agl:QuickDrawFrom r mat): the preset r with the behaviors and the border of mat:
+        private static string[] From(string[] r, string[] mat)
+        {
+            var res = (string[])r.Clone();
+            foreach (var x in Behaviors)
+                if (x.Col < res.Length) res[x.Col] = Lisp.Nth(mat, x.Mat);
+            if (res.Length > AsmCol) res[AsmCol] = Lisp.Nth(mat, MatLayers);
+            return Materials.BorderOf(res, mat, Border, NoBorder);
+        }
+
+        // (Agl:QuickDrawOverride r ovr mat): behaviors of its own (those of mat, else of a new
+        // preset), Override "1"; ovr false: Override "0":
+        private static string[] OverrideOf(string[] r, bool ovr, string[] mat) =>
+            Lisp.Subst(From(r, ovr && mat != null ? mat : Materials.New), Override, ovr ? "1" : "0");
+
+        // (Agl:QuickDrawHatchFix row): a preset without its hatch columns the key and the
+        // properties of its material, a hatch; the key in upper case:
+        private static string[] HatchFix(string[] r)
+        {
+            r = (string[])r.Clone();
+            if (r[NoHatch] != "0" && r[NoHatch] != "1")
+                for (int i = 0; i < HatchNew.Length; i++) r[Hatch + i] = HatchNew[i];
+            r[Hatch] = Lisp.StrCase((r[Hatch] ?? "").Trim(' '));
+            return r;
+        }
+
+        // (Agl:QuickDrawBandFix row): Custom band settings "1" or "0", its ends and corners on the
+        // same; a preset of an older file, without it, gets it on when its band was not drawn as
+        // the defaults, the ends or corners it did not have of its own set to the defaults:
+        private static string[] BandFix(string[] r)
+        {
+            r = (string[])r.Clone();
+            bool on;
+            if (r[BandOn] == "0" || r[BandOn] == "1")
             {
-                return asm
-                        ? "its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification."
-                        : "Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification.";
+                on = r[BandOn] == "1";
+            }
+            else
+            {
+                on = r[39] == "1" || r[40] == "1" || r[36] == "Origin" || r[9] == "1" || r[11] == "1";
+                if (on && r[39] != "1")
+                {
+                    r[29] = "Square";
+                    r[30] = "";
+                    r[31] = "45";
+                }
+
+                if (on && r[40] != "1")
+                {
+                    r[32] = "Mitered";
+                    r[33] = "4";
+                    r[34] = "First";
+                    r[35] = "Interrupted";
+                }
             }
 
+            r[BandOn] = r[39] = r[40] = on ? "1" : "0";
+            return r;
+        }
+
+        // (Dyl:QuickDrawAsmDlgAssembly-p r): drawn as an assembly (Linear, Offset or a method asked,
+        // Assembly checked):
+        private static bool AsmP(string[] r)
+        {
+            string m = Lisp.Nth(r, Method);
+            return (m == "Linear" || m == "Offset" || m == "") && Lisp.Nth(r, AsmOn) == "1";
+        }
+
+        // (Agl:QuickDrawNoHatch-p r): drawn without hatch (No hatch, not Replace hatches):
+        private static bool NoHatchP(string[] r) => Lisp.Nth(r, NoHatch) == "1" && Lisp.Nth(r, Method) != "Replace";
+
+        private static string[] Sub(string[] r, int start, int n) => Enumerable.Range(start, n).Select(i => Lisp.Nth(r, i)).ToArray();
+
+        private void AsmsMake()
+        {
+            Asms = LispAsms != null ? AsmsFrom(LispAsms) : AsmsOf(B, U, Pats) ?? new List<Asm>();
+            asmExact = new Dictionary<string, Asm>(StringComparer.Ordinal);
+            asmUpper = new Dictionary<string, Asm>(StringComparer.Ordinal);
+
+            // (the first one read wins: the assemblies in the order they are read)
+            IEnumerable<Asm> order = Asms;
+            if (LispAsms == null)
+            {
+                var read = Assemblies.Read(B, U.Factor, U.Dimzin);
+                var pos = read == null ? null : read.Select((a, i) => (a[0], i)).GroupBy(x => x.Item1, StringComparer.Ordinal)
+                                                    .ToDictionary(g => g.Key, g => g.First().i, StringComparer.Ordinal);
+                if (pos != null) order = Asms.OrderBy(a => pos.TryGetValue(a.Id, out var i) ? i : int.MaxValue);
+            }
+
+            foreach (var a in order)
+            {
+                if (!asmExact.ContainsKey(a.Id)) asmExact[a.Id] = a;
+                var up = Lisp.StrCase(a.Id);
+                if (!asmUpper.ContainsKey(up)) asmUpper[up] = a;
+            }
+        }
+
+        // (Agl:QuickDrawAsmRow v) and (Agl:QuickDrawAsmShow a): what is shown of the assembly v (an
+        // id, or the layers themselves in a preset of an older file) and whether a layer of it is
+        // load-bearing; null for none:
+        private (string[] Show, bool Bearing)? AsmOf(string v)
+        {
+            if (string.IsNullOrEmpty(v)) return null;
+            if (v.Contains(':', StringComparison.Ordinal))
+            {
+                var a = Assemblies.Fix(new[] { "", "", "", v }, Assemblies.Defs(B), g => Groups.CaseOf(B, g, null));
+                var s = Shows.Of(B, U, Pats, a);
+                return (s ?? NoAsm(), Assemblies.Layers(a[3]).Any(l => l.Bearing == "1"));
+            }
+
+            if (asmExact == null) AsmsMake();
+            if (asmExact.TryGetValue(v, out var x) || asmUpper.TryGetValue(Lisp.StrCase(v), out x)) return (x.Show, x.Bearing);
             return null;
+        }
+
+        // (Agl:QuickDrawAsmShow nil): an assembly of no layers:
+        private string[] NoAsm() => new[] { "No layers", Lisp.NumP(0.0, 4, U.Dimzin), "", "" };
+
+        // (Dyl:QuickDrawPropsText k v): a layer key k and the properties it overrides (10 values)
+        // as a summary: MED, Color 1, Lineweight 0.35 mm:
+        private string PropsText(string k, string[] v)
+        {
+            var res = new List<string> { k };
+            foreach (var (i, label) in new[] { (0, "Color "), (2, "Linetype "), (4, "Linetype scale "), (6, "Lineweight "), (8, "Transparency ") })
+                if (Lisp.Nth(v, i) == "1")
+                    res.Add(label + (i == 6 ? Lisp.Rtos(Shows.Atoi(Lisp.Nth(v, 7) ?? "0") / 100.0, 2, U.Dimzin) + " mm" : Lisp.Nth(v, i + 1) ?? ""));
+            return string.Join(", ", res);
+        }
+
+        // (Dyl:QuickDrawBorderText r), (Dyl:QuickDrawHatchText r):
+        private string BorderText(string[] r) => PropsText(Lisp.Nth(r, Border) ?? "", Sub(r, Border + 1, 10));
+
+        private string HatchText(string[] r)
+        {
+            string k = Lisp.Nth(r, Hatch) ?? "";
+            return PropsText(k != "" ? k : "From material", Sub(r, Hatch + 1, 10));
+        }
+
+        // (Dyl:QuickDrawWinExtra r): the columns 55 to 61 the window shows after those of a preset:
+        // what the layers of its assembly are, the ends and corners of its band (MaterialBandText
+        // of its material drawn with Custom band settings on: its own, Square and Mitered for an
+        // assembly), the width of its layers, their preview, their description, the summary of
+        // its border and of its hatch:
+        private string[] Extra(string[] r)
+        {
+            var s = AsmOf(Lisp.Nth(r, AsmCol))?.Show ?? NoAsm();
+            bool asm = AsmP(r);
+            string band = (asm ? "Square" : Lisp.Nth(r, 29)) + ", " + (asm ? "Mitered" : Lisp.Nth(r, 32));
+            return new[] { s[0], band, s[1], s[2], s[3], BorderText(r), HatchText(r) };
+        }
+
+        // ----- the assemblies -----
+
+        // An assembly preset as the window lists it: its id, its name, whether a layer is
+        // load-bearing, and what is shown of it (Agl:QuickDrawAsmShow: what its layers are, their
+        // width, its preview, its description):
+        public sealed class Asm
+        {
+            public string Id, Name;
+            public bool Bearing;
+            public string[] Show;
         }
     }
 }

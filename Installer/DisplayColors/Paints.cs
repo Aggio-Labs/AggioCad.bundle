@@ -151,53 +151,6 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        // A copy of a text, of no drawing, to draw in another colour: a text as a clone; an
-        // attribute as a new text of the same properties (a clone of an attribute stays tied to
-        // its block reference), its Mtext for a multiline one; null for an attribute not shown
-        // and for an attribute definition (left to AutoCAD).
-        private static Entity TextOf(DBText t)
-        {
-            if (t is AttributeDefinition) return null;
-            if (!(t is AttributeReference a)) return t.GetType() == typeof(DBText) ? (Entity)t.Clone() : null;
-            if (a.Invisible) return null;
-            if (a.IsMTextAttribute) return a.MTextAttribute;
-            var c = new DBText
-            {
-                Normal = a.Normal,
-                Thickness = a.Thickness,
-                TextStyleId = a.TextStyleId,
-                Height = a.Height,
-                WidthFactor = a.WidthFactor,
-                Oblique = a.Oblique,
-                Rotation = a.Rotation,
-                IsMirroredInX = a.IsMirroredInX,
-                IsMirroredInY = a.IsMirroredInY,
-                HorizontalMode = a.HorizontalMode,
-                VerticalMode = a.VerticalMode,
-                TextString = a.TextString,
-            };
-            c.Position = a.Position;
-            if (a.HorizontalMode != TextHorizontalMode.TextLeft || a.VerticalMode != TextVerticalMode.TextBase)
-                c.AlignmentPoint = a.AlignmentPoint;
-            return c;
-        }
-
-        // What an object is shown with, as AutoCAD resolves it: an object on layer 0 in a block
-        // takes the layer of its block reference, ByBlock its colour (the block reference
-        // resolved the same way in the block that holds it, Context.Top). Top level, ByBlock is
-        // white and the Normal plot style.
-        public struct Frame
-        {
-            public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
-            public int LayerAci;
-            public int LayerRgb;
-            public string LayerPlotStyle;
-            public bool NoPlot;        // its layer does not plot
-            public int Aci;
-            public int Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
-            public string PlotStyle;
-        }
-
         // False when the object depends on a block reference that is not known (AutoCAD drew
         // the block apart from its references).
         internal static bool Resolve(Entity e, State s, Frame? outer, out Frame f)
@@ -239,23 +192,6 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        // The colour of the mode of what an object is shown with, null: its own.
-        private static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
-        {
-            if (Settings.KeepNoPlot && f.NoPlot) return null;
-            if (mode != Mode.PlotStyle) return f.LayerPaint;
-            if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
-            PlotStyle style = null;
-            if (table != null)
-            {
-                style = table.ColorDependent
-                    ? table.OfColor(f.Aci)
-                    : table.OfName(f.PlotStyle);
-            }
-
-            return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
-        }
-
         // The colour an object is shown in, null: its own; byBlock: its block reference is not
         // known, it takes the colour AutoCAD gives it.
         internal static Paint Target(Entity e, State s, Mode mode, out bool byBlock)
@@ -278,6 +214,54 @@ namespace AggioCad.DisplayColors
             try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
         }
 
+        // A copy of a text, of no drawing, to draw in another colour: a text as a clone; an
+        // attribute as a new text of the same properties (a clone of an attribute stays tied to
+        // its block reference), its Mtext for a multiline one; null for an attribute not shown
+        // and for an attribute definition (left to AutoCAD).
+        private static Entity TextOf(DBText t)
+        {
+            if (t is AttributeDefinition) return null;
+            if (!(t is AttributeReference a)) return t.GetType() == typeof(DBText) ? (Entity)t.Clone() : null;
+            if (a.Invisible) return null;
+            if (a.IsMTextAttribute) return a.MTextAttribute;
+            var c = new DBText
+            {
+                Normal = a.Normal,
+                Thickness = a.Thickness,
+                TextStyleId = a.TextStyleId,
+                Height = a.Height,
+                WidthFactor = a.WidthFactor,
+                Oblique = a.Oblique,
+                Rotation = a.Rotation,
+                IsMirroredInX = a.IsMirroredInX,
+                IsMirroredInY = a.IsMirroredInY,
+                HorizontalMode = a.HorizontalMode,
+                VerticalMode = a.VerticalMode,
+                TextString = a.TextString,
+            };
+            c.Position = a.Position;
+            if (a.HorizontalMode != TextHorizontalMode.TextLeft || a.VerticalMode != TextVerticalMode.TextBase)
+                c.AlignmentPoint = a.AlignmentPoint;
+            return c;
+        }
+
+        // The colour of the mode of what an object is shown with, null: its own.
+        private static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
+        {
+            if (Settings.KeepNoPlot && f.NoPlot) return null;
+            if (mode != Mode.PlotStyle) return f.LayerPaint;
+            if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
+            PlotStyle style = null;
+            if (table != null)
+            {
+                style = table.ColorDependent
+                    ? table.OfColor(f.Aci)
+                    : table.OfName(f.PlotStyle);
+            }
+
+            return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
+        }
+
         private static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
 
         private static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
@@ -293,6 +277,22 @@ namespace AggioCad.DisplayColors
                 traits.Color = (short)p.Aci;
                 traits.TrueColor = new EntityColor(ColorMethod.ByAci, (short)p.Aci);
             }
+        }
+
+        // What an object is shown with, as AutoCAD resolves it: an object on layer 0 in a block
+        // takes the layer of its block reference, ByBlock its colour (the block reference
+        // resolved the same way in the block that holds it, Context.Top). Top level, ByBlock is
+        // white and the Normal plot style.
+        public struct Frame
+        {
+            public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
+            public int LayerAci;
+            public int LayerRgb;
+            public string LayerPlotStyle;
+            public bool NoPlot;        // its layer does not plot
+            public int Aci;
+            public int Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
+            public string PlotStyle;
         }
     }
 

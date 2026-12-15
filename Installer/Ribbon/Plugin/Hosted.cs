@@ -54,34 +54,15 @@ namespace AggioCad.Ribbon
 {
     public static class Hosted
     {
-        // A theme found and filtered: what it had (to give it back) and what it was given.
-        private sealed class Found
-        {
-            public object Theme;
-            public string Where;
-            public readonly List<(object Node, PropertyInfo Prop, object Was)> Kept = new();
-            public readonly List<object> Given = new();
-            public int Again;
-            public bool Frozen;
-        }
-
+        private const int Full = 30000;
+        private const int Every = 2000;
+        private const int Limit = 3;
+        private const int MaxNodes = 60000;
         private static readonly Dictionary<object, Found> Themes = new(ReferenceEqualityComparer.Instance);
-        private static bool _on;
-        private static Look _look = Look.Dark;
-        private static int _sources = -1;
-        private static int _next;
-        private static int _full;
-        private static int _walked;
-        private static int _ms;
 
         // The windows already walked: a new one (a palette opened) is walked at once, all of
         // them again every 30 s at most when their number changed (a tree filled later).
         private static readonly HashSet<PresentationSource> Walked = new(ReferenceEqualityComparer.Instance);
-        private const int Full = 30000;
-        private static string _fail;
-        private const int Every = 2000;
-        private const int Limit = 3;
-        private const int MaxNodes = 60000;
 
         // The colour properties whose binding source may be a theme, with the type that has
         // each (Control.BackgroundProperty is the one of Panel, added to Control: its
@@ -95,6 +76,46 @@ namespace AggioCad.Ribbon
             (typeof(TextBlock), TextBlock.BackgroundProperty), (typeof(TextBlock), TextBlock.ForegroundProperty),
             (typeof(Shape), Shape.FillProperty), (typeof(Shape), Shape.StrokeProperty)
         };
+
+        // ---- the tabs ----
+
+        // The file tabs and the layout tabs (SwitchContentControl of AcWindows.dll) get their
+        // colour from the code of AutoCAD, in their Background (a value or a binding of its
+        // own, set again as their state changes: current, under the mouse), which the shapes
+        // of their template (a Rectangle, the Paths of the slanted sides) are bound to. Those
+        // shapes are given the colour of Background in the look, again each time Background
+        // changes (a ValueChanged handler); Background itself is left to AutoCAD, and the
+        // shapes get their binding back when it is turned off. The lists of tabs
+        // (SwitchItemsControl) are watched, so a tab added (a drawing opened) is found at once.
+        private static readonly HashSet<Control> Tabbed = new(ReferenceEqualityComparer.Instance);
+
+        private static readonly HashSet<Shape> TabShapes = new(ReferenceEqualityComparer.Instance);
+        private static readonly Dictionary<Brush, Brush> TabMapped = new(ReferenceEqualityComparer.Instance);
+        private static readonly HashSet<ItemsControl> Lists = new(ReferenceEqualityComparer.Instance);
+        private static readonly HashSet<string> _tabTypes = new();
+        private static bool _on;
+        private static Look _look = Look.Dark;
+        private static int _sources = -1;
+        private static int _next;
+        private static int _full;
+        private static int _walked;
+        private static int _ms;
+        private static string _fail;
+        private static int _tabFixed;
+        // The colour themes of AutoCAD in C++, read only, for (Agl:RibbonSkin "Hosted" "Colors"):
+        // CAcColorTheme of AdUi (from which the native themes and their controls take their
+        // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
+        // from 0 until the call fails or Max: how many elements they have is not known.
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate nint StaticFn();
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate uint ColorFn(nint self, int element);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int IntFn();
+
+        private delegate bool EnumProc(nint h, nint l);
 
         public static string Status() =>
             _fail != null ? "hosted themes: " + _fail
@@ -134,6 +155,91 @@ namespace AggioCad.Ribbon
                 Keep();
             }
             catch (System.Exception ex) { _fail = ex.Message; Host.Log("hosted themes: " + ex.Message); }
+        }
+
+        public static List<string> Report(bool colours = false)
+        {
+            var r = new List<string>();
+            if (colours)
+            {
+                r.Add("AggioCad - the colour themes of AutoCAD in C++ (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
+                try { Colours2(r); } catch (System.Exception ex) { r.Add("error: " + ex.Message); }
+                r.Add("");
+                try { CppThemes.Copies(r); } catch (System.Exception ex) { r.Add("copies, error: " + ex.Message); }
+                return r;
+            }
+
+            r.Add("AggioCad - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
+            r.Add("look: " + _look.Name + ", on: " + _on + ", ribbon: " + Skin.Ribbon.Status() + ", palettes: " + Skin.Palettes.Status());
+            r.Add(Status() + "; " + _walked + " elements walked in " + _ms + " ms");
+            foreach (var f in Themes.Values)
+                r.Add("  theme " + f.Theme.GetType().FullName + (f.Frozen ? " FROZEN" : ", " + f.Kept.Count + " colours, filtered again " + f.Again) + " - at " + f.Where);
+            r.Add("");
+            r.Add("");
+            r.Add("WPF elements drawn in a blue-grey of AutoCAD (type path, property, colour, where the colour comes from):");
+            int count = 0;
+            foreach (var src in Sources())
+            {
+                string top = src.RootVisual.GetType().FullName;
+                if (src is HwndSource hs) top += " [hwnd " + ClassOf(hs.Handle) + "]";
+                var stack = new Stack<(DependencyObject, string)>();
+                stack.Push((src.RootVisual, src.RootVisual.GetType().Name));
+                int nodes = 0;
+                while (stack.Count > 0 && nodes++ < MaxNodes && count < 400)
+                {
+                    var (d, path) = stack.Pop();
+                    foreach (var (type, dp) in Colours)
+                    {
+                        if (!type.IsInstanceOfType(d)) continue;
+                        object v;
+                        try { v = d.GetValue(dp); } catch { continue; }
+                        Color? c = v is SolidColorBrush sb ? sb.Color : v is GradientBrush gb && gb.GradientStops.Count > 0 ? gb.GradientStops[0].Color : null;
+                        if (c == null || !Blue(c.Value)) continue;
+                        string from;
+                        try { from = DependencyPropertyHelper.GetValueSource(d, dp).BaseValueSource.ToString(); } catch { from = "?"; }
+                        var b = BindingOperations.GetBindingExpression(d, dp);
+                        if (b != null) from += ", binding " + b.ParentBinding?.Path?.Path + " of " + (b.ResolvedSource?.GetType().FullName ?? b.DataItem?.GetType().FullName ?? "?");
+                        var rr = d.ReadLocalValue(dp);
+                        if (rr != null && rr.GetType().Name.Contains("ResourceReference", StringComparison.Ordinal)) from += ", resource reference";
+                        r.Add("  " + top + " : " + Trim(path) + "." + dp.Name + " " + Hex(c.Value) + " (" + from + ")" + (d is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " name " + fe.Name : ""));
+                        count++;
+                    }
+
+                    int n = 0;
+                    try { n = d is Visual ? VisualTreeHelper.GetChildrenCount(d) : 0; } catch { }
+                    for (int i = 0; i < n; i++)
+                    {
+                        var ch = VisualTreeHelper.GetChild(d, i);
+                        stack.Push((ch, path + " > " + ch.GetType().Name));
+                    }
+                }
+            }
+
+            if (count == 0) r.Add("  none");
+            r.Add("");
+            r.Add("Windows of AutoCAD with pixels in a blue-grey of AutoCAD on the screen (class, size, pixels, WPF):");
+            try { Pixels(r); } catch (System.Exception ex) { r.Add("  " + ex.Message); }
+            r.Add("");
+            r.Add("Native themes: elements that had a blue-grey of the title bar, the tabs or the lists of AutoCAD:");
+            try { r.AddRange(NativeThemes.Holding(new uint[] { 0x332922, 0x53443B, 0x6E5A4E, 0x3B302A, 0x40342E }).Select(l => "  " + l)); }
+            catch (System.Exception ex) { r.Add("  " + ex.Message); }
+            r.Add("");
+            r.Add("Functions exported about the colour theme of AutoCAD, and by AdApplicationFrame.dll (module: name):");
+            try { Frame(r); } catch (System.Exception ex) { r.Add("  " + ex.Message); }
+            r.Add("");
+            r.Add("Web pages:");
+            try { r.AddRange(WebPages.Report().Select(l => "  " + l)); } catch (System.Exception ex) { r.Add("  " + ex.Message); }
+            return r;
+        }
+
+        // ---- the report ----
+
+        // A blue-grey of AutoCAD's dark theme (#222933, #2A303B, #3B4453, #4E5A6E: 215 to 220
+        // degrees, 17 to 20 %), not a grey of AggioCad Dark nor a blue of what is picked.
+        internal static bool Blue(Color c)
+        {
+            Skin.ToHsl(c, out double h, out double s, out double l);
+            return h >= 200 && h <= 235 && s >= 0.12 && s <= 0.32 && l >= 0.08 && l <= 0.5;
         }
 
         // The themes of Skin.cs and their parts: never filtered here.
@@ -299,23 +405,6 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // ---- the tabs ----
-
-        // The file tabs and the layout tabs (SwitchContentControl of AcWindows.dll) get their
-        // colour from the code of AutoCAD, in their Background (a value or a binding of its
-        // own, set again as their state changes: current, under the mouse), which the shapes
-        // of their template (a Rectangle, the Paths of the slanted sides) are bound to. Those
-        // shapes are given the colour of Background in the look, again each time Background
-        // changes (a ValueChanged handler); Background itself is left to AutoCAD, and the
-        // shapes get their binding back when it is turned off. The lists of tabs
-        // (SwitchItemsControl) are watched, so a tab added (a drawing opened) is found at once.
-        private static readonly HashSet<Control> Tabbed = new(ReferenceEqualityComparer.Instance);
-        private static readonly HashSet<Shape> TabShapes = new(ReferenceEqualityComparer.Instance);
-        private static readonly Dictionary<Brush, Brush> TabMapped = new(ReferenceEqualityComparer.Instance);
-        private static readonly HashSet<ItemsControl> Lists = new(ReferenceEqualityComparer.Instance);
-        private static readonly HashSet<string> _tabTypes = new();
-        private static int _tabFixed;
-
         private static void Tabs(DependencyObject d)
         {
             string n = d.GetType().Name;
@@ -452,105 +541,7 @@ namespace AggioCad.Ribbon
             _sources = -1;
         }
 
-        // ---- the report ----
-
-        // A blue-grey of AutoCAD's dark theme (#222933, #2A303B, #3B4453, #4E5A6E: 215 to 220
-        // degrees, 17 to 20 %), not a grey of AggioCad Dark nor a blue of what is picked.
-        internal static bool Blue(Color c)
-        {
-            Skin.ToHsl(c, out double h, out double s, out double l);
-            return h >= 200 && h <= 235 && s >= 0.12 && s <= 0.32 && l >= 0.08 && l <= 0.5;
-        }
-
         private static string Hex(Color c) => "#" + c.R.ToString("X2", CultureInfo.InvariantCulture) + c.G.ToString("X2", CultureInfo.InvariantCulture) + c.B.ToString("X2", CultureInfo.InvariantCulture);
-
-        public static List<string> Report(bool colours = false)
-        {
-            var r = new List<string>();
-            if (colours)
-            {
-                r.Add("AggioCad - the colour themes of AutoCAD in C++ (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
-                try { Colours2(r); } catch (System.Exception ex) { r.Add("error: " + ex.Message); }
-                r.Add("");
-                try { CppThemes.Copies(r); } catch (System.Exception ex) { r.Add("copies, error: " + ex.Message); }
-                return r;
-            }
-
-            r.Add("AggioCad - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
-            r.Add("look: " + _look.Name + ", on: " + _on + ", ribbon: " + Skin.Ribbon.Status() + ", palettes: " + Skin.Palettes.Status());
-            r.Add(Status() + "; " + _walked + " elements walked in " + _ms + " ms");
-            foreach (var f in Themes.Values)
-                r.Add("  theme " + f.Theme.GetType().FullName + (f.Frozen ? " FROZEN" : ", " + f.Kept.Count + " colours, filtered again " + f.Again) + " - at " + f.Where);
-            r.Add("");
-            r.Add("");
-            r.Add("WPF elements drawn in a blue-grey of AutoCAD (type path, property, colour, where the colour comes from):");
-            int count = 0;
-            foreach (var src in Sources())
-            {
-                string top = src.RootVisual.GetType().FullName;
-                if (src is HwndSource hs) top += " [hwnd " + ClassOf(hs.Handle) + "]";
-                var stack = new Stack<(DependencyObject, string)>();
-                stack.Push((src.RootVisual, src.RootVisual.GetType().Name));
-                int nodes = 0;
-                while (stack.Count > 0 && nodes++ < MaxNodes && count < 400)
-                {
-                    var (d, path) = stack.Pop();
-                    foreach (var (type, dp) in Colours)
-                    {
-                        if (!type.IsInstanceOfType(d)) continue;
-                        object v;
-                        try { v = d.GetValue(dp); } catch { continue; }
-                        Color? c = v is SolidColorBrush sb ? sb.Color : v is GradientBrush gb && gb.GradientStops.Count > 0 ? gb.GradientStops[0].Color : null;
-                        if (c == null || !Blue(c.Value)) continue;
-                        string from;
-                        try { from = DependencyPropertyHelper.GetValueSource(d, dp).BaseValueSource.ToString(); } catch { from = "?"; }
-                        var b = BindingOperations.GetBindingExpression(d, dp);
-                        if (b != null) from += ", binding " + b.ParentBinding?.Path?.Path + " of " + (b.ResolvedSource?.GetType().FullName ?? b.DataItem?.GetType().FullName ?? "?");
-                        var rr = d.ReadLocalValue(dp);
-                        if (rr != null && rr.GetType().Name.Contains("ResourceReference", StringComparison.Ordinal)) from += ", resource reference";
-                        r.Add("  " + top + " : " + Trim(path) + "." + dp.Name + " " + Hex(c.Value) + " (" + from + ")" + (d is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " name " + fe.Name : ""));
-                        count++;
-                    }
-
-                    int n = 0;
-                    try { n = d is Visual ? VisualTreeHelper.GetChildrenCount(d) : 0; } catch { }
-                    for (int i = 0; i < n; i++)
-                    {
-                        var ch = VisualTreeHelper.GetChild(d, i);
-                        stack.Push((ch, path + " > " + ch.GetType().Name));
-                    }
-                }
-            }
-
-            if (count == 0) r.Add("  none");
-            r.Add("");
-            r.Add("Windows of AutoCAD with pixels in a blue-grey of AutoCAD on the screen (class, size, pixels, WPF):");
-            try { Pixels(r); } catch (System.Exception ex) { r.Add("  " + ex.Message); }
-            r.Add("");
-            r.Add("Native themes: elements that had a blue-grey of the title bar, the tabs or the lists of AutoCAD:");
-            try { r.AddRange(NativeThemes.Holding(new uint[] { 0x332922, 0x53443B, 0x6E5A4E, 0x3B302A, 0x40342E }).Select(l => "  " + l)); }
-            catch (System.Exception ex) { r.Add("  " + ex.Message); }
-            r.Add("");
-            r.Add("Functions exported about the colour theme of AutoCAD, and by AdApplicationFrame.dll (module: name):");
-            try { Frame(r); } catch (System.Exception ex) { r.Add("  " + ex.Message); }
-            r.Add("");
-            r.Add("Web pages:");
-            try { r.AddRange(WebPages.Report().Select(l => "  " + l)); } catch (System.Exception ex) { r.Add("  " + ex.Message); }
-            return r;
-        }
-
-        // The colour themes of AutoCAD in C++, read only, for (Agl:RibbonSkin "Hosted" "Colors"):
-        // CAcColorTheme of AdUi (from which the native themes and their controls take their
-        // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
-        // from 0 until the call fails or Max: how many elements they have is not known.
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate nint StaticFn();
-
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-        private delegate uint ColorFn(nint self, int element);
-
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int IntFn();
 
         private static void Colours2(List<string> r)
         {
@@ -623,15 +614,6 @@ namespace AggioCad.Ribbon
             return parts.Length <= 6 ? path : parts[0] + " > ... > " + string.Join(" > ", parts.Skip(parts.Length - 5));
         }
 
-        // ---- the windows on the screen ----
-        [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left;
-public int Top;
-public int Right;
-public int Bottom; }
-
-        private delegate bool EnumProc(nint h, nint l);
-
         [DllImport("user32.dll")]
         private static extern bool EnumWindows(EnumProc f, nint l);
 
@@ -685,20 +667,6 @@ public int Bottom; }
 
         [DllImport("gdi32.dll")]
         private static extern int GetDIBits(nint dc, nint bmp, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFO bi, uint usage);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct BITMAPINFO
-        {
-            public int Size;
-            public int Width;
-            public int Height; public short Planes;
-public short BitCount; public int Compression;
-public int SizeImage;
-public int XPels;
-public int YPels;
-public int ClrUsed;
-public int ClrImportant;
-        }
 
         private static string ClassOf(nint h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
 
@@ -775,6 +743,38 @@ public int ClrImportant;
                     + ": " + (e.N * 4) + " px (" + string.Join(" ", e.Cols.OrderByDescending(kv => kv.Value).Take(4).Select(kv => "#" + kv.Key.ToString("X6", CultureInfo.InvariantCulture) + " " + (kv.Value * 4)))
                     + ")" + (src != null ? ", WPF " + src.RootVisual?.GetType().FullName : ""));
             }
+        }
+
+        // ---- the windows on the screen ----
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct BITMAPINFO
+        {
+            public int Size;
+            public int Width;
+            public int Height; public short Planes;
+public short BitCount; public int Compression;
+public int SizeImage;
+public int XPels;
+public int YPels;
+public int ClrUsed;
+public int ClrImportant;
+        }
+
+        // A theme found and filtered: what it had (to give it back) and what it was given.
+        private sealed class Found
+        {
+            public readonly List<(object Node, PropertyInfo Prop, object Was)> Kept = new();
+            public object Theme;
+            public string Where;
+            public readonly List<object> Given = new();
+            public int Again;
+            public bool Frozen;
         }
     }
 }

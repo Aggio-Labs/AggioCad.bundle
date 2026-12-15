@@ -9,15 +9,6 @@ using Xunit;
 
 public class ModesTests
 {
-    private static string Shipped()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
-            dir = dir.Parent;
-        Assert.NotNull(dir);
-        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
-    }
-
     private const string Sample = "﻿Mode;Code;Color\r\nDesignator;A;7\r\nDesignator;AD;1\r\nDesignator;S;#FF8000\r\n"
         + "Designator;*;\r\nMajorGroup;Wall;3\r\nMajorGroup;*;8\r\nPhase;E;8\r\nPhase;D;1\r\nPhase;-;5\r\n"
         + "Phase;e;2\r\nNone;X;4\r\n";
@@ -169,5 +160,14 @@ public class ModesTests
         var grey = Modes.Plotted(t.OfColor(8).Rgb, 0x808080, false, t.OfColor(8).Grayscale, t.OfColor(8).Screen);
         Assert.True(grey.True);
         Assert.InRange(grey.R, 64, 224);
+    }
+
+    private static string Shipped()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
     }
 }

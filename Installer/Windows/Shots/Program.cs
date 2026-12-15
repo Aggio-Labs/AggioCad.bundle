@@ -61,6 +61,9 @@ namespace AggioCad.Windows
 {
     internal static class Program
     {
+        // The margin of the window kept around a section:
+        private const double SectionPad = 12;
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -118,18 +121,6 @@ namespace AggioCad.Windows
 
             Console.WriteLine(done + " pictures drawn" + (errors > 0 ? ", " + errors + " failed" : "") + ".");
             return errors > 0 ? 1 : 0;
-        }
-
-        // ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
-        private sealed class MemPlaces : IPlaces
-        {
-            private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
-
-            public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
-
-            public void Set(string name, string value) => _d[name] = value;
-
-            public string First => _d.Keys.FirstOrDefault();
         }
 
         private static void FitCheck(string xaml, string sample)
@@ -294,9 +285,6 @@ namespace AggioCad.Windows
         // The picture of the light theme beside the one of AggioCad Dark: <Page>-window-light.png.
         private static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
 
-        // The margin of the window kept around a section:
-        private const double SectionPad = 12;
-
         private static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
         {
             var s = new Session { Dark = dark };
@@ -396,6 +384,18 @@ namespace AggioCad.Windows
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(picture));
             using (var fs = File.Create(png)) enc.Save(fs);
+        }
+
+        // ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
+        private sealed class MemPlaces : IPlaces
+        {
+            private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
+
+            public string First => _d.Keys.FirstOrDefault();
+
+            public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
+
+            public void Set(string name, string value) => _d[name] = value;
         }
     }
 }

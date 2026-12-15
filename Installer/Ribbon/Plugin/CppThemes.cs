@@ -54,6 +54,58 @@ namespace AggioCad.Ribbon
 {
     public static class CppThemes
     {
+        private const string NameAppFrame = "?spAppFrame@AdApplicationFrame@@1PEAV1@EA";
+
+        private const string NameRepaint = "?ForceFrameRepaint@AdApplicationFrame@@QEAAXPEAUHWND__@@@Z";
+        private const string NameFrameHwnd = "?GetAppFrameHwnd@AdApplicationFrame@@QEAAPEAUHWND__@@XZ";
+        private const int Every = 2000;
+        // ---- drawing again ----
+        private const uint RDW_INVALIDATE = 0x1;
+
+        // ---- drawing again ----
+        private const uint RDW_ERASE = 0x4;
+
+        // ---- drawing again ----
+        private const uint RDW_ALLCHILDREN = 0x80;
+
+        // ---- drawing again ----
+        private const uint RDW_FRAME = 0x400;
+
+        // ---- the copies of the table (a report) ----
+        private const string NameGetTheme = "?GetTheme@CAcColorTheme@@SAAEBV1@W4AcColorThemeEnum@@@Z";
+
+        // ---- given to the native themes of the palettes ----
+        private const string NameSetColorTheme = "?SetColorTheme@CAdUiTheme@@AEAAXAEBVCAcColorTheme@@W4AcColorThemeEnum@@@Z";
+
+        private static readonly Theme Ac = new Theme
+        {
+            Name = "CAcColorTheme", Prefix = "adui26", Count = 308,
+            GetCurrent = "?GetCurrentTheme@CAcColorTheme@@SAAEBV1@XZ",
+            GetColor = "?GetRGBColor@CAcColorTheme@@QEBAKW4AcThemeElement@1@@Z",
+            SetColor = "?SetColor@CAcColorTheme@@QEAAXW4AcThemeElement@1@K@Z",
+        };
+
+        private static readonly Theme Frame = new Theme
+        {
+            Name = "AdColorTheme", Prefix = "AdApplicationFrame", Count = 47, SetReturnsBool = true,
+            GetCurrent = "?GetCurrentTheme@AdColorTheme@@SAPEAV1@XZ",
+            GetColor = "?GetRGBColor@AdColorTheme@@UEBAKW4AdThemeElement@1@@Z",
+            SetColor = "?SetColor@AdColorTheme@@IEAA_NW4AdThemeElement@1@K@Z",
+        };
+
+        private static readonly Theme[] Themes = { Ac, Frame };
+
+        private static bool _on;
+        private static bool _found;
+        private static Look _look = Look.Dark;
+        private static int _next;
+        private static int _pushed = -1;
+        private static bool _acWrote;
+        private static SetColorThemeFn _give;
+        private static string _fail;
+        private static nint _appFrame;
+        private static RepaintFn _repaint;
+        private static HwndFn _frameHwnd;
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate nint StaticFn();
 
@@ -72,64 +124,13 @@ namespace AggioCad.Ribbon
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate nint HwndFn(nint self);
 
-        // One theme of C++: its functions, and the colours changed (element -> what AutoCAD
-        // gave, what DynALisp gave).
-        private sealed class Theme
-        {
-            public string Name;
-            public string Prefix;
-            public string GetCurrent;
-            public string GetColor;
-            public string SetColor;
-            public bool SetReturnsBool;
-            public int Count;
-            public StaticFn Current;
-            public GetFn Get;
-            public SetFn Set;
-            public SetBoolFn SetB;
-            public string Fail;
-            public readonly Dictionary<int, (uint Was, uint Given)> Changed = new();
-            public nint Last;
+        private delegate bool EnumProc(nint hwnd, nint lp);
 
-            public void Write(nint t, int e, uint v)
-            {
-                if (SetB != null) SetB(t, e, v); else Set(t, e, v);
-            }
-        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate nint ThemeOfFn(int which);
 
-        private static readonly Theme Ac = new Theme
-        {
-            Name = "CAcColorTheme", Prefix = "adui26", Count = 308,
-            GetCurrent = "?GetCurrentTheme@CAcColorTheme@@SAAEBV1@XZ",
-            GetColor = "?GetRGBColor@CAcColorTheme@@QEBAKW4AcThemeElement@1@@Z",
-            SetColor = "?SetColor@CAcColorTheme@@QEAAXW4AcThemeElement@1@K@Z",
-        };
-
-        private static readonly Theme Frame = new Theme
-        {
-            Name = "AdColorTheme", Prefix = "AdApplicationFrame", Count = 47, SetReturnsBool = true,
-            GetCurrent = "?GetCurrentTheme@AdColorTheme@@SAPEAV1@XZ",
-            GetColor = "?GetRGBColor@AdColorTheme@@UEBAKW4AdThemeElement@1@@Z",
-            SetColor = "?SetColor@AdColorTheme@@IEAA_NW4AdThemeElement@1@K@Z",
-        };
-
-        private const string NameAppFrame = "?spAppFrame@AdApplicationFrame@@1PEAV1@EA";
-        private const string NameRepaint = "?ForceFrameRepaint@AdApplicationFrame@@QEAAXPEAUHWND__@@@Z";
-        private const string NameFrameHwnd = "?GetAppFrameHwnd@AdApplicationFrame@@QEAAPEAUHWND__@@XZ";
-
-        private static readonly Theme[] Themes = { Ac, Frame };
-        private static bool _on;
-        private static bool _found;
-        private static Look _look = Look.Dark;
-        private static int _next;
-        private static int _pushed = -1;
-        private static bool _acWrote;
-        private static SetColorThemeFn _give;
-        private static string _fail;
-        private static nint _appFrame;
-        private static RepaintFn _repaint;
-        private static HwndFn _frameHwnd;
-        private const int Every = 2000;
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void SetColorThemeFn(nint self, nint colours, int which);
 
         public static string Status()
         {
@@ -176,6 +177,84 @@ namespace AggioCad.Ribbon
                 if (any) Repaint();
             }
             catch (System.Exception ex) { _fail = ex.Message; Host.Log("C++ themes: " + ex.Message); }
+        }
+
+        // For (Agl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
+        // are kept (the lists of Properties kept the blue-greys once the current theme was
+        // changed), and the elements of the native themes still in a blue-grey.
+        public static void Copies(List<string> r)
+        {
+            r.Add("Copies of the colours of CAcColorTheme (" + Status() + ")");
+            if (!_found) Find();
+            if (Ac.Current == null) { r.Add("  not found: " + Ac.Fail); return; }
+            nint cur = Ac.Current();
+            var was = new uint[Ac.Count];
+            var now = new uint[Ac.Count];
+            for (int e = 0; e < Ac.Count; e++)
+            {
+                now[e] = Ac.Get(cur, e) & 0xFFFFFF;
+                was[e] = Ac.Changed.TryGetValue(e, out var k) && cur == Ac.Last ? k.Was & 0xFFFFFF : now[e];
+            }
+
+            r.Add("  current theme " + Hex(cur) + ", " + Ac.Changed.Count + " colours changed in it");
+
+            // GetTheme of each value of AcColorThemeEnum (0 and 1):
+            ProcessModule mod = Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
+                .FirstOrDefault(m => m.ModuleName.StartsWith(Ac.Prefix, StringComparison.OrdinalIgnoreCase));
+            var ptrs = new List<(string, nint)> { ("current", cur) };
+            if (mod != null)
+            {
+                var ex = new Dictionary<string, nint>();
+                NativeThemes.Exports(mod.BaseAddress, ex, x => x == NameGetTheme);
+                if (ex.TryGetValue(NameGetTheme, out var g))
+                {
+                    var of = Marshal.GetDelegateForFunctionPointer<ThemeOfFn>(g);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        nint p = of(i);
+                        ptrs.Add(("GetTheme(" + i + ")", p));
+                        r.Add("  GetTheme(" + i + ") " + Hex(p) + (p == cur ? " (the current one)" : "")
+                            + (p != nint.Zero ? ", element 212 " + Col(Ac.Get(p, 212)) + ", element 0 " + Col(Ac.Get(p, 0)) : ""));
+                    }
+                }
+                else
+                {
+                    r.Add("  GetTheme not exported");
+                }
+            }
+
+            foreach (var (n, p) in NativeThemes.Pointers()) ptrs.Add(("CAdUiTheme " + n, p));
+
+            // Where the current colours lie, from the theme (inline or behind a pointer):
+            r.Add("  current colours at " + Where(cur, now, ptrs));
+
+            // The theme object is 8 bytes (GetTheme(1) follows GetTheme(0)): what it holds,
+            // and the first bytes it points to. The colours are not a table of 4 bytes each (a
+            // search of the whole memory found no copy of them): a map, read by GetRGBColor.
+            try
+            {
+                nint q = Marshal.ReadIntPtr(cur);
+                r.Add("  the current theme holds " + Hex(q) + (Readable(q, 64) ? ": " + Bytes(q, 64) : " (not readable)"));
+            }
+            catch (System.Exception x) { r.Add("  layout: " + x.Message); }
+
+            // The native themes of the palettes (CAdUiTheme), elements 0 to 399: those still in
+            // a blue-grey of AutoCAD (NativeThemes filters 8 to 199):
+            r.Add("");
+            r.AddRange(NativeThemes.Blues(400));
+        }
+
+        // (Agl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
+        // (CAdUiTheme) is given the current CAcColorTheme, in the colours of DynALisp, as AutoCAD gives it when
+        // its theme changes (CAdUiTheme::SetColorTheme, the dark theme: 0), then AutoCAD draws
+        // again. The lists of Properties draw from what the palettes made of it.
+        public static string Push()
+        {
+            if (!_found) Find();
+            string why = Give(out var done);
+            if (why != null) return why;
+            Repaint();
+            return "CAcColorTheme (" + Ac.Changed.Count + " colours changed) given to " + done.Count + " native themes: " + string.Join(", ", done);
         }
 
         // The functions of each theme, found once.
@@ -295,18 +374,6 @@ namespace AggioCad.Ribbon
             Repaint();
         }
 
-        // ---- drawing again ----
-        private const uint RDW_INVALIDATE = 0x1;
-
-        // ---- drawing again ----
-        private const uint RDW_ERASE = 0x4;
-
-        // ---- drawing again ----
-        private const uint RDW_ALLCHILDREN = 0x80;
-
-        // ---- drawing again ----
-        private const uint RDW_FRAME = 0x400;
-
         [DllImport("user32.dll")]
         private static extern bool RedrawWindow(nint hwnd, nint rect, nint rgn, uint flags);
 
@@ -315,8 +382,6 @@ namespace AggioCad.Ribbon
 
         [DllImport("kernel32.dll")]
         private static extern uint GetCurrentThreadId();
-
-        private delegate bool EnumProc(nint hwnd, nint lp);
 
         private static void Repaint()
         {
@@ -345,101 +410,11 @@ namespace AggioCad.Ribbon
             catch (System.Exception ex) { Host.Log("C++ themes, repaint: " + ex.Message); }
         }
 
-        // ---- the copies of the table (a report) ----
-        private const string NameGetTheme = "?GetTheme@CAcColorTheme@@SAAEBV1@W4AcColorThemeEnum@@@Z";
-
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate nint ThemeOfFn(int which);
-
-        // For (Agl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
-        // are kept (the lists of Properties kept the blue-greys once the current theme was
-        // changed), and the elements of the native themes still in a blue-grey.
-        public static void Copies(List<string> r)
-        {
-            r.Add("Copies of the colours of CAcColorTheme (" + Status() + ")");
-            if (!_found) Find();
-            if (Ac.Current == null) { r.Add("  not found: " + Ac.Fail); return; }
-            nint cur = Ac.Current();
-            var was = new uint[Ac.Count];
-            var now = new uint[Ac.Count];
-            for (int e = 0; e < Ac.Count; e++)
-            {
-                now[e] = Ac.Get(cur, e) & 0xFFFFFF;
-                was[e] = Ac.Changed.TryGetValue(e, out var k) && cur == Ac.Last ? k.Was & 0xFFFFFF : now[e];
-            }
-
-            r.Add("  current theme " + Hex(cur) + ", " + Ac.Changed.Count + " colours changed in it");
-
-            // GetTheme of each value of AcColorThemeEnum (0 and 1):
-            ProcessModule mod = Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
-                .FirstOrDefault(m => m.ModuleName.StartsWith(Ac.Prefix, StringComparison.OrdinalIgnoreCase));
-            var ptrs = new List<(string, nint)> { ("current", cur) };
-            if (mod != null)
-            {
-                var ex = new Dictionary<string, nint>();
-                NativeThemes.Exports(mod.BaseAddress, ex, x => x == NameGetTheme);
-                if (ex.TryGetValue(NameGetTheme, out var g))
-                {
-                    var of = Marshal.GetDelegateForFunctionPointer<ThemeOfFn>(g);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        nint p = of(i);
-                        ptrs.Add(("GetTheme(" + i + ")", p));
-                        r.Add("  GetTheme(" + i + ") " + Hex(p) + (p == cur ? " (the current one)" : "")
-                            + (p != nint.Zero ? ", element 212 " + Col(Ac.Get(p, 212)) + ", element 0 " + Col(Ac.Get(p, 0)) : ""));
-                    }
-                }
-                else
-                {
-                    r.Add("  GetTheme not exported");
-                }
-            }
-
-            foreach (var (n, p) in NativeThemes.Pointers()) ptrs.Add(("CAdUiTheme " + n, p));
-
-            // Where the current colours lie, from the theme (inline or behind a pointer):
-            r.Add("  current colours at " + Where(cur, now, ptrs));
-
-            // The theme object is 8 bytes (GetTheme(1) follows GetTheme(0)): what it holds,
-            // and the first bytes it points to. The colours are not a table of 4 bytes each (a
-            // search of the whole memory found no copy of them): a map, read by GetRGBColor.
-            try
-            {
-                nint q = Marshal.ReadIntPtr(cur);
-                r.Add("  the current theme holds " + Hex(q) + (Readable(q, 64) ? ": " + Bytes(q, 64) : " (not readable)"));
-            }
-            catch (System.Exception x) { r.Add("  layout: " + x.Message); }
-
-            // The native themes of the palettes (CAdUiTheme), elements 0 to 399: those still in
-            // a blue-grey of AutoCAD (NativeThemes filters 8 to 199):
-            r.Add("");
-            r.AddRange(NativeThemes.Blues(400));
-        }
-
         private static string Bytes(nint p, int n)
         {
             var b = new byte[n];
             Marshal.Copy(p, b, 0, n);
             return BitConverter.ToString(b).Replace("-", " ", StringComparison.Ordinal);
-        }
-
-        // ---- given to the native themes of the palettes ----
-        private const string NameSetColorTheme = "?SetColorTheme@CAdUiTheme@@AEAAXAEBVCAcColorTheme@@W4AcColorThemeEnum@@@Z";
-
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-        private delegate void SetColorThemeFn(nint self, nint colours, int which);
-
-        // (Agl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
-        // (CAdUiTheme) is given the current CAcColorTheme, in the colours of DynALisp, as AutoCAD gives it when
-        // its theme changes (CAdUiTheme::SetColorTheme, the dark theme: 0), then AutoCAD draws
-        // again. The lists of Properties draw from what the palettes made of it.
-        public static string Push()
-        {
-            if (!_found) Find();
-            string why = Give(out var done);
-            if (why != null) return why;
-            Repaint();
-            return "CAcColorTheme (" + Ac.Changed.Count + " colours changed) given to " + done.Count + " native themes: " + string.Join(", ", done);
         }
 
         // Each native theme found by NativeThemes given the current CAcColorTheme; null when
@@ -517,6 +492,17 @@ namespace AggioCad.Ribbon
             return p.ToInt64() + len <= mi.BaseAddress.ToInt64() + mi.RegionSize.ToInt64();
         }
 
+        [DllImport("kernel32.dll")]
+        private static extern nint VirtualQuery(nint address, out MemoryInfo info, nint length);
+
+        // The memory of a theme committed and writable (PAGE_READWRITE, WRITECOPY and their
+        // EXECUTE forms), so SetColor never writes in read-only data:
+        private static bool Writable(nint p)
+        {
+            if (VirtualQuery(p, out var mi, (nint)Marshal.SizeOf<MemoryInfo>()) == nint.Zero) return false;
+            return mi.State == 0x1000 && (mi.Protect & 0xCC) != 0 && (mi.Protect & 0x100) == 0;
+        }
+
         // ---- memory ----
         [StructLayout(LayoutKind.Sequential)]
         private struct MemoryInfo
@@ -531,15 +517,29 @@ namespace AggioCad.Ribbon
             public uint Type;
         }
 
-        [DllImport("kernel32.dll")]
-        private static extern nint VirtualQuery(nint address, out MemoryInfo info, nint length);
-
-        // The memory of a theme committed and writable (PAGE_READWRITE, WRITECOPY and their
-        // EXECUTE forms), so SetColor never writes in read-only data:
-        private static bool Writable(nint p)
+        // One theme of C++: its functions, and the colours changed (element -> what AutoCAD
+        // gave, what DynALisp gave).
+        private sealed class Theme
         {
-            if (VirtualQuery(p, out var mi, (nint)Marshal.SizeOf<MemoryInfo>()) == nint.Zero) return false;
-            return mi.State == 0x1000 && (mi.Protect & 0xCC) != 0 && (mi.Protect & 0x100) == 0;
+            public readonly Dictionary<int, (uint Was, uint Given)> Changed = new();
+            public string Name;
+            public string Prefix;
+            public string GetCurrent;
+            public string GetColor;
+            public string SetColor;
+            public bool SetReturnsBool;
+            public int Count;
+            public StaticFn Current;
+            public GetFn Get;
+            public SetFn Set;
+            public SetBoolFn SetB;
+            public string Fail;
+            public nint Last;
+
+            public void Write(nint t, int e, uint v)
+            {
+                if (SetB != null) SetB(t, e, v); else Set(t, e, v);
+            }
         }
     }
 }

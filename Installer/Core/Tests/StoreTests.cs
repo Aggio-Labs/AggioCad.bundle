@@ -31,13 +31,6 @@ namespace AggioCad.Core.Tests
 
         public void Dispose() { try { Directory.Delete(dir, true); } catch (Exception) { } }
 
-        private string Write(string name, string text)
-        {
-            var p = Path.Combine(dir, name);
-            File.WriteAllText(p, text, Encoding.Latin1);
-            return p;
-        }
-
         [Fact]
         public void AFileIsReadOnceWhileItDoesNotChange()
         {
@@ -48,6 +41,13 @@ namespace AggioCad.Core.Tests
             Assert.Equal(1, store.Reads);
             Assert.Equal(1, store.Hits);
             Assert.Equal(1, store.Files);
+        }
+
+        private string Write(string name, string text)
+        {
+            var p = Path.Combine(dir, name);
+            File.WriteAllText(p, text, Encoding.Latin1);
+            return p;
         }
 
         [Fact]

@@ -34,6 +34,14 @@ namespace AggioCad.Core.Data
 {
     public sealed class Bundle
     {
+        // (*agl:moved*) The folders of defaults that moved, (new, former) under Contents: a user
+        // copy made before keeps its former path, read while the new one has none. The data
+        // files of the host left the Dynalisp module:
+        public static readonly (string New, string Former)[] Moved =
+        {
+            (@"\Resources\Res\", @"\Modules\Dynalisp\Res\"),
+        };
+
         public readonly string Contents;
         public readonly string User;
         public readonly string Res;
@@ -41,10 +49,6 @@ namespace AggioCad.Core.Data
         public readonly string Sep;
         public readonly Encoding Enc;
         public readonly Store Store;
-
-        // The files written by DynALisp in the session (Agl:CsvWrite counts them in
-        // *agl:datawrites*): what is made from them is made again after a write:
-        public int Writes { get; private set; }
 
         // The presets read (Presets.Read), dropped by each write:
         internal readonly Dictionary<string, object> Reads = new Dictionary<string, object>(StringComparer.Ordinal);
@@ -61,6 +65,18 @@ namespace AggioCad.Core.Data
             Store = store ?? new Store(enc);
         }
 
+        // The files written by DynALisp in the session (Agl:CsvWrite counts them in
+        // *agl:datawrites*): what is made from them is made again after a write:
+        public int Writes { get; private set; }
+
+        // The date and size of the file at path ("" when it does not exist), for what is kept
+        // while none of its files changed:
+        public static string Stamp(string path)
+        {
+            var fi = new FileInfo(path);
+            return fi.Exists ? fi.LastWriteTimeUtc.Ticks + ":" + fi.Length : "";
+        }
+
         // (Agl:UserPath path): the user copy of a path under Contents (any case), null for a path
         // that is not under it:
         public string UserPath(string path)
@@ -69,14 +85,6 @@ namespace AggioCad.Core.Data
             if (path == null || !path.StartsWith(pre, StringComparison.OrdinalIgnoreCase)) return null;
             return User + path.Substring(Contents.Length);
         }
-
-        // (*agl:moved*) The folders of defaults that moved, (new, former) under Contents: a user
-        // copy made before keeps its former path, read while the new one has none. The data
-        // files of the host left the Dynalisp module:
-        public static readonly (string New, string Former)[] Moved =
-        {
-            (@"\Resources\Res\", @"\Modules\Dynalisp\Res\"),
-        };
 
         // (Agl:UserFormer usr): the former user copy of the user path usr of a moved default,
         // null when it did not move:
@@ -148,14 +156,6 @@ namespace AggioCad.Core.Data
             Reads.Clear();
             Writes++;
             return ok;
-        }
-
-        // The date and size of the file at path ("" when it does not exist), for what is kept
-        // while none of its files changed:
-        public static string Stamp(string path)
-        {
-            var fi = new FileInfo(path);
-            return fi.Exists ? fi.LastWriteTimeUtc.Ticks + ":" + fi.Length : "";
         }
     }
 }

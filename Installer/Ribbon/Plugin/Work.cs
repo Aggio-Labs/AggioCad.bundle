@@ -52,85 +52,45 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Ribbon
 {
-    // The Lisp function of the test (see LangCommands: a static class cannot hold it).
-    public class WorkCommands
-    {
-        // (Agl:RibbonWork "Start"): starts the test, returns T. (Agl:RibbonWork): ends it and
-        // returns the report, a list of strings (nil when no test was started).
-        [LispFunction("Agl:RibbonWork")]
-        public static object RibbonWork(ResultBuffer args)
-        {
-            try
-            {
-                string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
-                if (string.Equals(which, "Start", StringComparison.OrdinalIgnoreCase)) { Work.Begin(); return true; }
-                if (string.Equals(which, "Off", StringComparison.OrdinalIgnoreCase) || string.Equals(which, "On", StringComparison.OrdinalIgnoreCase))
-                {
-                    var part = args.AsArray().Skip(1).Select(v => v.Value as string).FirstOrDefault(v => v != null);
-                    return Work.Switch(part, string.Equals(which, "Off", StringComparison.OrdinalIgnoreCase));
-                }
-
-                if (string.Equals(which, "Parts", StringComparison.OrdinalIgnoreCase)) return Work.PartsOff();
-                if (string.Equals(which, "Guard", StringComparison.OrdinalIgnoreCase)) return Guard.Status();
-                var lines = Work.End();
-                if (lines == null) return null;
-                var rb = new ResultBuffer();
-                foreach (var l in lines) rb.Add(new TypedValue((int)LispDataType.Text, l));
-                return rb;
-            }
-            catch (System.Exception ex) { return "error: " + ex.Message; }
-        }
-    }
-
     public static class Work
     {
-        private sealed class Stat { public int Count; public long Ticks;
-public long Max; }
-
-        private static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
-        private static readonly Stopwatch Clock = Stopwatch.StartNew();
-        private static long _since;
-        private static bool _testing;
-
-        // The steps of 5 ms or more during a test, to find those that ran in a stall:
-        private static readonly List<(long At, long Ticks, string Name)> Long = new();
-        private const int LongMax = 5000;
-
-        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
-
         // ---- the parts turned off for a test ----
         public static readonly string[] Colours = { "themes", "native", "cpp", "hosted", "web" };
-        public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands", "guard" };
-        private static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
-        private const string Setting = "DynalispRibbonOff";
 
+        public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands", "guard" };
+        private const int LongMax = 5000;
+        private const string Setting = "DynalispRibbonOff";
+        private const int EndsMax = 300000;
+        private const int Every = 25;
+        private const int Stall = 100;
+        private static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
+
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        // The steps of 5 ms or more during a test, to find those that ran in a stall:
+        private static readonly List<(long At, long Ticks, string Name)> Long = new();
+
+        private static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
+        // Every step during a test (its end), to find those just before a change of the cursor:
+        private static readonly List<(long End, string Name)> Ends = new();
+
+        private static readonly List<(long At, nint From, nint To)> Cursors = new();
+        private static readonly Dictionary<nint, string> CursorNames = new();
+        private static readonly object Lock = new();
+        private static readonly List<(long At, long Ticks)> Stalls = new();
+        private static long _since;
+        private static bool _testing;
+        private static Thread _watcher;
+
+        // ---- the stalls: the thread of AutoCAD not answering ----
+        private static Dispatcher _ui;
+
+        private static Thread _pinger;
+        private static volatile bool _ping;
+        private static long _worst;
+        private static long _answers;
         public static bool IsOff(string part) => Off.Contains(part);
 
         public static string PartsOff() => Off.Count == 0 ? "none off" : string.Join(" ", Parts.Where(Off.Contains)) + " off";
-
-        // The parts left off by a former session, turned off as the plugin loads (before Host.Start):
-        private static void ReadOff()
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
-                foreach (var p in ((key?.GetValue(Setting) as string) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                    if (Parts.Contains(p, StringComparer.OrdinalIgnoreCase)) Off.Add(p);
-            }
-            catch { }
-        }
-
-        private static void WriteOff()
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(root + @"\FixedProfile\General");
-                key?.SetValue(Setting, string.Join(" ", Parts.Where(Off.Contains)));
-            }
-            catch { }
-        }
 
         // Returns the parts turned off after the change, or what the parts are:
         public static string Switch(string part, bool off)
@@ -165,89 +125,6 @@ public long Max; }
         // One time a thing happened (an event, a window repainted):
         public static void Count(string name) => Add(name, 0, Clock.ElapsedTicks);
 
-        // Every step during a test (its end), to find those just before a change of the cursor:
-        private static readonly List<(long End, string Name)> Ends = new();
-        private const int EndsMax = 300000;
-
-        private static void Add(string name, long ticks, long at)
-        {
-            if (!Stats.TryGetValue(name, out var s)) Stats[name] = s = new Stat();
-            s.Count++;
-            s.Ticks += ticks;
-            if (ticks > s.Max) s.Max = ticks;
-            if (Recorder.On) Recorder.Step(name, ticks);
-            if (!_testing) return;
-            if (Ms(ticks) >= 5 && Long.Count < LongMax) Long.Add((at, ticks, name));
-            if (Ends.Count < EndsMax) lock (Ends) Ends.Add((at + ticks, name));
-        }
-
-        // ---- the cursor ----
-        [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO { public int cbSize;
-public int flags; public nint hCursor; public int x;
-public int y; }
-
-        [DllImport("user32.dll")]
-        private static extern bool GetCursorInfo(ref CURSORINFO pci);
-
-        [DllImport("user32.dll")]
-        private static extern nint LoadCursor(nint hInstance, nint name);
-
-        private static Thread _watcher;
-        private static readonly List<(long At, nint From, nint To)> Cursors = new();
-        private static readonly Dictionary<nint, string> CursorNames = new();
-
-        private static string CursorName(nint h)
-        {
-            if (CursorNames.Count == 0)
-            {
-                foreach (var (id, n) in new[]
-                {
-                    (32512, "arrow"), (32513, "I-beam"), (32514, "wait"), (32515, "cross"), (32516, "up arrow"),
-                                                 (32642, "size NW-SE"), (32643, "size NE-SW"), (32644, "size W-E"), (32645, "size N-S"),
-                                                 (32646, "size all"), (32648, "no"), (32649, "hand"), (32650, "arrow and wait"), (32651, "help")
-                })
-                {
-                    var c = LoadCursor(nint.Zero, (nint)id);
-                    if (c != nint.Zero) CursorNames[c] = n;
-                }
-            }
-
-            if (h == nint.Zero) return "hidden";
-            return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture);
-        }
-
-        private static void Watch()
-        {
-            nint last = nint.Zero;
-            bool first = true;
-            while (_ping)
-            {
-                var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
-                if (GetCursorInfo(ref ci))
-                {
-                    nint now = (ci.flags & 1) == 0 ? nint.Zero : ci.hCursor;
-                    if (!first && now != last)
-                        lock (Cursors) if (Cursors.Count < 20000) Cursors.Add((Clock.ElapsedTicks, last, now));
-                    last = now;
-                    first = false;
-                }
-
-                Thread.Sleep(5);
-            }
-        }
-
-        // ---- the stalls: the thread of AutoCAD not answering ----
-        private static Dispatcher _ui;
-        private static Thread _pinger;
-        private static volatile bool _ping;
-        private static readonly object Lock = new();
-        private static readonly List<(long At, long Ticks)> Stalls = new();
-        private static long _worst;
-        private static long _answers;
-        private const int Every = 25;
-        private const int Stall = 100;
-
         // Called on the thread of AutoCAD when the plugin loads:
         public static void Start()
         {
@@ -277,31 +154,6 @@ public int y; }
             _pinger.Start();
             _watcher = new Thread(Watch) { IsBackground = true, Name = "AggioCad cursor test" };
             _watcher.Start();
-        }
-
-        // Every 25 ms, a call put on the dispatcher of AutoCAD: the time it waited is the time
-        // AutoCAD did not read its messages (busy drawing, or in code of its own or of a plugin).
-        private static void Ping()
-        {
-            while (_ping)
-            {
-                long sent = Clock.ElapsedTicks;
-                var done = new ManualResetEventSlim();
-                try { _ui.BeginInvoke(DispatcherPriority.Send, new Action(() => done.Set())); }
-                catch { break; }
-
-                // Waited for as long as it takes (a stall of several seconds is a stall too):
-                while (_ping && !done.Wait(1000)) { }
-                long waited = Clock.ElapsedTicks - sent;
-                lock (Lock)
-                {
-                    _answers++;
-                    if (waited > _worst) _worst = waited;
-                    if (Ms(waited) >= Stall && Stalls.Count < 10000) Stalls.Add((sent, waited));
-                }
-
-                Thread.Sleep(Every);
-            }
         }
 
         public static List<string> End()
@@ -355,6 +207,115 @@ public int y; }
             return r;
         }
 
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+
+        // The parts left off by a former session, turned off as the plugin loads (before Host.Start):
+        private static void ReadOff()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
+                foreach (var p in ((key?.GetValue(Setting) as string) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                    if (Parts.Contains(p, StringComparer.OrdinalIgnoreCase)) Off.Add(p);
+            }
+            catch { }
+        }
+
+        private static void WriteOff()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(root + @"\FixedProfile\General");
+                key?.SetValue(Setting, string.Join(" ", Parts.Where(Off.Contains)));
+            }
+            catch { }
+        }
+
+        private static void Add(string name, long ticks, long at)
+        {
+            if (!Stats.TryGetValue(name, out var s)) Stats[name] = s = new Stat();
+            s.Count++;
+            s.Ticks += ticks;
+            if (ticks > s.Max) s.Max = ticks;
+            if (Recorder.On) Recorder.Step(name, ticks);
+            if (!_testing) return;
+            if (Ms(ticks) >= 5 && Long.Count < LongMax) Long.Add((at, ticks, name));
+            if (Ends.Count < EndsMax) lock (Ends) Ends.Add((at + ticks, name));
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorInfo(ref CURSORINFO pci);
+
+        [DllImport("user32.dll")]
+        private static extern nint LoadCursor(nint hInstance, nint name);
+
+        private static string CursorName(nint h)
+        {
+            if (CursorNames.Count == 0)
+            {
+                foreach (var (id, n) in new[]
+                {
+                    (32512, "arrow"), (32513, "I-beam"), (32514, "wait"), (32515, "cross"), (32516, "up arrow"),
+                                                 (32642, "size NW-SE"), (32643, "size NE-SW"), (32644, "size W-E"), (32645, "size N-S"),
+                                                 (32646, "size all"), (32648, "no"), (32649, "hand"), (32650, "arrow and wait"), (32651, "help")
+                })
+                {
+                    var c = LoadCursor(nint.Zero, (nint)id);
+                    if (c != nint.Zero) CursorNames[c] = n;
+                }
+            }
+
+            if (h == nint.Zero) return "hidden";
+            return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture);
+        }
+
+        private static void Watch()
+        {
+            nint last = nint.Zero;
+            bool first = true;
+            while (_ping)
+            {
+                var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
+                if (GetCursorInfo(ref ci))
+                {
+                    nint now = (ci.flags & 1) == 0 ? nint.Zero : ci.hCursor;
+                    if (!first && now != last)
+                        lock (Cursors) if (Cursors.Count < 20000) Cursors.Add((Clock.ElapsedTicks, last, now));
+                    last = now;
+                    first = false;
+                }
+
+                Thread.Sleep(5);
+            }
+        }
+
+        // Every 25 ms, a call put on the dispatcher of AutoCAD: the time it waited is the time
+        // AutoCAD did not read its messages (busy drawing, or in code of its own or of a plugin).
+        private static void Ping()
+        {
+            while (_ping)
+            {
+                long sent = Clock.ElapsedTicks;
+                var done = new ManualResetEventSlim();
+                try { _ui.BeginInvoke(DispatcherPriority.Send, new Action(() => done.Set())); }
+                catch { break; }
+
+                // Waited for as long as it takes (a stall of several seconds is a stall too):
+                while (_ping && !done.Wait(1000)) { }
+                long waited = Clock.ElapsedTicks - sent;
+                lock (Lock)
+                {
+                    _answers++;
+                    if (waited > _worst) _worst = waited;
+                    if (Ms(waited) >= Stall && Stalls.Count < 10000) Stalls.Add((sent, waited));
+                }
+
+                Thread.Sleep(Every);
+            }
+        }
+
         // The changes of the cursor, and the steps that ended in the 40 ms before each:
         private static void Cursor(List<string> r)
         {
@@ -394,6 +355,45 @@ public int y; }
             r.Add("  The first 30 changes, from the start of the test:");
             foreach (var c in changes.Take(30))
                 r.Add("    at " + (Ms(c.At - _since) / 1000.0).ToString("0.000", CultureInfo.InvariantCulture).PadLeft(7) + " s  " + CursorName(c.From) + " -> " + CursorName(c.To));
+        }
+
+        // ---- the cursor ----
+        [StructLayout(LayoutKind.Sequential)]
+        private struct CURSORINFO { public int cbSize;
+public int flags; public nint hCursor; public int x;
+public int y; }
+
+        private sealed class Stat { public int Count; public long Ticks;
+public long Max; }
+    }
+
+    // The Lisp function of the test (see LangCommands: a static class cannot hold it).
+    public class WorkCommands
+    {
+        // (Agl:RibbonWork "Start"): starts the test, returns T. (Agl:RibbonWork): ends it and
+        // returns the report, a list of strings (nil when no test was started).
+        [LispFunction("Agl:RibbonWork")]
+        public static object RibbonWork(ResultBuffer args)
+        {
+            try
+            {
+                string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
+                if (string.Equals(which, "Start", StringComparison.OrdinalIgnoreCase)) { Work.Begin(); return true; }
+                if (string.Equals(which, "Off", StringComparison.OrdinalIgnoreCase) || string.Equals(which, "On", StringComparison.OrdinalIgnoreCase))
+                {
+                    var part = args.AsArray().Skip(1).Select(v => v.Value as string).FirstOrDefault(v => v != null);
+                    return Work.Switch(part, string.Equals(which, "Off", StringComparison.OrdinalIgnoreCase));
+                }
+
+                if (string.Equals(which, "Parts", StringComparison.OrdinalIgnoreCase)) return Work.PartsOff();
+                if (string.Equals(which, "Guard", StringComparison.OrdinalIgnoreCase)) return Guard.Status();
+                var lines = Work.End();
+                if (lines == null) return null;
+                var rb = new ResultBuffer();
+                foreach (var l in lines) rb.Add(new TypedValue((int)LispDataType.Text, l));
+                return rb;
+            }
+            catch (System.Exception ex) { return "error: " + ex.Message; }
         }
     }
 }

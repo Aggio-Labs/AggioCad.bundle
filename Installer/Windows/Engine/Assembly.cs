@@ -71,13 +71,6 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty AccentProperty = DependencyProperty.Register("Accent", typeof(Brush), typeof(AssemblyTile),
             new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
-        public Brush Accent { get => (Brush)GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
-        public string Rows { get; set; }
-        public string Columns { get; set; } = "0 1 2 5 7 8 9 14 6 16";
-        public string Line { get; set; }
-        public string BorderLines { get; set; }
-        public string DividingLines { get; set; }
-
         // Its border lines and dividing lines drawn (the values of BorderLines and
         // DividingLines), set by the editor:
         internal bool BorderOn = true;
@@ -88,10 +81,6 @@ namespace AggioCad.Windows
 
         // The justification of the assembly (the value of Line), set by the editor:
         internal string Justify = "";
-
-        public string Specs { get; set; }
-        public string Ends { get; set; }
-        public string Paper { get; set; }
 
         // The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
         // the DrawScale of HatchTile, the scale its hatches are drawn at):
@@ -104,44 +93,16 @@ namespace AggioCad.Windows
         // Where the wall starts on the left (its open side), on the screen:
         private double _xs;
 
-        private sealed class Layer
-        {
-            public HatchTile.Band B;
-            public string End = "Square";
-            public double? Ext;
-            public double Angle = 45;
-            public bool Own;
-            public bool Border;
-            public bool Sel;
-            public bool Edge;
-            public bool Core;
-            public double Top;
-            public double Bottom;     // on the screen
-            public double Reach;           // how far its end goes past the end of the line
-        }
+        public Brush Accent { get => (Brush)GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
+        public string Rows { get; set; }
+        public string Columns { get; set; } = "0 1 2 5 7 8 9 14 6 16";
+        public string Line { get; set; }
+        public string BorderLines { get; set; }
+        public string DividingLines { get; set; }
 
-        private static List<Layer> Parse(string spec)
-        {
-            var res = new List<Layer>();
-            foreach (var part in (spec ?? "").Split('*'))
-            {
-                var f = part.Split('~');
-                var bs = Bands(f[0]);
-                if (bs.Count == 0) continue;
-                var l = new Layer { B = bs[0] };
-                if (f.Length > 1 && f[1].Trim().Length > 0) l.End = f[1].Trim();
-                if (f.Length > 2 && double.TryParse(f[2], System.Globalization.NumberStyles.Float, Inv, out double e) && e >= 0) l.Ext = e;
-                if (f.Length > 3 && double.TryParse(f[3], System.Globalization.NumberStyles.Float, Inv, out double a)) l.Angle = Math.Max(-80, Math.Min(80, a));
-                l.Own = f.Length > 4 && f[4] == "1";
-                l.Border = f.Length > 5 && f[5] == "1";
-                l.Sel = f.Length > 6 && f[6] == "1";
-                l.Edge = f.Length > 7 && f[7] == "Edge";
-                l.Core = f.Length > 8 && f[8] == "1";
-                res.Add(l);
-            }
-
-            return res;
-        }
+        public string Specs { get; set; }
+        public string Ends { get; set; }
+        public string Paper { get; set; }
 
         protected override void OnRender(DrawingContext dc)
         {
@@ -295,6 +256,42 @@ namespace AggioCad.Windows
             dc.Pop();
         }
 
+        private static List<Layer> Parse(string spec)
+        {
+            var res = new List<Layer>();
+            foreach (var part in (spec ?? "").Split('*'))
+            {
+                var f = part.Split('~');
+                var bs = Bands(f[0]);
+                if (bs.Count == 0) continue;
+                var l = new Layer { B = bs[0] };
+                if (f.Length > 1 && f[1].Trim().Length > 0) l.End = f[1].Trim();
+                if (f.Length > 2 && double.TryParse(f[2], System.Globalization.NumberStyles.Float, Inv, out double e) && e >= 0) l.Ext = e;
+                if (f.Length > 3 && double.TryParse(f[3], System.Globalization.NumberStyles.Float, Inv, out double a)) l.Angle = Math.Max(-80, Math.Min(80, a));
+                l.Own = f.Length > 4 && f[4] == "1";
+                l.Border = f.Length > 5 && f[5] == "1";
+                l.Sel = f.Length > 6 && f[6] == "1";
+                l.Edge = f.Length > 7 && f[7] == "Edge";
+                l.Core = f.Length > 8 && f[8] == "1";
+                res.Add(l);
+            }
+
+            return res;
+        }
+
+        // The line an Angled end turns around: that of the band (yc), or the own line of a
+        // layer with its own band settings: its middle, or its border nearer to yc (Edge):
+        private static double Pivot(Layer l, double yc)
+        {
+            if (!l.Own) return yc;
+            double mid = (l.Top + l.Bottom) / 2;
+            if (!l.Edge) return mid;
+            return Math.Abs(l.Top - yc) < Math.Abs(l.Bottom - yc) ? l.Top : l.Bottom;
+        }
+
+        // The extension of Extended (half the width across which it ends when it has none):
+        private static double Ext(Layer l, Layer a, double k) => l.Ext.HasValue ? l.Ext.Value * k : (a.Bottom - a.Top) / 2;
+
         // The ends of the layer l: its own (across its own thickness), else those of the band
         // (across the whole band w):
         private Layer Across(Layer l, Layer w) => l.Own ? l : w;
@@ -316,19 +313,6 @@ namespace AggioCad.Windows
                 default: return 0;
             }
         }
-
-        // The line an Angled end turns around: that of the band (yc), or the own line of a
-        // layer with its own band settings: its middle, or its border nearer to yc (Edge):
-        private static double Pivot(Layer l, double yc)
-        {
-            if (!l.Own) return yc;
-            double mid = (l.Top + l.Bottom) / 2;
-            if (!l.Edge) return mid;
-            return Math.Abs(l.Top - yc) < Math.Abs(l.Bottom - yc) ? l.Top : l.Bottom;
-        }
-
-        // The extension of Extended (half the width across which it ends when it has none):
-        private static double Ext(Layer l, Layer a, double k) => l.Ext.HasValue ? l.Ext.Value * k : (a.Bottom - a.Top) / 2;
 
         // Where the end of l is at the height y, past the end of the line (its own ends or
         // those of the band w; yc: the line drawn):
@@ -373,6 +357,22 @@ namespace AggioCad.Windows
 
             g.Freeze();
             return g;
+        }
+
+        private sealed class Layer
+        {
+            public HatchTile.Band B;
+            public string End = "Square";
+            public double? Ext;
+            public double Angle = 45;
+            public bool Own;
+            public bool Border;
+            public bool Sel;
+            public bool Edge;
+            public bool Core;
+            public double Top;
+            public double Bottom;     // on the screen
+            public double Reach;           // how far its end goes past the end of the line
         }
     }
 }

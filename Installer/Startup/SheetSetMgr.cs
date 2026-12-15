@@ -36,11 +36,13 @@ namespace AggioCad.Startup
 {
     internal static class SheetSetMgr
     {
-        [DllImport("oleaut32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
-        private static extern ComTypes.ITypeLib LoadRegTypeLib(ref Guid rguid, short wVerMajor, short wVerMinor, int lcid);
+        public static string ProgId;
+        public static string Library;
+        private static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
+            new Dictionary<string, (Guid, Dictionary<string, int>)>(StringComparer.OrdinalIgnoreCase);
+        private static ComTypes.ITypeLib _lib;
 
-        [DllImport("oleaut32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
-        private static extern ComTypes.ITypeLib LoadTypeLibEx(string szFile, int regkind);
+        private static nint _mgr;      // IAcSmSheetSetMgr*, kept for the session
 
         // HRESULT f(this, [out] IUnknown**)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
@@ -54,13 +56,19 @@ namespace AggioCad.Startup
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate int OpenDb(nint self, [MarshalAs(UnmanagedType.BStr)] string file, short failIfOpen, out nint db);
 
-        private static ComTypes.ITypeLib _lib;
-        private static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
-            new Dictionary<string, (Guid, Dictionary<string, int>)>(StringComparer.OrdinalIgnoreCase);
+        // The files of the sheet sets open in the manager, in its order:
+        public static List<string> OpenFiles()
+        {
+            var lst = new List<string>();
+            foreach (var d in OpenDbs()) lst.Add(d.File);
+            return lst;
+        }
 
-        private static nint _mgr;      // IAcSmSheetSetMgr*, kept for the session
-        public static string ProgId;
-        public static string Library;
+        [DllImport("oleaut32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+        private static extern ComTypes.ITypeLib LoadRegTypeLib(ref Guid rguid, short wVerMajor, short wVerMinor, int lcid);
+
+        [DllImport("oleaut32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+        private static extern ComTypes.ITypeLib LoadTypeLibEx(string szFile, int regkind);
 
         // ---- the manager ----
 
@@ -101,14 +109,6 @@ namespace AggioCad.Startup
             public long SsUnk;        // IAcSmSheetSet* of its sheet set, IUnknown*
 
             public bool Has(long v) => v != 0 && (v == Ptr || v == Unk || v == Ss || v == SsUnk);
-        }
-
-        // The files of the sheet sets open in the manager, in its order:
-        public static List<string> OpenFiles()
-        {
-            var lst = new List<string>();
-            foreach (var d in OpenDbs()) lst.Add(d.File);
-            return lst;
         }
 
         public static List<Db> OpenDbs()

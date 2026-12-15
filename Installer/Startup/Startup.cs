@@ -55,10 +55,21 @@ namespace AggioCad.Startup
         private const int WaitDynALisp = 30000;  // ms to wait for "DynALisp loaded" (then clean anyway)
         private const int GiveUp = 120000;       // ms after which nothing is done
 
+        private static readonly string[] Reports =
+        {
+            "error", "warning", "exception", "failed", "unable", "cannot", "can't", "not found",
+            "invalid", "unknown command", "missing",
+        };
+
         private static DispatcherTimer _timer;
         private static int _start;
         private static int _changed;
         private static int _count = -1;
+
+        // (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
+        // when it is not defined (the plugin not loaded).
+        [LispFunction("Agl:CleanStartup")]
+        public static object CleanStartup(ResultBuffer args) => true;
 
         public void Initialize()
         {
@@ -80,11 +91,6 @@ namespace AggioCad.Startup
         }
 
         public void Terminate() { }
-
-        // (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
-        // when it is not defined (the plugin not loaded).
-        [LispFunction("Agl:CleanStartup")]
-        public static object CleanStartup(ResultBuffer args) => true;
 
         // The user setting (setenv / getenv: the FixedProfile\General key of the profile):
         private static bool On()
@@ -151,12 +157,6 @@ namespace AggioCad.Startup
             var p = it.GetType().GetProperty("Command", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             return (p?.GetValue(it, null) as string) ?? it.ToString() ?? "";
         }
-
-        private static readonly string[] Reports =
-        {
-            "error", "warning", "exception", "failed", "unable", "cannot", "can't", "not found",
-            "invalid", "unknown command", "missing",
-        };
 
         // A line kept: the drawing created, the lines of DynALisp, an error or a warning.
         private static bool Keep(string t)

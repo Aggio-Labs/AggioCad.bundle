@@ -70,56 +70,6 @@ namespace AggioCad.Core.Data
         };
     }
 
-    // The file preferences being edited (st:pfp): the AggioCad profile toggle, the keys of
-    // *fp:prefs* (Class, Units, Language), the custom dictionaries:
-    public sealed class FilePrefs
-    {
-        public bool On;
-        public bool Custom;
-        public string[] Keys = new string[3];
-    }
-
-    // The converted units being edited (st:cvu): on, codes of the length, area and precision:
-    public sealed class ConvertedUnits
-    {
-        public bool On;
-        public string Length;
-        public string Area;
-        public string Precision;
-    }
-
-    // The values being edited, the st:* of c:Agl-Settings:
-    public sealed class SettingsValues
-    {
-        public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
-        public bool Aph;
-        public bool Ado;
-        public bool Prp;
-        public bool Dpo;
-        public bool Rea;
-        public bool Syn;
-        public bool Dso;
-        public bool Svo;
-        public bool Aup;
-        public bool Alk;
-        public bool Csu;
-        public bool Rvo;
-        public bool Ssr;
-        public bool Stp;
-        public bool Act;
-        public bool Dev;
-        public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (Agl:PrepRead)
-        public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
-        public FilePrefs Pfp;                          // st:pfp, null without Agl-FilePrefs.lsp
-        public string[] Gaps;                          // st:gaps, the texts of the gap steps
-        public string Lkm;                             // st:lkm: "Update", "Keep", null (asked)
-        public string Lng;                             // st:lng
-        public ConvertedUnits Cvu;                     // st:cvu
-        public string Slw;                             // st:slw: Scaled lineweights, a key of Lineweights, null (not set)
-        public string Dcl;                             // st:dcl: Display colors, a key of DisplayColors, null (not set)
-        public bool Dcn;                               // st:dcn: Display colors keeps the colours of the layers that do not plot
-    }
-
     public static class Settings
     {
         // ----- the lists of the choices, as the Lisp has them (section "set lists") -----
@@ -225,8 +175,6 @@ namespace AggioCad.Core.Data
             new[] { "REGEN" },
         };
 
-        public static IEnumerable<string> PrepCmds => PrepGroups.SelectMany(g => g);
-
         // *agl:setdefs*: the drawing defaults, (what kind tile):
         public static readonly (string What, string Kind, string Tile)[] SetDefs =
         {
@@ -244,19 +192,14 @@ namespace AggioCad.Core.Data
             ("lbk", "LAYOUT", "DynalispLayoutBackground"), ("ftb", "TABS", "DynalispFileTabColors"),
         };
 
-        // ----- read -----
-
-        // (= "1" (getenv name)):
-        private static bool On(Func<string, string> env, string name) => env(name) == "1";
-
-        // The key of a lcid of the product key of AutoCAD (...\ACAD-A101:40C) in langs, null
-        // when none ((wcmatch (strcase (vlax-product-key)) "*:<lcid>")):
-        private static string OfProductKey(string productKey, IEnumerable<(string Key, string Code, string Lcid)> langs)
+        // The values of Agl:SetApply, named as *agl:setslots* of AggioCad.mnl, in its order:
+        public static readonly string[] Slots =
         {
-            string k = Lisp.StrCase(productKey ?? "");
-            foreach (var l in langs) if (k.EndsWith(":" + l.Lcid, StringComparison.Ordinal)) return l.Key;
-            return null;
-        }
+            "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
+            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev", "slw", "dcl", "dcn",
+        };
+
+        public static IEnumerable<string> PrepCmds => PrepGroups.SelectMany(g => g);
 
         // (Agl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
         // DynALisp does not have it:
@@ -271,9 +214,6 @@ namespace AggioCad.Core.Data
             return OfProductKey(productKey, Langs) ?? "English";
         }
 
-        // (Remote>>Dyl:PresetChoices what):
-        private static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
-
         // (Agl:PrefGet what):
         public static string PrefGet(Func<string, string> env, string what, string productKey)
         {
@@ -287,8 +227,6 @@ namespace AggioCad.Core.Data
         // The names of the choices of a context (Remote>>Agl:DisplayNames):
         public static string[] DisplayNames(string ctx) =>
             ctx == "TABS" ? TabColors : ctx == "INTERFACE" ? Looks : ctx == "MODEL" ? ModelColors : LayoutColors;
-
-        private static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
 
         // (Remote>>Agl:DisplayPref): the display settings chosen, in the order of SetDisplay,
         // null when not set; the Interface not set is the former Palettes or Ribbon setting:
@@ -428,10 +366,6 @@ namespace AggioCad.Core.Data
         // (Agl:PrepCol cmd): the column of a command, the first of its group:
         public static string PrepCol(string cmd) => PrepGroups.First(g => g.Contains(cmd))[0];
 
-        // (Agl:PrepDefault stp cmd): a step PrepSuite.csv does not give:
-        private static bool PrepDefault(string stp, string cmd) =>
-            stp == "DRAWORDERCLEAN" ? false : cmd == "REGEN" ? stp == "DRAWORDER" : stp != "DRAWORDER";
-
         // (Agl:PrepRead): the steps each command runs, from the file read (null: none); a step
         // given twice is the last row of it:
         public static List<(string Cmd, List<string> Steps)> PrepRead(Table t)
@@ -464,26 +398,6 @@ namespace AggioCad.Core.Data
 
             return res;
         }
-
-        // ----- what the window gives back -----
-
-        // (Agl:WinIdx res key): the index picked in a list, 0 when none or not a number:
-        private static int Idx(IDictionary<string, string> v, string key)
-        {
-            if (!v.TryGetValue(key, out var s) || s == null) return 0;
-            int i = 0, n = 0;
-
-            // (atoi s): the digits at its start, after its spaces and sign:
-            s = s.TrimStart(' ', '\t');
-            bool neg = s.StartsWith("-", StringComparison.Ordinal);
-            if (s.StartsWith("-", StringComparison.Ordinal) || s.StartsWith("+", StringComparison.Ordinal)) i = 1;
-            for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = (n * 10) + (s[i] - '0');
-            return Math.Max(0, neg ? -n : n);
-        }
-
-        private static bool OnOf(IDictionary<string, string> v, string key) => v.TryGetValue(key, out var s) && s == "1";
-
-        private static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
 
         // (Agl:PrepWinGet res):
         public static List<(string Cmd, List<string> Steps)> PrepGet(IDictionary<string, string> v) =>
@@ -541,50 +455,6 @@ namespace AggioCad.Core.Data
             var gaps = new[] { "gpi", "gpm" }.Select(k => (v.TryGetValue(k, out var t) ? t ?? "" : "").Trim(' ')).ToArray();
             if (gaps.All(t => Lisp.Distof(t) is double d && d > 0)) s.Gaps = gaps;
             return s;
-        }
-
-        // The values of Agl:SetApply, named as *agl:setslots* of AggioCad.mnl, in its order:
-        public static readonly string[] Slots =
-        {
-            "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
-            "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev", "slw", "dcl", "dcn",
-        };
-
-        private static string Key(SettingsValues s, string slot)
-        {
-            string J(IEnumerable<string> x) => string.Join("\u001f", x.Select(c => c ?? "\u001e"));
-            switch (slot)
-            {
-                case "aph": return s.Aph ? "1" : "0";
-                case "ado": return s.Ado ? "1" : "0";
-                case "prp": return s.Prp ? "1" : "0";
-                case "cfg": return J(s.Cfg.Select(c => c.Cmd + ":" + string.Join(",", c.Steps)));
-                case "defs": return J(s.Defs);
-                case "bkg": return J(s.Bkg);
-                case "pfp": return s.Pfp == null ? null : J(new[] { s.Pfp.On ? "1" : "0", s.Pfp.Custom ? "1" : "0" }.Concat(s.Pfp.Keys));
-                case "rea": return s.Rea ? "1" : "0";
-                case "syn": return s.Syn ? "1" : "0";
-                case "dso": return s.Dso ? "1" : "0";
-                case "dpo": return s.Dpo ? "1" : "0";
-                case "svo": return s.Svo ? "1" : "0";
-                case "gaps": return J(s.Gaps);
-                case "aup": return s.Aup ? "1" : "0";
-                case "lkm": return s.Lkm;
-                case "alk": return s.Alk ? "1" : "0";
-                case "csu": return s.Csu ? "1" : "0";
-                case "lng": return s.Lng;
-                case "rvo": return s.Rvo ? "1" : "0";
-                case "ssr": return s.Ssr ? "1" : "0";
-                case "stp": return s.Stp ? "1" : "0";
-                case "act": return s.Act ? "1" : "0";
-                case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
-                case "dev": return s.Dev ? "1" : "0";
-                case "slw": return s.Slw;
-                case "dcl": return s.Dcl;
-                case "dcn": return s.Dcn ? "1" : "0";
-            }
-
-            throw new ArgumentException(slot);
         }
 
         // The slots whose value changed from old to cur (Agl:SetApply applies only those):
@@ -678,24 +548,6 @@ namespace AggioCad.Core.Data
             }
 
             return rows;
-        }
-
-        // ----- the values of the window -----
-
-        // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
-        private static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
-
-        private static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
-            new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString(CultureInfo.InvariantCulture)) };
-
-        private static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
-            off ? keys.Select(k => WinVal.S(k + "/off", "1")) : Enumerable.Empty<WinVal>();
-
-        private static int Pos<T>(IEnumerable<T> lst, Func<T, bool> f)
-        {
-            int i = 0;
-            foreach (var x in lst) { if (f(x)) return i; i++; }
-            return -1;
         }
 
         // (Dyl:SetWinVals): the values of the window and of its sub-windows, from the values
@@ -820,5 +672,153 @@ namespace AggioCad.Core.Data
             v.AddRange(PrepVals(s.Cfg));
             return v;
         }
+
+        // ----- read -----
+
+        // (= "1" (getenv name)):
+        private static bool On(Func<string, string> env, string name) => env(name) == "1";
+
+        // The key of a lcid of the product key of AutoCAD (...\ACAD-A101:40C) in langs, null
+        // when none ((wcmatch (strcase (vlax-product-key)) "*:<lcid>")):
+        private static string OfProductKey(string productKey, IEnumerable<(string Key, string Code, string Lcid)> langs)
+        {
+            string k = Lisp.StrCase(productKey ?? "");
+            foreach (var l in langs) if (k.EndsWith(":" + l.Lcid, StringComparison.Ordinal)) return l.Key;
+            return null;
+        }
+
+        // (Remote>>Dyl:PresetChoices what):
+        private static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
+
+        private static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
+
+        // (Agl:PrepDefault stp cmd): a step PrepSuite.csv does not give:
+        private static bool PrepDefault(string stp, string cmd) =>
+            stp == "DRAWORDERCLEAN" ? false : cmd == "REGEN" ? stp == "DRAWORDER" : stp != "DRAWORDER";
+
+        // ----- what the window gives back -----
+
+        // (Agl:WinIdx res key): the index picked in a list, 0 when none or not a number:
+        private static int Idx(IDictionary<string, string> v, string key)
+        {
+            if (!v.TryGetValue(key, out var s) || s == null) return 0;
+            int i = 0, n = 0;
+
+            // (atoi s): the digits at its start, after its spaces and sign:
+            s = s.TrimStart(' ', '\t');
+            bool neg = s.StartsWith("-", StringComparison.Ordinal);
+            if (s.StartsWith("-", StringComparison.Ordinal) || s.StartsWith("+", StringComparison.Ordinal)) i = 1;
+            for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = (n * 10) + (s[i] - '0');
+            return Math.Max(0, neg ? -n : n);
+        }
+
+        private static bool OnOf(IDictionary<string, string> v, string key) => v.TryGetValue(key, out var s) && s == "1";
+
+        private static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
+
+        private static string Key(SettingsValues s, string slot)
+        {
+            string J(IEnumerable<string> x) => string.Join("\u001f", x.Select(c => c ?? "\u001e"));
+            switch (slot)
+            {
+                case "aph": return s.Aph ? "1" : "0";
+                case "ado": return s.Ado ? "1" : "0";
+                case "prp": return s.Prp ? "1" : "0";
+                case "cfg": return J(s.Cfg.Select(c => c.Cmd + ":" + string.Join(",", c.Steps)));
+                case "defs": return J(s.Defs);
+                case "bkg": return J(s.Bkg);
+                case "pfp": return s.Pfp == null ? null : J(new[] { s.Pfp.On ? "1" : "0", s.Pfp.Custom ? "1" : "0" }.Concat(s.Pfp.Keys));
+                case "rea": return s.Rea ? "1" : "0";
+                case "syn": return s.Syn ? "1" : "0";
+                case "dso": return s.Dso ? "1" : "0";
+                case "dpo": return s.Dpo ? "1" : "0";
+                case "svo": return s.Svo ? "1" : "0";
+                case "gaps": return J(s.Gaps);
+                case "aup": return s.Aup ? "1" : "0";
+                case "lkm": return s.Lkm;
+                case "alk": return s.Alk ? "1" : "0";
+                case "csu": return s.Csu ? "1" : "0";
+                case "lng": return s.Lng;
+                case "rvo": return s.Rvo ? "1" : "0";
+                case "ssr": return s.Ssr ? "1" : "0";
+                case "stp": return s.Stp ? "1" : "0";
+                case "act": return s.Act ? "1" : "0";
+                case "cvu": return J(new[] { s.Cvu.On ? "1" : "0", s.Cvu.Length, s.Cvu.Area, s.Cvu.Precision });
+                case "dev": return s.Dev ? "1" : "0";
+                case "slw": return s.Slw;
+                case "dcl": return s.Dcl;
+                case "dcn": return s.Dcn ? "1" : "0";
+            }
+
+            throw new ArgumentException(slot);
+        }
+
+        // ----- the values of the window -----
+
+        // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
+        private static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
+
+        private static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
+            new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString(CultureInfo.InvariantCulture)) };
+
+        private static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
+            off ? keys.Select(k => WinVal.S(k + "/off", "1")) : Enumerable.Empty<WinVal>();
+
+        private static int Pos<T>(IEnumerable<T> lst, Func<T, bool> f)
+        {
+            int i = 0;
+            foreach (var x in lst) { if (f(x)) return i; i++; }
+            return -1;
+        }
+    }
+
+    // The file preferences being edited (st:pfp): the AggioCad profile toggle, the keys of
+    // *fp:prefs* (Class, Units, Language), the custom dictionaries:
+    public sealed class FilePrefs
+    {
+        public bool On;
+        public bool Custom;
+        public string[] Keys = new string[3];
+    }
+
+    // The converted units being edited (st:cvu): on, codes of the length, area and precision:
+    public sealed class ConvertedUnits
+    {
+        public bool On;
+        public string Length;
+        public string Area;
+        public string Precision;
+    }
+
+    // The values being edited, the st:* of c:Agl-Settings:
+    public sealed class SettingsValues
+    {
+        public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
+        public bool Aph;
+        public bool Ado;
+        public bool Prp;
+        public bool Dpo;
+        public bool Rea;
+        public bool Syn;
+        public bool Dso;
+        public bool Svo;
+        public bool Aup;
+        public bool Alk;
+        public bool Csu;
+        public bool Rvo;
+        public bool Ssr;
+        public bool Stp;
+        public bool Act;
+        public bool Dev;
+        public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (Agl:PrepRead)
+        public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
+        public FilePrefs Pfp;                          // st:pfp, null without Agl-FilePrefs.lsp
+        public string[] Gaps;                          // st:gaps, the texts of the gap steps
+        public string Lkm;                             // st:lkm: "Update", "Keep", null (asked)
+        public string Lng;                             // st:lng
+        public ConvertedUnits Cvu;                     // st:cvu
+        public string Slw;                             // st:slw: Scaled lineweights, a key of Lineweights, null (not set)
+        public string Dcl;                             // st:dcl: Display colors, a key of DisplayColors, null (not set)
+        public bool Dcn;                               // st:dcn: Display colors keeps the colours of the layers that do not plot
     }
 }

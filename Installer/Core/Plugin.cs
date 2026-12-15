@@ -119,20 +119,17 @@ namespace AggioCad.Core
         private static readonly Encoding ansi = Ansi();
         private static readonly Store store = new Store(ansi);
 
-        [DllImport("kernel32.dll")]
-        private static extern int GetACP();
+        // The bundles read, by their Contents folder (the witness points the Lisp at others):
+        private static readonly Dictionary<string, Bundle> bundles = new Dictionary<string, Bundle>(StringComparer.OrdinalIgnoreCase);
 
-        private static Encoding Ansi()
+        // The bundle of the Contents folder contents, kept for the session (the files it reads
+        // shared by every drawing); also the bundle of the windows of AggioCad.Windows.dll that
+        // read the data (Agl:AsmWindow):
+        public static Bundle BundleOf(object contents)
         {
-            try
-            {
-                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-                return Encoding.GetEncoding(GetACP());
-            }
-            catch (System.Exception)
-            {
-                return Encoding.Latin1;
-            }
+            if (!(contents is string c) || c == "") return null;
+            if (!bundles.TryGetValue(c, out var b)) bundles[c] = b = new Bundle(c, ",", ansi, store);
+            return b;
         }
 
         [LispFunction("Agl:Data")]
@@ -202,19 +199,6 @@ namespace AggioCad.Core
             return true;
         }
 
-        // The bundles read, by their Contents folder (the witness points the Lisp at others):
-        private static readonly Dictionary<string, Bundle> bundles = new Dictionary<string, Bundle>(StringComparer.OrdinalIgnoreCase);
-
-        // The bundle of the Contents folder contents, kept for the session (the files it reads
-        // shared by every drawing); also the bundle of the windows of AggioCad.Windows.dll that
-        // read the data (Agl:AsmWindow):
-        public static Bundle BundleOf(object contents)
-        {
-            if (!(contents is string c) || c == "") return null;
-            if (!bundles.TryGetValue(c, out var b)) bundles[c] = b = new Bundle(c, ",", ansi, store);
-            return b;
-        }
-
         [LispFunction("Agl:AsmDefs")]
         public ResultBuffer AsmDefs(ResultBuffer args)
         {
@@ -263,17 +247,6 @@ namespace AggioCad.Core
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return Result(rb);
         }
-
-        // The system variables of the drawing, from the argument i on (see Data\Shows.cs):
-        private static Units UnitsOf(List<object> a, int i) => a.Count < i + 6 ? null : new Units
-        {
-            CannoScale = Real(a[i]),
-            Measurement = Int(a[i + 1]),
-            Insunits = Int(a[i + 2]),
-            Lunits = Int(a[i + 3]),
-            Luprec = Int(a[i + 4]),
-            Dimzin = Int(a[i + 5]),
-        };
 
         [LispFunction("Agl:AsmPats")]
         public ResultBuffer AsmPats(ResultBuffer args)
@@ -344,6 +317,49 @@ namespace AggioCad.Core
             return Rows(Shows.All(b, u, pats));
         }
 
+        [LispFunction("Agl:DataInfo")]
+        public ResultBuffer DataInfo(ResultBuffer args)
+        {
+            var rb = new ResultBuffer();
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            Pair(rb, "Files", store.Files);
+            Pair(rb, "Reads", store.Reads);
+            Pair(rb, "Hits", store.Hits);
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            rb.Add(new TypedValue((int)LispDataType.Text, "ReadMs"));
+            rb.Add(new TypedValue((int)LispDataType.Double, Math.Round(store.ReadMs, 1)));
+            rb.Add(new TypedValue((int)LispDataType.DottedPair));
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return rb;
+        }
+
+        [DllImport("kernel32.dll")]
+        private static extern int GetACP();
+
+        private static Encoding Ansi()
+        {
+            try
+            {
+                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                return Encoding.GetEncoding(GetACP());
+            }
+            catch (System.Exception)
+            {
+                return Encoding.Latin1;
+            }
+        }
+
+        // The system variables of the drawing, from the argument i on (see Data\Shows.cs):
+        private static Units UnitsOf(List<object> a, int i) => a.Count < i + 6 ? null : new Units
+        {
+            CannoScale = Real(a[i]),
+            Measurement = Int(a[i + 1]),
+            Insunits = Int(a[i + 2]),
+            Lunits = Int(a[i + 3]),
+            Luprec = Int(a[i + 4]),
+            Dimzin = Int(a[i + 5]),
+        };
+
         // A list of rows as the Lisp gets it, nil for none:
         private static ResultBuffer Rows(List<string[]> rows)
         {
@@ -371,22 +387,6 @@ namespace AggioCad.Core
             }
 
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
-        }
-
-        [LispFunction("Agl:DataInfo")]
-        public ResultBuffer DataInfo(ResultBuffer args)
-        {
-            var rb = new ResultBuffer();
-            rb.Add(new TypedValue((int)LispDataType.ListBegin));
-            Pair(rb, "Files", store.Files);
-            Pair(rb, "Reads", store.Reads);
-            Pair(rb, "Hits", store.Hits);
-            rb.Add(new TypedValue((int)LispDataType.ListBegin));
-            rb.Add(new TypedValue((int)LispDataType.Text, "ReadMs"));
-            rb.Add(new TypedValue((int)LispDataType.Double, Math.Round(store.ReadMs, 1)));
-            rb.Add(new TypedValue((int)LispDataType.DottedPair));
-            rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            return rb;
         }
 
         private static void Pair(ResultBuffer rb, string key, int value)

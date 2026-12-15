@@ -101,6 +101,407 @@ namespace AggioCad.Windows
         int Columns { get; set; }
     }
 
+    public static class Page
+    {
+        // The content of the window w, out of it, in a border that takes its resources (its
+        // theme), its font and its background: what a window file shows as a page.
+        public static Border Of(Window w)
+        {
+            var content = (UIElement)w.Content;
+            w.Content = null;
+            var page = new Border { Child = content, UseLayoutRounding = true, SnapsToDevicePixels = true };
+            page.Resources = w.Resources;
+            TextElement.SetFontFamily(page, w.FontFamily);
+            TextElement.SetFontSize(page, w.FontSize);
+            TextOptions.SetTextFormattingMode(page, TextFormattingMode.Display);
+            page.SetResourceReference(Border.BackgroundProperty, "Dyl.Back");
+            page.SetResourceReference(TextElement.ForegroundProperty, "Dyl.Text");
+
+            // the size the file gives the page for its picture: the page takes the room it has
+            if (content is FrameworkElement fe)
+            {
+                fe.Width = double.NaN;
+                fe.Height = double.NaN;
+            }
+
+            return page;
+        }
+    }
+
+    // ---- the recent drawings ----
+    public class RecentDrawings : ContentControl, IShowsRows, IColumns
+    {
+        public const string RowsSuffix = StartUi.RowsSuffix;
+
+        public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(RecentDrawings));
+        public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(RecentDrawings));
+        public static readonly DependencyProperty TileWidthProperty = DependencyProperty.Register("TileWidth", typeof(double), typeof(RecentDrawings), new PropertyMetadata(196.0));
+        public static readonly DependencyProperty MaxProperty = DependencyProperty.Register("Max", typeof(int), typeof(RecentDrawings), new PropertyMetadata(0));
+        public static readonly DependencyProperty RowsProperty = DependencyProperty.Register("Rows", typeof(int), typeof(RecentDrawings), new PropertyMetadata(0));
+        public static readonly DependencyProperty GraphProperty = DependencyProperty.Register("Graph", typeof(string), typeof(RecentDrawings));
+        public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register("Columns", typeof(int), typeof(RecentDrawings),
+            new PropertyMetadata(0, (d, e) => ((RecentDrawings)d).Fit()));
+
+        // What a drawing can pin (the label of its menu item, the path, pinned already), given
+        // by the plugin; none: the drawing itself only.
+        public Func<string, List<(string Label, string Path, bool Pinned)>> PinChoices;
+
+        public Func<string, bool> HasPreview;
+
+        private readonly WrapPanel _panel = new WrapPanel();
+        private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        private readonly List<Item> _items = new List<Item>();
+
+        private ActivityGraph _graph;
+
+        private int _perRow;
+
+        // The rows shown, to draw the tiles again only when they changed:
+        private List<string[]> _rows;
+        private TextBox _search;
+        private TextBlock _count;
+
+        public RecentDrawings()
+        {
+            Focusable = false;
+            _empty.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
+            var stack = new StackPanel();
+            stack.Children.Add(_empty);
+            stack.Children.Add(_panel);
+            Content = stack;
+
+            // the tiles as wide as the column, TileWidth at least:
+            _panel.Margin = new Thickness(0, 0, -10, 0);
+            _panel.SizeChanged += (s, e) => Fit();
+        }
+
+        // A drawing to open (its path, read-only), a drawing to show in its folder, a path to
+        // pin or unpin (Pin: its path, true to pin):
+        public event Action<string, bool> Opened;
+
+        public event Action<string> Folder;
+
+        public event Action<string, bool> Pin;
+
+        // A picture chosen for a drawing (its path, then Picture, Area or Own), and whether it
+        // has one (given by the plugin):
+        public event Action<string, string> Preview;
+
+        public string Search { get => (string)GetValue(SearchProperty); set => SetValue(SearchProperty, value); }
+        public string Count { get => (string)GetValue(CountProperty); set => SetValue(CountProperty, value); }
+        public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
+        public int Max { get => (int)GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
+
+        // Rows of tiles shown at most (0: Max only), as many tiles in a row as fit:
+        public int Rows { get => (int)GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
+
+        // The graph a tile clicked shows the time of (an ActivityGraph):
+        public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
+
+        // Tiles in a row (0: as many as fit at TileWidth), each as wide as a row divided by them:
+        public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+
+        // The tiles of the rows (null: none yet, read), and the controls that filter them
+        // (find: a control of the window by its name):
+        public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
+        {
+            var g = find(Graph ?? "") as ActivityGraph;
+            if (g != _graph)
+            {
+                if (_graph != null) _graph.Scopes -= Mark;
+                _graph = g;
+                if (_graph != null) _graph.Scopes += Mark;
+            }
+
+            if (_search != null) _search.TextChanged -= OnSearch;
+            _search = find(Search ?? "") as TextBox;
+            _count = find(Count ?? "") as TextBlock;
+            if (_search != null) _search.TextChanged += OnSearch;
+            if (rows == null)
+            {
+                _rows = null;
+                _items.Clear();
+                _panel.Children.Clear();
+                _empty.Text = "Reading the recent drawings...";
+                _empty.Visibility = Visibility.Visible;
+                if (_count != null) _count.Text = "";
+                return;
+            }
+
+            if (_rows == null || !Same(_rows, rows))
+            {
+                _rows = rows.Select(r => (string[])r.Clone()).ToList();
+                _items.Clear();
+                _panel.Children.Clear();
+                foreach (var r in rows)
+                {
+                    var it = new Item { Path = StartUi.F(r, 0), Hay = View.Fold(StartUi.F(r, 1) + "\n" + StartUi.F(r, 2) + "\n" + StartUi.F(r, 6)) };
+                    it.Tile = Tile(it, StartUi.F(r, 1), StartUi.F(r, 2), StartUi.F(r, 3), StartUi.F(r, 4), StartUi.F(r, 5) == "1", StartUi.F(r, 6), StartUi.F(r, 7));
+                    _items.Add(it);
+                    _panel.Children.Add(it.Tile);
+                }
+
+                Fit();
+                Mark();
+            }
+
+            Filter();
+        }
+
+        internal static bool Same(List<string[]> a, List<string[]> b) =>
+            a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(t => t);
+
+        // A sheet set of the recent list (its time: the drawings of its folder):
+        private static bool Dst(string path) => path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase);
+
+        private void Mark()
+        {
+            foreach (var it in _items)
+                it.Tile.Tag = _graph != null && string.Equals(_graph.ScopePath, it.Path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
+        }
+
+        private void Fit()
+        {
+            int n = StartUi.FillRow(_panel, TileWidth, 10, (f, w) =>
+            {
+                if (f is Button b && b.Content is StackPanel sp && sp.Children.Count > 0 && sp.Children[0] is Border pic)
+                    pic.Height = Math.Round((w - 16) / StartUi.PreviewAspect);
+            }, Columns);
+            if (n > 0 && n != _perRow) { _perRow = n; if (Rows > 0) Filter(); }
+        }
+
+        private void OnSearch(object sender, TextChangedEventArgs e) => Filter();
+
+        private void Filter()
+        {
+            var words = View.Fold(_search?.Text ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            int shown = 0, max = Max > 0 ? Max : int.MaxValue;
+            if (Rows > 0 && _perRow > 0) max = Math.Min(max, Rows * _perRow);
+            foreach (var it in _items)
+            {
+                bool on = words.All(w => it.Hay.IndexOf(w, StringComparison.Ordinal) >= 0);
+                if (on) shown++;
+                it.Tile.Visibility = on && shown <= max ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            _empty.Text = _items.Count == 0 ? "No recent drawing." : "No drawing has this name.";
+            _empty.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (_count != null)
+            {
+                var forms = (_count.Tag as string ?? "drawing,drawings").Split(',');
+                string word = shown == 1 || forms.Length < 2 ? forms[0] : forms[1];
+                _count.Text = shown == _items.Count
+                    ? shown.ToString(CultureInfo.InvariantCulture) + " " + word
+                    : shown.ToString(CultureInfo.InvariantCulture) + " of " + _items.Count.ToString(CultureInfo.InvariantCulture) + " " + (forms.Length > 1 ? forms[1] : word);
+            }
+        }
+
+        private Button Tile(Item it, string name, string folder, string when, string thumb, bool missing, string group, string colour)
+        {
+            double w = TileWidth;
+            var pic = new Border { Height = Math.Round((w - 16) / StartUi.PreviewAspect), CornerRadius = new CornerRadius(4), ClipToBounds = true };
+            pic.SetResourceReference(Border.BackgroundProperty, "Dyl.Input");
+            var img = StartUi.Thumb(thumb);
+            pic.Child = img != null
+                ? (UIElement)new Image { Source = img, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                : StartUi.Glyph(Dst(it.Path) ? "Sheet set" : "Drawing", 0.8);
+            var title = StartUi.Title(name, null, 0, true);
+            title.Margin = new Thickness(0, 6, 0, 0);
+            var date = StartUi.Text(missing ? "Not found" : when, missing ? "Dyl.ErrorText" : "Dyl.Muted", 11.5);
+            var stack = new StackPanel();
+            stack.Children.Add(pic);
+            stack.Children.Add(title);
+            if (StartUi.Group(group, colour) is FrameworkElement g) stack.Children.Add(g);
+            stack.Children.Add(date);
+            var b = new Button { Content = stack, Width = w, ToolTip = it.Path, Opacity = missing ? 0.55 : 1 };
+            b.SetResourceReference(StyleProperty, "Dyl.Tile");
+            StartUi.ClickOrOpen(b, () => _graph?.ToggleScope(it.Path, name, Dst(it.Path)), () => Opened?.Invoke(it.Path, false));
+            var menu = new ContextMenu();
+            b.ContextMenu = menu;
+
+            // its items made as it opens (what is pinned changes):
+            b.ContextMenuOpening += (s, e) =>
+            {
+                menu.Items.Clear();
+                menu.Items.Add(StartUi.MenuOf("Open", () => Opened?.Invoke(it.Path, false), !missing));
+                menu.Items.Add(StartUi.MenuOf("Open read-only", () => Opened?.Invoke(it.Path, true), !missing));
+                menu.Items.Add(StartUi.MenuOf("Show in folder", () => Folder?.Invoke(it.Path)));
+                var pins = PinChoices?.Invoke(it.Path) ?? new List<(string, string, bool)> { ("Pin", it.Path, false) };
+                if (pins.Count > 0) menu.Items.Add(new Separator());
+                foreach (var p in pins)
+                {
+                    var (label, path, on) = p;
+                    menu.Items.Add(StartUi.MenuOf(on ? "Un" + char.ToLowerInvariant(label[0]) + label.Substring(1) : label, () => Pin?.Invoke(path, !on)));
+                }
+
+                StartUi.PreviewItems(menu, it.Path, !missing && !Dst(it.Path), HasPreview, Preview);
+            };
+            return b;
+        }
+
+        private sealed class Item
+        {
+            public Button Tile;
+            public string Path;
+            public string Hay;
+        }
+    }
+
+    // ---- the pins ----
+    public class PinnedItems : ContentControl, IShowsRows, IColumns
+    {
+        public static readonly DependencyProperty GraphProperty = DependencyProperty.Register("Graph", typeof(string), typeof(PinnedItems));
+        public static readonly DependencyProperty CardWidthProperty = DependencyProperty.Register("CardWidth", typeof(double), typeof(PinnedItems), new PropertyMetadata(336.0));
+        public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register("Columns", typeof(int), typeof(PinnedItems),
+            new PropertyMetadata(0, (d, e) => ((PinnedItems)d).Fit()));
+
+        public Func<string, bool> HasPreview;
+
+        private readonly WrapPanel _panel = new WrapPanel();
+        private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
+        private readonly List<(Button Card, string Path)> _cards = new List<(Button, string)>();
+        private List<string[]> _rows;
+        private ActivityGraph _graph;
+
+        public PinnedItems()
+        {
+            Focusable = false;
+            _empty.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
+            var stack = new StackPanel();
+            stack.Children.Add(_empty);
+            stack.Children.Add(_panel);
+            Content = stack;
+
+            // the cards as wide as the column, CardWidth at least:
+            _panel.Margin = new Thickness(0, 0, -10, 0);
+            _panel.SizeChanged += (s, e) => Fit();
+        }
+
+        public event Action<string, bool> Opened;
+
+        public event Action<string> Folder;
+
+        public event Action<string> Unpinned;
+
+        // A picture chosen for a pin (as for the recent drawings):
+        public event Action<string, string> Preview;
+
+        public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
+        public double CardWidth { get => (double)GetValue(CardWidthProperty); set => SetValue(CardWidthProperty, value); }
+
+        // Cards in a row (0: as many as fit at CardWidth), their pictures larger as they widen:
+        public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+
+        public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
+        {
+            var g = find(Graph ?? "") as ActivityGraph;
+            if (g != _graph)
+            {
+                if (_graph != null) _graph.Scopes -= Mark;
+                _graph = g;
+                if (_graph != null) _graph.Scopes += Mark;
+            }
+
+            if (rows == null) { _empty.Text = ""; return; }
+            if (_rows != null && RecentDrawings.Same(_rows, rows)) return;
+            _rows = rows.Select(r => (string[])r.Clone()).ToList();
+            _panel.Children.Clear();
+            _cards.Clear();
+            _empty.Text = rows.Count == 0 ? "Nothing pinned: right-click a recent drawing to pin it, its sheet set or its project, or Pin..." : "";
+            _empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var r in rows)
+            {
+                var c = Card(StartUi.F(r, 0), StartUi.F(r, 1), StartUi.F(r, 2), StartUi.F(r, 3), StartUi.F(r, 4), StartUi.F(r, 5), StartUi.F(r, 6) == "1", StartUi.F(r, 7), StartUi.F(r, 8));
+                _cards.Add((c, StartUi.F(r, 0)));
+                _panel.Children.Add(c);
+            }
+
+            Fit();
+            Mark();
+        }
+
+        private void Fit() => StartUi.FillRow(_panel, CardWidth, 10, (f, w) =>
+        {
+            if (f is Button b && b.Content is DockPanel d && d.Children.Count > 0 && d.Children[0] is Border pic)
+            {
+                pic.Width = Math.Max(58, Math.Min(200, Math.Round(w * 0.22)));
+                pic.Height = Math.Round(pic.Width / StartUi.PreviewAspect);
+            }
+        }, Columns);
+
+        // The card of the scope of the graph marked:
+        private void Mark()
+        {
+            foreach (var (card, path) in _cards)
+                card.Tag = _graph != null && string.Equals(_graph.ScopePath, path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
+        }
+
+        private void Scope(string path, string name, string kind)
+        {
+            _graph?.ToggleScope(path, name, kind != "Drawing");
+            Mark();
+        }
+
+        // A card opened: a drawing, a sheet set (in the Sheet Set Manager), a project (its
+        // folder: no command opens one):
+        private void Open(string path, string kind)
+        {
+            if (kind == "Project") Folder?.Invoke(path);
+            else Opened?.Invoke(path, false);
+        }
+
+        private Button Card(string path, string name, string kind, string where, string time, string thumb, bool missing, string group, string colour)
+        {
+            var pic = new Border { Width = 58, Height = 36, CornerRadius = new CornerRadius(4), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top };
+            pic.SetResourceReference(Border.BackgroundProperty, "Dyl.Input");
+            var img = StartUi.Thumb(thumb);
+            pic.Child = img != null ? (UIElement)new Image { Source = img, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : StartUi.Glyph(kind, 0.62);
+            var title = StartUi.Title(name, "Dyl.Accent", 13, true);
+            var badge = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 0, 7, 1), Margin = new Thickness(8, 1, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+            badge.SetResourceReference(Border.BorderBrushProperty, "Dyl.BorderStrong");
+            badge.Child = StartUi.Text(kind, "Dyl.Muted", 11);
+            var top = new DockPanel { LastChildFill = true };
+            DockPanel.SetDock(badge, Dock.Right);
+            top.Children.Add(badge);
+            top.Children.Add(title);
+
+            // its name and kind beside its picture, Not found under them when it is missing (its
+            // time is in the graph, a click away: never on the card):
+            var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            lines.Children.Add(top);
+            if (StartUi.Group(group, colour) is FrameworkElement gl) lines.Children.Add(gl);
+            if (missing)
+            {
+                var t = StartUi.Text("Not found", "Dyl.ErrorText", 11.5);
+                t.Margin = new Thickness(0, 5, 0, 0);
+                lines.Children.Add(t);
+            }
+
+            var dock = new DockPanel();
+            DockPanel.SetDock(pic, Dock.Left);
+            dock.Children.Add(pic);
+            dock.Children.Add(lines);
+            var b = new Button { Content = dock, Width = CardWidth, ToolTip = path, Opacity = missing ? 0.55 : 1, Padding = new Thickness(12, 10, 12, 10) };
+            b.SetResourceReference(StyleProperty, "Dyl.Tile");
+            StartUi.ClickOrOpen(b, () => Scope(path, name, kind), () => Open(path, kind));
+            var menu = new ContextMenu();
+            b.ContextMenu = menu;
+
+            // its items made as it opens (a picture chosen changes Use its own preview):
+            b.ContextMenuOpening += (s, e) =>
+            {
+                menu.Items.Clear();
+                if (kind != "Project") menu.Items.Add(StartUi.MenuOf("Open", () => Opened?.Invoke(path, false), !missing));
+                menu.Items.Add(StartUi.MenuOf("Show its active time", () => Scope(path, name, kind), _graph != null));
+                menu.Items.Add(StartUi.MenuOf("Show in folder", () => Folder?.Invoke(path)));
+                StartUi.PreviewItems(menu, path, !missing && kind == "Drawing", HasPreview, Preview);
+                menu.Items.Add(new Separator());
+                menu.Items.Add(StartUi.MenuOf("Unpin", () => Unpinned?.Invoke(path)));
+            };
+            return b;
+        }
+    }
+
     static partial class StartUi
     {
         // The shape of every picture of a drawing on the page (its width / its height): the
@@ -274,474 +675,24 @@ namespace AggioCad.Windows
         }
     }
 
-    // ---- the recent drawings ----
-    public class RecentDrawings : ContentControl, IShowsRows, IColumns
-    {
-        public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(RecentDrawings));
-        public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(RecentDrawings));
-        public static readonly DependencyProperty TileWidthProperty = DependencyProperty.Register("TileWidth", typeof(double), typeof(RecentDrawings), new PropertyMetadata(196.0));
-        public static readonly DependencyProperty MaxProperty = DependencyProperty.Register("Max", typeof(int), typeof(RecentDrawings), new PropertyMetadata(0));
-        public static readonly DependencyProperty RowsProperty = DependencyProperty.Register("Rows", typeof(int), typeof(RecentDrawings), new PropertyMetadata(0));
-        public static readonly DependencyProperty GraphProperty = DependencyProperty.Register("Graph", typeof(string), typeof(RecentDrawings));
-        public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register("Columns", typeof(int), typeof(RecentDrawings),
-            new PropertyMetadata(0, (d, e) => ((RecentDrawings)d).Fit()));
-
-        public string Search { get => (string)GetValue(SearchProperty); set => SetValue(SearchProperty, value); }
-        public string Count { get => (string)GetValue(CountProperty); set => SetValue(CountProperty, value); }
-        public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
-        public int Max { get => (int)GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
-
-        // Rows of tiles shown at most (0: Max only), as many tiles in a row as fit:
-        public int Rows { get => (int)GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
-
-        // The graph a tile clicked shows the time of (an ActivityGraph):
-        public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
-
-        private ActivityGraph _graph;
-
-        // A sheet set of the recent list (its time: the drawings of its folder):
-        private static bool Dst(string path) => path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase);
-
-        private void Mark()
-        {
-            foreach (var it in _items)
-                it.Tile.Tag = _graph != null && string.Equals(_graph.ScopePath, it.Path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
-        }
-
-        // Tiles in a row (0: as many as fit at TileWidth), each as wide as a row divided by them:
-        public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
-
-        private int _perRow;
-
-        // A drawing to open (its path, read-only), a drawing to show in its folder, a path to
-        // pin or unpin (Pin: its path, true to pin):
-        public event Action<string, bool> Opened;
-
-        public event Action<string> Folder;
-
-        public event Action<string, bool> Pin;
-
-        // What a drawing can pin (the label of its menu item, the path, pinned already), given
-        // by the plugin; none: the drawing itself only.
-        public Func<string, List<(string Label, string Path, bool Pinned)>> PinChoices;
-
-        // A picture chosen for a drawing (its path, then Picture, Area or Own), and whether it
-        // has one (given by the plugin):
-        public event Action<string, string> Preview;
-
-        public Func<string, bool> HasPreview;
-
-        public const string RowsSuffix = StartUi.RowsSuffix;
-
-        private sealed class Item
-        {
-            public Button Tile;
-            public string Path;
-            public string Hay;
-        }
-
-        private readonly WrapPanel _panel = new WrapPanel();
-        private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-        private readonly List<Item> _items = new List<Item>();
-
-        // The rows shown, to draw the tiles again only when they changed:
-        private List<string[]> _rows;
-        private TextBox _search;
-        private TextBlock _count;
-
-        public RecentDrawings()
-        {
-            Focusable = false;
-            _empty.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
-            var stack = new StackPanel();
-            stack.Children.Add(_empty);
-            stack.Children.Add(_panel);
-            Content = stack;
-
-            // the tiles as wide as the column, TileWidth at least:
-            _panel.Margin = new Thickness(0, 0, -10, 0);
-            _panel.SizeChanged += (s, e) => Fit();
-        }
-
-        private void Fit()
-        {
-            int n = StartUi.FillRow(_panel, TileWidth, 10, (f, w) =>
-            {
-                if (f is Button b && b.Content is StackPanel sp && sp.Children.Count > 0 && sp.Children[0] is Border pic)
-                    pic.Height = Math.Round((w - 16) / StartUi.PreviewAspect);
-            }, Columns);
-            if (n > 0 && n != _perRow) { _perRow = n; if (Rows > 0) Filter(); }
-        }
-
-        // The tiles of the rows (null: none yet, read), and the controls that filter them
-        // (find: a control of the window by its name):
-        public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
-        {
-            var g = find(Graph ?? "") as ActivityGraph;
-            if (g != _graph)
-            {
-                if (_graph != null) _graph.Scopes -= Mark;
-                _graph = g;
-                if (_graph != null) _graph.Scopes += Mark;
-            }
-
-            if (_search != null) _search.TextChanged -= OnSearch;
-            _search = find(Search ?? "") as TextBox;
-            _count = find(Count ?? "") as TextBlock;
-            if (_search != null) _search.TextChanged += OnSearch;
-            if (rows == null)
-            {
-                _rows = null;
-                _items.Clear();
-                _panel.Children.Clear();
-                _empty.Text = "Reading the recent drawings...";
-                _empty.Visibility = Visibility.Visible;
-                if (_count != null) _count.Text = "";
-                return;
-            }
-
-            if (_rows == null || !Same(_rows, rows))
-            {
-                _rows = rows.Select(r => (string[])r.Clone()).ToList();
-                _items.Clear();
-                _panel.Children.Clear();
-                foreach (var r in rows)
-                {
-                    var it = new Item { Path = StartUi.F(r, 0), Hay = View.Fold(StartUi.F(r, 1) + "\n" + StartUi.F(r, 2) + "\n" + StartUi.F(r, 6)) };
-                    it.Tile = Tile(it, StartUi.F(r, 1), StartUi.F(r, 2), StartUi.F(r, 3), StartUi.F(r, 4), StartUi.F(r, 5) == "1", StartUi.F(r, 6), StartUi.F(r, 7));
-                    _items.Add(it);
-                    _panel.Children.Add(it.Tile);
-                }
-
-                Fit();
-                Mark();
-            }
-
-            Filter();
-        }
-
-        internal static bool Same(List<string[]> a, List<string[]> b) =>
-            a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(t => t);
-
-        private void OnSearch(object sender, TextChangedEventArgs e) => Filter();
-
-        private void Filter()
-        {
-            var words = View.Fold(_search?.Text ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            int shown = 0, max = Max > 0 ? Max : int.MaxValue;
-            if (Rows > 0 && _perRow > 0) max = Math.Min(max, Rows * _perRow);
-            foreach (var it in _items)
-            {
-                bool on = words.All(w => it.Hay.IndexOf(w, StringComparison.Ordinal) >= 0);
-                if (on) shown++;
-                it.Tile.Visibility = on && shown <= max ? Visibility.Visible : Visibility.Collapsed;
-            }
-
-            _empty.Text = _items.Count == 0 ? "No recent drawing." : "No drawing has this name.";
-            _empty.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (_count != null)
-            {
-                var forms = (_count.Tag as string ?? "drawing,drawings").Split(',');
-                string word = shown == 1 || forms.Length < 2 ? forms[0] : forms[1];
-                _count.Text = shown == _items.Count
-                    ? shown.ToString(CultureInfo.InvariantCulture) + " " + word
-                    : shown.ToString(CultureInfo.InvariantCulture) + " of " + _items.Count.ToString(CultureInfo.InvariantCulture) + " " + (forms.Length > 1 ? forms[1] : word);
-            }
-        }
-
-        private Button Tile(Item it, string name, string folder, string when, string thumb, bool missing, string group, string colour)
-        {
-            double w = TileWidth;
-            var pic = new Border { Height = Math.Round((w - 16) / StartUi.PreviewAspect), CornerRadius = new CornerRadius(4), ClipToBounds = true };
-            pic.SetResourceReference(Border.BackgroundProperty, "Dyl.Input");
-            var img = StartUi.Thumb(thumb);
-            pic.Child = img != null
-                ? (UIElement)new Image { Source = img, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-                : StartUi.Glyph(Dst(it.Path) ? "Sheet set" : "Drawing", 0.8);
-            var title = StartUi.Title(name, null, 0, true);
-            title.Margin = new Thickness(0, 6, 0, 0);
-            var date = StartUi.Text(missing ? "Not found" : when, missing ? "Dyl.ErrorText" : "Dyl.Muted", 11.5);
-            var stack = new StackPanel();
-            stack.Children.Add(pic);
-            stack.Children.Add(title);
-            if (StartUi.Group(group, colour) is FrameworkElement g) stack.Children.Add(g);
-            stack.Children.Add(date);
-            var b = new Button { Content = stack, Width = w, ToolTip = it.Path, Opacity = missing ? 0.55 : 1 };
-            b.SetResourceReference(StyleProperty, "Dyl.Tile");
-            StartUi.ClickOrOpen(b, () => _graph?.ToggleScope(it.Path, name, Dst(it.Path)), () => Opened?.Invoke(it.Path, false));
-            var menu = new ContextMenu();
-            b.ContextMenu = menu;
-
-            // its items made as it opens (what is pinned changes):
-            b.ContextMenuOpening += (s, e) =>
-            {
-                menu.Items.Clear();
-                menu.Items.Add(StartUi.MenuOf("Open", () => Opened?.Invoke(it.Path, false), !missing));
-                menu.Items.Add(StartUi.MenuOf("Open read-only", () => Opened?.Invoke(it.Path, true), !missing));
-                menu.Items.Add(StartUi.MenuOf("Show in folder", () => Folder?.Invoke(it.Path)));
-                var pins = PinChoices?.Invoke(it.Path) ?? new List<(string, string, bool)> { ("Pin", it.Path, false) };
-                if (pins.Count > 0) menu.Items.Add(new Separator());
-                foreach (var p in pins)
-                {
-                    var (label, path, on) = p;
-                    menu.Items.Add(StartUi.MenuOf(on ? "Un" + char.ToLowerInvariant(label[0]) + label.Substring(1) : label, () => Pin?.Invoke(path, !on)));
-                }
-
-                StartUi.PreviewItems(menu, it.Path, !missing && !Dst(it.Path), HasPreview, Preview);
-            };
-            return b;
-        }
-    }
-
-    // ---- the pins ----
-    public class PinnedItems : ContentControl, IShowsRows, IColumns
-    {
-        public static readonly DependencyProperty GraphProperty = DependencyProperty.Register("Graph", typeof(string), typeof(PinnedItems));
-        public static readonly DependencyProperty CardWidthProperty = DependencyProperty.Register("CardWidth", typeof(double), typeof(PinnedItems), new PropertyMetadata(336.0));
-        public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register("Columns", typeof(int), typeof(PinnedItems),
-            new PropertyMetadata(0, (d, e) => ((PinnedItems)d).Fit()));
-
-        public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
-        public double CardWidth { get => (double)GetValue(CardWidthProperty); set => SetValue(CardWidthProperty, value); }
-
-        // Cards in a row (0: as many as fit at CardWidth), their pictures larger as they widen:
-        public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
-
-        private void Fit() => StartUi.FillRow(_panel, CardWidth, 10, (f, w) =>
-        {
-            if (f is Button b && b.Content is DockPanel d && d.Children.Count > 0 && d.Children[0] is Border pic)
-            {
-                pic.Width = Math.Max(58, Math.Min(200, Math.Round(w * 0.22)));
-                pic.Height = Math.Round(pic.Width / StartUi.PreviewAspect);
-            }
-        }, Columns);
-
-        public event Action<string, bool> Opened;
-
-        public event Action<string> Folder;
-
-        public event Action<string> Unpinned;
-
-        // A picture chosen for a pin (as for the recent drawings):
-        public event Action<string, string> Preview;
-
-        public Func<string, bool> HasPreview;
-
-        private readonly WrapPanel _panel = new WrapPanel();
-        private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
-        private readonly List<(Button Card, string Path)> _cards = new List<(Button, string)>();
-        private List<string[]> _rows;
-        private ActivityGraph _graph;
-
-        public PinnedItems()
-        {
-            Focusable = false;
-            _empty.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
-            var stack = new StackPanel();
-            stack.Children.Add(_empty);
-            stack.Children.Add(_panel);
-            Content = stack;
-
-            // the cards as wide as the column, CardWidth at least:
-            _panel.Margin = new Thickness(0, 0, -10, 0);
-            _panel.SizeChanged += (s, e) => Fit();
-        }
-
-        public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
-        {
-            var g = find(Graph ?? "") as ActivityGraph;
-            if (g != _graph)
-            {
-                if (_graph != null) _graph.Scopes -= Mark;
-                _graph = g;
-                if (_graph != null) _graph.Scopes += Mark;
-            }
-
-            if (rows == null) { _empty.Text = ""; return; }
-            if (_rows != null && RecentDrawings.Same(_rows, rows)) return;
-            _rows = rows.Select(r => (string[])r.Clone()).ToList();
-            _panel.Children.Clear();
-            _cards.Clear();
-            _empty.Text = rows.Count == 0 ? "Nothing pinned: right-click a recent drawing to pin it, its sheet set or its project, or Pin..." : "";
-            _empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var r in rows)
-            {
-                var c = Card(StartUi.F(r, 0), StartUi.F(r, 1), StartUi.F(r, 2), StartUi.F(r, 3), StartUi.F(r, 4), StartUi.F(r, 5), StartUi.F(r, 6) == "1", StartUi.F(r, 7), StartUi.F(r, 8));
-                _cards.Add((c, StartUi.F(r, 0)));
-                _panel.Children.Add(c);
-            }
-
-            Fit();
-            Mark();
-        }
-
-        // The card of the scope of the graph marked:
-        private void Mark()
-        {
-            foreach (var (card, path) in _cards)
-                card.Tag = _graph != null && string.Equals(_graph.ScopePath, path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
-        }
-
-        private void Scope(string path, string name, string kind)
-        {
-            _graph?.ToggleScope(path, name, kind != "Drawing");
-            Mark();
-        }
-
-        // A card opened: a drawing, a sheet set (in the Sheet Set Manager), a project (its
-        // folder: no command opens one):
-        private void Open(string path, string kind)
-        {
-            if (kind == "Project") Folder?.Invoke(path);
-            else Opened?.Invoke(path, false);
-        }
-
-        private Button Card(string path, string name, string kind, string where, string time, string thumb, bool missing, string group, string colour)
-        {
-            var pic = new Border { Width = 58, Height = 36, CornerRadius = new CornerRadius(4), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top };
-            pic.SetResourceReference(Border.BackgroundProperty, "Dyl.Input");
-            var img = StartUi.Thumb(thumb);
-            pic.Child = img != null ? (UIElement)new Image { Source = img, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : StartUi.Glyph(kind, 0.62);
-            var title = StartUi.Title(name, "Dyl.Accent", 13, true);
-            var badge = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 0, 7, 1), Margin = new Thickness(8, 1, 0, 0), VerticalAlignment = VerticalAlignment.Top };
-            badge.SetResourceReference(Border.BorderBrushProperty, "Dyl.BorderStrong");
-            badge.Child = StartUi.Text(kind, "Dyl.Muted", 11);
-            var top = new DockPanel { LastChildFill = true };
-            DockPanel.SetDock(badge, Dock.Right);
-            top.Children.Add(badge);
-            top.Children.Add(title);
-
-            // its name and kind beside its picture, Not found under them when it is missing (its
-            // time is in the graph, a click away: never on the card):
-            var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            lines.Children.Add(top);
-            if (StartUi.Group(group, colour) is FrameworkElement gl) lines.Children.Add(gl);
-            if (missing)
-            {
-                var t = StartUi.Text("Not found", "Dyl.ErrorText", 11.5);
-                t.Margin = new Thickness(0, 5, 0, 0);
-                lines.Children.Add(t);
-            }
-
-            var dock = new DockPanel();
-            DockPanel.SetDock(pic, Dock.Left);
-            dock.Children.Add(pic);
-            dock.Children.Add(lines);
-            var b = new Button { Content = dock, Width = CardWidth, ToolTip = path, Opacity = missing ? 0.55 : 1, Padding = new Thickness(12, 10, 12, 10) };
-            b.SetResourceReference(StyleProperty, "Dyl.Tile");
-            StartUi.ClickOrOpen(b, () => Scope(path, name, kind), () => Open(path, kind));
-            var menu = new ContextMenu();
-            b.ContextMenu = menu;
-
-            // its items made as it opens (a picture chosen changes Use its own preview):
-            b.ContextMenuOpening += (s, e) =>
-            {
-                menu.Items.Clear();
-                if (kind != "Project") menu.Items.Add(StartUi.MenuOf("Open", () => Opened?.Invoke(path, false), !missing));
-                menu.Items.Add(StartUi.MenuOf("Show its active time", () => Scope(path, name, kind), _graph != null));
-                menu.Items.Add(StartUi.MenuOf("Show in folder", () => Folder?.Invoke(path)));
-                StartUi.PreviewItems(menu, path, !missing && kind == "Drawing", HasPreview, Preview);
-                menu.Items.Add(new Separator());
-                menu.Items.Add(StartUi.MenuOf("Unpin", () => Unpinned?.Invoke(path)));
-            };
-            return b;
-        }
-    }
-
     // ---- the active time ----
     public class ActivityGraph : ContentControl, IShowsRows
     {
+        // The measures, in the order of their pills: name, what its total is of, what it counts.
+        public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits", "Plugin edits", "Added", "Erased" };
+
         private const double Cell = 11;
         private const double Pitch = 14;
         private const double Left = 30;
         private const double Top = 18;
-
-        // the width of the card inside (the squares grow to fill it, Pitch at least):
-        private double _avail;
+        private const int GroupField = 10;
         private static readonly double[] Levels = { 1, 3600, 3 * 3600, 6 * 3600 };       // the seconds of a level 1 to 4
         private static readonly double[] EditLevels = { 1, 25, 100, 250 };              // the edits of a level 1 to 4
         private static readonly double[] ObjectLevels = { 1, 50, 250, 1000 };           // the objects of a level 1 to 4
         private static readonly double[] Opacities = { 0.32, 0.55, 0.78, 1.0 };
 
-        // The measures, in the order of their pills: name, what its total is of, what it counts.
-        public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits", "Plugin edits", "Added", "Erased" };
-
         // the field of each measure in a row:
         private static readonly int[] Fields = { 3, 1, 5, 4, 6, 7, 8, 9 };
-        private const int GroupField = 10;
-
-        // a count, not a time; its unit (one, many):
-        private static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
-
-        private static (string One, string Many) Unit(string m) =>
-            m == "Plugin edits" ? ("plugin edit", "plugin edits") : m == "Added" ? ("object added", "objects added")
-            : m == "Erased" ? ("object erased", "objects erased") : ("edit", "edits");
-
-        private static string Of(string m) =>
-            m == "Active" ? "active time" : m == "Editing" ? "editing time" : m == "Active editing" ? "active editing time" : "working time";
-
-        private static string Note(string m) =>
-            m == "Active" ? "The mouse or the keyboard used in the last 15 seconds, each day. Counted even without a change or a save: see Active editing."
-            : m == "Active editing" ? "Active time from a change to its save, kept when the drawing is saved, each day."
-            : m == "Editing" ? "Working time from a change to its save, reading included, kept when the drawing is saved, each day."
-            : m == "Edits" ? "The commands that changed a drawing, counted only when it is saved, each day. Plugin edits: the changes made without a command."
-            : m == "Plugin edits" ? "The changes a plugin (the Assistant, a palette) made without a command, counted only when the drawing is saved, each day."
-            : m == "Added" ? "The objects drawn, copied or inserted, counted only when the drawing is saved, each day."
-            : m == "Erased" ? "The objects erased, counted only when the drawing is saved, each day."
-            : "Includes reading: the probable time spent on the drawing, each day. Counted even without a change or a save: see Editing.";
-
-        public event Action<string, bool> Opened;
-
-        public event Action<string> MeasurePicked;
-
-        // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
-        private struct Row { public DateTime Day; public double[] V; public string Path;
-public string Group;
-public string Colour; }
-
-        private string _measure = "Working";
-        private Dictionary<string, double> _session = new Dictionary<string, double>();
-
-        // The measure shown (Working when unknown):
-        public string MeasureShown
-        {
-            get => _measure;
-            set
-            {
-                string m = Measures.FirstOrDefault(x => string.Equals(x, value, StringComparison.OrdinalIgnoreCase)) ?? "Working";
-                if (m == _measure) return;
-                _measure = m;
-                foreach (var b in _pills.Children.OfType<RadioButton>()) b.IsChecked = (string)b.Tag == m;
-                Draw();
-            }
-        }
-
-        // The counts saved this session, by measure, beside the total of a count:
-        public Dictionary<string, double> SessionSaved
-        {
-            get => _session;
-            set
-            {
-                value = value ?? new Dictionary<string, double>();
-                bool same = value.Count == _session.Count && value.All(kv => _session.TryGetValue(kv.Key, out var v) && v == kv.Value);
-                _session = value;
-                if (!same && IsEdits) Draw();
-            }
-        }
-
-        private bool IsEdits => IsCount(_measure);
-
-        private double Value(Row r) => r.V[Fields[Math.Max(0, Array.IndexOf(Measures, _measure))]];
-
-        // A value as it is read: a time, or a count:
-        private string Say(double v) => IsEdits ? Count(v) : StartUi.Dur(v);
-
-        private string Count(double v)
-        {
-            long n = (long)v;
-            var u = Unit(_measure);
-            return n.ToString("N0", CultureInfo.InvariantCulture) + " " + (n == 1 ? u.One : u.Many);
-        }
 
         private readonly TextBlock _total = StartUi.Text("", "Dyl.Heading", 14.5);
         private readonly TextBlock _legend;
@@ -756,6 +707,15 @@ public string Colour; }
         private readonly TextBlock _summary = StartUi.Text("", "Dyl.Muted", 12);
         private readonly StackPanel _list = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
         private readonly StackPanel _details = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
+
+        // The sheet sets and projects whose drawings are shown (by their name):
+        private readonly HashSet<string> _open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // the width of the card inside (the squares grow to fill it, Pitch at least):
+        private double _avail;
+
+        private string _measure = "Working";
+        private Dictionary<string, double> _session = new Dictionary<string, double>();
         private List<Row> _rows = new List<Row>();
         private List<string[]> _raw;
         private int _year;                                // 0: the last 12 months
@@ -764,8 +724,6 @@ public string Colour; }
         private string _scope;
         private string _scopeName;
         private bool _scopeFolder;
-
-        public string ScopePath => _scope;
 
         public ActivityGraph()
         {
@@ -836,8 +794,43 @@ public string Colour; }
             Draw();
         }
 
+        public event Action<string, bool> Opened;
+
+        public event Action<string> MeasurePicked;
+
         // The scope changed here (Show all): the pins mark their card again.
         public event Action Scopes;
+
+        // The measure shown (Working when unknown):
+        public string MeasureShown
+        {
+            get => _measure;
+            set
+            {
+                string m = Measures.FirstOrDefault(x => string.Equals(x, value, StringComparison.OrdinalIgnoreCase)) ?? "Working";
+                if (m == _measure) return;
+                _measure = m;
+                foreach (var b in _pills.Children.OfType<RadioButton>()) b.IsChecked = (string)b.Tag == m;
+                Draw();
+            }
+        }
+
+        // The counts saved this session, by measure, beside the total of a count:
+        public Dictionary<string, double> SessionSaved
+        {
+            get => _session;
+            set
+            {
+                value = value ?? new Dictionary<string, double>();
+                bool same = value.Count == _session.Count && value.All(kv => _session.TryGetValue(kv.Key, out var v) && v == kv.Value);
+                _session = value;
+                if (!same && IsEdits) Draw();
+            }
+        }
+
+        public string ScopePath => _scope;
+
+        private bool IsEdits => IsCount(_measure);
 
         public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
         {
@@ -856,9 +849,6 @@ public string Colour; }
             Draw();
         }
 
-        private static double Num(string[] r, int i) =>
-            long.TryParse(StartUi.F(r, i), NumberStyles.Integer, CultureInfo.InvariantCulture, out long n) && n > 0 ? n : 0;
-
         // Only the time of a drawing, or of the drawings of a folder (a sheet set, a project:
         // the folder of its file and every folder under it); null: all of it.
         public void SetScope(string path, string name, bool folder)
@@ -875,6 +865,67 @@ public string Colour; }
         {
             if (string.Equals(_scope, path, StringComparison.OrdinalIgnoreCase)) SetScope(null, null, false);
             else SetScope(path, name, folder);
+        }
+
+        // a count, not a time; its unit (one, many):
+        private static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
+
+        private static (string One, string Many) Unit(string m) =>
+            m == "Plugin edits" ? ("plugin edit", "plugin edits") : m == "Added" ? ("object added", "objects added")
+            : m == "Erased" ? ("object erased", "objects erased") : ("edit", "edits");
+
+        private static string Of(string m) =>
+            m == "Active" ? "active time" : m == "Editing" ? "editing time" : m == "Active editing" ? "active editing time" : "working time";
+
+        private static string Note(string m) =>
+            m == "Active" ? "The mouse or the keyboard used in the last 15 seconds, each day. Counted even without a change or a save: see Active editing."
+            : m == "Active editing" ? "Active time from a change to its save, kept when the drawing is saved, each day."
+            : m == "Editing" ? "Working time from a change to its save, reading included, kept when the drawing is saved, each day."
+            : m == "Edits" ? "The commands that changed a drawing, counted only when it is saved, each day. Plugin edits: the changes made without a command."
+            : m == "Plugin edits" ? "The changes a plugin (the Assistant, a palette) made without a command, counted only when the drawing is saved, each day."
+            : m == "Added" ? "The objects drawn, copied or inserted, counted only when the drawing is saved, each day."
+            : m == "Erased" ? "The objects erased, counted only when the drawing is saved, each day."
+            : "Includes reading: the probable time spent on the drawing, each day. Counted even without a change or a save: see Editing.";
+
+        private static double Num(string[] r, int i) =>
+            long.TryParse(StartUi.F(r, i), NumberStyles.Integer, CultureInfo.InvariantCulture, out long n) && n > 0 ? n : 0;
+
+        private static int Level(double s, double[] levels)
+        {
+            int l = 0;
+            while (l < levels.Length && s >= levels[l]) l++;
+            return l;
+        }
+
+        private static Rectangle Square(int level, Thickness margin, double size = Cell)
+        {
+            var r = new Rectangle { Width = size, Height = size, RadiusX = Math.Max(2, size / 6), RadiusY = Math.Max(2, size / 6), Margin = margin, VerticalAlignment = VerticalAlignment.Center };
+            if (level == 0)
+            {
+                r.SetResourceReference(Shape.FillProperty, "Dyl.Hover");
+            }
+            else { r.SetResourceReference(Shape.FillProperty, "Dyl.Accent"); r.Opacity = Opacities[level - 1]; }
+            return r;
+        }
+
+        private static TextBlock Small(string text, Thickness margin)
+        {
+            var t = StartUi.Text(text, "Dyl.Muted", 11);
+            t.Margin = margin;
+            t.VerticalAlignment = VerticalAlignment.Center;
+            return t;
+        }
+
+        private double Value(Row r) => r.V[Fields[Math.Max(0, Array.IndexOf(Measures, _measure))]];
+
+        // A value as it is read: a time, or a count:
+        private string Say(double v) => IsEdits ? Count(v) : StartUi.Dur(v);
+
+        private string Count(double v)
+        {
+            long n = (long)v;
+            var u = Unit(_measure);
+            return n.ToString("N0", CultureInfo.InvariantCulture) + " " + (n == 1 ? u.One : u.Many);
         }
 
         private bool InScope(string p)
@@ -964,32 +1015,6 @@ public string Colour; }
             Canvas.SetLeft(e, x);
             Canvas.SetTop(e, y);
             _grid.Children.Add(e);
-        }
-
-        private static int Level(double s, double[] levels)
-        {
-            int l = 0;
-            while (l < levels.Length && s >= levels[l]) l++;
-            return l;
-        }
-
-        private static Rectangle Square(int level, Thickness margin, double size = Cell)
-        {
-            var r = new Rectangle { Width = size, Height = size, RadiusX = Math.Max(2, size / 6), RadiusY = Math.Max(2, size / 6), Margin = margin, VerticalAlignment = VerticalAlignment.Center };
-            if (level == 0)
-            {
-                r.SetResourceReference(Shape.FillProperty, "Dyl.Hover");
-            }
-            else { r.SetResourceReference(Shape.FillProperty, "Dyl.Accent"); r.Opacity = Opacities[level - 1]; }
-            return r;
-        }
-
-        private static TextBlock Small(string text, Thickness margin)
-        {
-            var t = StartUi.Text(text, "Dyl.Muted", 11);
-            t.Margin = margin;
-            t.VerticalAlignment = VerticalAlignment.Center;
-            return t;
         }
 
         private void Pick(DateTime day, bool month)
@@ -1100,9 +1125,6 @@ public string Colour; }
             if (items.Count > 8) _list.Children.Add(Small("... and " + (items.Count - 8) + " more", new Thickness(0, 4, 0, 0)));
         }
 
-        // The sheet sets and projects whose drawings are shown (by their name):
-        private readonly HashSet<string> _open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
         // A line of the list: its time (and days), a bar against the most, and the drawing
         // (a link that opens it), indented under its sheet set or project; no drawing: the
         // caller adds its title.
@@ -1131,6 +1153,11 @@ public string Colour; }
 
             return line;
         }
+
+        // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
+        private struct Row { public DateTime Day; public double[] V; public string Path;
+public string Group;
+public string Colour; }
     }
 
     // ---- the columns picked ----
@@ -1143,11 +1170,6 @@ public string Colour; }
         public static readonly DependencyProperty TargetProperty = DependencyProperty.Register("Target", typeof(string), typeof(ColumnChoice));
         public static readonly DependencyProperty ChoicesProperty = DependencyProperty.Register("Choices", typeof(string), typeof(ColumnChoice), new PropertyMetadata("1,2,3,4"));
 
-        public string Target { get => (string)GetValue(TargetProperty); set => SetValue(TargetProperty, value); }
-        public string Choices { get => (string)GetValue(ChoicesProperty); set => SetValue(ChoicesProperty, value); }
-
-        public event Action<int> Picked;
-
         private readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         private IColumns _target;
         private int _value = -1;
@@ -1159,6 +1181,11 @@ public string Colour; }
             ToolTip = "Columns";
             Content = _pills;
         }
+
+        public event Action<int> Picked;
+
+        public string Target { get => (string)GetValue(TargetProperty); set => SetValue(TargetProperty, value); }
+        public string Choices { get => (string)GetValue(ChoicesProperty); set => SetValue(ChoicesProperty, value); }
 
         public void Attach(Func<string, FrameworkElement> find, string value)
         {
@@ -1203,14 +1230,9 @@ public string Colour; }
     // ---- the templates ----
     public class TemplateList : ContentControl, IShowsRows
     {
-        // A drawing to start from a template (its path), the templates to browse:
-        public event Action<string> New;
-
-        public event Action Browse;
-
         private readonly StackPanel _list = new StackPanel();
-        private List<string[]> _rows;
 
+        private List<string[]> _rows;
         public TemplateList()
         {
             Focusable = false;
@@ -1221,6 +1243,11 @@ public string Colour; }
             stack.Children.Add(more);
             Content = stack;
         }
+
+        // A drawing to start from a template (its path), the templates to browse:
+        public event Action<string> New;
+
+        public event Action Browse;
 
         public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
         {
@@ -1254,20 +1281,10 @@ public string Colour; }
     // ---- the tasks of the projects ----
     public class ProjectTasks : ContentControl, IShowsRows
     {
-        // A task added (project, text), checked or not (project, id, done), deleted (project, id):
-        public event Action<string, string> Added;
-
-        public event Action<string, string, bool> Checked;
-
-        public event Action<string, string> Removed;
-
-        // Its tasks kept with the project (project, true) or by the user (false):
-        public event Action<string, bool> Shared;
-
         private readonly StackPanel _cards = new StackPanel();
+
         private readonly TextBlock _empty = new TextBlock { TextWrapping = TextWrapping.Wrap };
         private List<string[]> _rows;
-
         public ProjectTasks()
         {
             Focusable = false;
@@ -1277,6 +1294,16 @@ public string Colour; }
             stack.Children.Add(_cards);
             Content = stack;
         }
+
+        // A task added (project, text), checked or not (project, id, done), deleted (project, id):
+        public event Action<string, string> Added;
+
+        public event Action<string, string, bool> Checked;
+
+        public event Action<string, string> Removed;
+
+        // Its tasks kept with the project (project, true) or by the user (false):
+        public event Action<string, bool> Shared;
 
         public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
         {
@@ -1371,33 +1398,6 @@ public string Colour; }
             where.Click += (s, e) => Shared?.Invoke(project, !shared);
             card.ContextMenu = new ContextMenu { Items = { where } };
             return card;
-        }
-    }
-
-    public static class Page
-    {
-        // The content of the window w, out of it, in a border that takes its resources (its
-        // theme), its font and its background: what a window file shows as a page.
-        public static Border Of(Window w)
-        {
-            var content = (UIElement)w.Content;
-            w.Content = null;
-            var page = new Border { Child = content, UseLayoutRounding = true, SnapsToDevicePixels = true };
-            page.Resources = w.Resources;
-            TextElement.SetFontFamily(page, w.FontFamily);
-            TextElement.SetFontSize(page, w.FontSize);
-            TextOptions.SetTextFormattingMode(page, TextFormattingMode.Display);
-            page.SetResourceReference(Border.BackgroundProperty, "Dyl.Back");
-            page.SetResourceReference(TextElement.ForegroundProperty, "Dyl.Text");
-
-            // the size the file gives the page for its picture: the page takes the room it has
-            if (content is FrameworkElement fe)
-            {
-                fe.Width = double.NaN;
-                fe.Height = double.NaN;
-            }
-
-            return page;
         }
     }
 }

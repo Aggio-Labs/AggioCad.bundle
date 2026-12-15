@@ -69,12 +69,14 @@ namespace AggioCad.Windows
     // A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
     public sealed class SuiteItem : INotifyPropertyChanged
     {
+        internal int Index;
+        internal Action<SuiteItem> Toggled;
         private bool _on;
         private string _fold = "";
         private string _command = "";
         private string _aliases = "";
-        internal int Index;
-        internal Action<SuiteItem> Toggled;
+
+        public event PropertyChangedEventHandler PropertyChanged;
 
         // Turned on: its checkbox (a click on it turns the command on or off):
         public bool On
@@ -82,8 +84,6 @@ namespace AggioCad.Windows
             get => _on;
             set { if (_on == value) return; _on = value; Notify("On"); Toggled?.Invoke(this); }
         }
-
-        internal void SetOn(bool on) { if (_on == on) return; _on = on; Notify("On"); }
 
         // A dynamic child is turned on and off with its main command:
         public bool CanToggle { get; internal set; }
@@ -97,7 +97,7 @@ namespace AggioCad.Windows
         public string Module { get; internal set; }
         public string Group { get; internal set; }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        internal void SetOn(bool on) { if (_on == on) return; _on = on; Notify("On"); }
 
         private void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
@@ -160,11 +160,11 @@ namespace AggioCad.Windows
 
         // The columns of ste/rows:
         private const int CLisp = 15;
-
-        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
         private const int MaxOpen = 10;
         private const string Folded = "\u25B8";
         private const string Unfolded = "\u25BE";
+
+        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
 
         private readonly View _v;
         private readonly Session _s;
@@ -272,6 +272,105 @@ namespace AggioCad.Windows
             _sel = (Val("ste.sel") ?? "").Split(' ').Select(x => Int(x, -1)).Where(i => i >= 0 && i < _rows.Count).Distinct().ToList();
         }
 
+        private bool ShowKids => Val("sch") == "1";
+        private bool ShowOff => Val("sof") == "1";
+        private int Shw => Int(Val("shw"), 0);
+        private int Sort => Int(Val("srt"), 3);
+        private string Search => (Val("flt") ?? "").Trim();
+
+        private string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
+
+        public bool Owns(string key) =>
+            key == "lst" || key == "mod" || key == "grp" || key == "als" || key == "aln" ||
+            key == "cnt" || key == "nam" || key == "des" || key == "pth" || key == "ams";
+
+        // ---- The list ----
+        public void Fill()
+        {
+            Sorted();
+            Modules();
+            List();
+            Out();
+        }
+
+        public void Refresh()
+        {
+            Enable("onf", Own(_sel).Count > 0);
+            Enable("aonf", Own(_vis).Count > 0);
+            Enable("doc", _sel.Count > 0);
+            Enable("lsp", _sel.Count > 0);
+            Enable("fld", ShowKids && FoldPaths(_sel).Count > 0);
+            Enable("fal", ShowKids && FoldPaths(_vis).Count > 0);
+            Enable("aln", _acmd != null);
+            Enable("aad", _acmd != null);
+            bool picked = _acmd != null && _alsList != null && _alsList.SelectedIndex >= 0;
+            Enable("aren", picked);
+            Enable("adel", picked);
+        }
+
+        // ---- Changes ----
+        public void Changed(string key)
+        {
+            switch (key)
+            {
+                case "lst":
+                    _sel = _items.Where(it => _list.SelectedItems.Contains(it)).Select(it => it.Index).ToList();
+                    Info();
+                    break;
+                case "mod":
+                    _modVal = _mod.SelectedIndex > 0 && _mod.SelectedIndex < _mods.Count ? _mods[_mod.SelectedIndex] : "";
+                    _grpVal = "";
+                    Groups();
+                    List();
+                    break;
+                case "grp":
+                    _grpVal = _grp.SelectedIndex > 0 && _grp.SelectedIndex <= _grps.Count ? _grps[_grp.SelectedIndex - 1] : "";
+                    List();
+                    break;
+                case "srt":
+                    Sorted();
+                    List();
+                    break;
+                case "shw":
+                case "sof":
+                    Modules();
+                    List();
+                    break;
+                case "flt":
+                case "sch":
+                    List();
+                    break;
+                case "als":
+                    AliasPicked();
+                    break;
+                default:
+                    return;
+            }
+
+            Out();
+        }
+
+        public bool Click(Button b)
+        {
+            switch (b.Name)
+            {
+                case "onf": Switch(_sel, null); break;
+                case "aonf": Switch(_vis, null); break;
+                case "fld": FoldSel(); break;
+                case "fal": FoldAll(); break;
+                case "doc": OpenDocs(_sel); break;
+                case "lsp": OpenLisp(_sel); break;
+                case "clr": Clear(); break;
+                case "aad": AliasAdd(); break;
+                case "aren": AliasRename(); break;
+                case "adel": AliasRemove(); break;
+                default: return false;
+            }
+
+            Out();
+            return true;
+        }
+
         // The element (fe or one of its parents in the line) whose Tag is tag:
         private static FrameworkElement Tagged(DependencyObject d, string tag)
         {
@@ -291,24 +390,22 @@ namespace AggioCad.Windows
         private static DependencyObject Parent(DependencyObject d) =>
             d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
 
-        private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
-
-        private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
-
         private static int Int(string s, int def) =>
             int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : def;
 
         private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
 
-        public bool Owns(string key) =>
-            key == "lst" || key == "mod" || key == "grp" || key == "als" || key == "aln" ||
-            key == "cnt" || key == "nam" || key == "des" || key == "pth" || key == "ams";
+        private static ScrollViewer Scroller(DependencyObject d)
+        {
+            if (d is ScrollViewer sv) return sv;
+            for (int k = 0; k < VisualTreeHelper.GetChildrenCount(d); k++)
+                if (Scroller(VisualTreeHelper.GetChild(d, k)) is ScrollViewer s) return s;
+            return null;
+        }
 
-        private bool ShowKids => Val("sch") == "1";
-        private bool ShowOff => Val("sof") == "1";
-        private int Shw => Int(Val("shw"), 0);
-        private int Sort => Int(Val("srt"), 3);
-        private string Search => (Val("flt") ?? "").Trim();
+        private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
+
+        private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
 
         private bool IsChild(int i) => Cell(_rows[i], CMain).Length > 0;
 
@@ -325,15 +422,6 @@ namespace AggioCad.Windows
             : _als.Where(p => p.Length > 1 && Ic.Equals(p[1], cmd)).Select(p => p[0]).ToList();
 
         private string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
-
-        // ---- The list ----
-        public void Fill()
-        {
-            Sorted();
-            Modules();
-            List();
-            Out();
-        }
 
         // The rows in the order of the sort (Command, Aliases, Name, Module, Group; the order
         // of the file for the same value), a child after its main command:
@@ -522,21 +610,6 @@ namespace AggioCad.Windows
         private List<string> FoldPaths(IEnumerable<int> ids) =>
             ids.Where(i => Kids(i) > 0 || IsChild(i)).Select(i => Cell(_rows[i], CPath)).Distinct(Ic).ToList();
 
-        public void Refresh()
-        {
-            Enable("onf", Own(_sel).Count > 0);
-            Enable("aonf", Own(_vis).Count > 0);
-            Enable("doc", _sel.Count > 0);
-            Enable("lsp", _sel.Count > 0);
-            Enable("fld", ShowKids && FoldPaths(_sel).Count > 0);
-            Enable("fal", ShowKids && FoldPaths(_vis).Count > 0);
-            Enable("aln", _acmd != null);
-            Enable("aad", _acmd != null);
-            bool picked = _acmd != null && _alsList != null && _alsList.SelectedIndex >= 0;
-            Enable("aren", picked);
-            Enable("adel", picked);
-        }
-
         private void Enable(string key, bool on)
         {
             if (_v.Find(key) is FrameworkElement fe) fe.IsEnabled = on && !_s.Off.Contains(key);
@@ -549,69 +622,6 @@ namespace AggioCad.Windows
             _s.Values["ste.mod"] = _modVal;
             _s.Values["ste.grp"] = _grpVal;
             _s.Values["ste.sel"] = string.Join(" ", _sel.Select(i => i.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        // ---- Changes ----
-        public void Changed(string key)
-        {
-            switch (key)
-            {
-                case "lst":
-                    _sel = _items.Where(it => _list.SelectedItems.Contains(it)).Select(it => it.Index).ToList();
-                    Info();
-                    break;
-                case "mod":
-                    _modVal = _mod.SelectedIndex > 0 && _mod.SelectedIndex < _mods.Count ? _mods[_mod.SelectedIndex] : "";
-                    _grpVal = "";
-                    Groups();
-                    List();
-                    break;
-                case "grp":
-                    _grpVal = _grp.SelectedIndex > 0 && _grp.SelectedIndex <= _grps.Count ? _grps[_grp.SelectedIndex - 1] : "";
-                    List();
-                    break;
-                case "srt":
-                    Sorted();
-                    List();
-                    break;
-                case "shw":
-                case "sof":
-                    Modules();
-                    List();
-                    break;
-                case "flt":
-                case "sch":
-                    List();
-                    break;
-                case "als":
-                    AliasPicked();
-                    break;
-                default:
-                    return;
-            }
-
-            Out();
-        }
-
-        public bool Click(Button b)
-        {
-            switch (b.Name)
-            {
-                case "onf": Switch(_sel, null); break;
-                case "aonf": Switch(_vis, null); break;
-                case "fld": FoldSel(); break;
-                case "fal": FoldAll(); break;
-                case "doc": OpenDocs(_sel); break;
-                case "lsp": OpenLisp(_sel); break;
-                case "clr": Clear(); break;
-                case "aad": AliasAdd(); break;
-                case "aren": AliasRename(); break;
-                case "adel": AliasRemove(); break;
-                default: return false;
-            }
-
-            Out();
-            return true;
         }
 
         // Clear: every module, Show All, no search:
@@ -717,14 +727,6 @@ namespace AggioCad.Windows
             var sv = Scroller(_list);
             if (sv != null && sv.CanContentScroll) sv.ScrollToVerticalOffset(_vis.IndexOf(i));
             else _list.ScrollIntoView(_items[i]);
-        }
-
-        private static ScrollViewer Scroller(DependencyObject d)
-        {
-            if (d is ScrollViewer sv) return sv;
-            for (int k = 0; k < VisualTreeHelper.GetChildrenCount(d); k++)
-                if (Scroller(VisualTreeHelper.GetChild(d, k)) is ScrollViewer s) return s;
-            return null;
         }
 
         // ---- Docs and Lisp files ----
@@ -860,8 +862,6 @@ namespace AggioCad.Windows
             _als.Add(new[] { a, _acmd });
             AliasDone(a + " added.");
         }
-
-        private string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
 
         private void AliasRename()
         {

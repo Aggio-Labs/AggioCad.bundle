@@ -62,13 +62,37 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Lineweights
 {
+    // The settings (setenv / getenv: the FixedProfile\General key of the profile), read when
+    // the plugin loads and when the Lisp says they changed.
+    public static class Settings
+    {
+        public static bool On { get; private set; }
+        public static bool PlotStyle { get; private set; } // else the lineweight of the object
+
+        public static void Read()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
+                {
+                    // Object or PlotStyle (Display of Agl-Settings), applied while Display is on:
+                    string k = key?.GetValue("DynalispScaledLineweights") as string;
+                    On = (k == "Object" || k == "PlotStyle") && (key?.GetValue("DynalispDisplayOn") as string) == "1";
+                    PlotStyle = k == "PlotStyle";
+                }
+            }
+            catch { On = false; }
+        }
+    }
+
     public class Plugin : IExtensionApplication
     {
+        private static readonly HashSet<Document> Stale = new HashSet<Document>();          // regenerated when idle
         private static Wide _overrule;
         private static Context _context;
         private static bool _added;
         private static string _error;
-        private static readonly HashSet<Document> Stale = new HashSet<Document>();          // regenerated when idle
         private static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
         private static long _regens;
         private static long _checked;
@@ -77,6 +101,27 @@ namespace AggioCad.Lineweights
         private static volatile bool _plotting;
         private static bool _idle;
         private static (bool On, bool PlotStyle)? _applied;
+
+        // (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
+        // settings were just changed, read them again and regenerate the drawings.
+        [LispFunction("Agl:ScaledLineweights")]
+        public static object ScaledLineweights(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
+            if (string.Equals(what, "Explain", StringComparison.OrdinalIgnoreCase))
+            {
+                string handle = null;
+                int i = 0;
+                foreach (TypedValue tv in args) if (i++ == 1) handle = tv.Value as string;
+                try { return Explain.Of(handle ?? ""); }
+                catch (System.Exception ex) { return "Could not explain: " + ex.Message; }
+            }
+
+            return Status();
+        }
 
         public void Initialize()
         {
@@ -100,27 +145,6 @@ namespace AggioCad.Lineweights
         }
 
         public void Terminate() { }
-
-        // (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
-        // settings were just changed, read them again and regenerate the drawings.
-        [LispFunction("Agl:ScaledLineweights")]
-        public static object ScaledLineweights(ResultBuffer args)
-        {
-            string what = null;
-            if (args != null)
-                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
-            if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
-            if (string.Equals(what, "Explain", StringComparison.OrdinalIgnoreCase))
-            {
-                string handle = null;
-                int i = 0;
-                foreach (TypedValue tv in args) if (i++ == 1) handle = tv.Value as string;
-                try { return Explain.Of(handle ?? ""); }
-                catch (System.Exception ex) { return "Could not explain: " + ex.Message; }
-            }
-
-            return Status();
-        }
 
         private static string Status()
         {
@@ -270,30 +294,6 @@ namespace AggioCad.Lineweights
                 acad.Regen(1);     // acAllViewports
             }
             catch (System.Exception ex) { Wide.LastError = ex.Message; }
-        }
-    }
-
-    // The settings (setenv / getenv: the FixedProfile\General key of the profile), read when
-    // the plugin loads and when the Lisp says they changed.
-    public static class Settings
-    {
-        public static bool On { get; private set; }
-        public static bool PlotStyle { get; private set; } // else the lineweight of the object
-
-        public static void Read()
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
-                {
-                    // Object or PlotStyle (Display of Agl-Settings), applied while Display is on:
-                    string k = key?.GetValue("DynalispScaledLineweights") as string;
-                    On = (k == "Object" || k == "PlotStyle") && (key?.GetValue("DynalispDisplayOn") as string) == "1";
-                    PlotStyle = k == "PlotStyle";
-                }
-            }
-            catch { On = false; }
         }
     }
 }

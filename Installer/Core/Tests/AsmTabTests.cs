@@ -30,19 +30,9 @@ namespace AggioCad.Core.Tests
 {
     public class AsmTabTests
     {
-        private static Bundle Case() =>
-            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
-
         private static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
 
         private static readonly List<string> Keys = new List<string> { "WALL", "HATCH", "THIN", "G-DS-ANNO-STD-TEXT" };
-
-        private static AsmTab Open(string select = null, string border = null)
-        {
-            var t = AsmTab.Open(Case(), Metric, null, select, null, "", "Name", Keys, border, p => ("Imperial", "C:\\Pat\\acad.pat"));
-            t.Prep();
-            return t;
-        }
 
         [Fact]
         public void TheWindowOpensOnTheAssemblyOfThePresetShown()
@@ -73,28 +63,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal("0.05 mm", vals.First(v => v.Key == "bwt/list").List[1]);
             Assert.Equal(new[] { "0.0393700787", "50" }, vals.First(v => v.Key == "ll/paper/list").List);
             Assert.DoesNotContain(vals, v => v.Key == "lp/off" || v.Key == "out/off");
-        }
-
-        // The edits of the witness (WitnessTests.Edits) on the first three rows sent, and why the
-        // presets got back are not valid:
-        private static Dictionary<string, (List<string[]> Out, string Check)> Edited()
-        {
-            var t = Open();
-            t.Vals(null);
-            var rs = t.Sent.Take(3).ToList();
-            t.Sent = rs;
-            t.SentOf = t.SentOf.Take(3).ToList();
-            t.Lst0 = t.SentOf;
-            var res = new Dictionary<string, (List<string[]>, string)>();
-            foreach (var (name, f) in WitnessTests.Edits(t))
-            {
-                var input = f(rs);
-                if (input == null) continue;
-                t.Lst = t.Back(input);
-                res[name] = (Presets.Ids(t.Lst), t.Check());
-            }
-
-            return res;
         }
 
         [Fact]
@@ -163,6 +131,38 @@ namespace AggioCad.Core.Tests
             Assert.Null(AsmTab.DlgCheck("mex", ""));
             Assert.NotNull(AsmTab.DlgCheck("btr", "91"));
             Assert.Null(AsmTab.DlgCheck("btr", "90"));
+        }
+
+        private static Bundle Case() =>
+            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
+
+        private static AsmTab Open(string select = null, string border = null)
+        {
+            var t = AsmTab.Open(Case(), Metric, null, select, null, "", "Name", Keys, border, p => ("Imperial", "C:\\Pat\\acad.pat"));
+            t.Prep();
+            return t;
+        }
+
+        // The edits of the witness (WitnessTests.Edits) on the first three rows sent, and why the
+        // presets got back are not valid:
+        private static Dictionary<string, (List<string[]> Out, string Check)> Edited()
+        {
+            var t = Open();
+            t.Vals(null);
+            var rs = t.Sent.Take(3).ToList();
+            t.Sent = rs;
+            t.SentOf = t.SentOf.Take(3).ToList();
+            t.Lst0 = t.SentOf;
+            var res = new Dictionary<string, (List<string[]>, string)>();
+            foreach (var (name, f) in WitnessTests.Edits(t))
+            {
+                var input = f(rs);
+                if (input == null) continue;
+                t.Lst = t.Back(input);
+                res[name] = (Presets.Ids(t.Lst), t.Check());
+            }
+
+            return res;
         }
     }
 }

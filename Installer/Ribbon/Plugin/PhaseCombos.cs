@@ -25,6 +25,8 @@ namespace AggioCad.Ribbon
 {
     public class PhaseCombos
     {
+        public static readonly Combos Part = new Combos();
+
         // Document.UserData keys: the phase of the drawing ("" none), the state asked once:
         private const string PhaseKey = "AggioCad.Phase";
         private const string AskedKey = "AggioCad.PhaseAsked";
@@ -40,6 +42,11 @@ namespace AggioCad.Ribbon
         private static bool _auto;
         private static bool _reactors;
 
+        // The width of the Auto-phase and Phase drop-downs: their longest item (the Layer
+        // Transfer drop-downs have the same width):
+        public static double Width => Host.FitWidth(
+            new[] { T.S("Auto-phase On (reactors off)"), T.S("Auto-phase Off"), T.S("None") }.Concat(Localized().Select(p => p.Key + " - " + p.Value)));
+
         // The phases with their descriptions in the language of the AutoCAD installed (T.Lang): the Description.<lang>
         // column of Phase.csv, read by the plugin (Host.Standard, in UTF-8; the Lisp side reads
         // the file in the code page of Windows and sends the English descriptions). The English
@@ -52,13 +59,6 @@ namespace AggioCad.Ribbon
                 if (!local.ContainsKey(s.Key) && s.Value != "") local[s.Key] = s.Value;
             return Phases.Select(p => new KeyValuePair<string, string>(p.Key, local.TryGetValue(p.Key, out var d) ? d : p.Value)).ToList();
         }
-
-        // The width of the Auto-phase and Phase drop-downs: their longest item (the Layer
-        // Transfer drop-downs have the same width):
-        public static double Width => Host.FitWidth(
-            new[] { T.S("Auto-phase On (reactors off)"), T.S("Auto-phase Off"), T.S("None") }.Concat(Localized().Select(p => p.Key + " - " + p.Value)));
-
-        public static readonly Combos Part = new Combos();
 
         // (Agl:RibbonPhase code auto reactors phases): the active phase of the current drawing
         // (nil: none), auto-phase on, the DynALisp reactors on, and the phases of Phase.csv
@@ -94,6 +94,21 @@ namespace AggioCad.Ribbon
             return true;
         }
 
+        // A drawing whose phase is not known yet (made current before the plugin was loaded)
+        // asks DynALisp for it once, when AutoCAD waits for a command:
+        public static void AskOnIdle()
+        {
+            var doc = Host.Doc;
+            if (doc == null || doc.UserData[PhaseKey] is string || doc.UserData[AskedKey] != null) return;
+            try
+            {
+                if (!doc.Editor.IsQuiescent) return;
+                doc.UserData[AskedKey] = true;
+                doc.SendStringToExecute("(if Remote>>Agl:PhaseStatus (Remote>>Agl:PhaseStatus))\n", false, false, false);
+            }
+            catch { }
+        }
+
         private static string Text(TypedValue[] v, ref int i)
         {
             if (i >= v.Length) return null;
@@ -121,36 +136,21 @@ namespace AggioCad.Ribbon
             catch { }
         }
 
-        // A drawing whose phase is not known yet (made current before the plugin was loaded)
-        // asks DynALisp for it once, when AutoCAD waits for a command:
-        public static void AskOnIdle()
-        {
-            var doc = Host.Doc;
-            if (doc == null || doc.UserData[PhaseKey] is string || doc.UserData[AskedKey] != null) return;
-            try
-            {
-                if (!doc.Editor.IsQuiescent) return;
-                doc.UserData[AskedKey] = true;
-                doc.SendStringToExecute("(if Remote>>Agl:PhaseStatus (Remote>>Agl:PhaseStatus))\n", false, false, false);
-            }
-            catch { }
-        }
-
         public class Combos : Part
         {
-            public override string ButtonId => "RBN_DYL_CMD_AGL_LAYERPHASE";
-            public override string Command => "AGL-LAYERPHASE";
-            public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
-            public override string PanelTitle => "Drawing Behaviors";
-
             private RibbonCombo _autoCombo;
+
             private RibbonCombo _phaseCombo;
             private RibbonButton _autoOn, _autoOff;
             private Host.Picks _autoPicks, _phasePicks;
             private List<KeyValuePair<string, string>> _shown;
             private bool _updating;
-
             public Combos() => ReadSettings();
+
+            public override string ButtonId => "RBN_DYL_CMD_AGL_LAYERPHASE";
+            public override string Command => "AGL-LAYERPHASE";
+            public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
+            public override string PanelTitle => "Drawing Behaviors";
 
             public override RibbonRowPanel Build()
             {

@@ -44,130 +44,6 @@ using System.Windows.Threading;
 
 namespace AggioCad.Windows
 {
-    // The content of a window with tabs: the row of tabs on top, the window of the tab under
-    // it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):
-    public sealed class TabHost : DockPanel
-    {
-        // The status a window closes with when another tab is picked:
-        public const int Status = 90;
-
-        private readonly Border _strip;
-        private UIElement _body;
-
-        public string Place { get; }
-
-        internal UIElement Strip => _strip;
-
-        public UIElement Body
-        {
-            get => _body;
-            set
-            {
-                if (_body != null) Children.Remove(_body);
-                _body = value;
-                if (value != null) Children.Add(value);
-            }
-        }
-
-        private TabHost(Border strip, string place)
-        {
-            _strip = strip;
-            Place = place;
-            LastChildFill = true;
-            SetDock(strip, Dock.Top);
-            Children.Add(strip);
-        }
-
-        // Puts the tabs of the session on the window of view, when the Lisp gave them:
-        internal static void Wrap(View view, Session s)
-        {
-            if (!s.Lists.TryGetValue("tab", out var titles) || titles == null || titles.Count == 0) return;
-            var w = view.Window;
-            if (!(w.Content is UIElement body)) return;
-            int cur = 0;
-            if (s.Values.TryGetValue("tab", out string v)) int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out cur);
-            cur = Math.Max(0, Math.Min(titles.Count - 1, cur));
-            s.Values.TryGetValue("tab/title", out string title);
-            s.Values.TryGetValue("tab/place", out string place);
-            w.Title = string.IsNullOrEmpty(title) ? "AggioCad - Manager" : title;
-
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
-            for (int i = 0; i < titles.Count; i++) row.Children.Add(Tab(titles[i], i == cur, i, k => Pick(view, s, cur, k)));
-            var strip = new Border { Padding = new Thickness(10, 6, 10, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = row };
-            strip.SetResourceReference(Border.BorderBrushProperty, "Dyl.Border");
-
-            w.Content = null;
-            var host = new TabHost(strip, string.IsNullOrEmpty(place) ? "Agl-Manager" : place) { Body = body };
-            host.Current = cur;
-            host.PickTab = k => Pick(view, s, cur, k);
-            w.Content = host;
-
-            // Ctrl+Tab, Ctrl+Shift+Tab (and Ctrl+Page Down / Up) show the next and the previous tab:
-            w.PreviewKeyDown += (a, e) =>
-            {
-                if ((Keyboard.Modifiers & ModifierKeys.Control) == 0 || titles.Count < 2) return;
-                int step = 0;
-                if (e.Key == Key.Tab) step = (Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? -1 : 1;
-                else if (e.Key == Key.PageDown) step = 1;
-                else if (e.Key == Key.PageUp) step = -1;
-                if (step == 0) return;
-                e.Handled = true;
-                Pick(view, s, cur, (cur + step + titles.Count) % titles.Count);
-            };
-        }
-
-        private static Border Tab(string title, bool on, int index, Action<int> pick)
-        {
-            var text = new TextBlock { Text = title, FontSize = 13 };
-            var tab = new Border
-            {
-                Padding = new Thickness(12, 6, 12, 7),
-                Margin = new Thickness(0, 0, 2, -1),
-                BorderThickness = new Thickness(0, 0, 0, 2),
-                Background = Brushes.Transparent,
-                Child = text,
-                Focusable = false,
-            };
-            if (on)
-            {
-                text.FontWeight = FontWeights.SemiBold;
-                text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Heading");
-                tab.SetResourceReference(Border.BorderBrushProperty, "Dyl.Accent");
-                return tab;
-            }
-
-            text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
-            tab.BorderBrush = Brushes.Transparent;
-            tab.Cursor = Cursors.Hand;
-            tab.MouseEnter += (a, e) => { text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Text"); tab.SetResourceReference(Border.BackgroundProperty, "Dyl.Hover"); };
-            tab.MouseLeave += (a, e) => { text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted"); tab.Background = Brushes.Transparent; };
-            tab.MouseLeftButtonUp += (a, e) => { e.Handled = true; pick(index); };
-            return tab;
-        }
-
-        // Another tab picked: the window ends with Status (its values checked first, as OK;
-        // when one is not valid it stays on its tab), the tab picked in "tab". A window shown
-        // by Modeless stays open, its button given to the Lisp; any other closes:
-        private static void Pick(View view, Session s, int cur, int index)
-        {
-            if (index == cur) return;
-            s.Values.TryGetValue("tab", out string before);
-            s.Values["tab"] = index.ToString(CultureInfo.InvariantCulture);
-            if (!view.CloseWith(Status))
-            {
-                if (before == null) s.Values.Remove("tab"); else s.Values["tab"] = before;
-            }
-        }
-
-        // The tab shown, and the tab index picked as with a click (a command that opens the
-        // Manager on another tab while it is open, Modeless):
-        internal int Current;
-        internal Action<int> PickTab;
-
-        // The window of this tab is left (Fit.cs saves its place, so the next tab opens there):
-        internal Action Leaving;
-    }
-
     // The Manager is modeless: the user draws while it is open. Nothing calls the Lisp back
     // while a window is open, so each call of (Agl:Window file values) on a window with tabs
     // (the Lisp gives "tab/event", the expression that runs the tab again) is one step:
@@ -190,20 +66,20 @@ namespace AggioCad.Windows
     // window (Win.Open) or by the Lisp is modal, as before.
     public static class Modeless
     {
-        private enum State { None, Open, Pending, Taken }
-
-        private static State _state;
-        private static View _view;
-        private static Session _session;
-        private static string _file;
-        private static int _status;
-        private static DispatcherTimer _timer;
-
         // Shows a window without a modal loop, over AutoCAD (Bridge.cs):
         public static Action<Window> ShowWindow;
 
         // Runs a Lisp expression in the current drawing (Bridge.cs); false when it cannot:
         public static Func<string, bool> Run;
+
+        private static State _state;
+
+        private static View _view;
+        private static Session _session;
+        private static string _file;
+        private static int _status;
+        private static DispatcherTimer _timer;
+        private enum State { None, Open, Pending, Taken }
 
         public static bool Shown => _view != null;
 
@@ -388,5 +264,129 @@ namespace AggioCad.Windows
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
+    }
+
+    // The content of a window with tabs: the row of tabs on top, the window of the tab under
+    // it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):
+    public sealed class TabHost : DockPanel
+    {
+        // The status a window closes with when another tab is picked:
+        public const int Status = 90;
+
+        // The tab shown, and the tab index picked as with a click (a command that opens the
+        // Manager on another tab while it is open, Modeless):
+        internal int Current;
+        internal Action<int> PickTab;
+
+        // The window of this tab is left (Fit.cs saves its place, so the next tab opens there):
+        internal Action Leaving;
+
+        private readonly Border _strip;
+        private UIElement _body;
+
+        private TabHost(Border strip, string place)
+        {
+            _strip = strip;
+            Place = place;
+            LastChildFill = true;
+            SetDock(strip, Dock.Top);
+            Children.Add(strip);
+        }
+
+        public string Place { get; }
+
+        public UIElement Body
+        {
+            get => _body;
+            set
+            {
+                if (_body != null) Children.Remove(_body);
+                _body = value;
+                if (value != null) Children.Add(value);
+            }
+        }
+
+        internal UIElement Strip => _strip;
+
+        // Puts the tabs of the session on the window of view, when the Lisp gave them:
+        internal static void Wrap(View view, Session s)
+        {
+            if (!s.Lists.TryGetValue("tab", out var titles) || titles == null || titles.Count == 0) return;
+            var w = view.Window;
+            if (!(w.Content is UIElement body)) return;
+            int cur = 0;
+            if (s.Values.TryGetValue("tab", out string v)) int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out cur);
+            cur = Math.Max(0, Math.Min(titles.Count - 1, cur));
+            s.Values.TryGetValue("tab/title", out string title);
+            s.Values.TryGetValue("tab/place", out string place);
+            w.Title = string.IsNullOrEmpty(title) ? "AggioCad - Manager" : title;
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            for (int i = 0; i < titles.Count; i++) row.Children.Add(Tab(titles[i], i == cur, i, k => Pick(view, s, cur, k)));
+            var strip = new Border { Padding = new Thickness(10, 6, 10, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = row };
+            strip.SetResourceReference(Border.BorderBrushProperty, "Dyl.Border");
+
+            w.Content = null;
+            var host = new TabHost(strip, string.IsNullOrEmpty(place) ? "Agl-Manager" : place) { Body = body };
+            host.Current = cur;
+            host.PickTab = k => Pick(view, s, cur, k);
+            w.Content = host;
+
+            // Ctrl+Tab, Ctrl+Shift+Tab (and Ctrl+Page Down / Up) show the next and the previous tab:
+            w.PreviewKeyDown += (a, e) =>
+            {
+                if ((Keyboard.Modifiers & ModifierKeys.Control) == 0 || titles.Count < 2) return;
+                int step = 0;
+                if (e.Key == Key.Tab) step = (Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? -1 : 1;
+                else if (e.Key == Key.PageDown) step = 1;
+                else if (e.Key == Key.PageUp) step = -1;
+                if (step == 0) return;
+                e.Handled = true;
+                Pick(view, s, cur, (cur + step + titles.Count) % titles.Count);
+            };
+        }
+
+        private static Border Tab(string title, bool on, int index, Action<int> pick)
+        {
+            var text = new TextBlock { Text = title, FontSize = 13 };
+            var tab = new Border
+            {
+                Padding = new Thickness(12, 6, 12, 7),
+                Margin = new Thickness(0, 0, 2, -1),
+                BorderThickness = new Thickness(0, 0, 0, 2),
+                Background = Brushes.Transparent,
+                Child = text,
+                Focusable = false,
+            };
+            if (on)
+            {
+                text.FontWeight = FontWeights.SemiBold;
+                text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Heading");
+                tab.SetResourceReference(Border.BorderBrushProperty, "Dyl.Accent");
+                return tab;
+            }
+
+            text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
+            tab.BorderBrush = Brushes.Transparent;
+            tab.Cursor = Cursors.Hand;
+            tab.MouseEnter += (a, e) => { text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Text"); tab.SetResourceReference(Border.BackgroundProperty, "Dyl.Hover"); };
+            tab.MouseLeave += (a, e) => { text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted"); tab.Background = Brushes.Transparent; };
+            tab.MouseLeftButtonUp += (a, e) => { e.Handled = true; pick(index); };
+            return tab;
+        }
+
+        // Another tab picked: the window ends with Status (its values checked first, as OK;
+        // when one is not valid it stays on its tab), the tab picked in "tab". A window shown
+        // by Modeless stays open, its button given to the Lisp; any other closes:
+        private static void Pick(View view, Session s, int cur, int index)
+        {
+            if (index == cur) return;
+            s.Values.TryGetValue("tab", out string before);
+            s.Values["tab"] = index.ToString(CultureInfo.InvariantCulture);
+            if (!view.CloseWith(Status))
+            {
+                if (before == null) s.Values.Remove("tab"); else s.Values["tab"] = before;
+            }
+        }
     }
 }

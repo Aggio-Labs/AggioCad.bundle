@@ -101,84 +101,9 @@ namespace AggioCad.Windows
         private static string ProductKey => HostApplicationServices.Current.UserRegistryProductRootKey;
         private static string EnvKey => ProductKey + @"\FixedProfile\General";
 
-        // (getenv name), (setenv name value):
-        private static string Env(string name)
-        {
-            try
-            {
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(EnvKey))
-                    return key?.GetValue(name) as string;
-            }
-            catch { return null; }
-        }
-
-        private static void SetEnv(string name, string value)
-        {
-            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(EnvKey))
-                key?.SetValue(name, value ?? "");
-        }
-
-        // The current profile of AutoCAD (the default value of its Profiles key):
-        private static string Profile()
-        {
-            try
-            {
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ProductKey + @"\Profiles"))
-                    return key?.GetValue("") as string ?? "";
-            }
-            catch { return ""; }
-        }
-
-        private static int Dimzin()
-        {
-            try { return AcApp.DocumentManager.MdiActiveDocument != null ? Convert.ToInt32(AcApp.GetSystemVariable("DIMZIN"), CultureInfo.InvariantCulture) : 0; }
-            catch { return 0; }
-        }
-
         private static Bundle Bundle => AggioCad.Core.Plugin.BundleOf(Contents);
 
-        // The colours of Display colors (Res\DisplayColors.csv, its user copy):
-        private static List<string[]> ReadColors() => SettingsColors.Read(Bundle, Bundle.UserFile(SettingsColors.File(Res)));
-
-        // The code of the language of AggioCad ("en", "fr"):
-        private static string LangCode()
-        {
-            string lang = Settings.Lang(Env, ProductKey);
-            return Settings.Langs.Where(l => l.Key == lang).Select(l => l.Code).FirstOrDefault() ?? "en";
-        }
-
         private static string Prep => Path.Combine(Res, "PrepSuite.csv");
-
-        // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
-        // in every drawing, a plugin when AutoCAD loaded it; no command can run:
-        private static Func<string, bool> Alone()
-        {
-            string remote = Path.Combine(Contents, "Resources", "Remote");
-            bool Lsp(string f) => System.IO.File.Exists(Path.Combine(remote, f + ".lsp"));
-            bool Dll(string n) => AppDomain.CurrentDomain.GetAssemblies().Any(x => x.GetName().Name == n);
-            var have = new Dictionary<string, bool>
-            {
-                [SettingsHave.Setup] = Lsp("Agl-DrawingSetup"),
-                [SettingsHave.Phase] = Lsp("Agl-LayerPhase"),
-                [SettingsHave.DrawOrder] = Lsp("Agl-DrawOrder"),
-                [SettingsHave.LayerKey] = Lsp("Agl-LayerKey"),
-                [SettingsHave.Display] = Lsp("Agl-EnvColor"),
-                [SettingsHave.Prefs] = Lsp("Agl-FilePrefs"),
-                [SettingsHave.SysVar] = Lsp("Agl-SysVars"),
-                [SettingsHave.Revisions] = Lsp("Agl-Revisions"),
-                [SettingsHave.Shrinkwrap] = Lsp("Agl-Shrinkwrap"),
-                [SettingsHave.CleanStartup] = Dll("AggioCad.Startup"),
-                [SettingsHave.SheetSets] = Dll("AggioCad.Startup"),
-                [SettingsHave.Converted] = Dll("AggioCad.Properties"),
-                [SettingsHave.StartPage] = true,
-                [SettingsHave.Activity] = true,
-                [SettingsHave.FileTabs] = Dll("AggioCad.Ribbon"),
-            };
-            return g => have.TryGetValue(g, out bool on) && on;
-        }
-
-        private static SettingsValues Read(Func<string, bool> have) =>
-            Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
 
         // The window from c:Agl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
         public static ResultBuffer FromLisp(bool resume, HashSet<string> loaded)
@@ -227,6 +152,81 @@ namespace AggioCad.Windows
             try { Show(have, false); }
             finally { _old = _cur = null; _colorsOld = _colorsCur = null; }
         }
+
+        // (getenv name), (setenv name value):
+        private static string Env(string name)
+        {
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(EnvKey))
+                    return key?.GetValue(name) as string;
+            }
+            catch { return null; }
+        }
+
+        private static void SetEnv(string name, string value)
+        {
+            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(EnvKey))
+                key?.SetValue(name, value ?? "");
+        }
+
+        // The current profile of AutoCAD (the default value of its Profiles key):
+        private static string Profile()
+        {
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ProductKey + @"\Profiles"))
+                    return key?.GetValue("") as string ?? "";
+            }
+            catch { return ""; }
+        }
+
+        private static int Dimzin()
+        {
+            try { return AcApp.DocumentManager.MdiActiveDocument != null ? Convert.ToInt32(AcApp.GetSystemVariable("DIMZIN"), CultureInfo.InvariantCulture) : 0; }
+            catch { return 0; }
+        }
+
+        // The colours of Display colors (Res\DisplayColors.csv, its user copy):
+        private static List<string[]> ReadColors() => SettingsColors.Read(Bundle, Bundle.UserFile(SettingsColors.File(Res)));
+
+        // The code of the language of AggioCad ("en", "fr"):
+        private static string LangCode()
+        {
+            string lang = Settings.Lang(Env, ProductKey);
+            return Settings.Langs.Where(l => l.Key == lang).Select(l => l.Code).FirstOrDefault() ?? "en";
+        }
+
+        // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
+        // in every drawing, a plugin when AutoCAD loaded it; no command can run:
+        private static Func<string, bool> Alone()
+        {
+            string remote = Path.Combine(Contents, "Resources", "Remote");
+            bool Lsp(string f) => System.IO.File.Exists(Path.Combine(remote, f + ".lsp"));
+            bool Dll(string n) => AppDomain.CurrentDomain.GetAssemblies().Any(x => x.GetName().Name == n);
+            var have = new Dictionary<string, bool>
+            {
+                [SettingsHave.Setup] = Lsp("Agl-DrawingSetup"),
+                [SettingsHave.Phase] = Lsp("Agl-LayerPhase"),
+                [SettingsHave.DrawOrder] = Lsp("Agl-DrawOrder"),
+                [SettingsHave.LayerKey] = Lsp("Agl-LayerKey"),
+                [SettingsHave.Display] = Lsp("Agl-EnvColor"),
+                [SettingsHave.Prefs] = Lsp("Agl-FilePrefs"),
+                [SettingsHave.SysVar] = Lsp("Agl-SysVars"),
+                [SettingsHave.Revisions] = Lsp("Agl-Revisions"),
+                [SettingsHave.Shrinkwrap] = Lsp("Agl-Shrinkwrap"),
+                [SettingsHave.CleanStartup] = Dll("AggioCad.Startup"),
+                [SettingsHave.SheetSets] = Dll("AggioCad.Startup"),
+                [SettingsHave.Converted] = Dll("AggioCad.Properties"),
+                [SettingsHave.StartPage] = true,
+                [SettingsHave.Activity] = true,
+                [SettingsHave.FileTabs] = Dll("AggioCad.Ribbon"),
+            };
+            return g => have.TryGetValue(g, out bool on) && on;
+        }
+
+        private static SettingsValues Read(Func<string, bool> have) =>
+            Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
 
         // The window shown on _cur; Save writes what changed. Returns the button that closed it:
         private static int Show(Func<string, bool> have, bool drawing)

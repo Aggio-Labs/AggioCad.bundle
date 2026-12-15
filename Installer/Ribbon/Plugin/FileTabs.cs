@@ -61,36 +61,14 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Ribbon
 {
-    // The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
-    public class FileTabCommands
-    {
-        // (Agl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
-        // next time AutoCAD is idle, and returns what it does: "Project (5 tabs, 2 colours)",
-        // "off", "not found: ...". "Tree": what AutoCAD gives of its file tabs, in a text file
-        // of %TEMP% (a diagnostic, for another version of AutoCAD).
-        [LispFunction("Agl:RibbonFileTabs")]
-        public static object RibbonFileTabs(ResultBuffer args)
-        {
-            try
-            {
-                FileTabs.Read();
-                string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
-                if (string.Equals(which, "Tree", StringComparison.OrdinalIgnoreCase))
-                {
-                    string file = Path.Combine(Path.GetTempPath(), "AggioCad-FileTabs.txt");
-                    var lines = FileTabs.Report();
-                    File.WriteAllLines(file, lines);
-                    return file + " (" + lines.Count + " lines)";
-                }
-
-                return FileTabs.Status();
-            }
-            catch (System.Exception ex) { return "error: " + ex.Message; }
-        }
-    }
-
     public static class FileTabs
     {
+        // "Project" or "Sheet set", null while off:
+        public static string Mode;
+
+        private const double Wide = 2;         // the band, in pixels
+
+        private const double Gap = 4;          // between the band and the title
         // The colours of the projects: saturated, readable on the dark and the light tabs, the
         // orange and the teal of the logo first.
         // Also in StartPage.cs of AggioCad.Windows.dll (the dots of the Start page), which calls
@@ -108,9 +86,27 @@ namespace AggioCad.Ribbon
         };
 
         private static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
+        // The bands shown: the tab (the container of its item) and its band.
+        private static readonly Dictionary<FrameworkElement, Band> Shown = new(ReferenceEqualityComparer.Instance);
 
-        // "Project" or "Sheet set", null while off:
-        public static string Mode;
+        // ---- the projects ----
+
+        // The project of each folder (the path of its .apj or .dst, "" for none), until the
+        // mode or the drawings open change:
+        private static readonly Dictionary<string, string> Folders = new(StringComparer.OrdinalIgnoreCase);
+
+        // The colour of each project for the session (its index in Palette), and the projects
+        // of the tabs at the last pass:
+        private static readonly Dictionary<string, int> Colours = new(StringComparer.OrdinalIgnoreCase);
+
+        // The own colour of each project, kept on this computer (User\Start\Colours.csv,
+        // "Colour;File", the index in Palette and the .apj or .dst), so a project keeps it from
+        // one session to the next and the Start page shows it too. A project seen the first time
+        // takes the colour the fewest projects have, the colour of its name first among them:
+        // two projects take the same colour only once each colour is taken. Read again when the
+        // file changed (another session of AutoCAD).
+        private static readonly Dictionary<string, int> Own = new(StringComparer.OrdinalIgnoreCase);
+
         private static string _fail;
         private static int _tabs;
         private static int _colours;
@@ -120,9 +116,9 @@ namespace AggioCad.Ribbon
         private static int _next = Environment.TickCount;
         private static int _nextFind = Environment.TickCount;
         private static FrameworkElement _ctl;  // the DocumentSwitchControl
-
-        // The bands shown: the tab (the container of its item) and its band.
-        private static readonly Dictionary<FrameworkElement, Band> Shown = new(ReferenceEqualityComparer.Instance);
+        private static string _docsSeen = "";
+        private static HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
+        private static DateTime _ownStamp = DateTime.MinValue;
 
         public static void Start() => Read();
 
@@ -135,17 +131,6 @@ namespace AggioCad.Ribbon
             Mode = mode;
             _due = true;
             _next = Environment.TickCount;
-        }
-
-        private static string Env(string name)
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
-                return key?.GetValue(name) as string;
-            }
-            catch { return null; }
         }
 
         public static string Status()
@@ -169,6 +154,148 @@ namespace AggioCad.Ribbon
             try { Apply(); }
             catch (System.Exception ex) { _fail = ex.GetType().Name + ": " + ex.Message; }
             _waiting = false;
+        }
+
+        // The colour of a project (its index in Palette) for the Start page of AggioCad.Windows.dll,
+        // which calls it by reflection: the colour of its tabs while it is open, else its own.
+        public static int ColourIndex(string project)
+        {
+            if (string.IsNullOrEmpty(project)) return -1;
+            if (_open.Contains(project) && Colours.TryGetValue(project, out int k)) return k;
+            return Kept(project);
+        }
+
+        // A side of the tab in the coordinates of on: (x at the top, x at the bottom, top, bottom).
+        // The tab of AutoCAD 2027 is a grid of a Rectangle (its body) and Paths 10 px wide (the
+        // slanted separators of the tabs, / ): the side is the leftmost leaning edge of its
+        // shapes as tall as the tab nearly; a straight side (x the same) when none leans.
+        public static (double, double, double, double) LeftEdge(FrameworkElement on, FrameworkElement tab, Size size)
+        {
+            (double, double, double, double)? best = null;
+            try
+            {
+                foreach (var sh in Below(tab).OfType<System.Windows.Shapes.Shape>())
+                {
+                    if (sh.Visibility != System.Windows.Visibility.Visible || sh.ActualHeight < size.Height * 0.6) continue;
+                    var geo = sh.RenderedGeometry?.GetFlattenedPathGeometry();
+                    if (geo == null || geo.IsEmpty()) continue;
+                    var to = sh.TransformToVisual(on);
+                    var pts = new List<Point>();
+                    foreach (var f in geo.Figures)
+                    {
+                        pts.Add(to.Transform(f.StartPoint));
+                        foreach (var seg in f.Segments)
+                        {
+                            if (seg is PolyLineSegment pl) foreach (var pt in pl.Points) pts.Add(to.Transform(pt));
+                            else if (seg is LineSegment ls) pts.Add(to.Transform(ls.Point));
+                        }
+                    }
+
+                    if (pts.Count < 2) continue;
+                    double top = pts.Min(q => q.Y), bot = pts.Max(q => q.Y);
+                    if (bot - top < size.Height * 0.6) continue;
+                    double xt = pts.Where(q => q.Y - top < 1.5).Min(q => q.X);
+                    double xb = pts.Where(q => bot - q.Y < 1.5).Min(q => q.X);
+                    if (Math.Abs(xt - xb) < 1) continue;
+                    if (best == null || Math.Min(xt, xb) < Math.Min(best.Value.Item1, best.Value.Item2))
+                        best = (xt, xb, top, bot);
+                }
+            }
+            catch { }
+            return best ?? (0, 0, 0, size.Height);
+        }
+
+        // The left of the title of the tab in the coordinates of on, NaN when it has none, or of
+        // what is shown just before it: the padlock of a drawing opened read-only or locked by
+        // another user (an Image beside the title), so that the band goes before the padlock, as
+        // before the title of the other tabs, never between them. Only what stands left of the
+        // title and right of the side of the tab, never the close button (a ButtonBase).
+        public static double TextLeft(FrameworkElement on, FrameworkElement tab)
+        {
+            try
+            {
+                TextBlock title = null;
+                foreach (var v in Below(tab))
+                    if (v is TextBlock t && t.IsVisible && !string.IsNullOrWhiteSpace(t.Text) && t.ActualWidth > 0) { title = t; break; }
+                if (title == null) return double.NaN;
+                double tx = title.TransformToVisual(on).Transform(new Point(0, 0)).X;
+                var (xt, xb, _, _) = LeftEdge(on, tab, on.RenderSize);
+                double side = Math.Min(xt, xb);
+                double left = tx;
+                foreach (var e in Before(title, tab))
+                {
+                    double x = e.TransformToVisual(on).Transform(new Point(0, 0)).X;
+                    if (x + e.ActualWidth <= tx + 1 && x >= side - 1 && x < left) left = x;
+                }
+
+                return left;
+            }
+            catch { }
+            return double.NaN;
+        }
+
+        // ---- the diagnostic ----
+
+        // What AutoCAD gives of its file tabs: the control, its lists, each tab with its drawing
+        // and its project, then the tree of the control (types, names, sizes) for a version of
+        // AutoCAD whose tabs are not found.
+        public static List<string> Report()
+        {
+            var lines = new List<string>
+            {
+                "AggioCad file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+                "Status: " + Status(),
+                "AutoCAD: " + Safe(() => AcApp.GetSystemVariable("ACADVER")) + ", FILETAB " + Safe(() => AcApp.GetSystemVariable("FILETABSTATE")),
+            };
+            _nextFind = Environment.TickCount;
+            lines.Add("Own colours: " + Safe(() => { Kept(""); return Own.Count + " projects in " + OwnFile(); }));
+            lines.AddRange(KeptFile.Report());
+            var ctl = Control();
+            int sources = 0;
+            foreach (PresentationSource src in PresentationSource.CurrentSources)
+            {
+                sources++;
+                lines.Add("WPF window: " + (src?.RootVisual?.GetType().FullName ?? "(none)"));
+            }
+
+            lines.Add(sources + " WPF windows");
+            if (ctl == null) { lines.Add("DocumentSwitchControl: not found"); return lines; }
+            lines.Add("DocumentSwitchControl: " + ctl.GetType().AssemblyQualifiedName);
+            lines.Add("Adorner layer above it: " + (AdornerLayer.GetAdornerLayer(ctl) != null ? "yes" : "no"));
+            foreach (var (list, side) in Lists(ctl))
+            {
+                lines.Add("");
+                lines.Add("List " + (list.Name ?? "") + " (" + list.GetType().Name + "), " + list.Items.Count + " items" + (side ? ", the drop-down list" : ""));
+                foreach (var item in list.Items)
+                {
+                    var tab = list.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement;
+                    var doc = DocOf(item);
+                    string title = Safe(() => item.GetType().GetProperty("Title")?.GetValue(item));
+                    lines.Add("  " + item.GetType().Name + " \"" + title + "\"" +
+                              ", drawing: " + (doc != null ? Safe(() => doc.Name) : "-") +
+                              ", project: " + (doc != null && Mode != null ? (ProjectOf(doc) ?? "-") : "-") +
+                              ", tab: " + (tab == null ? "-" : tab.GetType().Name + " " + Size(tab) +
+                                           (AdornerLayer.GetAdornerLayer(tab) != null ? ", adorner layer" : ", no adorner layer") +
+                                           (Shown.TryGetValue(tab, out var bd) ? ", band: " + bd.How : "") +
+                                           ", side " + Edge(tab) + ", title at " + Math.Round(TextLeft(tab, tab), 1)));
+                }
+            }
+
+            lines.Add("");
+            lines.Add("Tree:");
+            Tree(ctl, 0, lines);
+            return lines;
+        }
+
+        private static string Env(string name)
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
+                return key?.GetValue(name) as string;
+            }
+            catch { return null; }
         }
 
         // ---- the control of the file tabs ----
@@ -240,13 +367,6 @@ namespace AggioCad.Ribbon
             catch { return null; }
         }
 
-        // ---- the projects ----
-
-        // The project of each folder (the path of its .apj or .dst, "" for none), until the
-        // mode or the drawings open change:
-        private static readonly Dictionary<string, string> Folders = new(StringComparer.OrdinalIgnoreCase);
-        private static string _docsSeen = "";
-
         // The project of a drawing (the path of its .apj or .dst), null when it has none:
         private static string ProjectOf(Document doc)
         {
@@ -272,11 +392,6 @@ namespace AggioCad.Ribbon
 
             return key == "" ? null : key;
         }
-
-        // The colour of each project for the session (its index in Palette), and the projects
-        // of the tabs at the last pass:
-        private static readonly Dictionary<string, int> Colours = new(StringComparer.OrdinalIgnoreCase);
-        private static HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
 
         // The colours of the projects open, in the order of their tabs: a project already open
         // keeps its colour; one that appears takes the colour it had this session, else its own
@@ -304,24 +419,6 @@ namespace AggioCad.Ribbon
             _open = new HashSet<string>(res.Keys, StringComparer.OrdinalIgnoreCase);
             return res;
         }
-
-        // The colour of a project (its index in Palette) for the Start page of AggioCad.Windows.dll,
-        // which calls it by reflection: the colour of its tabs while it is open, else its own.
-        public static int ColourIndex(string project)
-        {
-            if (string.IsNullOrEmpty(project)) return -1;
-            if (_open.Contains(project) && Colours.TryGetValue(project, out int k)) return k;
-            return Kept(project);
-        }
-
-        // The own colour of each project, kept on this computer (User\Start\Colours.csv,
-        // "Colour;File", the index in Palette and the .apj or .dst), so a project keeps it from
-        // one session to the next and the Start page shows it too. A project seen the first time
-        // takes the colour the fewest projects have, the colour of its name first among them:
-        // two projects take the same colour only once each colour is taken. Read again when the
-        // file changed (another session of AutoCAD).
-        private static readonly Dictionary<string, int> Own = new(StringComparer.OrdinalIgnoreCase);
-        private static DateTime _ownStamp = DateTime.MinValue;
 
         private static string OwnFile()
         {
@@ -461,117 +558,6 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        // The band of a tab, in this order:
-        //   - an element of DynALisp (Overlay) added over the content of the first grid of the tab
-        //     that is always shown (not a part shown only under the mouse): the band stays
-        //     whatever the mouse does, and takes no room;
-        //   - else an adorner over the tab (Strip), when the tab has an adorner layer above it;
-        //   - else none: never an element of the template recoloured (the first border of the tab
-        //     of AutoCAD 2027 is its close button, shown only under the mouse).
-        private sealed class Band
-        {
-            private readonly FrameworkElement _tab;
-            private Overlay _over;
-            private Grid _grid;
-            private Strip _strip;
-            private AdornerLayer _layer;
-
-            public string How => _over != null ? "grid" : _strip != null ? "adorner" : "-";
-
-            private Band(FrameworkElement tab) { _tab = tab; }
-
-            public static Band On(FrameworkElement tab, Brush fill, bool side)
-            {
-                var b = new Band(tab);
-                var grid = HostGrid(tab);
-                if (grid != null)
-                {
-                    b._grid = grid;
-                    b._over = new Overlay(tab) { Fill = fill, Side = side };
-                    Grid.SetRowSpan(b._over, Math.Max(1, grid.RowDefinitions.Count));
-                    Grid.SetColumnSpan(b._over, Math.Max(1, grid.ColumnDefinitions.Count));
-                    Panel.SetZIndex(b._over, 10000);
-                    grid.Children.Add(b._over);
-                    return b;
-                }
-
-                var layer = AdornerLayer.GetAdornerLayer(tab);
-                if (layer != null)
-                {
-                    b._layer = layer;
-                    b._strip = new Strip(tab) { Fill = fill, Side = side };
-                    layer.Add(b._strip);
-                    return b;
-                }
-
-                return null;
-            }
-
-            // The first grid of the tab (from the tab down) as wide as the tab nearly, always
-            // shown: it and every element between it and the tab visible and opaque (a part of
-            // the template shown only under the mouse is hidden or transparent otherwise).
-            private static Grid HostGrid(FrameworkElement tab)
-            {
-                var queue = new Queue<(DependencyObject, int)>();
-                queue.Enqueue((tab, 0));
-                while (queue.Count > 0)
-                {
-                    var (node, depth) = queue.Dequeue();
-                    if (node is UIElement u && (u.Visibility != System.Windows.Visibility.Visible || u.Opacity < 0.99)) continue;
-                    if (node is Grid g && g.ActualWidth >= tab.ActualWidth * 0.8 && g.ActualHeight >= tab.ActualHeight * 0.6) return g;
-                    if (depth >= 8 || !(node is Visual)) continue;
-                    int n = VisualTreeHelper.GetChildrenCount(node);
-                    for (int i = 0; i < n; i++) queue.Enqueue((VisualTreeHelper.GetChild(node, i), depth + 1));
-                }
-
-                return null;
-            }
-
-            // Still on its tab (the tab made again from its template, the tab bar again):
-            public bool Attached()
-            {
-                if (_over != null)
-                {
-                    return ReferenceEquals(VisualTreeHelper.GetParent(_over), _grid) && IsAncestor(_tab, _grid)
-                           && PresentationSource.FromVisual(_over) != null;
-                }
-
-                return _layer != null && ReferenceEquals(AdornerLayer.GetAdornerLayer(_tab), _layer)
-                       && (_layer.GetAdorners(_tab)?.Contains(_strip) ?? false);
-            }
-
-            private static bool IsAncestor(DependencyObject up, DependencyObject node)
-            {
-                for (var n = node; n != null; n = VisualTreeHelper.GetParent(n))
-                    if (ReferenceEquals(n, up)) return true;
-                return false;
-            }
-
-            // The colour, and the band drawn again, only when what it is drawn from changed (its
-            // colour, the size of the tab, the place of its title): a band drawn again twice a
-            // second made WPF lay out the file tabs again during a pan or a zoom.
-            private string _key;
-
-            public void Set(Brush fill, bool side)
-            {
-                FrameworkElement on = (FrameworkElement)_over ?? _strip;
-                if (on == null) return;
-                string key;
-                try { key = RuntimeHelpers.GetHashCode(fill) + "|" + side + "|" + on.RenderSize + "|" + TextLeft(on, _tab).ToString("0.0", CultureInfo.InvariantCulture); }
-                catch { key = null; }
-                if (key != null && key == _key) return;
-                _key = key;
-                if (_over != null) { _over.Fill = fill; _over.Side = side; _over.InvalidateVisual(); return; }
-                _strip.Fill = fill; _strip.Side = side; _strip.InvalidateVisual();
-            }
-
-            public void Remove()
-            {
-                try { if (_over != null) _grid?.Children.Remove(_over); } catch { }
-                try { if (_strip != null) _layer?.Remove(_strip); } catch { }
-            }
-        }
-
         // The band, drawn on an element over the tab (on): a thin bar just left of the title of
         // the tab, slanted as the left side of the tab (the first shape of the tab whose left
         // edge leans), from its top to its bottom; down the left side of a tab of the list.
@@ -600,78 +586,6 @@ namespace AggioCad.Ribbon
 
             g.Freeze();
             dc.DrawGeometry(fill, null, g);
-        }
-
-        private const double Wide = 2;         // the band, in pixels
-        private const double Gap = 4;          // between the band and the title
-
-        // A side of the tab in the coordinates of on: (x at the top, x at the bottom, top, bottom).
-        // The tab of AutoCAD 2027 is a grid of a Rectangle (its body) and Paths 10 px wide (the
-        // slanted separators of the tabs, / ): the side is the leftmost leaning edge of its
-        // shapes as tall as the tab nearly; a straight side (x the same) when none leans.
-        public static (double, double, double, double) LeftEdge(FrameworkElement on, FrameworkElement tab, Size size)
-        {
-            (double, double, double, double)? best = null;
-            try
-            {
-                foreach (var sh in Below(tab).OfType<System.Windows.Shapes.Shape>())
-                {
-                    if (sh.Visibility != System.Windows.Visibility.Visible || sh.ActualHeight < size.Height * 0.6) continue;
-                    var geo = sh.RenderedGeometry?.GetFlattenedPathGeometry();
-                    if (geo == null || geo.IsEmpty()) continue;
-                    var to = sh.TransformToVisual(on);
-                    var pts = new List<Point>();
-                    foreach (var f in geo.Figures)
-                    {
-                        pts.Add(to.Transform(f.StartPoint));
-                        foreach (var seg in f.Segments)
-                        {
-                            if (seg is PolyLineSegment pl) foreach (var pt in pl.Points) pts.Add(to.Transform(pt));
-                            else if (seg is LineSegment ls) pts.Add(to.Transform(ls.Point));
-                        }
-                    }
-
-                    if (pts.Count < 2) continue;
-                    double top = pts.Min(q => q.Y), bot = pts.Max(q => q.Y);
-                    if (bot - top < size.Height * 0.6) continue;
-                    double xt = pts.Where(q => q.Y - top < 1.5).Min(q => q.X);
-                    double xb = pts.Where(q => bot - q.Y < 1.5).Min(q => q.X);
-                    if (Math.Abs(xt - xb) < 1) continue;
-                    if (best == null || Math.Min(xt, xb) < Math.Min(best.Value.Item1, best.Value.Item2))
-                        best = (xt, xb, top, bot);
-                }
-            }
-            catch { }
-            return best ?? (0, 0, 0, size.Height);
-        }
-
-        // The left of the title of the tab in the coordinates of on, NaN when it has none, or of
-        // what is shown just before it: the padlock of a drawing opened read-only or locked by
-        // another user (an Image beside the title), so that the band goes before the padlock, as
-        // before the title of the other tabs, never between them. Only what stands left of the
-        // title and right of the side of the tab, never the close button (a ButtonBase).
-        public static double TextLeft(FrameworkElement on, FrameworkElement tab)
-        {
-            try
-            {
-                TextBlock title = null;
-                foreach (var v in Below(tab))
-                    if (v is TextBlock t && t.IsVisible && !string.IsNullOrWhiteSpace(t.Text) && t.ActualWidth > 0) { title = t; break; }
-                if (title == null) return double.NaN;
-                double tx = title.TransformToVisual(on).Transform(new Point(0, 0)).X;
-                var (xt, xb, _, _) = LeftEdge(on, tab, on.RenderSize);
-                double side = Math.Min(xt, xb);
-                double left = tx;
-                foreach (var e in Before(title, tab))
-                {
-                    double x = e.TransformToVisual(on).Transform(new Point(0, 0)).X;
-                    if (x + e.ActualWidth <= tx + 1 && x >= side - 1 && x < left) left = x;
-                }
-
-                return left;
-            }
-            catch { }
-            return double.NaN;
         }
 
         // What may stand before the title: the images of the tab, and the other elements of the
@@ -713,6 +627,142 @@ namespace AggioCad.Ribbon
                 foreach (var d in Below(VisualTreeHelper.GetChild(node, i))) yield return d;
         }
 
+        private static void Tree(DependencyObject node, int depth, List<string> lines)
+        {
+            if (node == null || depth > 25 || lines.Count > 4000) return;
+            string name = node is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " #" + fe.Name : "";
+            string dc = node is FrameworkElement f2 && f2.DataContext != null ? " [" + f2.DataContext.GetType().Name + "]" : "";
+            string extra = node is Border b ? " border " + b.BorderThickness + " " + b.BorderBrush : "";
+            lines.Add(new string(' ', depth * 2) + node.GetType().Name + name + (node is FrameworkElement f3 ? " " + Size(f3) : "") + dc + extra);
+            if (!(node is Visual)) return;
+            int n = VisualTreeHelper.GetChildrenCount(node);
+            for (int i = 0; i < n; i++) Tree(VisualTreeHelper.GetChild(node, i), depth + 1, lines);
+        }
+
+        private static string Edge(FrameworkElement tab)
+        {
+            var (xt, xb, yt, yb) = LeftEdge(tab, tab, tab.RenderSize);
+            return "(" + Math.Round(xb, 1) + "," + Math.Round(yb, 1) + ")-(" + Math.Round(xt, 1) + "," + Math.Round(yt, 1) + ")";
+        }
+
+        private static string Size(FrameworkElement e) => Math.Round(e.ActualWidth) + "x" + Math.Round(e.ActualHeight);
+
+        private static string Safe(Func<object> f)
+        {
+            try { return Convert.ToString(f(), CultureInfo.InvariantCulture); } catch (System.Exception ex) { return "(" + ex.GetType().Name + ")"; }
+        }
+
+        // The band of a tab, in this order:
+        //   - an element of DynALisp (Overlay) added over the content of the first grid of the tab
+        //     that is always shown (not a part shown only under the mouse): the band stays
+        //     whatever the mouse does, and takes no room;
+        //   - else an adorner over the tab (Strip), when the tab has an adorner layer above it;
+        //   - else none: never an element of the template recoloured (the first border of the tab
+        //     of AutoCAD 2027 is its close button, shown only under the mouse).
+        private sealed class Band
+        {
+            private readonly FrameworkElement _tab;
+            private Overlay _over;
+            private Grid _grid;
+            private Strip _strip;
+            private AdornerLayer _layer;
+
+            // The colour, and the band drawn again, only when what it is drawn from changed (its
+            // colour, the size of the tab, the place of its title): a band drawn again twice a
+            // second made WPF lay out the file tabs again during a pan or a zoom.
+            private string _key;
+
+            private Band(FrameworkElement tab) { _tab = tab; }
+
+            public string How => _over != null ? "grid" : _strip != null ? "adorner" : "-";
+
+            public static Band On(FrameworkElement tab, Brush fill, bool side)
+            {
+                var b = new Band(tab);
+                var grid = HostGrid(tab);
+                if (grid != null)
+                {
+                    b._grid = grid;
+                    b._over = new Overlay(tab) { Fill = fill, Side = side };
+                    Grid.SetRowSpan(b._over, Math.Max(1, grid.RowDefinitions.Count));
+                    Grid.SetColumnSpan(b._over, Math.Max(1, grid.ColumnDefinitions.Count));
+                    Panel.SetZIndex(b._over, 10000);
+                    grid.Children.Add(b._over);
+                    return b;
+                }
+
+                var layer = AdornerLayer.GetAdornerLayer(tab);
+                if (layer != null)
+                {
+                    b._layer = layer;
+                    b._strip = new Strip(tab) { Fill = fill, Side = side };
+                    layer.Add(b._strip);
+                    return b;
+                }
+
+                return null;
+            }
+
+            // Still on its tab (the tab made again from its template, the tab bar again):
+            public bool Attached()
+            {
+                if (_over != null)
+                {
+                    return ReferenceEquals(VisualTreeHelper.GetParent(_over), _grid) && IsAncestor(_tab, _grid)
+                           && PresentationSource.FromVisual(_over) != null;
+                }
+
+                return _layer != null && ReferenceEquals(AdornerLayer.GetAdornerLayer(_tab), _layer)
+                       && (_layer.GetAdorners(_tab)?.Contains(_strip) ?? false);
+            }
+
+            public void Set(Brush fill, bool side)
+            {
+                FrameworkElement on = (FrameworkElement)_over ?? _strip;
+                if (on == null) return;
+                string key;
+                try { key = RuntimeHelpers.GetHashCode(fill) + "|" + side + "|" + on.RenderSize + "|" + TextLeft(on, _tab).ToString("0.0", CultureInfo.InvariantCulture); }
+                catch { key = null; }
+                if (key != null && key == _key) return;
+                _key = key;
+                if (_over != null) { _over.Fill = fill; _over.Side = side; _over.InvalidateVisual(); return; }
+                _strip.Fill = fill; _strip.Side = side; _strip.InvalidateVisual();
+            }
+
+            public void Remove()
+            {
+                try { if (_over != null) _grid?.Children.Remove(_over); } catch { }
+                try { if (_strip != null) _layer?.Remove(_strip); } catch { }
+            }
+
+            // The first grid of the tab (from the tab down) as wide as the tab nearly, always
+            // shown: it and every element between it and the tab visible and opaque (a part of
+            // the template shown only under the mouse is hidden or transparent otherwise).
+            private static Grid HostGrid(FrameworkElement tab)
+            {
+                var queue = new Queue<(DependencyObject, int)>();
+                queue.Enqueue((tab, 0));
+                while (queue.Count > 0)
+                {
+                    var (node, depth) = queue.Dequeue();
+                    if (node is UIElement u && (u.Visibility != System.Windows.Visibility.Visible || u.Opacity < 0.99)) continue;
+                    if (node is Grid g && g.ActualWidth >= tab.ActualWidth * 0.8 && g.ActualHeight >= tab.ActualHeight * 0.6) return g;
+                    if (depth >= 8 || !(node is Visual)) continue;
+                    int n = VisualTreeHelper.GetChildrenCount(node);
+                    for (int i = 0; i < n; i++) queue.Enqueue((VisualTreeHelper.GetChild(node, i), depth + 1));
+                }
+
+                return null;
+            }
+
+            private static bool IsAncestor(DependencyObject up, DependencyObject node)
+            {
+                for (var n = node; n != null; n = VisualTreeHelper.GetParent(n))
+                    if (ReferenceEquals(n, up)) return true;
+                return false;
+            }
+        }
+
         // The band as an element of the tab:
         private sealed class Overlay : FrameworkElement
         {
@@ -746,83 +796,33 @@ namespace AggioCad.Ribbon
 
             protected override void OnRender(DrawingContext dc) => Draw(dc, this, (FrameworkElement)AdornedElement, Fill, Side);
         }
+    }
 
-        // ---- the diagnostic ----
-
-        // What AutoCAD gives of its file tabs: the control, its lists, each tab with its drawing
-        // and its project, then the tree of the control (types, names, sizes) for a version of
-        // AutoCAD whose tabs are not found.
-        public static List<string> Report()
+    // The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
+    public class FileTabCommands
+    {
+        // (Agl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
+        // next time AutoCAD is idle, and returns what it does: "Project (5 tabs, 2 colours)",
+        // "off", "not found: ...". "Tree": what AutoCAD gives of its file tabs, in a text file
+        // of %TEMP% (a diagnostic, for another version of AutoCAD).
+        [LispFunction("Agl:RibbonFileTabs")]
+        public static object RibbonFileTabs(ResultBuffer args)
         {
-            var lines = new List<string>
+            try
             {
-                "AggioCad file tabs - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-                "Status: " + Status(),
-                "AutoCAD: " + Safe(() => AcApp.GetSystemVariable("ACADVER")) + ", FILETAB " + Safe(() => AcApp.GetSystemVariable("FILETABSTATE")),
-            };
-            _nextFind = Environment.TickCount;
-            lines.Add("Own colours: " + Safe(() => { Kept(""); return Own.Count + " projects in " + OwnFile(); }));
-            lines.AddRange(KeptFile.Report());
-            var ctl = Control();
-            int sources = 0;
-            foreach (PresentationSource src in PresentationSource.CurrentSources)
-            {
-                sources++;
-                lines.Add("WPF window: " + (src?.RootVisual?.GetType().FullName ?? "(none)"));
-            }
-
-            lines.Add(sources + " WPF windows");
-            if (ctl == null) { lines.Add("DocumentSwitchControl: not found"); return lines; }
-            lines.Add("DocumentSwitchControl: " + ctl.GetType().AssemblyQualifiedName);
-            lines.Add("Adorner layer above it: " + (AdornerLayer.GetAdornerLayer(ctl) != null ? "yes" : "no"));
-            foreach (var (list, side) in Lists(ctl))
-            {
-                lines.Add("");
-                lines.Add("List " + (list.Name ?? "") + " (" + list.GetType().Name + "), " + list.Items.Count + " items" + (side ? ", the drop-down list" : ""));
-                foreach (var item in list.Items)
+                FileTabs.Read();
+                string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
+                if (string.Equals(which, "Tree", StringComparison.OrdinalIgnoreCase))
                 {
-                    var tab = list.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement;
-                    var doc = DocOf(item);
-                    string title = Safe(() => item.GetType().GetProperty("Title")?.GetValue(item));
-                    lines.Add("  " + item.GetType().Name + " \"" + title + "\"" +
-                              ", drawing: " + (doc != null ? Safe(() => doc.Name) : "-") +
-                              ", project: " + (doc != null && Mode != null ? (ProjectOf(doc) ?? "-") : "-") +
-                              ", tab: " + (tab == null ? "-" : tab.GetType().Name + " " + Size(tab) +
-                                           (AdornerLayer.GetAdornerLayer(tab) != null ? ", adorner layer" : ", no adorner layer") +
-                                           (Shown.TryGetValue(tab, out var bd) ? ", band: " + bd.How : "") +
-                                           ", side " + Edge(tab) + ", title at " + Math.Round(TextLeft(tab, tab), 1)));
+                    string file = Path.Combine(Path.GetTempPath(), "AggioCad-FileTabs.txt");
+                    var lines = FileTabs.Report();
+                    File.WriteAllLines(file, lines);
+                    return file + " (" + lines.Count + " lines)";
                 }
+
+                return FileTabs.Status();
             }
-
-            lines.Add("");
-            lines.Add("Tree:");
-            Tree(ctl, 0, lines);
-            return lines;
-        }
-
-        private static void Tree(DependencyObject node, int depth, List<string> lines)
-        {
-            if (node == null || depth > 25 || lines.Count > 4000) return;
-            string name = node is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " #" + fe.Name : "";
-            string dc = node is FrameworkElement f2 && f2.DataContext != null ? " [" + f2.DataContext.GetType().Name + "]" : "";
-            string extra = node is Border b ? " border " + b.BorderThickness + " " + b.BorderBrush : "";
-            lines.Add(new string(' ', depth * 2) + node.GetType().Name + name + (node is FrameworkElement f3 ? " " + Size(f3) : "") + dc + extra);
-            if (!(node is Visual)) return;
-            int n = VisualTreeHelper.GetChildrenCount(node);
-            for (int i = 0; i < n; i++) Tree(VisualTreeHelper.GetChild(node, i), depth + 1, lines);
-        }
-
-        private static string Edge(FrameworkElement tab)
-        {
-            var (xt, xb, yt, yb) = LeftEdge(tab, tab, tab.RenderSize);
-            return "(" + Math.Round(xb, 1) + "," + Math.Round(yb, 1) + ")-(" + Math.Round(xt, 1) + "," + Math.Round(yt, 1) + ")";
-        }
-
-        private static string Size(FrameworkElement e) => Math.Round(e.ActualWidth) + "x" + Math.Round(e.ActualHeight);
-
-        private static string Safe(Func<object> f)
-        {
-            try { return Convert.ToString(f(), CultureInfo.InvariantCulture); } catch (System.Exception ex) { return "(" + ex.GetType().Name + ")"; }
+            catch (System.Exception ex) { return "error: " + ex.Message; }
         }
     }
 }

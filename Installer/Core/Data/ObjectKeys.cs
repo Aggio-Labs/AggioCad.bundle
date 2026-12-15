@@ -27,6 +27,9 @@ namespace AggioCad.Core.Data
 {
     public static class ObjectKeys
     {
+        // *olk:skip*: the commands whose new objects are left on their layer:
+        public const string Skip = "COPY,MIRROR,ARRAY*,-ARRAY*,OFFSET,ROTATE,SCALE,MOVE,STRETCH,GRIP_*,COPYCLIP,CUTCLIP,COPYBASE,INSERT,-INSERT,CLASSICINSERT,XATTACH,XREF,-XREF,IMAGEATTACH,BLOCK,-BLOCK,WBLOCK,ATTSYNC,BATTMAN,DIMDISASSOCIATE,DIMREASSOCIATE,DIMBREAK,DIMSPACE,TXT2MTXT,TEXTALIGN,MLEADERCOLLECT,MLEADERALIGN,COPYM,LAYOUT,-LAYOUT,LAYOUTWIZARD,MVSETUP,CHSPACE,MATCHPROP,PURGE,-PURGE,UNDO,U";
+
         public static readonly string[] Header = { "Object", "Key" };
 
         // *olk:objects*: (id label types commands key): the entity types (wcmatch of the DXF
@@ -47,9 +50,6 @@ namespace AggioCad.Core.Data
             new[] { "Viewport", "Viewports", "VIEWPORT", null, "VIEWPORT" },
             new[] { "Image", "Raster images", "IMAGE", null, "" },
         };
-
-        // *olk:skip*: the commands whose new objects are left on their layer:
-        public const string Skip = "COPY,MIRROR,ARRAY*,-ARRAY*,OFFSET,ROTATE,SCALE,MOVE,STRETCH,GRIP_*,COPYCLIP,CUTCLIP,COPYBASE,INSERT,-INSERT,CLASSICINSERT,XATTACH,XREF,-XREF,IMAGEATTACH,BLOCK,-BLOCK,WBLOCK,ATTSYNC,BATTMAN,DIMDISASSOCIATE,DIMREASSOCIATE,DIMBREAK,DIMSPACE,TXT2MTXT,TEXTALIGN,MLEADERCOLLECT,MLEADERALIGN,COPYM,LAYOUT,-LAYOUT,LAYOUTWIZARD,MVSETUP,CHSPACE,MATCHPROP,PURGE,-PURGE,UNDO,U";
 
         // (Remote>>Agl:ObjectKeysSkip): Skip and those of auto-phase (Phases.Skip):
         public static string SkipAll() => Skip + "," + Phases.Skip;

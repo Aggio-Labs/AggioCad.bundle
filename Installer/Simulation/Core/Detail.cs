@@ -30,6 +30,8 @@ namespace AggioCad.Simulation.Core
 
     public class Detail
     {
+        public const long MaxCells = 1000000;
+
         public Grid Grid;
         public CellKind[] Kind;       // by cell, i + j * Nx
         public int[] Owner;           // the index of the region of the cell in Regions, -1 for none
@@ -37,10 +39,6 @@ namespace AggioCad.Simulation.Core
         public int[] CellsOf;         // the number of cells of each region in the zone
         public int Overlaps;          // the cells inside more than one region of a material
         public List<List<int>> Holes = new List<List<int>>(); // the cells of each hole
-
-        public const long MaxCells = 1000000;
-
-        public int Cell(int i, int j) => i + (j * Grid.Nx);
 
         // The detail of the zone (a closed shape), its regions and the target size h of the cells.
         // More than MaxCells cells: an ArgumentException (a smaller zone, or a coarser grid):
@@ -116,6 +114,15 @@ namespace AggioCad.Simulation.Core
             return d;
         }
 
+        public int Cell(int i, int j) => i + (j * Grid.Nx);
+
+        public int Count(CellKind k)
+        {
+            int n = 0;
+            foreach (var x in Kind) if (x == k) n++;
+            return n;
+        }
+
         private static IEnumerable<double> Coords(List<Shape> shapes, bool x)
         {
             foreach (var s in shapes)
@@ -156,13 +163,6 @@ namespace AggioCad.Simulation.Core
         private void Visit(int c, bool[] seen, Stack<int> stack)
         {
             if (Kind[c] == CellKind.Hole && !seen[c]) { seen[c] = true; stack.Push(c); }
-        }
-
-        public int Count(CellKind k)
-        {
-            int n = 0;
-            foreach (var x in Kind) if (x == k) n++;
-            return n;
         }
 
         // The rectangles of the cells that pass the test, merged along each row (to draw them):

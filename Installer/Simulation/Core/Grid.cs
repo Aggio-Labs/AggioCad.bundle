@@ -36,10 +36,6 @@ namespace AggioCad.Simulation.Core
         public int Ny => Y.Length - 1;
         public long Count => (long)Nx * Ny;
 
-        public double Cx(int i) => (X[i] + X[i + 1]) / 2;
-
-        public double Cy(int j) => (Y[j] + Y[j + 1]) / 2;
-
         // The lines of one axis: the coordinates cs (the vertices) kept within [lo, hi], with lo
         // and hi themselves, h the target size (drawing units):
         public static double[] Lines(IEnumerable<double> cs, double lo, double hi, double h)
@@ -86,6 +82,10 @@ namespace AggioCad.Simulation.Core
             return lines.ToArray();
         }
 
+        public double Cx(int i) => (X[i] + X[i + 1]) / 2;
+
+        public double Cy(int j) => (Y[j] + Y[j + 1]) / 2;
+
         // The first index i of the centers at or after x (binary search of the centers):
         public int FirstCenterX(double x)
         {
@@ -106,19 +106,6 @@ namespace AggioCad.Simulation.Core
             return Index(X, p.X) + (Index(Y, p.Y) * Nx);
         }
 
-        // The interval of the lines l that holds v (the last one for the last line):
-        private static int Index(double[] l, double v)
-        {
-            int lo = 0, hi = l.Length - 2;
-            while (lo < hi)
-            {
-                int m = (lo + hi + 1) / 2;
-                if (l[m] <= v) lo = m; else hi = m - 1;
-            }
-
-            return lo;
-        }
-
         // Calls f(i, j) for every cell whose center is inside the shape (a scan of each row):
         public void Fill(Shape s, Action<int, int> f)
         {
@@ -134,6 +121,19 @@ namespace AggioCad.Simulation.Core
                     for (int i = FirstCenterX(xs[k]); i < Nx && Cx(i) < xs[k + 1]; i++) f(i, j);
                 }
             }
+        }
+
+        // The interval of the lines l that holds v (the last one for the last line):
+        private static int Index(double[] l, double v)
+        {
+            int lo = 0, hi = l.Length - 2;
+            while (lo < hi)
+            {
+                int m = (lo + hi + 1) / 2;
+                if (l[m] <= v) lo = m; else hi = m - 1;
+            }
+
+            return lo;
         }
     }
 }

@@ -28,9 +28,6 @@ namespace AggioCad.Core.Tests
 {
     public class AsmWindowTests
     {
-        private static Bundle Case() =>
-            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
-
         private static readonly Units Metric = new Units { Measurement = 1, Insunits = 4, Dimzin = 0 };
 
         [Fact]
@@ -92,5 +89,8 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "0.00625 0", "0 0.17", "" }, d.Rsi);
             Assert.Equal(new[] { "0.8", "", "" }, d.Mass);
         }
+
+        private static Bundle Case() =>
+            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
     }
 }

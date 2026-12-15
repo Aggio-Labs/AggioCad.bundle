@@ -30,6 +30,9 @@ namespace AggioCad.Core.Data
 {
     public static class Phases
     {
+        // *ph:never*: the layers never phased (wcmatch, capitals):
+        public const string Never = "0,DEFPOINTS,*|*";
+
         // *ph:defaults*: the phases when Phase.csv is missing ((code description) ...):
         public static readonly string[][] Defaults =
         {
@@ -45,9 +48,6 @@ namespace AggioCad.Core.Data
             new[] { "X", "Not In Contract" },
             new[] { "P", "Proposed Work" },
         };
-
-        // *ph:never*: the layers never phased (wcmatch, capitals):
-        public const string Never = "0,DEFPOINTS,*|*";
 
         // *ph:skip*: the commands whose new objects are left on their layer (replaced by the
         // DynalispPhaseSkip user setting):

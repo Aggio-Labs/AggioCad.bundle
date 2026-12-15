@@ -39,16 +39,6 @@ namespace AggioCad.Simulation.Core
     {
         public static readonly int[] Days = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
-        public class Month
-        {
-            public bool Condenses;      // with every cell dry: does vapour condense in it?
-            public double Condensed;    // g/m condensed over the month (of the balance)
-            public double Dried;        // g/m dried over the month
-            public double Water;        // g/m held at its end
-            public int Wet;             // the cells that hold water at its end
-            public bool Converged = true;
-        }
-
         public Detail Detail;
         public Month[] Months = new Month[12];   // January first
         public Thermal[] Heat = new Thermal[12]; // the heat flow of each month
@@ -144,6 +134,16 @@ namespace AggioCad.Simulation.Core
             for (int i = 0; i < a.Length; i++)
                 if (!(a[i] == b[i] || (double.IsNaN(a[i]) && double.IsNaN(b[i])))) return false;
             return true;
+        }
+
+        public class Month
+        {
+            public bool Condenses;      // with every cell dry: does vapour condense in it?
+            public double Condensed;    // g/m condensed over the month (of the balance)
+            public double Dried;        // g/m dried over the month
+            public double Water;        // g/m held at its end
+            public int Wet;             // the cells that hold water at its end
+            public bool Converged = true;
         }
     }
 }

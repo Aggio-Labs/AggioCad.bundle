@@ -39,21 +39,6 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    // The spec of a preset tool, as its entry of *agl:presetspecs*:
-    public sealed class PresetSpec
-    {
-        public string Key;          // key of the tool ("QuickDraw")
-        public string File;         // (file . "QuickDraw.csv"), in the Res folder
-        public string[] Header;     // (header ...)
-        public string Default;      // (default . "QD-*"): wcmatch of the default ids (capitals)
-        public bool Blank3;         // (blank3 . T): the column 3 may be empty
-        public int Head;            // (head . n): 0 without
-        public string Groups;       // (groups . "Material"): null for the groups of the presets
-        public string Base;         // (base . "Pst-QuickDraw"): command prefix of the defaults
-        public string Cmd;          // (cmd . "Pst-QuickDrawCustom"): of the custom presets
-        public string Title;        // (title . "Quick Draw")
-    }
-
     public static class Presets
     {
         private static readonly string[] Border =
@@ -61,18 +46,6 @@ namespace AggioCad.Core.Data
             "BorderColorOn", "BorderColor", "BorderLinetypeOn", "BorderLinetype", "BorderLtScaleOn", "BorderLtScale",
             "BorderLineweightOn", "BorderLineweight", "BorderTransparencyOn", "BorderTransparency",
         };
-
-        private static string[] Cols(params object[] parts)
-        {
-            var res = new List<string>();
-            foreach (var p in parts)
-            {
-                if (p is string s) res.Add(s);
-                else res.AddRange((string[])p);
-            }
-
-            return res.ToArray();
-        }
 
         public static readonly PresetSpec QuickDraw = new PresetSpec
         {
@@ -256,13 +229,6 @@ namespace AggioCad.Core.Data
             return lst;
         }
 
-        private sealed class Kept
-        {
-            public string Stamp;
-            public Func<string[], string[]> Fix;
-            public List<string[]> Rows;
-        }
-
         // (Remote>>Agl:PresetStamps): the date and size of the file of every tool and of every
         // kind of groups (a row gets the case of its group), with the count of the writes:
         public static string Stamps(Bundle b)
@@ -307,5 +273,39 @@ namespace AggioCad.Core.Data
             if (Lisp.Wcmatch(Lisp.StrCase(id), "CU-*")) return Cmd(s, id);
             return s.Base + (id.Length > 3 ? id.Substring(3) : "");
         }
+
+        private static string[] Cols(params object[] parts)
+        {
+            var res = new List<string>();
+            foreach (var p in parts)
+            {
+                if (p is string s) res.Add(s);
+                else res.AddRange((string[])p);
+            }
+
+            return res.ToArray();
+        }
+
+        private sealed class Kept
+        {
+            public string Stamp;
+            public Func<string[], string[]> Fix;
+            public List<string[]> Rows;
+        }
+    }
+
+    // The spec of a preset tool, as its entry of *agl:presetspecs*:
+    public sealed class PresetSpec
+    {
+        public string Key;          // key of the tool ("QuickDraw")
+        public string File;         // (file . "QuickDraw.csv"), in the Res folder
+        public string[] Header;     // (header ...)
+        public string Default;      // (default . "QD-*"): wcmatch of the default ids (capitals)
+        public bool Blank3;         // (blank3 . T): the column 3 may be empty
+        public int Head;            // (head . n): 0 without
+        public string Groups;       // (groups . "Material"): null for the groups of the presets
+        public string Base;         // (base . "Pst-QuickDraw"): command prefix of the defaults
+        public string Cmd;          // (cmd . "Pst-QuickDrawCustom"): of the custom presets
+        public string Title;        // (title . "Quick Draw")
     }
 }

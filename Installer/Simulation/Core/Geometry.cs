@@ -61,16 +61,6 @@ namespace AggioCad.Simulation.Core
 
         public Shape(params P[] loop) { AddLoop(loop); }
 
-        // A loop of at least three points (its last point not repeated); a shorter one is left out:
-        public void AddLoop(IEnumerable<P> pts)
-        {
-            var l = new List<P>(pts);
-            if (l.Count > 1 && Same(l[0], l[l.Count - 1])) l.RemoveAt(l.Count - 1);
-            if (l.Count >= 3) Loops.Add(l);
-        }
-
-        private static bool Same(P a, P b) => Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12;
-
         public Box Bounds
         {
             get
@@ -96,6 +86,14 @@ namespace AggioCad.Simulation.Core
 
                 return a;
             }
+        }
+
+        // A loop of at least three points (its last point not repeated); a shorter one is left out:
+        public void AddLoop(IEnumerable<P> pts)
+        {
+            var l = new List<P>(pts);
+            if (l.Count > 1 && Same(l[0], l[l.Count - 1])) l.RemoveAt(l.Count - 1);
+            if (l.Count >= 3) Loops.Add(l);
         }
 
         // The x where the loops cross the line y, sorted: the shape is inside between the 1st and
@@ -124,6 +122,8 @@ namespace AggioCad.Simulation.Core
             foreach (var x in xs) if (x < p.X) n++;
             return (n & 1) == 1;
         }
+
+        private static bool Same(P a, P b) => Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12;
     }
 
     // A region of the detail: a hatch or a closed curve of the drawing, what it is made of

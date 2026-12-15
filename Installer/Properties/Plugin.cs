@@ -43,90 +43,17 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Properties
 {
-    public class Plugin : IExtensionApplication
-    {
-        // The classes each row is added to (with those derived from them), and the GUID of the
-        // row for each one (never changed: the palette may keep them):
-        private static readonly (string Class, bool Area, string Guid)[] Rows =
-        {
-            ("AcDbCurve",  false, "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D01"),
-            ("AcDbCurve",  true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D02"),
-            ("AcDbHatch",  true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D03"),
-            ("AcDbRegion", true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D04"),
-        };
-
-        private static readonly List<ConvertedProperty> Added = new List<ConvertedProperty>();
-        private static string _status = "off";
-        private static bool _tried;
-
-        public void Initialize()
-        {
-            try
-            {
-                if (!Settings.On) return;
-
-                // Once AutoCAD is ready: the classes of the palette are made as it starts.
-                AcApp.Idle += OnIdle;
-            }
-            catch (System.Exception ex) { _status = "not added: " + ex.Message; }
-        }
-
-        public void Terminate() { }
-
-        private static void OnIdle(object sender, EventArgs e)
-        {
-            AcApp.Idle -= OnIdle;
-            Add();
-        }
-
-        // (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
-        // just turned on, the rows are added now (once a session). Agl-Settings greys out
-        // Converted units when it is not defined (the plugin not loaded).
-        [LispFunction("Agl:ConvertedUnits")]
-        public static object ConvertedUnits(ResultBuffer args)
-        {
-            string what = null;
-            if (args != null)
-                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
-            if (string.Equals(what, "On", StringComparison.OrdinalIgnoreCase)) Add();
-            return Settings.On || Added.Count > 0 ? _status : "off";
-        }
-
-        private static void Add()
-        {
-            if (_tried) return;
-            _tried = true;
-            var done = new List<string>();
-            try
-            {
-                foreach (var r in Rows)
-                {
-                    var prop = new ConvertedProperty(r.Area, new Guid(r.Guid));
-                    Opm.Manager(r.Class).AddProperty(prop);
-                    Added.Add(prop);
-                    done.Add(r.Class + (r.Area ? " area" : " length"));
-                }
-
-                _status = "on: " + string.Join(", ", done);
-            }
-            catch (System.Exception ex)
-            {
-                _status = "not added: " + ex.Message + (done.Count > 0 ? " (added: " + string.Join(", ", done) + ")" : "");
-            }
-        }
-    }
-
     // The settings (setenv / getenv: the FixedProfile\General key of the profile), read again
     // at most every half second: the palette asks for each row of each object.
     public static class Settings
     {
+        public static readonly bool Fr = Lang() == "fr";
+
         private static int _read = int.MinValue;
         private static bool _on;
         private static string _length = "m";
         private static string _area = "m2";
         private static int _precision = -1;
-
-        public static readonly bool Fr = Lang() == "fr";
 
         public static bool On { get { Read(); return _on; } }
         public static string LengthUnit { get { Read(); return _length; } }
@@ -164,6 +91,79 @@ namespace AggioCad.Properties
                 return root.EndsWith(":40C", StringComparison.OrdinalIgnoreCase) ? "fr" : "en";
             }
             catch { return "en"; }
+        }
+    }
+
+    public class Plugin : IExtensionApplication
+    {
+        // The classes each row is added to (with those derived from them), and the GUID of the
+        // row for each one (never changed: the palette may keep them):
+        private static readonly (string Class, bool Area, string Guid)[] Rows =
+        {
+            ("AcDbCurve",  false, "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D01"),
+            ("AcDbCurve",  true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D02"),
+            ("AcDbHatch",  true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D03"),
+            ("AcDbRegion", true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D04"),
+        };
+
+        private static readonly List<ConvertedProperty> Added = new List<ConvertedProperty>();
+        private static string _status = "off";
+        private static bool _tried;
+
+        // (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
+        // just turned on, the rows are added now (once a session). Agl-Settings greys out
+        // Converted units when it is not defined (the plugin not loaded).
+        [LispFunction("Agl:ConvertedUnits")]
+        public static object ConvertedUnits(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "On", StringComparison.OrdinalIgnoreCase)) Add();
+            return Settings.On || Added.Count > 0 ? _status : "off";
+        }
+
+        public void Initialize()
+        {
+            try
+            {
+                if (!Settings.On) return;
+
+                // Once AutoCAD is ready: the classes of the palette are made as it starts.
+                AcApp.Idle += OnIdle;
+            }
+            catch (System.Exception ex) { _status = "not added: " + ex.Message; }
+        }
+
+        public void Terminate() { }
+
+        private static void OnIdle(object sender, EventArgs e)
+        {
+            AcApp.Idle -= OnIdle;
+            Add();
+        }
+
+        private static void Add()
+        {
+            if (_tried) return;
+            _tried = true;
+            var done = new List<string>();
+            try
+            {
+                foreach (var r in Rows)
+                {
+                    var prop = new ConvertedProperty(r.Area, new Guid(r.Guid));
+                    Opm.Manager(r.Class).AddProperty(prop);
+                    Added.Add(prop);
+                    done.Add(r.Class + (r.Area ? " area" : " length"));
+                }
+
+                _status = "on: " + string.Join(", ", done);
+            }
+            catch (System.Exception ex)
+            {
+                _status = "not added: " + ex.Message + (done.Count > 0 ? " (added: " + string.Join(", ", done) + ")" : "");
+            }
         }
     }
 

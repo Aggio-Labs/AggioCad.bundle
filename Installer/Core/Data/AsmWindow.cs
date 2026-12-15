@@ -37,31 +37,9 @@ namespace AggioCad.Core.Data
 {
     public static class AsmWindow
     {
-        // A material of the Material list (an item of qa:mats): its id, its name, the index of
-        // its row among the materials read (Materials.Both, -1 for a material missing), its
-        // group ("" for a material missing):
-        public sealed class Mat
-        {
-            public string Id;
-            public string Name;
-            public string Group;
-            public int Row = -1;
-        }
-
-        // What Mats gives: the materials of the Material list, the groups of the Group list, the
-        // layer keys used (each once, in the order they are found):
-        public sealed class Lists
-        {
-            public List<Mat> Mats;
-            public List<string> Groups;
-            public List<string> Used;
-        }
-
         // *qd:layerband*, its first 8 values: the band settings of a layer when they are the
         // defaults:
         public static readonly string[] LayerBand = { "Line", "Square", "", "45", "Mitered", "4", "First", "Interrupted" };
-
-        private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
         // (Dyl:QuickDrawAsmWinMats lst) for the presets lst (the layers, Border lines and
         // Dividing lines of each one, its columns 3, 4 and 5): the materials by group, in the
@@ -153,9 +131,6 @@ namespace AggioCad.Core.Data
             return (rs, ms);
         }
 
-        // (Dyl:QuickDrawLayersDefBorder def): the border of a row as the layers keep it:
-        private static string[] DefBorder(string[] r) => Sub(r, 14, 2).Concat(Sub(r, 17, 10)).ToArray();
-
         // (Dyl:QuickDrawLayersRows lst def): the rows of the window for the P layers of lst, group
         // the group of a material (Dyl:QuickDrawAsmMatGroup):
         public static List<string[]> Rows(IEnumerable<Layer> lst, string[] def, Func<string, string> group)
@@ -179,16 +154,6 @@ namespace AggioCad.Core.Data
             }
 
             return res;
-        }
-
-        // (Dyl:QuickDrawAsmLinesOf str): the lines split for the window, on the key bk when they
-        // have none; off when there is no key at all:
-        private static string[] LinesOf(string str, string bk)
-        {
-            var b = Assemblies.Lines(str);
-            if (b[1] != "") return b;
-            if (bk == "") return new[] { "0" }.Concat(b.Skip(1)).ToArray();
-            return new[] { b[0], bk }.Concat(b.Skip(2)).ToArray();
         }
 
         // (Dyl:QuickDrawAsmExtra r) for the preset p (its layers, Border lines, Dividing lines and
@@ -229,6 +194,41 @@ namespace AggioCad.Core.Data
 
             Func<string, string> group = id => groups.TryGetValue(Lisp.StrCase(id), out var g) ? g : "";
             return presets.Select(p => Extra(p, u.Factor, u.Dimzin, def, bk, group)).ToList();
+        }
+
+        private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
+
+        // (Dyl:QuickDrawLayersDefBorder def): the border of a row as the layers keep it:
+        private static string[] DefBorder(string[] r) => Sub(r, 14, 2).Concat(Sub(r, 17, 10)).ToArray();
+
+        // (Dyl:QuickDrawAsmLinesOf str): the lines split for the window, on the key bk when they
+        // have none; off when there is no key at all:
+        private static string[] LinesOf(string str, string bk)
+        {
+            var b = Assemblies.Lines(str);
+            if (b[1] != "") return b;
+            if (bk == "") return new[] { "0" }.Concat(b.Skip(1)).ToArray();
+            return new[] { b[0], bk }.Concat(b.Skip(2)).ToArray();
+        }
+
+        // A material of the Material list (an item of qa:mats): its id, its name, the index of
+        // its row among the materials read (Materials.Both, -1 for a material missing), its
+        // group ("" for a material missing):
+        public sealed class Mat
+        {
+            public string Id;
+            public string Name;
+            public string Group;
+            public int Row = -1;
+        }
+
+        // What Mats gives: the materials of the Material list, the groups of the Group list, the
+        // layer keys used (each once, in the order they are found):
+        public sealed class Lists
+        {
+            public List<Mat> Mats;
+            public List<string> Groups;
+            public List<string> Used;
         }
     }
 }

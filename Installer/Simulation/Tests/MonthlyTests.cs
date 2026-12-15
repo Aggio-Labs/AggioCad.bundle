@@ -24,6 +24,18 @@ namespace AggioCad.Simulation.Tests
 {
     public class MonthlyTests
     {
+        [Fact]
+        public void AWallWithAVapourBarrierOnTheWarmSideNeverCondenses()
+        {
+            var (d, lambda, delta, rs) = Wall(1.0, 2, 0.04, 150);
+            var (temp, rh) = Year(d, All(-10), All(80));
+            var mo = Monthly.Solve(d, lambda, delta, rs, temp, rh, 0.001);
+            Assert.Equal(-1, mo.Start);
+            Assert.True(mo.Dries);
+            Assert.Equal(0, mo.MaxWater);
+            Assert.All(mo.Months, m => Assert.False(m.Condenses));
+        }
+
         private static Shape Rect(double x0, double y0, double x1, double y1) =>
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
@@ -67,18 +79,6 @@ namespace AggioCad.Simulation.Tests
         }
 
         private static double[] All(double x) => Enumerable.Repeat(x, 12).ToArray();
-
-        [Fact]
-        public void AWallWithAVapourBarrierOnTheWarmSideNeverCondenses()
-        {
-            var (d, lambda, delta, rs) = Wall(1.0, 2, 0.04, 150);
-            var (temp, rh) = Year(d, All(-10), All(80));
-            var mo = Monthly.Solve(d, lambda, delta, rs, temp, rh, 0.001);
-            Assert.Equal(-1, mo.Start);
-            Assert.True(mo.Dries);
-            Assert.Equal(0, mo.MaxWater);
-            Assert.All(mo.Months, m => Assert.False(m.Condenses));
-        }
 
         [Fact]
         public void TheSameClimateEveryMonthAddsUpItsCondensation()

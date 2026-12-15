@@ -70,9 +70,9 @@ namespace AggioCad.Lineweights.Core
 
     public sealed class PlotStyleTable
     {
-        public bool ColorDependent;                       // .ctb
         public readonly List<PlotStyle> Styles = new List<PlotStyle>();
         public readonly Dictionary<int, double> Lineweights = new Dictionary<int, double>();
+        public bool ColorDependent;                       // .ctb
         private readonly Dictionary<string, PlotStyle> _byName = new Dictionary<string, PlotStyle>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, PlotStyle> _byIndex = new Dictionary<int, PlotStyle>();
 
@@ -157,18 +157,18 @@ namespace AggioCad.Lineweights.Core
             return t;
         }
 
+        // The style of a colour (1 to 255) of a .ctb, or null.
+        public PlotStyle OfColor(int aci) => ColorDependent && _byIndex.TryGetValue(aci - 1, out var s) ? s : null;
+
+        // The style of a name of a .stb, or null.
+        public PlotStyle OfName(string name) => name != null && _byName.TryGetValue(name, out var s) ? s : null;
+
         private void Add(PlotStyle s)
         {
             Styles.Add(s);
             _byIndex[s.Index] = s;
             if (!string.IsNullOrEmpty(s.Name) && !_byName.ContainsKey(s.Name)) _byName[s.Name] = s;
         }
-
-        // The style of a colour (1 to 255) of a .ctb, or null.
-        public PlotStyle OfColor(int aci) => ColorDependent && _byIndex.TryGetValue(aci - 1, out var s) ? s : null;
-
-        // The style of a name of a .stb, or null.
-        public PlotStyle OfName(string name) => name != null && _byName.TryGetValue(name, out var s) ? s : null;
 
         // The lineweight of a style in millimetres, or null for "Use object lineweight" (an
         // index that is not in the table, 255) or no style.

@@ -30,25 +30,18 @@ namespace AggioCad.Core.Data
 {
     public sealed class Store
     {
-        private sealed class Entry
-        {
-            public long Date;
-            public long Size;
-            public Table Table;
-        }
-
         private readonly Encoding enc;
+
         private readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
         private readonly object gate = new object();
+        public Store(Encoding enc) { this.enc = enc; }
 
         // What the store did since the session started, for Agl-Diagnostics:
         public int Reads { get; private set; }
+
         public int Hits { get; private set; }
         public double ReadMs { get; private set; }
         public int Files { get { lock (gate) return files.Count; } }
-
-        public Store(Encoding enc) { this.enc = enc; }
-
         // The file at path, read again only when it changed; null when it does not exist or
         // cannot be read:
         public Table Get(string path)
@@ -97,6 +90,13 @@ namespace AggioCad.Core.Data
                 try { files.Remove(Path.GetFullPath(path)); }
                 catch (Exception) { }
             }
+        }
+
+        private sealed class Entry
+        {
+            public long Date;
+            public long Size;
+            public Table Table;
         }
     }
 }

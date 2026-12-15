@@ -29,6 +29,29 @@ namespace AggioCad.Ribbon
 {
     public class TransferCombos : Part
     {
+        public static readonly TransferCombos Part = new TransferCombos();
+
+        private const string Any = "\u0001";   // the tag of Any (From)
+
+        private static readonly (string Tag, string Text)[] Fields =
+        {
+            ("Discipline", "Discipline designator"), ("Major", "Major group"), ("Minor", "Minor group"), ("Status", "Status"),
+        };
+
+        private RibbonCombo _field;
+
+        private RibbonCombo _from;
+        private RibbonCombo _to;
+        private RibbonItem _prompt;
+        private Host.Picks _fieldPicks;
+        private Host.Picks _fromPicks;
+        private Host.Picks _toPicks;
+        private bool _updating;
+        private string _fld = "Status";          // the field
+        private string _src = Any;               // From: Any, "" none, or a value
+        private string _dst;                     // To: the value picked last (null: none yet)
+        private string _sig;                     // the layers and lists shown (to rebuild only on a change)
+        private List<string> _layers = new List<string>();
         // In the Layer Transfer panel, after its Transfer button, which runs Pst-TransferField
         // (Ribbon.csv), before its Manager button:
         public override string ButtonId => "RBN_DYL_CMD_PST_TRANSFERFIELD";
@@ -37,7 +60,7 @@ namespace AggioCad.Ribbon
         public override string PanelId => "RBN_DYL_PANEL_LAYER_TRANSFER";
         public override string PanelTitle => "Layer Transfer";
 
-        public static readonly TransferCombos Part = new TransferCombos();
+        private string NoneText => _fld == "Status" ? T.S("Unphased") : T.S("None");
 
         // (Agl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
         // "Discipline", "Major", "Minor" or "Status", from nil for any value, "" for the layers
@@ -53,26 +76,28 @@ namespace AggioCad.Ribbon
                 new TypedValue((int)LispDataType.Text, p._dst));
         }
 
-        private const string Any = "\u0001";   // the tag of Any (From)
+        // ---- the layer names ----
 
-        private static readonly (string Tag, string Text)[] Fields =
+        // The fields of an NCS layer name: discipline designator (1 or 2 letters), major group
+        // (4 characters), minor groups (4 characters each, none or more), status (1 character,
+        // optional). False for any other name, and for the layers of the xrefs. Same rule as
+        // Agl:LayTransferNcs of Agl-LayerTransfer.lsp.
+        public static bool NcsName(string lay, out string disc, out string major, out List<string> minors, out string status)
         {
-            ("Discipline", "Discipline designator"), ("Major", "Major group"), ("Minor", "Minor group"), ("Status", "Status"),
-        };
-
-        private RibbonCombo _field;
-        private RibbonCombo _from;
-        private RibbonCombo _to;
-        private RibbonItem _prompt;
-        private Host.Picks _fieldPicks;
-        private Host.Picks _fromPicks;
-        private Host.Picks _toPicks;
-        private bool _updating;
-        private string _fld = "Status";          // the field
-        private string _src = Any;               // From: Any, "" none, or a value
-        private string _dst;                     // To: the value picked last (null: none yet)
-        private string _sig;                     // the layers and lists shown (to rebuild only on a change)
-        private List<string> _layers = new List<string>();
+            disc = major = status = null;
+            minors = null;
+            if (lay.Contains('|', StringComparison.Ordinal)) return false;
+            var p = lay.Split('-');
+            if (p.Length < 2 || p[0].Length < 1 || p[0].Length > 2 || !p[0].All(char.IsLetter) || p[1].Length != 4) return false;
+            int end = p.Length;
+            if (p.Length > 2 && p[^1].Length == 1) status = p[--end];
+            for (int i = 2; i < end; i++)
+                if (p[i].Length != 4) return false;
+            disc = p[0];
+            major = p[1];
+            minors = p.Skip(2).Take(end - 2).ToList();
+            return true;
+        }
 
         public override RibbonRowPanel Build()
         {
@@ -96,27 +121,46 @@ namespace AggioCad.Ribbon
 
         public override void CommandEnded() => Later();
 
-        // ---- the layer names ----
-
-        // The fields of an NCS layer name: discipline designator (1 or 2 letters), major group
-        // (4 characters), minor groups (4 characters each, none or more), status (1 character,
-        // optional). False for any other name, and for the layers of the xrefs. Same rule as
-        // Agl:LayTransferNcs of Agl-LayerTransfer.lsp.
-        public static bool NcsName(string lay, out string disc, out string major, out List<string> minors, out string status)
+        // ---- the drop-downs ----
+        public override void Refresh()
         {
-            disc = major = status = null;
-            minors = null;
-            if (lay.Contains('|', StringComparison.Ordinal)) return false;
-            var p = lay.Split('-');
-            if (p.Length < 2 || p[0].Length < 1 || p[0].Length > 2 || !p[0].All(char.IsLetter) || p[1].Length != 4) return false;
-            int end = p.Length;
-            if (p.Length > 2 && p[^1].Length == 1) status = p[--end];
-            for (int i = 2; i < end; i++)
-                if (p[i].Length != 4) return false;
-            disc = p[0];
-            major = p[1];
-            minors = p.Skip(2).Take(end - 2).ToList();
-            return true;
+            if (Row == null) return;
+            try { _layers = ReadLayers(); } catch { }
+            var vals = Values(out bool none);
+            var std = StandardValues();
+            string sig = _fld + "\n" + (none ? "1" : "0") + "\n" + string.Join("\n", vals) + "\n" + std.Count + "\n" +
+                         string.Join("\n", std.Select(s => s.Key));
+            _updating = true;
+            try
+            {
+                Show(_field, _field.Items.OfType<RibbonItem>().FirstOrDefault(it => (string)it.Tag == _fld));
+                if (sig != _sig) Fill(sig, vals, none, std);
+
+                // From keeps its value while the drawing has it:
+                var from = _from.Items.OfType<RibbonItem>().FirstOrDefault(it => string.Equals((string)it.Tag, _src, StringComparison.OrdinalIgnoreCase));
+                if (from == null) { _src = Any; from = _from.Items.OfType<RibbonItem>().First(); }
+                Show(_from, from);
+
+                // To keeps the value picked (the transfer may have added layers):
+                RibbonItem to = _dst == null ? null
+                    : _to.Items.OfType<RibbonItem>().FirstOrDefault(it => string.Equals((string)it.Tag, _dst, StringComparison.OrdinalIgnoreCase));
+                if (to == null) _dst = null;
+                Show(_to, to ?? _prompt);
+            }
+            catch (System.Exception ex) { Host.Log(ex.Message); }
+            finally { _updating = false; }
+        }
+
+        // A fixed width, the width of the Auto-phase and Phase drop-downs (a long item is read
+        // whole in the list when it opens):
+        public void Resize()
+        {
+            if (Row != null) Host.FixWidth(PhaseCombos.Width, _field, _from, _to);
+        }
+
+        private static void Show(RibbonCombo c, RibbonItem it)
+        {
+            if (!ReferenceEquals(c.Current, it)) c.Current = it;
         }
 
         private List<string> ReadLayers()
@@ -167,43 +211,6 @@ namespace AggioCad.Ribbon
             "Minor" => Host.Standard("Minor"),
             _ => PhaseCombos.Localized(),
         };
-
-        private string NoneText => _fld == "Status" ? T.S("Unphased") : T.S("None");
-
-        // ---- the drop-downs ----
-        public override void Refresh()
-        {
-            if (Row == null) return;
-            try { _layers = ReadLayers(); } catch { }
-            var vals = Values(out bool none);
-            var std = StandardValues();
-            string sig = _fld + "\n" + (none ? "1" : "0") + "\n" + string.Join("\n", vals) + "\n" + std.Count + "\n" +
-                         string.Join("\n", std.Select(s => s.Key));
-            _updating = true;
-            try
-            {
-                Show(_field, _field.Items.OfType<RibbonItem>().FirstOrDefault(it => (string)it.Tag == _fld));
-                if (sig != _sig) Fill(sig, vals, none, std);
-
-                // From keeps its value while the drawing has it:
-                var from = _from.Items.OfType<RibbonItem>().FirstOrDefault(it => string.Equals((string)it.Tag, _src, StringComparison.OrdinalIgnoreCase));
-                if (from == null) { _src = Any; from = _from.Items.OfType<RibbonItem>().First(); }
-                Show(_from, from);
-
-                // To keeps the value picked (the transfer may have added layers):
-                RibbonItem to = _dst == null ? null
-                    : _to.Items.OfType<RibbonItem>().FirstOrDefault(it => string.Equals((string)it.Tag, _dst, StringComparison.OrdinalIgnoreCase));
-                if (to == null) _dst = null;
-                Show(_to, to ?? _prompt);
-            }
-            catch (System.Exception ex) { Host.Log(ex.Message); }
-            finally { _updating = false; }
-        }
-
-        private static void Show(RibbonCombo c, RibbonItem it)
-        {
-            if (!ReferenceEquals(c.Current, it)) c.Current = it;
-        }
 
         // The items of From and To, made again when the layers or the lists change:
         private void Fill(string sig, List<string> vals, bool none, List<KeyValuePair<string, string>> std)
@@ -270,13 +277,6 @@ namespace AggioCad.Ribbon
         {
             if (_updating || ByRibbon(_fromPicks) || !(_from.Current is RibbonItem it)) return;
             _src = (string)it.Tag;
-        }
-
-        // A fixed width, the width of the Auto-phase and Phase drop-downs (a long item is read
-        // whole in the list when it opens):
-        public void Resize()
-        {
-            if (Row != null) Host.FixWidth(PhaseCombos.Width, _field, _from, _to);
         }
 
         private void OnTo(object sender, RibbonPropertyChangedEventArgs e)

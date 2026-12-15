@@ -43,6 +43,22 @@ namespace AggioCad.Core.Tests
         private static readonly string[] Bases = { "A-DETL-THIN", "A-WALL-FULL", "A-ANNO" };
         private static readonly string[] Langs = { "en", "fr", "es" };
 
+        [Fact]
+        public void TheReactorsReadWhatTheLispReads()
+        {
+            var file = Path.Combine(LispDir, "Reactors.txt");
+            if (!File.Exists(file))
+            {
+                // (not taken yet: the C# run all the same, so it never fails on a file of In)
+                Assert.NotEmpty(Reactors(CodePage(null), 1));
+                return;
+            }
+
+            var lisp = ReadLines(file);
+            var ext = lisp.Select(l => l.Split(Us)).FirstOrDefault(c => c[0] == "extnames");
+            Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));
+        }
+
         // The rows of In\<name>.csv, n cells each (no rows when it is missing):
         private static List<string[]> InRows(string name, int n, Encoding enc) =>
             new Bundle(Path.Combine(In, "none"), ",", enc, null).Rows(Path.Combine(In, name + ".csv"), n);
@@ -164,22 +180,6 @@ namespace AggioCad.Core.Tests
             }
 
             return o.Lines;
-        }
-
-        [Fact]
-        public void TheReactorsReadWhatTheLispReads()
-        {
-            var file = Path.Combine(LispDir, "Reactors.txt");
-            if (!File.Exists(file))
-            {
-                // (not taken yet: the C# run all the same, so it never fails on a file of In)
-                Assert.NotEmpty(Reactors(CodePage(null), 1));
-                return;
-            }
-
-            var lisp = ReadLines(file);
-            var ext = lisp.Select(l => l.Split(Us)).FirstOrDefault(c => c[0] == "extnames");
-            Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));
         }
     }
 }

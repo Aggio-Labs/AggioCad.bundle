@@ -28,7 +28,14 @@ namespace AggioCad.Core.Tests
 {
     public class CsvTests
     {
-        private static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
+        // The folder of DynALisp.bundle, above the folder of the tests:
+        public static string Root()
+        {
+            var d = new DirectoryInfo(AppContext.BaseDirectory);
+            while (d != null && !File.Exists(Path.Combine(d.FullName, "PackageContents.xml"))) d = d.Parent;
+            Assert.NotNull(d);
+            return d.FullName;
+        }
 
         [Fact]
         public void PlainCellsAreDividedAtTheSeparator()
@@ -39,6 +46,8 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "", "a" }, Split(",a"));
             Assert.Equal(new[] { "" }, Split(""));
         }
+
+        private static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
 
         [Fact]
         public void QuotedCellsKeepTheirSeparatorsAndLoseTheirQuotes()
@@ -154,15 +163,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "Alias", "Command" }, als.Header);
             Assert.True(als.Rows.Count > 300);
             Assert.All(als.Rows, r => Assert.StartsWith("C:", Csv.Fit(r, 2)[1], StringComparison.OrdinalIgnoreCase));
-        }
-
-        // The folder of DynALisp.bundle, above the folder of the tests:
-        public static string Root()
-        {
-            var d = new DirectoryInfo(AppContext.BaseDirectory);
-            while (d != null && !File.Exists(Path.Combine(d.FullName, "PackageContents.xml"))) d = d.Parent;
-            Assert.NotNull(d);
-            return d.FullName;
         }
     }
 }

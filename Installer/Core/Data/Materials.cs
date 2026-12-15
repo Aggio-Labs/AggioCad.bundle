@@ -47,8 +47,8 @@ namespace AggioCad.Core.Data
 {
     public static class Materials
     {
-        public static PresetSpec HatchSpec => Presets.HatchPreset;
-        public static PresetSpec Spec => Presets.Material;
+        // *lk:nomaterial* (Remote\Agl-LayerKey.lsp): the layer keys kept for compatibility only:
+        public const string NoMaterial = "G-DS-ANNO-STD-*";
 
         // *mt:extra*: the default values of the columns 12 to 63 of a hatch preset:
         public static readonly string[] Extra =
@@ -71,94 +71,15 @@ namespace AggioCad.Core.Data
         // The keys of *mt:methods*, *mt:justify*, *mt:ends*, *mt:corners*, *mt:laps*,
         // *mt:joints* and *mt:hatchmodes*, in their order:
         public static readonly string[] Methods = { "Polyline", "Rectangle", "Circle", "Polygon", "Ellipse", "Shrinkwrap", "Pick", "Select", "Linear", "Offset", "Replace" };
+
         public static readonly string[] Justify = { "Ask", "Center", "Edge", "Structural" };
         public static readonly string[] Ends = { "Ask", "Square", "Open", "Extended", "Round", "Angled" };
         public static readonly string[] Corners = { "Ask", "Mitered", "Beveled", "Round", "Lapped" };
         public static readonly string[] Laps = { "First", "Second" };
         public static readonly string[] Joints = { "Interrupted", "Uninterrupted" };
         public static readonly string[] HatchModes = { "Line", "Origin" };
-
         // *mt:toggles*: the on/off columns:
         public static readonly int[] Toggles = { 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 31, 32, 37, 39, 41, 44, 47, 49, 59 };
-
-        // *lk:nomaterial* (Remote\Agl-LayerKey.lsp): the layer keys kept for compatibility only:
-        public const string NoMaterial = "G-DS-ANNO-STD-*";
-
-        private static string Ex(int i) => Extra[i - 12];
-
-        // (car (vl-some ... keys)): the key of keys that is s in any case, null for none:
-        private static string KeyOf(string s, string[] keys) => keys.FirstOrDefault(k => Lisp.StrCase(k) == Lisp.StrCase(s));
-
-        private static bool Num(string s, Func<double, bool> ok) => Lisp.Distof(s) is double v && ok(v);
-
-        // (Remote>>Agl:MaterialWidths str): the numbers of str divided by commas, each greater
-        // than 0; null when it is empty or one is not:
-        public static double[] Widths(string str)
-        {
-            if (str == null || str.Trim(' ') == "") return null;
-            var lst = str.Split(',').Select(x => Lisp.Distof(x.Trim(' '))).ToArray();
-            return lst.All(v => v is double d && d > 0) ? lst.Select(v => v.Value).ToArray() : null;
-        }
-
-        // (Remote>>Agl:MaterialEndsDefault-p row):
-        private static bool EndsDefault(string[] row) =>
-            Lisp.StrCase(row[51]) == "SQUARE" && row[52] == "" && Lisp.Distof(row[53]) is double v && Math.Abs(v - 45.0) <= 1e-9;
-
-        // (Remote>>Agl:MaterialCornersDefault-p row):
-        private static bool CornersDefault(string[] row) =>
-            Lisp.StrCase(row[54]) == "MITERED" && Lisp.Distof(row[55]) is double v && Math.Abs(v - 4.0) <= 1e-9
-            && Lisp.StrCase(row[56]) == "FIRST" && Lisp.StrCase(row[57]) == "INTERRUPTED";
-
-        // (wcmatch s "#,##,###,####"): 1 to 4 digits:
-        private static bool Digits4(string s) => s.Length >= 1 && s.Length <= 4 && s.All(c => c >= '0' && c <= '9');
-
-        // (Remote>>Agl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
-        // the case of a group of the presets (Remote>>Agl:GroupCase), dimzin DIMZIN (the scale of
-        // a row set for another drawing scale is written with rtos):
-        public static string[] Fix(string[] row, int dimzin, Func<string, string> groupCase)
-        {
-            // (a copy: the rows read are shared, never changed)
-            var r = new List<string>(row);
-            while (r.Count < 12) r.Add("");
-            while (r.Count < 64) r.Add(Extra[r.Count - 12]);
-            row = r.ToArray();
-            row[63] = Lisp.StrCase(row[63]) == "MODEL" ? "Model" : "Drafting";
-            if (row[63] == "Model") row[9] = row[10] = "0";
-            if (row[60].Contains(':', StringComparison.Ordinal)) row[60] = Assemblies.LayersStr(Assemblies.Layers(row[60]));
-            foreach (var (i, keys) in new[] { (51, Ends), (54, Corners), (56, Laps), (57, Joints), (58, HatchModes) })
-                row[i] = KeyOf(row[i], keys) ?? Ex(i);
-            if (!Num(row[52], v => v >= 0)) row[52] = "";
-            if (!Num(row[53], v => v >= -80 && v <= 80)) row[53] = "45";
-            if (!Num(row[55], v => v >= 1)) row[55] = "4";
-            if (row[61] != "0" && row[61] != "1") row[61] = EndsDefault(row) ? "0" : "1";
-            if (row[62] != "0" && row[62] != "1") row[62] = CornersDefault(row) ? "0" : "1";
-            foreach (var i in new[] { 43, 45 })
-                if (!Num(row[i], v => v >= 0)) row[i] = "";
-            if (row[43] == "") row[43] = row[45];
-            row[45] = "";
-            if (!Assemblies.ScaleP(row[38])) row[38] = "1";
-            foreach (var i in new[] { 40, 46 })
-                if (Lisp.Distof(row[i]) == null) row[i] = "0";
-            row[33] = KeyOf(row[33], Methods) ?? "";
-            if (Widths(row[34]) == null) row[34] = "";
-            if (Lisp.StrCase(row[35]) == "LEFT" || Lisp.StrCase(row[35]) == "RIGHT") row[35] = "Edge";
-            row[35] = KeyOf(row[35], Justify) ?? "Center";
-            if (!(Digits4(row[36]) && int.Parse(row[36], CultureInfo.InvariantCulture) is int n && n >= 3 && n <= 1024)) row[36] = "";
-            row[1] = groupCase(row[1]);
-            foreach (var i in new[] { 3, 7, 8, 15, 48 }) row[i] = Lisp.StrCase(row[i]);
-            foreach (var i in new[] { 7, 8 })
-                if (Lisp.Wcmatch(Lisp.StrCase(row[i]), NoMaterial)) row[i] = "HATCH";
-            foreach (var i in Toggles) row[i] = row[i] == "1" ? "1" : "0";
-            if (Assemblies.ScaleP(row[11]) && Lisp.Distof(row[11]) is double sr && sr != 1.0 && row[10] == "1"
-                && Assemblies.ScaleP(row[4]))
-                row[4] = Lisp.NumP(Lisp.Distof(row[4]).Value / sr, 6, dimzin);
-            row[11] = "1";
-            if (!Assemblies.ScaleP(row[4])) row[4] = "1";
-            row[5] = "";
-            foreach (var i in new[] { 13, 15, 17, 19, 21, 23, 25, 27, 29, 42, 48, 50 })
-                if (row[i] == "") row[i] = Ex(i);
-            return row;
-        }
 
         // The id and group of each material of *mt:defaults* (Remote\Agl-Materials.lsp), in its
         // order: the group a material of an older file in the group Section or Elevation gets:
@@ -209,8 +130,84 @@ namespace AggioCad.Core.Data
             ("mt-GypsumConcrete", "Concrete"), ("mt-SteelDeck", "Metal"), ("mt-Void", "Air")
         };
 
+        // *mt:new*: a new material (the optional settings off, associative), and the material of
+        // a preset whose material no longer exists (the border and behaviors of a new preset):
+        public static readonly string[] New =
+            new[] { "", "", "New material", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Extra).ToArray();
+
+        // *mt:moved*: the materials renamed or folded into another one (old id, new id, view):
+        public static readonly (string Old, string New, string View)[] Moved = { ("cu-ModularBrick", "mt-Brick", "Surface") };
+
+        // *mt:bordertiles*: the controls of the border of a preset and the column of their value in
+        // a material (No border, 31, is not one of them):
+        public static readonly (string Key, int Col)[] BorderTiles =
+        {
+            ("out", 7), ("bco", 12), ("bcv", 13), ("blo", 14), ("blt", 15), ("bso", 16), ("bsc", 17), ("bwo", 18), ("bwt", 19),
+            ("bto", 20), ("btr", 21),
+        };
+
         private static readonly Dictionary<string, string> codeGroups = CodeGroups.GroupBy(x => x.Id, StringComparer.Ordinal)
                                                                           .ToDictionary(g => g.Key, g => g.First().Group, StringComparer.Ordinal);
+
+        public static PresetSpec HatchSpec => Presets.HatchPreset;
+        public static PresetSpec Spec => Presets.Material;
+
+        // (Remote>>Agl:MaterialWidths str): the numbers of str divided by commas, each greater
+        // than 0; null when it is empty or one is not:
+        public static double[] Widths(string str)
+        {
+            if (str == null || str.Trim(' ') == "") return null;
+            var lst = str.Split(',').Select(x => Lisp.Distof(x.Trim(' '))).ToArray();
+            return lst.All(v => v is double d && d > 0) ? lst.Select(v => v.Value).ToArray() : null;
+        }
+
+        // (Remote>>Agl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
+        // the case of a group of the presets (Remote>>Agl:GroupCase), dimzin DIMZIN (the scale of
+        // a row set for another drawing scale is written with rtos):
+        public static string[] Fix(string[] row, int dimzin, Func<string, string> groupCase)
+        {
+            // (a copy: the rows read are shared, never changed)
+            var r = new List<string>(row);
+            while (r.Count < 12) r.Add("");
+            while (r.Count < 64) r.Add(Extra[r.Count - 12]);
+            row = r.ToArray();
+            row[63] = Lisp.StrCase(row[63]) == "MODEL" ? "Model" : "Drafting";
+            if (row[63] == "Model") row[9] = row[10] = "0";
+            if (row[60].Contains(':', StringComparison.Ordinal)) row[60] = Assemblies.LayersStr(Assemblies.Layers(row[60]));
+            foreach (var (i, keys) in new[] { (51, Ends), (54, Corners), (56, Laps), (57, Joints), (58, HatchModes) })
+                row[i] = KeyOf(row[i], keys) ?? Ex(i);
+            if (!Num(row[52], v => v >= 0)) row[52] = "";
+            if (!Num(row[53], v => v >= -80 && v <= 80)) row[53] = "45";
+            if (!Num(row[55], v => v >= 1)) row[55] = "4";
+            if (row[61] != "0" && row[61] != "1") row[61] = EndsDefault(row) ? "0" : "1";
+            if (row[62] != "0" && row[62] != "1") row[62] = CornersDefault(row) ? "0" : "1";
+            foreach (var i in new[] { 43, 45 })
+                if (!Num(row[i], v => v >= 0)) row[i] = "";
+            if (row[43] == "") row[43] = row[45];
+            row[45] = "";
+            if (!Assemblies.ScaleP(row[38])) row[38] = "1";
+            foreach (var i in new[] { 40, 46 })
+                if (Lisp.Distof(row[i]) == null) row[i] = "0";
+            row[33] = KeyOf(row[33], Methods) ?? "";
+            if (Widths(row[34]) == null) row[34] = "";
+            if (Lisp.StrCase(row[35]) == "LEFT" || Lisp.StrCase(row[35]) == "RIGHT") row[35] = "Edge";
+            row[35] = KeyOf(row[35], Justify) ?? "Center";
+            if (!(Digits4(row[36]) && int.Parse(row[36], CultureInfo.InvariantCulture) is int n && n >= 3 && n <= 1024)) row[36] = "";
+            row[1] = groupCase(row[1]);
+            foreach (var i in new[] { 3, 7, 8, 15, 48 }) row[i] = Lisp.StrCase(row[i]);
+            foreach (var i in new[] { 7, 8 })
+                if (Lisp.Wcmatch(Lisp.StrCase(row[i]), NoMaterial)) row[i] = "HATCH";
+            foreach (var i in Toggles) row[i] = row[i] == "1" ? "1" : "0";
+            if (Assemblies.ScaleP(row[11]) && Lisp.Distof(row[11]) is double sr && sr != 1.0 && row[10] == "1"
+                && Assemblies.ScaleP(row[4]))
+                row[4] = Lisp.NumP(Lisp.Distof(row[4]).Value / sr, 6, dimzin);
+            row[11] = "1";
+            if (!Assemblies.ScaleP(row[4])) row[4] = "1";
+            row[5] = "";
+            foreach (var i in new[] { 13, 15, 17, 19, 21, 23, 25, 27, 29, 42, 48, 50 })
+                if (row[i] == "") row[i] = Ex(i);
+            return row;
+        }
 
         // (Remote>>Agl:MaterialRowFix row): a row of the materials fixed (10 columns); a default
         // material of an older file in the group of the presets it had (Section, Elevation), not
@@ -283,11 +280,6 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // *mt:new*: a new material (the optional settings off, associative), and the material of
-        // a preset whose material no longer exists (the border and behaviors of a new preset):
-        public static readonly string[] New =
-            new[] { "", "", "New material", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Extra).ToArray();
-
         // (Remote>>Agl:MaterialGetAs id v): the material id (as written) joined to its hatch preset
         // for the view v, among the materials read, else the default ones; null when it no longer
         // exists, or when the Lisp reads the materials:
@@ -318,9 +310,6 @@ namespace AggioCad.Core.Data
             return Lisp.StrCase(grp ?? "") == "ELEVATION" ? "Surface" : "Cut";
         }
 
-        // *mt:moved*: the materials renamed or folded into another one (old id, new id, view):
-        public static readonly (string Old, string New, string View)[] Moved = { ("cu-ModularBrick", "mt-Brick", "Surface") };
-
         // (Remote>>Agl:MaterialMoved id v): the material and the view of a preset after Moved, the
         // same when its material still exists:
         public static (string Id, string View) MovedOf(Bundle b, int dimzin, string id, string v)
@@ -329,14 +318,6 @@ namespace AggioCad.Core.Data
                 if (x.Old == id) return GetAs(b, dimzin, id, "Cut") == null ? (x.New, x.View) : (id, v);
             return (id, v);
         }
-
-        // *mt:bordertiles*: the controls of the border of a preset and the column of their value in
-        // a material (No border, 31, is not one of them):
-        public static readonly (string Key, int Col)[] BorderTiles =
-        {
-            ("out", 7), ("bco", 12), ("bcv", 13), ("blo", 14), ("blt", 15), ("bso", 16), ("bsc", 17), ("bwo", 18), ("bwt", 19),
-            ("bto", 20), ("btr", 21),
-        };
 
         // (Remote>>Agl:MaterialBorderTiles start): the same controls, their columns those of a
         // preset whose border starts at start:
@@ -434,6 +415,25 @@ namespace AggioCad.Core.Data
 
             return null;
         }
+
+        private static string Ex(int i) => Extra[i - 12];
+
+        // (car (vl-some ... keys)): the key of keys that is s in any case, null for none:
+        private static string KeyOf(string s, string[] keys) => keys.FirstOrDefault(k => Lisp.StrCase(k) == Lisp.StrCase(s));
+
+        private static bool Num(string s, Func<double, bool> ok) => Lisp.Distof(s) is double v && ok(v);
+
+        // (Remote>>Agl:MaterialEndsDefault-p row):
+        private static bool EndsDefault(string[] row) =>
+            Lisp.StrCase(row[51]) == "SQUARE" && row[52] == "" && Lisp.Distof(row[53]) is double v && Math.Abs(v - 45.0) <= 1e-9;
+
+        // (Remote>>Agl:MaterialCornersDefault-p row):
+        private static bool CornersDefault(string[] row) =>
+            Lisp.StrCase(row[54]) == "MITERED" && Lisp.Distof(row[55]) is double v && Math.Abs(v - 4.0) <= 1e-9
+            && Lisp.StrCase(row[56]) == "FIRST" && Lisp.StrCase(row[57]) == "INTERRUPTED";
+
+        // (wcmatch s "#,##,###,####"): 1 to 4 digits:
+        private static bool Digits4(string s) => s.Length >= 1 && s.Length <= 4 && s.All(c => c >= '0' && c <= '9');
 
         // (Remote>>Agl:PresetRead key defs fix) on rows already fixed:
         private static List<string[]> Read(PresetSpec s, IEnumerable<string[]> rows, List<string[]> defs)

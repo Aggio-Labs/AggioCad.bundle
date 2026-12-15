@@ -81,58 +81,15 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty ScaleProperty = DependencyProperty.Register("Scale", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty SortProperty = DependencyProperty.Register("Sort", typeof(string), typeof(Gallery));
 
-        public string Sort { get => (string)GetValue(SortProperty); set => SetValue(SortProperty, value); }
-        public string Scale { get => (string)GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
-
         public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
-
-        public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
 
         public static readonly DependencyProperty DrawOnClickProperty = DependencyProperty.Register("DrawOnClick", typeof(bool), typeof(Gallery));
 
-        public bool DrawOnClick { get => (bool)GetValue(DrawOnClickProperty); set => SetValue(DrawOnClickProperty, value); }
-
         public static readonly DependencyProperty EditTextProperty = DependencyProperty.Register("EditText", typeof(string), typeof(Gallery));
-
-        public string EditText { get => (string)GetValue(EditTextProperty); set => SetValue(EditTextProperty, value); }
 
         public static readonly DependencyProperty EditCloseProperty = DependencyProperty.Register("EditClose", typeof(int), typeof(Gallery), new PropertyMetadata(3));
 
-        public int EditClose { get => (int)GetValue(EditCloseProperty); set => SetValue(EditCloseProperty, value); }
-
         public static readonly DependencyProperty TileWidthProperty = DependencyProperty.Register("TileWidth", typeof(double), typeof(Gallery), new PropertyMetadata(150.0));
-
-        public string Group { get => (string)GetValue(GroupProperty); set => SetValue(GroupProperty, value); }
-        public string Pills { get => (string)GetValue(PillsProperty); set => SetValue(PillsProperty, value); }
-        public string Recent { get => (string)GetValue(RecentProperty); set => SetValue(RecentProperty, value); }
-        public string Kinds { get => (string)GetValue(KindsProperty); set => SetValue(KindsProperty, value); }
-        public string Methods { get => (string)GetValue(MethodsProperty); set => SetValue(MethodsProperty, value); }
-        public string Search { get => (string)GetValue(SearchProperty); set => SetValue(SearchProperty, value); }
-        public string Count { get => (string)GetValue(CountProperty); set => SetValue(CountProperty, value); }
-        public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
-
-        // A tile selected (its index, -1 none) or its method picked (its value):
-        public event Action<int, string> Selected;
-
-        // A tile double-clicked: its index and its method:
-        public event Action<int, string> Picked;
-
-        // The item of the right-click menu of a tile clicked: its index:
-        public event Action<int> Edit;
-
-        private sealed class Item
-        {
-            public Button Tile;
-            public HatchTile Hatch;
-            public string Name;
-            public string Group;
-            public string Kind;
-            public string Default;
-            public string Edit;
-            public string[] Methods;
-            public int Index;
-            public int Rank;
-        }
 
         private static readonly StringComparison Ic = StringComparison.CurrentCultureIgnoreCase;
         private readonly WrapPanel _panel = new WrapPanel();
@@ -153,6 +110,8 @@ namespace AggioCad.Windows
         private Item _sel;
         private string _method = "";
 
+        private bool _focused;
+
         public Gallery()
         {
             Focusable = false;
@@ -167,30 +126,34 @@ namespace AggioCad.Windows
             Loaded += (a, b) => FocusSearch();
         }
 
-        private bool _focused;
+        // A tile selected (its index, -1 none) or its method picked (its value):
+        public event Action<int, string> Selected;
 
-        // The Search box given the keyboard focus, once, when the window is active (now, or
-        // as soon as it is: a dialog is activated before its content is loaded), after the
-        // layout of the window (Fit.cs wraps it in a ScrollViewer) at the priority of input:
-        private void FocusSearch()
-        {
-            var w = Window.GetWindow(this);
-            if (_focused || w == null) return;
-            void Go()
-            {
-                if (_focused || _search == null || !_search.IsVisible || !_search.IsEnabled) return;
-                _focused = true;
-                _search.Focus();
-                Keyboard.Focus(_search);
-                _search.SelectAll();
-            }
+        // A tile double-clicked: its index and its method:
+        public event Action<int, string> Picked;
 
-            void Later() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)Go);
-            if (w.IsActive) { Later(); return; }
-            EventHandler act = null;
-            act = (a, b) => { w.Activated -= act; Later(); };
-            w.Activated += act;
-        }
+        // The item of the right-click menu of a tile clicked: its index:
+        public event Action<int> Edit;
+
+        public string Sort { get => (string)GetValue(SortProperty); set => SetValue(SortProperty, value); }
+        public string Scale { get => (string)GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
+
+        public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
+
+        public bool DrawOnClick { get => (bool)GetValue(DrawOnClickProperty); set => SetValue(DrawOnClickProperty, value); }
+
+        public string EditText { get => (string)GetValue(EditTextProperty); set => SetValue(EditTextProperty, value); }
+
+        public int EditClose { get => (int)GetValue(EditCloseProperty); set => SetValue(EditCloseProperty, value); }
+
+        public string Group { get => (string)GetValue(GroupProperty); set => SetValue(GroupProperty, value); }
+        public string Pills { get => (string)GetValue(PillsProperty); set => SetValue(PillsProperty, value); }
+        public string Recent { get => (string)GetValue(RecentProperty); set => SetValue(RecentProperty, value); }
+        public string Kinds { get => (string)GetValue(KindsProperty); set => SetValue(KindsProperty, value); }
+        public string Methods { get => (string)GetValue(MethodsProperty); set => SetValue(MethodsProperty, value); }
+        public string Search { get => (string)GetValue(SearchProperty); set => SetValue(SearchProperty, value); }
+        public string Count { get => (string)GetValue(CountProperty); set => SetValue(CountProperty, value); }
+        public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
 
         // The tiles of the items, and the controls that filter them (find: a control of the
         // window by its name; list: a list given by the Lisp, by its key):
@@ -241,6 +204,32 @@ namespace AggioCad.Windows
             MakeKinds(find(Kinds ?? "") as Panel, list(Name + "/kinds"));
             ShowMethods();
             Filter();
+        }
+
+        // The tile of the item i selected (as the Lisp gives it, a sample: -1 none):
+        internal void SelectIndex(int i) => Select(i >= 0 && i < _items.Count ? _items[i] : null);
+
+        // The Search box given the keyboard focus, once, when the window is active (now, or
+        // as soon as it is: a dialog is activated before its content is loaded), after the
+        // layout of the window (Fit.cs wraps it in a ScrollViewer) at the priority of input:
+        private void FocusSearch()
+        {
+            var w = Window.GetWindow(this);
+            if (_focused || w == null) return;
+            void Go()
+            {
+                if (_focused || _search == null || !_search.IsVisible || !_search.IsEnabled) return;
+                _focused = true;
+                _search.Focus();
+                Keyboard.Focus(_search);
+                _search.SelectAll();
+            }
+
+            void Later() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)Go);
+            if (w.IsActive) { Later(); return; }
+            EventHandler act = null;
+            act = (a, b) => { w.Activated -= act; Later(); };
+            w.Activated += act;
         }
 
         private RadioButton Pill(string text, string group, Action picked, string tip = null, string style = "Dyl.Pill")
@@ -331,9 +320,6 @@ namespace AggioCad.Windows
 
             return b;
         }
-
-        // The tile of the item i selected (as the Lisp gives it, a sample: -1 none):
-        internal void SelectIndex(int i) => Select(i >= 0 && i < _items.Count ? _items[i] : null);
 
         // The tile selected (null: none), its default method picked:
         private void Select(Item it)
@@ -441,6 +427,20 @@ namespace AggioCad.Windows
                 var words = ((_count.Tag as string) ?? "item,items").Split(',');
                 _count.Text = n.ToString(CultureInfo.CurrentCulture) + " " + (n == 1 ? words[0] : words[words.Length - 1]).Trim();
             }
+        }
+
+        private sealed class Item
+        {
+            public Button Tile;
+            public HatchTile Hatch;
+            public string Name;
+            public string Group;
+            public string Kind;
+            public string Default;
+            public string Edit;
+            public string[] Methods;
+            public int Index;
+            public int Rank;
         }
     }
 }

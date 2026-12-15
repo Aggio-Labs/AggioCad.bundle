@@ -63,6 +63,15 @@ namespace AggioCad.Startup
         private const string ListSetting = "DynalispSheetSets";
         private const int Quiet = 2000;      // ms idle, no command running, before they are opened
         private const int Verify = 1000;     // ms idle after the command, before they are checked
+        private static readonly List<string> _kept = new List<string>();  // could not be opened: kept
+        private static readonly HashSet<Document> Watched = new HashSet<Document>();
+
+        // ---- the list remembered ----
+
+        // Write the sheet sets open now (and those that could not be opened at startup), once
+        // they were opened again, only while the setting is on and only when it changed:
+        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
+        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
 
         private static DispatcherTimer _timer;
         private static int _phase;           // 0 waiting for a drawing, 1 the command sent, 2 done
@@ -71,8 +80,19 @@ namespace AggioCad.Startup
         private static bool _quitting;       // AutoCAD quits: the list is kept as it was written
         private static string _status = "off";
         private static List<string> _asked = new List<string>();   // sent to OPENSHEETSET
-        private static readonly List<string> _kept = new List<string>();  // could not be opened: kept
-        private static readonly HashSet<Document> Watched = new HashSet<Document>();
+
+        // ---- the sheet set manager of AutoCAD ----
+        private static string _mgrError;
+        private static int _saves;
+        private static long _saveTicks;
+        private static long _saveMax;
+        private static long _workSince = -1;
+
+        private static int _dropped;
+        private static int _byManager;
+
+        // ---- the settings (setenv / getenv: the FixedProfile\General key of the profile) ----
+        private static string Key => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
 
         public static void Start()
         {
@@ -95,6 +115,57 @@ namespace AggioCad.Startup
             _timer.Start();
         }
 
+        // (Agl:SheetSets): what the plugin did, as a text. (Agl:SheetSets "Open"): the files of
+        // the sheet sets open in the manager now (nil when it cannot be reached).
+        // (Agl:SheetSets "Save"): the list written at once (the setting just turned on).
+        [LispFunction("Agl:SheetSets")]
+        public static object Lisp(ResultBuffer args)
+        {
+            var all = args?.AsArray();
+            string what = all != null && all.Length > 0 ? all[0].Value as string : null;
+            if (string.Equals(what, "Open", StringComparison.OrdinalIgnoreCase))
+            {
+                var open = Open();
+                if (open == null) return "error: " + _mgrError;
+                if (open.Count == 0) return null;
+                return new ResultBuffer(open.Select(f => new TypedValue((int)LispDataType.Text, f)).ToArray());
+            }
+
+            // The palette as the plugin finds it, written to %TEMP%\AggioCad-SheetSets.txt:
+            if (string.Equals(what, "Tree", StringComparison.OrdinalIgnoreCase))
+            {
+                try { return SheetSetPalette.Tree(); }
+                catch (System.Exception ex) { return "error: " + ex.Message; }
+            }
+
+            // "Work" "Start": the time of the list written set back to 0; "Work": what it took since.
+            if (string.Equals(what, "Work", StringComparison.OrdinalIgnoreCase))
+            {
+                if (all.Length > 1 && string.Equals(all[1].Value as string, "Start", StringComparison.OrdinalIgnoreCase))
+                {
+                    _saves = 0; _saveTicks = _saveMax = 0; _workSince = Clock.ElapsedTicks;
+                    return true;
+                }
+
+                if (_workSince < 0) return null;
+                string line = "AggioCad.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
+                    + " time(s) (after each command and drawing made current), " + Ms(_saveTicks) + " ms in all, the longest "
+                    + Ms(_saveMax) + " ms; sheet sets: " + _status;
+                _workSince = -1;
+                return line;
+            }
+
+            if (string.Equals(what, "Save", StringComparison.OrdinalIgnoreCase))
+            {
+                // not while the sheet sets remembered are still to be opened again:
+                if (_timer == null) _ready = true;
+                Save();
+            }
+
+            if (!On()) return "off";
+            return _status == "off" ? "on since this session: reopened from the next startup" : _status;
+        }
+
         private static void Watch(Document d)
         {
             if (d == null || !Watched.Add(d)) return;
@@ -102,9 +173,6 @@ namespace AggioCad.Startup
             d.CommandCancelled += (s, e) => Save();
             d.CommandFailed += (s, e) => Save();
         }
-
-        // ---- the settings (setenv / getenv: the FixedProfile\General key of the profile) ----
-        private static string Key => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
 
         private static string Get(string name)
         {
@@ -122,9 +190,6 @@ namespace AggioCad.Startup
 
         private static List<string> Remembered() =>
             (Get(ListSetting) ?? "").Split('|').Select(p => p.Trim()).Where(p => p != "").ToList();
-
-        // ---- the sheet set manager of AutoCAD ----
-        private static string _mgrError;
 
         // The files of the sheet sets open in the manager, without the same file twice, in its
         // order; null when it cannot be read (SheetSetMgr.cs, _mgrError says why):
@@ -154,17 +219,6 @@ namespace AggioCad.Startup
         }
 
         private static bool IsOpen(List<string> open, string f) => open != null && open.Any(x => Same(x, f));
-
-        // ---- the list remembered ----
-
-        // Write the sheet sets open now (and those that could not be opened at startup), once
-        // they were opened again, only while the setting is on and only when it changed:
-        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
-        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
-        private static int _saves;
-        private static long _saveTicks;
-        private static long _saveMax;
-        private static long _workSince = -1;
 
         private static long Ms(long ticks) => ticks * 1000 / System.Diagnostics.Stopwatch.Frequency;
 
@@ -273,9 +327,6 @@ namespace AggioCad.Startup
             doc.SendStringToExecute(lisp, true, false, false);
         }
 
-        private static int _dropped;
-        private static int _byManager;
-
         // After the command: a sheet set it did not open is opened in the manager itself; one
         // that still cannot be opened is kept for the next startup:
         private static void Check()
@@ -307,57 +358,6 @@ namespace AggioCad.Startup
                                  + (_dropped > 0 ? ", " + _dropped + " not found (dropped)" : ""));
             if (status == null && n > 0) Say("AggioCad: " + _status + ".");
             Save();
-        }
-
-        // (Agl:SheetSets): what the plugin did, as a text. (Agl:SheetSets "Open"): the files of
-        // the sheet sets open in the manager now (nil when it cannot be reached).
-        // (Agl:SheetSets "Save"): the list written at once (the setting just turned on).
-        [LispFunction("Agl:SheetSets")]
-        public static object Lisp(ResultBuffer args)
-        {
-            var all = args?.AsArray();
-            string what = all != null && all.Length > 0 ? all[0].Value as string : null;
-            if (string.Equals(what, "Open", StringComparison.OrdinalIgnoreCase))
-            {
-                var open = Open();
-                if (open == null) return "error: " + _mgrError;
-                if (open.Count == 0) return null;
-                return new ResultBuffer(open.Select(f => new TypedValue((int)LispDataType.Text, f)).ToArray());
-            }
-
-            // The palette as the plugin finds it, written to %TEMP%\AggioCad-SheetSets.txt:
-            if (string.Equals(what, "Tree", StringComparison.OrdinalIgnoreCase))
-            {
-                try { return SheetSetPalette.Tree(); }
-                catch (System.Exception ex) { return "error: " + ex.Message; }
-            }
-
-            // "Work" "Start": the time of the list written set back to 0; "Work": what it took since.
-            if (string.Equals(what, "Work", StringComparison.OrdinalIgnoreCase))
-            {
-                if (all.Length > 1 && string.Equals(all[1].Value as string, "Start", StringComparison.OrdinalIgnoreCase))
-                {
-                    _saves = 0; _saveTicks = _saveMax = 0; _workSince = Clock.ElapsedTicks;
-                    return true;
-                }
-
-                if (_workSince < 0) return null;
-                string line = "AggioCad.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
-                    + " time(s) (after each command and drawing made current), " + Ms(_saveTicks) + " ms in all, the longest "
-                    + Ms(_saveMax) + " ms; sheet sets: " + _status;
-                _workSince = -1;
-                return line;
-            }
-
-            if (string.Equals(what, "Save", StringComparison.OrdinalIgnoreCase))
-            {
-                // not while the sheet sets remembered are still to be opened again:
-                if (_timer == null) _ready = true;
-                Save();
-            }
-
-            if (!On()) return "off";
-            return _status == "off" ? "on since this session: reopened from the next startup" : _status;
         }
     }
 }

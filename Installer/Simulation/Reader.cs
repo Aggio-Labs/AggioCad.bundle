@@ -35,14 +35,6 @@ using Shape = AggioCad.Simulation.Core.Shape;
 
 namespace AggioCad.Simulation
 {
-    // An object read: its region and what it is.
-    internal class Source
-    {
-        public ObjectId Id;
-        public Region Region;
-        public bool Tagged;     // it carries a Material (or a Climate) key
-    }
-
     internal static class Reader
     {
         public const string App = "AGGIOCAD";
@@ -119,8 +111,6 @@ namespace AggioCad.Simulation
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        private static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
-
         // The shape of a hatch: each of its loops, in the coordinates of the drawing:
         public static Shape HatchShape(Hatch h)
         {
@@ -182,27 +172,6 @@ namespace AggioCad.Simulation
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        // The points inside the arc from a to b of bulge bu (a and b left out):
-        private static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
-        {
-            double th = 4 * Math.Atan(bu);
-            int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(th) / ArcStep));
-            double d = a.GetDistanceTo(b);
-            if (d < 1e-12) return;
-            double r = d / (2 * Math.Sin(Math.Abs(th) / 2));
-            var mid = new Point2d((a.X + b.X) / 2, (a.Y + b.Y) / 2);
-            var u = (b - a) / d;
-            var nrm = new Vector2d(-u.Y, u.X);
-            double off = r * Math.Cos(th / 2) * Math.Sign(bu);   // from the chord to the center
-            var c = mid + (nrm * off);
-            double a0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
-            for (int s = 1; s < n; s++)
-            {
-                double t = a0 + (th * s / n);
-                pts.Add(new Point2d(c.X + (r * Math.Cos(t)), c.Y + (r * Math.Sin(t))));
-            }
-        }
-
         // The objects of the space of the zone that make the detail of zone box zb:
         public static List<Source> Read(Transaction tr, BlockTableRecord space, ObjectId zoneId, Box zb)
         {
@@ -260,5 +229,36 @@ namespace AggioCad.Simulation
 
             return res;
         }
+
+        private static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
+
+        // The points inside the arc from a to b of bulge bu (a and b left out):
+        private static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
+        {
+            double th = 4 * Math.Atan(bu);
+            int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(th) / ArcStep));
+            double d = a.GetDistanceTo(b);
+            if (d < 1e-12) return;
+            double r = d / (2 * Math.Sin(Math.Abs(th) / 2));
+            var mid = new Point2d((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+            var u = (b - a) / d;
+            var nrm = new Vector2d(-u.Y, u.X);
+            double off = r * Math.Cos(th / 2) * Math.Sign(bu);   // from the chord to the center
+            var c = mid + (nrm * off);
+            double a0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
+            for (int s = 1; s < n; s++)
+            {
+                double t = a0 + (th * s / n);
+                pts.Add(new Point2d(c.X + (r * Math.Cos(t)), c.Y + (r * Math.Sin(t))));
+            }
+        }
+    }
+
+    // An object read: its region and what it is.
+    internal class Source
+    {
+        public ObjectId Id;
+        public Region Region;
+        public bool Tagged;     // it carries a Material (or a Climate) key
     }
 }

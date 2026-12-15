@@ -28,30 +28,13 @@ namespace AggioCad.Core.Data
 {
     public static class DrawOrder
     {
-        // A rule: (name level layers objects description order), layers and objects wildcards
-        // in capitals ("" matches anything):
-        public sealed class Rule
-        {
-            public readonly string Name;
-            public readonly string Layers;
-            public readonly string Objects;
-            public readonly string Description;
-            public readonly int Level;
-            public readonly int Order;
+        // *do:skip*: the commands whose new objects are left where they are (replaced by the
+        // DynalispDrawOrderSkip user setting):
+        public const string Skip = "U,UNDO,REDO,MREDO,OOPS";
 
-            public Rule(string name, int level, string layers, string objects, string description, int order)
-            {
-                Name = name;
-                Level = level;
-                Layers = layers;
-                Objects = objects;
-                Description = description;
-                Order = order;
-            }
-
-            // As the witness writes it:
-            public string[] Cells() => new[] { Name, Level.ToString(CultureInfo.InvariantCulture), Layers, Objects, Description, Order.ToString(CultureInfo.InvariantCulture) };
-        }
+        // *do:refresh*: the commands that change the layer of objects, the space restacked when
+        // they end (replaced by the DynalispDrawOrderRefresh user setting):
+        public const string Refresh = "LAYMCH,-LAYMCH,MATCHPROP,PAINTER,CHPROP,-CHPROP,CHANGE,-CHANGE,LAYMRG,-LAYMRG,LAYDEL,-LAYDEL,LAYCUR,-LAYCUR,LAYTRANS,-LAYTRANS";
 
         public static readonly string[] Header = { "Name", "Level", "Layers", "Objects", "Description", "Order" };
 
@@ -67,14 +50,6 @@ namespace AggioCad.Core.Data
             new Rule("Hatch layers", -4, "*-PATT,*-PATT-*", "", "Texture and hatch pattern layers", 40),
             new Rule("Hatch objects", -4, "", "HATCH,MPOLYGON", "Hatches and gradients on any other layer", 50),
         };
-
-        // *do:skip*: the commands whose new objects are left where they are (replaced by the
-        // DynalispDrawOrderSkip user setting):
-        public const string Skip = "U,UNDO,REDO,MREDO,OOPS";
-
-        // *do:refresh*: the commands that change the layer of objects, the space restacked when
-        // they end (replaced by the DynalispDrawOrderRefresh user setting):
-        public const string Refresh = "LAYMCH,-LAYMCH,MATCHPROP,PAINTER,CHPROP,-CHPROP,CHANGE,-CHANGE,LAYMRG,-LAYMRG,LAYDEL,-LAYDEL,LAYCUR,-LAYCUR,LAYTRANS,-LAYTRANS";
 
         // (Remote>>Agl:DrawOrderOrder-p str): a whole number from 1 to 999:
         public static bool OrderP(string str)
@@ -174,5 +149,30 @@ namespace AggioCad.Core.Data
         // of the DXF type typ, 0 when no rule matches it:
         public static int LevelOf(string lay, string typ, IEnumerable<Rule> rules) =>
             RuleOf(Lisp.StrCase(lay), typ, rules)?.Level ?? 0;
+
+        // A rule: (name level layers objects description order), layers and objects wildcards
+        // in capitals ("" matches anything):
+        public sealed class Rule
+        {
+            public readonly string Name;
+            public readonly string Layers;
+            public readonly string Objects;
+            public readonly string Description;
+            public readonly int Level;
+            public readonly int Order;
+
+            public Rule(string name, int level, string layers, string objects, string description, int order)
+            {
+                Name = name;
+                Level = level;
+                Layers = layers;
+                Objects = objects;
+                Description = description;
+                Order = order;
+            }
+
+            // As the witness writes it:
+            public string[] Cells() => new[] { Name, Level.ToString(CultureInfo.InvariantCulture), Layers, Objects, Description, Order.ToString(CultureInfo.InvariantCulture) };
+        }
     }
 }

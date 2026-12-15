@@ -43,6 +43,16 @@ namespace AggioCad.Simulation.Core
 {
     public class Vapour
     {
+        public const int MaxRounds = 200;
+
+        public const double Loose = 1e-6;   // the residual of the solves while the cells held change
+        // Between two solves, the cells held and the cells next to them relaxed alone (projected
+        // Gauss-Seidel): each one at the pressure its neighbours give it, held at the saturation
+        // pressure when that is above it. The edge of a band of cells held moves by one cell a
+        // sweep, at the cost of the band alone, where a solve of the whole detail would move it
+        // by one cell too. A cell wet stays held. Returns the sweeps:
+        public const int MaxSweeps = 2000;
+
         public Detail Detail;
         public double[] Pv;              // by cell: Pa, NaN where no material or not solved
         public double[] Psat;            // by cell: Pa, the saturation pressure at its temperature
@@ -52,20 +62,6 @@ namespace AggioCad.Simulation.Core
         public int Iterations;           // of all the solves
         public int Sweeps;               // the sweeps of the cells around the cells held, between them
         public bool Converged = true;    // false when the cells held still changed after MaxRounds
-
-        public const int MaxRounds = 200;
-        public const double Loose = 1e-6;   // the residual of the solves while the cells held change
-
-        // The relative humidity of the cell c (0 to 1), NaN where it has none:
-        public double Rh(int c) => Pv[c] / Psat[c];
-
-        // The total condensing, ng/(s.m) of depth:
-        public double Total()
-        {
-            double t = 0;
-            foreach (var r in Rate) t += r;
-            return t;
-        }
 
         // The detail d, the water vapour permeability of each region (ng/(Pa.s.m), by index of
         // d.Regions; NaN or 0 for a climate or a material without one), the relative humidity
@@ -187,12 +183,25 @@ namespace AggioCad.Simulation.Core
             return v;
         }
 
-        // Between two solves, the cells held and the cells next to them relaxed alone (projected
-        // Gauss-Seidel): each one at the pressure its neighbours give it, held at the saturation
-        // pressure when that is above it. The edge of a band of cells held moves by one cell a
-        // sweep, at the cost of the band alone, where a solve of the whole detail would move it
-        // by one cell too. A cell wet stays held. Returns the sweeps:
-        public const int MaxSweeps = 2000;
+        // The equivalent permeability of a region of a fixed permeance w (a membrane): its
+        // permeance times its thickness, the smaller side of its bounds, in metres:
+        public static double Equivalent(Shape s, double w, double metres)
+        {
+            var bb = s.Bounds;
+            if (bb.IsEmpty || !(w > 0)) return double.NaN;
+            return Math.Min(bb.Width, bb.Height) * metres * w;
+        }
+
+        // The relative humidity of the cell c (0 to 1), NaN where it has none:
+        public double Rh(int c) => Pv[c] / Psat[c];
+
+        // The total condensing, ng/(s.m) of depth:
+        public double Total()
+        {
+            double t = 0;
+            foreach (var r in Rate) t += r;
+            return t;
+        }
 
         private static int Relax(Vapour v, bool[] solved, bool[] held, bool[] wet, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp)
         {
@@ -283,15 +292,6 @@ namespace AggioCad.Simulation.Core
             if (c + nx < n && gn[c] != 0) net += gn[c] * (v.Pv[c + nx] - p);
             if (c >= nx && gn[c - nx] != 0) net += gn[c - nx] * (v.Pv[c - nx] - p);
             return net;
-        }
-
-        // The equivalent permeability of a region of a fixed permeance w (a membrane): its
-        // permeance times its thickness, the smaller side of its bounds, in metres:
-        public static double Equivalent(Shape s, double w, double metres)
-        {
-            var bb = s.Bounds;
-            if (bb.IsEmpty || !(w > 0)) return double.NaN;
-            return Math.Min(bb.Width, bb.Height) * metres * w;
         }
     }
 }

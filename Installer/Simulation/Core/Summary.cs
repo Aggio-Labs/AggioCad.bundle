@@ -31,6 +31,24 @@ using System.Collections.Generic;
 
 namespace AggioCad.Simulation.Core
 {
+    // The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C
+    // and above, over ice below.
+    public static class Psychro
+    {
+        public static double Saturation(double t) =>
+            t >= 0 ? 610.5 * Math.Exp(17.269 * t / (237.3 + t)) : 610.5 * Math.Exp(21.875 * t / (265.5 + t));
+
+        // The temperature at which the air of temperature t (C) and relative humidity rh (%)
+        // gets saturated:
+        public static double DewPoint(double t, double rh)
+        {
+            double p = Saturation(t) * rh / 100;
+            if (!(p > 0)) return double.NaN;
+            double l = Math.Log(p / 610.5);
+            return p >= 610.5 ? 237.3 * l / (17.269 - l) : 265.5 * l / (21.875 - l);
+        }
+    }
+
     public class Summary
     {
         public string Interior = "";
@@ -139,23 +157,5 @@ namespace AggioCad.Simulation.Core
         }
 
         private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-    }
-
-    // The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C
-    // and above, over ice below.
-    public static class Psychro
-    {
-        public static double Saturation(double t) =>
-            t >= 0 ? 610.5 * Math.Exp(17.269 * t / (237.3 + t)) : 610.5 * Math.Exp(21.875 * t / (265.5 + t));
-
-        // The temperature at which the air of temperature t (C) and relative humidity rh (%)
-        // gets saturated:
-        public static double DewPoint(double t, double rh)
-        {
-            double p = Saturation(t) * rh / 100;
-            if (!(p > 0)) return double.NaN;
-            double l = Math.Log(p / 610.5);
-            return p >= 610.5 ? 237.3 * l / (17.269 - l) : 265.5 * l / (21.875 - l);
-        }
     }
 }

@@ -57,25 +57,8 @@ namespace AggioCad.Windows
     internal static class Previews
     {
         private const int MaxSide = 960;
-        private static readonly Encoding Utf8 = new UTF8Encoding(false);
         private const string Head = "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing";
-
-        internal sealed class Row
-        {
-            public string Picture = "";
-            public string Layout = "";
-            public string Space = "";
-            public string Drawing = "";
-            public double X1;
-            public double Y1;
-            public double X2;
-            public double Y2;
-
-            public bool HasArea => Layout.Length > 0;
-        }
-
-        private static string Dir => Path.Combine(Activity.Folder, "Previews");
-        private static string Index => Path.Combine(Activity.Folder, "Previews.csv");
+        private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
         private static readonly object Gate = new object();
         private static DateTime _readTime;
@@ -83,6 +66,9 @@ namespace AggioCad.Windows
         private static Dictionary<string, Row> _rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
         private static string _fail;
         private static string _lastMade;
+
+        private static string Dir => Path.Combine(Activity.Folder, "Previews");
+        private static string Index => Path.Combine(Activity.Folder, "Previews.csv");
 
         // ---- the index ----
 
@@ -173,6 +159,20 @@ namespace AggioCad.Windows
             }
         }
 
+        internal sealed class Row
+        {
+            public string Picture = "";
+            public string Layout = "";
+            public string Space = "";
+            public string Drawing = "";
+            public double X1;
+            public double Y1;
+            public double X2;
+            public double Y2;
+
+            public bool HasArea => Layout.Length > 0;
+        }
+
         private static string Key(string path)
         {
 #pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
@@ -222,23 +222,6 @@ namespace AggioCad.Windows
             Save(Full(path), bytes, null);
         }
 
-        // The picture of a drawing written, with its area (null: a picture chosen, no area):
-        private static void Save(string path, byte[] png, Row area)
-        {
-            KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
-            string name = Key(path) + "-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + ".png";
-            Directory.CreateDirectory(Dir);
-            File.WriteAllBytes(Path.Combine(Dir, name), png);
-            Change(rows =>
-            {
-                var r = area ?? new Row();
-                r.Drawing = path;
-                r.Picture = name;
-                rows[path] = r;
-            });
-            _lastMade = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        }
-
         // Its own preview again:
         internal static void Forget(string path)
         {
@@ -259,46 +242,6 @@ namespace AggioCad.Windows
                 dm.DocumentCreated += (s, e) => Watch(e.Document);
             }
             catch (System.Exception e) { _fail = e.Message; }
-        }
-
-        private static void Watch(Document doc)
-        {
-            if (doc == null) return;
-            doc.CommandEnded += (s, e) =>
-            {
-                string cmd = (e.GlobalCommandName ?? "").ToUpperInvariant();
-                if (cmd != "QSAVE" && cmd != "SAVE" && cmd != "SAVEAS") return;
-                if (StartPage.Env("DynalispStartPage") != "1") return;
-                string name = null;
-                try { name = doc.Name; } catch { }
-                if (string.IsNullOrEmpty(name) || !Path.IsPathRooted(name)) return;
-                if (!Rows().TryGetValue(Full(name), out var r) || !r.HasArea) return;
-                EventHandler idle = null;
-                idle = (a, b) =>
-                {
-                    AcApp.Idle -= idle;
-                    try
-                    {
-                        if (!ReferenceEquals(AcApp.DocumentManager.MdiActiveDocument, doc)) return;
-                        using (doc.LockDocument())
-                        {
-                            if (Make(doc, r, out string why)) StartPage.Reread();
-                            else if (why != null) _fail = why;
-                        }
-                    }
-                    catch (System.Exception ex) { _fail = "after a save: " + ex.Message; }
-                };
-                AcApp.Idle += idle;
-            };
-        }
-
-        // The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
-        // the paper space of the layout):
-        private static string SpaceNow(out string layout)
-        {
-            layout = Convert.ToString(AcApp.GetSystemVariable("CTAB"), CultureInfo.InvariantCulture) ?? "";
-            if (Convert.ToInt32(AcApp.GetSystemVariable("TILEMODE"), CultureInfo.InvariantCulture) == 1) { layout = "Model"; return "Model"; }
-            return Convert.ToInt32(AcApp.GetSystemVariable("CVPORT"), CultureInfo.InvariantCulture) == 1 ? "Paper" : "Viewport";
         }
 
         // The picture of the area of a drawing made and kept: its view zoomed to the area, the
@@ -366,28 +309,6 @@ namespace AggioCad.Windows
             }
         }
 
-        // The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
-        // gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
-        private static byte[] Capture(Document doc, uint width, uint height)
-        {
-            var m = typeof(Document).GetMethod("CapturePreviewImage", new[] { typeof(uint), typeof(uint) });
-            if (m == null) return null;
-            var bmp = m.Invoke(doc, new object[] { width, height }) as IDisposable;
-            if (bmp == null) return null;
-            using (bmp)
-            {
-                var t = bmp.GetType();
-                var fmt = t.Assembly.GetType("System.Drawing.Imaging.ImageFormat")?.GetProperty("Png")?.GetValue(null);
-                var save = fmt == null ? null : t.GetMethod("Save", new[] { typeof(Stream), fmt.GetType() });
-                if (save == null) return null;
-                using (var ms = new MemoryStream())
-                {
-                    save.Invoke(bmp, new[] { ms, fmt });
-                    return ms.ToArray();
-                }
-            }
-        }
-
         // The area picked in the current drawing (Set preview area... of the Start page, which
         // opens the drawing and runs (Agl:StartPagePreviewArea)): two corners, kept, and its
         // picture made at once.
@@ -431,6 +352,85 @@ namespace AggioCad.Windows
             catch (System.Exception e) { r.Add("previews: " + e.Message); }
             if (_fail != null) r.Add("previews error: " + _fail);
             return r;
+        }
+
+        // The picture of a drawing written, with its area (null: a picture chosen, no area):
+        private static void Save(string path, byte[] png, Row area)
+        {
+            KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
+            string name = Key(path) + "-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + ".png";
+            Directory.CreateDirectory(Dir);
+            File.WriteAllBytes(Path.Combine(Dir, name), png);
+            Change(rows =>
+            {
+                var r = area ?? new Row();
+                r.Drawing = path;
+                r.Picture = name;
+                rows[path] = r;
+            });
+            _lastMade = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        private static void Watch(Document doc)
+        {
+            if (doc == null) return;
+            doc.CommandEnded += (s, e) =>
+            {
+                string cmd = (e.GlobalCommandName ?? "").ToUpperInvariant();
+                if (cmd != "QSAVE" && cmd != "SAVE" && cmd != "SAVEAS") return;
+                if (StartPage.Env("DynalispStartPage") != "1") return;
+                string name = null;
+                try { name = doc.Name; } catch { }
+                if (string.IsNullOrEmpty(name) || !Path.IsPathRooted(name)) return;
+                if (!Rows().TryGetValue(Full(name), out var r) || !r.HasArea) return;
+                EventHandler idle = null;
+                idle = (a, b) =>
+                {
+                    AcApp.Idle -= idle;
+                    try
+                    {
+                        if (!ReferenceEquals(AcApp.DocumentManager.MdiActiveDocument, doc)) return;
+                        using (doc.LockDocument())
+                        {
+                            if (Make(doc, r, out string why)) StartPage.Reread();
+                            else if (why != null) _fail = why;
+                        }
+                    }
+                    catch (System.Exception ex) { _fail = "after a save: " + ex.Message; }
+                };
+                AcApp.Idle += idle;
+            };
+        }
+
+        // The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
+        // the paper space of the layout):
+        private static string SpaceNow(out string layout)
+        {
+            layout = Convert.ToString(AcApp.GetSystemVariable("CTAB"), CultureInfo.InvariantCulture) ?? "";
+            if (Convert.ToInt32(AcApp.GetSystemVariable("TILEMODE"), CultureInfo.InvariantCulture) == 1) { layout = "Model"; return "Model"; }
+            return Convert.ToInt32(AcApp.GetSystemVariable("CVPORT"), CultureInfo.InvariantCulture) == 1 ? "Paper" : "Viewport";
+        }
+
+        // The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
+        // gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
+        private static byte[] Capture(Document doc, uint width, uint height)
+        {
+            var m = typeof(Document).GetMethod("CapturePreviewImage", new[] { typeof(uint), typeof(uint) });
+            if (m == null) return null;
+            var bmp = m.Invoke(doc, new object[] { width, height }) as IDisposable;
+            if (bmp == null) return null;
+            using (bmp)
+            {
+                var t = bmp.GetType();
+                var fmt = t.Assembly.GetType("System.Drawing.Imaging.ImageFormat")?.GetProperty("Png")?.GetValue(null);
+                var save = fmt == null ? null : t.GetMethod("Save", new[] { typeof(Stream), fmt.GetType() });
+                if (save == null) return null;
+                using (var ms = new MemoryStream())
+                {
+                    save.Invoke(bmp, new[] { ms, fmt });
+                    return ms.ToArray();
+                }
+            }
         }
     }
 

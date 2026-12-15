@@ -37,6 +37,35 @@ using Autodesk.AutoCAD.DatabaseServices;
 
 namespace AggioCad.Properties
 {
+    // What is measured, in the units of the drawing:
+    public static class Measure
+    {
+        public static bool Length(Entity ent, out double v)
+        {
+            v = 0;
+            if (!(ent is Curve c) || ent is Ray || ent is Xline || ent is Leader) return false;
+            v = c.GetDistanceAtParameter(c.EndParam) - c.GetDistanceAtParameter(c.StartParam);
+            return true;
+        }
+
+        public static bool Area(Entity ent, out double v)
+        {
+            v = 0;
+            switch (ent)
+            {
+                case Hatch h: v = h.Area; return true;
+                case Region r: v = r.Area; return true;
+                case Line _:
+                case Ray _:
+                case Xline _:
+                case Leader _:
+                    return false;
+                case Curve c: v = c.Area; return true;
+                default: return false;
+            }
+        }
+    }
+
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
     public class ConvertedProperty : IDynamicProperty2, ICategorizeProperties
     {
@@ -104,6 +133,15 @@ namespace AggioCad.Properties
 
         public int GetCategoryName(int propcat, int lcid, out string name) { name = null; return Opm.ENotImpl; }
 
+        // The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
+        private static ObjectId Id(object pUnk)
+        {
+            if (pUnk == null) return ObjectId.Null;
+            object v = pUnk.GetType().InvokeMember("ObjectID", BindingFlags.GetProperty, null, pUnk, null, CultureInfo.InvariantCulture);
+            long p = Convert.ToInt64(v, CultureInfo.InvariantCulture);
+            return p == 0 ? ObjectId.Null : new ObjectId(new nint(p));
+        }
+
         // ---- the value ----
 
         // The text of the value of the object of pUnk (its COM wrapper), false when the row is
@@ -131,44 +169,6 @@ namespace AggioCad.Properties
             }
 
             return true;
-        }
-
-        // The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
-        private static ObjectId Id(object pUnk)
-        {
-            if (pUnk == null) return ObjectId.Null;
-            object v = pUnk.GetType().InvokeMember("ObjectID", BindingFlags.GetProperty, null, pUnk, null, CultureInfo.InvariantCulture);
-            long p = Convert.ToInt64(v, CultureInfo.InvariantCulture);
-            return p == 0 ? ObjectId.Null : new ObjectId(new nint(p));
-        }
-    }
-
-    // What is measured, in the units of the drawing:
-    public static class Measure
-    {
-        public static bool Length(Entity ent, out double v)
-        {
-            v = 0;
-            if (!(ent is Curve c) || ent is Ray || ent is Xline || ent is Leader) return false;
-            v = c.GetDistanceAtParameter(c.EndParam) - c.GetDistanceAtParameter(c.StartParam);
-            return true;
-        }
-
-        public static bool Area(Entity ent, out double v)
-        {
-            v = 0;
-            switch (ent)
-            {
-                case Hatch h: v = h.Area; return true;
-                case Region r: v = r.Area; return true;
-                case Line _:
-                case Ray _:
-                case Xline _:
-                case Leader _:
-                    return false;
-                case Curve c: v = c.Area; return true;
-                default: return false;
-            }
         }
     }
 }

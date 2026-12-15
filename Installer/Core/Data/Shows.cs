@@ -40,35 +40,12 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    // The system variables of the drawing that what is shown depends on:
-    public sealed class Units
-    {
-        public double? CannoScale;  // CANNOSCALEVALUE (nil: null)
-        public int Measurement;
-        public int Insunits;
-        public int Lunits = 2;
-        public int Luprec = 4;
-        public int Dimzin;
-
-        // (Remote>>Agl:MaterialUnitMetres): the metres of a drawing unit:
-        public double Metres =>
-            Insunits == 1 ? 0.0254 : Insunits == 2 ? 0.3048 : Insunits == 4 ? 0.001 : Insunits == 5 ? 0.01 : Insunits == 6 ? 1.0
-            : Measurement == 1 ? 0.001 : 0.0254;
-
-        // (Agl:QuickDrawAsmFactor): the drawing units in a millimetre:
-        public double Factor => 0.001 / Metres;
-
-        // (Remote>>Agl:MaterialImperial-p):
-        public bool Imperial => Measurement == 0;
-
-        // (Remote>>Agl:MaterialDrawScale): 1:50 -> 50.0, 1.0 when it cannot be read:
-        public double DrawScale => CannoScale is double v && v > 0 ? 1.0 / v : 1.0;
-
-        public string Key => string.Join(",", CannoScale?.ToString("R", CultureInfo.InvariantCulture) ?? "nil", Measurement, Insunits, Lunits, Luprec, Dimzin);
-    }
-
     public static class Shows
     {
+        // *hp:none*: the hatch of a material without hatch preset (no pattern):
+        public static readonly string[] HpNone =
+            new[] { "", "", "", "", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Materials.Extra).ToArray();
+
         // *mt:asmdata*: the factors of the data of an assembly in imperial units (RSI -> R,
         // kg/m2 -> lb/ft2):
         private const double RImp = 5.678263;
@@ -76,10 +53,6 @@ namespace AggioCad.Core.Data
         // *mt:asmdata*: the factors of the data of an assembly in imperial units (RSI -> R,
         // kg/m2 -> lb/ft2):
         private const double MImp = 0.2048161;
-
-        // *hp:none*: the hatch of a material without hatch preset (no pattern):
-        public static readonly string[] HpNone =
-            new[] { "", "", "", "", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Materials.Extra).ToArray();
 
         // The units of a pattern (Remote>>Agl:MaterialPatUnits): "Imperial" or "Metric" and the
         // file that defines it, null when no file does:
@@ -104,45 +77,79 @@ namespace AggioCad.Core.Data
             return new[] { m[0], m[1], m[2] }.Concat((hp ?? HpNone).Skip(3)).ToArray();
         }
 
-        // What a material is looked for in (Agl:QuickDrawGalleryMat): the materials joined
-        // (pst:mats), by id as written, else in any case:
-        private sealed class Mats
+        // (Remote>>Agl:MaterialSig v):
+        public static string Sig(double v, int dimzin)
         {
-            public readonly List<string[]> Joined;
-            public readonly List<string[]> Rows;
-            private readonly Dictionary<string, string[]> exact = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            private readonly Dictionary<string, string[]> upper = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            private readonly Dictionary<string, string[]> rowsUp = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            if (!(v > 0)) return Lisp.NumP(v, 4, dimzin);
+            double e = Math.Log(v) / Math.Log(10.0);
+            int k = (int)Math.Truncate(e);
+            if (e < 0) k -= 1;
+            return Lisp.NumP(v, Math.Max(0, Math.Min(8, 3 - k)), dimzin);
+        }
 
-            public Mats(List<string[]> hps, List<string[]> rows)
+        // (Agl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
+        // file with the layers of its assembly in its own column, fixed: Assemblies.Fix): its
+        // layers, width, preview and description; null when the Lisp makes it (the materials read
+        // by the Lisp, a drawing whose lengths are not decimal, a layer that is not a P layer):
+        public static string[] Of(Bundle b, Units u, PatUnits pats, string[] a)
+        {
+            var both = u.Lunits == 2 ? Materials.Both(b, u.Dimzin) : null;
+            if (both == null) return null;
+            var s = Show(Csv.Fit(a, 15), new Mats(both.Value.Hatches, both.Value.Rows), u, pats ?? (p => null));
+            return s?.Skip(1).ToArray();
+        }
+
+        // The patterns of the hatched layers of the assemblies (upper case, without SOLID),
+        // whose units the Lisp gives to All (each one found reads a .pat file: only those
+        // previewed); null when the assemblies or the materials are read by the Lisp:
+        public static List<string> Patterns(Bundle b, Units u)
+        {
+            var both = Materials.Both(b, u.Dimzin);
+            var asms = u.Lunits == 2 ? Assemblies.Read(b, u.Factor, u.Dimzin) : null;
+            if (both == null || asms == null) return null;
+            var mats = new Mats(both.Value.Hatches, both.Value.Rows);
+            var res = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var a in asms)
             {
-                Rows = rows;
-                Joined = rows.Select(m => Join(m, hps)).ToList();
-                foreach (var m in Joined)
+                foreach (var l in Assemblies.Layers(a[3]))
                 {
-                    if (!exact.ContainsKey(m[0])) exact[m[0]] = m;
-                    var u = Lisp.StrCase(m[0]);
-                    if (!upper.ContainsKey(u)) upper[u] = m;
-                }
-
-                foreach (var m in rows)
-                {
-                    var u = Lisp.StrCase(m[0]);
-                    if (!rowsUp.ContainsKey(u)) rowsUp[u] = m;
+                    if (l.Kind == "P" && l.Hatch[0] != "0" && mats.Get(l.Ref) is string[] m && m[3] != "")
+                        res.Add(Lisp.StrCase(m[3]));
                 }
             }
 
-            // (Agl:QuickDrawGalleryMat id): (Remote>>Agl:MaterialGet id) finds no other one, every
-            // material being among them:
-            public string[] Get(string id) =>
-                exact.TryGetValue(id, out var m) ? m : upper.TryGetValue(Lisp.StrCase(id), out m) ? m : null;
-
-            // The row of the material id among the material rows (qd:mrows), in any case:
-            public string[] Row(string id) => rowsUp.TryGetValue(Lisp.StrCase(id), out var m) ? m : null;
+            res.Remove("SOLID");
+            return res.ToList();
         }
 
-        // (rtos v) of the drawing: its LUNITS decimal, LUPREC decimals:
-        private static string Rtos(double v, Units u) => Lisp.Rtos(v, u.Luprec, u.Dimzin);
+        // (Agl:QuickDrawAsmShows asms) for the assemblies read (Assemblies.Read, in the order
+        // they are read): ((id layers width preview description) ...), pats the units of each
+        // pattern; null when the Lisp makes them (see the header). Kept while none of the files,
+        // the units nor the patterns changed:
+        public static List<string[]> All(Bundle b, Units u, IDictionary<string, (string Units, string File)?> pats)
+        {
+            string stamp = Presets.Stamps(b) + "|" + u.Key + "|" + string.Join(";", pats.OrderBy(p => p.Key, StringComparer.Ordinal)
+                                                                            .Select(p => p.Key + "=" + p.Value?.Units + "," + p.Value?.File));
+            if (b.Reads.TryGetValue("Shows", out var o) && o is Kept k && k.Stamp == stamp) return k.Rows;
+            List<string[]> res = null;
+            var both = Materials.Both(b, u.Dimzin);
+            var asms = u.Lunits == 2 ? Assemblies.Read(b, u.Factor, u.Dimzin) : null;
+            if (both != null && asms != null)
+            {
+                var mats = new Mats(both.Value.Hatches, both.Value.Rows);
+                PatUnits pu = p => pats.TryGetValue(p, out var v) ? v : null;
+                res = new List<string[]>(asms.Count);
+                foreach (var a in asms)
+                {
+                    var s = Show(a, mats, u, pu);
+                    if (s == null) { res = null; break; }
+                    res.Add(s);
+                }
+            }
+
+            b.Reads["Shows"] = new Kept { Stamp = stamp, Rows = res };
+            return res;
+        }
 
         // (atoi s) of C: its leading spaces, a sign, its digits:
         internal static int Atoi(string s)
@@ -153,18 +160,6 @@ namespace AggioCad.Core.Data
             if (i < s.Length && (s[i] == '+' || s[i] == '-')) sign = s[i++] == '-' ? -1 : 1;
             while (i < s.Length && s[i] >= '0' && s[i] <= '9' && n < int.MaxValue) n = (n * 10) + (s[i++] - '0');
             return (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, sign * n));
-        }
-
-        private static double Thick(Layer l) => Lisp.Distof(l.Thick) ?? 0.0;
-
-        // (Remote>>Agl:MaterialSig v):
-        public static string Sig(double v, int dimzin)
-        {
-            if (!(v > 0)) return Lisp.NumP(v, 4, dimzin);
-            double e = Math.Log(v) / Math.Log(10.0);
-            int k = (int)Math.Truncate(e);
-            if (e < 0) k -= 1;
-            return Lisp.NumP(v, Math.Max(0, Math.Min(8, 3 - k)), dimzin);
         }
 
         // (Remote>>Agl:MaterialLayerData m): per drawing unit of thickness, (r-per-unit r-fixed
@@ -179,6 +174,31 @@ namespace AggioCad.Core.Data
                     kr ? (r is double rr ? fr * rr : 0.0) : (double?)null,
                     d is double dd ? fm * dd * metres : (double?)null);
         }
+
+        // (Remote>>Agl:MaterialBand kind mat w), mat with its No hatch off (column 64, see
+        // Remote>>Agl:MaterialNoHatch):
+        internal static string Band(string kind, string[] mat, double w, Units u, PatUnits pats)
+        {
+            string ws = Lisp.NumP(w, 6, u.Dimzin);
+            if (kind == "S" || kind == "L") return kind + "?" + ws;
+            if (mat == null) return "X?" + ws;
+            if (mat[3] == "") return "S?" + ws;
+            string pat = Lisp.StrCase(mat[3]);
+            if (pat == "SOLID") return "F?" + ws;
+            var pu = pats(pat);
+            double s = Lisp.Distof(mat[4]) ?? 1.0;
+            double ds = mat[9] == "1" || mat[10] == "1" ? 1.0 : u.DrawScale;
+            if (pu?.Units == "Metric") s = s / 25.4;
+            return "P?" + ws + "?" + pat + "?" + (pu?.File ?? "") + "?" + Lisp.NumP(s / ds, 8, u.Dimzin)
+                 + "?" + Lisp.NumP(Lisp.Distof(mat[6]) ?? 0.0, 4, u.Dimzin)
+                 + "?" + Lisp.NumP(ds, 4, u.Dimzin)
+                 + "?" + (mat[63] == "Model" ? "Model" : "Drafting");
+        }
+
+        // (rtos v) of the drawing: its LUNITS decimal, LUPREC decimals:
+        private static string Rtos(double v, Units u) => Lisp.Rtos(v, u.Luprec, u.Dimzin);
+
+        private static double Thick(Layer l) => Lisp.Distof(l.Thick) ?? 0.0;
 
         // (Remote>>Agl:MaterialLayerOf id th mats):
         private static (double? R, double? M) LayerOf(string id, double th, Mats mats, Units u)
@@ -201,19 +221,6 @@ namespace AggioCad.Core.Data
                 : (double?)null;
             double? m = c.M is double cm && fr.M is double fmm ? (f * fmm) + ((1.0 - f) * cm) : (double?)null;
             return (r, m);
-        }
-
-        // (Remote>>Agl:MaterialAssemblyData ls mats ext): (resistance mass n-resistance n-mass
-        // continuous n-continuous ratio):
-        public sealed class AsmData
-        {
-            public double R;
-            public double M;
-            public int NR;
-            public int NM;
-            public int NC;
-            public double? C;
-            public double? Ratio;
         }
 
         private static AsmData Data(List<Layer> ls, Mats mats, string ext, Units u)
@@ -316,26 +323,6 @@ namespace AggioCad.Core.Data
             return string.Join(", ", lst);
         }
 
-        // (Remote>>Agl:MaterialBand kind mat w), mat with its No hatch off (column 64, see
-        // Remote>>Agl:MaterialNoHatch):
-        internal static string Band(string kind, string[] mat, double w, Units u, PatUnits pats)
-        {
-            string ws = Lisp.NumP(w, 6, u.Dimzin);
-            if (kind == "S" || kind == "L") return kind + "?" + ws;
-            if (mat == null) return "X?" + ws;
-            if (mat[3] == "") return "S?" + ws;
-            string pat = Lisp.StrCase(mat[3]);
-            if (pat == "SOLID") return "F?" + ws;
-            var pu = pats(pat);
-            double s = Lisp.Distof(mat[4]) ?? 1.0;
-            double ds = mat[9] == "1" || mat[10] == "1" ? 1.0 : u.DrawScale;
-            if (pu?.Units == "Metric") s = s / 25.4;
-            return "P?" + ws + "?" + pat + "?" + (pu?.File ?? "") + "?" + Lisp.NumP(s / ds, 8, u.Dimzin)
-                 + "?" + Lisp.NumP(Lisp.Distof(mat[6]) ?? 0.0, 4, u.Dimzin)
-                 + "?" + Lisp.NumP(ds, 4, u.Dimzin)
-                 + "?" + (mat[63] == "Model" ? "Model" : "Drafting");
-        }
-
         // (Agl:QuickDrawGalleryLayers ls lines):
         private static string Preview(List<Layer> ls, string[] border, string[] dividing, Mats mats, Units u, PatUnits pats)
         {
@@ -388,68 +375,54 @@ namespace AggioCad.Core.Data
             };
         }
 
-        // (Agl:QuickDrawAsmShow a) for one assembly a of no file (a Quick Draw preset of an older
-        // file with the layers of its assembly in its own column, fixed: Assemblies.Fix): its
-        // layers, width, preview and description; null when the Lisp makes it (the materials read
-        // by the Lisp, a drawing whose lengths are not decimal, a layer that is not a P layer):
-        public static string[] Of(Bundle b, Units u, PatUnits pats, string[] a)
+        // (Remote>>Agl:MaterialAssemblyData ls mats ext): (resistance mass n-resistance n-mass
+        // continuous n-continuous ratio):
+        public sealed class AsmData
         {
-            var both = u.Lunits == 2 ? Materials.Both(b, u.Dimzin) : null;
-            if (both == null) return null;
-            var s = Show(Csv.Fit(a, 15), new Mats(both.Value.Hatches, both.Value.Rows), u, pats ?? (p => null));
-            return s?.Skip(1).ToArray();
+            public double R;
+            public double M;
+            public int NR;
+            public int NM;
+            public int NC;
+            public double? C;
+            public double? Ratio;
         }
 
-        // The patterns of the hatched layers of the assemblies (upper case, without SOLID),
-        // whose units the Lisp gives to All (each one found reads a .pat file: only those
-        // previewed); null when the assemblies or the materials are read by the Lisp:
-        public static List<string> Patterns(Bundle b, Units u)
+        // What a material is looked for in (Agl:QuickDrawGalleryMat): the materials joined
+        // (pst:mats), by id as written, else in any case:
+        private sealed class Mats
         {
-            var both = Materials.Both(b, u.Dimzin);
-            var asms = u.Lunits == 2 ? Assemblies.Read(b, u.Factor, u.Dimzin) : null;
-            if (both == null || asms == null) return null;
-            var mats = new Mats(both.Value.Hatches, both.Value.Rows);
-            var res = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (var a in asms)
+            public readonly List<string[]> Joined;
+            public readonly List<string[]> Rows;
+            private readonly Dictionary<string, string[]> exact = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            private readonly Dictionary<string, string[]> upper = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            private readonly Dictionary<string, string[]> rowsUp = new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+            public Mats(List<string[]> hps, List<string[]> rows)
             {
-                foreach (var l in Assemblies.Layers(a[3]))
+                Rows = rows;
+                Joined = rows.Select(m => Join(m, hps)).ToList();
+                foreach (var m in Joined)
                 {
-                    if (l.Kind == "P" && l.Hatch[0] != "0" && mats.Get(l.Ref) is string[] m && m[3] != "")
-                        res.Add(Lisp.StrCase(m[3]));
+                    if (!exact.ContainsKey(m[0])) exact[m[0]] = m;
+                    var u = Lisp.StrCase(m[0]);
+                    if (!upper.ContainsKey(u)) upper[u] = m;
+                }
+
+                foreach (var m in rows)
+                {
+                    var u = Lisp.StrCase(m[0]);
+                    if (!rowsUp.ContainsKey(u)) rowsUp[u] = m;
                 }
             }
 
-            res.Remove("SOLID");
-            return res.ToList();
-        }
+            // (Agl:QuickDrawGalleryMat id): (Remote>>Agl:MaterialGet id) finds no other one, every
+            // material being among them:
+            public string[] Get(string id) =>
+                exact.TryGetValue(id, out var m) ? m : upper.TryGetValue(Lisp.StrCase(id), out m) ? m : null;
 
-        // (Agl:QuickDrawAsmShows asms) for the assemblies read (Assemblies.Read, in the order
-        // they are read): ((id layers width preview description) ...), pats the units of each
-        // pattern; null when the Lisp makes them (see the header). Kept while none of the files,
-        // the units nor the patterns changed:
-        public static List<string[]> All(Bundle b, Units u, IDictionary<string, (string Units, string File)?> pats)
-        {
-            string stamp = Presets.Stamps(b) + "|" + u.Key + "|" + string.Join(";", pats.OrderBy(p => p.Key, StringComparer.Ordinal)
-                                                                            .Select(p => p.Key + "=" + p.Value?.Units + "," + p.Value?.File));
-            if (b.Reads.TryGetValue("Shows", out var o) && o is Kept k && k.Stamp == stamp) return k.Rows;
-            List<string[]> res = null;
-            var both = Materials.Both(b, u.Dimzin);
-            var asms = u.Lunits == 2 ? Assemblies.Read(b, u.Factor, u.Dimzin) : null;
-            if (both != null && asms != null)
-            {
-                var mats = new Mats(both.Value.Hatches, both.Value.Rows);
-                PatUnits pu = p => pats.TryGetValue(p, out var v) ? v : null;
-                res = new List<string[]>(asms.Count);
-                foreach (var a in asms)
-                {
-                    var s = Show(a, mats, u, pu);
-                    if (s == null) { res = null; break; }
-                    res.Add(s);
-                }
-            }
-
-            b.Reads["Shows"] = new Kept { Stamp = stamp, Rows = res };
-            return res;
+            // The row of the material id among the material rows (qd:mrows), in any case:
+            public string[] Row(string id) => rowsUp.TryGetValue(Lisp.StrCase(id), out var m) ? m : null;
         }
 
         private sealed class Kept
@@ -457,5 +430,32 @@ namespace AggioCad.Core.Data
             public string Stamp;
             public List<string[]> Rows;
         }
+    }
+
+    // The system variables of the drawing that what is shown depends on:
+    public sealed class Units
+    {
+        public double? CannoScale;  // CANNOSCALEVALUE (nil: null)
+        public int Measurement;
+        public int Insunits;
+        public int Lunits = 2;
+        public int Luprec = 4;
+        public int Dimzin;
+
+        // (Remote>>Agl:MaterialUnitMetres): the metres of a drawing unit:
+        public double Metres =>
+            Insunits == 1 ? 0.0254 : Insunits == 2 ? 0.3048 : Insunits == 4 ? 0.001 : Insunits == 5 ? 0.01 : Insunits == 6 ? 1.0
+            : Measurement == 1 ? 0.001 : 0.0254;
+
+        // (Agl:QuickDrawAsmFactor): the drawing units in a millimetre:
+        public double Factor => 0.001 / Metres;
+
+        // (Remote>>Agl:MaterialImperial-p):
+        public bool Imperial => Measurement == 0;
+
+        // (Remote>>Agl:MaterialDrawScale): 1:50 -> 50.0, 1.0 when it cannot be read:
+        public double DrawScale => CannoScale is double v && v > 0 ? 1.0 / v : 1.0;
+
+        public string Key => string.Join(",", CannoScale?.ToString("R", CultureInfo.InvariantCulture) ?? "nil", Measurement, Insunits, Lunits, Luprec, Dimzin);
     }
 }

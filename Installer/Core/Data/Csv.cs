@@ -39,15 +39,11 @@ using System.Text;
 
 namespace AggioCad.Core.Data
 {
-    // A CSV file read: its header (null when the file is empty) and its rows, header excluded:
-    public sealed class Table
-    {
-        public string[] Header;
-        public List<string[]> Rows = new List<string[]>();
-    }
-
     public static class Csv
     {
+        // The end of a line written by write-line:
+        public const string LineEnd = "\r\n";
+
         // The file at path read in the encoding enc; null when it cannot be opened:
         public static Table ReadFile(string path, Encoding enc)
         {
@@ -102,13 +98,6 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        private static string[] Trim(List<string> cells)
-        {
-            var res = new string[cells.Count];
-            for (int i = 0; i < res.Length; i++) res[i] = cells[i].Trim(' ');
-            return res;
-        }
-
         // A line divided at the separator sep, as Agl:LM:csv->lst divides it (its recursion
         // made a loop, its 1-based positions 0-based): a cell between quotes loses them and has
         // its doubled quotes made single; a cell that opens a quote and does not close it before
@@ -139,25 +128,6 @@ namespace AggioCad.Core.Data
                 from = 0;
             }
         }
-
-        // (wcmatch s "\"*\""): a quote first and last, two characters at least:
-        private static bool Quoted(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] == '"';
-
-        // (wcmatch s "\"*[~\"]"): a quote first, another character last:
-        private static bool Opens(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] != '"';
-
-        // (wcmatch s "~*[~\"]*"): no character but quotes (none at all too):
-        private static bool QuotesOnly(string s)
-        {
-            foreach (char c in s) if (c != '"') return false;
-            return true;
-        }
-
-        // Agl:LM:csv-replacequotes: each "" made ", from the left:
-        private static string Unquote(string s) => s.Replace("\"\"", "\"", StringComparison.Ordinal);
-
-        // The end of a line written by write-line:
-        public const string LineEnd = "\r\n";
 
         // (Agl:LM:csv-addquotes cell sep): between quotes, its quotes doubled, when it holds
         // a character of the separator or a quote ((wcmatch cell "*[`<sep>\"]*")):
@@ -212,5 +182,35 @@ namespace AggioCad.Core.Data
             for (int i = 0; i < n; i++) res[i] = i < row.Length ? row[i] : "";
             return res;
         }
+
+        private static string[] Trim(List<string> cells)
+        {
+            var res = new string[cells.Count];
+            for (int i = 0; i < res.Length; i++) res[i] = cells[i].Trim(' ');
+            return res;
+        }
+
+        // (wcmatch s "\"*\""): a quote first and last, two characters at least:
+        private static bool Quoted(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] == '"';
+
+        // (wcmatch s "\"*[~\"]"): a quote first, another character last:
+        private static bool Opens(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] != '"';
+
+        // (wcmatch s "~*[~\"]*"): no character but quotes (none at all too):
+        private static bool QuotesOnly(string s)
+        {
+            foreach (char c in s) if (c != '"') return false;
+            return true;
+        }
+
+        // Agl:LM:csv-replacequotes: each "" made ", from the left:
+        private static string Unquote(string s) => s.Replace("\"\"", "\"", StringComparison.Ordinal);
+    }
+
+    // A CSV file read: its header (null when the file is empty) and its rows, header excluded:
+    public sealed class Table
+    {
+        public string[] Header;
+        public List<string[]> Rows = new List<string[]>();
     }
 }

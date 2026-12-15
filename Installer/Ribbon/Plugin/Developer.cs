@@ -33,37 +33,17 @@ using Autodesk.Windows;
 
 namespace AggioCad.Ribbon
 {
-    // The Lisp function (a class listed in [assembly: CommandClass], Plugin.cs):
-    public class DeveloperCommands
-    {
-        // (Agl:RibbonDeveloper "1") / (Agl:RibbonDeveloper "0"): the mode turned on or off, the tab
-        // shown or hidden when AutoCAD is idle; returns T. (Agl:RibbonDeveloper): what the plugin
-        // did, for Agl-Diagnostics ("on, the tab shown"...).
-        [LispFunction("Agl:RibbonDeveloper")]
-        public static object RibbonDeveloper(ResultBuffer args)
-        {
-            try
-            {
-                var v = args?.AsArray().Select(a => a.Value).FirstOrDefault();
-                if (v == null) return Developer.Status();
-                Developer.Set(v is string s ? s == "1" : !(v is short n && n == 0));
-                return true;
-            }
-            catch (System.Exception ex) { return "error: " + ex.Message; }
-        }
-    }
-
     public static class Developer
     {
         // The tab of AggioDevs.cuix (its menu group AGGIODEVS):
         private const string TabId = "RBN_AGGIODEVS_TAB";
         private const string Title = "AggioDevs";
 
-        public static bool On { get; private set; }
-
         private static bool _due = true;
         private static int _next = Environment.TickCount;
         private static string _done = "not applied yet";
+
+        public static bool On { get; private set; }
 
         public static void Start()
         {
@@ -84,21 +64,7 @@ namespace AggioCad.Ribbon
             _next = Environment.TickCount;
         }
 
-        private static string Env(string name)
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
-                return key?.GetValue(name) as string;
-            }
-            catch { return null; }
-        }
-
         public static string Status() => (On ? "on" : "off") + ", " + _done;
-
-        private static bool IdIs(string id) =>
-            id != null && (id == TabId || id.EndsWith("." + TabId, StringComparison.OrdinalIgnoreCase));
 
         // AutoCAD idle with no command running (Host.OnIdle): the tab shown or hidden, once a
         // second at most while it is not there yet (the ribbon is made after the plugin loads).
@@ -126,6 +92,40 @@ namespace AggioCad.Ribbon
             }
 
             _done = On ? "the tab shown" : "the tab hidden";
+        }
+
+        private static string Env(string name)
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
+                return key?.GetValue(name) as string;
+            }
+            catch { return null; }
+        }
+
+        private static bool IdIs(string id) =>
+            id != null && (id == TabId || id.EndsWith("." + TabId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // The Lisp function (a class listed in [assembly: CommandClass], Plugin.cs):
+    public class DeveloperCommands
+    {
+        // (Agl:RibbonDeveloper "1") / (Agl:RibbonDeveloper "0"): the mode turned on or off, the tab
+        // shown or hidden when AutoCAD is idle; returns T. (Agl:RibbonDeveloper): what the plugin
+        // did, for Agl-Diagnostics ("on, the tab shown"...).
+        [LispFunction("Agl:RibbonDeveloper")]
+        public static object RibbonDeveloper(ResultBuffer args)
+        {
+            try
+            {
+                var v = args?.AsArray().Select(a => a.Value).FirstOrDefault();
+                if (v == null) return Developer.Status();
+                Developer.Set(v is string s ? s == "1" : !(v is short n && n == 0));
+                return true;
+            }
+            catch (System.Exception ex) { return "error: " + ex.Message; }
         }
     }
 }

@@ -67,21 +67,6 @@ namespace AggioCad.Core.Data
                                                     "100", "106", "120", "140", "158", "200", "211"
         };
 
-        // The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
-        // presets), its title and what its presets are called (noun), a new preset (new), the
-        // controls of its values and their column (the tiles of its App part, then those of the
-        // window, see Remote>>Dyl:PresetWinTiles), the columns the window compares (wncols):
-        public abstract PresetSpec Tool { get; }
-        protected virtual string GroupKind => null;
-        protected abstract string Title { get; }
-        protected abstract string Noun { get; }
-        public abstract string[] NewRow { get; }
-        protected abstract string TilesText { get; }
-        protected virtual int NCols => Cols;
-
-        // The columns of a preset in the file:
-        public int Cols => Tool.Header.Length;
-
         // What the window is opened on: the bundle, the units of the drawing, the names of the
         // layer keys defined (Remote>>Agl:LayerKeyRead, in its order):
         public readonly Bundle B;
@@ -126,12 +111,6 @@ namespace AggioCad.Core.Data
         public List<string[]> Taken = new List<string[]>();
         public bool AliasesFailed;
 
-        // (Remote>>Dyl:PresetDlgCmds-p): the presets are commands (aliases, Draw):
-        public bool Cmds => Tool.Cmd != null;
-
-        // (wprefix . "4|*=QS-"): the text of a new alias, by the value of a column:
-        protected virtual string Prefix => "";
-
         protected PresetTab(Bundle b, Units u, List<string> defined)
         {
             B = b;
@@ -139,54 +118,44 @@ namespace AggioCad.Core.Data
             Defined = defined ?? new List<string>();
         }
 
-        // (Remote>>Dyl:PresetDialog key dlg) up to the window: the presets lst, the defaults defs,
-        // the preset shown that of id select (else the one shown last, last, else the first),
-        // the Show group shw (the DynalispPresetShow<tool> setting: All when no preset is in
-        // it), the sort srt of the session:
-        protected void Init(List<string[]> lst, List<string[]> defs, string select, int? last, string shw, string srt)
+        // The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
+        // presets), its title and what its presets are called (noun), a new preset (new), the
+        // controls of its values and their column (the tiles of its App part, then those of the
+        // window, see Remote>>Dyl:PresetWinTiles), the columns the window compares (wncols):
+        public abstract PresetSpec Tool { get; }
+        public abstract string[] NewRow { get; }
+        // The columns of a preset in the file:
+        public int Cols => Tool.Header.Length;
+
+        // (Remote>>Dyl:PresetDlgCmds-p): the presets are commands (aliases, Draw):
+        public bool Cmds => Tool.Cmd != null;
+
+        // The preset shown (null: none):
+        public string[] Shown => Idx >= 0 && Idx < Lst.Count ? Lst[Idx] : null;
+
+        protected virtual string GroupKind => null;
+        protected abstract string Title { get; }
+        protected abstract string Noun { get; }
+        protected abstract string TilesText { get; }
+        protected virtual int NCols => Cols;
+
+        // (wprefix . "4|*=QS-"): the text of a new alias, by the value of a column:
+        protected virtual string Prefix => "";
+
+        // The tiles of the App part checked, (key column) in their order (the tiles of its
+        // spec, never the name, the group nor the material):
+        protected virtual (string Key, int Col)[] Checks => new (string, int)[0];
+
+        // (Remote>>Agl:MaterialColorParse s): (n) for an AutoCAD color 1-255, (r g b) for
+        // "r,g,b", null when it is not one:
+        public static int[] ColorParse(string s)
         {
-            Lst = lst;
-            Lst0 = lst;
-            Defs = defs;
-            Srt = Sorts.Contains(srt) ? srt : "Name";
-            Flt = "";
-            int pos = select != null ? lst.FindIndex(r => r[0] == select) : -1;
-            Idx = Math.Max(0, Math.Min(pos >= 0 ? pos : last ?? 0, lst.Count - 1));
-            Sel = new List<int> { Idx };
-            if (Cmds)
-            {
-                Als0 = Aliases.Read(B).Select(p => new[] { p.Key, p.Value }).ToList();
-                Als = Als0;
-            }
-
-            Shw = shw ?? "";
-            if (!lst.Any(InShow)) Shw = "";
-            if (select == null && Idx < lst.Count && !InShow(lst[Idx]))
-            {
-                Idx = View().First();
-                Sel = new List<int> { Idx };
-            }
-        }
-
-        // (Remote>>Dyl:PresetDlgInShow-p r):
-        private bool InShow(string[] r) => Shw == "" || Lisp.SameCase(Shw, Lisp.Nth(r, 1));
-
-        // (Remote>>Dyl:PresetDlgView nil): the indexes of the presets of the Show group and of the
-        // filter, in the order of the sort (the same key: the file order). A tool without
-        // commands, its line its group and its name:
-        protected List<int> View()
-        {
-            string f = Lisp.StrCase((Flt ?? "").Trim(' '));
-            var lst = new List<int>();
-            for (int i = 0; i < Lst.Count; i++)
-            {
-                var r = Lst[i];
-                string line = Lisp.StrCase(Lisp.Nth(r, 1) + "\t" + Lisp.Nth(r, 2) + "\t" + (Lisp.Nth(r, 3) ?? ""));
-                if (InShow(r) && (f == "" || line.Contains(f, StringComparison.Ordinal))) lst.Add(i);
-            }
-
-            Func<int, string> key = i => Lisp.StrCase(Srt == "Group" ? Lst[i][1] + "\t" + Lst[i][2] : Lst[i][2]);
-            return lst.OrderBy(key, StringComparer.Ordinal).ThenBy(i => i).ToList();
+            s = (s ?? "").Trim(' ');
+            if (IsDigits(s, 1, 3) && int.Parse(s, CultureInfo.InvariantCulture) is int n && n >= 1 && n <= 255) return new[] { n };
+            var l = s.Split(',');
+            if (l.Length == 3 && l.All(x => IsDigits(x.Trim(' '), 1, 3) && int.Parse(x.Trim(' '), CultureInfo.InvariantCulture) <= 255))
+                return l.Select(x => int.Parse(x.Trim(' '), CultureInfo.InvariantCulture)).ToArray();
+            return null;
         }
 
         // The renames of the groups of the presets made in the Preset Groups window ((old new)
@@ -208,32 +177,8 @@ namespace AggioCad.Core.Data
             if (Shw != "") Shw = Of(Shw);
         }
 
-        // (Remote>>Dyl:PresetDlgGrps): the groups of its kind, then the others the presets use:
-        protected void PrepGroups()
-        {
-            Grps = Groups.Of(B, GroupKind).ToList();
-            foreach (var r in Lst) if (!Grps.Contains(r[1])) Grps.Add(r[1]);
-        }
-
         // (Remote>>Dyl:PresetWinPrep): what the window is made from, before it is shown:
         public abstract void Prep();
-
-        // (Remote>>Agl:LayerKeyMaterial-p key): a key a material may have (*lk:nomaterial*):
-        protected static bool MaterialKey(string k) => !Lisp.Wcmatch(Lisp.StrCase(k), "G-DS-ANNO-STD-*");
-
-        // (Remote>>Agl:MaterialDlgKeys nil used): the layer keys defined that a material may have,
-        // then those used that are not, sorted in any case:
-        protected List<string> KeysOf(IEnumerable<string> used)
-        {
-            var keys = Defined.Where(MaterialKey).ToList();
-            foreach (var k in used)
-                if (!string.IsNullOrEmpty(k) && !keys.Contains(k) && MaterialKey(k)) keys.Add(k);
-            return keys.OrderBy(Lisp.StrCase, StringComparer.Ordinal).ToList();
-        }
-
-        // The layer keys of a list, those not defined marked:
-        protected List<string> Marked(IEnumerable<string> keys) =>
-            keys.Select(k => Defined.Contains(k) ? k : k + "   (not defined)").ToList();
 
         // (Remote>>Dyl:PresetWinRows lst): each preset as the window shows it (wrow), with the
         // columns it adds (extra); as it is when the App has neither:
@@ -279,12 +224,6 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // The values of the App part, after those of every preset window:
-        protected abstract void More(List<WinVal> res);
-
-        // (Remote>>Dyl:PresetDlgSel): the presets selected, the one shown with them:
-        protected List<int> SelOf() => Sel.Contains(Idx) ? Sel : new List<int> { Idx };
-
         // ----- what the window gives back -----
 
         // (Remote>>Dyl:PresetWinBack rows n): the presets of the rows got back. A row as it was
@@ -314,21 +253,6 @@ namespace AggioCad.Core.Data
 
             return res;
         }
-
-        protected static bool Same(string[] a, string[] b) =>
-            ReferenceEquals(a, b) || (a != null && b != null && a.SequenceEqual(b, StringComparer.Ordinal));
-
-        // (Remote>>Dyl:PresetWinCut r n):
-        private static string[] Cut(string[] r, int n)
-        {
-            var res = new string[n];
-            for (int i = 0; i < n; i++) res[i] = Lisp.Nth(r, i) ?? "";
-            return res;
-        }
-
-        // (wget r) of the App: a row got back, edited or added, as a preset (before it is cut to
-        // the columns of the file):
-        protected virtual string[] WinGet(string[] r) => r;
 
         // (Remote>>Dyl:PresetWinGet res): the presets of the rows got back (null: the window
         // gave no table), the aliases (a tool with commands), the preset shown and those
@@ -361,13 +285,6 @@ namespace AggioCad.Core.Data
                 if (ValueCheck(key, Lisp.Nth(r, col)) is string m) return m;
             return null;
         }
-
-        // The tiles of the App part checked, (key column) in their order (the tiles of its
-        // spec, never the name, the group nor the material):
-        protected virtual (string Key, int Col)[] Checks => new (string, int)[0];
-
-        // (check key val) of the App:
-        protected virtual string ValueCheck(string key, string val) => null;
 
         // (Remote>>Dyl:PresetWinCheck): the message of the first preset changed since the window
         // opened that is not valid, its name first, the preset shown and selected (null: all
@@ -470,8 +387,11 @@ namespace AggioCad.Core.Data
             return true;
         }
 
-        // The preset shown (null: none):
-        public string[] Shown => Idx >= 0 && Idx < Lst.Count ? Lst[Idx] : null;
+        // (Remote>>Agl:LayerKeyMaterial-p key): a key a material may have (*lk:nomaterial*):
+        protected static bool MaterialKey(string k) => !Lisp.Wcmatch(Lisp.StrCase(k), "G-DS-ANNO-STD-*");
+
+        protected static bool Same(string[] a, string[] b) =>
+            ReferenceEquals(a, b) || (a != null && b != null && a.SequenceEqual(b, StringComparer.Ordinal));
 
         // ----- what the checks of the materials share -----
 
@@ -479,16 +399,96 @@ namespace AggioCad.Core.Data
         protected static bool IsDigits(string v, int min, int max) =>
             v != null && v.Length >= min && v.Length <= max && v.All(c => c >= '0' && c <= '9');
 
-        // (Remote>>Agl:MaterialColorParse s): (n) for an AutoCAD color 1-255, (r g b) for
-        // "r,g,b", null when it is not one:
-        public static int[] ColorParse(string s)
+        // (Remote>>Dyl:PresetDialog key dlg) up to the window: the presets lst, the defaults defs,
+        // the preset shown that of id select (else the one shown last, last, else the first),
+        // the Show group shw (the DynalispPresetShow<tool> setting: All when no preset is in
+        // it), the sort srt of the session:
+        protected void Init(List<string[]> lst, List<string[]> defs, string select, int? last, string shw, string srt)
         {
-            s = (s ?? "").Trim(' ');
-            if (IsDigits(s, 1, 3) && int.Parse(s, CultureInfo.InvariantCulture) is int n && n >= 1 && n <= 255) return new[] { n };
-            var l = s.Split(',');
-            if (l.Length == 3 && l.All(x => IsDigits(x.Trim(' '), 1, 3) && int.Parse(x.Trim(' '), CultureInfo.InvariantCulture) <= 255))
-                return l.Select(x => int.Parse(x.Trim(' '), CultureInfo.InvariantCulture)).ToArray();
-            return null;
+            Lst = lst;
+            Lst0 = lst;
+            Defs = defs;
+            Srt = Sorts.Contains(srt) ? srt : "Name";
+            Flt = "";
+            int pos = select != null ? lst.FindIndex(r => r[0] == select) : -1;
+            Idx = Math.Max(0, Math.Min(pos >= 0 ? pos : last ?? 0, lst.Count - 1));
+            Sel = new List<int> { Idx };
+            if (Cmds)
+            {
+                Als0 = Aliases.Read(B).Select(p => new[] { p.Key, p.Value }).ToList();
+                Als = Als0;
+            }
+
+            Shw = shw ?? "";
+            if (!lst.Any(InShow)) Shw = "";
+            if (select == null && Idx < lst.Count && !InShow(lst[Idx]))
+            {
+                Idx = View().First();
+                Sel = new List<int> { Idx };
+            }
         }
+
+        // (Remote>>Dyl:PresetDlgView nil): the indexes of the presets of the Show group and of the
+        // filter, in the order of the sort (the same key: the file order). A tool without
+        // commands, its line its group and its name:
+        protected List<int> View()
+        {
+            string f = Lisp.StrCase((Flt ?? "").Trim(' '));
+            var lst = new List<int>();
+            for (int i = 0; i < Lst.Count; i++)
+            {
+                var r = Lst[i];
+                string line = Lisp.StrCase(Lisp.Nth(r, 1) + "\t" + Lisp.Nth(r, 2) + "\t" + (Lisp.Nth(r, 3) ?? ""));
+                if (InShow(r) && (f == "" || line.Contains(f, StringComparison.Ordinal))) lst.Add(i);
+            }
+
+            Func<int, string> key = i => Lisp.StrCase(Srt == "Group" ? Lst[i][1] + "\t" + Lst[i][2] : Lst[i][2]);
+            return lst.OrderBy(key, StringComparer.Ordinal).ThenBy(i => i).ToList();
+        }
+
+        // (Remote>>Dyl:PresetDlgGrps): the groups of its kind, then the others the presets use:
+        protected void PrepGroups()
+        {
+            Grps = Groups.Of(B, GroupKind).ToList();
+            foreach (var r in Lst) if (!Grps.Contains(r[1])) Grps.Add(r[1]);
+        }
+
+        // (Remote>>Agl:MaterialDlgKeys nil used): the layer keys defined that a material may have,
+        // then those used that are not, sorted in any case:
+        protected List<string> KeysOf(IEnumerable<string> used)
+        {
+            var keys = Defined.Where(MaterialKey).ToList();
+            foreach (var k in used)
+                if (!string.IsNullOrEmpty(k) && !keys.Contains(k) && MaterialKey(k)) keys.Add(k);
+            return keys.OrderBy(Lisp.StrCase, StringComparer.Ordinal).ToList();
+        }
+
+        // The layer keys of a list, those not defined marked:
+        protected List<string> Marked(IEnumerable<string> keys) =>
+            keys.Select(k => Defined.Contains(k) ? k : k + "   (not defined)").ToList();
+
+        // The values of the App part, after those of every preset window:
+        protected abstract void More(List<WinVal> res);
+
+        // (Remote>>Dyl:PresetDlgSel): the presets selected, the one shown with them:
+        protected List<int> SelOf() => Sel.Contains(Idx) ? Sel : new List<int> { Idx };
+
+        // (wget r) of the App: a row got back, edited or added, as a preset (before it is cut to
+        // the columns of the file):
+        protected virtual string[] WinGet(string[] r) => r;
+
+        // (check key val) of the App:
+        protected virtual string ValueCheck(string key, string val) => null;
+
+        // (Remote>>Dyl:PresetWinCut r n):
+        private static string[] Cut(string[] r, int n)
+        {
+            var res = new string[n];
+            for (int i = 0; i < n; i++) res[i] = Lisp.Nth(r, i) ?? "";
+            return res;
+        }
+
+        // (Remote>>Dyl:PresetDlgInShow-p r):
+        private bool InShow(string[] r) => Shw == "" || Lisp.SameCase(Shw, Lisp.Nth(r, 1));
     }
 }

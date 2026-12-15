@@ -37,7 +37,78 @@ namespace AggioCad.Startup
 {
     internal static class SheetSetPalette
     {
+        private const uint GW_HWNDNEXT = 2;
+
+        private const uint GW_CHILD = 5;
+        private const int GWL_STYLE = -16;
+        private const int PeekWords = 16;
+
+        private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
+        // The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
+        private static nint _pal;
+
+        private static int _palNext = Environment.TickCount;
         private delegate bool EnumProc(nint h, nint l);
+
+        // The databases of the manager that the palette shows: those whose address is an item
+        // of its list (the item itself, or a word of the object it points to). Null when it
+        // cannot tell: the palette was not made in this session, or it shows a sheet set but no
+        // item of its list is one of the databases (another version of AutoCAD).
+        public static HashSet<string> Shown(List<SheetSetMgr.Db> dbs) => Shown(dbs, out _);
+
+        public static string Tree()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("AggioCad - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+            sb.AppendLine("AutoCAD " + Autodesk.AutoCAD.ApplicationServices.Application.Version);
+            sb.AppendLine();
+            uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+            var tops = new List<nint>();
+            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, nint.Zero);
+            var found = new List<nint>();
+            foreach (var t in tops) Find(t, found, 0);
+            if (found.Count == 0) sb.AppendLine("No window names the Sheet Set Manager: show its palette (SHEETSET) and run it again.");
+            var done = new HashSet<nint>();
+            foreach (var h in found)
+            {
+                if (done.Contains(h)) continue;
+                sb.AppendLine("==== " + Line(h));
+                Dump(h, sb, 1, done);
+                sb.AppendLine();
+            }
+
+            // What the plugin makes of it: the databases of the manager and the items of the list:
+            sb.AppendLine("==== The databases of the manager and the list of the palette");
+            try
+            {
+                var dbs = SheetSetMgr.OpenDbs();
+                foreach (var d in dbs)
+                {
+                    sb.AppendLine("db 0x" + d.Ptr.ToString("X", CultureInfo.InvariantCulture) + " unknown 0x" + d.Unk.ToString("X", CultureInfo.InvariantCulture) + " sheet set 0x" + d.Ss.ToString("X", CultureInfo.InvariantCulture)
+                                  + " unknown 0x" + d.SsUnk.ToString("X", CultureInfo.InvariantCulture) + " \"" + d.Name + "\" " + d.File);
+                }
+
+                nint pal = _pal = FindPalette();
+                sb.AppendLine("palette: " + (pal == nint.Zero ? "not found" : Line(pal)) + (pal == nint.Zero ? "" : ", showing \"" + Current(pal) + "\""));
+                if (pal != nint.Zero)
+                {
+                    int i = 0;
+                    foreach (var it in ComboItems(pal) ?? new List<(long, long[])>())
+                    {
+                        var hit = dbs.Find(d => Hit(d, it));
+                        sb.AppendLine("item " + i++ + ": 0x" + it.Data.ToString("X", CultureInfo.InvariantCulture) + (hit.File != null ? "  = " + hit.File : ""));
+                        if (it.Words.Length > 0) sb.AppendLine("    " + string.Join(" ", Array.ConvertAll(it.Words, w => w.ToString("X", CultureInfo.InvariantCulture))));
+                    }
+                }
+
+                var shown = Shown(dbs, out string why);
+                sb.AppendLine("shown: " + (shown == null ? "cannot tell, " + why : string.Join(" | ", shown)));
+            }
+            catch (Exception ex) { sb.AppendLine("error: " + ex.Message); }
+            string path = Path.Combine(Path.GetTempPath(), "AggioCad-SheetSets.txt");
+            File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
+            return path;
+        }
 
         [DllImport("user32.dll")]
         private static extern bool EnumWindows(EnumProc f, nint l);
@@ -69,26 +140,8 @@ namespace AggioCad.Startup
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern nint SendMessage(nint h, uint m, nint w, StringBuilder l);
 
-        private const uint GW_HWNDNEXT = 2;
-        private const uint GW_CHILD = 5;
-        private const int GWL_STYLE = -16;
-        private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
-
-        // ---- the sheet sets the palette shows ----
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MEMORY_BASIC_INFORMATION
-        {
-            public nint BaseAddress;
-            public nint AllocationBase; public uint AllocationProtect; public nint RegionSize;
-            public uint State;
-            public uint Protect;
-            public uint Type;
-        }
-
         [DllImport("kernel32.dll")]
         private static extern nint VirtualQuery(nint a, out MEMORY_BASIC_INFORMATION m, nint len);
-
-        private const int PeekWords = 16;
 
         // The words at address a, only when they can be read (committed, readable pages): an
         // item of the list is the address of an object of AutoCAD, never read blindly (a read
@@ -109,10 +162,6 @@ namespace AggioCad.Startup
             for (int i = 0; i < PeekWords; i++) w[i] = (long)Marshal.ReadIntPtr(checked((nint)(a + (i * nint.Size))));
             return w;
         }
-
-        // The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
-        private static nint _pal;
-        private static int _palNext = Environment.TickCount;
 
         [DllImport("user32.dll")]
         private static extern bool IsWindow(nint h);
@@ -181,12 +230,6 @@ namespace AggioCad.Startup
             return lst.Count > 0 ? lst[0].Trim() : "";
         }
 
-        // The databases of the manager that the palette shows: those whose address is an item
-        // of its list (the item itself, or a word of the object it points to). Null when it
-        // cannot tell: the palette was not made in this session, or it shows a sheet set but no
-        // item of its list is one of the databases (another version of AutoCAD).
-        public static HashSet<string> Shown(List<SheetSetMgr.Db> dbs) => Shown(dbs, out _);
-
         private static HashSet<string> Shown(List<SheetSetMgr.Db> dbs, out string why)
         {
             why = null;
@@ -224,60 +267,6 @@ namespace AggioCad.Startup
             }
 
             return false;
-        }
-
-        public static string Tree()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("AggioCad - the Sheet Set Manager palette as the plugin finds it, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
-            sb.AppendLine("AutoCAD " + Autodesk.AutoCAD.ApplicationServices.Application.Version);
-            sb.AppendLine();
-            uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
-            var tops = new List<nint>();
-            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, nint.Zero);
-            var found = new List<nint>();
-            foreach (var t in tops) Find(t, found, 0);
-            if (found.Count == 0) sb.AppendLine("No window names the Sheet Set Manager: show its palette (SHEETSET) and run it again.");
-            var done = new HashSet<nint>();
-            foreach (var h in found)
-            {
-                if (done.Contains(h)) continue;
-                sb.AppendLine("==== " + Line(h));
-                Dump(h, sb, 1, done);
-                sb.AppendLine();
-            }
-
-            // What the plugin makes of it: the databases of the manager and the items of the list:
-            sb.AppendLine("==== The databases of the manager and the list of the palette");
-            try
-            {
-                var dbs = SheetSetMgr.OpenDbs();
-                foreach (var d in dbs)
-                {
-                    sb.AppendLine("db 0x" + d.Ptr.ToString("X", CultureInfo.InvariantCulture) + " unknown 0x" + d.Unk.ToString("X", CultureInfo.InvariantCulture) + " sheet set 0x" + d.Ss.ToString("X", CultureInfo.InvariantCulture)
-                                  + " unknown 0x" + d.SsUnk.ToString("X", CultureInfo.InvariantCulture) + " \"" + d.Name + "\" " + d.File);
-                }
-
-                nint pal = _pal = FindPalette();
-                sb.AppendLine("palette: " + (pal == nint.Zero ? "not found" : Line(pal)) + (pal == nint.Zero ? "" : ", showing \"" + Current(pal) + "\""));
-                if (pal != nint.Zero)
-                {
-                    int i = 0;
-                    foreach (var it in ComboItems(pal) ?? new List<(long, long[])>())
-                    {
-                        var hit = dbs.Find(d => Hit(d, it));
-                        sb.AppendLine("item " + i++ + ": 0x" + it.Data.ToString("X", CultureInfo.InvariantCulture) + (hit.File != null ? "  = " + hit.File : ""));
-                        if (it.Words.Length > 0) sb.AppendLine("    " + string.Join(" ", Array.ConvertAll(it.Words, w => w.ToString("X", CultureInfo.InvariantCulture))));
-                    }
-                }
-
-                var shown = Shown(dbs, out string why);
-                sb.AppendLine("shown: " + (shown == null ? "cannot tell, " + why : string.Join(" | ", shown)));
-            }
-            catch (Exception ex) { sb.AppendLine("error: " + ex.Message); }
-            string path = Path.Combine(Path.GetTempPath(), "AggioCad-SheetSets.txt");
-            File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
-            return path;
         }
 
         // The windows whose text names the Sheet Set Manager (the palette, its caption, its tab):
@@ -350,16 +339,6 @@ namespace AggioCad.Startup
             }
         }
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct COMBOBOXEXITEM
-        {
-            public uint mask; public nint iItem; public nint pszText; public int cchTextMax;
-            public int iImage;
-            public int iSelectedImage;
-            public int iOverlay;
-            public int iIndent; public nint lParam;
-        }
-
         private static void ComboEx(nint h, List<string> lst)
         {
             int n = (int)SendMessage(h, 0x146, nint.Zero, nint.Zero);
@@ -378,17 +357,6 @@ namespace AggioCad.Startup
                 }
             }
             finally { Marshal.FreeHGlobal(buf); Marshal.FreeHGlobal(item); }
-        }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct TVITEM
-        {
-            public uint mask; public nint hItem; public uint state;
-public uint stateMask; public nint pszText;
-            public int cchTextMax;
-            public int iImage;
-            public int iSelectedImage;
-            public int cChildren; public nint lParam;
         }
 
         private static void Tree(nint h, List<string> lst)
@@ -464,6 +432,38 @@ public uint stateMask; public nint pszText;
             }
             catch { }
             return sb.ToString();
+        }
+
+        // ---- the sheet sets the palette shows ----
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORY_BASIC_INFORMATION
+        {
+            public nint BaseAddress;
+            public nint AllocationBase; public uint AllocationProtect; public nint RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct COMBOBOXEXITEM
+        {
+            public uint mask; public nint iItem; public nint pszText; public int cchTextMax;
+            public int iImage;
+            public int iSelectedImage;
+            public int iOverlay;
+            public int iIndent; public nint lParam;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct TVITEM
+        {
+            public uint mask; public nint hItem; public uint state;
+public uint stateMask; public nint pszText;
+            public int cchTextMax;
+            public int iImage;
+            public int iSelectedImage;
+            public int cChildren; public nint lParam;
         }
     }
 }

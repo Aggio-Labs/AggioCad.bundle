@@ -31,14 +31,6 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    public sealed class GroupKind
-    {
-        public string Kind;
-        public string File;
-        public string Noun;
-        public string[] Defaults;
-    }
-
     public static class Groups
     {
         // *grp:kinds*, with *grp:defaults* and *grp:matdefaults*, the groups when the file cannot
@@ -111,5 +103,13 @@ namespace AggioCad.Core.Data
             rows.AddRange(lst.Select(g => (IList<string>)new[] { g }));
             return b.Write(rows, b.UserFileW(FileOf(b, k)));
         }
+    }
+
+    public sealed class GroupKind
+    {
+        public string Kind;
+        public string File;
+        public string Noun;
+        public string[] Defaults;
     }
 }

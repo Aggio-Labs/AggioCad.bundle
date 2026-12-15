@@ -39,9 +39,6 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty AspectProperty = DependencyProperty.Register("Aspect", typeof(double), typeof(PictureFrame),
             new PropertyMetadata(1.6, (d, e) => ((PictureFrame)d).Reset()));
 
-        // The shape of the frame, its width divided by its height:
-        public double Aspect { get => (double)GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
-
         private const double Handle = 12;
         private const double MinSide = 32;
 
@@ -83,6 +80,9 @@ namespace AggioCad.Windows
             _over.Cursor = Cursors.SizeAll;
         }
 
+        // The shape of the frame, its width divided by its height:
+        public double Aspect { get => (double)GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
+
         // The picture of file (none: nothing to frame), the crop given to give as it changes:
         public void Attach(string file, Action<string> give)
         {
@@ -93,6 +93,10 @@ namespace AggioCad.Windows
             _over.Visibility = _pic == null ? Visibility.Collapsed : Visibility.Visible;
             Reset();
         }
+
+        private static int Clamp(int v, int a, int b) => Math.Max(a, Math.Min(b, v));
+
+        private static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
 
         // The frame as large as the picture lets it, in its middle:
         private void Reset()
@@ -133,10 +137,6 @@ namespace AggioCad.Windows
             int h = Clamp((int)Math.Round(_crop.Height * k), 1, _pic.PixelHeight - y);
             _give(string.Join(" ", new[] { x, y, w, h }));
         }
-
-        private static int Clamp(int v, int a, int b) => Math.Max(a, Math.Min(b, v));
-
-        private static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
 
         // The frame moved to x, y (its top-left corner), kept on the picture:
         private void Place(double x, double y, double w)

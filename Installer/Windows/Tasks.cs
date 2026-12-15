@@ -39,17 +39,8 @@ namespace AggioCad.Windows
 {
     internal static class ProjectTasksFile
     {
-        private static readonly Encoding Utf8 = new UTF8Encoding(false);
         private const string Head = "Id;Done;Task;Added;DoneOn";
-
-        internal sealed class Item
-        {
-            public string Id;
-            public string Text;
-            public string Added;
-            public string DoneOn;
-            public bool Done;
-        }
+        private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
         // The file kept with the project, the file of the user, the one used (the first while
         // it is there):
@@ -62,6 +53,15 @@ namespace AggioCad.Windows
         {
             string dir = Path.GetDirectoryName(project) ?? "", now = Path.Combine(dir, "AggioCad"), was = Path.Combine(dir, "DynALisp");
             return !Directory.Exists(now) && Directory.Exists(was) ? was : now;
+        }
+
+        internal sealed class Item
+        {
+            public string Id;
+            public string Text;
+            public string Added;
+            public string DoneOn;
+            public bool Done;
         }
 
         internal static string UserFile(string project)
@@ -111,6 +111,22 @@ namespace AggioCad.Windows
         // The tasks of a project, in their order (none when it has no file yet):
         internal static List<Item> Read(string project) => ReadFile(FileOf(project));
 
+        internal static void Add(string project, string text) =>
+            Change(FileOf(project), items => items.Add(new Item
+            {
+                Id = Guid.NewGuid().ToString("N").Substring(0, 12),
+                Text = text.Replace(';', ',').Replace('\r', ' ').Replace('\n', ' ').Trim(),
+                Added = Today(), DoneOn = "",
+            }));
+
+        internal static void Check(string project, string id, bool done) =>
+            Change(FileOf(project), items =>
+            {
+                foreach (var t in items.Where(t => t.Id == id)) { t.Done = done; t.DoneOn = done ? Today() : ""; }
+            });
+
+        internal static void Remove(string project, string id) => Change(FileOf(project), items => items.RemoveAll(t => t.Id == id));
+
         private static List<Item> ReadFile(string file)
         {
             if (!File.Exists(file)) return new List<Item>();
@@ -136,22 +152,6 @@ namespace AggioCad.Windows
         }
 
         private static string Today() => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-        internal static void Add(string project, string text) =>
-            Change(FileOf(project), items => items.Add(new Item
-            {
-                Id = Guid.NewGuid().ToString("N").Substring(0, 12),
-                Text = text.Replace(';', ',').Replace('\r', ' ').Replace('\n', ' ').Trim(),
-                Added = Today(), DoneOn = "",
-            }));
-
-        internal static void Check(string project, string id, bool done) =>
-            Change(FileOf(project), items =>
-            {
-                foreach (var t in items.Where(t => t.Id == id)) { t.Done = done; t.DoneOn = done ? Today() : ""; }
-            });
-
-        internal static void Remove(string project, string id) => Change(FileOf(project), items => items.RemoveAll(t => t.Id == id));
 
         // The file read again alone (another user may be changing it: tried again for 2 s),
         // changed, written back:

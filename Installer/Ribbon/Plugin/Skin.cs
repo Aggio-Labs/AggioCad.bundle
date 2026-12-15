@@ -60,6 +60,390 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Ribbon
 {
+    public static class Skin
+    {
+        public static readonly SkinTarget Ribbon = new SkinTarget("ribbon", "DynalispRibbonColors",
+            () => ComponentManager.CurrentTheme,
+            t => ComponentManager.CurrentTheme = (Autodesk.Internal.Windows.Theme)t);
+
+        public static readonly SkinTarget Palettes = new SkinTarget("palettes", "DynalispPaletteColors",
+            () => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme,
+            t => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme = (Autodesk.Windows.Palettes.PaletteTheme)t);
+
+        // A colour more saturated than this is a colour, not a grey: it stays.
+        private const double Grey = 0.35;
+
+        // A colour lighter than this is a text or a light line: it only takes the hue.
+        private const double Light = 0.6;
+        private const int Fast = 20000;
+
+        private static readonly SkinTarget[] Targets = { Ribbon, Palettes };
+
+        // What was done when, from the time the plugin loaded (Agl:RibbonSkin "Timeline"):
+        // each status that changed, the idle gaps longer than 300 ms, the main window shown.
+        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+        private static readonly List<string> Timeline = new();
+        private static readonly Dictionary<string, string> LastStatus = new();
+
+        private static bool _due = true;
+        private static int _next = Environment.TickCount;
+
+        // How often the colours are checked: every 100 ms for 20 s after the plugin loads, the
+        // settings are read again, COLORTHEME changes or a drawing is opened (the palettes,
+        // the tabs and their themes are made one after the other then, and each would show the
+        // blue-greys of AutoCAD for a second or two), once a second after that (Hosted.cs and
+        // CppThemes.cs every 2 s).
+        private static int _fastUntil = Environment.TickCount + Fast;
+
+        // While Settling, a timer of the dispatcher calls OnIdle too: AutoCAD raises no Idle
+        // while it opens the first drawing and runs its startup (the Lisp of the drawings), the
+        // time its palettes and tabs are made, and each stayed in the blue-greys of AutoCAD
+        // until then.
+        private static System.Windows.Threading.DispatcherTimer _timer;
+        private static long _lastTick = -1;
+        private static bool _shown;
+
+        // Every colour of the theme through Map; keep (in place): where to remember what it was.
+        // Returns how many were changed.
+        // The look the filter puts the colours in, while a theme is filtered:
+        private static Look _look = Look.Dark;
+
+        public static bool Settling => Environment.TickCount - _fastUntil < 0;
+
+        public static void Mark(string what)
+        {
+            if (Timeline.Count < 400) Timeline.Add(Clock.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture).PadLeft(7) + " ms  " + what);
+        }
+
+        public static List<string> TimelineReport() => new List<string>(Timeline);
+
+        public static void Settle()
+        {
+            _fastUntil = Environment.TickCount + Fast;
+            if (_timer != null && !_timer.IsEnabled && !Work.IsOff("timers")) _timer.Start();
+        }
+
+        // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
+        public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
+
+        // Applied again at the next idle (a part turned off or on, Work.cs):
+        public static void Due() { _due = true; _next = Environment.TickCount; }
+
+        public static void Start()
+        {
+            Read();
+            AcApp.SystemVariableChanged += (s, e) =>
+            {
+                if (string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase)) { _due = true; Settle(); }
+            };
+            AcApp.DocumentManager.DocumentCreated += (s, e) => { Mark("drawing opened"); Settle(); };
+            Mark("plugin loaded");
+            try
+            {
+                _timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal)
+                { Interval = TimeSpan.FromMilliseconds(100) };
+
+                // Stopped once settled (it ticked 10 times a second for nothing after that), started
+                // again by Settle:
+                _timer.Tick += (s, e) =>
+                {
+                    if (!Settling) { _timer.Stop(); return; }
+                    Work.Count("colours: timer of the first 20 s");
+                    Tick("timer");
+                };
+                _timer.Start();
+            }
+            catch (System.Exception ex) { Mark("timer: " + ex.Message); }
+
+            // A dark cover over AutoCAD until the ribbon and the palettes are in the look (Cover.cs):
+            if (Palettes.Wanted && Dark()) Cover.Show(Palettes.Look);
+
+            // At once, as the plugin loads with AutoCAD: the palettes and the ribbon are drawn
+            // in the colours of DynALisp from the start, never first in those of AutoCAD.
+            Tick("load");
+        }
+
+        // The settings, from the registry (setenv / getenv: FixedProfile\General):
+        public static void Read()
+        {
+            bool on = Env("DynalispDisplayOn") == "1";
+
+            // The Interface of Display (DynalispInterface) colours them all; before it, the
+            // Ribbon and the Palettes were each a setting of their own (still read, until saved).
+            string ifc = new[] { "DynalispInterface", Palettes.Setting, Ribbon.Setting }
+                .Select(Env).FirstOrDefault(v => !string.IsNullOrEmpty(v));
+            foreach (var t in Targets)
+            {
+                var look = Look.Of(ifc);
+                t.Wanted = on && look != null;
+                if (look != null) t.Look = look;
+            }
+
+            _due = true;
+            _next = Environment.TickCount;
+            Settle();
+        }
+
+        public static bool Dark()
+        {
+            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
+            catch { return true; }
+        }
+
+        // Run by Host.OnIdle: the skin put on, kept on (AutoCAD makes another theme current when
+        // COLORTHEME changes or the ribbon is made again) or taken off, once a second at most
+        // (every 100 ms while Settling).
+        public static void OnIdle() => Tick("idle");
+
+        // The theme and every part of it, for Hosted.cs: they are filtered here, never there.
+        public static void Parts(object node, HashSet<object> into)
+        {
+            if (node == null || !into.Add(node)) return;
+            foreach (var p in Props(node))
+            {
+                object v;
+                try { v = p.GetValue(node); } catch { continue; }
+                if (v is Freezable && IsPart(v.GetType())) Parts(v, into);
+            }
+        }
+
+        // A copy of a theme, of its own type, or null: the Theme of the ribbon, frozen while
+        // AutoCAD starts, clones into a RibbonTheme, which ComponentManager.CurrentTheme does
+        // not take; a new Theme given its values, even part by part, drew the quick access
+        // toolbar and the InfoCenter light (tried twice in AutoCAD 2027: their colours are not
+        // in properties a copy reaches), so the target waits until AutoCAD makes a theme current
+        // that can be changed in place (about 3 s after it starts).
+        public static object CopyOf(object cur)
+        {
+            var c = ((Freezable)cur).Clone();
+            return cur.GetType().IsInstanceOfType(c) ? c : null;
+        }
+
+        public static bool Unfrozen(object theme)
+        {
+            var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+            return Unfrozen(theme, seen);
+        }
+
+        public static int Filter(object theme, List<(object, PropertyInfo, object)> keep, Look look)
+        {
+            var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+            var was = _look;
+            _look = look;
+            try { return Filter(theme, keep, seen); }
+            finally { _look = was; }
+        }
+
+        // ---- the filter ----
+
+        // A colour of AutoCAD's dark theme in the dark of the DynALisp windows: a grey (not
+        // saturated) takes their hue; a dark one gets darker; a saturated one stays.
+        public static Color Map(Color c) => Map(c, _look);
+
+        public static Color Map(Color c, Look look)
+        {
+            if (c.A == 0) return c;
+            ToHsl(c, out double h, out double s, out double l);
+            if (s > Grey && l > 0.08 && l < 0.92) return c;
+            if (l < Light) l *= look.Darker;
+            return FromHsl(c.A, look.Hue, Math.Min(Math.Max(s, look.MinSat), look.MaxSat), l);
+        }
+
+        public static double Lightness(Color c) { ToHsl(c, out _, out _, out double l); return l; }
+
+        internal static void ToHsl(Color c, out double h, out double s, out double l)
+        {
+            double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
+            double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+            l = (max + min) / 2;
+            double d = max - min;
+            if (d < 1e-9) { h = 0; s = 0; return; }
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max == r) h = ((g - b) / d) + (g < b ? 6 : 0);
+            else if (max == g) h = ((b - r) / d) + 2;
+            else h = ((r - g) / d) + 4;
+            h *= 60;
+        }
+
+        private static void Timed(string name, Action step)
+        {
+            long t0 = Clock.ElapsedMilliseconds;
+            Work.Time("colours: " + name, step);
+            long d = Clock.ElapsedMilliseconds - t0;
+            if (d > 50) Mark(name + " took " + d + " ms");
+        }
+
+        private static void Track(string name, Func<string> status)
+        {
+            string s;
+            try { s = status(); } catch (System.Exception ex) { s = "error: " + ex.Message; }
+            if (LastStatus.TryGetValue(name, out var was) && was == s) return;
+            LastStatus[name] = s;
+            Mark(name + ": " + s);
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(nint hwnd);
+
+        private static string Env(string name)
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
+                return key?.GetValue(name) as string;
+            }
+            catch { return null; }
+        }
+
+        private static void Tick(string from)
+        {
+            long now = Clock.ElapsedMilliseconds;
+            if (from == "idle")
+            {
+                if (_lastTick >= 0 && now - _lastTick > 300 && Timeline.Count < 400) Mark("no idle for " + (now - _lastTick) + " ms");
+                _lastTick = now;
+            }
+
+            if (!_shown)
+            {
+                try { if (AcApp.MainWindow != null && IsWindowVisible(AcApp.MainWindow.Handle)) { _shown = true; Mark("main window shown (" + from + ")"); } } catch { }
+            }
+
+            if (Cover.Shown) Cover.Check(Ribbon.Done && Palettes.Done);
+            if (!_due && !Targets.Any(t => t.Busy)) return;
+            if (Environment.TickCount - _next < 0) return;
+            _next = Environment.TickCount + (Settling ? 100 : 1000);
+            _due = false;
+            bool on = Palettes.Wanted && Dark();
+
+            // Each part turned off for a test (Work.cs) gives its colours back:
+            bool On(string part) => on && !Work.IsOff(part);
+
+            // Each step timed for the Timeline (one of more than 50 ms is marked); the title bar
+            // and the lists of the palettes first, the cheapest and most seen:
+            // The themes in C++ of the native lists and buttons and of the title bar:
+            Timed("C++", () => CppThemes.Apply(On("cpp"), Palettes.Look));
+
+            // The palettes written in C++ (Properties), by their native themes:
+            Timed("native", () => NativeThemes.Apply(On("native"), Palettes.Look));
+            foreach (var t in Targets) Timed(t.Name, t.Apply);
+
+            // The WPF parts with a theme of their own (the file tabs):
+            Timed("hosted", () => Hosted.Apply(On("hosted"), Palettes.Look));
+
+            // The web pages (Start), by a script in their browser:
+            Timed("web", () => WebPages.Apply(On("web"), Palettes.Look));
+            if (Timeline.Count < 400)
+            {
+                Track("ribbon", Ribbon.Status);
+                Track("palettes", Palettes.Status);
+                Track("native", NativeThemes.Status);
+                Track("hosted", Hosted.Status);
+                Track("C++", CppThemes.Status);
+            }
+        }
+
+        // ---- the walk of the theme ----
+
+        // The parts of a theme are Freezable objects of Autodesk (RibbonTheme, TabTheme,
+        // ApplicationMenuTheme...); their colours are its Brush and Color properties.
+        private static bool IsPart(Type t) =>
+            typeof(Freezable).IsAssignableFrom(t) && !typeof(Brush).IsAssignableFrom(t)
+            && (t.Namespace ?? "").StartsWith("Autodesk", StringComparison.Ordinal);
+
+        private static IEnumerable<PropertyInfo> Props(object node) =>
+            node.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.GetIndexParameters().Length == 0);
+
+        private static bool Unfrozen(object node, HashSet<object> seen)
+        {
+            if (node == null || !seen.Add(node)) return true;
+            if (node is Freezable f && f.IsFrozen) return false;
+            foreach (var p in Props(node))
+            {
+                if (IsPart(p.PropertyType))
+                {
+                    object v;
+                    try { v = p.GetValue(node); } catch { continue; }
+                    if (!Unfrozen(v, seen)) return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static int Filter(object node, List<(object, PropertyInfo, object)> keep, HashSet<object> seen)
+        {
+            if (node == null || !seen.Add(node)) return 0;
+            int n = 0;
+            foreach (var p in Props(node))
+            {
+                object v;
+                try { v = p.GetValue(node); } catch { continue; }
+                if (v == null) continue;
+                if (IsPart(p.PropertyType) || (v is Freezable && IsPart(v.GetType()))) { n += Filter(v, keep, seen); continue; }
+                if (!p.CanWrite || p.SetMethod == null || !p.SetMethod.IsPublic) continue;
+                object nv = v is Brush b ? MapBrush(b) : v is Color c ? Map(c) : null;
+                if (nv == null || Equals(nv, v)) continue;
+                try
+                {
+                    p.SetValue(node, nv);
+                    keep?.Add((node, p, v));
+                    n++;
+                }
+                catch { }
+            }
+
+            return n;
+        }
+
+        private static Brush MapBrush(Brush b)
+        {
+            switch (b)
+            {
+                case SolidColorBrush s:
+                    var c = Map(s.Color);
+                    if (c == s.Color) return null;
+                    var ns = new SolidColorBrush(c) { Opacity = s.Opacity };
+                    ns.Freeze();
+                    return ns;
+                case GradientBrush g:
+                    var ng = g.Clone();
+                    bool any = false;
+                    foreach (var stop in ng.GradientStops)
+                    {
+                        var m = Map(stop.Color);
+                        if (m != stop.Color) { stop.Color = m; any = true; }
+                    }
+
+                    if (!any) return null;
+                    ng.Freeze();
+                    return ng;
+                default:
+                    return null;    // images and drawings: left as they are
+            }
+        }
+
+        private static Color FromHsl(byte a, double h, double s, double l)
+        {
+            double q = l < 0.5 ? l * (1 + s) : l + s - (l * s), p = (2 * l) - q;
+            double k = h / 360;
+            static double Ch(double p, double q, double t)
+            {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1.0 / 6) return p + ((q - p) * 6 * t);
+                if (t < 0.5) return q;
+                if (t < 2.0 / 3) return p + ((q - p) * ((2.0 / 3) - t) * 6);
+                return p;
+            }
+
+            static byte B(double v) => (byte)Math.Round(Math.Clamp(v, 0, 1) * 255);
+            return Color.FromArgb(a, B(Ch(p, q, k + (1.0 / 3))), B(Ch(p, q, k)), B(Ch(p, q, k - (1.0 / 3))));
+        }
+    }
+
     // The Lisp function of the skin (see LangCommands: a static class cannot hold it).
     public class SkinCommands
     {
@@ -144,39 +528,39 @@ namespace AggioCad.Ribbon
     {
         public readonly string Name;
         public readonly string Setting;
+        public bool Wanted;
+
+        // The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
+        public Look Look = Look.Dark;
+
+        // The themes AutoCAD made current again after one was put in the colours of DynALisp:
+        // past Limit, AutoCAD fights back (they would flicker), and the target gives up.
+        public int Again;
+
+        // A copy of the theme made current even when it is not frozen, until AutoCAD made
+        // another one current CopyTries times:
+        public bool Copy = true;
+
+        private const int Limit = 5;
+        private const int CopyTries = 2;
         private readonly Func<object> _get;
         private readonly Action<object> _set;
+        // The theme changed in place: (object, property, value it had), to give them back.
+        private readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
+
+        private Look _applied;
+        private string _fail;
+        private object _inPlace;        // the theme changed in place
+        private object _copy;
+        private object _orig;    // the copy made current, and the theme it was made from
+        private int _count;             // the colours changed
+        private bool _gaveUp;
+        private bool _waiting;
 
         public SkinTarget(string name, string setting, Func<object> get, Action<object> set)
         {
             Name = name; Setting = setting; _get = get; _set = set;
         }
-
-        public bool Wanted;
-
-        // The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
-        public Look Look = Look.Dark;
-        private Look _applied;
-        private string _fail;
-
-        // The theme changed in place: (object, property, value it had), to give them back.
-        private readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
-        private object _inPlace;        // the theme changed in place
-        private object _copy;
-        private object _orig;    // the copy made current, and the theme it was made from
-        private int _count;             // the colours changed
-
-        // The themes AutoCAD made current again after one was put in the colours of DynALisp:
-        // past Limit, AutoCAD fights back (they would flicker), and the target gives up.
-        public int Again;
-        private bool _gaveUp;
-        private bool _waiting;
-        private const int Limit = 5;
-
-        // A copy of the theme made current even when it is not frozen, until AutoCAD made
-        // another one current CopyTries times:
-        public bool Copy = true;
-        private const int CopyTries = 2;
 
         public bool Busy => Wanted || _inPlace != null || _copy != null;
 
@@ -199,16 +583,16 @@ namespace AggioCad.Ribbon
             return Look.Name + " (on the next idle)";
         }
 
-        private object Current()
-        {
-            try { return _get(); }
-            catch (System.Exception ex) { _fail = ex.Message; return null; }
-        }
-
         public void Apply()
         {
             try { Run(); }
             catch (System.Exception ex) { _fail = ex.Message; Host.Log(Name + " colours: " + ex.Message); }
+        }
+
+        private object Current()
+        {
+            try { return _get(); }
+            catch (System.Exception ex) { _fail = ex.Message; return null; }
         }
 
         private void Run()
@@ -283,18 +667,6 @@ namespace AggioCad.Ribbon
     // hue and saturation the greys take, and how much darker the surfaces get.
     public sealed class Look
     {
-        public readonly string Name;
-        public readonly string[] Was;
-        public readonly double Hue;
-        public readonly double MinSat;
-        public readonly double MaxSat;
-        public readonly double Darker;
-
-        private Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
-        {
-            Name = name; Was = was ?? new string[0]; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
-        }
-
         // AggioCad Dark, the default: a neutral grey, no hue, the panels near 17 % (#2C2C2C),
         // beside a model space almost black (#121212). Formerly DynALisp Dark, and DynALisp Neutral before it.
         public static readonly Look Dark = new Look("AggioCad Dark", new[] { "DynALisp Dark", "DynALisp Neutral" }, 0, 0, 0, 0.62);
@@ -308,398 +680,26 @@ namespace AggioCad.Ribbon
         // Blueprint, the navy of old blueprints; Forest, a fir green; Ember, a warm charcoal;
         // Plum, an aubergine.
         public static readonly Look Blueprint = new Look("Blueprint", null, 212, 0.40, 0.45, 0.70);
+
         public static readonly Look Forest = new Look("Forest", null, 152, 0.22, 0.28, 0.66);
         public static readonly Look Ember = new Look("Ember", null, 22, 0.24, 0.32, 0.66);
         public static readonly Look Plum = new Look("Plum", null, 285, 0.22, 0.28, 0.66);
+        public readonly string Name;
+        public readonly string[] Was;
+        public readonly double Hue;
+        public readonly double MinSat;
+        public readonly double MaxSat;
+        public readonly double Darker;
 
         private static readonly Look[] All = { Dark, Midnight, Blueprint, Forest, Ember, Plum };
+
+        private Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
+        {
+            Name = name; Was = was ?? new string[0]; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
+        }
 
         // The look of a value of the setting (its name, or the name it had before), null for
         // any other (not set, off):
         public static Look Of(string name) => string.IsNullOrEmpty(name) ? null : All.FirstOrDefault(l => l.Name == name || l.Was.Contains(name));
-    }
-
-    public static class Skin
-    {
-        // A colour more saturated than this is a colour, not a grey: it stays.
-        private const double Grey = 0.35;
-
-        // A colour lighter than this is a text or a light line: it only takes the hue.
-        private const double Light = 0.6;
-
-        public static readonly SkinTarget Ribbon = new SkinTarget("ribbon", "DynalispRibbonColors",
-            () => ComponentManager.CurrentTheme,
-            t => ComponentManager.CurrentTheme = (Autodesk.Internal.Windows.Theme)t);
-
-        public static readonly SkinTarget Palettes = new SkinTarget("palettes", "DynalispPaletteColors",
-            () => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme,
-            t => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme = (Autodesk.Windows.Palettes.PaletteTheme)t);
-
-        private static readonly SkinTarget[] Targets = { Ribbon, Palettes };
-
-        private static bool _due = true;
-        private static int _next = Environment.TickCount;
-
-        // How often the colours are checked: every 100 ms for 20 s after the plugin loads, the
-        // settings are read again, COLORTHEME changes or a drawing is opened (the palettes,
-        // the tabs and their themes are made one after the other then, and each would show the
-        // blue-greys of AutoCAD for a second or two), once a second after that (Hosted.cs and
-        // CppThemes.cs every 2 s).
-        private static int _fastUntil = Environment.TickCount + Fast;
-        private const int Fast = 20000;
-
-        public static bool Settling => Environment.TickCount - _fastUntil < 0;
-
-        // While Settling, a timer of the dispatcher calls OnIdle too: AutoCAD raises no Idle
-        // while it opens the first drawing and runs its startup (the Lisp of the drawings), the
-        // time its palettes and tabs are made, and each stayed in the blue-greys of AutoCAD
-        // until then.
-        private static System.Windows.Threading.DispatcherTimer _timer;
-
-        // What was done when, from the time the plugin loaded (Agl:RibbonSkin "Timeline"):
-        // each status that changed, the idle gaps longer than 300 ms, the main window shown.
-        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
-        private static readonly List<string> Timeline = new();
-        private static readonly Dictionary<string, string> LastStatus = new();
-        private static long _lastTick = -1;
-        private static bool _shown;
-
-        public static void Mark(string what)
-        {
-            if (Timeline.Count < 400) Timeline.Add(Clock.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture).PadLeft(7) + " ms  " + what);
-        }
-
-        private static void Timed(string name, Action step)
-        {
-            long t0 = Clock.ElapsedMilliseconds;
-            Work.Time("colours: " + name, step);
-            long d = Clock.ElapsedMilliseconds - t0;
-            if (d > 50) Mark(name + " took " + d + " ms");
-        }
-
-        public static List<string> TimelineReport() => new List<string>(Timeline);
-
-        private static void Track(string name, Func<string> status)
-        {
-            string s;
-            try { s = status(); } catch (System.Exception ex) { s = "error: " + ex.Message; }
-            if (LastStatus.TryGetValue(name, out var was) && was == s) return;
-            LastStatus[name] = s;
-            Mark(name + ": " + s);
-        }
-
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern bool IsWindowVisible(nint hwnd);
-
-        public static void Settle()
-        {
-            _fastUntil = Environment.TickCount + Fast;
-            if (_timer != null && !_timer.IsEnabled && !Work.IsOff("timers")) _timer.Start();
-        }
-
-        // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
-        public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
-
-        // Applied again at the next idle (a part turned off or on, Work.cs):
-        public static void Due() { _due = true; _next = Environment.TickCount; }
-
-        public static void Start()
-        {
-            Read();
-            AcApp.SystemVariableChanged += (s, e) =>
-            {
-                if (string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase)) { _due = true; Settle(); }
-            };
-            AcApp.DocumentManager.DocumentCreated += (s, e) => { Mark("drawing opened"); Settle(); };
-            Mark("plugin loaded");
-            try
-            {
-                _timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal)
-                { Interval = TimeSpan.FromMilliseconds(100) };
-
-                // Stopped once settled (it ticked 10 times a second for nothing after that), started
-                // again by Settle:
-                _timer.Tick += (s, e) =>
-                {
-                    if (!Settling) { _timer.Stop(); return; }
-                    Work.Count("colours: timer of the first 20 s");
-                    Tick("timer");
-                };
-                _timer.Start();
-            }
-            catch (System.Exception ex) { Mark("timer: " + ex.Message); }
-
-            // A dark cover over AutoCAD until the ribbon and the palettes are in the look (Cover.cs):
-            if (Palettes.Wanted && Dark()) Cover.Show(Palettes.Look);
-
-            // At once, as the plugin loads with AutoCAD: the palettes and the ribbon are drawn
-            // in the colours of DynALisp from the start, never first in those of AutoCAD.
-            Tick("load");
-        }
-
-        // The settings, from the registry (setenv / getenv: FixedProfile\General):
-        public static void Read()
-        {
-            bool on = Env("DynalispDisplayOn") == "1";
-
-            // The Interface of Display (DynalispInterface) colours them all; before it, the
-            // Ribbon and the Palettes were each a setting of their own (still read, until saved).
-            string ifc = new[] { "DynalispInterface", Palettes.Setting, Ribbon.Setting }
-                .Select(Env).FirstOrDefault(v => !string.IsNullOrEmpty(v));
-            foreach (var t in Targets)
-            {
-                var look = Look.Of(ifc);
-                t.Wanted = on && look != null;
-                if (look != null) t.Look = look;
-            }
-
-            _due = true;
-            _next = Environment.TickCount;
-            Settle();
-        }
-
-        private static string Env(string name)
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
-                return key?.GetValue(name) as string;
-            }
-            catch { return null; }
-        }
-
-        public static bool Dark()
-        {
-            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
-            catch { return true; }
-        }
-
-        // Run by Host.OnIdle: the skin put on, kept on (AutoCAD makes another theme current when
-        // COLORTHEME changes or the ribbon is made again) or taken off, once a second at most
-        // (every 100 ms while Settling).
-        public static void OnIdle() => Tick("idle");
-
-        private static void Tick(string from)
-        {
-            long now = Clock.ElapsedMilliseconds;
-            if (from == "idle")
-            {
-                if (_lastTick >= 0 && now - _lastTick > 300 && Timeline.Count < 400) Mark("no idle for " + (now - _lastTick) + " ms");
-                _lastTick = now;
-            }
-
-            if (!_shown)
-            {
-                try { if (AcApp.MainWindow != null && IsWindowVisible(AcApp.MainWindow.Handle)) { _shown = true; Mark("main window shown (" + from + ")"); } } catch { }
-            }
-
-            if (Cover.Shown) Cover.Check(Ribbon.Done && Palettes.Done);
-            if (!_due && !Targets.Any(t => t.Busy)) return;
-            if (Environment.TickCount - _next < 0) return;
-            _next = Environment.TickCount + (Settling ? 100 : 1000);
-            _due = false;
-            bool on = Palettes.Wanted && Dark();
-
-            // Each part turned off for a test (Work.cs) gives its colours back:
-            bool On(string part) => on && !Work.IsOff(part);
-
-            // Each step timed for the Timeline (one of more than 50 ms is marked); the title bar
-            // and the lists of the palettes first, the cheapest and most seen:
-            // The themes in C++ of the native lists and buttons and of the title bar:
-            Timed("C++", () => CppThemes.Apply(On("cpp"), Palettes.Look));
-
-            // The palettes written in C++ (Properties), by their native themes:
-            Timed("native", () => NativeThemes.Apply(On("native"), Palettes.Look));
-            foreach (var t in Targets) Timed(t.Name, t.Apply);
-
-            // The WPF parts with a theme of their own (the file tabs):
-            Timed("hosted", () => Hosted.Apply(On("hosted"), Palettes.Look));
-
-            // The web pages (Start), by a script in their browser:
-            Timed("web", () => WebPages.Apply(On("web"), Palettes.Look));
-            if (Timeline.Count < 400)
-            {
-                Track("ribbon", Ribbon.Status);
-                Track("palettes", Palettes.Status);
-                Track("native", NativeThemes.Status);
-                Track("hosted", Hosted.Status);
-                Track("C++", CppThemes.Status);
-            }
-        }
-
-        // ---- the walk of the theme ----
-
-        // The parts of a theme are Freezable objects of Autodesk (RibbonTheme, TabTheme,
-        // ApplicationMenuTheme...); their colours are its Brush and Color properties.
-        private static bool IsPart(Type t) =>
-            typeof(Freezable).IsAssignableFrom(t) && !typeof(Brush).IsAssignableFrom(t)
-            && (t.Namespace ?? "").StartsWith("Autodesk", StringComparison.Ordinal);
-
-        private static IEnumerable<PropertyInfo> Props(object node) =>
-            node.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.CanRead && p.GetIndexParameters().Length == 0);
-
-        // The theme and every part of it, for Hosted.cs: they are filtered here, never there.
-        public static void Parts(object node, HashSet<object> into)
-        {
-            if (node == null || !into.Add(node)) return;
-            foreach (var p in Props(node))
-            {
-                object v;
-                try { v = p.GetValue(node); } catch { continue; }
-                if (v is Freezable && IsPart(v.GetType())) Parts(v, into);
-            }
-        }
-
-        // A copy of a theme, of its own type, or null: the Theme of the ribbon, frozen while
-        // AutoCAD starts, clones into a RibbonTheme, which ComponentManager.CurrentTheme does
-        // not take; a new Theme given its values, even part by part, drew the quick access
-        // toolbar and the InfoCenter light (tried twice in AutoCAD 2027: their colours are not
-        // in properties a copy reaches), so the target waits until AutoCAD makes a theme current
-        // that can be changed in place (about 3 s after it starts).
-        public static object CopyOf(object cur)
-        {
-            var c = ((Freezable)cur).Clone();
-            return cur.GetType().IsInstanceOfType(c) ? c : null;
-        }
-
-        public static bool Unfrozen(object theme)
-        {
-            var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
-            return Unfrozen(theme, seen);
-        }
-
-        private static bool Unfrozen(object node, HashSet<object> seen)
-        {
-            if (node == null || !seen.Add(node)) return true;
-            if (node is Freezable f && f.IsFrozen) return false;
-            foreach (var p in Props(node))
-            {
-                if (IsPart(p.PropertyType))
-                {
-                    object v;
-                    try { v = p.GetValue(node); } catch { continue; }
-                    if (!Unfrozen(v, seen)) return false;
-                }
-            }
-
-            return true;
-        }
-
-        // Every colour of the theme through Map; keep (in place): where to remember what it was.
-        // Returns how many were changed.
-        // The look the filter puts the colours in, while a theme is filtered:
-        private static Look _look = Look.Dark;
-
-        public static int Filter(object theme, List<(object, PropertyInfo, object)> keep, Look look)
-        {
-            var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
-            var was = _look;
-            _look = look;
-            try { return Filter(theme, keep, seen); }
-            finally { _look = was; }
-        }
-
-        private static int Filter(object node, List<(object, PropertyInfo, object)> keep, HashSet<object> seen)
-        {
-            if (node == null || !seen.Add(node)) return 0;
-            int n = 0;
-            foreach (var p in Props(node))
-            {
-                object v;
-                try { v = p.GetValue(node); } catch { continue; }
-                if (v == null) continue;
-                if (IsPart(p.PropertyType) || (v is Freezable && IsPart(v.GetType()))) { n += Filter(v, keep, seen); continue; }
-                if (!p.CanWrite || p.SetMethod == null || !p.SetMethod.IsPublic) continue;
-                object nv = v is Brush b ? MapBrush(b) : v is Color c ? Map(c) : null;
-                if (nv == null || Equals(nv, v)) continue;
-                try
-                {
-                    p.SetValue(node, nv);
-                    keep?.Add((node, p, v));
-                    n++;
-                }
-                catch { }
-            }
-
-            return n;
-        }
-
-        private static Brush MapBrush(Brush b)
-        {
-            switch (b)
-            {
-                case SolidColorBrush s:
-                    var c = Map(s.Color);
-                    if (c == s.Color) return null;
-                    var ns = new SolidColorBrush(c) { Opacity = s.Opacity };
-                    ns.Freeze();
-                    return ns;
-                case GradientBrush g:
-                    var ng = g.Clone();
-                    bool any = false;
-                    foreach (var stop in ng.GradientStops)
-                    {
-                        var m = Map(stop.Color);
-                        if (m != stop.Color) { stop.Color = m; any = true; }
-                    }
-
-                    if (!any) return null;
-                    ng.Freeze();
-                    return ng;
-                default:
-                    return null;    // images and drawings: left as they are
-            }
-        }
-
-        // ---- the filter ----
-
-        // A colour of AutoCAD's dark theme in the dark of the DynALisp windows: a grey (not
-        // saturated) takes their hue; a dark one gets darker; a saturated one stays.
-        public static Color Map(Color c) => Map(c, _look);
-
-        public static Color Map(Color c, Look look)
-        {
-            if (c.A == 0) return c;
-            ToHsl(c, out double h, out double s, out double l);
-            if (s > Grey && l > 0.08 && l < 0.92) return c;
-            if (l < Light) l *= look.Darker;
-            return FromHsl(c.A, look.Hue, Math.Min(Math.Max(s, look.MinSat), look.MaxSat), l);
-        }
-
-        public static double Lightness(Color c) { ToHsl(c, out _, out _, out double l); return l; }
-
-        internal static void ToHsl(Color c, out double h, out double s, out double l)
-        {
-            double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
-            double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
-            l = (max + min) / 2;
-            double d = max - min;
-            if (d < 1e-9) { h = 0; s = 0; return; }
-            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-            if (max == r) h = ((g - b) / d) + (g < b ? 6 : 0);
-            else if (max == g) h = ((b - r) / d) + 2;
-            else h = ((r - g) / d) + 4;
-            h *= 60;
-        }
-
-        private static Color FromHsl(byte a, double h, double s, double l)
-        {
-            double q = l < 0.5 ? l * (1 + s) : l + s - (l * s), p = (2 * l) - q;
-            double k = h / 360;
-            static double Ch(double p, double q, double t)
-            {
-                if (t < 0) t += 1;
-                if (t > 1) t -= 1;
-                if (t < 1.0 / 6) return p + ((q - p) * 6 * t);
-                if (t < 0.5) return q;
-                if (t < 2.0 / 3) return p + ((q - p) * ((2.0 / 3) - t) * 6);
-                return p;
-            }
-
-            static byte B(double v) => (byte)Math.Round(Math.Clamp(v, 0, 1) * 255);
-            return Color.FromArgb(a, B(Ch(p, q, k + (1.0 / 3))), B(Ch(p, q, k)), B(Ch(p, q, k - (1.0 / 3))));
-        }
     }
 }

@@ -44,89 +44,49 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Ribbon
 {
-    public class Plugin : IExtensionApplication
-    {
-        public void Initialize()
-        {
-            // The steps of the plugin timed, for Pst-DiagnosticsReactorEvents (Work.cs):
-            try { Work.Start(); } catch { }
-            try
-            {
-                // The language first: the drop-downs are made in it (Translations.cs):
-                T.Start();
-                Host.Add(PhaseCombos.Part);
-                Host.Add(TransferCombos.Part);
-
-                // The AggioDevs tab, hidden while the Developer mode is off (Developer.cs):
-                Developer.Start();
-                Host.Start();
-            }
-            catch (System.Exception ex) { Host.Log(ex.Message); }
-
-            // The colours of the ribbon (Skin.cs, an experiment), apart: it never stops the rest.
-            try { Skin.Start(); }
-            catch (System.Exception ex) { Host.Log("ribbon colours: " + ex.Message); }
-
-            // The bands of the file tabs (FileTabs.cs, an experiment), apart too:
-            try { FileTabs.Start(); }
-            catch (System.Exception ex) { Host.Log("file tabs: " + ex.Message); }
-
-            // The parts left off for a test by a former session (Work.cs):
-            try { Work.Started(); } catch { }
-
-            // The queue of the WPF dispatcher started again when a message loop of AutoCAD took
-            // its message (Guard.cs):
-            try { Guard.Start(); } catch { }
-        }
-
-        public void Terminate() { }
-    }
-
-    // A stack of drop-downs added after the button of a tool.
-    public abstract class Part
-    {
-        public abstract string ButtonId { get; } // RBN_DYL_CMD_AGL_LAYERPHASE
-        public abstract string Command { get; } // AGL-LAYERPHASE (to find the button by its macro)
-        public virtual string Label => null;          // the label of the button, when not its command name
-        public abstract string PanelId { get; } // its panel (BuildRibbon.py): RBN_DYL_PANEL_<title>
-        public abstract string PanelTitle { get; } // Drawing Behaviors
-
-        public abstract RibbonRowPanel Build();       // the stack, made again for each ribbon
-
-        public abstract void Refresh();               // show the state (run by the Host only, see Later)
-
-        public virtual void DocumentChanged() { } // a drawing made current
-
-        public virtual void CommandEnded() { } // a command or Lisp expression ended
-
-        public RibbonRowPanel Row;
-
-        // Show the state again, the next time AutoCAD is idle with no command running (never
-        // at once: the events and Lisp calls that ask for it come in the middle of commands,
-        // while drawings load, or from the ribbon itself). delay: not before that many ms, so
-        // that a drop-down the ribbon keeps changing on its own is shown again once a second
-        // at most, never in a loop that would freeze AutoCAD.
-        public void Later(int delay = 0)
-        {
-            Pending = true;
-            int t = Environment.TickCount + delay;
-            if (delay > 0 && t - _notBefore > 0) _notBefore = t;
-        }
-
-        public bool Pending = true;
-        private int _notBefore = Environment.TickCount;
-
-        public bool Due => Pending && Environment.TickCount - _notBefore >= 0;
-    }
-
     public static class Host
     {
         private const string TabId = "RBN_DYL_TAB";
 
+        // The smallest width of a drop-down, and the room of its arrow and margins added to
+        // its longest item:
+        private const double MinWidth = 160;
+        private const double Room = 44;
+
         private static readonly List<Part> Parts = new List<Part>();
+        private static readonly HashSet<Document> Watched = new HashSet<Document>();
         private static bool _dirty = true;
         private static int _nextTry = Environment.TickCount;   // not 0: TickCount is negative half of the time
-        private static readonly HashSet<Document> Watched = new HashSet<Document>();
+
+        // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
+        private static bool _listening;
+
+        private static int _nextLang = Environment.TickCount;
+
+        public static Document Doc => AcApp.DocumentManager.MdiActiveDocument;
+
+        // ---- the data files ----
+
+        // Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
+        // AggioCad.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
+        public static string Resources
+        {
+            get
+            {
+                string dir = Path.GetDirectoryName(typeof(Host).Assembly.Location);
+                for (string d = dir; d != null; d = Path.GetDirectoryName(d))
+                {
+                    if (string.Equals(Path.GetFileName(d), "Resources", StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(Path.GetFileName(Path.GetDirectoryName(d) ?? ""), "Contents", StringComparison.OrdinalIgnoreCase))
+                        return d;
+                }
+
+                return dir;
+            }
+        }
+
+        // The folder of the bundle (AggioCad.bundle), above Contents\Resources:
+        public static string Bundle => Path.GetFullPath(Path.Combine(Resources, "..", ".."));
 
         public static void Add(Part p) => Parts.Add(p);
 
@@ -142,9 +102,6 @@ namespace AggioCad.Ribbon
             else RibbonServices.RibbonPaletteSetCreated += (s, e) => WatchPaletteSet();
         }
 
-        // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
-        private static bool _listening;
-
         public static void Listen(bool on)
         {
             if (on == _listening) return;
@@ -152,80 +109,10 @@ namespace AggioCad.Ribbon
             if (on) AcApp.Idle += OnIdle; else AcApp.Idle -= OnIdle;
         }
 
-        private static void Watch(Document d)
-        {
-            if (d == null || !Watched.Add(d)) return;
-            d.CommandEnded += (s, e) => Ended();
-            d.CommandCancelled += (s, e) => Ended();
-            d.LispEnded += (s, e) => Ended();
-        }
-
-        private static void Ended()
-        {
-            if (Work.IsOff("commands")) return;
-            Work.Time("ribbon: drop-downs after a command", () => Each(p => p.CommandEnded()));
-        }
-
-        private static void WatchPaletteSet()
-        {
-            _dirty = true;
-            if (RibbonServices.RibbonPaletteSet != null)
-                RibbonServices.RibbonPaletteSet.WorkspaceLoaded += (s, e) => { _dirty = true; T.Dirty(); Developer.Dirty(); };
-        }
-
-        private static void Each(Action<Part> a)
-        {
-            foreach (var p in Parts)
-                try { a(p); } catch (System.Exception ex) { Log(ex.Message); }
-        }
-
         public static void Log(string msg)
         {
             try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nAggioCad ribbon: " + msg); } catch { }
         }
-
-        public static Document Doc => AcApp.DocumentManager.MdiActiveDocument;
-
-        // The ribbon is changed only here: AutoCAD idle, a drawing open and no command running
-        // (the startup commands of AutoCAD Architecture, a Lisp expression...):
-        private static void OnIdle(object sender, EventArgs e)
-        {
-            // The colours change no part of the ribbon: they need no quiet, and are not kept
-            // waiting by the startup of the drawings.
-            Work.Count("AutoCAD idle (events)");
-            Skin.OnIdle();
-            if (!Work.IsOff("filetabs")) Work.Time("file tabs: bands", FileTabs.OnIdle);
-            if (Work.IsOff("ribbon") || !Quiet()) return;
-            if (_dirty && Environment.TickCount - _nextTry >= 0)
-            {
-                _nextTry = Environment.TickCount + 1000;
-                Work.Time("ribbon: drop-downs put in their panels", () => { if (Ensure()) _dirty = false; });
-            }
-
-            foreach (var p in Parts)
-            {
-                if (p.Row != null && p.Due)
-                {
-                    p.Pending = false;
-                    try { Work.Time("ribbon: drop-downs shown again", p.Refresh); } catch (System.Exception ex) { Log(ex.Message); }
-                }
-            }
-
-            // The texts of the tab in the language of the AutoCAD installed (Translations.cs), once a
-            // second at most while the tab is not there:
-            if (T.Due && Environment.TickCount - _nextLang >= 0)
-            {
-                _nextLang = Environment.TickCount + 1000;
-                try { Work.Time("ribbon: translation", () => T.Apply()); } catch (System.Exception ex) { Log(ex.Message); }
-            }
-
-            Work.Time("ribbon: phase asked", PhaseCombos.AskOnIdle);
-
-            // The AggioDevs tab shown or hidden (Developer.cs):
-            try { Developer.OnIdle(); } catch (System.Exception ex) { Log("AggioDevs tab: " + ex.Message); }
-        }
-
-        private static int _nextLang = Environment.TickCount;
 
         // The drop-downs of every part made again (their language changed): Ensure puts them
         // back, the next time AutoCAD is idle.
@@ -234,45 +121,6 @@ namespace AggioCad.Ribbon
             foreach (var p in Parts) p.Row = null;
             _dirty = true;
             _nextTry = Environment.TickCount;
-        }
-
-        private static bool Quiet()
-        {
-            try { var d = Doc; return d != null && d.Editor.IsQuiescent; }
-            catch { return false; }
-        }
-
-        // ---- the ribbon ----
-        private static bool IdIs(string id, string want) =>
-            id != null && (id == want || id.EndsWith("." + want, StringComparison.OrdinalIgnoreCase));
-
-        private static RibbonPanelSource Panel(Part part)
-        {
-            var ribbon = ComponentManager.Ribbon;
-            var tab = ribbon?.Tabs.FirstOrDefault(t => IdIs(t.Id, TabId))
-                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
-            var panel = tab?.Panels.FirstOrDefault(p => p.Source != null && IdIs(p.Source.Id, part.PanelId))
-                        ?? tab?.Panels.FirstOrDefault(p => p.Source != null && (p.Source.Title == part.PanelTitle || T.OriginalTitle(p.Source) == part.PanelTitle));
-            return panel?.Source;
-        }
-
-        private static bool Contains(IEnumerable<RibbonItem> items, RibbonItem item)
-        {
-            foreach (var it in items)
-                if (ReferenceEquals(it, item) || (it is RibbonRowPanel rp && Contains(rp.Items, item))) return true;
-            return false;
-        }
-
-        // The button of a part: its id, its label (the name of the command) or its macro.
-        private static bool IsButton(RibbonItem it, Part p)
-        {
-            if (IdIs(it.Id, p.ButtonId)) return true;
-            static string Bare(string s) => new string((s ?? "").Where(ch => !char.IsWhiteSpace(ch)).ToArray());
-            string text = Bare(it.Text);
-            string name = p.Label != null ? Bare(p.Label) : p.Command.Substring(p.Command.IndexOf('-', StringComparison.Ordinal) + 1);
-            if (text.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
-            return it is RibbonButton b && b.CommandParameter is string m
-                   && m.TrimEnd().EndsWith(p.Command, StringComparison.OrdinalIgnoreCase);
         }
 
         // Put every part in its panel (after its button, the end of the panel when it is not
@@ -332,24 +180,6 @@ namespace AggioCad.Ribbon
             ShowText = false, ShowImage = false, IsEditable = false, ToolTip = tip,
         };
 
-        // A drop-down whose Current is acted on only when the user picks an item: its list is
-        // open, or has just closed. The ribbon also changes Current on its own (to the first
-        // item, when it makes the control again: tab shown, panel resized, ribbon rebuilt),
-        // which must never run a setter (it turned auto-phase back on).
-        public sealed class Picks
-        {
-            private bool _open;
-            private int _closed = Environment.TickCount - 60000;
-
-            public Picks(RibbonCombo c)
-            {
-                c.DropDownOpened += (s, e) => _open = true;
-                c.DropDownClosed += (s, e) => { _open = false; _closed = Environment.TickCount; };
-            }
-
-            public bool ByUser => _open || unchecked(Environment.TickCount - _closed) < 750;
-        }
-
         // A stack of drop-downs, one under the other:
         public static RibbonRowPanel Stack(string id, params RibbonItem[] items) =>
             Rows(id, items.Select(it => new[] { it }).ToArray());
@@ -388,11 +218,6 @@ namespace AggioCad.Ribbon
             }
             catch { return 7.5 * (t ?? "").Length; }
         }
-
-        // The smallest width of a drop-down, and the room of its arrow and margins added to
-        // its longest item:
-        private const double MinWidth = 160;
-        private const double Room = 44;
 
         // The drop-downs of a stack as wide as their longest item (the same width, so that they
         // line up), measured in the font of the ribbon; texts: items that are not in them yet.
@@ -434,29 +259,6 @@ namespace AggioCad.Ribbon
             try { busy = Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) != 0; } catch { }
             doc.SendStringToExecute((busy ? "\x03\x03" : "") + text + "\n", true, false, false);
         }
-
-        // ---- the data files ----
-
-        // Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
-        // AggioCad.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
-        public static string Resources
-        {
-            get
-            {
-                string dir = Path.GetDirectoryName(typeof(Host).Assembly.Location);
-                for (string d = dir; d != null; d = Path.GetDirectoryName(d))
-                {
-                    if (string.Equals(Path.GetFileName(d), "Resources", StringComparison.OrdinalIgnoreCase)
-                        && string.Equals(Path.GetFileName(Path.GetDirectoryName(d) ?? ""), "Contents", StringComparison.OrdinalIgnoreCase))
-                        return d;
-                }
-
-                return dir;
-            }
-        }
-
-        // The folder of the bundle (AggioCad.bundle), above Contents\Resources:
-        public static string Bundle => Path.GetFullPath(Path.Combine(Resources, "..", ".."));
 
         // A data file of Contents (rel: Resources\Res\...), its user copy when there is one
         // (DynALisp.bundle\User\..., see Agl:UserFile), else the copy made before the data files
@@ -543,6 +345,204 @@ namespace AggioCad.Ribbon
             }
             catch { }
             return lst;
+        }
+
+        private static void Watch(Document d)
+        {
+            if (d == null || !Watched.Add(d)) return;
+            d.CommandEnded += (s, e) => Ended();
+            d.CommandCancelled += (s, e) => Ended();
+            d.LispEnded += (s, e) => Ended();
+        }
+
+        private static void Ended()
+        {
+            if (Work.IsOff("commands")) return;
+            Work.Time("ribbon: drop-downs after a command", () => Each(p => p.CommandEnded()));
+        }
+
+        private static void WatchPaletteSet()
+        {
+            _dirty = true;
+            if (RibbonServices.RibbonPaletteSet != null)
+                RibbonServices.RibbonPaletteSet.WorkspaceLoaded += (s, e) => { _dirty = true; T.Dirty(); Developer.Dirty(); };
+        }
+
+        private static void Each(Action<Part> a)
+        {
+            foreach (var p in Parts)
+                try { a(p); } catch (System.Exception ex) { Log(ex.Message); }
+        }
+
+        // The ribbon is changed only here: AutoCAD idle, a drawing open and no command running
+        // (the startup commands of AutoCAD Architecture, a Lisp expression...):
+        private static void OnIdle(object sender, EventArgs e)
+        {
+            // The colours change no part of the ribbon: they need no quiet, and are not kept
+            // waiting by the startup of the drawings.
+            Work.Count("AutoCAD idle (events)");
+            Skin.OnIdle();
+            if (!Work.IsOff("filetabs")) Work.Time("file tabs: bands", FileTabs.OnIdle);
+            if (Work.IsOff("ribbon") || !Quiet()) return;
+            if (_dirty && Environment.TickCount - _nextTry >= 0)
+            {
+                _nextTry = Environment.TickCount + 1000;
+                Work.Time("ribbon: drop-downs put in their panels", () => { if (Ensure()) _dirty = false; });
+            }
+
+            foreach (var p in Parts)
+            {
+                if (p.Row != null && p.Due)
+                {
+                    p.Pending = false;
+                    try { Work.Time("ribbon: drop-downs shown again", p.Refresh); } catch (System.Exception ex) { Log(ex.Message); }
+                }
+            }
+
+            // The texts of the tab in the language of the AutoCAD installed (Translations.cs), once a
+            // second at most while the tab is not there:
+            if (T.Due && Environment.TickCount - _nextLang >= 0)
+            {
+                _nextLang = Environment.TickCount + 1000;
+                try { Work.Time("ribbon: translation", () => T.Apply()); } catch (System.Exception ex) { Log(ex.Message); }
+            }
+
+            Work.Time("ribbon: phase asked", PhaseCombos.AskOnIdle);
+
+            // The AggioDevs tab shown or hidden (Developer.cs):
+            try { Developer.OnIdle(); } catch (System.Exception ex) { Log("AggioDevs tab: " + ex.Message); }
+        }
+
+        private static bool Quiet()
+        {
+            try { var d = Doc; return d != null && d.Editor.IsQuiescent; }
+            catch { return false; }
+        }
+
+        // ---- the ribbon ----
+        private static bool IdIs(string id, string want) =>
+            id != null && (id == want || id.EndsWith("." + want, StringComparison.OrdinalIgnoreCase));
+
+        private static RibbonPanelSource Panel(Part part)
+        {
+            var ribbon = ComponentManager.Ribbon;
+            var tab = ribbon?.Tabs.FirstOrDefault(t => IdIs(t.Id, TabId))
+                      ?? ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
+            var panel = tab?.Panels.FirstOrDefault(p => p.Source != null && IdIs(p.Source.Id, part.PanelId))
+                        ?? tab?.Panels.FirstOrDefault(p => p.Source != null && (p.Source.Title == part.PanelTitle || T.OriginalTitle(p.Source) == part.PanelTitle));
+            return panel?.Source;
+        }
+
+        private static bool Contains(IEnumerable<RibbonItem> items, RibbonItem item)
+        {
+            foreach (var it in items)
+                if (ReferenceEquals(it, item) || (it is RibbonRowPanel rp && Contains(rp.Items, item))) return true;
+            return false;
+        }
+
+        // The button of a part: its id, its label (the name of the command) or its macro.
+        private static bool IsButton(RibbonItem it, Part p)
+        {
+            if (IdIs(it.Id, p.ButtonId)) return true;
+            static string Bare(string s) => new string((s ?? "").Where(ch => !char.IsWhiteSpace(ch)).ToArray());
+            string text = Bare(it.Text);
+            string name = p.Label != null ? Bare(p.Label) : p.Command.Substring(p.Command.IndexOf('-', StringComparison.Ordinal) + 1);
+            if (text.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
+            return it is RibbonButton b && b.CommandParameter is string m
+                   && m.TrimEnd().EndsWith(p.Command, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // A drop-down whose Current is acted on only when the user picks an item: its list is
+        // open, or has just closed. The ribbon also changes Current on its own (to the first
+        // item, when it makes the control again: tab shown, panel resized, ribbon rebuilt),
+        // which must never run a setter (it turned auto-phase back on).
+        public sealed class Picks
+        {
+            private bool _open;
+            private int _closed = Environment.TickCount - 60000;
+
+            public Picks(RibbonCombo c)
+            {
+                c.DropDownOpened += (s, e) => _open = true;
+                c.DropDownClosed += (s, e) => { _open = false; _closed = Environment.TickCount; };
+            }
+
+            public bool ByUser => _open || unchecked(Environment.TickCount - _closed) < 750;
+        }
+    }
+
+    public class Plugin : IExtensionApplication
+    {
+        public void Initialize()
+        {
+            // The steps of the plugin timed, for Pst-DiagnosticsReactorEvents (Work.cs):
+            try { Work.Start(); } catch { }
+            try
+            {
+                // The language first: the drop-downs are made in it (Translations.cs):
+                T.Start();
+                Host.Add(PhaseCombos.Part);
+                Host.Add(TransferCombos.Part);
+
+                // The AggioDevs tab, hidden while the Developer mode is off (Developer.cs):
+                Developer.Start();
+                Host.Start();
+            }
+            catch (System.Exception ex) { Host.Log(ex.Message); }
+
+            // The colours of the ribbon (Skin.cs, an experiment), apart: it never stops the rest.
+            try { Skin.Start(); }
+            catch (System.Exception ex) { Host.Log("ribbon colours: " + ex.Message); }
+
+            // The bands of the file tabs (FileTabs.cs, an experiment), apart too:
+            try { FileTabs.Start(); }
+            catch (System.Exception ex) { Host.Log("file tabs: " + ex.Message); }
+
+            // The parts left off for a test by a former session (Work.cs):
+            try { Work.Started(); } catch { }
+
+            // The queue of the WPF dispatcher started again when a message loop of AutoCAD took
+            // its message (Guard.cs):
+            try { Guard.Start(); } catch { }
+        }
+
+        public void Terminate() { }
+    }
+
+    // A stack of drop-downs added after the button of a tool.
+    public abstract class Part
+    {
+        public RibbonRowPanel Row;
+
+        public bool Pending = true;
+
+        private int _notBefore = Environment.TickCount;
+        public abstract string ButtonId { get; } // RBN_DYL_CMD_AGL_LAYERPHASE
+        public abstract string Command { get; } // AGL-LAYERPHASE (to find the button by its macro)
+        public virtual string Label => null;          // the label of the button, when not its command name
+        public abstract string PanelId { get; } // its panel (BuildRibbon.py): RBN_DYL_PANEL_<title>
+        public abstract string PanelTitle { get; } // Drawing Behaviors
+
+        public bool Due => Pending && Environment.TickCount - _notBefore >= 0;
+
+        public abstract RibbonRowPanel Build();       // the stack, made again for each ribbon
+
+        public abstract void Refresh();               // show the state (run by the Host only, see Later)
+
+        public virtual void DocumentChanged() { } // a drawing made current
+
+        public virtual void CommandEnded() { } // a command or Lisp expression ended
+
+        // Show the state again, the next time AutoCAD is idle with no command running (never
+        // at once: the events and Lisp calls that ask for it come in the middle of commands,
+        // while drawings load, or from the ribbon itself). delay: not before that many ms, so
+        // that a drop-down the ribbon keeps changing on its own is shown again once a second
+        // at most, never in a loop that would freeze AutoCAD.
+        public void Later(int delay = 0)
+        {
+            Pending = true;
+            int t = Environment.TickCount + delay;
+            if (delay > 0 && t - _notBefore > 0) _notBefore = t;
         }
     }
 }

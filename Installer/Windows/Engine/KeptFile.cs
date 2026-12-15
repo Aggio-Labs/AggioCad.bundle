@@ -72,6 +72,12 @@ namespace AggioCad.Shared
             catch (NewerFormat) { return false; }
         }
 
+        // The lines of the report: the files left alone, when there are any:
+        internal static IEnumerable<string> Report()
+        {
+            foreach (var f in Refused) yield return "Left as it is (newer format): " + f;
+        }
+
         // A file as the report names it: its folder and name, never a path (the user's) nor
         // the name of a project (the tasks):
         private static string Label(string file)
@@ -80,12 +86,6 @@ namespace AggioCad.Shared
             if (string.Equals(dir, "Tasks", StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetFileName(file), "Tasks.csv", StringComparison.OrdinalIgnoreCase))
                 return "the tasks of a project";
             return dir.Length > 0 ? dir + "\\" + Path.GetFileName(file) : Path.GetFileName(file);
-        }
-
-        // The lines of the report: the files left alone, when there are any:
-        internal static IEnumerable<string> Report()
-        {
-            foreach (var f in Refused) yield return "Left as it is (newer format): " + f;
         }
     }
 

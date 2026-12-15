@@ -86,8 +86,6 @@ namespace AggioCad.Windows
 
         public double[] V => _v ?? (_v = new double[Names.Length]);
 
-        public double this[int i] { get => _v == null ? 0 : _v[i]; set => V[i] = value; }
-
         public double Working { get => this[0]; set => this[0] = value; }
         public double Active { get => this[1]; set => this[1] = value; }
         public double Editing { get => this[2]; set => this[2] = value; }
@@ -100,6 +98,19 @@ namespace AggioCad.Windows
         public bool Any => _v != null && _v.Any(x => x > 0);
         public bool AnyWhole => _v != null && _v.Any(x => x >= 1);
         public bool Spent => _v == null || _v.All(x => x < 0.001);
+
+        // the whole seconds and counts, the fractions left for later:
+        public Counts Whole
+        {
+            get
+            {
+                var c = default(Counts);
+                for (int i = 0; i < Names.Length; i++) c[i] = Math.Floor(this[i]);
+                return c;
+            }
+        }
+
+        public double this[int i] { get => _v == null ? 0 : _v[i]; set => V[i] = value; }
 
         public static Counts operator +(Counts a, Counts b)
         {
@@ -114,37 +125,34 @@ namespace AggioCad.Windows
             for (int i = 0; i < Names.Length; i++) c[i] = a[i] - b[i];
             return c;
         }
-
-        // the whole seconds and counts, the fractions left for later:
-        public Counts Whole
-        {
-            get
-            {
-                var c = default(Counts);
-                for (int i = 0; i < Names.Length; i++) c[i] = Math.Floor(this[i]);
-                return c;
-            }
-        }
     }
 
-    // A command running in a drawing, or the changes of a plugin until AutoCAD is idle: how
-    // deep (the command), and what it changed.
-    internal sealed class Track
+    public class ActivityLisp
     {
-        public int Depth;
-        public bool Skip;
-        public bool Plugin;
-        public bool Changed;
-
-        // the layouts (or blocks) of the objects added and erased, told apart at the end:
-        public readonly List<ObjectId> AddedIn = new List<ObjectId>();
-
-        // the layouts (or blocks) of the objects added and erased, told apart at the end:
-        public readonly List<ObjectId> ErasedIn = new List<ObjectId>();
+        // (Agl:Activity): what Active time does, a line each (Agl-Diagnostics, Interface; no
+        // path of the user in it); (Agl:Activity "Apply"): the time counted written now (the
+        // setting saved in Agl-Settings).
+        [LispFunction("Agl:Activity")]
+        public object Report(ResultBuffer args)
+        {
+            try
+            {
+                var a = Lisp.Read(args);
+                string what = a.Count > 0 ? a[0] as string : null;
+                if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) { Activity.Flush(); StartPage.Apply(); return true; }
+                var rb = new ResultBuffer();
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                foreach (var l in Activity.Report()) rb.Add(new TypedValue((int)LispDataType.Text, l));
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                return rb;
+            }
+            catch (System.Exception e) { return "error: " + e.Message; }
+        }
     }
 
     internal static class Activity
     {
+        public const int MaxPins = 6;
         internal const string Setting = "DynalispActivity";
         private const int TickMs = 5000;
         private const int MaxStep = 60000;
@@ -155,23 +163,7 @@ namespace AggioCad.Windows
 
         // the former headers, still read (and rewritten in the new form):
         private static readonly string[] Former = { "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", "Date;Seconds;Drawing" };
-        public const int MaxPins = 6;
         private static readonly Encoding Utf8 = new UTF8Encoding(false);
-
-        private static DispatcherTimer _timer;
-        private static int _last = Environment.TickCount;
-        private static int _lastFlush = Environment.TickCount;
-        private static bool _on;
-        private static string _fail, _lastDrawing;
-        private static DateTime _lastWrite;
-        private static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
-
-        // the counts saved this session (Edits, Plugin edits, Added, Erased):
-        private static Counts _sessionSaved;
-
-        // The ticks of this session, counted or not and why (for (Agl:Activity): the time
-        // counted nowhere tells which test held it back):
-        private static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
 
         // What is not written yet, by day and drawing:
         private static readonly Dictionary<(string Day, string Path), Counts> _pending = new Dictionary<(string, string), Counts>();
@@ -193,7 +185,32 @@ namespace AggioCad.Windows
             "WBLOCK", "EXPORT", "PLOT", "PUBLISH", "REGEN", "REGENALL",
         };
 
+        // ---- read for the Start page ----
+        private static readonly Dictionary<string, (DateTime Time, long Size, Dictionary<(string Day, string Path), Counts> Rows)> _cache =
+            new Dictionary<string, (DateTime, long, Dictionary<(string, string), Counts>)>(StringComparer.OrdinalIgnoreCase);
+
+        private static DispatcherTimer _timer;
+        private static int _last = Environment.TickCount;
+        private static int _lastFlush = Environment.TickCount;
+        private static bool _on;
+        private static string _fail, _lastDrawing;
+        private static DateTime _lastWrite;
+        private static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
+
+        // the counts saved this session (Edits, Plugin edits, Added, Erased):
+        private static Counts _sessionSaved;
+
+        // The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        // counted nowhere tells which test held it back):
+        private static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
+
         internal static string Folder => Path.Combine(StartPage.Root(), "User", "Start");
+        // The counts saved this session (since AutoCAD started), by the name of their measure:
+        internal static Dictionary<string, double> SessionSaved => new Dictionary<string, double>
+        {
+            ["Edits"] = _sessionSaved.Edits, ["Plugin edits"] = _sessionSaved.PluginEdits, ["Added"] = _sessionSaved.Added, ["Erased"] = _sessionSaved.Erased,
+        };
+
         private static string Dir => Path.Combine(Folder, "Activity");
         private static string PinFile => Path.Combine(Folder, "Pinned.txt");
 
@@ -215,6 +232,215 @@ namespace AggioCad.Windows
         }
 
         internal static bool On() => StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") == "1";
+
+        // The whole seconds (and the edits) counted written to their month, added to what the
+        // file has (read again under its lock: another AutoCAD may have written it); the
+        // fractions kept:
+        internal static void Flush()
+        {
+            _lastFlush = Environment.TickCount;
+            var whole = _pending.Where(kv => kv.Value.AnyWhole).ToList();
+            if (whole.Count == 0) return;
+            try
+            {
+                Directory.CreateDirectory(Dir);
+                foreach (var month in whole.GroupBy(kv => kv.Key.Day.Substring(0, 7)))
+                {
+                    string file = Path.Combine(Dir, month.Key + ".csv");
+                    using (var fs = Lock(file))
+                    {
+                        string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
+
+                        // A month of a newer format (a branch or an AutoCAD made after this
+                        // code) is left as it is, its time kept to write later:
+                        if (!V1Row(KeptFile.Head(text))) KeptFile.Check(file, text, new[] { Header }.Concat(Former).ToArray());
+                        var rows = Parse(text);
+                        foreach (var kv in month)
+                        {
+                            var add = kv.Value.Whole;
+                            rows.TryGetValue(kv.Key, out var had);
+                            rows[kv.Key] = had + add;
+                            _pending[kv.Key] = kv.Value - add;
+                        }
+
+                        var sb = new StringBuilder(Header + "\r\n");
+                        foreach (var r in rows.OrderBy(r => r.Key.Day, StringComparer.Ordinal).ThenBy(r => r.Key.Path, StringComparer.OrdinalIgnoreCase))
+                        {
+                            sb.Append(r.Key.Day);
+                            for (int i = 0; i < Counts.Names.Length; i++) sb.Append(';').Append(N(r.Value[i]));
+                            sb.Append(';').Append(r.Key.Path).Append("\r\n");
+                        }
+
+                        var bytes = Utf8.GetBytes(sb.ToString());
+                        fs.Position = 0;
+                        fs.SetLength(0);
+                        fs.Write(bytes, 0, bytes.Length);
+                    }
+                }
+
+                foreach (var k in _pending.Where(kv => kv.Value.Spent).Select(kv => kv.Key).ToList()) _pending.Remove(k);
+                _lastWrite = DateTime.Now;
+                _cache.Clear();
+            }
+            catch (System.Exception e) { _fail = "writing: " + e.Message; }
+        }
+
+        // The file opened alone (another AutoCAD writing it: tried again for 2 s):
+        internal static FileStream Lock(string file)
+        {
+            for (int i = 0; ; i++)
+            {
+                try { return new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+                catch (IOException) when (i < 40) { Thread.Sleep(50); }
+            }
+        }
+
+        // The rows of a month: "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", or of the first
+        // version (its header "Date;Seconds;Drawing", or none): "Date;Seconds;Drawing", its
+        // seconds Working time:
+        internal static Dictionary<(string Day, string Path), Counts> Parse(string text)
+        {
+            var rows = new Dictionary<(string, string), Counts>();
+            var lines = text.Split('\n');
+
+            // the columns of the numbers, by the names of the header (Drawing last; no header,
+            // or Seconds: Working); a name not known is read past:
+            string head = lines.Length > 0 ? lines[0].TrimEnd('\r').TrimStart('\uFEFF') : "";
+            var cols = head.StartsWith("Date;", StringComparison.Ordinal) ? head.Split(';').Skip(1).ToList() : new List<string> { "Seconds", "Drawing" };
+            int fields = Math.Max(1, cols.Count - 1);
+            var at_ = cols.Take(fields).Select(c => Array.IndexOf(Counts.Names, c == "Seconds" ? "Working" : c)).ToArray();
+            foreach (var line in lines)
+            {
+                var l = line.TrimEnd('\r');
+                if (l.Length < 11 || l[10] != ';' || !char.IsDigit(l[0])) continue;
+
+                // the numbers after the date, then the drawing (a path may hold a ;):
+                var c = default(Counts);
+                int at = 11;
+                bool ok = true;
+                for (int i = 0; i < fields && ok; i++)
+                {
+                    int semi = l.IndexOf(';', at);
+                    if (semi < 0) { ok = false; break; }
+                    ok = long.TryParse(l.Substring(at, semi - at), NumberStyles.Integer, CultureInfo.InvariantCulture, out long n);
+                    if (ok && at_[i] >= 0) c[at_[i]] = n;
+                    at = semi + 1;
+                }
+
+                if (!ok || at >= l.Length) continue;
+                var key = (l.Substring(0, 10), l.Substring(at));
+                rows.TryGetValue(key, out var had);
+                rows[key] = had + c;
+            }
+
+            return rows;
+        }
+
+        // Every row kept (the months written, and what this session counted not written yet),
+        // as the graph of the Start page takes them: date, Working seconds, drawing, then the
+        // other counts in the order of Counts.Names (Active ... Erased). Safe on another thread only for the files: what is
+        // not written is read by the caller first (Pending).
+        internal static List<string[]> Rows(Dictionary<(string Day, string Path), Counts> pending)
+        {
+            var all = new Dictionary<(string, string), Counts>();
+            if (Directory.Exists(Dir))
+            {
+                foreach (var file in Directory.GetFiles(Dir, "????-??.csv"))
+                {
+                    try
+                    {
+                        var fi = new FileInfo(file);
+                        Dictionary<(string, string), Counts> rows;
+                        lock (_cache)
+                        {
+                            if (_cache.TryGetValue(file, out var c) && c.Time == fi.LastWriteTimeUtc && c.Size == fi.Length)
+                            {
+                                rows = c.Rows;
+                            }
+                            else
+                            {
+                                string text;
+                                using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                                using (var sr = new StreamReader(fs, Utf8)) text = sr.ReadToEnd();
+                                rows = Parse(text);
+                                _cache[file] = (fi.LastWriteTimeUtc, fi.Length, rows);
+                            }
+                        }
+
+                        foreach (var kv in rows) Add(all, kv.Key, kv.Value);
+                    }
+                    catch { }
+                }
+            }
+
+            foreach (var kv in pending) Add(all, kv.Key, kv.Value);
+            return all.Where(kv => kv.Value.Any)
+                      .Select(kv => new[] { kv.Key.Item1, N(kv.Value.Working), kv.Key.Item2 }.Concat(Enumerable.Range(1, Counts.Names.Length - 1).Select(i => N(kv.Value[i]))).ToArray())
+                      .ToList();
+        }
+
+        internal static Dictionary<(string Day, string Path), Counts> Pending() => new Dictionary<(string, string), Counts>(_pending);
+
+        // ---- the pins ----
+        internal static List<string> Pins()
+        {
+            try
+            {
+                if (!File.Exists(PinFile)) return new List<string>();
+                return File.ReadAllLines(PinFile, Utf8).Select(l => l.Trim()).Where(l => l.Length > 0)
+                           .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxPins).ToList();
+            }
+            catch { return new List<string>(); }
+        }
+
+        // A path pinned (last), or unpinned; false when 6 are pinned already:
+        internal static bool Pin(string path, bool on)
+        {
+            var pins = Pins();
+            pins.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+            if (on)
+            {
+                if (pins.Count >= MaxPins) return false;
+                pins.Add(path);
+            }
+
+            Directory.CreateDirectory(Folder);
+            File.WriteAllLines(PinFile, pins, Utf8);
+            return true;
+        }
+
+        internal static bool Pinned(string path) => Pins().Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+
+        // ---- for (Agl:Activity) ----
+        internal static List<string> Report()
+        {
+            var r = new List<string>
+            {
+                "setting: " + (StartPage.Env(Setting) == "1" ? "on" : "off") + (StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") != "1" ? " (not counted: the Start page is off)" : ""),
+                "timer: " + (_timer != null && _timer.IsEnabled ? "running" : "not running"),
+                "this session: working " + Dur(_session) + ", active " + Dur(_sessionActive) + ", editing " + Dur(_sessionEditing) + ", active editing " + Dur(_sessionActiveEditing) + ", "
+                    + "saved: " + _sessionSaved.Edits + " edits, " + _sessionSaved.PluginEdits + " plugin edits, " + _sessionSaved.Added + " added, " + _sessionSaved.Erased + " erased"
+                    + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
+                "ticks: " + _ticks + ", counted " + _counted + " (active " + _activeTicks + ", editing " + _editTicks + "); not counted: setting off " + _offTicks
+                    + ", Start tab in front " + _startTicks + ", no drawing " + _noDocTicks + ", no drawing saved " + _noDwgTicks + ", AutoCAD not in front " + _backTicks + ", idle " + _idleTicks,
+                "not saved yet: " + _unsaved.Count + (_unsaved.Count == 1 ? " drawing" : " drawings") + " with changes",
+                "Start tab: " + (StartPage.FrontHow ?? "not looked at yet"),
+                "written: " + (_lastWrite == DateTime.MinValue ? "not yet this session" : _lastWrite.ToString("HH:mm:ss", CultureInfo.InvariantCulture)),
+            };
+            try
+            {
+                var files = Directory.Exists(Dir) ? Directory.GetFiles(Dir, "????-??.csv") : new string[0];
+                r.Add("files: " + files.Length + " month(s), " + (files.Sum(f => new FileInfo(f).Length) / 1024) + " KB");
+            }
+            catch { }
+            r.Add("pinned: " + Pins().Count);
+            r.AddRange(Previews.Report());
+            r.AddRange(KeptFile.Report());
+            if (_fail != null) r.Add("error: " + _fail);
+            return r;
+        }
+
+        internal static string Dur(double seconds) => StartUi.Dur(seconds);
 
         // ---- the edits and the saves of each drawing ----
         private static void Hook(Document doc)
@@ -539,232 +765,10 @@ namespace AggioCad.Windows
             return (uint)Environment.TickCount - li.dwTime;
         }
 
-        // The whole seconds (and the edits) counted written to their month, added to what the
-        // file has (read again under its lock: another AutoCAD may have written it); the
-        // fractions kept:
-        internal static void Flush()
-        {
-            _lastFlush = Environment.TickCount;
-            var whole = _pending.Where(kv => kv.Value.AnyWhole).ToList();
-            if (whole.Count == 0) return;
-            try
-            {
-                Directory.CreateDirectory(Dir);
-                foreach (var month in whole.GroupBy(kv => kv.Key.Day.Substring(0, 7)))
-                {
-                    string file = Path.Combine(Dir, month.Key + ".csv");
-                    using (var fs = Lock(file))
-                    {
-                        string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
-
-                        // A month of a newer format (a branch or an AutoCAD made after this
-                        // code) is left as it is, its time kept to write later:
-                        if (!V1Row(KeptFile.Head(text))) KeptFile.Check(file, text, new[] { Header }.Concat(Former).ToArray());
-                        var rows = Parse(text);
-                        foreach (var kv in month)
-                        {
-                            var add = kv.Value.Whole;
-                            rows.TryGetValue(kv.Key, out var had);
-                            rows[kv.Key] = had + add;
-                            _pending[kv.Key] = kv.Value - add;
-                        }
-
-                        var sb = new StringBuilder(Header + "\r\n");
-                        foreach (var r in rows.OrderBy(r => r.Key.Day, StringComparer.Ordinal).ThenBy(r => r.Key.Path, StringComparer.OrdinalIgnoreCase))
-                        {
-                            sb.Append(r.Key.Day);
-                            for (int i = 0; i < Counts.Names.Length; i++) sb.Append(';').Append(N(r.Value[i]));
-                            sb.Append(';').Append(r.Key.Path).Append("\r\n");
-                        }
-
-                        var bytes = Utf8.GetBytes(sb.ToString());
-                        fs.Position = 0;
-                        fs.SetLength(0);
-                        fs.Write(bytes, 0, bytes.Length);
-                    }
-                }
-
-                foreach (var k in _pending.Where(kv => kv.Value.Spent).Select(kv => kv.Key).ToList()) _pending.Remove(k);
-                _lastWrite = DateTime.Now;
-                _cache.Clear();
-            }
-            catch (System.Exception e) { _fail = "writing: " + e.Message; }
-        }
-
         private static string N(double v) => ((long)v).ToString(CultureInfo.InvariantCulture);
 
         // A row of the first version, which had no header ("2026-11-28;120;C:\\...dwg"):
         private static bool V1Row(string line) => line.Length > 11 && line[10] == ';' && char.IsDigit(line[0]);
-
-        // The file opened alone (another AutoCAD writing it: tried again for 2 s):
-        internal static FileStream Lock(string file)
-        {
-            for (int i = 0; ; i++)
-            {
-                try { return new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
-                catch (IOException) when (i < 40) { Thread.Sleep(50); }
-            }
-        }
-
-        // The rows of a month: "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", or of the first
-        // version (its header "Date;Seconds;Drawing", or none): "Date;Seconds;Drawing", its
-        // seconds Working time:
-        internal static Dictionary<(string Day, string Path), Counts> Parse(string text)
-        {
-            var rows = new Dictionary<(string, string), Counts>();
-            var lines = text.Split('\n');
-
-            // the columns of the numbers, by the names of the header (Drawing last; no header,
-            // or Seconds: Working); a name not known is read past:
-            string head = lines.Length > 0 ? lines[0].TrimEnd('\r').TrimStart('\uFEFF') : "";
-            var cols = head.StartsWith("Date;", StringComparison.Ordinal) ? head.Split(';').Skip(1).ToList() : new List<string> { "Seconds", "Drawing" };
-            int fields = Math.Max(1, cols.Count - 1);
-            var at_ = cols.Take(fields).Select(c => Array.IndexOf(Counts.Names, c == "Seconds" ? "Working" : c)).ToArray();
-            foreach (var line in lines)
-            {
-                var l = line.TrimEnd('\r');
-                if (l.Length < 11 || l[10] != ';' || !char.IsDigit(l[0])) continue;
-
-                // the numbers after the date, then the drawing (a path may hold a ;):
-                var c = default(Counts);
-                int at = 11;
-                bool ok = true;
-                for (int i = 0; i < fields && ok; i++)
-                {
-                    int semi = l.IndexOf(';', at);
-                    if (semi < 0) { ok = false; break; }
-                    ok = long.TryParse(l.Substring(at, semi - at), NumberStyles.Integer, CultureInfo.InvariantCulture, out long n);
-                    if (ok && at_[i] >= 0) c[at_[i]] = n;
-                    at = semi + 1;
-                }
-
-                if (!ok || at >= l.Length) continue;
-                var key = (l.Substring(0, 10), l.Substring(at));
-                rows.TryGetValue(key, out var had);
-                rows[key] = had + c;
-            }
-
-            return rows;
-        }
-
-        // ---- read for the Start page ----
-        private static readonly Dictionary<string, (DateTime Time, long Size, Dictionary<(string Day, string Path), Counts> Rows)> _cache =
-            new Dictionary<string, (DateTime, long, Dictionary<(string, string), Counts>)>(StringComparer.OrdinalIgnoreCase);
-
-        // Every row kept (the months written, and what this session counted not written yet),
-        // as the graph of the Start page takes them: date, Working seconds, drawing, then the
-        // other counts in the order of Counts.Names (Active ... Erased). Safe on another thread only for the files: what is
-        // not written is read by the caller first (Pending).
-        internal static List<string[]> Rows(Dictionary<(string Day, string Path), Counts> pending)
-        {
-            var all = new Dictionary<(string, string), Counts>();
-            if (Directory.Exists(Dir))
-            {
-                foreach (var file in Directory.GetFiles(Dir, "????-??.csv"))
-                {
-                    try
-                    {
-                        var fi = new FileInfo(file);
-                        Dictionary<(string, string), Counts> rows;
-                        lock (_cache)
-                        {
-                            if (_cache.TryGetValue(file, out var c) && c.Time == fi.LastWriteTimeUtc && c.Size == fi.Length)
-                            {
-                                rows = c.Rows;
-                            }
-                            else
-                            {
-                                string text;
-                                using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                                using (var sr = new StreamReader(fs, Utf8)) text = sr.ReadToEnd();
-                                rows = Parse(text);
-                                _cache[file] = (fi.LastWriteTimeUtc, fi.Length, rows);
-                            }
-                        }
-
-                        foreach (var kv in rows) Add(all, kv.Key, kv.Value);
-                    }
-                    catch { }
-                }
-            }
-
-            foreach (var kv in pending) Add(all, kv.Key, kv.Value);
-            return all.Where(kv => kv.Value.Any)
-                      .Select(kv => new[] { kv.Key.Item1, N(kv.Value.Working), kv.Key.Item2 }.Concat(Enumerable.Range(1, Counts.Names.Length - 1).Select(i => N(kv.Value[i]))).ToArray())
-                      .ToList();
-        }
-
-        internal static Dictionary<(string Day, string Path), Counts> Pending() => new Dictionary<(string, string), Counts>(_pending);
-
-        // The counts saved this session (since AutoCAD started), by the name of their measure:
-        internal static Dictionary<string, double> SessionSaved => new Dictionary<string, double>
-        {
-            ["Edits"] = _sessionSaved.Edits, ["Plugin edits"] = _sessionSaved.PluginEdits, ["Added"] = _sessionSaved.Added, ["Erased"] = _sessionSaved.Erased,
-        };
-
-        // ---- the pins ----
-        internal static List<string> Pins()
-        {
-            try
-            {
-                if (!File.Exists(PinFile)) return new List<string>();
-                return File.ReadAllLines(PinFile, Utf8).Select(l => l.Trim()).Where(l => l.Length > 0)
-                           .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxPins).ToList();
-            }
-            catch { return new List<string>(); }
-        }
-
-        // A path pinned (last), or unpinned; false when 6 are pinned already:
-        internal static bool Pin(string path, bool on)
-        {
-            var pins = Pins();
-            pins.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
-            if (on)
-            {
-                if (pins.Count >= MaxPins) return false;
-                pins.Add(path);
-            }
-
-            Directory.CreateDirectory(Folder);
-            File.WriteAllLines(PinFile, pins, Utf8);
-            return true;
-        }
-
-        internal static bool Pinned(string path) => Pins().Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
-
-        // ---- for (Agl:Activity) ----
-        internal static List<string> Report()
-        {
-            var r = new List<string>
-            {
-                "setting: " + (StartPage.Env(Setting) == "1" ? "on" : "off") + (StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") != "1" ? " (not counted: the Start page is off)" : ""),
-                "timer: " + (_timer != null && _timer.IsEnabled ? "running" : "not running"),
-                "this session: working " + Dur(_session) + ", active " + Dur(_sessionActive) + ", editing " + Dur(_sessionEditing) + ", active editing " + Dur(_sessionActiveEditing) + ", "
-                    + "saved: " + _sessionSaved.Edits + " edits, " + _sessionSaved.PluginEdits + " plugin edits, " + _sessionSaved.Added + " added, " + _sessionSaved.Erased + " erased"
-                    + (_lastDrawing != null ? ", last drawing " + Path.GetFileName(_lastDrawing) : ""),
-                "ticks: " + _ticks + ", counted " + _counted + " (active " + _activeTicks + ", editing " + _editTicks + "); not counted: setting off " + _offTicks
-                    + ", Start tab in front " + _startTicks + ", no drawing " + _noDocTicks + ", no drawing saved " + _noDwgTicks + ", AutoCAD not in front " + _backTicks + ", idle " + _idleTicks,
-                "not saved yet: " + _unsaved.Count + (_unsaved.Count == 1 ? " drawing" : " drawings") + " with changes",
-                "Start tab: " + (StartPage.FrontHow ?? "not looked at yet"),
-                "written: " + (_lastWrite == DateTime.MinValue ? "not yet this session" : _lastWrite.ToString("HH:mm:ss", CultureInfo.InvariantCulture)),
-            };
-            try
-            {
-                var files = Directory.Exists(Dir) ? Directory.GetFiles(Dir, "????-??.csv") : new string[0];
-                r.Add("files: " + files.Length + " month(s), " + (files.Sum(f => new FileInfo(f).Length) / 1024) + " KB");
-            }
-            catch { }
-            r.Add("pinned: " + Pins().Count);
-            r.AddRange(Previews.Report());
-            r.AddRange(KeptFile.Report());
-            if (_fail != null) r.Add("error: " + _fail);
-            return r;
-        }
-
-        internal static string Dur(double seconds) => StartUi.Dur(seconds);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
 
         [DllImport("user32.dll")]
         private static extern bool GetLastInputInfo(ref LASTINPUTINFO li);
@@ -774,28 +778,24 @@ namespace AggioCad.Windows
 
         [DllImport("user32.dll")]
         private static extern uint GetWindowThreadProcessId(nint hwnd, out uint pid);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
     }
 
-    public class ActivityLisp
+    // A command running in a drawing, or the changes of a plugin until AutoCAD is idle: how
+    // deep (the command), and what it changed.
+    internal sealed class Track
     {
-        // (Agl:Activity): what Active time does, a line each (Agl-Diagnostics, Interface; no
-        // path of the user in it); (Agl:Activity "Apply"): the time counted written now (the
-        // setting saved in Agl-Settings).
-        [LispFunction("Agl:Activity")]
-        public object Report(ResultBuffer args)
-        {
-            try
-            {
-                var a = Lisp.Read(args);
-                string what = a.Count > 0 ? a[0] as string : null;
-                if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) { Activity.Flush(); StartPage.Apply(); return true; }
-                var rb = new ResultBuffer();
-                rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                foreach (var l in Activity.Report()) rb.Add(new TypedValue((int)LispDataType.Text, l));
-                rb.Add(new TypedValue((int)LispDataType.ListEnd));
-                return rb;
-            }
-            catch (System.Exception e) { return "error: " + e.Message; }
-        }
+        // the layouts (or blocks) of the objects added and erased, told apart at the end:
+        public readonly List<ObjectId> AddedIn = new List<ObjectId>();
+
+        public int Depth;
+        public bool Skip;
+        public bool Plugin;
+        public bool Changed;
+
+        // the layouts (or blocks) of the objects added and erased, told apart at the end:
+        public readonly List<ObjectId> ErasedIn = new List<ObjectId>();
     }
 }

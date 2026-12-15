@@ -40,26 +40,12 @@ namespace AggioCad.Core.Data
 {
     public sealed class MatTab : PresetTab
     {
-        public static PresetSpec Spec => Presets.Material;
-        public override PresetSpec Tool => Spec;
-        protected override string GroupKind => "Material";
-        protected override string Title => "Materials";
-        protected override string Noun => "materials";
-        public override string[] NewRow => New;
-        protected override string TilesText => Tiles;
-
-        // *mt:newrow*: a new material, no hatch preset yet, no data:
-        public static readonly string[] New = { "", "Generic", "New material", "", "", "", "", "", "", "" };
-
         // The tiles of Remote>>Dyl:MaterialDlg and their column, the name and the group first, the
         // material (its Cut hatch preset) last (Remote>>Dyl:PresetWinTiles):
         public const string Tiles = "nam:2,grp:1,sur:4,cnd:5,den:6,rsi:7,vpm:8,vpc:9,mat:3";
 
-        private static readonly (string, int)[] TileCols = { ("sur", 4), ("cnd", 5), ("den", 6), ("rsi", 7), ("vpm", 8), ("vpc", 9) };
-
-        // *mt:data*: (column factor) of each value of the data, the value in imperial units its
-        // SI value x factor:
-        private static readonly (int Col, double F)[] Data = { (5, 6.933471), (6, 0.06242796), (7, 5.678263), (8, 0.688127), (9, 0.0174784) };
+        // *mt:newrow*: a new material, no hatch preset yet, no data:
+        public static readonly string[] New = { "", "Generic", "New material", "", "", "", "", "", "", "" };
 
         // The units of a pattern (Remote>>Agl:MaterialPatUnits), for the previews of the hatch
         // presets:
@@ -69,6 +55,12 @@ namespace AggioCad.Core.Data
         // (pst:mats, Remote>>Dyl:HatchPresetRead):
         public List<string[]> Mats;
 
+        private static readonly (string, int)[] TileCols = { ("sur", 4), ("cnd", 5), ("den", 6), ("rsi", 7), ("vpm", 8), ("vpc", 9) };
+
+        // *mt:data*: (column factor) of each value of the data, the value in imperial units its
+        // SI value x factor:
+        private static readonly (int Col, double F)[] Data = { (5, 6.933471), (6, 0.06242796), (7, 5.678263), (8, 0.688127), (9, 0.0174784) };
+
         // mt:shown: each value of the data shown in imperial units ((column text) its SI value),
         // the first one kept, so a value not changed gets back its SI value as it was:
         private readonly Dictionary<(int, string), string> shown = new Dictionary<(int, string), string>();
@@ -77,6 +69,16 @@ namespace AggioCad.Core.Data
         {
             Pats = pats ?? (p => null);
         }
+
+        public static PresetSpec Spec => Presets.Material;
+        public override PresetSpec Tool => Spec;
+        public override string[] NewRow => New;
+        protected override string GroupKind => "Material";
+        protected override string Title => "Materials";
+        protected override string Noun => "materials";
+        protected override string TilesText => Tiles;
+
+        protected override (string Key, int Col)[] Checks => TileCols;
 
         // (Remote>>Dyl:PresetDialog "Material" (Remote>>Dyl:MaterialDlg id)) up to the window: the
         // materials read (Remote>>Agl:MaterialRead), the one shown that of id select (else the
@@ -120,20 +122,6 @@ namespace AggioCad.Core.Data
         // drawing (MEASUREMENT 0), each value shown kept with its SI value:
         public override List<string[]> Rows(IEnumerable<string[]> lst) => lst.Select(Row).ToList();
 
-        private string[] Row(string[] r)
-        {
-            if (!U.Imperial) return r;
-            foreach (var (col, f) in Data)
-            {
-                if (!(Lisp.Distof(Lisp.Nth(r, col)) is double v)) continue;
-                string s = Shows.Sig(v * f, U.Dimzin);
-                if (!shown.ContainsKey((col, s))) shown[(col, s)] = Lisp.Nth(r, col);
-                r = Lisp.Subst(r, col, s);
-            }
-
-            return r;
-        }
-
         // (Remote>>Dyl:MaterialWinGet r): its data in SI units again, a value shown and not
         // changed its SI value as it was:
         protected override string[] WinGet(string[] r)
@@ -172,8 +160,6 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.S("mt.imp", U.Imperial ? "1" : "0"));
         }
 
-        protected override (string Key, int Col)[] Checks => TileCols;
-
         // (Remote>>Dyl:MaterialWinCheck key val): a hatch preset that exists ("": none), a value
         // of the data empty or greater than 0:
         protected override string ValueCheck(string key, string val)
@@ -183,6 +169,20 @@ namespace AggioCad.Core.Data
             if (key != "mat" && key != "sur" && (val ?? "").Trim(' ') != "" && !(Lisp.Distof(val) is double v && v > 0))
                 return "A value of the data must be a number greater than 0 (empty: not known).";
             return null;
+        }
+
+        private string[] Row(string[] r)
+        {
+            if (!U.Imperial) return r;
+            foreach (var (col, f) in Data)
+            {
+                if (!(Lisp.Distof(Lisp.Nth(r, col)) is double v)) continue;
+                string s = Shows.Sig(v * f, U.Dimzin);
+                if (!shown.ContainsKey((col, s))) shown[(col, s)] = Lisp.Nth(r, col);
+                r = Lisp.Subst(r, col, s);
+            }
+
+            return r;
         }
     }
 }

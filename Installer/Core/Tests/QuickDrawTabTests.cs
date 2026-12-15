@@ -31,20 +31,7 @@ namespace AggioCad.Core.Tests
 {
     public class QuickDrawTabTests
     {
-        private static Bundle Case() =>
-            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
-
         private static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Lunits = 2, Luprec = 4, Dimzin = 0 };
-
-        private static QuickDrawTab Open(string select = null, Units u = null)
-        {
-            var t = QuickDrawTab.Open(Case(), u ?? Metric, select, null, "", "Name", new List<string> { "THIN" },
-                                      p => ("Imperial", "C:\\Pat\\acad.pat"));
-            t.Prep();
-            return t;
-        }
-
-        private static string[] Row(QuickDrawTab t, string name) => t.Lst.First(r => r[2] == name);
 
         [Fact]
         public void TheDefaultsAreThoseOfDefRowsWith55Columns()
@@ -167,5 +154,18 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "as-A", "as-B", "as-Gone" }, t.Vals(null).First(v => v.Key == "mak/vals").List.Take(3));
             Assert.Equal("4 1/2\"", t.Rows(new[] { Row(t, "Stud wall") })[0][57]);
         }
+
+        private static Bundle Case() =>
+            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
+
+        private static QuickDrawTab Open(string select = null, Units u = null)
+        {
+            var t = QuickDrawTab.Open(Case(), u ?? Metric, select, null, "", "Name", new List<string> { "THIN" },
+                                      p => ("Imperial", "C:\\Pat\\acad.pat"));
+            t.Prep();
+            return t;
+        }
+
+        private static string[] Row(QuickDrawTab t, string name) => t.Lst.First(r => r[2] == name);
     }
 }
