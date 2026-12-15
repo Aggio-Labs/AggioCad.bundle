@@ -55,6 +55,7 @@ def form_end(pos):
 
 
 def line_of(pos):
+    """Return the index of the line of LM-Sub.lsp that holds the character at pos."""
     lo, hi = 0, len(offs) - 1
     while lo < hi:
         mid = (lo + hi + 1) // 2
@@ -69,7 +70,7 @@ SEP = re.compile(r'^;;-*=\{.*\}=-*;;\s*$')
 
 
 def header(ln):
-    """Comment block right above line ln (blank lines between are allowed)."""
+    """Return the comment block right above line ln (blank lines between are allowed)."""
     i = ln - 1
     while i >= 0 and not lines[i].strip():
         i -= 1
@@ -131,7 +132,10 @@ names = set(last)
 
 
 def title_desc(f):
-    # strip the ;; on both sides (boxed headers end their lines with ;;)
+    """Return the title and the description of a function, from its header comment.
+
+    The ;; on both sides are taken off (boxed headers end their lines with ;;).
+    """
     h = [re.sub(r'\s*;;\s*$', '', re.sub(r'^\s*;+', '', x)).strip() for x in f['header']]
     title = ''
     m = re.search(r'=\{\s*(.*?)\s*\}=', h[0]) if h else None
@@ -146,12 +150,13 @@ def title_desc(f):
 
 
 def renumber(body):
-    """Old snippets used $name variables; make them numbered ${n:name} tab stops."""
+    """Return the body with its old $name variables made numbered ${n:name} tab stops."""
     n = iter(range(1, 100))
     return [re.sub(r'\$([A-Za-z_]\w*)', lambda m: f'${{{next(n)}:{m.group(1)}}}', b) for b in body]
 
 
 def deps(f):
+    """Return the Remote functions that the function f calls, its nested defuns left out."""
     used = set(re.findall(r'Remote>>[\w:\-+>~*!?<=.]+', f['code']))
     used = {u for u in used if u in names and u != f['name']}
     # nested defuns in the body are not dependencies
@@ -161,6 +166,7 @@ def deps(f):
 
 # ---- read existing snippets (lenient: tolerate missing commas) -------------
 def read_jsonc(path):
+    """Return the snippets of a file already written, read leniently (missing commas)."""
     try:
         with open(path, encoding='utf-8') as fh:
             s = fh.read()
@@ -194,6 +200,7 @@ def read_jsonc(path):
 
 
 def by_prefix(d):
+    """Return the snippets of d by their prefix."""
     return {v['prefix']: v for v in d.values()}
 
 
@@ -206,12 +213,13 @@ REQUIRES = re.compile(r'\nRequires: [^\n]*$')
 
 
 def esc(s):
+    """Return s with its $ escaped, so VS Code does not read it as a tab stop."""
     return s.replace('$', '\\$')
 
 
 # ---- build -----------------------------------------------------------------
 def write(path, head, entries):
-    """entries: list of (region, key, snippet dict)."""
+    """Write the snippets file path: head, then entries, a list of (region, key, snippet)."""
     used, out, reg = set(), [], None
     for region, key, snip in entries:
         if region != reg:

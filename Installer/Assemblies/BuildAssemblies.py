@@ -31,6 +31,7 @@ PCT = {'400': '23', '600': '20', '400/600': '23'}
 
 
 def layer(mat, t, bearing=False, framing=None):
+    """Return a layer of an assembly as the CSV writes it: P:<material>:<thickness>[:...]."""
     f = ['P', mat, t]
     tail = ['', '', '', '1' if bearing else '', framing or '']
     while tail and tail[-1] == '':
@@ -39,7 +40,7 @@ def layer(mat, t, bearing=False, framing=None):
 
 
 def boards(spec):
-    """'2x15.9X' -> layers (and its text). X Type X, R regular, P gypsum-sand plaster."""
+    """Return the layers of the boards of a face ('2x15.9X'): X Type X, R regular, P plaster."""
     out = []
     for part in spec.split('+'):
         m = re.fullmatch(r'(\d)x([\d.]+)([XRP])', part)
@@ -51,6 +52,7 @@ def boards(spec):
 
 
 def board_text(spec):
+    """Return the boards of a face in words ('2x15.9X': two 15.9 mm Type X boards)."""
     if spec in ('-', ''):
         return 'nothing'
     parts = []
@@ -66,7 +68,7 @@ def board_text(spec):
 
 
 def minutes(v):
-    """'45 min [1 h(8)]' -> ('45', 'higher text'); '-' or '<30 min' -> ''."""
+    """Return (minutes, higher text) of a rating: '45 min [1 h(8)]' -> ('45', 'higher text')."""
     v = v.strip()
     note = ''
     m = re.search(r'\[(.*)\]', v)
@@ -87,6 +89,7 @@ def minutes(v):
 
 
 def number(v):
+    """Return (value, note) of an STC or IIC cell: its value and the note it names, if any."""
     v = v.strip()
     note = ''
     m = re.search(r'\[(.*)\]', v)
@@ -101,7 +104,7 @@ def number(v):
 
 
 def higher(note, what):
-    """'1 h(8)' -> ' Higher rating 1 h under note 8.'; '30 min(18), 45 min(28)' -> one sentence each."""
+    """Return the sentence of a higher rating: '1 h(8)' -> ' Higher rating 1 h under note 8.'."""
     if not note:
         return ''
     if ', ' in note:
@@ -115,24 +118,28 @@ def higher(note, what):
 
 
 def spacing_text(s):
+    """Return a spacing of the tables in words (400/600 -> 400 or 600 mm)."""
     return {'400': '400 mm', '600': '600 mm', '400/600': '400 or 600 mm'}[s]
 
 
 def rc_layer(fill=False):
+    """Return the layer of resilient channels, or of the absorptive material that fills them."""
     return layer(ABS if fill else RC, '13')
 
 
 def layers(spec):
-    """The number of boards of a face: '2x12.7X' -> 2, '1x12.7X+1x12.7X' -> 2, '-' -> 0."""
+    """Return the number of boards of a face: '2x12.7X' -> 2, '1x12.7X+1x12.7X' -> 2, '-' -> 0."""
     if spec in ('-', '', 'sheathing', 'osb', 'gypsheath', 'veneer'):
         return 0
     return sum(int(p.split('x')[0]) for p in spec.split('+'))
 
 
 def wall_parts(r):
-    """The parts of the short description of a wall (Steel Studs 152, 2-2 Gypsum), each a list of
-    texts from the most precise to the most general: the family keeps, for each part, the most
-    precise text all its variants share, and leaves out a part they do not share.
+    """Return the parts of the short description of a wall (Steel Studs 152, 2-2 Gypsum).
+
+    Each part is a list of texts from the most precise to the most general: the family keeps, for
+    each part, the most precise text all its variants share, and leaves out a part they do not
+    share.
     """
     i, kind, studs, ab, rc, s1, s2 = r[:7]
     if kind == 'W':
@@ -180,7 +187,7 @@ def wall_parts(r):
 
 
 def floor_parts(r):
-    """The parts of the short description of a floor (Wood Joists, RC, 2 Gypsum), as wall_parts."""
+    """Return the parts of the short description of a floor (Wood Joists, RC), as wall_parts."""
     i, top, sub, kind, sp, ab, sup, ceil = r[:8]
     slab = {
         'SLAB90': ['Concrete Slab'],
@@ -221,12 +228,12 @@ def floor_parts(r):
 
 
 def family(name):
-    """B6a -> B6: a name without the letters that end it."""
+    """Return the family of an assembly: its name without the letters that end it (B6a -> B6)."""
     return re.sub(r'[a-z]+$', '', name) or name
 
 
 def family_text(parts):
-    """The short description of a family: for each part, the most precise text all the variants share."""
+    """Return the short description of a family: the most precise text its variants share."""
     out = []
     for k in range(len(parts[0])):
         for t in parts[0][k]:
@@ -238,6 +245,7 @@ def family_text(parts):
 
 
 def wall(r):
+    """Return the row of QuickDrawAssemblies.csv of a row of Walls.txt."""
     i, kind, studs, ab, rc, s1, s2, lb, nlb, stc = r[:10]
     notes = r[10] if len(r) > 10 else ''
     ls, ext, desc = [], 'First', ''
@@ -416,6 +424,7 @@ JOISTS = {  # kind: (depth here, text)
 
 
 def floor(r):
+    """Return the row of QuickDrawAssemblies.csv of a row of Floors.txt."""
     i, top, sub, kind, sp, ab, sup, ceil, fire, stc, iic = r
     ls, desc = [], ''
     if kind == 'SLAB90':
@@ -515,6 +524,7 @@ def floor(r):
 
 
 def rows(name, fn):
+    """Return fn of each row of the file name beside this script, its comments left out."""
     out = []
     with open(os.path.join(HERE, name), encoding='utf-8') as f:
         for line in f:
@@ -525,6 +535,7 @@ def rows(name, fn):
 
 
 def csv(v):
+    """Return v as a cell of a CSV file divided by semicolons, quoted when it must be."""
     return '"' + v.replace('"', '""') + '"' if (';' in v or '"' in v) else v
 
 
