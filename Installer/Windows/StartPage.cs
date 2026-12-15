@@ -330,6 +330,7 @@ namespace AggioCad.Windows
                     });
         }
 
+        // The measure of the active time, picked on the page or in Agl-Settings (SettingsMore.cs).
         // The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
         // as fit) until the user picks one: a view choice of the page, never in Agl-Settings.
         const string MeasureSetting = "DynalispStartActivityMeasure";

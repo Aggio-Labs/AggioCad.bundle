@@ -5645,8 +5645,10 @@
   ;;; c:Agl-Settings: an open button that runs a command closes the window with its number
   ;;; (4 Auto-phase: Agl-LayerPhase, 5 Auto draw order: Agl-DrawOrder, 6 System variables:
   ;;; Agl-SysVars, 7 Auto layer keys: Agl-ObjectLayerKeys, 8 Revisions:
-  ;;; Pst-RevisionTitleBlocks), the command runs, and the window opens again on the values
-  ;;; being edited ("resume"). Save: Agl:SetPending. The sub-windows (Drawing Settings,
+  ;;; Pst-RevisionTitleBlocks, 9 Your files: Agl-UserFiles, 10 Commands and aliases:
+  ;;; Agl-Suite, 11 Layer keys: Agl-LayerKeys), the command runs, and the window opens again
+  ;;; on the values being edited ("resume"; after Your files, which can import settings,
+  ;;; on the values read again). Save: Agl:SetPending. The sub-windows (Drawing Settings,
   ;;; Commands, File Preferences, Display, Converted units) open over it on the same values:
   (defun Agl:SettingsNet (/ res sta arg)
     (setq arg "open" sta 2)
@@ -5662,6 +5664,9 @@
         ((= 6 sta) (Agl:SetSysVars))
         ((= 7 sta) (Agl:SetObjectKeys))
         ((= 8 sta) (Agl:SetRevBlocks))
+        ((= 9 sta) (Agl:SetRun (list "Your Files" 'c:Agl-UserFiles nil)))
+        ((= 10 sta) (Agl:SetRun (list "Startup Suite" 'c:Agl-Suite nil)))
+        ((= 11 sta) (Agl:SetRun (list "Layer Keys" 'c:Agl-LayerKeys nil)))
       )
     )
     (cond

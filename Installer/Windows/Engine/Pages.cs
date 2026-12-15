@@ -29,15 +29,15 @@
 //                               item), this text while a search is shown
 //
 // The first page of the side bar (the main page, when the window has one) is shown when the
-// window opens (the one shown last when it opens again in the same session of AutoCAD, the
-// value win/page when the caller gives it). A search shows, from every page, the sections that
+// window opens (the value win/page when the caller gives it: the page shown last, to open it
+// again there; the page shown is left in win/page). A search shows, from every page, the sections that
 // hold every word typed (accents and case ignored, as Win.Filter), whole: in their title,
 // their rows and descriptions (Dyl.Desc), or their hints (the tooltip of a row, or of the
 // GroupBox, moved to its title, shown on hover). The words found are marked; a row (or a
 // title) found only by its hint has its label marked whole. Each section shows the name of its
 // page before its title, each item of the side bar the number of its sections found (the items
 // without any faded). Clicking an item of the side bar leaves the search for its page.
-// Ctrl+F puts the caret in the search box.
+// The search box has the keyboard focus when the window opens; Ctrl+F puts it back there.
 //
 // The rules of the window (Win.VisibleBy) still hold on the sections and their rows: the
 // pages only hide what the rules show (Apply, called at the end of View.Refresh).
@@ -65,9 +65,6 @@ namespace AggioCad.Windows
             // its rows, each with the descriptions that follow it:
             public List<List<FrameworkElement>> Rows = new List<List<FrameworkElement>>();
         }
-
-        // The page shown last by each window (its title), for the session:
-        static readonly Dictionary<string, string> Last = new Dictionary<string, string>(StringComparer.Ordinal);
 
         readonly View _view;
         readonly List<RadioButton> _items;
@@ -138,20 +135,35 @@ namespace AggioCad.Windows
                     _search.SelectAll();
                 }
             };
+            FocusSearch(view.Window);
             // (the page asked by the caller, win/page: the pictures of the docs)
             string first = Win.GetPage(items[0]);
             if (view.Session.Values.TryGetValue("win/page", out string asked) && items.Any(r => Win.GetPage(r) == asked))
                 first = asked;
-            else if (Last.TryGetValue(WindowKey(), out string p) && items.Any(r => Win.GetPage(r) == p))
-                first = p;
-            view.Session.Values.Remove("win/page");
             Pick(first);
         }
 
-        string WindowKey() => _view.Window.Title ?? "";
-
         // The main page: every section, one page under the other.
         const string All = "*";
+
+        // The search box given the keyboard focus once the window is shown and active, so a
+        // search can be typed at once (as in the Gallery):
+        void FocusSearch(Window w)
+        {
+            if (_search == null || w == null) return;
+            bool done = false;
+            void Go()
+            {
+                if (done || !_search.IsVisible || !_search.IsEnabled) return;
+                done = true;
+                _search.Focus();
+                Keyboard.Focus(_search);
+            }
+            void Later() => _search.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)Go);
+            _search.IsVisibleChanged += (a, b) => { if (_search.IsVisible && w.IsActive) Later(); };
+            w.Activated += (a, b) => Later();
+            if (w.IsActive) Later();
+        }
 
         // A section: its title (its header, the texts of a header that holds a switch), its rows:
         Section Read(GroupBox g)
@@ -242,7 +254,8 @@ namespace AggioCad.Windows
         void Pick(string page)
         {
             _page = page;
-            Last[WindowKey()] = page;
+            // (the page shown, for the caller that opens the window again on it: win/page)
+            _view.Session.Values["win/page"] = page;
             _busy = true;
             try { foreach (var r in _items) r.IsChecked = Win.GetPage(r) == page; }
             finally { _busy = false; }

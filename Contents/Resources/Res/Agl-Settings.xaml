@@ -53,6 +53,7 @@
           <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE70F;" agl:Win.Page="overrides" Content="Overrides"/>
           <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE81E;" agl:Win.Page="layerkeys" Content="Layer keys"/>
           <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE945;" agl:Win.Page="reactors" Content="Reactors"/>
+          <RadioButton GroupName="page" Style="{DynamicResource Dyl.SideItem}" Tag="&#xE8F1;" agl:Win.Page="presets" Content="Presets"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -95,6 +96,21 @@
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="New versions of AggioCad."/>
               <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Looks for a new version of AggioCad once a day and installs it when you close AutoCAD. What's New then shows what changed. Not available in a copy made with git." x:Name="aup" Content="Install updates automatically"/>
               <TextBlock x:Name="aud" Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Checks daily, installs as AutoCAD closes."/>
+            </StackPanel>
+          </GroupBox>
+
+          <!-- Your files and the saved settings (Agl-UserFiles, 9: the settings read again when it
+               comes back), the sizes and places of the windows forgotten (20, SettingsWindow.cs): -->
+          <GroupBox ToolTip="Your own files and settings, to keep, reset or move to another computer, and the windows of AggioCad." Header="Files and windows" agl:Win.Page="general">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="Opens User Files: the files you changed, each to open, reset or make the default, and Export settings and Import settings, to keep your settings or bring them to another computer.">
+                <agl:OpenButton x:Name="ufl" DockPanel.Dock="Right" agl:Win.Close="9"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Your files and saved settings"/>
+              </DockPanel>
+              <DockPanel ToolTip="Forgets the size and the place of every AggioCad window, so each opens again at its first size, in the middle of the screen.">
+                <Button x:Name="wpr" DockPanel.Dock="Right" Content="Reset" agl:Win.Close="20"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Window sizes and places"/>
+              </DockPanel>
             </StackPanel>
           </GroupBox>
 
@@ -172,6 +188,20 @@
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The AggioCad page in the Start tab."/>
               <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Counts the time you really work in each drawing, without the pauses, and shows it on the Start page. It stays on this computer." x:Name="act" Content="Active time" agl:Win.EnabledBy="stp"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Time spent in each drawing, kept on this computer."/>
+              <DockPanel Margin="21,6,0,0" agl:Win.EnabledBy="stp" ToolTip="What the graph of the active time shows on the Start page first: the time you are active, the time a drawing is open and worked on, the edits, or the objects added and erased. You can change it on the page too.">
+                <ComboBox x:Name="sam" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Measure shown"/>
+              </DockPanel>
+            </StackPanel>
+          </GroupBox>
+
+          <!-- The commands turned on and their aliases: the Startup Suite (Agl-Suite, 10): -->
+          <GroupBox ToolTip="Which commands of AggioCad and of its modules load with AutoCAD, and the short names you type for them." Header="Commands and aliases" agl:Win.Page="startup">
+            <StackPanel>
+              <DockPanel Margin="0" ToolTip="Opens the Startup Suite: turn each command on or off, and give it the aliases you type, such as QD for Quick Draw.">
+                <agl:OpenButton x:Name="sui" DockPanel.Dock="Right" agl:Win.Close="10"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Startup Suite"/>
+              </DockPanel>
             </StackPanel>
           </GroupBox>
 
@@ -338,6 +368,24 @@
             </StackPanel>
           </GroupBox>
 
+          <!-- The layer keys (Agl-LayerKeys, 11), the phases (4) and the object layer keys (7): -->
+          <GroupBox ToolTip="The layer keys say which layer each kind of object goes on; the phases say which objects are new, existing or to demolish." Header="Layer keys and phases" agl:Win.Page="layerkeys">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="Opens Layer Keys: the layers each key makes, with their color, linetype, lineweight and plot style.">
+                <agl:OpenButton x:Name="lkw" DockPanel.Dock="Right" agl:Win.Close="11"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layer keys"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="Opens Layer Phases: the phases of the drawing, the one active, and those shown or hidden.">
+                <agl:OpenButton x:Name="lkp" DockPanel.Dock="Right" agl:Win.Close="4"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Phases"/>
+              </DockPanel>
+              <DockPanel Margin="0" ToolTip="Opens Object Layer Keys: the layer key each kind of annotation goes on, used by Auto layer keys.">
+                <agl:OpenButton x:Name="lko" DockPanel.Dock="Right" agl:Win.Close="7"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Object layer keys"/>
+              </DockPanel>
+            </StackPanel>
+          </GroupBox>
+
           <!-- ===== Reactors (Installer\Windows\Reactors.cs) ===== -->
           <!-- AggioCad reactors (DynalispReactors) turns them all off: the reactors under it are
                greyed out while it is off. Each open button runs its command, then opens this window
@@ -361,6 +409,10 @@
                 <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Puts each new object in the draw order of its layer level, so hatches stay behind the lines. The square button opens the draw order." x:Name="ado" Content="Auto draw order" agl:Win.EnabledBy="rea"/>
               </DockPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Stacks new objects by layer level."/>
+              <DockPanel Margin="21,0,0,6" ToolTip="The draw order preset of every drawing that has none of its own. A drawing can keep its own preset, chosen in the Draw Order window.">
+                <ComboBox x:Name="dop" DockPanel.Dock="Right" Width="240"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Preferred preset"/>
+              </DockPanel>
               <DockPanel>
                 <agl:OpenButton x:Name="lol" DockPanel.Dock="Right" agl:Win.Close="7"/>
                 <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Puts new dimensions, text and other annotations on the layer of their layer key. The square button opens the object layer keys." x:Name="alk" Content="Auto layer keys" agl:Win.EnabledBy="rea"/>
@@ -368,6 +420,56 @@
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Puts new dimensions, text on their key."/>
               <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="When you switch to another open drawing, it takes the settings saved here since it was last in front." x:Name="syn" Content="Settings sync" agl:Win.EnabledBy="rea"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Open drawings follow saved settings."/>
+            </StackPanel>
+          </GroupBox>
+
+          <!-- The commands each reactor leaves alone, and those after which Auto draw order orders the
+               objects they changed (SettingsMore.cs: DynalispPhaseSkip, DynalispDrawOrderSkip,
+               DynalispDrawOrderRefresh, read by Reactors.cs at each command), wildcards divided by
+               commas; empty: the default list: -->
+          <GroupBox ToolTip="Advanced: the commands the reactors leave alone, such as UNDO or EXPLODE, and those after which the draw order is made again." Header="Commands of the reactors" agl:Win.Page="reactors">
+            <StackPanel agl:Win.EnabledBy="rea">
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Command names divided by commas; * for any letters. Empty: the default list."/>
+              <DockPanel Margin="0,0,0,8" ToolTip="The objects these commands add keep their phase: undo, explode, trim, paste, xref binding and others that remake objects that already have one.">
+                <TextBox x:Name="psk" DockPanel.Dock="Right" Width="320" TextWrapping="Wrap"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Auto-phase leaves alone"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,8" ToolTip="The objects these commands add are not ordered: undo, redo and oops by default.">
+                <TextBox x:Name="dsk" DockPanel.Dock="Right" Width="320" TextWrapping="Wrap"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Auto draw order leaves alone"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,0" ToolTip="After these commands, the objects they changed are ordered again: those that change the layer of objects, such as MATCHPROP, LAYMRG or CHPROP.">
+                <TextBox x:Name="drf" DockPanel.Dock="Right" Width="320" TextWrapping="Wrap"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Order again after"/>
+              </DockPanel>
+            </StackPanel>
+          </GroupBox>
+
+          <!-- ===== Presets ===== -->
+          <!-- The group each preset window shows first (DynalispPresetShow<tool>, SettingsMore.cs), All
+               or one of the groups of the presets (Groups.csv) or of the materials (MaterialGroups.csv): -->
+          <GroupBox ToolTip="The group of presets each window shows when it opens, so the list starts on the ones you use. The Show list of the window changes it too." Header="Group shown first" agl:Win.Page="presets">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="The group of Quick Draw presets shown when Quick Draw opens.">
+                <ComboBox x:Name="psq" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Quick Draw"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="The group of assemblies shown when Assembly Presets opens.">
+                <ComboBox x:Name="psa" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Assemblies"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="The group of hatch presets shown when Hatch Presets opens.">
+                <ComboBox x:Name="psh" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Hatch presets"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6" ToolTip="The group of shapes shown when Quick Shape opens.">
+                <ComboBox x:Name="pss" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Quick Shape"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,0" ToolTip="The group of materials shown when Materials opens.">
+                <ComboBox x:Name="psm" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Materials"/>
+              </DockPanel>
             </StackPanel>
           </GroupBox>
 
@@ -380,6 +482,12 @@
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="For those who change AggioCad."/>
               <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="For those who change AggioCad from a copy made with git: shows the AggioDevs tab of the ribbon, with the diagnostics and the tools of the code, and AutoCAD stops asking before loading AggioCad files." x:Name="dev" Content="Developer mode"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="AggioDevs tab, AggioCad folder trusted."/>
+              <!-- The parts of AggioCad.Ribbon.dll turned off for a test (DynalispRibbonOff, Work.cs),
+                   read when AutoCAD starts: -->
+              <DockPanel Margin="0,8,0,0" ToolTip="To find what slows AutoCAD down: the parts of the colors of the interface turned off, divided by spaces (idle, themes, native, cpp, hosted, web, filetabs, ribbon, timers, commands, guard). Empty: all on. Applies the next time AutoCAD starts.">
+                <TextBox x:Name="rbo" DockPanel.Dock="Right" Width="320"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Ribbon parts turned off"/>
+              </DockPanel>
             </StackPanel>
           </GroupBox>
 

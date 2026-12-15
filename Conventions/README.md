@@ -355,24 +355,32 @@ changing the simulation, its zones, its climates or what it shows.
   (see [Claude](Claude.md)).
 - The window is a **window of pages** (`Engine\Pages.cs`, see
   [Windows](Windows.md)): a side bar picks the page shown, a search box finds a
-  setting in every page, the page scrolls. **All settings**, its first item,
-  shows every page one under the other; then its pages: **General** (Language,
-  Updates), **Display**, **Startup** (Clean startup, Reopen sheet sets, Start
-  page), **Overrides** (Drawing Settings, File Preferences, Converted units,
+  setting in every page, the page scrolls. It opens on **All settings**, its
+  first item, every page one under the other, the search box focused. Then its
+  pages: **General** (Language, Updates, Files and windows), **Display**,
+  **Startup** (Clean startup, Reopen sheet sets, Start page, Commands and
+  aliases), **Overrides** (Drawing Settings, File Preferences, Converted units,
   System variables, Commands, Revisions), **Layer keys**, **Reactors** (the
-  master switch, then one toggle per reactor, each with a short grey
-  description under it) and **Developer** (Developer mode), at the foot of the
-  side bar. A section whose settings turn on with one switch has it at the
-  right of its title, its settings under it, greyed out while it is off; every
-  other on/off setting is a small check box (`Dyl.Check`); a list
-  or a grid of its own (Display colors, the steps of Commands) or another tool
-  (System variables, Revisions) opens from a small square *open* button. A new
-  setting goes in the section it belongs to, a new section in its page, a new
-  page in the side bar, never a window of its own. Each row and each section
-  has a hint, its tooltip, a sentence or two on what it does, shown once the
-  mouse stays a second on its label (never over a list), never a line more in
-  the window (Samuel, 2026-12-14: a window that stays light). The search reads
-  the hints too and shows each section found whole, the words found marked.
+  master switch, then one toggle per reactor, the commands they leave alone),
+  **Presets** (the group each preset window shows first) and **Developer**
+  (Developer mode), at the foot of the side bar. A section whose settings turn
+  on with one switch has it at the right of its title, its settings under it,
+  greyed out while it is off; every other on/off setting is a small check box
+  (`Dyl.Check`); a list or a grid of its own (Display colors, the steps of
+  Commands) or another tool (System variables, Revisions, Your files, Startup
+  Suite, Layer Keys) opens from a small square *open* button. A new setting
+  goes in the section it belongs to, a new section in its page, a new page in
+  the side bar, never a window of its own. Each row and each section has a
+  hint, its tooltip, a sentence or two on what it does, shown once the mouse
+  stays a second on its label (never over a list), never a line more in the
+  window (Samuel, 2026-12-14: a window that stays light). The search reads the
+  hints too and shows each section found whole, the words found marked.
+- **Everything is set from there** (Samuel, 2026-12-14): a setting also chosen
+  in a tool of its own (the preferred draw order preset, the group a preset
+  window shows first, the measure of the active time) is in the window too. A
+  setting its tool reads each time it needs it, with nothing to apply, is read
+  and written by `Installer\Windows\SettingsMore.cs`, never a slot of
+  `Settings.cs`.
 - Every setting applies to **all drawings**, never to one drawing only: it is a
   `Dynalisp*` user setting (`getenv` / `setenv`). Open drawings catch up when
   they become current (Settings sync), applying only what changed since they
@@ -384,9 +392,10 @@ changing the simulation, its zones, its climates or what it shows.
 - **General**, the first page, holds the choices about AggioCad itself, not
   the drawings: the **Language** of AggioCad (`DynalispLanguage`, `Agl:Lang`
   at the top of the Docs region of `AggioCad.mnl`, defined before the startup
-  steps that open a window), the language its docs open in, and nothing else:
-  the ribbon and the phases are always in the language of the AutoCAD installed
-  (`Agl:LangAcad`, see [Ribbon](Ribbon.md)). A popup, not a toggle:
+  steps that open a window), the language its docs open in (its other
+  sections: Updates, Files and windows); the ribbon and the phases are
+  always in the language of the AutoCAD installed (`Agl:LangAcad`, see
+  [Ribbon](Ribbon.md)). A popup, not a toggle:
   until it is saved, it is the language of the AutoCAD installed (the lcid
   ending its product key), English for a language AggioCad does not have yet. It
   is never the Language of the File Preferences (`DynalispPrefLanguage`), which

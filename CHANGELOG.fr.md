@@ -41,6 +41,10 @@ page choisie dans une barre latérale, et une recherche trouve tout réglage par
 son nom ou par ce qu'il fait. Les réglages qui
 avaient leur propre fenêtre sont des sections de ces pages, chacune activée par
 l'interrupteur à côté de son titre.
+Tout se règle maintenant à partir de là : vos fichiers, la taille des
+fenêtres, les commandes et alias, les clés de calque, le préréglage d'ordre
+d'affichage, le groupe que chaque fenêtre de préréglages montre d'abord. La
+fenêtre s'ouvre sur tous les réglages, prête pour une recherche.
 
 ![La fenêtre des paramètres et sa barre latérale](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
 

@@ -24,6 +24,27 @@ dev=1
 lku=0
 lkk=0
 aup=1
+# Read and written by the window itself (SettingsMore.cs):
+psk=U,UNDO,REDO,MREDO,OOPS,EXPLODE,XPLODE,BURST,BREAK,BREAKATPOINT,TRIM,EXTEND,FILLET,CHAMFER,JOIN,PEDIT,SPLINEDIT,CONVERTPOLY,OVERKILL,-OVERKILL,HATCHEDIT,-HATCHEDIT,REVCLOUD,PASTE*,COPYTOLAYER,-COPYTOLAYER,LAYMRG,-LAYMRG,XBIND,-XBIND,BIND,REFEDIT,-REFEDIT,REFCLOSE,REFSET,BEDIT,BCLOSE,AUDIT,RECOVER,DXFIN,IMPORT,INSERTOBJ
+dsk=U,UNDO,REDO,MREDO,OOPS
+drf=LAYMCH,-LAYMCH,MATCHPROP,PAINTER,CHPROP,-CHPROP,CHANGE,-CHANGE,LAYMRG,-LAYMRG,LAYDEL,-LAYDEL,LAYCUR,-LAYCUR,LAYTRANS,-LAYTRANS
+rbo=
+dop/list=Default|Architectural|Interior
+dop=0
+dct/list=Mtext with color codes|Every Mtext|Mtext, texts and attributes
+dct=1
+psq/list=All|Walls|Floors|Roofs
+psq=0
+psa/list=All|Walls|Floors|Roofs
+psa=0
+psh/list=All|Concrete|Masonry|Wood
+psh=0
+pss/list=All|Doors|Windows
+pss=0
+psm/list=All|Insulation|Membranes
+psm=0
+sam/list=Active|Working|Active editing|Editing|Edits|Plugin edits|Added|Erased
+sam=1
 # Drawing Settings:
 uim/list=(Not checked)|Metric 1 mm|Metric 0.1 mm|Metric 0.01 mm|Imperial 1/16 in
 uim=4

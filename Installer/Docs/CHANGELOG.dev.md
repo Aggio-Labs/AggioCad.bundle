@@ -30,6 +30,13 @@ commits.
 - Open Docs is a small link at the bottom left of every window
   (`Dyl.DocsLink`), a test before the Windows convention changes
 - Shots: a section of a window of pages is drawn on its page (`ShowOf`)
+- Everything set from Settings: `SettingsMore.cs` reads and writes the
+  settings read where they are used (reactor commands, preferred draw order
+  preset, group shown first, measure shown, ribbon parts off, texts redrawn by
+  Display colors); open buttons 9 to 11 (User Files, Startup Suite, Layer
+  Keys) and 20 (window places reset in .NET)
+- The window opens on All settings, its search box focused, and comes back to
+  the page shown after a command
 
 ### #113 Fix the lineweights of multileader blocks and during a plot
 

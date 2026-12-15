@@ -58,6 +58,14 @@
 <tr><td>Install updates automatically</td><td>Installe les nouvelles versions d'AggioCad à la fermeture d'AutoCAD (<a href="Agl-Info.fr.htm#updates">Mises à jour</a>).</td></tr>
 </table>
 </div>
+<h3 id="files">Files and windows</h3>
+<div class="programs commands wide">
+<table>
+<tr><th>Réglage</th><th>Ce qu'il fait</th></tr>
+<tr><td>Your files and saved settings</td><td>Ouvre vos fichiers, pour les remettre à zéro, ou pour exporter vos réglages et les importer sur un autre ordinateur (<a href="Agl-Info.fr.htm#userfiles">Fichiers utilisateur</a>).</td></tr>
+<tr><td>Window sizes and places</td><td><em>Reset</em> rouvre chaque fenêtre d'AggioCad à sa taille de départ, au milieu de l'écran.</td></tr>
+</table>
+</div>
 <h2 id="display">Display</h2>
 <p><em>Appliqué à chaque dessin.</em></p>
 <!-- picture: images/Agl-Settings-Display.png -->
@@ -68,7 +76,7 @@
 <li><strong>Layouts</strong> &ndash; une autre couleur de papier pour les présentations : <em>White</em> ou <em>Black</em>.</li>
 <li><strong>File tabs</strong> &ndash; une couleur sur l'onglet de fichier de chaque dessin, la même pour tous les dessins d'un <em>Project</em> ou d'un <em>Sheet set</em>.</li>
 <li><strong>Scaled lineweights</strong> &ndash; les lignes affichées à la largeur où elles s'impriment, à l'échelle du dessin : <em>Object</em> (l'épaisseur de chaque objet ou de son calque) ou <em>Plot style</em> (la plume du style de tracé) (<a href="../Plugins/ScaledLineweights.fr.htm">Épaisseurs à l'échelle</a>).</li>
-<li><strong>Display colors</strong> &ndash; chaque objet affiché dans la couleur d'un mode, à l'écran seulement : <em>Plot style</em> (la couleur où il s'imprime), ou une couleur par <em>Designator</em>, <em>Major group</em> ou <em>Phases</em> de son calque. Son bouton d'ouverture règle la couleur de chacun, et si les calques qui ne s'impriment pas gardent leurs couleurs (<a href="../Plugins/DisplayColors.fr.htm">Couleurs d'affichage</a>).</li>
+<li><strong>Display colors</strong> &ndash; chaque objet affiché dans la couleur d'un mode, à l'écran seulement : <em>Plot style</em> (la couleur où il s'imprime), ou une couleur par <em>Designator</em>, <em>Major group</em> ou <em>Phases</em> de son calque. Son bouton d'ouverture règle la couleur de chacun, si les calques qui ne s'impriment pas gardent leurs couleurs, et quels textes sont redessinés dans la couleur (aussi tous les textes et attributs, ce qui a déjà fermé AutoCAD) (<a href="../Plugins/DisplayColors.fr.htm">Couleurs d'affichage</a>).</li>
 </ul>
 </div>
 <p>Interface et File tabs sont expérimentaux : quelques parties d'AutoCAD peuvent garder leurs propres couleurs.</p>
@@ -80,9 +88,11 @@
 <tr><td>Clean startup</td><td>Efface les messages de démarrage de la ligne de commande (<a href="../Plugins/CleanStartup.fr.htm">Clean Startup</a>).</td></tr>
 <tr><td>Reopen sheet sets</td><td>Rouvre vos jeux de feuilles à chaque démarrage d'AutoCAD (<a href="../Plugins/SheetSets.fr.htm">Reopen Sheet Sets</a>).</td></tr>
 <tr><td>Start page</td><td>Affiche la page de démarrage d'AggioCad dans l'onglet Démarrer (<a href="Agl-StartPage.fr.htm">Start Page</a>).</td></tr>
-<tr><td>Active time</td><td>Compte le temps passé dans chaque dessin, affiché sur la page de démarrage. Reste sur votre ordinateur.</td></tr>
+<tr><td>Active time</td><td>Compte le temps passé dans chaque dessin, affiché sur la page de démarrage. Reste sur votre ordinateur. <em>Measure shown</em> choisit ce que son graphique montre d'abord (<a href="Agl-StartPage.fr.htm#activetime">Temps actif</a>).</td></tr>
 </table>
 </div>
+<h3 id="commands">Commands and aliases</h3>
+<p><em>Startup Suite</em> ouvre la <a href="Agl-Suite.fr.htm">Startup Suite</a> : les commandes chargées avec AutoCAD et leurs alias.</p>
 <h2 id="overrides">Overrides</h2>
 <p><em>Appliqués à chaque dessin que vous ouvrez.</em></p>
 <div class="programs commands wide">
@@ -114,6 +124,7 @@
 </table>
 </div>
 <p>Les deux désactivés : AggioCad vous le demande. Désactivez-en un ici pour qu'on vous le redemande.</p>
+<p>Les boutons de <em>Layer keys and phases</em> ouvrent <a href="../Layer/Agl-LayerKeys.fr.htm">Layer Keys</a>, <a href="../Layer/Agl-LayerPhase.fr.htm">Layer Phase</a> et <a href="../Layer/Agl-ObjectLayerKeys.fr.htm">Object Layer Keys</a>.</p>
 <h2 id="reactors">Reactors</h2>
 <p><em>Agissent sur les nouveaux objets pendant que vous dessinez.</em></p>
 <div class="programs commands wide">
@@ -122,16 +133,21 @@
 <tr><td>AggioCad reactors</td><td>Active ou désactive d'un coup tous les réglages de cette section.</td></tr>
 <tr><td>Auto-phase new objects</td><td>Place les nouveaux objets sur le calque de la phase active (<a href="../Layer/Agl-LayerPhase.fr.htm">Layer Phase</a>).</td></tr>
 <tr><td>Auto layer keys</td><td>Place les nouvelles cotes, lignes de repère, textes et tableaux sur leur calque (<a href="../Layer/Agl-ObjectLayerKeys.fr.htm">Object Layer Keys</a>).</td></tr>
-<tr><td>Auto draw order</td><td>Empile les nouveaux objets selon le niveau de leur calque (<a href="../Layer/Agl-DrawOrder.fr.htm">Draw Order</a>).</td></tr>
+<tr><td>Auto draw order</td><td>Empile les nouveaux objets selon le niveau de leur calque (<a href="../Layer/Agl-DrawOrder.fr.htm">Draw Order</a>). <em>Preferred preset</em> est le préréglage de chaque dessin qui n'a pas le sien.</td></tr>
 <tr><td>Settings sync</td><td>Vos autres dessins ouverts suivent les réglages enregistrés ici.</td></tr>
 </table>
 </div>
+<h3 id="reactorcommands">Commands of the reactors</h3>
+<p>Pour un usage avancé : les commandes que les réacteurs laissent tranquilles, comme UNDO ou EXPLODE, et celles après lesquelles l'ordre d'affichage est refait. Videz une liste pour retrouver celle par défaut.</p>
+<h2 id="presets">Presets</h2>
+<p><em>Group shown first</em> : le groupe que chaque fenêtre de préréglages montre à l'ouverture (Quick Draw, Assemblies, Hatch presets, Quick Shape, Materials). <em>All</em> montre tous les groupes.</p>
 <h2 id="developer">Developer</h2>
 <p><em>Pour ceux qui modifient AggioCad.</em></p>
 <div class="programs commands wide">
 <table>
 <tr><th>Réglage</th><th>Ce qu'il fait</th></tr>
 <tr><td>Developer mode</td><td>Montre l'onglet <strong>AggioDevs</strong> du ruban, avec les diagnostics et les outils pour lire et recharger les programmes (<a href="../Plugins/Ribbon.fr.htm#aggiodevs">Ruban</a>). AutoCAD ne demande plus non plus avant de charger les fichiers d'AggioCad, même quand vous les changez. Désactivé, l'onglet est caché et AutoCAD ne demande toujours pas.</td></tr>
+<tr><td>Ribbon parts turned off</td><td>Pour trouver ce qui ralentit AutoCAD : les parties des couleurs d'AggioCad laissées éteintes, séparées par des espaces. S'applique au prochain démarrage d'AutoCAD.</td></tr>
 </table>
 </div>
 <p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
