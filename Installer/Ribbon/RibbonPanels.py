@@ -12,8 +12,9 @@ and icons (RibbonIcons.py), so the pictures always show the ribbon as it is buil
   - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
     (Ribbon.fr.htm), between their two BuildRibbon comments: a picture and the tools of each
     panel, linked to their pages in the language of the page
-The tab of a module or the AggioDevs tab (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
-and its section between the comments BuildRibbon: panels <Module> of the same page.
+The tab of a module or the AggioDevs tab (BuildRibbon.py, its Target) has its pictures in
+Docs\Plugins\Ribbon\<Module> and its section between the comments BuildRibbon: panels <Module>
+of the same page.
 The drop-downs added at run time by AggioCad.Ribbon.dll are drawn after their button
 (PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
 Plugin\TransferCombos.cs. A picture is only written when it changed, so git sees no change
@@ -64,6 +65,7 @@ DARK = dict(
 
 
 def dynalisp_dark(c):
+    """Return the colour c of the dark theme as the neutral grey of AggioCad Dark."""
     light = (max(c[:3]) + min(c[:3])) / 2 / 255
     if light < 0.6:
         light *= 0.62
@@ -117,16 +119,19 @@ _fonts = {}
 
 
 def font(px):
+    """Return the font of the ribbon at px pixels (drawn S times larger), loaded once."""
     if px not in _fonts:
         _fonts[px] = ImageFont.truetype(FONT, px * S)
     return _fonts[px]
 
 
 def tw(s, px=12):
+    """Return the width of the text s at px pixels, in pixels of the size shown."""
     return font(px).getlength(s) / S
 
 
 def icon(cmd, size):
+    """Return the icon of cmd at size pixels (drawn S times larger), a grey tile when none."""
     im = RibbonIcons.render(cmd, size * S)
     if im is None:
         im = Image.new('RGBA', (size * S, size * S), (0, 0, 0, 0))
@@ -141,7 +146,7 @@ def icon(cmd, size):
 
 
 def combo_width():
-    """The width of the drop-downs, as Host.FitWidth of Plugin.cs measures it."""
+    """Return the width of the drop-downs, as Host.FitWidth of Plugin.cs measures it."""
     texts = ['Auto-phase On (reactors off)', 'Auto-phase Off', 'None']
     try:
         with open(PHASES, encoding='utf-8-sig', newline='') as f:
@@ -157,10 +162,12 @@ class Draw:
     """A canvas in units of the ribbon (drawn S times larger)."""
 
     def __init__(self, w, h):
+        """Start an empty picture of w by h pixels, drawn S times larger."""
         self.im = Image.new('RGBA', (int(round(w * S)), int(round(h * S))), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
 
     def rect(self, x0, y0, x1, y1, fill=None, outline=None, r=0):
+        """Draw the box from (x0, y0) to (x1, y1), its corners rounded by r."""
         box = [v * S for v in (x0, y0, x1, y1)]
         if r:
             self.d.rounded_rectangle(
@@ -170,23 +177,26 @@ class Draw:
             self.d.rectangle(box, fill=fill, outline=outline, width=S if outline else 0)
 
     def line(self, x0, y0, x1, y1, color):
+        """Draw a line one pixel wide from (x0, y0) to (x1, y1)."""
         self.d.line([x0 * S, y0 * S, x1 * S, y1 * S], fill=color, width=S)
 
     def text(self, x, y, s, color, px=12, anchor='lm'):
+        """Write s at (x, y) in the font of the ribbon at px pixels."""
         self.d.text((x * S, y * S), s, font=font(px), fill=color, anchor=anchor)
 
     def arrow(self, x, y, color):
-        """The small arrow of a split button or a drop-down, its top at y."""
+        """Draw the small arrow of a split button or a drop-down, its top at y."""
         self.d.polygon(
             [(x * S, y * S), ((x + 6) * S, y * S), ((x + 3) * S, (y + 3.5) * S)], fill=color
         )
 
     def paste(self, im, x, y):
+        """Draw the image im (drawn S times larger) at (x, y)."""
         self.im.alpha_composite(im, (int(round(x * S)), int(round(y * S))))
 
 
 def two_lines(text):
-    """The label of a large button on two lines, as two_lines of BuildRibbon.py cuts it."""
+    """Return the label of a large button on two lines, as two_lines of BuildRibbon.py cuts it."""
     sp = [i for i, ch in enumerate(text) if ch == ' ']
     if not sp:
         return [text]
@@ -198,6 +208,7 @@ def two_lines(text):
 
 
 def large(it):
+    """Return the width of the large button of it and the function that draws it."""
     lines = two_lines(it['name'])
     arrow = bool(it['kids'])
     w = max(32, max(tw(t) for t in lines) + (9 if arrow else 0)) + 10
@@ -215,10 +226,12 @@ def large(it):
 
 
 def small_width(it):
+    """Return the width of the small button of it: icon, label and arrow."""
     return 3 + 16 + 5 + tw(it['name']) + (11 if it['kids'] else 0) + 5
 
 
 def small(c, it, x, y, t):
+    """Draw the small button of it at (x, y) in the theme t."""
     c.paste(icon(it['cmd'], 16), x + 3, y + 3)
     c.text(x + 24, y + ROW / 2, it['name'], t['text'])
     if it['kids']:
@@ -226,6 +239,7 @@ def small(c, it, x, y, t):
 
 
 def stack(items):
+    """Return the width of a stack of small buttons and the function that draws it."""
     w = max(small_width(it) for it in items)
 
     def draw(c, x, y, t):
@@ -236,6 +250,8 @@ def stack(items):
 
 
 def separator():
+    """Return the width of a dividing line between buttons and the function that draws it."""
+
     def draw(c, x, y, t):
         c.line(x + 4, y + PAD + 2, x + 4, y + CONTENT - PAD - 2, t['line'])
 
@@ -243,6 +259,10 @@ def separator():
 
 
 def combos(rows, cw):
+    """Return the width of a column of drop-downs and the function that draws it.
+
+    rows holds (label, value) of each drop-down; cw is the width of a drop-down (combo_width).
+    """
     lw = max([tw(text) for text, _ in rows] + [0])
     lw = lw + 6 if lw else 0
 
@@ -260,7 +280,7 @@ def combos(rows, cw):
 
 
 def blocks(items, lang='en'):
-    """The blocks of the main row of a panel, as Builder.panel of BuildRibbon.py lays it out."""
+    """Return the blocks of the main row of a panel, laid out as Builder.panel of BuildRibbon.py."""
     out, i, cw = [], 0, combo_width()
     while i < len(items):
         it = items[i]
@@ -291,6 +311,7 @@ def blocks(items, lang='en'):
 
 
 def slide_rows(items):
+    """Return the rows of the slide-out of a panel: [(stack, items)], in their order."""
     rows = []
     for it in items:
         if it.get('sep'):
@@ -302,6 +323,7 @@ def slide_rows(items):
 
 
 def panel_image(name, items, t, slide=True, lang='en'):
+    """Draw the panel name in the theme t, its slide-out open under it when slide."""
     main = [it for it in items if not it['stack'].startswith('>')]
     rows = slide_rows([it for it in items if it['stack'].startswith('>')]) if slide else []
     has_slide = any(it['stack'].startswith('>') for it in items)
@@ -332,6 +354,7 @@ def panel_image(name, items, t, slide=True, lang='en'):
 
 
 def tab_image(panels, t, lang='en'):
+    """Draw every panel of the tab side by side, without their slide-outs."""
     ims = [panel_image(n, its, t, slide=False, lang=lang) for n, its in panels]
     gap = 3 * S
     out = Image.new(
@@ -361,6 +384,7 @@ def save(im, path):
 
 
 def slug(name):
+    """Return name as one word in PascalCase, for a file or an anchor (Drawing Behaviors)."""
     return ''.join(w[:1].upper() + w[1:] for w in re.split(r'[^A-Za-z0-9]+', name))
 
 
@@ -368,9 +392,11 @@ def slug(name):
 
 
 def doc_link(cmd, cmds):
-    """The page of cmd relative to Docs\\Plugins: the page named as the command (a Pst-* child
-    with a page of its own), else the page of its file, in the docs of its module (the first
-    folder of its Path: AggioCad, the host, is Contents\\Resources).
+    r"""Return the page of cmd relative to Docs\Plugins, or None when it has none.
+
+    The page named as the command (a Pst-* child with a page of its own), else the page of its
+    file, in the docs of its module (the first folder of its Path: AggioCad, the host, is
+    Contents\Resources).
     """
     if cmd in CORE:
         return CORE[cmd]
@@ -421,7 +447,7 @@ TEXT = {
 
 
 def localized(link, lang):
-    """The link to the page in lang when it has a copy in it (Agl-LayerKeys.fr.htm)."""
+    """Return the link to the page in lang when it has a copy in it (Agl-LayerKeys.fr.htm)."""
     if not link or lang == 'en':
         return link
     loc = link[:-4] + '.' + lang + '.htm'
@@ -429,6 +455,7 @@ def localized(link, lang):
 
 
 def tool(it, cmds, lang):
+    """Return the name of the tool it in lang, as a link to its page when it has one."""
     name = html.escape(it['name'])
     link = localized(doc_link(it['cmd'], cmds), lang)
     s = f'<a href="{link}">{name}</a>' if link else name
@@ -438,15 +465,17 @@ def tool(it, cmds, lang):
 
 
 def picture(base, w, alt):
-    """A picture at its true size (drawn at twice it), never stretched to the column."""
+    """Return a picture at its true size (drawn at twice it), never stretched to the column."""
     folder = KEY + '/' if KEY else ''
-    return f'<p class="shot"><img src="Ribbon/{folder}{base}.png" width="{w}" alt="{html.escape(alt)}"></p>'
+    src = f'Ribbon/{folder}{base}.png'
+    return f'<p class="shot"><img src="{src}" width="{w}" alt="{html.escape(alt)}"></p>'
 
 
 def localized_panels(panels, lang, panel_tr):
-    """[(title, items, base)] of the panels in lang: their titles and the labels of their
-    buttons translated (BuildRibbon.py, Ribbon.<lang>.csv); base: the name of their pictures
-    (Draw, Draw-fr).
+    """Return [(title, items, base)] of the panels in lang.
+
+    Their titles and the labels of their buttons are translated (BuildRibbon.py,
+    Ribbon.<lang>.csv); base is the name of their pictures (Draw, Draw-fr).
     """
     out = []
     for name, items in panels:
@@ -462,6 +491,7 @@ def localized_panels(panels, lang, panel_tr):
 
 
 def section(panels, sizes, cmds, lang, panel_tr=None):
+    """Return the Panels section of the page in lang: the tab, then each panel and its tools."""
     w = TEXT[lang]
     tab = 'Tab' + ('' if lang == 'en' else '-' + lang)
     out = [
@@ -497,17 +527,20 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
 
 
 def begin():
+    """Return the comment that starts the Panels section of the tab (KEY: a module)."""
     return BEGIN if not KEY else BEGIN.replace(' -->', f' {KEY} -->')
 
 
 def end():
+    """Return the comment that ends the Panels section of the tab (KEY: a module)."""
     return END if not KEY else END.replace(' -->', f' {KEY} -->')
 
 
 def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
-    """The pictures and the Panels section of the page, in each language of TEXT (the French
-    pictures: Draw-fr.png), for the tab of the host (key '') or of the module key; returns the
-    files written.
+    """Write the pictures and the Panels section of the Ribbon page.
+
+    In each language of TEXT (the French pictures: Draw-fr.png), for the tab of the host (key '')
+    or of the module key. Return the files written.
     """
     global KEY, TAB
     KEY, TAB = key, tab
