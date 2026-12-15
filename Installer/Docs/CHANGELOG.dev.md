@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #117 Bring the Python scripts to the Python convention
+
+- Python: every script formatted and checked by Ruff (`ruff.toml` of Aggio
+  Labs), f-strings, files opened with `with`, lines of 100 characters
+- Docstrings: each script describes itself and shows it with `--help`
+  (`argparse`, the same options); every function says what it does
+- Fix: lmsnippets.py no longer repeats the Requires line of a snippet
+- AGENTS.md and the conventions say how to run Ruff
+
 ### #116 Remove the trailing spaces and end every file with a line end
 
 - Whitespace: no space at the end of a line in the AutoLISP, the MNL and the
