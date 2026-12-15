@@ -90,12 +90,12 @@ RESOURCES = os.path.join(REPO, 'Contents', 'Resources')
 
 
 def root_of(mod):
-    """The folder of the module mod: Contents\\Resources for the host (AggioCad)."""
+    r"""Return the folder of the module mod: Contents\Resources for the host (AggioCad)."""
     return RESOURCES if mod.lower() == HOST.lower() else os.path.join(MODULES, mod)
 
 
 def roots():
-    """[(module, folder)]: the host first, then each folder of Contents\\Modules."""
+    r"""Return [(module, folder)]: the host first, then each folder of Contents\Modules."""
     return [(HOST, RESOURCES)] + [
         (m, os.path.join(MODULES, m))
         for m in sorted(os.listdir(MODULES))
@@ -104,7 +104,7 @@ def roots():
 
 
 def split_path(path):
-    """(module, [folder, ...]) of a path in the folder of a module (Docs, DevDocs...)."""
+    """Return (module, [folder, ...]) of a path in the folder of a module (Docs, DevDocs)."""
     rel = os.path.relpath(path, RESOURCES)
     if not rel.startswith(os.pardir):
         return HOST, rel.split(os.sep)
@@ -113,7 +113,7 @@ def split_path(path):
 
 
 def shown(path):
-    """The path of a page as the reports show it: <Module>/<path in its folder>."""
+    """Return the path of a page as the reports show it: <Module>/<path in its folder>."""
     mod, rest = split_path(path)
     return os.path.join(mod, *rest)
 
@@ -161,7 +161,7 @@ _suite = None
 
 
 def lang_of(path):
-    """(code, base) of a page: its language and its English path."""
+    """Return (code, base) of a page: its language and its English path."""
     for code, suf, *_ in LANGS[1:]:
         if path.lower().endswith(suf + '.htm'):
             return code, path[: -len(suf + '.htm')] + '.htm'
@@ -169,11 +169,13 @@ def lang_of(path):
 
 
 def in_lang(base, code):
+    """Return the path of the copy of the English page base in the language code."""
     suf = next(s for c, s, *_ in LANGS if c == code)
     return base[:-4] + suf + '.htm'
 
 
 def nav(path, eol, indent):
+    """Return the language switch of the page (EN | FR), a line of its header."""
     code, base = lang_of(path)
     off = next(t for c, _, _, _, t in LANGS if c == code)
     if os.sep + 'DevDocs' + os.sep in path:
@@ -193,7 +195,7 @@ def nav(path, eol, indent):
 
 
 def fix_links(text, path):
-    """The links of the page to the pages of its language (English when there is no copy)."""
+    """Return the page with its links pointed to the pages of its language, if any."""
     code, _ = lang_of(path)
     here = os.path.dirname(path)
 
@@ -213,9 +215,10 @@ def fix_links(text, path):
 
 
 def windows_of():
-    """{English path of a program page: [English paths of its windows]}, from the index of each
-    module: a row <tr class="window"> belongs to the program above it and to the programs its
-    "Window of ..." names.
+    """Return {English path of a program page: [English paths of its windows]}.
+
+    From the index of each module: a row <tr class="window"> belongs to the program above it and to
+    the programs its "Window of ..." names.
     """
     global _windows
     if _windows is None:
@@ -253,7 +256,7 @@ def windows_of():
 
 
 def window_block(prog, wins, code, eol):
-    """The windows of the page prog in its language code (see the top of this file)."""
+    """Return the windows of the page prog in its language code (see the top of this file)."""
     here = os.path.dirname(prog)
     its, _ = WINDOW_TEXTS.get(code, WINDOW_TEXTS['en'])
     out = ['<!-- dyl:windows -->', f'<h2 id="windows">{its}</h2>']
@@ -275,7 +278,7 @@ def window_block(prog, wins, code, eol):
 
         # (w and there bound as they are now: move is called in this turn of the loop only)
         def move(fragment, w=w, there=there):
-            """The links of a fragment of w pointed from the page prog, without its ids."""
+            """Return the links of a fragment of w pointed from the page prog, without its ids."""
 
             def sub(link):
                 href = link.group(2)
@@ -323,7 +326,7 @@ def window_block(prog, wins, code, eol):
 
 
 def show_windows(text, path, eol):
-    """The page with the windows of its program (see the top of this file)."""
+    """Return the page with the windows of its program (see the top of this file)."""
     code, base = lang_of(path)
     if os.sep + 'Docs' + os.sep not in path:
         return text
@@ -378,8 +381,10 @@ def show_windows(text, path, eol):
 
 
 def suite():
-    """({(module, file in lower case): [commands]}, {command: [aliases]}, {command: its spelling})
-    of the default Startup Suite: the commands in upper case, without C:.
+    """Return the commands, aliases and spellings of the default Startup Suite.
+
+    ({(module, file in lower case): [commands]}, {command: [aliases]}, {command: its spelling}):
+    the commands in upper case, without C:.
     """
     global _suite
     if _suite is None:
@@ -414,7 +419,7 @@ def suite():
 
 
 def table_rows(text):
-    """(match, [[label, value]]) of the program table of a page, None when it has none."""
+    """Return (match, [[label, value]]) of the program table of a page, None when none."""
     m = re.search(r'(<div class="programs">\s*<table>)(.*?)(</table>)', text, re.S)
     if not m:
         return None, []
@@ -423,6 +428,7 @@ def table_rows(text):
 
 
 def write_rows(text, m, cells, eol):
+    """Return the page with the rows cells written in its program table (match m)."""
     inner = (
         eol
         + eol.join(
@@ -439,15 +445,14 @@ def write_rows(text, m, cells, eol):
 
 
 def command_labels():
+    """Return every label of the rows Command and Default aliases, in all languages."""
     return {name for t in COMMAND_TEXTS.values() for k in ('cmd', 'alias') for name in t[k]} | set(
         OLD_SYNTAX
     )
 
 
 def show_commands(text, path, eol):
-    """The page with the rows Command and Default aliases of its program table (see the top of
-    this file).
-    """
+    """Return the page with the rows Command and Default aliases of its program table."""
     if os.sep + 'Docs' + os.sep not in path:
         return text
     code, base = lang_of(path)
@@ -485,8 +490,9 @@ def show_commands(text, path, eol):
 
 
 def git_files():
-    """The files git knows under Contents/Modules and the docs of the host (committed, or new
-    and not ignored), as normalized full paths.
+    """Return the files git knows under Contents/Modules and the docs of the host.
+
+    Committed, or new and not ignored, as normalized full paths.
     """
     out = subprocess.run(
         [
@@ -523,8 +529,9 @@ KIND_HEADS = {
 
 
 def changelog(code):
-    """The versions released of What's New in the language code: [(heading, [(kind, title,
-    lines, picture)])], newest first, the picture from the root of the repository.
+    """Return the versions released of What's New in the language code, newest first.
+
+    [(heading, [(kind, title, lines, picture)])], the picture from the root of the repository.
     """
     name = 'CHANGELOG.md' if code == 'en' else f'CHANGELOG.{code}.md'
     path = os.path.join(REPO, name)
@@ -560,7 +567,7 @@ def changelog(code):
 
 
 def releases_block(path, eol):
-    """The block of the versions released, for the page path in its language."""
+    """Return the block of the versions released, for the page path in its language."""
     code, _ = lang_of(path)
     mine = {h.split(' ')[0]: c for h, c in changelog(code)} if code != 'en' else {}
     heads = KIND_HEADS.get(code, KIND_HEADS['en'])
@@ -609,7 +616,7 @@ SITE = 'https://aggio-labs.github.io/AggioCad.docs/'
 
 
 def site_url(pic):
-    """The picture pic, from the root of the repository, on the docs website."""
+    """Return the address of the picture pic (from the root of the repository) on the website."""
     m = re.match(r'Contents/Modules/([^/]+)/Docs/(.+)$', pic)
     if m:
         return SITE + m.group(1) + '/' + m.group(2)
@@ -618,9 +625,10 @@ def site_url(pic):
 
 
 def true_width(pic):
-    """The width in pixels at which the picture pic, from the root of the repository, keeps
-    its true size: its pixels at its dpi (the docs draw them at 192 dpi, twice their size on
-    screen). None when it is not a PNG this computer has.
+    """Return the width in pixels at which the picture pic keeps its true size.
+
+    pic is from the root of the repository. Its pixels at its dpi (the docs draw them at 192 dpi,
+    twice their size on screen). None when it is not a PNG this computer has.
     """
     try:
         with open(os.path.join(REPO, *pic.split('/')), 'rb') as f:
@@ -645,11 +653,12 @@ NOTES_LINT = '<!-- markdownlint-disable MD013 MD033 MD041 -->'
 
 
 def release_notes(version):
-    """The notes of the GitHub release of version (its section of CHANGELOG.md): a heading
-    per kind (New features, Changes, Bug fixes), then one bullet per change, its title in
-    bold and its text after it, its picture under it from the docs website at its true size,
-    NOTES_WIDTH at most (an <img> with its width: a Markdown picture would fill the column). None when
-    CHANGELOG.md has no section for version.
+    """Return the notes of the GitHub release of version, or None.
+
+    Its section of CHANGELOG.md: a heading per kind (New features, Changes, Bug fixes), then one
+    bullet per change, its title in bold and its text after it, its picture under it from the docs
+    website at its true size, NOTES_WIDTH at most (an <img> with its width: a Markdown picture
+    would fill the column). None when CHANGELOG.md has no section for version.
     """
     for head, chgs in changelog('en'):
         if head.split(' ')[0].lstrip('v') != version:
@@ -690,11 +699,12 @@ def release_notes(version):
 
 
 def html_text(t):
+    """Return the text t escaped for HTML (&, < and >)."""
     return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
 def show_releases(text, path, eol):
-    """The versions released, in the page that has the block (the What's New window)."""
+    """Return the page with the versions released, when it has their block (What's New)."""
     if '<!-- dyl:releases -->' not in text:
         return text
     block = releases_block(path, eol)
@@ -702,6 +712,10 @@ def show_releases(text, path, eol):
 
 
 def build_page(path, write=True):
+    """Write the page again with its switch, links and blocks; tell if it changed.
+
+    With write False, nothing is written (--check).
+    """
     with open(path, encoding='utf-8', newline='') as f:
         old = f.read()
     eol = '\r\n' if '\r\n' in old else '\n'
@@ -729,7 +743,7 @@ def build_page(path, write=True):
 
 
 def check(path):
-    """The links of the page that lead nowhere: [(href, why)]."""
+    """Return the links of the page that lead nowhere: [(href, why)]."""
     with open(path, encoding='utf-8') as f:
         text = f.read()
     bad = []
@@ -750,13 +764,15 @@ def check(path):
 
 
 def text_of(html):
-    """The text of an html fragment, without its tags, its spaces joined."""
+    """Return the text of an html fragment, without its tags, its spaces joined."""
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', '', html)).strip()
 
 
 def index_info(path):
-    """(title, sentence) of a module index: its first h1, the first sentence of the first
-    paragraph after it (as Agl:DocsIndexInfo reads a local index).
+    """Return (title, sentence) of a module index.
+
+    Its first h1, the first sentence of the first paragraph after it (as Agl:DocsIndexInfo reads a
+    local index).
     """
     with open(path, encoding='utf-8') as f:
         text = f.read()
@@ -775,8 +791,9 @@ def index_info(path):
 
 
 def site_path(page):
-    """<Module>/<path> of a page on the website (Contents/Modules/<Module>/Docs/<path>,
-    AggioCad/<path> for Contents/Resources/Docs/<path>).
+    """Return <Module>/<path> of a page on the website.
+
+    Contents/Modules/<Module>/Docs/<path>, AggioCad/<path> for Contents/Resources/Docs/<path>.
     """
     mod, (_, *rest) = split_path(page)
     return '/'.join([mod] + rest)
@@ -810,14 +827,15 @@ def write_pages(pages, write=True):
 
 
 def kind_of(path):
-    """(module, set, path in the set) of a page: set 'guide' (Docs) or 'dev' (DevDocs)."""
+    """Return (module, set, path in the set) of a page: set 'guide' (Docs) or 'dev' (DevDocs)."""
     mod, (folder, *rest) = split_path(path)
     return mod, ('dev' if folder == 'DevDocs' else 'guide'), rest
 
 
 def twin(path):
-    """The page of the other set for the same tool (a dev page has no language: the twin of
-    a French guide page is the English dev page), whether it exists or not.
+    """Return the page of the other set for the same tool, whether it exists or not.
+
+    A dev page has no language: the twin of a French guide page is the English dev page.
     """
     mod, kind, rest = kind_of(path)
     if kind == 'guide':
@@ -826,7 +844,7 @@ def twin(path):
 
 
 def pictures(path):
-    """[(name, found)] of the pictures a page names."""
+    """Return [(name, found)] of the pictures a page names."""
     with open(path, encoding='utf-8') as f:
         names = PICTURE.findall(f.read())
     return [(n, os.path.exists(os.path.join(os.path.dirname(path), *n.split('/')))) for n in names]
