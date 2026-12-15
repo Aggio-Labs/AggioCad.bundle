@@ -42,8 +42,10 @@ applies before each commit:
 
 - `python Installer/Check/Boundary.py`: the crossings between the host and the
   modules (`--write` when one is taken away).
-- `python Installer/Check/Lisp.py` after changing AutoLISP code: the variables
-  a function sets without declaring them (`--write` when one is taken away).
+- `python Installer/Check/Lisp.py` after changing AutoLISP code: the header of
+  each file, the `;;;` block above each function, the parentheses, the
+  international command names, and the variables a function sets without
+  declaring them (`--write` when one is taken away).
 - `python Installer/Docs/BuildDocs.py` after adding, moving or translating a
   docs page, or changing a command or a default alias; `--check` only checks.
 - `python Installer/Ribbon/BuildRibbon.py` after changing a `Ribbon.csv` (needs
