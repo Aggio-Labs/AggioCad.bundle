@@ -57,6 +57,15 @@ applies before each commit:
 - `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (the
   Markdown convention of Aggio Labs, `conventions/Markdown.md` of
   `Aggio-Labs/.github`, and *Markdown* in the conventions).
+- `npx -p stylelint@latest -p stylelint-config-standard@latest stylelint
+  --config .github/linters/.stylelintrc.json "**/*.css"` after changing
+  `docs.css`.
+- `npx html-validate@latest --config .github/linters/.htmlvalidate.json --ext
+  htm,html` on the pages changed (the pages of the LeeMac module are not
+  clean yet).
+- `Invoke-ScriptAnalyzer -Path Installer -Recurse -Settings
+  .github/linters/PSScriptAnalyzerSettings.psd1` after changing `Build.ps1`;
+  `Get-Help Installer\Build.ps1` shows its use.
 - `dotnet test Installer/Core/Tests` and `dotnet test
   Installer/Simulation/Tests`; `dotnet build Installer/<Plugin> -c Debug` for a
   .NET plugin changed.
