@@ -103,6 +103,7 @@ class Target:
     def __init__(
         self, key, src, cuix, menugroup, tab, tag, keytip, modules, context=None, complete=True
     ):
+        """Keep the files and names of a tab (see targets)."""
         self.key = key  # '' for the host, else the folder of the module (Dynalisp)
         self.src = src  # the folder of its Ribbon.csv and Ribbon.<code>.csv
         self.cuix = cuix
@@ -116,7 +117,7 @@ class Target:
 
 
 def targets():
-    """The host, its AggioDevs tab, then each module whose manifest has a Ribbon line."""
+    """Return the tabs to build: the host, its AggioDevs tab, then each module with a ribbon."""
     out = [
         Target(
             '',
@@ -170,6 +171,7 @@ LAYOUT = CONTEXT = CUIX = MENUGROUP = TAB = None
 
 
 def use(target):
+    """Make target the tab being built: its files and names in the globals of this script."""
     global T, LAYOUT, CONTEXT, CUIX, MENUGROUP, TAB
     T = target
     LAYOUT = os.path.join(target.src, 'Ribbon.csv')
@@ -197,12 +199,13 @@ GENERATED = {
 
 
 def read_csv(path):
+    """Return the rows of a CSV file divided by semicolons, as dictionaries."""
     with open(path, encoding='utf-8-sig', newline='') as f:
         return list(csv.DictReader(f, delimiter=';'))
 
 
 def suite_commands():
-    """{COMMAND: row} of StartupSuite.csv, and {file: [COMMAND...]} in the order of the file."""
+    """Return {COMMAND: row} of StartupSuite.csv and {file: [COMMAND...]} in file order."""
     cmds, files = {}, {}
     for r in read_csv(SUITE):
         c = (r.get('Command') or '').upper()
@@ -215,7 +218,7 @@ def suite_commands():
 
 
 def children_of(cmd, pats, cmds, files):
-    """The children of cmd matching the patterns pats ('*': all), in the order of the suite."""
+    """Return the children of cmd matching the patterns pats (*: all), in the suite order."""
     if not pats or cmd not in cmds:
         return []
     kids = [c for c in files.get(cmds[cmd].get('File') or '', []) if c.startswith('PST-')]
@@ -224,7 +227,7 @@ def children_of(cmd, pats, cmds, files):
 
 
 def short_names(names):
-    """The names of the children without the words they all start with (Quick Draw ...)."""
+    """Return the names of the children without the words they all start with (Quick Draw)."""
     if len(names) < 2:
         return names
     words = [n.split(' ') for n in names]
@@ -235,7 +238,7 @@ def short_names(names):
 
 
 def two_lines(text):
-    """The label of a large button on two lines, cut at the space nearest the middle."""
+    """Return the label of a large button on two lines, cut at the space nearest the middle."""
     sp = [i for i, ch in enumerate(text) if ch == ' ']
     if not sp:
         return text
@@ -244,15 +247,20 @@ def two_lines(text):
 
 
 def attr(s):
+    """Return s escaped for an XML attribute, its line breaks kept."""
     return escape(s, {'"': '&quot;', '\r': '&#xD;'})
 
 
 def image_name(cmd, size):
+    """Return the name of the image of cmd at size pixels in the CUIx (AGL_QUICKDRAW_16.png)."""
     return re.sub(r'[^A-Z0-9]', '_', cmd.upper()) + f'_{size}.png'
 
 
 class Builder:
+    """The parts of a CUIx as they are built: its macros, images, buttons and translations."""
+
     def __init__(self):
+        """Start a tab with no macro, image or button yet."""
         self.n = 0
         self.macros = []  # MenuMacro XML
         self.macro_ids = {}  # command -> macro UID
@@ -264,13 +272,12 @@ class Builder:
         self.tr_desc = {}  # lang -> {command: tooltip}
 
     def uid(self, kind='RBN'):
+        """Return a new UID of kind for the tab (RBN_DYL_0001)."""
         self.n += 1
         return f'{kind}_{T.tag}_{self.n:04d}'
 
     def icon(self, cmd, parent=None):
-        """The image names (small, large) of cmd: its own icon, the icon of its main
-        command, or a placeholder.
-        """
+        """Return the image names (small, large) of cmd: its icon, its parent's or a placeholder."""
         own = cmd if RibbonIcons.render(cmd, 16) is not None else None
         src = own or (parent if parent and RibbonIcons.render(parent, 16) is not None else None)
         if not src:
@@ -290,8 +297,10 @@ class Builder:
         return names
 
     def macro(self, cmd, name, desc, parent=None, command=None, cancel=True):
-        """The macro running cmd (or the text command, cmd then being its key); cancel:
-        ^C^C first (ends the command running; a context menu keeps the selection).
+        """Return the UID of the macro running cmd, made once.
+
+        command is the text command when cmd is only its key; cancel puts ^C^C first (ends the
+        command running; a context menu keeps the selection).
         """
         if cmd in self.macro_ids:
             return self.macro_ids[cmd]
@@ -328,10 +337,11 @@ class Builder:
         return uid
 
     def button(self, cmd, text, title, style, ind, tr=None):
-        """A command button. The first button of a command has the UID RBN_DYL_CMD_<command>,
-        so that the ribbon plugin finds it (Plugin\\PhaseCombos.cs adds its drop-downs after
-        the Layer Phase button). tr: {lang: (label, title)}, its text in the other languages
-        (see translations).
+        r"""Return the XML of a command button.
+
+        The first button of a command has the UID RBN_DYL_CMD_<command>, so that the ribbon plugin
+        finds it (Plugin\PhaseCombos.cs adds its drop-downs after the Layer Phase button).
+        tr: {lang: (label, title)}, its text in the other languages (see translations).
         """
         sp = ' ' * ind
         uid = f'RBN_{T.tag}_CMD_' + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
@@ -365,6 +375,7 @@ class Builder:
         )
 
     def separator(self, ind):
+        """Return the XML of a dividing line between buttons."""
         sp = ' ' * ind
         return '\n'.join(
             [
@@ -376,11 +387,12 @@ class Builder:
         )
 
     def item(self, it, large, ind):
-        """A button of the panel: a command button, or a split button with its children.
-        The split button follows the item picked last (the main command first): its face
-        shows the image of that item's macro. A split button that does not follow shows its
-        own SmallImage / LargeImage, which AutoCAD reads only from its resources, never
-        from the images stored in a partial CUIx (its face would have no icon).
+        """Return the XML of a button of the panel: a command button, or a split button.
+
+        The split button follows the item picked last (the main command first): its face shows the
+        image of that item's macro. A split button that does not follow shows its own SmallImage /
+        LargeImage, which AutoCAD reads only from its resources, never from the images stored in a
+        partial CUIx (its face would have no icon).
         """
         if it.get('sep'):
             return self.separator(ind)
@@ -417,6 +429,7 @@ class Builder:
         return '\n'.join(out)
 
     def panel(self, name, items, tr=None):
+        """Return the XML of a panel and of its buttons; tr: its title in other languages."""
         uid = f'RBN_{T.tag}_PANEL_' + re.sub(r'[^A-Z0-9]', '_', name.upper())
         for lang, title in (tr or {}).items():
             self.tr.setdefault(lang, []).append((uid, '', name, title, '', ''))
@@ -475,12 +488,13 @@ class Builder:
 
 
 def translations():
-    """{lang: {key: (name, tooltip)}} of each Ribbon.<lang>.csv beside the Ribbon.csv of the tab.
-    Key: a command (AGL-QUICKDRAW, PST-DRAWINGSCALE1-100), an item of a variable
-    (AGL-GALLERY=Section) or Panel:<title>. Name: the label of the button (for a
-    command whose label is set by the Name of Ribbon.csv, that label: Quick Draw Manager), the
-    full name of a child (its label is made the same way as in English, see short_names), the
-    label of an item of a variable; tooltip: its description.
+    """Return {lang: {key: (name, tooltip)}} of each Ribbon.<lang>.csv of the tab.
+
+    The files are beside the Ribbon.csv of the tab. Key: a command (AGL-QUICKDRAW,
+    PST-DRAWINGSCALE1-100), an item of a variable (AGL-GALLERY=Section) or Panel:<title>. Name: the
+    label of the button (for a command whose label is set by the Name of Ribbon.csv, that label:
+    Quick Draw Manager), the full name of a child (its label is made the same way as in English,
+    see short_names), the label of an item of a variable; tooltip: its description.
     """
     out = {}
     for f in sorted(os.listdir(T.src)):
@@ -498,8 +512,10 @@ def translations():
 
 
 def item_translations(cmd, name, kids, static, langs, b):
-    """{lang: {'name': label, 'kids': [(label, title)...]}} of a button and its children, the
-    English text where a translation is missing (with a warning).
+    """Return {lang: {'name': label, 'kids': [(label, title)...]}} of a button.
+
+    The labels of the button and of its children; the English text where a translation is
+    missing (with a warning).
     """
     out = {}
     for lang, table in langs.items():
@@ -525,12 +541,14 @@ def item_translations(cmd, name, kids, static, langs, b):
 
 
 def write_translations(b):
-    """<CUIx name>.Ribbon.<lang>.csv beside the CUIx (Contents\\Resources\\AggioCad.Ribbon.fr.csv),
-    read by the ribbon plugin (Plugin\\Translations.cs): the text of each item of the tab in that
-    language, by its UID. Columns: Id;Macro;English;Text;Title;Description: its UID, its macro
-    without ^C^C and its English label (to find it when AutoCAD does not give it its UID), then
-    its label, the title and the text of its tooltip in that language. The first row is the tab
-    (RBN_<tag>_TAB), by which the plugin finds the tab of the file.
+    r"""Write <CUIx name>.Ribbon.<lang>.csv beside the CUIx; return the files written.
+
+    The file (Contents\Resources\AggioCad.Ribbon.fr.csv) is read by the ribbon plugin
+    (Plugin\Translations.cs): the text of each item of the tab in that language, by its UID.
+    Columns: Id;Macro;English;Text;Title;Description: its UID, its macro without ^C^C and its
+    English label (to find it when AutoCAD does not give it its UID), then its label, the title and
+    the text of its tooltip in that language. The first row is the tab (RBN_<tag>_TAB), by which the
+    plugin finds the tab of the file.
     """
     done = []
     for lang, rows in b.tr.items():
@@ -554,7 +572,7 @@ def write_translations(b):
 
 
 def placeholder(cmd, size):
-    """A grey tile with the first letter of the command, for a command without an icon."""
+    """Draw a grey tile with the first letter of the command, for one without an icon."""
     c = RibbonIcons.Ic(size)
     c.rect(2, 2, 30, 30, RibbonIcons.GRAY_L, RibbonIcons.INK, r=4)
     c.text(16, 16.5, cmd.split('-')[-1][:1], 18, RibbonIcons.INK)
@@ -562,6 +580,7 @@ def placeholder(cmd, size):
 
 
 def part_xml(root):
+    """Return the XML of a part of the CUIx: its declaration, the warning, CRLF line ends."""
     return (
         '<?xml version="1.0"?>\r\n'
         + WARNING.replace('\n', '\r\n')
@@ -572,6 +591,7 @@ def part_xml(root):
 
 
 def build():
+    """Build the tab: return its menu group, ribbon and pop menus XML and the Builder."""
     cmds, files = suite_commands()
     b = Builder()
     langs = translations()
@@ -703,7 +723,7 @@ def build():
 
 
 def context_menus(b, cmds):
-    """PopMenuRoot.cui: a menu per alias of ContextMenus.csv, with its commands."""
+    """Return PopMenuRoot.cui: a menu per alias of ContextMenus.csv, with its commands."""
     menus = []  # (alias, [(macro uid, name)])
     for r in read_csv(CONTEXT) if CONTEXT and os.path.exists(CONTEXT) else []:
         alias = (r.get('Menu') or '').strip().upper()
@@ -759,8 +779,11 @@ def context_menus(b, cmds):
 
 
 def write_cuix(menugroup, ribbon, popmenus, images):
-    # the parts without command: from the CUIx, else from AggioCad.cuix, their UIDs (BGU_241_...,
-    # blank button groups) made its own so that two CUIx loaded never share one:
+    """Write the CUIx of the tab, a zip of its parts, its images and their lists.
+
+    The parts without command come from the CUIx, else from AggioCad.cuix, their UIDs
+    (BGU_241_..., blank button groups) made its own so that two CUIx loaded never share one.
+    """
     own = os.path.exists(CUIX)
     old = zipfile.ZipFile(CUIX if own else TEMPLATE)
     keep = [
@@ -824,7 +847,7 @@ def write_cuix(menugroup, ribbon, popmenus, images):
 
 
 def icon_sheet(path):
-    """Every icon at 32 and 16 px, on the light and the dark ribbon backgrounds."""
+    """Draw every icon at 32 and 16 px on the light and dark ribbon backgrounds, to path."""
     from PIL import Image, ImageDraw
 
     names = list(RibbonIcons.ICONS)

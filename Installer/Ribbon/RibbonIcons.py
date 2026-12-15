@@ -68,7 +68,7 @@ class Ic:
         return max(1, int(round(px * self.SS)))
 
     def u(self, px):
-        """Px pixels of the size drawn, in units."""
+        """Return px pixels of the size drawn in units of the 32-unit grid."""
         return px * 32.0 / self.size
 
     # --- shapes
@@ -373,7 +373,7 @@ def curved_arrow(c, cx, cy, r, a0, a1, color=TEAL, px=None):
 
 
 def pat_lines(c, ang, sp, color=INK, px=None, dash=None, offset=0.0):
-    """Parallel lines at ang degrees, sp pixels apart, over the whole canvas."""
+    """Draw parallel lines at ang degrees, sp pixels apart, over the whole canvas."""
     a = math.radians(ang)
     ux, uy = math.cos(a), math.sin(a)
     nx, ny = -uy, ux
@@ -1500,7 +1500,7 @@ def i_diag_aggiocad(c):
 
 
 def i_diag_autocad(c):
-    """AutoCAD: a red tile with a white A drawn in strokes."""
+    """Draw the icon of PST-DIAGNOSTICSAUTOCAD: a red tile with a white A in strokes."""
     diag_sheet(c)
     c.rect(13.5, 13.5, 30, 30, RED, INK, r=2)
     px = 1.4 if c.small else 2.2
@@ -1509,7 +1509,7 @@ def i_diag_autocad(c):
 
 
 def i_diag_conflicts(c):
-    """Two programs that meet: two arrows crossing, orange and teal."""
+    """Draw the icon of PST-DIAGNOSTICSCONFLICTS: two arrows crossing, orange and teal."""
     diag_sheet(c)
     badge(c)
     arrow(c, (16.5, 27.5), (27.5, 16.5), ORANGE)
