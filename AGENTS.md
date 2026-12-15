@@ -48,6 +48,10 @@ applies before each commit:
   docs page, or changing a command or a default alias; `--check` only checks.
 - `python Installer/Ribbon/BuildRibbon.py` after changing a `Ribbon.csv` (needs
   `pillow`).
+- `ruff check --config .github/linters/ruff.toml . .vscode/lmsnippets.py` and
+  `ruff format --check` with the same arguments after changing a Python file
+  (Ruff skips the hidden `.vscode` folder unless it is named); every script
+  prints its use with `--help`.
 - `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (the
   Markdown convention of Aggio Labs, `conventions/Markdown.md` of
   `Aggio-Labs/.github`, and *Markdown* in the conventions).

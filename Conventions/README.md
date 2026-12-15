@@ -610,6 +610,10 @@ plugin.
 - The culture rules of .NET (CA1305, CA1307, CA1310) break the build of every
   project of `Installer` (`Installer\Analyzers.globalconfig`, read through
   `Installer\Directory.Build.props`, and kept errors by `.editorconfig`).
+- The Python scripts (`Installer\**\*.py`, `.vscode\lmsnippets.py`) pass
+  `ruff check` and `ruff format --check` with `.github\linters\ruff.toml`;
+  name `.vscode\lmsnippets.py` on the command line, since Ruff skips a hidden
+  folder. Each script describes itself in its docstring, which `--help` shows.
 - VS Code (`.vscode`) recommends the extensions of these conventions, sets the
   formatter of AutoLISP as the AutoLISP convention says, and points Ruff,
   Stylelint and PSScriptAnalyzer to `.github\linters`.
