@@ -81,16 +81,19 @@ IGNORED = {'S::STARTUP'}
 
 
 def shared(name):
+    """Tell if name is compared: a name with a prefix (Dyl:, LM:), not one of IGNORED."""
     return ':' in name and name not in IGNORED
 
 
 def rel(path):
+    """Return path relative to the repository, with / between its folders."""
     return os.path.relpath(path, REPO).replace(os.sep, '/')
 
 
 def strip_lisp(text, strings=None):
-    """The code of a Lisp file without its comments and strings (each string becomes ""),
-    each string added to the list strings when one is given.
+    """Return the code of a Lisp file without its comments and strings.
+
+    Each string becomes "", and is added to the list strings when one is given.
     """
     out, i, n = [], 0, len(text)
     while i < n:
@@ -116,6 +119,7 @@ def strip_lisp(text, strings=None):
 
 
 def lisp_files(root):
+    """Give the Lisp files (.lsp, .mnl) under root, the Trash folders left out."""
     for d, dirs, files in os.walk(root):
         dirs[:] = [x for x in dirs if x not in ('Trash',)]
         for f in files:
@@ -124,7 +128,7 @@ def lisp_files(root):
 
 
 def side_of(path):
-    """('host', None) or ('module', <Module>) for a Lisp file of Contents."""
+    """Return ('host', None) or ('module', <Module>) for a Lisp file of Contents."""
     r = os.path.relpath(path, MODULES).replace(os.sep, '/')
     if r.startswith('..'):
         return 'host', None
@@ -137,12 +141,13 @@ def side_of(path):
 
 
 def read(path):
+    """Return the text of a file, a byte that is not UTF-8 replaced."""
     with open(path, encoding='utf-8', errors='replace') as f:
         return f.read()
 
 
 def api_table():
-    """(published, former) names of the table of ## Host API: its first two columns."""
+    """Return the (published, former) names of the table of ## Host API: its first two columns."""
     rows, inside = [], False
     for line in read(CONVENTION).splitlines():
         if line.startswith('## '):
@@ -155,11 +160,12 @@ def api_table():
 
 
 def api_names():
-    """The names of the published API (Agl:), the only ones a module calls."""
+    """Return the names of the published API (Agl:), the only ones a module calls."""
     return {a for a, _ in api_table()}
 
 
 def crossings():
+    """Return every crossing found: {(kind, file of the caller, name)}."""
     files, strings = {}, {}
     for root in (RESOURCES, MODULES):
         for p in lisp_files(root):
@@ -253,6 +259,7 @@ def crossings():
 
 
 def load_baseline():
+    """Return the crossings listed in Boundary.txt, an empty set when it is missing."""
     if not os.path.exists(BASELINE):
         return set()
     return {

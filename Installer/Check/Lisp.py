@@ -132,7 +132,7 @@ def read(path):
 
 
 def leaks():
-    """Every leak: {(file, function, variable)}, file relative to the repository with /."""
+    """Return every leak: {(file, function, variable)}, file relative to the repository with /."""
     out = set()
     for folder in FOLDERS:
         for root, _, files in os.walk(os.path.join(REPO, folder)):

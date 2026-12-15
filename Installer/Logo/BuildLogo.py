@@ -53,12 +53,13 @@ Q = 256  # segments per quarter of a circle, to find the outlines
 
 
 def stadium(half, h, turn=0):
+    """Return a stadium as an area: half the distance between its centres, h its half height."""
     shape = LineString([(-half, 0), (half, 0)]).buffer(h, quad_segs=Q)
     return affinity.rotate(shape, turn, origin=(0, 0)) if turn else shape
 
 
 def stadium_parts(half, h, turn=0):
-    """The circles and lines of a stadium: ('c', cx, cy, r) and ('l', px, py, dx, dy)."""
+    """Return the circles and lines of a stadium: ('c', cx, cy, r) and ('l', px, py, dx, dy)."""
     a = math.radians(turn)
     c, s = math.cos(a), math.sin(a)
 
@@ -73,7 +74,7 @@ def stadium_parts(half, h, turn=0):
 
 
 def geometry():
-    """The shapes of the logo, in the frame of the ring (its long axis along x), with their parts."""
+    """Return the shapes of the logo with their parts, in the frame of the ring (long axis x)."""
     mid = H - RW / 2
     hole = mid - W / 2 - G
     disc = Point(0, 0).buffer(R, quad_segs=Q)
@@ -103,7 +104,7 @@ def _dist(part, x, y):
 
 
 def _meet(a, b, near):
-    """Where two parts meet, the point nearest to near."""
+    """Return the point where two parts meet that is nearest to near."""
     pts = []
     if a[0] == 'l' and b[0] == 'l':
         _, px, py, dx, dy = a
@@ -139,7 +140,7 @@ def _meet(a, b, near):
 
 
 def _ring_path(coords, parts, turn):
-    """One closed outline as a path of lines and arcs, turned by turn degrees."""
+    """Return one closed outline as a path of lines and arcs, turned by turn degrees."""
     pts = list(coords)[:-1]
     n = len(pts)
     # each edge goes to the part its middle lies on (its ends can lie on two parts)
@@ -201,7 +202,7 @@ def _ring_path(coords, parts, turn):
 
 
 def paths(turn=-45):
-    """The shapes of the logo as (path data, colour index): 0 orange, 1 teal, 2 ring."""
+    """Return the shapes of the logo as (path data, colour index): 0 orange, 1 teal, 2 ring."""
     out = []
     for area, parts, color in geometry():
         for poly in getattr(area, 'geoms', [area]):
@@ -213,7 +214,7 @@ def paths(turn=-45):
 
 
 def mark(ring, colors=(ORANGE, TEAL)):
-    """The logo in a -50..50 square, as SVG paths: orange, teal, then the ring."""
+    """Return the logo in a -50..50 square as SVG paths: orange, teal, then the ring."""
     fill = (colors[0], colors[1], ring)
     names = ('orange', 'teal', 'ring')
     groups = {0: [], 1: [], 2: []}
@@ -233,6 +234,7 @@ def mark(ring, colors=(ORANGE, TEAL)):
 
 
 def logo(ring, colors=(ORANGE, TEAL)):
+    """Return the SVG file of the logo, its ring in the colour ring."""
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="100" height="100">'
         f'<title>DynALisp</title>{mark(ring, colors)}</svg>\n'
