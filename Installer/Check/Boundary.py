@@ -63,8 +63,10 @@ MODULE_PATHS = ['*dyl:dyl', '*dyl:dylres', '*dyl:apps', '*dyl:lmapps']
 # AggioCad.mnl, Bundle.Moved of the core, Host.UserFile of the ribbon plugin): a copy saved before
 # its default left the module for the host (step 4 of the split, 2026-12-10) is still read, and
 # written at its new path. Not a crossing: the host reads its own file where it used to be.
-FORMER = {('path', 'Installer/Core/Data/Bundle.cs', 'Dynalisp'),
-          ('path', 'Installer/Ribbon/Plugin/Plugin.cs', 'Dynalisp')}
+FORMER = {
+    ('path', 'Installer/Core/Data/Bundle.cs', 'Dynalisp'),
+    ('path', 'Installer/Ribbon/Plugin/Plugin.cs', 'Dynalisp'),
+}
 
 SYM = r'[^\s()\'";]+'
 
@@ -99,7 +101,7 @@ def strip_lisp(text, strings=None):
             while j < n and text[j] != '"':
                 j += 2 if text[j] == '\\' else 1
             if strings is not None:
-                strings.append(text[i + 1:j])
+                strings.append(text[i + 1 : j])
             out.append('""')
             i = j + 1
         else:
@@ -122,7 +124,9 @@ def side_of(path):
     if r.startswith('..'):
         return 'host', None
     mod, _, rest = r.partition('/')
-    if mod == 'Dynalisp' and any(rest == h or rest.startswith(h.rstrip('/') + '/') for h in HOST_IN_MODULE):
+    if mod == 'Dynalisp' and any(
+        rest == h or rest.startswith(h.rstrip('/') + '/') for h in HOST_IN_MODULE
+    ):
         return 'host', None
     return 'module', mod
 
@@ -174,7 +178,9 @@ def crossings():
     module_defs = set().union(*(v for k, v in defs.items() if k != 'host'))
     api = {n.upper() for n in api_names()}
     out = set()
-    modnames = [m for m in os.listdir(MODULES) if os.path.isdir(os.path.join(MODULES, m))] + ['MyTools']
+    modnames = [m for m in os.listdir(MODULES) if os.path.isdir(os.path.join(MODULES, m))] + [
+        'MyTools'
+    ]
     for p, code in files.items():
         side, mod = side_of(p)
         tokens = {t.upper() for t in re.findall(SYM, code)}
@@ -217,7 +223,9 @@ def crossings():
             pth = c[8].replace('\\', os.sep)
             # (the first folder is the module; AggioCad, the host, is the Resources folder:)
             if pth.split(os.sep)[0].lower() == 'aggiocad':
-                suite[c[1].upper().replace('C:', '')] = os.path.join(RESOURCES, pth.split(os.sep, 1)[1])
+                suite[c[1].upper().replace('C:', '')] = os.path.join(
+                    RESOURCES, pth.split(os.sep, 1)[1]
+                )
             else:
                 suite[c[1].upper().replace('C:', '')] = os.path.join(MODULES, pth)
     ribbon = os.path.join(INSTALLER, 'Ribbon', 'Ribbon.csv')
@@ -242,16 +250,20 @@ def crossings():
 def load_baseline():
     if not os.path.exists(BASELINE):
         return set()
-    return {tuple(l.split('\t')) for l in read(BASELINE).splitlines() if l and not l.startswith('#')}
+    return {
+        tuple(l.split('\t')) for l in read(BASELINE).splitlines() if l and not l.startswith('#')
+    }
 
 
 def main():
     found = crossings()
     if '--write' in sys.argv:
         with open(BASELINE, 'w', encoding='utf-8', newline='\n') as f:
-            f.write('# The crossings between the AggioCad host and its modules still to take away\n'
-                    '# (written by Installer\\Check\\Boundary.py --write; see Conventions\\Modules.md).\n'
-                    '# <kind>\t<file of the caller>\t<name>\n')
+            f.write(
+                '# The crossings between the AggioCad host and its modules still to take away\n'
+                '# (written by Installer\\Check\\Boundary.py --write; see Conventions\\Modules.md).\n'
+                '# <kind>\t<file of the caller>\t<name>\n'
+            )
             for c in sorted(found):
                 f.write('\t'.join(c) + '\n')
         print('Boundary.txt: %d crossings' % len(found))

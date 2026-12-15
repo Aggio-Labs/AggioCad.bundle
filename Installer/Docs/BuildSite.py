@@ -82,10 +82,12 @@ RELEASES = 'https://github.com/Aggio-Labs/AggioCad/releases/latest'
 SOURCE = 'https://github.com/Aggio-Labs/AggioCad.bundle'
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
 # The fonts of the website (docs.css falls back to Segoe UI and Consolas without them):
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-         '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700'
-         '&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">\n    ')
+FONTS = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+    '    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700'
+    '&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">\n    '
+)
 # The logo in the header: the logo of Installer\Logo\BuildLogo.py, its ring the colour of the text
 # The page of the licence, in the docs of the host, linked from the column and the footer:
 LICENCE = 'AggioCad/Licence.htm'
@@ -94,10 +96,15 @@ LICENCE = 'AggioCad/Licence.htm'
 NEWS = 'AggioCad/Core/Agl-WhatsNew.htm'
 
 # The Markdown files rendered on the website: (source, page on the website, title):
-MARKDOWN = [('README.md', 'dev/readme.html', 'Read Me'),
-            (os.path.join('Conventions', 'README.md'), 'dev/conventions.html', 'AggioCad Conventions'),
-            (os.path.join('Contents', 'Modules', 'LeeMac', 'LEE-MAC-LICENCE.md'), 'dev/licences/LEE-MAC-LICENCE.html',
-             'Lee Mac Licence')]
+MARKDOWN = [
+    ('README.md', 'dev/readme.html', 'Read Me'),
+    (os.path.join('Conventions', 'README.md'), 'dev/conventions.html', 'AggioCad Conventions'),
+    (
+        os.path.join('Contents', 'Modules', 'LeeMac', 'LEE-MAC-LICENCE.md'),
+        'dev/licences/LEE-MAC-LICENCE.html',
+        'Lee Mac Licence',
+    ),
+]
 # The conventions of each larger topic, Conventions\<Topic>.md, titled by their first heading (the
 # core, Conventions\README.md, is above):
 CONVENTIONS = os.path.join(REPO, 'Conventions')
@@ -105,48 +112,94 @@ for _name in sorted(os.listdir(CONVENTIONS)) if os.path.isdir(CONVENTIONS) else 
     if _name.lower().endswith('.md') and _name.lower() != 'readme.md':
         with open(os.path.join(CONVENTIONS, _name), encoding='utf-8') as _f:
             _h1 = re.match(r'#\s+(.*)', _f.readline())
-        MARKDOWN.append((os.path.join('Conventions', _name), 'dev/conventions/%s.html' % _name[:-3],
-                         '%s Conventions' % (_h1.group(1).strip() if _h1 else _name[:-3])))
+        MARKDOWN.append(
+            (
+                os.path.join('Conventions', _name),
+                'dev/conventions/%s.html' % _name[:-3],
+                '%s Conventions' % (_h1.group(1).strip() if _h1 else _name[:-3]),
+            )
+        )
 # Other files the pages link to, copied to the website:
 FILES = [(os.path.join('Contents', 'Resources', 'docs.css'), 'docs.css')] + [
     (os.path.join('Contents', 'Resources', 'Icons', _b), 'images/' + _b)
-    for _b in ('aggiocad-logo.svg', 'aggiocad-logo-dark.svg', 'aggiocad-banner.svg', 'aggiocad-banner-dark.svg',
-               'aggiocad-banner.fr.svg', 'aggiocad-banner-dark.fr.svg')]
+    for _b in (
+        'aggiocad-logo.svg',
+        'aggiocad-logo-dark.svg',
+        'aggiocad-banner.svg',
+        'aggiocad-banner-dark.svg',
+        'aggiocad-banner.fr.svg',
+        'aggiocad-banner-dark.fr.svg',
+    )
+]
 # The links of the Markdown files to what is not on the website: their address (or None:
 # the text is kept, without its link):
-OUTSIDE = {'CHANGELOG.MD': RELEASES,
-           'LICENSE': 'https://www.gnu.org/licenses/gpl-3.0.html',
-           'LICENCES/LEE-MAC-LICENCE.MD': 'dev/licences/LEE-MAC-LICENCE.html'}
+OUTSIDE = {
+    'CHANGELOG.MD': RELEASES,
+    'LICENSE': 'https://www.gnu.org/licenses/gpl-3.0.html',
+    'LICENCES/LEE-MAC-LICENCE.MD': 'dev/licences/LEE-MAC-LICENCE.html',
+}
 
 # The texts of the site in each language of BuildDocs.LANGS (English for another one):
-TEXTS = {'en': {'guide': 'User Guide', 'dev': 'Developers', 'news': "What's New", 'home': 'Home', 'menu': 'Tools', 'pages': 'Pages',
-                'basics': 'Basics', 'licence': 'Licence', 'conventions': 'Conventions',
-                'to_dev': 'Developer docs', 'to_guide': 'Back to the User Guide',
-                'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
-                          '<a href="{licence}">Licence</a>',
-                'search': 'Search the tools', 'hint': 'Name, command, alias or keyword',
-                'tool': 'Tool', 'desc': 'Description',
-                'found': ['No tool found', '1 tool found', '{n} tools found'],
-                'download': 'Download', 'all': 'All the tools', 'modules': 'Modules',
-                'needs': 'For AutoCAD 2025 and later, on Windows.'},
-         'fr': {'guide': 'Guide d\'utilisation', 'dev': 'D&eacute;veloppeurs', 'news': 'Nouveaut&eacute;s', 'home': 'Accueil', 'menu': 'Outils',
-                'pages': 'Pages', 'basics': 'Bases', 'licence': 'Licence', 'conventions': 'Conventions',
-                'to_dev': 'Docs d&eacute;veloppeur', 'to_guide': 'Retour au guide d\'utilisation',
-                'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
-                          '<a href="{licence}">Licence</a>',
-                'search': 'Rechercher un outil', 'hint': 'Nom, commande, alias ou mot-clé',
-                'tool': 'Outil', 'desc': 'Description',
-                'found': ['Aucun outil trouvé', '1 outil trouvé', '{n} outils trouvés'],
-                'download': 'Télécharger', 'all': 'Tous les outils', 'modules': 'Modules',
-                'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.'}}
+TEXTS = {
+    'en': {
+        'guide': 'User Guide',
+        'dev': 'Developers',
+        'news': "What's New",
+        'home': 'Home',
+        'menu': 'Tools',
+        'pages': 'Pages',
+        'basics': 'Basics',
+        'licence': 'Licence',
+        'conventions': 'Conventions',
+        'to_dev': 'Developer docs',
+        'to_guide': 'Back to the User Guide',
+        'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
+        '<a href="{licence}">Licence</a>',
+        'search': 'Search the tools',
+        'hint': 'Name, command, alias or keyword',
+        'tool': 'Tool',
+        'desc': 'Description',
+        'found': ['No tool found', '1 tool found', '{n} tools found'],
+        'download': 'Download',
+        'all': 'All the tools',
+        'modules': 'Modules',
+        'needs': 'For AutoCAD 2025 and later, on Windows.',
+    },
+    'fr': {
+        'guide': "Guide d'utilisation",
+        'dev': 'D&eacute;veloppeurs',
+        'news': 'Nouveaut&eacute;s',
+        'home': 'Accueil',
+        'menu': 'Outils',
+        'pages': 'Pages',
+        'basics': 'Bases',
+        'licence': 'Licence',
+        'conventions': 'Conventions',
+        'to_dev': 'Docs d&eacute;veloppeur',
+        'to_guide': "Retour au guide d'utilisation",
+        'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
+        '<a href="{licence}">Licence</a>',
+        'search': 'Rechercher un outil',
+        'hint': 'Nom, commande, alias ou mot-clé',
+        'tool': 'Outil',
+        'desc': 'Description',
+        'found': ['Aucun outil trouvé', '1 outil trouvé', '{n} outils trouvés'],
+        'download': 'Télécharger',
+        'all': 'Tous les outils',
+        'modules': 'Modules',
+        'needs': 'Pour AutoCAD 2025 et plus récent, sous Windows.',
+    },
+}
 # The texts of the Developer home (in English only, as the Developer docs):
 DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
 # The What's New of the Developer docs: every change merged, from Installer\Docs\CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
-LABELS = {'AggioCad': {'en': 'AggioCad'},
-          'Dynalisp': {'en': 'DynALisp'},
-          'LeeMac': {'en': 'LeeMac'}}
+LABELS = {
+    'AggioCad': {'en': 'AggioCad'},
+    'Dynalisp': {'en': 'DynALisp'},
+    'LeeMac': {'en': 'LeeMac'},
+}
 HEADER = '<p>AggioCad <span>Docs</span></p>'
 LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
 
@@ -175,10 +228,20 @@ def site_of(src):
     """The place on the website (a path with /) of the source file src (a full path), None
     when the website does not have it."""
     rel = os.path.relpath(src, REPO).split(os.sep)
-    if len(rel) > 4 and rel[0] == 'Contents' and rel[1] == 'Modules' and rel[3] in ('Docs', 'DevDocs'):
+    if (
+        len(rel) > 4
+        and rel[0] == 'Contents'
+        and rel[1] == 'Modules'
+        and rel[3] in ('Docs', 'DevDocs')
+    ):
         return '/'.join((['dev'] if rel[3] == 'DevDocs' else []) + [rel[2]] + rel[4:])
     # (the docs of the host, AggioCad/<path>, see BuildDocs.root_of)
-    if len(rel) > 3 and rel[0] == 'Contents' and rel[1] == 'Resources' and rel[2] in ('Docs', 'DevDocs'):
+    if (
+        len(rel) > 3
+        and rel[0] == 'Contents'
+        and rel[1] == 'Resources'
+        and rel[2] in ('Docs', 'DevDocs')
+    ):
         return '/'.join((['dev'] if rel[2] == 'DevDocs' else []) + [BuildDocs.HOST] + rel[3:])
     for s, d, *_ in MARKDOWN + FILES:
         if norm(src) == norm(os.path.join(REPO, s)):
@@ -194,6 +257,7 @@ def relative(target, frm):
 def fix_links(text_, src, dst, missing):
     """Every relative link of the page src (on the website at dst) pointed to the place of
     its target on the website. A target the website does not have is listed in missing."""
+
     def sub(m):
         file = m.group(2)
         if not file:
@@ -203,13 +267,17 @@ def fix_links(text_, src, dst, missing):
             missing.append((dst, file))
             return m.group(0)
         return m.group(1) + relative(target, dst) + m.group(3)
+
     return LINK.sub(sub, text_)
 
 
 def news_of(code):
     """The What's New page in the language code (in English when it has no copy yet)."""
     page_ = BuildDocs.in_lang(NEWS, code)
-    have = norm(os.path.join(BuildDocs.root_of(page_.split('/')[0]), 'Docs', *page_.split('/')[1:])) in SITE['have']
+    have = (
+        norm(os.path.join(BuildDocs.root_of(page_.split('/')[0]), 'Docs', *page_.split('/')[1:]))
+        in SITE['have']
+    )
     return page_ if have or not SITE['have'] else NEWS
 
 
@@ -226,8 +294,14 @@ def space_link(dst, code, kind, twin):
     User Guide from the Developer docs; to the same tool there (twin, a place on the website or
     None), else to the home of that set."""
     if kind == 'guide':
-        return '<a class="space" href="%s">%s &rarr;</a>' % (relative(twin or 'dev/index.html', dst), text(code, 'to_dev'))
-    return '<a class="space" href="%s">&larr; %s</a>' % (relative(twin or home_file(code), dst), text(code, 'to_guide'))
+        return '<a class="space" href="%s">%s &rarr;</a>' % (
+            relative(twin or 'dev/index.html', dst),
+            text(code, 'to_dev'),
+        )
+    return '<a class="space" href="%s">&larr; %s</a>' % (
+        relative(twin or home_file(code), dst),
+        text(code, 'to_guide'),
+    )
 
 
 # ---- The frame of every page: the header, the navigation column, the path, the footer ----
@@ -236,14 +310,19 @@ def space_link(dst, code, kind, twin):
 # and the files of their docs known to git
 SITE = {'mods': [], 'have': set()}
 TREES = {}
-TOKEN = re.compile(r'<h2[^>]*>(.*?)</h2>|<h3[^>]*>(.*?)</h3>'
-                   r'|<tr( class="window")?[^>]*><td><a href="([^"#:]+\.htm)[^"]*">(.*?)</a>', re.S)
+TOKEN = re.compile(
+    r'<h2[^>]*>(.*?)</h2>|<h3[^>]*>(.*?)</h3>'
+    r'|<tr( class="window")?[^>]*><td><a href="([^"#:]+\.htm)[^"]*">(.*?)</a>',
+    re.S,
+)
 
 
 def slug(fragment):
     """The id of a heading of a module index, from its text (accents dropped)."""
     t = unicodedata.normalize('NFD', plain(fragment))
-    return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in t if not unicodedata.combining(c)).lower()).strip('-')
+    return re.sub(
+        r'[^a-z0-9]+', '-', ''.join(c for c in t if not unicodedata.combining(c)).lower()
+    ).strip('-')
 
 
 def short(fragment):
@@ -256,8 +335,10 @@ def mark(dst):
     """The logo of AggioCad on the page dst, its dark version in the dark mode of the browser
     (docs.css: #home .mark)."""
     logo = relative('images/aggiocad-logo.svg', dst)
-    return ('<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="%s">'
-            '<img src="%s" width="26" height="24" alt=""></picture>' % (logo[:-4] + '-dark.svg', logo))
+    return (
+        '<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="%s">'
+        '<img src="%s" width="26" height="24" alt=""></picture>' % (logo[:-4] + '-dark.svg', logo)
+    )
 
 
 def index_of(mod, kind, code):
@@ -314,7 +395,12 @@ def label(mod, kind, code, src):
 
 def mod_link(dst, place, name, cur=False):
     on = ' on' if cur else ''
-    return '<a class="mod%s" href="%s"%s>%s</a>' % (on, relative(place, dst), ' aria-current="page"' if cur else '', name)
+    return '<a class="mod%s" href="%s"%s>%s</a>' % (
+        on,
+        relative(place, dst),
+        ' aria-current="page"' if cur else '',
+        name,
+    )
 
 
 def nav_column(dst, code, kind, mod, twin=None):
@@ -322,18 +408,34 @@ def nav_column(dst, code, kind, mod, twin=None):
     Developer docs their home, the Read me and the conventions; then the section Modules, a
     sub-section per module, the pages of the module of the page under it; What's New and the
     Licence at its foot."""
-    out = ['<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
-           space_link(dst, code, kind, twin)]
+    out = [
+        '<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
+        space_link(dst, code, kind, twin),
+    ]
     if kind == 'dev':
         out.append(mod_link(dst, 'dev/index.html', text(code, 'dev'), dst == 'dev/index.html'))
         out.append(mod_link(dst, 'dev/readme.html', DEV['readme'], dst == 'dev/readme.html'))
         conv = [(t, d) for s_, d, t in MARKDOWN if d.startswith('dev/conventions')]
         here = any(d == dst for _, d in conv)
-        out.append('<details class="top"%s><summary>%s</summary><ul>' % (' open' if here else '', text(code, 'conventions')))
+        out.append(
+            '<details class="top"%s><summary>%s</summary><ul>'
+            % (' open' if here else '', text(code, 'conventions'))
+        )
         for t, d in conv:
-            name = 'Core' if d == 'dev/conventions.html' else html.escape(re.sub(r' Conventions$', '', t))
-            out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="on"' if d == dst else '', relative(d, dst),
-                                                            ' aria-current="page"' if d == dst else '', name))
+            name = (
+                'Core'
+                if d == 'dev/conventions.html'
+                else html.escape(re.sub(r' Conventions$', '', t))
+            )
+            out.append(
+                '<li%s><a href="%s"%s>%s</a></li>'
+                % (
+                    ' class="on"' if d == dst else '',
+                    relative(d, dst),
+                    ' aria-current="page"' if d == dst else '',
+                    name,
+                )
+            )
         out.append('</ul></details>')
     for m in SITE['mods']:
         src = index_of(m, kind, code)
@@ -344,7 +446,11 @@ def nav_column(dst, code, kind, mod, twin=None):
             out.append('<p class="sec mods">%s</p>' % text(code, 'modules'))
         place = site_of(src)
         link = mod_link(dst, place, label(m, kind, code, src), place == dst)
-        out.append(link if m.upper() == BuildDocs.HOST.upper() else link.replace('class="mod', 'class="mod sub', 1))
+        out.append(
+            link
+            if m.upper() == BuildDocs.HOST.upper()
+            else link.replace('class="mod', 'class="mod sub', 1)
+        )
         if m != mod:
             continue
         out.append('<div class="modtree">')
@@ -354,11 +460,20 @@ def nav_column(dst, code, kind, mod, twin=None):
                 out.append('<p class="sec">%s</p>' % name)
             for g, _, items in groups:
                 here = any(p == dst for _, p, *_ in items)
-                out.append('<details%s><summary>%s</summary><ul>' % (' open' if here else '', short(g)))
+                out.append(
+                    '<details%s><summary>%s</summary><ul>' % (' open' if here else '', short(g))
+                )
                 for n, p, w, _ in items:
                     cls = ' '.join((['window'] if w else []) + (['on'] if p == dst else []))
-                    out.append('<li%s><a href="%s"%s>%s</a></li>' % (' class="%s"' % cls if cls else '', relative(p, dst),
-                                                                    ' aria-current="page"' if p == dst else '', n))
+                    out.append(
+                        '<li%s><a href="%s"%s>%s</a></li>'
+                        % (
+                            ' class="%s"' % cls if cls else '',
+                            relative(p, dst),
+                            ' aria-current="page"' if p == dst else '',
+                            n,
+                        )
+                    )
                 out.append('</ul></details>')
         out.append('</div>')
     out.append(news_link(dst, code, kind))
@@ -369,7 +484,12 @@ def nav_column(dst, code, kind, mod, twin=None):
 
 def licence_of(code):
     lic = BuildDocs.in_lang(LICENCE, code)
-    return lic if norm(os.path.join(BuildDocs.root_of(lic.split('/')[0]), 'Docs', *lic.split('/')[1:])) in SITE['have'] else LICENCE
+    return (
+        lic
+        if norm(os.path.join(BuildDocs.root_of(lic.split('/')[0]), 'Docs', *lic.split('/')[1:]))
+        in SITE['have']
+        else LICENCE
+    )
 
 
 def crumbs(dst, code, kind, mod):
@@ -403,8 +523,11 @@ def crumbs(dst, code, kind, mod):
             else:
                 continue
             break
-    return ('<p class="crumbs">' + '<span>/</span>'.join('<a href="%s">%s</a>' % (relative(p, dst), n) for p, n in parts)
-            + '</p>\n')
+    return (
+        '<p class="crumbs">'
+        + '<span>/</span>'.join('<a href="%s">%s</a>' % (relative(p, dst), n) for p, n in parts)
+        + '</p>\n'
+    )
 
 
 def footer(code, dst, year='2026'):
@@ -414,8 +537,15 @@ def footer(code, dst, year='2026'):
 def header_home(dst, code, kind):
     """The logo of the header, a link to the home of the set, and the link to the column on a phone."""
     home = home_file(code) if kind == 'guide' else 'dev/index.html'
-    return ('<a id="home" href="%s" title="%s">%sAggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
-            % (relative(home, dst), text(code, 'home'), mark(dst), text(code, 'menu' if kind == 'guide' else 'pages')))
+    return (
+        '<a id="home" href="%s" title="%s">%sAggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
+        % (
+            relative(home, dst),
+            text(code, 'home'),
+            mark(dst),
+            text(code, 'menu' if kind == 'guide' else 'pages'),
+        )
+    )
 
 
 def frame(text_, dst, code, kind, mod, twin=None):
@@ -427,8 +557,13 @@ def frame(text_, dst, code, kind, mod, twin=None):
     text_ = re.sub(r'[ \t]*<p><a href="[^"]*">&larr;[^<]*</a></p>[ \t]*\r?\n', '', text_)
     if mod and kind and site_of(index_of(mod, kind, code) or '') == dst:
         # the headings of a module index get the ids the path of its pages links to
-        text_ = re.sub(r'<h([23])>(.*?)</h\1>', lambda m: '<h%s id="%s">%s</h%s>' % (m.group(1), slug(m.group(2)),
-                                                                                    m.group(2), m.group(1)), text_)
+        text_ = re.sub(
+            r'<h([23])>(.*?)</h\1>',
+            lambda m: (
+                '<h%s id="%s">%s</h%s>' % (m.group(1), slug(m.group(2)), m.group(2), m.group(1))
+            ),
+            text_,
+        )
     c = crumbs(dst, code, kind, mod)
     if c:
         text_ = re.sub(r'(<div id="content"[^>]*>\s*)', lambda m: m.group(1) + c, text_, count=1)
@@ -437,7 +572,10 @@ def frame(text_, dst, code, kind, mod, twin=None):
         if 'Samuel Martineau' not in m.group(1):
             return m.group(0)
         year = re.search(r'&copy; (\d{4})', m.group(1))
-        return '<div id="footer">\n        <p>%s</p>\n    </div>' % footer(code, dst, year.group(1) if year else '2026')
+        return '<div id="footer">\n        <p>%s</p>\n    </div>' % footer(
+            code, dst, year.group(1) if year else '2026'
+        )
+
     text_ = re.sub(r'<div id="footer">(.*?)</div>', foot, text_, count=1, flags=re.S)
     i = text_.rfind('<div id="footer">')
     nav = nav_column(dst, code, kind, mod, twin)
@@ -460,7 +598,7 @@ def true_size(path):
         w, h = struct.unpack('>II', data[16:24])
         i = data.find(b'pHYs', 0, 4096)
         if i > 0:
-            x, _, unit = struct.unpack('>IIB', data[i + 4:i + 13])
+            x, _, unit = struct.unpack('>IIB', data[i + 4 : i + 13])
             dpi = round(x * 0.0254) if unit == 1 else 96
             if dpi > 96:
                 w, h = round(w * 96 / dpi), round(h * 96 / dpi)
@@ -491,9 +629,13 @@ def show_pictures(text_, src):
         if light != name and os.path.exists(lpath):
             lsize = true_size(lpath)
             lwh = ' width="%d" height="%d"' % lsize if lsize else ''
-            img = ('<img class="light" src="%s"%s alt="%s" loading="lazy">' % (html.escape(light), lwh, alt)
-                   + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1))
+            img = '<img class="light" src="%s"%s alt="%s" loading="lazy">' % (
+                html.escape(light),
+                lwh,
+                alt,
+            ) + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1)
         return '<figure class="shot">%s</figure>' % img
+
     return BuildDocs.PICTURE.sub(sub, text_)
 
 
@@ -504,7 +646,9 @@ def page(text_, src, dst, kind, twin, missing):
     if kind == 'guide':
         text_ = show_pictures(text_, src)
     if 'name="viewport"' not in text_:
-        text_ = text_.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + VIEWPORT, 1)
+        text_ = text_.replace(
+            '<meta charset="utf-8">', '<meta charset="utf-8">\n    ' + VIEWPORT, 1
+        )
     return frame(text_, dst, code, kind, BuildDocs.kind_of(src)[0], twin)
 
 
@@ -514,26 +658,48 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
     nav = ''
     if langs:
         if kind == 'guide':
-            nav = ('\n        <nav class="lang" aria-label="Language">'
-                   + ''.join('<span class="on" title="%s">%s</span>' % (name, label_) if c == code
-                             else '<a href="%s" hreflang="%s" lang="%s" title="%s">%s</a>'
-                             % (home_file(c), c, c, name, label_)
-                             for c, _, label_, name, _ in BuildDocs.LANGS)
-                   + '</nav>')
+            nav = (
+                '\n        <nav class="lang" aria-label="Language">'
+                + ''.join(
+                    '<span class="on" title="%s">%s</span>' % (name, label_)
+                    if c == code
+                    else '<a href="%s" hreflang="%s" lang="%s" title="%s">%s</a>'
+                    % (home_file(c), c, c, name, label_)
+                    for c, _, label_, name, _ in BuildDocs.LANGS
+                )
+                + '</nav>'
+            )
         else:
-            nav = ('\n        <nav class="lang" aria-label="Language">'
-                   + ''.join('<span class="on" title="%s">%s</span>' % (name, label_) if c == 'en'
-                             else '<span class="off" title="The developer docs are in English only">%s</span>' % label_
-                             for c, _, label_, name, _ in BuildDocs.LANGS)
-                   + '</nav>')
-    page_ = ('<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
-             '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body%s>\n'
-             '    <div id="header">\n        %s%s\n    </div>\n'
-             '    <div id="content"%s>\n%s\n    </div>\n'
-             '    <div id="footer">\n        <p>%s</p>\n    </div>\n</body>\n</html>\n'
-             % (code, VIEWPORT, html.escape(title), relative('docs.css', dst), ' class="home"' if home else '',
-                HEADER, nav, ' class="md"' if kind == 'dev' and not home else '', body,
-                footer(code, dst)))
+            nav = (
+                '\n        <nav class="lang" aria-label="Language">'
+                + ''.join(
+                    '<span class="on" title="%s">%s</span>' % (name, label_)
+                    if c == 'en'
+                    else '<span class="off" title="The developer docs are in English only">%s</span>'
+                    % label_
+                    for c, _, label_, name, _ in BuildDocs.LANGS
+                )
+                + '</nav>'
+            )
+    page_ = (
+        '<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
+        '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body%s>\n'
+        '    <div id="header">\n        %s%s\n    </div>\n'
+        '    <div id="content"%s>\n%s\n    </div>\n'
+        '    <div id="footer">\n        <p>%s</p>\n    </div>\n</body>\n</html>\n'
+        % (
+            code,
+            VIEWPORT,
+            html.escape(title),
+            relative('docs.css', dst),
+            ' class="home"' if home else '',
+            HEADER,
+            nav,
+            ' class="md"' if kind == 'dev' and not home else '',
+            body,
+            footer(code, dst),
+        )
+    )
     return frame(page_, dst, code, kind, mod, twin)
 
 
@@ -581,8 +747,9 @@ def tools(pages, code):
     of its first h2; the first paragraph after its h1 when it has no h2)."""
     out, seen = [], set()
     listed = {p for p, *_ in pages}
-    for mod, (path, mtitle, _) in sorted(module_indexes(pages, code).items(),
-                                         key=lambda i: order(i[0])):
+    for mod, (path, mtitle, _) in sorted(
+        module_indexes(pages, code).items(), key=lambda i: order(i[0])
+    ):
         src = os.path.join(BuildDocs.root_of(mod), 'Docs', *path.split('/')[1:])
         with open(src, encoding='utf-8') as f:
             index = f.read()
@@ -596,21 +763,32 @@ def tools(pages, code):
             for at, h in heads:
                 if at < m.start():
                     group = h
-            with open(os.path.join(BuildDocs.root_of(mod), 'Docs', *m.group(1).split('/')), encoding='utf-8') as f:
+            with open(
+                os.path.join(BuildDocs.root_of(mod), 'Docs', *m.group(1).split('/')),
+                encoding='utf-8',
+            ) as f:
                 text_ = f.read()
             h1 = re.search(r'<h1>(.*?)</h1>', text_, re.S)
             title = plain(h1.group(1)) if h1 else plain(m.group(2))
             labels = '|'.join(re.escape(l) for l in BuildDocs.command_labels())
             syntax = ' '.join(re.findall(r'<td>(?:%s)</td>\s*<td>(.*?)</td>' % labels, text_, re.S))
             block = re.search(r'<!-- dyl:aliases -->(.*?)<!-- /dyl:aliases -->', text_, re.S)
-            rows = re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', block.group(1), re.S) if block else []
+            rows = (
+                re.findall(
+                    r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', block.group(1), re.S
+                )
+                if block
+                else []
+            )
             names = command_names([m.group(3), syntax] + [r[0] + r[1] for r in rows])
             h2 = re.search(r'<h2[^>]*>.*?</h2>(.*?)(?=<h2|$)', text_, re.S)
             paras = [plain(x) for x in re.findall(r'<p>(.*?)</p>', h2.group(1) if h2 else '', re.S)]
             if not paras:
-                first = re.search(r'<p>(.*?)</p>', text_[h1.end():] if h1 else text_, re.S)
+                first = re.search(r'<p>(.*?)</p>', text_[h1.end() :] if h1 else text_, re.S)
                 paras = [plain(first.group(1))] if first else []
-            words = ' '.join(dict.fromkeys(plain(r[2]) for r in rows if plain(r[2]).upper() != title.upper()))
+            words = ' '.join(
+                dict.fromkeys(plain(r[2]) for r in rows if plain(r[2]).upper() != title.upper())
+            )
             out.append([title, link, mtitle or mod, group, ' '.join(names), ' '.join(paras), words])
     return out
 
@@ -694,14 +872,23 @@ def search_box(data, code, label=None):
     the box (Search the tools)."""
     data = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     found = html.escape(json.dumps(text(code, 'found'), ensure_ascii=False), quote=True)
-    return ('<div class="search" id="search" data-found="%s" hidden>\n'
-            '<label for="q">%s</label>\n'
-            '<input type="search" id="q" placeholder="%s" autocomplete="off" spellcheck="false" aria-describedby="found">\n'
-            '<p class="found" id="found" aria-live="polite"></p>\n</div>\n'
-            '<div class="programs commands wide" id="results" hidden>\n<table>\n<thead><tr><th>%s</th><th>%s</th></tr></thead>\n'
-            '<tbody></tbody>\n</table>\n</div>\n'
-            % (found, label or text(code, 'search'), html.escape(text(code, 'hint')), text(code, 'tool'), text(code, 'desc')),
-            '\n<script type="application/json" id="tools">%s</script>\n<script>\n%s\n</script>' % (data, SEARCH_JS))
+    return (
+        '<div class="search" id="search" data-found="%s" hidden>\n'
+        '<label for="q">%s</label>\n'
+        '<input type="search" id="q" placeholder="%s" autocomplete="off" spellcheck="false" aria-describedby="found">\n'
+        '<p class="found" id="found" aria-live="polite"></p>\n</div>\n'
+        '<div class="programs commands wide" id="results" hidden>\n<table>\n<thead><tr><th>%s</th><th>%s</th></tr></thead>\n'
+        '<tbody></tbody>\n</table>\n</div>\n'
+        % (
+            found,
+            label or text(code, 'search'),
+            html.escape(text(code, 'hint')),
+            text(code, 'tool'),
+            text(code, 'desc'),
+        ),
+        '\n<script type="application/json" id="tools">%s</script>\n<script>\n%s\n</script>'
+        % (data, SEARCH_JS),
+    )
 
 
 def banner(code, dst=None):
@@ -709,12 +896,19 @@ def banner(code, dst=None):
     have), its dark version in the dark mode of the browser: copies of the AggioCad banner of the
     brand kit (Aggio-Labs/.github, assets/brand/produits), shown 760 px wide at most."""
     ext = '.fr' if code == 'fr' else ''
-    with open(os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner%s.svg' % ext), encoding='utf-8') as f:
-        w, h = (float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', f.read()).groups())
+    with open(
+        os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner%s.svg' % ext),
+        encoding='utf-8',
+    ) as f:
+        w, h = (
+            float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', f.read()).groups()
+        )
     img = relative('images/aggiocad-banner', dst or home_file(code))
-    return ('<div class="hero"><h1><picture><source media="(prefers-color-scheme: dark)" srcset="%s-dark%s.svg">'
-            '<img src="%s%s.svg" width="760" height="%d" alt="AggioCad"></picture></h1></div>\n'
-            % (img, ext, img, ext, round(760 * h / w)))
+    return (
+        '<div class="hero"><h1><picture><source media="(prefers-color-scheme: dark)" srcset="%s-dark%s.svg">'
+        '<img src="%s%s.svg" width="760" height="%d" alt="AggioCad"></picture></h1></div>\n'
+        % (img, ext, img, ext, round(760 * h / w))
+    )
 
 
 def guide_home(pages, code):
@@ -724,12 +918,25 @@ def guide_home(pages, code):
     dst = home_file(code)
     idx = module_indexes(pages, code)
     mods = sorted(idx, key=order)
-    cards = {m: '<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
-                % (html.escape(idx[m][0]), LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
-                   idx[m][2]) for m in mods}
+    cards = {
+        m: '<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
+        % (
+            html.escape(idx[m][0]),
+            LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
+            idx[m][2],
+        )
+        for m in mods
+    }
     first = idx[mods[0]][0] if mods else dst
-    body = home_body(code, dst, tools(pages, code), text(code, 'search'),
-                     [(RELEASES, text(code, 'download')), (first, text(code, 'all'))], cards, text(code, 'needs'))
+    body = home_body(
+        code,
+        dst,
+        tools(pages, code),
+        text(code, 'search'),
+        [(RELEASES, text(code, 'download')), (first, text(code, 'all'))],
+        cards,
+        text(code, 'needs'),
+    )
     return template(dst, code, 'guide', 'AggioCad Docs', body, mod=BuildDocs.HOST, home=True)
 
 
@@ -742,14 +949,23 @@ def home_body(code, dst, found, label, buttons, cards, needs=None):
     host = cards.pop(BuildDocs.HOST, '')
     cards = ''.join(cards.values())
     if host:
-        cards = ('%s</div>\n<h2>%s</h2>\n<div class="modcards">\n%s'
-                 % (host, text(code, 'modules'), cards))
-    links = ''.join('<a%s href="%s">%s</a>' % (' class="primary"' if i == 0 else '', html.escape(h), t)
-                    for i, (h, t) in enumerate(buttons))
-    return (banner(code, dst) + '<p class="cta">%s</p>\n' % links +
-            ('<p class="needs">%s</p>\n' % needs if needs else '') + box +
-            '<div id="modules">\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
-            % ('AggioCad' if host else text(code, 'modules'), cards, script))
+        cards = '%s</div>\n<h2>%s</h2>\n<div class="modcards">\n%s' % (
+            host,
+            text(code, 'modules'),
+            cards,
+        )
+    links = ''.join(
+        '<a%s href="%s">%s</a>' % (' class="primary"' if i == 0 else '', html.escape(h), t)
+        for i, (h, t) in enumerate(buttons)
+    )
+    return (
+        banner(code, dst)
+        + '<p class="cta">%s</p>\n' % links
+        + ('<p class="needs">%s</p>\n' % needs if needs else '')
+        + box
+        + '<div id="modules">\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
+        % ('AggioCad' if host else text(code, 'modules'), cards, script)
+    )
 
 
 def dev_home(pages):
@@ -771,10 +987,21 @@ def dev_home(pages):
             first = re.search(r'</h1>\s*<p>(.*?)</p>', f.read(), re.S)
         sentence = re.split(r'(?<=[.:])\s', plain(first.group(1)))[0].rstrip(':') if first else ''
         cards[m] = '<a href="%s"><strong>%s</strong><span>%s</span></a>\n' % (
-            relative(site_of(src), dst), label(m, 'dev', 'en', src), html.escape(sentence))
-    body = home_body('en', dst, found, DEV['search'],
-                     [(SOURCE, DEV['source']), (relative('dev/readme.html', dst), DEV['readme'])], cards)
-    return template(dst, 'en', 'dev', 'AggioCad for Developers', body, mod=BuildDocs.HOST, home=True)
+            relative(site_of(src), dst),
+            label(m, 'dev', 'en', src),
+            html.escape(sentence),
+        )
+    body = home_body(
+        'en',
+        dst,
+        found,
+        DEV['search'],
+        [(SOURCE, DEV['source']), (relative('dev/readme.html', dst), DEV['readme'])],
+        cards,
+    )
+    return template(
+        dst, 'en', 'dev', 'AggioCad for Developers', body, mod=BuildDocs.HOST, home=True
+    )
 
 
 def dev_news():
@@ -783,17 +1010,34 @@ def dev_news():
     version of a release linked to its page; the explanation above the first version left out."""
     with open(os.path.join(REPO, 'Installer', 'Docs', 'CHANGELOG.dev.md'), encoding='utf-8') as f:
         md = f.read()
-    md = md[md.find('\n## ') + 1:] if '\n## ' in md else md
+    md = md[md.find('\n## ') + 1 :] if '\n## ' in md else md
     body = markdown.markdown(md, extensions=['sane_lists'])
     # A version: its number linked to its release, its date apart (smaller):
-    body = re.sub(r'<h2>(\d+(?:\.\d+)+)(?:\s*-\s*)?(.*?)</h2>', lambda m: '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
-                  'releases/tag/v%s">%s</a>%s</h2>' % (m.group(1), m.group(1),
-                                                       ' <span class="date">%s</span>' % m.group(2) if m.group(2) else ''), body)
-    body = re.sub(r'<h3>#(\d+) ', lambda m: '<h3><a class="num" href="%s/pull/%s">#%s</a> ' % (SOURCE, m.group(1), m.group(1)),
-                  body)
-    body = ('<h1>What\'s New for Developers</h1>\n<p>Every change merged, newest first: each pull request '
-            'and what it changed. What the users see of them is in the <a href="%s">What\'s New</a> of the '
-            'User Guide.</p>\n<div class="devnews">\n%s\n</div>' % (relative(NEWS, DEV_NEWS), body))
+    body = re.sub(
+        r'<h2>(\d+(?:\.\d+)+)(?:\s*-\s*)?(.*?)</h2>',
+        lambda m: (
+            '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
+            'releases/tag/v%s">%s</a>%s</h2>'
+            % (
+                m.group(1),
+                m.group(1),
+                ' <span class="date">%s</span>' % m.group(2) if m.group(2) else '',
+            )
+        ),
+        body,
+    )
+    body = re.sub(
+        r'<h3>#(\d+) ',
+        lambda m: (
+            '<h3><a class="num" href="%s/pull/%s">#%s</a> ' % (SOURCE, m.group(1), m.group(1))
+        ),
+        body,
+    )
+    body = (
+        "<h1>What's New for Developers</h1>\n<p>Every change merged, newest first: each pull request "
+        'and what it changed. What the users see of them is in the <a href="%s">What\'s New</a> of the '
+        'User Guide.</p>\n<div class="devnews">\n%s\n</div>' % (relative(NEWS, DEV_NEWS), body)
+    )
     return template(DEV_NEWS, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
 
 
@@ -816,6 +1060,7 @@ def render_md(src, dst, title, missing):
             missing.append((dst, file))
             return m.group(1) + '#' + m.group(3)
         return m.group(1) + relative(target, dst) + m.group(3)
+
     body = LINK.sub(sub, body)
     # A link to nothing on the website keeps its text only:
     body = re.sub(r'<a href="#">(.*?)</a>', r'\1', body)
@@ -873,7 +1118,7 @@ def shared(name):
     """Give the part of Aggio Labs of the file name of this repository, then SHARED_OWN."""
     with open(os.path.join(REPO, name), encoding='utf-8') as f:
         lines = f.read().split('\n')
-    return '\n'.join(lines[:lines.index(SHARED_END) + 1]) + '\n' + SHARED_OWN
+    return '\n'.join(lines[: lines.index(SHARED_END) + 1]) + '\n' + SHARED_OWN
 
 
 def inside(path, folder):
@@ -935,7 +1180,9 @@ def main():
         if twin is None:
             # no page of the other set for this tool: the index of its module in that set
             mod = BuildDocs.kind_of(s)[0]
-            idx = os.path.join(BuildDocs.root_of(mod), 'DevDocs' if kind == 'guide' else 'Docs', 'index.htm')
+            idx = os.path.join(
+                BuildDocs.root_of(mod), 'DevDocs' if kind == 'guide' else 'Docs', 'index.htm'
+            )
             twin = site_of(idx) if norm(idx) in have else None
         with open(s, encoding='utf-8', newline='') as f:
             content = f.read()
@@ -962,8 +1209,10 @@ def main():
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:
         print('Not on the website: %s links to %s' % (dst, file))
-    print('Docs website built in %s: %d guide pages, %d dev pages written, the pages already there kept.'
-          % (out, count['guide'], count['dev']))
+    print(
+        'Docs website built in %s: %d guide pages, %d dev pages written, the pages already there kept.'
+        % (out, count['guide'], count['dev'])
+    )
 
 
 def read_pages():

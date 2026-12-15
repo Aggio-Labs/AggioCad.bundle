@@ -92,8 +92,11 @@ def root_of(mod):
 
 def roots():
     """[(module, folder)]: the host first, then each folder of Contents\\Modules."""
-    return [(HOST, RESOURCES)] + [(m, os.path.join(MODULES, m)) for m in sorted(os.listdir(MODULES))
-                                  if os.path.isdir(os.path.join(MODULES, m))]
+    return [(HOST, RESOURCES)] + [
+        (m, os.path.join(MODULES, m))
+        for m in sorted(os.listdir(MODULES))
+        if os.path.isdir(os.path.join(MODULES, m))
+    ]
 
 
 def split_path(path):
@@ -109,6 +112,8 @@ def shown(path):
     """The path of a page as the reports show it: <Module>/<path in its folder>."""
     mod, rest = split_path(path)
     return os.path.join(mod, *rest)
+
+
 PAGES = os.path.join(REPO, 'Contents', 'Resources', 'DocsPages.txt')
 # Every page of the LeeMac sample module credits Lee Mac in a note that begins with:
 LEEMAC_NOTE = '<p class="note">This page is delivered for consistency purposes only'
@@ -116,8 +121,10 @@ LEEMAC_NOTE = '<p class="note">This page is delivered for consistency purposes o
 PICTURE = re.compile(r'<!--\s*picture:\s*(\S+)\s*-->')
 
 # (code, suffix of its pages, label, its name, "not translated" in that language):
-LANGS = [('en', '', 'EN', 'English', 'Not translated yet'),
-         ('fr', '.fr', 'FR', 'Français', 'Pas encore traduite')]
+LANGS = [
+    ('en', '', 'EN', 'English', 'Not translated yet'),
+    ('fr', '.fr', 'FR', 'Français', 'Pas encore traduite'),
+]
 HEADER = '<p>AggioCad <span>Docs</span></p>'
 NAV = re.compile(r'[ \t]*<nav class="lang"[^>]*>.*?</nav>\r?\n', re.S)
 LINK = re.compile(r'(href=")([^"#:?]+\.htm)((?:#[^"]*)?")')
@@ -129,10 +136,22 @@ _windows = None
 # The rows of the commands of a program table (see above), and the label they replace:
 SUITE = os.path.join(REPO, 'Contents', 'Resources', 'StartupSuite.csv')
 ALIASES = os.path.join(REPO, 'Contents', 'Resources', 'Aliases.csv')
-COMMAND_TEXTS = {'en': {'cmd': ('Command', 'Commands'), 'alias': ('Default alias', 'Default aliases'), 'none': 'None',
-                        'others': 'and {n} others', 'see': 'see the <a href="#aliases">commands</a>'},
-                 'fr': {'cmd': ('Commande', 'Commandes'), 'alias': ('Alias par d\u00e9faut', 'Alias par d\u00e9faut'),
-                        'none': 'Aucun', 'others': 'et {n} autres', 'see': 'voir les <a href="#aliases">commandes</a>'}}
+COMMAND_TEXTS = {
+    'en': {
+        'cmd': ('Command', 'Commands'),
+        'alias': ('Default alias', 'Default aliases'),
+        'none': 'None',
+        'others': 'and {n} others',
+        'see': 'see the <a href="#aliases">commands</a>',
+    },
+    'fr': {
+        'cmd': ('Commande', 'Commandes'),
+        'alias': ('Alias par d\u00e9faut', 'Alias par d\u00e9faut'),
+        'none': 'Aucun',
+        'others': 'et {n} autres',
+        'see': 'voir les <a href="#aliases">commandes</a>',
+    },
+}
 OLD_SYNTAX = ('Function Syntax', 'Syntaxe')
 _suite = None
 
@@ -141,7 +160,7 @@ def lang_of(path):
     """(code, base) of a page: its language and its English path."""
     for code, suf, *_ in LANGS[1:]:
         if path.lower().endswith(suf + '.htm'):
-            return code, path[:-len(suf + '.htm')] + '.htm'
+            return code, path[: -len(suf + '.htm')] + '.htm'
     return 'en', path
 
 
@@ -161,8 +180,10 @@ def nav(path, eol, indent):
         if c == code:
             out.append('<span class="on" title="%s">%s</span>' % (name, label))
         elif os.path.exists(target):
-            out.append('<a href="%s" hreflang="%s" lang="%s" title="%s">%s</a>'
-                       % (os.path.basename(target), c, c, name, label))
+            out.append(
+                '<a href="%s" hreflang="%s" lang="%s" title="%s">%s</a>'
+                % (os.path.basename(target), c, c, name, label)
+            )
         else:
             out.append('<span class="off" title="%s">%s</span>' % (off, label))
     return indent + '<nav class="lang" aria-label="Language">' + ''.join(out) + '</nav>' + eol
@@ -184,6 +205,7 @@ def fix_links(text, path):
             return m.group(0)
         new = os.path.relpath(want, here).replace(os.sep, '/')
         return m.group(1) + new + m.group(3)
+
     return LINK.sub(sub, text)
 
 
@@ -194,12 +216,22 @@ def windows_of():
     global _windows
     if _windows is None:
         _windows = {}
-        for idx in [os.path.join(r, 'Docs', 'index.htm') for _, r in roots() if os.path.exists(os.path.join(r, 'Docs', 'index.htm'))]:
+        for idx in [
+            os.path.join(r, 'Docs', 'index.htm')
+            for _, r in roots()
+            if os.path.exists(os.path.join(r, 'Docs', 'index.htm'))
+        ]:
             with open(idx, encoding='utf-8') as f:
                 text = f.read()
             here = os.path.dirname(idx)
-            rows = re.findall(r'<tr( class="window")?><td><a href="([^"#]+)">(.*?)</a></td>(.*?)</tr>', text, re.S)
-            progs = {text_of(name): os.path.normpath(os.path.join(here, href)) for win, href, name, _ in rows if not win}
+            rows = re.findall(
+                r'<tr( class="window")?><td><a href="([^"#]+)">(.*?)</a></td>(.*?)</tr>', text, re.S
+            )
+            progs = {
+                text_of(name): os.path.normpath(os.path.join(here, href))
+                for win, href, name, _ in rows
+                if not win
+            }
             last = None
             for win, href, name, rest in rows:
                 path = os.path.normpath(os.path.join(here, href))
@@ -233,13 +265,14 @@ def window_block(prog, wins, code, eol):
             body = body.split('<div id="footer">', 1)[0].rsplit('</div>', 1)[0]
         h1 = re.search(r'<h1>(.*?)</h1>', body, re.S)
         name = h1.group(1).strip() if h1 else os.path.basename(w)[:-4]
-        body = body[h1.end():] if h1 else body
+        body = body[h1.end() :] if h1 else body
         body = re.sub(r'<div class="programs">.*?</div>', '', body, count=1, flags=re.S)
         body = RELEASES.sub('', body)  # the versions of What's New stay on its page
 
         # (w and there bound as they are now: move is called in this turn of the loop only)
         def move(fragment, w=w, there=there):
             """The links of a fragment of w pointed from the page prog, without its ids."""
+
             def sub(link):
                 href = link.group(2)
                 if href.startswith('#'):
@@ -252,8 +285,10 @@ def window_block(prog, wins, code, eol):
                     return link.group(1) + ('#' + anchor if anchor else '#') + '"'
                 new = os.path.relpath(target, here).replace(os.sep, '/')
                 return link.group(1) + new + ('#' + anchor if anchor else '') + '"'
+
             fragment = re.sub(r'((?:href|src)=")([^"]*)"', sub, fragment)
             return re.sub(r' id="[^"]*"', '', fragment)
+
         anchor = 'window-' + re.sub(r'^(agl|dyl)-', '', os.path.basename(w)[:-4].lower())
         out.append('<h3 id="%s">%s</h3>' % (anchor, name))
         desc = re.search(r'<p>(.*?)</p>', body, re.S)
@@ -261,19 +296,23 @@ def window_block(prog, wins, code, eol):
             out.append(move(desc.group(0)))
         for pic in PICTURE.findall(body):
             if not pic.lower().endswith('.gif'):
-                rel = os.path.relpath(os.path.join(there, *pic.split('/')), here).replace(os.sep, '/')
+                rel = os.path.relpath(os.path.join(there, *pic.split('/')), here).replace(
+                    os.sep, '/'
+                )
                 out.append('<!-- picture: %s -->' % rel)
         m = WINDOW_H2.search(body)
         if m:
-            part = re.split(r'<h2[\s>]', body[m.end():], maxsplit=1)[0]
+            part = re.split(r'<h2[\s>]', body[m.end() :], maxsplit=1)[0]
             part = PICTURE.sub('', part)
             part = re.sub(r'<p>(?:(?!</p>).)*&larr;.*?</p>', '', part, flags=re.S)
             part = re.sub(r'<(/?)h3', r'<\1h4', part)
             part = eol.join(l for l in part.strip().splitlines() if l.strip())
             if part:
                 out.append(move(part))
-        out.append('<p class="more"><a href="%s">%s &rarr;</a></p>'
-                   % (os.path.relpath(w, here).replace(os.sep, '/'), name))
+        out.append(
+            '<p class="more"><a href="%s">%s &rarr;</a></p>'
+            % (os.path.relpath(w, here).replace(os.sep, '/'), name)
+        )
     out.append('<!-- /dyl:windows -->')
     return eol.join(out) + eol
 
@@ -289,7 +328,7 @@ def show_windows(text, path, eol):
         return WINDOWS.sub('', text) if old else text
     block = window_block(os.path.normpath(base), wins, code, eol)
     if old:
-        text = text[:old.start()] + block + text[old.end():]
+        text = text[: old.start()] + block + text[old.end() :]
     else:
         m = WINDOW_H2.search(text)
         nxt = re.compile(r'<h2[\s>]').search(text, m.end()) if m else None
@@ -300,20 +339,36 @@ def show_windows(text, path, eol):
         text = text[:at] + block + text[at:]
     # the row Windows of the program table:
     _, label = WINDOW_TEXTS.get(code, WINDOW_TEXTS['en'])
-    links = ', '.join('<a href="#window-%s">%s</a>' % (a, n) for a, n in re.findall(r'<h3 id="window-([^"]+)">(.*?)</h3>', block))
+    links = ', '.join(
+        '<a href="#window-%s">%s</a>' % (a, n)
+        for a, n in re.findall(r'<h3 id="window-([^"]+)">(.*?)</h3>', block)
+    )
     m = re.search(r'(<div class="programs">\s*<table>)(.*?)(</table>)', text, re.S)
     if m:
-        rows = [r for r in re.findall(r'<tr[^>]*>.*?</tr>', m.group(2), re.S)
-                if not re.search(r'<td>%s</td>' % re.escape(label), r)]
+        rows = [
+            r
+            for r in re.findall(r'<tr[^>]*>.*?</tr>', m.group(2), re.S)
+            if not re.search(r'<td>%s</td>' % re.escape(label), r)
+        ]
         cells = [re.findall(r'<td>(.*?)</td>', r, re.S) for r in rows]
         labels = command_labels()
         at = 0
         while at < len(cells) and cells[at] and cells[at][0] in labels:
             at += 1
         cells[at:at] = [[label, links]]
-        inner = eol + eol.join(('<tr class="alt">' if i % 2 == 0 else '<tr>') + eol + eol.join('<td>%s</td>' % c for c in r) + eol + '</tr>'
-                               for i, r in enumerate(cells)) + eol
-        text = text[:m.start()] + m.group(1) + inner + m.group(3) + text[m.end():]
+        inner = (
+            eol
+            + eol.join(
+                ('<tr class="alt">' if i % 2 == 0 else '<tr>')
+                + eol
+                + eol.join('<td>%s</td>' % c for c in r)
+                + eol
+                + '</tr>'
+                for i, r in enumerate(cells)
+            )
+            + eol
+        )
+        text = text[: m.start()] + m.group(1) + inner + m.group(3) + text[m.end() :]
     return text
 
 
@@ -362,13 +417,25 @@ def table_rows(text):
 
 
 def write_rows(text, m, cells, eol):
-    inner = eol + eol.join(('<tr class="alt">' if i % 2 == 0 else '<tr>') + eol + eol.join('<td>%s</td>' % c for c in r)
-                           + eol + '</tr>' for i, r in enumerate(cells)) + eol
-    return text[:m.start()] + m.group(1) + inner + m.group(3) + text[m.end():]
+    inner = (
+        eol
+        + eol.join(
+            ('<tr class="alt">' if i % 2 == 0 else '<tr>')
+            + eol
+            + eol.join('<td>%s</td>' % c for c in r)
+            + eol
+            + '</tr>'
+            for i, r in enumerate(cells)
+        )
+        + eol
+    )
+    return text[: m.start()] + m.group(1) + inner + m.group(3) + text[m.end() :]
 
 
 def command_labels():
-    return {l for t in COMMAND_TEXTS.values() for k in ('cmd', 'alias') for l in t[k]} | set(OLD_SYNTAX)
+    return {l for t in COMMAND_TEXTS.values() for k in ('cmd', 'alias') for l in t[k]} | set(
+        OLD_SYNTAX
+    )
 
 
 def show_commands(text, path, eol):
@@ -393,9 +460,17 @@ def show_commands(text, path, eol):
     see = (' &ndash; ' + t['see']) if 'id="aliases"' in text else ''
     cmds = [stem.upper()] + [c for c in cmds if c != stem.upper()]
     names = ['<span class="fixw">%s</span>' % spelled.get(c, c) for c in cmds]
-    cmd = ', '.join(names) if len(names) <= 3 else names[0] + ' ' + t['others'].format(n=len(names) - 1) + see
+    cmd = (
+        ', '.join(names)
+        if len(names) <= 3
+        else names[0] + ' ' + t['others'].format(n=len(names) - 1) + see
+    )
     als = ['<span class="fixw alias">%s</span>' % a for c in cmds for a in aliases.get(c, [])]
-    alias = (', '.join(als) if len(als) <= 8 else ', '.join(als[:6]) + ' ' + t['others'].format(n=len(als) - 6) + see) or t['none']
+    alias = (
+        ', '.join(als)
+        if len(als) <= 8
+        else ', '.join(als[:6]) + ' ' + t['others'].format(n=len(als) - 6) + see
+    ) or t['none']
     new = [[t['cmd'][len(names) > 1], cmd], [t['alias'][len(als) > 1], alias]]
     cells = [c for c in cells if not (c and c[0] in labels)]
     cells[at:at] = new
@@ -405,17 +480,38 @@ def show_commands(text, path, eol):
 def git_files():
     """The files git knows under Contents/Modules and the docs of the host (committed, or new
     and not ignored), as normalized full paths."""
-    out = subprocess.run(['git', '-C', REPO, '-c', 'core.quotepath=false', 'ls-files', '--cached', '--others',
-                          '--exclude-standard', '--', 'Contents/Modules', 'Contents/Resources/Docs',
-                          'Contents/Resources/DevDocs'],
-                         capture_output=True, text=True, encoding='utf-8', check=True).stdout
-    return {os.path.normcase(os.path.normpath(os.path.join(REPO, f))) for f in out.splitlines() if f}
+    out = subprocess.run(
+        [
+            'git',
+            '-C',
+            REPO,
+            '-c',
+            'core.quotepath=false',
+            'ls-files',
+            '--cached',
+            '--others',
+            '--exclude-standard',
+            '--',
+            'Contents/Modules',
+            'Contents/Resources/Docs',
+            'Contents/Resources/DevDocs',
+        ],
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+        check=True,
+    ).stdout
+    return {
+        os.path.normcase(os.path.normpath(os.path.join(REPO, f))) for f in out.splitlines() if f
+    }
 
 
 RELEASES = re.compile(r'<!-- dyl:releases -->.*?<!-- /dyl:releases -->', re.S)
 KINDS = {'NEW': 0, 'NOUVEAU': 0, 'CHANGE': 1, 'MODIFICATION': 1, 'FIX': 2, 'CORRECTION': 2}
-KIND_HEADS = {'en': ('New features', 'Changes', 'Bug fixes'),
-              'fr': ('Nouveaut\u00e9s', 'Modifications', 'Corrections de bogues')}
+KIND_HEADS = {
+    'en': ('New features', 'Changes', 'Bug fixes'),
+    'fr': ('Nouveaut\u00e9s', 'Modifications', 'Corrections de bogues'),
+}
 
 
 def changelog(code):
@@ -463,7 +559,9 @@ def releases_block(path, eol):
     for head, chgs in changelog('en'):
         ver = head.split(' ')[0]
         chgs = mine.get(ver) or chgs
-        out.append('<h2 id="v%s">Version %s</h2>' % (re.sub(r'[^0-9A-Za-z]+', '-', ver), html_text(head)))
+        out.append(
+            '<h2 id="v%s">Version %s</h2>' % (re.sub(r'[^0-9A-Za-z]+', '-', ver), html_text(head))
+        )
         last = -1
         for kind in (0, 1, 2, None):
             for k, title, lines, pic in chgs:
@@ -488,7 +586,9 @@ def releases_block(path, eol):
                     out += ['<li>%s</li>' % html_text(i) for i in items]
                     out.append('</ul>')
                 if pic:
-                    rel = os.path.relpath(os.path.join(REPO, *pic.split('/')), os.path.dirname(path))
+                    rel = os.path.relpath(
+                        os.path.join(REPO, *pic.split('/')), os.path.dirname(path)
+                    )
                     out.append('<!-- picture: %s -->' % rel.replace(os.sep, '/'))
     out.append('<!-- /dyl:releases -->')
     return eol.join(out)
@@ -520,7 +620,7 @@ def true_width(pic):
     width = int.from_bytes(data[16:20], 'big')
     i = data.find(b'pHYs')
     if i > 0 and data[i + 12] == 1:
-        dpi = int.from_bytes(data[i + 4:i + 8], 'big') * 0.0254
+        dpi = int.from_bytes(data[i + 4 : i + 8], 'big') * 0.0254
         if dpi > 0:
             return round(width * 96 / dpi)
     return width
@@ -565,8 +665,10 @@ def release_notes(version):
                 if pic:
                     out.append('')
                     w = min(true_width(pic) or NOTES_WIDTH, NOTES_WIDTH)
-                    out.append('  <img src="%s" alt="%s"%s>' % (site_url(pic), html.escape(title.rstrip('.')),
-                                                               ' width="%d"' % w))
+                    out.append(
+                        '  <img src="%s" alt="%s"%s>'
+                        % (site_url(pic), html.escape(title.rstrip('.')), ' width="%d"' % w)
+                    )
                     out.append('')
         return '\n'.join(l for i, l in enumerate(out) if l or (i and out[i - 1])).strip() + '\n'
     return None
@@ -589,7 +691,12 @@ def build_page(path, write=True):
         old = f.read()
     eol = '\r\n' if '\r\n' in old else '\n'
     # the links first, the switch after (its links lead to the other languages on purpose):
-    text = fix_links(show_releases(show_windows(show_commands(NAV.sub('', old), path, eol), path, eol), path, eol), path)
+    text = fix_links(
+        show_releases(
+            show_windows(show_commands(NAV.sub('', old), path, eol), path, eol), path, eol
+        ),
+        path,
+    )
     i = text.find(HEADER)
     if i >= 0:
         line_start = text.rfind('\n', 0, i) + 1
@@ -641,13 +748,13 @@ def index_info(path):
     m = re.search(r'<h1>(.*?)</h1>', text, re.S)
     if m:
         title = text_of(m.group(1))
-        text = text[m.end():]
+        text = text[m.end() :]
     m = re.search(r'<p>(.*?)</p>', text, re.S)
     if m:
         sentence = text_of(m.group(1))
         i = sentence.find('. ')
         if i >= 0:
-            sentence = sentence[:i + 1]
+            sentence = sentence[: i + 1]
     return title, sentence
 
 
@@ -660,11 +767,15 @@ def site_path(page):
 
 def write_pages(pages, write=True):
     """Write DocsPages.txt (only when it changed). Returns True when it changed."""
-    lines = ['# DocsPages.txt - the pages of the DynALisp docs website, written by Installer/Docs/BuildDocs.py',
-             '# <Module>/<path> of each page; a module index: its title and first sentence after tabs']
+    lines = [
+        '# DocsPages.txt - the pages of the DynALisp docs website, written by Installer/Docs/BuildDocs.py',
+        '# <Module>/<path> of each page; a module index: its title and first sentence after tabs',
+    ]
     for p in sorted(pages, key=site_path):  # the same order on every system
         line = site_path(p)
-        if os.path.basename(lang_of(p)[1]) == 'index.htm' and os.path.dirname(p).endswith(os.sep + 'Docs'):
+        if os.path.basename(lang_of(p)[1]) == 'index.htm' and os.path.dirname(p).endswith(
+            os.sep + 'Docs'
+        ):
             line += '\t%s\t%s' % index_info(p)
         lines.append(line)
     new = '\r\n'.join(lines) + '\r\n'
@@ -709,7 +820,9 @@ def main():
         version, dest = sys.argv[i + 1], sys.argv[i + 2]
         notes = release_notes(version)
         if notes is None:
-            print("CHANGELOG.md has no notes for version %s (a '## %s' section)." % (version, version))
+            print(
+                "CHANGELOG.md has no notes for version %s (a '## %s' section)." % (version, version)
+            )
             sys.exit(1)
         with open(dest, 'w', encoding='utf-8', newline='\n') as f:
             f.write(notes)
@@ -717,8 +830,12 @@ def main():
         return
     check_only = '--check' in sys.argv
     missing = '--missing' in sys.argv
-    pages = sorted(p for _, r in roots() for k in ('Docs', 'DevDocs')
-                   for p in glob.glob(os.path.join(r, k, '**', '*.htm'), recursive=True))
+    pages = sorted(
+        p
+        for _, r in roots()
+        for k in ('Docs', 'DevDocs')
+        for p in glob.glob(os.path.join(r, k, '**', '*.htm'), recursive=True)
+    )
     changed = [p for p in pages if build_page(p, not check_only)]
     nbad = 0
     ncredit = 0
@@ -730,12 +847,19 @@ def main():
         if mod == 'LeeMac' and kind == 'guide' and os.path.basename(p) != 'index.htm':
             with open(p, encoding='utf-8') as f:
                 if LEEMAC_NOTE not in f.read():
-                    print('No credit to Lee Mac: %s (a note beginning %s...)' % (shown(p), LEEMAC_NOTE))
+                    print(
+                        'No credit to Lee Mac: %s (a note beginning %s...)'
+                        % (shown(p), LEEMAC_NOTE)
+                    )
                     ncredit += 1
     # The website has the pages git knows only (never MyTools, ignored); the app opens the
     # guide pages, the ones of DocsPages.txt:
     known = git_files()
-    guide = [p for p in pages if kind_of(p)[1] == 'guide' and os.path.normcase(os.path.normpath(p)) in known]
+    guide = [
+        p
+        for p in pages
+        if kind_of(p)[1] == 'guide' and os.path.normcase(os.path.normpath(p)) in known
+    ]
     listed = write_pages(guide, not check_only)
     if check_only:
         for p in changed:
@@ -748,10 +872,17 @@ def main():
             sys.exit(1)
         print('The docs are up to date (%d guide pages listed for the app).' % len(guide))
         return
-    print('%d pages written, %d broken links, %d LeeMac pages without their credit.' % (len(changed), nbad, ncredit))
+    print(
+        '%d pages written, %d broken links, %d LeeMac pages without their credit.'
+        % (len(changed), nbad, ncredit)
+    )
     print('DocsPages.txt %s: %d guide pages.' % ('written' if listed else 'up to date', len(guide)))
     for mod in sorted({kind_of(p)[0] for p in pages}):
-        base = [p for p in pages if kind_of(p)[0] == mod and kind_of(p)[1] == 'guide' and lang_of(p)[0] == 'en']
+        base = [
+            p
+            for p in pages
+            if kind_of(p)[0] == mod and kind_of(p)[1] == 'guide' and lang_of(p)[0] == 'en'
+        ]
         dev = [p for p in pages if kind_of(p)[0] == mod and kind_of(p)[1] == 'dev']
         for c, _, label, *_ in LANGS[1:]:
             have = [p for p in base if os.path.exists(in_lang(p, c))]
@@ -761,10 +892,16 @@ def main():
                     if p not in have:
                         print('   ' + shown(p))
         if mod == 'LeeMac':
-            print('%s: %d dev pages (the guide pages are Lee Mac\'s own: no dev page each).' % (mod, len(dev)))
+            print(
+                "%s: %d dev pages (the guide pages are Lee Mac's own: no dev page each)."
+                % (mod, len(dev))
+            )
             continue
         withdev = [p for p in base if os.path.exists(twin(p))]
-        print('%s: %d of %d guide pages with a dev page (%d dev pages).' % (mod, len(withdev), len(base), len(dev)))
+        print(
+            '%s: %d of %d guide pages with a dev page (%d dev pages).'
+            % (mod, len(withdev), len(base), len(dev))
+        )
         if missing:
             for p in base:
                 if p not in withdev:

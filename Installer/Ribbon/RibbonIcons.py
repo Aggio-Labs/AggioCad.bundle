@@ -36,6 +36,7 @@ FONT_BOLD = 'C:/Windows/Fonts/arialbd.ttf'
 
 class Ic:
     """A 32 x 32 unit canvas drawn at size pixels (SS times larger, reduced at the end)."""
+
     SS = 8
 
     def __init__(self, size):
@@ -84,7 +85,9 @@ class Ic:
         t = 0.0
         while t < ln:
             t1 = min(ln, t + dl)
-            self.line([(x0 + ux * t, y0 + uy * t), (x0 + ux * t1, y0 + uy * t1)], color, px, caps=False)
+            self.line(
+                [(x0 + ux * t, y0 + uy * t), (x0 + ux * t1, y0 + uy * t1)], color, px, caps=False
+            )
             t = t1 + gl
 
     def poly(self, ps, fill=None, outline=INK, px=None):
@@ -96,8 +99,13 @@ class Ic:
     def rect(self, x0, y0, x1, y1, fill=PAPER, outline=INK, px=None, r=0):
         box = (x0 * self.k, y0 * self.k, x1 * self.k, y1 * self.k)
         if r:
-            self.d.rounded_rectangle(box, radius=r * self.k, fill=fill,
-                                     outline=outline, width=self.w(px) if outline else 0)
+            self.d.rounded_rectangle(
+                box,
+                radius=r * self.k,
+                fill=fill,
+                outline=outline,
+                width=self.w(px) if outline else 0,
+            )
         else:
             if fill:
                 self.d.rectangle(box, fill=fill)
@@ -137,6 +145,7 @@ def box(x0, y0, x1, y1):
 
 # ---------------------------------------------------------------- glyphs
 
+
 def arrow(c, p0, p1, color=INK, px=None, head=None):
     """A line from p0 to p1 with a filled head at p1."""
     (x0, y0), (x1, y1) = p0, p1
@@ -145,7 +154,11 @@ def arrow(c, p0, p1, color=INK, px=None, head=None):
     h = head or (6 if c.small else 5)
     bx, by = x1 - ux * h, y1 - uy * h
     c.line([p0, (bx, by)], color, px if px else (1.5 if c.small else 2))
-    c.poly([(x1, y1), (bx - uy * h * 0.6, by + ux * h * 0.6), (bx + uy * h * 0.6, by - ux * h * 0.6)], color, None)
+    c.poly(
+        [(x1, y1), (bx - uy * h * 0.6, by + ux * h * 0.6), (bx + uy * h * 0.6, by - ux * h * 0.6)],
+        color,
+        None,
+    )
 
 
 def plate(c, x, y, w, h, fill, outline=INK, dashed=False):
@@ -191,10 +204,18 @@ def pencil(c, tip, length=15, ang=-45, color=ORANGE):
     tx, ty = tip
     b0 = (tx + ux * 5, ty + uy * 5)
     e0 = (tx + ux * length, ty + uy * length)
-    body = [(b0[0] + nx * hw, b0[1] + ny * hw), (e0[0] + nx * hw, e0[1] + ny * hw),
-            (e0[0] - nx * hw, e0[1] - ny * hw), (b0[0] - nx * hw, b0[1] - ny * hw)]
+    body = [
+        (b0[0] + nx * hw, b0[1] + ny * hw),
+        (e0[0] + nx * hw, e0[1] + ny * hw),
+        (e0[0] - nx * hw, e0[1] - ny * hw),
+        (b0[0] - nx * hw, b0[1] - ny * hw),
+    ]
     c.poly(body, color, INK)
-    c.poly([tip, (b0[0] + nx * hw, b0[1] + ny * hw), (b0[0] - nx * hw, b0[1] - ny * hw)], (250, 225, 180, 255), INK)
+    c.poly(
+        [tip, (b0[0] + nx * hw, b0[1] + ny * hw), (b0[0] - nx * hw, b0[1] - ny * hw)],
+        (250, 225, 180, 255),
+        INK,
+    )
     c.circle(tx + ux * 1.3, ty + uy * 1.3, 1.1, INK, None)
     er = (e0[0] - ux * 3, e0[1] - uy * 3)
     c.line([(er[0] + nx * hw, er[1] + ny * hw), (er[0] - nx * hw, er[1] - ny * hw)], INK)
@@ -220,8 +241,11 @@ def plus(c, cx, cy, r=5, color=GREEN):
 
 def check(c, cx, cy, r=5, color=GREEN):
     c.circle(cx, cy, r, color, PAPER, 1 if c.small else 1.2)
-    c.line([(cx - r * 0.5, cy), (cx - r * 0.12, cy + r * 0.4), (cx + r * 0.55, cy - r * 0.42)], PAPER,
-           1.4 if c.small else 2)
+    c.line(
+        [(cx - r * 0.5, cy), (cx - r * 0.12, cy + r * 0.4), (cx + r * 0.55, cy - r * 0.42)],
+        PAPER,
+        1.4 if c.small else 2,
+    )
 
 
 def sheet(c, x0, y0, x1, y1, fill=PAPER, fold=5):
@@ -248,8 +272,18 @@ def folder(c, x0, y0, x1, y1, fill=ORANGE_L, open_=False):
 
 
 def funnel(c, cx, top, w=13, h=13, color=ORANGE):
-    c.poly([(cx - w / 2, top), (cx + w / 2, top), (cx + 1.6, top + h * 0.55), (cx + 1.6, top + h),
-            (cx - 1.6, top + h - 1.6), (cx - 1.6, top + h * 0.55)], color, INK)
+    c.poly(
+        [
+            (cx - w / 2, top),
+            (cx + w / 2, top),
+            (cx + 1.6, top + h * 0.55),
+            (cx + 1.6, top + h),
+            (cx - 1.6, top + h - 1.6),
+            (cx - 1.6, top + h * 0.55),
+        ],
+        color,
+        INK,
+    )
 
 
 def eye(c, cx, cy, w=24, mode='open'):
@@ -267,8 +301,16 @@ def eye(c, cx, cy, w=24, mode='open'):
     c.circle(cx, cy, h * 0.8, iris, INK)
     c.circle(cx, cy, h * 0.32, INK, None)
     if mode == 'closed':
-        c.line([(cx - w / 2 + 2, cy + h + 2), (cx + w / 2 - 2, cy - h - 2)], PAPER, 3.5 if not c.small else 2.5)
-        c.line([(cx - w / 2 + 2, cy + h + 2), (cx + w / 2 - 2, cy - h - 2)], RED, 2 if not c.small else 1.4)
+        c.line(
+            [(cx - w / 2 + 2, cy + h + 2), (cx + w / 2 - 2, cy - h - 2)],
+            PAPER,
+            3.5 if not c.small else 2.5,
+        )
+        c.line(
+            [(cx - w / 2 + 2, cy + h + 2), (cx + w / 2 - 2, cy - h - 2)],
+            RED,
+            2 if not c.small else 1.4,
+        )
 
 
 def table(c, x0, y0, x1, y1, rows=3, cols=3, head=TEAL_L):
@@ -291,11 +333,19 @@ def curved_arrow(c, cx, cy, r, a0, a1, color=TEAL, px=None):
     ex, ey = cx + math.cos(a) * r, cy + math.sin(a) * r
     tx, ty = -math.sin(a), math.cos(a)  # tangent, clockwise
     h = 5.5 if c.small else 4.5
-    c.poly([(ex + tx * h, ey + ty * h), (ex - math.cos(a) * h * 0.6, ey - math.sin(a) * h * 0.6),
-            (ex + math.cos(a) * h * 0.6, ey + math.sin(a) * h * 0.6)], color, None)
+    c.poly(
+        [
+            (ex + tx * h, ey + ty * h),
+            (ex - math.cos(a) * h * 0.6, ey - math.sin(a) * h * 0.6),
+            (ex + math.cos(a) * h * 0.6, ey + math.sin(a) * h * 0.6),
+        ],
+        color,
+        None,
+    )
 
 
 # ---------------------------------------------------------------- hatch patterns
+
 
 def pat_lines(c, ang, sp, color=INK, px=None, dash=None, offset=0.0):
     """Parallel lines at ang degrees, sp pixels apart, over the whole canvas."""
@@ -355,12 +405,12 @@ def pattern(c, kind, x0, y0, x1, y1, bg, fg=INK, clip=None):
         n = {'stipple': (14, 34), 'texture': (20, 60), 'sand': (24, 70)}[kind][0 if c.small else 1]
         for i in range(n):
             s.circle(rnd.uniform(0, 32), rnd.uniform(0, 32), s.u(0.5), fg, None)
-    elif kind == 'wood':      # plank: grain
+    elif kind == 'wood':  # plank: grain
         for i in range(-2, 12):
             y = i * s.u(4)
             ps = [(x, y + math.sin(x / 32 * 2 * math.pi + i) * s.u(1)) for x in range(-2, 35, 2)]
             s.line(ps, fg, lw, caps=False)
-    elif kind == 'brick':     # running bond, in elevation
+    elif kind == 'brick':  # running bond, in elevation
         hgt, wid = s.u(4), s.u(8)
         for j in range(0, 12):
             y = j * hgt
@@ -385,8 +435,13 @@ def pattern(c, kind, x0, y0, x1, y1, bg, fg=INK, clip=None):
             for i in range(-1, 12):
                 cx = i * r * 1.732 + (j % 2) * r * 0.866
                 cy = j * r * 1.5
-                ps = [(cx + math.cos(math.radians(30 + 60 * k)) * r, cy + math.sin(math.radians(30 + 60 * k)) * r)
-                      for k in range(6)]
+                ps = [
+                    (
+                        cx + math.cos(math.radians(30 + 60 * k)) * r,
+                        cy + math.sin(math.radians(30 + 60 * k)) * r,
+                    )
+                    for k in range(6)
+                ]
                 s.poly(ps, None, fg, lw)
     elif kind == 'insulation':
         amp, per = s.u(3), s.u(4)
@@ -424,7 +479,12 @@ def pattern(c, kind, x0, y0, x1, y1, bg, fg=INK, clip=None):
             if kind == 'gravel':
                 s.circle(x, y, r, None, fg, lw)
             else:
-                s.poly([(x - r, y), (x, y - r), (x + r * 1.1, y + r * 0.3), (x - r * 0.2, y + r)], None, fg, lw)
+                s.poly(
+                    [(x - r, y), (x, y - r), (x + r * 1.1, y + r * 0.3), (x - r * 0.2, y + r)],
+                    None,
+                    fg,
+                    lw,
+                )
     elif kind == 'solid':
         pass
     s_clip = clip or box(x0, y0, x1, y1)
@@ -476,13 +536,19 @@ def swatch(c, mat, x0=3, y0=3, x1=29, y1=29):
     pattern(c, kind, x0, y0, x1, y1, bg, fg)
     if mat in ('DEMOLITION', 'NOTINCONTRACT'):
         col = RED if mat == 'DEMOLITION' else GRAY_D
-        for p0, p1 in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:
+        for p0, p1 in [
+            ((x0, y0), (x1, y0)),
+            ((x1, y0), (x1, y1)),
+            ((x1, y1), (x0, y1)),
+            ((x0, y1), (x0, y0)),
+        ]:
             c.dashed(p0, p1, col, None, 3, 2)
     else:
         c.rect(x0, y0, x1, y1, None, INK)
 
 
 # ---------------------------------------------------------------- core
+
 
 def i_settings(c):
     gear(c, 16, 16, 14, TEAL_L, 8)
@@ -525,6 +591,7 @@ def i_reload(c):
 
 # ---------------------------------------------------------------- draw
 
+
 def i_quickdraw(c):
     pattern(c, 'ansi31', 2, 13, 24, 29, ORANGE_L, INK)
     c.rect(2, 13, 24, 29, None, INK)
@@ -543,9 +610,20 @@ def i_quickdrawgallery(c):
 # The items under the arrow of the Quick Draw button (the groups of the gallery, see the
 # @ items of Ribbon.csv): their key is AGL-GALLERY=<group>.
 
+
 def g_all(c):
     # every preset: a grid of nine tiles
-    fills = [ORANGE_L, GRAY_L, TEAL_L, BLUE_L, PAPER, ORANGE_L, GRAY_L, TEAL_L, (245, 160, 150, 255)]
+    fills = [
+        ORANGE_L,
+        GRAY_L,
+        TEAL_L,
+        BLUE_L,
+        PAPER,
+        ORANGE_L,
+        GRAY_L,
+        TEAL_L,
+        (245, 160, 150, 255),
+    ]
     for i, f in enumerate(fills):
         x, y = 2 + (i % 3) * 10, 2 + (i // 3) * 10
         c.rect(x, y, x + 8, y + 8, f, INK, 0.8 if c.small else 1.1)
@@ -572,7 +650,17 @@ def g_section(c):
 
 def g_detail(c):
     # a hatched corner under a magnifier
-    pattern(c, 'ansi31', 2, 2, 22, 22, ORANGE_L, INK, clip=[(2, 2), (22, 2), (22, 9), (9, 9), (9, 22), (2, 22)])
+    pattern(
+        c,
+        'ansi31',
+        2,
+        2,
+        22,
+        22,
+        ORANGE_L,
+        INK,
+        clip=[(2, 2), (22, 2), (22, 9), (9, 9), (9, 22), (2, 22)],
+    )
     c.poly([(2, 2), (22, 2), (22, 9), (9, 9), (9, 22), (2, 22)], None, INK)
     c.line([(21, 21), (29, 29)], ORANGE, 4 if not c.small else 3)
     c.circle(16, 16, 8, (255, 255, 255, 170), BLUE, 2 if not c.small else 1.4)
@@ -620,14 +708,32 @@ def g_finish(c):
     # a paint roller over a painted band
     c.rect(2, 20, 30, 29, TEAL_L, None)
     c.rect(4, 3, 24, 11, ORANGE, INK, r=2)
-    c.line([(24, 7), (28, 7), (28, 14), (15, 14), (15, 19)], GRAY, 1.6 if c.small else 2, caps=False)
+    c.line(
+        [(24, 7), (28, 7), (28, 14), (15, 14), (15, 19)], GRAY, 1.6 if c.small else 2, caps=False
+    )
     c.rect(13, 18, 17, 30, GRAY_D, INK, r=1)
 
 
 def g_structural(c):
     # a steel beam (I section)
-    c.poly([(4, 3), (28, 3), (28, 8), (19, 8), (19, 24), (28, 24), (28, 29), (4, 29), (4, 24), (13, 24), (13, 8),
-            (4, 8)], BLUE_L, INK)
+    c.poly(
+        [
+            (4, 3),
+            (28, 3),
+            (28, 8),
+            (19, 8),
+            (19, 24),
+            (28, 24),
+            (28, 29),
+            (4, 29),
+            (4, 24),
+            (13, 24),
+            (13, 8),
+            (4, 8),
+        ],
+        BLUE_L,
+        INK,
+    )
 
 
 def g_site(c):
@@ -685,8 +791,12 @@ def i_shrinkwrap(c):
     c.rect(15, 6, 25, 14, GRAY_L, INK)
     c.poly([(9, 20), (17, 20), (13, 27)], GRAY_L, INK)
     c.rect(19, 18, 25, 25, GRAY_L, INK)
-    c.poly([(4.5, 10), (6, 5.5), (14, 4.5), (27.5, 4), (28, 27.5), (13, 29.5), (6, 21)], None, TEAL,
-           1.6 if c.small else 2.2)
+    c.poly(
+        [(4.5, 10), (6, 5.5), (14, 4.5), (27.5, 4), (28, 27.5), (13, 29.5), (6, 21)],
+        None,
+        TEAL,
+        1.6 if c.small else 2.2,
+    )
 
 
 def i_materials(c):
@@ -721,6 +831,7 @@ def i_hatchpresets(c):
 
 
 # ---------------------------------------------------------------- layers
+
 
 def i_layerkeys(c):
     layers(c, 1, 22, 22, 10, 5)
@@ -829,6 +940,7 @@ def i_draworder(c):
 
 # ---------------------------------------------------------------- cleaning
 
+
 def i_colorbylayer(c):
     cx, cy, r = 10, 10, 8.5
     for a0, col in ((0, RED), (120, YELLOW), (240, BLUE)):
@@ -841,12 +953,20 @@ def i_colorbylayer(c):
 def i_datalinks(c):
     table(c, 2, 4, 24, 22, 3, 3, (190, 230, 200, 255))
     # a chain link
-    for (x, y) in ((17, 24), (23, 20)):
-        c.d.rounded_rectangle(c.p(x - 4.5, y - 2.6) + c.p(x + 4.5, y + 2.6), radius=2.6 * c.k,
-                              outline=INK, width=c.w(2.8 if not c.small else 2))
-    for (x, y) in ((17, 24), (23, 20)):
-        c.d.rounded_rectangle(c.p(x - 4.5, y - 2.6) + c.p(x + 4.5, y + 2.6), radius=2.6 * c.k,
-                              outline=TEAL, width=c.w(1.4 if not c.small else 1))
+    for x, y in ((17, 24), (23, 20)):
+        c.d.rounded_rectangle(
+            c.p(x - 4.5, y - 2.6) + c.p(x + 4.5, y + 2.6),
+            radius=2.6 * c.k,
+            outline=INK,
+            width=c.w(2.8 if not c.small else 2),
+        )
+    for x, y in ((17, 24), (23, 20)):
+        c.d.rounded_rectangle(
+            c.p(x - 4.5, y - 2.6) + c.p(x + 4.5, y + 2.6),
+            radius=2.6 * c.k,
+            outline=TEAL,
+            width=c.w(1.4 if not c.small else 1),
+        )
 
 
 def i_setbyblock(c):
@@ -860,6 +980,7 @@ def i_setbyblock(c):
 
 
 # ---------------------------------------------------------------- navigate / output / setup
+
 
 def i_switchdrawingscale(c):
     # a scale bar under a double arrow
@@ -887,16 +1008,60 @@ def cloud(c, x0, y0, x1, y1, n=3, m=2, color=ORANGE, fill=ORANGE_L):
     px = 1.0 if c.small else 1.6
     for i in range(n):
         cx = x0 + rx * (2 * i + 1)
-        c.d.pieslice(((cx - rx) * c.k, (y0 - ry * 0.8) * c.k, (cx + rx) * c.k, (y0 + ry * 0.8) * c.k), 180, 360, fill=fill)
-        c.d.pieslice(((cx - rx) * c.k, (y1 - ry * 0.8) * c.k, (cx + rx) * c.k, (y1 + ry * 0.8) * c.k), 0, 180, fill=fill)
-        c.d.arc(((cx - rx) * c.k, (y0 - ry * 0.8) * c.k, (cx + rx) * c.k, (y0 + ry * 0.8) * c.k), 180, 360, fill=color, width=c.w(px))
-        c.d.arc(((cx - rx) * c.k, (y1 - ry * 0.8) * c.k, (cx + rx) * c.k, (y1 + ry * 0.8) * c.k), 0, 180, fill=color, width=c.w(px))
+        c.d.pieslice(
+            ((cx - rx) * c.k, (y0 - ry * 0.8) * c.k, (cx + rx) * c.k, (y0 + ry * 0.8) * c.k),
+            180,
+            360,
+            fill=fill,
+        )
+        c.d.pieslice(
+            ((cx - rx) * c.k, (y1 - ry * 0.8) * c.k, (cx + rx) * c.k, (y1 + ry * 0.8) * c.k),
+            0,
+            180,
+            fill=fill,
+        )
+        c.d.arc(
+            ((cx - rx) * c.k, (y0 - ry * 0.8) * c.k, (cx + rx) * c.k, (y0 + ry * 0.8) * c.k),
+            180,
+            360,
+            fill=color,
+            width=c.w(px),
+        )
+        c.d.arc(
+            ((cx - rx) * c.k, (y1 - ry * 0.8) * c.k, (cx + rx) * c.k, (y1 + ry * 0.8) * c.k),
+            0,
+            180,
+            fill=color,
+            width=c.w(px),
+        )
     for j in range(m):
         cy = y0 + ry * (2 * j + 1)
-        c.d.pieslice(((x0 - rx * 0.8) * c.k, (cy - ry) * c.k, (x0 + rx * 0.8) * c.k, (cy + ry) * c.k), 90, 270, fill=fill)
-        c.d.pieslice(((x1 - rx * 0.8) * c.k, (cy - ry) * c.k, (x1 + rx * 0.8) * c.k, (cy + ry) * c.k), 270, 450, fill=fill)
-        c.d.arc(((x0 - rx * 0.8) * c.k, (cy - ry) * c.k, (x0 + rx * 0.8) * c.k, (cy + ry) * c.k), 90, 270, fill=color, width=c.w(px))
-        c.d.arc(((x1 - rx * 0.8) * c.k, (cy - ry) * c.k, (x1 + rx * 0.8) * c.k, (cy + ry) * c.k), 270, 450, fill=color, width=c.w(px))
+        c.d.pieslice(
+            ((x0 - rx * 0.8) * c.k, (cy - ry) * c.k, (x0 + rx * 0.8) * c.k, (cy + ry) * c.k),
+            90,
+            270,
+            fill=fill,
+        )
+        c.d.pieslice(
+            ((x1 - rx * 0.8) * c.k, (cy - ry) * c.k, (x1 + rx * 0.8) * c.k, (cy + ry) * c.k),
+            270,
+            450,
+            fill=fill,
+        )
+        c.d.arc(
+            ((x0 - rx * 0.8) * c.k, (cy - ry) * c.k, (x0 + rx * 0.8) * c.k, (cy + ry) * c.k),
+            90,
+            270,
+            fill=color,
+            width=c.w(px),
+        )
+        c.d.arc(
+            ((x1 - rx * 0.8) * c.k, (cy - ry) * c.k, (x1 + rx * 0.8) * c.k, (cy + ry) * c.k),
+            270,
+            450,
+            fill=color,
+            width=c.w(px),
+        )
 
 
 def rev_tag(c, cx, cy, s=5.5):
@@ -963,6 +1128,7 @@ def i_sysvars(c):
 
 # ---------------------------------------------------------------- utilities
 
+
 def i_addprefixsuffix(c):
     c.text(13, 17, 'Ab', 17 if not c.small else 19, BLUE)
     plus(c, 25, 9, 6, ORANGE)
@@ -995,13 +1161,13 @@ def i_dictionary(c):
 
 
 def i_groupcluster(c):
-    for (cx, cy, col) in ((10, 11, TEAL), (22, 21, ORANGE)):
+    for cx, cy, col in ((10, 11, TEAL), (22, 21, ORANGE)):
         c.circle(cx, cy, 8, None, None)
         for i in range(24):
             a0 = i * 15
             if i % 2 == 0:
                 c.arc(cx, cy, 8, a0, a0 + 9, col, 1.2 if c.small else 1.5)
-        for (dx, dy) in ((-3, -2), (2.5, -3), (0, 3)):
+        for dx, dy in ((-3, -2), (2.5, -3), (0, 3)):
             c.circle(cx + dx, cy + dy, 1.9 if not c.small else 2.3, col, None)
 
 
@@ -1036,7 +1202,9 @@ def i_quickselectsimilar(c):
     c.circle(8, 9, 3.5, TEAL_L, INK)
     c.circle(18, 14, 3.5, TEAL_L, INK)
     c.rect(6, 15, 11, 19, GRAY_L, INK) if not c.small else None
-    c.poly([(16, 16), (16, 31), (19.5, 27.5), (22.5, 31.5), (25, 30), (22, 26.2), (27, 26)], PAPER, INK)
+    c.poly(
+        [(16, 16), (16, 31), (19.5, 27.5), (22.5, 31.5), (25, 30), (22, 26.2), (27, 26)], PAPER, INK
+    )
 
 
 def i_rebuildpat(c):
@@ -1058,7 +1226,12 @@ def i_resetlinetypescale(c):
 def i_ungroupnext(c):
     c.circle(9, 11, 5, TEAL_L, INK)
     c.rect(18, 17, 28, 27, ORANGE_L, INK)
-    for p0, p1 in [((2, 3), (15, 3)), ((2, 3), (2, 18)), ((30, 29), (14, 29)), ((30, 29), (30, 13))]:
+    for p0, p1 in [
+        ((2, 3), (15, 3)),
+        ((2, 3), (2, 18)),
+        ((30, 29), (14, 29)),
+        ((30, 29), (30, 13)),
+    ]:
         c.dashed(p0, p1, GRAY_D, 1 if c.small else 1.3, 2.5, 1.5)
 
 
@@ -1089,6 +1262,7 @@ def phase_icon(ph):
         if ph == 'DEMOLITION':
             c.line([(11, 10), (21, 18)], RED, 1.6 if c.small else 2)
             c.line([(11, 18), (21, 10)], RED, 1.6 if c.small else 2)
+
     return f
 
 
@@ -1109,6 +1283,7 @@ def eye_icon(mode):
     def f(c):
         layers(c, 4, 29, 24, 8, 4, (GRAY_L, TEAL_L), 2)
         eye(c, 16, 11, 28 if not c.small else 30, mode)
+
     return f
 
 
@@ -1131,14 +1306,18 @@ def i_purgedatalinks(c):
 
 # ---------------------------------------------------------------- troubleshooting
 
+
 def i_diagnostics(c):
     """A report looked at through a magnifier, a pulse line in its lens."""
     sheet(c, 3, 2, 21, 28)
     text_lines(c, 6.5, 8, 17.5, 2 if c.small else 3, 4 if c.small else 3.5)
     c.line([(25.5, 25.5), (29.5, 29.5)], ORANGE, 2.6 if c.small else 3.6)
     c.circle(21, 21, 7.5, TEAL_L, INK)
-    c.line([(15.5, 21.5), (18.5, 21.5), (20, 17.5), (22, 25), (23.5, 21.5), (26.5, 21.5)], INK,
-           1 if c.small else 1.3)
+    c.line(
+        [(15.5, 21.5), (18.5, 21.5), (20, 17.5), (22, 25), (23.5, 21.5), (26.5, 21.5)],
+        INK,
+        1 if c.small else 1.3,
+    )
 
 
 def i_simulation(c):
@@ -1155,11 +1334,11 @@ def i_simulation(c):
     c.rect(x0, y0, x1, y1, None, INK)
 
 
-
 # ---------------------------------------------------------------- AggioDevs
 # The tools of the AggioDevs tab (Installer\Ribbon\AggioDevs): each part of the report of
 # Agl-Diagnostics is its sheet with the sign of its part over its lower right corner; the
 # children of Agl-Diagnostics show them under its arrow on the AggioCad tab too.
+
 
 def diag_sheet(c):
     """The sheet of a report, on the left, its lower right corner left free for a sign."""
@@ -1216,8 +1395,12 @@ def i_diag_reactors(c):
     """The reactors: a flash, what acts as you draw."""
     diag_sheet(c)
     badge(c, YELLOW)
-    c.poly([(23.5, 14.5), (17.5, 23.5), (21.5, 23.5), (20, 29.5), (26.5, 20), (22.5, 20)], ORANGE, INK,
-           0.8 if c.small else 1.1)
+    c.poly(
+        [(23.5, 14.5), (17.5, 23.5), (21.5, 23.5), (20, 29.5), (26.5, 20), (22.5, 20)],
+        ORANGE,
+        INK,
+        0.8 if c.small else 1.1,
+    )
 
 
 def i_diag_interface(c):
@@ -1241,8 +1424,11 @@ def i_diag_drawing(c):
 def i_diag_events(c):
     """The events counted: a pulse on a dark screen, as the lens of Agl-Diagnostics."""
     c.rect(2, 5, 30, 27, GRAY_D, INK, r=2)
-    c.line([(5, 17), (10, 17), (12.5, 10), (16, 24), (19, 13), (21, 17), (27, 17)], TEAL_L,
-           1.2 if c.small else 1.8)
+    c.line(
+        [(5, 17), (10, 17), (12.5, 10), (16, 24), (19, 13), (21, 17), (27, 17)],
+        TEAL_L,
+        1.2 if c.small else 1.8,
+    )
     c.line([(5, 22.5), (27, 22.5)], GRAY, 0.8 if c.small else 1, caps=False)
 
 
@@ -1368,15 +1554,31 @@ ICONS = {
     'PST-PHASEAUTOTOGGLE': i_phaseauto,
     'PST-OPENPATTERNSFOLDER': i_openfolder,
 }
-for _g, _f in (('All', g_all), ('Phase', g_phase), ('Section', g_section), ('Detail', g_detail),
-               ('Elevation', g_elevation), ('Floor', g_floor), ('Ceiling', g_ceiling), ('Roof', g_roof),
-               ('Finish', g_finish), ('Structural', g_structural), ('Site', g_site), ('Wall', g_wall),
-               ('Area', g_area), ('Annotation', g_annotation), ('Generic', g_generic)):
+for _g, _f in (
+    ('All', g_all),
+    ('Phase', g_phase),
+    ('Section', g_section),
+    ('Detail', g_detail),
+    ('Elevation', g_elevation),
+    ('Floor', g_floor),
+    ('Ceiling', g_ceiling),
+    ('Roof', g_roof),
+    ('Finish', g_finish),
+    ('Structural', g_structural),
+    ('Site', g_site),
+    ('Wall', g_wall),
+    ('Area', g_area),
+    ('Annotation', g_annotation),
+    ('Generic', g_generic),
+):
     ICONS['AGL-GALLERY=' + _g] = _f
 for _p in PHASES:
     ICONS['PST-PHASE' + _p] = phase_icon(_p)
-for _cmd, _mode in (('PST-SHOWALLLAYERS', 'open'), ('PST-HIDEALLLAYERS', 'closed'),
-                    ('PST-SCREENEXISTINGLAYERS', 'half')):
+for _cmd, _mode in (
+    ('PST-SHOWALLLAYERS', 'open'),
+    ('PST-HIDEALLLAYERS', 'closed'),
+    ('PST-SCREENEXISTINGLAYERS', 'half'),
+):
     ICONS[_cmd] = eye_icon(_mode)
 
 

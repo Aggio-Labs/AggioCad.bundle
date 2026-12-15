@@ -35,23 +35,30 @@ PAGE = os.path.join(DOCS, 'Plugins', 'Ribbon.htm')
 OUT = os.path.join(DOCS, 'Plugins', 'Ribbon')
 PHASES = os.path.join(REPO, 'Contents', 'Resources', 'Res', 'AEC', 'Standard', 'Phase.csv')
 BEGIN, END = '<!-- BuildRibbon: panels -->', '<!-- /BuildRibbon: panels -->'
-KEY = ''                   # the tab written: '' the host, else its module (write)
+KEY = ''  # the tab written: '' the host, else its module (write)
 TAB = 'AggioCad'
 CONTENTS = os.path.join(REPO, 'Contents')
 
-S = 2                      # drawn at twice the size
+S = 2  # drawn at twice the size
 FONT = 'C:/Windows/Fonts/segoeui.ttf'
-ROW = 22                   # a row of small buttons
-PAD = 4                    # the margin of the buttons
+ROW = 22  # a row of small buttons
+PAD = 4  # the margin of the buttons
 CONTENT = 3 * ROW + 2 * PAD
-TITLE = 20                 # the title bar of a panel
+TITLE = 20  # the title bar of a panel
 
 # The dark ribbon of AutoCAD, and the same in AggioCad Dark: its greys without hue, the darker
 # ones darker still, as Plugin\Skin.cs puts them (Look.Dark: hue 0, saturation 0, Darker 0.62;
 # a colour lighter than 60 % only loses its hue).
-DARK = dict(bg=(59, 68, 83, 255), title=(47, 54, 66, 255), border=(34, 40, 50, 255),
-            text=(238, 240, 243, 255), muted=(196, 202, 210, 255), combo=(43, 50, 62, 255),
-            cborder=(96, 105, 120, 255), line=(88, 97, 112, 255))
+DARK = dict(
+    bg=(59, 68, 83, 255),
+    title=(47, 54, 66, 255),
+    border=(34, 40, 50, 255),
+    text=(238, 240, 243, 255),
+    muted=(196, 202, 210, 255),
+    combo=(43, 50, 62, 255),
+    cborder=(96, 105, 120, 255),
+    line=(88, 97, 112, 255),
+)
 
 
 def dynalisp_dark(c):
@@ -68,20 +75,40 @@ THEMES = {'': {k: dynalisp_dark(c) for k, c in DARK.items()}}
 # In each language of the plugin (Plugin\Translations.cs); the phases are the descriptions of
 # Phase.csv (its Description.fr column in French):
 PLUGIN = {
-    'AGL-LAYERPHASE': ({'en': 'Auto-phase and Phase', 'fr': 'Auto-phase et Phase'},
-                       {'en': [('', 'Auto-phase On'), ('', 'N - New Work')],
-                        'fr': [('', 'Auto-phase activée'), ('', 'N - Travaux neufs')]}),
-    'PST-TRANSFERFIELD': ({'en': 'Level, From and To', 'fr': 'Niveau, De et À'},
-                          {'en': [('Level:', 'Status'), ('From:', 'E - Existing To Remain'), ('To:', 'N - New Work')],
-                           'fr': [('Niveau :', 'Statut'), ('De :', 'E - Existant à conserver'), ('À :', 'N - Travaux neufs')]}),
+    'AGL-LAYERPHASE': (
+        {'en': 'Auto-phase and Phase', 'fr': 'Auto-phase et Phase'},
+        {
+            'en': [('', 'Auto-phase On'), ('', 'N - New Work')],
+            'fr': [('', 'Auto-phase activée'), ('', 'N - Travaux neufs')],
+        },
+    ),
+    'PST-TRANSFERFIELD': (
+        {'en': 'Level, From and To', 'fr': 'Niveau, De et À'},
+        {
+            'en': [
+                ('Level:', 'Status'),
+                ('From:', 'E - Existing To Remain'),
+                ('To:', 'N - New Work'),
+            ],
+            'fr': [
+                ('Niveau :', 'Statut'),
+                ('De :', 'E - Existant à conserver'),
+                ('À :', 'N - Travaux neufs'),
+            ],
+        },
+    ),
 }
 
 # The pages of the core commands (not in StartupSuite.csv), relative to Docs\Plugins:
 CORE = {
-    'AGL-SETTINGS': '../Core/Agl-Settings.htm', 'AGL-SUITE': '../Core/Agl-Suite.htm',
-    'AGL-USERFILES': '../Core/Agl-Info.htm', 'AGL-INFO': '../Core/Agl-Info.htm',
-    'AGL-DOCS': '../Core/Agl-Info.htm', 'AGL-RELOAD': '../Core/Agl-Suite.htm',
-    'AGL-VSCODE': '../Core/Agl-Suite.htm', 'AGL-SUITEUPDATE': '../Core/Agl-Suite.htm',
+    'AGL-SETTINGS': '../Core/Agl-Settings.htm',
+    'AGL-SUITE': '../Core/Agl-Suite.htm',
+    'AGL-USERFILES': '../Core/Agl-Info.htm',
+    'AGL-INFO': '../Core/Agl-Info.htm',
+    'AGL-DOCS': '../Core/Agl-Info.htm',
+    'AGL-RELOAD': '../Core/Agl-Suite.htm',
+    'AGL-VSCODE': '../Core/Agl-Suite.htm',
+    'AGL-SUITEUPDATE': '../Core/Agl-Suite.htm',
 }
 
 _fonts = {}
@@ -101,8 +128,13 @@ def icon(cmd, size):
     im = RibbonIcons.render(cmd, size * S)
     if im is None:
         im = Image.new('RGBA', (size * S, size * S), (0, 0, 0, 0))
-        ImageDraw.Draw(im).rounded_rectangle((2, 2, size * S - 3, size * S - 3), radius=4 * S,
-                                             fill=RibbonIcons.GRAY_L, outline=RibbonIcons.INK, width=S)
+        ImageDraw.Draw(im).rounded_rectangle(
+            (2, 2, size * S - 3, size * S - 3),
+            radius=4 * S,
+            fill=RibbonIcons.GRAY_L,
+            outline=RibbonIcons.INK,
+            width=S,
+        )
     return im
 
 
@@ -127,7 +159,9 @@ class Draw:
     def rect(self, x0, y0, x1, y1, fill=None, outline=None, r=0):
         box = [v * S for v in (x0, y0, x1, y1)]
         if r:
-            self.d.rounded_rectangle(box, radius=r * S, fill=fill, outline=outline, width=S if outline else 0)
+            self.d.rounded_rectangle(
+                box, radius=r * S, fill=fill, outline=outline, width=S if outline else 0
+            )
         else:
             self.d.rectangle(box, fill=fill, outline=outline, width=S if outline else 0)
 
@@ -139,7 +173,9 @@ class Draw:
 
     def arrow(self, x, y, color):
         """The small arrow of a split button or a drop-down, its top at y."""
-        self.d.polygon([(x * S, y * S), ((x + 6) * S, y * S), ((x + 3) * S, (y + 3.5) * S)], fill=color)
+        self.d.polygon(
+            [(x * S, y * S), ((x + 6) * S, y * S), ((x + 3) * S, (y + 3.5) * S)], fill=color
+        )
 
     def paste(self, im, x, y):
         self.im.alpha_composite(im, (int(round(x * S)), int(round(y * S))))
@@ -151,10 +187,11 @@ def two_lines(text):
     if not sp:
         return [text]
     i = min(sp, key=lambda i: abs(i - len(text) / 2))
-    return [text[:i], text[i + 1:]]
+    return [text[:i], text[i + 1 :]]
 
 
 # ---- the blocks of a panel: (width, draw(canvas, x, y, theme)) ----
+
 
 def large(it):
     lines = two_lines(it['name'])
@@ -169,6 +206,7 @@ def large(it):
             c.text(x + (w - lw) / 2, y + PAD + 44 + i * 14, s, t['text'])
             if arrow and last:
                 c.arrow(x + (w + lw) / 2 - 6, y + PAD + 43 + i * 14, t['text'])
+
     return w, draw
 
 
@@ -189,12 +227,14 @@ def stack(items):
     def draw(c, x, y, t):
         for i, it in enumerate(items):
             small(c, it, x, y + PAD + i * ROW, t)
+
     return w, draw
 
 
 def separator():
     def draw(c, x, y, t):
         c.line(x + 4, y + PAD + 2, x + 4, y + CONTENT - PAD - 2, t['line'])
+
     return 9, draw
 
 
@@ -211,6 +251,7 @@ def combos(rows, cw):
             c.rect(x0, yy + 1, x0 + cw, yy + ROW - 2, t['combo'], t['cborder'], r=2)
             c.text(x0 + 6, yy + ROW / 2, value, t['text'])
             c.arrow(x0 + cw - 13, yy + ROW / 2 - 1.5, t['muted'])
+
     return lw + cw + 4, draw
 
 
@@ -230,7 +271,12 @@ def blocks(items, lang='en'):
         else:
             group = [it]
             i += 1
-            while i < len(items) and items[i]['stack'] == it['stack'] and len(group) < 3 and not items[i].get('sep'):
+            while (
+                i < len(items)
+                and items[i]['stack'] == it['stack']
+                and len(group) < 3
+                and not items[i].get('sep')
+            ):
                 group.append(items[i])
                 i += 1
             out.append(stack(group))
@@ -284,7 +330,11 @@ def panel_image(name, items, t, slide=True, lang='en'):
 def tab_image(panels, t, lang='en'):
     ims = [panel_image(n, its, t, slide=False, lang=lang) for n, its in panels]
     gap = 3 * S
-    out = Image.new('RGBA', (sum(i.width for i in ims) + gap * (len(ims) - 1), max(i.height for i in ims)), (0, 0, 0, 0))
+    out = Image.new(
+        'RGBA',
+        (sum(i.width for i in ims) + gap * (len(ims) - 1), max(i.height for i in ims)),
+        (0, 0, 0, 0),
+    )
     x = 0
     for i in ims:
         out.alpha_composite(i, (x, 0))
@@ -312,6 +362,7 @@ def slug(name):
 
 # ---- the page ----
 
+
 def doc_link(cmd, cmds):
     """The page of cmd relative to Docs\\Plugins: the page named as the command (a Pst-* child
     with a page of its own), else the page of its file, in the docs of its module (the first
@@ -322,27 +373,45 @@ def doc_link(cmd, cmds):
     if not r or not r.get('Path'):
         return None
     mod, _, rest = r['Path'].partition('\\Apps\\')
-    root = os.path.join(CONTENTS, 'Resources') if mod == 'AggioCad' else os.path.join(CONTENTS, 'Modules', mod)
+    root = (
+        os.path.join(CONTENTS, 'Resources')
+        if mod == 'AggioCad'
+        else os.path.join(CONTENTS, 'Modules', mod)
+    )
     d = os.path.join(root, 'Docs', os.path.dirname(rest.replace('\\', '/')))
     names = {f.lower(): f for f in os.listdir(d)} if os.path.isdir(d) else {}
-    for base in ('AGL-' + cmd[4:] if cmd.startswith('PST-') else cmd, 'DYL-' + cmd[4:], os.path.splitext(r.get('File') or '')[0]):
+    for base in (
+        'AGL-' + cmd[4:] if cmd.startswith('PST-') else cmd,
+        'DYL-' + cmd[4:],
+        os.path.splitext(r.get('File') or '')[0],
+    ):
         f = names.get(base.lower() + '.htm')
         if f:
-            return os.path.relpath(os.path.join(d, f), os.path.join(DOCS, 'Plugins')).replace(os.sep, '/')
+            return os.path.relpath(os.path.join(d, f), os.path.join(DOCS, 'Plugins')).replace(
+                os.sep, '/'
+            )
     return None
 
 
 # The words of the Panels section in each language of the docs (the names of the panels and
 # the buttons come translated from Ribbon.<lang>.csv, see localized_panels):
 TEXT = {
-    'en': dict(intro='The whole tab, then each panel with its slide-out open under its title. '
-                     'The drop-downs show sample values.',
-               tab='The %s tab of the ribbon', panel='The %s panel', slide='In the slide-out:',
-               drops=' and its %s drop-downs'),
-    'fr': dict(intro="L'onglet entier, puis chaque groupe de fonctions avec sa partie déroulante ouverte "
-                     "sous son titre. Les listes déroulantes montrent des valeurs d'exemple.",
-               tab="L'onglet %s du ruban", panel='Le groupe de fonctions %s',
-               slide='Dans la partie déroulante :', drops=' et ses listes déroulantes %s'),
+    'en': dict(
+        intro='The whole tab, then each panel with its slide-out open under its title. '
+        'The drop-downs show sample values.',
+        tab='The %s tab of the ribbon',
+        panel='The %s panel',
+        slide='In the slide-out:',
+        drops=' and its %s drop-downs',
+    ),
+    'fr': dict(
+        intro="L'onglet entier, puis chaque groupe de fonctions avec sa partie déroulante ouverte "
+        "sous son titre. Les listes déroulantes montrent des valeurs d'exemple.",
+        tab="L'onglet %s du ruban",
+        panel='Le groupe de fonctions %s',
+        slide='Dans la partie déroulante :',
+        drops=' et ses listes déroulantes %s',
+    ),
 }
 
 
@@ -366,7 +435,11 @@ def tool(it, cmds, lang):
 def picture(base, w, alt):
     """A picture at its true size (drawn at twice it), never stretched to the column."""
     return '<p class="shot"><img src="Ribbon/%s%s.png" width="%d" alt="%s"></p>' % (
-        KEY + '/' if KEY else '', base, w, html.escape(alt))
+        KEY + '/' if KEY else '',
+        base,
+        w,
+        html.escape(alt),
+    )
 
 
 def localized_panels(panels, lang, panel_tr):
@@ -389,11 +462,26 @@ def localized_panels(panels, lang, panel_tr):
 def section(panels, sizes, cmds, lang, panel_tr=None):
     w = TEXT[lang]
     tab = 'Tab' + ('' if lang == 'en' else '-' + lang)
-    out = [begin(), '<p>%s</p>' % html.escape(w['intro'], quote=False), picture(tab, sizes[tab], w['tab'] % TAB)]
+    out = [
+        begin(),
+        '<p>%s</p>' % html.escape(w['intro'], quote=False),
+        picture(tab, sizes[tab], w['tab'] % TAB),
+    ]
     for (name, _), (title, items, base) in zip(panels, localized_panels(panels, lang, panel_tr)):
-        main = [tool(it, cmds, lang) for it in items if not it.get('sep') and not it['stack'].startswith('>')]
-        more = [tool(it, cmds, lang) for it in items if not it.get('sep') and it['stack'].startswith('>')]
-        out.append('<h3 id="panel-%s%s">%s</h3>' % (KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title)))
+        main = [
+            tool(it, cmds, lang)
+            for it in items
+            if not it.get('sep') and not it['stack'].startswith('>')
+        ]
+        more = [
+            tool(it, cmds, lang)
+            for it in items
+            if not it.get('sep') and it['stack'].startswith('>')
+        ]
+        out.append(
+            '<h3 id="panel-%s%s">%s</h3>'
+            % (KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title))
+        )
         out.append(picture(base, sizes[base], w['panel'] % title))
         p = ', '.join(main) + '.'
         if more:
@@ -425,9 +513,18 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
         tab = 'Tab' + ('' if lang == 'en' else '-' + lang)
         for suffix, t in THEMES.items():
             # (each draw is bound to the values of this turn of the loop)
-            jobs = [(tab, lambda lp=lp, t=t, lang=lang: tab_image([(ti, its) for ti, its, _ in lp], t, lang))]
-            jobs += [(base, (lambda ti=ti, its=its, t=t, lang=lang: panel_image(ti, its, t, lang=lang)))
-                     for ti, its, base in lp]
+            jobs = [
+                (
+                    tab,
+                    lambda lp=lp, t=t, lang=lang: tab_image(
+                        [(ti, its) for ti, its, _ in lp], t, lang
+                    ),
+                )
+            ]
+            jobs += [
+                (base, (lambda ti=ti, its=its, t=t, lang=lang: panel_image(ti, its, t, lang=lang)))
+                for ti, its, base in lp
+            ]
             for base, draw in jobs:
                 im = draw()
                 sizes[base] = im.width // S
@@ -447,10 +544,17 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
             page = f.read()
         i, j = page.find(begin()), page.find(end())
         if i < 0 or j < 0:
-            written.append('(no %s in %s: its Panels section is not written)' % (begin(), os.path.basename(path)))
+            written.append(
+                '(no %s in %s: its Panels section is not written)'
+                % (begin(), os.path.basename(path))
+            )
             continue
         eol = '\r\n' if '\r\n' in page else '\n'
-        new = page[:i] + section(panels, sizes, cmds, lang, panel_tr).replace('\n', eol) + page[j + len(end()):]
+        new = (
+            page[:i]
+            + section(panels, sizes, cmds, lang, panel_tr).replace('\n', eol)
+            + page[j + len(end()) :]
+        )
         if new != page:
             with open(path, 'w', encoding='utf-8', newline='') as f:
                 f.write(new)
