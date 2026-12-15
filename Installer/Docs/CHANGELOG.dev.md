@@ -43,6 +43,17 @@ commits.
   (`DynalispPresetShowLast`): All each time, or the group shown last, kept in
   `DynalispPresetShow<tool>` by `PresetTabs.cs` as the window closes
 
+### #123 Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
+
+- `Installer/Ribbon/Plugin/Steps.cs`, linked in DisplayColors, Lineweights and
+  Windows: steps named and timed only while a recording runs
+- Each plugin publishes a `Func<bool, object>` in the AppDomain data
+  (`AggioCad.Work.<source>`); `Recorder.Collect` takes its steps each second
+- Bursts of 5 ms or more named in the stalls; summaries give the time of each
+  plugin (ribbon, display colors, scaled lineweights, reactors)
+- Recorder: the commands of the minute by name in its summary and in a Bug
+  now; the restack of Auto draw order after a layer command is its own step
+
 ### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview

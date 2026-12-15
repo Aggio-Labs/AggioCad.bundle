@@ -75,6 +75,11 @@ the buttons that close the window.
 
 Agl-SysVars stopped with an error when its profile had no variable yet.
 
+### Fix: The recording times all of AggioCad
+
+DIAG-RECORD now also times Display colors, Scaled lineweights and the reactors,
+so a slow moment names the part of AggioCad that ran in it.
+
 ## 2.3 - 2026-12-14
 
 ### New: Developer mode and its AggioDevs tab
