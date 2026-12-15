@@ -12,30 +12,33 @@
    without the column. */
 
 :root {
-    --bg: #E9ECEF; --surface: #FFFFFF; --surface-alt: #DEE5EC; --border: #D5DAE0; --border-strong: #111820;
+    --bg: #E9ECEF; --surface: #FFF; --surface-alt: #DEE5EC; --border: #D5DAE0; --border-strong: #111820;
     --text: #1F2933; --muted: #5F6B7A; --nav-text: #2B3540; --heading: #111820;
-    --accent: #177A78; --accent-soft: rgba(30,149,146,.22); --on-accent: #FFFFFF;
-    --link: #135D5C; --link-line: rgba(30,149,146,.55); --link-hov: #7A4210; --code-ink: #7A4210;
-    --inline-bg: #DEE5EC; --code-bg: #1C1C1C; --code-text: #E6E6E6; --row-hover: rgba(17,24,32,.04);
-    --sketch-bg: #FFFFFF; --input-bg: #FFFFFF; --table-rule: #B9C1CB;
+    --accent: #177A78; --accent-soft: rgb(30 149 146 / 22%); --on-accent: #FFF;
+    --link: #135D5C; --link-line: rgb(30 149 146 / 55%); --link-hov: #7A4210; --code-ink: #7A4210;
+    --inline-bg: #DEE5EC; --code-bg: #1C1C1C; --code-text: #E6E6E6; --row-hover: rgb(17 24 32 / 4%);
+    --sketch-bg: #FFF; --input-bg: #FFF; --table-rule: #B9C1CB;
     --font-sans: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SF Mono", monospace;
+    --font-mono: "JetBrains Mono", "Cascadia Code", consolas, "SF Mono", monospace;
     --nav-w: 236px; --measure: 700px; --wide: 1200px; --indent: 100px; --chip-radius: 2px;
 }
+
 @media (prefers-color-scheme: dark) {
     :root {
         --bg: #232323; --surface: #2B2B2B; --surface-alt: #2B2B2B; --border: #3B3B3B; --border-strong: #EBEBEB;
-        --text: #E3E3E3; --muted: #A6A6A6; --nav-text: #CFCFCF; --heading: #FFFFFF;
-        --accent: #1E9592; --accent-soft: rgba(30,149,146,.25);
-        --link: #2AABA8; --link-line: rgba(30,149,146,.7); --link-hov: #E07A1F; --code-ink: #E07A1F;
-        --inline-bg: #343434; --code-bg: #171717; --row-hover: rgba(255,255,255,.03);
+        --text: #E3E3E3; --muted: #A6A6A6; --nav-text: #CFCFCF; --heading: #FFF;
+        --accent: #1E9592; --accent-soft: rgb(30 149 146 / 25%);
+        --link: #2AABA8; --link-line: rgb(30 149 146 / 70%); --link-hov: #E07A1F; --code-ink: #E07A1F;
+        --inline-bg: #343434; --code-bg: #171717; --row-hover: rgb(255 255 255 / 3%);
         --sketch-bg: #1E1E1E; --input-bg: #1E1E1E; --table-rule: #6E6E6E;
+
         color-scheme: dark;
     }
 }
 
 * { padding: 0; margin: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+
 body {
     font-family: var(--font-sans); font-size: 16px; line-height: 1.62;
     color: var(--text); background-color: var(--bg);
@@ -49,8 +52,7 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid
 /* ---- The page: the header across, the navigation column at the left, the page beside it.
    The column comes after the page in the HTML, so on a phone it falls below it ("Tools"). ---- */
 body:has(> #nav) {
-    display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr);
-    grid-template-areas: "header header" "nav content" "nav footer"; grid-template-rows: auto 1fr auto;
+    display: grid; grid-template: "header header" auto "nav content" 1fr "nav footer" auto / var(--nav-w) minmax(0, 1fr);
     min-height: 100vh;
 }
 #header { grid-area: header; }
@@ -60,6 +62,7 @@ body:has(> #nav) {
 
 /* Header: the logo leads home, then EN | FR */
 #header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 40px 8px 24px; }
+
 #header #home, #header > p {
     margin-right: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 9px;
     font: 700 19px/1 var(--font-sans); letter-spacing: -.02em; color: var(--heading);
@@ -71,6 +74,7 @@ body:has(> #nav) {
 #header .set { order: 1; margin-right: 28px; }
 #header .lang { order: 2; }
 #header .lang, #header .set { display: flex; gap: 18px; }
+
 #header .lang a, #header .lang span, #header .set a, #header .set span, #header .menu {
     color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; text-decoration: none;
     font: 500 13px/1 var(--font-sans);
@@ -89,13 +93,14 @@ body:has(> #nav) {
 #nav .mod { display: block; font-weight: 600; color: var(--heading); padding: 4px 0 10px; }
 #nav .mod.on { color: var(--accent); }
 #nav .mod.news { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+
 #nav .space { display: block; margin: 0 0 18px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 4px;
               font-size: 13px; font-weight: 600; color: var(--heading); }
 #nav .space:hover { border-color: var(--accent); color: var(--accent); }
 #nav .sec { margin: 16px 0 6px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 #nav .sec.mods { margin-top: 22px; }
 #nav .mod.sub { padding: 4px 0 6px; }
-#nav .modtree { margin: 0 0 10px 0; padding-left: 12px; border-left: 1px solid var(--border); }
+#nav .modtree { margin: 0 0 10px; padding-left: 12px; border-left: 1px solid var(--border); }
 #nav .modtree .sec { margin-top: 10px; }
 #nav details.top > ul { margin-bottom: 4px; }
 #nav details.top > summary { font-weight: 600; }
@@ -113,6 +118,7 @@ body:has(> #nav) {
 /* ---- The page ---- */
 #content { padding: 56px 28px 80px 40px; counter-reset: sec; }
 #content > * { max-width: var(--measure); }
+
 #content > h1, #content > figure.shot, #content > p.shot, #content > .sketches, #content > .programs.wide,
 #content > table, #content > details, #content > .crumbs, #content > .hero, #content > #modules { max-width: var(--wide); }
 
@@ -124,6 +130,7 @@ body:has(> #nav) {
 #content h1, #content h2, #content h3, #content h4 { color: var(--heading); text-wrap: balance; }
 #content h1 { font: 600 clamp(34px, 4.2vw, 60px)/1.02 var(--font-sans); letter-spacing: -.035em; margin: 18px 0 32px; overflow-wrap: anywhere; }
 #content h1 img { max-width: 100%; }
+
 /* A section: its rule and its number in the margin, its heading and all that follows it on the
    axis of the text, 100 px further in */
 #content h2 {
@@ -138,9 +145,9 @@ body:has(> #nav) {
 #content h3 { font: 600 13px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 34px 0 10px; }
 #content h3 em { font-style: normal; text-transform: none; letter-spacing: 0; }
 #content h4 { font-size: 17px; font-weight: 600; margin: 26px 0 8px; }
-#content p { margin: 0 0 14px 0; font-size: 17px; }
+#content p { margin: 0 0 14px; font-size: 17px; }
 #content a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--link-line); }
-#content a:hover { color: var(--link-hov); text-decoration-color: currentColor; }
+#content a:hover { color: var(--link-hov); text-decoration-color: currentcolor; }
 #content strong { color: var(--heading); font-weight: 600; }
 
 #content p.note {
@@ -149,13 +156,16 @@ body:has(> #nav) {
 }
 
 .fixw, .md code, kbd { font-family: var(--font-mono); font-size: .84em; letter-spacing: 0; }
+
 .fixw, .md code {
     color: var(--code-ink); background: var(--inline-bg); padding: .08em .38em;
     border-radius: var(--chip-radius); white-space: nowrap;
 }
 .code .fixw, pre .fixw { background: none; padding: 0; }
+
 /* A default alias, in the header of a program: outlined, apart from its commands */
 .fixw.alias { color: var(--link); background: none; box-shadow: inset 0 0 0 1px var(--link-line); }
+
 kbd {
     display: inline-block; padding: .05em .45em; color: var(--text);
     background: var(--surface-alt); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 3px;
@@ -173,6 +183,7 @@ hr { margin: 32px 0; border: none; border-top: 1px solid var(--border); }
 figure.shot, p.shot { margin: 28px 0; }
 figure.shot img, p.shot img { display: block; max-width: 100%; height: auto; }
 figure.shot img.dark { display: none; }
+
 @media (prefers-color-scheme: dark) {
     figure.shot img.light { display: none; }
     figure.shot img.dark { display: block; }
@@ -180,13 +191,15 @@ figure.shot img.dark { display: none; }
 #content > h2 ~ figure.shot { margin-left: calc(var(--indent) - 12px); }
 
 /* Lists */
-.spacedbullets ul, .unspacedbullets ul, ul.programs, #bullets ul { list-style: none; margin: 8px 0 18px 0; }
-.spacedbullets ol, .unspacedbullets ol { list-style: none; counter-reset: step; margin: 8px 0 18px 0; }
+.spacedbullets ul, .unspacedbullets ul, ul.programs, #bullets ul { list-style: none; margin: 8px 0 18px; }
+.spacedbullets ol, .unspacedbullets ol { list-style: none; counter-reset: step; margin: 8px 0 18px; }
 .spacedbullets li, .unspacedbullets li, #bullets li { position: relative; padding-left: 26px; margin-top: .55em; }
+
 .spacedbullets ul > li::before, .unspacedbullets ul > li::before, #bullets li::before {
     content: ""; position: absolute; left: 4px; top: .78em; width: 9px; height: 1px; background: var(--muted);
 }
 .spacedbullets ol > li, .unspacedbullets ol > li { counter-increment: step; padding-left: 34px; }
+
 .spacedbullets ol > li::before, .unspacedbullets ol > li::before {
     content: counter(step); position: absolute; left: 0; top: .18em;
     font: 600 12px/1 var(--font-mono); color: var(--muted);
@@ -195,8 +208,9 @@ figure.shot img.dark { display: none; }
 .spacedbullets li ul, .spacedbullets li ol { margin: 4px 0 6px; }
 
 /* Tables: ruled in grey, below the black (or white) rules of the sections */
-.programs { overflow-x: auto; margin: 16px 0 22px 0; }
+.programs { overflow-x: auto; margin: 16px 0 22px; }
 .programs table { width: 100%; border-collapse: collapse; font-size: 15px; }
+
 .programs th {
     text-align: left; font: 600 11px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
     color: var(--muted); padding: 10px 14px 8px 0; border-bottom: 1px solid var(--table-rule);
@@ -227,7 +241,7 @@ figure.shot img.dark { display: none; }
 /* Code */
 .code pre, .md pre {
     font: 13px/1.55 var(--font-mono); overflow: auto; max-height: 420px;
-    background: var(--code-bg); color: var(--code-text); padding: 14px 18px; margin: 8px 0 16px 0;
+    background: var(--code-bg); color: var(--code-text); padding: 14px 18px; margin: 8px 0 16px;
 }
 .md code { white-space: normal; overflow-wrap: anywhere; }
 .md pre code { color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
@@ -235,7 +249,7 @@ span.func { color: #82aaff; } span.str { color: #c3e88d; } span.cmt { color: #8a
 span.quot { color: #c792ea; } span.brkt { color: #89ddff; } span.int { color: #f78c6c; } span.rea { color: #ffcb6b; }
 
 /* Sketches (the options of a tool, drawn) */
-.sketches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin: 14px 0 26px 0; }
+.sketches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin: 14px 0 26px; }
 .sketches figure { margin: 0; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
 .sketches svg { display: block; width: 100%; height: auto; background: var(--sketch-bg); border-bottom: 1px solid var(--border); }
 .sketches figcaption { padding: 10px 12px 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
@@ -249,7 +263,7 @@ span.quot { color: #c792ea; } span.brkt { color: #89ddff; } span.int { color: #f
 .sk-dt  { fill: var(--muted); font: 10px var(--font-mono); }
 .sk-pt  { fill: var(--accent); }
 .sk-hl  { stroke: var(--muted); stroke-width: .8; }
-.sk-hA { fill: url(#skA); } .sk-hB { fill: url(#skB); } .sk-hC { fill: url(#skC); } .sk-hD { fill: url(#skD); }
+.sk-hA { fill: url("#skA"); } .sk-hB { fill: url("#skB"); } .sk-hC { fill: url("#skC"); } .sk-hD { fill: url("#skD"); }
 .sk-dot { fill: var(--muted); }
 
 /* Developer pages made from Markdown, and the notes bundled with a program */
@@ -296,8 +310,9 @@ body.home #content > h2 ~ :not(h2), body.home #modules > * { margin-left: 0; }
 #content .devnews ul { margin-top: 4px; font-size: 15px; }
 
 /* The search of the home */
-.search { margin: 8px 0 24px 0; }
+.search { margin: 8px 0 24px; }
 .search label { display: block; font: 600 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
 .search input {
     width: 100%; max-width: 640px; font: inherit; font-size: 17px; color: var(--text);
     background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: var(--chip-radius); padding: 11px 14px;
@@ -308,7 +323,7 @@ body.home #content > h2 ~ :not(h2), body.home #modules > * { margin-left: 0; }
 #results .where { display: block; font-size: 12px; color: var(--muted); }
 
 /* ---- A narrow window: the column under the page, the sections without their margin ---- */
-@media (max-width: 900px) {
+@media (width <= 900px) {
     body:has(> #nav) { display: block; }
     #header { padding: 16px 20px; }
     #header .menu { display: inline-block; }
@@ -325,11 +340,12 @@ body.home #content > h2 ~ :not(h2), body.home #modules > * { margin-left: 0; }
 
 /* Tables on a phone: nothing kept on one line, and a table of two columns (a name and its
    text) becomes a list, each row its name in bold over its text */
-@media (max-width: 600px) {
+@media (width <= 600px) {
     .programs table { font-size: 14px; }
     .programs td { padding-right: 10px; }
     .commands td:first-child, .releases td:first-child { white-space: normal; }
     .programs .fixw { overflow-wrap: anywhere; }
+
     .programs table:has(th:nth-child(2)):not(:has(th:nth-child(3))),
     .programs table:has(th:nth-child(2)):not(:has(th:nth-child(3))) > tbody,
     .programs table:has(th:nth-child(2)):not(:has(th:nth-child(3))) tr,
