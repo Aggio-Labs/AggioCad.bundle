@@ -1,15 +1,26 @@
-"""Regenerate .vscode/LM-LocalSub and LM-RemoteSub code snippets from LM-Sub.lsp.
+# lmsnippets.py - the VS Code snippets of the Lee Mac subfunctions
+# Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
+#
+#   python .vscode/lmsnippets.py <bundle folder>
+#
+"""Write the VS Code snippets of the Lee Mac subfunctions from LM-Sub.lsp.
 
-Usage: python lmsnippets.py <bundle dir>
-Existing Remote bodies/descriptions are kept (hand-tuned); Local bodies always
-come from LM-Sub.lsp; existing non-empty descriptions are kept.
+Writes .vscode/LM-LocalSub.code-snippets (a copy of each function, its Remote>> prefix renamed
+Local>>) and .vscode/LM-RemoteSub.code-snippets (a call of each function of the Remote module)
+from Contents/Modules/LeeMac/Remote/LM-Sub.lsp. The bodies and descriptions of the Remote
+snippets already there are kept (tuned by hand); the Local bodies always come from LM-Sub.lsp,
+their descriptions already there are kept when not empty.
 """
 
+import argparse
 import json
 import re
-import sys
 
-root = sys.argv[1]
+parser = argparse.ArgumentParser(
+    description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+)
+parser.add_argument('root', help='the folder of the bundle (AggioCad.bundle)')
+root = parser.parse_args().root
 src = f'{root}/Contents/Modules/LeeMac/Remote/LM-Sub.lsp'
 loc_out = f'{root}/.vscode/LM-LocalSub.code-snippets'
 rem_out = f'{root}/.vscode/LM-RemoteSub.code-snippets'

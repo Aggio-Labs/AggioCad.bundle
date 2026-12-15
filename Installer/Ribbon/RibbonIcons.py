@@ -1,14 +1,17 @@
 # RibbonIcons.py - the icons of the DynALisp ribbon, drawn with Pillow
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
-# Each icon is a function drawing on a 32 x 32 unit canvas (Ic), rendered at 16 and 32
-# pixels (supersampled, then reduced). Strokes and pattern spacings are given in pixels
-# of the size drawn, so the 16 px icons keep readable lines. ICONS maps a command name
-# (as in Ribbon.csv, without C:) to its function; a child command without an icon of its
-# own uses the icon of its main command (see BuildRibbon.py).
-#
-# Flat colours as the AutoCAD icons: dark outlines, light fills and the DynALisp colours
-# (the orange and teal of the logo), readable on the light and the dark ribbon themes.
+"""Draw the icons of the ribbon with Pillow.
+
+Each icon is a function drawing on a 32 x 32 unit canvas (Ic), rendered at 16 and 32
+pixels (supersampled, then reduced). Strokes and pattern spacings are given in pixels
+of the size drawn, so the 16 px icons keep readable lines. ICONS maps a command name
+(as in Ribbon.csv, without C:) to its function; a child command without an icon of its
+own uses the icon of its main command (see BuildRibbon.py).
+
+Flat colours as the AutoCAD icons: dark outlines, light fills and the DynALisp colours
+(the orange and teal of the logo), readable on the light and the dark ribbon themes.
+"""
 
 import math
 import random

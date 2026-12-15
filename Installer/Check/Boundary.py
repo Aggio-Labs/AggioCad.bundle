@@ -3,40 +3,44 @@
 #
 #   python Installer\Check\Boundary.py [--write] [--all]
 #
-# AggioCad is a host that loads modules (Contents\Modules\<Module>: Dynalisp, LeeMac, gileCAD,
-# MyTools); the host and a module never reach into each other (see Conventions\Modules.md). This
-# script finds every place where they still do, the crossings:
-#   - call     the host (AggioCad.mnl, CommandIndex.lsp, the host files still kept in a module
-#              folder, HOST_IN_MODULE below) calls a function defined in a module
-#   - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
-#              plugins) that is not in its published API (the table of the section Host API of
-#              Conventions\Modules.md, its first column, Agl:); a former name of the API (its
-#              second column, Agl:WinShow) is a function of the host like the others
-#   - path     the host names a module or its folders: the variables of their paths
-#              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) or a path of the Startup Suite
-#              that starts with a module ("Dynalisp\\Apps\\...") in Lisp, or the folder of a
-#              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
-#              Modules\\Dynalisp or @"\Modules\Dynalisp"); *agl:custom, the folder of MyTools, the
-#              user's own module, is the host's (Saved settings, the setup); the former folder of
-#              a user copy made before its default moved to the host (FORMER below) is not one
-#   (the plugins are also checked for a Lisp function of a module that they send, as a call)
-#   - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module,
-#              or a button of the tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) a command
-#              that is not its own
-# A function defined on both sides is taken as the caller's own. Calls made through a string
-# ((eval (read "...")), a command sent as text) are not seen, except the Lisp sent by the
-# plugins.
-#
-# The crossings known when the work began are listed in Boundary.txt (this folder), one a line:
-#   <kind><TAB><file of the caller><TAB><name>
-# and are taken away step by step (Conventions\Modules.md, the steps of the split). The script
-# prints the crossings not in that list (new ones: exit code 1) and those of the list that are
-# gone (fixed: run it again with --write to take them out of the list). --write writes the list
-# again from the crossings found; --all prints every crossing found, by kind.
-#
-# Run it before each commit that touches the host or a module, as BuildDocs.py; it reads the
-# files only and changes nothing but Boundary.txt (--write). Needs Python 3.
+r"""Find the crossings between the AggioCad host and its modules.
 
+AggioCad is a host that loads modules (Contents\Modules\<Module>: Dynalisp, LeeMac, gileCAD,
+MyTools); the host and a module never reach into each other (see Conventions\Modules.md). This
+script finds every place where they still do, the crossings:
+  - call     the host (AggioCad.mnl, CommandIndex.lsp, the host files still kept in a module
+             folder, HOST_IN_MODULE below) calls a function defined in a module
+  - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
+             plugins) that is not in its published API (the table of the section Host API of
+             Conventions\Modules.md, its first column, Agl:); a former name of the API (its
+             second column, Agl:WinShow) is a function of the host like the others
+  - path     the host names a module or its folders: the variables of their paths
+             (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) or a path of the Startup Suite
+             that starts with a module ("Dynalisp\\Apps\\...") in Lisp, or the folder of a
+             module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
+             Modules\\Dynalisp or @"\Modules\Dynalisp"); *agl:custom, the folder of MyTools, the
+             user's own module, is the host's (Saved settings, the setup); the former folder of
+             a user copy made before its default moved to the host (FORMER below) is not one
+  (the plugins are also checked for a Lisp function of a module that they send, as a call)
+  - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module,
+             or a button of the tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) a command
+             that is not its own
+A function defined on both sides is taken as the caller's own. Calls made through a string
+((eval (read "...")), a command sent as text) are not seen, except the Lisp sent by the
+plugins.
+
+The crossings known when the work began are listed in Boundary.txt (this folder), one a line:
+  <kind><TAB><file of the caller><TAB><name>
+and are taken away step by step (Conventions\Modules.md, the steps of the split). The script
+prints the crossings not in that list (new ones: exit code 1) and those of the list that are
+gone (fixed: run it again with --write to take them out of the list). --write writes the list
+again from the crossings found; --all prints every crossing found, by kind.
+
+Run it before each commit that touches the host or a module, as BuildDocs.py; it reads the
+files only and changes nothing but Boundary.txt (--write). Needs Python 3.
+"""
+
+import argparse
 import os
 import re
 import sys
@@ -259,8 +263,20 @@ def load_baseline():
 
 
 def main():
+    """Print the crossings not listed in Boundary.txt and those listed that are gone.
+
+    Return 1 when a crossing is new, else 0.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        '--write', action='store_true', help='write Boundary.txt again from the crossings found'
+    )
+    parser.add_argument('--all', action='store_true', help='print every crossing found, by kind')
+    args = parser.parse_args()
     found = crossings()
-    if '--write' in sys.argv:
+    if args.write:
         with open(BASELINE, 'w', encoding='utf-8', newline='\n') as f:
             f.write(
                 '# The crossings between the AggioCad host and its modules still to take away\n'
@@ -273,7 +289,7 @@ def main():
         return 0
     base = load_baseline()
     new, gone = sorted(found - base), sorted(base - found)
-    if '--all' in sys.argv:
+    if args.all:
         for kind in ('call', 'api', 'path', 'ribbon'):
             items = sorted(c for c in found if c[0] == kind)
             print(f'{kind}: {len(items)}')

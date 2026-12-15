@@ -1,22 +1,25 @@
 # RibbonPanels.py - the pictures of the ribbon tabs of AggioCad for their docs page
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
-# Run by BuildRibbon.py each time it writes AggioCad.cuix, from the same panels (Ribbon.csv)
-# and icons (RibbonIcons.py), so the pictures always show the ribbon as it is built:
-#   - Docs\Plugins\Ribbon\<Panel>.png: each panel, its slide-out open under it, on the
-#     ribbon of AutoCAD in AggioCad Dark (the default look of DynALisp: its dark theme in
-#     neutral greys), one picture in light mode as in dark mode
-#   - Docs\Plugins\Ribbon\Tab.png: every panel side by side
-#   - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
-#     (Ribbon.fr.htm), between their two BuildRibbon comments: a picture and the tools of each
-#     panel, linked to their pages in the language of the page
-# The tab of a module or the AggioDevs tab (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
-# and its section between the comments BuildRibbon: panels <Module> of the same page.
-# The drop-downs added at run time by AggioCad.Ribbon.dll are drawn after their button
-# (PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
-# Plugin\TransferCombos.cs. A picture is only written when it changed, so git sees no change
-# when the ribbon is the same. Drawn at twice their size (sharp on a high-DPI screen),
-# shown at their size by the page.
+r"""Draw the pictures of the ribbon tabs for their docs page.
+
+Run by BuildRibbon.py each time it writes AggioCad.cuix, from the same panels (Ribbon.csv)
+and icons (RibbonIcons.py), so the pictures always show the ribbon as it is built:
+  - Docs\Plugins\Ribbon\<Panel>.png: each panel, its slide-out open under it, on the
+    ribbon of AutoCAD in AggioCad Dark (the default look of DynALisp: its dark theme in
+    neutral greys), one picture in light mode as in dark mode
+  - Docs\Plugins\Ribbon\Tab.png: every panel side by side
+  - the Panels section of Docs\Plugins\Ribbon.htm and of its copy in each language of TEXT
+    (Ribbon.fr.htm), between their two BuildRibbon comments: a picture and the tools of each
+    panel, linked to their pages in the language of the page
+The tab of a module or the AggioDevs tab (BuildRibbon.py, its Target) has its pictures in Docs\Plugins\Ribbon\<Module>
+and its section between the comments BuildRibbon: panels <Module> of the same page.
+The drop-downs added at run time by AggioCad.Ribbon.dll are drawn after their button
+(PLUGIN below, with sample values): keep it in step with Plugin\PhaseCombos.cs and
+Plugin\TransferCombos.cs. A picture is only written when it changed, so git sees no change
+when the ribbon is the same. Drawn at twice their size (sharp on a high-DPI screen),
+shown at their size by the page.
+"""
 
 import csv
 import html

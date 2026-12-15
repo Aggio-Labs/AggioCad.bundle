@@ -3,72 +3,76 @@
 #
 #   python Installer\Docs\BuildDocs.py [--missing] [--check]
 #
-# The docs are two sets: the User Guide (Contents\Modules\<Module>\Docs\**\*.htm), what each
-# tool does and how to use it, opened by the Open Docs buttons, and the Developer docs
-# (Contents\Modules\<Module>\DevDocs\**\*.htm, the same group folders and page names), how the
-# code works. A guide page is in English, Page.htm, and may have a copy in another language
-# beside it, Page.fr.htm (LANGS below); a dev page is in English only. Run this script after
-# adding, translating, moving or deleting a page. In every page of both sets it:
-#   - writes the language switch at the top right of the header (EN | FR): a link to the page
-#     in each language, greyed out for a language the page has no copy in yet
-#   - sets <html lang> to the language of the page
-#   - points the links of a page to the pages of its own language: Agl-LayerKeys.fr.htm from
-#     a French page once it exists, Agl-LayerKeys.htm while it does not
-# then reports the links that lead nowhere (a missing page or anchor), the LeeMac pages without
-# their credit to Lee Mac (LEEMAC_NOTE), the number of guide pages of each language, with a dev
-# page and with their pictures (--missing lists the others). A guide page names its pictures
-# in placeholders, <!-- picture: images/<Page>-window.png --> (the window) and
-# <!-- picture: images/<Page>-use.gif --> (a sample use), shown by BuildSite.py once the file
-# is in the images folder beside the page.
-#
-# It also writes Contents\Resources\DocsPages.txt, the pages of the User Guide on the docs website
-# (https://aggio-labs.github.io/AggioCad.docs/, built by BuildSite.py and published by
-# .github/workflows/docs.yml): <Module>/<path> of each page, a module index followed by its
-# title and the first sentence of its first paragraph (tabs between them). The setup ships
-# that list, not the Docs folders: DynALisp opens a page on the website when the list has it
-# (Agl:DocsTarget of AggioCad.mnl), in the language of DynALisp (Language in Agl-Settings,
-# Agl:Lang), English when the page has no copy in it. The list holds only the pages git knows
-# (committed, or new and not ignored): never those of MyTools, ignored, which open from the
-# computer.
-#
-# The windows of a program (the rows <tr class="window"> of the index of its module, under the
-# program or naming it in "Window of ...") are shown on the page of the program too, written
-# here between <!-- dyl:windows --> and <!-- /dyl:windows --> under "Its Windows": for each
-# window, its title, the first paragraph of its page, its pictures (not the GIF) and the section
-# of its window (the heading "<Name> Window", "The Window", "Fenêtre <Name>", "La fenêtre"),
-# then a link to its page. The block is placed once after the section of the window of the
-# program (else before its aliases), then kept where it is; the row Windows of the program
-# table links to each window.
-#
-# The commands of a program are the first rows of its program table, written here from the
-# Startup Suite and the aliases of DynALisp (StartupSuite.csv, Aliases.csv, the defaults, never
-# the copies of the user): Command, its main command then its child commands as their Lisp file
-# spells them (the main one and "and N others" past three), and Default aliases, the short names
-# of all of them, outlined apart from the commands (six and "and N others" past eight, "None" when it has none), each "see the
-# commands" leading to its table of command names and aliases (#aliases) when it has one. A page
-# whose Lisp file the Startup Suite does not index (a window, the core) keeps the rows written
-# by hand.
-#
-# The page of the What's New window (Docs\Core\Agl-WhatsNew.htm and its French copy) lists every
-# version released, written here between <!-- dyl:releases --> and <!-- /dyl:releases --> from
-# What's New (CHANGELOG.md, CHANGELOG.fr.md for the French page, a version it lacks in English),
-# newest first, never Next: a heading per version, its changes by kind (New features, Changes,
-# Bug fixes), each its title, its text and its picture, the path of the picture made relative to
-# the page. The window shows one version; its All releases button opens that page.
-#
-# --notes <version> <file> writes only the notes of the GitHub release of that version (Build.ps1
-# runs it): its section of CHANGELOG.md, a heading per kind (New features, Changes, Bug fixes)
-# and one bullet per change, its title in bold before its text, never the kind repeated on each
-# change; its picture under it from the docs website, at its true size (600 px wide at most).
-# It follows markdownlint (.markdownlint.jsonc) but for three rules it turns off in its first
-# line, which GitHub does not show: a release shows each line end as a line break, so a bullet
-# stays on one line (MD013); a picture needs its width, an <img> (MD033); the release has its
-# title apart, so the notes start with the heading of a kind (MD041).
-#
-# A page is written only when it changed, its line endings kept. --check writes nothing: it
-# fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
-# credit to Lee Mac (the docs workflow and Build.ps1 run it).
+r"""Write the language switch, the links and the written blocks of the docs pages.
 
+The docs are two sets: the User Guide (Contents\Modules\<Module>\Docs\**\*.htm), what each
+tool does and how to use it, opened by the Open Docs buttons, and the Developer docs
+(Contents\Modules\<Module>\DevDocs\**\*.htm, the same group folders and page names), how the
+code works. A guide page is in English, Page.htm, and may have a copy in another language
+beside it, Page.fr.htm (LANGS below); a dev page is in English only. Run this script after
+adding, translating, moving or deleting a page. In every page of both sets it:
+  - writes the language switch at the top right of the header (EN | FR): a link to the page
+    in each language, greyed out for a language the page has no copy in yet
+  - sets <html lang> to the language of the page
+  - points the links of a page to the pages of its own language: Agl-LayerKeys.fr.htm from
+    a French page once it exists, Agl-LayerKeys.htm while it does not
+then reports the links that lead nowhere (a missing page or anchor), the LeeMac pages without
+their credit to Lee Mac (LEEMAC_NOTE), the number of guide pages of each language, with a dev
+page and with their pictures (--missing lists the others). A guide page names its pictures
+in placeholders, <!-- picture: images/<Page>-window.png --> (the window) and
+<!-- picture: images/<Page>-use.gif --> (a sample use), shown by BuildSite.py once the file
+is in the images folder beside the page.
+
+It also writes Contents\Resources\DocsPages.txt, the pages of the User Guide on the docs website
+(https://aggio-labs.github.io/AggioCad.docs/, built by BuildSite.py and published by
+.github/workflows/docs.yml): <Module>/<path> of each page, a module index followed by its
+title and the first sentence of its first paragraph (tabs between them). The setup ships
+that list, not the Docs folders: DynALisp opens a page on the website when the list has it
+(Agl:DocsTarget of AggioCad.mnl), in the language of DynALisp (Language in Agl-Settings,
+Agl:Lang), English when the page has no copy in it. The list holds only the pages git knows
+(committed, or new and not ignored): never those of MyTools, ignored, which open from the
+computer.
+
+The windows of a program (the rows <tr class="window"> of the index of its module, under the
+program or naming it in "Window of ...") are shown on the page of the program too, written
+here between <!-- dyl:windows --> and <!-- /dyl:windows --> under "Its Windows": for each
+window, its title, the first paragraph of its page, its pictures (not the GIF) and the section
+of its window (the heading "<Name> Window", "The Window", "Fenêtre <Name>", "La fenêtre"),
+then a link to its page. The block is placed once after the section of the window of the
+program (else before its aliases), then kept where it is; the row Windows of the program
+table links to each window.
+
+The commands of a program are the first rows of its program table, written here from the
+Startup Suite and the aliases of DynALisp (StartupSuite.csv, Aliases.csv, the defaults, never
+the copies of the user): Command, its main command then its child commands as their Lisp file
+spells them (the main one and "and N others" past three), and Default aliases, the short names
+of all of them, outlined apart from the commands (six and "and N others" past eight, "None" when it has none), each "see the
+commands" leading to its table of command names and aliases (#aliases) when it has one. A page
+whose Lisp file the Startup Suite does not index (a window, the core) keeps the rows written
+by hand.
+
+The page of the What's New window (Docs\Core\Agl-WhatsNew.htm and its French copy) lists every
+version released, written here between <!-- dyl:releases --> and <!-- /dyl:releases --> from
+What's New (CHANGELOG.md, CHANGELOG.fr.md for the French page, a version it lacks in English),
+newest first, never Next: a heading per version, its changes by kind (New features, Changes,
+Bug fixes), each its title, its text and its picture, the path of the picture made relative to
+the page. The window shows one version; its All releases button opens that page.
+
+--notes <version> <file> writes only the notes of the GitHub release of that version (Build.ps1
+runs it): its section of CHANGELOG.md, a heading per kind (New features, Changes, Bug fixes)
+and one bullet per change, its title in bold before its text, never the kind repeated on each
+change; its picture under it from the docs website, at its true size (600 px wide at most).
+It follows markdownlint (.markdownlint.jsonc) but for three rules it turns off in its first
+line, which GitHub does not show: a release shows each line end as a line break, so a bullet
+stays on one line (MD013); a picture needs its width, an <img> (MD033); the release has its
+title apart, so the notes start with the heading of a kind (MD041).
+
+A page is written only when it changed, its line endings kept. --check writes nothing: it
+fails (exit code 1) when a page or DocsPages.txt is not up to date, or a LeeMac page has no
+credit to Lee Mac (the docs workflow and Build.ps1 run it).
+"""
+
+import argparse
 import glob
 import html
 import os
@@ -829,9 +833,24 @@ def pictures(path):
 
 
 def main():
-    if '--notes' in sys.argv:
-        i = sys.argv.index('--notes')
-        version, dest = sys.argv[i + 1], sys.argv[i + 2]
+    """Write the docs pages and DocsPages.txt, check them, or write the notes of a release."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        '--check', action='store_true', help='write nothing, fail when not up to date'
+    )
+    parser.add_argument(
+        '--missing',
+        action='store_true',
+        help='list the pages without a copy, a dev page or pictures',
+    )
+    parser.add_argument(
+        '--notes', nargs=2, metavar=('VERSION', 'FILE'), help='write the notes of a release to FILE'
+    )
+    args = parser.parse_args()
+    if args.notes:
+        version, dest = args.notes
         notes = release_notes(version)
         if notes is None:
             print(f"CHANGELOG.md has no notes for version {version} (a '## {version}' section).")
@@ -840,8 +859,8 @@ def main():
             f.write(notes)
         print(f'Notes of the release of {version} written: {dest}')
         return
-    check_only = '--check' in sys.argv
-    missing = '--missing' in sys.argv
+    check_only = args.check
+    missing = args.missing
     pages = sorted(
         p
         for _, r in roots()

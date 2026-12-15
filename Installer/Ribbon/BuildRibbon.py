@@ -5,73 +5,77 @@
 #
 #   python Installer\Ribbon\BuildRibbon.py [--sheet <icons.png>] [--pictures]
 #
-# Each tab is a partial CUIx of its own (see Ribbons in Conventions\Modules.md):
-#   - the host: Ribbon.csv, Ribbon.<code>.csv and ContextMenus.csv of this folder ->
-#     Contents\Resources\AggioCad.cuix (AutoCAD loads AggioCad.mnl by the name of this CUIx; menu
-#     group DYNALISP, tab AggioCad, UIDs RBN_DYL_*: the names AutoCAD keeps in the workspaces, renamed
-#     later with the user's data) and Contents\Resources\AggioCad.Ribbon.<code>.csv
-#   - the AggioDevs tab of the host, the tools of its developers (Developer mode of Agl-Settings:
-#     AggioCad.Ribbon.dll hides the tab while it is off): Ribbon.csv and Ribbon.<code>.csv of
-#     AggioDevs (this folder) -> Contents\Resources\AggioDevs.cuix (menu group AGGIODEVS, tab
-#     AggioDevs, UIDs RBN_AGGIODEVS_*) and Contents\Resources\AggioDevs.Ribbon.<code>.csv. It holds
-#     commands of the host that are on the AggioCad tab too (Diagnostics, Reload): it is not
-#     checked for the main commands missing from it
-#   - a module whose manifest (Modules\<Module>\Module.csv) has a Ribbon line (DynALispModule.cuix):
-#     Ribbon.csv and Ribbon.<code>.csv of Modules\<Module>\Ribbon -> Modules\<Module>\<Ribbon>
-#     (menu group: its name in capitals, DYNALISPMODULE; tab: the Title of the manifest; UIDs
-#     RBN_<menu group>_*) and Modules\<Module>\<name>.Ribbon.<code>.csv. Its name is never the name of
-#     an MNL file (AutoCAD would load it with the CUIx). A tab holds only the commands of its
-#     module (Installer\Check\Boundary.py).
-#
-# A tab is written from:
-#   - Ribbon.csv: its panels and buttons, in their order. Columns:
-#       Panel        the panel of the button (the panels follow the order of the file)
-#       Stack        empty: a large button; a number: a small button, stacked with the
-#                    buttons of the same number that follow it (3 at most); a number
-#                    after > (>1): a row of small buttons in the slide-out of the panel
-#                    (under its title), for the tools used less often
-#       Command      the command, without C: (AGL-QUICKDRAW); | : a dividing line between
-#                    the buttons before it and after it (around the Layer Transfer group)
-#       Children     the child commands (Pst-*) listed under its arrow: * every child,
-#                    or patterns divided by | (PST-SHOW*|PST-HIDE*); empty: none. Or
-#                    @<variable>=<value>|<value>...: items labelled by the values, each
-#                    setting the Lisp variable to its value, then running the command
-#                    (@*qd:gallerygroup*=All|Phase|Section: the gallery on a group); the
-#                    button keeps its name and runs the item picked last
-#       Name         the label (empty: the Name of StartupSuite.csv)
-#       Description  the tooltip (empty: the Description of StartupSuite.csv)
-#       Selection    1: the command works on the objects selected, so its macro has no ^C^C,
-#                    which would drop them (as the context menus); empty: ^C^C first
-#   - Contents\Resources\StartupSuite.csv: the names, descriptions and children of the
-#     commands (a child is a Pst-* command of the same file as its main command).
-#   - RibbonIcons.py (this folder): the icon of each command, drawn at 16 and 32 px and
-#     stored in the CUIx. A child without an icon uses the icon of its main command.
-#   - Ribbon.<code>.csv (beside its Ribbon.csv, Ribbon.fr.csv): the texts of the tab in another
-#     language (see translations); written by UID in <CUIx name>.Ribbon.<code>.csv beside the CUIx,
-#     its first row the tab itself, which the ribbon plugin puts on the tab when AutoCAD is in that
-#     language (Plugin\Translations.cs).
-#   - ContextMenus.csv (this folder, the host only): the commands added to the right-click menus of
-#     AutoCAD. Columns: Menu (the alias of an object menu: OBJECT_MTEXT for one mtext
-#     selected, OBJECTS_MTEXT for several; AutoCAD adds the items of a partial CUIx to its
-#     own menu of that alias), Command, Name (empty: the Name of StartupSuite.csv). Their
-#     macros keep the selection (no ^C^C): the command works on the objects selected.
-#
-# A CUIx holds no drop-down of its own: the drop-downs (Auto-phase and Phase after the
-# Layer Phase button of the Drawing Behaviors panel; Level, From and To in the Layer Transfer panel,
-# between its Transfer and Manager buttons) are added at run time by AggioCad.Ribbon.dll
-# (Plugin, this folder: dotnet build Installer\Ribbon\Plugin -c Release), which finds the
-# tab, the panels and the buttons by their UIDs, titles or labels (RBN_DYL_TAB,
-# RBN_DYL_PANEL_DRAWING_BEHAVIORS / Drawing Behaviors, RBN_DYL_PANEL_LAYER_TRANSFER / Layer Transfer,
-# RBN_DYL_CMD_AGL_LAYERPHASE / Layer Phase, RBN_DYL_CMD_PST_TRANSFERFIELD / Transfer): keep them.
-#
-# Then RibbonPanels.py (this folder) draws the pictures of the panels for the Ribbon docs page
-# (Docs\Plugins\Ribbon\*.png) and writes its Panels section: commit them with the CUIx.
-# --pictures draws them only, without writing the CUIx.
-#
-# The parts of a CUIx that hold no command (Header.cui, the empty roots...) are kept from the
-# CUIx itself, or from AggioCad.cuix for a new one (its UIDs made its own). Never edit a CUIx in
-# the CUI editor: run this script again. Needs Python 3 and Pillow (pip install pillow).
+r"""Build the ribbon tabs of AggioCad, of its AggioDevs tab and of its modules.
 
+Each tab is a partial CUIx of its own (see Ribbons in Conventions\Modules.md):
+  - the host: Ribbon.csv, Ribbon.<code>.csv and ContextMenus.csv of this folder ->
+    Contents\Resources\AggioCad.cuix (AutoCAD loads AggioCad.mnl by the name of this CUIx; menu
+    group DYNALISP, tab AggioCad, UIDs RBN_DYL_*: the names AutoCAD keeps in the workspaces, renamed
+    later with the user's data) and Contents\Resources\AggioCad.Ribbon.<code>.csv
+  - the AggioDevs tab of the host, the tools of its developers (Developer mode of Agl-Settings:
+    AggioCad.Ribbon.dll hides the tab while it is off): Ribbon.csv and Ribbon.<code>.csv of
+    AggioDevs (this folder) -> Contents\Resources\AggioDevs.cuix (menu group AGGIODEVS, tab
+    AggioDevs, UIDs RBN_AGGIODEVS_*) and Contents\Resources\AggioDevs.Ribbon.<code>.csv. It holds
+    commands of the host that are on the AggioCad tab too (Diagnostics, Reload): it is not
+    checked for the main commands missing from it
+  - a module whose manifest (Modules\<Module>\Module.csv) has a Ribbon line (DynALispModule.cuix):
+    Ribbon.csv and Ribbon.<code>.csv of Modules\<Module>\Ribbon -> Modules\<Module>\<Ribbon>
+    (menu group: its name in capitals, DYNALISPMODULE; tab: the Title of the manifest; UIDs
+    RBN_<menu group>_*) and Modules\<Module>\<name>.Ribbon.<code>.csv. Its name is never the name of
+    an MNL file (AutoCAD would load it with the CUIx). A tab holds only the commands of its
+    module (Installer\Check\Boundary.py).
+
+A tab is written from:
+  - Ribbon.csv: its panels and buttons, in their order. Columns:
+      Panel        the panel of the button (the panels follow the order of the file)
+      Stack        empty: a large button; a number: a small button, stacked with the
+                   buttons of the same number that follow it (3 at most); a number
+                   after > (>1): a row of small buttons in the slide-out of the panel
+                   (under its title), for the tools used less often
+      Command      the command, without C: (AGL-QUICKDRAW); | : a dividing line between
+                   the buttons before it and after it (around the Layer Transfer group)
+      Children     the child commands (Pst-*) listed under its arrow: * every child,
+                   or patterns divided by | (PST-SHOW*|PST-HIDE*); empty: none. Or
+                   @<variable>=<value>|<value>...: items labelled by the values, each
+                   setting the Lisp variable to its value, then running the command
+                   (@*qd:gallerygroup*=All|Phase|Section: the gallery on a group); the
+                   button keeps its name and runs the item picked last
+      Name         the label (empty: the Name of StartupSuite.csv)
+      Description  the tooltip (empty: the Description of StartupSuite.csv)
+      Selection    1: the command works on the objects selected, so its macro has no ^C^C,
+                   which would drop them (as the context menus); empty: ^C^C first
+  - Contents\Resources\StartupSuite.csv: the names, descriptions and children of the
+    commands (a child is a Pst-* command of the same file as its main command).
+  - RibbonIcons.py (this folder): the icon of each command, drawn at 16 and 32 px and
+    stored in the CUIx. A child without an icon uses the icon of its main command.
+  - Ribbon.<code>.csv (beside its Ribbon.csv, Ribbon.fr.csv): the texts of the tab in another
+    language (see translations); written by UID in <CUIx name>.Ribbon.<code>.csv beside the CUIx,
+    its first row the tab itself, which the ribbon plugin puts on the tab when AutoCAD is in that
+    language (Plugin\Translations.cs).
+  - ContextMenus.csv (this folder, the host only): the commands added to the right-click menus of
+    AutoCAD. Columns: Menu (the alias of an object menu: OBJECT_MTEXT for one mtext
+    selected, OBJECTS_MTEXT for several; AutoCAD adds the items of a partial CUIx to its
+    own menu of that alias), Command, Name (empty: the Name of StartupSuite.csv). Their
+    macros keep the selection (no ^C^C): the command works on the objects selected.
+
+A CUIx holds no drop-down of its own: the drop-downs (Auto-phase and Phase after the
+Layer Phase button of the Drawing Behaviors panel; Level, From and To in the Layer Transfer panel,
+between its Transfer and Manager buttons) are added at run time by AggioCad.Ribbon.dll
+(Plugin, this folder: dotnet build Installer\Ribbon\Plugin -c Release), which finds the
+tab, the panels and the buttons by their UIDs, titles or labels (RBN_DYL_TAB,
+RBN_DYL_PANEL_DRAWING_BEHAVIORS / Drawing Behaviors, RBN_DYL_PANEL_LAYER_TRANSFER / Layer Transfer,
+RBN_DYL_CMD_AGL_LAYERPHASE / Layer Phase, RBN_DYL_CMD_PST_TRANSFERFIELD / Transfer): keep them.
+
+Then RibbonPanels.py (this folder) draws the pictures of the panels for the Ribbon docs page
+(Docs\Plugins\Ribbon\*.png) and writes its Panels section: commit them with the CUIx.
+--pictures draws them only, without writing the CUIx.
+
+The parts of a CUIx that hold no command (Header.cui, the empty roots...) are kept from the
+CUIx itself, or from AggioCad.cuix for a new one (its UIDs made its own). Never edit a CUIx in
+the CUI editor: run this script again. Needs Python 3 and Pillow (pip install pillow).
+"""
+
+import argparse
 import csv
 import datetime
 import fnmatch
@@ -841,18 +845,26 @@ def icon_sheet(path):
 
 
 def main():
-    args = sys.argv[1:]
-    if '--sheet' in args:
-        icon_sheet(args[args.index('--sheet') + 1])
+    """Write each tab, its translations and the pictures of its docs page."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument('--sheet', metavar='PNG', help='draw every icon on one sheet, nothing else')
+    parser.add_argument(
+        '--pictures', action='store_true', help='draw the pictures of the docs page only'
+    )
+    args = parser.parse_args()
+    if args.sheet:
+        icon_sheet(args.sheet)
         return
     for target in targets():
         use(target)
         menugroup, ribbon, popmenus, b = build()
-        if '--pictures' not in args:
+        if not args.pictures:
             write_cuix(menugroup, ribbon, popmenus, b.images)
         for w in b.warnings:
             print('Warning:', w)
-        if '--pictures' not in args:
+        if not args.pictures:
             print(
                 f'Wrote {os.path.relpath(CUIX, REPO)}: {len(b.macro_ids)} commands, '
                 f'{len(b.images)} images.'

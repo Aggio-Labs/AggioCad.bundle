@@ -5,21 +5,25 @@
 #
 # Needs the shapely package (pip install shapely).
 #
-# Writes the logo of the DynALisp module in Contents\Resources\Icons, never edited by hand:
-#
-#   dynalisp-logo.svg          the logo in its colours, its ring dark: on a light background
-#   dynalisp-logo-white.svg    the same, its ring white: on a dark background
-#   dynalisp-logo-mono.svg     one colour, the colour of the text (currentColor)
-#
-# The logo: a disc cut on the slant by a ring (a stadium turned 45 degrees). The disc is left as
-# two crescents, thick in their middle and thin toward the ring; inside the ring, a lining that
-# follows it, turned a little, thick where the crescents are and gone on the other sides. Orange
-# up left, teal down right, outside as inside: tones deep enough to stand out on a light page
-# as on a dark one (the ribbon icons use the same orange and teal, RibbonIcons.py).
-#
-# The logo and the banner of AggioCad (the README, the docs website) are not drawn here: they are
-# copies of the brand kit of Aggio Labs (Aggio-Labs/.github, assets/brand/produits).
+r"""Draw the logo of the DynALisp module as SVG files.
 
+Writes the logo of the DynALisp module in Contents\Resources\Icons, never edited by hand:
+
+  dynalisp-logo.svg          the logo in its colours, its ring dark: on a light background
+  dynalisp-logo-white.svg    the same, its ring white: on a dark background
+  dynalisp-logo-mono.svg     one colour, the colour of the text (currentColor)
+
+The logo: a disc cut on the slant by a ring (a stadium turned 45 degrees). The disc is left as
+two crescents, thick in their middle and thin toward the ring; inside the ring, a lining that
+follows it, turned a little, thick where the crescents are and gone on the other sides. Orange
+up left, teal down right, outside as inside: tones deep enough to stand out on a light page
+as on a dark one (the ribbon icons use the same orange and teal, RibbonIcons.py).
+
+The logo and the banner of AggioCad (the README, the docs website) are not drawn here: they are
+copies of the brand kit of Aggio Labs (Aggio-Labs/.github, assets/brand/produits).
+"""
+
+import argparse
 import math
 import os
 
@@ -236,6 +240,10 @@ def logo(ring, colors=(ORANGE, TEAL)):
 
 
 def main():
+    """Write the three SVG files of the logo."""
+    argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    ).parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     icons = os.path.join(here, '..', '..', 'Contents', 'Resources', 'Icons')
     files = {

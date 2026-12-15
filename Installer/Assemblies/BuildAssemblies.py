@@ -1,22 +1,25 @@
-"""BuildAssemblies.py - the default assemblies of Quick Draw: the typical assemblies of the
-building code (NBC 2020 Tables 9.10.3.1.-A, walls, and -B, floors, ceilings and roofs), written to
-Contents/Resources/Res/QuickDrawAssemblies.csv, their thicknesses in millimetres.
+# BuildAssemblies.py - the default assemblies of Quick Draw, from the tables of the building code
+# Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
+#
+#   python Installer/Assemblies/BuildAssemblies.py [<file>]
+#
+"""Write the default assemblies of Quick Draw from the tables of the building code.
+
+The typical assemblies of the building code (NBC 2020 Tables 9.10.3.1.-A, walls, and -B, floors,
+ceilings and roofs) are written to Contents/Resources/Res/QuickDrawAssemblies.csv (or to <file>),
+their thicknesses in millimetres.
 
 The rows of the tables are in Walls.txt and Floors.txt beside this script (their values as the
 tables give them: ratings, STC, IIC); this script builds the layers of each one from them (the
-materials of Res/Materials.csv), its description and its family: the rows of a table that differ only by
-their boards, their insulation or their spacing (B6a to B6e) are the variants of one family (B6), whose
-short description holds only what all of them share, in a few words (Steel Studs 152,
-2-2 Gypsum: the boards on each face). Run it after a change to those files:
-
-    python Installer/Assemblies/BuildAssemblies.py
-
-Copyright (C) 2026  Samuel Martineau. GNU General Public License v3 or later (see LICENSE).
+materials of Res/Materials.csv), its description and its family: the rows of a table that differ
+only by their boards, their insulation or their spacing (B6a to B6e) are the variants of one
+family (B6), whose short description holds only what all of them share, in a few words (Steel
+Studs 152, 2-2 Gypsum: the boards on each face). Run it after a change to those files.
 """
 
+import argparse
 import os
 import re
-import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -526,6 +529,11 @@ def csv(v):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument('file', nargs='?', help='the file to write (QuickDrawAssemblies.csv)')
+    args = parser.parse_args()
     head = [
         'Id',
         'Group',
@@ -557,15 +565,8 @@ if __name__ == '__main__':
         r += [f, family_text(fams[f])]
     ids = [r[0] for r in all_rows]
     assert len(ids) == len(set(ids)), 'repeated id'
-    if len(sys.argv) > 1 and sys.argv[1].startswith('-'):
-        print(__doc__)
-        sys.exit(0)
-    out = (
-        sys.argv[1]
-        if len(sys.argv) > 1
-        else os.path.join(
-            HERE, '..', '..', 'Contents', 'Resources', 'Res', 'QuickDrawAssemblies.csv'
-        )
+    out = args.file or os.path.join(
+        HERE, '..', '..', 'Contents', 'Resources', 'Res', 'QuickDrawAssemblies.csv'
     )
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(';'.join(head) + '\n')

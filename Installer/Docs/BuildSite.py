@@ -3,60 +3,64 @@
 #
 #   python Installer\Docs\BuildSite.py <folder>
 #
-# Builds the docs website in <folder>, published on GitHub Pages
-# (https://aggio-labs.github.io/AggioCad.docs/) by .github/workflows/docs.yml, which pushes it
-# to the public repository Aggio-Labs/AggioCad.docs. The docs are edited only here: the
-# website is a copy of them, made again on every push to main, never edited in AggioCad.docs.
-# Needs the markdown package (pip install markdown).
-#
-# Two sets, the User Guide and the Developer docs, each with its home: the navigation column of every
-# page leads to the other set (Developer docs, Back to the User Guide), and the header has one tab,
-# What's New: the page of every version released (Resources\Docs\Core\Agl-WhatsNew.htm):
-#
-#   <folder>\index.html             the User Guide home: AggioCad, then its modules (index.fr.html
-#                                   in French, index.<code>.html for each language of
-#                                   BuildDocs.LANGS), and a search box filtering the tools of all
-#   <folder>\AggioCad\...           the User Guide of the host: Contents\Resources\Docs
-#   <folder>\<Module>\...           the User Guide of a module: Contents\Modules\<Module>\Docs
-#   <folder>\dev\index.html         the Developer home: as the User Guide home, for programmers
-#   <folder>\dev\readme.html        README.md
-#   <folder>\dev\conventions.html   Conventions\README.md, the core of the conventions
-#   <folder>\dev\conventions\...    Conventions\<Topic>.md, the conventions of each larger topic
-#   <folder>\dev\AggioCad\...       the Developer docs of the host: Contents\Resources\DevDocs
-#   <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
-#   <folder>\dev\licences\...       the licences the README links to
-#   <folder>\docs.css, images\, README.md, AGENTS.md (AGENTS), .nojekyll; a CLAUDE.md there is removed
-#   <folder>\.editorconfig, .gitattributes  the parts of Aggio Labs of the ones of this repository
-#                                   (down to their line "# --- This repository ---", SHARED_END)
-#
-# Every relative link of a page is pointed to the place of its target on the website (a
-# guide page linking to its dev page, the stylesheet...). The link of the column to the other set
-# leads to the page of the same tool there when it has one, else to the home of that set.
-# The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
-# their file is in the images folder beside the page, at their true size: a PNG drawn at
-# 192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
-# column (a picture wider than the column is scaled down to fit). A window is drawn in AggioCad Dark,
-# shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
-#
-# Every page has the same frame (docs.css): the header (the logo, which leads to the home of
-# its set, the language switch and What's New), the navigation column (the link to the other set, first,
-# then every page of its module index by group, the windows of a program under it, the page
-# shown picked; the other modules,
-# the conventions in the Developer docs and the Licence under it), the path of the page above its
-# title (module / group / program of a window) and the same footer, which links the Licence (the
-# credits of a page of Lee Mac are kept as they are). The link back to the index at the end of a
-# page is dropped: the column and the path lead there. The two homes, of the User Guide and of
-# the Developer docs, are made alike (home_body): the banner, two buttons, the search box of the
-# tools and the modules.
-#
-# A page already in <folder> is kept, even when the docs no longer have it (renamed, moved,
-# deleted): an installed DynALisp opens the pages of its own version, which stay on the
-# website. Only the pages the docs have are written again.
-#
-# The pages are the ones git knows (never those of MyTools, ignored) of the modules of
-# DocsPages.txt (BuildDocs.py): run BuildDocs.py first. DynALisp opens a guide page of the
-# list on the website (Agl:DocsTarget of AggioCad.mnl).
+r"""Build the AggioCad docs website in a folder.
 
+Builds the docs website in <folder>, published on GitHub Pages
+(https://aggio-labs.github.io/AggioCad.docs/) by .github/workflows/docs.yml, which pushes it
+to the public repository Aggio-Labs/AggioCad.docs. The docs are edited only here: the
+website is a copy of them, made again on every push to main, never edited in AggioCad.docs.
+Needs the markdown package (pip install markdown).
+
+Two sets, the User Guide and the Developer docs, each with its home: the navigation column of every
+page leads to the other set (Developer docs, Back to the User Guide), and the header has one tab,
+What's New: the page of every version released (Resources\Docs\Core\Agl-WhatsNew.htm):
+
+  <folder>\index.html             the User Guide home: AggioCad, then its modules (index.fr.html
+                                  in French, index.<code>.html for each language of
+                                  BuildDocs.LANGS), and a search box filtering the tools of all
+  <folder>\AggioCad\...           the User Guide of the host: Contents\Resources\Docs
+  <folder>\<Module>\...           the User Guide of a module: Contents\Modules\<Module>\Docs
+  <folder>\dev\index.html         the Developer home: as the User Guide home, for programmers
+  <folder>\dev\readme.html        README.md
+  <folder>\dev\conventions.html   Conventions\README.md, the core of the conventions
+  <folder>\dev\conventions\...    Conventions\<Topic>.md, the conventions of each larger topic
+  <folder>\dev\AggioCad\...       the Developer docs of the host: Contents\Resources\DevDocs
+  <folder>\dev\<Module>\...       the Developer docs of a module: Contents\Modules\<Module>\DevDocs
+  <folder>\dev\licences\...       the licences the README links to
+  <folder>\docs.css, images\, README.md, AGENTS.md (AGENTS), .nojekyll; a CLAUDE.md there is removed
+  <folder>\.editorconfig, .gitattributes  the parts of Aggio Labs of the ones of this repository
+                                  (down to their line "# --- This repository ---", SHARED_END)
+
+Every relative link of a page is pointed to the place of its target on the website (a
+guide page linking to its dev page, the stylesheet...). The link of the column to the other set
+leads to the page of the same tool there when it has one, else to the home of that set.
+The pictures a guide page names (<!-- picture: images/<Page>-window.png -->) are shown once
+their file is in the images folder beside the page, at their true size: a PNG drawn at
+192 dpi (its pHYs, Installer\Windows\Shots) at half its pixels, never enlarged to fill the
+column (a picture wider than the column is scaled down to fit). A window is drawn in AggioCad Dark,
+shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
+
+Every page has the same frame (docs.css): the header (the logo, which leads to the home of
+its set, the language switch and What's New), the navigation column (the link to the other set, first,
+then every page of its module index by group, the windows of a program under it, the page
+shown picked; the other modules,
+the conventions in the Developer docs and the Licence under it), the path of the page above its
+title (module / group / program of a window) and the same footer, which links the Licence (the
+credits of a page of Lee Mac are kept as they are). The link back to the index at the end of a
+page is dropped: the column and the path lead there. The two homes, of the User Guide and of
+the Developer docs, are made alike (home_body): the banner, two buttons, the search box of the
+tools and the modules.
+
+A page already in <folder> is kept, even when the docs no longer have it (renamed, moved,
+deleted): an installed DynALisp opens the pages of its own version, which stay on the
+website. Only the pages the docs have are written again.
+
+The pages are the ones git knows (never those of MyTools, ignored) of the modules of
+DocsPages.txt (BuildDocs.py): run BuildDocs.py first. DynALisp opens a guide page of the
+list on the website (Agl:DocsTarget of AggioCad.mnl).
+"""
+
+import argparse
 import html
 import json
 import os
@@ -1149,11 +1153,15 @@ def write(out, dst, content):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit('Usage: python Installer\\Docs\\BuildSite.py <folder>')
+    """Build the docs website in the folder given on the command line."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument('folder', help='the folder of the website, outside the repository')
+    args = parser.parse_args()
     if markdown is None:
         sys.exit('The markdown package is needed: pip install markdown')
-    out = os.path.abspath(sys.argv[1])
+    out = os.path.abspath(args.folder)
     releases = os.path.join(REPO, 'Releases')
     # Outside the repository, or in a folder of its own under Releases (never Releases itself,
     # which holds the build of the setup):
