@@ -78,6 +78,7 @@ namespace AggioCad.Simulation
                             made.Isotherms.Add(Add(Line(l, eps)));
                             if (longest == null || l.Count > longest.Count) longest = l;
                         }
+
                         if (longest != null && h > 0)
                         {
                             var p = longest[longest.Count / 2];
@@ -101,6 +102,7 @@ namespace AggioCad.Simulation
                         made.Dew.Add(Add(Line(l, eps)));
                         if (longest == null || l.Count > longest.Count) longest = l;
                     }
+
                     if (longest != null && h > 0)
                     {
                         var p = longest[longest.Count / 2];
@@ -123,10 +125,12 @@ namespace AggioCad.Simulation
                         hb.SetDatabaseDefaults(db);
                         var id = space.AppendEntity(hb);
                         tr.AddNewlyCreatedDBObject(hb, true);
+
                         // ANSI37 is 0.125 in apart in acad.pat, 3.175 mm in acadiso.pat:
                         double basis = db.Measurement == MeasurementValue.English ? 0.125 : 3.175;
                         hb.SetHatchPattern(HatchPatternType.PreDefined, "ANSI37");
                         hb.PatternScale = hatch > 0 ? hatch / basis : 1;
+
                         // Set again, for the scale to apply to the pattern:
                         hb.SetHatchPattern(HatchPatternType.PreDefined, "ANSI37");
                         hb.Associative = false;
@@ -138,12 +142,15 @@ namespace AggioCad.Simulation
                             };
                             hb.AppendLoop(HatchLoopTypes.Polyline, pts, new DoubleCollection(new double[] { 0, 0, 0, 0, 0 }));
                         }
+
                         hb.EvaluateHatch(true);
                         made.Condensation.Add(id);
                     }
                 }
+
                 tr.Commit();
             }
+
             return made;
         }
 

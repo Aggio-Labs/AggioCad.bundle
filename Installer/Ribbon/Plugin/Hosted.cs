@@ -69,6 +69,7 @@ namespace AggioCad.Ribbon
         private static bool _on;
         private static Look _look = Look.Dark;
         private static int _sources = -1, _next, _full, _walked, _ms;
+
         // The windows already walked: a new one (a palette opened) is walked at once, all of
         // them again every 30 s at most when their number changed (a tree filled later).
         private static readonly HashSet<PresentationSource> Walked = new(ReferenceEqualityComparer.Instance);
@@ -79,13 +80,15 @@ namespace AggioCad.Ribbon
         // The colour properties whose binding source may be a theme, with the type that has
         // each (Control.BackgroundProperty is the one of Panel, added to Control: its
         // OwnerType says Panel, so it cannot tell which elements have it):
-        private static readonly (Type Type, DependencyProperty Prop)[] Colours = {
+        private static readonly (Type Type, DependencyProperty Prop)[] Colours =
+        {
             (typeof(Control), Control.BackgroundProperty), (typeof(Control), Control.BorderBrushProperty),
             (typeof(Control), Control.ForegroundProperty),
             (typeof(Border), Border.BackgroundProperty), (typeof(Border), Border.BorderBrushProperty),
             (typeof(Panel), Panel.BackgroundProperty),
             (typeof(TextBlock), TextBlock.BackgroundProperty), (typeof(TextBlock), TextBlock.ForegroundProperty),
-            (typeof(Shape), Shape.FillProperty), (typeof(Shape), Shape.StrokeProperty) };
+            (typeof(Shape), Shape.FillProperty), (typeof(Shape), Shape.StrokeProperty)
+        };
 
         public static string Status() =>
             _fail != null ? "hosted themes: " + _fail
@@ -105,6 +108,7 @@ namespace AggioCad.Ribbon
                     _on = false;
                     return;
                 }
+
                 if (_on && look != _look) Undo();
                 bool first = !_on;
                 _on = true;
@@ -120,6 +124,7 @@ namespace AggioCad.Ribbon
                     Work.Count("colours: the WPF windows walked (" + (all ? "all" : "the new ones") + ")");
                     Walk();
                 }
+
                 Keep();
             }
             catch (System.Exception ex) { _fail = ex.Message; Host.Log("hosted themes: " + ex.Message); }
@@ -145,6 +150,7 @@ namespace AggioCad.Ribbon
             var skinned = Skinned();
             var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
             int nodes = 0;
+
             // The dark theme given to the palettes that override theirs:
             try
             {
@@ -183,6 +189,7 @@ namespace AggioCad.Ribbon
                     foreach (var src in BindingSources(d, dp))
                         if (IsTheme(src)) found(src, where + "." + dp.Name);
                 }
+
                 if (d is FrameworkElement fe)
                 {
                     if (IsTheme(fe.DataContext)) found(fe.DataContext, where + " (data context)");
@@ -190,12 +197,14 @@ namespace AggioCad.Ribbon
                         foreach (var v in Values(fe.Resources))
                             if (IsTheme(v)) found(v, where + " (resource)");
                 }
+
                 object over = null;
                 try { over = Autodesk.Windows.Themes.ThemeManager.GetOverridePaletteTheme(d); } catch { }
                 if (over is Autodesk.Windows.Themes.OverridePaletteTheme o)
                 {
                     try { if (IsTheme(o.Theme)) found(o.Theme, where + " (OverridePaletteTheme)"); } catch { }
                 }
+
                 int n = 0;
                 try { n = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetChildrenCount(d) : 0; } catch { }
                 for (int i = 0; i < n; i++) stack.Push(VisualTreeHelper.GetChild(d, i));
@@ -259,8 +268,10 @@ namespace AggioCad.Ribbon
                     try { now = f.Kept[i].Prop.GetValue(f.Kept[i].Node); } catch { }
                     changed = !ReferenceEquals(now, f.Given[i]) && !Equals(now, f.Given[i]);
                 }
+
                 if (!changed) continue;
                 f.Again++;
+
                 // What it holds now is AutoCAD's: kept as what it had, then filtered again.
                 f.Kept.Clear();
                 f.Given.Clear();
@@ -299,12 +310,14 @@ namespace AggioCad.Ribbon
         }
 
         private static void OnTab(object sender, EventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (its colour changed)", () => Fix(c)); }
+
         private static void OnTabLoaded(object sender, RoutedEventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (loaded)", () => Fix(c)); }
 
         private static void OnList(object sender, NotifyCollectionChangedEventArgs e)
         {
             var ic = Lists.FirstOrDefault(l => ReferenceEquals(l.Items, sender));
             if (ic == null) return;
+
             // Once the new tabs are made:
             ic.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
@@ -328,6 +341,7 @@ namespace AggioCad.Ribbon
                     if (TabShapes.Contains(sh) || be?.ParentBinding?.Path?.Path == "Background" && (be.ResolvedSource == null || ReferenceEquals(be.ResolvedSource, c)))
                         yield return sh;
                 }
+
                 // Not into the content (the name of the drawing, its close button):
                 if (depth >= 4 || d is ContentPresenter) continue;
                 int k = 0;
@@ -347,6 +361,7 @@ namespace AggioCad.Ribbon
                 m = MapTab(bg) ?? bg;
                 TabMapped[bg] = m;
             }
+
             foreach (var sh in Shapes(c).ToList())
             {
                 if (m == null) continue;
@@ -374,6 +389,7 @@ namespace AggioCad.Ribbon
                         var mm = Skin.Map(st.Color, _look);
                         if (mm != st.Color) { st.Color = mm; any = true; }
                     }
+
                     if (!any) return null;
                     ng.Freeze();
                     return ng;
@@ -389,13 +405,14 @@ namespace AggioCad.Ribbon
                 DependencyPropertyDescriptor.FromProperty(Control.BackgroundProperty, typeof(Control))?.RemoveValueChanged(c, OnTab);
                 c.Loaded -= OnTabLoaded;
             }
+
             // The shapes bound to Background again (their style gives the binding back):
             foreach (var sh in TabShapes) try { sh.ClearValue(Shape.FillProperty); } catch { }
             Tabbed.Clear();
             TabShapes.Clear();
             TabMapped.Clear();
             _tabFixed = 0;
-            foreach (var ic in Lists) ((INotifyCollectionChanged)ic.Items).CollectionChanged -= OnList;
+            foreach (var ic in Lists)((INotifyCollectionChanged)ic.Items).CollectionChanged -= OnList;
             Lists.Clear();
         }
 
@@ -433,6 +450,7 @@ namespace AggioCad.Ribbon
                 try { CppThemes.Copies(r); } catch (System.Exception ex) { r.Add("copies, error: " + ex.Message); }
                 return r;
             }
+
             r.Add("AggioCad - what keeps the blue-greys of AutoCAD (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + ")");
             r.Add("look: " + _look.Name + ", on: " + _on + ", ribbon: " + Skin.Ribbon.Status() + ", palettes: " + Skin.Palettes.Status());
             r.Add(Status() + "; " + _walked + " elements walked in " + _ms + " ms");
@@ -468,6 +486,7 @@ namespace AggioCad.Ribbon
                         r.Add("  " + top + " : " + Trim(path) + "." + dp.Name + " " + Hex(c.Value) + " (" + from + ")" + (d is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " name " + fe.Name : ""));
                         count++;
                     }
+
                     int n = 0;
                     try { n = d is Visual ? VisualTreeHelper.GetChildrenCount(d) : 0; } catch { }
                     for (int i = 0; i < n; i++)
@@ -477,6 +496,7 @@ namespace AggioCad.Ribbon
                     }
                 }
             }
+
             if (count == 0) r.Add("  none");
             r.Add("");
             r.Add("Windows of AutoCAD with pixels in a blue-grey of AutoCAD on the screen (class, size, pixels, WPF):");
@@ -499,7 +519,9 @@ namespace AggioCad.Ribbon
         // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
         // from 0 until the call fails or Max: how many elements they have is not known.
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StaticFn();
+
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate uint ColorFn(IntPtr self, int element);
+
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int IntFn();
 
         private static void Colours2(List<string> r)
@@ -528,8 +550,10 @@ namespace AggioCad.Ribbon
                     line.Append(e.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " " + Hex(col) + (v >> 24 != 0 ? "/" + (v >> 24).ToString("X2", CultureInfo.InvariantCulture) : "   ") + (Blue(col) ? "*" : " "));
                     if (e % 8 == 7) { r.Add(line.ToString()); line.Clear(); }
                 }
+
                 if (line.Length > 0) r.Add(line.ToString());
             }
+
             r.Add("* = a blue-grey of AutoCAD");
             One("adui", "?GetCurrentTheme@CAcColorTheme@@SAAEBV1@XZ", "?GetRGBColor@CAcColorTheme@@QEBAKW4AcThemeElement@1@@Z",
                 "?IsDarkTheme@CAcColorTheme@@SAHXZ", 400);
@@ -561,6 +585,7 @@ namespace AggioCad.Ribbon
                     r.Add("  " + m.ModuleName + ": " + k);
                 }
             }
+
             if (n == 0) r.Add("  none");
         }
 
@@ -571,27 +596,46 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the windows on the screen ----
-
         [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+
         private delegate bool EnumProc(IntPtr h, IntPtr l);
+
         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc f, IntPtr l);
+
         [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+
         [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out RECT r);
+
         [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr h);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+
         [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr h);
+
         [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr h, IntPtr dc);
+
         [DllImport("user32.dll")] private static extern int GetSystemMetrics(int i);
+
         [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr dc);
+
         [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleBitmap(IntPtr dc, int w, int h);
+
         [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
+
         [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr d, int x, int y, int w, int h, IntPtr s, int sx, int sy, int op);
+
         [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr o);
+
         [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr dc);
+
         [DllImport("gdi32.dll")] private static extern int GetDIBits(IntPtr dc, IntPtr bmp, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFO bi, uint usage);
+
         [StructLayout(LayoutKind.Sequential)]
         private struct BITMAPINFO
         {
@@ -599,6 +643,7 @@ namespace AggioCad.Ribbon
         }
 
         private static string ClassOf(IntPtr h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
+
         private static string TextOf(IntPtr h) { var sb = new StringBuilder(128); return GetWindowText(h, sb, 128) > 0 ? sb.ToString() : ""; }
 
         private static void Pixels(List<string> r)
@@ -627,12 +672,15 @@ namespace AggioCad.Ribbon
                 wins.Add((h, rc, depth));
                 EnumChildWindows(h, (c, _) => { if (GetParent(c) == h) Add(c, depth + 1); return true; }, IntPtr.Zero);
             }
+
             var tops = new List<IntPtr>();
             EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint p); if (p == pid) tops.Add(h); return true; }, IntPtr.Zero);
+
             // EnumWindows gives the topmost first: the last added wins, so the tops go in reverse.
             tops.Reverse();
             foreach (var h in tops) Add(h, 0);
             var counts = new Dictionary<IntPtr, (int N, Dictionary<uint, int> Cols)>();
+
             // A grid of one pixel in 2 each way (a quarter of them), enough to find each part:
             for (int y = 0; y < vh; y += 2)
                 for (int x = 0; x < vw; x += 2)
@@ -647,6 +695,7 @@ namespace AggioCad.Ribbon
                         var w = wins[k].R;
                         if (sx >= w.Left && sx < w.Right && sy >= w.Top && sy < w.Bottom) { owner = wins[k].H; break; }
                     }
+
                     if (owner == IntPtr.Zero) continue;
                     counts.TryGetValue(owner, out var e);
                     e.Cols ??= new Dictionary<uint, int>();
@@ -655,6 +704,7 @@ namespace AggioCad.Ribbon
                     e.N++;
                     counts[owner] = e;
                 }
+
             foreach (var (h, rc, depth) in wins)
             {
                 if (!counts.TryGetValue(h, out var e) || e.N < 20) continue;

@@ -117,6 +117,7 @@ namespace AggioCad.Lineweights
                 try { return Explain.Of(handle ?? ""); }
                 catch (System.Exception ex) { return "Could not explain: " + ex.Message; }
             }
+
             return Status();
         }
 
@@ -164,6 +165,7 @@ namespace AggioCad.Lineweights
                     Overrule.RemoveOverrule(RXObject.GetClass(typeof(MLeader)), _context);
                     _added = false;
                 }
+
                 _error = null;
             }
             catch (System.Exception ex) { _error = ex.Message; }
@@ -200,6 +202,7 @@ namespace AggioCad.Lineweights
             if (n == "CANNOSCALE" || n == "LWDEFAULT" || n == "MEASUREMENT" || n == "PSTYLEMODE")
             {
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
+
                 // CANNOSCALE follows the viewport made current in a layout: only the Model tab
                 // shows it.
                 if (n == "CANNOSCALE" && doc != null && doc.Database.TileMode == false) return;
@@ -239,6 +242,7 @@ namespace AggioCad.Lineweights
         private static void OnIdle(object sender, EventArgs e)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
+
             // Never while a plot or its preview is made, nor while a command runs: a
             // regeneration there broke the preview (a title block drawn twice, the layout left
             // empty). The work waits for the next idle moment after it.
@@ -259,6 +263,7 @@ namespace AggioCad.Lineweights
                     if (!changed) { _checked++; return; }
                     _lastRegen = why;
                 }
+
                 _regens++;
                 dynamic acad = doc.GetAcadDocument();
                 acad.Regen(1);     // acAllViewports
@@ -272,7 +277,7 @@ namespace AggioCad.Lineweights
     public static class Settings
     {
         public static bool On { get; private set; }
-        public static bool PlotStyle { get; private set; }   // else the lineweight of the object
+        public static bool PlotStyle { get; private set; } // else the lineweight of the object
 
         public static void Read()
         {

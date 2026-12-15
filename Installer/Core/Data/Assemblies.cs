@@ -116,6 +116,7 @@ namespace AggioCad.Core.Data
                         if (b[9] == "Edge" && b[1] == "Line") s = Lisp.Subst(s, 1, "Edge");
                         band = Cat(s, LayerScale);
                     }
+
                     string[] border = d.Length == 2 ? Cat(new[] { d[0], Lisp.StrCase(d[1]) }, NewOverrides)
                                     : d.Length == 12 ? Border12(d[0], d)
                                     : null;
@@ -136,6 +137,7 @@ namespace AggioCad.Core.Data
                 else if (k == "S" && ScaleP(w)) res.Add(new Layer { Kind = "S", Ref = "", Thick = w });
                 else if (k == "L" && r != "") res.Add(new Layer { Kind = "L", Ref = Lisp.StrCase(r), Thick = "" });
             }
+
             return res;
         }
 
@@ -176,8 +178,10 @@ namespace AggioCad.Core.Data
                     x.Add(l.LowPerm == "1" ? "1" : "");
                     while (x.Count > 0 && x[x.Count - 1] == "") x.RemoveAt(x.Count - 1);
                 }
+
                 parts.Add(string.Join(":", new[] { l.Kind, l.Ref, l.Thick }.Concat(x)));
             }
+
             return parts.Count == 0 ? "" : string.Join("|", parts);
         }
 
@@ -207,6 +211,7 @@ namespace AggioCad.Core.Data
                 row = Lisp.Subst(row, 13, d != null ? d[13] : row[2]);
                 if (d != null && row[14] == "") row = Lisp.Subst(row, 14, d[14]);
             }
+
             row = Lisp.Subst(row, 6, Lisp.StrCase(row[6]) == "LAST" ? "Last" : "First");
             row = Lisp.Subst(row, 7, Lisp.StrCase(row[7]) == "MM" ? "mm" : "");
             row = Lisp.Subst(row, 1, groupCase(row[1]));
@@ -228,6 +233,7 @@ namespace AggioCad.Core.Data
                 }
                 else if (row[4] == "" && bk == null) bk = l.Ref;
             }
+
             if (bk != null) bl = Cat(new[] { "1", bk }, bl.Skip(2));
             if (dk != null) dl = Cat(new[] { "1", dk }, dl.Skip(2));
             row = Lisp.Subst(row, 3, LayersStr(res));
@@ -248,6 +254,7 @@ namespace AggioCad.Core.Data
                 if (Lisp.Wcmatch(u, "MT-*") || (mats != null && mats.Contains(u))) continue;
                 if (mats == null || Lisp.Wcmatch(u, "QD-*") || qds.Contains(u)) return true;
             }
+
             return false;
         }
 
@@ -280,6 +287,7 @@ namespace AggioCad.Core.Data
         public static List<string[]> Read(Bundle b, double f, int dimzin)
         {
             string stamp = Presets.Stamps(b) + "|" + f.ToString("R", CultureInfo.InvariantCulture) + "|" + dimzin;
+
             // (kept for each factor: the Assembly Presets window reads them unscaled, Quick Draw
             // in the units of the drawing)
             string key = "Assemblies|" + f.ToString("R", CultureInfo.InvariantCulture);
@@ -298,6 +306,7 @@ namespace AggioCad.Core.Data
                 foreach (var d in defs) if (!ids.Contains(d[0])) lst.Add(d);
                 res = lst.Select(r => Scale(r, f, 8, dimzin)).ToList();
             }
+
             b.Reads[key] = new Kept { Stamp = stamp, Rows = res };
             return res;
         }

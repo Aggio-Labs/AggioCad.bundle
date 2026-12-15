@@ -54,6 +54,7 @@ namespace AggioCad.Core.Tests
             Assert.Equal(2, t.Idx);
             Assert.Equal(new[] { 2 }, t.Sel);
             Assert.Equal("WALL", t.Bk);
+
             // a key that is not listed: the first key, in any case:
             Assert.Equal("HATCH", Open("as-NoSuch", "NOSUCHKEY").Bk);
         }
@@ -62,6 +63,7 @@ namespace AggioCad.Core.Tests
         public void TheLayerKeysAreThoseDefinedThenThoseUsed()
         {
             var t = Open();
+
             // (the keys of the annotations left out; MED used by as-B, not defined:)
             Assert.Equal(new[] { "HATCH", "MED", "THIN", "WALL" }, t.Keys);
             var vals = t.Vals(null);
@@ -91,6 +93,7 @@ namespace AggioCad.Core.Tests
                 t.Lst = t.Back(input);
                 res[name] = (Presets.Ids(t.Lst), t.Check());
             }
+
             return res;
         }
 

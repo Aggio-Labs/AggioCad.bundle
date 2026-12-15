@@ -135,6 +135,7 @@ namespace AggioCad.Ribbon
                     Load(code);
                     Host.Rebuild();     // the drop-downs made again in the language
                 }
+
                 Dirty();
             }
             catch (System.Exception ex) { Host.Log(ex.Message); }
@@ -155,7 +156,6 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the tab ----
-
         private sealed class Entry
         {
             public string Id, Macro, English, Text, Title, Desc;
@@ -172,6 +172,7 @@ namespace AggioCad.Ribbon
             public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase), ByEnglish = new(StringComparer.OrdinalIgnoreCase);
             public List<Entry> ByMacro = new();
         }
+
         private static List<Sheet> _sheets = new();
         private static List<Entry> _entries;
         private static Sheet _sheet;      // the tab being translated (Find)
@@ -189,6 +190,7 @@ namespace AggioCad.Ribbon
             public object Content, Tip;
             public bool Plain;   // its tooltip was not a RibbonToolTip (kept in Tip)
         }
+
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Original> Originals = new();
 
         // The English title of a panel (the title of the CUIx, before it was translated), so the
@@ -197,6 +199,7 @@ namespace AggioCad.Ribbon
             src != null && Originals.TryGetValue(src, out var o) ? o.Text : src?.Title;
 
         public static void Dirty() { _dirty = true; _tries = 0; }
+
         public static bool Due => _dirty && _entries != null;
 
         // The tabs: the host (AggioCad.cuix, menu group DYNALISP), its AggioDevs tab (AggioDevs.cuix,
@@ -259,10 +262,12 @@ namespace AggioCad.Ribbon
                     s.ById[e.Id] = e;
                     if (e.English != "" && !s.ByEnglish.ContainsKey(e.English)) s.ByEnglish[e.English] = e;
                 }
+
                 // the longest macro first: the items of the Quick Draw gallery all end with its command
                 s.ByMacro = s.Entries.Where(e => e.Macro != "").OrderByDescending(e => e.Macro.Length).ToList();
                 _entries.AddRange(s.Entries);
             }
+
             _file = files.Count == 0 ? null : string.Join(", ", files);
         }
 
@@ -285,6 +290,7 @@ namespace AggioCad.Ribbon
                 foreach (var x in s.ByMacro)
                     if (m.EndsWith(x.Macro, StringComparison.OrdinalIgnoreCase)) { how = 2; return x; }
             }
+
             if (s.ByEnglish.TryGetValue(Norm(english), out e)) { how = 3; return e; }
             return null;
         }
@@ -310,6 +316,7 @@ namespace AggioCad.Ribbon
                     all = false;
                     continue;
                 }
+
                 if (s.Host) _tab = true;
                 _sheet = s;
                 var torg = Originals.GetValue(tab, _ => new Original { Text = tab.Title });
@@ -328,6 +335,7 @@ namespace AggioCad.Ribbon
                     Walk(src.Items);
                 }
             }
+
             _sheet = null;
             if (Lang != "en" && _entries.Count > 0 && _itemsDone == 0)
                 Host.Log("the tab could not be translated: no item found, see (Agl:RibbonLangInfo).");
@@ -342,6 +350,7 @@ namespace AggioCad.Ribbon
             foreach (var it in items)
             {
                 if (it == null) continue;
+
                 // The drop-downs of the parts (DYL_*) and their items are the plugin's own: they
                 // are made in the language (T.S), never touched here (a RibbonCombo is also a
                 // RibbonListButton, its items would get back a text kept from before):
@@ -371,10 +380,12 @@ namespace AggioCad.Ribbon
             else if (Lang != "en" && _missed.Count < 6)
                 _missed.Add((it.Id ?? "") + " | " + Norm(org.Text) + " | " + (macro ?? "").Trim());
             string text = e != null && e.Text != "" ? Lines(e.Text, org.Text) : org.Text;
+
             // A split button that follows the item picked last shows the text of that item
             // (translated with it); one that keeps its name (the Quick Draw gallery) shows its own:
             bool follows = it is RibbonListButton lb && lb.IsSynchronizedWithCurrentItem;
             if (!follows && it.Text != text) it.Text = text;
+
             // No text in the language (English): the tooltip of the CUIx back, also when it was
             // not a RibbonToolTip (null or a string) and the language gave it one:
             if (e == null && org.Plain)

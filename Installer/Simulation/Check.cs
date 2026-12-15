@@ -86,8 +86,10 @@ namespace AggioCad.Simulation
                         else if (!data.Contains(reg.Material)) { ck.NoData++; isBad = true; }
                     }
                 }
+
                 if (isBad) ck.Bad.Add(reg.Shape);
             }
+
             return ck;
         }
 
@@ -104,8 +106,11 @@ namespace AggioCad.Simulation
         {
             var d = Detail;
             res.Add(new TypedValue((int)LispDataType.ListBegin));
-            foreach (var n in new long[] { d.Kind.Length - d.Count(CellKind.Outside), d.Grid.Nx, d.Grid.Ny, Regions, NoMaterial, Unknown, NoData,
-                                           d.Holes.Count, d.Overlaps, BadClimates, ClimateCells, Grid ? 1 : 0 })
+            foreach (var n in new long[]
+            {
+                d.Kind.Length - d.Count(CellKind.Outside), d.Grid.Nx, d.Grid.Ny, Regions, NoMaterial, Unknown, NoData,
+                                           d.Holes.Count, d.Overlaps, BadClimates, ClimateCells, Grid ? 1 : 0
+            })
                 res.Add(new TypedValue((int)LispDataType.Int32, (int)Math.Min(n, int.MaxValue)));
             foreach (var set in new[] { Materials, Climates })
             {
@@ -113,6 +118,7 @@ namespace AggioCad.Simulation
                 foreach (var m in set) res.Add(new TypedValue((int)LispDataType.Text, m));
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             res.Add(new TypedValue((int)LispDataType.ListEnd));
         }
     }

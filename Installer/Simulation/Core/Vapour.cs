@@ -91,6 +91,7 @@ namespace AggioCad.Simulation.Core
                 v.Pv[c] = v.Psat[c] = double.NaN;
                 mat[c] = d.Kind[c] == CellKind.Material && delta[d.Owner[c]] > 0 && !double.IsNaN(th.T[c]);
             }
+
             var solved = Thermal.Joined(d, mat);
             for (int c = 0; c < n; c++) if (solved[c]) v.Psat[c] = Psychro.Saturation(th.T[c]);
 
@@ -133,6 +134,7 @@ namespace AggioCad.Simulation.Core
                     on[c] = solved[c] && !held[c];
                     diag[c] = b[c] = ae[c] = an[c] = 0;
                 }
+
                 for (int c = 0; c < n; c++)
                 {
                     if (!on[c]) continue;
@@ -143,6 +145,7 @@ namespace AggioCad.Simulation.Core
                     Couple(c, c + nx, gn[c], on, held, v.Psat, diag, b, an);
                     if (c >= nx) Couple(c, c - nx, gn[c - nx], on, held, v.Psat, diag, b, null);
                 }
+
                 if (v.Rounds > 1) for (int c = 0; c < n; c++) x[c] = on[c] ? v.Pv[c] : 0;
                 v.Iterations += Thermal.Pcg(nx, n, on, diag, ae, an, b, x, out _, v.Rounds > 1, tight ? Thermal.Tolerance : Loose);
                 for (int c = 0; c < n; c++)
@@ -161,6 +164,7 @@ namespace AggioCad.Simulation.Core
                     }
                     else if (v.Pv[c] > v.Psat[c] * (1 + 1e-9)) { held[c] = true; changed = true; }
                 }
+
                 // The cells held found with a solve not as close: once more, as close as the heat:
                 if (!changed) { if (tight) break; tight = true; continue; }
                 if (v.Rounds >= MaxRounds) { v.Converged = false; break; }
@@ -173,6 +177,7 @@ namespace AggioCad.Simulation.Core
                     double net = Net(v, c, nx, n, ge, gn, kc, kp, solved);
                     v.Rate[c] = Wet(c) ? net : Math.Max(0, net);
                 }
+
             return v;
         }
 
@@ -215,8 +220,10 @@ namespace AggioCad.Simulation.Core
                         if (h) Around(c);
                     }
                 }
+
                 if (!changed) break;
             }
+
             return sweep;
         }
 
@@ -231,6 +238,7 @@ namespace AggioCad.Simulation.Core
                 g[a] = len / (da / delta[d.Owner[a]] + db / delta[d.Owner[b]]);
                 return;
             }
+
             int m, cl;
             double dm;
             if (solved[a] && d.Kind[b] == CellKind.Climate) { m = a; cl = d.Owner[b]; dm = da; }

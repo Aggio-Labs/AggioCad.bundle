@@ -232,6 +232,7 @@ namespace AggioCad.Core.Data
                 string v = row[i].Replace(',', '.');
                 row[i] = Num(v, d => 0 < d) ? v : "";
             }
+
             return row;
         }
 
@@ -277,6 +278,7 @@ namespace AggioCad.Core.Data
                 res = (Read(HatchSpec, Presets.Csv(b, HatchSpec).Select(r => Fix(r, dimzin, gc)), hdefs),
                        Read(Spec, rows.Select(r => RowFix(b, r)), mdefs));
             }
+
             b.Reads["Materials"] = new Kept { Stamp = stamp, Both = res };
             return res;
         }
@@ -429,6 +431,7 @@ namespace AggioCad.Core.Data
                     if (!Is(d => 1 <= d)) return "The miter limit must be a number, 1 or more (x the width).";
                     break;
             }
+
             return null;
         }
 

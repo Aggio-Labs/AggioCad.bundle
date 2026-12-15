@@ -76,7 +76,9 @@ namespace AggioCad.Windows
                 else if (args[i] == "-fit") fit = true;
                 else only.Add(args[i]);
             }
+
             if (fit && only.Contains("-trace")) { only.Remove("-trace"); Fit.Trace = Console.WriteLine; }
+
             // The dark pictures in AggioCad Dark (the neutral greys of Theme):
             Theme.LookOf = () => "AggioCad Dark";
             if (fit) Console.WriteLine("Work area " + Sz(SystemParameters.WorkArea.Size) + ", screen " + SystemParameters.PrimaryScreenWidth + "x" + SystemParameters.PrimaryScreenHeight);
@@ -97,9 +99,11 @@ namespace AggioCad.Windows
                     catch (Exception e) { Console.Error.WriteLine("--> " + f[0] + ": " + e); errors++; }
                     continue;
                 }
+
                 try
                 {
                     Shot(xaml, sample, png, true, section, rows);
+
                     // and in the light theme, for the light mode of the website:
                     Shot(xaml, sample, Light(png), false, section, rows);
                     Console.WriteLine("Drawn " + f[2]);
@@ -111,17 +115,20 @@ namespace AggioCad.Windows
                     errors++;
                 }
             }
+
             Console.WriteLine(done + " pictures drawn" + (errors > 0 ? ", " + errors + " failed" : "") + ".");
             return errors > 0 ? 1 : 0;
         }
 
         // ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
-
         private sealed class MemPlaces : IPlaces
         {
             private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
+
             public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
+
             public void Set(string name, string value) => _d[name] = value;
+
             public string First => _d.Keys.FirstOrDefault();
         }
 
@@ -143,10 +150,12 @@ namespace AggioCad.Windows
                     w.WindowState = WindowState.Maximized; Pump(300); Report("maximized", w);
                     w.WindowState = WindowState.Normal; Pump(300);
                 }
+
                 w.Close();
                 return true;
             };
             s.Show(xaml);
+
             // (by the name of its file, or the place of its tabs: Agl-Manager)
             string kept = places.First;
             Console.WriteLine("    place kept: " + (kept != null ? kept + " " + places.Get(kept) : "none"));
@@ -169,6 +178,7 @@ namespace AggioCad.Windows
                 if (sv.ExtentHeight > sv.ViewportHeight + 1) sb.Append(" SCROLLS-V");
                 if (sv.ExtentWidth > sv.ViewportWidth + 1) sb.Append(" SCROLLS-H");
             }
+
             var lists = new List<string>();
             void Walk(DependencyObject o)
             {
@@ -176,6 +186,7 @@ namespace AggioCad.Windows
                     lists.Add(fe.Name + " " + Sz(new Size(fe.ActualWidth, fe.ActualHeight)));
                 foreach (var c in LogicalTreeHelper.GetChildren(o)) if (c is DependencyObject d) Walk(d);
             }
+
             Walk(w);
             if (lists.Count > 0) sb.Append("; " + string.Join(", ", lists));
             Console.WriteLine(sb.ToString());
@@ -214,6 +225,7 @@ namespace AggioCad.Windows
                 int eq = line.IndexOf('=', StringComparison.Ordinal);
                 if (eq < 1) continue;
                 string key = line.Substring(0, eq).Trim(), value = line.Substring(eq + 1).Trim();
+
                 // {samples}: the folder of the sample (its .pat files); \t: a tab:
                 // (\T: a tab inside a field of a row, as the rows of a column that holds rows:
                 // Win.RowsIn)
@@ -245,9 +257,11 @@ namespace AggioCad.Windows
                     if (o is FrameworkElement fe && match(fe)) { found = fe; return; }
                     foreach (var c in LogicalTreeHelper.GetChildren(o)) if (c is DependencyObject d) Walk(d);
                 }
+
                 Walk(root);
                 return found;
             }
+
             // A header first, then a name:
             var el = (type == null ? First(fe => fe is GroupBox gb && gb.Header is string h && h == name) : null)
                      ?? First(fe => fe.Name == name);
@@ -303,6 +317,7 @@ namespace AggioCad.Windows
             frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             frame.Arrange(new Rect(frame.DesiredSize));
             frame.UpdateLayout();
+
             // the bindings and the templates done:
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             frame.UpdateLayout();
@@ -321,8 +336,10 @@ namespace AggioCad.Windows
                         var height = top + rows * first.ActualHeight + Math.Max(top, 2);
                         if (height < list.ActualHeight) list.Height = height;
                     }
+
                     part.VerticalAlignment = VerticalAlignment.Top;
                 }
+
                 frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 frame.Arrange(new Rect(frame.DesiredSize));
                 frame.UpdateLayout();
@@ -345,6 +362,7 @@ namespace AggioCad.Windows
                     var b = part.TransformToAncestor(frame).TransformBounds(new Rect(part.RenderSize));
                     r = r == null ? b : Rect.Union(r.Value, b);
                 }
+
                 // the section alone, set on the background of the window: a margin taken from the
                 // window would show the edges of the sections beside it.
                 var cut = r.Value;
@@ -359,10 +377,12 @@ namespace AggioCad.Windows
                     dc.DrawRectangle(frame.Background, null, new Rect(0, 0, (cw + 2 * pad) / scale, (ch + 2 * pad) / scale));
                     dc.DrawImage(crop, new Rect(pad / scale, pad / scale, cw / scale, ch / scale));
                 }
+
                 var shot = new RenderTargetBitmap(cw + 2 * pad, ch + 2 * pad, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
                 shot.Render(dv);
                 picture = shot;
             }
+
             Directory.CreateDirectory(Path.GetDirectoryName(png));
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(picture));

@@ -85,6 +85,7 @@ namespace AggioCad.Simulation.Core
                 var v = Vapour.Solve(d, delta, rh[m], heat[m], temp[m], metres);
                 res.Months[m] = new Month { Condenses = v.Total() > 0, Converged = v.Converged };
             }
+
             int any = 0;
             for (int m = 0; m < 12; m++) if (res.Months[m].Condenses) any++;
             if (any == 0) return res;
@@ -114,8 +115,10 @@ namespace AggioCad.Simulation.Core
                         else mo.Dried += Math.Min(-add, water[c]);
                         water[c] = Math.Max(0, water[c] + add);
                     }
+
                     if (water[c] > 0) { mo.Wet++; total += water[c]; }
                 }
+
                 mo.Water = total;
                 if (total > res.MaxWater)
                 {
@@ -127,6 +130,7 @@ namespace AggioCad.Simulation.Core
                     res.MaxVapour = v;
                 }
             }
+
             res.Remaining = 0;
             foreach (var w in water) res.Remaining += w;
             res.Dries = res.Remaining == 0;

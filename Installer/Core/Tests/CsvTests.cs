@@ -57,8 +57,10 @@ namespace AggioCad.Core.Tests
             // A quote opened and never closed: the rest of the line is one cell, as it is.
             Assert.Equal(new[] { "\"a,b" }, Split("\"a,b"));
             Assert.Equal(new[] { "x", "\"a,b" }, Split("x,\"a,b"));
+
             // Quotes only, an odd number: the cell goes on to the next separator.
             Assert.Equal(new[] { "\"\"\",x" }, Split("\"\"\",x"));
+
             // A quote inside a cell that does not begin with one stays.
             Assert.Equal(new[] { "ab\"c", "d" }, Split("ab\"c,d"));
         }
@@ -131,6 +133,7 @@ namespace AggioCad.Core.Tests
                 var lines = Csv.Lines(File.ReadAllText(f, Encoding.Latin1)).Skip(1).Count(l => l.Trim(' ', '\t').Length > 0);
                 Assert.Equal(lines, t.Rows.Count);
             }
+
             var lk = Csv.ReadFile(Path.Combine(res, "LayerKeys.csv"), Encoding.Latin1);
             Assert.Contains("Key", lk.Header, StringComparer.OrdinalIgnoreCase);
             Assert.All(lk.Rows, r => Assert.True(r.Length <= lk.Header.Length + 1, string.Join("|", r)));

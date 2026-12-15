@@ -50,6 +50,7 @@ namespace AggioCad.Core.Data
                 var toks = Tokens(not ? alt.Substring(1) : alt);
                 if (Match(s, 0, toks, 0) != not) return true;
             }
+
             return false;
         }
 
@@ -66,14 +67,17 @@ namespace AggioCad.Core.Data
                     cur.Append(c).Append(pattern[++i]);
                     continue;
                 }
+
                 if (c == ',')
                 {
                     res.Add(cur.ToString());
                     cur.Clear();
                     continue;
                 }
+
                 cur.Append(c);
             }
+
             res.Add(cur.ToString());
             return res;
         }
@@ -117,6 +121,7 @@ namespace AggioCad.Core.Data
                             j++;
                         }
                     }
+
                     // a set never closed matches nothing (the witness: (wcmatch "[bc" "[bc") is nil):
                     if (j >= p.Length) { res.Add(new Tok { Kind = '!' }); i = j; }
                     else
@@ -127,6 +132,7 @@ namespace AggioCad.Core.Data
                 }
                 else res.Add(new Tok { Kind = 'c', Char = c });
             }
+
             return res;
         }
 
@@ -157,10 +163,12 @@ namespace AggioCad.Core.Data
                         if (Match(s, k, p, j + 1)) return true;
                     return false;
                 }
+
                 if (i >= s.Length || !One(p[j], s[i])) return false;
                 i++;
                 j++;
             }
+
             return i == s.Length;
         }
 
@@ -179,7 +187,9 @@ namespace AggioCad.Core.Data
                 v = v * 10 + (s[i++] - '0');
                 if (v > 2147483648L) break;
             }
+
             if (neg) v = -v;
+
             // clamped to +-2147483647 (the witness: (atoi "-99999999999") is -2147483647):
             return v > int.MaxValue ? int.MaxValue : v < -int.MaxValue ? -int.MaxValue : (int)v;
         }
@@ -220,6 +230,7 @@ namespace AggioCad.Core.Data
                 string t = m.Groups["dec"].Value + (m.Groups["exp"].Success ? "e" + m.Groups["exp"].Value : "");
                 if (!double.TryParse(t, System.Globalization.NumberStyles.Float, inv, out v)) return null;
             }
+
             return m.Groups["sign"].Value == "-" ? -v : v;
         }
 
@@ -245,12 +256,14 @@ namespace AggioCad.Core.Data
                 s = r.ToString("F" + k, inv);
                 if (s.StartsWith("-", StringComparison.Ordinal) && s.Trim('-', '0', '.') == "") s = s.Substring(1);
             }
+
             if ((dimzin & 8) != 0 && s.Contains('.', StringComparison.Ordinal)) s = s.TrimEnd('0').TrimEnd('.');
             if ((dimzin & 4) != 0)
             {
                 if (s.StartsWith("0.", StringComparison.Ordinal)) s = s.Substring(1);
                 else if (s.StartsWith("-0.", StringComparison.Ordinal)) s = "-" + s.Substring(2);
             }
+
             return s;
         }
 

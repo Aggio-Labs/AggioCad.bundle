@@ -115,6 +115,7 @@ namespace AggioCad.Core.Data
                     var u = Lisp.StrCase(m[0]);
                     if (!upper.ContainsKey(u)) upper[u] = m;
                 }
+
                 foreach (var m in rows)
                 {
                     var u = Lisp.StrCase(m[0]);
@@ -216,6 +217,7 @@ namespace AggioCad.Core.Data
                     else { d.C = d.C ?? 0.0; d.NC++; }
                 }
             }
+
             if (!ls.Any(l => l.Framing != null)) { d.C = null; d.NC = 0; }
             d.Ratio = PermRatio(ls, mats, ext, u);
             return d;
@@ -237,6 +239,7 @@ namespace AggioCad.Core.Data
                 else o += d.Value;
                 if (l.LowPerm == "1") past = true;
             }
+
             return bad ? -1 : 0.0 < i ? o / i : -1;
         }
 
@@ -268,11 +271,13 @@ namespace AggioCad.Core.Data
                     var fr = mats.Get(l.Framing[0]);
                     sb.Append(" + ").Append(fr != null ? fr[2] : l.Framing[0]).Append(' ').Append(l.Framing[1]).Append('%');
                 }
+
                 sb.Append("  ").Append(Rtos(Lisp.Distof(l.Thick).Value, u));
                 if (l.Bearing == "1") sb.Append("  (load-bearing)");
                 if (l.Variable == "1") sb.Append("  (variable)");
                 if (l.LowPerm == "1") sb.Append("  (low permeance)");
             }
+
             sb.Append("\n\n").Append(DataText(Data(ls, mats, ext, u), u));
             return sb.ToString();
         }
@@ -330,6 +335,7 @@ namespace AggioCad.Core.Data
                 else if (res.Count > 0 && dividing[0] == "1" && res[0] != "L?0") res.InsertRange(0, new[] { b, "L?0" });
                 else res.Insert(0, b);
             }
+
             bool outline = border[0] == "1";
             if (outline && res.Count > 1 && res[0] == "L?0") res.RemoveAt(0);
             res.Reverse();
@@ -414,6 +420,7 @@ namespace AggioCad.Core.Data
                     res.Add(s);
                 }
             }
+
             b.Reads["Shows"] = new Kept { Stamp = stamp, Rows = res };
             return res;
         }

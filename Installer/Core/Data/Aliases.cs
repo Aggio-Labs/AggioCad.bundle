@@ -108,6 +108,7 @@ namespace AggioCad.Core.Data
                 if (NameOk(ali) && cmd != "" && ali != cmd && seen.Add(ali))
                     res.Add(new KeyValuePair<string, string>(ali, cmd));
             }
+
             return res;
         }
 
@@ -138,6 +139,7 @@ namespace AggioCad.Core.Data
                 int c = Rank(a[i]).CompareTo(Rank(b[i]));
                 if (c != 0) return c;
             }
+
             return a.Length.CompareTo(b.Length);
         });
 

@@ -35,8 +35,10 @@ namespace AggioCad.Core.Tests
     public partial class WitnessTests
     {
         private static readonly string Dir = Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness");
+
         private static string In => Path.Combine(Dir, "In");
         private static string LispDir => Path.Combine(Dir, "Lisp");
+
         // The sections whose Lisp is gone (the window code of a tab moved to .NET: asmwin,
         // asmtab), taken by the last witness that had it and kept as they were, compared with
         // the C# as the sections of Lisp are:
@@ -46,16 +48,20 @@ namespace AggioCad.Core.Tests
         private static readonly string[] Keys = { "QuickShape", "QuickDrawAssembly", "QuickDraw", "Material", "HatchPreset" };
 
         // ----- what the C# gives, written as Witness.lsp writes it -----
-
         private static string Cell(string s) => s ?? Nil.ToString();
+
         private static string Cell(bool b) => b ? "T" : Nil.ToString();
+
         private static string Line(IEnumerable<string> cells) => cells == null || !cells.Any() ? Nil.ToString() : string.Join(Us.ToString(), cells.Select(Cell));
 
         private sealed class Out
         {
             public readonly List<string> Lines = new List<string>();
+
             public void Put(string s) => Lines.Add(s);
+
             public void Sec(string name) => Put("#" + name);
+
             public void Rows(string name, IEnumerable<IEnumerable<string>> rows)
             {
                 Sec(name);
@@ -88,12 +94,14 @@ namespace AggioCad.Core.Tests
             "5", ".5", "5.", "-1.5", "+2", "1,5", "", "a", " 5", "5 ", "1e3", "1E-2", "1/2", "0", "-0",
             "12.70", "007", "1.2.3", "--1", "e5", "5e", "1'", "15.9", "0.62598425", "1 1/2", "2'6\"",
         };
+
         private static readonly double[] Reals =
         {
             0.0, 0.5, -0.5, 1.0, 2.5, 10.0, 0.125, 2.675, 1.005, 15.9, 0.62598425, -0.00001, 123456.789,
             0.1, 0.3, 15.9 * (0.001 / 0.0254), 89.0 * (0.001 / 0.0254), 1.0 / 3.0, 1e-9,
             99.99999999, 0.05, 0.015, 12.7, 38.1, -0.004, 0.0005, 1e15,
         };
+
         private static readonly int[] Dimzins = { 0, 3, 4, 8, 12 };
         private static readonly (string, double)[] Factors = { ("inch", 0.001 / 0.0254), ("metre", 0.001 / 1.0) };
 
@@ -154,6 +162,7 @@ namespace AggioCad.Core.Tests
                 foreach (var r in read) o.Put(Cell(Presets.Command(s, r[0])));
                 reads[key] = read;
             }
+
             o.Rows("groups preset", Groups.Of(b, null).Select(g => new[] { g }));
             o.Rows("groups material", Groups.Of(b, "Material").Select(g => new[] { g }));
             o.Rows("groups defaults preset", Groups.DefaultsOf(b, null).Select(g => new[] { g }));
@@ -195,6 +204,7 @@ namespace AggioCad.Core.Tests
                 o.Sec(LispRead);
                 return;
             }
+
             o.Rows("assemblies read", read);
             foreach (var dz in new[] { 0, 8 })
                 foreach (var (name, f) in Factors)
@@ -224,12 +234,14 @@ namespace AggioCad.Core.Tests
                     o.Sec(MatLisp);
                     return;
                 }
+
                 lines.Rows("materials hatch defs " + dz, hd);
                 lines.Rows("materials defs " + dz, md);
                 if (old) continue;
                 lines.Rows("materials hatch read " + dz, both.Value.Hatches);
                 lines.Rows("materials read " + dz, both.Value.Rows);
             }
+
             o.Lines.AddRange(lines.Lines);
         }
 
@@ -266,8 +278,10 @@ namespace AggioCad.Core.Tests
                     o.Sec(ShowLisp);
                     return;
                 }
+
                 lines.Rows("shows " + name, rows.Select(r => r.Select(c => c.Replace('\n', (char)29))));
             }
+
             o.Lines.AddRange(lines.Lines);
         }
 
@@ -291,6 +305,7 @@ namespace AggioCad.Core.Tests
                     o.Sec(AsmWinLisp);
                     return;
                 }
+
                 var rows = Materials.Both(b, u.Dimzin).Value.Rows;
                 lines.Rows("asmwin mats " + name, lists.Mats.Select(m => new[] { m.Id, m.Name, m.Row < 0 ? "" : rows[m.Row][0], m.Group }));
                 lines.Rows("asmwin groups " + name, lists.Groups.Select(g => new[] { g }));
@@ -303,6 +318,7 @@ namespace AggioCad.Core.Tests
                 var ext = AsmWindow.Extras(b, u, def, bk, read.Select(r => new[] { r[3], r[4], r[5], Lisp.Nth(r, 7) ?? "" }));
                 lines.Rows("asmwin rows " + name, read.Select((r, i) => new[] { r[0] }.Concat(ext[i]).Select(c => c.Replace('\n', (char)29))));
             }
+
             o.Lines.AddRange(lines.Lines);
         }
 
@@ -325,6 +341,7 @@ namespace AggioCad.Core.Tests
                 o.Sec(AsmTabLisp);
                 return;
             }
+
             if (!witnessed) return;
             var keys = secs.TryGetValue("asmtab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
             o.Rows("asmtab layerkeys", keys.Select(k => new[] { k }));
@@ -363,13 +380,17 @@ namespace AggioCad.Core.Tests
                     }
                 }
             }
+
             o.Lines.AddRange(lines.Lines);
         }
 
         // The patterns the witness finds on the support path (wt:found), sorted as
         // acad_strlsort sorts them (wt:supportfake):
-        private static readonly string[] Found = { "ANSI31", "AR-CONC", "ACAD_ISO02W100", "BRICK", "ANSI37", "CROSS", "NOFILE", "SOLID", "ZIGZAG",
-                                           "AR-B816", "GOST_GLASS", "DOTS" };
+        private static readonly string[] Found =
+        {
+            "ANSI31", "AR-CONC", "ACAD_ISO02W100", "BRICK", "ANSI37", "CROSS", "NOFILE", "SOLID", "ZIGZAG",
+                                           "AR-B816", "GOST_GLASS", "DOTS"
+        };
 
         // The Hatch Presets (hptab) and Materials (mattab) windows as the preset engine showed
         // them (wt:tab), at the drawing scale and with the layer keys of the witness, the
@@ -393,6 +414,7 @@ namespace AggioCad.Core.Tests
                 o.Sec(mark);
                 return;
             }
+
             var keys = secs.TryGetValue(sec + " layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
             o.Rows(sec + " layerkeys", keys.Select(k => new[] { k }));
             var found = Found.OrderBy(p => p, Aliases.Order).ToList();
@@ -437,8 +459,11 @@ namespace AggioCad.Core.Tests
         }
 
         // The shapes the witness finds in the libraries (wt:shapes):
-        private static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Shapes|Brick-Modular", "Shapes|CMU-8", "Other|Block A",
-                                            "Other|HSS-4x4-0.5" };
+        private static readonly string[] Shapes =
+        {
+            "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Shapes|Brick-Modular", "Shapes|CMU-8", "Other|Block A",
+                                            "Other|HSS-4x4-0.5"
+        };
 
         // Quick Shape (wt:qstab), in each drawing of Setups at the drawing scale and with the layer
         // keys of the witness, the shapes of Shapes and the units of Pat: its default presets and
@@ -458,12 +483,14 @@ namespace AggioCad.Core.Tests
             if (lisp != null && !witnessed) return;
             string scale = witnessed ? sc[0] : "0.020000000000000";
             o.Put("#qstab scale" + Us + scale);
+
             // (the Lisp gives its layer keys and shapes too: left out with its other sections)
             if (Materials.Both(b, 0) == null)
             {
                 o.Sec(QsTabLisp);
                 return;
             }
+
             var keys = secs.TryGetValue("qstab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
             o.Rows("qstab layerkeys", keys.Select(k => new[] { k }));
             o.Rows("qstab shapes", Shapes.Select(x => new[] { x }));
@@ -524,12 +551,14 @@ namespace AggioCad.Core.Tests
             if (lisp != null && !witnessed) return;
             string scale = witnessed ? sc[0] : "0.020000000000000";
             o.Put("#qdtab scale" + Us + scale);
+
             // (the Lisp gives its layer keys too: left out with its other sections)
             if (Materials.Both(b, 0) == null || Assemblies.Read(b, 1.0, 0) == null)
             {
                 o.Sec(QdTabLisp);
                 return;
             }
+
             var keys = secs.TryGetValue("qdtab layerkeys", out var ks) ? ks.Select(k => k.Split(Us)[0]).ToList() : new List<string>();
             o.Rows("qdtab layerkeys", keys.Select(k => new[] { k }));
             foreach (var (setup, v) in Setups)
@@ -810,7 +839,6 @@ namespace AggioCad.Core.Tests
         };
 
         // ----- the witness of the Lisp -----
-
         private static Dictionary<string, string> Info()
         {
             var res = new Dictionary<string, string>();
@@ -819,6 +847,7 @@ namespace AggioCad.Core.Tests
                 var c = l.Split(Us);
                 res[c[0]] = c.Length > 1 ? c[1] : "";
             }
+
             return res;
         }
 
@@ -859,6 +888,7 @@ namespace AggioCad.Core.Tests
                     }
                 }
             }
+
             Assert.True(bad.Count == 0, string.Join("\n", bad));
         }
 
@@ -879,6 +909,7 @@ namespace AggioCad.Core.Tests
                 }
                 else cur?.Add(l);
             }
+
             return res;
         }
 
@@ -890,6 +921,7 @@ namespace AggioCad.Core.Tests
                 Assert.NotEmpty(Probes(Names(CodePage(null))));
                 return;
             }
+
             var enc = CodePage(Info()["codepage"]);
             var lisp = ReadLines(Path.Combine(LispDir, "Probes.txt"));
             var names = Names(enc);
@@ -921,6 +953,7 @@ namespace AggioCad.Core.Tests
                         Assert.True(File.Exists(keptFile), "No kept witness of the case " + name + " (Witness\\Kept): its sections cannot be taken again.");
                         lines.AddRange(ReadLines(keptFile));
                     }
+
                     var cs = Case(name, root, info["sep"], enc, names, lines);
                     if (!lisp) continue;
                     foreach (var (mark, cases, prefix, kept) in ReadByLisp)
@@ -930,12 +963,15 @@ namespace AggioCad.Core.Tests
                             && !cs.Any(l => l == "#" + kept || l.StartsWith("#" + kept + Us, StringComparison.Ordinal))) continue;
                         Assert.True(cases.Contains(name) == cs.Contains("#" + mark), name + ": #" + mark + (cases.Contains(name) ? " expected" : " not expected"));
                         if (!cs.Contains("#" + mark)) continue;
+
                         // (the rows read by the Lisp alone left out, the one kept still compared:)
                         var keep = Sections(lines).Where(x => !(x.Key.StartsWith(prefix, StringComparison.Ordinal) && x.Key != kept));
                         lines = keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).ToList();
                         cs = cs.Where(l => l != "#" + mark).ToList();
                     }
+
                     Same(name, lines, cs);
+
                     // The files written, byte for byte:
                     var lf = Directory.Exists(Path.Combine(witness, "User"))
                         ? Directory.GetFiles(Path.Combine(witness, "User"), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(witness, f)).ToList()
@@ -984,6 +1020,7 @@ namespace AggioCad.Core.Tests
 
         // The files of PrepSuite.csv of Witness.lsp (wt:setpreps), In\Prep-<name>.csv:
         private static readonly string[] Preps = { "default", "comma", "tab", "quoted", "missing" };
+
         private static Table Prep(string name, Encoding enc) => Csv.ReadFile(Path.Combine(In, "Prep-" + name + ".csv"), enc);
 
         // The sections "set prep <name>" and "set prepvals <name>":
@@ -997,6 +1034,7 @@ namespace AggioCad.Core.Tests
                 o.Sec("set prepvals " + p);
                 foreach (var v in Settings.PrepVals(cfg)) Val(o, v);
             }
+
             return o.Lines;
         }
 
@@ -1031,10 +1069,13 @@ namespace AggioCad.Core.Tests
                     Assert.NotEmpty(SettingsVals("empty all 0 default", none, have,
                         new Dictionary<string, string> { ["productkey"] = "x:40C", ["git"] = "T", ["profile"] = "p" }, enc0));
                 }
+
                 return;
             }
+
             var enc = CodePage(Info()["codepage"]);
             var lisp = Sections(ReadLines(file));
+
             // The values the window of Lisp gave (set vals) were taken before it was removed, on
             // 2026-12-08: Witness\Kept\Settings.txt, for the states of the witness taken then:
             var keptFile = Path.Combine(KeptDir, "Settings.txt");
@@ -1060,9 +1101,11 @@ namespace AggioCad.Core.Tests
                     if (c[0] == "env") env[c[1]] = val;
                     else if (c[0] == "have") have[c[1]] = val == "T";
                 }
+
                 Assert.Equal(SettingsHave.All.OrderBy(x => x), have.Keys.OrderBy(x => x));
                 cs.AddRange(SettingsVals(state, env, have, inputs, enc));
             }
+
             var keep = lisp.Where(x => x.Key != "set inputs" && !x.Key.StartsWith("set in ", StringComparison.Ordinal) && !x.Key.StartsWith("set vals ", StringComparison.Ordinal));
             Same("Settings", keep.SelectMany(x => new[] { "#" + x.Key }.Concat(x.Value)).Concat(vals).ToList(), cs);
         }
@@ -1105,6 +1148,7 @@ namespace AggioCad.Core.Tests
                     if (c[0] == "env") env[c[1]] = val;
                     else if (c[0] == "have") have[c[1]] = val == "T";
                 }
+
                 string Env(string n) => env.TryGetValue(n, out var x) ? x : null;
                 int dz = int.Parse(parts[2], CultureInfo.InvariantCulture);
                 var prep = Prep(parts[3], enc);
@@ -1113,8 +1157,10 @@ namespace AggioCad.Core.Tests
                     .Where(w => w.Text != null && !w.Key.Contains('/', StringComparison.Ordinal)).GroupBy(w => w.Key).ToDictionary(g => g.Key, g => g.First().Text);
                 var back = Settings.Get(s, Shown(s), g => have[g]);
                 Assert.True(Settings.Changed(s, back).Count == 0, key + ": " + string.Join(", ", Settings.Changed(s, back)));
+
                 // every toggle turned over, every list on its last item, the gap steps changed:
                 var vals = Shown(s);
+
                 // (not what the window greys out: it cannot be changed)
                 var off = Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/off", StringComparison.Ordinal)).Select(w => w.Key.Substring(0, w.Key.Length - 4)).ToHashSet();
                 foreach (var k in vals.Keys.Where(k => !off.Contains(k)).ToList())
@@ -1122,6 +1168,7 @@ namespace AggioCad.Core.Tests
                     if (vals[k] == "1") vals[k] = "0";
                     else if (vals[k] == "0" && !k.StartsWith("t_", StringComparison.Ordinal)) vals[k] = "1";
                 }
+
                 foreach (var w in Settings.Vals(s, g => have[g], false, "p").Where(w => w.Key.EndsWith("/list", StringComparison.Ordinal) && !off.Contains(w.Key.Substring(0, w.Key.Length - 5))))
                     vals[w.Key.Substring(0, w.Key.Length - 5)] = (w.List.Count - 1).ToString(CultureInfo.InvariantCulture);
                 if (!off.Contains("lku")) { vals["lku"] = "1"; vals["lkk"] = "0"; }
@@ -1130,6 +1177,7 @@ namespace AggioCad.Core.Tests
                 var changed = Settings.Changed(s, cur);
                 foreach (var (n, v) in Settings.Writes(cur, changed, Env)) env[n] = v;
                 var again = Settings.Read(Env, g => have[g], Csv.Parse(Csv.Text(Settings.PrepRows(cur.Cfg), ";")), inputs["productkey"], dz);
+
                 // (the gap steps read back are written by rtos)
                 again.Gaps = cur.Gaps;
                 Assert.True(Settings.Changed(cur, again).Count == 0, key + " written: " + string.Join(", ", Settings.Changed(cur, again)));

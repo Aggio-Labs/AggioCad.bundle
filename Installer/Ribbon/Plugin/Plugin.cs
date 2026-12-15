@@ -56,19 +56,24 @@ namespace AggioCad.Ribbon
                 T.Start();
                 Host.Add(PhaseCombos.Part);
                 Host.Add(TransferCombos.Part);
+
                 // The AggioDevs tab, hidden while the Developer mode is off (Developer.cs):
                 Developer.Start();
                 Host.Start();
             }
             catch (System.Exception ex) { Host.Log(ex.Message); }
+
             // The colours of the ribbon (Skin.cs, an experiment), apart: it never stops the rest.
             try { Skin.Start(); }
             catch (System.Exception ex) { Host.Log("ribbon colours: " + ex.Message); }
+
             // The bands of the file tabs (FileTabs.cs, an experiment), apart too:
             try { FileTabs.Start(); }
             catch (System.Exception ex) { Host.Log("file tabs: " + ex.Message); }
+
             // The parts left off for a test by a former session (Work.cs):
             try { Work.Started(); } catch { }
+
             // The queue of the WPF dispatcher started again when a message loop of AutoCAD took
             // its message (Guard.cs):
             try { Guard.Start(); } catch { }
@@ -80,15 +85,20 @@ namespace AggioCad.Ribbon
     // A stack of drop-downs added after the button of a tool.
     public abstract class Part
     {
-        public abstract string ButtonId { get; }      // RBN_DYL_CMD_AGL_LAYERPHASE
-        public abstract string Command { get; }       // AGL-LAYERPHASE (to find the button by its macro)
+        public abstract string ButtonId { get; } // RBN_DYL_CMD_AGL_LAYERPHASE
+        public abstract string Command { get; } // AGL-LAYERPHASE (to find the button by its macro)
         public virtual string Label => null;          // the label of the button, when not its command name
-        public abstract string PanelId { get; }       // its panel (BuildRibbon.py): RBN_DYL_PANEL_<title>
-        public abstract string PanelTitle { get; }    // Drawing Behaviors
+        public abstract string PanelId { get; } // its panel (BuildRibbon.py): RBN_DYL_PANEL_<title>
+        public abstract string PanelTitle { get; } // Drawing Behaviors
+
         public abstract RibbonRowPanel Build();       // the stack, made again for each ribbon
+
         public abstract void Refresh();               // show the state (run by the Host only, see Later)
-        public virtual void DocumentChanged() { }     // a drawing made current
-        public virtual void CommandEnded() { }        // a command or Lisp expression ended
+
+        public virtual void DocumentChanged() { } // a drawing made current
+
+        public virtual void CommandEnded() { } // a command or Lisp expression ended
+
         public RibbonRowPanel Row;
 
         // Show the state again, the next time AutoCAD is idle with no command running (never
@@ -105,6 +115,7 @@ namespace AggioCad.Ribbon
 
         public bool Pending = true;
         private int _notBefore = Environment.TickCount;
+
         public bool Due => Pending && Environment.TickCount - _notBefore >= 0;
     }
 
@@ -133,6 +144,7 @@ namespace AggioCad.Ribbon
 
         // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
         private static bool _listening;
+
         public static void Listen(bool on)
         {
             if (on == _listening) return;
@@ -189,12 +201,14 @@ namespace AggioCad.Ribbon
                 _nextTry = Environment.TickCount + 1000;
                 Work.Time("ribbon: drop-downs put in their panels", () => { if (Ensure()) _dirty = false; });
             }
+
             foreach (var p in Parts)
                 if (p.Row != null && p.Due)
                 {
                     p.Pending = false;
                     try { Work.Time("ribbon: drop-downs shown again", p.Refresh); } catch (System.Exception ex) { Log(ex.Message); }
                 }
+
             // The texts of the tab in the language of the AutoCAD installed (Translations.cs), once a
             // second at most while the tab is not there:
             if (T.Due && Environment.TickCount - _nextLang >= 0)
@@ -202,7 +216,9 @@ namespace AggioCad.Ribbon
                 _nextLang = Environment.TickCount + 1000;
                 try { Work.Time("ribbon: translation", () => T.Apply()); } catch (System.Exception ex) { Log(ex.Message); }
             }
+
             Work.Time("ribbon: phase asked", PhaseCombos.AskOnIdle);
+
             // The AggioDevs tab shown or hidden (Developer.cs):
             try { Developer.OnIdle(); } catch (System.Exception ex) { Log("AggioDevs tab: " + ex.Message); }
         }
@@ -225,7 +241,6 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the ribbon ----
-
         private static bool IdIs(string id, string want) =>
             id != null && (id == want || id.EndsWith("." + want, StringComparison.OrdinalIgnoreCase));
 
@@ -269,6 +284,7 @@ namespace AggioCad.Ribbon
                 if (src == null) { all = false; continue; }
                 if (p.Row != null && Contains(src.Items, p.Row)) continue;
                 var row = p.Build();
+
                 // Left by a former load of the plugin (NETLOAD again):
                 foreach (var old in src.Items.Where(it => it.Id == row.Id).ToList()) src.Items.Remove(old);
                 RibbonItemCollection where = src.Items;
@@ -281,17 +297,20 @@ namespace AggioCad.Ribbon
                         for (int j = 0; j < rp.Items.Count; j++)
                             if (IsButton(rp.Items[j], p)) { where = rp.Items; at = j + 1; break; }
                 }
+
                 if (at < 0)
                 {
                     at = src.Items.Count;
                     for (int k = 0; k < src.Items.Count; k++)
                         if (src.Items[k] is RibbonPanelBreak) { at = k; break; }
                 }
+
                 where.Insert(at, row);
                 p.Row = row;
                 p.Pending = false;
                 try { p.Refresh(); } catch (System.Exception ex) { Log(ex.Message); }
             }
+
             return all;
         }
 
@@ -337,6 +356,7 @@ namespace AggioCad.Ribbon
                 if (i > 0) panel.Items.Add(new RibbonRowBreak());
                 foreach (var it in rows[i]) panel.Items.Add(it);
             }
+
             return panel;
         }
 
@@ -441,6 +461,7 @@ namespace AggioCad.Ribbon
                 string old = Path.Combine(Bundle, "User", "Modules", "Dynalisp", "Res", rel.Substring(res.Length));
                 if (File.Exists(old)) return old;
             }
+
             return Path.Combine(Bundle, "Contents", rel);
         }
 
@@ -464,6 +485,7 @@ namespace AggioCad.Ribbon
                 else if (c == sep) { res.Add(cur.ToString()); cur.Clear(); }
                 else cur.Append(c);
             }
+
             res.Add(cur.ToString());
             return res.ToArray();
         }
@@ -482,6 +504,7 @@ namespace AggioCad.Ribbon
                 char sep = lines[0].Contains(';', StringComparison.Ordinal) ? ';' : lines[0].Contains('\t', StringComparison.Ordinal) ? '\t' : ',';
                 var head = Fields(lines[0], sep);
                 int desc = Array.FindIndex(head, h => h.Trim().Trim('﻿').Equals("Description", StringComparison.OrdinalIgnoreCase));
+
                 // The description in the language of the AutoCAD installed (Description.fr), the English one
                 // where it has none:
                 int local = T.Lang == "en" ? -1

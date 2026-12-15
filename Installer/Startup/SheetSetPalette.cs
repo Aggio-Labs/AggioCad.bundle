@@ -40,14 +40,23 @@ namespace AggioCad.Startup
         private delegate bool EnumProc(IntPtr h, IntPtr l);
 
         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc f, IntPtr l);
+
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
         [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h, uint cmd);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+
         [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr h);
+
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr h, int i);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, StringBuilder l);
 
         private const uint GW_HWNDNEXT = 2, GW_CHILD = 5;
@@ -55,7 +64,6 @@ namespace AggioCad.Startup
         private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
 
         // ---- the sheet sets the palette shows ----
-
         [StructLayout(LayoutKind.Sequential)]
         private struct MEMORY_BASIC_INFORMATION
         {
@@ -81,6 +89,7 @@ namespace AggioCad.Startup
                 if (m.State != 0x1000 || (m.Protect & readable) == 0 || (m.Protect & 0x100) != 0) return new long[0];
                 p = (long)m.BaseAddress + (long)m.RegionSize;
             }
+
             var w = new long[PeekWords];
             for (int i = 0; i < PeekWords; i++) w[i] = (long)Marshal.ReadIntPtr(checked((IntPtr)(a + i * IntPtr.Size)));
             return w;
@@ -125,6 +134,7 @@ namespace AggioCad.Startup
                 var r = Child(c, cls, id, depth + 1);
                 if (r != IntPtr.Zero) return r;
             }
+
             return IntPtr.Zero;
         }
 
@@ -141,6 +151,7 @@ namespace AggioCad.Startup
                 long d = (long)SendMessage(cb, 0x150 /* CB_GETITEMDATA */, (IntPtr)i, IntPtr.Zero);
                 lst.Add((d, Peek(d)));
             }
+
             return lst;
         }
 
@@ -171,6 +182,7 @@ namespace AggioCad.Startup
             foreach (var db in dbs)
                 foreach (var it in items)
                     if (Hit(db, it)) { set.Add(db.File); break; }
+
             // The sheet set its Sheet List shows is open in it, whatever its list holds:
             string cur = Current(pal);
             foreach (var db in dbs)
@@ -213,6 +225,7 @@ namespace AggioCad.Startup
                 Dump(h, sb, 1, done);
                 sb.AppendLine();
             }
+
             // What the plugin makes of it: the databases of the manager and the items of the list:
             sb.AppendLine("==== The databases of the manager and the list of the palette");
             try
@@ -233,6 +246,7 @@ namespace AggioCad.Startup
                         if (it.Words.Length > 0) sb.AppendLine("    " + string.Join(" ", Array.ConvertAll(it.Words, w => w.ToString("X", CultureInfo.InvariantCulture))));
                     }
                 }
+
                 var shown = Shown(dbs, out string why);
                 sb.AppendLine("shown: " + (shown == null ? "cannot tell, " + why : string.Join(" | ", shown)));
             }
@@ -251,6 +265,7 @@ namespace AggioCad.Startup
         }
 
         private static string Class(IntPtr h) { var s = new StringBuilder(256); return GetClassName(h, s, 256) > 0 ? s.ToString() : ""; }
+
         private static string Text(IntPtr h) { var s = new StringBuilder(512); return GetWindowText(h, s, 512) > 0 ? s.ToString() : ""; }
 
         private static string Line(IntPtr h) =>
@@ -364,6 +379,7 @@ namespace AggioCad.Startup
                         if (depth < 3) Walk(SendMessage(h, 0x110A, (IntPtr)4 /* TVGN_CHILD */, ti), depth + 1);
                     }
                 }
+
                 Walk(SendMessage(h, 0x110A, IntPtr.Zero /* TVGN_ROOT */, IntPtr.Zero), 0);
             }
             finally { Marshal.FreeHGlobal(buf); Marshal.FreeHGlobal(item); }
@@ -385,6 +401,7 @@ namespace AggioCad.Startup
                 case System.Windows.Controls.ContentControl cc when cc.Content is string s: what += " \"" + s + "\""; break;
                 case System.Windows.Controls.TextBox tx: what += " \"" + tx.Text + "\""; break;
             }
+
             if (o is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name)) what += " #" + fe.Name;
             sb.AppendLine(pad + what);
             if (o is System.Windows.Controls.ItemsControl list)

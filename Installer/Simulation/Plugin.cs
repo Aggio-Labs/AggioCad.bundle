@@ -187,6 +187,7 @@ namespace AggioCad.Simulation
                     res.Add(new TypedValue((int)LispDataType.Nil));
                     return null;
                 }
+
                 inp.Ck = ck;
             }
 
@@ -218,6 +219,7 @@ namespace AggioCad.Simulation
                     if (d.CellsOf[r] > 0 && !(inp.Delta[r] > 0)) inp.NoVapour.Add(reg.Material);
                 }
             }
+
             return inp;
         }
 
@@ -258,6 +260,7 @@ namespace AggioCad.Simulation
                     vap = Vapour.Solve(d, inp.Delta, inp.Rh, heat, inp.Temp, metres);
                     sum.Add(vap, metres);
                 }
+
                 var zb = ck.Zone.Bounds;
                 Show.Field(doc, new Show.Result
                 {
@@ -280,6 +283,7 @@ namespace AggioCad.Simulation
                         Pair(res, "CondensingArea", sum.CondensingArea);
                         List(res, "CondensingMaterials", sum.CondensingMaterials);
                     }
+
                     if (!sum.VapourConverged) Pair(res, "VapourNotConverged", 1);
                     Pair(res, "Rounds", vap.Rounds);
                 }
@@ -288,6 +292,7 @@ namespace AggioCad.Simulation
                     List(res, "NoVapour", inp.NoVapour);
                     List(res, "NoHumidity", noHumidity);
                 }
+
                 Pair(res, "Isolated", heat.Isolated);
                 Pair(res, "Iterations", heat.Iterations);
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
@@ -319,6 +324,7 @@ namespace AggioCad.Simulation
                 res.Add(new TypedValue((int)LispDataType.Double, sum.TsiAt.Y));
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             Pair(res, "TsiMaterial", sum.TsiMaterial);
             Pair(res, "fRsi", sum.FRsi);
             Pair(res, "Dew", sum.Dew);
@@ -341,6 +347,7 @@ namespace AggioCad.Simulation
                     for (int m = 0; m < 12; m++) if (!double.IsNaN(Num(x.Value, m))) k++;
                     if (k == 12) yearly.Add(x.Key);
                 }
+
                 var inp = Prepare(a, 6, out var early, yearly);
                 if (inp == null) return early;
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -366,11 +373,13 @@ namespace AggioCad.Simulation
                         if (!double.IsNaN(Num(row, m))) nt++;
                         if (!double.IsNaN(Num(row, 12 + m))) nh++;
                     }
+
                     if (nt == 0 && nh == 0) continue;
                     if (nt < 12 || nh < 12) { partial.Add(reg.Climate); continue; }
                     typed = true;
                     for (int m = 0; m < 12; m++) { temp[m][r] = Num(row, m); rh[m][r] = Num(row, 12 + m); }
                 }
+
                 var noHumidity = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
                 for (int m = 0; m < 12; m++) noHumidity.UnionWith(NoHumidity(d, rh[m]));
 
@@ -398,6 +407,7 @@ namespace AggioCad.Simulation
                     shown = 0;
                     for (int m = 1; m < 12; m++) if (Summary.Of(mo.Heat[m], mo.Heat[m], temp[m], rh[m]).Te < Summary.Of(mo.Heat[shown], mo.Heat[shown], temp[shown], rh[shown]).Te) shown = m;
                 }
+
                 var heat = mo.Heat[shown];
                 var surf = inp.Same ? heat : Thermal.Solve(d, inp.Lambda, temp[shown], inp.Rsc, metres);
                 var sum = Summary.Of(heat, surf, temp[shown], rh[shown]);
@@ -423,6 +433,7 @@ namespace AggioCad.Simulation
                 Pair(res, "Dries", mo.Dries ? 1 : 0);
                 if (mo.MaxMonth >= 0) List(res, "WaterMaterials", sum.CondensingMaterials);
                 bool converged = true;
+
                 // Each month: (month Ti Te condenses condensed dried water wet), January first:
                 res.Add(new TypedValue((int)LispDataType.ListBegin));
                 res.Add(new TypedValue((int)LispDataType.Text, "Months"));
@@ -442,6 +453,7 @@ namespace AggioCad.Simulation
                     res.Add(new TypedValue((int)LispDataType.Int32, x.Wet));
                     res.Add(new TypedValue((int)LispDataType.ListEnd));
                 }
+
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
                 if (!converged) Pair(res, "VapourNotConverged", 1);
                 Pair(res, "Isolated", heat.Isolated);
@@ -470,6 +482,7 @@ namespace AggioCad.Simulation
             var reg = d.Owner[c] >= 0 ? d.Regions[d.Owner[c]] : null;
             res.Add(new TypedValue((int)LispDataType.Text, reg == null || reg.IsClimate ? "" : reg.Material));
             res.Add(new TypedValue((int)LispDataType.Text, reg != null && reg.IsClimate ? reg.Climate : ""));
+
             // The relative humidity (%) and the vapour pressure (Pa), and T when vapour condenses:
             var v = last.Vapour;
             if (v != null && !double.IsNaN(v.Pv[c]))
@@ -478,6 +491,7 @@ namespace AggioCad.Simulation
                 res.Add(new TypedValue((int)LispDataType.Double, v.Pv[c]));
                 res.Add(new TypedValue((int)(v.Condensing[c] ? LispDataType.T_atom : LispDataType.Nil)));
             }
+
             return res;
         }
 
@@ -513,6 +527,7 @@ namespace AggioCad.Simulation
                     foreach (var id in ids) res.Add(new TypedValue((int)LispDataType.ObjectId, id));
                     res.Add(new TypedValue((int)LispDataType.ListEnd));
                 }
+
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
                 return res;
             }
@@ -568,6 +583,7 @@ namespace AggioCad.Simulation
                     Array.Copy(f, 1, v, 0, v.Length);
                     t[f[0]] = v;
                 }
+
             return t;
         }
 
@@ -623,6 +639,7 @@ namespace AggioCad.Simulation
                     case LispDataType.Point3d: if (list == null) res.Add((Point3d)tv.Value); break;
                 }
             }
+
             return res;
         }
 

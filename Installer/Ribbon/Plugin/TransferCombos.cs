@@ -89,6 +89,7 @@ namespace AggioCad.Ribbon
         }
 
         public override void DocumentChanged() => Later();
+
         public override void CommandEnded() => Later();
 
         // ---- the layer names ----
@@ -126,6 +127,7 @@ namespace AggioCad.Ribbon
                     if (!id.IsErased) names.Add(((LayerTableRecord)tr.GetObject(id, OpenMode.ForRead)).Name);
                 tr.Commit();
             }
+
             return names;
         }
 
@@ -149,6 +151,7 @@ namespace AggioCad.Ribbon
                 foreach (var v in vals)
                     if (!seen.ContainsKey(v)) seen[v] = v;
             }
+
             return seen.Values.ToList();
         }
 
@@ -164,7 +167,6 @@ namespace AggioCad.Ribbon
         private string NoneText => _fld == "Status" ? T.S("Unphased") : T.S("None");
 
         // ---- the drop-downs ----
-
         public override void Refresh()
         {
             if (Row == null) return;
@@ -178,10 +180,12 @@ namespace AggioCad.Ribbon
             {
                 Show(_field, _field.Items.OfType<RibbonItem>().FirstOrDefault(it => (string)it.Tag == _fld));
                 if (sig != _sig) Fill(sig, vals, none, std);
+
                 // From keeps its value while the drawing has it:
                 var from = _from.Items.OfType<RibbonItem>().FirstOrDefault(it => string.Equals((string)it.Tag, _src, StringComparison.OrdinalIgnoreCase));
                 if (from == null) { _src = Any; from = _from.Items.OfType<RibbonItem>().First(); }
                 Show(_from, from);
+
                 // To keeps the value picked (the transfer may have added layers):
                 RibbonItem to = _dst == null ? null
                     : _to.Items.OfType<RibbonItem>().FirstOrDefault(it => string.Equals((string)it.Tag, _dst, StringComparison.OrdinalIgnoreCase));
@@ -209,6 +213,7 @@ namespace AggioCad.Ribbon
                 if (!desc.ContainsKey(s.Key)) desc[s.Key] = s.Value;
                 if (!order.ContainsKey(s.Key)) order[s.Key] = order.Count;
             }
+
             // the values of the drawing in the order of the AEC list, the others after them:
             vals = vals.OrderBy(v => order.TryGetValue(v, out int i) ? i : int.MaxValue)
                        .ThenBy(v => v, StringComparer.OrdinalIgnoreCase).ToList();
@@ -220,6 +225,7 @@ namespace AggioCad.Ribbon
             foreach (var v in vals) _from.Items.Add(Host.Item(Label(v), v));
 
             _to.Items.Clear();
+
             // shown while no value is picked (it is not a value: picked, To has none):
             _prompt = Host.Item(T.S("Select replacement..."), null);
             _to.Items.Add(_prompt);

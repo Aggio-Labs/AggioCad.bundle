@@ -48,7 +48,9 @@ namespace AggioCad.Core.Data
         public List<string[]> Rows;
 
         public static WinVal S(string key, string text) => new WinVal { Key = key, Text = text ?? "" };
+
         public static WinVal L(string key, IEnumerable<string> items) => new WinVal { Key = key, List = items.ToList() };
+
         public static WinVal R(string key, IEnumerable<string[]> rows) => new WinVal { Key = key, Rows = rows.ToList() };
     }
 
@@ -58,8 +60,11 @@ namespace AggioCad.Core.Data
         public static readonly string[] Sorts = { "Name", "Group" };
 
         // *mt:weights*: the lineweights of AutoCAD, in hundredths of mm:
-        public static readonly string[] Weights = { "0", "5", "9", "13", "15", "18", "20", "25", "30", "35", "40", "50", "53", "60", "70", "80", "90",
-                                                    "100", "106", "120", "140", "158", "200", "211" };
+        public static readonly string[] Weights =
+        {
+            "0", "5", "9", "13", "15", "18", "20", "25", "30", "35", "40", "50", "53", "60", "70", "80", "90",
+                                                    "100", "106", "120", "140", "158", "200", "211"
+        };
 
         // The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
         // presets), its title and what its presets are called (noun), a new preset (new), the
@@ -130,6 +135,7 @@ namespace AggioCad.Core.Data
                 Als0 = Aliases.Read(B).Select(p => new[] { p.Key, p.Value }).ToList();
                 Als = Als0;
             }
+
             Shw = shw ?? "";
             if (!lst.Any(InShow)) Shw = "";
             if (select == null && Idx < lst.Count && !InShow(lst[Idx]))
@@ -155,6 +161,7 @@ namespace AggioCad.Core.Data
                 string line = Lisp.StrCase(Lisp.Nth(r, 1) + "\t" + Lisp.Nth(r, 2) + "\t" + (Lisp.Nth(r, 3) ?? ""));
                 if (InShow(r) && (f == "" || line.Contains(f, StringComparison.Ordinal))) lst.Add(i);
             }
+
             Func<int, string> key = i => Lisp.StrCase(Srt == "Group" ? Lst[i][1] + "\t" + Lst[i][2] : Lst[i][2]);
             return lst.OrderBy(key, StringComparer.Ordinal).ThenBy(i => i).ToList();
         }
@@ -171,6 +178,7 @@ namespace AggioCad.Core.Data
                 foreach (var p in ps) if (Lisp.SameCase(p.Old, g)) return p.New;
                 return g;
             }
+
             string[] Row(string[] r) => Lisp.Subst(r, 1, Of(r[1]));
             Lst = Lst.Select(Row).ToList();
             Lst0 = Lst0.Select(Row).ToList();
@@ -243,6 +251,7 @@ namespace AggioCad.Core.Data
                 res.Add(WinVal.R("pst/taken", Taken ?? new List<string[]>()));
                 res.Add(WinVal.S("pst/prefix", Prefix ?? ""));
             }
+
             More(res);
             return res;
         }
@@ -276,8 +285,10 @@ namespace AggioCad.Core.Data
                     int h = ids.FindIndex(x => x.Id == r[0]);
                     if (h >= 0 && Same(r, ids[h].S)) { res.Add(ids[h].O); continue; }
                 }
+
                 res.Add(Cut(WinGet(r), Cols));
             }
+
             return res;
         }
 
@@ -312,6 +323,7 @@ namespace AggioCad.Core.Data
                     if (int.TryParse(x, out int k) && k >= 0 && k < Lst.Count) s.Add(k);
                 Sel = s.Contains(Idx) ? s : new List<int> { Idx };
             }
+
             Flt = flt ?? "";
             if (shw != null) Shw = shw;
             int si = int.TryParse(srt ?? "", out int sn) ? sn : 0;
@@ -342,6 +354,7 @@ namespace AggioCad.Core.Data
             for (int i = 0; i < Lst.Count; i++)
             {
                 var r = Lst[i];
+
                 // (a preset not edited is the one read, at the same place: found at once)
                 if ((i < Lst0.Count && Same(Lst0[i], r)) || Lst0.Any(x => Same(x, r))) continue;
                 var m = RowCheck(r);
@@ -350,6 +363,7 @@ namespace AggioCad.Core.Data
                 Sel = new List<int> { i };
                 return Lisp.Nth(r, 2) + ": " + m;
             }
+
             return null;
         }
 
@@ -371,6 +385,7 @@ namespace AggioCad.Core.Data
                     Als = Als.Where(x => !ReferenceEquals(x, p)).ToList();
                     return p[0] + " is an AutoCAD command: the alias would never run.";
                 }
+
             return null;
         }
 
@@ -408,6 +423,7 @@ namespace AggioCad.Core.Data
                 int k = res.FindIndex(x => x.Item1 == g);
                 if (k >= 0) res[k] = (g, res[k].Item2 + 1); else res.Add((g, 1));
             }
+
             return res;
         }
 

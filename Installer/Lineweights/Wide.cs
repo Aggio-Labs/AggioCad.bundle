@@ -76,6 +76,7 @@ namespace AggioCad.Lineweights
         {
             style = null;
             var s = State.Of(e.Database);
+
             // The view of the viewport, from the drawing it belongs to (an object of an xref
             // is of the drawing of the xref, the viewport of the drawing open):
             var vid = vd.ViewportObjectId;
@@ -87,6 +88,7 @@ namespace AggioCad.Lineweights
                       : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
             double w = Widths.Of(mm, view.Scale, host.Metric);
             if (w <= 0) return 0;
+
             // In a block inserted at a scale (a symbol, a tag, an annotative block), the object
             // is drawn in the coordinates of the block: its width is divided by that scale.
             double k = BlockScale(vd.Geometry.ModelToWorldTransform, normal);
@@ -107,6 +109,7 @@ namespace AggioCad.Lineweights
                 if (pl == null || pl.NumberOfVertices < 2) return false;
                 int n = pl.NumberOfVertices;
                 vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
+
                 // The round ends of a lineweight plotted (butt and square left square):
                 bool round = style == null || style.EndStyle >= 2;
                 if (round && !pl.Closed)
@@ -118,6 +121,7 @@ namespace AggioCad.Lineweights
                     traits.FillType = fill;
                 }
             }
+
             return true;
         }
 
@@ -154,11 +158,13 @@ namespace AggioCad.Lineweights
                         traits.FillType = fill;
                         continue;
                     }
+
                     pl.SetPointAt(0, a);
                     pl.SetPointAt(1, b);
                     vd.Geometry.Polyline(pl, 0, 1);
                 }
             }
+
             return true;
         }
 
@@ -183,6 +189,7 @@ namespace AggioCad.Lineweights
             public int Aci;            // 1 to 255, -1 for a true colour
             public int Lineweight;     // hundredths of mm, or -3 (Default)
             public string PlotStyle;
+
             // The scale the transform of the draw lacks (0: none). A multileader draws the
             // block of its content itself: ContentBlock is that block, Outer the scale of the
             // transform the multileader is drawn in, Content the scale of its block (its block
@@ -222,6 +229,7 @@ namespace AggioCad.Lineweights
                 Interlocked.Increment(ref Unknown);
                 return false;
             }
+
             p.Layer = floating && outer != null ? outer.Value.Layer : e.LayerId;
             s.Layers.TryGetValue(p.Layer, out var layer);
             p.Aci = col.IsByLayer ? layer?.Aci ?? 7
@@ -261,6 +269,7 @@ namespace AggioCad.Lineweights
                     pl.AddVertexAt(1, new Point2d(l.EndPoint.X, l.EndPoint.Y), 0, w, w);
                     return pl;
                 }
+
                 case Arc a:
                 {
                     var m = Matrix3d.WorldToPlane(a.Normal);
@@ -271,6 +280,7 @@ namespace AggioCad.Lineweights
                     pl.AddVertexAt(1, new Point2d(p1.X, p1.Y), 0, w, w);
                     return pl;
                 }
+
                 case Circle ci:
                 {
                     var m = Matrix3d.WorldToPlane(ci.Normal);
@@ -281,6 +291,7 @@ namespace AggioCad.Lineweights
                     pl.Closed = true;
                     return pl;
                 }
+
                 case Polyline p:
                 {
                     // A polyline that has a width of its own plots at that width: AutoCAD
@@ -295,6 +306,7 @@ namespace AggioCad.Lineweights
                     pl.Closed = p.Closed;
                     return pl;
                 }
+
                 case Ellipse _:
                 case Spline _:
                 {
@@ -312,10 +324,12 @@ namespace AggioCad.Lineweights
                         pl ??= New(normal, q.Z);
                         pl.AddVertexAt(i, new Point2d(q.X, q.Y), 0, w, w);
                     }
+
                     if (pl != null) pl.Closed = closed;
                     return pl;
                 }
             }
+
             return null;
         }
 

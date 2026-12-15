@@ -28,6 +28,7 @@ namespace AggioCad.Simulation.Tests
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
         private static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
+
         private static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
 
         private static double[] By(Detail d, Dictionary<string, double> v) =>
@@ -61,6 +62,7 @@ namespace AggioCad.Simulation.Tests
                 temp[m] = By(d, new Dictionary<string, double> { ["cl-In"] = 20, ["cl-Out"] = te[m] });
                 rh[m] = By(d, new Dictionary<string, double> { ["cl-In"] = 50, ["cl-Out"] = rhe[m] });
             }
+
             return (temp, rh);
         }
 
@@ -99,6 +101,7 @@ namespace AggioCad.Simulation.Tests
                 Assert.Equal(0, mo.Months[m].Dried, 9);
                 Assert.Equal(1, mo.Months[m].Water / sum, 6);
             }
+
             Assert.Equal(11, mo.MaxMonth);
             Assert.Equal(1, mo.Remaining / sum, 6);
             Assert.Equal(1, mo.MaxCells.Sum() / sum, 6);
@@ -123,6 +126,7 @@ namespace AggioCad.Simulation.Tests
                     last = i;
                     for (int j = 0; j < g.Ny; j++) wet[d.Cell(i, j)] = true;
                 }
+
             var v = Vapour.Solve(d, delta, rh[0], th, temp[0], 0.001, wet);
             double ps = Psychro.Saturation(20), pi = ps * 0.5, pe = ps * 0.7;
             double x0 = g.Cx(first) / 1000, x1 = g.Cx(last) / 1000;
@@ -154,6 +158,7 @@ namespace AggioCad.Simulation.Tests
                 Assert.True(mo.Months[m].Water > before);
                 before = mo.Months[m].Water;
             }
+
             Assert.False(mo.Months[3].Condenses);
             Assert.True(mo.Months[3].Dried > 0);
             Assert.True(mo.Months[3].Water < mo.Months[2].Water);

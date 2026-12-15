@@ -90,6 +90,7 @@ namespace AggioCad.Lineweights.Core
             using (var output = new MemoryStream())
             {
                 z.CopyTo(output);
+
                 // Latin-1: the names are written in the code page of Windows.
                 return Encoding.Latin1.GetString(output.ToArray()).TrimEnd('\0');
             }
@@ -110,6 +111,7 @@ namespace AggioCad.Lineweights.Core
                     if (style != null && path.Count == 1) { t.Add(style); style = null; }
                     continue;
                 }
+
                 if (line.EndsWith("{", StringComparison.Ordinal))
                 {
                     string name = line.Substring(0, line.Length - 1).Trim();
@@ -118,6 +120,7 @@ namespace AggioCad.Lineweights.Core
                         style = new PlotStyle { Index = idx };
                     continue;
                 }
+
                 int eq = line.IndexOf('=', StringComparison.Ordinal);
                 if (eq <= 0) continue;
                 string key = line.Substring(0, eq).Trim();
@@ -150,6 +153,7 @@ namespace AggioCad.Lineweights.Core
                     }
                 }
             }
+
             return t;
         }
 

@@ -96,6 +96,7 @@ namespace AggioCad.Core.Data
                 string p = Lisp.StrCase(Shows.Join(m, both.Value.Hatches)[3]);
                 if (p != "" && p != "SOLID") res.Add(p);
             }
+
             return res.ToList();
         }
 
@@ -138,6 +139,7 @@ namespace AggioCad.Core.Data
                 var k = Lisp.StrCase(m.Id);
                 if (!groups.ContainsKey(k)) groups[k] = m.Group;
             }
+
             return id => groups.TryGetValue(Lisp.StrCase(id ?? ""), out var g) ? g : "";
         }
 
@@ -217,6 +219,7 @@ namespace AggioCad.Core.Data
                 res.Add(WinVal.L(key + "/list", items.Select(x => x.Item2)));
                 res.Add(WinVal.L(key + "/vals", items.Select(x => x.Item1)));
             }
+
             if (mats.Count == 0) res.Add(WinVal.S("lp/off", "1"));
             if (Mats.Groups.Count == 0) res.Add(WinVal.S("lg/off", "1"));
             if (Keys.Count == 0) res.Add(WinVal.S("out/off", "1"));
@@ -242,8 +245,10 @@ namespace AggioCad.Core.Data
                         string v = Lisp.Nth(r, from + i);
                         b[i] = i == 1 || i == 5 ? Lisp.StrCase(v) : v;
                     }
+
                     r = Lisp.Subst(r, col, Assemblies.LinesStr(b));
                 }
+
             return r;
         }
 
@@ -297,6 +302,7 @@ namespace AggioCad.Core.Data
                     LowPerm = r[47] == "1" ? "1" : null,
                 });
             }
+
             return (res, null);
         }
 
@@ -340,6 +346,7 @@ namespace AggioCad.Core.Data
                 case "mml":
                     return !(Lisp.Distof(val) is double l && l >= 1) ? "The miter limit must be a number, 1 or more (x the width)." : null;
             }
+
             return null;
         }
 
@@ -364,6 +371,7 @@ namespace AggioCad.Core.Data
                 string v = Lisp.Nth(r, 9 + i) ?? "";
                 if (!(v == "" || IsDigits(v, 1, int.MaxValue))) return msgs[i];
             }
+
             return null;
         }
 

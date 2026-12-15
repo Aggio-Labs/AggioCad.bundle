@@ -42,6 +42,7 @@ namespace AggioCad.Core.Tests
             var cells = System.Text.RegularExpressions.Regex.Matches(lsp.Substring(i, j - i), "\"([^\"]*)\"").Select(m => m.Groups[1].Value);
             Assert.Equal(Materials.Extra, cells);
             Assert.Contains("(setq *mt:toggles* '(" + string.Join(" ", Materials.Toggles) + "))", lsp, StringComparison.Ordinal);
+
             // the id and group of each material of *mt:defaults*:
             i = lsp.IndexOf("(setq *mt:defaults*", StringComparison.Ordinal);
             j = lsp.IndexOf("\n)", i, StringComparison.Ordinal);
@@ -75,6 +76,7 @@ namespace AggioCad.Core.Tests
             Assert.Equal("0.333333", Fix(Lisp.Subst(r, 11, "3"))[4]);
             Assert.Equal("1", Fix(Lisp.Subst(r, 10, "0"))[4]);
             Assert.Equal("1", Fix(r)[11]);
+
             // a Model hatch is never annotative nor scaled with the drawing:
             var m = Fix(Lisp.Subst(Lisp.Subst(r, 9, "1"), 63, "model"));
             Assert.Equal(new[] { "0", "0", "1" }, new[] { m[9], m[10], m[4] });
@@ -108,11 +110,13 @@ namespace AggioCad.Core.Tests
             var r = Materials.RowFix(b, new[] { "mt-A", "concrete", "A", "hp-A", "", "2,5", "-1", "0", "abc", "1/2" });
             Assert.Equal(new[] { "mt-A", "Concrete", "A", "hp-A", "", "2.5", "", "", "", "1/2" }, r);
             Assert.Equal(10, Materials.RowFix(b, new[] { "mt-A", "G", "A" }).Length);
+
             // the row read is never changed (the rows read are shared):
             var raw = new[] { "mt-A", "concrete", "A", "hp-A", "", "2,5", "", "", "", "" };
             Materials.RowFix(b, raw);
             Assert.Equal("concrete", raw[1]);
             Assert.Equal("2,5", raw[5]);
+
             // a default material of an older file in the group Section gets its default group
             // (its id as written); any other one keeps it:
             Assert.Equal("Concrete", Materials.RowFix(b, new[] { "mt-Concrete", "section" })[1]);

@@ -55,6 +55,7 @@ namespace AggioCad.Core.Tests
             Assert.Equal("3 layers", a[1]);
             Assert.Equal("114.4", a[2]);
             Assert.StartsWith("O*P?12.7?GENERAL_TEXTURE?acad.pat?0.5?0?1?Drafting*L?0*", a[3], StringComparison.Ordinal);
+
             // gypsum 2 x 0.0127 / 0.16; studs at 23 % in parallel with the wool, 0.089 thick;
             // the gypsum alone continuous:
             Assert.Contains("Mineral Wool + Wood Stud 23%  89.0000  (load-bearing)", a[4], StringComparison.Ordinal);

@@ -104,8 +104,10 @@ namespace AggioCad.DisplayColors
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
+
                 return true;
             }
+
             if (e is DBText t)
             {
                 using (var c = TextOf(t))
@@ -115,8 +117,10 @@ namespace AggioCad.DisplayColors
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
+
                 return true;
             }
+
             // A multileader, a leader or a table in a block or an xref is left to AutoCAD: its parts
             // were drawn out of place through a viewport.
             if (!s.InLayout(e.BlockId)) return false;
@@ -211,6 +215,7 @@ namespace AggioCad.DisplayColors
                 f.LayerPlotStyle = l?.PlotStyle;
                 f.NoPlot = l?.NoPlot ?? false;
             }
+
             if (col.IsByLayer) { f.Aci = f.LayerAci; f.Rgb = f.LayerRgb; }
             else if (col.IsByBlock) { f.Aci = outer?.Aci ?? 7; f.Rgb = outer?.Rgb ?? 0xFFFFFF; }
             else if (col.IsByAci) { f.Aci = col.ColorIndex; f.Rgb = Rgb(col.ColorIndex); }
@@ -248,6 +253,7 @@ namespace AggioCad.DisplayColors
                 byBlock = true;
                 return null;
             }
+
             return PaintOf(f, s, s.TableOf(e.BlockId), mode);
         }
 

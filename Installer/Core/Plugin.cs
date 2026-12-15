@@ -152,6 +152,7 @@ namespace AggioCad.Core
                     rb.Add(new TypedValue((int)LispDataType.Text, cell));
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return Result(rb);
         }
@@ -188,6 +189,7 @@ namespace AggioCad.Core
                     rb.Add(new TypedValue((int)LispDataType.Text, c >= 0 && c < row.Length ? row[c] : ""));
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return Result(rb);
         }
@@ -316,6 +318,7 @@ namespace AggioCad.Core
                 else if (key == "QuickShape") pats = ShapeTab.Patterns(b, Int(a[1]));
                 else if (key == "QuickDraw") pats = QuickDrawTab.Patterns(b, Int(a[1]));
             }
+
             if (pats == null) return null;
             var rb = new List<TypedValue>(pats.Count + 2);
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -337,6 +340,7 @@ namespace AggioCad.Core
                 string p = a[i] as string, units = a[i + 1] as string, file = a[i + 2] as string;
                 if (p != null) pats[p] = string.IsNullOrEmpty(units) ? null : ((string, string)?)(units, file ?? "");
             }
+
             return Rows(Shows.All(b, u, pats));
         }
 
@@ -357,6 +361,7 @@ namespace AggioCad.Core
                 rb.Add(new TypedValue((int)LispDataType.Nil));
                 return;
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             foreach (var row in rows)
             {
@@ -364,6 +369,7 @@ namespace AggioCad.Core
                 foreach (var cell in row) rb.Add(new TypedValue((int)LispDataType.Text, cell ?? ""));
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
         }
 
@@ -439,6 +445,7 @@ namespace AggioCad.Core
                         break;
                 }
             }
+
             return root;
         }
 

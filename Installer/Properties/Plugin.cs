@@ -64,6 +64,7 @@ namespace AggioCad.Properties
             try
             {
                 if (!Settings.On) return;
+
                 // Once AutoCAD is ready: the classes of the palette are made as it starts.
                 AcApp.Idle += OnIdle;
             }
@@ -105,6 +106,7 @@ namespace AggioCad.Properties
                     Added.Add(prop);
                     done.Add(r.Class + (r.Area ? " area" : " length"));
                 }
+
                 _status = "on: " + string.Join(", ", done);
             }
             catch (System.Exception ex)
@@ -128,7 +130,7 @@ namespace AggioCad.Properties
         public static bool On { get { Read(); return _on; } }
         public static string LengthUnit { get { Read(); return _length; } }
         public static string AreaUnit { get { Read(); return _area; } }
-        public static int Precision { get { Read(); return _precision; } }   // -1: the drawing's
+        public static int Precision { get { Read(); return _precision; } } // -1: the drawing's
 
         private static void Read()
         {
@@ -182,6 +184,7 @@ namespace AggioCad.Properties
         };
 
         public static bool IsLength(string code) => code != null && Lengths.ContainsKey(code);
+
         public static bool IsArea(string code) => code != null && Areas.ContainsKey(code);
 
         // The text of a value in the units of the drawing db, in the unit chosen, the number alone

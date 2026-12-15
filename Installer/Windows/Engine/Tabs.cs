@@ -135,6 +135,7 @@ namespace AggioCad.Windows
                 tab.SetResourceReference(Border.BorderBrushProperty, "Dyl.Accent");
                 return tab;
             }
+
             text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
             tab.BorderBrush = Brushes.Transparent;
             tab.Cursor = Cursors.Hand;
@@ -200,6 +201,7 @@ namespace AggioCad.Windows
 
         // Shows a window without a modal loop, over AutoCAD (Bridge.cs):
         public static Action<Window> ShowWindow;
+
         // Runs a Lisp expression in the current drawing (Bridge.cs); false when it cannot:
         public static Func<string, bool> Run;
 
@@ -267,6 +269,7 @@ namespace AggioCad.Windows
         {
             StopTimer();
             var old = _view;
+
             // (its place saved first: the new one opens there)
             (old?.Window.Content as TabHost)?.Leaving?.Invoke();
             var view = s.Open(full);
@@ -288,6 +291,7 @@ namespace AggioCad.Windows
             _session = s;
             _file = full;
             _state = State.Open;
+
             // Shown hidden until it is drawn (Reveal.cs), so the Manager never opens white; over
             // the window of the tab left, not active until then (that window would lose its
             // title bar), and that window closed in the moment it is shown: no blank window and
@@ -308,6 +312,7 @@ namespace AggioCad.Windows
         private static bool Clicked(View view, int status)
         {
             if (view != _view) return false;
+
             // (a click while the Lisp has the window: nothing)
             if (_state != State.Open) return true;
             if (!_session.Values.TryGetValue("tab/event", out string expr) || string.IsNullOrEmpty(expr)) return false;
@@ -317,6 +322,7 @@ namespace AggioCad.Windows
             bool sent;
             try { sent = Run(expr); } catch { sent = false; }
             if (!sent) { Free(); return true; }
+
             // (the Lisp never ran it: no drawing, AutoCAD busy; the window is given back)
             _timer = new DispatcherTimer(DispatcherPriority.Background, view.Window.Dispatcher) { Interval = TimeSpan.FromSeconds(30) };
             _timer.Tick += (a, b) => { if (_state == State.Pending) Free(); else StopTimer(); };
@@ -378,6 +384,7 @@ namespace AggioCad.Windows
         }
 
         [DllImport("user32.dll")] private static extern bool EnableWindow(IntPtr hwnd, bool enable);
+
         [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     }
 }

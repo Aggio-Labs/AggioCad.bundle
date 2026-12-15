@@ -88,7 +88,7 @@ public class ModesTests
     [Theory]
     [InlineData("designator", Mode.Designator)]
     [InlineData("PlotStyle", Mode.PlotStyle)]
-    [InlineData("BlackWhite", Mode.PlotStyle)]                // the former name
+    [InlineData("BlackWhite", Mode.PlotStyle)] // the former name
     [InlineData("", Mode.ByLayer)]
     [InlineData(null, Mode.ByLayer)]
     [InlineData("Phases", Mode.ByLayer)]
@@ -131,13 +131,13 @@ public class ModesTests
     // Plot style: the pen, else the object's colour (colour 7 plots black), grey, screened;
     // black shown in colour 7.
     [Theory]
-    [InlineData(0x000000, 0xFF0000, false, false, 100, "7")]          // a black pen
-    [InlineData(null, 0xFF0000, false, false, 100, "255,0,0")]        // the object's colour
-    [InlineData(null, 0xFFFFFF, true, false, 100, "7")]               // colour 7 plots black
+    [InlineData(0x000000, 0xFF0000, false, false, 100, "7")] // a black pen
+    [InlineData(null, 0xFF0000, false, false, 100, "255,0,0")] // the object's colour
+    [InlineData(null, 0xFFFFFF, true, false, 100, "7")] // colour 7 plots black
     [InlineData(0x000000, 0xFF0000, false, false, 50, "128,128,128")] // screened black stays grey
     [InlineData(0x000000, 0xFF0000, false, false, 25, "192,192,192")]
     [InlineData(0x000000, 0xFF0000, false, false, 0, "255,255,255")]
-    [InlineData(null, 0xFF0000, false, true, 100, "76,76,76")]        // grayscale
+    [InlineData(null, 0xFF0000, false, true, 100, "76,76,76")] // grayscale
     [InlineData(0x545454, 0, false, false, 100, "84,84,84")]
     public void ShowsTheColourPlotted(int? pen, int rgb, bool aci7, bool gray, int screen, string expected) =>
         Assert.Equal(expected, Modes.Plotted(pen, rgb, aci7, gray, screen).ToString());

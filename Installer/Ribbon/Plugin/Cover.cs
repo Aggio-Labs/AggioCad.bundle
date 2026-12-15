@@ -42,9 +42,13 @@ namespace AggioCad.Ribbon
         public static bool Shown => _w != null;
 
         [StructLayout(LayoutKind.Sequential)] private struct Rect { public int Left, Top, Right, Bottom; }
+
         [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Rect r);
+
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
+
         [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
         private const uint SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
 
         // Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
@@ -70,6 +74,7 @@ namespace AggioCad.Ribbon
                 };
                 var h = new WindowInteropHelper(w) { Owner = main };
                 IntPtr hwnd = h.EnsureHandle();
+
                 // In the pixels of the screen (the main window may be on a screen of another scale):
                 SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOACTIVATE | SWP_SHOWWINDOW);
                 _w = w;

@@ -48,12 +48,14 @@ namespace AggioCad.Windows
                 settle.Stop();
                 settle.Start();
             }
+
             void Stop()
             {
                 late.Stop();
                 settle.Stop();
                 w.LayoutUpdated -= Again;
             }
+
             void Show()
             {
                 if (done) return;
@@ -62,6 +64,7 @@ namespace AggioCad.Windows
                 Cloak(w, false);
                 try { shown?.Invoke(); } catch { }
             }
+
             settle.Tick += (a, b) =>
             {
                 settle.Stop();

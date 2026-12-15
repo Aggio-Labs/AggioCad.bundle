@@ -92,6 +92,7 @@ namespace AggioCad.Windows
                     if (!had.Any(h => h.Id == t.Id)) had.Add(t);
             });
             if (File.Exists(from)) File.Delete(from);
+
             // the AggioCad folder of the project left empty is removed:
             if (!on)
                 try
@@ -125,6 +126,7 @@ namespace AggioCad.Windows
                     Added = f.Length > 3 ? f[3] : "", DoneOn = f.Length > 4 ? f[4] : "",
                 });
             }
+
             return items;
         }
 
@@ -172,6 +174,7 @@ namespace AggioCad.Windows
                         fs.SetLength(0);
                         fs.Write(bytes, 0, bytes.Length);
                     }
+
                     return;
                 }
                 catch (IOException) when (i < 40) { Thread.Sleep(50); }

@@ -105,6 +105,7 @@ namespace AggioCad.Windows
                     if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase)) res = new List<PatLine>();
                     continue;
                 }
+
                 if (res == null || line.Length == 0 || line.StartsWith(";", StringComparison.Ordinal)) continue;
                 int semi = line.IndexOf(';', StringComparison.Ordinal);
                 if (semi >= 0) line = line.Substring(0, semi);
@@ -114,6 +115,7 @@ namespace AggioCad.Windows
                 if (v.Count < 5) continue;
                 res.Add(new PatLine { Angle = v[0], X = v[1], Y = v[2], Dx = v[3], Dy = v[4], Dashes = v.Skip(5).ToArray() });
             }
+
             return res;
         }
 
@@ -147,8 +149,10 @@ namespace AggioCad.Windows
         public Brush Fill { get => (Brush)GetValue(FillProperty); set => SetValue(FillProperty, value); }
         public Brush LabelBack { get => (Brush)GetValue(LabelBackProperty); set => SetValue(LabelBackProperty, value); }
         public double Radius { get => (double)GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
+
         // The scale of a tile zoomed out in its corner (false: a thumbnail too small for it):
         public bool ShowScale { get => (bool)GetValue(ShowScaleProperty); set => SetValue(ShowScaleProperty, value); }
+
         // The drawing scale it is shown at (1:50 -> 50; 0: as its Spec says): each hatch that
         // follows the drawing scale (a scale other than 1 in its band) is shown at this one,
         // those that keep their size on paper as they are (the Scale list of the Quick Draw
@@ -188,6 +192,7 @@ namespace AggioCad.Windows
                     b.Angle = Num(f, 5, 0);
                     b.Scale = Math.Max(1e-9, Num(f, 6, 1));
                     b.Model = f.Length > 7 && string.Equals(f[7].Trim(), "Model", StringComparison.OrdinalIgnoreCase);
+
                     // At another drawing scale (DrawScale): its size on paper divided by that
                     // scale, unless it keeps it (scale 1):
                     if (drawScale > 0 && Math.Abs(b.Scale - 1) > 1e-9)
@@ -195,11 +200,14 @@ namespace AggioCad.Windows
                         b.Ppu *= b.Scale / drawScale;
                         b.Scale = drawScale;
                     }
+
                     b.Fams = Pat.Read(b.File, b.Pattern);
                     if (b.Fams == null || b.Fams.Count == 0 || b.Ppu <= 0) b.Kind = "X";
                 }
+
                 res.Add(b);
             }
+
             return res;
         }
 
@@ -222,10 +230,13 @@ namespace AggioCad.Windows
                             && double.TryParse(c[1], NumberStyles.Float, Inv, out double y))
                             pts.Add(new Point(x, y));
                     }
+
                     if (pts.Count > 2) res.Add(pts);
                 }
+
                 return res.Count > 0 ? res : null;
             }
+
             return null;
         }
 
@@ -249,6 +260,7 @@ namespace AggioCad.Windows
                     ctx.BeginFigure(P(l[0]), true, true);
                     ctx.PolyLineTo(l.Skip(1).Select(P).ToList(), true, true);
                 }
+
             g.Freeze();
             return g;
         }
@@ -263,6 +275,7 @@ namespace AggioCad.Windows
             pen.Freeze();
             dc.PushClip(new RectangleGeometry(r, Radius, Radius));
             dc.DrawRectangle(Fill, null, r);
+
             // A shape: the bands drawn inside its outlines only:
             var loops = Loops(Spec);
             var shape = loops == null ? null : ShapeIn(loops, r);
@@ -278,6 +291,7 @@ namespace AggioCad.Windows
                 zoom = Math.Max(zoom, px * Repeats / r.Height);
                 scale = Math.Max(scale, b.Scale);
             }
+
             zoom = Steps.FirstOrDefault(s => s >= zoom - 1e-9) is double z && z > 0 ? z : Math.Ceiling(zoom);
 
             // The bands side by side, as wide as their part of the total (3 units at least):
@@ -296,6 +310,7 @@ namespace AggioCad.Windows
                     dc.DrawLine(new Pen(Ink, 2), new Point(lx, 0), new Point(lx, r.Height));
                     continue;
                 }
+
                 double w = ws[i++] * fit;
                 var br = new Rect(x, 0, w, r.Height);
                 dc.PushClip(new RectangleGeometry(br));
@@ -304,10 +319,13 @@ namespace AggioCad.Windows
                 if (x > 0) dc.DrawLine(pen, new Point(x, 0), new Point(x, r.Height));
                 x += w;
             }
+
             if (shape != null) dc.Pop();
+
             // The border of a shape: its outlines:
             if (outline && shape != null)
                 dc.DrawGeometry(null, new Pen(Ink, r.Height < 40 ? 1.5 : 2) { LineJoin = PenLineJoin.Round }, shape);
+
             // The border of the preset: a line around the tile, as thick as a line between
             // two bands (thinner in a thumbnail):
             else if (outline)
@@ -316,6 +334,7 @@ namespace AggioCad.Windows
                 var o = new Rect(t / 2, t / 2, Math.Max(0, r.Width - t), Math.Max(0, r.Height - t));
                 dc.DrawRoundedRectangle(null, new Pen(Ink, t), o, Math.Max(0, Radius - t / 2), Math.Max(0, Radius - t / 2));
             }
+
             if (zoom > 1 && ShowScale) Label(dc, r, "1:" + (scale * zoom).ToString("0.##", Inv));
             dc.Pop();
         }
@@ -338,10 +357,12 @@ namespace AggioCad.Windows
                     dc.Pop();
                     return;
             }
+
             double k = b.Ppu * Dpi / zoom;        // screen units a unit of the pattern
             double th = b.Angle * Math.PI / 180;
             double diag = Math.Sqrt(r.Width * r.Width + r.Height * r.Height);
             var c = new Point(r.X + r.Width / 2, r.Y + r.Height / 2);
+
             // The origin of the pattern at the bottom left of the tile, y up:
             double ox0 = 0, oy0 = ActualHeight;
             var g = new StreamGeometry();
@@ -374,6 +395,7 @@ namespace AggioCad.Windows
                             if (++count > MaxLines) { grey = true; break; }
                             continue;
                         }
+
                         double t = Math.Floor(t0 / period) * period;
                         while (t < t1 && count <= MaxLines)
                             foreach (var d in dashes)
@@ -381,13 +403,17 @@ namespace AggioCad.Windows
                                 if (d >= 0 && t + Math.Max(d, 0.01) > t0) { Seg(ctx, bx, by, ux, uy, t, t + Math.Max(d, 0.01)); count++; }
                                 t += Math.Abs(d);
                             }
+
                         if (count > MaxLines) { grey = true; break; }
                     }
+
                     if (count > MaxLines) break;
                 }
             }
+
             g.Freeze();
             if (count <= MaxLines) dc.DrawGeometry(null, pen, g);
+
             // A pattern finer than the screen: grey, as it looks on paper:
             if (grey)
             {

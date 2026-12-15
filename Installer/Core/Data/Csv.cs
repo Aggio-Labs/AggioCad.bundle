@@ -78,6 +78,7 @@ namespace AggioCad.Core.Data
                 if (lines[i].Trim(' ', '\t').Length == 0) continue;
                 t.Rows.Add(Trim(Split(lines[i], sep)));
             }
+
             return t;
         }
 
@@ -97,6 +98,7 @@ namespace AggioCad.Core.Data
                 if (nl < 0) break;
                 start = nl + 1;
             }
+
             return res;
         }
 
@@ -124,12 +126,14 @@ namespace AggioCad.Core.Data
                     res.Add(Quoted(str) ? Unquote(str.Substring(1, str.Length - 2)) : str);
                     return res;
                 }
+
                 string s = str.Substring(0, pos);
                 if (Opens(s) || (QuotesOnly(s) && (pos & 1) == 1))
                 {
                     from = pos + 2;
                     continue;
                 }
+
                 res.Add(Quoted(s) ? Unquote(s.Substring(1, pos - 2)) : s);
                 str = str.Substring(pos + 1);
                 from = 0;
@@ -172,6 +176,7 @@ namespace AggioCad.Core.Data
                 if (i > 0) sb.Append(sep);
                 sb.Append(Quote(row[i] ?? "", sep));
             }
+
             return sb.ToString();
         }
 

@@ -104,6 +104,7 @@ namespace AggioCad.Simulation.Core
                 s.Ts = tc - s.Q / s.Length * rs[s.Climate];
                 th.Surfaces[k] = s;
             }
+
             return th;
         }
 
@@ -122,6 +123,7 @@ namespace AggioCad.Simulation.Core
                 diag[b] += k;
                 return;
             }
+
             int m, cl;
             double dm;
             if (solved[a] && d.Kind[b] == CellKind.Climate) { m = a; cl = d.Owner[b]; dm = da; }
@@ -159,6 +161,7 @@ namespace AggioCad.Simulation.Core
                     if (ej < ny - 1) Visit(e + nx, mat, res, stack);
                 }
             }
+
             return res;
         }
 
@@ -202,11 +205,13 @@ namespace AggioCad.Simulation.Core
                     double a = ge[c - 1] * pc[c - 1];
                     e -= a * a + Tau * ge[c - 1] * gn[c - 1] * pc[c - 1] * pc[c - 1];
                 }
+
                 if (c >= nx && on[c - nx])
                 {
                     double a = gn[c - nx] * pc[c - nx];
                     e -= a * a + Tau * gn[c - nx] * ge[c - nx] * pc[c - nx] * pc[c - nx];
                 }
+
                 if (e < Sigma * diag[c]) e = diag[c];
                 pc[c] = 1 / Math.Sqrt(e);
             }
@@ -224,6 +229,7 @@ namespace AggioCad.Simulation.Core
                     if (!warm) x[c] = diag[c] > 0 ? b[c] / diag[c] : 0;
                     bn += b[c] * b[c];
                 }
+
             bn = Math.Sqrt(bn);
             residual = 0;
             if (bn == 0) { for (int c = 0; c < n; c++) x[c] = 0; return 0; }
@@ -254,6 +260,7 @@ namespace AggioCad.Simulation.Core
                     x[c] += alpha * p[c];
                     r[c] -= alpha * q[c];
                 }
+
                 Apply(nx, n, on, ge, gn, pc, r, z, q);
                 double rz2 = 0;
                 for (int c = 0; c < n; c++) if (on[c]) rz2 += r[c] * z[c];
@@ -261,6 +268,7 @@ namespace AggioCad.Simulation.Core
                 rz = rz2;
                 for (int c = 0; c < n; c++) if (on[c]) p[c] = z[c] + beta * p[c];
             }
+
             return it;
         }
 
@@ -275,6 +283,7 @@ namespace AggioCad.Simulation.Core
                 if (c >= nx) v += gn[c - nx] * pc[c - nx] * t[c - nx];
                 t[c] = v * pc[c];
             }
+
             for (int c = n - 1; c >= 0; c--)
             {
                 if (!on[c]) { z[c] = 0; continue; }

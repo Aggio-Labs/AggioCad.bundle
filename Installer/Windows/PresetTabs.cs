@@ -302,12 +302,14 @@ namespace AggioCad.Windows
                 status = -2;
                 return null;
             }
+
             var asms = Asms(ctx);
             if (asms == null && !QuickDrawTab.AsmsByCore(b, u, PatUnits))
             {
                 status = -1;
                 return null;
             }
+
             var t = QuickDrawTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
                                       TabRun.Strs(TabRun.Get(ctx, "keys")), PatUnits, asms);
             status = t != null ? 0 : -2;
@@ -378,6 +380,7 @@ namespace AggioCad.Windows
                     string units = p.Count > 1 ? Lisp.Str(p[1]) : "";
                     k.Pats[Lisp.Str(p[0])] = units == "" ? null : ((string, string)?)(units, p.Count > 2 ? Lisp.Str(p[2]) : "");
                 }
+
             return true;
         }
 
@@ -417,6 +420,7 @@ namespace AggioCad.Windows
                 TakenOf(k, ctx);
                 k.Resume(t, ctx);
                 t.Taken = k.Taken;
+
                 // The new aliases checked by the Lisp (-4): none a command, the save goes on:
                 var cn = Get(ctx, "cmdnames");
                 if (cn != null && k.Pending is int ps)
@@ -460,6 +464,7 @@ namespace AggioCad.Windows
                         got = s;
                     }
                 }
+
                 string tab = Back(k, t, got);
                 got = null;
                 if (st == 0) return Result(k, 0, t, null, null);
@@ -469,7 +474,9 @@ namespace AggioCad.Windows
                     k.Tab = t;
                     return Result(k, st, t, null, null);
                 }
+
                 if (st >= 3 && st != 90 && !k.SavesFirst(st)) continue;
+
                 // (the new aliases are checked by the Lisp first: getcname)
                 var na = t.NewAliases();
                 if (na.Count > 0)
@@ -479,6 +486,7 @@ namespace AggioCad.Windows
                     k.PendingTab = tab;
                     return Names(na);
                 }
+
                 return Save(k, b, t, st, tab);
             }
         }
@@ -615,8 +623,10 @@ namespace AggioCad.Windows
                     rb.Add(new TypedValue((int)LispDataType.Int32, n));
                     rb.Add(new TypedValue((int)LispDataType.DottedPair));
                 }
+
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             if (shown != null && status != 8)
             {
                 rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -624,6 +634,7 @@ namespace AggioCad.Windows
                 Cells(rb, shown);
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             if (k.WantsSel(status) && t != null)
             {
                 rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -634,8 +645,10 @@ namespace AggioCad.Windows
                     Cells(rb, r);
                     rb.Add(new TypedValue((int)LispDataType.ListEnd));
                 }
+
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return rb;
         }

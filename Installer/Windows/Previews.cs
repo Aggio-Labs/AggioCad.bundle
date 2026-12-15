@@ -64,11 +64,13 @@ namespace AggioCad.Windows
         {
             public string Picture = "", Layout = "", Space = "", Drawing = "";
             public double X1, Y1, X2, Y2;
+
             public bool HasArea => Layout.Length > 0;
         }
 
         private static string Dir => Path.Combine(Activity.Folder, "Previews");
         private static string Index => Path.Combine(Activity.Folder, "Previews.csv");
+
         private static readonly object Gate = new object();
         private static DateTime _readTime;
         private static long _readSize = -1;
@@ -116,6 +118,7 @@ namespace AggioCad.Windows
                 double.TryParse(f[6], NumberStyles.Float, CultureInfo.InvariantCulture, out r.Y2);
                 rows.Add(r);
             }
+
             return rows;
         }
 
@@ -152,6 +155,7 @@ namespace AggioCad.Windows
                     }
                     catch { }
                 }
+
                 _readSize = -1;
             }
         }
@@ -195,6 +199,7 @@ namespace AggioCad.Windows
                 src = new CroppedBitmap(src, new System.Windows.Int32Rect(x0, y0,
                     Math.Max(1, Math.Min(src.PixelWidth - x0, r[2])), Math.Max(1, Math.Min(src.PixelHeight - y0, r[3]))));
             }
+
             double scale = Math.Min(1.0, MaxSide / (double)Math.Max(src.PixelWidth, src.PixelHeight));
             if (scale < 1) src = new TransformedBitmap(src, new System.Windows.Media.ScaleTransform(scale, scale));
             var enc = new PngBitmapEncoder();
@@ -305,12 +310,14 @@ namespace AggioCad.Windows
                     var b = new Point3d(area.X2, area.Y2, 0).TransformBy(wcs2dcs);
                     double w = Math.Abs(b.X - a.X), h = Math.Abs(b.Y - a.Y);
                     if (w <= 0 && h <= 0) { why = "the area has no width or height"; return false; }
+
                     // widened about its middle to the shape of the pictures of the page, so its
                     // picture fills them (more of the drawing around it):
                     if (w < h * StartUi.PreviewAspect) w = h * StartUi.PreviewAspect;
                     else h = w / StartUi.PreviewAspect;
                     var screen = (Point2d)AcApp.GetSystemVariable("SCREENSIZE");
                     double aspect = screen.Y > 0 ? screen.X / screen.Y : 1.5;
+
                     // the view as wide as the area or as high (the viewport keeps its shape):
                     double vw = w, vh = h;
                     if (w / h > aspect) vh = w / aspect; else vw = h * aspect;
@@ -323,6 +330,7 @@ namespace AggioCad.Windows
                     int pw = Math.Max(16, (int)Math.Round(screen.X * s)), ph = Math.Max(16, (int)Math.Round(screen.Y * s));
                     byte[] shot = Capture(doc, (uint)pw, (uint)ph);
                     if (shot == null) { why = "AutoCAD gave no picture"; return false; }
+
                     // the area cut out of the middle of the viewport:
                     var full = BitmapDecoder.Create(new MemoryStream(shot), BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames[0];
                     int cw = Math.Max(1, Math.Min(full.PixelWidth, (int)Math.Round(full.PixelWidth * w / vw)));

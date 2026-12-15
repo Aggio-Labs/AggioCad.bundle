@@ -97,6 +97,7 @@ namespace AggioCad.Core.Data
             ("MetricMm", "Metric 1 mm"), ("MetricTenthMm", "Metric 0.1 mm"), ("MetricHundredthMm", "Metric 0.01 mm"),
             ("ImperialSixteenthIn", "Imperial 1/16 in"),
         };
+
         public static readonly (string Key, string Label)[] Grids =
         {
             ("Inch", "Inch: 1/4 in grid, 1 in major, 1/8 in snap"), ("Foot", "Foot: 1 in grid, 1 ft major, 1/8 in snap"),
@@ -109,12 +110,14 @@ namespace AggioCad.Core.Data
             ("m", "Meters"), ("mm", "Millimeters"), ("cm", "Centimeters"), ("km", "Kilometers"), ("in", "Inches"),
             ("ft", "Feet"), ("yd", "Yards"), ("mi", "Miles"),
         };
+
         public static readonly (string Key, string Label)[] CvArea =
         {
             ("m2", "Square meters"), ("mm2", "Square millimeters"), ("cm2", "Square centimeters"), ("ha", "Hectares"),
             ("km2", "Square kilometers"), ("in2", "Square inches"), ("ft2", "Square feet"), ("yd2", "Square yards"),
             ("ac", "Acres"), ("mi2", "Square miles"),
         };
+
         public static readonly (string Key, string Label)[] CvPrec =
         {
             ("", "As the drawing"), ("0", "0"), ("1", "0.0"), ("2", "0.00"), ("3", "0.000"), ("4", "0.0000"),
@@ -128,7 +131,9 @@ namespace AggioCad.Core.Data
         // *agl:displaycolors* (AggioCad.mnl): Display colors of the Display window, the mode the
         // objects are shown in (key label), not set: their own colours (ByLayer):
         public static readonly (string Key, string Label)[] DisplayColors =
-            { ("PlotStyle", "Plot style"), ("Designator", "Designator"), ("MajorGroup", "Major group"), ("Phase", "Phases") };
+            {
+                ("PlotStyle", "Plot style"), ("Designator", "Designator"), ("MajorGroup", "Major group"), ("Phase", "Phases")
+            };
 
         // *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
@@ -178,6 +183,7 @@ namespace AggioCad.Core.Data
             ("DRAWORDERCLEAN", "Rebuild the draw order from scratch (while auto draw order is on)"),
             ("REGEN", "Regenerate the drawing (REGENALL)"),
         };
+
         public static readonly string[][] PrepGroups =
         {
             new[] { "SAVE", "QSAVE", "SAVEAS", "+SAVEAS" },
@@ -185,6 +191,7 @@ namespace AggioCad.Core.Data
             new[] { "PREVIEW" },
             new[] { "REGEN" },
         };
+
         public static IEnumerable<string> PrepCmds => PrepGroups.SelectMany(g => g);
 
         // *agl:setdefs*: the drawing defaults, (what kind tile):
@@ -264,6 +271,7 @@ namespace AggioCad.Core.Data
                                    .Select(k => { var v = env(k); return WasOf(v) ?? v; })
                                    .FirstOrDefault(v => Looks.Contains(v)) ?? name;
                 }
+
                 return DisplayNames(p.Context).Contains(name) ? name : null;
             }).ToArray();
 
@@ -299,6 +307,7 @@ namespace AggioCad.Core.Data
                 string v = env(name);
                 return v != null && lst.Any(c => c.Key == v) ? v : lst[0].Key;
             }
+
             return new ConvertedUnits
             {
                 On = On(env, "DynalispConvertedUnits"),
@@ -340,6 +349,7 @@ namespace AggioCad.Core.Data
                 Dcl = DisplayColorsRead(env),
                 Dcn = On(env, "DynalispDisplayColorsNoPlot"),
             };
+
             // (Agl:SetDefsRead, Remote>>Agl:SetupDefault):
             for (int i = 0; i < SetDefs.Length; i++)
             {
@@ -348,6 +358,7 @@ namespace AggioCad.Core.Data
                 string key = env("Dynalisp" + d.What + d.Kind);
                 s.Defs[i] = key != null && (d.What == "Units" ? Units : Grids).Any(p => p.Key == key) ? key : null;
             }
+
             // (Agl:SetPrefsRead):
             if (have(SettingsHave.Prefs))
                 s.Pfp = new FilePrefs
@@ -356,10 +367,12 @@ namespace AggioCad.Core.Data
                     Keys = FpPrefs.Select(p => PrefGet(env, p.What, productKey)).ToArray(),
                     Custom = On(env, "DynalispPrefCustomDict"),
                 };
+
             // (Agl:SetGapsRead):
             s.Gaps = have(SettingsHave.Shrinkwrap)
                 ? new[] { "Imperial", "Metric" }.Select(k => Lisp.Rtos(ShrinkwrapStep(env, k), 4, dimzin)).ToArray()
                 : new[] { "1", "25" };
+
             // (Remote>>Agl:LayerKeyMatch):
             if (have(SettingsHave.LayerKey))
                 s.Lkm = On(env, "DynalispLayerKeyUpdate") ? "Update" : On(env, "DynalispLayerKeyKeep") ? "Keep" : null;
@@ -411,6 +424,7 @@ namespace AggioCad.Core.Data
                 var on = cfg.Where(c => c.Cmd == cmd).Select(c => c.Steps).FirstOrDefault() ?? new List<string>();
                 foreach (var stp in PrepSteps) res.Add(Tog("t_" + stp.Key + "_" + PrepCol(cmd), on.Contains(stp.Key)));
             }
+
             return res;
         }
 
@@ -421,6 +435,7 @@ namespace AggioCad.Core.Data
         {
             if (!v.TryGetValue(key, out var s) || s == null) return 0;
             int i = 0, n = 0;
+
             // (atoi s): the digits at its start, after its spaces and sign:
             s = s.TrimStart(' ', '\t');
             bool neg = s.StartsWith("-", StringComparison.Ordinal);
@@ -469,11 +484,13 @@ namespace AggioCad.Core.Data
                 int k = Idx(v, SetDefs[i].Tile);
                 s.Defs[i] = k > 0 ? NthOf(presets.Select(p => p.Item1).ToList(), k - 1) : null;
             }
+
             for (int i = 0; i < SetDisplay.Length; i++)
             {
                 var items = new string[] { null }.Concat(have(SettingsHave.Display) ? DisplayNames(SetDisplay[i].Context) : new string[0]).ToList();
                 s.Bkg[i] = NthOf(items, Idx(v, SetDisplay[i].Tile));
             }
+
             if (was.Pfp != null)
                 s.Pfp = new FilePrefs
                 {
@@ -526,6 +543,7 @@ namespace AggioCad.Core.Data
                 case "dcl": return s.Dcl;
                 case "dcn": return s.Dcn ? "1" : "0";
             }
+
             throw new ArgumentException(slot);
         }
 
@@ -603,6 +621,7 @@ namespace AggioCad.Core.Data
                         break;
                 }
             }
+
             // (a setting written twice, by defs and dso or bkg and dpo, once:)
             return w.Distinct().ToList();
         }
@@ -622,8 +641,10 @@ namespace AggioCad.Core.Data
 
         // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
         private static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
+
         private static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
             new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString(CultureInfo.InvariantCulture)) };
+
         private static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
             off ? keys.Select(k => WinVal.S(k + "/off", "1")) : Enumerable.Empty<WinVal>();
 
@@ -687,6 +708,7 @@ namespace AggioCad.Core.Data
                 v.Add(WinVal.S("aud", "Git clone: update it with git pull."));
                 v.Add(WinVal.S("aup/off", "1"));
             }
+
             // (Dyl:SetDefsVals): the drawing defaults (their lists only while their file is
             // loaded, as *ds:units* and *ds:grids*), the gap steps:
             for (int i = 0; i < SetDefs.Length; i++)
@@ -696,9 +718,11 @@ namespace AggioCad.Core.Data
                 int pos = Pos(presets, p => p.Item1 == s.Defs[i]);
                 v.AddRange(List(d.Tile, new[] { "(Not checked)" }.Concat(presets.Select(p => p.Item2)), pos < 0 ? 0 : pos + 1));
             }
+
             v.Add(WinVal.S("gpi", s.Gaps[0]));
             v.Add(WinVal.S("gpm", s.Gaps[1]));
             v.AddRange(Off(!have(SettingsHave.Shrinkwrap), "gpi", "gpm"));
+
             // (Dyl:SetDisplayVals): nil, shown as (Not set), then the names of the context:
             for (int i = 0; i < SetDisplay.Length; i++)
             {
@@ -707,8 +731,10 @@ namespace AggioCad.Core.Data
                 int pos = items.IndexOf(s.Bkg[i]);
                 v.AddRange(List(d.Tile, items.Select(b => b ?? "(Not set)"), pos < 0 ? 0 : pos));
             }
+
             v.AddRange(Off(!have(SettingsHave.Display), SetDisplay.Select(d => d.Tile).ToArray()));
             v.AddRange(Off(!have(SettingsHave.FileTabs), "ftb"));
+
             // Scaled lineweights (AggioCad.Lineweights.dll, which reads its setting itself):
             {
                 var items = new string[] { null }.Concat(have(SettingsHave.Display) ? Lineweights.Select(l => l.Key) : new string[0]).ToList();
@@ -716,6 +742,7 @@ namespace AggioCad.Core.Data
                 v.AddRange(List("slw", items.Select(k => k == null ? "(Not set)" : Lineweights.First(l => l.Key == k).Label), pos < 0 ? 0 : pos));
                 v.AddRange(Off(!have(SettingsHave.Display), "slw"));
             }
+
             // Display colors (AggioCad.DisplayColors.dll, which reads its setting itself), its
             // colours window (dcm) and Keep non-plotting layers (dcn, in that window) greyed out with it:
             {
@@ -725,6 +752,7 @@ namespace AggioCad.Core.Data
                 v.Add(Tog("dcn", s.Dcn));
                 v.AddRange(Off(!have(SettingsHave.Display), "dcl", "dcm", "dcn"));
             }
+
             // (Dyl:SetConvVals):
             var cv = new[] { ("cvl", s.Cvu.Length, CvLength), ("cva", s.Cvu.Area, CvArea), ("cvp", s.Cvu.Precision, CvPrec) };
             foreach (var (k, code, lst) in cv)
@@ -732,6 +760,7 @@ namespace AggioCad.Core.Data
                 int pos = Pos(lst, c => c.Key == code);
                 v.AddRange(List(k, lst.Select(c => c.Label), pos < 0 ? 0 : pos));
             }
+
             // (Dyl:SetPrefsVals):
             if (s.Pfp != null)
             {
@@ -740,9 +769,11 @@ namespace AggioCad.Core.Data
                     int pos = Pos(FpPrefs[i].Choices, c => c.Key == s.Pfp.Keys[i]);
                     v.AddRange(List(SetPrefs[i], FpPrefs[i].Choices.Select(c => c.Label), pos < 0 ? 0 : pos));
                 }
+
                 v.Add(Tog("pcd", s.Pfp.Custom));
                 v.Add(WinVal.S("pfs", "Current profile: " + profile));
             }
+
             v.AddRange(PrepVals(s.Cfg));
             return v;
         }

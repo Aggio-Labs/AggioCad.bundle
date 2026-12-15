@@ -83,8 +83,11 @@ namespace AggioCad.Ribbon
         public static string File { get; private set; }
 
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
         private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+
         private static long Now => Clock.ElapsedTicks;
+
         private static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
 
         private const int Ping = 50, Stall = 300, SlowCommand = 1000, Recent = 15000;
@@ -95,8 +98,8 @@ namespace AggioCad.Ribbon
         private static readonly List<string> Pending = new();
 
         // ---- what the plugin did: each step (Work.Add calls Step while it records) ----
-
         private sealed class Agg { public int Count; public long Ticks; }
+
         private static readonly Dictionary<string, Agg> Minute = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
         private static readonly Queue<(long At, long Ticks, string Name)> Last = new();
@@ -119,6 +122,7 @@ namespace AggioCad.Ribbon
                     long gap = now - _lastIdle;
                     if (gap > _noIdleMinute) _noIdleMinute = gap;
                 }
+
                 _lastIdle = now;
                 _idlesMinute++;
             }
@@ -141,7 +145,6 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the stalls and the cursor, watched by threads of their own ----
-
         private static Dispatcher _ui;
         private static volatile bool _run;
         private static Thread _pinger, _watcher;
@@ -169,6 +172,7 @@ namespace AggioCad.Ribbon
 
         [StructLayout(LayoutKind.Sequential)]
         private struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
+
         [DllImport("user32.dll")] private static extern bool GetCursorInfo(ref CURSORINFO pci);
 
         private static void Watcher()
@@ -185,12 +189,12 @@ namespace AggioCad.Ribbon
                     last = now;
                     first = false;
                 }
+
                 Thread.Sleep(5);
             }
         }
 
         // ---- the drawings and the commands ----
-
         private static readonly HashSet<Document> Watched = new();
         private static string _command;
         private static long _commandAt;
@@ -210,8 +214,11 @@ namespace AggioCad.Ribbon
         }
 
         private static void OnCreated(object s, DocumentCollectionEventArgs e) { Watch(e.Document); Line("drawing opened: " + NameOf(e.Document) + " (" + Docs() + " open)"); }
+
         private static void OnCurrent(object s, DocumentCollectionEventArgs e) { Watch(e.Document); Line("drawing made current: " + NameOf(e.Document)); }
+
         private static void OnClosing(object s, DocumentCollectionEventArgs e) { Line("drawing closed: " + NameOf(e.Document)); Unwatch(e.Document); }
+
         private static void OnQuit(object s, EventArgs e) { try { Stop(false); } catch { } }
 
         private static void Watch(Document d)
@@ -252,7 +259,6 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the file ----
-
         private static void Line(string text) => Pending.Add(DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + text);
 
         private static void Flush()
@@ -426,13 +432,13 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the badge ----
-
         private static class Badge
         {
             private static Window _w;
             private static TextBlock _time, _note;
 
             private static bool French => (Env("DynalispLanguage") ?? (T.Lang == "fr" ? "French" : "English")) == "French";
+
             private static string S(string en, string fr) => French ? fr : en;
 
             private const string Xaml = @"<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
@@ -468,8 +474,11 @@ namespace AggioCad.Ribbon
 </Border>";
 
             [StructLayout(LayoutKind.Sequential)] private struct Rect { public int Left, Top, Right, Bottom; }
+
             [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Rect r);
+
             [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
             private const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
 
             public static void Show()
@@ -547,6 +556,7 @@ namespace AggioCad.Ribbon
                     it.Click += (s, e) => Recorder.Switch(part, !it.IsChecked, S(en, fr));
                     m.Items.Add(it);
                 }
+
                 m.Items.Add(new Separator());
                 var all = new MenuItem { Header = S("Turn them all back on", "Tout réactiver"), IsEnabled = Work.Colours.Any(Work.IsOff) };
                 all.Click += (s, e) => Recorder.Switch("colours", false, S("all the colours", "toutes les couleurs"));

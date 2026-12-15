@@ -91,6 +91,7 @@ namespace AggioCad.Core.Data
             {
                 if (!string.IsNullOrEmpty(k) && seen.Add(k)) used.Add(k);
             }
+
             foreach (var l in ls) Use(l.HatchKey);
             foreach (var l in ls) Use(l.Border?[1]);
             foreach (var p in lst)
@@ -98,6 +99,7 @@ namespace AggioCad.Core.Data
                 Use(Assemblies.Lines(Lisp.Nth(p, 1))[1]);
                 Use(Assemblies.Lines(Lisp.Nth(p, 2))[1]);
             }
+
             return new Lists { Mats = mats, Groups = grps, Used = used };
         }
 
@@ -132,6 +134,7 @@ namespace AggioCad.Core.Data
                 var k = Lisp.StrCase(m[0]);
                 if (!rows.ContainsKey(k)) rows[k] = m;
             }
+
             var rs = new List<string>();
             var ms = new List<string>();
             foreach (var id in ids)
@@ -140,6 +143,7 @@ namespace AggioCad.Core.Data
                 rs.Add(d.R is double r ? Lisp.NumP(r, 10, u.Dimzin) + " " + Lisp.NumP(d.Fixed.Value, 10, u.Dimzin) : "");
                 ms.Add(d.M is double mm ? Lisp.NumP(mm, 10, u.Dimzin) : "");
             }
+
             return (rs, ms);
         }
 
@@ -167,6 +171,7 @@ namespace AggioCad.Core.Data
                 r.Add(l.LowPerm == "1" ? "1" : "0");
                 res.Add(r.ToArray());
             }
+
             return res;
         }
 
@@ -195,6 +200,7 @@ namespace AggioCad.Core.Data
                 var rows = Rows(Assemblies.Layers(Assemblies.Scale(row, f, 8, dimzin)[3]), def, group);
                 enc = string.Join("\n", rows.Select(r => string.Join("\t", r)));
             }
+
             return new[] { enc }.Concat(LinesOf(Lisp.Nth(p, 1), bk)).Concat(LinesOf(Lisp.Nth(p, 2), bk)).ToArray();
         }
 
@@ -211,6 +217,7 @@ namespace AggioCad.Core.Data
                 var k = Lisp.StrCase(m.Id);
                 if (!groups.ContainsKey(k)) groups[k] = m.Group;
             }
+
             Func<string, string> group = id => groups.TryGetValue(Lisp.StrCase(id), out var g) ? g : "";
             return presets.Select(p => Extra(p, u.Factor, u.Dimzin, def, bk, group)).ToList();
         }

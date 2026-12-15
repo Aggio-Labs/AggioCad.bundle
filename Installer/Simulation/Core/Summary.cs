@@ -70,6 +70,7 @@ namespace AggioCad.Simulation.Core
                 if (wi < 0 || temp[f.Climate] > temp[wi]) wi = f.Climate;
                 if (ci < 0 || temp[f.Climate] < temp[ci]) ci = f.Climate;
             }
+
             if (wi < 0) return s;
             s.Interior = regions[wi].Climate;
             s.Exterior = regions[ci].Climate;
@@ -96,8 +97,10 @@ namespace AggioCad.Simulation.Core
                     s.TsiAt = new P((f.A.X + f.B.X) / 2, (f.A.Y + f.B.Y) / 2);
                     s.TsiMaterial = regions[heat.Detail.Owner[f.Cell]].Material;
                 }
+
                 if (f.Ts < s.Dew) s.BelowDew += f.Length;
             }
+
             if (s.Ti > s.Te && !double.IsNaN(s.Tsi)) s.FRsi = (s.Tsi - s.Te) / (s.Ti - s.Te);
             return s;
         }
@@ -122,9 +125,11 @@ namespace AggioCad.Simulation.Core
                         if (!CondensingMaterials.Exists(x => Same(x, m))) CondensingMaterials.Add(m);
                         continue;
                     }
+
                     double rh = v.Rh(c) * 100;
                     if (double.IsNaN(MaxRh) || rh > MaxRh) { MaxRh = rh; MaxRhAt = new P(g.Cx(i), g.Cy(j)); }
                 }
+
             // ng/(s.m) to g/(m.day):
             Rate = v.Total() * 86400 * 1e-9;
         }

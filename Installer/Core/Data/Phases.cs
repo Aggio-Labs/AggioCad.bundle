@@ -95,6 +95,7 @@ namespace AggioCad.Core.Data
                     }
                 }
             }
+
             return res.Count > 0 ? res : Defaults.ToList();
         }
 

@@ -64,12 +64,14 @@ namespace AggioCad.Core.Data
                     files.Remove(key);
                     return null;
                 }
+
                 long date = fi.LastWriteTimeUtc.Ticks, size = fi.Length;
                 if (files.TryGetValue(key, out var e) && e.Date == date && e.Size == size)
                 {
                     Hits++;
                     return e.Table;
                 }
+
                 var sw = Stopwatch.StartNew();
                 var t = Csv.ReadFile(key, enc);
                 ReadMs += sw.Elapsed.TotalMilliseconds;
@@ -79,6 +81,7 @@ namespace AggioCad.Core.Data
                     files.Remove(key);
                     return null;
                 }
+
                 files[key] = new Entry { Date = date, Size = size, Table = t };
                 return t;
             }

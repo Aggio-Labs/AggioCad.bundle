@@ -169,6 +169,7 @@ namespace AggioCad.Core.Data
                 }
                 else up = true;
             }
+
             return sb.ToString();
         }
 
@@ -189,6 +190,7 @@ namespace AggioCad.Core.Data
                 ids.Add(Lisp.StrCase(id));
                 res.Add(Lisp.Subst(r, 0, id));
             }
+
             return res;
         }
 
@@ -222,6 +224,7 @@ namespace AggioCad.Core.Data
                     seen.Add(row[0]);
                 }
             }
+
             return Ids(lst);
         }
 
@@ -242,6 +245,7 @@ namespace AggioCad.Core.Data
                 var ids = new HashSet<string>(lst.Select(r => r[0]), StringComparer.Ordinal);
                 foreach (var d in defs) if (!ids.Contains(d[0])) lst.Add(d);
             }
+
             b.Reads[s.Key] = new Kept { Stamp = stamp, Fix = fix, Rows = lst };
             return lst;
         }

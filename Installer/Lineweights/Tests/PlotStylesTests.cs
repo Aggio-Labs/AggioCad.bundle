@@ -103,11 +103,11 @@ public class PlotStylesTests
     }
 
     [Theory]
-    [InlineData(0.35, 50, true, 17.5)]          // 1:50, millimetres
-    [InlineData(0.35, 0.05, true, 0.0175)]      // 1:50 in a drawing in metres (1 mm = 0.05 m)
-    [InlineData(0.35, 48, false, 0.6614173)]    // 1/4" = 1'-0", inches
-    [InlineData(0.50, 1, true, 0.5)]            // paper space, millimetres
-    [InlineData(0.00, 50, true, 0)]             // 0.00 mm: the thinnest line, drawn as AutoCAD does
+    [InlineData(0.35, 50, true, 17.5)] // 1:50, millimetres
+    [InlineData(0.35, 0.05, true, 0.0175)] // 1:50 in a drawing in metres (1 mm = 0.05 m)
+    [InlineData(0.35, 48, false, 0.6614173)] // 1/4" = 1'-0", inches
+    [InlineData(0.50, 1, true, 0.5)] // paper space, millimetres
+    [InlineData(0.00, 50, true, 0)] // 0.00 mm: the thinnest line, drawn as AutoCAD does
     [InlineData(0.35, 0, true, 0)]
     public void WidthAtScale(double mm, double scale, bool metric, double expected)
     {

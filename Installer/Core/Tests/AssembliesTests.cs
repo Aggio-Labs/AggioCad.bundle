@@ -58,8 +58,10 @@ namespace AggioCad.Core.Tests
             })
                 Assert.Equal(s, Assemblies.LayersStr(Assemblies.Layers(s)));
             Assert.Equal("", Assemblies.LayersStr(Assemblies.Layers("")));
+
             // a border without overrides kept as its on and key, its key in upper case:
             Assert.Equal("P:mt-A:10:::1~THIN", Assemblies.LayersStr(Assemblies.Layers("P:mt-A:10:::1~thin")));
+
             // the comma of a color kept, written as a dot:
             Assert.Equal("P:mt-A:10:::1~K~1~1.2.3~0~CONTINUOUS~0~1~0~25~0~50",
                          Assemblies.LayersStr(Assemblies.Layers("P:mt-A:10:::1~k~1~1.2.3~0~continuous~0~1~0~25~0~50")));

@@ -67,6 +67,7 @@ namespace AggioCad.Core.Data
                 string id = Lisp.StrCase(Lisp.Nth(x, 0));
                 if (id != null && !keys.ContainsKey(id)) keys[id] = Lisp.StrCase(Lisp.Nth(x, 1));
             }
+
             return Objects.Select(o => new[] { o[0], keys.TryGetValue(Lisp.StrCase(o[0]), out var k) ? k : o[4] }).ToList();
         }
 

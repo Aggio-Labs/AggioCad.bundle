@@ -46,6 +46,7 @@ namespace AggioCad.Ribbon
     public static class Guard
     {
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int RegisterWindowMessage(string name);
+
         [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
 
         private const int Every = 1000, Late = 2000, Again = 2000;
@@ -58,6 +59,7 @@ namespace AggioCad.Ribbon
         private static string _fail;
 
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
         private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
 
         // The stops seen, for the recording (it takes them) and the counts, for the report:
@@ -68,12 +70,14 @@ namespace AggioCad.Ribbon
         public static void Start()
         {
             if (Work.IsOff("guard") || (_thread != null && _run)) return;
+
             // Stopped a moment ago and still asleep: it goes on.
             if (_thread != null && _thread.IsAlive) { _run = true; return; }
             try
             {
                 _ui = Dispatcher.CurrentDispatcher;
                 _msg = RegisterWindowMessage("DispatcherProcessQueue");
+
                 // The message-only window of the dispatcher (MessageOnlyHwndWrapper, private):
                 var w = typeof(Dispatcher).GetField("_window", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(_ui);
                 if (w?.GetType().GetProperty("Handle", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(w) is IntPtr h)
@@ -110,9 +114,11 @@ namespace AggioCad.Ribbon
                     Interlocked.Increment(ref _posts);
                     done.Wait(Again);
                 }
+
                 if (late && done.IsSet)
                 {
                     long ms = Ms(ran - sent);
+
                     // Run within 300 ms of a message posted again: that message ended it.
                     bool helped = posts > 0 && Ms(ran - posted) < 300;
                     Interlocked.Increment(ref _stops);
@@ -120,6 +126,7 @@ namespace AggioCad.Ribbon
                     if (ms > Interlocked.Read(ref _longest)) Interlocked.Exchange(ref _longest, ms);
                     if (Stops.Count < 1000) Stops.Enqueue((ms, posts, helped));
                 }
+
                 Thread.Sleep(Every);
             }
         }

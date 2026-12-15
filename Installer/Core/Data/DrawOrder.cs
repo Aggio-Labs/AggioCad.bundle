@@ -91,6 +91,7 @@ namespace AggioCad.Core.Data
                 if (OrderP(Lisp.Nth(rows[i], 5))) top = Math.Max(top, Lisp.Atoi(rows[i][5]));
                 else prs.Add((i, Lisp.Atoi(Lisp.Nth(rows[i], 1))));
             }
+
             var order = new Dictionary<int, int>();
             int k = 0;
             foreach (var p in prs.OrderByDescending(p => p.Level).ThenBy(p => p.I))

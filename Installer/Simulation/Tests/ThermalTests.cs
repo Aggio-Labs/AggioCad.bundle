@@ -28,6 +28,7 @@ namespace AggioCad.Simulation.Tests
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
         private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
+
         private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
 
         // The values of each region of d, by a value of each material and climate id:
@@ -171,6 +172,7 @@ namespace AggioCad.Simulation.Tests
             var rs = By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 });
             var th = Thermal.Solve(d, lambda, temp, rs, 0.001);
             Assert.Equal(16, th.Isolated);
+
             // Only the interior side touches the first block: it is all at 20 C (no flow).
             Assert.Equal(0, th.Flows()[0], 9);
             var c = d.Cell(d.Grid.FirstCenterX(30), 10);

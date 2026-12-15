@@ -46,13 +46,16 @@ namespace AggioCad.DisplayColors
         }
 
         private readonly ConcurrentDictionary<ObjectId, Layer> _layers = new ConcurrentDictionary<ObjectId, Layer>();
+
         // The layouts, replaced whole when they change (a draw reads the ones it finds).
         private ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
         private ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
         public ObjectId Layer0;
+
         // The drawing open an xref is drawn in, null for a drawing open: every object of an xref
         // is in a block (its insert), and plots with the table of the drawing open.
         public State Host;
+
         // The state of the drawing current, set by the plugin on the main thread: the table of
         // the objects of an xref.
         public static volatile State Active;
@@ -99,6 +102,7 @@ namespace AggioCad.DisplayColors
         }
 
         public static void Drop(Database db) { if (db != null) lock (Kept) Kept.Remove(db); }
+
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
         // A layer, null when it is not known.
@@ -212,8 +216,10 @@ namespace AggioCad.DisplayColors
                     var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
                     parts.Add(H(lay.BlockTableRecordId) + "=" + lay.CurrentStyleSheet);
                 }
+
                 tr.Commit();
             }
+
             return string.Join("|", parts);
         }
 
@@ -231,6 +237,7 @@ namespace AggioCad.DisplayColors
                 ReadLayouts(db, tr, s);
                 tr.Commit();
             }
+
             ReadXrefs(db, s);
             return s;
         }
@@ -255,6 +262,7 @@ namespace AggioCad.DisplayColors
                 }
                 catch { }
             }
+
             return read;
         }
 
@@ -273,6 +281,7 @@ namespace AggioCad.DisplayColors
                         var x = b.GetXrefDatabase(false);
                         if (x != null) list.Add(x);
                     }
+
                     tr.Commit();
                 }
             }
@@ -314,6 +323,7 @@ namespace AggioCad.DisplayColors
                         string p = Path.Combine(d.Trim(), name);
                         if (File.Exists(p)) { path = p; break; }
                     }
+
                 if (path == null) { Missing = name; return null; }
                 var time = File.GetLastWriteTimeUtc(path);
                 lock (Tables)

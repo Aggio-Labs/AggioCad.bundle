@@ -33,6 +33,7 @@ namespace AggioCad.Lineweights
     public sealed class State
     {
         public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; }
+
         public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
 
         public bool Metric;
@@ -86,6 +87,7 @@ namespace AggioCad.Lineweights
             lock (Kept)
             {
                 bool had = Kept.TryGetValue(db, out var was);
+
                 // In a layout CANNOSCALE is the one of the viewport made current, not the one of
                 // the Model tab: the scale of the Model tab read there is kept.
                 if (had && !db.TileMode) now.Model.Scale = was.Model.Scale;
@@ -105,6 +107,7 @@ namespace AggioCad.Lineweights
                 if (!b.Layers.TryGetValue(kv.Key, out var l)) return false;
                 if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle) return false;
             }
+
             // Each viewport as it is drawn (an unknown one is drawn as the Model tab):
             foreach (var id in a.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
             foreach (var id in b.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
@@ -113,6 +116,7 @@ namespace AggioCad.Lineweights
 
         private static bool Same(View a, View b) =>
             ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
+
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
         // Whether a viewport modified has another scale than the one kept (a pan in it is not
@@ -123,6 +127,7 @@ namespace AggioCad.Lineweights
             {
                 if (!Kept.TryGetValue(vp.Database, out var s)) return false;
                 if (!s.Views.TryGetValue(vp.ObjectId, out var v)) return true;
+
                 // Paper space itself is always drawn at 1:1, whatever its CustomScale says:
                 return !v.Paper && Math.Abs(v.Scale - ScaleOf(vp)) > 1e-12 * Math.Max(1, v.Scale);
             }
@@ -198,14 +203,17 @@ namespace AggioCad.Lineweights
                     {
                         if (!id.ObjectClass.IsDerivedFrom(RXObject.GetClass(typeof(Viewport)))) continue;
                         var vp = (Viewport)tr.GetObject(id, OpenMode.ForRead);
+
                         // The first viewport of a layout is paper space itself, at 1:1.
                         bool paper = first || vp.Number == 1;
                         first = false;
                         s.Views[id] = new View { Scale = paper ? 1 : ScaleOf(vp), Table = table, Paper = paper };
                     }
                 }
+
                 tr.Commit();
             }
+
             return s;
         }
 
@@ -226,6 +234,7 @@ namespace AggioCad.Lineweights
                         string p = Path.Combine(d.Trim(), name);
                         if (File.Exists(p)) { path = p; break; }
                     }
+
                 if (path == null) return null;
                 var time = File.GetLastWriteTimeUtc(path);
                 lock (Tables)

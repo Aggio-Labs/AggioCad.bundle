@@ -50,15 +50,25 @@ namespace AggioCad.Properties
     public interface IDynamicProperty2
     {
         [PreserveSig] int GetGUID(out Guid propGUID);
+
         [PreserveSig] int GetDisplayName([MarshalAs(UnmanagedType.BStr)] out string name);
+
         [PreserveSig] int IsPropertyEnabled([MarshalAs(UnmanagedType.IUnknown)] object pUnk, out int enabled);
+
         [PreserveSig] int IsPropertyReadOnly(out int readOnly);
+
         [PreserveSig] int GetDescription([MarshalAs(UnmanagedType.BStr)] out string description);
+
         [PreserveSig] int GetCurrentValueName([MarshalAs(UnmanagedType.BStr)] out string name);
+
         [PreserveSig] int GetCurrentValueType(out ushort varType);
+
         [PreserveSig] int GetCurrentValueData([MarshalAs(UnmanagedType.IUnknown)] object pUnk, out object value);
+
         [PreserveSig] int SetCurrentValueData([MarshalAs(UnmanagedType.IUnknown)] object pUnk, object value);
+
         [PreserveSig] int Connect([MarshalAs(UnmanagedType.IUnknown)] object sink);
+
         [PreserveSig] int Disconnect();
     }
 
@@ -67,6 +77,7 @@ namespace AggioCad.Properties
     public interface ICategorizeProperties
     {
         [PreserveSig] int MapPropertyToCategory(int dispid, out int propcat);
+
         [PreserveSig] int GetCategoryName(int propcat, int lcid, [MarshalAs(UnmanagedType.BStr)] out string name);
     }
 
@@ -75,9 +86,13 @@ namespace AggioCad.Properties
     public interface IPropertyManager2
     {
         void AddProperty([MarshalAs(UnmanagedType.IUnknown)] object prop);
+
         void RemoveProperty([MarshalAs(UnmanagedType.IUnknown)] object prop);
+
         void GetDynamicProperty(int index, [MarshalAs(UnmanagedType.IUnknown)] out object prop);
+
         void GetDynamicPropertyByName([MarshalAs(UnmanagedType.BStr)] string name, [MarshalAs(UnmanagedType.IUnknown)] out object prop);
+
         void GetDynamicPropertyCountEx(out int count);
     }
 
@@ -105,6 +120,7 @@ namespace AggioCad.Properties
                 var create = (delegate* unmanaged<IntPtr, IntPtr, int, IntPtr>)Slot(factory, FirstOwn);
                 ext = create(factory, cls.UnmanagedObject, 0);
             }
+
             Check(ext, "OPMPropertyExtension");
             IntPtr pm;
             unsafe
@@ -112,7 +128,9 @@ namespace AggioCad.Properties
                 var get = (delegate* unmanaged<IntPtr, IntPtr>)Slot(ext, FirstOwn);
                 pm = get(ext);
             }
+
             if (pm == IntPtr.Zero) throw new InvalidOperationException("no property manager for " + className);
+
             // The reference GetPropertyManager gives is kept: the manager lives as long as AutoCAD.
             if (Marshal.GetObjectForIUnknown(pm) is IPropertyManager2 man) return man;
             throw new InvalidOperationException("the property manager of " + className + " is not an IPropertyManager2");
@@ -139,6 +157,7 @@ namespace AggioCad.Properties
                 var f = (delegate* unmanaged<IntPtr, IntPtr>)Slot(obj, IsA);
                 isA = f(obj);
             }
+
             if (isA == IntPtr.Zero) throw new InvalidOperationException("an object without class");
             var cls = (RXClass)DisposableWrapper.Create(typeof(RXClass), isA, false);
             for (RXClass c = cls; c != null; c = c.MyParent)

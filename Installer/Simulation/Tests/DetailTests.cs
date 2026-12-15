@@ -28,6 +28,7 @@ namespace AggioCad.Simulation.Tests
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
         private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
+
         private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
 
         [Fact]
@@ -71,6 +72,7 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(d.Kind.Length, d.CellsOf.Sum());
             Assert.True(d.CellsOf[0] > 0 && d.CellsOf[1] > 0);
             Assert.Equal(0, d.Overlaps);
+
             // The border of the two layers is a line of the grid:
             Assert.Contains(40.0, d.Grid.X);
         }
@@ -109,6 +111,7 @@ namespace AggioCad.Simulation.Tests
             int c = d.Cell(d.Grid.FirstCenterX(30), Array.FindIndex(d.Grid.Y, y => y >= 30));
             Assert.Equal(1, d.Owner[c]);
             Assert.True(d.Overlaps > 0);
+
             // A material always wins over a climate, whatever its order:
             var regs2 = new List<Region> { Mat(Rect(0, 0, 100, 100), "mt-A", 0), Clim(Rect(0, 0, 100, 100), "cl-Interior", 5) };
             var d2 = Detail.Read(zone, regs2, 10);

@@ -84,6 +84,7 @@ namespace AggioCad.Windows
 
         // The justification of the assembly (the value of Line), set by the editor:
         internal string Justify = "";
+
         public string Specs { get; set; }
         public string Ends { get; set; }
         public string Paper { get; set; }
@@ -125,6 +126,7 @@ namespace AggioCad.Windows
                 l.Core = f.Length > 8 && f[8] == "1";
                 res.Add(l);
             }
+
             return res;
         }
 
@@ -162,6 +164,7 @@ namespace AggioCad.Windows
                 zoom = Steps.FirstOrDefault(x => x >= zoom - 1e-9) is double z && z > 0 ? z : Math.Ceiling(zoom);
                 label = wide.Where(l => l.B.Kind == "P").Select(l => l.B.Scale).DefaultIfEmpty(1).Max() * zoom;
             }
+
             // The thickness of each layer on the screen (2 at least), the screen units a unit:
             double k = real ? Unit / PaperScale * Dpi / zoom : avail / tot;
             var hs = wide.Select(l => Math.Max(2.0, l.B.Width * k)).ToList();
@@ -170,6 +173,7 @@ namespace AggioCad.Windows
             double y = padY + (avail - h) / 2, yc = y + h / 2;
             double yLabel = y + h + 6;
             for (int i = 0; i < wide.Count; i++) { wide[i].Top = y; y += hs[i]; wide[i].Bottom = y; }
+
             // The line drawn (Line): what the ends of the band turn around:
             // (Load-bearing layers: the middle of the load-bearing layers together, from the
             // border of the first one to the far border of the last one)
@@ -198,6 +202,7 @@ namespace AggioCad.Windows
             for (int i = 0; i < wide.Count; i++)
             {
                 var l = wide[i];
+
                 // in pieces about as wide as tall, so a long thin layer is not drawn as grey
                 // (HatchTile.Draw covers the circle around its box):
                 dc.PushClip(shapes[i]);
@@ -209,6 +214,7 @@ namespace AggioCad.Windows
                     Draw(dc, box, l.B, zoom, pen);
                     dc.Pop();
                 }
+
                 dc.Pop();
                 if (l.Sel)
                 {
@@ -217,6 +223,7 @@ namespace AggioCad.Windows
                     dc.Pop();
                 }
             }
+
             // Their borders (the border lines: around the band, the dividing lines: between two
             // layers, each one when it is on), then the borders of their own over them:
             if (BorderOn)
@@ -233,8 +240,10 @@ namespace AggioCad.Windows
                         double end = x0 + Math.Min(EndAt(wide[i], whole, jy, yc, k), EndAt(wide[i + 1], whole, jy, yc, k));
                         keep.Children.Add(new RectangleGeometry(new Rect(0, jy - 1.5, Math.Max(0, end - 0.5), 3)));
                     }
+
                     dc.PushClip(keep);
                 }
+
                 foreach (var l in wide) dc.DrawGeometry(null, pen, Outline(l, whole, x0, yc, k, false));
                 if (!DividingOn) dc.Pop();
             }
@@ -244,7 +253,9 @@ namespace AggioCad.Windows
                     double jy = wide[i].Bottom;
                     dc.DrawLine(pen, new Point(_xs, jy), new Point(x0 + Math.Min(EndAt(wide[i], whole, jy, yc, k), EndAt(wide[i + 1], whole, jy, yc, k)), jy));
                 }
+
             foreach (var l in wide.Where(l => l.Border)) dc.DrawGeometry(null, accent, Outline(l, whole, x0, yc, k, false));
+
             // The Line layers, between the layers they are after:
             int at = 0;
             var dash = new Pen(Ink, 2) { DashStyle = DashStyles.Dash };
@@ -255,6 +266,7 @@ namespace AggioCad.Windows
                 double ly = at == 0 ? wide[0].Top : wide[Math.Min(at, wide.Count) - 1].Bottom;
                 dc.DrawLine(dash, new Point(_xs, ly), new Point(x0 + EndAt(whole, whole, ly, yc, k), ly));
             }
+
             // The line drawn, to its end (Line given):
             if (Line != null)
             {
@@ -263,6 +275,7 @@ namespace AggioCad.Windows
                 dc.DrawLine(lp, new Point(_xs, yc), new Point(x0, yc));
                 dc.DrawEllipse(Accent, null, new Point(x0, yc), 3, 3);
             }
+
             if (Math.Abs(zoom - 1) > 1e-9 && ShowScale) Label(dc, (_xs + x0 + reach) / 2, yLabel, "1:" + label.ToString("0.##", Inv));
             dc.Pop();
         }
@@ -338,6 +351,7 @@ namespace AggioCad.Windows
                 else ctx.LineTo(new Point(xb, l.Bottom), end, true);
                 ctx.LineTo(new Point(_xs, l.Bottom), true, true);
             }
+
             g.Freeze();
             return g;
         }

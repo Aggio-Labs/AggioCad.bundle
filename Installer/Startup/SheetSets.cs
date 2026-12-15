@@ -80,12 +80,14 @@ namespace AggioCad.Startup
             dm.DocumentBecameCurrent += (s, e) => { Watch(e.Document); Save(); };
             dm.DocumentToBeDestroyed += (s, e) => { Watched.Remove(e.Document); Save(); };
             foreach (Document d in dm) Watch(d);
+
             // Written once as AutoCAD quits, then no more while it closes its drawings (the
             // manager may close its sheet sets before the last one), again if the quit is cancelled:
             AcApp.BeginQuit += (s, e) => { Save(); _quitting = true; };
             AcApp.QuitAborted += (s, e) => _quitting = false;
             if (!On()) { _ready = true; return; }
             _status = "waiting for a drawing";
+
             // A timer on the thread of AutoCAD (its WPF dispatcher), as the clean startup: the
             // Idle event is not raised again while nothing happens, the timer is.
             _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
@@ -102,7 +104,6 @@ namespace AggioCad.Startup
         }
 
         // ---- the settings (setenv / getenv: the FixedProfile\General key of the profile) ----
-
         private static string Key => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
 
         private static string Get(string name)
@@ -123,7 +124,6 @@ namespace AggioCad.Startup
             (Get(ListSetting) ?? "").Split('|').Select(p => p.Trim()).Where(p => p != "").ToList();
 
         // ---- the sheet set manager of AutoCAD ----
-
         private static string _mgrError;
 
         // The files of the sheet sets open in the manager, without the same file twice, in its
@@ -186,6 +186,7 @@ namespace AggioCad.Startup
                 if (!_ready || _quitting || !On()) return;
                 var open = Open();
                 if (open == null) return;
+
                 // Only the sheet sets the user opened: those the palette shows. When it cannot
                 // tell, those of the manager, but a sheet set beside a project of the Project
                 // Navigator (a .apj in its folder), which loads it without the palette:
@@ -193,6 +194,7 @@ namespace AggioCad.Startup
                 try { shown = SheetSetPalette.Shown(SheetSetMgr.OpenDbs()); } catch { }
                 open = open.Where(f => shown != null ? shown.Contains(f) : !BesideProject(f)).ToList();
                 var lst = new List<string>();
+
                 // the order remembered first, then the ones opened since:
                 foreach (var f in Remembered().Concat(open))
                     if ((IsOpen(open, f) || _kept.Any(k => Same(k, f))) && !lst.Any(x => Same(x, f))) lst.Add(f);
@@ -251,9 +253,11 @@ namespace AggioCad.Startup
                 if (!File.Exists(f)) missing.Add(f);
                 else if (!IsOpen(open, f)) _asked.Add(f);
             }
+
             foreach (var f in missing) Say("AggioCad: sheet set not found, no longer reopened: " + f);
             _dropped = missing.Count;
             if (_asked.Count == 0) { Done(null); return; }
+
             // FILEDIA 0: the command asks for the file at the command line; CMDECHO 0: quietly.
             string files = string.Join(" ", _asked.Select(f => "\"" + f.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "", StringComparison.Ordinal) + "\""));
             string lisp = "(progn (setq *agl:ssreopen* (list (getvar \"FILEDIA\") (getvar \"CMDECHO\")))"
@@ -284,6 +288,7 @@ namespace AggioCad.Startup
                     Say("AggioCad: sheet set not reopened (" + (ex.InnerException ?? ex).Message + "): " + f);
                 }
             }
+
             Done(null);
         }
 
@@ -316,12 +321,14 @@ namespace AggioCad.Startup
                 if (open.Count == 0) return null;
                 return new ResultBuffer(open.Select(f => new TypedValue((int)LispDataType.Text, f)).ToArray());
             }
+
             // The palette as the plugin finds it, written to %TEMP%\AggioCad-SheetSets.txt:
             if (string.Equals(what, "Tree", StringComparison.OrdinalIgnoreCase))
             {
                 try { return SheetSetPalette.Tree(); }
                 catch (System.Exception ex) { return "error: " + ex.Message; }
             }
+
             // "Work" "Start": the time of the list written set back to 0; "Work": what it took since.
             if (string.Equals(what, "Work", StringComparison.OrdinalIgnoreCase))
             {
@@ -330,6 +337,7 @@ namespace AggioCad.Startup
                     _saves = 0; _saveTicks = _saveMax = 0; _workSince = Clock.ElapsedTicks;
                     return true;
                 }
+
                 if (_workSince < 0) return null;
                 string line = "AggioCad.Startup.dll, during the test: the list of the sheet sets read and written " + _saves
                     + " time(s) (after each command and drawing made current), " + Ms(_saveTicks) + " ms in all, the longest "
@@ -337,12 +345,14 @@ namespace AggioCad.Startup
                 _workSince = -1;
                 return line;
             }
+
             if (string.Equals(what, "Save", StringComparison.OrdinalIgnoreCase))
             {
                 // not while the sheet sets remembered are still to be opened again:
                 if (_timer == null) _ready = true;
                 Save();
             }
+
             if (!On()) return "off";
             return _status == "off" ? "on since this session: reopened from the next startup" : _status;
         }

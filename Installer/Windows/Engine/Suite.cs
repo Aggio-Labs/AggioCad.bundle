@@ -80,10 +80,12 @@ namespace AggioCad.Windows
             get => _on;
             set { if (_on == value) return; _on = value; Notify("On"); Toggled?.Invoke(this); }
         }
+
         internal void SetOn(bool on) { if (_on == on) return; _on = on; Notify("On"); }
 
         // A dynamic child is turned on and off with its main command:
         public bool CanToggle { get; internal set; }
+
         // A main command with children: its mark, folded or unfolded ("" else):
         public string Fold { get => _fold; internal set => Set(ref _fold, value, "Fold"); }
         public bool Child { get; internal set; }
@@ -94,7 +96,9 @@ namespace AggioCad.Windows
         public string Group { get; internal set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
+
         private void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
         private void Set(ref string field, string value, string name)
         {
             if (field == value) return;
@@ -106,9 +110,11 @@ namespace AggioCad.Windows
     internal sealed class SuiteEditor
     {
         public const string RowsKey = "ste/rows";
+
         // The columns of ste/rows:
         private const int COn = 0, CCmd = 1, CFile = 2, CMod = 3, CGrp = 4, CPath = 5, CName = 6, CDesc = 7,
                   CMain = 8, CKids = 9, CPreset = 10, CDyn = 11, CIsMain = 12, CDocs = 13, CHint = 14, CLisp = 15;
+
         private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
         private const int MaxOpen = 10;
         private const string Folded = "\u25B8", Unfolded = "\u25BE";
@@ -161,6 +167,7 @@ namespace AggioCad.Windows
                     Name = Cell(r, CMain).Length > 0 ? "" : Cell(r, CName),
                     Module = Cell(r, CMod),
                     Group = Cell(r, CGrp),
+
                     // after the click (the list may be made again):
                     Toggled = it => _v.Window.Dispatcher.BeginInvoke(new Action(() =>
                     {
@@ -172,6 +179,7 @@ namespace AggioCad.Windows
             }
 
             _list.SelectionMode = SelectionMode.Extended;
+
             // A double-click folds or unfolds a main command with children, else opens the
             // docs of the commands selected; a click on the fold mark of a line folds it:
             _list.MouseDoubleClick += (a, e) =>
@@ -192,6 +200,7 @@ namespace AggioCad.Windows
                     e.Handled = true;
                 }
             }), true);
+
             // Enter in the search does not Save (it searches as it is typed):
             if (v.Find("flt") is TextBox flt)
                 flt.PreviewKeyDown += (a, e) => { if (e.Key == Key.Enter) e.Handled = true; };
@@ -229,9 +238,12 @@ namespace AggioCad.Windows
             d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
 
         private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
+
         private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
+
         private static int Int(string s, int def) =>
             int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : def;
+
         private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
 
         public bool Owns(string key) =>
@@ -245,9 +257,13 @@ namespace AggioCad.Windows
         private string Search => (Val("flt") ?? "").Trim();
 
         private bool IsChild(int i) => Cell(_rows[i], CMain).Length > 0;
+
         private int Kids(int i) => Int(Cell(_rows[i], CKids), 0);
+
         private bool IsDyn(int i) => Cell(_rows[i], CDyn) == "1";
+
         private bool IsOn(int i) => Cell(_rows[i], COn) == "1";
+
         private string Command(int i) => Cell(_rows[i], CCmd);
 
         private List<string> AliasesOf(string cmd) =>
@@ -257,7 +273,6 @@ namespace AggioCad.Windows
         private string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
 
         // ---- The list ----
-
         public void Fill()
         {
             Sorted();
@@ -283,6 +298,7 @@ namespace AggioCad.Windows
                     default: return (Cell(r, CGrp) + "\t" + Cell(r, CMod)).ToUpperInvariant();
                 }
             }
+
             var keys = new string[_rows.Count];
             string cur = null, curPath = null;
             for (int i = 0; i < _rows.Count; i++)
@@ -292,8 +308,10 @@ namespace AggioCad.Windows
                     cur = Key(i) + "\t" + i.ToString("D6", CultureInfo.InvariantCulture);
                     curPath = Cell(_rows[i], CPath);
                 }
+
                 keys[i] = cur + "\t" + i.ToString("D6", CultureInfo.InvariantCulture);
             }
+
             _ord = Enumerable.Range(0, _rows.Count).OrderBy(i => keys[i], StringComparer.Ordinal).ToList();
         }
 
@@ -351,6 +369,7 @@ namespace AggioCad.Windows
                 case 2: if (IsOn(i)) return false; break;
                 case 3: if (AliasesOf(Command(i)).Count == 0) return false; break;
             }
+
             if (!Shown(i)) return false;
             string txt = Search;
             if (IsChild(i) && !(ShowKids && (txt.Length > 0 || _opens.Contains(Cell(r, CPath))))) return false;
@@ -420,6 +439,7 @@ namespace AggioCad.Windows
                 if (IsChild(i))
                     parts.Add("Child of " + Cell(r, CMain) + ", runs " + Command(i) + (IsDyn(i) ? " (custom preset, on / off with it)" : ""));
                 if (Kids(i) > 0) parts.Add(Kids(i) + (Kids(i) == 1 ? " child command" : " child commands") + ": double-click to fold / unfold");
+
                 // The other files defining the same command:
                 if (Command(i).Length > 0)
                 {
@@ -428,8 +448,10 @@ namespace AggioCad.Windows
                         .Select(j => Cell(_rows[j], CMod) + "\\" + Cell(_rows[j], CFile) + (IsOn(j) ? " (on)" : "")).ToList();
                     if (dup.Count > 0) parts.Add("Also defined in: " + string.Join(", ", dup));
                 }
+
                 Text("pth", _pth ?? string.Join("   |   ", parts));
             }
+
             _pth = null;
         }
 
@@ -476,7 +498,6 @@ namespace AggioCad.Windows
         }
 
         // ---- Changes ----
-
         public void Changed(string key)
         {
             switch (key)
@@ -514,6 +535,7 @@ namespace AggioCad.Windows
                 default:
                     return;
             }
+
             Out();
         }
 
@@ -533,6 +555,7 @@ namespace AggioCad.Windows
                 case "adel": AliasRemove(); break;
                 default: return false;
             }
+
             Out();
             return true;
         }
@@ -567,8 +590,10 @@ namespace AggioCad.Windows
                 _rows[i][COn] = to;
                 if (Cell(_rows[i], CIsMain) == "1") mains.Add(Cell(_rows[i], CPath));
             }
+
             for (int j = 0; j < _rows.Count; j++)
                 if (IsDyn(j) && mains.Contains(Cell(_rows[j], CPath))) _rows[j][COn] = to;
+
             // Show: On or Off, or the commands turned off hidden: the list changes; else the
             // lines are updated in place (the list keeps its scroll):
             if (Shw == 1 || Shw == 2 || !ShowOff) List();
@@ -610,6 +635,7 @@ namespace AggioCad.Windows
                 int m = MainOf(p);
                 if (m >= 0 && !_sel.Contains(m)) _sel.Add(m);
             }
+
             List();
             var tops = paths.Select(MainOf).Where(_vis.Contains).OrderBy(_vis.IndexOf).ToList();
             if (open && tops.Count > 0) Top(tops[0]);
@@ -658,6 +684,7 @@ namespace AggioCad.Windows
                 if (t.Length == 0) { if (miss == null) miss = Cell(_rows[i], CHint); }
                 else if (!targets.Contains(t, Ic)) targets.Add(t);
             }
+
             if (miss != null) _pth = "No docs page: " + miss;
             Shell(targets);
             Info();
@@ -673,6 +700,7 @@ namespace AggioCad.Windows
                 if (f.Length == 0) { _pth = "File not found: Modules\\" + Cell(_rows[i], CPath); continue; }
                 if (!files.Contains(f, Ic)) files.Add(f);
             }
+
             Shell(files);
             Info();
         }

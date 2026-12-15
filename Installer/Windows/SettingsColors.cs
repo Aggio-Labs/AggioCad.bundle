@@ -56,6 +56,7 @@ namespace AggioCad.Windows
                 if (c.Length == 0 || !Modes.Any(x => string.Equals(x.Key, m, StringComparison.OrdinalIgnoreCase))) continue;
                 res.Add(new[] { Modes.First(x => string.Equals(x.Key, m, StringComparison.OrdinalIgnoreCase)).Key, c, Cell(r, cl) });
             }
+
             return res;
         }
 
@@ -100,6 +101,7 @@ namespace AggioCad.Windows
                 if (m == null || code.Length == 0 || !seen.Add(m + "|" + code)) continue;
                 res.Add(new[] { m, code, col });
             }
+
             return res;
         }
 
@@ -132,6 +134,7 @@ namespace AggioCad.Windows
                 }
                 catch (Exception) { }
             }
+
             Add("Designator", "Dd1.csv");
             Add("Designator", "Dd2.csv");
             Add("MajorGroup", "Major.csv");

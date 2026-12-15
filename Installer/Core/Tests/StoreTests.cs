@@ -28,6 +28,7 @@ namespace AggioCad.Core.Tests
         private readonly Store store = new Store(Encoding.Latin1);
 
         public StoreTests() { Directory.CreateDirectory(dir); }
+
         public void Dispose() { try { Directory.Delete(dir, true); } catch (Exception) { } }
 
         private string Write(string name, string text)
@@ -56,6 +57,7 @@ namespace AggioCad.Core.Tests
             Assert.Single(store.Get(p).Rows);
             Write("A.csv", "Id,Name\na,A\nb,B\n");
             Assert.Equal(2, store.Get(p).Rows.Count);
+
             // The same size, another date:
             Write("A.csv", "Id,Name\na,X\nb,B\n");
             File.SetLastWriteTimeUtc(p, DateTime.UtcNow.AddSeconds(5));

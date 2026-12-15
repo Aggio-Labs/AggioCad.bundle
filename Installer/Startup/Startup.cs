@@ -67,6 +67,7 @@ namespace AggioCad.Startup
             {
                 if (!On()) return;
                 _start = _changed = Environment.TickCount;
+
                 // A timer on the thread of AutoCAD (its WPF dispatcher): the Idle event
                 // is not raised again while nothing happens, the timer is.
                 _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
@@ -110,6 +111,7 @@ namespace AggioCad.Startup
                 bool quiet = doc.Editor.IsQuiescent;
                 var hist = History(out IList temp);
                 if (hist == null) return;
+
                 // the startup goes on while lines come or a command runs:
                 if (!quiet || hist.Count != _count) { _count = hist.Count; _changed = now; return; }
                 if (now - _changed < Quiet) return;
@@ -131,6 +133,7 @@ namespace AggioCad.Startup
             var t = asm?.GetType("Autodesk.AutoCAD.ViewModel.CommandLine.CommandLineViewModel");
             if (t == null) return null;
             const BindingFlags all = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
             // the instance AutoCAD made (Instance would make one while it is not there yet):
             object vm = t.GetField("mInstance", all)?.GetValue(null);
             if (vm == null && t.GetField("mInstance", all) == null) vm = t.GetProperty("Instance", all)?.GetValue(null, null);
@@ -175,6 +178,7 @@ namespace AggioCad.Startup
             var items = hist.Cast<object>().ToList();
             var kept = items.Where(it => Keep(Text(it))).ToList();
             if (kept.Count == items.Count) return;
+
             // every blank line made before the list is changed (nothing changed if one fails):
             var blanks = new List<object>();
             for (int i = kept.Count; i < items.Count; i++)
@@ -183,6 +187,7 @@ namespace AggioCad.Startup
                 if (b == null) return;
                 blanks.Add(b);
             }
+
             hist.Clear();
             foreach (var b in blanks) hist.Add(b);
             foreach (var k in kept) hist.Add(k);

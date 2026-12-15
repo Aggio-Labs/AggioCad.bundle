@@ -82,6 +82,7 @@ namespace AggioCad.Ribbon
                     File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
                 }
+
                 return FileTabs.Status();
             }
             catch (System.Exception ex) { return "error: " + ex.Message; }
@@ -105,8 +106,8 @@ namespace AggioCad.Ribbon
             Color.FromRgb(0xE2, 0x5D, 0x8E),  // pink
             Color.FromRgb(0xD9, 0x44, 0x3A),  // red
         };
-        private static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
 
+        private static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
 
         // "Project" or "Sheet set", null while off:
         public static string Mode;
@@ -170,7 +171,6 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the control of the file tabs ----
-
         private static bool Hidden()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("FILETABSTATE"), CultureInfo.InvariantCulture) == 0; }
@@ -190,6 +190,7 @@ namespace AggioCad.Ribbon
                 var found = Find(src?.RootVisual, v => v.GetType().Name == "DocumentSwitchControl", 0);
                 if (found is FrameworkElement fe) return _ctl = fe;
             }
+
             return null;
         }
 
@@ -204,6 +205,7 @@ namespace AggioCad.Ribbon
                 var r = Find(VisualTreeHelper.GetChild(node, i), test, depth + 1);
                 if (r != null) return r;
             }
+
             return null;
         }
 
@@ -219,6 +221,7 @@ namespace AggioCad.Ribbon
                 var first = Find(ctl, v => v is ItemsControl ic && ic.Items.Cast<object>().Any(IsWindow), 0) as ItemsControl;
                 if (first != null) res.Add((first, false));
             }
+
             return res;
         }
 
@@ -262,8 +265,10 @@ namespace AggioCad.Ribbon
                     catch { }
                     if (hit != null) { key = hit; break; }
                 }
+
                 Folders[dir] = key;
             }
+
             return key == "" ? null : key;
         }
 
@@ -290,9 +295,11 @@ namespace AggioCad.Ribbon
                     int c = (want + i) % Palette.Length;
                     if (!res.ContainsValue(c)) { pick = c; break; }
                 }
+
                 res[p] = pick;
                 Colours[p] = pick;
             }
+
             _open = new HashSet<string>(res.Keys, StringComparer.OrdinalIgnoreCase);
             return res;
         }
@@ -342,6 +349,7 @@ namespace AggioCad.Ribbon
                             if (i > 0 && int.TryParse(line.Substring(0, i), out int c) && c >= 0 && c < Palette.Length)
                                 Own[line.Substring(i + 1)] = c;
                         }
+
                     _ownStamp = stamp;
                 }
             }
@@ -356,6 +364,7 @@ namespace AggioCad.Ribbon
                 int c = (hash + i) % Palette.Length;
                 if (used[c] < used[pick]) pick = c;
             }
+
             Own[project] = pick;
             try
             {
@@ -383,7 +392,6 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the bands ----
-
         private static void Apply()
         {
             // The file tabs hidden (FILETABCLOSE): nothing to colour, nothing wrong, and no
@@ -399,6 +407,7 @@ namespace AggioCad.Ribbon
                 _fail = null;
                 var lists = Lists(ctl);
                 if (lists.Count == 0) _fail = "the list of the file tabs";
+
                 // The drawings open changed: their folders are looked at again.
                 string docs = string.Join("|", AcApp.DocumentManager.Cast<Document>().Select(d => { try { return d.Name; } catch { return ""; } }));
                 if (docs != _docsSeen) { Folders.Clear(); _docsSeen = docs; }
@@ -411,6 +420,7 @@ namespace AggioCad.Ribbon
                         if (tab == null) continue;
                         tabs.Add((tab, ProjectOf(DocOf(item)), side));
                     }
+
                 var colours = Assign(tabs.Where(t => t.Project != null && !t.Side).Select(t => t.Project)
                                          .Concat(tabs.Where(t => t.Project != null && t.Side).Select(t => t.Project)).ToList());
                 _colours = colours.Count;
@@ -420,6 +430,7 @@ namespace AggioCad.Ribbon
                     if (Show(tab, Brushes[colours[project]], side)) { keep.Add(tab); _tabs++; }
                 }
             }
+
             // The bands of the tabs gone, or of a drawing no longer in a project:
             foreach (var tab in Shown.Keys.Where(t => !keep.Contains(t)).ToList())
             {
@@ -437,6 +448,7 @@ namespace AggioCad.Ribbon
                 band.Remove();
                 Shown.Remove(tab);
             }
+
             band = Band.On(tab, fill, side);
             if (band == null) return false;
             Shown[tab] = band;
@@ -457,6 +469,7 @@ namespace AggioCad.Ribbon
             private Grid _grid;
             private Strip _strip;
             private AdornerLayer _layer;
+
             public string How => _over != null ? "grid" : _strip != null ? "adorner" : "-";
 
             private Band(FrameworkElement tab) { _tab = tab; }
@@ -475,6 +488,7 @@ namespace AggioCad.Ribbon
                     grid.Children.Add(b._over);
                     return b;
                 }
+
                 var layer = AdornerLayer.GetAdornerLayer(tab);
                 if (layer != null)
                 {
@@ -483,6 +497,7 @@ namespace AggioCad.Ribbon
                     layer.Add(b._strip);
                     return b;
                 }
+
                 return null;
             }
 
@@ -502,6 +517,7 @@ namespace AggioCad.Ribbon
                     int n = VisualTreeHelper.GetChildrenCount(node);
                     for (int i = 0; i < n; i++) queue.Enqueue((VisualTreeHelper.GetChild(node, i), depth + 1));
                 }
+
                 return null;
             }
 
@@ -558,6 +574,7 @@ namespace AggioCad.Ribbon
             if (side) { dc.DrawRectangle(fill, null, new Rect(0, 0, Math.Min(Wide, size.Width), size.Height)); return; }
             var (xt, xb, yt, yb) = LeftEdge(on, tab, size);
             double tx = TextLeft(on, tab);
+
             // The slant of the side (its x at the top less its x at the bottom), the bar put just
             // left of the title with it: the side found may be the one at the right of the tab.
             double lean = xt - xb;
@@ -571,6 +588,7 @@ namespace AggioCad.Ribbon
                 c.LineTo(new Point(top + Wide, yt), false, false);
                 c.LineTo(new Point(top, yt), false, false);
             }
+
             g.Freeze();
             dc.DrawGeometry(fill, null, g);
         }
@@ -601,6 +619,7 @@ namespace AggioCad.Ribbon
                             if (seg is PolyLineSegment pl) foreach (var pt in pl.Points) pts.Add(to.Transform(pt));
                             else if (seg is LineSegment ls) pts.Add(to.Transform(ls.Point));
                     }
+
                     if (pts.Count < 2) continue;
                     double top = pts.Min(q => q.Y), bot = pts.Max(q => q.Y);
                     if (bot - top < size.Height * 0.6) continue;
@@ -637,6 +656,7 @@ namespace AggioCad.Ribbon
                     double x = e.TransformToVisual(on).Transform(new Point(0, 0)).X;
                     if (x + e.ActualWidth <= tx + 1 && x >= side - 1 && x < left) left = x;
                 }
+
                 return left;
             }
             catch { }
@@ -683,6 +703,7 @@ namespace AggioCad.Ribbon
             public Brush Fill;
             public bool Side;
             private readonly FrameworkElement _tab;
+
             public Overlay(FrameworkElement tab)
             {
                 _tab = tab;
@@ -691,6 +712,7 @@ namespace AggioCad.Ribbon
                 HorizontalAlignment = HorizontalAlignment.Stretch;
                 VerticalAlignment = VerticalAlignment.Stretch;
             }
+
             protected override void OnRender(DrawingContext dc) => Draw(dc, this, _tab, Fill, Side);
         }
 
@@ -732,6 +754,7 @@ namespace AggioCad.Ribbon
                 sources++;
                 lines.Add("WPF window: " + (src?.RootVisual?.GetType().FullName ?? "(none)"));
             }
+
             lines.Add(sources + " WPF windows");
             if (ctl == null) { lines.Add("DocumentSwitchControl: not found"); return lines; }
             lines.Add("DocumentSwitchControl: " + ctl.GetType().AssemblyQualifiedName);
@@ -754,6 +777,7 @@ namespace AggioCad.Ribbon
                                            ", side " + Edge(tab) + ", title at " + Math.Round(TextLeft(tab, tab), 1)));
                 }
             }
+
             lines.Add("");
             lines.Add("Tree:");
             Tree(ctl, 0, lines);

@@ -57,6 +57,7 @@ namespace AggioCad.Startup
         private static ComTypes.ITypeLib _lib;
         private static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
             new Dictionary<string, (Guid, Dictionary<string, int>)>(StringComparer.OrdinalIgnoreCase);
+
         private static IntPtr _mgr;      // IAcSmSheetSetMgr*, kept for the session
         public static string ProgId, Library;
 
@@ -68,12 +69,16 @@ namespace AggioCad.Startup
             if (_mgr != IntPtr.Zero) return _mgr;
             var v = Autodesk.AutoCAD.ApplicationServices.Application.Version;
             Type t = null;
-            foreach (var id in new[] { "AcSmComponents.AcSmSheetSetMgr", "AcSmComponents.AcSmSheetSetMgr." + v.Major,
-                                       "AcSmComponents.AcSmSheetSetMgr." + v.Major + "." + v.Minor })
+            foreach (var id in new[]
+            {
+                "AcSmComponents.AcSmSheetSetMgr", "AcSmComponents.AcSmSheetSetMgr." + v.Major,
+                "AcSmComponents.AcSmSheetSetMgr." + v.Major + "." + v.Minor
+            })
             {
                 t = Type.GetTypeFromProgID(id);
                 if (t != null) { ProgId = id; break; }
             }
+
             if (t == null) throw new InvalidOperationException("AcSmComponents.AcSmSheetSetMgr is not registered");
             Lib(t.GUID);
             object o = Activator.CreateInstance(t);
@@ -90,6 +95,7 @@ namespace AggioCad.Startup
             public string File, Name;     // its file, the name of its sheet set
             public long Ptr, Unk;         // IAcSmDatabase*, IUnknown*
             public long Ss, SsUnk;        // IAcSmSheetSet* of its sheet set, IUnknown*
+
             public bool Has(long v) => v != 0 && (v == Ptr || v == Unk || v == Ss || v == SsUnk);
         }
 
@@ -204,7 +210,6 @@ namespace AggioCad.Startup
         }
 
         // ---- calls through the virtual table ----
-
         private static IntPtr CallPtr(IntPtr self, string iface, string name)
         {
             var f = Method<OutPtr>(self, iface, name);
@@ -265,12 +270,14 @@ namespace AggioCad.Startup
                     }
                 }
             }
+
             string dir = Path.GetDirectoryName(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
             foreach (var f in Directory.GetFiles(dir, "AcSmComponents*.tlb"))
             {
                 try { _lib = LoadTypeLibEx(f, 2 /* REGKIND_NONE */); Library = f; return; }
                 catch { }
             }
+
             throw new FileNotFoundException("The type library of AcSmComponents is not found");
         }
 
@@ -286,6 +293,7 @@ namespace AggioCad.Startup
                     && short.TryParse(p[1], System.Globalization.NumberStyles.HexNumber, null, out short b) && !lst.Contains((a, b)))
                     lst.Add((a, b));
             }
+
             Add(first);
             using (var k = Registry.ClassesRoot.OpenSubKey(@"TypeLib\{" + libid + "}"))
             {
@@ -293,6 +301,7 @@ namespace AggioCad.Startup
                 names.Sort((x, y) => string.CompareOrdinal(y, x));
                 foreach (var n in names) Add(n);
             }
+
             return lst;
         }
 
@@ -308,6 +317,7 @@ namespace AggioCad.Startup
                 _lib.GetDocumentation(i, out string name, out _, out _, out _);
                 if (string.Equals(name, iface, StringComparison.OrdinalIgnoreCase)) { _lib.GetTypeInfo(i, out ti); break; }
             }
+
             if (ti == null) throw new MissingMemberException(iface + " is not in " + Library);
             ti = VtableInfo(ti);
             var slots = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

@@ -39,6 +39,7 @@ namespace AggioCad.Simulation.Core
                     if (double.IsNaN(a) || double.IsNaN(b) || double.IsNaN(c) || double.IsNaN(d)) continue;
                     double x0 = g.Cx(i), x1 = g.Cx(i + 1), y0 = g.Cy(j), y1 = g.Cy(j + 1);
                     pts.Clear();
+
                     // The corners counter-clockwise: (x0,y0) a, (x1,y0) b, (x1,y1) c, (x0,y1) d.
                     Cut(pts, a, b, new P(x0, y0), new P(x1, y0), level);
                     Cut(pts, b, c, new P(x1, y0), new P(x1, y1), level);
@@ -49,11 +50,13 @@ namespace AggioCad.Simulation.Core
                     {
                         // A saddle: split by the value at the center.
                         double m = (a + b + c + d) / 4;
+
                         // The center on the side of a joins a and c, cutting off b and d; else b and d are joined:
                         if ((m >= level) == (a >= level)) { res.Add((pts[0], pts[1])); res.Add((pts[2], pts[3])); }
                         else { res.Add((pts[0], pts[3])); res.Add((pts[1], pts[2])); }
                     }
                 }
+
             return res;
         }
 
@@ -73,6 +76,7 @@ namespace AggioCad.Simulation.Core
                     l.Add(k);
                 }
             }
+
             var used = new bool[segs.Count];
             var res = new List<List<P>>();
 
@@ -88,6 +92,7 @@ namespace AggioCad.Simulation.Core
                     q = Key(a).Equals(Key(p)) ? b : a;
                     return true;
                 }
+
                 return false;
             }
 

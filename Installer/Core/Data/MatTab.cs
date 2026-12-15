@@ -104,6 +104,7 @@ namespace AggioCad.Core.Data
                 string p = Lisp.StrCase(Lisp.Nth(h, 3) ?? "");
                 if (p != "" && p != "SOLID") res.Add(p);
             }
+
             return res.ToList();
         }
 
@@ -129,6 +130,7 @@ namespace AggioCad.Core.Data
                 if (!shown.ContainsKey((col, s))) shown[(col, s)] = Lisp.Nth(r, col);
                 r = Lisp.Subst(r, col, s);
             }
+
             return r;
         }
 
@@ -146,6 +148,7 @@ namespace AggioCad.Core.Data
                     : v;
                 r = Lisp.Subst(r, col, x);
             }
+
             return r;
         }
 

@@ -48,6 +48,7 @@ namespace AggioCad.DisplayColors.Core
     {
         public int Aci;
         public byte R, G, B;
+
         public bool True => Aci == 0;
 
         public static readonly Paint White = new Paint { Aci = 7 };
@@ -69,6 +70,7 @@ namespace AggioCad.DisplayColors.Core
                     if (!int.TryParse(f[i].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out c[i]) || c[i] > 255) return null;
                 return new Paint { R = (byte)c[0], G = (byte)c[1], B = (byte)c[2] };
             }
+
             if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int aci) && aci >= 1 && aci <= 255)
                 return new Paint { Aci = aci };
             return null;
@@ -121,6 +123,7 @@ namespace AggioCad.DisplayColors.Core
                 case Mode.ByLayer:
                 case Mode.PlotStyle: return null;     // by object, not by layer (Plotted)
             }
+
             var rows = table?.Of(mode);
             if (rows == null) return null;
             var f = Fields(layer);
@@ -140,6 +143,7 @@ namespace AggioCad.DisplayColors.Core
                     if (rows.TryGetValue(st.Length == 0 ? Unphased : st, out p)) return p;
                     break;
             }
+
             return rows.TryGetValue(Other, out p) ? p : null;
         }
 
@@ -160,6 +164,7 @@ namespace AggioCad.DisplayColors.Core
                 g = 255 - (255 - g) * k / 100;
                 b = 255 - (255 - b) * k / 100;
             }
+
             if (r == 0 && g == 0 && b == 0) return Paint.White;
             return new Paint { R = (byte)r, G = (byte)g, B = (byte)b };
         }
@@ -200,6 +205,7 @@ namespace AggioCad.DisplayColors.Core
                     t._rows[mode] = rows = new Dictionary<string, Paint>(StringComparer.OrdinalIgnoreCase);
                 if (!rows.ContainsKey(code)) rows[code] = Paint.Parse(Cell(row, cl));
             }
+
             return t;
         }
 
@@ -233,6 +239,7 @@ namespace AggioCad.DisplayColors.Core
                 else if (c == sep && !q) { res.Add(cur.ToString()); cur.Clear(); }
                 else cur.Append(c);
             }
+
             res.Add(cur.ToString());
             return res;
         }

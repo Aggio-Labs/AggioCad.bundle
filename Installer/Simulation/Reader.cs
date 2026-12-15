@@ -46,6 +46,7 @@ namespace AggioCad.Simulation
     internal static class Reader
     {
         public const string App = "AGGIOCAD";
+
         // Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
         public const string FormerApp = "DYNALISP";
         private const double ArcStep = Math.PI / 18;   // 10 degrees
@@ -67,6 +68,7 @@ namespace AggioCad.Simulation
                     if (k > 0) res[s.Substring(0, k)] = s.Substring(k + 1);
                 }
             }
+
             return res;
         }
 
@@ -94,6 +96,7 @@ namespace AggioCad.Simulation
                             Add(pts, pl.GetPointAtParameter(prm));
                         }
                     }
+
                     break;
                 case Circle c:
                     for (int s = 0; s < 36; s++) Add(pts, c.Center + new Vector3d(c.Radius * Math.Cos(s * ArcStep), c.Radius * Math.Sin(s * ArcStep), 0));
@@ -110,6 +113,7 @@ namespace AggioCad.Simulation
                 default:
                     return null;
             }
+
             var sh = new Shape();
             sh.AddLoop(pts);
             return sh.Loops.Count > 0 ? sh : null;
@@ -150,7 +154,9 @@ namespace AggioCad.Simulation
                             int n = c is NurbCurve2d || c is EllipticalArc2d ? CurveSamples : 36;
                             seg = c.GetSamplePoints(n);
                         }
+
                         if (seg.Length == 0) continue;
+
                         // The curves of a loop follow each other; one given the other way is turned:
                         if (last.HasValue && seg.Length > 1 &&
                             seg[seg.Length - 1].GetDistanceTo(last.Value) < seg[0].GetDistanceTo(last.Value))
@@ -159,14 +165,17 @@ namespace AggioCad.Simulation
                         last = seg[seg.Length - 1];
                     }
                 }
+
                 var wl = new List<P>();
                 foreach (var p in pts)
                 {
                     var w = new Point3d(p.X, p.Y, 0).TransformBy(m);
                     wl.Add(new P(w.X, w.Y));
                 }
+
                 sh.AddLoop(wl);
             }
+
             return sh.Loops.Count > 0 ? sh : null;
         }
 
@@ -241,6 +250,7 @@ namespace AggioCad.Simulation
                 src.Region.Source = res.Count;
                 res.Add(src);
             }
+
             return res;
         }
     }

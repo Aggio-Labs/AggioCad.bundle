@@ -189,6 +189,7 @@ namespace AggioCad.Core.Data
                     string p = Lisp.StrCase(Shows.JoinAs(m, both.Value.Hatches, v)[3]);
                     if (p != "" && p != "SOLID") res.Add(p);
                 }
+
             return res.ToList();
         }
 
@@ -202,6 +203,7 @@ namespace AggioCad.Core.Data
             var both = Materials.Both(B, U.Dimzin).Value;
             Mats = both.Rows.Select(m => Shows.JoinAs(m, both.Hatches, "Cut")).ToList();
             SMats = both.Rows.Select(m => Shows.JoinAs(m, both.Hatches, "Surface")).ToList();
+
             // (Remote>>Dyl:PresetDlgMatGrps: the groups of the materials, then the others the
             // materials have, any case)
             MatGroups = Groups.Of(B, "Material").ToList();

@@ -36,6 +36,7 @@ namespace AggioCad.Simulation.Core
         public long Count => (long)Nx * Ny;
 
         public double Cx(int i) => (X[i] + X[i + 1]) / 2;
+
         public double Cy(int j) => (Y[j] + Y[j + 1]) / 2;
 
         // The lines of one axis: the coordinates cs (the vertices) kept within [lo, hi], with lo
@@ -80,6 +81,7 @@ namespace AggioCad.Simulation.Core
                     else if (d2 > 2 * d1 * (1 + 1e-9)) { lines.Insert(k + 2, (lines[k + 1] + lines[k + 2]) / 2); again = true; }
                 }
             }
+
             return lines.ToArray();
         }
 
@@ -92,6 +94,7 @@ namespace AggioCad.Simulation.Core
                 int m = (lo + hi) / 2;
                 if (Cx(m) < x) lo = m + 1; else hi = m;
             }
+
             return lo;
         }
 
@@ -111,6 +114,7 @@ namespace AggioCad.Simulation.Core
                 int m = (lo + hi + 1) / 2;
                 if (l[m] <= v) lo = m; else hi = m - 1;
             }
+
             return lo;
         }
 

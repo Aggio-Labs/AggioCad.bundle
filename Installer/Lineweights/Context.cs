@@ -63,6 +63,7 @@ namespace AggioCad.Lineweights
                 if (Wide.Resolve(e, s, top, out var r))
                 {
                     double k = Wide.BlockScale(m, Vector3d.ZAxis);
+
                     // The scale lacked by what this reference draws, as the objects of its block:
                     r.Lack = Wide.Lack(top, e.BlockId, k);
                     if (e is MLeader ml) Content(ml, s, k, ref r);

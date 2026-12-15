@@ -89,8 +89,10 @@ namespace AggioCad.Windows
         }
 
         private static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
+
         // The active phase of each drawing, as the Lisp gave it (null: none):
         private static readonly Dictionary<Database, string> _phase = new Dictionary<Database, string>();
+
         // The draw order preset saved in each drawing, as the Lisp gave it (null: none):
         private static readonly Dictionary<Database, string> _preset = new Dictionary<Database, string>();
         private static string _fail;
@@ -111,7 +113,9 @@ namespace AggioCad.Windows
         }
 
         private static string Env(string name) => StartPage.Env(name);
+
         private static bool On(string name) => Env(name) == "1";
+
         private static bool ReactorsOn() => On("DynalispReactors");
 
         private static void Hook(Document doc)
@@ -175,6 +179,7 @@ namespace AggioCad.Windows
                 st.OrderRef |= L.Wcmatch(st.Cmd, L.StrCase(Env("DynalispDrawOrderRefresh") ?? DrawOrder.Refresh));
                 st.Keys.Clear();
             }
+
             st.Depth++;
             Watch(doc, st, st.KeysAuto || st.PhaseAuto || st.OrderAuto);
         }
@@ -252,7 +257,6 @@ namespace AggioCad.Windows
         }
 
         // ---- the end of a command: everything in one go ----
-
         private static void Run(Document doc, State st, bool keys)
         {
             var keyIds = keys && st.KeysAuto ? st.Keys.ToList() : new List<ObjectId>();
@@ -275,8 +279,11 @@ namespace AggioCad.Windows
                 using (doc.LockDocument())
                 using (var tr = doc.Database.TransactionManager.StartTransaction())
                 {
-                    var ctx = new Ctx { Db = doc.Database, Tr = tr, St = st, Keys = lkeys, Msgs = msgs,
-                                        Auto = st.PhaseAuto, Code = code };
+                    var ctx = new Ctx
+                    {
+                        Db = doc.Database, Tr = tr, St = st, Keys = lkeys, Msgs = msgs,
+                        Auto = st.PhaseAuto, Code = code
+                    };
                     if (keyIds.Count > 0) ObjectKeysRun(ctx, keyIds, ObjectKeys.Read(b));
                     if (code != null && phaseIds.Count > 0)
                         PhaseRun(ctx, phaseIds, Phases.List(b, AggioCad.Core.Data.Settings.LangAcad(HostApplicationServices.Current.UserRegistryProductRootKey)));
@@ -285,8 +292,10 @@ namespace AggioCad.Windows
                         _preset.TryGetValue(doc.Database, out var dwg);
                         regen = DrawOrderRun(ctx, orderIds, orderRef, DrawOrder.Rules(b, dwg, Env("DynalispDrawOrderPreset")));
                     }
+
                     tr.Commit();
                 }
+
                 if (regen) doc.Editor.Regen();
                 _runs++;
             }
@@ -331,7 +340,6 @@ namespace AggioCad.Windows
         }
 
         // ---- Auto layer keys (Reactor>>Dyl:ObjectKeysRun) ----
-
         private static void ObjectKeysRun(Ctx c, List<ObjectId> ids, List<string[]> kinds)
         {
             var lays = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -340,6 +348,7 @@ namespace AggioCad.Windows
             {
                 var ent = InSpace(c, id);
                 if (ent == null) continue;
+
                 // the paper space of a layout (its first viewport) is left:
                 if (ent is Viewport vp && vp.Number == 1) continue;
                 var kind = ObjectKeys.Kind(Dxf(ent), c.St.Cmd);
@@ -349,12 +358,12 @@ namespace AggioCad.Windows
                 if (!lays.TryGetValue(key, out var lay)) lays[key] = lay = KeyLayer(c, key);
                 if (lay != null && !L.SameCase(lay, ent.Layer) && SetLayer(ent, lay)) n++;
             }
+
             if (n > 0) c.Msgs.Add("Auto layer keys: " + n + " object(s) put on their layer key.");
             _moved += n;
         }
 
         // ---- the layers of the keys (Remote>>Agl:LayerKeyLayer, from a reactor) ----
-
         private static LayerTable Layers(Ctx c) => (LayerTable)c.Tr.GetObject(c.Db.LayerTableId, OpenMode.ForRead);
 
         private static LayerTableRecord Layer(Ctx c, string name, OpenMode mode = OpenMode.ForRead)
@@ -400,6 +409,7 @@ namespace AggioCad.Windows
                 }
                 catch { }
             }
+
             ltr.Color = Color.FromColorIndex(ColorMethod.ByAci, (short)L.Atoi(rec[2]));
             if (lts.Has(rec[3])) ltr.LinetypeObjectId = lts[rec[3]];
             ltr.LineWeight = (LineWeight)LayerKeys.Lw(rec);
@@ -478,7 +488,6 @@ namespace AggioCad.Windows
         }
 
         // ---- Auto-phase (Reactor>>Dyl:PhaseRun) ----
-
         private static void PhaseRun(Ctx c, List<ObjectId> ids, List<string[]> codes)
         {
             var bases = new HashSet<string>(LayerKeys.Phased(c.Keys), StringComparer.Ordinal);
@@ -495,12 +504,14 @@ namespace AggioCad.Windows
                     var ltr = Layer(c, lay);
                     if (!hid.Contains(lay) && ltr != null && (ltr.IsOff || ltr.IsFrozen)) hid.Add(lay);
                 }
+
                 // the attributes of a block reference follow it:
                 if (ent is BlockReference br)
                     foreach (ObjectId a in br.AttributeCollection)
                         if (!a.IsErased && c.Tr.GetObject(a, OpenMode.ForRead, false) is AttributeReference att)
                             PhaseMove(c, att, codes, bases);
             }
+
             if (n > 0)
                 c.Msgs.Add("Auto-phase " + c.Code + ": " + n + " object(s) moved to their phase layer."
                            + (hid.Count > 0 ? " Layer off or frozen: " + string.Join(", ", hid) : ""));
@@ -555,6 +566,7 @@ namespace AggioCad.Windows
         private static bool DrawOrderRun(Ctx c, List<ObjectId> ids, bool refresh, List<DrawOrder.Rule> rules)
         {
             var spaces = new List<(ObjectId Btr, List<ObjectId> Ids)>();
+
             // (newest first, as the Lisp kept them)
             for (int i = ids.Count - 1; i >= 0; i--)
             {
@@ -568,6 +580,7 @@ namespace AggioCad.Windows
                 if (k < 0) spaces.Add((own.ObjectId, new List<ObjectId> { id }));
                 else spaces[k].Ids.Add(id);
             }
+
             ObjectId cur = ObjectId.Null;
             if (refresh)
             {
@@ -580,6 +593,7 @@ namespace AggioCad.Windows
                 }
                 catch { }
             }
+
             bool blk = false;
             foreach (var (btr, lst) in spaces)
             {
@@ -595,8 +609,10 @@ namespace AggioCad.Windows
                         n = Stack(c, space, top, bot, rules);
                     }
                 }
+
                 if (n > 0 && !Layout(space)) blk = true;
             }
+
             return blk;
         }
 
@@ -630,6 +646,7 @@ namespace AggioCad.Windows
                 if (!res.TryGetValue(o, out var g)) res[o] = g = new ObjectIdCollection();
                 g.Add(id);
             }
+
             return res;
         }
 
@@ -655,6 +672,7 @@ namespace AggioCad.Windows
                     try { (dot ??= Table(c, space)).MoveToTop(kv.Value); n += kv.Value.Count; } catch { }
                 }
             }
+
             if (bot != null)
             {
                 var g = Levels(c, space, null, bot, rules);
@@ -663,6 +681,7 @@ namespace AggioCad.Windows
                     try { (dot ??= Table(c, space)).MoveToBottom(kv.Value); n += kv.Value.Count; } catch { }
                 }
             }
+
             return n;
         }
 
@@ -678,12 +697,14 @@ namespace AggioCad.Windows
                 if (!groups.TryGetValue(o, out var g)) groups[o] = g = new ObjectIdCollection();
                 g.Add(id);
             }
+
             bool layout = Layout(space);
             DrawOrderTable dot = null;
             int n = 0;
             foreach (var kv in groups.OrderByDescending(x => x.Key))
             {
                 int o = kv.Key;
+
                 // nothing can be above: no rule gives a higher level
                 if (!rules.Any(r => r.Level > o) && (o >= 0 || !layout)) continue;
                 dot ??= Table(c, space);
@@ -693,10 +714,12 @@ namespace AggioCad.Windows
                     if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || layout && e is Viewport) continue;
                     if (LevelOf(e, rules) > o) { low = id; break; }
                 }
+
                 if (low.IsNull) continue;
                 dot.MoveBelow(kv.Value, low);
                 n += kv.Value.Count;
             }
+
             return n;
         }
 
@@ -712,6 +735,7 @@ namespace AggioCad.Windows
                 if (o >= 0) top = top == null ? o : Math.Min(o, top.Value);
                 else bot = bot == null ? o : Math.Max(o, bot.Value);
             }
+
             return (top, bot);
         }
 
@@ -760,6 +784,7 @@ namespace AggioCad.Windows
         // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
         // what changed is applied: DS:synced, SV:synced, *agl:prepsynced* of AggioCad.mnl):
         private static bool _idle;
+
         private static void IdleOn(bool on)
         {
             if (on == _idle) return;
@@ -779,6 +804,7 @@ namespace AggioCad.Windows
                     IdleOn(false);
                     return;
                 }
+
                 if (!doc.Editor.IsQuiescent) return;
                 IdleOn(false);
                 st.Pending = false;
@@ -789,7 +815,6 @@ namespace AggioCad.Windows
         }
 
         // ---- the count of Pst-DiagnosticsReactorEvents ----
-
         private static Document _evDoc;
         private static Dictionary<string, int> _evCounts;
         private static DateTime _evT0;
@@ -808,10 +833,15 @@ namespace AggioCad.Windows
         }
 
         private static void EvAppended(object s, ObjectEventArgs e) => EvInc("objectAppended " + EvType(e.DBObject));
+
         private static void EvModified(object s, ObjectEventArgs e) => EvInc("objectModified " + EvType(e.DBObject));
+
         private static void EvErased(object s, ObjectErasedEventArgs e) { if (e.Erased) EvInc("objectErased"); }
+
         private static void EvCommand(object s, CommandEventArgs e) => EvInc("commandWillStart " + e.GlobalCommandName);
+
         private static void EvLisp(object s, LispWillStartEventArgs e) => EvInc("lispWillStart");
+
         private static void EvSysVar(object s, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e) => EvInc("sysVarChanged " + e.Name);
 
         private static void EvStart(Document doc)
@@ -878,6 +908,7 @@ namespace AggioCad.Windows
                         rb.Add(new TypedValue((int)LispDataType.Int32, p.Value));
                         rb.Add(new TypedValue((int)LispDataType.DottedPair));
                     }
+
                     rb.Add(new TypedValue((int)LispDataType.ListEnd));
                     return rb;
                 default:
@@ -934,6 +965,7 @@ namespace AggioCad.Windows
                 else rb.Add(new TypedValue((int)LispDataType.Nil));
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             Pair("drawings", _docs.Count);
             Pair("runs", _runs);
             Pair("moved", _moved);

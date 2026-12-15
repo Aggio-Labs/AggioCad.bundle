@@ -52,6 +52,7 @@ namespace AggioCad.Core.Tests
             var defs = QuickDrawTab.DefsOf(Case(), 0);
             Assert.Equal(QuickDrawTab.DefRows.Select(r => r[0]), defs.Select(r => r[0]));
             Assert.All(defs, r => Assert.Equal(55, r.Length));
+
             // (Override on, Custom band settings and No hatch "0" or "1", the view Cut)
             Assert.All(defs, r => Assert.Equal("1", r[5]));
             Assert.All(defs, r => Assert.Contains(r[41], new[] { "0", "1" }));
@@ -63,13 +64,16 @@ namespace AggioCad.Core.Tests
         public void ARowOfAnOlderFileIsFixed()
         {
             var t = Open();
+
             // (the method of a key in any case; an unknown method is "")
             Assert.Equal("Pick", Row(t, "Older")[4]);
             Assert.Equal("Ellipse", Row(t, "Partial")[4]);
+
             // (the metric gap of a file of 29 columns is its gap, then no longer used)
             var old = Row(t, "Old row");
             Assert.Equal("", old[15]);
             Assert.Equal(55, old.Length);
+
             // (Override "0": the behaviors of its material, its method kept when it had one)
             Assert.Equal("1", old[5]);
         }
@@ -87,10 +91,13 @@ namespace AggioCad.Core.Tests
             var gone = rows.First(r => r[2] == "Missing assembly");
             Assert.Equal("No layers", gone[55]);
             Assert.Equal("0", gone[57]);
+
             // (an assembly of an older file, its layers in the preset)
             Assert.Equal("2 layers", rows.First(r => r[2] == "Inline layers")[55]);
+
             // (an id written in another case)
             Assert.Equal("3 layers", rows.First(r => r[2] == "Upper id")[55]);
+
             // (the ends and corners of a preset that is not an assembly: its own)
             Assert.Equal("Square, Mitered", rows.First(r => r[2] == "Facade")[56]);
         }
@@ -103,6 +110,7 @@ namespace AggioCad.Core.Tests
             var keys = vals.First(v => v.Key == "mak/vals").List;
             Assert.Equal("as-Gone", keys.Last());
             Assert.Equal("as-Gone   (missing assembly)", list.Last());
+
             // (sorted by group, then name: Floor before Wall)
             Assert.Equal("Inch floor", list[0]);
             Assert.Equal(keys.Count, vals.First(v => v.Key == "pst/follow/rows").Rows.Count);
@@ -115,6 +123,7 @@ namespace AggioCad.Core.Tests
             var t = Open();
             var r = Lisp.Subst(Lisp.Subst(Lisp.Subst(Row(t, "Facade"), 28, "1"), 53, "1"), 4, "Polyline");
             Assert.Equal("it has neither a hatch nor a border: check Has a hatch or Has a border.", t.RowCheck(r));
+
             // (an assembly has its own: allowed)
             var a = Lisp.Subst(Lisp.Subst(Lisp.Subst(r, 4, "Linear"), 37, "1"), 38, "as-A");
             Assert.Null(t.RowCheck(a));
@@ -126,9 +135,11 @@ namespace AggioCad.Core.Tests
             var t = Open();
             var r = Lisp.Subst(Lisp.Subst(Row(t, "Structural alone"), 4, "Linear"), 37, "0");
             Assert.StartsWith("Load-bearing layers is the line of an assembly", t.RowCheck(r), StringComparison.Ordinal);
+
             // (cu-C: no layer load-bearing)
             var c = Lisp.Subst(Lisp.Subst(r, 37, "1"), 38, "cu-C");
             Assert.StartsWith("its assembly has no load-bearing layer", t.RowCheck(c), StringComparison.Ordinal);
+
             // (another method: any justification)
             Assert.Null(t.RowCheck(Lisp.Subst(r, 4, "Polyline")));
         }
@@ -146,10 +157,12 @@ namespace AggioCad.Core.Tests
             var arch = new Units { CannoScale = 0.02, Measurement = 0, Insunits = 1, Lunits = 4, Luprec = 4, Dimzin = 0 };
             Assert.False(QuickDrawTab.AsmsByCore(Case(), arch, p => null));
             Assert.True(QuickDrawTab.AsmsByCore(Case(), Metric, p => null));
+
             // (given by the Lisp: (id name bearing layers width preview description))
             var t = QuickDrawTab.Open(Case(), arch, null, null, "", "Name", new List<string>(), p => null,
                                       new List<string[]> { new[] { "as-A", "Stud wall", "1", "3 layers", "4 1/2\"", "", "" } });
             t.Prep();
+
             // (the others marked missing, in the order of the presets)
             Assert.Equal(new[] { "as-A", "as-B", "as-Gone" }, t.Vals(null).First(v => v.Key == "mak/vals").List.Take(3));
             Assert.Equal("4 1/2\"", t.Rows(new[] { Row(t, "Stud wall") })[0][57]);

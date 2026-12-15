@@ -37,6 +37,7 @@ namespace AggioCad.Core.Tests
             "99999999999", "-99999999999", "2147483647", "2147483648", "-2147483648", " +7x", "0x1A", "12abc", "  -0012",
             "1000", "999", "05", "+0"
         };
+
         private static readonly int[] Acis = { 0, 1, 5, 7, 10, 25, 99, 200, 205, 249, 255 };
         private static readonly string[] Froms = { null, "E", "D", "N" };
         private static readonly string[] Bases = { "A-DETL-THIN", "A-WALL-FULL", "A-ANNO" };
@@ -104,8 +105,10 @@ namespace AggioCad.Core.Tests
                     var kc = LayerKeys.KeepColor(keys, l);
                     o.Put(Line(new[] { l, kc.HasValue ? I(kc.Value) : null }.Concat(LayerKeys.OfLayer(keys, l) ?? new string[0])));
                 }
+
                 o.Rows("lk phased " + n, new[] { LayerKeys.Phased(keys) });
             }
+
             foreach (var n in InFiles("ObjectLayerKeys"))
                 o.Rows("olk read " + n, ObjectKeys.Of(InRows("ObjectLayerKeys-" + n, 2, enc)));
             o.Sec("olk kind");
@@ -138,6 +141,7 @@ namespace AggioCad.Core.Tests
                     foreach (var typ in typs)
                         o.Put(Line(new[] { l, typ, I(DrawOrder.LevelOf(l, typ, rules)), DrawOrder.RuleOf(Lisp.StrCase(l), typ, rules)?.Name }));
             }
+
             return o.Lines;
         }
 
@@ -151,6 +155,7 @@ namespace AggioCad.Core.Tests
                 Assert.NotEmpty(Reactors(CodePage(null), 1));
                 return;
             }
+
             var lisp = ReadLines(file);
             var ext = lisp.Select(l => l.Split(Us)).FirstOrDefault(c => c[0] == "extnames");
             Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));

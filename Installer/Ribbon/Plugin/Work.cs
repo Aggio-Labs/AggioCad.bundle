@@ -69,6 +69,7 @@ namespace AggioCad.Ribbon
                     var part = args.AsArray().Skip(1).Select(v => v.Value as string).FirstOrDefault(v => v != null);
                     return Work.Switch(part, string.Equals(which, "Off", StringComparison.OrdinalIgnoreCase));
                 }
+
                 if (string.Equals(which, "Parts", StringComparison.OrdinalIgnoreCase)) return Work.PartsOff();
                 if (string.Equals(which, "Guard", StringComparison.OrdinalIgnoreCase)) return Guard.Status();
                 var lines = Work.End();
@@ -97,7 +98,6 @@ namespace AggioCad.Ribbon
         private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
 
         // ---- the parts turned off for a test ----
-
         public static readonly string[] Colours = { "themes", "native", "cpp", "hosted", "web" };
         public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands", "guard" };
         private static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
@@ -145,7 +145,9 @@ namespace AggioCad.Ribbon
                 if (p == "timers") { Skin.Timer(!off); WebPages.Timer(!off); }
                 if (p == "guard") { if (off) Guard.Stop(); else Guard.Start(); }
             }
+
             WriteOff();
+
             // The colours put on or given back at the next idle:
             Skin.Due();
             return PartsOff();
@@ -179,10 +181,11 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the cursor ----
-
         [StructLayout(LayoutKind.Sequential)]
         private struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
+
         [DllImport("user32.dll")] private static extern bool GetCursorInfo(ref CURSORINFO pci);
+
         [DllImport("user32.dll")] private static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr name);
 
         private static Thread _watcher;
@@ -192,13 +195,17 @@ namespace AggioCad.Ribbon
         private static string CursorName(IntPtr h)
         {
             if (CursorNames.Count == 0)
-                foreach (var (id, n) in new[] { (32512, "arrow"), (32513, "I-beam"), (32514, "wait"), (32515, "cross"), (32516, "up arrow"),
+                foreach (var (id, n) in new[]
+                {
+                    (32512, "arrow"), (32513, "I-beam"), (32514, "wait"), (32515, "cross"), (32516, "up arrow"),
                                                  (32642, "size NW-SE"), (32643, "size NE-SW"), (32644, "size W-E"), (32645, "size N-S"),
-                                                 (32646, "size all"), (32648, "no"), (32649, "hand"), (32650, "arrow and wait"), (32651, "help") })
+                                                 (32646, "size all"), (32648, "no"), (32649, "hand"), (32650, "arrow and wait"), (32651, "help")
+                })
                 {
                     var c = LoadCursor(IntPtr.Zero, (IntPtr)id);
                     if (c != IntPtr.Zero) CursorNames[c] = n;
                 }
+
             if (h == IntPtr.Zero) return "hidden";
             return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture);
         }
@@ -218,12 +225,12 @@ namespace AggioCad.Ribbon
                     last = now;
                     first = false;
                 }
+
                 Thread.Sleep(5);
             }
         }
 
         // ---- the stalls: the thread of AutoCAD not answering ----
-
         private static Dispatcher _ui;
         private static Thread _pinger;
         private static volatile bool _ping;
@@ -273,6 +280,7 @@ namespace AggioCad.Ribbon
                 var done = new ManualResetEventSlim();
                 try { _ui.BeginInvoke(DispatcherPriority.Send, new Action(() => done.Set())); }
                 catch { break; }
+
                 // Waited for as long as it takes (a stall of several seconds is a stall too):
                 while (_ping && !done.Wait(1000)) { }
                 long waited = Clock.ElapsedTicks - sent;
@@ -282,6 +290,7 @@ namespace AggioCad.Ribbon
                     if (waited > _worst) _worst = waited;
                     if (Ms(waited) >= Stall && Stalls.Count < 10000) Stalls.Add((sent, waited));
                 }
+
                 Thread.Sleep(Every);
             }
         }
@@ -306,6 +315,7 @@ namespace AggioCad.Ribbon
             long stallMs = stalls.Sum(s => Ms(s.Ticks));
             r.Add("  AutoCAD did not answer for 100 ms or more " + stalls.Count + " time(s), " + (stallMs / 1000.0).ToString("0.0", CultureInfo.InvariantCulture)
                   + " s in all; the longest " + Ms(worst) + " ms (" + answers + " checks)");
+
             // The time of the plugin, the longest first:
             long total = Stats.Values.Sum(s => s.Ticks);
             r.Add("  The plugin worked " + Ms(total) + " ms in all (" + (span > 0 ? (100.0 * total / span).ToString("0.0", CultureInfo.InvariantCulture) : "0") + " % of the test). Its steps, the longest first:");
@@ -316,7 +326,9 @@ namespace AggioCad.Ribbon
                     ? "    " + s.Count.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + kv.Key
                     : "    " + (Ms(s.Ticks) + " ms").PadLeft(9) + "  " + s.Count.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x, longest " + Ms(s.Max) + " ms  " + kv.Key);
             }
+
             if (Stats.Count == 0) r.Add("    none");
+
             // The stalls, each with the steps of 5 ms or more that ran in it:
             if (stalls.Count > 0)
             {
@@ -329,6 +341,7 @@ namespace AggioCad.Ribbon
                     r.Add("    at " + (Ms(st.At - _since) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture).PadLeft(6) + " s, " + (Ms(st.Ticks) + " ms").PadLeft(7) + ": " + what);
                 }
             }
+
             Cursor(r);
             return r;
         }
@@ -344,6 +357,7 @@ namespace AggioCad.Ribbon
             foreach (var g in changes.GroupBy(c => CursorName(c.From) + " -> " + CursorName(c.To)).OrderByDescending(g => g.Count()).Take(12))
                 r.Add("    " + g.Count().ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + g.Key);
             if (changes.Count < 2) return;
+
             // How often: the time between two changes (a rhythm tells which timer).
             var gaps = changes.Zip(changes.Skip(1), (a, b) => Ms(b.At - a.At)).OrderBy(x => x).ToList();
             r.Add("  Time between two changes: median " + gaps[gaps.Count / 2] + " ms, shortest " + gaps[0] + " ms, longest " + gaps[^1] + " ms");
@@ -361,10 +375,12 @@ namespace AggioCad.Ribbon
                 if (names.Count == 0) none++;
                 foreach (var n in names) before[n] = before.GetValueOrDefault(n) + 1;
             }
+
             r.Add("  The steps of the plugin that ended in the 40 ms before a change of the cursor (changes / runs of the step):");
             foreach (var kv in before.OrderByDescending(kv => kv.Value))
                 r.Add("    " + kv.Value.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " / " + (Stats.TryGetValue(kv.Key, out var s) ? s.Count : 0).ToString(CultureInfo.InvariantCulture).PadRight(6) + " " + kv.Key);
             r.Add("    " + none.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " change(s) with no step of the plugin just before");
+
             // The first changes, as they came:
             r.Add("  The first 30 changes, from the start of the test:");
             foreach (var c in changes.Take(30))

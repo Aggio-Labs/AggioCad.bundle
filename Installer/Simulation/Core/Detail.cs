@@ -103,6 +103,7 @@ namespace AggioCad.Simulation.Core
                 else if (d.Owner[c] < 0) d.Kind[c] = CellKind.Hole;
                 else d.CellsOf[d.Owner[c]]++;
             }
+
             d.FindHoles();
             return d;
         }
@@ -136,6 +137,7 @@ namespace AggioCad.Simulation.Core
                     if (j > 0) Visit(c - nx, seen, stack);
                     if (j < ny - 1) Visit(c + nx, seen, stack);
                 }
+
                 hole.Sort();
                 Holes.Add(hole);
             }
@@ -169,6 +171,7 @@ namespace AggioCad.Simulation.Core
                     res.Add(new Box(g.X[i0], g.Y[j], g.X[i], g.Y[j + 1]));
                 }
             }
+
             return res;
         }
     }

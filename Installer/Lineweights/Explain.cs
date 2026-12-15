@@ -74,12 +74,14 @@ namespace AggioCad.Lineweights
                 Walk(tr, e, s, view, null, 1, "", 0, rows, order);
                 tr.Commit();
             }
+
             int shown = 0;
             foreach (var r in order)
             {
                 if (shown++ == MaxRows) { sb.AppendLine("... " + (order.Count - MaxRows) + " more kinds of curves."); break; }
                 sb.AppendLine((rows[r] > 1 ? rows[r] + " x " : "") + r);
             }
+
             if (order.Count == 0) sb.AppendLine("No curve in it: Scaled lineweights draws lines, arcs, circles, polylines, ellipses and splines; the rest is shown by AutoCAD.");
             return sb.ToString();
         }
@@ -104,6 +106,7 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, k, sub, depth + 1, rows, order);
                     return;
                 }
+
                 case Dimension dim:
                 {
                     if (dim.DimBlockId.IsNull) return;
@@ -113,6 +116,7 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, scale, path + "dimension > ", depth + 1, rows, order);
                     return;
                 }
+
                 case MLeader ml:
                 {
                     if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
@@ -126,6 +130,7 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, k, sub, depth + 1, rows, order);
                     return;
                 }
+
                 case Curve c:
                     Add(path + Row(tr, c, s, view, outer, scale), rows, order);
                     return;
@@ -133,6 +138,7 @@ namespace AggioCad.Lineweights
                     Add(path + Row(tr, h, s, view, outer, scale), rows, order);
                     return;
             }
+
             if (depth == 0) Add(e.GetRXClass().DxfName + ": not a curve, shown by AutoCAD.", rows, order);
         }
 
@@ -173,6 +179,7 @@ namespace AggioCad.Lineweights
                     : Settings.PlotStyle && view.Table != null ? "; no style of the table for it, its own lineweight: " + N(mm) + " mm"
                     : "; " + N(mm) + " mm");
             }
+
             double w = Widths.Of(mm, view.Scale, s.Metric);
             if (w <= 0) return sb.Append(", 0 mm: shown by AutoCAD as the thinnest line.").ToString();
             if (c is Curve cv)

@@ -78,6 +78,7 @@ namespace AggioCad.Ribbon
                 if (string.Equals(which, "Web", StringComparison.OrdinalIgnoreCase))
                 {
                     var wb = new ResultBuffer();
+
                     // "Detail": what AutoCAD gives to reach its browser, long, in a text file of %TEMP%:
                     if (args.AsArray().Any(v => string.Equals(v.Value as string, "Detail", StringComparison.OrdinalIgnoreCase)))
                     {
@@ -86,9 +87,11 @@ namespace AggioCad.Ribbon
                         System.IO.File.WriteAllLines(file, lines);
                         return file + " (" + lines.Count + " lines)";
                     }
+
                     foreach (var line in WebPages.Report()) wb.Add(new TypedValue((int)LispDataType.Text, line));
                     return wb;
                 }
+
                 if (string.Equals(which, "Timeline", StringComparison.OrdinalIgnoreCase))
                 {
                     // What was done when since the plugin loaded, in a text file of %TEMP%:
@@ -98,18 +101,22 @@ namespace AggioCad.Ribbon
                     System.IO.File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
                 }
+
                 if (string.Equals(which, "Hosted", StringComparison.OrdinalIgnoreCase))
                 {
                     // What still shows the blue-greys of AutoCAD, long, in a text file of %TEMP%:
                     string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AggioCad-Hosted.txt");
+
                     // "Push": the current CAcColorTheme given to the native themes (an experiment):
                     if (args.AsArray().Any(v => string.Equals(v.Value as string, "Push", StringComparison.OrdinalIgnoreCase)))
                         return CppThemes.Push();
+
                     // "Colors": the colour themes of AutoCAD in C++, read only:
                     var lines = Hosted.Report(args.AsArray().Any(v => string.Equals(v.Value as string, "Colors", StringComparison.OrdinalIgnoreCase)));
                     System.IO.File.WriteAllLines(file, lines);
                     return file + " (" + lines.Count + " lines)";
                 }
+
                 if (string.Equals(which, "Native", StringComparison.OrdinalIgnoreCase))
                 {
                     // What was found of the native palettes, one string each (a diagnostic);
@@ -122,6 +129,7 @@ namespace AggioCad.Ribbon
                     foreach (var line in NativeThemes.Report(Arg("Exports"))) rb.Add(new TypedValue((int)LispDataType.Text, line));
                     return rb;
                 }
+
                 if (!string.Equals(which, "Palettes", StringComparison.OrdinalIgnoreCase)) return Skin.Ribbon.Status();
                 string st = Skin.Palettes.Status();
                 return Skin.Palettes.Wanted && Skin.Dark() ? st + "; " + NativeThemes.Status() + "; " + CppThemes.Status() : st;
@@ -137,26 +145,31 @@ namespace AggioCad.Ribbon
         public readonly string Name, Setting;
         private readonly Func<object> _get;
         private readonly Action<object> _set;
+
         public SkinTarget(string name, string setting, Func<object> get, Action<object> set)
         {
             Name = name; Setting = setting; _get = get; _set = set;
         }
 
         public bool Wanted;
+
         // The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
         public Look Look = Look.Dark;
         private Look _applied;
         private string _fail;
+
         // The theme changed in place: (object, property, value it had), to give them back.
         private readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
         private object _inPlace;        // the theme changed in place
         private object _copy, _orig;    // the copy made current, and the theme it was made from
         private int _count;             // the colours changed
+
         // The themes AutoCAD made current again after one was put in the colours of DynALisp:
         // past Limit, AutoCAD fights back (they would flicker), and the target gives up.
         public int Again;
         private bool _gaveUp, _waiting;
         private const int Limit = 5;
+
         // A copy of the theme made current even when it is not frozen, until AutoCAD made
         // another one current CopyTries times:
         public bool Copy = true;
@@ -204,12 +217,14 @@ namespace AggioCad.Ribbon
             {
                 bool same = ReferenceEquals(cur, _inPlace) || ReferenceEquals(cur, _copy);
                 if (_gaveUp || same && _applied == Look) return;
+
                 // Another theme made current by AutoCAD (or another look chosen): the former
                 // one given back first.
                 if (!same && (_inPlace != null || _copy != null)) Again++;
                 Undo();
                 if (same) cur = Current();
                 if (Again > Limit) { _gaveUp = true; Host.Log(Name + " colours: given up, " + Again + " themes made current"); return; }
+
                 // A copy made current when it may be: AutoCAD tells every part drawn from the
                 // theme that it changed (the title bar of AutoCAD keeps its own copy of the
                 // colours, read when a theme is made current); in place when AutoCAD made
@@ -222,6 +237,7 @@ namespace AggioCad.Ribbon
                     copy = Skin.CopyOf(cur);
                     if (copy == null && !unfrozen) { _waiting = true; return; }
                 }
+
                 _waiting = false;
                 if (copy == null)
                 {
@@ -255,6 +271,7 @@ namespace AggioCad.Ribbon
                 _copy = null;
                 _orig = null;
             }
+
             _count = 0;
         }
     }
@@ -266,6 +283,7 @@ namespace AggioCad.Ribbon
         public readonly string Name;
         public readonly string[] Was;
         public readonly double Hue, MinSat, MaxSat, Darker;
+
         private Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
         {
             Name = name; Was = was ?? new string[0]; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
@@ -274,10 +292,12 @@ namespace AggioCad.Ribbon
         // AggioCad Dark, the default: a neutral grey, no hue, the panels near 17 % (#2C2C2C),
         // beside a model space almost black (#121212). Formerly DynALisp Dark, and DynALisp Neutral before it.
         public static readonly Look Dark = new Look("AggioCad Dark", new[] { "DynALisp Dark", "DynALisp Neutral" }, 0, 0, 0, 0.62);
+
         // Midnight: the blue-grey of the dark DynALisp windows (#252A32, #313844: 217 degrees,
         // 10 to 16 %), darker: AutoCAD's dark panels (a lightness of about 28 %) near 20 %.
         // Formerly DynALisp.
         public static readonly Look Midnight = new Look("Midnight", new[] { "DynALisp" }, 217, 0.10, 0.16, 0.70);
+
         // The same in a hue of their own, more saturated so they tell apart at a glance:
         // Blueprint, the navy of old blueprints; Forest, a fir green; Ember, a warm charcoal;
         // Plum, an aubergine.
@@ -297,6 +317,7 @@ namespace AggioCad.Ribbon
     {
         // A colour more saturated than this is a colour, not a grey: it stays.
         private const double Grey = 0.35;
+
         // A colour lighter than this is a text or a light line: it only takes the hue.
         private const double Light = 0.6;
 
@@ -320,6 +341,7 @@ namespace AggioCad.Ribbon
         // CppThemes.cs every 2 s).
         private static int _fastUntil = Environment.TickCount + Fast;
         private const int Fast = 20000;
+
         public static bool Settling => Environment.TickCount - _fastUntil < 0;
 
         // While Settling, a timer of the dispatcher calls OnIdle too: AutoCAD raises no Idle
@@ -361,6 +383,7 @@ namespace AggioCad.Ribbon
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+
         public static void Settle()
         {
             _fastUntil = Environment.TickCount + Fast;
@@ -386,6 +409,7 @@ namespace AggioCad.Ribbon
             {
                 _timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal)
                 { Interval = TimeSpan.FromMilliseconds(100) };
+
                 // Stopped once settled (it ticked 10 times a second for nothing after that), started
                 // again by Settle:
                 _timer.Tick += (s, e) =>
@@ -397,8 +421,10 @@ namespace AggioCad.Ribbon
                 _timer.Start();
             }
             catch (System.Exception ex) { Mark("timer: " + ex.Message); }
+
             // A dark cover over AutoCAD until the ribbon and the palettes are in the look (Cover.cs):
             if (Palettes.Wanted && Dark()) Cover.Show(Palettes.Look);
+
             // At once, as the plugin loads with AutoCAD: the palettes and the ribbon are drawn
             // in the colours of DynALisp from the start, never first in those of AutoCAD.
             Tick("load");
@@ -408,6 +434,7 @@ namespace AggioCad.Ribbon
         public static void Read()
         {
             bool on = Env("DynalispDisplayOn") == "1";
+
             // The Interface of Display (DynalispInterface) colours them all; before it, the
             // Ribbon and the Palettes were each a setting of their own (still read, until saved).
             string ifc = new[] { "DynalispInterface", Palettes.Setting, Ribbon.Setting }
@@ -418,6 +445,7 @@ namespace AggioCad.Ribbon
                 t.Wanted = on && look != null;
                 if (look != null) t.Look = look;
             }
+
             _due = true;
             _next = Environment.TickCount;
             Settle();
@@ -453,27 +481,34 @@ namespace AggioCad.Ribbon
                 if (_lastTick >= 0 && now - _lastTick > 300 && Timeline.Count < 400) Mark("no idle for " + (now - _lastTick) + " ms");
                 _lastTick = now;
             }
+
             if (!_shown)
             {
                 try { if (AcApp.MainWindow != null && IsWindowVisible(AcApp.MainWindow.Handle)) { _shown = true; Mark("main window shown (" + from + ")"); } } catch { }
             }
+
             if (Cover.Shown) Cover.Check(Ribbon.Done && Palettes.Done);
             if (!_due && !Targets.Any(t => t.Busy)) return;
             if (Environment.TickCount - _next < 0) return;
             _next = Environment.TickCount + (Settling ? 100 : 1000);
             _due = false;
             bool on = Palettes.Wanted && Dark();
+
             // Each part turned off for a test (Work.cs) gives its colours back:
             bool On(string part) => on && !Work.IsOff(part);
+
             // Each step timed for the Timeline (one of more than 50 ms is marked); the title bar
             // and the lists of the palettes first, the cheapest and most seen:
             // The themes in C++ of the native lists and buttons and of the title bar:
             Timed("C++", () => CppThemes.Apply(On("cpp"), Palettes.Look));
+
             // The palettes written in C++ (Properties), by their native themes:
             Timed("native", () => NativeThemes.Apply(On("native"), Palettes.Look));
             foreach (var t in Targets) Timed(t.Name, t.Apply);
+
             // The WPF parts with a theme of their own (the file tabs):
             Timed("hosted", () => Hosted.Apply(On("hosted"), Palettes.Look));
+
             // The web pages (Start), by a script in their browser:
             Timed("web", () => WebPages.Apply(On("web"), Palettes.Look));
             if (Timeline.Count < 400)
@@ -539,6 +574,7 @@ namespace AggioCad.Ribbon
                     try { v = p.GetValue(node); } catch { continue; }
                     if (!Unfrozen(v, seen)) return false;
                 }
+
             return true;
         }
 
@@ -577,6 +613,7 @@ namespace AggioCad.Ribbon
                 }
                 catch { }
             }
+
             return n;
         }
 
@@ -598,6 +635,7 @@ namespace AggioCad.Ribbon
                         var m = Map(stop.Color);
                         if (m != stop.Color) { stop.Color = m; any = true; }
                     }
+
                     if (!any) return null;
                     ng.Freeze();
                     return ng;
@@ -650,6 +688,7 @@ namespace AggioCad.Ribbon
                 if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
                 return p;
             }
+
             static byte B(double v) => (byte)Math.Round(Math.Clamp(v, 0, 1) * 255);
             return Color.FromArgb(a, B(Ch(p, q, k + 1.0 / 3)), B(Ch(p, q, k)), B(Ch(p, q, k - 1.0 / 3)));
         }

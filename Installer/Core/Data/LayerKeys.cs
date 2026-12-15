@@ -213,6 +213,7 @@ namespace AggioCad.Core.Data
                 var r = Fix(x);
                 if (r != null && seen.Add(r[0])) res.Add(r);
             }
+
             foreach (var d in Defaults)
                 if (seen.Add(d[0])) res.Add(d);
             return res;

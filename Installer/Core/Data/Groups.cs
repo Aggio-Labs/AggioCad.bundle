@@ -46,14 +46,20 @@ namespace AggioCad.Core.Data
             new GroupKind
             {
                 Kind = null, File = "Groups.csv", Noun = "preset",
-                Defaults = new[] { "Floor", "Wall", "Ceiling", "Roof", "Finish", "Structural", "Site",
-                                   "Elevation", "Section", "Detail", "Annotation", "Phase", "Area", "Generic" },
+                Defaults = new[]
+                {
+                    "Floor", "Wall", "Ceiling", "Roof", "Finish", "Structural", "Site",
+                                   "Elevation", "Section", "Detail", "Annotation", "Phase", "Area", "Generic"
+                },
             },
             new GroupKind
             {
                 Kind = "Material", File = "MaterialGroups.csv", Noun = "material",
-                Defaults = new[] { "Concrete", "Masonry", "Metal", "Wood", "Board", "Insulation", "Finish",
-                                   "Roofing", "Site", "Air", "Phase", "Generic" },
+                Defaults = new[]
+                {
+                    "Concrete", "Masonry", "Metal", "Wood", "Board", "Insulation", "Finish",
+                                   "Roofing", "Site", "Air", "Phase", "Generic"
+                },
             },
         };
 

@@ -138,6 +138,7 @@ namespace AggioCad.Windows
             string lang = Settings.Lang(Env, ProductKey);
             return Settings.Langs.Where(l => l.Key == lang).Select(l => l.Code).FirstOrDefault() ?? "en";
         }
+
         private static string Prep => Path.Combine(Res, "PrepSuite.csv");
 
         // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
@@ -188,6 +189,7 @@ namespace AggioCad.Windows
                 // value to compare, as Dyl:SetDrawOrder did)
                 _old.Ado = _cur.Ado = have(SettingsHave.DrawOrder) && Env("DynalispDrawOrderAuto") == "1";
             }
+
             int status = Show(have, true);
             var rb = new ResultBuffer();
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -199,6 +201,7 @@ namespace AggioCad.Windows
                 rb.Add(new TypedValue((int)LispDataType.Text, _cur.Ado ? "1" : "0"));
                 rb.Add(new TypedValue((int)LispDataType.DottedPair));
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             if (status < 4) { _old = _cur = null; _colorsOld = _colorsCur = null; }
             return rb;
@@ -228,12 +231,14 @@ namespace AggioCad.Windows
                 else if (v.Key.EndsWith("/off", StringComparison.Ordinal)) s.Off.Add(v.Key.Substring(0, v.Key.Length - 4));
                 else s.Values[v.Key] = v.Text;
             }
+
             if (!drawing)
                 foreach (var k in Commands)
                 {
                     s.Off.Add(k);
                     s.Tips[k] = NoDrawing;
                 }
+
             foreach (var (page, target) in Docs()) s.Values[Session.DocsKey(page)] = target;
             SettingsColors.Give(s, Bundle, Res, _colorsCur, _cur.Dcl, LangCode());
             int status = s.Show(Path.Combine(Res, File));
@@ -266,6 +271,7 @@ namespace AggioCad.Windows
         private static void Save(bool drawing)
         {
             var changed = Settings.Changed(_old, _cur);
+
             // the colours of Display colors changed: written, and dcl given to the Lisp, which tells
             // the plugin (Agl:DisplayColorsSet):
             bool colors = _colorsOld != null && _colorsCur != null && !SettingsColors.Same(_colorsOld, _colorsCur);
@@ -276,6 +282,7 @@ namespace AggioCad.Windows
                     System.Windows.MessageBox.Show("Unable to write:\n" + b.UserFileW(SettingsColors.File(Res)) + "\n\nClose it in Excel (or any other program) and try again.",
                                                    "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             }
+
             if (changed.Count == 0 && !colors) return;
             foreach (var (name, value) in Settings.Writes(_cur, changed, Env)) SetEnv(name, value);
             if (changed.Contains("cfg"))
@@ -285,6 +292,7 @@ namespace AggioCad.Windows
                     System.Windows.MessageBox.Show("Unable to write:\n" + b.UserFileW(Prep) + "\n\nClose it in Excel (or any other program) and try again.",
                                                    "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             }
+
             var pending = (Env(Pending) ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
             SetEnv(Pending, string.Join(",", pending.Union(changed).Union(colors ? new[] { "dcl" } : new string[0])));
             if (!drawing)

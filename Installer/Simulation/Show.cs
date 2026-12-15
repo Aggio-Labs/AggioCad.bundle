@@ -58,6 +58,7 @@ namespace AggioCad.Simulation
             public double W;
             public bool Humidity;
         }
+
         private static bool _hooked;
 
         public const int MaxLines = 1500;   // grid lines drawn at most on each axis
@@ -79,6 +80,7 @@ namespace AggioCad.Simulation
                 try { tm.EraseTransient(e, new IntegerCollection()); } catch { }
                 e.Dispose();
             }
+
             _shown.Remove(doc);
         }
 
@@ -89,6 +91,7 @@ namespace AggioCad.Simulation
                 AcApp.DocumentManager.DocumentToBeDestroyed += (s, a) => Clear(a.Document);
                 _hooked = true;
             }
+
             if (!_shown.TryGetValue(doc, out var list)) _shown[doc] = list = new List<Entity>();
             list.Add(e);
             TransientManager.CurrentTransientManager.AddTransient(e, TransientDrawingMode.DirectTopmost, 128, new IntegerCollection());
@@ -153,6 +156,7 @@ namespace AggioCad.Simulation
                     Line(doc, b.X0, b.Y0, b.X1, b.Y0, Grey);
                     Line(doc, b.X0, b.Y1, b.X1, b.Y1, Grey);
                 }
+
                 for (int i = 0; i <= g.Nx; i++)
                 {
                     int j = 0;
@@ -165,12 +169,14 @@ namespace AggioCad.Simulation
                     }
                 }
             }
+
             int n = 0;
             foreach (var b in d.Runs(c => d.Kind[c] == CellKind.Hole))
             {
                 if (++n > MaxRuns) break;
                 Fill(doc, b, Red);
             }
+
             foreach (var s in bad) Outline(doc, s, Red, w);
             Outline(doc, zone, Orange, w);
             return grid;
@@ -237,8 +243,10 @@ namespace AggioCad.Simulation
                         if (double.IsNaN(t)) { level[c] = -2; continue; }
                         u = hi > lo ? (t - lo) / (hi - lo) : 0.5;
                     }
+
                     level[c] = (int)Math.Max(0, Math.Min(levels - 1, Math.Floor(u * levels)));
                 }
+
                 if (levels <= 4 || Runs(d, level) <= MaxFieldRuns)
                 {
                     int n = 0;
@@ -248,6 +256,7 @@ namespace AggioCad.Simulation
                         double u = (run.Item2 + 0.5) / levels;
                         Fill(doc, run.Item1, run.Item2 == -2 ? Grey : wet ? Wet(u) : Of(u), 180);
                     }
+
                     break;
                 }
             }
@@ -268,16 +277,19 @@ namespace AggioCad.Simulation
             {
                 foreach (var (a, b) in Contour.Segments(d.Grid, th.T, s.Dew)) Segment(doc, a, b, Magenta, w);
             }
+
             if (!double.IsNaN(s.Dew))
                 foreach (var f in th.Surfaces)
                     if (f.Ts < s.Dew && string.Equals(d.Regions[f.Climate].Climate, s.Interior, StringComparison.OrdinalIgnoreCase))
                         Segment(doc, f.A, f.B, Magenta, 3 * w);
+
             // The coldest interior surface:
             if (!double.IsNaN(s.Tsi) && !wet)
             {
                 var ci = new Circle(new Point3d(s.TsiAt.X, s.TsiAt.Y, 0), Vector3d.ZAxis, 6 * w) { Color = Magenta };
                 Add(doc, ci);
             }
+
             Outline(doc, r.Zone, Orange, w);
             if (wet) WetLegend(doc, r.Zone.Bounds, s);
             else Legend(doc, r.Zone.Bounds, lo, hi, s, r.Imperial);
@@ -321,6 +333,7 @@ namespace AggioCad.Simulation
                 Segment(doc, new P(x0 - bw * 0.3, y), new P(x0 + bw * 1.3, y), Magenta, th / 6);
                 Label(doc, tx, y - th / 2, th, Deg(s.Dew) + "  Dew point", Magenta);
             }
+
             Condensation(doc, x0, bw, y0, th, s);
         }
 

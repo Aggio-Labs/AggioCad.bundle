@@ -47,7 +47,6 @@ namespace AggioCad.Properties
         public ConvertedProperty(bool area, Guid guid) { _area = area; _guid = guid; }
 
         // ---- IDynamicProperty2 ----
-
         public int GetGUID(out Guid propGUID) { propGUID = _guid; return Opm.SOk; }
 
         public int GetDisplayName(out string name)
@@ -83,7 +82,7 @@ namespace AggioCad.Properties
 
         public int GetCurrentValueName(out string name) { name = null; return Opm.ENotImpl; }
 
-        public int GetCurrentValueType(out ushort varType) { varType = 8; return Opm.SOk; }   // VT_BSTR
+        public int GetCurrentValueType(out ushort varType) { varType = 8; return Opm.SOk; } // VT_BSTR
 
         public int GetCurrentValueData(object pUnk, out object value)
         {
@@ -101,7 +100,6 @@ namespace AggioCad.Properties
         public int Disconnect() { _sink = null; return Opm.SOk; }
 
         // ---- ICategorizeProperties: under Area and Length, in Geometry ----
-
         public int MapPropertyToCategory(int dispid, out int propcat) { propcat = Opm.PropcatGeometry; return Opm.SOk; }
 
         public int GetCategoryName(int propcat, int lcid, out string name) { name = null; return Opm.ENotImpl; }
@@ -127,6 +125,7 @@ namespace AggioCad.Properties
                 text = Units.Text(ent.Database, v, _area);
                 tr.Commit();
             }
+
             return true;
         }
 

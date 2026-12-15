@@ -38,6 +38,7 @@ namespace AggioCad.Windows
     {
         public static readonly DependencyProperty AspectProperty = DependencyProperty.Register("Aspect", typeof(double), typeof(PictureFrame),
             new PropertyMetadata(1.6, (d, e) => ((PictureFrame)d).Reset()));
+
         // The shape of the frame, its width divided by its height:
         public double Aspect { get => (double)GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
 
@@ -132,6 +133,7 @@ namespace AggioCad.Windows
         }
 
         private static int Clamp(int v, int a, int b) => Math.Max(a, Math.Min(b, v));
+
         private static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
 
         // The frame moved to x, y (its top-left corner), kept on the picture:
@@ -156,6 +158,7 @@ namespace AggioCad.Windows
                 if (!_crop.Contains(p)) Place(p.X - _crop.Width / 2, p.Y - _crop.Height / 2, _crop.Width);
                 _drag = 1;
             }
+
             _from = p;
             _start = _crop;
             _over.CaptureMouse();

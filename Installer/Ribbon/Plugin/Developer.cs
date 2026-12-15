@@ -60,6 +60,7 @@ namespace AggioCad.Ribbon
         private const string Title = "AggioDevs";
 
         public static bool On { get; private set; }
+
         private static bool _due = true;
         private static int _next = Environment.TickCount;
         private static string _done = "not applied yet";
@@ -113,14 +114,17 @@ namespace AggioCad.Ribbon
                 _done = ribbon == null ? "no ribbon yet" : "the tab is not found (AggioDevs.cuix not loaded)";
                 return;
             }
+
             _due = false;
             if (tab.IsVisible != On) tab.IsVisible = On;
+
             // a tab hidden while it was the one in front: the first tab shown comes in front
             if (!On && tab.IsActive)
             {
                 var first = ribbon.Tabs.FirstOrDefault(t => t.IsVisible && !t.IsContextualTab);
                 if (first != null) first.IsActive = true;
             }
+
             _done = On ? "the tab shown" : "the tab hidden";
         }
     }

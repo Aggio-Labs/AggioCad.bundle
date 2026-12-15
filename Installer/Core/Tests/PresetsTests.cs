@@ -72,10 +72,12 @@ namespace AggioCad.Core.Tests
             };
             var res = Presets.Clean(s, rows, null);
             Assert.Equal(new[] { "qs-Brick", "cu-Mine", "cu-MineAgain", "cu-Odd", "cu-Short" }, res.Select(r => r[0]));
+
             // With the defaults of the tool, only they are default ids:
             var defs = new List<string[]> { R("qs-Brick", "Wall", "Brick", "mt-Brick") };
             res = Presets.Clean(s, new List<string[]> { R("qs-Other", "Wall", "Other", "m") }, defs);
             Assert.Equal("cu-Other", res[0][0]);
+
             // A tool whose column 3 may be empty keeps it:
             res = Presets.Clean(Presets.HatchPreset, new List<string[]> { R("hp-Void", "G", "Void", "") }, null);
             Assert.Single(res);
@@ -252,7 +254,9 @@ namespace AggioCad.Core.Tests
         }
 
         public void Default(string file, string text) => Put(Path.Combine(Bundle.Res, file), text);
+
         public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Resources", "Res", file), text);
+
         public void Resource(string file, string text) => Put(Path.Combine(Bundle.Resources, file), text);
 
         public void Dispose()
@@ -304,6 +308,7 @@ namespace AggioCad.Core.Tests
                     l.Add(Read(t, ref i));
                 }
             }
+
             if (c == '"')
             {
                 var sb = new StringBuilder();
@@ -314,9 +319,11 @@ namespace AggioCad.Core.Tests
                     else sb.Append(t[i]);
                     i++;
                 }
+
                 i++;
                 return sb.ToString();
             }
+
             int s = i;
             while (i < t.Length && !char.IsWhiteSpace(t[i]) && t[i] != '(' && t[i] != ')') i++;
             string atom = t.Substring(s, i - s);
@@ -338,9 +345,11 @@ namespace AggioCad.Core.Tests
                     if (p.Count == 3 && Equals(p[1], "#.")) props[name] = p[2] is string sv && sv.StartsWith("#", StringComparison.Ordinal) ? sv.Substring(1) : p[2];
                     else props[name] = p.Skip(1).ToList();
                 }
+
                 specs[key] = props;
                 return;
             }
+
             foreach (var x in l) FindSpecs(x, specs);
         }
     }

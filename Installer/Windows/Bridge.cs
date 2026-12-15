@@ -67,6 +67,7 @@ namespace AggioCad.Windows
         public void Initialize()
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolve;
+
             // The windows with tabs (the Manager) are modeless (Engine\Tabs.cs): shown over
             // AutoCAD without a modal loop, and a button that needs the Lisp runs its event at
             // the command line of the current drawing (the command running cancelled first):
@@ -74,16 +75,22 @@ namespace AggioCad.Windows
             // places every window, a window of tabs the same way for every tab)
             Modeless.ShowWindow = w => AcApp.ShowModelessWindow(Bridge.MainWindow(), w, false);
             Modeless.Run = Run;
+
             // The dark windows in the colours of the Interface of Agl-Settings > Display:
             Theme.LookOf = Bridge.InterfaceLook;
+
             // The swatches of the windows (agl:Win.PickColor) open the color window of AutoCAD:
             Session.ColorPicker = PickColor;
+
             // The Start page of DynALisp in the Start tab, while it is on (StartPage.cs):
             StartPage.Init();
+
             // The active time of each drawing, while it is on (Activity.cs):
             Activity.Init();
+
             // The previews chosen for the drawings of the Start page, made again at a save (Previews.cs):
             Previews.Init();
+
             // The reactors of AggioCad (Auto layer keys, Auto-phase, Auto draw order, Settings sync) (Reactors.cs):
             Reactors.Init();
         }
@@ -155,6 +162,7 @@ namespace AggioCad.Windows
                 if (string.IsNullOrEmpty(file)) throw new ArgumentException("(Agl:Window file values): no file given");
                 var s = new Session { ShowRoot = w => AcApp.ShowModalWindow(MainWindow(), w, false), Dark = DarkTheme(), FitToScreen = true, Places = new Places() };
                 if (a.Count > 1 && a[1] is Lisp.List vals) Give(s, vals);
+
                 // A window with tabs and its event: modeless (nil once shown), or the values
                 // of the button that ran its event:
                 if (Modeless.Wants(s))
@@ -162,6 +170,7 @@ namespace AggioCad.Windows
                     var got = Modeless.Request(s, file, out int st);
                     return got == null ? null : Result(got, st);
                 }
+
                 return Result(s, s.Show(file));
             }
             catch (System.Exception e)
@@ -200,6 +209,7 @@ namespace AggioCad.Windows
                 rb.Add(new TypedValue((int)LispDataType.Text, kv.Value ?? ""));
                 rb.Add(new TypedValue((int)LispDataType.DottedPair));
             }
+
             foreach (var key in s.OutRows)
             {
                 if (!s.Rows.TryGetValue(key, out var rows)) continue;
@@ -211,8 +221,10 @@ namespace AggioCad.Windows
                     foreach (var cell in row) rb.Add(new TypedValue((int)LispDataType.Text, cell ?? ""));
                     rb.Add(new TypedValue((int)LispDataType.ListEnd));
                 }
+
                 rb.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return rb;
         }
@@ -268,6 +280,7 @@ namespace AggioCad.Windows
                     s.Lists[key] = p.Skip(1).Select(Lisp.Str).ToList();
                 else if (p.Count > 1 && p[1] is Lisp.List)
                     s.Rows[key] = p.Skip(1).Select(r => r is Lisp.List l ? l.Select(Lisp.Str).ToArray() : new[] { Lisp.Str(r) }).ToList();
+
                 // a table without rows (no presets yet, no layers): a table all the same
                 else if (p.Count == 1 && (key.EndsWith("/rows", StringComparison.Ordinal) || key.EndsWith("/defs", StringComparison.Ordinal) || key.EndsWith("/als", StringComparison.Ordinal)))
                     s.Rows[key] = new List<string[]>();
@@ -303,6 +316,7 @@ namespace AggioCad.Windows
                     int c = item.IndexOf(':', StringComparison.Ordinal);
                     if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
                 }
+
             return d;
         }
 
@@ -372,6 +386,7 @@ namespace AggioCad.Windows
                         break;
                 }
             }
+
             return root;
         }
 

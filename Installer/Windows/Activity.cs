@@ -83,8 +83,11 @@ namespace AggioCad.Windows
     {
         public static readonly string[] Names = { "Working", "Active", "Editing", "ActiveEditing", "Edits", "PluginEdits", "Added", "Erased" };
         private double[] _v;
+
         public double[] V => _v ?? (_v = new double[Names.Length]);
+
         public double this[int i] { get => _v == null ? 0 : _v[i]; set => V[i] = value; }
+
         public double Working { get => this[0]; set => this[0] = value; }
         public double Active { get => this[1]; set => this[1] = value; }
         public double Editing { get => this[2]; set => this[2] = value; }
@@ -97,18 +100,21 @@ namespace AggioCad.Windows
         public bool Any => _v != null && _v.Any(x => x > 0);
         public bool AnyWhole => _v != null && _v.Any(x => x >= 1);
         public bool Spent => _v == null || _v.All(x => x < 0.001);
+
         public static Counts operator +(Counts a, Counts b)
         {
             var c = new Counts();
             for (int i = 0; i < Names.Length; i++) c[i] = a[i] + b[i];
             return c;
         }
+
         public static Counts operator -(Counts a, Counts b)
         {
             var c = new Counts();
             for (int i = 0; i < Names.Length; i++) c[i] = a[i] - b[i];
             return c;
         }
+
         // the whole seconds and counts, the fractions left for later:
         public Counts Whole
         {
@@ -127,6 +133,7 @@ namespace AggioCad.Windows
     {
         public int Depth;
         public bool Skip, Plugin, Changed;
+
         // the layouts (or blocks) of the objects added and erased, told apart at the end:
         public readonly List<ObjectId> AddedIn = new List<ObjectId>(), ErasedIn = new List<ObjectId>();
     }
@@ -136,6 +143,7 @@ namespace AggioCad.Windows
         internal const string Setting = "DynalispActivity";
         private const int TickMs = 5000, MaxStep = 60000, IdleMs = 300000, ActiveMs = 15000, FlushMs = 120000;
         private const string Header = "Date;Working;Active;Editing;ActiveEditing;Edits;PluginEdits;Added;Erased;Drawing";
+
         // the former headers, still read (and rewritten in the new form):
         private static readonly string[] Former = { "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", "Date;Seconds;Drawing" };
         public const int MaxPins = 6;
@@ -147,19 +155,25 @@ namespace AggioCad.Windows
         private static string _fail, _lastDrawing;
         private static DateTime _lastWrite;
         private static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
+
         // the counts saved this session (Edits, Plugin edits, Added, Erased):
         private static Counts _sessionSaved;
+
         // The ticks of this session, counted or not and why (for (Agl:Activity): the time
         // counted nowhere tells which test held it back):
         private static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
+
         // What is not written yet, by day and drawing:
         private static readonly Dictionary<(string Day, string Path), Counts> _pending = new Dictionary<(string, string), Counts>();
+
         // What a drawing changed and not saved yet counts (Editing, Edits), by day, kept until
         // it is saved (its name then known: a drawing never saved too):
         private static readonly Dictionary<Database, Dictionary<string, Counts>> _unsaved = new Dictionary<Database, Dictionary<string, Counts>>();
+
         // The command (Lisp commands too) running in a drawing, or the changes of a plugin:
         private static readonly Dictionary<Database, Track> _cmd = new Dictionary<Database, Track>();
         private static readonly HashSet<Document> _hooked = new HashSet<Document>();
+
         // The drawings seen current by the timer (opened: their changes with no command are a
         // plugin's), and those whose command just ended (until AutoCAD is idle):
         private static readonly HashSet<Database> _ready = new HashSet<Database>(), _tail = new HashSet<Database>();
@@ -193,7 +207,6 @@ namespace AggioCad.Windows
         internal static bool On() => StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") == "1";
 
         // ---- the edits and the saves of each drawing ----
-
         private static void Hook(Document doc)
         {
             try
@@ -224,6 +237,7 @@ namespace AggioCad.Windows
                 _ready.Remove(db);
                 _tail.Remove(db);
                 _hooked.Remove(doc);
+
                 // closed without saving: what its changes counted is dropped
                 _unsaved.Remove(db);
                 db.SaveComplete -= Saved;
@@ -255,6 +269,7 @@ namespace AggioCad.Windows
                     if (!t.Plugin) { t.Depth++; return; }
                     Finish(db, t);
                 }
+
                 _cmd[db] = new Track { Depth = 1, Skip = NotEdits.Contains(name ?? "") };
             }
             catch { }
@@ -267,6 +282,7 @@ namespace AggioCad.Windows
                 if (!_cmd.TryGetValue(db, out var t) || t.Plugin || t.Depth <= 0) return;
                 if (--t.Depth > 0) return;
                 Finish(db, t);
+
                 // what changes until AutoCAD is idle is the command's (a reactor at its end)
                 _tail.Add(db);
             }
@@ -318,6 +334,7 @@ namespace AggioCad.Windows
                             try { on = !id.IsNull && tr.GetObject(id, OpenMode.ForRead, true) is BlockTableRecord btr && btr.IsLayout; } catch { }
                             layout[id] = on;
                         }
+
                         if (on) n++;
                     }
             }
@@ -350,7 +367,9 @@ namespace AggioCad.Windows
         }
 
         private static void Modified(object sender, ObjectEventArgs e) => Mark(sender as Database, e.DBObject, 0);
+
         private static void Appended(object sender, ObjectEventArgs e) => Mark(sender as Database, e.DBObject, 1);
+
         private static void Erased(object sender, ObjectErasedEventArgs e) => Mark(sender as Database, e.DBObject, e.Erased ? 2 : 0);
 
         // An object of the drawing changed (a view or a viewport only is not a change): in the
@@ -365,6 +384,7 @@ namespace AggioCad.Windows
                 if (!_ready.Contains(db) || _tail.Contains(db) || !_on) return;
                 _cmd[db] = t = new Track { Depth = 1, Plugin = true };
             }
+
             if (t.Depth <= 0 || t.Skip) return;
             t.Changed = true;
             if (how == 0 || !(o is Entity en)) return;
@@ -391,6 +411,7 @@ namespace AggioCad.Windows
                     Add(_pending, (kv.Key, path), kv.Value);
                     _sessionSaved = _sessionSaved + new Counts { Edits = kv.Value.Edits, PluginEdits = kv.Value.PluginEdits, Added = kv.Value.Added, Erased = kv.Value.Erased };
                 }
+
                 Flush();
             }
             catch (System.Exception x) { _fail = "a save: " + x.Message; }
@@ -411,7 +432,6 @@ namespace AggioCad.Windows
         private static string Today() => DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         // ---- the time ----
-
         private static void Tick()
         {
             try
@@ -438,6 +458,7 @@ namespace AggioCad.Windows
                     else
                     {
                         bool active = idle < ActiveMs;
+
                         // a change not saved: its Editing times, kept at the save
                         int dbmod = 0;
                         try { dbmod = Convert.ToInt32(AcApp.GetSystemVariable("DBMOD"), CultureInfo.InvariantCulture); } catch { }
@@ -448,6 +469,7 @@ namespace AggioCad.Windows
                             if (active) _sessionActiveEditing += sec;
                             _editTicks++;
                         }
+
                         string dwg = SavedPath(doc);
                         if (dwg == null) _noDwgTicks++;
                         else
@@ -460,6 +482,7 @@ namespace AggioCad.Windows
                         }
                     }
                 }
+
                 if (now - _lastFlush >= FlushMs) Flush();
             }
             catch (System.Exception e) { _fail = e.Message; }
@@ -506,6 +529,7 @@ namespace AggioCad.Windows
                     using (var fs = Lock(file))
                     {
                         string text = new StreamReader(fs, Utf8, false, 4096, true).ReadToEnd();
+
                         // A month of a newer format (a branch or an AutoCAD made after this
                         // code) is left as it is, its time kept to write later:
                         if (!V1Row(KeptFile.Head(text))) KeptFile.Check(file, text, new[] { Header }.Concat(Former).ToArray());
@@ -517,6 +541,7 @@ namespace AggioCad.Windows
                             rows[kv.Key] = had + add;
                             _pending[kv.Key] = kv.Value - add;
                         }
+
                         var sb = new StringBuilder(Header + "\r\n");
                         foreach (var r in rows.OrderBy(r => r.Key.Day, StringComparer.Ordinal).ThenBy(r => r.Key.Path, StringComparer.OrdinalIgnoreCase))
                         {
@@ -524,12 +549,14 @@ namespace AggioCad.Windows
                             for (int i = 0; i < Counts.Names.Length; i++) sb.Append(';').Append(N(r.Value[i]));
                             sb.Append(';').Append(r.Key.Path).Append("\r\n");
                         }
+
                         var bytes = Utf8.GetBytes(sb.ToString());
                         fs.Position = 0;
                         fs.SetLength(0);
                         fs.Write(bytes, 0, bytes.Length);
                     }
                 }
+
                 foreach (var k in _pending.Where(kv => kv.Value.Spent).Select(kv => kv.Key).ToList()) _pending.Remove(k);
                 _lastWrite = DateTime.Now;
                 _cache.Clear();
@@ -559,6 +586,7 @@ namespace AggioCad.Windows
         {
             var rows = new Dictionary<(string, string), Counts>();
             var lines = text.Split('\n');
+
             // the columns of the numbers, by the names of the header (Drawing last; no header,
             // or Seconds: Working); a name not known is read past:
             string head = lines.Length > 0 ? lines[0].TrimEnd('\r').TrimStart('\uFEFF') : "";
@@ -569,6 +597,7 @@ namespace AggioCad.Windows
             {
                 var l = line.TrimEnd('\r');
                 if (l.Length < 11 || l[10] != ';' || !char.IsDigit(l[0])) continue;
+
                 // the numbers after the date, then the drawing (a path may hold a ;):
                 var c = new Counts();
                 int at = 11;
@@ -581,16 +610,17 @@ namespace AggioCad.Windows
                     if (ok && at_[i] >= 0) c[at_[i]] = n;
                     at = semi + 1;
                 }
+
                 if (!ok || at >= l.Length) continue;
                 var key = (l.Substring(0, 10), l.Substring(at));
                 rows.TryGetValue(key, out var had);
                 rows[key] = had + c;
             }
+
             return rows;
         }
 
         // ---- read for the Start page ----
-
         private static readonly Dictionary<string, (DateTime Time, long Size, Dictionary<(string Day, string Path), Counts> Rows)> _cache =
             new Dictionary<string, (DateTime, long, Dictionary<(string, string), Counts>)>(StringComparer.OrdinalIgnoreCase);
 
@@ -620,10 +650,12 @@ namespace AggioCad.Windows
                                 _cache[file] = (fi.LastWriteTimeUtc, fi.Length, rows);
                             }
                         }
+
                         foreach (var kv in rows) Add(all, kv.Key, kv.Value);
                     }
                     catch { }
                 }
+
             foreach (var kv in pending) Add(all, kv.Key, kv.Value);
             return all.Where(kv => kv.Value.Any)
                       .Select(kv => new[] { kv.Key.Item1, N(kv.Value.Working), kv.Key.Item2 }.Concat(Enumerable.Range(1, Counts.Names.Length - 1).Select(i => N(kv.Value[i]))).ToArray())
@@ -639,7 +671,6 @@ namespace AggioCad.Windows
         };
 
         // ---- the pins ----
-
         internal static List<string> Pins()
         {
             try
@@ -661,6 +692,7 @@ namespace AggioCad.Windows
                 if (pins.Count >= MaxPins) return false;
                 pins.Add(path);
             }
+
             Directory.CreateDirectory(Folder);
             File.WriteAllLines(PinFile, pins, Utf8);
             return true;
@@ -669,7 +701,6 @@ namespace AggioCad.Windows
         internal static bool Pinned(string path) => Pins().Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
 
         // ---- for (Agl:Activity) ----
-
         internal static List<string> Report()
         {
             var r = new List<string>
@@ -701,8 +732,11 @@ namespace AggioCad.Windows
         internal static string Dur(double seconds) => StartUi.Dur(seconds);
 
         [StructLayout(LayoutKind.Sequential)] private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+
         [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LASTINPUTINFO li);
+
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
     }
 

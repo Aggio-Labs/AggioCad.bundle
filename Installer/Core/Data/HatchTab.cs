@@ -210,6 +210,7 @@ namespace AggioCad.Core.Data
                     return !(IsDigits(val, 1, 2) && int.Parse(val, CultureInfo.InvariantCulture) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
                 case "ang": return Lisp.Distof(val) == null ? "The angle must be a number." : null;
             }
+
             return null;
         }
     }

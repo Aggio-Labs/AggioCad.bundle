@@ -28,6 +28,7 @@ namespace AggioCad.Simulation.Tests
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
         private static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
+
         private static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
 
         private static double[] By(Detail d, Dictionary<string, double> v) =>
@@ -79,6 +80,7 @@ namespace AggioCad.Simulation.Tests
                 Assert.Equal(pi - (pi - pe) * z / zt, v.Pv[c], 4);
                 Assert.True(v.Rh(c) < 1);
             }
+
             var s = Summary.Of(th, th, temp, rh);
             s.Add(v, 0.001);
             Assert.True(s.MaxRh < 100);

@@ -178,6 +178,7 @@ namespace AggioCad.DisplayColors
                     foreach (var t in ContextTypes) Overrule.RemoveOverrule(RXObject.GetClass(t), _context);
                     _added = false;
                 }
+
                 _error = null;
             }
             catch (System.Exception ex) { _error = ex.Message; }
@@ -187,6 +188,7 @@ namespace AggioCad.DisplayColors
                 foreach (Document doc in AcApp.DocumentManager) State.Of(doc.Database);
                 SetActive();
             }
+
             var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot, Settings.Texts);
             bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
             _applied = now;
@@ -296,6 +298,7 @@ namespace AggioCad.DisplayColors
             _idle = false;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+
             // Never in a plot, its preview or a command (a regeneration there broke the preview
             // and left the layout empty): taken up again at the end of the command or plot.
             bool busy;
@@ -307,6 +310,7 @@ namespace AggioCad.DisplayColors
                 regen = Stale.Remove(doc);
                 check = Layouts.Remove(doc.Database);
             }
+
             try
             {
                 if (check && _added && State.LayoutChanged(doc.Database)) { regen = true; Note("plot style tables of the layouts"); }
@@ -337,12 +341,14 @@ namespace AggioCad.DisplayColors
             try
             {
                 string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+
                 // A mode of the Display window of Agl-Settings, applied while Display is on:
                 using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
                 {
                     Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
                         ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
                     KeepNoPlot = (key?.GetValue("DynalispDisplayColorsNoPlot") as string) == "1";
+
                     // What texts are drawn as a copy, not in Agl-Settings (DynalispDisplayColorsTexts):
                     // "0" only an Mtext with colour codes, (default) every Mtext, "2" also texts
                     // and attributes (a copy of them crashed AutoCAD opening a drawing, 2026-12-14).

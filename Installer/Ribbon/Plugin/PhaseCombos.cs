@@ -76,14 +76,17 @@ namespace AggioCad.Ribbon
                 for (i++; i < v.Length && v[i].TypeCode != (int)LispDataType.ListEnd; i++)
                     if (v[i].TypeCode == (int)LispDataType.Text) items.Add((string)v[i].Value);
             }
+
             if (items.Count > 1)
             {
                 var lst = new List<KeyValuePair<string, string>>();
                 for (int k = 0; k + 1 < items.Count; k += 2) lst.Add(new(items[k], items[k + 1]));
                 if (!lst.SequenceEqual(Phases)) Phases = lst;
             }
+
             var doc = Host.Doc;
             if (doc != null) doc.UserData[PhaseKey] = code ?? "";
+
             // called while DynALisp loads, from reactors and in the middle of commands: the
             // ribbon is changed later, when AutoCAD is idle
             Part.Later();
@@ -186,6 +189,7 @@ namespace AggioCad.Ribbon
                         Host.FixWidth(Width, _autoCombo, _phaseCombo);
                         TransferCombos.Part.Resize();
                     }
+
                     // Auto-phase on but the reactors off: it does nothing, the item says so.
                     string on = _reactors ? T.S("Auto-phase On") : T.S("Auto-phase On (reactors off)");
                     if (_autoOn.Text != on) _autoOn.Text = on;
@@ -205,6 +209,7 @@ namespace AggioCad.Ribbon
                             _shown = null;
                         }
                     }
+
                     if (!ReferenceEquals(_phaseCombo.Current, cur)) _phaseCombo.Current = cur;
                 }
                 finally { _updating = false; }
@@ -224,6 +229,7 @@ namespace AggioCad.Ribbon
                     if (b == null || on != _auto) ShowAgain();
                     return;
                 }
+
                 if (on == _auto) return;
                 Host.Run("(progn (if Remote>>Agl:PhaseAutoSet (Remote>>Agl:PhaseAutoSet " + (on ? "T" : "nil") + ")) (princ))");
             }
@@ -239,6 +245,7 @@ namespace AggioCad.Ribbon
                     if (cur != null && (b == null || !string.Equals(cur, code, StringComparison.OrdinalIgnoreCase))) ShowAgain();
                     return;
                 }
+
                 if (string.Equals(cur, code, StringComparison.OrdinalIgnoreCase)) return;
                 Host.Run("(progn (if Remote>>Agl:PhaseSet (Remote>>Agl:PhaseSet " + (code == "" ? "nil" : "\"" + code.Replace("\"", "", StringComparison.Ordinal) + "\"") + ")) (princ))");
             }

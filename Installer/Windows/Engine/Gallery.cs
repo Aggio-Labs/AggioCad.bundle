@@ -80,16 +80,26 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty CountProperty = DependencyProperty.Register("Count", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty ScaleProperty = DependencyProperty.Register("Scale", typeof(string), typeof(Gallery));
         public static readonly DependencyProperty SortProperty = DependencyProperty.Register("Sort", typeof(string), typeof(Gallery));
+
         public string Sort { get => (string)GetValue(SortProperty); set => SetValue(SortProperty, value); }
         public string Scale { get => (string)GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
+
         public static readonly DependencyProperty DrawOnMethodProperty = DependencyProperty.Register("DrawOnMethod", typeof(bool), typeof(Gallery));
+
         public bool DrawOnMethod { get => (bool)GetValue(DrawOnMethodProperty); set => SetValue(DrawOnMethodProperty, value); }
+
         public static readonly DependencyProperty DrawOnClickProperty = DependencyProperty.Register("DrawOnClick", typeof(bool), typeof(Gallery));
+
         public bool DrawOnClick { get => (bool)GetValue(DrawOnClickProperty); set => SetValue(DrawOnClickProperty, value); }
+
         public static readonly DependencyProperty EditTextProperty = DependencyProperty.Register("EditText", typeof(string), typeof(Gallery));
+
         public string EditText { get => (string)GetValue(EditTextProperty); set => SetValue(EditTextProperty, value); }
+
         public static readonly DependencyProperty EditCloseProperty = DependencyProperty.Register("EditClose", typeof(int), typeof(Gallery), new PropertyMetadata(3));
+
         public int EditClose { get => (int)GetValue(EditCloseProperty); set => SetValue(EditCloseProperty, value); }
+
         public static readonly DependencyProperty TileWidthProperty = DependencyProperty.Register("TileWidth", typeof(double), typeof(Gallery), new PropertyMetadata(150.0));
 
         public string Group { get => (string)GetValue(GroupProperty); set => SetValue(GroupProperty, value); }
@@ -103,8 +113,10 @@ namespace AggioCad.Windows
 
         // A tile selected (its index, -1 none) or its method picked (its value):
         public event Action<int, string> Selected;
+
         // A tile double-clicked: its index and its method:
         public event Action<int, string> Picked;
+
         // The item of the right-click menu of a tile clicked: its index:
         public event Action<int> Edit;
 
@@ -164,6 +176,7 @@ namespace AggioCad.Windows
                 Keyboard.Focus(_search);
                 _search.SelectAll();
             }
+
             void Later() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)Go);
             if (w.IsActive) { Later(); return; }
             EventHandler act = null;
@@ -195,6 +208,7 @@ namespace AggioCad.Windows
                 _items.Add(it);
                 _panel.Children.Add(it.Tile);
             }
+
             _methods = (list(Name + "/methods") ?? new List<string>()).Select(m => (m ?? "").Split('\t')).ToList();
             if (_group != null) _group.SelectionChanged -= OnFilter;
             if (_sort != null) _sort.SelectionChanged -= OnFilter;
@@ -271,6 +285,7 @@ namespace AggioCad.Windows
                 _kinds.Add(p);
                 host.Children.Add(p);
             }
+
             _kinds[0].IsChecked = true;
         }
 
@@ -291,6 +306,7 @@ namespace AggioCad.Windows
             stack.Children.Add(sub);
             var b = new Button { Content = stack, Width = TileWidth, ToolTip = it.Name };
             b.SetResourceReference(StyleProperty, "Dyl.Tile");
+
             // a tile clicked is selected (DrawOnClick: drawn), double-clicked drawn:
             b.Click += (s, e) => { Select(it); if (DrawOnClick) Picked?.Invoke(it.Index, _method); };
             b.MouseDoubleClick += (s, e) => { if (e.ChangedButton == MouseButton.Left && !DrawOnClick) { Select(it); Picked?.Invoke(it.Index, _method); } };
@@ -300,9 +316,11 @@ namespace AggioCad.Windows
                 m.Click += (s, e) => { Select(it); Edit?.Invoke(it.Index); };
                 b.ContextMenu = new ContextMenu();
                 b.ContextMenu.Items.Add(m);
+
                 // the tile right-clicked is the one selected, as in a list:
                 b.ContextMenuOpening += (s, e) => Select(it);
             }
+
             return b;
         }
 
@@ -337,6 +355,7 @@ namespace AggioCad.Windows
                     Selected?.Invoke(_sel?.Index ?? -1, _method);
                 }, m.Length > 2 ? m[2] : null, "Dyl.PillSmall");
                 p.IsChecked = val == _method;
+
                 // a method clicked draws the tile with it (its pill checked or not):
                 if (DrawOnMethod) p.Click += (s, e) => { var it = _sel; if (it == null) return; _method = val; Picked?.Invoke(it.Index, val); };
                 _mths.Children.Add(p);
@@ -382,6 +401,7 @@ namespace AggioCad.Windows
             string grp = sel > 0 ? _group.SelectedItem as string : null;
             bool recent = grp != null && IsRecent(grp);
             foreach (var p in _pills) p.IsChecked = (int)p.Tag == Math.Max(sel, 0);
+
             // The order of the tiles (the Recent group: the last used first), the tiles placed
             // again only when it changes:
             int sort = recent ? 0 : Math.Max(_sort?.SelectedIndex ?? 0, 0);
@@ -392,6 +412,7 @@ namespace AggioCad.Windows
                 _panel.Children.Clear();
                 foreach (var it in Ordered(sort)) _panel.Children.Add(it.Tile);
             }
+
             string text = (_search?.Text ?? "").Trim();
             int n = 0;
             foreach (var t in _items)
@@ -402,8 +423,10 @@ namespace AggioCad.Windows
                 t.Tile.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
                 if (show) n++;
             }
+
             // A tile hidden is no longer selected:
             if (_sel != null && _sel.Tile.Visibility != Visibility.Visible) Select(null);
+
             // "preset,presets": the Tag of the count, the word for one and for several:
             if (_count != null)
             {

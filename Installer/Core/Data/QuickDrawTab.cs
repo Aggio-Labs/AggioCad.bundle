@@ -147,7 +147,10 @@ namespace AggioCad.Core.Data
         // *mt:methods* and *mt:justify*: the labels of their keys (Materials.Methods,
         // Materials.Justify), for the lists of the window:
         public static readonly string[] MethodLabels =
-            { "Polyline", "Rectangle", "Circle", "Polygon", "Ellipse", "Shrinkwrap", "Pick internal points", "Select closed objects", "Linear", "Offset", "Replace hatches" };
+            {
+                "Polyline", "Rectangle", "Circle", "Polygon", "Ellipse", "Shrinkwrap", "Pick internal points", "Select closed objects", "Linear", "Offset", "Replace hatches"
+            };
+
         public static readonly string[] JustifyLabels = { "Ask when drawn", "Center", "Edge", "Load-bearing layers" };
 
         // ----- the presets read -----
@@ -212,6 +215,7 @@ namespace AggioCad.Core.Data
                 r = OverrideOf(r, true, Materials.GetAs(b, dimzin, r[MatCol], "Cut"));
                 if (m != "") r = Lisp.Subst(r, Method, m);
             }
+
             if (r[Border] == "") r = Materials.BorderOf(r, Materials.GetAs(b, dimzin, r[MatCol], "Cut") ?? Materials.New, Border, NoBorder);
             Func<string, string> gc = g => Groups.CaseOf(b, g, null);
             r = From(r, Materials.Fix(MatRaw(Materials.New, r), dimzin, gc));
@@ -246,6 +250,7 @@ namespace AggioCad.Core.Data
                     r[30] = "";
                     r[31] = "45";
                 }
+
                 if (on && r[40] != "1")
                 {
                     r[32] = "Mitered";
@@ -254,6 +259,7 @@ namespace AggioCad.Core.Data
                     r[35] = "Interrupted";
                 }
             }
+
             r[BandOn] = r[39] = r[40] = on ? "1" : "0";
             return r;
         }
@@ -310,6 +316,7 @@ namespace AggioCad.Core.Data
                 if (num.Length > 0) sb.Append('0', Math.Max(0, 8 - num.Length)).Append(num);
                 num.Clear();
             }
+
             foreach (char c in Lisp.StrCase(str ?? ""))
             {
                 if (c >= '0' && c <= '9') num.Append(c);
@@ -319,6 +326,7 @@ namespace AggioCad.Core.Data
                     sb.Append(c);
                 }
             }
+
             Flush();
             return sb.ToString();
         }
@@ -370,6 +378,7 @@ namespace AggioCad.Core.Data
             Asms = LispAsms != null ? AsmsFrom(LispAsms) : AsmsOf(B, U, Pats) ?? new List<Asm>();
             asmExact = new Dictionary<string, Asm>(StringComparer.Ordinal);
             asmUpper = new Dictionary<string, Asm>(StringComparer.Ordinal);
+
             // (the first one read wins: the assemblies in the order they are read)
             IEnumerable<Asm> order = Asms;
             if (LispAsms == null)
@@ -379,6 +388,7 @@ namespace AggioCad.Core.Data
                                                     .ToDictionary(g => g.Key, g => g.First().i, StringComparer.Ordinal);
                 if (pos != null) order = Asms.OrderBy(a => pos.TryGetValue(a.Id, out var i) ? i : int.MaxValue);
             }
+
             foreach (var a in order)
             {
                 if (!asmExact.ContainsKey(a.Id)) asmExact[a.Id] = a;
@@ -402,6 +412,7 @@ namespace AggioCad.Core.Data
                 var s = Shows.Of(B, U, Pats, a);
                 return (s ?? NoAsm(), Assemblies.Layers(a[3]).Any(l => l.Bearing == "1"));
             }
+
             if (asmExact == null) AsmsMake();
             if (asmExact.TryGetValue(v, out var x) || asmUpper.TryGetValue(Lisp.StrCase(v), out x)) return (x.Show, x.Bearing);
             return null;
@@ -548,6 +559,7 @@ namespace AggioCad.Core.Data
                 string v = Lisp.Nth(r, AsmCol) ?? "";
                 if (v != "" && !v.Contains(':', StringComparison.Ordinal) && ups.Add(Lisp.StrCase(v))) miss.Add(v);
             }
+
             res.Add(WinVal.L("mak/list", Asms.Select(a => a.Name).Concat(miss.Select(v => v + "   (missing assembly)"))));
             res.Add(WinVal.L("mak/vals", ids.Concat(miss)));
             res.Add(WinVal.S("pst/follow", "38:55,57,58,59"));

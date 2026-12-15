@@ -256,6 +256,7 @@ namespace AggioCad.Windows
                     f.Width = each;
                     size?.Invoke(f, each);
                 }
+
             return n;
         }
 
@@ -272,7 +273,6 @@ namespace AggioCad.Windows
     }
 
     // ---- the recent drawings ----
-
     public class RecentDrawings : ContentControl, IShowsRows, IColumns
     {
         public static readonly DependencyProperty SearchProperty = DependencyProperty.Register("Search", typeof(string), typeof(RecentDrawings));
@@ -288,10 +288,13 @@ namespace AggioCad.Windows
         public string Count { get => (string)GetValue(CountProperty); set => SetValue(CountProperty, value); }
         public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
         public int Max { get => (int)GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
+
         // Rows of tiles shown at most (0: Max only), as many tiles in a row as fit:
         public int Rows { get => (int)GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
+
         // The graph a tile clicked shows the time of (an ActivityGraph):
         public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
+
         private ActivityGraph _graph;
 
         // A sheet set of the recent list (its time: the drawings of its folder):
@@ -302,21 +305,28 @@ namespace AggioCad.Windows
             foreach (var it in _items)
                 it.Tile.Tag = _graph != null && string.Equals(_graph.ScopePath, it.Path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
         }
+
         // Tiles in a row (0: as many as fit at TileWidth), each as wide as a row divided by them:
         public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+
         private int _perRow;
 
         // A drawing to open (its path, read-only), a drawing to show in its folder, a path to
         // pin or unpin (Pin: its path, true to pin):
         public event Action<string, bool> Opened;
+
         public event Action<string> Folder;
+
         public event Action<string, bool> Pin;
+
         // What a drawing can pin (the label of its menu item, the path, pinned already), given
         // by the plugin; none: the drawing itself only.
         public Func<string, List<(string Label, string Path, bool Pinned)>> PinChoices;
+
         // A picture chosen for a drawing (its path, then Picture, Area or Own), and whether it
         // has one (given by the plugin):
         public event Action<string, string> Preview;
+
         public Func<string, bool> HasPreview;
 
         public const string RowsSuffix = StartUi.RowsSuffix;
@@ -330,6 +340,7 @@ namespace AggioCad.Windows
         private readonly WrapPanel _panel = new WrapPanel();
         private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
         private readonly List<Item> _items = new List<Item>();
+
         // The rows shown, to draw the tiles again only when they changed:
         private List<string[]> _rows;
         private TextBox _search;
@@ -343,6 +354,7 @@ namespace AggioCad.Windows
             stack.Children.Add(_empty);
             stack.Children.Add(_panel);
             Content = stack;
+
             // the tiles as wide as the column, TileWidth at least:
             _panel.Margin = new Thickness(0, 0, -10, 0);
             _panel.SizeChanged += (s, e) => Fit();
@@ -369,6 +381,7 @@ namespace AggioCad.Windows
                 _graph = g;
                 if (_graph != null) _graph.Scopes += Mark;
             }
+
             if (_search != null) _search.TextChanged -= OnSearch;
             _search = find(Search ?? "") as TextBox;
             _count = find(Count ?? "") as TextBlock;
@@ -383,6 +396,7 @@ namespace AggioCad.Windows
                 if (_count != null) _count.Text = "";
                 return;
             }
+
             if (_rows == null || !Same(_rows, rows))
             {
                 _rows = rows.Select(r => (string[])r.Clone()).ToList();
@@ -395,9 +409,11 @@ namespace AggioCad.Windows
                     _items.Add(it);
                     _panel.Children.Add(it.Tile);
                 }
+
                 Fit();
                 Mark();
             }
+
             Filter();
         }
 
@@ -417,6 +433,7 @@ namespace AggioCad.Windows
                 if (on) shown++;
                 it.Tile.Visibility = on && shown <= max ? Visibility.Visible : Visibility.Collapsed;
             }
+
             _empty.Text = _items.Count == 0 ? "No recent drawing." : "No drawing has this name.";
             _empty.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (_count != null)
@@ -451,6 +468,7 @@ namespace AggioCad.Windows
             StartUi.ClickOrOpen(b, () => _graph?.ToggleScope(it.Path, name, Dst(it.Path)), () => Opened?.Invoke(it.Path, false));
             var menu = new ContextMenu();
             b.ContextMenu = menu;
+
             // its items made as it opens (what is pinned changes):
             b.ContextMenuOpening += (s, e) =>
             {
@@ -465,6 +483,7 @@ namespace AggioCad.Windows
                     var (label, path, on) = p;
                     menu.Items.Add(StartUi.MenuOf(on ? "Un" + char.ToLowerInvariant(label[0]) + label.Substring(1) : label, () => Pin?.Invoke(path, !on)));
                 }
+
                 StartUi.PreviewItems(menu, it.Path, !missing && !Dst(it.Path), HasPreview, Preview);
             };
             return b;
@@ -472,15 +491,16 @@ namespace AggioCad.Windows
     }
 
     // ---- the pins ----
-
     public class PinnedItems : ContentControl, IShowsRows, IColumns
     {
         public static readonly DependencyProperty GraphProperty = DependencyProperty.Register("Graph", typeof(string), typeof(PinnedItems));
         public static readonly DependencyProperty CardWidthProperty = DependencyProperty.Register("CardWidth", typeof(double), typeof(PinnedItems), new PropertyMetadata(336.0));
         public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register("Columns", typeof(int), typeof(PinnedItems),
             new PropertyMetadata(0, (d, e) => ((PinnedItems)d).Fit()));
+
         public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
         public double CardWidth { get => (double)GetValue(CardWidthProperty); set => SetValue(CardWidthProperty, value); }
+
         // Cards in a row (0: as many as fit at CardWidth), their pictures larger as they widen:
         public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
 
@@ -494,10 +514,14 @@ namespace AggioCad.Windows
         }, Columns);
 
         public event Action<string, bool> Opened;
+
         public event Action<string> Folder;
+
         public event Action<string> Unpinned;
+
         // A picture chosen for a pin (as for the recent drawings):
         public event Action<string, string> Preview;
+
         public Func<string, bool> HasPreview;
 
         private readonly WrapPanel _panel = new WrapPanel();
@@ -514,6 +538,7 @@ namespace AggioCad.Windows
             stack.Children.Add(_empty);
             stack.Children.Add(_panel);
             Content = stack;
+
             // the cards as wide as the column, CardWidth at least:
             _panel.Margin = new Thickness(0, 0, -10, 0);
             _panel.SizeChanged += (s, e) => Fit();
@@ -528,6 +553,7 @@ namespace AggioCad.Windows
                 _graph = g;
                 if (_graph != null) _graph.Scopes += Mark;
             }
+
             if (rows == null) { _empty.Text = ""; return; }
             if (_rows != null && RecentDrawings.Same(_rows, rows)) return;
             _rows = rows.Select(r => (string[])r.Clone()).ToList();
@@ -541,6 +567,7 @@ namespace AggioCad.Windows
                 _cards.Add((c, StartUi.F(r, 0)));
                 _panel.Children.Add(c);
             }
+
             Fit();
             Mark();
         }
@@ -580,6 +607,7 @@ namespace AggioCad.Windows
             DockPanel.SetDock(badge, Dock.Right);
             top.Children.Add(badge);
             top.Children.Add(title);
+
             // its name and kind beside its picture, Not found under them when it is missing (its
             // time is in the graph, a click away: never on the card):
             var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -591,6 +619,7 @@ namespace AggioCad.Windows
                 t.Margin = new Thickness(0, 5, 0, 0);
                 lines.Children.Add(t);
             }
+
             var dock = new DockPanel();
             DockPanel.SetDock(pic, Dock.Left);
             dock.Children.Add(pic);
@@ -600,6 +629,7 @@ namespace AggioCad.Windows
             StartUi.ClickOrOpen(b, () => Scope(path, name, kind), () => Open(path, kind));
             var menu = new ContextMenu();
             b.ContextMenu = menu;
+
             // its items made as it opens (a picture chosen changes Use its own preview):
             b.ContextMenuOpening += (s, e) =>
             {
@@ -616,10 +646,10 @@ namespace AggioCad.Windows
     }
 
     // ---- the active time ----
-
     public class ActivityGraph : ContentControl, IShowsRows
     {
         private const double Cell = 11, Pitch = 14, Left = 30, Top = 18;
+
         // the width of the card inside (the squares grow to fill it, Pitch at least):
         private double _avail;
         private static readonly double[] Levels = { 1, 3600, 3 * 3600, 6 * 3600 };       // the seconds of a level 1 to 4
@@ -629,16 +659,21 @@ namespace AggioCad.Windows
 
         // The measures, in the order of their pills: name, what its total is of, what it counts.
         public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits", "Plugin edits", "Added", "Erased" };
+
         // the field of each measure in a row:
         private static readonly int[] Fields = { 3, 1, 5, 4, 6, 7, 8, 9 };
         private const int GroupField = 10;
+
         // a count, not a time; its unit (one, many):
         private static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
+
         private static (string One, string Many) Unit(string m) =>
             m == "Plugin edits" ? ("plugin edit", "plugin edits") : m == "Added" ? ("object added", "objects added")
             : m == "Erased" ? ("object erased", "objects erased") : ("edit", "edits");
+
         private static string Of(string m) =>
             m == "Active" ? "active time" : m == "Editing" ? "editing time" : m == "Active editing" ? "active editing time" : "working time";
+
         private static string Note(string m) =>
             m == "Active" ? "The mouse or the keyboard used in the last 15 seconds, each day. Counted even without a change or a save: see Active editing."
             : m == "Active editing" ? "Active time from a change to its save, kept when the drawing is saved, each day."
@@ -650,6 +685,7 @@ namespace AggioCad.Windows
             : "Includes reading: the probable time spent on the drawing, each day. Counted even without a change or a save: see Editing.";
 
         public event Action<string, bool> Opened;
+
         public event Action<string> MeasurePicked;
 
         // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
@@ -701,6 +737,7 @@ namespace AggioCad.Windows
 
         private readonly TextBlock _total = StartUi.Text("", "Dyl.Heading", 14.5);
         private readonly TextBlock _legend;
+
         // the row of the legend, as wide as the grid (its text wraps under it):
         private readonly DockPanel _legendRow;
         private readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
@@ -727,6 +764,7 @@ namespace AggioCad.Windows
             _all = StartUi.Link("Show all", () => SetScope(null, null, false));
             _all.Margin = new Thickness(12, 0, 0, 0);
             _all.VerticalAlignment = VerticalAlignment.Bottom;
+
             // the total, then at its right: Show all (a scope), the years
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
             DockPanel.SetDock(_years, Dock.Right);
@@ -735,6 +773,7 @@ namespace AggioCad.Windows
             head.Children.Add(_all);
             _total.VerticalAlignment = VerticalAlignment.Center;
             head.Children.Add(_total);
+
             // the measures, over the total:
             foreach (var m in Measures)
             {
@@ -804,6 +843,7 @@ namespace AggioCad.Windows
                 var row = new Row { Day = d, V = v, Path = StartUi.F(r, 2), Group = StartUi.F(r, GroupField), Colour = StartUi.F(r, GroupField + 1) };
                 if (v.Any(x => x > 0)) _rows.Add(row);
             }
+
             Draw();
         }
 
@@ -865,10 +905,12 @@ namespace AggioCad.Windows
         private void DrawGrid(DateTime from, DateTime to, Dictionary<DateTime, double> days)
         {
             _grid.Children.Clear();
+
             // the columns: the weeks, Sunday first; the end of the year shown whole (a year past)
             DateTime end = _year == 0 ? to : new DateTime(_year, 12, 31);
             DateTime start = from.AddDays(-(int)from.DayOfWeek);
             int weeks = (int)((end - start).TotalDays / 7) + 1;
+
             // the squares as large as the width of the card lets them (the grid fills it):
             double pitch = _avail > 0 ? Math.Max(Pitch, Math.Min(32, Math.Floor((_avail - Left) / weeks))) : Pitch;
             double cell = Math.Round(pitch * 0.8);
@@ -892,6 +934,7 @@ namespace AggioCad.Windows
                         Place(lbl, x, 0);
                         lastLabel = x;
                     }
+
                     if (d < from || d > end) continue;
                     if (d > to) continue;
                     days.TryGetValue(d, out double s);
@@ -978,6 +1021,7 @@ namespace AggioCad.Windows
                 b = a.AddMonths(1).AddDays(-1);
                 _period.Text = a.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
             }
+
             _details.Visibility = Visibility.Visible;
             var by = rows.Where(r => r.Day >= a && r.Day <= b && Value(r) > 0).GroupBy(r => r.Path, StringComparer.OrdinalIgnoreCase)
                          .Select(g => (Path: g.Key, Seconds: g.Sum(r => Value(r)), Days: g.Select(r => r.Day).Distinct().Count(),
@@ -987,19 +1031,24 @@ namespace AggioCad.Windows
             _summary.Text = by.Count == 0
                 ? (IsEdits ? "No " + Unit(_measure).Many + "." : "No " + Of(_measure) + ".")
                 : Say(total) + " in " + by.Count + (by.Count == 1 ? " drawing" : " drawings");
+
             // the drawings of a sheet set or a project under one line, its total (clicked: its
             // drawings shown under it), the others on their own, the most first:
             var items = by.GroupBy(x => x.Group, StringComparer.OrdinalIgnoreCase)
                           .SelectMany(g => g.Key.Length == 0
                               ? g.Select(x => (Group: "", Colour: "", Seconds: x.Seconds, Days: x.Days, Drawings: new[] { (x.Path, x.Seconds, x.Days) }.ToList()))
-                              : new[] { (Group: g.Key, Colour: g.First().Colour, Seconds: g.Sum(x => x.Seconds),
+                              : new[]
+                                {
+                                    (Group: g.Key, Colour: g.First().Colour, Seconds: g.Sum(x => x.Seconds),
                                          Days: rows.Where(r => r.Day >= a && r.Day <= b && Value(r) > 0 && string.Equals(r.Group, g.Key, StringComparison.OrdinalIgnoreCase)).Select(r => r.Day).Distinct().Count(),
-                                         Drawings: g.OrderByDescending(x => x.Seconds).Select(x => (x.Path, x.Seconds, x.Days)).ToList()) })
+                                         Drawings: g.OrderByDescending(x => x.Seconds).Select(x => (x.Path, x.Seconds, x.Days)).ToList())
+                                })
                           .OrderByDescending(x => x.Seconds).ToList();
             double most = items.Count > 0 ? items[0].Seconds : 1;
             foreach (var it in items.Take(8))
             {
                 if (it.Group.Length == 0) { _list.Children.Add(Line(it.Drawings[0].Path, it.Seconds, it.Days, most, 0)); continue; }
+
                 // (open when it is all the list holds: the graph scoped to it)
                 bool single = items.Count == 1;
                 bool open = single || _open.Contains(it.Group);
@@ -1017,17 +1066,20 @@ namespace AggioCad.Windows
                     if (grp is DockPanel dp) foreach (var t in dp.Children.OfType<TextBlock>()) { t.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Text"); t.FontSize = 12.5; t.FontWeight = FontWeights.SemiBold; }
                     title.Children.Add(grp);
                 }
+
                 title.Children.Add(Small("  " + it.Drawings.Count + (it.Drawings.Count == 1 ? " drawing" : " drawings"), new Thickness(0)));
                 if (!single)
                 {
                     title.ToolTip = open ? "Hide its drawings" : "Show its drawings";
                     title.MouseLeftButtonUp += (o, e) => { if (!_open.Remove(key)) _open.Add(key); Draw(); };
                 }
+
                 head.Children.Add(title);
                 _list.Children.Add(head);
                 if (open)
                     foreach (var dw in it.Drawings) _list.Children.Add(Line(dw.Path, dw.Seconds, dw.Days, most, 26));
             }
+
             if (items.Count > 8) _list.Children.Add(Small("... and " + (items.Count - 8) + " more", new Thickness(0, 4, 0, 0)));
         }
 
@@ -1059,6 +1111,7 @@ namespace AggioCad.Windows
                 name.ToolTip = path;
                 line.Children.Add(name);
             }
+
             return line;
         }
     }
@@ -1129,11 +1182,11 @@ namespace AggioCad.Windows
     }
 
     // ---- the templates ----
-
     public class TemplateList : ContentControl, IShowsRows
     {
         // A drawing to start from a template (its path), the templates to browse:
         public event Action<string> New;
+
         public event Action Browse;
 
         private readonly StackPanel _list = new StackPanel();
@@ -1169,6 +1222,7 @@ namespace AggioCad.Windows
                     DockPanel.SetDock(tag, Dock.Right);
                     line.Children.Add(tag);
                 }
+
                 line.Children.Add(name);
                 var b = new Button { Content = line, ToolTip = path, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 0, 2) };
                 b.SetResourceReference(StyleProperty, "Dyl.Row");
@@ -1179,13 +1233,15 @@ namespace AggioCad.Windows
     }
 
     // ---- the tasks of the projects ----
-
     public class ProjectTasks : ContentControl, IShowsRows
     {
         // A task added (project, text), checked or not (project, id, done), deleted (project, id):
         public event Action<string, string> Added;
+
         public event Action<string, string, bool> Checked;
+
         public event Action<string, string> Removed;
+
         // Its tasks kept with the project (project, true) or by the user (false):
         public event Action<string, bool> Shared;
 
@@ -1230,6 +1286,7 @@ namespace AggioCad.Windows
             title.ToolTip = project;
             head.Children.Add(title);
             stack.Children.Add(head);
+
             // the progress: the tasks done of all of them
             var bar = new Border { Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 8, 0, 0) };
             bar.SetResourceReference(Border.BackgroundProperty, "Dyl.Hover");
@@ -1248,6 +1305,7 @@ namespace AggioCad.Windows
                 err.TextWrapping = TextWrapping.Wrap;
                 stack.Children.Add(err);
             }
+
             // the tasks to do first, then those done
             foreach (var t in tasks.OrderBy(t => StartUi.F(t, 4) == "1" ? 1 : 0))
             {
@@ -1262,6 +1320,7 @@ namespace AggioCad.Windows
                 cb.ContextMenu = menu;
                 stack.Children.Add(cb);
             }
+
             // the box to add one, its hint while it is empty:
             var add = new TextBox { Padding = new Thickness(4, 3, 4, 3) };
             var hint = StartUi.Text("Add a task, then Enter", "Dyl.Muted", 12);
@@ -1285,6 +1344,7 @@ namespace AggioCad.Windows
             card.SetResourceReference(Border.BorderBrushProperty, "Dyl.Border");
             card.SetResourceReference(Border.BackgroundProperty, "Dyl.Surface");
             card.Child = stack;
+
             // where its tasks are kept, picked by its right-click menu:
             var where = new MenuItem { Header = "Keep tasks with the " + kind.ToLowerInvariant(), IsCheckable = true, IsChecked = shared };
             where.Click += (s, e) => Shared?.Invoke(project, !shared);
@@ -1308,12 +1368,14 @@ namespace AggioCad.Windows
             TextOptions.SetTextFormattingMode(page, TextFormattingMode.Display);
             page.SetResourceReference(Border.BackgroundProperty, "Dyl.Back");
             page.SetResourceReference(TextElement.ForegroundProperty, "Dyl.Text");
+
             // the size the file gives the page for its picture: the page takes the room it has
             if (content is FrameworkElement fe)
             {
                 fe.Width = double.NaN;
                 fe.Height = double.NaN;
             }
+
             return page;
         }
     }
