@@ -28,6 +28,8 @@ commits.
   (`AggioCad.Work.<source>`); `Recorder.Collect` takes its steps each second
 - Bursts of 5 ms or more named in the stalls; summaries give the time of each
   plugin (ribbon, display colors, scaled lineweights, reactors)
+- Recorder: the commands of the minute by name in its summary and in a Bug
+  now; the restack of Auto draw order after a layer command is its own step
 
 ### #113 Fix the lineweights of multileader blocks and during a plot
 

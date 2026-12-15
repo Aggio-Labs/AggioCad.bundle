@@ -100,6 +100,7 @@ namespace AggioCad.Windows
         static readonly int Started = Steps.Name("reactors: command started"),
             Added = Steps.Name("reactors: objects added noted"),
             Ended = Steps.Name("reactors: end of command (keys, phase, draw order)"),
+            Restacked = Steps.Name("reactors: end of command, space restacked (a command that changes layers)"),
             Regenerated = Steps.Name("reactors: regeneration after draw order"),
             Switched = Steps.Name("reactors: drawing switched (settings sync)");
 
@@ -278,6 +279,7 @@ namespace AggioCad.Windows
             bool regen = false;
             var msgs = new List<string>();
             st.Busy = true;
+            int step = orderRef ? Restacked : Ended;
             long t0 = Steps.Begin();
             try
             {
@@ -298,13 +300,13 @@ namespace AggioCad.Windows
                     }
                     tr.Commit();
                 }
-                Steps.End(Ended, t0);
+                Steps.End(step, t0);
                 t0 = 0;
                 if (regen) Steps.Time(Regenerated, () => doc.Editor.Regen());
                 _runs++;
             }
             catch (System.Exception e) { _fail = "the end of " + st.Cmd + ": " + e.Message; }
-            finally { st.Busy = false; Steps.End(Ended, t0); }
+            finally { st.Busy = false; Steps.End(step, t0); }
             foreach (var m in msgs) doc.Editor.WriteMessage("\n" + m);
         }
 

@@ -259,6 +259,12 @@ namespace AggioCad.Ribbon
         static string _command;
         static long _commandAt;
         static int _commandsMinute, _commandsWhole;
+        static readonly Dictionary<string, int> CommandNames = new(StringComparer.Ordinal);   // of the minute
+
+        // "LINE 3, QSAVE": the commands of the minute, the most run first.
+        static string Commands() =>
+            string.Join(", ", CommandNames.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(12)
+                                          .Select(kv => kv.Key + (kv.Value > 1 ? " " + kv.Value : "")));
 
         static string NameOf(Document d)
         {
@@ -304,6 +310,7 @@ namespace AggioCad.Ribbon
         {
             _command = e.GlobalCommandName;
             _commandAt = Now;
+            if (_command != null) CommandNames[_command] = CommandNames.TryGetValue(_command, out var n) ? n + 1 : 1;
             _commandsMinute++;
             _commandsWhole++;
         }
@@ -345,7 +352,7 @@ namespace AggioCad.Ribbon
             Directory.CreateDirectory(dir);
             _began = DateTime.Now;
             File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
-            Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear();
+            Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear(); CommandNames.Clear();
             while (Stalls.TryDequeue(out _)) { }
             _lastIdle = -1; _noIdleMinute = 0; _idlesMinute = 0; _seconds = 0;
             _stallsMinute = _cursorMinute = _answers = 0; _stallMaxMinute = 0;
@@ -422,7 +429,9 @@ namespace AggioCad.Ribbon
                  + (top.Count > 0 ? " (longest: " + string.Join(", ", top) + ")" : "")
                  + " | " + _idlesMinute + " Idle, the longest without " + Ms(_noIdleMinute) + " ms"
                  + " | not answering 100 ms+ " + _stallsMinute + " x" + (_stallsMinute > 0 ? ", the longest " + Ms(_stallMaxMinute) + " ms" : "")
-                 + " | cursor changed " + cursor + " x | " + _commandsMinute + " command(s)");
+                 + " | cursor changed " + cursor + " x | " + _commandsMinute + " command(s)"
+                 + (CommandNames.Count > 0 ? ": " + Commands() : ""));
+            CommandNames.Clear();
             Minute.Clear();
             _idlesMinute = 0; _noIdleMinute = 0; _stallsMinute = 0; _stallMaxMinute = 0; _commandsMinute = 0;
         }
@@ -441,7 +450,8 @@ namespace AggioCad.Ribbon
             Line("*** BUG NOW #" + _marks + " (marked by you) in " + NameOf(AcApp.DocumentManager.MdiActiveDocument) + ", " + Docs() + " drawing(s) open"
                  + (_command != null ? ", command " + _command : "") + ", parts of the plugin " + Work.PartsOff() + " ***");
             Line("    the last 15 s: " + _idlesMinute + " Idle this minute, the longest without " + Ms(_noIdleMinute) + " ms, cursor changed "
-                 + _cursorMinute + " x this minute; steps of AggioCad:");
+                 + _cursorMinute + " x this minute" + (CommandNames.Count > 0 ? ", commands this minute: " + Commands() : "")
+                 + "; steps of AggioCad:");
             foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + name);
             if (steps.Count == 0) Line("      none");
             Line("");
