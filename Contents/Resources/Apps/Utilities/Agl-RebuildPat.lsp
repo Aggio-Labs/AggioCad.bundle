@@ -1,55 +1,68 @@
-;;; ==========================================================================
-;;; Agl-RebuildPat.lsp
-;;;
-;;; Rebuilds missing hatch pattern files (.pat) from the pattern data stored
-;;; inside the hatches of the current drawing, and saves them in a folder of
-;;; the support file search path so they can be reused and edited.
-;;;
-;;; How it works:
-;;;   Every hatch keeps a copy of its pattern definition (DXF codes 53, 43,
-;;;   44, 45, 46, 79, 49). Those values are already transformed by the hatch
-;;;   scale, angle and origin. This routine reverses that transformation to
-;;;   recover the original definition (scale 1.0, angle 0) and writes it in
-;;;   the standard .pat format: one pattern per file, file name = pattern name.
-;;;
-;;; Scope:
-;;;   - Selected hatches only, or (Enter at the prompt) every hatch in
-;;;     model space, all layouts and all block definitions.
-;;;   - External references (xrefs) and xref-dependent blocks are ignored.
-;;;   - Solid fills, gradients and user-defined hatches are ignored
-;;;     (they do not rely on a .pat file).
-;;;   - A pattern is "missing" when no <name>.pat is found and the name is
-;;;     absent from acad.pat and acadiso.pat. Missing patterns are always
-;;;     rebuilt in the target folder.
-;;;   - Existing patterns:
-;;;       * Selection mode : the user chooses Replace, Rename or Cancel
-;;;                          (Replace is not offered for a pattern stored
-;;;                          inside acad.pat / acadiso.pat).
-;;;       * Whole drawing  : left untouched, no prompt.
-;;;
-;;; Commands:
-;;;   Agl-RebuildPat - rebuilds the missing .pat files
-;;;   RPAT           - alias of Agl-RebuildPat
-;;;   OPENPATS       - opens the pattern folder in Windows Explorer (child Pst-OpenPats)
-;;;
-;;; Target folder (found automatically, nothing hard coded):
-;;;   1. A folder named "pats" already listed in the support file search
-;;;      path (e.g. the one AutoCAD Architecture installs by default).
-;;;   2. Otherwise <ROAMABLEROOTPREFIX>\Support\pats, which resolves to the
-;;;      roaming folder of the running product, release and language
-;;;      (AutoCAD, ACA, etc.). It is created if needed.
-;;;
-;;; Used by other files:
-;;;   rpat:rebuild-hatch - rebuilds the pattern of one hatch, without asking;
-;;;                        the Pick hatch... button of the Materials window
-;;;                        loads this file to call it (see
-;;;                        Remote>>Agl:MaterialPatRebuild).
-;;;
-;;; Notes:
-;;;   - The drawing itself is not modified.
-;;;   - If the target folder is not in the support file search path, it is
-;;;     added to the current profile.
-;;; ==========================================================================
+;; Agl-RebuildPat - Rebuild the missing .pat files from the hatches of the drawing
+;; Copyright (C) 2026  Samuel Martineau
+;;
+;; This program is free software: you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+;;
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+;;
+;; Rebuilds missing hatch pattern files (.pat) from the pattern data stored
+;; inside the hatches of the current drawing, and saves them in a folder of
+;; the support file search path so they can be reused and edited.
+;;
+;; How it works:
+;;   Every hatch keeps a copy of its pattern definition (DXF codes 53, 43,
+;;   44, 45, 46, 79, 49). Those values are already transformed by the hatch
+;;   scale, angle and origin. This routine reverses that transformation to
+;;   recover the original definition (scale 1.0, angle 0) and writes it in
+;;   the standard .pat format: one pattern per file, file name = pattern name.
+;;
+;; Scope:
+;;   - Selected hatches only, or (Enter at the prompt) every hatch in
+;;     model space, all layouts and all block definitions.
+;;   - External references (xrefs) and xref-dependent blocks are ignored.
+;;   - Solid fills, gradients and user-defined hatches are ignored
+;;     (they do not rely on a .pat file).
+;;   - A pattern is "missing" when no <name>.pat is found and the name is
+;;     absent from acad.pat and acadiso.pat. Missing patterns are always
+;;     rebuilt in the target folder.
+;;   - Existing patterns:
+;;       * Selection mode : the user chooses Replace, Rename or Cancel
+;;                          (Replace is not offered for a pattern stored
+;;                          inside acad.pat / acadiso.pat).
+;;       * Whole drawing  : left untouched, no prompt.
+;;
+;; Commands:
+;;   Agl-RebuildPat - rebuilds the missing .pat files
+;;   RPAT           - alias of Agl-RebuildPat
+;;   OPENPATS       - opens the pattern folder in Windows Explorer (child Pst-OpenPats)
+;;
+;; Target folder (found automatically, nothing hard coded):
+;;   1. A folder named "pats" already listed in the support file search
+;;      path (e.g. the one AutoCAD Architecture installs by default).
+;;   2. Otherwise <ROAMABLEROOTPREFIX>\Support\pats, which resolves to the
+;;      roaming folder of the running product, release and language
+;;      (AutoCAD, ACA, etc.). It is created if needed.
+;;
+;; Used by other files:
+;;   rpat:rebuild-hatch - rebuilds the pattern of one hatch, without asking;
+;;                        the Pick hatch... button of the Materials window
+;;                        loads this file to call it (see
+;;                        Remote>>Agl:MaterialPatRebuild).
+;;
+;; Notes:
+;;   - The drawing itself is not modified.
+;;   - If the target folder is not in the support file search path, it is
+;;     added to the current profile.
+;;-------------------------=={ End of Licence }==------------------------;;
 
 (vl-load-com)
 

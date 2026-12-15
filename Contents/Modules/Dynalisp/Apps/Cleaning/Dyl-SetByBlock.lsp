@@ -1,5 +1,8 @@
-; Written By: Tom Beauford
-; Changes all block entities to layer "0" with color, linetype & lineweight ByBlock
+;; SetByBlock - Put the entities of the selected blocks on layer 0, ByBlock
+;; Written by Tom Beauford (Autodesk forums), kept as it comes: credit to its author.
+;; Changes all block entities to layer "0" with color, linetype & lineweight ByBlock.
+;;
+;; Command: Dyl-SetByBlock
 (vl-load-com)
 
 ;;; Fix Blocks ByBlock
