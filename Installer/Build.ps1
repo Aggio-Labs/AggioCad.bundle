@@ -34,8 +34,8 @@
 param([string]$Iscc)
 
 $ErrorActionPreference = 'Stop'
-$repo  = Split-Path $PSScriptRoot -Parent
-$out   = Join-Path $repo 'Releases'
+$repo = Split-Path $PSScriptRoot -Parent
+$out = Join-Path $repo 'Releases'
 $build = Join-Path $out 'build'
 $stage = Join-Path $build 'bundle'
 
