@@ -363,7 +363,8 @@ changing the simulation, its zones, its climates or what it shows.
   master switch, then one toggle per reactor, each with a short grey
   description under it) and **Developer** (Developer mode), at the foot of the
   side bar. A section whose settings turn on with one switch has it at the
-  right of its title, its settings under it, greyed out while it is off; a list
+  right of its title, its settings under it, greyed out while it is off; every
+  other on/off setting is a small check box (`Dyl.Check`); a list
   or a grid of its own (Display colors, the steps of Commands) or another tool
   (System variables, Revisions) opens from a small square *open* button. A new
   setting goes in the section it belongs to, a new section in its page, a new

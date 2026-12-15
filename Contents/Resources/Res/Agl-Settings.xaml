@@ -93,8 +93,8 @@
           <GroupBox Header="Updates" agl:Win.Page="general">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="New versions of AggioCad."/>
-              <CheckBox x:Name="aup" Content="Install updates automatically"/>
-              <TextBlock x:Name="aud" Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Checks daily, installs as AutoCAD closes."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="aup" Content="Install updates automatically"/>
+              <TextBlock x:Name="aud" Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Checks daily, installs as AutoCAD closes."/>
             </StackPanel>
           </GroupBox>
 
@@ -152,11 +152,11 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Each time AutoCAD starts."/>
               <!-- Clean startup (DynalispCleanStartup, AggioCad.Startup.dll): -->
-              <CheckBox x:Name="csu" Content="Clean startup"/>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Clears the startup messages."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="csu" Content="Clean startup"/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Clears the startup messages."/>
               <!-- Reopen sheet sets (DynalispSheetSetReopen, SheetSets.cs of AggioCad.Startup.dll): -->
-              <CheckBox x:Name="ssr" Content="Reopen sheet sets"/>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Opens your sheet sets again."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="ssr" Content="Reopen sheet sets"/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Opens your sheet sets again."/>
             </StackPanel>
           </GroupBox>
           <!-- Start page (DynalispStartPage, StartPage.cs of AggioCad.Windows.dll), and the active
@@ -170,8 +170,8 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The AggioCad page in the Start tab."/>
-              <CheckBox x:Name="act" Content="Active time" agl:Win.EnabledBy="stp"/>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Time spent in each drawing, kept on this computer."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="act" Content="Active time" agl:Win.EnabledBy="stp"/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Time spent in each drawing, kept on this computer."/>
             </StackPanel>
           </GroupBox>
 
@@ -243,7 +243,7 @@
                   <ComboBox x:Name="pla" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Content language"/>
                 </DockPanel>
-                <CheckBox ToolTip="Building and drafting words." x:Name="pcd" Content="Use the custom dictionary of the language"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Building and drafting words." x:Name="pcd" Content="Use the custom dictionary of the language"/>
                 <TextBlock x:Name="pfs" Style="{DynamicResource Dyl.Desc}" Margin="0,6,0,0"/>
               </StackPanel>
             </StackPanel>
@@ -332,9 +332,9 @@
           <GroupBox Header="Existing layers" agl:Win.Page="layerkeys">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="A layer already in the drawing that differs from its key."/>
-              <CheckBox x:Name="lku" Content="Update them without asking" agl:Win.Excludes="lkk"/>
-              <CheckBox x:Name="lkk" Content="Keep them without asking" agl:Win.Excludes="lku"/>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Both off: asked when the key is used."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="lku" Content="Update them without asking" agl:Win.Excludes="lkk"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="lkk" Content="Keep them without asking" agl:Win.Excludes="lku"/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Both off: asked when the key is used."/>
             </StackPanel>
           </GroupBox>
 
@@ -353,21 +353,21 @@
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Act on new objects as you draw. Off: no reactor runs."/>
               <DockPanel>
                 <agl:OpenButton x:Name="lph" DockPanel.Dock="Right" agl:Win.Close="4"/>
-                <CheckBox x:Name="aph" Content="Auto-phase new objects" agl:Win.EnabledBy="rea"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="aph" Content="Auto-phase new objects" agl:Win.EnabledBy="rea"/>
               </DockPanel>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Puts new objects on the active phase."/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Puts new objects on the active phase."/>
               <DockPanel>
                 <agl:OpenButton x:Name="ldo" DockPanel.Dock="Right" agl:Win.Close="5"/>
-                <CheckBox x:Name="ado" Content="Auto draw order" agl:Win.EnabledBy="rea"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="ado" Content="Auto draw order" agl:Win.EnabledBy="rea"/>
               </DockPanel>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Stacks new objects by layer level."/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Stacks new objects by layer level."/>
               <DockPanel>
                 <agl:OpenButton x:Name="lol" DockPanel.Dock="Right" agl:Win.Close="7"/>
-                <CheckBox x:Name="alk" Content="Auto layer keys" agl:Win.EnabledBy="rea"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="alk" Content="Auto layer keys" agl:Win.EnabledBy="rea"/>
               </DockPanel>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,6" Text="Puts new dimensions, text on their key."/>
-              <CheckBox x:Name="syn" Content="Settings sync" agl:Win.EnabledBy="rea"/>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="Open drawings follow saved settings."/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Puts new dimensions, text on their key."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="syn" Content="Settings sync" agl:Win.EnabledBy="rea"/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Open drawings follow saved settings."/>
             </StackPanel>
           </GroupBox>
 
@@ -378,8 +378,8 @@
           <GroupBox Header="Developer" agl:Win.Page="developer">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="For those who change AggioCad."/>
-              <CheckBox x:Name="dev" Content="Developer mode"/>
-              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="46,0,0,0" Text="AggioDevs tab, AggioCad folder trusted."/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="dev" Content="Developer mode"/>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="AggioDevs tab, AggioCad folder trusted."/>
             </StackPanel>
           </GroupBox>
 
