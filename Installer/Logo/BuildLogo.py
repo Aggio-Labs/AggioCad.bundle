@@ -179,13 +179,8 @@ def _ring_path(coords, parts, turn):
             d += f' A{num(r)},{num(r)} 0 0 1 {f(q)} A{num(r)},{num(r)} 0 0 1 {f(p0)}'
             continue
         # turning by -45 degrees keeps the direction of a sweep (a rotation, not a mirror)
-        d += ' A%s,%s 0 %d %d %s' % (
-            num(r),
-            num(r),
-            1 if span > math.pi else 0,
-            1 if grow else 0,
-            f(p1),
-        )
+        large, sweep = int(span > math.pi), int(grow)
+        d += f' A{num(r)},{num(r)} 0 {large} {sweep} {f(p1)}'
     return d + ' Z'
 
 

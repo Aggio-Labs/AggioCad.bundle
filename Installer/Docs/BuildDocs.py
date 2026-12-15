@@ -310,7 +310,9 @@ def window_block(prog, wins, code, eol):
             if part:
                 out.append(move(part))
         out.append(
-            '<p class="more"><a href="{}">{} &rarr;</a></p>'.format(os.path.relpath(w, here).replace(os.sep, '/'), name)
+            '<p class="more"><a href="{}">{} &rarr;</a></p>'.format(
+                os.path.relpath(w, here).replace(os.sep, '/'), name
+            )
         )
     out.append('<!-- /dyl:windows -->')
     return eol.join(out) + eol
@@ -563,7 +565,9 @@ def releases_block(path, eol):
         ver = head.split(' ')[0]
         chgs = mine.get(ver) or chgs
         out.append(
-            '<h2 id="v{}">Version {}</h2>'.format(re.sub(r'[^0-9A-Za-z]+', '-', ver), html_text(head))
+            '<h2 id="v{}">Version {}</h2>'.format(
+                re.sub(r'[^0-9A-Za-z]+', '-', ver), html_text(head)
+            )
         )
         last = -1
         for kind in (0, 1, 2, None):
@@ -671,7 +675,7 @@ def release_notes(version):
                     out.append('')
                     w = min(true_width(pic) or NOTES_WIDTH, NOTES_WIDTH)
                     out.append(
-                        '  <img src="{}" alt="{}"{}>'.format(site_url(pic), html.escape(title.rstrip('.')), ' width="%d"' % w)
+                        f'  <img src="{site_url(pic)}" alt="{html.escape(title.rstrip("."))}" width="{w}">'
                     )
                     out.append('')
         return '\n'.join(l for i, l in enumerate(out) if l or (i and out[i - 1])).strip() + '\n'
@@ -827,9 +831,7 @@ def main():
         version, dest = sys.argv[i + 1], sys.argv[i + 2]
         notes = release_notes(version)
         if notes is None:
-            print(
-                f"CHANGELOG.md has no notes for version {version} (a '## {version}' section)."
-            )
+            print(f"CHANGELOG.md has no notes for version {version} (a '## {version}' section).")
             sys.exit(1)
         with open(dest, 'w', encoding='utf-8', newline='\n') as f:
             f.write(notes)
@@ -854,9 +856,7 @@ def main():
         if mod == 'LeeMac' and kind == 'guide' and os.path.basename(p) != 'index.htm':
             with open(p, encoding='utf-8') as f:
                 if LEEMAC_NOTE not in f.read():
-                    print(
-                        f'No credit to Lee Mac: {shown(p)} (a note beginning {LEEMAC_NOTE}...)'
-                    )
+                    print(f'No credit to Lee Mac: {shown(p)} (a note beginning {LEEMAC_NOTE}...)')
                     ncredit += 1
     # The website has the pages git knows only (never MyTools, ignored); the app opens the
     # guide pages, the ones of DocsPages.txt:
@@ -872,17 +872,17 @@ def main():
             print(f'Not up to date: {shown(p)}')
         if listed:
             print('Not up to date: Contents/Resources/DocsPages.txt')
-        print('%d broken links, %d LeeMac pages without their credit.' % (nbad, ncredit))
+        print(f'{nbad} broken links, {ncredit} LeeMac pages without their credit.')
         if changed or listed or ncredit:
             print('Run python Installer\\Docs\\BuildDocs.py, then commit what it changed.')
             sys.exit(1)
-        print('The docs are up to date (%d guide pages listed for the app).' % len(guide))
+        print(f'The docs are up to date ({len(guide)} guide pages listed for the app).')
         return
     print(
-        '%d pages written, %d broken links, %d LeeMac pages without their credit.'
-        % (len(changed), nbad, ncredit)
+        f'{len(changed)} pages written, {nbad} broken links, '
+        f'{ncredit} LeeMac pages without their credit.'
     )
-    print('DocsPages.txt %s: %d guide pages.' % ('written' if listed else 'up to date', len(guide)))
+    print(f'DocsPages.txt {"written" if listed else "up to date"}: {len(guide)} guide pages.')
     for mod in sorted({kind_of(p)[0] for p in pages}):
         base = [
             p
@@ -892,21 +892,20 @@ def main():
         dev = [p for p in pages if kind_of(p)[0] == mod and kind_of(p)[1] == 'dev']
         for c, _, label, *_ in LANGS[1:]:
             have = [p for p in base if os.path.exists(in_lang(p, c))]
-            print('%s: %d of %d guide pages in %s.' % (mod, len(have), len(base), label))
+            print(f'{mod}: {len(have)} of {len(base)} guide pages in {label}.')
             if missing:
                 for p in base:
                     if p not in have:
                         print('   ' + shown(p))
         if mod == 'LeeMac':
             print(
-                "%s: %d dev pages (the guide pages are Lee Mac's own: no dev page each)."
-                % (mod, len(dev))
+                f"{mod}: {len(dev)} dev pages (the guide pages are Lee Mac's own: no dev page each)."
             )
             continue
         withdev = [p for p in base if os.path.exists(twin(p))]
         print(
-            '%s: %d of %d guide pages with a dev page (%d dev pages).'
-            % (mod, len(withdev), len(base), len(dev))
+            f'{mod}: {len(withdev)} of {len(base)} guide pages with a dev page '
+            f'({len(dev)} dev pages).'
         )
         if missing:
             for p in base:
@@ -914,7 +913,7 @@ def main():
                     print('   ' + shown(p))
         pics = [(p, pictures(p)) for p in base]
         done = [p for p, l in pics if l and all(f for _, f in l)]
-        print('%s: %d of %d guide pages with their pictures.' % (mod, len(done), len(base)))
+        print(f'{mod}: {len(done)} of {len(base)} guide pages with their pictures.')
         if missing:
             for p, l in pics:
                 if p not in done:

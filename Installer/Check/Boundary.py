@@ -267,21 +267,21 @@ def main():
             )
             for c in sorted(found):
                 f.write('\t'.join(c) + '\n')
-        print('Boundary.txt: %d crossings' % len(found))
+        print(f'Boundary.txt: {len(found)} crossings')
         return 0
     base = load_baseline()
     new, gone = sorted(found - base), sorted(base - found)
     if '--all' in sys.argv:
         for kind in ('call', 'api', 'path', 'ribbon'):
             items = sorted(c for c in found if c[0] == kind)
-            print('%s: %d' % (kind, len(items)))
+            print(f'{kind}: {len(items)}')
             for c in items:
                 print(f'  {c[1]}  {c[2]}')
     for c in new:
         print('New crossing: {}  {}  {}'.format(*c))
     for c in gone:
         print('Gone (run with --write): {}  {}  {}'.format(*c))
-    print('%d crossings, %d new, %d gone' % (len(found), len(new), len(gone)))
+    print(f'{len(found)} crossings, {len(new)} new, {len(gone)} gone')
     return 1 if new else 0
 
 

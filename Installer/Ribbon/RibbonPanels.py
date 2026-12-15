@@ -142,7 +142,9 @@ def combo_width():
     texts = ['Auto-phase On (reactors off)', 'Auto-phase Off', 'None']
     try:
         with open(PHASES, encoding='utf-8-sig', newline='') as f:
-            texts += ['{} - {}'.format(r['Abbreviation'], r['Description']) for r in csv.DictReader(f)]
+            texts += [
+                '{} - {}'.format(r['Abbreviation'], r['Description']) for r in csv.DictReader(f)
+            ]
     except (OSError, KeyError):
         pass
     return max([160] + [tw(t) + 44 for t in texts])
@@ -434,12 +436,8 @@ def tool(it, cmds, lang):
 
 def picture(base, w, alt):
     """A picture at its true size (drawn at twice it), never stretched to the column."""
-    return '<p class="shot"><img src="Ribbon/%s%s.png" width="%d" alt="%s"></p>' % (
-        KEY + '/' if KEY else '',
-        base,
-        w,
-        html.escape(alt),
-    )
+    folder = KEY + '/' if KEY else ''
+    return f'<p class="shot"><img src="Ribbon/{folder}{base}.png" width="{w}" alt="{html.escape(alt)}"></p>'
 
 
 def localized_panels(panels, lang, panel_tr):
@@ -480,7 +478,9 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
             if not it.get('sep') and it['stack'].startswith('>')
         ]
         out.append(
-            '<h3 id="panel-{}{}">{}</h3>'.format(KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title))
+            '<h3 id="panel-{}{}">{}</h3>'.format(
+                KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title)
+            )
         )
         out.append(picture(base, sizes[base], w['panel'] % title))
         p = ', '.join(main) + '.'

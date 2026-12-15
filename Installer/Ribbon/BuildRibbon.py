@@ -244,7 +244,7 @@ def attr(s):
 
 
 def image_name(cmd, size):
-    return re.sub(r'[^A-Z0-9]', '_', cmd.upper()) + '_%d.png' % size
+    return re.sub(r'[^A-Z0-9]', '_', cmd.upper()) + f'_{size}.png'
 
 
 class Builder:
@@ -261,7 +261,7 @@ class Builder:
 
     def uid(self, kind='RBN'):
         self.n += 1
-        return '%s_%s_%04d' % (kind, T.tag, self.n)
+        return f'{kind}_{T.tag}_{self.n:04d}'
 
     def icon(self, cmd, parent=None):
         """The image names (small, large) of cmd: its own icon, the icon of its main
@@ -301,12 +301,20 @@ class Builder:
                     '      <Macro type="Any">',
                     '        <Revision MajorVersion="16" MinorVersion="2" UserVersion="1" />',
                     '        ' + REV,
-                    '        <Name xlate="true" UID="{}">{}</Name>'.format(self.uid('XLS'), escape(name)),
-                    '        <Command>{}{}</Command>'.format('^C^C' if cancel else '', escape(command or cmd)),
-                    '        <HelpString xlate="true" UID="{}">{}</HelpString>'.format(self.uid('XLS'), escape(desc)),
+                    '        <Name xlate="true" UID="{}">{}</Name>'.format(
+                        self.uid('XLS'), escape(name)
+                    ),
+                    '        <Command>{}{}</Command>'.format(
+                        '^C^C' if cancel else '', escape(command or cmd)
+                    ),
+                    '        <HelpString xlate="true" UID="{}">{}</HelpString>'.format(
+                        self.uid('XLS'), escape(desc)
+                    ),
                     f'        <SmallImage Name="{small}" />',
                     f'        <LargeImage Name="{large}" />',
-                    '        <CLICommand xlate="true" UID="{}">{}</CLICommand>'.format(self.uid('XLS'), escape(parent if command else cmd)),
+                    '        <CLICommand xlate="true" UID="{}">{}</CLICommand>'.format(
+                        self.uid('XLS'), escape(parent if command else cmd)
+                    ),
                     '      </Macro>',
                     '    </MenuMacro>',
                 ]
@@ -344,7 +352,9 @@ class Builder:
                 + f'<RibbonCommandButton UID="{uid}" Id="AcRibbonCommandButton" Text="{attr(text)}" ButtonStyle="{style}" '
                 f'MenuMacroID="{self.macro_ids[cmd]}" KeyTip="">',
                 sp
-                + '  <TooltipTitle xlate="true" UID="{}">{}</TooltipTitle>'.format(self.uid('XLS'), escape(title)),
+                + '  <TooltipTitle xlate="true" UID="{}">{}</TooltipTitle>'.format(
+                    self.uid('XLS'), escape(title)
+                ),
                 sp + '  ' + REV,
                 sp + '</RibbonCommandButton>',
             ]
@@ -386,7 +396,9 @@ class Builder:
             sp
             + '<RibbonSplitButton UID="{}" Id="AcRibbonSplitButton" Text="{}" KeyTip="" SmallImage="" '
             'LargeImage="" Behavior="{}" ListStyle="IconText" ButtonStyle="{}" '
-            'Grouping="false">'.format(split, attr(text), 'SplitFollowStaticText' if static else 'SplitFollow', style),
+            'Grouping="false">'.format(
+                split, attr(text), 'SplitFollowStaticText' if static else 'SplitFollow', style
+            ),
             sp + '  ' + REV,
         ]
         if not static:
@@ -407,7 +419,9 @@ class Builder:
         out = [
             f'    <RibbonPanelSource UID="{uid}" Text="{attr(name)}" HiddenInEditor="false">',
             '      ' + REV,
-            '      <Name xlate="true" UID="{}">{} - {}</Name>'.format(self.uid('XLS'), TAB, escape(name)),
+            '      <Name xlate="true" UID="{}">{} - {}</Name>'.format(
+                self.uid('XLS'), TAB, escape(name)
+            ),
             f'      <RibbonRow UID="{self.uid()}">',
             '        ' + REV,
         ]
@@ -518,7 +532,9 @@ def write_translations(b):
         path = os.path.splitext(CUIX)[0] + f'.Ribbon.{lang}.csv'
         rows = [(f'RBN_{T.tag}_TAB', '', TAB, b.tab_tr.get(lang, TAB), '', '')] + rows
         text = 'Id;Macro;English;Text;Title;Description\r\n' + ''.join(
-            '{};{};{};{};{};{}\r\n'.format(*tuple(v.replace(';', ',').replace('\r', ' ').replace('\n', ' ') for v in row))
+            '{};{};{};{};{};{}\r\n'.format(
+                *tuple(v.replace(';', ',').replace('\r', ' ').replace('\n', ' ') for v in row)
+            )
             for row in rows
         )
         old = open(path, encoding='utf-8-sig').read() if os.path.exists(path) else None
@@ -633,9 +649,7 @@ def build():
         for name, _ in panels:
             t = table.get('Panel:' + name)
             if not t:
-                b.warnings.append(
-                    f'No {lang} title for the panel {name} in Ribbon.{lang}.csv.'
-                )
+                b.warnings.append(f'No {lang} title for the panel {name} in Ribbon.{lang}.csv.')
             b.panel_tr[lang][name] = t[0] if t else name
     srcs = [
         b.panel(name, items, {lang: b.panel_tr[lang][name] for lang in langs})
@@ -707,17 +721,25 @@ def context_menus(b, cmds):
     # the right click (to confirm, see ContextMenus.csv):
     for n, (alias, items) in enumerate(menus):
         out += [
-            '  <PopMenu hasDiesel="false" UID="PM_{}_{}">'.format(T.tag, re.sub(r'[^A-Z0-9]', '_', alias)),
+            '  <PopMenu hasDiesel="false" UID="PM_{}_{}">'.format(
+                T.tag, re.sub(r'[^A-Z0-9]', '_', alias)
+            ),
             '    ' + REV,
-            '    <Alias>POP%d</Alias>' % (900 + n),
+            f'    <Alias>POP{900 + n}</Alias>',
             f'    <Alias>{escape(alias)}</Alias>',
-            '    <Name xlate="true" UID="{}">{} - {}</Name>'.format(b.uid('XLS'), TAB, escape(alias)),
+            '    <Name xlate="true" UID="{}">{} - {}</Name>'.format(
+                b.uid('XLS'), TAB, escape(alias)
+            ),
         ]
         for uid, name in items:
             out += [
-                '    <PopMenuItem IsSeparator="false" hasDiesel="false" UID="{}">'.format(b.uid('PMI')),
+                '    <PopMenuItem IsSeparator="false" hasDiesel="false" UID="{}">'.format(
+                    b.uid('PMI')
+                ),
                 '      ' + REV,
-                '      <NameRef UID="{}" xlate="true">{}</NameRef>'.format(b.uid('XLS'), escape(name)),
+                '      <NameRef UID="{}" xlate="true">{}</NameRef>'.format(
+                    b.uid('XLS'), escape(name)
+                ),
                 '      <MenuItem>',
                 f'        <MacroRef MenuMacroID="{uid}" />',
                 '      </MenuItem>',
@@ -741,8 +763,7 @@ def write_cuix(menugroup, ribbon, popmenus, images):
     old.close()
     if not own:
         keep = [
-            (n, re.sub(rb'UID="([A-Z]+)_241_', (f'UID="\\1_{T.tag}_').encode(), d))
-            for n, d in keep
+            (n, re.sub(rb'UID="([A-Z]+)_241_', (f'UID="\\1_{T.tag}_').encode(), d)) for n, d in keep
         ]
     parts = keep + [
         ('MenuGroup.cui', menugroup.encode('utf-8')),
@@ -829,8 +850,8 @@ def main():
             print('Warning:', w)
         if '--pictures' not in args:
             print(
-                'Wrote %s: %d commands, %d images.'
-                % (os.path.relpath(CUIX, REPO), len(b.macro_ids), len(b.images))
+                f'Wrote {os.path.relpath(CUIX, REPO)}: {len(b.macro_ids)} commands, '
+                f'{len(b.images)} images.'
             )
             done = write_translations(b)
             print('Translations: %s' % (', '.join(done) if done else 'no change'))

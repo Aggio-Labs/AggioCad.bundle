@@ -345,7 +345,9 @@ def mark(dst):
     logo = relative('images/aggiocad-logo.svg', dst)
     return (
         '<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="{}">'
-        '<img src="{}" width="26" height="24" alt=""></picture>'.format(logo[:-4] + '-dark.svg', logo)
+        '<img src="{}" width="26" height="24" alt=""></picture>'.format(
+            logo[:-4] + '-dark.svg', logo
+        )
     )
 
 
@@ -429,7 +431,9 @@ def nav_column(dst, code, kind, mod, twin=None):
         conv = [(t, d) for s_, d, t in MARKDOWN if d.startswith('dev/conventions')]
         here = any(d == dst for _, d in conv)
         out.append(
-            '<details class="top"{}><summary>{}</summary><ul>'.format(' open' if here else '', text(code, 'conventions'))
+            '<details class="top"{}><summary>{}</summary><ul>'.format(
+                ' open' if here else '', text(code, 'conventions')
+            )
         )
         for t, d in conv:
             name = (
@@ -546,13 +550,11 @@ def footer(code, dst, year='2026'):
 def header_home(dst, code, kind):
     """The logo of the header, a link to the home of the set, and the link to the column on a phone."""
     home = home_file(code) if kind == 'guide' else 'dev/index.html'
-    return (
-        '<a id="home" href="{}" title="{}">{}AggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">{}</a>'.format(
-            relative(home, dst),
-            text(code, 'home'),
-            mark(dst),
-            text(code, 'menu' if kind == 'guide' else 'pages'),
-        )
+    return '<a id="home" href="{}" title="{}">{}AggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">{}</a>'.format(
+        relative(home, dst),
+        text(code, 'home'),
+        mark(dst),
+        text(code, 'menu' if kind == 'guide' else 'pages'),
     )
 
 
@@ -568,9 +570,7 @@ def frame(text_, dst, code, kind, mod, twin=None):
         # the headings of a module index get the ids the path of its pages links to
         text_ = re.sub(
             r'<h([23])>(.*?)</h\1>',
-            lambda m: (
-                f'<h{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</h{m.group(1)}>'
-            ),
+            lambda m: f'<h{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</h{m.group(1)}>',
             text_,
         )
     c = crumbs(dst, code, kind, mod)
@@ -581,9 +581,9 @@ def frame(text_, dst, code, kind, mod, twin=None):
         if 'Samuel Martineau' not in m.group(1):
             return m.group(0)
         year = re.search(r'&copy; (\d{4})', m.group(1))
-        return '<div id="footer">\n        <p>{}</p>\n    </div>'.format(footer(
-            code, dst, year.group(1) if year else '2026'
-        ))
+        return '<div id="footer">\n        <p>{}</p>\n    </div>'.format(
+            footer(code, dst, year.group(1) if year else '2026')
+        )
 
     text_ = re.sub(r'<div id="footer">(.*?)</div>', foot, text_, count=1, flags=re.S)
     i = text_.rfind('<div id="footer">')
@@ -629,7 +629,7 @@ def show_pictures(text_, src):
             return m.group(0)
         what = 'sample use' if name.lower().endswith('.gif') else 'window'
         size = true_size(os.path.join(os.path.dirname(src), *name.split('/')))
-        wh = ' width="%d" height="%d"' % size if size else ''
+        wh = ' width="{}" height="{}"'.format(*size) if size else ''
         alt = html.escape(f'{title}: {what}')
         img = f'<img src="{html.escape(name)}"{wh} alt="{alt}">'
         # a window drawn in the light theme too (<Page>-window-light.png, by Shots): that one in
@@ -638,8 +638,11 @@ def show_pictures(text_, src):
         lpath = os.path.join(os.path.dirname(src), *light.split('/'))
         if light != name and os.path.exists(lpath):
             lsize = true_size(lpath)
-            lwh = ' width="%d" height="%d"' % lsize if lsize else ''
-            img = f'<img class="light" src="{html.escape(light)}"{lwh} alt="{alt}" loading="lazy">' + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1)
+            lwh = ' width="{}" height="{}"'.format(*lsize) if lsize else ''
+            img = (
+                f'<img class="light" src="{html.escape(light)}"{lwh} alt="{alt}" loading="lazy">'
+                + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1)
+            )
         return f'<figure class="shot">{img}</figure>'
 
     return BuildDocs.PICTURE.sub(sub, text_)
@@ -912,9 +915,10 @@ def banner(code, dst=None):
         )
     img = relative('images/aggiocad-banner', dst or home_file(code))
     return (
-        '<div class="hero"><h1><picture><source media="(prefers-color-scheme: dark)" srcset="%s-dark%s.svg">'
-        '<img src="%s%s.svg" width="760" height="%d" alt="AggioCad"></picture></h1></div>\n'
-        % (img, ext, img, ext, round(760 * h / w))
+        '<div class="hero"><h1><picture>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{img}-dark{ext}.svg">'
+        f'<img src="{img}{ext}.svg" width="760" height="{round(760 * h / w)}" alt="AggioCad">'
+        '</picture></h1></div>\n'
     )
 
 
@@ -971,7 +975,9 @@ def home_body(code, dst, found, label, buttons, cards, needs=None):
         + f'<p class="cta">{links}</p>\n'
         + (f'<p class="needs">{needs}</p>\n' if needs else '')
         + box
-        + '<div id="modules">\n<h2>{}</h2>\n<div class="modcards">\n{}</div>\n</div>{}'.format('AggioCad' if host else text(code, 'modules'), cards, script)
+        + '<div id="modules">\n<h2>{}</h2>\n<div class="modcards">\n{}</div>\n</div>{}'.format(
+            'AggioCad' if host else text(code, 'modules'), cards, script
+        )
     )
 
 
@@ -1036,9 +1042,7 @@ def dev_news():
     )
     body = re.sub(
         r'<h3>#(\d+) ',
-        lambda m: (
-            f'<h3><a class="num" href="{SOURCE}/pull/{m.group(1)}">#{m.group(1)}</a> '
-        ),
+        lambda m: f'<h3><a class="num" href="{SOURCE}/pull/{m.group(1)}">#{m.group(1)}</a> ',
         body,
     )
     body = (
@@ -1218,8 +1222,8 @@ def main():
     for dst, file in missing:
         print(f'Not on the website: {dst} links to {file}')
     print(
-        'Docs website built in %s: %d guide pages, %d dev pages written, the pages already there kept.'
-        % (out, count['guide'], count['dev'])
+        f'Docs website built in {out}: {count["guide"]} guide pages, {count["dev"]} dev pages '
+        'written, the pages already there kept.'
     )
 
 
