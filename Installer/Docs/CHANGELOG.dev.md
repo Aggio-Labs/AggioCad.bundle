@@ -20,6 +20,12 @@ commits.
 
 ## Next
 
+### #116 Remove the trailing spaces and end every file with a line end
+
+- Whitespace: no space at the end of a line in the AutoLISP, the MNL and the
+  docs pages; a line end at the end of every file (third-party code, templates,
+  witness files, CSV and TXT left as they are)
+
 ### #115 Copy the shared settings of Aggio Labs
 
 - Settings: `.editorconfig`, `.gitattributes` and `.github/linters` copied from
