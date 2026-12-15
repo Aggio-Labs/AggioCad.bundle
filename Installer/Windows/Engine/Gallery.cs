@@ -124,17 +124,25 @@ namespace AggioCad.Windows
         {
             public Button Tile;
             public HatchTile Hatch;
-            public string Name, Group, Kind, Default, Edit;
+            public string Name;
+            public string Group;
+            public string Kind;
+            public string Default;
+            public string Edit;
             public string[] Methods;
-            public int Index, Rank;
+            public int Index;
+            public int Rank;
         }
 
         private static readonly StringComparison Ic = StringComparison.CurrentCultureIgnoreCase;
         private readonly WrapPanel _panel = new WrapPanel();
         private readonly List<Item> _items = new List<Item>();
-        private readonly List<RadioButton> _pills = new List<RadioButton>(), _kinds = new List<RadioButton>();
+        private readonly List<RadioButton> _pills = new List<RadioButton>();
+        private readonly List<RadioButton> _kinds = new List<RadioButton>();
         private List<string[]> _methods = new List<string[]>();
-        private ComboBox _group, _scale, _sort;
+        private ComboBox _group;
+        private ComboBox _scale;
+        private ComboBox _sort;
         private List<string> _kindOrder = new List<string>();
         private string _order;
         private List<double> _scales = new List<double>();

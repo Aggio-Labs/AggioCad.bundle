@@ -47,8 +47,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -112,7 +112,8 @@ namespace AggioCad.Ribbon
         // "Project" or "Sheet set", null while off:
         public static string Mode;
         private static string _fail;
-        private static int _tabs, _colours;
+        private static int _tabs;
+        private static int _colours;
         private static bool _hidden;           // the file tabs not shown (FILETABSTATE 0)
         private static bool _due = true;
         private static bool _waiting = true;   // the mode changed, not applied yet
@@ -326,8 +327,11 @@ namespace AggioCad.Ribbon
         {
             string dir = Path.GetDirectoryName(typeof(FileTabs).Assembly.Location) ?? ".";
             for (var d = new DirectoryInfo(dir); d != null; d = d.Parent)
+            {
                 if (File.Exists(Path.Combine(d.FullName, "PackageContents.xml")))
                     return Path.Combine(d.FullName, "User", "Start", "Colours.csv");
+            }
+
             return null;
         }
 
@@ -343,12 +347,14 @@ namespace AggioCad.Ribbon
                 {
                     Own.Clear();
                     if (stamp != DateTime.MinValue)
+                    {
                         foreach (var line in File.ReadAllLines(file).Skip(1))
                         {
                             int i = line.IndexOf(';', StringComparison.Ordinal);
                             if (i > 0 && int.TryParse(line.Substring(0, i), out int c) && c >= 0 && c < Palette.Length)
                                 Own[line.Substring(i + 1)] = c;
                         }
+                    }
 
                     _ownStamp = stamp;
                 }
@@ -525,8 +531,11 @@ namespace AggioCad.Ribbon
             public bool Attached()
             {
                 if (_over != null)
+                {
                     return ReferenceEquals(VisualTreeHelper.GetParent(_over), _grid) && IsAncestor(_tab, _grid)
                            && PresentationSource.FromVisual(_over) != null;
+                }
+
                 return _layer != null && ReferenceEquals(AdornerLayer.GetAdornerLayer(_tab), _layer)
                        && (_layer.GetAdorners(_tab)?.Contains(_strip) ?? false);
             }
@@ -616,8 +625,10 @@ namespace AggioCad.Ribbon
                     {
                         pts.Add(to.Transform(f.StartPoint));
                         foreach (var seg in f.Segments)
+                        {
                             if (seg is PolyLineSegment pl) foreach (var pt in pl.Points) pts.Add(to.Transform(pt));
                             else if (seg is LineSegment ls) pts.Add(to.Transform(ls.Point));
+                        }
                     }
 
                     if (pts.Count < 2) continue;
@@ -672,11 +683,16 @@ namespace AggioCad.Ribbon
             foreach (var v in Below(tab))
                 if (v is System.Windows.Controls.Image im) list.Add(im);
             if (VisualTreeHelper.GetParent(title) is Panel panel)
+            {
                 foreach (UIElement c in panel.Children)
                     if (c is FrameworkElement fe && !ReferenceEquals(fe, title)) list.Add(fe);
+            }
+
             foreach (var e in list)
+            {
                 if (e.IsVisible && e.ActualWidth > 0 && e.ActualHeight > 0 && !InButton(e, tab) && seen.Add(e))
                     yield return e;
+            }
         }
 
         private static bool InButton(DependencyObject node, FrameworkElement tab)

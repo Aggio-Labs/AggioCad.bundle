@@ -104,9 +104,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using AggioCad.Core.Data;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Core.Data;
 
 [assembly: CommandClass(typeof(AggioCad.Core.Plugin))]
 
@@ -143,7 +143,7 @@ namespace AggioCad.Core
             int n = a.Count > 1 ? Int(a[1]) : -1;
             var t = store.Get(path);
             if (t == null || t.Rows.Count == 0) return null;
-            var rb = new List<TypedValue>(t.Rows.Count * ((n < 0 ? (t.Header?.Length ?? 0) : n) + 2) + 2);
+            var rb = new List<TypedValue>((t.Rows.Count * ((n < 0 ? (t.Header?.Length ?? 0) : n) + 2)) + 2);
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             foreach (var row in t.Rows)
             {
@@ -180,7 +180,7 @@ namespace AggioCad.Core
             for (int i = 1; i < a.Count; i++) cols.Add(Int(a[i]));
             var t = store.Get(path);
             if (t == null || t.Rows.Count == 0) return null;
-            var rb = new List<TypedValue>(t.Rows.Count * (cols.Count + 2) + 2);
+            var rb = new List<TypedValue>((t.Rows.Count * (cols.Count + 2)) + 2);
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             foreach (var row in t.Rows)
             {
@@ -256,7 +256,7 @@ namespace AggioCad.Core
             var both = b == null || a.Count < 2 ? null : Materials.Both(b, Int(a[1]));
             if (both == null) return null;
             var (hps, mats) = both.Value;
-            var rb = new List<TypedValue>((hps.Count + mats.Count) * 66 + 6);
+            var rb = new List<TypedValue>(((hps.Count + mats.Count) * 66) + 6);
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             AddRows(rb, hps);
             AddRows(rb, mats);
@@ -348,7 +348,7 @@ namespace AggioCad.Core
         private static ResultBuffer Rows(List<string[]> rows)
         {
             if (rows == null || rows.Count == 0) return null;
-            var rb = new List<TypedValue>(rows.Count * 17 + 2);
+            var rb = new List<TypedValue>((rows.Count * 17) + 2);
             AddRows(rb, rows);
             return Result(rb);
         }

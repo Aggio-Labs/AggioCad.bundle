@@ -116,7 +116,11 @@ namespace AggioCad.Windows
     // An item of the list of the presets, shown by the ItemTemplate of the list:
     public sealed class PresetItem : INotifyPropertyChanged
     {
-        private string _spec, _group, _name, _aliases, _count;
+        private string _spec;
+        private string _group;
+        private string _name;
+        private string _aliases;
+        private string _count;
 
         public int Index { get; internal set; }
         public string Spec { get => _spec; set => Set(ref _spec, value, "Spec"); }
@@ -140,7 +144,8 @@ namespace AggioCad.Windows
     internal sealed class PresetEditor
     {
         public const string RowsKey = "pst/rows";
-        private const int GroupCol = 1, NameCol = 2;
+        private const int GroupCol = 1;
+        private const int NameCol = 2;
         private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
         private static readonly string[] Sorts = { "Name", "Group" };
 
@@ -148,20 +153,32 @@ namespace AggioCad.Windows
         {
             public string Key;
             public int Col;
-            public bool Inv, Up;
+            public bool Inv;
+            public bool Up;
             public FrameworkElement El;
             public List<string> Vals;
         }
 
         private readonly View _v;
         private readonly Session _s;
-        private readonly List<string[]> _rows, _defs, _mats, _als;
+        private readonly List<string[]> _rows;
+        private readonly List<string[]> _defs;
+        private readonly List<string[]> _mats;
+        private readonly List<string[]> _als;
         private readonly string[] _new;
         private readonly List<Field> _fields = new List<Field>();
         private readonly Dictionary<string, string> _taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly ObservableCollection<PresetItem> _items = new ObservableCollection<PresetItem>();
         private readonly bool _cmds;
-        private readonly string _base, _cmd, _noun, _title, _specBy, _blankBy, _outlineBy, _prefix, _matNoun;
+        private readonly string _base;
+        private readonly string _cmd;
+        private readonly string _noun;
+        private readonly string _title;
+        private readonly string _specBy;
+        private readonly string _blankBy;
+        private readonly string _outlineBy;
+        private readonly string _prefix;
+        private readonly string _matNoun;
         private readonly bool _matFree;
         private readonly int _matCol = -1, _specCol = -1, _followCol = -1, _viewCol = -1;
         private readonly int[] _followTo = new int[0];
@@ -185,9 +202,14 @@ namespace AggioCad.Windows
         private List<int> _vars = new List<int>();
         private List<string> _varLabels = new List<string>();
 
-        private readonly ListBox _list, _alsList;
+        private readonly ListBox _list;
+        private readonly ListBox _alsList;
         private readonly TextBox _flt, _aln;
-        private readonly ComboBox _srt, _shg, _mat, _mgr, _var;
+        private readonly ComboBox _srt;
+        private readonly ComboBox _shg;
+        private readonly ComboBox _mat;
+        private readonly ComboBox _mgr;
+        private readonly ComboBox _var;
         private readonly TextBlock _pcn, _prm, _src, _ams;
         private readonly HatchTile _mpv;
 
@@ -399,7 +421,10 @@ namespace AggioCad.Windows
                     sb.Append(u.Substring(i, j - i).TrimStart('0').PadLeft(10, '0'));
                     i = j;
                 }
-                else sb.Append(u[i++]);
+                else
+                {
+                    sb.Append(u[i++]);
+                }
             }
 
             return sb.ToString();
@@ -871,7 +896,11 @@ namespace AggioCad.Windows
                 var m = _mats.FirstOrDefault(x => Cell(x, 0) == cur);
                 if (m != null && !lst.Contains(m)) lst.Add(m);
             }
-            else lst = _mats.OrderBy(m => Cell(m, 1) + "\t" + Cell(m, 2), StringComparer.OrdinalIgnoreCase).ToList();
+            else
+            {
+                lst = _mats.OrderBy(m => Cell(m, 1) + "\t" + Cell(m, 2), StringComparer.OrdinalIgnoreCase).ToList();
+            }
+
             var ids = lst.Select(m => Cell(m, 0)).ToList();
             var labels = lst.Select(m => byName && Ic.Equals(Cell(m, 1), grp) ? Cell(m, 2) : Cell(m, 1) + " - " + Cell(m, 2)).ToList();
             if (cur.Length > 0 && !ids.Contains(cur)) { ids.Add(cur); labels.Add(cur + "   (missing " + _matNoun + ")"); }
@@ -928,10 +957,13 @@ namespace AggioCad.Windows
             _s.Values["pst/solid"] = Solid(r) ? "1" : "0";
             _s.Values["pst.many"] = SelCount > 1 ? "1" : "0";
             if (_prm != null)
+            {
                 _prm.Text = SelCount > 1 ? SelCount + " " + _noun + " selected"
                           : d == null ? (_defs.Count == 0 ? "" : "Custom " + One)
                           : Same(r, d) ? "Default " + One
                           : "Default " + One + ", modified";
+            }
+
             if (_src != null)
                 _src.Text = !_cmds ? "" : Cell(r, 0).Length == 0 ? "Gets its command once saved or given an alias." : "Command: " + Command(Cell(r, 0));
             if (_mpv != null) _mpv.Spec = Spec(r);

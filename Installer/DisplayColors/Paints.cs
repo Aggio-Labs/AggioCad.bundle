@@ -54,7 +54,8 @@ namespace AggioCad.DisplayColors
     public class Paints : DrawableOverrule
     {
         public static volatile bool Plotting;
-        public static long Painted, Parted;
+        public static long Painted;
+        public static long Parted;
         public static volatile string LastError;
 
         // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
@@ -77,8 +78,15 @@ namespace AggioCad.DisplayColors
                     traits.Color = 0;
                     traits.TrueColor = new EntityColor(ColorMethod.ByBlock, 0);
                 }
-                else if (p != null) Set(traits, p);
-                else return flags;
+                else if (p != null)
+                {
+                    Set(traits, p);
+                }
+                else
+                {
+                    return flags;
+                }
+
                 Interlocked.Increment(ref Painted);
             }
             catch (System.Exception ex) { LastError = ex.Message; }
@@ -181,10 +189,12 @@ namespace AggioCad.DisplayColors
         public struct Frame
         {
             public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
-            public int LayerAci, LayerRgb;
+            public int LayerAci;
+            public int LayerRgb;
             public string LayerPlotStyle;
             public bool NoPlot;        // its layer does not plot
-            public int Aci, Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
+            public int Aci;
+            public int Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
             public string PlotStyle;
         }
 
@@ -237,9 +247,12 @@ namespace AggioCad.DisplayColors
             if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
             PlotStyle style = null;
             if (table != null)
+            {
                 style = table.ColorDependent
                     ? table.OfColor(f.Aci)
                     : table.OfName(f.PlotStyle);
+            }
+
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
 
@@ -272,7 +285,9 @@ namespace AggioCad.DisplayColors
         private static void Set(DrawableTraits traits, Paint p)
         {
             if (p.True)
+            {
                 traits.TrueColor = new EntityColor(p.R, p.G, p.B);
+            }
             else
             {
                 traits.Color = (short)p.Aci;
@@ -291,8 +306,8 @@ namespace AggioCad.DisplayColors
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
                 || !(d is Entity e) || e.Database == null || Paints.Annotative(e)
                 || !(e is MLeader || e is Leader || e is Table
-                     || e is DBText && Settings.Texts == 2
-                     || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
+                     || (e is DBText && Settings.Texts == 2)
+                     || (e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? "")))))
                 return base.WorldDraw(d, wd);
             try
             {
@@ -308,7 +323,8 @@ namespace AggioCad.DisplayColors
     // of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
     public class Context : DrawableOverrule
     {
-        [ThreadStatic] private static List<Paints.Frame?> _stack;
+        [ThreadStatic]
+        private static List<Paints.Frame?> _stack;
 
         public static Paints.Frame? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 

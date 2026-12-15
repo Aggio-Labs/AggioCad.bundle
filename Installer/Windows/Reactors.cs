@@ -54,11 +54,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using AggioCad.Core.Data;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using L = AggioCad.Core.Data.Lisp;
 
@@ -76,8 +76,12 @@ namespace AggioCad.Windows
             public int Depth;            // commands running (a transparent one nested)
             public bool Lisp;            // a Lisp command runs
             public string Cmd = "";      // the outer command (capitals)
-            public bool KeysAuto, PhaseAuto, OrderAuto; // the settings, read as the outer command starts
-            public bool KeysOff, PhaseOff, OrderOff;    // the outer command is one they skip
+            public bool KeysAuto;
+            public bool PhaseAuto;
+            public bool OrderAuto; // the settings, read as the outer command starts
+            public bool KeysOff;
+            public bool PhaseOff;
+            public bool OrderOff;    // the outer command is one they skip
             public bool OrderRef;                       // a command that changes layers ran: restack
             public bool Busy;            // the objects are moved: what is added is not collected
             public bool Watching;
@@ -96,7 +100,8 @@ namespace AggioCad.Windows
         // The draw order preset saved in each drawing, as the Lisp gave it (null: none):
         private static readonly Dictionary<Database, string> _preset = new Dictionary<Database, string>();
         private static string _fail;
-        private static int _runs, _moved;
+        private static int _runs;
+        private static int _moved;
 
         public static void Init()
         {
@@ -388,7 +393,11 @@ namespace AggioCad.Windows
                 if (L.Snvalid(rec[1])) Make(c, rec);
                 c.St.Checked.Add(Checked(rec));
             }
-            else if (def != null) Check(c, rec);
+            else if (def != null)
+            {
+                Check(c, rec);
+            }
+
             string lay = Layer(c, rec[1]) != null ? rec[1] : Convert.ToString(AcApp.GetSystemVariable("CLAYER"), CultureInfo.InvariantCulture);
             Thaw(c, lay);
             return lay;
@@ -457,7 +466,7 @@ namespace AggioCad.Windows
         {
             string nam = Checked(rec);
             if (c.St.Checked.Contains(nam)) return;
-            if (!Differs(c, rec) || On("DynalispLayerKeyKeep") && !On("DynalispLayerKeyUpdate")) { c.St.Checked.Add(nam); return; }
+            if (!Differs(c, rec) || (On("DynalispLayerKeyKeep") && !On("DynalispLayerKeyUpdate"))) { c.St.Checked.Add(nam); return; }
             if (!On("DynalispLayerKeyUpdate")) return;
             c.St.Checked.Add(nam);
             try
@@ -507,14 +516,21 @@ namespace AggioCad.Windows
 
                 // the attributes of a block reference follow it:
                 if (ent is BlockReference br)
+                {
                     foreach (ObjectId a in br.AttributeCollection)
+                    {
                         if (!a.IsErased && c.Tr.GetObject(a, OpenMode.ForRead, false) is AttributeReference att)
                             PhaseMove(c, att, codes, bases);
+                    }
+                }
             }
 
             if (n > 0)
+            {
                 c.Msgs.Add("Auto-phase " + c.Code + ": " + n + " object(s) moved to their phase layer."
                            + (hid.Count > 0 ? " Layer off or frozen: " + string.Join(", ", hid) : ""));
+            }
+
             _moved += n;
         }
 
@@ -599,7 +615,10 @@ namespace AggioCad.Windows
             {
                 var space = (BlockTableRecord)c.Tr.GetObject(btr, OpenMode.ForRead);
                 int n;
-                if (refresh && btr == cur) n = Stack(c, space, 0, -1, rules);
+                if (refresh && btr == cur)
+                {
+                    n = Stack(c, space, 0, -1, rules);
+                }
                 else
                 {
                     try { n = Place(c, space, lst, rules); }
@@ -640,7 +659,7 @@ namespace AggioCad.Windows
             bool layout = Layout(space);
             foreach (ObjectId id in space)
             {
-                if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || layout && e is Viewport) continue;
+                if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || (layout && e is Viewport)) continue;
                 int o = LevelOf(e, rules);
                 if (!In(o, lo, hi)) continue;
                 if (!res.TryGetValue(o, out var g)) res[o] = g = new ObjectIdCollection();
@@ -711,7 +730,7 @@ namespace AggioCad.Windows
                 ObjectId low = ObjectId.Null;
                 foreach (ObjectId id in dot.GetFullDrawOrder(0))
                 {
-                    if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || layout && e is Viewport) continue;
+                    if (!(c.Tr.GetObject(id, OpenMode.ForRead, false) is Entity e) || (layout && e is Viewport)) continue;
                     if (LevelOf(e, rules) > o) { low = id; break; }
                 }
 
@@ -770,7 +789,10 @@ namespace AggioCad.Windows
                 st.Pending = true;
                 IdleOn(true);
             }
-            else st.Behind = true;
+            else
+            {
+                st.Behind = true;
+            }
         }
 
         // A drawing that leaves the front: what changed while it was in front was its own

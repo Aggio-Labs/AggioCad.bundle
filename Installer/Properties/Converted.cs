@@ -121,7 +121,11 @@ namespace AggioCad.Properties
                 {
                     if (!Measure.Area(ent, out v)) return false;
                 }
-                else if (!Measure.Length(ent, out v)) return false;
+                else if (!Measure.Length(ent, out v))
+                {
+                    return false;
+                }
+
                 text = Units.Text(ent.Database, v, _area);
                 tr.Commit();
             }
@@ -135,7 +139,7 @@ namespace AggioCad.Properties
             if (pUnk == null) return ObjectId.Null;
             object v = pUnk.GetType().InvokeMember("ObjectID", BindingFlags.GetProperty, null, pUnk, null, CultureInfo.InvariantCulture);
             long p = Convert.ToInt64(v, CultureInfo.InvariantCulture);
-            return p == 0 ? ObjectId.Null : new ObjectId(new IntPtr(p));
+            return p == 0 ? ObjectId.Null : new ObjectId(new nint(p));
         }
     }
 

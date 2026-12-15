@@ -120,22 +120,26 @@ namespace AggioCad.Simulation.Tests
             var wet = new bool[g.Nx * g.Ny];
             int first = -1, last = -1;
             for (int i = 0; i < g.Nx; i++)
+            {
                 if (g.Cx(i) > 100 && g.Cx(i) < 150)
                 {
                     if (first < 0) first = i;
                     last = i;
                     for (int j = 0; j < g.Ny; j++) wet[d.Cell(i, j)] = true;
                 }
+            }
 
             var v = Vapour.Solve(d, delta, rh[0], th, temp[0], 0.001, wet);
             double ps = Psychro.Saturation(20), pi = ps * 0.5, pe = ps * 0.7;
             double x0 = g.Cx(first) / 1000, x1 = g.Cx(last) / 1000;
-            double z1 = (x0 - 0.05) / 150, z2 = (0.15 - x1) / 150 + 0.1 / 2;
-            double rate = -((ps - pi) / z1 + (ps - pe) / z2) * 0.2;   // ng/(s.m) for 200 mm
+            double z1 = (x0 - 0.05) / 150, z2 = ((0.15 - x1) / 150) + (0.1 / 2);
+            double rate = -(((ps - pi) / z1) + ((ps - pe) / z2)) * 0.2;   // ng/(s.m) for 200 mm
             Assert.Equal(1, v.Total() / rate, 6);
             for (int c = 0; c < wet.Length; c++)
+            {
                 if (wet[c]) Assert.Equal(ps, v.Pv[c], 6);
                 else if (!double.IsNaN(v.Pv[c])) Assert.True(v.Pv[c] < ps);
+            }
         }
 
         [Fact]

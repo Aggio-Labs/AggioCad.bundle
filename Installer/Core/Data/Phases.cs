@@ -67,9 +67,11 @@ namespace AggioCad.Core.Data
             try
             {
                 if (path != null && System.IO.File.Exists(path))
+                {
                     using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                     using (var sr = new StreamReader(fs, new UTF8Encoding(false), true))
                         text = sr.ReadToEnd();
+                }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

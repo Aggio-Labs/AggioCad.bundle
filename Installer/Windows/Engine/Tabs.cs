@@ -365,7 +365,7 @@ namespace AggioCad.Windows
             try
             {
                 var h = new WindowInteropHelper(w).Handle;
-                if (h != IntPtr.Zero) EnableWindow(h, on);
+                if (h != nint.Zero) EnableWindow(h, on);
             }
             catch { }
         }
@@ -378,13 +378,15 @@ namespace AggioCad.Windows
             {
                 var h = new WindowInteropHelper(w).Handle;
                 int on = 1;
-                if (h != IntPtr.Zero) _ = DwmSetWindowAttribute(h, 3, ref on, sizeof(int));  // (else it animates, nothing more)
+                if (h != nint.Zero) _ = DwmSetWindowAttribute(h, 3, ref on, sizeof(int));  // (else it animates, nothing more)
             }
             catch { }
         }
 
-        [DllImport("user32.dll")] private static extern bool EnableWindow(IntPtr hwnd, bool enable);
+        [DllImport("user32.dll")]
+        private static extern bool EnableWindow(nint hwnd, bool enable);
 
-        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
     }
 }

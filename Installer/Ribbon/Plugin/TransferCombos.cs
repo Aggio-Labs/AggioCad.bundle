@@ -60,9 +60,13 @@ namespace AggioCad.Ribbon
             ("Discipline", "Discipline designator"), ("Major", "Major group"), ("Minor", "Minor group"), ("Status", "Status"),
         };
 
-        private RibbonCombo _field, _from, _to;
+        private RibbonCombo _field;
+        private RibbonCombo _from;
+        private RibbonCombo _to;
         private RibbonItem _prompt;
-        private Host.Picks _fieldPicks, _fromPicks, _toPicks;
+        private Host.Picks _fieldPicks;
+        private Host.Picks _fromPicks;
+        private Host.Picks _toPicks;
         private bool _updating;
         private string _fld = "Status";          // the field
         private string _src = Any;               // From: Any, "" none, or a value
@@ -231,10 +235,15 @@ namespace AggioCad.Ribbon
             _to.Items.Add(_prompt);
             foreach (var v in vals) _to.Items.Add(Host.Item(Label(v), v));
             if (_fld != "Minor")
+            {
                 foreach (var s in std)
+                {
                     if (!vals.Contains(s.Key, StringComparer.OrdinalIgnoreCase)
                         && !_to.Items.OfType<RibbonItem>().Any(it => string.Equals((string)it.Tag, s.Key, StringComparison.OrdinalIgnoreCase)))
                         _to.Items.Add(Host.Item(Label(s.Key), s.Key));
+                }
+            }
+
             if (_fld == "Minor" || _fld == "Status") _to.Items.Add(Host.Item(NoneText, ""));
             Resize();
         }

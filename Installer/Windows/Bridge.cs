@@ -181,10 +181,10 @@ namespace AggioCad.Windows
         }
 
         // The main window of AutoCAD, the owner of the windows shown:
-        internal static IntPtr MainWindow()
+        internal static nint MainWindow()
         {
             try { return AcApp.MainWindow.Handle; }
-            catch { return IntPtr.Zero; }
+            catch { return nint.Zero; }
         }
 
         // (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
@@ -275,23 +275,35 @@ namespace AggioCad.Windows
             {
                 if (!(item is Lisp.List p) || p.Count == 0 || !(p[0] is string key)) continue;
                 if (key.EndsWith("/list", StringComparison.Ordinal))
+                {
                     s.Lists[key.Substring(0, key.Length - 5)] = p.Skip(1).Select(Lisp.Str).ToList();
+                }
                 else if (key.EndsWith("/vals", StringComparison.Ordinal))
+                {
                     s.Lists[key] = p.Skip(1).Select(Lisp.Str).ToList();
+                }
                 else if (p.Count > 1 && p[1] is Lisp.List)
+                {
                     s.Rows[key] = p.Skip(1).Select(r => r is Lisp.List l ? l.Select(Lisp.Str).ToArray() : new[] { Lisp.Str(r) }).ToList();
+                }
 
                 // a table without rows (no presets yet, no layers): a table all the same
                 else if (p.Count == 1 && (key.EndsWith("/rows", StringComparison.Ordinal) || key.EndsWith("/defs", StringComparison.Ordinal) || key.EndsWith("/als", StringComparison.Ordinal)))
+                {
                     s.Rows[key] = new List<string[]>();
+                }
                 else if (key.EndsWith("/tip", StringComparison.Ordinal))
+                {
                     s.Tips[key.Substring(0, key.Length - 4)] = p.Count > 1 ? Lisp.Str(p[1]) : "";
+                }
                 else if (key.EndsWith("/off", StringComparison.Ordinal))
                 {
                     if (p.Count > 1 && Lisp.True(p[1])) s.Off.Add(key.Substring(0, key.Length - 4));
                 }
                 else
+                {
                     s.Values[key] = p.Count > 1 ? Lisp.Str(p[1]) : "";
+                }
             }
         }
     }
@@ -311,11 +323,13 @@ namespace AggioCad.Windows
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
+            {
                 foreach (var item in ((key?.GetValue(Setting) as string) ?? "").Split('|'))
                 {
                     int c = item.IndexOf(':', StringComparison.Ordinal);
                     if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
                 }
+            }
 
             return d;
         }

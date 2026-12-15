@@ -84,7 +84,8 @@ namespace AggioCad.Ribbon
 
     public static class Work
     {
-        private sealed class Stat { public int Count; public long Ticks, Max; }
+        private sealed class Stat { public int Count; public long Ticks;
+public long Max; }
 
         private static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
@@ -182,19 +183,24 @@ namespace AggioCad.Ribbon
 
         // ---- the cursor ----
         [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
+        private struct CURSORINFO { public int cbSize;
+public int flags; public nint hCursor; public int x;
+public int y; }
 
-        [DllImport("user32.dll")] private static extern bool GetCursorInfo(ref CURSORINFO pci);
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorInfo(ref CURSORINFO pci);
 
-        [DllImport("user32.dll")] private static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr name);
+        [DllImport("user32.dll")]
+        private static extern nint LoadCursor(nint hInstance, nint name);
 
         private static Thread _watcher;
-        private static readonly List<(long At, IntPtr From, IntPtr To)> Cursors = new();
-        private static readonly Dictionary<IntPtr, string> CursorNames = new();
+        private static readonly List<(long At, nint From, nint To)> Cursors = new();
+        private static readonly Dictionary<nint, string> CursorNames = new();
 
-        private static string CursorName(IntPtr h)
+        private static string CursorName(nint h)
         {
             if (CursorNames.Count == 0)
+            {
                 foreach (var (id, n) in new[]
                 {
                     (32512, "arrow"), (32513, "I-beam"), (32514, "wait"), (32515, "cross"), (32516, "up arrow"),
@@ -202,24 +208,25 @@ namespace AggioCad.Ribbon
                                                  (32646, "size all"), (32648, "no"), (32649, "hand"), (32650, "arrow and wait"), (32651, "help")
                 })
                 {
-                    var c = LoadCursor(IntPtr.Zero, (IntPtr)id);
-                    if (c != IntPtr.Zero) CursorNames[c] = n;
+                    var c = LoadCursor(nint.Zero, (nint)id);
+                    if (c != nint.Zero) CursorNames[c] = n;
                 }
+            }
 
-            if (h == IntPtr.Zero) return "hidden";
+            if (h == nint.Zero) return "hidden";
             return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture);
         }
 
         private static void Watch()
         {
-            IntPtr last = IntPtr.Zero;
+            nint last = nint.Zero;
             bool first = true;
             while (_ping)
             {
                 var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
                 if (GetCursorInfo(ref ci))
                 {
-                    IntPtr now = (ci.flags & 1) == 0 ? IntPtr.Zero : ci.hCursor;
+                    nint now = (ci.flags & 1) == 0 ? nint.Zero : ci.hCursor;
                     if (!first && now != last)
                         lock (Cursors) if (Cursors.Count < 20000) Cursors.Add((Clock.ElapsedTicks, last, now));
                     last = now;
@@ -236,8 +243,10 @@ namespace AggioCad.Ribbon
         private static volatile bool _ping;
         private static readonly object Lock = new();
         private static readonly List<(long At, long Ticks)> Stalls = new();
-        private static long _worst, _answers;
-        private const int Every = 25, Stall = 100;
+        private static long _worst;
+        private static long _answers;
+        private const int Every = 25;
+        private const int Stall = 100;
 
         // Called on the thread of AutoCAD when the plugin loads:
         public static void Start()
@@ -349,7 +358,7 @@ namespace AggioCad.Ribbon
         // The changes of the cursor, and the steps that ended in the 40 ms before each:
         private static void Cursor(List<string> r)
         {
-            List<(long At, IntPtr From, IntPtr To)> changes;
+            List<(long At, nint From, nint To)> changes;
             List<(long End, string Name)> ends;
             lock (Cursors) changes = Cursors.ToList();
             lock (Ends) ends = Ends.OrderBy(e => e.End).ToList();

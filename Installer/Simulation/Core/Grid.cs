@@ -27,7 +27,8 @@ namespace AggioCad.Simulation.Core
 {
     public class Grid
     {
-        public readonly double[] X, Y;
+        public readonly double[] X;
+        public readonly double[] Y;
 
         public Grid(double[] x, double[] y) { X = x; Y = y; }
 
@@ -64,9 +65,9 @@ namespace AggioCad.Simulation.Core
             for (int k = 1; k < kept.Count; k++)
             {
                 double a = kept[k - 1], b = kept[k];
-                int n = (int)Math.Ceiling((b - a) / h - 1e-9);
+                int n = (int)Math.Ceiling(((b - a) / h) - 1e-9);
                 if (n < 1) n = 1;
-                for (int s = 1; s < n; s++) lines.Add(a + (b - a) * s / n);
+                for (int s = 1; s < n; s++) lines.Add(a + ((b - a) * s / n));
                 lines.Add(b);
             }
 
@@ -102,7 +103,7 @@ namespace AggioCad.Simulation.Core
         public int CellAt(P p)
         {
             if (p.X < X[0] || p.X > X[Nx] || p.Y < Y[0] || p.Y > Y[Ny]) return -1;
-            return Index(X, p.X) + Index(Y, p.Y) * Nx;
+            return Index(X, p.X) + (Index(Y, p.Y) * Nx);
         }
 
         // The interval of the lines l that holds v (the last one for the last line):

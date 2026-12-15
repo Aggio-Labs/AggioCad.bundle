@@ -40,7 +40,7 @@ namespace AggioCad.Simulation.Core
 
         public const long MaxCells = 1000000;
 
-        public int Cell(int i, int j) => i + j * Grid.Nx;
+        public int Cell(int i, int j) => i + (j * Grid.Nx);
 
         // The detail of the zone (a closed shape), its regions and the target size h of the cells.
         // More than MaxCells cells: an ArgumentException (a smaller zone, or a coarser grid):
@@ -75,6 +75,7 @@ namespace AggioCad.Simulation.Core
             // The materials, then the climates, each cell to the one in front:
             var hits = new int[d.Kind.Length];
             for (int pass = 0; pass < 2; pass++)
+            {
                 for (int r = 0; r < regions.Count; r++)
                 {
                     var reg = regions[r];
@@ -96,12 +97,19 @@ namespace AggioCad.Simulation.Core
                         }
                     });
                 }
+            }
 
             for (int c = 0; c < d.Kind.Length; c++)
             {
                 if (!inZone[c]) { d.Kind[c] = CellKind.Outside; d.Owner[c] = -1; }
-                else if (d.Owner[c] < 0) d.Kind[c] = CellKind.Hole;
-                else d.CellsOf[d.Owner[c]]++;
+                else if (d.Owner[c] < 0)
+                {
+                    d.Kind[c] = CellKind.Hole;
+                }
+                else
+                {
+                    d.CellsOf[d.Owner[c]]++;
+                }
             }
 
             d.FindHoles();
@@ -111,8 +119,10 @@ namespace AggioCad.Simulation.Core
         private static IEnumerable<double> Coords(List<Shape> shapes, bool x)
         {
             foreach (var s in shapes)
+            {
                 foreach (var l in s.Loops)
                     foreach (var p in l) yield return x ? p.X : p.Y;
+            }
         }
 
         // The holes: the cells of kind Hole, by groups of cells that share a side:

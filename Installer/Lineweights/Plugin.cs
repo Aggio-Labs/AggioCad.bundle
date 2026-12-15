@@ -70,7 +70,8 @@ namespace AggioCad.Lineweights
         private static string _error;
         private static readonly HashSet<Document> Stale = new HashSet<Document>();          // regenerated when idle
         private static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
-        private static long _regens, _checked;
+        private static long _regens;
+        private static long _checked;
         private static string _lastRegen;
         private static PlotReactorManager _plots;
         private static volatile bool _plotting;

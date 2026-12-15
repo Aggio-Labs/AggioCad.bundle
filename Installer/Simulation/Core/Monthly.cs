@@ -91,8 +91,10 @@ namespace AggioCad.Simulation.Core
             if (any == 0) return res;
             res.Start = 0;
             if (any < 12)
+            {
                 for (int m = 0; m < 12; m++)
                     if (res.Months[m].Condenses && !res.Months[(m + 11) % 12].Condenses) { res.Start = m; break; }
+            }
 
             // The twelve months of the balance:
             var water = new double[n];

@@ -94,9 +94,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using AggioCad.Core.Data;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(AggioCad.Windows.PresetTabs))]
@@ -181,8 +181,10 @@ namespace AggioCad.Windows
                 t.Renamed(ren.Skip(1).OfType<Lisp.List>().Where(p => p.Count > 1).Select(p => (Lisp.Str(p[0]), Lisp.Str(p[1]))));
             var put = TabRun.Get(ctx, "put");
             if (put != null)
+            {
                 foreach (var p in put.Skip(1).OfType<Lisp.List>().Where(p => p.Count > 1))
                     t.Put(TabRun.Int(p[0]), Lisp.Str(p[1]));
+            }
         }
 
         // The presets selected, given with the code (sel):
@@ -331,8 +333,11 @@ namespace AggioCad.Windows
 
     internal static class TabRun
     {
-        public static readonly TabKind Asm = new AsmKind(), Hatch = new HatchKind(), Mat = new MatKind(), Shape = new ShapeKind(),
-                                       QuickDraw = new QuickDrawKind();
+        public static readonly TabKind Asm = new AsmKind();
+        public static readonly TabKind Hatch = new HatchKind();
+        public static readonly TabKind Mat = new MatKind();
+        public static readonly TabKind Shape = new ShapeKind();
+        public static readonly TabKind QuickDraw = new QuickDrawKind();
 
         public static Lisp.List Get(Lisp.List ctx, string key)
         {
@@ -375,11 +380,13 @@ namespace AggioCad.Windows
             var pl = Get(ctx, "pats");
             if (pl == null) return false;
             foreach (var x in pl.Skip(1))
+            {
                 if (x is Lisp.List p && p.Count > 0)
                 {
                     string units = p.Count > 1 ? Lisp.Str(p[1]) : "";
                     k.Pats[Lisp.Str(p[0])] = units == "" ? null : ((string, string)?)(units, p.Count > 2 ? Lisp.Str(p[2]) : "");
                 }
+            }
 
             return true;
         }
@@ -412,7 +419,10 @@ namespace AggioCad.Windows
             Session got = null;
             int st = 0;
             string err = null;
-            if (!resume && tabs && k.Tab != null && (got = Modeless.Take(file, out st)) != null) t = k.Tab;
+            if (!resume && tabs && k.Tab != null && (got = Modeless.Take(file, out st)) != null)
+            {
+                t = k.Tab;
+            }
             else if (resume && k.Tab != null)
             {
                 t = k.Tab;
@@ -498,17 +508,23 @@ namespace AggioCad.Windows
             k.Last = t.Idx;
             var written = t.Write();
             if (written == false)
+            {
                 try
                 {
                     AcApp.ShowAlertDialog("Error: the presets could not be saved to\n" + Presets.FileW(b, t.Tool) + "\n(is it open in Excel?)");
                 }
                 catch { }
+            }
+
             if (t.AliasesFailed)
+            {
                 try
                 {
                     AcApp.ShowAlertDialog("Error: the aliases could not be saved to\n" + b.UserFileW(Aliases.File(b)) + "\n(is it open in Excel?)");
                 }
                 catch { }
+            }
+
             k.Tab = null;
             return Result(k, st, t, tab, written == true);
         }
@@ -542,7 +558,10 @@ namespace AggioCad.Windows
         // A value of the Core into the session, as Bridge.Give puts the values of the Lisp:
         private static void Put(Session s, WinVal v)
         {
-            if (v.Rows != null) s.Rows[v.Key] = v.Rows;
+            if (v.Rows != null)
+            {
+                s.Rows[v.Key] = v.Rows;
+            }
             else if (v.List != null)
             {
                 if (v.Key.EndsWith("/list", StringComparison.Ordinal)) s.Lists[v.Key.Substring(0, v.Key.Length - 5)] = v.List;
@@ -552,7 +571,10 @@ namespace AggioCad.Windows
             {
                 if (v.Text == "1") s.Off.Add(v.Key.Substring(0, v.Key.Length - 4));
             }
-            else s.Values[v.Key] = v.Text ?? "";
+            else
+            {
+                s.Values[v.Key] = v.Text ?? "";
+            }
         }
 
         // What the window gave back (Remote>>Dyl:PresetWinGet): the presets, the list, the

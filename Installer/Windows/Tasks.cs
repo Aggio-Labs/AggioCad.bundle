@@ -44,7 +44,10 @@ namespace AggioCad.Windows
 
         internal sealed class Item
         {
-            public string Id, Text, Added, DoneOn;
+            public string Id;
+            public string Text;
+            public string Added;
+            public string DoneOn;
             public bool Done;
         }
 
@@ -95,12 +98,14 @@ namespace AggioCad.Windows
 
             // the AggioCad folder of the project left empty is removed:
             if (!on)
+            {
                 try
                 {
                     string dir = Path.GetDirectoryName(from);
                     if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
                 }
                 catch { }
+            }
         }
 
         // The tasks of a project, in their order (none when it has no file yet):
@@ -167,8 +172,11 @@ namespace AggioCad.Windows
                         change(items);
                         var sb = new StringBuilder(Head + "\r\n");
                         foreach (var t in items)
+                        {
                             sb.Append(t.Id).Append(';').Append(t.Done ? "1" : "0").Append(';').Append(t.Text).Append(';')
                               .Append(t.Added).Append(';').Append(t.DoneOn).Append("\r\n");
+                        }
+
                         var bytes = Utf8.GetBytes(sb.ToString());
                         fs.Position = 0;
                         fs.SetLength(0);

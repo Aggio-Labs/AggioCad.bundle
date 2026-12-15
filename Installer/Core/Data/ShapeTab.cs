@@ -57,7 +57,15 @@ namespace AggioCad.Core.Data
 
         // *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
         // view; the column of its material:
-        public const int Border = 6, ViewCol = 17, MatCol = 3;
+        public const int Border = 6;
+
+        // *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
+        // view; the column of its material:
+        public const int ViewCol = 17;
+
+        // *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
+        // view; the column of its material:
+        public const int MatCol = 3;
 
         // The default presets of *qs:defaults* (id group name material shape scale), before
         // Default gives them their border:
@@ -104,7 +112,7 @@ namespace AggioCad.Core.Data
             var (id, v) = Materials.MovedOf(b, dimzin, row[MatCol], row[ViewCol]);
             row[MatCol] = id;
             row[ViewCol] = v;
-            if (!(Lisp.Distof(row[5]) is double s && 0 < s)) row[5] = "1";
+            if (!(Lisp.Distof(row[5]) is double s && s > 0)) row[5] = "1";
             if (row[Border] == "")
                 row = Materials.BorderOf(row, Materials.GetAs(b, dimzin, row[MatCol], "Cut") ?? Materials.New, Border, null);
             Func<string, string> gc = g => Groups.CaseOf(b, g, null);
@@ -150,8 +158,16 @@ namespace AggioCad.Core.Data
         // their Surface (pst:smats), the groups of the material Group list (mgr), the shapes of
         // the Shape list (qs:refs: those of the libraries, then those used by a preset and not
         // found), the layer keys (mt:keys):
-        public List<string[]> Mats, SMats;
-        public List<string> MatGroups, Refs, Keys;
+        public List<string[]> Mats;
+
+        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
+        // their Surface (pst:smats), the groups of the material Group list (mgr), the shapes of
+        // the Shape list (qs:refs: those of the libraries, then those used by a preset and not
+        // found), the layer keys (mt:keys):
+        public List<string[]> SMats;
+        public List<string> MatGroups;
+        public List<string> Refs;
+        public List<string> Keys;
 
         private ShapeTab(Bundle b, Units u, List<string> defined, IEnumerable<string> shapes, Shows.PatUnits pats) : base(b, u, defined)
         {
@@ -184,11 +200,13 @@ namespace AggioCad.Core.Data
             if (both == null) return null;
             var res = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var m in both.Value.Rows)
+            {
                 foreach (var v in Views)
                 {
                     string p = Lisp.StrCase(Shows.JoinAs(m, both.Value.Hatches, v)[3]);
                     if (p != "" && p != "SOLID") res.Add(p);
                 }
+            }
 
             return res.ToList();
         }
@@ -260,7 +278,7 @@ namespace AggioCad.Core.Data
         // border as that of a material (Materials.DlgCheck):
         protected override string ValueCheck(string key, string val)
         {
-            if (key == "scl" && !(Lisp.Distof(val) is double s && 0 < s)) return "The scale must be a number greater than 0.";
+            if (key == "scl" && !(Lisp.Distof(val) is double s && s > 0)) return "The scale must be a number greater than 0.";
             if (key == "shp" && !Shapes.Contains(val)) return "This shape is not in the libraries: pick another one.";
             if (Materials.BorderTiles.Any(x => x.Key == key)) return Materials.DlgCheck(key, val);
             return null;

@@ -237,6 +237,7 @@ namespace AggioCad.Core.Data
             for (int i = 8; i <= 14; i++)
                 if (Lisp.Nth(r, i) != null) r = Lisp.Subst(r, i, r[i].Trim(' '));
             if (Lisp.Nth(r, 39) != null)
+            {
                 foreach (var (col, from) in new[] { (4, 16), (5, 28) })
                 {
                     var b = new string[12];
@@ -248,6 +249,7 @@ namespace AggioCad.Core.Data
 
                     r = Lisp.Subst(r, col, Assemblies.LinesStr(b));
                 }
+            }
 
             return r;
         }
@@ -276,13 +278,25 @@ namespace AggioCad.Core.Data
                 var h = Sub(r, 27, 11);
                 if (h.Length < 11) h = Sub(def, 27, 11);
                 string msg = null;
-                if (!Assemblies.ScaleP(r[2])) msg = "The thickness must be a number greater than 0.";
-                else if (r[1] == "") msg = "No material: add one in the Materials window.";
-                else if (r[44] != "" && !Assemblies.ShareP(r[45])) msg = "The framing must be a percentage greater than 0 and less than 100.";
+                if (!Assemblies.ScaleP(r[2]))
+                {
+                    msg = "The thickness must be a number greater than 0.";
+                }
+                else if (r[1] == "")
+                {
+                    msg = "No material: add one in the Materials window.";
+                }
+                else if (r[44] != "" && !Assemblies.ShareP(r[45]))
+                {
+                    msg = "The framing must be a percentage greater than 0 and less than 100.";
+                }
                 else if (b[0] == "1" && (msg = First(("mex", b[3]), ("mea", b[4]), ("mml", b[6]))) != null) { }
                 else if (b[0] == "1" && (msg = First(b[9] == "1" ? ("mfc", b[10]) : default, b[11] == "1" ? ("moa", b[12]) : default,
                                                      b[11] == "1" ? ("mof", b[13]) : default)) != null) { }
-                else if (d[0] == "1" && d[1] == "") msg = "No layer key for the border: add one in the Layer Keys window.";
+                else if (d[0] == "1" && d[1] == "")
+                {
+                    msg = "No layer key for the border: add one in the Layer Keys window.";
+                }
                 else if (h[0] == "1" && (msg = Overrides(h, 1)) != null) { }
                 else if (d[0] == "1" && (msg = Overrides(d, 2)) != null) { }
                 if (msg != null) return (null, msg);

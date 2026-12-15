@@ -52,7 +52,11 @@ namespace AggioCad.Ribbon
     {
         // The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
         // (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
-        private const int First = 8, Last = 199;
+        private const int First = 8;
+
+        // The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
+        // (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
+        private const int Last = 199;
 
         private const string NameGetTheme = "?GetTheme@CAdUiThemeManager@@QEAAPEAVCAdUiTheme@@PEB_W@Z";
         private const string NameHasTheme = "?HasTheme@CAdUiThemeManager@@QEBAHPEB_W@Z";
@@ -70,38 +74,52 @@ namespace AggioCad.Ribbon
         // A function that returns the manager: ?<name>@@YAPEAVCAdUiThemeManager@@XZ
         private const string ManagerSuffix = "@@YAPEAVCAdUiThemeManager@@XZ";
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr GetManagerFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate nint GetManagerFn();
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] private delegate IntPtr GetThemeFn(IntPtr self, string name);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)]
+        private delegate nint GetThemeFn(nint self, string name);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] private delegate int HasThemeFn(IntPtr self, string name);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)]
+        private delegate int HasThemeFn(nint self, string name);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate int ReleaseFn(IntPtr self, IntPtr theme);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate int ReleaseFn(nint self, nint theme);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate uint GetColorFn(IntPtr self, int element);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate uint GetColorFn(nint self, int element);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate int SetColorFn(IntPtr self, int element, uint color);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate int SetColorFn(nint self, int element, uint color);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate byte IsDarkFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate byte IsDarkFn(nint self);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate void ThemeFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void ThemeFn(nint self);
 
         private static bool _looked;
         private static string _fail;
-        private static IntPtr _manager;
+        private static nint _manager;
         private static GetThemeFn _getTheme;
         private static HasThemeFn _hasTheme;
         private static ReleaseFn _release;
         private static GetColorFn _getColor;
         private static SetColorFn _setColor;
         private static IsDarkFn _isDark;
-        private static ThemeFn _suspend, _resume, _send;
+        private static ThemeFn _suspend;
+        private static ThemeFn _resume;
+        private static ThemeFn _send;
         private static List<string> _names = new();
         private static bool _searched;
 
         // What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
         // and the module each theme name was found in.
-        private static int _words, _modules;
+        private static int _words;
+
+        // What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
+        // and the module each theme name was found in.
+        private static int _modules;
         private static long _ms;
         private static readonly Dictionary<string, string> Where = new(StringComparer.Ordinal);
 
@@ -111,14 +129,19 @@ namespace AggioCad.Ribbon
         // The themes changed: their pointer, and (element, colour it had, colour given).
         private sealed class Done
         {
-            public IntPtr Theme;
+            public nint Theme;
             public string Name;
             public readonly List<(int El, uint Was, uint Now)> Colours = new();
 
             // Filtered again (a colour found that DynALisp did not give), the last colour so
             // found, and given up past Limit: AutoCAD sets it again each time (it would flicker).
-            public int Again, LastEl;
-            public uint LastGiven, LastFound;
+            public int Again;
+
+            // Filtered again (a colour found that DynALisp did not give), the last colour so
+            // found, and given up past Limit: AutoCAD sets it again each time (it would flicker).
+            public int LastEl;
+            public uint LastGiven;
+            public uint LastFound;
             public bool GaveUp;
         }
 
@@ -180,8 +203,8 @@ namespace AggioCad.Ribbon
                     // before Properties first opens): the palette finds it in the colours of
                     // DynALisp, and never shows those of AutoCAD first.
                     if (Taken.Contains(name) || (!Known.Contains(name) && _hasTheme(_manager, name) == 0)) continue;
-                    IntPtr theme = _getTheme(_manager, name);
-                    if (theme == IntPtr.Zero) continue;
+                    nint theme = _getTheme(_manager, name);
+                    if (theme == nint.Zero) continue;
                     Taken.Add(name);
                     var same = Changed.FirstOrDefault(d => d.Theme == theme);
                     if (same != null) { _release(_manager, theme); Seen.Add(name + ": the theme of " + same.Name); continue; }
@@ -205,7 +228,7 @@ namespace AggioCad.Ribbon
         private static void Filter(Done d) => Quiet(d.Theme, () => FilterAll(d));
 
         // The colours of a theme changed with its notifications suspended, then one sent:
-        private static void Quiet(IntPtr theme, Action change)
+        private static void Quiet(nint theme, Action change)
         {
             if (_suspend == null) { change(); return; }
             _suspend(theme);
@@ -257,8 +280,11 @@ namespace AggioCad.Ribbon
             if (_suspend == null) r.Add("no SuspendModifiedNotifications: one redraw per colour");
             r.AddRange(Seen);
             foreach (var d in Changed.Where(d => d.Again > 0))
+            {
                 r.Add(d.Name + ": set again by AutoCAD " + d.Again + " times (element " + d.LastEl + ": given " + Hex(d.LastGiven)
                     + ", found " + Hex(d.LastFound) + ")" + (d.GaveUp ? ", given up" : ""));
+            }
+
             if (exports) r.AddRange(Exported);
             return r;
         }
@@ -273,6 +299,7 @@ namespace AggioCad.Ribbon
         {
             if (_getColor == null) return;
             foreach (var d in Changed)
+            {
                 for (int i = 0; i < d.Colours.Count; i++)
                 {
                     var (el, was, now) = d.Colours[i];
@@ -281,6 +308,7 @@ namespace AggioCad.Ribbon
                     d.Colours[i] = (el, was, cur);
                     Given.Add(cur);
                 }
+            }
         }
 
         // The elements of the themes changed, 0 to max, still in a blue-grey of AutoCAD:
@@ -296,7 +324,7 @@ namespace AggioCad.Ribbon
                 {
                     uint v;
                     try { v = _getColor(d.Theme, e); } catch { line.Append(" (stopped at " + e + ")"); break; }
-                    var c = Color.FromRgb((byte)(v & 0xFF), (byte)(v >> 8 & 0xFF), (byte)(v >> 16 & 0xFF));
+                    var c = Color.FromRgb((byte)(v & 0xFF), (byte)((v >> 8) & 0xFF), (byte)((v >> 16) & 0xFF));
                     if (!Hosted.Blue(c)) continue;
                     line.Append(" " + e + " " + Hex(v));
                     n++;
@@ -309,15 +337,18 @@ namespace AggioCad.Ribbon
             return r;
         }
 
-        public static IEnumerable<(string Name, IntPtr Theme)> Pointers() => Changed.Select(d => (d.Name, d.Theme));
+        public static IEnumerable<(string Name, nint Theme)> Pointers() => Changed.Select(d => (d.Name, d.Theme));
 
         public static List<string> Holding(uint[] refs)
         {
             var r = new List<string>();
             foreach (var d in Changed)
+            {
                 foreach (var (el, was, now) in d.Colours)
                     if (refs.Contains(was))
                         r.Add(d.Name + " element " + el + ": " + Hex(was) + " given " + Hex(now) + (_getColor != null ? ", now " + Hex(_getColor(d.Theme, el)) : ""));
+            }
+
             if (r.Count == 0) r.Add("none: no theme changed had them");
             return r;
         }
@@ -360,7 +391,7 @@ namespace AggioCad.Ribbon
         {
             if (_looked) return _fail == null;
             _looked = true;
-            var exports = new Dictionary<string, IntPtr>();
+            var exports = new Dictionary<string, nint>();
             var modules = new List<ProcessModule>();
             foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
                 if (m.ModuleName.StartsWith("adui", StringComparison.OrdinalIgnoreCase)) modules.Add(m);
@@ -368,9 +399,9 @@ namespace AggioCad.Ribbon
             foreach (var m in modules) Exports(m.BaseAddress, exports);
             Exported.AddRange(exports.Keys.OrderBy(k => k, StringComparer.Ordinal));
 
-            IntPtr F(string name) => exports.TryGetValue(name, out var p) ? p : IntPtr.Zero;
+            nint F(string name) => exports.TryGetValue(name, out var p) ? p : nint.Zero;
             var need = new[] { NameGetTheme, NameHasTheme, NameRelease, NameGetColor, NameSetColor, NameIsDark };
-            var missing = need.Where(n => F(n) == IntPtr.Zero).ToList();
+            var missing = need.Where(n => F(n) == nint.Zero).ToList();
             var getter = exports.Where(kv => kv.Key.StartsWith("?", StringComparison.Ordinal) && kv.Key.EndsWith(ManagerSuffix, StringComparison.Ordinal)).Select(kv => kv.Value).ToList();
             if (missing.Count > 0) { _fail = "functions " + string.Join(" ", missing.Select(n => n.Substring(1, n.IndexOf('@', StringComparison.Ordinal) - 1))); return false; }
             if (getter.Count != 1) { _fail = getter.Count + " functions returning the theme manager"; return false; }
@@ -381,7 +412,7 @@ namespace AggioCad.Ribbon
             _getColor = Marshal.GetDelegateForFunctionPointer<GetColorFn>(F(NameGetColor));
             _setColor = Marshal.GetDelegateForFunctionPointer<SetColorFn>(F(NameSetColor));
             _isDark = Marshal.GetDelegateForFunctionPointer<IsDarkFn>(F(NameIsDark));
-            if (F(NameSuspend) != IntPtr.Zero && F(NameResume) != IntPtr.Zero && F(NameSend) != IntPtr.Zero)
+            if (F(NameSuspend) != nint.Zero && F(NameResume) != nint.Zero && F(NameSend) != nint.Zero)
             {
                 _suspend = Marshal.GetDelegateForFunctionPointer<ThemeFn>(F(NameSuspend));
                 _resume = Marshal.GetDelegateForFunctionPointer<ThemeFn>(F(NameResume));
@@ -389,7 +420,7 @@ namespace AggioCad.Ribbon
             }
 
             _manager = Marshal.GetDelegateForFunctionPointer<GetManagerFn>(getter[0])();
-            if (_manager == IntPtr.Zero) { _fail = "no theme manager"; return false; }
+            if (_manager == nint.Zero) { _fail = "no theme manager"; return false; }
 
             _names = Known.ToList();
             if (Known.Any(n => _hasTheme(_manager, n) != 0)) return true;
@@ -404,7 +435,7 @@ namespace AggioCad.Ribbon
         // "Native" "Search").
         public static void Search()
         {
-            if (!Find() && _manager == IntPtr.Zero) return;
+            if (!Find() && _manager == nint.Zero) return;
             var clock = Stopwatch.StartNew();
             var proc = Process.GetCurrentProcess();
             string home = System.IO.Path.GetDirectoryName(proc.MainModule.FileName) + System.IO.Path.DirectorySeparatorChar;
@@ -430,7 +461,7 @@ namespace AggioCad.Ribbon
         }
 
         // The names and addresses of the functions a module exports (its export table):
-        internal static void Exports(IntPtr b, Dictionary<string, IntPtr> into, Func<string, bool> keep = null)
+        internal static void Exports(nint b, Dictionary<string, nint> into, Func<string, bool> keep = null)
         {
             int pe = Marshal.ReadInt32(b, 0x3C);
             if (Marshal.ReadInt32(b, pe) != 0x4550) return;              // "PE\0\0"
@@ -444,16 +475,16 @@ namespace AggioCad.Ribbon
             int ords = Marshal.ReadInt32(b, dir + 0x24);
             for (int i = 0; i < count; i++)
             {
-                string name = Marshal.PtrToStringAnsi(b + Marshal.ReadInt32(b, names + 4 * i));
+                string name = Marshal.PtrToStringAnsi(b + Marshal.ReadInt32(b, names + (4 * i)));
                 if (name == null || !(keep != null ? keep(name) : name.Contains("CAdUiTheme", StringComparison.Ordinal))) continue;
-                int ord = (ushort)Marshal.ReadInt16(b, ords + 2 * i);
-                into[name] = b + Marshal.ReadInt32(b, funcs + 4 * ord);
+                int ord = (ushort)Marshal.ReadInt16(b, ords + (2 * i));
+                into[name] = b + Marshal.ReadInt32(b, funcs + (4 * ord));
             }
         }
 
         // The words in the read-only data of a module (.rdata), in UTF-16 and in ASCII: the
         // names the themes may have, with the module they were found in.
-        private static void Words(IntPtr b, string module, Dictionary<string, string> into)
+        private static void Words(nint b, string module, Dictionary<string, string> into)
         {
             int pe = Marshal.ReadInt32(b, 0x3C);
             int sections = Marshal.ReadInt16(b, pe + 6);

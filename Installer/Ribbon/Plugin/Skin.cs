@@ -142,7 +142,8 @@ namespace AggioCad.Ribbon
     // another one current, the setting that turns it on, and what it changed.
     public sealed class SkinTarget
     {
-        public readonly string Name, Setting;
+        public readonly string Name;
+        public readonly string Setting;
         private readonly Func<object> _get;
         private readonly Action<object> _set;
 
@@ -161,13 +162,15 @@ namespace AggioCad.Ribbon
         // The theme changed in place: (object, property, value it had), to give them back.
         private readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
         private object _inPlace;        // the theme changed in place
-        private object _copy, _orig;    // the copy made current, and the theme it was made from
+        private object _copy;
+        private object _orig;    // the copy made current, and the theme it was made from
         private int _count;             // the colours changed
 
         // The themes AutoCAD made current again after one was put in the colours of DynALisp:
         // past Limit, AutoCAD fights back (they would flicker), and the target gives up.
         public int Again;
-        private bool _gaveUp, _waiting;
+        private bool _gaveUp;
+        private bool _waiting;
         private const int Limit = 5;
 
         // A copy of the theme made current even when it is not frozen, until AutoCAD made
@@ -216,7 +219,7 @@ namespace AggioCad.Ribbon
             if (Wanted && Skin.Dark() && !Work.IsOff("themes"))
             {
                 bool same = ReferenceEquals(cur, _inPlace) || ReferenceEquals(cur, _copy);
-                if (_gaveUp || same && _applied == Look) return;
+                if (_gaveUp || (same && _applied == Look)) return;
 
                 // Another theme made current by AutoCAD (or another look chosen): the former
                 // one given back first.
@@ -282,7 +285,10 @@ namespace AggioCad.Ribbon
     {
         public readonly string Name;
         public readonly string[] Was;
-        public readonly double Hue, MinSat, MaxSat, Darker;
+        public readonly double Hue;
+        public readonly double MinSat;
+        public readonly double MaxSat;
+        public readonly double Darker;
 
         private Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
         {
@@ -382,7 +388,8 @@ namespace AggioCad.Ribbon
             Mark(name + ": " + s);
         }
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(nint hwnd);
 
         public static void Settle()
         {
@@ -568,12 +575,14 @@ namespace AggioCad.Ribbon
             if (node == null || !seen.Add(node)) return true;
             if (node is Freezable f && f.IsFrozen) return false;
             foreach (var p in Props(node))
+            {
                 if (IsPart(p.PropertyType))
                 {
                     object v;
                     try { v = p.GetValue(node); } catch { continue; }
                     if (!Unfrozen(v, seen)) return false;
                 }
+            }
 
             return true;
         }
@@ -669,28 +678,28 @@ namespace AggioCad.Ribbon
             double d = max - min;
             if (d < 1e-9) { h = 0; s = 0; return; }
             s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-            if (max == r) h = (g - b) / d + (g < b ? 6 : 0);
-            else if (max == g) h = (b - r) / d + 2;
-            else h = (r - g) / d + 4;
+            if (max == r) h = ((g - b) / d) + (g < b ? 6 : 0);
+            else if (max == g) h = ((b - r) / d) + 2;
+            else h = ((r - g) / d) + 4;
             h *= 60;
         }
 
         private static Color FromHsl(byte a, double h, double s, double l)
         {
-            double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+            double q = l < 0.5 ? l * (1 + s) : l + s - (l * s), p = (2 * l) - q;
             double k = h / 360;
             static double Ch(double p, double q, double t)
             {
                 if (t < 0) t += 1;
                 if (t > 1) t -= 1;
-                if (t < 1.0 / 6) return p + (q - p) * 6 * t;
+                if (t < 1.0 / 6) return p + ((q - p) * 6 * t);
                 if (t < 0.5) return q;
-                if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
+                if (t < 2.0 / 3) return p + ((q - p) * ((2.0 / 3) - t) * 6);
                 return p;
             }
 
             static byte B(double v) => (byte)Math.Round(Math.Clamp(v, 0, 1) * 255);
-            return Color.FromArgb(a, B(Ch(p, q, k + 1.0 / 3)), B(Ch(p, q, k)), B(Ch(p, q, k - 1.0 / 3)));
+            return Color.FromArgb(a, B(Ch(p, q, k + (1.0 / 3))), B(Ch(p, q, k)), B(Ch(p, q, k - (1.0 / 3))));
         }
     }
 }

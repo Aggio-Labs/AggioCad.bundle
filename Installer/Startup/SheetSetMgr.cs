@@ -44,29 +44,30 @@ namespace AggioCad.Startup
 
         // HRESULT f(this, [out] IUnknown**)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        private delegate int OutPtr(IntPtr self, out IntPtr result);
+        private delegate int OutPtr(nint self, out nint result);
 
         // HRESULT f(this, [out] BSTR*)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        private delegate int OutBstr(IntPtr self, out IntPtr bstr);
+        private delegate int OutBstr(nint self, out nint bstr);
 
         // HRESULT OpenDatabase(this, BSTR filename, VARIANT_BOOL bFailIfAlreadyOpen, [out] IAcSmDatabase**)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        private delegate int OpenDb(IntPtr self, [MarshalAs(UnmanagedType.BStr)] string file, short failIfOpen, out IntPtr db);
+        private delegate int OpenDb(nint self, [MarshalAs(UnmanagedType.BStr)] string file, short failIfOpen, out nint db);
 
         private static ComTypes.ITypeLib _lib;
         private static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
             new Dictionary<string, (Guid, Dictionary<string, int>)>(StringComparer.OrdinalIgnoreCase);
 
-        private static IntPtr _mgr;      // IAcSmSheetSetMgr*, kept for the session
-        public static string ProgId, Library;
+        private static nint _mgr;      // IAcSmSheetSetMgr*, kept for the session
+        public static string ProgId;
+        public static string Library;
 
         // ---- the manager ----
 
         // IAcSmSheetSetMgr* of the manager (one for the session, the one of the palette):
-        private static IntPtr Mgr()
+        private static nint Mgr()
         {
-            if (_mgr != IntPtr.Zero) return _mgr;
+            if (_mgr != nint.Zero) return _mgr;
             var v = Autodesk.AutoCAD.ApplicationServices.Application.Version;
             Type t = null;
             foreach (var id in new[]
@@ -82,7 +83,7 @@ namespace AggioCad.Startup
             if (t == null) throw new InvalidOperationException("AcSmComponents.AcSmSheetSetMgr is not registered");
             Lib(t.GUID);
             object o = Activator.CreateInstance(t);
-            IntPtr unk = Marshal.GetIUnknownForObject(o);
+            nint unk = Marshal.GetIUnknownForObject(o);
             try { _mgr = Query(unk, "IAcSmSheetSetMgr"); }
             finally { Marshal.Release(unk); }
             return _mgr;
@@ -92,9 +93,12 @@ namespace AggioCad.Startup
         // numbers only (released: the manager keeps them), to be found in the palette:
         public struct Db
         {
-            public string File, Name;     // its file, the name of its sheet set
-            public long Ptr, Unk;         // IAcSmDatabase*, IUnknown*
-            public long Ss, SsUnk;        // IAcSmSheetSet* of its sheet set, IUnknown*
+            public string File;
+            public string Name;     // its file, the name of its sheet set
+            public long Ptr;
+            public long Unk;         // IAcSmDatabase*, IUnknown*
+            public long Ss;
+            public long SsUnk;        // IAcSmSheetSet* of its sheet set, IUnknown*
 
             public bool Has(long v) => v != 0 && (v == Ptr || v == Unk || v == Ss || v == SsUnk);
         }
@@ -110,21 +114,21 @@ namespace AggioCad.Startup
         public static List<Db> OpenDbs()
         {
             var lst = new List<Db>();
-            IntPtr en = CallPtr(Mgr(), "IAcSmSheetSetMgr", "GetDatabaseEnumerator");
-            if (en == IntPtr.Zero) return lst;
+            nint en = CallPtr(Mgr(), "IAcSmSheetSetMgr", "GetDatabaseEnumerator");
+            if (en == nint.Zero) return lst;
             try
             {
                 for (int i = 0; i < 1000; i++)
                 {
-                    IntPtr db = CallPtr(en, "IAcSmEnumDatabase", "Next");
-                    if (db == IntPtr.Zero) break;
+                    nint db = CallPtr(en, "IAcSmEnumDatabase", "Next");
+                    if (db == nint.Zero) break;
                     try
                     {
                         string f = FileOf(db);
                         long unk = 0;
                         Guid iu = new Guid("00000000-0000-0000-C000-000000000046");
 #pragma warning disable CS9191
-                        if (Marshal.QueryInterface(db, ref iu, out IntPtr u) >= 0 && u != IntPtr.Zero) { unk = (long)u; Marshal.Release(u); }
+                        if (Marshal.QueryInterface(db, ref iu, out nint u) >= 0 && u != nint.Zero) { unk = (long)u; Marshal.Release(u); }
 #pragma warning restore CS9191
                         var d = new Db { File = f, Ptr = (long)db, Unk = unk };
                         SheetSetOf(db, ref d);
@@ -140,15 +144,15 @@ namespace AggioCad.Startup
         // A sheet set opened in the manager (not failing when it is open already):
         public static void OpenDatabase(string file)
         {
-            IntPtr m = Mgr();
+            nint m = Mgr();
             var f = Method<OpenDb>(m, "IAcSmSheetSetMgr", "OpenDatabase");
-            Check(f(m, file, 0, out IntPtr db), "OpenDatabase");
-            if (db != IntPtr.Zero) Marshal.Release(db);
+            Check(f(m, file, 0, out nint db), "OpenDatabase");
+            if (db != nint.Zero) Marshal.Release(db);
         }
 
         // HRESULT Close(this, IAcSmDatabase*)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        private delegate int CloseDb(IntPtr self, IntPtr db);
+        private delegate int CloseDb(nint self, nint db);
 
         // The title of the sheet set of a file (the name the Sheet Set Manager shows), read
         // from the database open in the manager, else opened for the moment and closed again;
@@ -158,13 +162,13 @@ namespace AggioCad.Startup
         {
             foreach (var d in OpenDbs())
                 if (string.Equals(d.File, file, StringComparison.OrdinalIgnoreCase)) return d.Name;
-            IntPtr m = Mgr();
+            nint m = Mgr();
             var open = Method<OpenDb>(m, "IAcSmSheetSetMgr", "OpenDatabase");
-            Check(open(m, file, 0, out IntPtr db), "OpenDatabase");
-            if (db == IntPtr.Zero) return null;
+            Check(open(m, file, 0, out nint db), "OpenDatabase");
+            if (db == nint.Zero) return null;
             try
             {
-                var d = new Db();
+                var d = default(Db);
                 SheetSetOf(db, ref d);
                 return d.Name;
             }
@@ -177,53 +181,53 @@ namespace AggioCad.Startup
 
         // The sheet set of a database (GetSheetSet): its address and its name (GetName of
         // IAcSmComponent), what the palette knows it by. Nothing when it cannot be read:
-        private static void SheetSetOf(IntPtr db, ref Db d)
+        private static void SheetSetOf(nint db, ref Db d)
         {
-            IntPtr ss = IntPtr.Zero;
+            nint ss = nint.Zero;
             try
             {
                 ss = CallPtr(db, "IAcSmDatabase", "GetSheetSet");
-                if (ss == IntPtr.Zero) return;
+                if (ss == nint.Zero) return;
                 d.Ss = (long)ss;
                 Guid iu = new Guid("00000000-0000-0000-C000-000000000046");
 #pragma warning disable CS9191
-                if (Marshal.QueryInterface(ss, ref iu, out IntPtr u) >= 0 && u != IntPtr.Zero) { d.SsUnk = (long)u; Marshal.Release(u); }
+                if (Marshal.QueryInterface(ss, ref iu, out nint u) >= 0 && u != nint.Zero) { d.SsUnk = (long)u; Marshal.Release(u); }
 #pragma warning restore CS9191
                 var f = Method<OutBstr>(ss, "IAcSmSheetSet", "GetName");
-                if (f(ss, out IntPtr b) >= 0 && b != IntPtr.Zero)
+                if (f(ss, out nint b) >= 0 && b != nint.Zero)
                 {
                     try { d.Name = Marshal.PtrToStringBSTR(b); } finally { Marshal.FreeBSTR(b); }
                 }
             }
             catch { }
-            finally { if (ss != IntPtr.Zero) Marshal.Release(ss); }
+            finally { if (ss != nint.Zero) Marshal.Release(ss); }
         }
 
         // GetFileName of a database (IAcSmDatabase*, the method of one of its bases):
-        private static string FileOf(IntPtr db)
+        private static string FileOf(nint db)
         {
             var f = Method<OutBstr>(db, "IAcSmDatabase", "GetFileName");
-            Check(f(db, out IntPtr b), "GetFileName");
-            if (b == IntPtr.Zero) return null;
+            Check(f(db, out nint b), "GetFileName");
+            if (b == nint.Zero) return null;
             try { return Marshal.PtrToStringBSTR(b); }
             finally { Marshal.FreeBSTR(b); }
         }
 
         // ---- calls through the virtual table ----
-        private static IntPtr CallPtr(IntPtr self, string iface, string name)
+        private static nint CallPtr(nint self, string iface, string name)
         {
             var f = Method<OutPtr>(self, iface, name);
-            int hr = f(self, out IntPtr r);
+            int hr = f(self, out nint r);
             Check(hr, name);
             return r;   // S_FALSE with nothing: the end of an enumerator
         }
 
-        private static T Method<T>(IntPtr self, string iface, string name) where T : Delegate
+        private static T Method<T>(nint self, string iface, string name) where T : Delegate
         {
             if (!Iface(iface).Slots.TryGetValue(name, out int slot))
                 throw new MissingMethodException(iface + "." + name + " is not in " + Library);
-            IntPtr vtbl = Marshal.ReadIntPtr(self);
-            IntPtr fn = Marshal.ReadIntPtr(vtbl, slot * IntPtr.Size);
+            nint vtbl = Marshal.ReadIntPtr(self);
+            nint fn = Marshal.ReadIntPtr(vtbl, slot * nint.Size);
             return Marshal.GetDelegateForFunctionPointer<T>(fn);
         }
 
@@ -233,13 +237,13 @@ namespace AggioCad.Startup
         }
 
         // The interface iface of the object unk (AddRef'd):
-        private static IntPtr Query(IntPtr unk, string iface)
+        private static nint Query(nint unk, string iface)
         {
             Guid iid = Iface(iface).Iid;
 #pragma warning disable CS9191   // ref in .NET 8, in in .NET 10: the same code for both builds
-            int hr = Marshal.QueryInterface(unk, ref iid, out IntPtr p);
+            int hr = Marshal.QueryInterface(unk, ref iid, out nint p);
 #pragma warning restore CS9191
-            if (hr < 0 || p == IntPtr.Zero) throw new InvalidCastException(iface + " not given by the object (0x" + hr.ToString("X8", CultureInfo.InvariantCulture) + ")");
+            if (hr < 0 || p == nint.Zero) throw new InvalidCastException(iface + " not given by the object (0x" + hr.ToString("X8", CultureInfo.InvariantCulture) + ")");
             return p;
         }
 
@@ -345,7 +349,7 @@ namespace AggioCad.Startup
 
         private static ComTypes.TYPEATTR Attr(ComTypes.ITypeInfo ti)
         {
-            ti.GetTypeAttr(out IntPtr p);
+            ti.GetTypeAttr(out nint p);
             try { return Marshal.PtrToStructure<ComTypes.TYPEATTR>(p); }
             finally { ti.ReleaseTypeAttr(p); }
         }
@@ -356,14 +360,14 @@ namespace AggioCad.Startup
             var a = Attr(ti);
             for (int i = 0; i < a.cFuncs; i++)
             {
-                ti.GetFuncDesc(i, out IntPtr p);
+                ti.GetFuncDesc(i, out nint p);
                 try
                 {
                     var fd = Marshal.PtrToStructure<ComTypes.FUNCDESC>(p);
                     var names = new string[1];
                     ti.GetNames(fd.memid, names, 1, out int got);
                     if (got > 0 && names[0] != null && !slots.ContainsKey(names[0]))
-                        slots[names[0]] = fd.oVft / IntPtr.Size;
+                        slots[names[0]] = fd.oVft / nint.Size;
                 }
                 finally { ti.ReleaseFuncDesc(p); }
             }

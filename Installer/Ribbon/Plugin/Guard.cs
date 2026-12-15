@@ -45,14 +45,18 @@ namespace AggioCad.Ribbon
 {
     public static class Guard
     {
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int RegisterWindowMessage(string name);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int RegisterWindowMessage(string name);
 
-        [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")]
+        private static extern bool PostMessage(nint hwnd, int msg, nint w, nint l);
 
-        private const int Every = 1000, Late = 2000, Again = 2000;
+        private const int Every = 1000;
+        private const int Late = 2000;
+        private const int Again = 2000;
 
         private static Dispatcher _ui;
-        private static IntPtr _hwnd;
+        private static nint _hwnd;
         private static int _msg;
         private static Thread _thread;
         private static volatile bool _run;
@@ -64,7 +68,9 @@ namespace AggioCad.Ribbon
 
         // The stops seen, for the recording (it takes them) and the counts, for the report:
         public static readonly ConcurrentQueue<(long Ms, int Posts, bool Helped)> Stops = new();
-        private static int _stops, _helped, _posts;
+        private static int _stops;
+        private static int _helped;
+        private static int _posts;
         private static long _longest;
 
         public static void Start()
@@ -80,9 +86,9 @@ namespace AggioCad.Ribbon
 
                 // The message-only window of the dispatcher (MessageOnlyHwndWrapper, private):
                 var w = typeof(Dispatcher).GetField("_window", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(_ui);
-                if (w?.GetType().GetProperty("Handle", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(w) is IntPtr h)
+                if (w?.GetType().GetProperty("Handle", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(w) is nint h)
                     _hwnd = h;
-                if (_hwnd == IntPtr.Zero || _msg == 0) { _fail = "the window of the dispatcher was not found"; return; }
+                if (_hwnd == nint.Zero || _msg == 0) { _fail = "the window of the dispatcher was not found"; return; }
             }
             catch (System.Exception ex) { _fail = ex.Message; return; }
             _run = true;
@@ -109,7 +115,7 @@ namespace AggioCad.Ribbon
                 {
                     // Not run: the message of the queue posted again.
                     posted = Clock.ElapsedTicks;
-                    PostMessage(_hwnd, _msg, IntPtr.Zero, IntPtr.Zero);
+                    PostMessage(_hwnd, _msg, nint.Zero, nint.Zero);
                     posts++;
                     Interlocked.Increment(ref _posts);
                     done.Wait(Again);

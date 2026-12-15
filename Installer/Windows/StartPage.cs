@@ -82,16 +82,21 @@ namespace AggioCad.Windows
 
         private static DispatcherTimer _timer;
         private static bool _on;
-        private static int _nextSetting = Environment.TickCount, _nextFind = Environment.TickCount;
+        private static int _nextSetting = Environment.TickCount;
+        private static int _nextFind = Environment.TickCount;
 
         // The window of the Start tab, the window of its browser hidden under the page:
-        private static IntPtr _frame, _host;
+        private static nint _frame;
+
+        // The window of the Start tab, the window of its browser hidden under the page:
+        private static nint _host;
         private static HwndSource _src;
         private static Session _s;
         private static View _view;
         private static bool _dark, _shown, _reading;
         private static string _look;
-        private static string _fail, _found;
+        private static string _fail;
+        private static string _found;
         private static int _recentCount = -1;
         private static string _recentKey;
         private static bool _readAgain;
@@ -111,7 +116,7 @@ namespace AggioCad.Windows
         internal static void Apply() => _nextSetting = Environment.TickCount;
 
         // The page is shown (the Start tab is the tab in front): no drawing is worked on.
-        internal static bool Showing() => _src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame) && Front(_frame);
+        internal static bool Showing() => _src != null && _frame != nint.Zero && IsWindowVisible(_frame) && Front(_frame);
 
         // How the tab in front was last told, for (Agl:StartPage) and (Agl:Activity):
         private static string _front;
@@ -123,16 +128,16 @@ namespace AggioCad.Windows
         // of the current drawing (its child of the MDIClient) is looked for in the order of the
         // windows of the MDIClient, the first one shown on top: the Start tab is in front when
         // it comes first. No drawing, or its window not found: the Start tab, as it is visible.
-        private static bool Front(IntPtr frame)
+        private static bool Front(nint frame)
         {
-            IntPtr mdi = GetParent(frame), dwg = IntPtr.Zero;
-            try { dwg = AcApp.DocumentManager.MdiActiveDocument?.Window?.Handle ?? IntPtr.Zero; } catch { }
-            if (dwg == IntPtr.Zero) { _front = "Start tab (no drawing)"; return true; }
-            IntPtr top = dwg;
-            while (top != IntPtr.Zero && GetParent(top) != mdi) top = GetParent(top);
-            if (top == IntPtr.Zero) { _front = "Start tab (the window of the drawing is not in the MDIClient)"; return true; }
+            nint mdi = GetParent(frame), dwg = nint.Zero;
+            try { dwg = AcApp.DocumentManager.MdiActiveDocument?.Window?.Handle ?? nint.Zero; } catch { }
+            if (dwg == nint.Zero) { _front = "Start tab (no drawing)"; return true; }
+            nint top = dwg;
+            while (top != nint.Zero && GetParent(top) != mdi) top = GetParent(top);
+            if (top == nint.Zero) { _front = "Start tab (the window of the drawing is not in the MDIClient)"; return true; }
             if (top == frame) { _front = "Start tab (the drawing is in the window of the Start tab)"; return true; }
-            for (IntPtr h = GetWindow(mdi, GW_CHILD); h != IntPtr.Zero; h = GetWindow(h, GW_HWNDNEXT))
+            for (nint h = GetWindow(mdi, GW_CHILD); h != nint.Zero; h = GetWindow(h, GW_HWNDNEXT))
             {
                 if (h == frame) { _front = "Start tab (above the drawing)"; return true; }
                 if (h == top && IsWindowVisible(top)) { _front = "drawing (above the Start tab)"; return false; }
@@ -149,12 +154,12 @@ namespace AggioCad.Windows
                 int now = Environment.TickCount;
                 if (now - _nextSetting >= 0) { _on = On(); _nextSetting = now + 1000; }
                 if (!_on) { Remove(); return; }
-                if (_frame != IntPtr.Zero && !IsWindow(_frame)) Forget();
-                if (_frame == IntPtr.Zero)
+                if (_frame != nint.Zero && !IsWindow(_frame)) Forget();
+                if (_frame == nint.Zero)
                 {
                     if (now - _nextFind < 0) return;
                     _nextFind = now + 1000;
-                    if (!Find(out _frame, out _host)) { _frame = _host = IntPtr.Zero; return; }
+                    if (!Find(out _frame, out _host)) { _frame = _host = nint.Zero; return; }
                     _shown = false;
                 }
 
@@ -177,7 +182,7 @@ namespace AggioCad.Windows
                 if (front && !_shown) Refresh();
                 _shown = front;
                 if (!vis) return;
-                if (_host != IntPtr.Zero && IsWindowVisible(_host)) ShowWindow(_host, SW_HIDE);
+                if (_host != nint.Zero && IsWindowVisible(_host)) ShowWindow(_host, SW_HIDE);
                 GetClientRect(_frame, out RECT fr);
                 GetWindowRect(_src.Handle, out RECT pr);
                 int w = fr.Right - fr.Left, h = fr.Bottom - fr.Top;
@@ -188,7 +193,7 @@ namespace AggioCad.Windows
         }
 
         // ---- the Start tab ----
-        private static bool IsBrowser(IntPtr h)
+        private static bool IsBrowser(nint h)
         {
             string c = Class(h);
             return c.StartsWith("Chrome_WidgetWin", StringComparison.Ordinal) || c.IndexOf("Cef", StringComparison.OrdinalIgnoreCase) >= 0
@@ -197,29 +202,29 @@ namespace AggioCad.Windows
 
         // The MDIClient of AutoCAD, the child of it that holds a browser (the Start tab), and the
         // child of that one the browser is in (hidden under the page):
-        private static bool Find(out IntPtr frame, out IntPtr host)
+        private static bool Find(out nint frame, out nint host)
         {
-            frame = host = IntPtr.Zero;
-            IntPtr main = Bridge.MainWindow();
-            if (main == IntPtr.Zero) { _found = "no main window"; return false; }
-            IntPtr mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
-            if (mdi == IntPtr.Zero) { _found = "no MDIClient in the main window"; return false; }
+            frame = host = nint.Zero;
+            nint main = Bridge.MainWindow();
+            if (main == nint.Zero) { _found = "no main window"; return false; }
+            nint mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
+            if (mdi == nint.Zero) { _found = "no MDIClient in the main window"; return false; }
             var all = Children(mdi);
             var browsers = all.Where(IsBrowser).ToList();
             if (browsers.Count == 0) { _found = "no browser in the MDIClient (Start tab not made yet, or STARTMODE 0)"; return false; }
 
             // The top of the chain of a browser below the MDIClient, and the child of that one:
-            IntPtr best = IntPtr.Zero, bestHost = IntPtr.Zero;
+            nint best = nint.Zero, bestHost = nint.Zero;
             foreach (var b in browsers)
             {
-                IntPtr below = b, top = b;
-                for (IntPtr p = GetParent(b); p != IntPtr.Zero && p != mdi; p = GetParent(p)) { below = top; top = p; }
+                nint below = b, top = b;
+                for (nint p = GetParent(b); p != nint.Zero && p != mdi; p = GetParent(p)) { below = top; top = p; }
                 if (GetParent(top) != mdi) continue;
-                IntPtr h = top == b ? b : below;
-                if (best == IntPtr.Zero || (IsWindowVisible(top) && !IsWindowVisible(best))) { best = top; bestHost = h; }
+                nint h = top == b ? b : below;
+                if (best == nint.Zero || (IsWindowVisible(top) && !IsWindowVisible(best))) { best = top; bestHost = h; }
             }
 
-            if (best == IntPtr.Zero) { _found = "no window of the MDIClient holds a browser"; return false; }
+            if (best == nint.Zero) { _found = "no window of the MDIClient holds a browser"; return false; }
 
             // A browser that is the window of the tab itself: the page over it, in its parent.
             if (bestHost == best) { _found = "the browser is the window of the tab: " + Class(best); return false; }
@@ -267,17 +272,17 @@ namespace AggioCad.Windows
         private static void Forget()
         {
             Destroy();
-            _frame = _host = IntPtr.Zero;
+            _frame = _host = nint.Zero;
             _shown = false;
         }
 
         // Off: the page destroyed, the browser shown again.
         private static void Remove()
         {
-            if (_src == null && _host == IntPtr.Zero) return;
+            if (_src == null && _host == nint.Zero) return;
             Destroy();
-            if (_host != IntPtr.Zero && IsWindow(_host)) ShowWindow(_host, SW_SHOW);
-            _frame = _host = IntPtr.Zero;
+            if (_host != nint.Zero && IsWindow(_host)) ShowWindow(_host, SW_SHOW);
+            _frame = _host = nint.Zero;
             _shown = false;
         }
 
@@ -337,12 +342,14 @@ namespace AggioCad.Windows
             // the columns picked for the pins and the recent drawings, kept for the next time:
             foreach (var (key, setting) in Columns)
                 if (_view.Find(key) is ColumnChoice cc)
+                {
                     cc.Picked += n => Do(() =>
                     {
                         string v = n.ToString(CultureInfo.InvariantCulture);
                         SetEnv(setting, v);
                         if (_s != null) _s.Values[key] = v;
                     });
+                }
         }
 
         // The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
@@ -377,7 +384,7 @@ namespace AggioCad.Windows
 
                 // of another shape than the frames of the page: the part to keep framed on it
                 string crop = null;
-                if (Math.Abs(pic.PixelWidth / (double)pic.PixelHeight / StartUi.PreviewAspect - 1) > 0.01)
+                if (Math.Abs((pic.PixelWidth / (double)pic.PixelHeight / StartUi.PreviewAspect) - 1) > 0.01)
                 {
                     var s = new Session { Dark = _dark, FitToScreen = true, Places = new Places(), ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false) };
                     s.Values["frm"] = dlg.FileName;
@@ -662,7 +669,10 @@ namespace AggioCad.Windows
 
         private static void ShowInFolder(string file)
         {
-            if (System.IO.File.Exists(file)) Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + file + "\"") { UseShellExecute = true });
+            if (System.IO.File.Exists(file))
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + file + "\"") { UseShellExecute = true });
+            }
             else
             {
                 string dir = Path.GetDirectoryName(file);
@@ -821,9 +831,14 @@ namespace AggioCad.Windows
             if (!string.IsNullOrEmpty(qnew) && System.IO.File.Exists(qnew))
                 rows.Add(new[] { qnew, Path.GetFileNameWithoutExtension(qnew), "1" });
             if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+            {
                 foreach (var f in Directory.GetFiles(dir, "*.dwt").OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase))
+                {
                     if (rows.Count < 12 && !string.Equals(f, qnew, StringComparison.OrdinalIgnoreCase))
                         rows.Add(new[] { f, Path.GetFileNameWithoutExtension(f), "" });
+                }
+            }
+
             return rows;
         }
 
@@ -1086,7 +1101,7 @@ namespace AggioCad.Windows
             int bits = hdr >= 16 ? BitConverter.ToInt16(dib, 14) : 24;
             int used = hdr >= 36 ? BitConverter.ToInt32(dib, 32) : 0;
             int colors = used > 0 ? used : bits <= 8 ? 1 << bits : 0;
-            int offset = 14 + hdr + colors * 4;
+            int offset = 14 + hdr + (colors * 4);
             var file = new byte[14 + dib.Length];
             file[0] = (byte)'B'; file[1] = (byte)'M';
             BitConverter.GetBytes(file.Length).CopyTo(file, 2);
@@ -1196,7 +1211,7 @@ namespace AggioCad.Windows
                 "found: " + (_found ?? "not looked for yet"),
                 "page: " + (_src != null ? (IsWindowVisible(_frame) ? "shown" : "made, the Start tab hidden") : "not made"),
             };
-            if (_src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame)) { Front(_frame); r.Add("in front: " + _front); }
+            if (_src != null && _frame != nint.Zero && IsWindowVisible(_frame)) { Front(_frame); r.Add("in front: " + _front); }
             try { r.Add("STARTMODE: " + AcApp.GetSystemVariable("STARTMODE")); } catch { }
             if (_recentCount >= 0) r.Add("recent drawings: " + _recentCount + (_recentKey != null ? " (" + _recentKey + ")" : ""));
             if (_fail != null) r.Add("error: " + _fail);
@@ -1208,15 +1223,15 @@ namespace AggioCad.Windows
         internal static string Tree()
         {
             var lines = new List<string>();
-            IntPtr main = Bridge.MainWindow();
+            nint main = Bridge.MainWindow();
             lines.Add("main " + Describe(main));
-            IntPtr mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
-            if (mdi == IntPtr.Zero) lines.Add("no MDIClient");
+            nint mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
+            if (mdi == nint.Zero) lines.Add("no MDIClient");
             else Walk(mdi, 0, lines);
             foreach (var b in Children(main).Where(IsBrowser))
             {
                 var chain = new List<string>();
-                for (IntPtr p = b; p != IntPtr.Zero && chain.Count < 12; p = GetParent(p)) chain.Add(Class(p));
+                for (nint p = b; p != nint.Zero && chain.Count < 12; p = GetParent(p)) chain.Add(Class(p));
                 lines.Add("browser " + Describe(b) + ": " + string.Join(" < ", chain));
             }
 
@@ -1227,14 +1242,14 @@ namespace AggioCad.Windows
             return file + " (" + lines.Count + " lines)";
         }
 
-        private static void Walk(IntPtr h, int depth, List<string> lines)
+        private static void Walk(nint h, int depth, List<string> lines)
         {
             lines.Add(new string(' ', depth * 2) + Describe(h));
             if (depth >= 6 || lines.Count > 400) return;
             foreach (var c in Children(h).Where(c => GetParent(c) == h)) Walk(c, depth + 1, lines);
         }
 
-        private static string Describe(IntPtr h)
+        private static string Describe(nint h)
         {
             GetWindowRect(h, out RECT r);
             return Class(h) + " " + (IsWindowVisible(h) ? "shown" : "hidden") + " " + (r.Right - r.Left) + "x" + (r.Bottom - r.Top)
@@ -1242,44 +1257,64 @@ namespace AggioCad.Windows
         }
 
         // ---- Win32 ----
-        private const int WS_CHILD = 0x40000000, WS_VISIBLE = 0x10000000, WS_CLIPCHILDREN = 0x02000000, WS_CLIPSIBLINGS = 0x04000000;
+        private const int WS_CHILD = 0x40000000;
+
+        // ---- Win32 ----
+        private const int WS_VISIBLE = 0x10000000;
+
+        // ---- Win32 ----
+        private const int WS_CLIPCHILDREN = 0x02000000;
+
+        // ---- Win32 ----
+        private const int WS_CLIPSIBLINGS = 0x04000000;
         private const int SW_HIDE = 0, SW_SHOW = 5, GW_CHILD = 5, GW_HWNDNEXT = 2;
         private const uint SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
-        private static readonly IntPtr HWND_TOP = IntPtr.Zero;
+        private static readonly nint HWND_TOP = nint.Zero;
 
-        [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left, Top, Right, Bottom; }
 
-        private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+        private delegate bool EnumProc(nint hwnd, nint lParam);
 
-        [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr lParam);
+        [DllImport("user32.dll")]
+        private static extern bool EnumChildWindows(nint parent, EnumProc proc, nint lParam);
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetClassName(nint hwnd, StringBuilder name, int max);
 
-        [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr hwnd);
+        [DllImport("user32.dll")]
+        private static extern nint GetParent(nint hwnd);
 
-        [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, int cmd);
+        [DllImport("user32.dll")]
+        private static extern nint GetWindow(nint hwnd, int cmd);
 
-        [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(nint hwnd);
 
-        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(nint hwnd);
 
-        [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int cmd);
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(nint hwnd, int cmd);
 
-        [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr hwnd, out RECT r);
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(nint hwnd, out RECT r);
 
-        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out RECT r);
 
-        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint flags);
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
 
-        private static List<IntPtr> Children(IntPtr parent)
+        private static List<nint> Children(nint parent)
         {
-            var all = new List<IntPtr>();
-            if (parent == IntPtr.Zero) return all;
-            EnumChildWindows(parent, (h, _) => { all.Add(h); return true; }, IntPtr.Zero);
+            var all = new List<nint>();
+            if (parent == nint.Zero) return all;
+            EnumChildWindows(parent, (h, _) => { all.Add(h); return true; }, nint.Zero);
             return all;
         }
 
-        private static string Class(IntPtr h)
+        private static string Class(nint h)
         {
             var sb = new StringBuilder(256);
             return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";

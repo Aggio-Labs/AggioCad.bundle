@@ -42,7 +42,9 @@ namespace AggioCad.Core.Data
         // group ("" for a material missing):
         public sealed class Mat
         {
-            public string Id, Name, Group;
+            public string Id;
+            public string Name;
+            public string Group;
             public int Row = -1;
         }
 
@@ -51,7 +53,8 @@ namespace AggioCad.Core.Data
         public sealed class Lists
         {
             public List<Mat> Mats;
-            public List<string> Groups, Used;
+            public List<string> Groups;
+            public List<string> Used;
         }
 
         // *qd:layerband*, its first 8 values: the band settings of a layer when they are the
@@ -77,8 +80,11 @@ namespace AggioCad.Core.Data
             grps = grps.Where(g => all.Any(m => Lisp.StrCase(g) == Lisp.StrCase(m.Group))).ToList();
             var mats = new List<Mat>();
             foreach (var g in grps)
+            {
                 mats.AddRange(all.Where(m => Lisp.StrCase(g) == Lisp.StrCase(m.Group))
                                  .OrderBy(m => Lisp.StrCase(m.Name), StringComparer.Ordinal));
+            }
+
             var lst = presets.ToList();
             var ls = lst.SelectMany(p => Assemblies.Layers(Lisp.Nth(p, 0))).ToList();
             var ups = new HashSet<string>(mats.Select(m => Lisp.StrCase(m.Id)), StringComparer.Ordinal);
@@ -193,7 +199,10 @@ namespace AggioCad.Core.Data
         public static string[] Extra(string[] p, double f, int dimzin, string[] def, string bk, Func<string, string> group)
         {
             string ls = Lisp.Nth(p, 0) ?? "", enc;
-            if (ls.Contains('\t', StringComparison.Ordinal)) enc = ls;
+            if (ls.Contains('\t', StringComparison.Ordinal))
+            {
+                enc = ls;
+            }
             else
             {
                 var row = new[] { "", "", "", ls, "", "", "", Lisp.Nth(p, 3) ?? "" };

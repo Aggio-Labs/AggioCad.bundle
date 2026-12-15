@@ -33,7 +33,9 @@ namespace AggioCad.Windows
 {
     internal static class SettingsColors
     {
-        public const string Key = "dcr", Mode = "dmo", Filter = "flt";
+        public const string Key = "dcr";
+        public const string Mode = "dmo";
+        public const string Filter = "flt";
 
         // The modes that have colours of their own (key label), as Settings.DisplayColors:
         private static IEnumerable<(string Key, string Label)> Modes =>

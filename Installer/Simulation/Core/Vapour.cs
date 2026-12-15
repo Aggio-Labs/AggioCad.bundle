@@ -98,8 +98,10 @@ namespace AggioCad.Simulation.Core
             // The vapour pressure of each climate (NaN without a humidity: no vapour through it):
             var pc = new double[d.Regions.Count];
             for (int r = 0; r < pc.Length; r++)
+            {
                 pc[r] = d.Regions[r].IsClimate && rh[r] > 0 && !double.IsNaN(temp[r])
                       ? Psychro.Saturation(temp[r]) * rh[r] / 100 : double.NaN;
+            }
 
             // The conductances between the cells solved (ge: c and c + 1, gn: c and c + nx), and to
             // the climates of each cell (kc, and kc times their pressure in kp):
@@ -108,13 +110,15 @@ namespace AggioCad.Simulation.Core
             var kc = new double[n];
             var kp = new double[n];
             for (int j = 0; j < ny; j++)
+            {
                 for (int i = 0; i < nx; i++)
                 {
-                    int c = i + j * nx;
+                    int c = i + (j * nx);
                     double w = (g.X[i + 1] - g.X[i]) * metres, h = (g.Y[j + 1] - g.Y[j]) * metres;
                     if (i + 1 < nx) Face(d, solved, delta, pc, c, c + 1, w / 2, (g.X[i + 2] - g.X[i + 1]) * metres / 2, h, ge, kc, kp);
                     if (j + 1 < ny) Face(d, solved, delta, pc, c, c + nx, h / 2, (g.Y[j + 2] - g.Y[j + 1]) * metres / 2, w, gn, kc, kp);
                 }
+            }
 
             var on = new bool[n];
             var diag = new double[n];
@@ -172,11 +176,13 @@ namespace AggioCad.Simulation.Core
             }
 
             for (int c = 0; c < n; c++)
+            {
                 if (held[c])
                 {
                     double net = Net(v, c, nx, n, ge, gn, kc, kp, solved);
                     v.Rate[c] = Wet(c) ? net : Math.Max(0, net);
                 }
+            }
 
             return v;
         }
@@ -235,7 +241,7 @@ namespace AggioCad.Simulation.Core
         {
             if (solved[a] && solved[b])
             {
-                g[a] = len / (da / delta[d.Owner[a]] + db / delta[d.Owner[b]]);
+                g[a] = len / ((da / delta[d.Owner[a]]) + (db / delta[d.Owner[b]]));
                 return;
             }
 
@@ -243,7 +249,11 @@ namespace AggioCad.Simulation.Core
             double dm;
             if (solved[a] && d.Kind[b] == CellKind.Climate) { m = a; cl = d.Owner[b]; dm = da; }
             else if (solved[b] && d.Kind[a] == CellKind.Climate) { m = b; cl = d.Owner[a]; dm = db; }
-            else return;
+            else
+            {
+                return;
+            }
+
             if (double.IsNaN(pc[cl])) return;
             double k = len / (dm / delta[d.Owner[m]]);
             kc[m] += k;
@@ -258,13 +268,16 @@ namespace AggioCad.Simulation.Core
             if (k == 0) return;
             diag[c] += k;
             if (on[e]) { if (a != null) a[c] = k; }
-            else if (held[e]) b[c] += k * psat[e];
+            else if (held[e])
+            {
+                b[c] += k * psat[e];
+            }
         }
 
         // What comes into the cell c less what goes out (ng/(s.m)), its neighbours and climates:
         private static double Net(Vapour v, int c, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp, bool[] solved)
         {
-            double p = v.Pv[c], net = kp[c] - kc[c] * p;
+            double p = v.Pv[c], net = kp[c] - (kc[c] * p);
             if (c + 1 < n && ge[c] != 0) net += ge[c] * (v.Pv[c + 1] - p);
             if (c >= 1 && ge[c - 1] != 0) net += ge[c - 1] * (v.Pv[c - 1] - p);
             if (c + nx < n && gn[c] != 0) net += gn[c] * (v.Pv[c + nx] - p);

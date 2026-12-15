@@ -56,7 +56,9 @@ namespace AggioCad.Startup
         private const int GiveUp = 120000;       // ms after which nothing is done
 
         private static DispatcherTimer _timer;
-        private static int _start, _changed, _count = -1;
+        private static int _start;
+        private static int _changed;
+        private static int _count = -1;
 
         public void Initialize()
         {

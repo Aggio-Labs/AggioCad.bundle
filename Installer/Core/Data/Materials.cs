@@ -127,13 +127,13 @@ namespace AggioCad.Core.Data
             if (row[60].Contains(':', StringComparison.Ordinal)) row[60] = Assemblies.LayersStr(Assemblies.Layers(row[60]));
             foreach (var (i, keys) in new[] { (51, Ends), (54, Corners), (56, Laps), (57, Joints), (58, HatchModes) })
                 row[i] = KeyOf(row[i], keys) ?? Ex(i);
-            if (!Num(row[52], v => 0 <= v)) row[52] = "";
-            if (!Num(row[53], v => -80 <= v && v <= 80)) row[53] = "45";
-            if (!Num(row[55], v => 1 <= v)) row[55] = "4";
+            if (!Num(row[52], v => v >= 0)) row[52] = "";
+            if (!Num(row[53], v => v >= -80 && v <= 80)) row[53] = "45";
+            if (!Num(row[55], v => v >= 1)) row[55] = "4";
             if (row[61] != "0" && row[61] != "1") row[61] = EndsDefault(row) ? "0" : "1";
             if (row[62] != "0" && row[62] != "1") row[62] = CornersDefault(row) ? "0" : "1";
             foreach (var i in new[] { 43, 45 })
-                if (!Num(row[i], v => 0 <= v)) row[i] = "";
+                if (!Num(row[i], v => v >= 0)) row[i] = "";
             if (row[43] == "") row[43] = row[45];
             row[45] = "";
             if (!Assemblies.ScaleP(row[38])) row[38] = "1";
@@ -143,7 +143,7 @@ namespace AggioCad.Core.Data
             if (Widths(row[34]) == null) row[34] = "";
             if (Lisp.StrCase(row[35]) == "LEFT" || Lisp.StrCase(row[35]) == "RIGHT") row[35] = "Edge";
             row[35] = KeyOf(row[35], Justify) ?? "Center";
-            if (!(Digits4(row[36]) && int.Parse(row[36], CultureInfo.InvariantCulture) is int n && 3 <= n && n <= 1024)) row[36] = "";
+            if (!(Digits4(row[36]) && int.Parse(row[36], CultureInfo.InvariantCulture) is int n && n >= 3 && n <= 1024)) row[36] = "";
             row[1] = groupCase(row[1]);
             foreach (var i in new[] { 3, 7, 8, 15, 48 }) row[i] = Lisp.StrCase(row[i]);
             foreach (var i in new[] { 7, 8 })
@@ -230,7 +230,7 @@ namespace AggioCad.Core.Data
             foreach (var i in new[] { 5, 6, 7, 8, 9 })
             {
                 string v = row[i].Replace(',', '.');
-                row[i] = Num(v, d => 0 < d) ? v : "";
+                row[i] = Num(v, d => d > 0) ? v : "";
             }
 
             return row;
@@ -349,7 +349,7 @@ namespace AggioCad.Core.Data
             var res = (string[])mat.Clone();
             for (int i = 0; i < BorderTiles.Length; i++)
                 if (BorderTiles[i].Col < res.Length) res[BorderTiles[i].Col] = Lisp.Nth(r, start + i);
-            if (31 < res.Length) res[31] = nob is int n ? Lisp.Nth(r, n) : "0";
+            if (res.Length > 31) res[31] = nob is int n ? Lisp.Nth(r, n) : "0";
             return res;
         }
 
@@ -376,7 +376,7 @@ namespace AggioCad.Core.Data
                     if (val == "") return "The layer key cannot be empty.";
                     break;
                 case "simp":
-                    if (!Is(d => 0 < d)) return "The scale must be a number greater than 0.";
+                    if (!Is(d => d > 0)) return "The scale must be a number greater than 0.";
                     break;
                 case "bcv":
                 case "hcl":
@@ -406,7 +406,7 @@ namespace AggioCad.Core.Data
                     if (!Assemblies.ScaleP(val)) return "The width factor must be a number greater than 0.";
                     break;
                 case "mgp":
-                    if (val != "" && !Is(d => 0 <= d)) return "The gap tolerance must be a number, 0 or more (empty: asked when drawn).";
+                    if (val != "" && !Is(d => d >= 0)) return "The gap tolerance must be a number, 0 or more (empty: asked when drawn).";
                     break;
                 case "mof":
                     if (!Is(d => true)) return "The origin Y offset must be a number (0: on the line).";
@@ -415,20 +415,20 @@ namespace AggioCad.Core.Data
                     if (!Is(d => true)) return "The origin X offset must be a number (0: at the start of the segment).";
                     break;
                 case "msd":
-                    if (val != "" && !(Digits4(val) && int.Parse(val, CultureInfo.InvariantCulture) is int n && 3 <= n && n <= 1024))
+                    if (val != "" && !(Digits4(val) && int.Parse(val, CultureInfo.InvariantCulture) is int n && n >= 3 && n <= 1024))
                         return "The number of sides must be a whole number from 3 to 1024 (empty: asked when drawn).";
                     break;
                 case "ang":
                     if (!Is(d => true)) return "The angle must be a number.";
                     break;
                 case "mex":
-                    if (val != "" && !Is(d => 0 <= d)) return "The extension must be a number, 0 or more (empty: half the width).";
+                    if (val != "" && !Is(d => d >= 0)) return "The extension must be a number, 0 or more (empty: half the width).";
                     break;
                 case "mea":
-                    if (!Is(d => -80 <= d && d <= 80)) return "The end angle must be a number from -80 to 80 (0: square).";
+                    if (!Is(d => d >= -80 && d <= 80)) return "The end angle must be a number from -80 to 80 (0: square).";
                     break;
                 case "mml":
-                    if (!Is(d => 1 <= d)) return "The miter limit must be a number, 1 or more (x the width).";
+                    if (!Is(d => d >= 1)) return "The miter limit must be a number, 1 or more (x the width).";
                     break;
             }
 

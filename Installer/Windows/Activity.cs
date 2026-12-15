@@ -103,14 +103,14 @@ namespace AggioCad.Windows
 
         public static Counts operator +(Counts a, Counts b)
         {
-            var c = new Counts();
+            var c = default(Counts);
             for (int i = 0; i < Names.Length; i++) c[i] = a[i] + b[i];
             return c;
         }
 
         public static Counts operator -(Counts a, Counts b)
         {
-            var c = new Counts();
+            var c = default(Counts);
             for (int i = 0; i < Names.Length; i++) c[i] = a[i] - b[i];
             return c;
         }
@@ -120,7 +120,7 @@ namespace AggioCad.Windows
         {
             get
             {
-                var c = new Counts();
+                var c = default(Counts);
                 for (int i = 0; i < Names.Length; i++) c[i] = Math.Floor(this[i]);
                 return c;
             }
@@ -132,16 +132,25 @@ namespace AggioCad.Windows
     internal sealed class Track
     {
         public int Depth;
-        public bool Skip, Plugin, Changed;
+        public bool Skip;
+        public bool Plugin;
+        public bool Changed;
 
         // the layouts (or blocks) of the objects added and erased, told apart at the end:
-        public readonly List<ObjectId> AddedIn = new List<ObjectId>(), ErasedIn = new List<ObjectId>();
+        public readonly List<ObjectId> AddedIn = new List<ObjectId>();
+
+        // the layouts (or blocks) of the objects added and erased, told apart at the end:
+        public readonly List<ObjectId> ErasedIn = new List<ObjectId>();
     }
 
     internal static class Activity
     {
         internal const string Setting = "DynalispActivity";
-        private const int TickMs = 5000, MaxStep = 60000, IdleMs = 300000, ActiveMs = 15000, FlushMs = 120000;
+        private const int TickMs = 5000;
+        private const int MaxStep = 60000;
+        private const int IdleMs = 300000;
+        private const int ActiveMs = 15000;
+        private const int FlushMs = 120000;
         private const string Header = "Date;Working;Active;Editing;ActiveEditing;Edits;PluginEdits;Added;Erased;Drawing";
 
         // the former headers, still read (and rewritten in the new form):
@@ -150,7 +159,8 @@ namespace AggioCad.Windows
         private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
         private static DispatcherTimer _timer;
-        private static int _last = Environment.TickCount, _lastFlush = Environment.TickCount;
+        private static int _last = Environment.TickCount;
+        private static int _lastFlush = Environment.TickCount;
         private static bool _on;
         private static string _fail, _lastDrawing;
         private static DateTime _lastWrite;
@@ -308,7 +318,7 @@ namespace AggioCad.Windows
         {
             _cmd.Remove(db);
             if (t.Skip || !t.Changed) return;
-            var c = new Counts();
+            var c = default(Counts);
             if (t.Plugin) c.PluginEdits = 1; else c.Edits = 1;
             c.Added = InLayouts(db, t.AddedIn);
             c.Erased = InLayouts(db, t.ErasedIn);
@@ -326,6 +336,7 @@ namespace AggioCad.Windows
             {
                 var layout = new Dictionary<ObjectId, bool>();
                 using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
                     foreach (var id in owners)
                     {
                         if (!layout.TryGetValue(id, out bool on))
@@ -337,6 +348,7 @@ namespace AggioCad.Windows
 
                         if (on) n++;
                     }
+                }
             }
             catch { }
             return n;
@@ -448,13 +460,25 @@ namespace AggioCad.Windows
                 try { doc = AcApp.DocumentManager.MdiActiveDocument; } catch { }
                 Settle(doc);
                 if (doc != null) _ready.Add(doc.Database);
-                if (StartPage.Showing()) _startTicks++;
-                else if (doc == null) _noDocTicks++;
-                else if (!Foreground()) _backTicks++;
+                if (StartPage.Showing())
+                {
+                    _startTicks++;
+                }
+                else if (doc == null)
+                {
+                    _noDocTicks++;
+                }
+                else if (!Foreground())
+                {
+                    _backTicks++;
+                }
                 else
                 {
                     long idle = Idle();
-                    if (idle >= IdleMs) _idleTicks++;
+                    if (idle >= IdleMs)
+                    {
+                        _idleTicks++;
+                    }
                     else
                     {
                         bool active = idle < ActiveMs;
@@ -471,7 +495,10 @@ namespace AggioCad.Windows
                         }
 
                         string dwg = SavedPath(doc);
-                        if (dwg == null) _noDwgTicks++;
+                        if (dwg == null)
+                        {
+                            _noDwgTicks++;
+                        }
                         else
                         {
                             Add(_pending, (Today(), dwg), new Counts { Working = sec, Active = active ? sec : 0 });
@@ -499,8 +526,8 @@ namespace AggioCad.Windows
 
         private static bool Foreground()
         {
-            IntPtr fg = GetForegroundWindow();
-            if (fg == IntPtr.Zero) return false;
+            nint fg = GetForegroundWindow();
+            if (fg == nint.Zero) return false;
             _ = GetWindowThreadProcessId(fg, out uint pid);
             return pid == (uint)Process.GetCurrentProcess().Id;
         }
@@ -599,7 +626,7 @@ namespace AggioCad.Windows
                 if (l.Length < 11 || l[10] != ';' || !char.IsDigit(l[0])) continue;
 
                 // the numbers after the date, then the drawing (a path may hold a ;):
-                var c = new Counts();
+                var c = default(Counts);
                 int at = 11;
                 bool ok = true;
                 for (int i = 0; i < fields && ok; i++)
@@ -632,6 +659,7 @@ namespace AggioCad.Windows
         {
             var all = new Dictionary<(string, string), Counts>();
             if (Directory.Exists(Dir))
+            {
                 foreach (var file in Directory.GetFiles(Dir, "????-??.csv"))
                 {
                     try
@@ -640,7 +668,10 @@ namespace AggioCad.Windows
                         Dictionary<(string, string), Counts> rows;
                         lock (_cache)
                         {
-                            if (_cache.TryGetValue(file, out var c) && c.Time == fi.LastWriteTimeUtc && c.Size == fi.Length) rows = c.Rows;
+                            if (_cache.TryGetValue(file, out var c) && c.Time == fi.LastWriteTimeUtc && c.Size == fi.Length)
+                            {
+                                rows = c.Rows;
+                            }
                             else
                             {
                                 string text;
@@ -655,6 +686,7 @@ namespace AggioCad.Windows
                     }
                     catch { }
                 }
+            }
 
             foreach (var kv in pending) Add(all, kv.Key, kv.Value);
             return all.Where(kv => kv.Value.Any)
@@ -731,13 +763,17 @@ namespace AggioCad.Windows
 
         internal static string Dur(double seconds) => StartUi.Dur(seconds);
 
-        [StructLayout(LayoutKind.Sequential)] private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
 
-        [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LASTINPUTINFO li);
+        [DllImport("user32.dll")]
+        private static extern bool GetLastInputInfo(ref LASTINPUTINFO li);
 
-        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")]
+        private static extern nint GetForegroundWindow();
 
-        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(nint hwnd, out uint pid);
     }
 
     public class ActivityLisp

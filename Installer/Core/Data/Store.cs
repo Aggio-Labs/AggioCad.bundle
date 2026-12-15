@@ -32,7 +32,8 @@ namespace AggioCad.Core.Data
     {
         private sealed class Entry
         {
-            public long Date, Size;
+            public long Date;
+            public long Size;
             public Table Table;
         }
 

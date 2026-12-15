@@ -34,7 +34,10 @@ namespace AggioCad.Simulation.Tests
         private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
-        private const double Ti = 20, Te = -10, RhI = 50, RhE = 80;
+        private const double Ti = 20;
+        private const double Te = -10;
+        private const double RhI = 50;
+        private const double RhE = 80;
 
         // A wall of two layers, 100 mm each, between an interior at 20 C and 50 % (Rsi 0.13) and
         // an exterior at -10 C and 80 % (Rse 0.04), 200 mm high, in millimetres: the interior layer
@@ -76,8 +79,8 @@ namespace AggioCad.Simulation.Tests
                 int c = d.Cell(i, 10);
                 if (double.IsNaN(v.Pv[c])) continue;
                 double x = g.Cx(i) / 1000;
-                double z = x < 0.15 ? (x - 0.05) / 2 : za + (x - 0.15) / 150;
-                Assert.Equal(pi - (pi - pe) * z / zt, v.Pv[c], 4);
+                double z = x < 0.15 ? (x - 0.05) / 2 : za + ((x - 0.15) / 150);
+                Assert.Equal(pi - ((pi - pe) * z / zt), v.Pv[c], 4);
                 Assert.True(v.Rh(c) < 1);
             }
 
@@ -120,9 +123,9 @@ namespace AggioCad.Simulation.Tests
             // exterior (Glaser, the flows between the columns held cancelled):
             double pi = Psychro.Saturation(Ti) * RhI / 100, pe = Psychro.Saturation(Te) * RhE / 100;
             double p0 = Psychro.Saturation(th.T[d.Cell(first, 0)]), p1 = Psychro.Saturation(th.T[d.Cell(last, 0)]);
-            double Z(double x) => x < 0.15 ? (x - 0.05) / 150 : 0.1 / 150 + (x - 0.15) / 2;
-            double z1 = Z(x0), z2 = 0.1 / 150 + 0.1 / 2 - Z(x1);
-            double rate = ((pi - p0) / z1 - (p1 - pe) / z2) * 0.2;   // ng/(s.m) for 200 mm
+            double Z(double x) => x < 0.15 ? (x - 0.05) / 150 : (0.1 / 150) + ((x - 0.15) / 2);
+            double z1 = Z(x0), z2 = (0.1 / 150) + (0.1 / 2) - Z(x1);
+            double rate = (((pi - p0) / z1) - ((p1 - pe) / z2)) * 0.2;   // ng/(s.m) for 200 mm
             Assert.Equal(1, v.Total() / rate, 6);
 
             var s = Summary.Of(th, th, temp, rh);

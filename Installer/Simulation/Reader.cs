@@ -27,11 +27,11 @@
 
 using System;
 using System.Collections.Generic;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
 using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 namespace AggioCad.Simulation
 {
@@ -91,7 +91,7 @@ namespace AggioCad.Simulation
                             n = Math.Max(2, (int)Math.Ceiling(Math.Abs(4 * Math.Atan(b)) / ArcStep));
                         for (int s = 0; s < n; s++)
                         {
-                            double prm = i + (double)s / n;
+                            double prm = i + ((double)s / n);
                             if (prm > pl.EndParam) break;
                             Add(pts, pl.GetPointAtParameter(prm));
                         }
@@ -108,7 +108,7 @@ namespace AggioCad.Simulation
                 case Curve cv when cv is Ellipse || cv is Spline:
                     if (!cv.Closed) return null;
                     for (int s = 0; s < CurveSamples; s++)
-                        Add(pts, cv.GetPointAtParameter(cv.StartParam + (cv.EndParam - cv.StartParam) * s / CurveSamples));
+                        Add(pts, cv.GetPointAtParameter(cv.StartParam + ((cv.EndParam - cv.StartParam) * s / CurveSamples)));
                     break;
                 default:
                     return null;
@@ -148,7 +148,10 @@ namespace AggioCad.Simulation
                     foreach (Curve2d c in loop.Curves)
                     {
                         Point2d[] seg;
-                        if (c is LineSegment2d ls) seg = new[] { ls.StartPoint, ls.EndPoint };
+                        if (c is LineSegment2d ls)
+                        {
+                            seg = new[] { ls.StartPoint, ls.EndPoint };
+                        }
                         else
                         {
                             int n = c is NurbCurve2d || c is EllipticalArc2d ? CurveSamples : 36;
@@ -191,12 +194,12 @@ namespace AggioCad.Simulation
             var u = (b - a) / d;
             var nrm = new Vector2d(-u.Y, u.X);
             double off = r * Math.Cos(th / 2) * Math.Sign(bu);   // from the chord to the center
-            var c = mid + nrm * off;
+            var c = mid + (nrm * off);
             double a0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
             for (int s = 1; s < n; s++)
             {
-                double t = a0 + th * s / n;
-                pts.Add(new Point2d(c.X + r * Math.Cos(t), c.Y + r * Math.Sin(t)));
+                double t = a0 + (th * s / n);
+                pts.Add(new Point2d(c.X + (r * Math.Cos(t)), c.Y + (r * Math.Sin(t))));
             }
         }
 
@@ -244,7 +247,11 @@ namespace AggioCad.Simulation
                     src.Region = new Region { Shape = sh, Material = mat.Length > 0 ? mat : "", Climate = mat.Length > 0 ? "" : clim };
                     src.Tagged = true;
                 }
-                else continue;
+                else
+                {
+                    continue;
+                }
+
                 if (src.Region.Shape == null) continue;
                 src.Region.Order = order.TryGetValue(id, out var o) ? o : 0;
                 src.Region.Source = res.Count;

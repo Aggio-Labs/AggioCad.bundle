@@ -342,13 +342,23 @@ namespace AggioCad.Windows
                 // a true color, r,g,b:
                 var rgb = new byte[3];
                 for (int i = 0; i < 3; i++)
+                {
                     if (!byte.TryParse(f[i].Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out rgb[i]))
                         return System.Windows.Media.Brushes.Transparent;
+                }
+
                 col = System.Windows.Media.Color.FromRgb(rgb[0], rgb[1], rgb[2]);
             }
             else if (!int.TryParse(s, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
-                || n < 1 || n > 255) return System.Windows.Media.Brushes.Transparent;
-            else col = Rgb(n);
+                || n < 1 || n > 255)
+            {
+                return System.Windows.Media.Brushes.Transparent;
+            }
+            else
+            {
+                col = Rgb(n);
+            }
+
             var b = new System.Windows.Media.SolidColorBrush(col);
             b.Freeze();
             return b;
@@ -365,13 +375,19 @@ namespace AggioCad.Windows
         internal static System.Windows.Media.Color Rgb(int n)
         {
             int rgb;
-            if (n < 10) rgb = Low[n];
-            else if (n >= 250) rgb = Grays[n - 250];
+            if (n < 10)
+            {
+                rgb = Low[n];
+            }
+            else if (n >= 250)
+            {
+                rgb = Grays[n - 250];
+            }
             else
             {
-                double h = (n / 10 - 1) * 15.0, v = Values[(n % 10) / 2] * 255, s = n % 2 == 0 ? 1.0 : 0.5;
-                double f = h / 60 - System.Math.Floor(h / 60);
-                double pp = v * (1 - s), q = v * (1 - s * f), tt = v * (1 - s * (1 - f));
+                double h = ((n / 10) - 1) * 15.0, v = Values[(n % 10) / 2] * 255, s = n % 2 == 0 ? 1.0 : 0.5;
+                double f = (h / 60) - System.Math.Floor(h / 60);
+                double pp = v * (1 - s), q = v * (1 - (s * f)), tt = v * (1 - (s * (1 - f)));
                 double r, g, b;
                 switch ((int)(h / 60) % 6)
                 {
@@ -449,7 +465,7 @@ namespace AggioCad.Windows
 
                 // Read smaller: the same pixels at the dpi that keeps its true width:
                 double dpi = b.PixelWidth * 96.0 / dip;
-                int stride = (b.PixelWidth * b.Format.BitsPerPixel + 7) / 8;
+                int stride = ((b.PixelWidth * b.Format.BitsPerPixel) + 7) / 8;
                 var px = new byte[stride * b.PixelHeight];
                 b.CopyPixels(px, stride, 0);
                 var r = System.Windows.Media.Imaging.BitmapSource.Create(b.PixelWidth, b.PixelHeight, dpi, dpi, b.Format, b.Palette, px, stride);

@@ -62,8 +62,14 @@ namespace AggioCad.Windows
 
         internal sealed class Row
         {
-            public string Picture = "", Layout = "", Space = "", Drawing = "";
-            public double X1, Y1, X2, Y2;
+            public string Picture = "";
+            public string Layout = "";
+            public string Space = "";
+            public string Drawing = "";
+            public double X1;
+            public double Y1;
+            public double X2;
+            public double Y2;
 
             public bool HasArea => Layout.Length > 0;
         }
@@ -75,7 +81,8 @@ namespace AggioCad.Windows
         private static DateTime _readTime;
         private static long _readSize = -1;
         private static Dictionary<string, Row> _rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
-        private static string _fail, _lastMade;
+        private static string _fail;
+        private static string _lastMade;
 
         // ---- the index ----
 
@@ -90,6 +97,7 @@ namespace AggioCad.Windows
                 if (t == _readTime && size == _readSize) return _rows;
                 var rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
                 if (size >= 0)
+                {
                     try
                     {
                         using (var fs = new FileStream(Index, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
@@ -97,6 +105,8 @@ namespace AggioCad.Windows
                             foreach (var r in Parse(sr.ReadToEnd())) rows[r.Drawing] = r;
                     }
                     catch (System.Exception e) { _fail = "reading: " + e.Message; }
+                }
+
                 _rows = rows;
                 _readTime = t;
                 _readSize = size;
@@ -140,9 +150,12 @@ namespace AggioCad.Windows
                     change(rows);
                     var sb = new StringBuilder(Head + "\r\n");
                     foreach (var r in rows.Values.OrderBy(r => r.Drawing, StringComparer.OrdinalIgnoreCase))
+                    {
                         sb.Append(r.Picture).Append(';').Append(r.Layout).Append(';').Append(r.Space).Append(';')
                           .Append(N(r.X1)).Append(';').Append(N(r.Y1)).Append(';').Append(N(r.X2)).Append(';').Append(N(r.Y2)).Append(';')
                           .Append(r.Drawing).Append("\r\n");
+                    }
+
                     var bytes = Utf8.GetBytes(sb.ToString());
                     fs.Position = 0;
                     fs.SetLength(0);
@@ -268,8 +281,10 @@ namespace AggioCad.Windows
                     {
                         if (!ReferenceEquals(AcApp.DocumentManager.MdiActiveDocument, doc)) return;
                         using (doc.LockDocument())
+                        {
                             if (Make(doc, r, out string why)) StartPage.Reread();
                             else if (why != null) _fail = why;
+                        }
                     }
                     catch (System.Exception ex) { _fail = "after a save: " + ex.Message; }
                 };

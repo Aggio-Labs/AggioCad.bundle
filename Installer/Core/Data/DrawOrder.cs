@@ -32,8 +32,12 @@ namespace AggioCad.Core.Data
         // in capitals ("" matches anything):
         public sealed class Rule
         {
-            public readonly string Name, Layers, Objects, Description;
-            public readonly int Level, Order;
+            public readonly string Name;
+            public readonly string Layers;
+            public readonly string Objects;
+            public readonly string Description;
+            public readonly int Level;
+            public readonly int Order;
 
             public Rule(string name, int level, string layers, string objects, string description, int order)
             {
@@ -95,7 +99,7 @@ namespace AggioCad.Core.Data
             var order = new Dictionary<int, int>();
             int k = 0;
             foreach (var p in prs.OrderByDescending(p => p.Level).ThenBy(p => p.I))
-                order[p.I] = Math.Min(999, top + 10 * ++k);
+                order[p.I] = Math.Min(999, top + (10 * ++k));
             return rows.Select((r, i) => order.TryGetValue(i, out var o)
                 ? new[] { Lisp.Nth(r, 0), Lisp.Nth(r, 1), Lisp.Nth(r, 2), Lisp.Nth(r, 3), Lisp.Nth(r, 4), o.ToString(CultureInfo.InvariantCulture) }
                 : r).ToList();
@@ -156,10 +160,13 @@ namespace AggioCad.Core.Data
         {
             Rule res = null;
             foreach (var r in rules)
+            {
                 if ((res == null || r.Order < res.Order)
                     && (r.Layers == "" || Lisp.Wcmatch(lay, r.Layers))
                     && (r.Objects == "" || Lisp.Wcmatch(typ, r.Objects)))
                     res = r;
+            }
+
             return res;
         }
 

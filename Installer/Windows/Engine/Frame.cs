@@ -42,7 +42,8 @@ namespace AggioCad.Windows
         // The shape of the frame, its width divided by its height:
         public double Aspect { get => (double)GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
 
-        private const double Handle = 12, MinSide = 32;
+        private const double Handle = 12;
+        private const double MinSide = 32;
 
         private readonly Grid _box = new Grid { ClipToBounds = true };
         private readonly Image _image = new Image { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -52,7 +53,8 @@ namespace AggioCad.Windows
         private readonly Rectangle _grip = new Rectangle { Width = Handle, Height = Handle, Cursor = Cursors.SizeNWSE };
         private readonly TextBlock _none = StartUi.Text("No picture", "Dyl.Muted");
         private BitmapSource _pic;
-        private Rect _shown, _crop;               // the picture as shown, the frame (both in the control)
+        private Rect _shown;
+        private Rect _crop;               // the picture as shown, the frame (both in the control)
         private Point _from;
         private Rect _start;
         private int _drag;                        // 0 none, 1 moving, 2 sizing
@@ -100,7 +102,7 @@ namespace AggioCad.Windows
             double w = _pic.PixelWidth * s, h = _pic.PixelHeight * s;
             _shown = new Rect((_box.ActualWidth - w) / 2, (_box.ActualHeight - h) / 2, w, h);
             double fw = Math.Min(w, h * Aspect);
-            _crop = new Rect(_shown.X + (w - fw) / 2, _shown.Y + (h - fw / Aspect) / 2, fw, fw / Aspect);
+            _crop = new Rect(_shown.X + ((w - fw) / 2), _shown.Y + ((h - (fw / Aspect)) / 2), fw, fw / Aspect);
             Draw();
         }
 
@@ -114,8 +116,8 @@ namespace AggioCad.Windows
             Canvas.SetTop(_frame, _crop.Y);
             _frame.Width = _crop.Width;
             _frame.Height = _crop.Height;
-            Canvas.SetLeft(_grip, _crop.Right - Handle / 2 - 1);
-            Canvas.SetTop(_grip, _crop.Bottom - Handle / 2 - 1);
+            Canvas.SetLeft(_grip, _crop.Right - (Handle / 2) - 1);
+            Canvas.SetTop(_grip, _crop.Bottom - (Handle / 2) - 1);
             Give();
         }
 
@@ -151,11 +153,14 @@ namespace AggioCad.Windows
         {
             var p = e.GetPosition(_over);
             var grip = new Rect(_crop.Right - Handle, _crop.Bottom - Handle, Handle * 1.5, Handle * 1.5);
-            if (grip.Contains(p)) _drag = 2;
+            if (grip.Contains(p))
+            {
+                _drag = 2;
+            }
             else
             {
                 // a click outside the frame brings it there (its middle under the mouse):
-                if (!_crop.Contains(p)) Place(p.X - _crop.Width / 2, p.Y - _crop.Height / 2, _crop.Width);
+                if (!_crop.Contains(p)) Place(p.X - (_crop.Width / 2), p.Y - (_crop.Height / 2), _crop.Width);
                 _drag = 1;
             }
 
@@ -170,7 +175,10 @@ namespace AggioCad.Windows
             if (_drag == 0) return;
             var p = e.GetPosition(_over);
             double dx = p.X - _from.X, dy = p.Y - _from.Y;
-            if (_drag == 1) Place(_start.X + dx, _start.Y + dy, _start.Width);
+            if (_drag == 1)
+            {
+                Place(_start.X + dx, _start.Y + dy, _start.Width);
+            }
             else
             {
                 // the corner follows the mouse, the frame keeping its shape and its top-left:
@@ -185,8 +193,8 @@ namespace AggioCad.Windows
         {
             double w = _crop.Width * Math.Pow(1.1, -e.Delta / 120.0);
             w = Clamp(w, Math.Min(MinSide * Math.Max(1, Aspect), _shown.Width), Math.Min(_shown.Width, _shown.Height * Aspect));
-            var c = new Point(_crop.X + _crop.Width / 2, _crop.Y + _crop.Height / 2);
-            Place(c.X - w / 2, c.Y - w / Aspect / 2, w);
+            var c = new Point(_crop.X + (_crop.Width / 2), _crop.Y + (_crop.Height / 2));
+            Place(c.X - (w / 2), c.Y - (w / Aspect / 2), w);
             e.Handled = true;
         }
     }

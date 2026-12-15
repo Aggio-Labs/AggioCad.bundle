@@ -22,12 +22,12 @@
 
 using System;
 using System.Collections.Generic;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
 using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 namespace AggioCad.Simulation
 {
@@ -35,7 +35,11 @@ namespace AggioCad.Simulation
     {
         public Shape Zone;
         public Detail Detail;
-        public int Regions, NoMaterial, Unknown, NoData, BadClimates;
+        public int Regions;
+        public int NoMaterial;
+        public int Unknown;
+        public int NoData;
+        public int BadClimates;
         public List<Shape> Bad = new List<Shape>();
         public SortedSet<string> Materials = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         public SortedSet<string> Climates = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -73,7 +77,10 @@ namespace AggioCad.Simulation
                 if (reg.IsClimate)
                 {
                     if (!climates.Contains(reg.Climate)) { ck.BadClimates++; isBad = true; }
-                    else ck.Climates.Add(reg.Climate);
+                    else
+                    {
+                        ck.Climates.Add(reg.Climate);
+                    }
                 }
                 else
                 {

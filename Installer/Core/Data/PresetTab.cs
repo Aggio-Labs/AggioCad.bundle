@@ -43,7 +43,8 @@ namespace AggioCad.Core.Data
     // /list or /vals) or a table (its rows), in the order they are given:
     public sealed class WinVal
     {
-        public string Key, Text;
+        public string Key;
+        public string Text;
         public List<string> List;
         public List<string[]> Rows;
 
@@ -90,10 +91,32 @@ namespace AggioCad.Core.Data
         // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
         // preset shown, those selected, the filter, the sort, the Show group; the rows last
         // sent and the presets they were made from; the groups of the Group list (pst:grps):
-        public List<string[]> Lst, Lst0, Defs, Sent, SentOf;
+        public List<string[]> Lst;
+
+        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        // preset shown, those selected, the filter, the sort, the Show group; the rows last
+        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        public List<string[]> Lst0;
+
+        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        // preset shown, those selected, the filter, the sort, the Show group; the rows last
+        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        public List<string[]> Defs;
+
+        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        // preset shown, those selected, the filter, the sort, the Show group; the rows last
+        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        public List<string[]> Sent;
+
+        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        // preset shown, those selected, the filter, the sort, the Show group; the rows last
+        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        public List<string[]> SentOf;
         public int Idx;
         public List<int> Sel;
-        public string Flt = "", Srt = "Name", Shw = "";
+        public string Flt = "";
+        public string Srt = "Name";
+        public string Shw = "";
         public List<string> Grps;
 
         // A tool with commands (pst:als, pst:als0): the aliases being edited and as read, (alias
@@ -380,11 +403,13 @@ namespace AggioCad.Core.Data
             var bad = new HashSet<string>(cmds ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
             if (Als == null) return null;
             foreach (var p in Als)
+            {
                 if (bad.Contains(p[0]) && !(Als0 ?? new List<string[]>()).Any(q => Same(p, q)))
                 {
                     Als = Als.Where(x => !ReferenceEquals(x, p)).ToList();
                     return p[0] + " is an AutoCAD command: the alias would never run.";
                 }
+            }
 
             return null;
         }
@@ -394,12 +419,14 @@ namespace AggioCad.Core.Data
         public void Put(int i, string val)
         {
             foreach (int j in SelOf())
+            {
                 if (j >= 0 && j < Lst.Count)
                 {
                     var l = new List<string[]>(Lst);
                     l[j] = Lisp.Subst(l[j], i, val);
                     Lst = l;
                 }
+            }
         }
 
         // The presets selected in the order of the list, then those selected that it does not

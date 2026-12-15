@@ -162,7 +162,9 @@ namespace AggioCad.Startup
         // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
         private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
         private static int _saves;
-        private static long _saveTicks, _saveMax, _workSince = -1;
+        private static long _saveTicks;
+        private static long _saveMax;
+        private static long _workSince = -1;
 
         private static long Ms(long ticks) => ticks * 1000 / System.Diagnostics.Stopwatch.Frequency;
 
@@ -271,7 +273,8 @@ namespace AggioCad.Startup
             doc.SendStringToExecute(lisp, true, false, false);
         }
 
-        private static int _dropped, _byManager;
+        private static int _dropped;
+        private static int _byManager;
 
         // After the command: a sheet set it did not open is opened in the manager itself; one
         // that still cannot be opened is kept for the next startup:

@@ -41,11 +41,26 @@ namespace AggioCad.Core.Data
     // turned on in Agl-Suite, a .NET plugin), named as the groups of wt:sethave:
     public static class SettingsHave
     {
-        public const string Setup = "setup", Phase = "phase", DrawOrder = "draworder", LayerKey = "layerkey",
-            Display = "display", Prefs = "prefs", SysVar = "sysvar", Revisions = "revisions", Shrinkwrap = "shrinkwrap",
-            CmdPhase = "cmdphase", CmdDrawOrder = "cmddraworder", CmdObjectKeys = "cmdobjectkeys", CmdSysVars = "cmdsysvars",
-            CmdRevBlocks = "cmdrevblocks", CleanStartup = "cleanstartup", SheetSets = "sheetsets", Converted = "converted",
-            StartPage = "startpage", Activity = "activity", FileTabs = "filetabs";
+        public const string Setup = "setup";
+        public const string Phase = "phase";
+        public const string DrawOrder = "draworder";
+        public const string LayerKey = "layerkey";
+        public const string Display = "display";
+        public const string Prefs = "prefs";
+        public const string SysVar = "sysvar";
+        public const string Revisions = "revisions";
+        public const string Shrinkwrap = "shrinkwrap";
+        public const string CmdPhase = "cmdphase";
+        public const string CmdDrawOrder = "cmddraworder";
+        public const string CmdObjectKeys = "cmdobjectkeys";
+        public const string CmdSysVars = "cmdsysvars";
+        public const string CmdRevBlocks = "cmdrevblocks";
+        public const string CleanStartup = "cleanstartup";
+        public const string SheetSets = "sheetsets";
+        public const string Converted = "converted";
+        public const string StartPage = "startpage";
+        public const string Activity = "activity";
+        public const string FileTabs = "filetabs";
 
         // In the order of wt:sethave:
         public static readonly string[] All =
@@ -59,7 +74,8 @@ namespace AggioCad.Core.Data
     // *fp:prefs* (Class, Units, Language), the custom dictionaries:
     public sealed class FilePrefs
     {
-        public bool On, Custom;
+        public bool On;
+        public bool Custom;
         public string[] Keys = new string[3];
     }
 
@@ -67,14 +83,31 @@ namespace AggioCad.Core.Data
     public sealed class ConvertedUnits
     {
         public bool On;
-        public string Length, Area, Precision;
+        public string Length;
+        public string Area;
+        public string Precision;
     }
 
     // The values being edited, the st:* of c:Agl-Settings:
     public sealed class SettingsValues
     {
         public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)
-        public bool Aph, Ado, Prp, Dpo, Rea, Syn, Dso, Svo, Aup, Alk, Csu, Rvo, Ssr, Stp, Act, Dev;
+        public bool Aph;
+        public bool Ado;
+        public bool Prp;
+        public bool Dpo;
+        public bool Rea;
+        public bool Syn;
+        public bool Dso;
+        public bool Svo;
+        public bool Aup;
+        public bool Alk;
+        public bool Csu;
+        public bool Rvo;
+        public bool Ssr;
+        public bool Stp;
+        public bool Act;
+        public bool Dev;
         public List<(string Cmd, List<string> Steps)> Cfg; // st:cfg (Agl:PrepRead)
         public string[] Bkg = new string[4];           // st:bkg, in the order of SetDisplay (null: not set)
         public FilePrefs Pfp;                          // st:pfp, null without Agl-FilePrefs.lsp
@@ -267,9 +300,11 @@ namespace AggioCad.Core.Data
                 {
                     name = WasOf(name) ?? name;
                     if (string.IsNullOrEmpty(name))
+                    {
                         name = new[] { "DynalispPaletteColors", "DynalispRibbonColors" }
                                    .Select(k => { var v = env(k); return WasOf(v) ?? v; })
                                    .FirstOrDefault(v => Looks.Contains(v)) ?? name;
+                    }
                 }
 
                 return DisplayNames(p.Context).Contains(name) ? name : null;
@@ -280,7 +315,7 @@ namespace AggioCad.Core.Data
         public static double ShrinkwrapStep(Func<string, string> env, string kind)
         {
             var v = Lisp.Distof(env("DynalispShrinkGap" + kind) ?? "");
-            return v is double d && 0 < d ? d : kind == "Metric" ? 25.0 : 1.0;
+            return v is double d && d > 0 ? d : kind == "Metric" ? 25.0 : 1.0;
         }
 
         // (Agl:ScaledLineweightsRead): the key of DynalispScaledLineweights, null when it is not
@@ -361,12 +396,14 @@ namespace AggioCad.Core.Data
 
             // (Agl:SetPrefsRead):
             if (have(SettingsHave.Prefs))
+            {
                 s.Pfp = new FilePrefs
                 {
                     On = On(env, "DynalispPrefProfile"),
                     Keys = FpPrefs.Select(p => PrefGet(env, p.What, productKey)).ToArray(),
                     Custom = On(env, "DynalispPrefCustomDict"),
                 };
+            }
 
             // (Agl:SetGapsRead):
             s.Gaps = have(SettingsHave.Shrinkwrap)
@@ -382,7 +419,7 @@ namespace AggioCad.Core.Data
         // ----- the output prep -----
 
         // (Agl:SuiteKey s): its letters A to Z only, in capitals:
-        public static string SuiteKey(string s) => new string((Lisp.StrCase(s ?? "")).Where(c => c >= 'A' && c <= 'Z').ToArray());
+        public static string SuiteKey(string s) => new string(Lisp.StrCase(s ?? "").Where(c => c >= 'A' && c <= 'Z').ToArray());
 
         // (Agl:SuiteBit s): "1" for 1, ON, YES, TRUE or X (any case, spaces around), else "0":
         public static string SuiteBit(string s) =>
@@ -440,7 +477,7 @@ namespace AggioCad.Core.Data
             s = s.TrimStart(' ', '\t');
             bool neg = s.StartsWith("-", StringComparison.Ordinal);
             if (s.StartsWith("-", StringComparison.Ordinal) || s.StartsWith("+", StringComparison.Ordinal)) i = 1;
-            for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = n * 10 + (s[i] - '0');
+            for (; i < s.Length && char.IsDigit(s[i]) && n < 100000000; i++) n = (n * 10) + (s[i] - '0');
             return Math.Max(0, neg ? -n : n);
         }
 
@@ -492,14 +529,17 @@ namespace AggioCad.Core.Data
             }
 
             if (was.Pfp != null)
+            {
                 s.Pfp = new FilePrefs
                 {
                     On = OnOf(v, "pfo"),
                     Keys = FpPrefs.Select((p, i) => NthOf(p.Choices.Select(c => c.Key).ToList(), Idx(v, SetPrefs[i]))).ToArray(),
                     Custom = OnOf(v, "pcd"),
                 };
+            }
+
             var gaps = new[] { "gpi", "gpm" }.Select(k => (v.TryGetValue(k, out var t) ? t ?? "" : "").Trim(' ')).ToArray();
-            if (gaps.All(t => Lisp.Distof(t) is double d && 0 < d)) s.Gaps = gaps;
+            if (gaps.All(t => Lisp.Distof(t) is double d && d > 0)) s.Gaps = gaps;
             return s;
         }
 
@@ -632,8 +672,11 @@ namespace AggioCad.Core.Data
             var cols = PrepGroups.Select(g => g[0]).ToList();
             var rows = new List<string[]> { new[] { "Step", "Description" }.Concat(cols).ToArray() };
             foreach (var stp in PrepSteps)
+            {
                 rows.Add(new[] { stp.Key, stp.Label }
                     .Concat(cols.Select(c => cfg.Where(x => x.Cmd == c).Any(x => x.Steps.Contains(stp.Key)) ? "1" : "0")).ToArray());
+            }
+
             return rows;
         }
 

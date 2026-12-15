@@ -45,7 +45,8 @@ namespace AggioCad.Simulation.Core
             public double Length;   // m
             public double Ts;       // the temperature of the surface, C
             public double Q;        // the heat flow through it, from the climate into the detail, W/m
-            public P A, B;          // its ends, in drawing units
+            public P A;
+            public P B;          // its ends, in drawing units
         }
 
         public Detail Detail;
@@ -81,15 +82,24 @@ namespace AggioCad.Simulation.Core
             var b = new double[n];
 
             for (int j = 0; j < ny; j++)
+            {
                 for (int i = 0; i < nx; i++)
                 {
-                    int c = i + j * nx;
+                    int c = i + (j * nx);
                     double w = (g.X[i + 1] - g.X[i]) * metres, h = (g.Y[j + 1] - g.Y[j]) * metres;
-                    if (i + 1 < nx) Face(d, th, solved, lambda, temp, rs, c, c + 1, w / 2, (g.X[i + 2] - g.X[i + 1]) * metres / 2, h,
+                    if (i + 1 < nx)
+                    {
+                        Face(d, th, solved, lambda, temp, rs, c, c + 1, w / 2, (g.X[i + 2] - g.X[i + 1]) * metres / 2, h,
                                           new P(g.X[i + 1], g.Y[j]), new P(g.X[i + 1], g.Y[j + 1]), diag, ge, b);
-                    if (j + 1 < ny) Face(d, th, solved, lambda, temp, rs, c, c + nx, h / 2, (g.Y[j + 2] - g.Y[j + 1]) * metres / 2, w,
+                    }
+
+                    if (j + 1 < ny)
+                    {
+                        Face(d, th, solved, lambda, temp, rs, c, c + nx, h / 2, (g.Y[j + 2] - g.Y[j + 1]) * metres / 2, w,
                                           new P(g.X[i], g.Y[j + 1]), new P(g.X[i + 1], g.Y[j + 1]), diag, gn, b);
+                    }
                 }
+            }
 
             var x = new double[n];
             th.Iterations = Pcg(nx, n, solved, diag, ge, gn, b, x, out th.Residual);
@@ -101,7 +111,7 @@ namespace AggioCad.Simulation.Core
                 var s = th.Surfaces[k];
                 double tc = temp[s.Climate], ta = th.T[s.Cell];
                 s.Q *= tc - ta;                                  // the conductance, times the difference
-                s.Ts = tc - s.Q / s.Length * rs[s.Climate];
+                s.Ts = tc - (s.Q / s.Length * rs[s.Climate]);
                 th.Surfaces[k] = s;
             }
 
@@ -117,7 +127,7 @@ namespace AggioCad.Simulation.Core
         {
             if (solved[a] && solved[b])
             {
-                double k = len / (da / lambda[d.Owner[a]] + db / lambda[d.Owner[b]]);
+                double k = len / ((da / lambda[d.Owner[a]]) + (db / lambda[d.Owner[b]]));
                 g[a] = k;
                 diag[a] += k;
                 diag[b] += k;
@@ -128,9 +138,13 @@ namespace AggioCad.Simulation.Core
             double dm;
             if (solved[a] && d.Kind[b] == CellKind.Climate) { m = a; cl = d.Owner[b]; dm = da; }
             else if (solved[b] && d.Kind[a] == CellKind.Climate) { m = b; cl = d.Owner[a]; dm = db; }
-            else return;
+            else
+            {
+                return;
+            }
+
             double r = rs[cl] > 0 ? rs[cl] : 0;
-            double kc = len / (dm / lambda[d.Owner[m]] + r);
+            double kc = len / ((dm / lambda[d.Owner[m]]) + r);
             diag[m] += kc;
             rhs[m] += kc * temp[cl];
             th.Surfaces.Add(new Surface { Cell = m, Climate = cl, Length = len, Q = kc, A = p, B = q });
@@ -189,7 +203,13 @@ namespace AggioCad.Simulation.Core
         // of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
         // Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
         // root of the cells, not their square root. Returns the iterations:
-        private const double Tau = 0.97, Sigma = 0.25;
+        private const double Tau = 0.97;
+
+        // Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
+        // of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
+        // Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
+        // root of the cells, not their square root. Returns the iterations:
+        private const double Sigma = 0.25;
 
         internal static int Pcg(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] b, double[] x, out double residual,
                                 bool warm = false, double tolerance = Tolerance)
@@ -203,13 +223,13 @@ namespace AggioCad.Simulation.Core
                 if (c >= 1 && on[c - 1])
                 {
                     double a = ge[c - 1] * pc[c - 1];
-                    e -= a * a + Tau * ge[c - 1] * gn[c - 1] * pc[c - 1] * pc[c - 1];
+                    e -= (a * a) + (Tau * ge[c - 1] * gn[c - 1] * pc[c - 1] * pc[c - 1]);
                 }
 
                 if (c >= nx && on[c - nx])
                 {
                     double a = gn[c - nx] * pc[c - nx];
-                    e -= a * a + Tau * gn[c - nx] * ge[c - nx] * pc[c - nx] * pc[c - nx];
+                    e -= (a * a) + (Tau * gn[c - nx] * ge[c - nx] * pc[c - nx] * pc[c - nx]);
                 }
 
                 if (e < Sigma * diag[c]) e = diag[c];
@@ -222,6 +242,7 @@ namespace AggioCad.Simulation.Core
             var q = new double[n];
             double bn = 0;
             for (int c = 0; c < n; c++)
+            {
                 if (on[c])
                 {
                     // A start that is already close: the solution given (warm), else the climates
@@ -229,6 +250,7 @@ namespace AggioCad.Simulation.Core
                     if (!warm) x[c] = diag[c] > 0 ? b[c] / diag[c] : 0;
                     bn += b[c] * b[c];
                 }
+            }
 
             bn = Math.Sqrt(bn);
             residual = 0;
@@ -266,7 +288,7 @@ namespace AggioCad.Simulation.Core
                 for (int c = 0; c < n; c++) if (on[c]) rz2 += r[c] * z[c];
                 double beta = rz2 / rz;
                 rz = rz2;
-                for (int c = 0; c < n; c++) if (on[c]) p[c] = z[c] + beta * p[c];
+                for (int c = 0; c < n; c++) if (on[c]) p[c] = z[c] + (beta * p[c]);
             }
 
             return it;

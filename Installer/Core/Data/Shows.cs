@@ -44,7 +44,11 @@ namespace AggioCad.Core.Data
     public sealed class Units
     {
         public double? CannoScale;  // CANNOSCALEVALUE (nil: null)
-        public int Measurement, Insunits, Lunits = 2, Luprec = 4, Dimzin;
+        public int Measurement;
+        public int Insunits;
+        public int Lunits = 2;
+        public int Luprec = 4;
+        public int Dimzin;
 
         // (Remote>>Agl:MaterialUnitMetres): the metres of a drawing unit:
         public double Metres =>
@@ -60,14 +64,18 @@ namespace AggioCad.Core.Data
         // (Remote>>Agl:MaterialDrawScale): 1:50 -> 50.0, 1.0 when it cannot be read:
         public double DrawScale => CannoScale is double v && v > 0 ? 1.0 / v : 1.0;
 
-        public string Key => string.Join(",", (CannoScale?.ToString("R", CultureInfo.InvariantCulture) ?? "nil"), Measurement, Insunits, Lunits, Luprec, Dimzin);
+        public string Key => string.Join(",", CannoScale?.ToString("R", CultureInfo.InvariantCulture) ?? "nil", Measurement, Insunits, Lunits, Luprec, Dimzin);
     }
 
     public static class Shows
     {
         // *mt:asmdata*: the factors of the data of an assembly in imperial units (RSI -> R,
         // kg/m2 -> lb/ft2):
-        private const double RImp = 5.678263, MImp = 0.2048161;
+        private const double RImp = 5.678263;
+
+        // *mt:asmdata*: the factors of the data of an assembly in imperial units (RSI -> R,
+        // kg/m2 -> lb/ft2):
+        private const double MImp = 0.2048161;
 
         // *hp:none*: the hatch of a material without hatch preset (no pattern):
         public static readonly string[] HpNone =
@@ -100,7 +108,8 @@ namespace AggioCad.Core.Data
         // (pst:mats), by id as written, else in any case:
         private sealed class Mats
         {
-            public readonly List<string[]> Joined, Rows;
+            public readonly List<string[]> Joined;
+            public readonly List<string[]> Rows;
             private readonly Dictionary<string, string[]> exact = new Dictionary<string, string[]>(StringComparer.Ordinal);
             private readonly Dictionary<string, string[]> upper = new Dictionary<string, string[]>(StringComparer.Ordinal);
             private readonly Dictionary<string, string[]> rowsUp = new Dictionary<string, string[]>(StringComparer.Ordinal);
@@ -142,7 +151,7 @@ namespace AggioCad.Core.Data
             long n = 0;
             while (i < s.Length && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r' || s[i] == '\f' || s[i] == '\v')) i++;
             if (i < s.Length && (s[i] == '+' || s[i] == '-')) sign = s[i++] == '-' ? -1 : 1;
-            while (i < s.Length && s[i] >= '0' && s[i] <= '9' && n < int.MaxValue) n = n * 10 + (s[i++] - '0');
+            while (i < s.Length && s[i] >= '0' && s[i] <= '9' && n < int.MaxValue) n = (n * 10) + (s[i++] - '0');
             return (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, sign * n));
         }
 
@@ -151,7 +160,7 @@ namespace AggioCad.Core.Data
         // (Remote>>Agl:MaterialSig v):
         public static string Sig(double v, int dimzin)
         {
-            if (!(0 < v)) return Lisp.NumP(v, 4, dimzin);
+            if (!(v > 0)) return Lisp.NumP(v, 4, dimzin);
             double e = Math.Log(v) / Math.Log(10.0);
             int k = (int)Math.Truncate(e);
             if (e < 0) k -= 1;
@@ -176,7 +185,7 @@ namespace AggioCad.Core.Data
         {
             var m = mats.Row(id);
             var d = m != null ? LayerData(m, u) : (null, null, null);
-            return (d.R is double r ? th * r + d.Fixed.Value : (double?)null, d.M is double mm ? th * mm : (double?)null);
+            return (d.R is double r ? (th * r) + d.Fixed.Value : (double?)null, d.M is double mm ? th * mm : (double?)null);
         }
 
         // (Remote>>Agl:MaterialLayerValues l mats):
@@ -188,9 +197,9 @@ namespace AggioCad.Core.Data
             var fr = LayerOf(l.Framing[0], th, mats, u);
             double f = Lisp.Distof(l.Framing[1].Replace(',', '.')).Value / 100.0;
             double? r = c.R is double cr && fr.R is double frr
-                ? (0 < cr && 0 < frr ? 1.0 / (f / frr + (1.0 - f) / cr) : 0.0)
+                ? (cr > 0 && frr > 0 ? 1.0 / ((f / frr) + ((1.0 - f) / cr)) : 0.0)
                 : (double?)null;
-            double? m = c.M is double cm && fr.M is double fmm ? f * fmm + (1.0 - f) * cm : (double?)null;
+            double? m = c.M is double cm && fr.M is double fmm ? (f * fmm) + ((1.0 - f) * cm) : (double?)null;
             return (r, m);
         }
 
@@ -198,9 +207,13 @@ namespace AggioCad.Core.Data
         // continuous n-continuous ratio):
         public sealed class AsmData
         {
-            public double R, M;
-            public int NR, NM, NC;
-            public double? C, Ratio;
+            public double R;
+            public double M;
+            public int NR;
+            public int NM;
+            public int NC;
+            public double? C;
+            public double? Ratio;
         }
 
         private static AsmData Data(List<Layer> ls, Mats mats, string ext, Units u)
@@ -213,7 +226,10 @@ namespace AggioCad.Core.Data
                 if (v.M is double m) d.M += m; else d.NM++;
                 if (l.Framing == null)
                 {
-                    if (v.R is double cr) d.C = (d.C ?? 0.0) + cr;
+                    if (v.R is double cr)
+                    {
+                        d.C = (d.C ?? 0.0) + cr;
+                    }
                     else { d.C = d.C ?? 0.0; d.NC++; }
                 }
             }
@@ -240,7 +256,7 @@ namespace AggioCad.Core.Data
                 if (l.LowPerm == "1") past = true;
             }
 
-            return bad ? -1 : 0.0 < i ? o / i : -1;
+            return bad ? -1 : i > 0.0 ? o / i : -1;
         }
 
         private static string Miss(int n) => n == 0 ? "" : n == 1 ? "  (1 layer unknown)" : "  (" + n + " layers unknown)";
@@ -286,7 +302,7 @@ namespace AggioCad.Core.Data
         private static string Minutes(string v, int dimzin)
         {
             int n = Atoi(v);
-            return 60 <= n && n % 30 == 0 ? Lisp.NumP(n / 60.0, 4, dimzin) + " h" : n + " min";
+            return n >= 60 && n % 30 == 0 ? Lisp.NumP(n / 60.0, 4, dimzin) + " h" : n + " min";
         }
 
         // (Agl:QuickDrawAsmRatingsText a):
@@ -332,8 +348,14 @@ namespace AggioCad.Core.Data
                     var rest = res.Count > 0 && res[0] == "L?0" ? res.Skip(1) : res;
                     res = new[] { "L?0", b, "L?0" }.Concat(rest).ToList();
                 }
-                else if (res.Count > 0 && dividing[0] == "1" && res[0] != "L?0") res.InsertRange(0, new[] { b, "L?0" });
-                else res.Insert(0, b);
+                else if (res.Count > 0 && dividing[0] == "1" && res[0] != "L?0")
+                {
+                    res.InsertRange(0, new[] { b, "L?0" });
+                }
+                else
+                {
+                    res.Insert(0, b);
+                }
             }
 
             bool outline = border[0] == "1";
@@ -389,9 +411,14 @@ namespace AggioCad.Core.Data
             var mats = new Mats(both.Value.Hatches, both.Value.Rows);
             var res = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var a in asms)
+            {
                 foreach (var l in Assemblies.Layers(a[3]))
+                {
                     if (l.Kind == "P" && l.Hatch[0] != "0" && mats.Get(l.Ref) is string[] m && m[3] != "")
                         res.Add(Lisp.StrCase(m[3]));
+                }
+            }
+
             res.Remove("SOLID");
             return res.ToList();
         }

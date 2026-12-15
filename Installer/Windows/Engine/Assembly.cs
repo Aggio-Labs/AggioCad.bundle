@@ -80,7 +80,11 @@ namespace AggioCad.Windows
 
         // Its border lines and dividing lines drawn (the values of BorderLines and
         // DividingLines), set by the editor:
-        internal bool BorderOn = true, DividingOn = true;
+        internal bool BorderOn = true;
+
+        // Its border lines and dividing lines drawn (the values of BorderLines and
+        // DividingLines), set by the editor:
+        internal bool DividingOn = true;
 
         // The justification of the assembly (the value of Line), set by the editor:
         internal string Justify = "";
@@ -91,7 +95,11 @@ namespace AggioCad.Windows
 
         // The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
         // the DrawScale of HatchTile, the scale its hatches are drawn at):
-        internal double Unit, PaperScale;
+        internal double Unit;
+
+        // The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
+        // the DrawScale of HatchTile, the scale its hatches are drawn at):
+        internal double PaperScale;
 
         // Where the wall starts on the left (its open side), on the screen:
         private double _xs;
@@ -102,8 +110,13 @@ namespace AggioCad.Windows
             public string End = "Square";
             public double? Ext;
             public double Angle = 45;
-            public bool Own, Border, Sel, Edge, Core;
-            public double Top, Bottom;     // on the screen
+            public bool Own;
+            public bool Border;
+            public bool Sel;
+            public bool Edge;
+            public bool Core;
+            public double Top;
+            public double Bottom;     // on the screen
             public double Reach;           // how far its end goes past the end of the line
         }
 
@@ -143,7 +156,7 @@ namespace AggioCad.Windows
             // The wall in the middle of the tile, as far from its left and its right sides, its
             // scale under it (the room of the label kept, so the wall does not move with it):
             const double padY = 12, padX = 28, labelH = 20;
-            double avail = r.Height - 2 * padY - (ShowScale ? labelH : 0);
+            double avail = r.Height - (2 * padY) - (ShowScale ? labelH : 0);
             double tot = wide.Sum(l => l.B.Width);
             double zoom, label;
             bool real = Unit > 0 && PaperScale > 0;
@@ -170,7 +183,7 @@ namespace AggioCad.Windows
             var hs = wide.Select(l => Math.Max(2.0, l.B.Width * k)).ToList();
             double h = hs.Sum();
             if (!real && h > avail) { hs = hs.Select(x => x * avail / h).ToList(); h = avail; }
-            double y = padY + (avail - h) / 2, yc = y + h / 2;
+            double y = padY + ((avail - h) / 2), yc = y + (h / 2);
             double yLabel = y + h + 6;
             for (int i = 0; i < wide.Count; i++) { wide[i].Top = y; y += hs[i]; wide[i].Bottom = y; }
 
@@ -248,11 +261,13 @@ namespace AggioCad.Windows
                 if (!DividingOn) dc.Pop();
             }
             else if (DividingOn)
+            {
                 for (int i = 0; i + 1 < wide.Count; i++)
                 {
                     double jy = wide[i].Bottom;
                     dc.DrawLine(pen, new Point(_xs, jy), new Point(x0 + Math.Min(EndAt(wide[i], whole, jy, yc, k), EndAt(wide[i + 1], whole, jy, yc, k)), jy));
                 }
+            }
 
             foreach (var l in wide.Where(l => l.Border)) dc.DrawGeometry(null, accent, Outline(l, whole, x0, yc, k, false));
 
@@ -294,7 +309,7 @@ namespace AggioCad.Windows
                 case "Round":
                     double c = (a.Top + a.Bottom) / 2, rr = (a.Bottom - a.Top) / 2;
                     double near = Math.Max(l.Top, Math.Min(l.Bottom, c));
-                    return Math.Sqrt(Math.Max(0, rr * rr - (near - c) * (near - c)));
+                    return Math.Sqrt(Math.Max(0, (rr * rr) - ((near - c) * (near - c))));
                 case "Angled":
                     double t = Math.Tan(l.Angle * Math.PI / 180), yl = Pivot(l, yc);
                     return Math.Max(0, Math.Max((yl - l.Top) * t, (yl - l.Bottom) * t));
@@ -326,7 +341,7 @@ namespace AggioCad.Windows
                 case "Angled": return (Pivot(l, yc) - y) * Math.Tan(l.Angle * Math.PI / 180);
                 case "Round":
                     double c = (a.Top + a.Bottom) / 2, rr = (a.Bottom - a.Top) / 2;
-                    return Math.Sqrt(Math.Max(0, rr * rr - (y - c) * (y - c)));
+                    return Math.Sqrt(Math.Max(0, (rr * rr) - ((y - c) * (y - c))));
                 default: return 0;
             }
         }
@@ -348,7 +363,11 @@ namespace AggioCad.Windows
                     double rr = (a.Bottom - a.Top) / 2;
                     ctx.ArcTo(new Point(xb, l.Bottom), new Size(rr, rr), 0, false, SweepDirection.Clockwise, end, true);
                 }
-                else ctx.LineTo(new Point(xb, l.Bottom), end, true);
+                else
+                {
+                    ctx.LineTo(new Point(xb, l.Bottom), end, true);
+                }
+
                 ctx.LineTo(new Point(_xs, l.Bottom), true, true);
             }
 

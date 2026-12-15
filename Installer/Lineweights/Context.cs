@@ -31,7 +31,8 @@ namespace AggioCad.Lineweights
 {
     public class Context : DrawableOverrule
     {
-        [ThreadStatic] private static List<Wide.Props?> _stack;
+        [ThreadStatic]
+        private static List<Wide.Props?> _stack;
 
         public static Wide.Props? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 

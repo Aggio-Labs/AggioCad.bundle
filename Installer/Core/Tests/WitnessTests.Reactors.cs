@@ -96,9 +96,14 @@ namespace AggioCad.Core.Tests
                 foreach (var r in keys) o.Put(Line(new[] { r[0], I(LayerKeys.Lw(r)) }));
                 o.Sec("lk indrawing " + n);
                 foreach (bool auto in new[] { false, true })
+                {
                     foreach (var pha in new[] { null, "E", "N", "D" })
+                    {
                         foreach (var r in keys)
                             o.Put(Line(new[] { Cell(auto), Cell(pha) }.Concat(LayerKeys.InDrawing(r, auto, pha))));
+                    }
+                }
+
                 o.Sec("lk layer " + n);
                 foreach (var l in lays.Concat(keys.Select(r => r[1])))
                 {
@@ -113,23 +118,37 @@ namespace AggioCad.Core.Tests
                 o.Rows("olk read " + n, ObjectKeys.Of(InRows("ObjectLayerKeys-" + n, 2, enc)));
             o.Sec("olk kind");
             foreach (var typ in typs)
+            {
                 foreach (var cmd in cmds)
                     o.Put(Line(new[] { typ, cmd, ObjectKeys.Kind(typ, cmd)?[0] }));
+            }
+
             foreach (var n in InFiles("Phase"))
+            {
                 foreach (var lang in Langs)
                     o.Rows("ph list " + n + " " + lang, Phases.List(Path.Combine(In, "Phase-" + n + ".csv"), lang));
+            }
+
             var codes = Phases.Defaults.ToList();
             o.Sec("ph of");
             foreach (var l in lays) o.Put(Line(new[] { l, Phases.Of(l, codes), Phases.Base(l, codes) }));
             o.Sec("ph target");
             foreach (var l in lays)
+            {
                 foreach (var c in new[] { "E", "N", "D" })
                     o.Put(Line(new[] { l, c, Phases.Target(l, c, codes, Bases) }));
+            }
+
             o.Sec("ph color");
             foreach (var a in Acis)
+            {
                 foreach (var f in Froms)
+                {
                     foreach (var to in Froms)
                         o.Put(Line(new[] { I(a), f, to, I(Phases.Color(a, f, to)) }));
+                }
+            }
+
             o.Sec("do orderp");
             foreach (var s in Nums.Concat(Ints)) o.Put(Line(new[] { s, Cell(DrawOrder.OrderP(s)) }));
             foreach (var n in InFiles("DrawOrder"))
@@ -138,8 +157,10 @@ namespace AggioCad.Core.Tests
                 o.Rows("do parse " + n, rules.Select(r => r.Cells()));
                 o.Sec("do rule " + n);
                 foreach (var l in lays)
+                {
                     foreach (var typ in typs)
                         o.Put(Line(new[] { l, typ, I(DrawOrder.LevelOf(l, typ, rules)), DrawOrder.RuleOf(Lisp.StrCase(l), typ, rules)?.Name }));
+                }
             }
 
             return o.Lines;

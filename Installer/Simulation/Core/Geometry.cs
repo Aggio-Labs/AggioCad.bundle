@@ -26,7 +26,8 @@ namespace AggioCad.Simulation.Core
 {
     public struct P
     {
-        public double X, Y;
+        public double X;
+        public double Y;
 
         public P(double x, double y) { X = x; Y = y; }
 
@@ -35,7 +36,10 @@ namespace AggioCad.Simulation.Core
 
     public struct Box
     {
-        public double X0, Y0, X1, Y1;
+        public double X0;
+        public double Y0;
+        public double X1;
+        public double Y1;
 
         public Box(double x0, double y0, double x1, double y1) { X0 = x0; Y0 = y0; X1 = x1; Y1 = y1; }
 
@@ -101,11 +105,13 @@ namespace AggioCad.Simulation.Core
         {
             var xs = new List<double>();
             foreach (var l in Loops)
+            {
                 for (int i = 0, j = l.Count - 1; i < l.Count; j = i++)
                 {
                     P a = l[j], b = l[i];
-                    if ((a.Y > y) != (b.Y > y)) xs.Add(a.X + (y - a.Y) * (b.X - a.X) / (b.Y - a.Y));
+                    if ((a.Y > y) != (b.Y > y)) xs.Add(a.X + ((y - a.Y) * (b.X - a.X) / (b.Y - a.Y)));
                 }
+            }
 
             xs.Sort();
             return xs;

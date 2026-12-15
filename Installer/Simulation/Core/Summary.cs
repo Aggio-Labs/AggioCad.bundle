@@ -33,8 +33,10 @@ namespace AggioCad.Simulation.Core
 {
     public class Summary
     {
-        public string Interior = "", Exterior = "";   // the ids of the climates
-        public double Ti = double.NaN, Te = double.NaN;
+        public string Interior = "";
+        public string Exterior = "";   // the ids of the climates
+        public double Ti = double.NaN;
+        public double Te = double.NaN;
         public double Q = double.NaN;                  // W/m, from the interior into the detail
         public double Length;                          // m, of the interior surface
         public double L2D = double.NaN;                // W/(m.K)
@@ -113,6 +115,7 @@ namespace AggioCad.Simulation.Core
             var d = v.Detail;
             var g = d.Grid;
             for (int j = 0; j < g.Ny; j++)
+            {
                 for (int i = 0; i < g.Nx; i++)
                 {
                     int c = d.Cell(i, j);
@@ -129,6 +132,7 @@ namespace AggioCad.Simulation.Core
                     double rh = v.Rh(c) * 100;
                     if (double.IsNaN(MaxRh) || rh > MaxRh) { MaxRh = rh; MaxRhAt = new P(g.Cx(i), g.Cy(j)); }
                 }
+            }
 
             // ng/(s.m) to g/(m.day):
             Rate = v.Total() * 86400 * 1e-9;

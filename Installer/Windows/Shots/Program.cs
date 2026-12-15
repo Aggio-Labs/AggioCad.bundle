@@ -230,8 +230,14 @@ namespace AggioCad.Windows
                 // (\T: a tab inside a field of a row, as the rows of a column that holds rows:
                 // Win.RowsIn)
                 value = value.Replace("\\n", "\n", StringComparison.Ordinal).Replace("{samples}", Path.GetDirectoryName(Path.GetFullPath(sample)), StringComparison.Ordinal).Replace("\\t", "\t", StringComparison.Ordinal);
-                if (key.EndsWith("/list", StringComparison.Ordinal)) s.Lists[key.Substring(0, key.Length - 5)] = Items(value);
-                else if (key.EndsWith("/vals", StringComparison.Ordinal)) s.Lists[key] = Items(value);
+                if (key.EndsWith("/list", StringComparison.Ordinal))
+                {
+                    s.Lists[key.Substring(0, key.Length - 5)] = Items(value);
+                }
+                else if (key.EndsWith("/vals", StringComparison.Ordinal))
+                {
+                    s.Lists[key] = Items(value);
+                }
                 else if (key.StartsWith("+", StringComparison.Ordinal))
                 {
                     string table = key.Substring(1);
@@ -239,7 +245,10 @@ namespace AggioCad.Windows
                     rows.Add(value.Split('\t').Select(f => f.Replace("\\T", "\t", StringComparison.Ordinal)).ToArray());
                 }
                 else if (key.EndsWith("/off", StringComparison.Ordinal)) { if (value == "1") s.Off.Add(key.Substring(0, key.Length - 4)); }
-                else s.Values[key] = value;
+                else
+                {
+                    s.Values[key] = value;
+                }
             }
         }
 
@@ -333,7 +342,7 @@ namespace AggioCad.Windows
                         var first = list.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
                         if (first == null || first.ActualHeight <= 0) continue;
                         double top = first.TransformToAncestor(list).Transform(new Point(0, 0)).Y;
-                        var height = top + rows * first.ActualHeight + Math.Max(top, 2);
+                        var height = top + (rows * first.ActualHeight) + Math.Max(top, 2);
                         if (height < list.ActualHeight) list.Height = height;
                     }
 
@@ -374,11 +383,11 @@ namespace AggioCad.Windows
                 var dv = new DrawingVisual();
                 using (var dc = dv.RenderOpen())
                 {
-                    dc.DrawRectangle(frame.Background, null, new Rect(0, 0, (cw + 2 * pad) / scale, (ch + 2 * pad) / scale));
+                    dc.DrawRectangle(frame.Background, null, new Rect(0, 0, (cw + (2 * pad)) / scale, (ch + (2 * pad)) / scale));
                     dc.DrawImage(crop, new Rect(pad / scale, pad / scale, cw / scale, ch / scale));
                 }
 
-                var shot = new RenderTargetBitmap(cw + 2 * pad, ch + 2 * pad, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+                var shot = new RenderTargetBitmap(cw + (2 * pad), ch + (2 * pad), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
                 shot.Render(dv);
                 picture = shot;
             }

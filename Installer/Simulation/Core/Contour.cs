@@ -33,9 +33,10 @@ namespace AggioCad.Simulation.Core
             int nx = g.Nx;
             var pts = new List<P>(4);
             for (int j = 0; j + 1 < g.Ny; j++)
+            {
                 for (int i = 0; i + 1 < nx; i++)
                 {
-                    double a = v[i + j * nx], b = v[i + 1 + j * nx], c = v[i + 1 + (j + 1) * nx], d = v[i + (j + 1) * nx];
+                    double a = v[i + (j * nx)], b = v[i + 1 + (j * nx)], c = v[i + 1 + ((j + 1) * nx)], d = v[i + ((j + 1) * nx)];
                     if (double.IsNaN(a) || double.IsNaN(b) || double.IsNaN(c) || double.IsNaN(d)) continue;
                     double x0 = g.Cx(i), x1 = g.Cx(i + 1), y0 = g.Cy(j), y1 = g.Cy(j + 1);
                     pts.Clear();
@@ -45,7 +46,10 @@ namespace AggioCad.Simulation.Core
                     Cut(pts, b, c, new P(x1, y0), new P(x1, y1), level);
                     Cut(pts, c, d, new P(x1, y1), new P(x0, y1), level);
                     Cut(pts, d, a, new P(x0, y1), new P(x0, y0), level);
-                    if (pts.Count == 2) res.Add((pts[0], pts[1]));
+                    if (pts.Count == 2)
+                    {
+                        res.Add((pts[0], pts[1]));
+                    }
                     else if (pts.Count == 4)
                     {
                         // A saddle: split by the value at the center.
@@ -56,6 +60,7 @@ namespace AggioCad.Simulation.Core
                         else { res.Add((pts[0], pts[3])); res.Add((pts[1], pts[2])); }
                     }
                 }
+            }
 
             return res;
         }
@@ -123,7 +128,7 @@ namespace AggioCad.Simulation.Core
         {
             if ((va >= level) == (vb >= level)) return;
             double t = (level - va) / (vb - va);
-            pts.Add(new P(p.X + (q.X - p.X) * t, p.Y + (q.Y - p.Y) * t));
+            pts.Add(new P(p.X + ((q.X - p.X) * t), p.Y + ((q.Y - p.Y) * t)));
         }
     }
 }

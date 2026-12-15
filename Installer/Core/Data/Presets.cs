@@ -66,8 +66,11 @@ namespace AggioCad.Core.Data
         {
             var res = new List<string>();
             foreach (var p in parts)
+            {
                 if (p is string s) res.Add(s);
                 else res.AddRange((string[])p);
+            }
+
             return res.ToArray();
         }
 
@@ -167,7 +170,10 @@ namespace AggioCad.Core.Data
                     sb.Append(up && lower ? (char)(c - 32) : c);
                     up = false;
                 }
-                else up = true;
+                else
+                {
+                    up = true;
+                }
             }
 
             return sb.ToString();

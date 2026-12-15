@@ -34,7 +34,10 @@ namespace AggioCad.Core.Data
 {
     public sealed class Bundle
     {
-        public readonly string Contents, User, Res, Resources;
+        public readonly string Contents;
+        public readonly string User;
+        public readonly string Res;
+        public readonly string Resources;
         public readonly string Sep;
         public readonly Encoding Enc;
         public readonly Store Store;
@@ -82,8 +85,11 @@ namespace AggioCad.Core.Data
             if (usr == null || !usr.StartsWith(User, StringComparison.OrdinalIgnoreCase)) return null;
             string rel = usr.Substring(User.Length).Replace('/', '\\');
             foreach (var m in Moved)
+            {
                 if (rel.StartsWith(m.New, StringComparison.OrdinalIgnoreCase))
                     return User + (m.Former + rel.Substring(m.New.Length)).Replace('\\', Path.DirectorySeparatorChar);
+            }
+
             return null;
         }
 

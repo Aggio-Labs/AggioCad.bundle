@@ -44,9 +44,17 @@ namespace AggioCad.Core.Data
     // varies, "1" for the layer of low permeance; null for each value the Lisp has nil:
     public sealed class Layer
     {
-        public string Kind, Ref, Thick, HatchKey;
-        public string[] Band, Border, Hatch, Framing;
-        public string Bearing, Variable, LowPerm;
+        public string Kind;
+        public string Ref;
+        public string Thick;
+        public string HatchKey;
+        public string[] Band;
+        public string[] Border;
+        public string[] Hatch;
+        public string[] Framing;
+        public string Bearing;
+        public string Variable;
+        public string LowPerm;
 
         public Layer With(string thick)
         {
@@ -108,8 +116,14 @@ namespace AggioCad.Core.Data
                 if (k == "P" && r != "" && ScaleP(w))
                 {
                     string[] band = null;
-                    if (b.Length == 14) band = b;
-                    else if (b.Length == 9) band = Cat(b, LayerScale);
+                    if (b.Length == 14)
+                    {
+                        band = b;
+                    }
+                    else if (b.Length == 9)
+                    {
+                        band = Cat(b, LayerScale);
+                    }
                     else if (b.Length == 10)
                     {
                         var s = Sub(b, 0, 9);
@@ -134,8 +148,14 @@ namespace AggioCad.Core.Data
                         LowPerm = Lisp.Nth(x, 9) == "1" ? "1" : null,
                     });
                 }
-                else if (k == "S" && ScaleP(w)) res.Add(new Layer { Kind = "S", Ref = "", Thick = w });
-                else if (k == "L" && r != "") res.Add(new Layer { Kind = "L", Ref = Lisp.StrCase(r), Thick = "" });
+                else if (k == "S" && ScaleP(w))
+                {
+                    res.Add(new Layer { Kind = "S", Ref = "", Thick = w });
+                }
+                else if (k == "L" && r != "")
+                {
+                    res.Add(new Layer { Kind = "L", Ref = Lisp.StrCase(r), Thick = "" });
+                }
             }
 
             return res;
@@ -224,14 +244,19 @@ namespace AggioCad.Core.Data
             {
                 var l = ls[i];
                 if (l.Kind != "L")
+                {
                     res.Add(l.Kind == "S"
                         ? new Layer { Kind = "P", Ref = "mt-Void", Thick = l.Thick, HatchKey = "", Hatch = Cat(new[] { "1" }, NewOverrides) }
                         : l);
+                }
                 else if (ls.Take(i).Any(y => y.Kind != "L") && ls.Skip(i + 1).Any(y => y.Kind != "L"))
                 {
                     if (row[5] == "" && dk == null) dk = l.Ref;
                 }
-                else if (row[4] == "" && bk == null) bk = l.Ref;
+                else if (row[4] == "" && bk == null)
+                {
+                    bk = l.Ref;
+                }
             }
 
             if (bk != null) bl = Cat(new[] { "1", bk }, bl.Skip(2));

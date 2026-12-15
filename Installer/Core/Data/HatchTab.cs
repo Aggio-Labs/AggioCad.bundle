@@ -75,7 +75,11 @@ namespace AggioCad.Core.Data
 
         // What Prep makes besides the groups: the patterns of the Pattern list (mt:pats, made
         // once for the window), the layer keys (mt:keys):
-        public List<string> PatList, Keys;
+        public List<string> PatList;
+
+        // What Prep makes besides the groups: the patterns of the Pattern list (mt:pats, made
+        // once for the window), the layer keys (mt:keys):
+        public List<string> Keys;
 
         private HatchTab(Bundle b, Units u, List<string> defined, IEnumerable<string> found, Shows.PatUnits pats) : base(b, u, defined)
         {

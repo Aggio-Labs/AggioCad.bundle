@@ -54,23 +54,33 @@ namespace AggioCad.Ribbon
 {
     public static class CppThemes
     {
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StaticFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate nint StaticFn();
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate uint GetFn(IntPtr self, int element);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate uint GetFn(nint self, int element);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate void SetFn(IntPtr self, int element, uint colour);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void SetFn(nint self, int element, uint colour);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate byte SetBoolFn(IntPtr self, int element, uint colour);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate byte SetBoolFn(nint self, int element, uint colour);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate void RepaintFn(IntPtr self, IntPtr hwnd);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void RepaintFn(nint self, nint hwnd);
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate IntPtr HwndFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate nint HwndFn(nint self);
 
         // One theme of C++: its functions, and the colours changed (element -> what AutoCAD
         // gave, what DynALisp gave).
         private sealed class Theme
         {
-            public string Name, Prefix, GetCurrent, GetColor, SetColor;
+            public string Name;
+            public string Prefix;
+            public string GetCurrent;
+            public string GetColor;
+            public string SetColor;
             public bool SetReturnsBool;
             public int Count;
             public StaticFn Current;
@@ -79,9 +89,9 @@ namespace AggioCad.Ribbon
             public SetBoolFn SetB;
             public string Fail;
             public readonly Dictionary<int, (uint Was, uint Given)> Changed = new();
-            public IntPtr Last;
+            public nint Last;
 
-            public void Write(IntPtr t, int e, uint v)
+            public void Write(nint t, int e, uint v)
             {
                 if (SetB != null) SetB(t, e, v); else Set(t, e, v);
             }
@@ -108,13 +118,15 @@ namespace AggioCad.Ribbon
         private const string NameFrameHwnd = "?GetAppFrameHwnd@AdApplicationFrame@@QEAAPEAUHWND__@@XZ";
 
         private static readonly Theme[] Themes = { Ac, Frame };
-        private static bool _on, _found;
+        private static bool _on;
+        private static bool _found;
         private static Look _look = Look.Dark;
-        private static int _next, _pushed = -1;
+        private static int _next;
+        private static int _pushed = -1;
         private static bool _acWrote;
         private static SetColorThemeFn _give;
         private static string _fail;
-        private static IntPtr _appFrame;
+        private static nint _appFrame;
         private static RepaintFn _repaint;
         private static HwndFn _frameHwnd;
         private const int Every = 2000;
@@ -179,7 +191,7 @@ namespace AggioCad.Ribbon
                 foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
                     if (m.ModuleName.StartsWith(t.Prefix, StringComparison.OrdinalIgnoreCase)) { mod = m; break; }
                 if (mod == null) { t.Fail = t.Prefix + " not loaded"; continue; }
-                var ex = new Dictionary<string, IntPtr>();
+                var ex = new Dictionary<string, nint>();
                 NativeThemes.Exports(mod.BaseAddress, ex, x => x == t.GetCurrent || x == t.GetColor || x == t.SetColor
                     || x == NameAppFrame || x == NameRepaint || x == NameFrameHwnd);
                 if (!ex.TryGetValue(t.GetCurrent, out var g) || !ex.TryGetValue(t.GetColor, out var c) || !ex.TryGetValue(t.SetColor, out var s))
@@ -197,9 +209,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        private static Color Rgb(uint v) => Color.FromRgb((byte)(v & 0xFF), (byte)(v >> 8 & 0xFF), (byte)(v >> 16 & 0xFF));
+        private static Color Rgb(uint v) => Color.FromRgb((byte)(v & 0xFF), (byte)((v >> 8) & 0xFF), (byte)((v >> 16) & 0xFF));
 
-        private static uint Ref(Color c) => (uint)(c.R | c.G << 8 | c.B << 16);
+        private static uint Ref(Color c) => (uint)(c.R | (c.G << 8) | (c.B << 16));
 
         // A blue-grey of AutoCAD's panels, not the blue of what is picked or hovered:
         private static bool Panel(Color c)
@@ -213,8 +225,8 @@ namespace AggioCad.Ribbon
         private static bool Keep(Theme t)
         {
             if (t.Current == null) return false;
-            IntPtr theme = t.Current();
-            if (theme == IntPtr.Zero) { t.Fail = "no current theme"; return false; }
+            nint theme = t.Current();
+            if (theme == nint.Zero) { t.Fail = "no current theme"; return false; }
             if (theme != t.Last)
             {
                 // Another theme made current: what was given to the other one is forgotten
@@ -265,15 +277,17 @@ namespace AggioCad.Ribbon
                 {
                     if (t.Current != null && t.Changed.Count > 0)
                     {
-                        IntPtr theme = t.Current();
+                        nint theme = t.Current();
                         if (theme == t.Last)
+                        {
                             foreach (var (e, k) in t.Changed)
                                 if ((t.Get(theme, e) & 0xFFFFFF) == (k.Given & 0xFFFFFF)) t.Write(theme, e, k.Was);
+                        }
                     }
                 }
                 catch { }
                 t.Changed.Clear();
-                t.Last = IntPtr.Zero;
+                t.Last = nint.Zero;
             }
 
             // The native themes given the colours of AutoCAD again:
@@ -282,15 +296,27 @@ namespace AggioCad.Ribbon
         }
 
         // ---- drawing again ----
-        private const uint RDW_INVALIDATE = 0x1, RDW_ERASE = 0x4, RDW_ALLCHILDREN = 0x80, RDW_FRAME = 0x400;
+        private const uint RDW_INVALIDATE = 0x1;
 
-        [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr hwnd, IntPtr rect, IntPtr rgn, uint flags);
+        // ---- drawing again ----
+        private const uint RDW_ERASE = 0x4;
 
-        [DllImport("user32.dll")] private static extern bool EnumThreadWindows(uint thread, EnumProc proc, IntPtr lp);
+        // ---- drawing again ----
+        private const uint RDW_ALLCHILDREN = 0x80;
 
-        [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+        // ---- drawing again ----
+        private const uint RDW_FRAME = 0x400;
 
-        private delegate bool EnumProc(IntPtr hwnd, IntPtr lp);
+        [DllImport("user32.dll")]
+        private static extern bool RedrawWindow(nint hwnd, nint rect, nint rgn, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumThreadWindows(uint thread, EnumProc proc, nint lp);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+
+        private delegate bool EnumProc(nint hwnd, nint lp);
 
         private static void Repaint()
         {
@@ -300,18 +326,18 @@ namespace AggioCad.Ribbon
                 // The windows of AutoCAD's thread (the main window, its floating palettes):
                 EnumThreadWindows(GetCurrentThreadId(), (h, _) =>
                 {
-                    RedrawWindow(h, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
+                    RedrawWindow(h, nint.Zero, nint.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
                     return true;
-                }, IntPtr.Zero);
+                }, nint.Zero);
 
                 // The title bar, drawn by the frame:
-                if (_appFrame != IntPtr.Zero && _repaint != null)
+                if (_appFrame != nint.Zero && _repaint != null)
                 {
-                    IntPtr frame = Marshal.ReadIntPtr(_appFrame);
-                    if (frame != IntPtr.Zero)
+                    nint frame = Marshal.ReadIntPtr(_appFrame);
+                    if (frame != nint.Zero)
                     {
-                        IntPtr hwnd = _frameHwnd != null ? _frameHwnd(frame) : IntPtr.Zero;
-                        if (hwnd == IntPtr.Zero) hwnd = AcApp.MainWindow.Handle;
+                        nint hwnd = _frameHwnd != null ? _frameHwnd(frame) : nint.Zero;
+                        if (hwnd == nint.Zero) hwnd = AcApp.MainWindow.Handle;
                         _repaint(frame, hwnd);
                     }
                 }
@@ -322,7 +348,8 @@ namespace AggioCad.Ribbon
         // ---- the copies of the table (a report) ----
         private const string NameGetTheme = "?GetTheme@CAcColorTheme@@SAAEBV1@W4AcColorThemeEnum@@@Z";
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr ThemeOfFn(int which);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate nint ThemeOfFn(int which);
 
         // For (Agl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
         // are kept (the lists of Properties kept the blue-greys once the current theme was
@@ -332,7 +359,7 @@ namespace AggioCad.Ribbon
             r.Add("Copies of the colours of CAcColorTheme (" + Status() + ")");
             if (!_found) Find();
             if (Ac.Current == null) { r.Add("  not found: " + Ac.Fail); return; }
-            IntPtr cur = Ac.Current();
+            nint cur = Ac.Current();
             var was = new uint[Ac.Count];
             var now = new uint[Ac.Count];
             for (int e = 0; e < Ac.Count; e++)
@@ -346,23 +373,26 @@ namespace AggioCad.Ribbon
             // GetTheme of each value of AcColorThemeEnum (0 and 1):
             ProcessModule mod = Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
                 .FirstOrDefault(m => m.ModuleName.StartsWith(Ac.Prefix, StringComparison.OrdinalIgnoreCase));
-            var ptrs = new List<(string, IntPtr)> { ("current", cur) };
+            var ptrs = new List<(string, nint)> { ("current", cur) };
             if (mod != null)
             {
-                var ex = new Dictionary<string, IntPtr>();
+                var ex = new Dictionary<string, nint>();
                 NativeThemes.Exports(mod.BaseAddress, ex, x => x == NameGetTheme);
                 if (ex.TryGetValue(NameGetTheme, out var g))
                 {
                     var of = Marshal.GetDelegateForFunctionPointer<ThemeOfFn>(g);
                     for (int i = 0; i < 2; i++)
                     {
-                        IntPtr p = of(i);
+                        nint p = of(i);
                         ptrs.Add(("GetTheme(" + i + ")", p));
                         r.Add("  GetTheme(" + i + ") " + Hex(p) + (p == cur ? " (the current one)" : "")
-                            + (p != IntPtr.Zero ? ", element 212 " + Col(Ac.Get(p, 212)) + ", element 0 " + Col(Ac.Get(p, 0)) : ""));
+                            + (p != nint.Zero ? ", element 212 " + Col(Ac.Get(p, 212)) + ", element 0 " + Col(Ac.Get(p, 0)) : ""));
                     }
                 }
-                else r.Add("  GetTheme not exported");
+                else
+                {
+                    r.Add("  GetTheme not exported");
+                }
             }
 
             foreach (var (n, p) in NativeThemes.Pointers()) ptrs.Add(("CAdUiTheme " + n, p));
@@ -375,7 +405,7 @@ namespace AggioCad.Ribbon
             // search of the whole memory found no copy of them): a map, read by GetRGBColor.
             try
             {
-                IntPtr q = Marshal.ReadIntPtr(cur);
+                nint q = Marshal.ReadIntPtr(cur);
                 r.Add("  the current theme holds " + Hex(q) + (Readable(q, 64) ? ": " + Bytes(q, 64) : " (not readable)"));
             }
             catch (System.Exception x) { r.Add("  layout: " + x.Message); }
@@ -386,7 +416,7 @@ namespace AggioCad.Ribbon
             r.AddRange(NativeThemes.Blues(400));
         }
 
-        private static string Bytes(IntPtr p, int n)
+        private static string Bytes(nint p, int n)
         {
             var b = new byte[n];
             Marshal.Copy(p, b, 0, n);
@@ -396,7 +426,8 @@ namespace AggioCad.Ribbon
         // ---- given to the native themes of the palettes ----
         private const string NameSetColorTheme = "?SetColorTheme@CAdUiTheme@@AEAAXAEBVCAcColorTheme@@W4AcColorThemeEnum@@@Z";
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate void SetColorThemeFn(IntPtr self, IntPtr colours, int which);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void SetColorThemeFn(nint self, nint colours, int which);
 
         // (Agl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
         // (CAdUiTheme) is given the current CAcColorTheme, in the colours of DynALisp, as AutoCAD gives it when
@@ -417,14 +448,14 @@ namespace AggioCad.Ribbon
         {
             done = new List<string>();
             if (Ac.Current == null) return "not found: " + Ac.Fail;
-            IntPtr cur = Ac.Current();
-            if (cur == IntPtr.Zero) return "no current theme";
+            nint cur = Ac.Current();
+            if (cur == nint.Zero) return "no current theme";
             if (_give == null)
             {
                 ProcessModule mod = Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
                     .FirstOrDefault(m => m.ModuleName.StartsWith(Ac.Prefix, StringComparison.OrdinalIgnoreCase));
                 if (mod == null) return Ac.Prefix + " not loaded";
-                var ex = new Dictionary<string, IntPtr>();
+                var ex = new Dictionary<string, nint>();
                 NativeThemes.Exports(mod.BaseAddress, ex, x => x == NameSetColorTheme);
                 if (!ex.TryGetValue(NameSetColorTheme, out var f)) return "CAdUiTheme::SetColorTheme not exported";
                 _give = Marshal.GetDelegateForFunctionPointer<SetColorThemeFn>(f);
@@ -432,7 +463,7 @@ namespace AggioCad.Ribbon
 
             foreach (var (n, p) in NativeThemes.Pointers().GroupBy(x => x.Theme).Select(g => g.First()))
             {
-                if (p == IntPtr.Zero) continue;
+                if (p == nint.Zero) continue;
                 _give(p, cur, 0);
                 done.Add(n);
             }
@@ -440,21 +471,21 @@ namespace AggioCad.Ribbon
             return null;
         }
 
-        private static string Hex(IntPtr p) => "0x" + p.ToInt64().ToString("X", CultureInfo.InvariantCulture);
+        private static string Hex(nint p) => "0x" + p.ToInt64().ToString("X", CultureInfo.InvariantCulture);
 
-        private static string Col(uint v) => "#" + (v & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + (v >> 8 & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + (v >> 16 & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
+        private static string Col(uint v) => "#" + (v & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((v >> 8) & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((v >> 16) & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
 
         // The colours of a theme in its object (offset, 4 bytes a colour) or behind one of its
         // first 32 pointers:
-        private static string Where(IntPtr theme, uint[] vals, List<(string, IntPtr)> ptrs)
+        private static string Where(nint theme, uint[] vals, List<(string, nint)> ptrs)
         {
             int at = Find(theme, 0x2000, vals);
             if (at >= 0) return "the theme +0x" + at.ToString("X", CultureInfo.InvariantCulture);
             for (int i = 0; i < 32; i++)
             {
-                IntPtr p;
-                try { if (!Readable(theme + i * 8, 8)) break; p = Marshal.ReadIntPtr(theme + i * 8); } catch { break; }
-                if (p == IntPtr.Zero || !Readable(p, 16)) continue;
+                nint p;
+                try { if (!Readable(theme + (i * 8), 8)) break; p = Marshal.ReadIntPtr(theme + (i * 8)); } catch { break; }
+                if (p == nint.Zero || !Readable(p, 16)) continue;
                 int k = Find(p, 0x2000, vals);
                 if (k >= 0) return "the pointer at +0x" + (i * 8).ToString("X", CultureInfo.InvariantCulture) + " (" + Hex(p) + ") +0x" + k.ToString("X", CultureInfo.InvariantCulture);
             }
@@ -462,7 +493,7 @@ namespace AggioCad.Ribbon
             return "not found within 0x2000 bytes of the theme or of its pointers";
         }
 
-        private static int Find(IntPtr start, int len, uint[] vals)
+        private static int Find(nint start, int len, uint[] vals)
         {
             int n = Math.Min(len, Readable(start, len) ? len : 0);
             if (n < 64) return -1;
@@ -479,9 +510,9 @@ namespace AggioCad.Ribbon
             return -1;
         }
 
-        private static bool Readable(IntPtr p, int len)
+        private static bool Readable(nint p, int len)
         {
-            if (VirtualQuery(p, out var mi, (IntPtr)Marshal.SizeOf<MemoryInfo>()) == IntPtr.Zero) return false;
+            if (VirtualQuery(p, out var mi, (nint)Marshal.SizeOf<MemoryInfo>()) == nint.Zero) return false;
             if (mi.State != 0x1000 || (mi.Protect & 0x101) != 0 || (mi.Protect & 0xEE) == 0) return false;
             return p.ToInt64() + len <= mi.BaseAddress.ToInt64() + mi.RegionSize.ToInt64();
         }
@@ -490,20 +521,24 @@ namespace AggioCad.Ribbon
         [StructLayout(LayoutKind.Sequential)]
         private struct MemoryInfo
         {
-            public IntPtr BaseAddress, AllocationBase;
+            public nint BaseAddress;
+            public nint AllocationBase;
             public uint AllocationProtect;
             public ushort PartitionId;
-            public IntPtr RegionSize;
-            public uint State, Protect, Type;
+            public nint RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
         }
 
-        [DllImport("kernel32.dll")] private static extern IntPtr VirtualQuery(IntPtr address, out MemoryInfo info, IntPtr length);
+        [DllImport("kernel32.dll")]
+        private static extern nint VirtualQuery(nint address, out MemoryInfo info, nint length);
 
         // The memory of a theme committed and writable (PAGE_READWRITE, WRITECOPY and their
         // EXECUTE forms), so SetColor never writes in read-only data:
-        private static bool Writable(IntPtr p)
+        private static bool Writable(nint p)
         {
-            if (VirtualQuery(p, out var mi, (IntPtr)Marshal.SizeOf<MemoryInfo>()) == IntPtr.Zero) return false;
+            if (VirtualQuery(p, out var mi, (nint)Marshal.SizeOf<MemoryInfo>()) == nint.Zero) return false;
             return mi.State == 0x1000 && (mi.Protect & 0xCC) != 0 && (mi.Protect & 0x100) == 0;
         }
     }

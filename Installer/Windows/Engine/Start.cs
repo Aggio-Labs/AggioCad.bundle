@@ -249,13 +249,15 @@ namespace AggioCad.Windows
             double w = panel.ActualWidth;
             if (w <= 0) return 0;
             int n = columns > 0 ? columns : Math.Max(1, (int)Math.Floor(w / (min + gap)));
-            double each = Math.Floor(w / n - gap);
+            double each = Math.Floor((w / n) - gap);
             foreach (UIElement c in panel.Children)
+            {
                 if (c is FrameworkElement f && Math.Abs(f.Width - each) > 0.5)
                 {
                     f.Width = each;
                     size?.Invoke(f, each);
                 }
+            }
 
             return n;
         }
@@ -334,7 +336,8 @@ namespace AggioCad.Windows
         private sealed class Item
         {
             public Button Tile;
-            public string Path, Hay;
+            public string Path;
+            public string Hay;
         }
 
         private readonly WrapPanel _panel = new WrapPanel();
@@ -648,7 +651,10 @@ namespace AggioCad.Windows
     // ---- the active time ----
     public class ActivityGraph : ContentControl, IShowsRows
     {
-        private const double Cell = 11, Pitch = 14, Left = 30, Top = 18;
+        private const double Cell = 11;
+        private const double Pitch = 14;
+        private const double Left = 30;
+        private const double Top = 18;
 
         // the width of the card inside (the squares grow to fill it, Pitch at least):
         private double _avail;
@@ -689,7 +695,9 @@ namespace AggioCad.Windows
         public event Action<string> MeasurePicked;
 
         // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
-        private struct Row { public DateTime Day; public double[] V; public string Path, Group, Colour; }
+        private struct Row { public DateTime Day; public double[] V; public string Path;
+public string Group;
+public string Colour; }
 
         private string _measure = "Working";
         private Dictionary<string, double> _session = new Dictionary<string, double>();
@@ -753,7 +761,8 @@ namespace AggioCad.Windows
         private int _year;                                // 0: the last 12 months
         private DateTime? _day;                           // the day picked, or the first of the month picked
         private bool _month;
-        private string _scope, _scopeName;
+        private string _scope;
+        private string _scopeName;
         private bool _scopeFolder;
 
         public string ScopePath => _scope;
@@ -914,18 +923,19 @@ namespace AggioCad.Windows
             // the squares as large as the width of the card lets them (the grid fills it):
             double pitch = _avail > 0 ? Math.Max(Pitch, Math.Min(32, Math.Floor((_avail - Left) / weeks))) : Pitch;
             double cell = Math.Round(pitch * 0.8);
-            _grid.Width = Left + weeks * pitch;
-            _grid.Height = Top + 7 * pitch;
+            _grid.Width = Left + (weeks * pitch);
+            _grid.Height = Top + (7 * pitch);
             _legendRow.Width = Math.Max(0, _grid.Width - Left);
             string[] wd = { "", "Mon", "", "Wed", "", "Fri", "" };
             for (int i = 0; i < 7; i++)
-                if (wd[i].Length > 0) Place(Small(wd[i], new Thickness(0)), 0, Top + i * pitch - 2 + (cell - Cell) / 2);
+                if (wd[i].Length > 0) Place(Small(wd[i], new Thickness(0)), 0, Top + (i * pitch) - 2 + ((cell - Cell) / 2));
             double lastLabel = -100;
             for (int w = 0; w < weeks; w++)
+            {
                 for (int i = 0; i < 7; i++)
                 {
-                    var d = start.AddDays(w * 7 + i);
-                    double x = Left + w * pitch, y = Top + i * pitch;
+                    var d = start.AddDays((w * 7) + i);
+                    double x = Left + (w * pitch), y = Top + (i * pitch);
                     if (d.Day == 1 && d >= from && d <= end && x - lastLabel >= 3 * pitch)
                     {
                         var month = new DateTime(d.Year, d.Month, 1);
@@ -946,6 +956,7 @@ namespace AggioCad.Windows
                     if (_day == d && !_month) { sq.StrokeThickness = 1.2; sq.SetResourceReference(Shape.StrokeProperty, "Dyl.Text"); }
                     Place(sq, x, y);
                 }
+            }
         }
 
         private void Place(UIElement e, double x, double y)
@@ -965,7 +976,10 @@ namespace AggioCad.Windows
         private static Rectangle Square(int level, Thickness margin, double size = Cell)
         {
             var r = new Rectangle { Width = size, Height = size, RadiusX = Math.Max(2, size / 6), RadiusY = Math.Max(2, size / 6), Margin = margin, VerticalAlignment = VerticalAlignment.Center };
-            if (level == 0) r.SetResourceReference(Shape.FillProperty, "Dyl.Hover");
+            if (level == 0)
+            {
+                r.SetResourceReference(Shape.FillProperty, "Dyl.Hover");
+            }
             else { r.SetResourceReference(Shape.FillProperty, "Dyl.Accent"); r.Opacity = Opacities[level - 1]; }
             return r;
         }
@@ -980,7 +994,10 @@ namespace AggioCad.Windows
 
         private void Pick(DateTime day, bool month)
         {
-            if (_day == day && _month == month) _day = null;
+            if (_day == day && _month == month)
+            {
+                _day = null;
+            }
             else { _day = day; _month = month; }
             Draw();
         }
@@ -1161,6 +1178,7 @@ namespace AggioCad.Windows
             icon.Margin = new Thickness(0, 0, 2, 0);
             _pills.Children.Add(icon);
             foreach (var c in (Choices ?? "").Split(','))
+            {
                 if (int.TryParse(c.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) && n > 0)
                 {
                     var b = new RadioButton { Content = n.ToString(CultureInfo.InvariantCulture), Tag = n, Margin = new Thickness(4, 0, 0, 0), GroupName = "cols" + GetHashCode() };
@@ -1168,6 +1186,7 @@ namespace AggioCad.Windows
                     b.Checked += (s, e) => Set((int)((RadioButton)s).Tag, true);
                     _pills.Children.Add(b);
                 }
+            }
         }
 
         private void Set(int n, bool picked)
@@ -1267,8 +1286,10 @@ namespace AggioCad.Windows
             _empty.Text = rows.Count == 0 ? "Pin a project or a sheet set to keep its tasks here." : "";
             _empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             foreach (var g in rows.GroupBy(r => StartUi.F(r, 0), StringComparer.OrdinalIgnoreCase))
+            {
                 _cards.Children.Add(Card(g.Key, StartUi.F(g.First(), 1), StartUi.F(g.First(), 2), StartUi.F(g.First(), 6),
                                          StartUi.F(g.First(), 7) == "1", g.Where(r => StartUi.F(r, 3).Length > 0).ToList()));
+            }
         }
 
         private Border Card(string project, string name, string kind, string error, bool shared, List<string[]> tasks)

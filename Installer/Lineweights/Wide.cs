@@ -37,8 +37,11 @@ namespace AggioCad.Lineweights
 {
     public class Wide : DrawableOverrule
     {
-        [ThreadStatic] private static bool _native;
-        public static long Drawn, Native, Unknown;
+        [ThreadStatic]
+        private static bool _native;
+        public static long Drawn;
+        public static long Native;
+        public static long Unknown;
         public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
 
@@ -130,7 +133,7 @@ namespace AggioCad.Lineweights
         // is left to AutoCAD, which draws its fill.
         private static bool DrawHatch(Hatch h, ViewportDraw vd)
         {
-            if (h.IsSolidFill || h.IsGradient || h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID") return false;
+            if (h.IsSolidFill || h.IsGradient || (h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID")) return false;
             try { if (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None) return false; }
             catch { }
             var normal = h.Normal;
@@ -196,7 +199,8 @@ namespace AggioCad.Lineweights
             // scale times its overall scale), counted only when the transform does not hold it.
             public double Lack;
             public ObjectId ContentBlock;
-            public double Outer, Content;
+            public double Outer;
+            public double Content;
         }
 
         // The scale the transform lacks for an object of the block owner, drawn in a transform
@@ -320,7 +324,7 @@ namespace AggioCad.Lineweights
                     Polyline pl = null;
                     for (int i = 0; i <= last; i++)
                     {
-                        var q = c.GetPointAtParameter(t0 + (t1 - t0) * i / count).TransformBy(m);
+                        var q = c.GetPointAtParameter(t0 + ((t1 - t0) * i / count)).TransformBy(m);
                         pl ??= New(normal, q.Z);
                         pl.AddVertexAt(i, new Point2d(q.X, q.Y), 0, w, w);
                     }

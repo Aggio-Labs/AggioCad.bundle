@@ -70,7 +70,9 @@ namespace AggioCad.Windows
     public sealed class SuiteItem : INotifyPropertyChanged
     {
         private bool _on;
-        private string _fold = "", _command = "", _aliases = "";
+        private string _fold = "";
+        private string _command = "";
+        private string _aliases = "";
         internal int Index;
         internal Action<SuiteItem> Toggled;
 
@@ -112,28 +114,78 @@ namespace AggioCad.Windows
         public const string RowsKey = "ste/rows";
 
         // The columns of ste/rows:
-        private const int COn = 0, CCmd = 1, CFile = 2, CMod = 3, CGrp = 4, CPath = 5, CName = 6, CDesc = 7,
-                  CMain = 8, CKids = 9, CPreset = 10, CDyn = 11, CIsMain = 12, CDocs = 13, CHint = 14, CLisp = 15;
+        private const int COn = 0;
+
+        // The columns of ste/rows:
+        private const int CCmd = 1;
+
+        // The columns of ste/rows:
+        private const int CFile = 2;
+
+        // The columns of ste/rows:
+        private const int CMod = 3;
+
+        // The columns of ste/rows:
+        private const int CGrp = 4;
+
+        // The columns of ste/rows:
+        private const int CPath = 5;
+
+        // The columns of ste/rows:
+        private const int CName = 6;
+
+        // The columns of ste/rows:
+        private const int CDesc = 7;
+
+        // The columns of ste/rows:
+        private const int CMain = 8;
+
+        // The columns of ste/rows:
+        private const int CKids = 9;
+
+        // The columns of ste/rows:
+        private const int CPreset = 10;
+
+        // The columns of ste/rows:
+        private const int CDyn = 11;
+
+        // The columns of ste/rows:
+        private const int CIsMain = 12;
+
+        // The columns of ste/rows:
+        private const int CDocs = 13;
+
+        // The columns of ste/rows:
+        private const int CHint = 14;
+
+        // The columns of ste/rows:
+        private const int CLisp = 15;
 
         private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
         private const int MaxOpen = 10;
-        private const string Folded = "\u25B8", Unfolded = "\u25BE";
+        private const string Folded = "\u25B8";
+        private const string Unfolded = "\u25BE";
 
         private readonly View _v;
         private readonly Session _s;
-        private readonly List<string[]> _rows, _als;
+        private readonly List<string[]> _rows;
+        private readonly List<string[]> _als;
         private readonly Dictionary<string, string> _taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly SuiteItem[] _items;
         private readonly HashSet<string> _opens = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly ListBox _list, _alsList;
-        private readonly ComboBox _mod, _grp;
+        private readonly ListBox _list;
+        private readonly ListBox _alsList;
+        private readonly ComboBox _mod;
+        private readonly ComboBox _grp;
         private readonly TextBox _aln;
 
         private List<int> _ord = new List<int>();        // the rows in the order of the sort
         private List<int> _vis = new List<int>();        // the rows listed
         private List<int> _sel = new List<int>();        // the rows selected (listed)
-        private List<string> _mods = new List<string>(), _grps = new List<string>();
-        private string _modVal = "", _grpVal = "";
+        private List<string> _mods = new List<string>();
+        private List<string> _grps = new List<string>();
+        private string _modVal = "";
+        private string _grpVal = "";
         private string _acmd;                            // the command of the aliases panel
         private List<string> _alst = new List<string>(); // its aliases
         private string _pth;                             // a message in place of the third line of the selection
@@ -205,11 +257,13 @@ namespace AggioCad.Windows
             if (v.Find("flt") is TextBox flt)
                 flt.PreviewKeyDown += (a, e) => { if (e.Key == Key.Enter) e.Handled = true; };
             if (_aln != null)
+            {
                 _aln.PreviewKeyDown += (a, e) =>
                 {
                     // Enter adds the alias typed (not Save):
                     if (e.Key == Key.Enter) { AliasAdd(); _v.Refresh(); e.Handled = true; }
                 };
+            }
 
             // As the Lisp left them:
             foreach (var p in (Val("ste.opens") ?? "").Split('|')) if (p.Trim().Length > 0) _opens.Add(p.Trim());
@@ -596,7 +650,10 @@ namespace AggioCad.Windows
 
             // Show: On or Off, or the commands turned off hidden: the list changes; else the
             // lines are updated in place (the list keeps its scroll):
-            if (Shw == 1 || Shw == 2 || !ShowOff) List();
+            if (Shw == 1 || Shw == 2 || !ShowOff)
+            {
+                List();
+            }
             else { foreach (int i in _vis) Line(i); Info(); }
             Out();
         }
@@ -682,7 +739,10 @@ namespace AggioCad.Windows
             {
                 string t = Cell(_rows[i], CDocs);
                 if (t.Length == 0) { if (miss == null) miss = Cell(_rows[i], CHint); }
-                else if (!targets.Contains(t, Ic)) targets.Add(t);
+                else if (!targets.Contains(t, Ic))
+                {
+                    targets.Add(t);
+                }
             }
 
             if (miss != null) _pth = "No docs page: " + miss;
@@ -784,7 +844,10 @@ namespace AggioCad.Windows
         {
             string cmd = _acmd;
             if (Sort == 1) Sorted();
-            if (Shw == 3) List();
+            if (Shw == 3)
+            {
+                List();
+            }
             else { foreach (int i in _vis.Where(i => Ic.Equals(Command(i), cmd))) Line(i); Info(); }
             Say(msg);
         }

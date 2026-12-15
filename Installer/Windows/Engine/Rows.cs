@@ -190,11 +190,17 @@ namespace AggioCad.Windows
     {
         private sealed class Field
         {
-            public string Key, Unique, Follows, ListBy;
-            public bool Exclusive, Lock;
+            public string Key;
+            public string Unique;
+            public string Follows;
+            public string ListBy;
+            public bool Exclusive;
+            public bool Lock;
             public int Col;
             public FrameworkElement El;
-            public List<string> Vals, All, By;   // All: its labels, By: the group of each (ListBy)
+            public List<string> Vals;
+            public List<string> All;
+            public List<string> By;   // All: its labels, By: the group of each (ListBy)
             public List<int> Shown;              // the items listed (ListBy), null: all
             public List<string> Rules = new List<string>();
         }
@@ -210,7 +216,8 @@ namespace AggioCad.Windows
         private readonly string[] _new;
         private readonly List<string[]> _defs;
         private readonly List<Field> _fields = new List<Field>();
-        private readonly List<FrameworkElement> _summaries, _buttons;
+        private readonly List<FrameworkElement> _summaries;
+        private readonly List<FrameworkElement> _buttons;
         private readonly List<Button> _subs;
         private readonly List<AssemblyTile> _tiles;
         private readonly ObservableCollection<RowItem> _items = new ObservableCollection<RowItem>();
@@ -336,11 +343,13 @@ namespace AggioCad.Windows
         public void Fill()
         {
             foreach (var f in _fields)
+            {
                 if (f.El is ComboBox c && _s.Lists.TryGetValue(f.Key, out var items))
                 {
                     // (a list by group: its items set for each row shown)
                     if (f.ListBy != null) f.All = items; else c.ItemsSource = items;
                 }
+            }
 
             _list.ItemsSource = _items;
 
@@ -348,8 +357,11 @@ namespace AggioCad.Windows
             if (_in >= 0) Load(); else Rebuild();
             var sel = new List<int>();
             if (_s.Values.TryGetValue(_k + ".sel", out string s))
+            {
                 foreach (var x in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
                     if (int.TryParse(x, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && i >= 0 && i < _rows.Count) sel.Add(i);
+            }
+
             Select(sel);
 
             // none selected: the fields show the new row (what Add adds):
@@ -595,8 +607,11 @@ namespace AggioCad.Windows
 
             // on in one row at most when its field is (Win.Exclusive): cleared in the others:
             if (val == "1" && _fields.Any(f => f.Col == col && f.Exclusive))
+            {
                 for (int j = 0; j < _rows.Count; j++)
                     if (j != i && Cell(_rows[j], col) == "1") Set(j, Put(_rows[j], col, "0"));
+            }
+
             Store();
             var sel = Selected();
             if (sel.Count > 0)
@@ -720,10 +735,13 @@ namespace AggioCad.Windows
 
             // a row added: its unique field (its key) ready to be typed:
             if (act == "new" || act == "copy" || act == "add")
+            {
                 _list.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (_fields.FirstOrDefault(x => x.Unique != null)?.El is TextBox x && x.IsEnabled) { x.Focus(); x.SelectAll(); }
                 }), System.Windows.Threading.DispatcherPriority.Input);
+            }
+
             return true;
         }
 
@@ -870,7 +888,10 @@ namespace AggioCad.Windows
                     tb.Text = text;
                     if (text == "") tb.Height = 0; else tb.ClearValue(FrameworkElement.HeightProperty);
                 }
-                else if (e is HeaderedContentControl h) h.Header = text;
+                else if (e is HeaderedContentControl h)
+                {
+                    h.Header = text;
+                }
             }
         }
 
@@ -905,11 +926,20 @@ namespace AggioCad.Windows
                 {
                     var r = _rows[i];
                     string kind = Cell(r, c[0]).ToUpperInvariant(), w = Cell(r, c[2]), band;
-                    if (kind == "L") band = "L?0";
-                    else if (kind == "S") band = "S?" + w;
+                    if (kind == "L")
+                    {
+                        band = "L?0";
+                    }
+                    else if (kind == "S")
+                    {
+                        band = "S?" + w;
+                    }
 
                     // a Hatch layer without hatch (Has a hatch off): a space, its border kept:
-                    else if (c.Length > 10 && Cell(r, c[10]) == "0") band = "S?" + w;
+                    else if (c.Length > 10 && Cell(r, c[10]) == "0")
+                    {
+                        band = "S?" + w;
+                    }
                     else
                     {
                         int j = pf != null ? IndexOf(pf, Cell(r, c[1])) : -1;
@@ -920,7 +950,9 @@ namespace AggioCad.Windows
                         if (f.Length > 4 && f[4].StartsWith("w", StringComparison.Ordinal)
                             && double.TryParse(f[4].Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture, out double pw)
                             && double.TryParse(w, NumberStyles.Float, CultureInfo.InvariantCulture, out double th))
+                        {
                             f[4] = (pw * th).ToString("R", CultureInfo.InvariantCulture);
+                        }
 
                         // or by the band settings of the row (Scale by width, its width factor:
                         // the thickness x the factor drawing units, at the drawing scale):
@@ -1051,10 +1083,15 @@ namespace AggioCad.Windows
         // their areas (share x framing + rest x cavity, a mass):
         private sealed class Per
         {
-            public int M, W = -1, FM = -1, FP = -1;
+            public int M;
+            public int W = -1;
+            public int FM = -1;
+            public int FP = -1;
             public bool Parallel;
-            public Field MF, FF;
-            public List<string> Data, FData;
+            public Field MF;
+            public Field FF;
+            public List<string> Data;
+            public List<string> FData;
         }
 
         // The spec "m:w:list[:fm:fp:flist:p|a]" ({per}; "m:list[...]" for {miss}, no w):
@@ -1074,7 +1111,11 @@ namespace AggioCad.Windows
                 _s.Lists.TryGetValue(ps[n + 2], out sp.FData);
                 sp.Parallel = ps.Length > n + 3 && ps[n + 3] == "p";
             }
-            else sp.FM = -1;
+            else
+            {
+                sp.FM = -1;
+            }
+
             return sp;
         }
 
@@ -1090,7 +1131,7 @@ namespace AggioCad.Windows
             double w = 0, fx = 0;
             if (wc >= 0) double.TryParse(Cell(r, wc), NumberStyles.Float, CultureInfo.InvariantCulture, out w);
             if (d.Length > 1) double.TryParse(d[1], NumberStyles.Float, CultureInfo.InvariantCulture, out fx);
-            v = pu * w + fx;
+            v = (pu * w) + fx;
             return true;
         }
 
@@ -1104,8 +1145,8 @@ namespace AggioCad.Windows
             if (!double.TryParse(Cell(r, sp.FP), NumberStyles.Float, CultureInfo.InvariantCulture, out double pc) || pc <= 0 || pc >= 100
                 || !ItemOf(r, sp.FF, sp.FM, sp.W, sp.FData, out double vf)) return false;
             double f = pc / 100, c = v;
-            if (!sp.Parallel) v = f * vf + (1 - f) * c;
-            else v = vf > 0 && c > 0 ? 1 / (f / vf + (1 - f) / c) : 0;
+            if (!sp.Parallel) v = (f * vf) + ((1 - f) * c);
+            else v = vf > 0 && c > 0 ? 1 / ((f / vf) + ((1 - f) / c)) : 0;
             return true;
         }
 

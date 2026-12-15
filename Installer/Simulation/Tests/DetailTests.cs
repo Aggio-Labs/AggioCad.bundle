@@ -50,7 +50,7 @@ namespace AggioCad.Simulation.Tests
             for (int k = 2; k < l.Length; k++)
             {
                 double a = l[k - 1] - l[k - 2], b = l[k] - l[k - 1];
-                Assert.True(Math.Max(a, b) <= 2 * Math.Min(a, b) + 1e-9, "intervals " + a + " and " + b);
+                Assert.True(Math.Max(a, b) <= (2 * Math.Min(a, b)) + 1e-9, "intervals " + a + " and " + b);
             }
         }
 

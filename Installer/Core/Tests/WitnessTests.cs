@@ -44,7 +44,8 @@ namespace AggioCad.Core.Tests
         // the C# as the sections of Lisp are:
         private static string KeptDir => Path.Combine(Dir, "Kept");
 
-        private const char Us = (char)31, Nil = (char)30;
+        private const char Us = (char)31;
+        private const char Nil = (char)30;
         private static readonly string[] Keys = { "QuickShape", "QuickDrawAssembly", "QuickDraw", "Material", "HatchPreset" };
 
         // ----- what the C# gives, written as Witness.lsp writes it -----
@@ -121,9 +122,14 @@ namespace AggioCad.Core.Tests
             foreach (var t in Nums) o.Put(Line(new[] { t, Lisp.Distof(t) is double v ? Lisp.Rtos(v, 15, 0) : null }));
             o.Sec("rtos");
             foreach (var dz in Dimzins)
+            {
                 foreach (var n in new[] { 0, 2, 4, 8 })
+                {
                     foreach (var v in Reals)
                         o.Put(Line(new[] { dz.ToString(CultureInfo.InvariantCulture), n.ToString(CultureInfo.InvariantCulture), Lisp.Rtos(v, n, dz), Lisp.NumP(v, n, dz) }));
+                }
+            }
+
             return o.Lines;
         }
 
@@ -207,12 +213,14 @@ namespace AggioCad.Core.Tests
 
             o.Rows("assemblies read", read);
             foreach (var dz in new[] { 0, 8 })
+            {
                 foreach (var (name, f) in Factors)
                 {
                     var sc = read.Select(r => Assemblies.Scale(r, f, 8, dz)).ToList();
                     o.Rows("assemblies " + name + " " + dz, sc.Select(r => new[] { r[0], r[3] }));
                     o.Rows("assemblies " + name + " " + dz + " back", sc.Select(r => new[] { r[0], Assemblies.Scale(r, 1.0 / f, 4, dz)[3] }));
                 }
+            }
         }
 
         // The hatch presets and the materials of the case (wt:materials); a case read by the
@@ -818,9 +826,15 @@ namespace AggioCad.Core.Tests
             };
         }
 
-        private const string LispRead = "assemblies lisp", MatLisp = "materials lisp", ShowLisp = "shows lisp", AsmWinLisp = "asmwin lisp",
-                     AsmTabLisp = "asmtab lisp", HpTabLisp = "hptab lisp", MatTabLisp = "mattab lisp", QsTabLisp = "qstab lisp",
-                     QdTabLisp = "qdtab lisp";
+        private const string LispRead = "assemblies lisp";
+        private const string MatLisp = "materials lisp";
+        private const string ShowLisp = "shows lisp";
+        private const string AsmWinLisp = "asmwin lisp";
+        private const string AsmTabLisp = "asmtab lisp";
+        private const string HpTabLisp = "hptab lisp";
+        private const string MatTabLisp = "mattab lisp";
+        private const string QsTabLisp = "qstab lisp";
+        private const string QdTabLisp = "qdtab lisp";
 
         // The cases whose assemblies or materials the Lisp reads, the C# giving null: the
         // marker, the cases, the sections of the Lisp then left out (those of its prefix, but
@@ -907,7 +921,10 @@ namespace AggioCad.Core.Tests
                     res[head[0].Substring(1)] = cur = new List<string>();
                     if (head.Length > 1) cur.Add(string.Join(Us.ToString(), head.Skip(1)));
                 }
-                else cur?.Add(l);
+                else
+                {
+                    cur?.Add(l);
+                }
             }
 
             return res;
@@ -979,8 +996,10 @@ namespace AggioCad.Core.Tests
                     var cf = Directory.GetFiles(Path.Combine(root, "User"), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(root, f)).ToList();
                     Assert.Equal(lf.OrderBy(x => x, StringComparer.Ordinal), cf.OrderBy(x => x, StringComparer.Ordinal));
                     foreach (var f in lf)
+                    {
                         Assert.True(File.ReadAllBytes(Path.Combine(witness, f)).SequenceEqual(File.ReadAllBytes(Path.Combine(root, f))),
                                     name + ": " + f + " is not written as the Lisp writes it.");
+                    }
                 }
             }
             finally

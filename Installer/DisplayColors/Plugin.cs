@@ -227,8 +227,14 @@ namespace AggioCad.DisplayColors
                 string why = State.LayerChanged(l);
                 if (why != null) Dirty(sender as Database, why);
             }
-            else if (o is Layout) Check(sender as Database);
-            else if (o is BlockTableRecord b && b.IsFromExternalReference) Check(sender as Database);
+            else if (o is Layout)
+            {
+                Check(sender as Database);
+            }
+            else if (o is BlockTableRecord b && b.IsFromExternalReference)
+            {
+                Check(sender as Database);
+            }
         }
 
         private static void Dirty(Database db, string why)

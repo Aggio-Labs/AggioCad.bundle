@@ -316,13 +316,18 @@ namespace AggioCad.DisplayColors
             string path = null;
             try
             {
-                if (Path.IsPathRooted(name) && File.Exists(name)) path = name;
+                if (Path.IsPathRooted(name) && File.Exists(name))
+                {
+                    path = name;
+                }
                 else
+                {
                     foreach (string d in Dirs)
                     {
                         string p = Path.Combine(d.Trim(), name);
                         if (File.Exists(p)) { path = p; break; }
                     }
+                }
 
                 if (path == null) { Missing = name; return null; }
                 var time = File.GetLastWriteTimeUtc(path);

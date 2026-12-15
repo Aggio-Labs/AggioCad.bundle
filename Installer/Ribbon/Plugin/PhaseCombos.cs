@@ -37,7 +37,8 @@ namespace AggioCad.Ribbon
 
         // The phases of Phase.csv (sent by DynALisp), also used by the Status of Layer Transfer:
         public static List<KeyValuePair<string, string>> Phases = Defaults;
-        private static bool _auto, _reactors;
+        private static bool _auto;
+        private static bool _reactors;
 
         // The phases with their descriptions in the language of the AutoCAD installed (T.Lang): the Description.<lang>
         // column of Phase.csv, read by the plugin (Host.Standard, in UTF-8; the Lisp side reads
@@ -142,7 +143,8 @@ namespace AggioCad.Ribbon
             public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
             public override string PanelTitle => "Drawing Behaviors";
 
-            private RibbonCombo _autoCombo, _phaseCombo;
+            private RibbonCombo _autoCombo;
+            private RibbonCombo _phaseCombo;
             private RibbonButton _autoOn, _autoOff;
             private Host.Picks _autoPicks, _phasePicks;
             private List<KeyValuePair<string, string>> _shown;

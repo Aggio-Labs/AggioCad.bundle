@@ -203,11 +203,13 @@ namespace AggioCad.Ribbon
             }
 
             foreach (var p in Parts)
+            {
                 if (p.Row != null && p.Due)
                 {
                     p.Pending = false;
                     try { Work.Time("ribbon: drop-downs shown again", p.Refresh); } catch (System.Exception ex) { Log(ex.Message); }
                 }
+            }
 
             // The texts of the tab in the language of the AutoCAD installed (Translations.cs), once a
             // second at most while the tab is not there:
@@ -292,10 +294,15 @@ namespace AggioCad.Ribbon
                 for (int k = 0; k < src.Items.Count && at < 0; k++)
                 {
                     var it = src.Items[k];
-                    if (IsButton(it, p)) at = k + 1;
+                    if (IsButton(it, p))
+                    {
+                        at = k + 1;
+                    }
                     else if (it is RibbonRowPanel rp)
+                    {
                         for (int j = 0; j < rp.Items.Count; j++)
                             if (IsButton(rp.Items[j], p)) { where = rp.Items; at = j + 1; break; }
+                    }
                 }
 
                 if (at < 0)
@@ -438,9 +445,12 @@ namespace AggioCad.Ribbon
             {
                 string dir = Path.GetDirectoryName(typeof(Host).Assembly.Location);
                 for (string d = dir; d != null; d = Path.GetDirectoryName(d))
+                {
                     if (string.Equals(Path.GetFileName(d), "Resources", StringComparison.OrdinalIgnoreCase)
                         && string.Equals(Path.GetFileName(Path.GetDirectoryName(d) ?? ""), "Contents", StringComparison.OrdinalIgnoreCase))
                         return d;
+                }
+
                 return dir;
             }
         }
@@ -478,12 +488,24 @@ namespace AggioCad.Ribbon
                 if (quoted)
                 {
                     if (c == '"' && i + 1 < line.Length && line[i + 1] == '"') { cur.Append('"'); i++; }
-                    else if (c == '"') quoted = false;
-                    else cur.Append(c);
+                    else if (c == '"')
+                    {
+                        quoted = false;
+                    }
+                    else
+                    {
+                        cur.Append(c);
+                    }
                 }
-                else if (c == '"') quoted = true;
+                else if (c == '"')
+                {
+                    quoted = true;
+                }
                 else if (c == sep) { res.Add(cur.ToString()); cur.Clear(); }
-                else cur.Append(c);
+                else
+                {
+                    cur.Append(c);
+                }
             }
 
             res.Add(cur.ToString());

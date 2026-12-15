@@ -97,13 +97,13 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
-using Region = AggioCad.Simulation.Core.Region;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
+using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 [assembly: CommandClass(typeof(AggioCad.Simulation.Plugin))]
 
@@ -143,7 +143,12 @@ namespace AggioCad.Simulation
         private class Input
         {
             public Check Ck;
-            public double[] Lambda, Delta, Temp, Rh, Rs, Rsc;
+            public double[] Lambda;
+            public double[] Delta;
+            public double[] Temp;
+            public double[] Rh;
+            public double[] Rs;
+            public double[] Rsc;
             public bool Same = true;
             public SortedSet<string> NoVapour = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
             public SortedSet<string> NoHumidity = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -575,6 +580,7 @@ namespace AggioCad.Simulation
         {
             var t = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             if (o is List<string> l)
+            {
                 foreach (var x in l)
                 {
                     var f = x.Split('|');
@@ -583,6 +589,7 @@ namespace AggioCad.Simulation
                     Array.Copy(f, 1, v, 0, v.Length);
                     t[f[0]] = v;
                 }
+            }
 
             return t;
         }

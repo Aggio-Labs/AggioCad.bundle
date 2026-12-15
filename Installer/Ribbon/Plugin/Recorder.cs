@@ -90,7 +90,10 @@ namespace AggioCad.Ribbon
 
         private static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
 
-        private const int Ping = 50, Stall = 300, SlowCommand = 1000, Recent = 15000;
+        private const int Ping = 50;
+        private const int Stall = 300;
+        private const int SlowCommand = 1000;
+        private const int Recent = 15000;
 
         private static DateTime _began;
         private static DispatcherTimer _timer;
@@ -103,7 +106,8 @@ namespace AggioCad.Ribbon
         private static readonly Dictionary<string, Agg> Minute = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
         private static readonly Queue<(long At, long Ticks, string Name)> Last = new();
-        private static long _lastIdle = -1, _noIdleMinute;
+        private static long _lastIdle = -1;
+        private static long _noIdleMinute;
         private static int _idlesMinute;
 
         public static void Step(string name, long ticks)
@@ -147,11 +151,16 @@ namespace AggioCad.Ribbon
         // ---- the stalls and the cursor, watched by threads of their own ----
         private static Dispatcher _ui;
         private static volatile bool _run;
-        private static Thread _pinger, _watcher;
+        private static Thread _pinger;
+        private static Thread _watcher;
         private static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
-        private static int _stallsMinute, _cursorMinute, _answers;
+        private static int _stallsMinute;
+        private static int _cursorMinute;
+        private static int _answers;
         private static long _stallMaxMinute;
-        private static int _stallsWhole, _cursorWhole, _marks;
+        private static int _stallsWhole;
+        private static int _cursorWhole;
+        private static int _marks;
         private static long _stallMaxWhole;
 
         private static void Pinger()
@@ -171,20 +180,21 @@ namespace AggioCad.Ribbon
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
+        private struct CURSORINFO { public int cbSize, flags; public nint hCursor; public int x, y; }
 
-        [DllImport("user32.dll")] private static extern bool GetCursorInfo(ref CURSORINFO pci);
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorInfo(ref CURSORINFO pci);
 
         private static void Watcher()
         {
-            IntPtr last = IntPtr.Zero;
+            nint last = nint.Zero;
             bool first = true;
             while (_run)
             {
                 var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
                 if (GetCursorInfo(ref ci))
                 {
-                    IntPtr now = (ci.flags & 1) == 0 ? IntPtr.Zero : ci.hCursor;
+                    nint now = (ci.flags & 1) == 0 ? nint.Zero : ci.hCursor;
                     if (!first && now != last) Interlocked.Increment(ref _cursorMinute);
                     last = now;
                     first = false;
@@ -198,7 +208,8 @@ namespace AggioCad.Ribbon
         private static readonly HashSet<Document> Watched = new();
         private static string _command;
         private static long _commandAt;
-        private static int _commandsMinute, _commandsWhole;
+        private static int _commandsMinute;
+        private static int _commandsWhole;
 
         private static string NameOf(Document d)
         {
@@ -300,7 +311,7 @@ namespace AggioCad.Ribbon
                 "Display " + (Env("DynalispDisplayOn") == "1" ? "on" : "off") + ", Interface " + (Env("DynalispInterface") ?? "-")
                     + ", File tabs " + (Env("DynalispFileTabColors") ?? "-") + ", parts of the plugin " + Work.PartsOff(),
                 "Each minute: a summary. At once: AutoCAD not answering for " + Stall + " ms or more,",
-                "the commands of " + SlowCommand / 1000 + " s or more, the drawings opened and closed, and each Bug now you clicked.",
+                "the commands of " + (SlowCommand / 1000) + " s or more, the drawings opened and closed, and each Bug now you clicked.",
                 "",
             });
             On = true;
@@ -335,8 +346,11 @@ namespace AggioCad.Ribbon
         private static void Drain()
         {
             while (Guard.Stops.TryDequeue(out var g))
+            {
                 Line("the WPF queue of AutoCAD stopped for " + g.Ms + " ms (ribbon, palettes, tabs): "
                      + (g.Helped ? "started again by the guard (its message posted " + g.Posts + " x)" : g.Posts > 0 ? "the guard posted its message " + g.Posts + " x, it went on later" : "it went on by itself"));
+            }
+
             while (Stalls.TryDequeue(out var st))
             {
                 _stallsMinute++; _stallsWhole++;
@@ -435,7 +449,8 @@ namespace AggioCad.Ribbon
         private static class Badge
         {
             private static Window _w;
-            private static TextBlock _time, _note;
+            private static TextBlock _time;
+            private static TextBlock _note;
 
             private static bool French => (Env("DynalispLanguage") ?? (T.Lang == "fr" ? "French" : "English")) == "French";
 
@@ -473,13 +488,21 @@ namespace AggioCad.Ribbon
   </StackPanel>
 </Border>";
 
-            [StructLayout(LayoutKind.Sequential)] private struct Rect { public int Left, Top, Right, Bottom; }
+            [StructLayout(LayoutKind.Sequential)]
+            private struct Rect { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
 
-            [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Rect r);
+            [DllImport("user32.dll")]
+            private static extern bool GetWindowRect(nint hwnd, out Rect r);
 
-            [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+            [DllImport("user32.dll")]
+            private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
 
-            private const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+            private const uint SWP_NOSIZE = 0x1;
+            private const uint SWP_NOZORDER = 0x4;
+            private const uint SWP_NOACTIVATE = 0x10;
 
             public static void Show()
             {
@@ -517,7 +540,7 @@ namespace AggioCad.Ribbon
                         Content = root,
                     };
                     root.MouseLeftButtonDown += (s, e) => { if (!(e.OriginalSource is DependencyObject o && Inside<Button>(o))) try { w.DragMove(); } catch { } };
-                    IntPtr main = AcApp.MainWindow.Handle;
+                    nint main = AcApp.MainWindow.Handle;
                     _ = new WindowInteropHelper(w) { Owner = main };  // (sets the owner of w; the helper is not kept)
                     w.Loaded += (s, e) =>
                     {
@@ -526,7 +549,7 @@ namespace AggioCad.Ribbon
                         {
                             var hwnd = new WindowInteropHelper(w).Handle;
                             if (GetWindowRect(main, out var r) && GetWindowRect(hwnd, out var me))
-                                SetWindowPos(hwnd, IntPtr.Zero, r.Right - (me.Right - me.Left) - 60, r.Top + 190, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+                                SetWindowPos(hwnd, nint.Zero, r.Right - (me.Right - me.Left) - 60, r.Top + 190, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
                         }
                         catch { }
                     };

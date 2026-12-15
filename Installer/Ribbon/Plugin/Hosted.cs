@@ -33,6 +33,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -46,8 +48,6 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using System.ComponentModel;
-using System.Collections.Specialized;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Ribbon
@@ -68,14 +68,20 @@ namespace AggioCad.Ribbon
         private static readonly Dictionary<object, Found> Themes = new(ReferenceEqualityComparer.Instance);
         private static bool _on;
         private static Look _look = Look.Dark;
-        private static int _sources = -1, _next, _full, _walked, _ms;
+        private static int _sources = -1;
+        private static int _next;
+        private static int _full;
+        private static int _walked;
+        private static int _ms;
 
         // The windows already walked: a new one (a palette opened) is walked at once, all of
         // them again every 30 s at most when their number changed (a tree filled later).
         private static readonly HashSet<PresentationSource> Walked = new(ReferenceEqualityComparer.Instance);
         private const int Full = 30000;
         private static string _fail;
-        private const int Every = 2000, Limit = 3, MaxNodes = 60000;
+        private const int Every = 2000;
+        private const int Limit = 3;
+        private const int MaxNodes = 60000;
 
         // The colour properties whose binding source may be a theme, with the type that has
         // each (Control.BackgroundProperty is the one of Panel, added to Control: its
@@ -160,10 +166,13 @@ namespace AggioCad.Ribbon
             catch { }
             Walked.RemoveWhere(s => s.IsDisposed);
             foreach (var src in Sources().Where(Walked.Add).ToList())
+            {
                 Visit(src.RootVisual, src.RootVisual?.GetType().Name, (th, where) =>
                 {
                     if (!skinned.Contains(th) && seen.Add(th)) Take(th, where);
                 }, ref nodes);
+            }
+
             _walked += nodes;
             _ms = (int)sw.ElapsedMilliseconds;
             _fail = null;
@@ -194,8 +203,10 @@ namespace AggioCad.Ribbon
                 {
                     if (IsTheme(fe.DataContext)) found(fe.DataContext, where + " (data context)");
                     if (fe.Resources != null && (fe.Resources.Count > 0 || fe.Resources.MergedDictionaries.Count > 0))
+                    {
                         foreach (var v in Values(fe.Resources))
                             if (IsTheme(v)) found(v, where + " (resource)");
+                    }
                 }
 
                 object over = null;
@@ -217,11 +228,20 @@ namespace AggioCad.Ribbon
             try { b = BindingOperations.GetBindingExpressionBase(d, dp); } catch { yield break; }
             if (b is BindingExpression be) { if (be.ResolvedSource != null) yield return be.ResolvedSource; }
             else if (b is MultiBindingExpression mb)
+            {
                 foreach (var x in mb.BindingExpressions.OfType<BindingExpression>())
-                    if (x.ResolvedSource != null) yield return x.ResolvedSource;
-            else if (b is PriorityBindingExpression pb)
-                foreach (var y in pb.BindingExpressions.OfType<BindingExpression>())
+                {
+                    if (x.ResolvedSource != null)
+                    {
+                        yield return x.ResolvedSource;
+                    }
+                    else if (b is PriorityBindingExpression pb)
+                    {
+                        foreach (var y in pb.BindingExpressions.OfType<BindingExpression>())
                     if (y.ResolvedSource != null) yield return y.ResolvedSource;
+                    }
+                }
+            }
         }
 
         private static IEnumerable<object> Values(ResourceDictionary rd, int depth = 0)
@@ -306,7 +326,9 @@ namespace AggioCad.Ribbon
                 Fix(c);
             }
             else if (d is ItemsControl ic && n == "SwitchItemsControl" && Lists.Add(ic))
+            {
                 ((INotifyCollectionChanged)ic.Items).CollectionChanged += OnList;
+            }
         }
 
         private static void OnTab(object sender, EventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (its colour changed)", () => Fix(c)); }
@@ -338,7 +360,7 @@ namespace AggioCad.Ribbon
                 if (d is Shape sh && !ReferenceEquals(d, c))
                 {
                     var be = BindingOperations.GetBindingExpression(sh, Shape.FillProperty);
-                    if (TabShapes.Contains(sh) || be?.ParentBinding?.Path?.Path == "Background" && (be.ResolvedSource == null || ReferenceEquals(be.ResolvedSource, c)))
+                    if (TabShapes.Contains(sh) || (be?.ParentBinding?.Path?.Path == "Background" && (be.ResolvedSource == null || ReferenceEquals(be.ResolvedSource, c))))
                         yield return sh;
                 }
 
@@ -420,8 +442,11 @@ namespace AggioCad.Ribbon
         {
             TabsBack();
             foreach (var f in Themes.Values)
+            {
                 foreach (var (node, prop, was) in Enumerable.Reverse(f.Kept))
                     try { prop.SetValue(node, was); } catch { }
+            }
+
             Themes.Clear();
             Walked.Clear();
             _sources = -1;
@@ -518,11 +543,14 @@ namespace AggioCad.Ribbon
         // CAcColorTheme of AdUi (from which the native themes and their controls take their
         // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
         // from 0 until the call fails or Max: how many elements they have is not known.
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StaticFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate nint StaticFn();
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate uint ColorFn(IntPtr self, int element);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate uint ColorFn(nint self, int element);
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int IntFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int IntFn();
 
         private static void Colours2(List<string> r)
         {
@@ -532,13 +560,13 @@ namespace AggioCad.Ribbon
                 foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
                     if (m.ModuleName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) { mod = m; break; }
                 if (mod == null) { r.Add(prefix + ": not loaded"); return; }
-                var ex = new Dictionary<string, IntPtr>();
+                var ex = new Dictionary<string, nint>();
                 NativeThemes.Exports(mod.BaseAddress, ex, x => x == getName || x == colName || x == darkName);
                 if (!ex.TryGetValue(getName, out var g) || !ex.TryGetValue(colName, out var c)) { r.Add(mod.ModuleName + ": functions not found"); return; }
-                IntPtr theme = Marshal.GetDelegateForFunctionPointer<StaticFn>(g)();
-                r.Add(mod.ModuleName + ": current theme " + (theme == IntPtr.Zero ? "none" : "found")
+                nint theme = Marshal.GetDelegateForFunctionPointer<StaticFn>(g)();
+                r.Add(mod.ModuleName + ": current theme " + (theme == nint.Zero ? "none" : "found")
                     + (ex.TryGetValue(darkName, out var d) ? ", dark " + Marshal.GetDelegateForFunctionPointer<IntFn>(d)() : ""));
-                if (theme == IntPtr.Zero) return;
+                if (theme == nint.Zero) return;
                 var get = Marshal.GetDelegateForFunctionPointer<ColorFn>(c);
                 var line = new StringBuilder();
                 for (int e = 0; e < max; e++)
@@ -546,7 +574,7 @@ namespace AggioCad.Ribbon
                     uint v;
                     try { v = get(theme, e); }
                     catch (System.Exception x) { r.Add("  element " + e + ": " + x.GetType().Name + ", stopped"); break; }
-                    var col = Color.FromRgb((byte)(v & 0xFF), (byte)(v >> 8 & 0xFF), (byte)(v >> 16 & 0xFF));
+                    var col = Color.FromRgb((byte)(v & 0xFF), (byte)((v >> 8) & 0xFF), (byte)((v >> 16) & 0xFF));
                     line.Append(e.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " " + Hex(col) + (v >> 24 != 0 ? "/" + (v >> 24).ToString("X2", CultureInfo.InvariantCulture) : "   ") + (Blue(col) ? "*" : " "));
                     if (e % 8 == 7) { r.Add(line.ToString()); line.Clear(); }
                 }
@@ -569,14 +597,14 @@ namespace AggioCad.Ribbon
             int n = 0;
             foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
             {
-                var into = new Dictionary<string, IntPtr>();
+                var into = new Dictionary<string, nint>();
                 try
                 {
                     bool frame = m.ModuleName.StartsWith("AdApplicationFrame", StringComparison.OrdinalIgnoreCase)
                         || m.ModuleName.StartsWith("AdImp", StringComparison.OrdinalIgnoreCase);
                     NativeThemes.Exports(m.BaseAddress, into, x => frame
                         || x.Contains("ColorTheme", StringComparison.Ordinal) || x.Contains("ColourTheme", StringComparison.Ordinal) || x.Contains("ThemeColor", StringComparison.Ordinal)
-                        || (x.Contains("ApplicationFrame", StringComparison.Ordinal) || x.Contains("TitleBar", StringComparison.Ordinal)) && (x.Contains("Color", StringComparison.Ordinal) || x.Contains("Theme", StringComparison.Ordinal)));
+                        || ((x.Contains("ApplicationFrame", StringComparison.Ordinal) || x.Contains("TitleBar", StringComparison.Ordinal)) && (x.Contains("Color", StringComparison.Ordinal) || x.Contains("Theme", StringComparison.Ordinal))));
                 }
                 catch { continue; }
                 foreach (var k in into.Keys.OrderBy(k => k))
@@ -596,61 +624,91 @@ namespace AggioCad.Ribbon
         }
 
         // ---- the windows on the screen ----
-        [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
 
-        private delegate bool EnumProc(IntPtr h, IntPtr l);
+        private delegate bool EnumProc(nint h, nint l);
 
-        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc f, IntPtr l);
+        [DllImport("user32.dll")]
+        private static extern bool EnumWindows(EnumProc f, nint l);
 
-        [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+        [DllImport("user32.dll")]
+        private static extern bool EnumChildWindows(nint p, EnumProc f, nint l);
 
-        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(nint h, out uint pid);
 
-        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(nint h);
 
-        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint h, out RECT r);
 
-        [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr h);
+        [DllImport("user32.dll")]
+        private static extern nint GetParent(nint h);
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetClassName(nint h, StringBuilder s, int n);
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetWindowText(nint h, StringBuilder s, int n);
 
-        [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr h);
+        [DllImport("user32.dll")]
+        private static extern nint GetDC(nint h);
 
-        [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr h, IntPtr dc);
+        [DllImport("user32.dll")]
+        private static extern int ReleaseDC(nint h, nint dc);
 
-        [DllImport("user32.dll")] private static extern int GetSystemMetrics(int i);
+        [DllImport("user32.dll")]
+        private static extern int GetSystemMetrics(int i);
 
-        [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr dc);
+        [DllImport("gdi32.dll")]
+        private static extern nint CreateCompatibleDC(nint dc);
 
-        [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleBitmap(IntPtr dc, int w, int h);
+        [DllImport("gdi32.dll")]
+        private static extern nint CreateCompatibleBitmap(nint dc, int w, int h);
 
-        [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
+        [DllImport("gdi32.dll")]
+        private static extern nint SelectObject(nint dc, nint o);
 
-        [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr d, int x, int y, int w, int h, IntPtr s, int sx, int sy, int op);
+        [DllImport("gdi32.dll")]
+        private static extern bool BitBlt(nint d, int x, int y, int w, int h, nint s, int sx, int sy, int op);
 
-        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr o);
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteObject(nint o);
 
-        [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr dc);
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteDC(nint dc);
 
-        [DllImport("gdi32.dll")] private static extern int GetDIBits(IntPtr dc, IntPtr bmp, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFO bi, uint usage);
+        [DllImport("gdi32.dll")]
+        private static extern int GetDIBits(nint dc, nint bmp, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFO bi, uint usage);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct BITMAPINFO
         {
-            public int Size, Width, Height; public short Planes, BitCount; public int Compression, SizeImage, XPels, YPels, ClrUsed, ClrImportant;
+            public int Size;
+            public int Width;
+            public int Height; public short Planes;
+public short BitCount; public int Compression;
+public int SizeImage;
+public int XPels;
+public int YPels;
+public int ClrUsed;
+public int ClrImportant;
         }
 
-        private static string ClassOf(IntPtr h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
+        private static string ClassOf(nint h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
 
-        private static string TextOf(IntPtr h) { var sb = new StringBuilder(128); return GetWindowText(h, sb, 128) > 0 ? sb.ToString() : ""; }
+        private static string TextOf(nint h) { var sb = new StringBuilder(128); return GetWindowText(h, sb, 128) > 0 ? sb.ToString() : ""; }
 
         private static void Pixels(List<string> r)
         {
             int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77), vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
             byte[] bits = new byte[vw * vh * 4];
-            IntPtr sdc = GetDC(IntPtr.Zero), mdc = CreateCompatibleDC(sdc), bmp = CreateCompatibleBitmap(sdc, vw, vh);
+            nint sdc = GetDC(nint.Zero), mdc = CreateCompatibleDC(sdc), bmp = CreateCompatibleBitmap(sdc, vw, vh);
             bool read;
             try
             {
@@ -660,59 +718,61 @@ namespace AggioCad.Ribbon
                 var bi = new BITMAPINFO { Size = 40, Width = vw, Height = -vh, Planes = 1, BitCount = 32 };
                 read = GetDIBits(mdc, bmp, 0, (uint)vh, bits, ref bi, 0) != 0;
             }
-            finally { DeleteObject(bmp); DeleteDC(mdc); _ = ReleaseDC(IntPtr.Zero, sdc); }
+            finally { DeleteObject(bmp); DeleteDC(mdc); _ = ReleaseDC(nint.Zero, sdc); }
             if (!read) { r.Add("The screen could not be read (GetDIBits): no pixels counted."); return; }
 
             // Each pixel given to the last (deepest, topmost child) visible window of AutoCAD over it:
             uint pid = (uint)Process.GetCurrentProcess().Id;
-            var wins = new List<(IntPtr H, RECT R, int Depth)>();
-            void Add(IntPtr h, int depth)
+            var wins = new List<(nint H, RECT R, int Depth)>();
+            void Add(nint h, int depth)
             {
                 if (!IsWindowVisible(h) || !GetWindowRect(h, out var rc) || rc.Right <= rc.Left || rc.Bottom <= rc.Top) return;
                 wins.Add((h, rc, depth));
-                EnumChildWindows(h, (c, _) => { if (GetParent(c) == h) Add(c, depth + 1); return true; }, IntPtr.Zero);
+                EnumChildWindows(h, (c, _) => { if (GetParent(c) == h) Add(c, depth + 1); return true; }, nint.Zero);
             }
 
-            var tops = new List<IntPtr>();
-            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint p); if (p == pid) tops.Add(h); return true; }, IntPtr.Zero);
+            var tops = new List<nint>();
+            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint p); if (p == pid) tops.Add(h); return true; }, nint.Zero);
 
             // EnumWindows gives the topmost first: the last added wins, so the tops go in reverse.
             tops.Reverse();
             foreach (var h in tops) Add(h, 0);
-            var counts = new Dictionary<IntPtr, (int N, Dictionary<uint, int> Cols)>();
+            var counts = new Dictionary<nint, (int N, Dictionary<uint, int> Cols)>();
 
             // A grid of one pixel in 2 each way (a quarter of them), enough to find each part:
             for (int y = 0; y < vh; y += 2)
+            {
                 for (int x = 0; x < vw; x += 2)
                 {
-                    int i = (y * vw + x) * 4;
+                    int i = ((y * vw) + x) * 4;
                     var c = Color.FromRgb(bits[i + 2], bits[i + 1], bits[i]);
                     if (!Blue(c)) continue;
                     int sx = x + vx, sy = y + vy;
-                    IntPtr owner = IntPtr.Zero;
+                    nint owner = nint.Zero;
                     for (int k = wins.Count - 1; k >= 0; k--)
                     {
                         var w = wins[k].R;
                         if (sx >= w.Left && sx < w.Right && sy >= w.Top && sy < w.Bottom) { owner = wins[k].H; break; }
                     }
 
-                    if (owner == IntPtr.Zero) continue;
+                    if (owner == nint.Zero) continue;
                     counts.TryGetValue(owner, out var e);
                     e.Cols ??= new Dictionary<uint, int>();
-                    uint key = (uint)(c.R << 16 | c.G << 8 | c.B);
+                    uint key = (uint)((c.R << 16) | (c.G << 8) | c.B);
                     e.Cols[key] = e.Cols.TryGetValue(key, out int m) ? m + 1 : 1;
                     e.N++;
                     counts[owner] = e;
                 }
+            }
 
             foreach (var (h, rc, depth) in wins)
             {
                 if (!counts.TryGetValue(h, out var e) || e.N < 20) continue;
                 var src = HwndSource.FromHwnd(h);
                 string chain = ClassOf(h);
-                for (IntPtr p = GetParent(h); p != IntPtr.Zero; p = GetParent(p)) chain = ClassOf(p) + " > " + chain;
+                for (nint p = GetParent(h); p != nint.Zero; p = GetParent(p)) chain = ClassOf(p) + " > " + chain;
                 r.Add("  " + chain + " \"" + TextOf(h) + "\" " + (rc.Right - rc.Left) + "x" + (rc.Bottom - rc.Top) + " at " + rc.Left + "," + rc.Top
-                    + ": " + e.N * 4 + " px (" + string.Join(" ", e.Cols.OrderByDescending(kv => kv.Value).Take(4).Select(kv => "#" + kv.Key.ToString("X6", CultureInfo.InvariantCulture) + " " + kv.Value * 4))
+                    + ": " + (e.N * 4) + " px (" + string.Join(" ", e.Cols.OrderByDescending(kv => kv.Value).Take(4).Select(kv => "#" + kv.Key.ToString("X6", CultureInfo.InvariantCulture) + " " + (kv.Value * 4)))
                     + ")" + (src != null ? ", WPF " + src.RootVisual?.GetType().FullName : ""));
             }
         }

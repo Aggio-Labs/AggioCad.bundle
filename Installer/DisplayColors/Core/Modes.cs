@@ -47,7 +47,9 @@ namespace AggioCad.DisplayColors.Core
     public sealed class Paint
     {
         public int Aci;
-        public byte R, G, B;
+        public byte R;
+        public byte G;
+        public byte B;
 
         public bool True => Aci == 0;
 
@@ -82,7 +84,8 @@ namespace AggioCad.DisplayColors.Core
 
     public static class Modes
     {
-        public const string Other = "*", Unphased = "-";
+        public const string Other = "*";
+        public const string Unphased = "-";
 
         // The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
         public static Mode Parse(string s)
@@ -111,7 +114,7 @@ namespace AggioCad.DisplayColors.Core
 
         private static bool IsLetters(string s)
         {
-            foreach (char c in s) if (!(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z')) return false;
+            foreach (char c in s) if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
             return true;
         }
 
@@ -156,13 +159,13 @@ namespace AggioCad.DisplayColors.Core
         {
             int c = pen ?? (aci7 ? 0 : rgb);
             int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-            if (grayscale) r = g = b = (int)Math.Round(0.299 * r + 0.587 * g + 0.114 * b);
+            if (grayscale) r = g = b = (int)Math.Round((0.299 * r) + (0.587 * g) + (0.114 * b));
             if (screen < 100)
             {
                 int k = Math.Max(0, screen);
-                r = 255 - (255 - r) * k / 100;
-                g = 255 - (255 - g) * k / 100;
-                b = 255 - (255 - b) * k / 100;
+                r = 255 - ((255 - r) * k / 100);
+                g = 255 - ((255 - g) * k / 100);
+                b = 255 - ((255 - b) * k / 100);
             }
 
             if (r == 0 && g == 0 && b == 0) return Paint.White;
@@ -235,9 +238,15 @@ namespace AggioCad.DisplayColors.Core
             bool q = false;
             foreach (char c in line)
             {
-                if (c == '"') q = !q;
+                if (c == '"')
+                {
+                    q = !q;
+                }
                 else if (c == sep && !q) { res.Add(cur.ToString()); cur.Clear(); }
-                else cur.Append(c);
+                else
+                {
+                    cur.Append(c);
+                }
             }
 
             res.Add(cur.ToString());

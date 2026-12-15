@@ -27,16 +27,16 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.GraphicsInterface;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
-using Region = AggioCad.Simulation.Core.Region;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using DbPolyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
+using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 namespace AggioCad.Simulation
 {
@@ -50,7 +50,8 @@ namespace AggioCad.Simulation
         // computed), its zone, its units, the width of its lines, and the field shown:
         public class Result
         {
-            public Thermal Heat, Surface;
+            public Thermal Heat;
+            public Thermal Surface;
             public Summary Summary;
             public Vapour Vapour;
             public Shape Zone;
@@ -207,7 +208,7 @@ namespace AggioCad.Simulation
         }
 
         private static Color Mix(int[] a, int[] b, double t) =>
-            Color.FromRgb((byte)(a[0] + (b[0] - a[0]) * t), (byte)(a[1] + (b[1] - a[1]) * t), (byte)(a[2] + (b[2] - a[2]) * t));
+            Color.FromRgb((byte)(a[0] + ((b[0] - a[0]) * t)), (byte)(a[1] + ((b[1] - a[1]) * t)), (byte)(a[2] + ((b[2] - a[2]) * t)));
 
         // The field of a run r over the drawing (its temperatures, or the relative humidity of its
         // vapour when r.Humidity), with what its summary tells (the dew point, the coldest interior
@@ -279,9 +280,13 @@ namespace AggioCad.Simulation
             }
 
             if (!double.IsNaN(s.Dew))
+            {
                 foreach (var f in th.Surfaces)
+                {
                     if (f.Ts < s.Dew && string.Equals(d.Regions[f.Climate].Climate, s.Interior, StringComparison.OrdinalIgnoreCase))
                         Segment(doc, f.A, f.B, Magenta, 3 * w);
+                }
+            }
 
             // The coldest interior surface:
             if (!double.IsNaN(s.Tsi) && !wet)
@@ -310,7 +315,7 @@ namespace AggioCad.Simulation
         private static (double, double, double, double, double) Place(Box b)
         {
             double size = Math.Max(b.Width, b.Height);
-            double x0 = b.X1 + size * 0.04, bw = size * 0.03, y0 = b.Y0 + b.Height * 0.1, bh = b.Height * 0.8;
+            double x0 = b.X1 + (size * 0.04), bw = size * 0.03, y0 = b.Y0 + (b.Height * 0.1), bh = b.Height * 0.8;
             return (x0, bw, y0, bh, Math.Min(bh / 16, size / 40));
         }
 
@@ -321,17 +326,17 @@ namespace AggioCad.Simulation
             var (x0, bw, y0, bh, th) = Place(b);
             int n = 16;
             for (int k = 0; k < n; k++)
-                Fill(doc, new Box(x0, y0 + bh * k / n, x0 + bw, y0 + bh * (k + 1) / n), Of((k + 0.5) / n), 255);
-            string Deg(double t) => (imperial ? (t * 1.8 + 32).ToString("0.#", CultureInfo.InvariantCulture) + " \u00b0F"
-                                              : t.ToString("0.#", CultureInfo.InvariantCulture) + " \u00b0C");
-            double tx = x0 + bw + th * 0.6;
-            Label(doc, tx, y0 - th / 2, th, Deg(lo) + (s.Exterior.Length > 0 ? "  " + Name(s.Exterior) : ""), Ink);
-            Label(doc, tx, y0 + bh - th / 2, th, Deg(hi) + (s.Interior.Length > 0 ? "  " + Name(s.Interior) : ""), Ink);
+                Fill(doc, new Box(x0, y0 + (bh * k / n), x0 + bw, y0 + (bh * (k + 1) / n)), Of((k + 0.5) / n), 255);
+            string Deg(double t) => imperial ? ((t * 1.8) + 32).ToString("0.#", CultureInfo.InvariantCulture) + " \u00b0F"
+                                              : t.ToString("0.#", CultureInfo.InvariantCulture) + " \u00b0C";
+            double tx = x0 + bw + (th * 0.6);
+            Label(doc, tx, y0 - (th / 2), th, Deg(lo) + (s.Exterior.Length > 0 ? "  " + Name(s.Exterior) : ""), Ink);
+            Label(doc, tx, y0 + bh - (th / 2), th, Deg(hi) + (s.Interior.Length > 0 ? "  " + Name(s.Interior) : ""), Ink);
             if (!double.IsNaN(s.Dew) && hi > lo && s.Dew > lo && s.Dew < hi)
             {
-                double y = y0 + bh * (s.Dew - lo) / (hi - lo);
-                Segment(doc, new P(x0 - bw * 0.3, y), new P(x0 + bw * 1.3, y), Magenta, th / 6);
-                Label(doc, tx, y - th / 2, th, Deg(s.Dew) + "  Dew point", Magenta);
+                double y = y0 + (bh * (s.Dew - lo) / (hi - lo));
+                Segment(doc, new P(x0 - (bw * 0.3), y), new P(x0 + (bw * 1.3), y), Magenta, th / 6);
+                Label(doc, tx, y - (th / 2), th, Deg(s.Dew) + "  Dew point", Magenta);
             }
 
             Condensation(doc, x0, bw, y0, th, s);
@@ -343,11 +348,11 @@ namespace AggioCad.Simulation
             var (x0, bw, y0, bh, th) = Place(b);
             int n = 16;
             for (int k = 0; k < n; k++)
-                Fill(doc, new Box(x0, y0 + bh * k / n, x0 + bw, y0 + bh * (k + 1) / n), Wet((k + 0.5) / n), 255);
-            double tx = x0 + bw + th * 0.6;
-            Label(doc, tx, y0 - th / 2, th, "0 %", Ink);
-            Label(doc, tx, y0 + bh / 2 - th / 2, th, "50 %", Ink);
-            Label(doc, tx, y0 + bh - th / 2, th, "100 %  Relative humidity", Ink);
+                Fill(doc, new Box(x0, y0 + (bh * k / n), x0 + bw, y0 + (bh * (k + 1) / n)), Wet((k + 0.5) / n), 255);
+            double tx = x0 + bw + (th * 0.6);
+            Label(doc, tx, y0 - (th / 2), th, "0 %", Ink);
+            Label(doc, tx, y0 + (bh / 2) - (th / 2), th, "50 %", Ink);
+            Label(doc, tx, y0 + bh - (th / 2), th, "100 %  Relative humidity", Ink);
             Condensation(doc, x0, bw, y0, th, s);
         }
 
@@ -355,9 +360,9 @@ namespace AggioCad.Simulation
         private static void Condensation(Document doc, double x0, double bw, double y0, double th, Summary s)
         {
             if (s.Condensing == 0) return;
-            double y = y0 - th * 3;
+            double y = y0 - (th * 3);
             Fill(doc, new Box(x0, y, x0 + bw, y + th), Magenta, 100);
-            Label(doc, x0 + bw + th * 0.6, y, th, "Condensation", Magenta);
+            Label(doc, x0 + bw + (th * 0.6), y, th, "Condensation", Magenta);
         }
 
         // An id shown as its name (cl-Interior: Interior):

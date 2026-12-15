@@ -265,7 +265,11 @@ namespace AggioCad.Windows
                     var c = (Color)ColorConverter.ConvertFromString(kv.Value);
                     ToHsl(c, out _, out double sat, out double l);
                     if (l < 0.6) { l *= t.Darker; sat = t.Sat; }
-                    else sat = Math.Min(sat, 0.12);
+                    else
+                    {
+                        sat = Math.Min(sat, 0.12);
+                    }
+
                     d[kv.Key] = FromHsl(t.Hue, sat, l);
                 }
 
@@ -281,27 +285,27 @@ namespace AggioCad.Windows
             double d = max - min;
             if (d < 1e-9) { h = 0; s = 0; return; }
             s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-            if (max == r) h = (g - b) / d + (g < b ? 6 : 0);
-            else if (max == g) h = (b - r) / d + 2;
-            else h = (r - g) / d + 4;
+            if (max == r) h = ((g - b) / d) + (g < b ? 6 : 0);
+            else if (max == g) h = ((b - r) / d) + 2;
+            else h = ((r - g) / d) + 4;
             h *= 60;
         }
 
         private static string FromHsl(double h, double s, double l)
         {
-            double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, k = h / 360;
+            double q = l < 0.5 ? l * (1 + s) : l + s - (l * s), p = (2 * l) - q, k = h / 360;
             double Ch(double t)
             {
                 if (t < 0) t += 1;
                 if (t > 1) t -= 1;
-                if (t < 1.0 / 6) return p + (q - p) * 6 * t;
+                if (t < 1.0 / 6) return p + ((q - p) * 6 * t);
                 if (t < 0.5) return q;
-                if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
+                if (t < 2.0 / 3) return p + ((q - p) * ((2.0 / 3) - t) * 6);
                 return p;
             }
 
             int B(double v) => (int)Math.Round(Math.Max(0, Math.Min(1, v)) * 255);
-            return string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", B(Ch(k + 1.0 / 3)), B(Ch(k)), B(Ch(k - 1.0 / 3)));
+            return string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", B(Ch(k + (1.0 / 3))), B(Ch(k)), B(Ch(k - (1.0 / 3))));
         }
 
         private static ResourceDictionary Styles()
@@ -370,7 +374,7 @@ namespace AggioCad.Windows
         }
 
         [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
 
         // The dark title bar of Windows 10 (20H1) and 11; nothing in an older Windows:
         private static void DarkTitleBar(Window w)
@@ -392,7 +396,8 @@ namespace AggioCad.Windows
         private readonly Session _s;
         private readonly string _dir;
         private readonly List<FrameworkElement> _all = new List<FrameworkElement>();
-        private bool _filling, _closed;
+        private bool _filling;
+        private bool _closed;
 
         public readonly Window Window;
 
@@ -474,6 +479,7 @@ namespace AggioCad.Windows
 
                     // An item clicked scrolls another list to the same item (Win.Jump):
                     if (Win.GetJump(l) != null)
+                    {
                         l.SelectionChanged += (a, b) =>
                         {
                             int i = l.SelectedIndex;
@@ -481,9 +487,11 @@ namespace AggioCad.Windows
                             Jump(Win.GetJump(l), i);
                             l.Dispatcher.BeginInvoke(new Action(() => l.SelectedIndex = -1));
                         };
+                    }
 
                     // An item double-clicked closes the window (Win.Close: Run, OK):
                     if (Win.GetClose(l) != null)
+                    {
                         l.MouseDoubleClick += (a, e) =>
                         {
                             if (!(Item(e.OriginalSource as DependencyObject) is ListBoxItem)) return;
@@ -492,6 +500,8 @@ namespace AggioCad.Windows
                             e.Handled = true;
                             CloseWith(st);
                         };
+                    }
+
                     break;
                 case TextBox x when Named(x):
                     x.TextChanged += (a, b) => { Filter(x); Changed(x.Name, x.Text, x); };
@@ -558,8 +568,15 @@ namespace AggioCad.Windows
                 var all = l.ItemsSource as System.Collections.IList ?? l.Items;
                 v = string.Join(" ", Enumerable.Range(0, all.Count).Select(i => i.ToString(CultureInfo.InvariantCulture)));
             }
-            else if (what.StartsWith("@", StringComparison.Ordinal)) _s.Values.TryGetValue(what.Substring(1), out v);
-            else v = what;
+            else if (what.StartsWith("@", StringComparison.Ordinal))
+            {
+                _s.Values.TryGetValue(what.Substring(1), out v);
+            }
+            else
+            {
+                v = what;
+            }
+
             SelectList(l, v);
             l.Focus();
         }
@@ -640,18 +657,28 @@ namespace AggioCad.Windows
             // the items selected that the new filter keeps stay selected (a Reset of the view
             // clears the selection of the list):
             var kept = l.SelectedItems.Cast<object>().ToList();
-            if (words.Length == 0) view.Filter = null;
-            else view.Filter = o =>
+            if (words.Length == 0)
+            {
+                view.Filter = null;
+            }
+            else
+            {
+                view.Filter = o =>
             {
                 // (a list of rows, Rows.cs: its columns as the list shows them)
                 string s = o as string ?? (o is RowItem ri ? string.Join("\t", Enumerable.Range(0, ri.V.Length).Select(n => ri[n])) : "");
                 string hay = idx == null ? Fold(s) : string.Join("\n", idx.Select(n => { var f = s.Split('\t'); return n < f.Length ? Fold(f[n]) : ""; }));
                 return words.All(w => hay.IndexOf(w, StringComparison.Ordinal) >= 0);
             };
+            }
+
             var still = kept.Where(o => view.Contains(o)).ToList();
             if (still.Count > 0 && !still.SequenceEqual(l.SelectedItems.Cast<object>()))
             {
-                if (l.SelectionMode == SelectionMode.Single) l.SelectedItem = still[0];
+                if (l.SelectionMode == SelectionMode.Single)
+                {
+                    l.SelectedItem = still[0];
+                }
                 else { l.SelectedItems.Clear(); foreach (var o in still) l.SelectedItems.Add(o); }
             }
 
@@ -800,7 +827,10 @@ namespace AggioCad.Windows
                                 else _s.Values[c.Name] = ListValue(pl);
                             }
                             else if (has && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i))
+                            {
                                 c.SelectedIndex = i >= 0 && i < c.Items.Count ? i : -1;
+                            }
+
                             if (c is ListBox lb && lb.SelectedItem != null) lb.ScrollIntoView(lb.SelectedItem);
                             else if (!has) _s.Values[c.Name] = c.SelectedIndex.ToString(CultureInfo.InvariantCulture);
                             break;
@@ -854,11 +884,13 @@ namespace AggioCad.Windows
             }
             finally { _filling = false; }
             foreach (var fe in _all.Where(Named))
+            {
                 if (_s.Tips.TryGetValue(fe.Name, out string tip))
                 {
                     fe.ToolTip = tip;
                     ToolTipService.SetShowOnDisabled(fe, true);
                 }
+            }
 
             // The lists filtered by a text given (Win.Filter), once both are filled:
             var before = _all.OfType<ListBox>().ToDictionary(b => b, b => b.SelectedItem);
@@ -1148,7 +1180,10 @@ namespace AggioCad.Windows
         internal void Error(string msg)
         {
             if (Find("error") is TextBlock tb) { tb.Text = msg; tb.Visibility = msg == "" ? Visibility.Collapsed : Visibility.Visible; }
-            else if (msg != "") MessageBox.Show(Window, msg, Window.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            else if (msg != "")
+            {
+                MessageBox.Show(Window, msg, Window.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
     }
 }

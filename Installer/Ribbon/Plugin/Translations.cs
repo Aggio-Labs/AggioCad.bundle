@@ -158,7 +158,12 @@ namespace AggioCad.Ribbon
         // ---- the tab ----
         private sealed class Entry
         {
-            public string Id, Macro, English, Text, Title, Desc;
+            public string Id;
+            public string Macro;
+            public string English;
+            public string Text;
+            public string Title;
+            public string Desc;
         }
 
         // A tab and the texts of the language for it (none in English), found by the UID of an
@@ -166,10 +171,12 @@ namespace AggioCad.Ribbon
         // its English label:
         private sealed class Sheet
         {
-            public string TabId, File;
+            public string TabId;
+            public string File;
             public bool Host;
             public List<Entry> Entries = new();
-            public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase), ByEnglish = new(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<string, Entry> ByEnglish = new(StringComparer.OrdinalIgnoreCase);
             public List<Entry> ByMacro = new();
         }
 
@@ -177,9 +184,17 @@ namespace AggioCad.Ribbon
         private static List<Entry> _entries;
         private static Sheet _sheet;      // the tab being translated (Find)
         private static string _file;
-        private static bool _dirty, _asked, _tab;
+        private static bool _dirty;
+        private static bool _asked;
+        private static bool _tab;
         private static int _applied, _tries;
-        private static int _panels, _panelsDone, _items, _itemsDone, _byId, _byMacro, _byText;
+        private static int _panels;
+        private static int _panelsDone;
+        private static int _items;
+        private static int _itemsDone;
+        private static int _byId;
+        private static int _byMacro;
+        private static int _byText;
         private static readonly List<string> _missed = new();
 
         // The texts of the CUIx (English) of each item, kept on the item itself the first time it
@@ -216,6 +231,7 @@ namespace AggioCad.Ribbon
             {
                 string mods = Path.Combine(Host.Bundle, "Contents", "Modules");
                 if (Directory.Exists(mods))
+                {
                     foreach (var dir in Directory.GetDirectories(mods).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
                     {
                         string man = Path.Combine(dir, "Module.csv");
@@ -228,6 +244,7 @@ namespace AggioCad.Ribbon
                         string group = new string(name.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
                         tabs.Add(("RBN_" + group + "_TAB", Path.Combine(dir, name + ".Ribbon"), false));
                     }
+                }
             }
             catch (System.Exception ex) { Host.Log(ex.Message); }
             return tabs;
@@ -249,12 +266,14 @@ namespace AggioCad.Ribbon
                     s.File = File.Exists(path) ? Path.GetFileName(path) : Path.GetFileName(path) + " missing";
                     files.Add(s.File);
                     if (File.Exists(path))
+                    {
                         foreach (var line in File.ReadAllLines(path).Skip(1))
                         {
                             var f = line.Split(';');
                             if (f.Length >= 6 && f[0].Trim() != "")
                                 s.Entries.Add(new Entry { Id = f[0].Trim(), Macro = f[1].Trim(), English = Norm(f[2]), Text = f[3], Title = f[4], Desc = f[5] });
                         }
+                    }
                 }
                 catch (System.Exception ex) { Host.Log(ex.Message); }
                 foreach (var e in s.Entries)
@@ -378,7 +397,10 @@ namespace AggioCad.Ribbon
                 if (how == 1) _byId++; else if (how == 2) _byMacro++; else _byText++;
             }
             else if (Lang != "en" && _missed.Count < 6)
+            {
                 _missed.Add((it.Id ?? "") + " | " + Norm(org.Text) + " | " + (macro ?? "").Trim());
+            }
+
             string text = e != null && e.Text != "" ? Lines(e.Text, org.Text) : org.Text;
 
             // A split button that follows the item picked last shows the text of that item
@@ -400,7 +422,9 @@ namespace AggioCad.Ribbon
                 if (!Equals(tt.Content, content)) tt.Content = content;
             }
             else if (e != null && (e.Title != "" || e.Desc != ""))
+            {
                 it.ToolTip = new RibbonToolTip { Title = e.Title != "" ? e.Title : text, Content = e.Desc };
+            }
         }
 
         // The label on two lines when the label of the CUIx is (a large button), cut at the
@@ -412,7 +436,7 @@ namespace AggioCad.Ribbon
             if (br == null || text.Contains('\r', StringComparison.Ordinal) || text.Contains('\n', StringComparison.Ordinal)) return text;
             int best = -1;
             for (int i = 0; i < text.Length; i++)
-                if (text[i] == ' ' && (best < 0 || Math.Abs(i - text.Length / 2.0) < Math.Abs(best - text.Length / 2.0))) best = i;
+                if (text[i] == ' ' && (best < 0 || Math.Abs(i - (text.Length / 2.0)) < Math.Abs(best - (text.Length / 2.0)))) best = i;
             return best < 0 ? text : text.Substring(0, best) + br + text.Substring(best + 1);
         }
     }

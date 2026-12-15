@@ -186,8 +186,11 @@ namespace AggioCad.Core.Tests
             var remote = Path.Combine(Repo.Root, "Contents", "Resources", "Remote");
             var specs = new Dictionary<string, Dictionary<string, object>>();
             foreach (var f in new[] { "Agl-Materials.lsp", "Agl-QuickDrawPresets.lsp", "Agl-QuickShapePresets.lsp" })
+            {
                 foreach (var form in Sexp.ReadAll(File.ReadAllText(Path.Combine(remote, f))))
                     Sexp.FindSpecs(form, specs);
+            }
+
             Assert.Equal(Presets.All.Select(s => s.Key).OrderBy(k => k), specs.Keys.OrderBy(k => k));
             foreach (var s in Presets.All)
             {
@@ -211,8 +214,11 @@ namespace AggioCad.Core.Tests
             var text = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Agl-Groups.lsp"));
             var vals = new Dictionary<string, List<object>>();
             foreach (var form in Sexp.ReadAll(text))
+            {
                 if (form is List<object> l && l.Count == 3 && Equals(l[0], "#setq") && l[2] is List<object> q && Equals(q[0], "#quote"))
                     vals[(string)l[1]] = q[1] as List<object>;
+            }
+
             Assert.Equal(vals["#*grp:defaults*"], Groups.Kinds[0].Defaults.Cast<object>().ToList());
             Assert.Equal(vals["#*grp:matdefaults*"], Groups.Kinds[1].Defaults.Cast<object>().ToList());
         }
@@ -286,9 +292,15 @@ namespace AggioCad.Core.Tests
         {
             while (i < t.Length)
             {
-                if (char.IsWhiteSpace(t[i])) i++;
+                if (char.IsWhiteSpace(t[i]))
+                {
+                    i++;
+                }
                 else if (t[i] == ';') { while (i < t.Length && t[i] != '\n') i++; }
-                else return;
+                else
+                {
+                    return;
+                }
             }
         }
 
@@ -316,7 +328,11 @@ namespace AggioCad.Core.Tests
                 while (t[i] != '"')
                 {
                     if (t[i] == '\\') { i++; sb.Append(t[i] == 'n' ? '\n' : t[i] == 't' ? '\t' : t[i]); }
-                    else sb.Append(t[i]);
+                    else
+                    {
+                        sb.Append(t[i]);
+                    }
+
                     i++;
                 }
 

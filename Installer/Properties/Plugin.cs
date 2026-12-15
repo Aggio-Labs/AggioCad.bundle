@@ -122,7 +122,8 @@ namespace AggioCad.Properties
     {
         private static int _read = int.MinValue;
         private static bool _on;
-        private static string _length = "m", _area = "m2";
+        private static string _length = "m";
+        private static string _area = "m2";
         private static int _precision = -1;
 
         public static readonly bool Fr = Lang() == "fr";

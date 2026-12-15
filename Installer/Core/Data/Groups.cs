@@ -33,7 +33,9 @@ namespace AggioCad.Core.Data
 {
     public sealed class GroupKind
     {
-        public string Kind, File, Noun;
+        public string Kind;
+        public string File;
+        public string Noun;
         public string[] Defaults;
     }
 

@@ -84,11 +84,12 @@ namespace AggioCad.Windows
             {
                 var h = new WindowInteropHelper(w).Handle;
                 int v = on ? 1 : 0;
-                if (h != IntPtr.Zero) _ = DwmSetWindowAttribute(h, 13, ref v, sizeof(int));  // (an older Windows: shown at once)
+                if (h != nint.Zero) _ = DwmSetWindowAttribute(h, 13, ref v, sizeof(int));  // (an older Windows: shown at once)
             }
             catch { }
         }
 
-        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
     }
 }

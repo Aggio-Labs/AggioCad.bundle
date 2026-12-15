@@ -40,9 +40,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using AggioCad.Core.Data;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(AggioCad.Windows.SettingsLisp))]
@@ -82,11 +82,19 @@ namespace AggioCad.Windows
 
         // The values when the window opened and those being edited, kept while the Lisp runs the
         // command of an open button:
-        private static SettingsValues _old, _cur;
+        private static SettingsValues _old;
+
+        // The values when the window opened and those being edited, kept while the Lisp runs the
+        // command of an open button:
+        private static SettingsValues _cur;
 
         // The colours of Display colors when the window opened and being edited (mode key, code,
         // color; SettingsColors.cs), kept the same way:
-        private static List<string[]> _colorsOld, _colorsCur;
+        private static List<string[]> _colorsOld;
+
+        // The colours of Display colors when the window opened and being edited (mode key, code,
+        // color; SettingsColors.cs), kept the same way:
+        private static List<string[]> _colorsCur;
 
         private static string Contents => Path.Combine(StartPage.Root(), "Contents");
         private static string Res => Path.Combine(Contents, "Resources", "Res");
@@ -233,11 +241,13 @@ namespace AggioCad.Windows
             }
 
             if (!drawing)
+            {
                 foreach (var k in Commands)
                 {
                     s.Off.Add(k);
                     s.Tips[k] = NoDrawing;
                 }
+            }
 
             foreach (var (page, target) in Docs()) s.Values[Session.DocsKey(page)] = target;
             SettingsColors.Give(s, Bundle, Res, _colorsCur, _cur.Dcl, LangCode());
@@ -279,8 +289,10 @@ namespace AggioCad.Windows
             {
                 var b = Bundle;
                 if (!SettingsColors.Write(b, Res, _colorsCur))
+                {
                     System.Windows.MessageBox.Show("Unable to write:\n" + b.UserFileW(SettingsColors.File(Res)) + "\n\nClose it in Excel (or any other program) and try again.",
                                                    "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                }
             }
 
             if (changed.Count == 0 && !colors) return;
@@ -289,8 +301,10 @@ namespace AggioCad.Windows
             {
                 var b = Bundle;
                 if (!b.Write(Settings.PrepRows(_cur.Cfg), b.UserFileW(Prep)))
+                {
                     System.Windows.MessageBox.Show("Unable to write:\n" + b.UserFileW(Prep) + "\n\nClose it in Excel (or any other program) and try again.",
                                                    "AggioCad - Settings", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                }
             }
 
             var pending = (Env(Pending) ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();

@@ -56,7 +56,7 @@ namespace AggioCad.Simulation.Tests
             return d;
         }
 
-        private const double RTotal = 0.13 + 0.1 / 1.0 + 0.1 / 0.04 + 0.04;
+        private const double RTotal = 0.13 + (0.1 / 1.0) + (0.1 / 0.04) + 0.04;
 
         [Theory]
         [InlineData(50)]
@@ -73,19 +73,21 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(0, th.Isolated);
 
             // The temperature is linear in each layer: at the interface, 20 - q (Rsi + 0.1 / 1.0):
-            double ti = 20 - 30 / RTotal * (0.13 + 0.1);
+            double ti = 20 - (30 / RTotal * (0.13 + 0.1));
             var g = d.Grid;
             for (int j = 0; j < g.Ny; j++)
+            {
                 for (int i = 0; i < g.Nx; i++)
                 {
                     double x = g.Cx(i) / 1000;
                     double expect = x < 0.05 || x > 0.25 ? double.NaN
-                                  : x < 0.15 ? 20 - 30 / RTotal * (0.13 + (x - 0.05) / 1.0)
-                                  : ti - 30 / RTotal * ((x - 0.15) / 0.04);
-                    var t = th.T[i + j * g.Nx];
+                                  : x < 0.15 ? 20 - (30 / RTotal * (0.13 + ((x - 0.05) / 1.0)))
+                                  : ti - (30 / RTotal * ((x - 0.15) / 0.04));
+                    var t = th.T[i + (j * g.Nx)];
                     if (double.IsNaN(expect)) Assert.True(double.IsNaN(t));
                     else Assert.Equal(expect, t, 6);
                 }
+            }
         }
 
         [Fact]
@@ -103,7 +105,7 @@ namespace AggioCad.Simulation.Tests
 
             // The coldest interior surface, with Rsi 0.25:
             double r2 = RTotal - 0.13 + 0.25;
-            double tsi = 20 - 30 / r2 * 0.25;
+            double tsi = 20 - (30 / r2 * 0.25);
             Assert.Equal(tsi, s.Tsi, 6);
             Assert.Equal((tsi + 10) / 30, s.FRsi, 6);
             Assert.Equal(50, s.TsiAt.X, 9);
@@ -145,9 +147,9 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(0, f.Sum(), 6);
 
             // More heat than the insulation alone, less than the steel over the whole height:
-            double alone = 46 / (0.13 + 0.14 / 0.035 + 0.04) * 0.4;
+            double alone = 46 / (0.13 + (0.14 / 0.035) + 0.04) * 0.4;
             Assert.True(f[0] > alone * 1.05, "flow " + f[0] + ", insulation alone " + alone);
-            Assert.True(f[0] < 46 / (0.13 + 0.14 / 50 + 0.04) * 0.4);
+            Assert.True(f[0] < 46 / (0.13 + (0.14 / 50) + 0.04) * 0.4);
 
             // The coldest interior surface is at the stud:
             var rh = By(d, new Dictionary<string, double> { ["cl-In"] = 35 });
@@ -202,7 +204,7 @@ namespace AggioCad.Simulation.Tests
         {
             var g = new Grid(new double[] { 0, 1, 2, 3, 4 }, new double[] { 0, 1, 2, 3 });
             var v = new double[g.Nx * g.Ny];
-            for (int j = 0; j < g.Ny; j++) for (int i = 0; i < g.Nx; i++) v[i + j * g.Nx] = g.Cx(i);   // the value is x
+            for (int j = 0; j < g.Ny; j++) for (int i = 0; i < g.Nx; i++) v[i + (j * g.Nx)] = g.Cx(i);   // the value is x
             var segs = Contour.Segments(g, v, 2.25);
             Assert.Equal(2, segs.Count);                    // one per row of squares
             foreach (var (a, b) in segs) { Assert.Equal(2.25, a.X, 9); Assert.Equal(2.25, b.X, 9); }
@@ -262,8 +264,11 @@ namespace AggioCad.Simulation.Tests
             var g = new Grid(new double[] { 0, 1, 2, 3, 4, 5 }, new double[] { 0, 1, 2, 3, 4, 5 });
             var v = new double[25];
             for (int j = 0; j < 5; j++)
+            {
                 for (int i = 0; i < 5; i++)
-                    v[i + j * 5] = 10 - Math.Abs(i - 2) - Math.Abs(j - 2);
+                    v[i + (j * 5)] = 10 - Math.Abs(i - 2) - Math.Abs(j - 2);
+            }
+
             var segs = Contour.Segments(g, v, 8.5);
             var lines = Contour.Chains(segs, 1e-9);
             Assert.Single(lines);

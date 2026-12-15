@@ -229,7 +229,7 @@ namespace AggioCad.Core.Data
         // (Remote>>Agl:LayerKeyLw rec): its lineweight as AutoCAD keeps it, hundredths of a
         // millimetre, -3 for Default:
         public static int Lw(string[] rec) =>
-            rec[4] == "Default" ? -3 : (int)Math.Floor(0.5 + 100 * Lisp.Distof(rec[4]).Value);
+            rec[4] == "Default" ? -3 : (int)Math.Floor(0.5 + (100 * Lisp.Distof(rec[4]).Value));
 
         // (Remote>>Agl:LayerKeyKeepColor lay): the colour of the key whose layer is lay when it
         // keeps its colour in every phase, null otherwise:

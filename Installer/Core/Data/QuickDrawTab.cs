@@ -61,8 +61,79 @@ namespace AggioCad.Core.Data
         // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
         // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
         // (*qd:view*); a row of the file has 55 columns:
-        public const int MatCol = 3, Method = 4, Override = 5, Justify = 7, Border = 17, NoBorder = 28, AsmOn = 37, AsmCol = 38,
-                         BandOn = 41, Hatch = 42, NoHatch = 53, ViewCol = 54, Cols55 = 55;
+        public const int MatCol = 3;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int Method = 4;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int Override = 5;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int Justify = 7;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int Border = 17;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int NoBorder = 28;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int AsmOn = 37;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int AsmCol = 38;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int BandOn = 41;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int Hatch = 42;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int NoHatch = 53;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int ViewCol = 54;
+
+        // The columns of a preset: its material, its method, Override, the border (*qd:border*,
+        // No border *qd:noborder*), Assembly on and its assembly preset (*qd:layerscol*), Custom
+        // band settings (*qd:bandon*), the hatch (*qd:hatch*, No hatch *qd:nohatch*), the view
+        // (*qd:view*); a row of the file has 55 columns:
+        public const int Cols55 = 55;
 
         // *qd:behaviors*: the behaviors of a preset, its column and that of the same value in a
         // material (*mt:behaviortiles*):
@@ -170,7 +241,7 @@ namespace AggioCad.Core.Data
             var m = (string[])mat.Clone();
             foreach (var x in Behaviors)
                 if (x.Mat < m.Length) m[x.Mat] = Lisp.Nth(r, x.Col);
-            if (MatLayers < m.Length) m[MatLayers] = Lisp.Nth(r, AsmCol);
+            if (m.Length > MatLayers) m[MatLayers] = Lisp.Nth(r, AsmCol);
             return Materials.BorderPut(m, r, Border, NoBorder);
         }
 
@@ -180,7 +251,7 @@ namespace AggioCad.Core.Data
             var res = (string[])r.Clone();
             foreach (var x in Behaviors)
                 if (x.Col < res.Length) res[x.Col] = Lisp.Nth(mat, x.Mat);
-            if (AsmCol < res.Length) res[AsmCol] = Lisp.Nth(mat, MatLayers);
+            if (res.Length > AsmCol) res[AsmCol] = Lisp.Nth(mat, MatLayers);
             return Materials.BorderOf(res, mat, Border, NoBorder);
         }
 
@@ -240,7 +311,10 @@ namespace AggioCad.Core.Data
         {
             r = (string[])r.Clone();
             bool on;
-            if (r[BandOn] == "0" || r[BandOn] == "1") on = r[BandOn] == "1";
+            if (r[BandOn] == "0" || r[BandOn] == "1")
+            {
+                on = r[BandOn] == "1";
+            }
             else
             {
                 on = r[39] == "1" || r[40] == "1" || r[36] == "Origin" || r[9] == "1" || r[11] == "1";
@@ -319,7 +393,10 @@ namespace AggioCad.Core.Data
 
             foreach (char c in Lisp.StrCase(str ?? ""))
             {
-                if (c >= '0' && c <= '9') num.Append(c);
+                if (c >= '0' && c <= '9')
+                {
+                    num.Append(c);
+                }
                 else
                 {
                     Flush();
@@ -429,8 +506,14 @@ namespace AggioCad.Core.Data
         // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
         // their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
         // (mt:keys):
-        public List<string[]> Mats, SMats;
-        public List<string> MatGroups, Keys;
+        public List<string[]> Mats;
+
+        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
+        // their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
+        // (mt:keys):
+        public List<string[]> SMats;
+        public List<string> MatGroups;
+        public List<string> Keys;
 
         private QuickDrawTab(Bundle b, Units u, List<string> defined, Shows.PatUnits pats) : base(b, u, defined)
         {
@@ -594,9 +677,12 @@ namespace AggioCad.Core.Data
             string meth = Lisp.Nth(r, Method);
             if (Lisp.Nth(r, Justify) == "Structural" && (meth == "Linear" || meth == "")
                 && !(asm && (AsmOf(Lisp.Nth(r, AsmCol))?.Bearing ?? false)))
+            {
                 return asm
-                    ? "its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification."
-                    : "Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification.";
+                        ? "its assembly has no load-bearing layer: check Load-bearing on its layers in the Assembly Presets window, or pick another Justification."
+                        : "Load-bearing layers is the line of an assembly: check Assembly, or pick another Justification.";
+            }
+
             return null;
         }
     }

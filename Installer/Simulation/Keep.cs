@@ -23,10 +23,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using AggioCad.Simulation.Core;
 using DbPolyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
 namespace AggioCad.Simulation
@@ -35,8 +35,10 @@ namespace AggioCad.Simulation
     {
         public class Made
         {
-            public List<ObjectId> Isotherms = new List<ObjectId>(), Labels = new List<ObjectId>(),
-                                  Dew = new List<ObjectId>(), Condensation = new List<ObjectId>();
+            public List<ObjectId> Isotherms = new List<ObjectId>();
+            public List<ObjectId> Labels = new List<ObjectId>();
+            public List<ObjectId> Dew = new List<ObjectId>();
+            public List<ObjectId> Condensation = new List<ObjectId>();
         }
 
         // The run r of the document: the isotherms every step degrees (in the units shown: F
@@ -64,7 +66,7 @@ namespace AggioCad.Simulation
                 // The levels between the lowest and the highest temperature of the detail:
                 double lo = double.MaxValue, hi = double.MinValue;
                 foreach (var t in th.T) if (!double.IsNaN(t)) { lo = Math.Min(lo, t); hi = Math.Max(hi, t); }
-                Func<double, double> shown = c => r.Imperial ? c * 1.8 + 32 : c;
+                Func<double, double> shown = c => r.Imperial ? (c * 1.8) + 32 : c;
                 Func<double, double> si = x => r.Imperial ? (x - 32) / 1.8 : x;
                 if (step > 0 && lo < hi)
                 {

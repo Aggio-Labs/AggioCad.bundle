@@ -86,7 +86,8 @@ namespace AggioCad.Core.Data
         // the character, the set (its characters and ranges) and whether it is the opposite:
         private sealed class Tok
         {
-            public char Kind, Char;
+            public char Kind;
+            public char Char;
             public List<(char, char)> Set;
             public bool Not;
         }
@@ -97,8 +98,14 @@ namespace AggioCad.Core.Data
             for (int i = 0; i < p.Length; i++)
             {
                 char c = p[i];
-                if (c == '`' && i + 1 < p.Length) res.Add(new Tok { Kind = 'c', Char = p[++i] });
-                else if (c == '*' || c == '?' || c == '#' || c == '@' || c == '.') res.Add(new Tok { Kind = c });
+                if (c == '`' && i + 1 < p.Length)
+                {
+                    res.Add(new Tok { Kind = 'c', Char = p[++i] });
+                }
+                else if (c == '*' || c == '?' || c == '#' || c == '@' || c == '.')
+                {
+                    res.Add(new Tok { Kind = c });
+                }
                 else if (c == '[')
                 {
                     int j = i + 1;
@@ -130,7 +137,10 @@ namespace AggioCad.Core.Data
                         i = j;
                     }
                 }
-                else res.Add(new Tok { Kind = 'c', Char = c });
+                else
+                {
+                    res.Add(new Tok { Kind = 'c', Char = c });
+                }
             }
 
             return res;
@@ -184,7 +194,7 @@ namespace AggioCad.Core.Data
             long v = 0;
             while (i < s.Length && s[i] >= '0' && s[i] <= '9')
             {
-                v = v * 10 + (s[i++] - '0');
+                v = (v * 10) + (s[i++] - '0');
                 if (v > 2147483648L) break;
             }
 
@@ -244,7 +254,9 @@ namespace AggioCad.Core.Data
             n = Math.Max(0, n);
             string s;
             if (double.IsNaN(v) || double.IsInfinity(v) || Math.Abs(v) >= 7.9e27)
+            {
                 s = v.ToString("F" + n, inv);
+            }
             else
             {
                 decimal d = decimal.Parse(v.ToString("G16", inv), System.Globalization.NumberStyles.Float, inv);

@@ -78,7 +78,8 @@ namespace AggioCad.Windows
         private sealed class Grow
         {
             public FrameworkElement E;
-            public double Nat, Min;
+            public double Nat;
+            public double Min;
             public Rect Box;
             public readonly List<Grow> Stack = new List<Grow>();
         }
@@ -89,7 +90,8 @@ namespace AggioCad.Windows
             public FrameworkElement E;
             public ColumnDefinition C;
             public Grid G;
-            public double Nat, Min;
+            public double Nat;
+            public double Min;
             public Rect Box;
             public readonly List<Wide> Side = new List<Wide>();
             public bool Fixed;          // narrower only, never wider (no list in it)
@@ -100,10 +102,15 @@ namespace AggioCad.Windows
         // What Distribute does, for Shots -fit (null in AutoCAD; set by Shots, in its own assembly):
         internal static Action<string> Trace = null;
 
-        private const double ListLeast = 100, GalleryLeast = 200, ListDefault = 240;
+        private const double ListLeast = 100;
+        private const double GalleryLeast = 200;
+        private const double ListDefault = 240;
 
         // the least size of a window of several tabs (its content, under the tabs):
-        private const double TabsLeastW = 480, TabsLeastH = 240;
+        private const double TabsLeastW = 480;
+
+        // the least size of a window of several tabs (its content, under the tabs):
+        private const double TabsLeastH = 240;
         private static readonly Size Inf = new Size(double.PositiveInfinity, double.PositiveInfinity);
 
         private readonly Window _w;
@@ -113,10 +120,15 @@ namespace AggioCad.Windows
         private readonly FrameworkElement _content;
         private readonly List<Grow> _grows = new List<Grow>();
         private readonly List<Wide> _wides = new List<Wide>();
-        private double _natW, _leastW;
-        private bool _ready, _busy;
-        private Size _lastFull, _lastView, _lastWant;
-        private int _runs, _runsSince;
+        private double _natW;
+        private double _leastW;
+        private bool _ready;
+        private bool _busy;
+        private Size _lastFull;
+        private Size _lastView;
+        private Size _lastWant;
+        private int _runs;
+        private int _runsSince;
 
         // (a window of several tabs, the Manager, always: one size and one place for every tab)
         private bool Resizable => _grows.Count > 0 || _tabs != null;
@@ -128,7 +140,10 @@ namespace AggioCad.Windows
         {
             // (a Fit lives on the events of its window: it is not kept here)
             if (w.Content is TabHost h) { if (h.Body is FrameworkElement b) _ = new Fit(w, b, name, places, h); }
-            else if (w.Content is FrameworkElement c) _ = new Fit(w, c, name, places, null);
+            else if (w.Content is FrameworkElement c)
+            {
+                _ = new Fit(w, c, name, places, null);
+            }
         }
 
         private readonly TabHost _tabs;
@@ -267,9 +282,14 @@ namespace AggioCad.Windows
             void Cols(DependencyObject o)
             {
                 if (o is Grid g)
+                {
                     foreach (var c in g.ColumnDefinitions)
+                    {
                         if (c.Width.IsAbsolute && c.MinWidth > 0 && c.MinWidth < c.Width.Value && seen.Add(c))
                             _wides.Add(new Wide { C = c, G = g, Nat = c.Width.Value, Min = c.MinWidth, Box = ColBox(g, c), Fixed = true });
+                    }
+                }
+
                 foreach (var k in LogicalTreeHelper.GetChildren(o))
                     if (k is DependencyObject d) Cols(d);
             }
@@ -283,7 +303,10 @@ namespace AggioCad.Windows
         private static void SetWidth(Wide t, double v)
         {
             if (t.C != null) { if (Math.Abs(t.C.Width.Value - v) > 0.5) t.C.Width = new GridLength(v); }
-            else if (Math.Abs(t.E.Width - v) > 0.5) t.E.Width = v;
+            else if (Math.Abs(t.E.Width - v) > 0.5)
+            {
+                t.E.Width = v;
+            }
         }
 
         private static bool Over(double a0, double a1, double b0, double b1) => a0 < b1 - 0.5 && b0 < a1 - 0.5;
@@ -293,15 +316,24 @@ namespace AggioCad.Windows
         private void Relate()
         {
             foreach (var a in _grows)
+            {
                 foreach (var b in _grows)
+                {
                     if (a != b && !a.Box.IsEmpty && !b.Box.IsEmpty
                         && Over(a.Box.Left, a.Box.Right, b.Box.Left, b.Box.Right) && !Over(a.Box.Top, a.Box.Bottom, b.Box.Top, b.Box.Bottom))
                         a.Stack.Add(b);
+                }
+            }
+
             foreach (var a in _wides)
+            {
                 foreach (var b in _wides)
+                {
                     if (a != b && !a.Box.IsEmpty && !b.Box.IsEmpty
                         && Over(a.Box.Top, a.Box.Bottom, b.Box.Top, b.Box.Bottom) && !Over(a.Box.Left, a.Box.Right, b.Box.Left, b.Box.Right))
                         a.Side.Add(b);
+                }
+            }
         }
 
         // ---- The size and the place of the window ----
@@ -309,7 +341,7 @@ namespace AggioCad.Windows
         {
             var hwnd = new WindowInteropHelper(_w).Handle;
             var src = PresentationSource.FromVisual(_w);
-            if (hwnd == IntPtr.Zero || src?.CompositionTarget == null) { _ready = Resizable; return; }
+            if (hwnd == nint.Zero || src?.CompositionTarget == null) { _ready = Resizable; return; }
             var m = src.CompositionTarget.TransformFromDevice;
             double sx = m.M11, sy = m.M22;
             if (Resizable) NoMinimize(hwnd);
@@ -374,15 +406,15 @@ namespace AggioCad.Windows
             double natW = Math.Max(nat.Width, tabsW) + frameW, natH = nat.Height + frameH;
 
             // the window that opened it (AutoCAD, or the window under a sub-window):
-            IntPtr owner = new WindowInteropHelper(_w).Owner;
-            if (owner == IntPtr.Zero && _w.Owner != null) owner = new WindowInteropHelper(_w.Owner).Handle;
+            nint owner = new WindowInteropHelper(_w).Owner;
+            if (owner == nint.Zero && _w.Owner != null) owner = new WindowInteropHelper(_w.Owner).Handle;
             RECT ownerRect = default;
-            bool hasOwner = owner != IntPtr.Zero && GetWindowRect(owner, out ownerRect) && ownerRect.Right > ownerRect.Left;
+            bool hasOwner = owner != nint.Zero && GetWindowRect(owner, out ownerRect) && ownerRect.Right > ownerRect.Left;
 
             bool max = false;
             Rect? saved = Resizable ? Saved(out max) : null;
             double cx, cy;
-            if (saved != null) { cx = saved.Value.Left + saved.Value.Width / 2; cy = saved.Value.Top + saved.Value.Height / 2; }
+            if (saved != null) { cx = saved.Value.Left + (saved.Value.Width / 2); cy = saved.Value.Top + (saved.Value.Height / 2); }
             else if (hasOwner) { cx = (ownerRect.Left + ownerRect.Right) / 2.0 * sx; cy = (ownerRect.Top + ownerRect.Bottom) / 2.0 * sy; }
             else { cx = (wr.Left + wr.Right) / 2.0 * sx; cy = (wr.Top + wr.Bottom) / 2.0 * sy; }
             var wa = WorkArea(cx / sx, cy / sy, sx, sy);
@@ -394,8 +426,8 @@ namespace AggioCad.Windows
                 _w.MaxHeight = wa.Height;
                 double w0 = Math.Min(natW, wa.Width), h0 = Math.Min(natH, wa.Height);
                 _w.WindowStartupLocation = WindowStartupLocation.Manual;
-                _w.Left = Clamp(cx - w0 / 2, wa.Left, wa.Right - w0);
-                _w.Top = Clamp(cy - h0 / 2, wa.Top, wa.Bottom - h0);
+                _w.Left = Clamp(cx - (w0 / 2), wa.Left, wa.Right - w0);
+                _w.Top = Clamp(cy - (h0 / 2), wa.Top, wa.Bottom - h0);
                 return;
             }
 
@@ -411,7 +443,7 @@ namespace AggioCad.Windows
 
             double w = Clamp(saved?.Width ?? natW, minW, wa.Width);
             double h = Clamp(saved?.Height ?? natH, minH, wa.Height);
-            double left = saved?.Left ?? cx - w / 2, top = saved?.Top ?? cy - h / 2;
+            double left = saved?.Left ?? cx - (w / 2), top = saved?.Top ?? cy - (h / 2);
             _w.SizeToContent = SizeToContent.Manual;
             _w.WindowStartupLocation = WindowStartupLocation.Manual;
             _w.MinWidth = minW;
@@ -511,13 +543,13 @@ namespace AggioCad.Windows
                     {
                         if (t.Fixed) { SetWidth(t, t.Nat); continue; }
                         double share = t.Nat / (t.Nat + t.Side.Where(o => !o.Fixed).Sum(o => o.Nat));
-                        v = t.Nat + dx * (double.IsNaN(share) ? 1 : share);
+                        v = t.Nat + (dx * (double.IsNaN(share) ? 1 : share));
                     }
                     else
                     {
                         // narrower: each gives in proportion to what it can give
                         double can = t.Give + t.Side.Sum(o => o.Give);
-                        v = can > 0 ? Math.Max(t.Min, t.Nat + dx * t.Give / can) : t.Nat;
+                        v = can > 0 ? Math.Max(t.Min, t.Nat + (dx * t.Give / can)) : t.Nat;
                     }
 
                     SetWidth(t, v);
@@ -543,7 +575,7 @@ namespace AggioCad.Windows
                         var stack = g.Stack.Where(shown.Contains).ToList();
                         double taken = stack.Where(least.Contains).Sum(o => o.Min - from[o]);
                         double free = g.Nat + stack.Where(o => !least.Contains(o)).Sum(o => o.Nat);
-                        return from[g] + (dy - taken) * (free > 0 ? g.Nat / free : 1);
+                        return from[g] + ((dy - taken) * (free > 0 ? g.Nat / free : 1));
                     }
 
                     for (int k = 0; k < 6; k++)
@@ -594,25 +626,36 @@ namespace AggioCad.Windows
 
         // ---- Windows ----
         [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left, Top, Right, Bottom; }
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct POINT { public int X, Y; }
+        private struct POINT { public int X;
+public int Y; }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public int dwFlags; }
+        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
+public RECT rcWork; public int dwFlags; }
 
-        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out RECT r);
 
-        [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr hwnd, out RECT r);
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(nint hwnd, out RECT r);
 
-        [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
+        [DllImport("user32.dll")]
+        private static extern nint MonitorFromPoint(POINT pt, uint flags);
 
-        [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO mi);
+        [DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(nint monitor, ref MONITORINFO mi);
 
-        [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hwnd, int index);
+        [DllImport("user32.dll")]
+        private static extern int GetWindowLong(nint hwnd, int index);
 
-        [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll")]
+        private static extern int SetWindowLong(nint hwnd, int index, int value);
 
         // The work area (the screen but the taskbar) of the screen at the point (device
         // pixels), in device-independent units:
@@ -620,13 +663,13 @@ namespace AggioCad.Windows
         {
             var mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
             var mon = MonitorFromPoint(new POINT { X = (int)x, Y = (int)y }, 2);
-            if (mon == IntPtr.Zero || !GetMonitorInfo(mon, ref mi)) return SystemParameters.WorkArea;
+            if (mon == nint.Zero || !GetMonitorInfo(mon, ref mi)) return SystemParameters.WorkArea;
             var r = mi.rcWork;
             return new Rect(r.Left * sx, r.Top * sy, (r.Right - r.Left) * sx, (r.Bottom - r.Top) * sy);
         }
 
         // A modal window is never minimized: no minimize button.
-        private static void NoMinimize(IntPtr hwnd)
+        private static void NoMinimize(nint hwnd)
         {
             const int GWL_STYLE = -16, WS_MINIMIZEBOX = 0x20000;
             _ = SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MINIMIZEBOX);  // (a window without it is only drawn otherwise)
