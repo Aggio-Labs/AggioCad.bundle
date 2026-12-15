@@ -46,8 +46,10 @@ namespace AggioCad.Simulation.Tests
         private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
-        // A wall of two layers, 100 mm each, 200 mm high, in millimetres, 5 mm cells: the interior
-        // layer of lambda li and delta di, the exterior one of lambda le and delta de:
+        /// <summary>
+        /// A wall of two layers, 100 mm each, 200 mm high, in millimetres, 5 mm cells: the interior
+        /// layer of lambda li and delta di, the exterior one of lambda le and delta de:
+        /// </summary>
         private static (Detail d, double[] lambda, double[] delta, double[] rs) Wall(double li, double di, double le, double de)
         {
             var regs = new List<Region>
@@ -64,7 +66,9 @@ namespace AggioCad.Simulation.Tests
                     By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 }));
         }
 
-        // The climates of each month: the interior at 20 C and 50 %, the exterior of te[m] and rhe[m]:
+        /// <summary>
+        /// The climates of each month: the interior at 20 C and 50 %, the exterior of te[m] and rhe[m]:
+        /// </summary>
         private static (double[][] temp, double[][] rh) Year(Detail d, double[] te, double[] rhe)
         {
             var temp = new double[12][];

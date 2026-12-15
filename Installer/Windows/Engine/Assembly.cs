@@ -71,26 +71,38 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty AccentProperty = DependencyProperty.Register("Accent", typeof(Brush), typeof(AssemblyTile),
             new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
-        // Its border lines and dividing lines drawn (the values of BorderLines and
-        // DividingLines), set by the editor:
+        /// <summary>
+        /// Its border lines and dividing lines drawn (the values of BorderLines and
+        /// DividingLines), set by the editor:
+        /// </summary>
         internal bool BorderOn = true;
 
-        // Its border lines and dividing lines drawn (the values of BorderLines and
-        // DividingLines), set by the editor:
+        /// <summary>
+        /// Its border lines and dividing lines drawn (the values of BorderLines and
+        /// DividingLines), set by the editor:
+        /// </summary>
         internal bool DividingOn = true;
 
-        // The justification of the assembly (the value of Line), set by the editor:
+        /// <summary>
+        /// The justification of the assembly (the value of Line), set by the editor:
+        /// </summary>
         internal string Justify = "";
 
-        // The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
-        // the DrawScale of HatchTile, the scale its hatches are drawn at):
+        /// <summary>
+        /// The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
+        /// the DrawScale of HatchTile, the scale its hatches are drawn at):
+        /// </summary>
         internal double Unit;
 
-        // The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
-        // the DrawScale of HatchTile, the scale its hatches are drawn at):
+        /// <summary>
+        /// The inches of a drawing unit and the drawing scale (0: not given), set by the editor (not
+        /// the DrawScale of HatchTile, the scale its hatches are drawn at):
+        /// </summary>
         internal double PaperScale;
 
-        // Where the wall starts on the left (its open side), on the screen:
+        /// <summary>
+        /// Where the wall starts on the left (its open side), on the screen:
+        /// </summary>
         private double _xs;
 
         public Brush Accent { get => (Brush)GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
@@ -279,8 +291,10 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The line an Angled end turns around: that of the band (yc), or the own line of a
-        // layer with its own band settings: its middle, or its border nearer to yc (Edge):
+        /// <summary>
+        /// The line an Angled end turns around: that of the band (yc), or the own line of a
+        /// layer with its own band settings: its middle, or its border nearer to yc (Edge):
+        /// </summary>
         private static double Pivot(Layer l, double yc)
         {
             if (!l.Own) return yc;
@@ -289,14 +303,20 @@ namespace AggioCad.Windows
             return Math.Abs(l.Top - yc) < Math.Abs(l.Bottom - yc) ? l.Top : l.Bottom;
         }
 
-        // The extension of Extended (half the width across which it ends when it has none):
+        /// <summary>
+        /// The extension of Extended (half the width across which it ends when it has none):
+        /// </summary>
         private static double Ext(Layer l, Layer a, double k) => l.Ext.HasValue ? l.Ext.Value * k : (a.Bottom - a.Top) / 2;
 
-        // The ends of the layer l: its own (across its own thickness), else those of the band
-        // (across the whole band w):
+        /// <summary>
+        /// The ends of the layer l: its own (across its own thickness), else those of the band
+        /// (across the whole band w):
+        /// </summary>
         private Layer Across(Layer l, Layer w) => l.Own ? l : w;
 
-        // How far past the end of the line the end of l reaches, on the screen:
+        /// <summary>
+        /// How far past the end of the line the end of l reaches, on the screen:
+        /// </summary>
         private double Reach(Layer l, Layer w, double yc, double k)
         {
             var a = Across(l, w);
@@ -314,8 +334,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // Where the end of l is at the height y, past the end of the line (its own ends or
-        // those of the band w; yc: the line drawn):
+        /// <summary>
+        /// Where the end of l is at the height y, past the end of the line (its own ends or
+        /// those of the band w; yc: the line drawn):
+        /// </summary>
         private double EndAt(Layer l, Layer w, double y, double yc, double k)
         {
             var a = Across(l, w);
@@ -330,8 +352,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // The outline of the layer l, from the left of the wall (_xs) to its end at x0 (closed: the
-        // shape to hatch; else its border: its two sides and its end, but Open):
+        /// <summary>
+        /// The outline of the layer l, from the left of the wall (_xs) to its end at x0 (closed: the
+        /// shape to hatch; else its border: its two sides and its end, but Open):
+        /// </summary>
         private Geometry Outline(Layer l, Layer w, double x0, double yc, double k, bool closed)
         {
             double xt = x0 + EndAt(l, w, l.Top, yc, k), xb = x0 + EndAt(l, w, l.Bottom, yc, k);

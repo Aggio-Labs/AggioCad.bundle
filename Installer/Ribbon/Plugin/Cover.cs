@@ -44,8 +44,10 @@ namespace AggioCad.Ribbon
 
         public static bool Shown => _w != null;
 
-        // Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
-        // AggioCad Dark):
+        /// <summary>
+        /// Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
+        /// AggioCad Dark):
+        /// </summary>
         public static void Show(Look look)
         {
             if (_w != null) return;
@@ -77,7 +79,9 @@ namespace AggioCad.Ribbon
             catch (System.Exception ex) { Skin.Mark("cover: " + ex.Message); _w = null; }
         }
 
-        // Taken away when done, or after Longest:
+        /// <summary>
+        /// Taken away when done, or after Longest:
+        /// </summary>
         public static void Check(bool done)
         {
             if (_w == null) return;

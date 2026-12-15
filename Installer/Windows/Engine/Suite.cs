@@ -66,7 +66,9 @@ using System.Windows.Media;
 
 namespace AggioCad.Windows
 {
-    // A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
+    /// <summary>
+    /// A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
+    /// </summary>
     public sealed class SuiteItem : INotifyPropertyChanged
     {
         internal int Index;
@@ -78,17 +80,23 @@ namespace AggioCad.Windows
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        // Turned on: its checkbox (a click on it turns the command on or off):
+        /// <summary>
+        /// Turned on: its checkbox (a click on it turns the command on or off):
+        /// </summary>
         public bool On
         {
             get => _on;
             set { if (_on == value) return; _on = value; Notify("On"); Toggled?.Invoke(this); }
         }
 
-        // A dynamic child is turned on and off with its main command:
+        /// <summary>
+        /// A dynamic child is turned on and off with its main command:
+        /// </summary>
         public bool CanToggle { get; internal set; }
 
-        // A main command with children: its mark, folded or unfolded ("" else):
+        /// <summary>
+        /// A main command with children: its mark, folded or unfolded ("" else):
+        /// </summary>
         public string Fold { get => _fold; internal set => Set(ref _fold, value, "Fold"); }
         public bool Child { get; internal set; }
         public string Command { get => _command; internal set => Set(ref _command, value, "Command"); }
@@ -113,52 +121,84 @@ namespace AggioCad.Windows
     {
         public const string RowsKey = "ste/rows";
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int COn = 0;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CCmd = 1;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CFile = 2;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CMod = 3;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CGrp = 4;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CPath = 5;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CName = 6;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CDesc = 7;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CMain = 8;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CKids = 9;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CPreset = 10;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CDyn = 11;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CIsMain = 12;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CDocs = 13;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CHint = 14;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CLisp = 15;
         private const int MaxOpen = 10;
         private const string Folded = "\u25B8";
@@ -284,7 +324,9 @@ namespace AggioCad.Windows
             key == "lst" || key == "mod" || key == "grp" || key == "als" || key == "aln" ||
             key == "cnt" || key == "nam" || key == "des" || key == "pth" || key == "ams";
 
-        // ---- The list ----
+        /// <summary>
+        /// ---- The list ----
+        /// </summary>
         public void Fill()
         {
             Sorted();
@@ -308,7 +350,9 @@ namespace AggioCad.Windows
             Enable("adel", picked);
         }
 
-        // ---- Changes ----
+        /// <summary>
+        /// ---- Changes ----
+        /// </summary>
         public void Changed(string key)
         {
             switch (key)
@@ -371,7 +415,9 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // The element (fe or one of its parents in the line) whose Tag is tag:
+        /// <summary>
+        /// The element (fe or one of its parents in the line) whose Tag is tag:
+        /// </summary>
         private static FrameworkElement Tagged(DependencyObject d, string tag)
         {
             for (; d != null && !(d is ListBoxItem); d = Parent(d))
@@ -386,7 +432,9 @@ namespace AggioCad.Windows
             return false;
         }
 
-        // The parent of an element of a line (a text run has no visual parent):
+        /// <summary>
+        /// The parent of an element of a line (a text run has no visual parent):
+        /// </summary>
         private static DependencyObject Parent(DependencyObject d) =>
             d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
 
@@ -423,8 +471,10 @@ namespace AggioCad.Windows
 
         private string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
 
-        // The rows in the order of the sort (Command, Aliases, Name, Module, Group; the order
-        // of the file for the same value), a child after its main command:
+        /// <summary>
+        /// The rows in the order of the sort (Command, Aliases, Name, Module, Group; the order
+        /// of the file for the same value), a child after its main command:
+        /// </summary>
         private void Sorted()
         {
             int k = Sort;
@@ -457,11 +507,15 @@ namespace AggioCad.Windows
             _ord = Enumerable.Range(0, _rows.Count).OrderBy(i => keys[i], StringComparer.Ordinal).ToList();
         }
 
-        // A command turned off is listed only with Show unloaded commands, or Show: Off:
+        /// <summary>
+        /// A command turned off is listed only with Show unloaded commands, or Show: Off:
+        /// </summary>
         private bool Shown(int i) => ShowOff || Shw == 2 || IsOn(i);
 
-        // The Module list: All, then the modules of the commands that can be listed; the
-        // module picked kept while it is there, else All:
+        /// <summary>
+        /// The Module list: All, then the modules of the commands that can be listed; the
+        /// module picked kept while it is there, else All:
+        /// </summary>
         private void Modules()
         {
             var lst = Enumerable.Range(0, _rows.Count).Where(Shown).Select(i => Cell(_rows[i], CMod))
@@ -478,7 +532,9 @@ namespace AggioCad.Windows
             Groups();
         }
 
-        // The Group list: All, then the groups of the module picked ("(root)": the Apps folder):
+        /// <summary>
+        /// The Group list: All, then the groups of the module picked ("(root)": the Apps folder):
+        /// </summary>
         private void Groups()
         {
             var lst = Enumerable.Range(0, _rows.Count).Select(i => _rows[i])
@@ -497,9 +553,11 @@ namespace AggioCad.Windows
             });
         }
 
-        // The rows listed: those of the module, the group, Show and the search; a child when
-        // its main command is unfolded or when searching, unless the children are hidden. The
-        // search also finds a command by its aliases:
+        /// <summary>
+        /// The rows listed: those of the module, the group, Show and the search; a child when
+        /// its main command is unfolded or when searching, unless the children are hidden. The
+        /// search also finds a command by its aliases:
+        /// </summary>
         private bool Listed(int i)
         {
             var r = _rows[i];
@@ -520,9 +578,11 @@ namespace AggioCad.Windows
                 .Any(s => s.IndexOf(txt, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
-        // The line of a row: a child shows its name in the Command column, under its main
-        // command, and its aliases (or its command when it runs by its own name); a main
-        // command with children shows how many it has:
+        /// <summary>
+        /// The line of a row: a child shows its name in the Command column, under its main
+        /// command, and its aliases (or its command when it runs by its own name); a main
+        /// command with children shows how many it has:
+        /// </summary>
         private void Line(int i)
         {
             var r = _rows[i];
@@ -537,7 +597,9 @@ namespace AggioCad.Windows
             it.Aliases = a.Length > 0 ? a : !IsChild(i) ? "" : Cell(r, CPreset) == "1" ? "(no alias)" : Command(i);
         }
 
-        // The list again, in the order of the sort, the selection still listed kept:
+        /// <summary>
+        /// The list again, in the order of the sort, the selection still listed kept:
+        /// </summary>
         private void List()
         {
             _vis = _ord.Where(Listed).ToList();
@@ -559,8 +621,10 @@ namespace AggioCad.Windows
 
         // ---- The selection ----
 
-        // How many, the command selected (its name, its description, its main command or its
-        // children, the other files of the same command), its aliases:
+        /// <summary>
+        /// How many, the command selected (its name, its description, its main command or its
+        /// children, the other files of the same command), its aliases:
+        /// </summary>
         private void Info()
         {
             int on = _rows.Count(r => Cell(r, COn) == "1");
@@ -603,10 +667,14 @@ namespace AggioCad.Windows
             if (_v.Find(key) is TextBlock tb) tb.Text = text;
         }
 
-        // The rows of ids that can be turned on and off (a dynamic child follows its main command):
+        /// <summary>
+        /// The rows of ids that can be turned on and off (a dynamic child follows its main command):
+        /// </summary>
         private List<int> Own(IEnumerable<int> ids) => ids.Where(i => !IsDyn(i)).ToList();
 
-        // Main commands or children selected: the files whose children they fold:
+        /// <summary>
+        /// Main commands or children selected: the files whose children they fold:
+        /// </summary>
         private List<string> FoldPaths(IEnumerable<int> ids) =>
             ids.Where(i => Kids(i) > 0 || IsChild(i)).Select(i => Cell(_rows[i], CPath)).Distinct(Ic).ToList();
 
@@ -615,7 +683,9 @@ namespace AggioCad.Windows
             if (_v.Find(key) is FrameworkElement fe) fe.IsEnabled = on && !_s.Off.Contains(key);
         }
 
-        // What the Lisp gets back (with ste/rows and ste/als, kept up to date as they are):
+        /// <summary>
+        /// What the Lisp gets back (with ste/rows and ste/als, kept up to date as they are):
+        /// </summary>
         private void Out()
         {
             _s.Values["ste.opens"] = string.Join("|", _opens);
@@ -624,7 +694,9 @@ namespace AggioCad.Windows
             _s.Values["ste.sel"] = string.Join(" ", _sel.Select(i => i.ToString(CultureInfo.InvariantCulture)));
         }
 
-        // Clear: every module, Show All, no search:
+        /// <summary>
+        /// Clear: every module, Show All, no search:
+        /// </summary>
         private void Clear()
         {
             _modVal = "";
@@ -640,9 +712,11 @@ namespace AggioCad.Windows
             List();
         }
 
-        // On/Off: the commands ids turned on when one of them is off, off when they are all
-        // on (to: "1" or "0", the value of a checkbox clicked). A main command gives its value
-        // to its dynamic children:
+        /// <summary>
+        /// On/Off: the commands ids turned on when one of them is off, off when they are all
+        /// on (to: "1" or "0", the value of a checkbox clicked). A main command gives its value
+        /// to its dynamic children:
+        /// </summary>
         private void Switch(List<int> ids, string to)
         {
             ids = Own(ids);
@@ -670,8 +744,10 @@ namespace AggioCad.Windows
 
         // ---- Folding ----
 
-        // Folds or unfolds the children of the main command of the file path; unfolded, the
-        // main command goes to the top of the list, so its children can be seen:
+        /// <summary>
+        /// Folds or unfolds the children of the main command of the file path; unfolded, the
+        /// main command goes to the top of the list, so its children can be seen:
+        /// </summary>
         private void Fold(string path)
         {
             bool open = !_opens.Contains(path);
@@ -688,9 +764,11 @@ namespace AggioCad.Windows
             return -1;
         }
 
-        // Fold/Unfold: the main commands of the lines selected, a child standing for its main
-        // command; folded when one of them is unfolded, unfolded otherwise. The main command
-        // is selected too, so it stays selected once its children are folded:
+        /// <summary>
+        /// Fold/Unfold: the main commands of the lines selected, a child standing for its main
+        /// command; folded when one of them is unfolded, unfolded otherwise. The main command
+        /// is selected too, so it stays selected once its children are folded:
+        /// </summary>
         private void FoldSel()
         {
             var paths = FoldPaths(_sel);
@@ -708,8 +786,10 @@ namespace AggioCad.Windows
             if (open && tops.Count > 0) Top(tops[0]);
         }
 
-        // Fold/Unfold All: the main commands listed, unfolded when one of them is folded, else
-        // all folded:
+        /// <summary>
+        /// Fold/Unfold All: the main commands listed, unfolded when one of them is folded, else
+        /// all folded:
+        /// </summary>
         private void FoldAll()
         {
             var paths = FoldPaths(_vis);
@@ -719,7 +799,9 @@ namespace AggioCad.Windows
             List();
         }
 
-        // The row i at the top of the list (the list scrolls by lines):
+        /// <summary>
+        /// The row i at the top of the list (the list scrolls by lines):
+        /// </summary>
         private void Top(int i)
         {
             if (i < 0 || !_vis.Contains(i)) return;
@@ -731,8 +813,10 @@ namespace AggioCad.Windows
 
         // ---- Docs and Lisp files ----
 
-        // The docs pages of the commands ids, each page once; the page the first one without
-        // a page would have is said:
+        /// <summary>
+        /// The docs pages of the commands ids, each page once; the page the first one without
+        /// a page would have is said:
+        /// </summary>
         private void OpenDocs(List<int> ids)
         {
             var targets = new List<string>();
@@ -752,7 +836,9 @@ namespace AggioCad.Windows
             Info();
         }
 
-        // The Lisp files of the commands ids, each file once:
+        /// <summary>
+        /// The Lisp files of the commands ids, each file once:
+        /// </summary>
         private void OpenLisp(List<int> ids)
         {
             var files = new List<string>();
@@ -767,8 +853,10 @@ namespace AggioCad.Windows
             Info();
         }
 
-        // Opens the targets with their Windows association (Notepad when that fails); more
-        // than 10 at once is refused (likely a wrong selection):
+        /// <summary>
+        /// Opens the targets with their Windows association (Notepad when that fails); more
+        /// than 10 at once is refused (likely a wrong selection):
+        /// </summary>
         private void Shell(List<string> targets)
         {
             if (targets.Count > MaxOpen) { _pth = targets.Count + " files to open: select " + MaxOpen + " items or fewer"; return; }
@@ -786,7 +874,9 @@ namespace AggioCad.Windows
 
         // ---- Aliases ----
 
-        // The panel for the selection: the aliases of the one command selected:
+        /// <summary>
+        /// The panel for the selection: the aliases of the one command selected:
+        /// </summary>
         private void Aliases()
         {
             int r = _sel.Count == 1 ? _sel[0] : -1;
@@ -825,7 +915,9 @@ namespace AggioCad.Windows
             return a.StartsWith("C:", StringComparison.Ordinal) ? a.Substring(2) : a;
         }
 
-        // Why the alias a cannot be given (old: the alias renamed), null when it can:
+        /// <summary>
+        /// Why the alias a cannot be given (old: the alias renamed), null when it can:
+        /// </summary>
         private string AliasProblem(string a, string old)
         {
             if (a.Length == 0) return "Type an alias name.";
@@ -841,7 +933,9 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The aliases of the command changed: its lines and the panel again, the message:
+        /// <summary>
+        /// The aliases of the command changed: its lines and the panel again, the message:
+        /// </summary>
         private void AliasDone(string msg)
         {
             string cmd = _acmd;

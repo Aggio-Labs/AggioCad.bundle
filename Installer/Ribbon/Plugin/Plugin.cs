@@ -48,8 +48,10 @@ namespace AggioCad.Ribbon
     {
         private const string TabId = "RBN_DYL_TAB";
 
-        // The smallest width of a drop-down, and the room of its arrow and margins added to
-        // its longest item:
+        /// <summary>
+        /// The smallest width of a drop-down, and the room of its arrow and margins added to
+        /// its longest item:
+        /// </summary>
         private const double MinWidth = 160;
         private const double Room = 44;
 
@@ -58,7 +60,9 @@ namespace AggioCad.Ribbon
         private static bool _dirty = true;
         private static int _nextTry = Environment.TickCount;   // not 0: TickCount is negative half of the time
 
-        // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
+        /// <summary>
+        /// The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
+        /// </summary>
         private static bool _listening;
 
         private static int _nextLang = Environment.TickCount;
@@ -67,8 +71,10 @@ namespace AggioCad.Ribbon
 
         // ---- the data files ----
 
-        // Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
-        // AggioCad.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
+        /// <summary>
+        /// Contents\Resources, the folder of the host: the folder of the DLL (Contents\Resources\
+        /// AggioCad.Ribbon.dll), or the one above it for the .NET 10 build (Contents\Resources\Net10).
+        /// </summary>
         public static string Resources
         {
             get
@@ -85,7 +91,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // The folder of the bundle (AggioCad.bundle), above Contents\Resources:
+        /// <summary>
+        /// The folder of the bundle (AggioCad.bundle), above Contents\Resources:
+        /// </summary>
         public static string Bundle => Path.GetFullPath(Path.Combine(Resources, "..", ".."));
 
         public static void Add(Part p) => Parts.Add(p);
@@ -114,8 +122,10 @@ namespace AggioCad.Ribbon
             try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nAggioCad ribbon: " + msg); } catch { }
         }
 
-        // The drop-downs of every part made again (their language changed): Ensure puts them
-        // back, the next time AutoCAD is idle.
+        /// <summary>
+        /// The drop-downs of every part made again (their language changed): Ensure puts them
+        /// back, the next time AutoCAD is idle.
+        /// </summary>
         public static void Rebuild()
         {
             foreach (var p in Parts) p.Row = null;
@@ -123,8 +133,10 @@ namespace AggioCad.Ribbon
             _nextTry = Environment.TickCount;
         }
 
-        // Put every part in its panel (after its button, the end of the panel when it is not
-        // found) and show its state. True when they are all there.
+        /// <summary>
+        /// Put every part in its panel (after its button, the end of the panel when it is not
+        /// found) and show its state. True when they are all there.
+        /// </summary>
         public static bool Ensure()
         {
             bool all = true;
@@ -180,11 +192,15 @@ namespace AggioCad.Ribbon
             ShowText = false, ShowImage = false, IsEditable = false, ToolTip = tip,
         };
 
-        // A stack of drop-downs, one under the other:
+        /// <summary>
+        /// A stack of drop-downs, one under the other:
+        /// </summary>
         public static RibbonRowPanel Stack(string id, params RibbonItem[] items) =>
             Rows(id, items.Select(it => new[] { it }).ToArray());
 
-        // A stack of rows, each of its items side by side (a label and its drop-down):
+        /// <summary>
+        /// A stack of rows, each of its items side by side (a label and its drop-down):
+        /// </summary>
         public static RibbonRowPanel Rows(string id, params RibbonItem[][] rows)
         {
             var panel = new RibbonRowPanel { Id = id };
@@ -197,15 +213,19 @@ namespace AggioCad.Ribbon
             return panel;
         }
 
-        // Labels before the drop-downs of a stack (Level:, From:, To:), all as wide as the
-        // longest one, so that the drop-downs line up:
+        /// <summary>
+        /// Labels before the drop-downs of a stack (Level:, From:, To:), all as wide as the
+        /// longest one, so that the drop-downs line up:
+        /// </summary>
         public static RibbonLabel[] Labels(params string[] texts)
         {
             double w = Math.Ceiling(texts.Max(t => TextWidth(t))) + 6;
             return texts.Select(t => new RibbonLabel { Text = t, Width = w, MinWidth = w, Size = RibbonItemSize.Standard }).ToArray();
         }
 
-        // The width of a text in the font of the ribbon:
+        /// <summary>
+        /// The width of a text in the font of the ribbon:
+        /// </summary>
         public static double TextWidth(string t)
         {
             try
@@ -219,15 +239,19 @@ namespace AggioCad.Ribbon
             catch { return 7.5 * (t ?? "").Length; }
         }
 
-        // The drop-downs of a stack as wide as their longest item (the same width, so that they
-        // line up), measured in the font of the ribbon; texts: items that are not in them yet.
+        /// <summary>
+        /// The drop-downs of a stack as wide as their longest item (the same width, so that they
+        /// line up), measured in the font of the ribbon; texts: items that are not in them yet.
+        /// </summary>
         public static void Fit(IEnumerable<string> texts, params RibbonCombo[] combos)
         {
             double w = FitWidth(combos.SelectMany(c => c.Items.OfType<RibbonItem>().Select(it => it.Text ?? "")).Concat(texts));
             foreach (var c in combos) { c.Width = w; c.MinWidth = w; }
         }
 
-        // The width of a drop-down that shows the longest of the texts:
+        /// <summary>
+        /// The width of a drop-down that shows the longest of the texts:
+        /// </summary>
         public static double FitWidth(IEnumerable<string> texts)
         {
             double w = MinWidth;
@@ -235,8 +259,10 @@ namespace AggioCad.Ribbon
             return w;
         }
 
-        // Drop-downs of a fixed width; their list opens as wide as their longest item, so that
-        // a long item is read whole there:
+        /// <summary>
+        /// Drop-downs of a fixed width; their list opens as wide as their longest item, so that
+        /// a long item is read whole there:
+        /// </summary>
         public static void FixWidth(double w, params RibbonCombo[] combos)
         {
             foreach (var c in combos)
@@ -247,10 +273,12 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // Run a Lisp expression (or a macro) in the current drawing. The command running is
-        // cancelled first (as the ^C^C of the buttons of the ribbon); with no command running,
-        // nothing is cancelled, so the objects selected stay selected for a command that uses
-        // them.
+        /// <summary>
+        /// Run a Lisp expression (or a macro) in the current drawing. The command running is
+        /// cancelled first (as the ^C^C of the buttons of the ribbon); with no command running,
+        /// nothing is cancelled, so the objects selected stay selected for a command that uses
+        /// them.
+        /// </summary>
         public static void Run(string text)
         {
             var doc = Doc;
@@ -260,9 +288,11 @@ namespace AggioCad.Ribbon
             doc.SendStringToExecute((busy ? "\x03\x03" : "") + text + "\n", true, false, false);
         }
 
-        // A data file of Contents (rel: Resources\Res\...), its user copy when there is one
-        // (DynALisp.bundle\User\..., see Agl:UserFile), else the copy made before the data files
-        // of the host left the Dynalisp module (User\Modules\Dynalisp\Res\..., *agl:moved*):
+        /// <summary>
+        /// A data file of Contents (rel: Resources\Res\...), its user copy when there is one
+        /// (DynALisp.bundle\User\..., see Agl:UserFile), else the copy made before the data files
+        /// of the host left the Dynalisp module (User\Modules\Dynalisp\Res\..., *agl:moved*):
+        /// </summary>
         public static string UserFile(string rel)
         {
             string usr = Path.Combine(Bundle, "User", rel);
@@ -277,8 +307,10 @@ namespace AggioCad.Ribbon
             return Path.Combine(Bundle, "Contents", rel);
         }
 
-        // The fields of a CSV line: a field in quotes may hold the separator ("Mixing Box, Dual
-        // Duct" in Minor.csv), "" in it is one quote:
+        /// <summary>
+        /// The fields of a CSV line: a field in quotes may hold the separator ("Mixing Box, Dual
+        /// Duct" in Minor.csv), "" in it is one quote:
+        /// </summary>
         public static string[] Fields(string line, char sep)
         {
             var res = new List<string>();
@@ -314,8 +346,10 @@ namespace AggioCad.Ribbon
             return res.ToArray();
         }
 
-        // The (code, description) rows of a list of Res\AEC\Standard: the first column and the
-        // last one (Description). Separator: ; tab or , (whichever the header uses).
+        /// <summary>
+        /// The (code, description) rows of a list of Res\AEC\Standard: the first column and the
+        /// last one (Description). Separator: ; tab or , (whichever the header uses).
+        /// </summary>
         public static List<KeyValuePair<string, string>> Standard(string name)
         {
             var lst = new List<KeyValuePair<string, string>>();
@@ -374,8 +408,10 @@ namespace AggioCad.Ribbon
                 try { a(p); } catch (System.Exception ex) { Log(ex.Message); }
         }
 
-        // The ribbon is changed only here: AutoCAD idle, a drawing open and no command running
-        // (the startup commands of AutoCAD Architecture, a Lisp expression...):
+        /// <summary>
+        /// The ribbon is changed only here: AutoCAD idle, a drawing open and no command running
+        /// (the startup commands of AutoCAD Architecture, a Lisp expression...):
+        /// </summary>
         private static void OnIdle(object sender, EventArgs e)
         {
             // The colours change no part of the ribbon: they need no quiet, and are not kept
@@ -419,7 +455,9 @@ namespace AggioCad.Ribbon
             catch { return false; }
         }
 
-        // ---- the ribbon ----
+        /// <summary>
+        /// ---- the ribbon ----
+        /// </summary>
         private static bool IdIs(string id, string want) =>
             id != null && (id == want || id.EndsWith("." + want, StringComparison.OrdinalIgnoreCase));
 
@@ -440,7 +478,9 @@ namespace AggioCad.Ribbon
             return false;
         }
 
-        // The button of a part: its id, its label (the name of the command) or its macro.
+        /// <summary>
+        /// The button of a part: its id, its label (the name of the command) or its macro.
+        /// </summary>
         private static bool IsButton(RibbonItem it, Part p)
         {
             if (IdIs(it.Id, p.ButtonId)) return true;
@@ -452,10 +492,12 @@ namespace AggioCad.Ribbon
                    && m.TrimEnd().EndsWith(p.Command, StringComparison.OrdinalIgnoreCase);
         }
 
-        // A drop-down whose Current is acted on only when the user picks an item: its list is
-        // open, or has just closed. The ribbon also changes Current on its own (to the first
-        // item, when it makes the control again: tab shown, panel resized, ribbon rebuilt),
-        // which must never run a setter (it turned auto-phase back on).
+        /// <summary>
+        /// A drop-down whose Current is acted on only when the user picks an item: its list is
+        /// open, or has just closed. The ribbon also changes Current on its own (to the first
+        /// item, when it makes the control again: tab shown, panel resized, ribbon rebuilt),
+        /// which must never run a setter (it turned auto-phase back on).
+        /// </summary>
         public sealed class Picks
         {
             private bool _open;
@@ -509,7 +551,9 @@ namespace AggioCad.Ribbon
         public void Terminate() { }
     }
 
-    // A stack of drop-downs added after the button of a tool.
+    /// <summary>
+    /// A stack of drop-downs added after the button of a tool.
+    /// </summary>
     public abstract class Part
     {
         public RibbonRowPanel Row;
@@ -533,11 +577,13 @@ namespace AggioCad.Ribbon
 
         public virtual void CommandEnded() { } // a command or Lisp expression ended
 
-        // Show the state again, the next time AutoCAD is idle with no command running (never
-        // at once: the events and Lisp calls that ask for it come in the middle of commands,
-        // while drawings load, or from the ribbon itself). delay: not before that many ms, so
-        // that a drop-down the ribbon keeps changing on its own is shown again once a second
-        // at most, never in a loop that would freeze AutoCAD.
+        /// <summary>
+        /// Show the state again, the next time AutoCAD is idle with no command running (never
+        /// at once: the events and Lisp calls that ask for it come in the middle of commands,
+        /// while drawings load, or from the ribbon itself). delay: not before that many ms, so
+        /// that a drop-down the ribbon keeps changing on its own is shown again once a second
+        /// at most, never in a loop that would freeze AutoCAD.
+        /// </summary>
         public void Later(int delay = 0)
         {
             Pending = true;

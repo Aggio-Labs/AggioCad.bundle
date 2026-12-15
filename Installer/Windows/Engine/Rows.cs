@@ -121,7 +121,9 @@ using System.Windows.Data;
 
 namespace AggioCad.Windows
 {
-    // A row of the list, shown by the ItemTemplate of the list:
+    /// <summary>
+    /// A row of the list, shown by the ItemTemplate of the list:
+    /// </summary>
     public sealed class RowItem : INotifyPropertyChanged
     {
         private readonly RowsEditor _ed;
@@ -135,7 +137,9 @@ namespace AggioCad.Windows
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        // The values of the row (a new array each time it changes):
+        /// <summary>
+        /// The values of the row (a new array each time it changes):
+        /// </summary>
         public string[] V
         {
             get => _v;
@@ -148,15 +152,21 @@ namespace AggioCad.Windows
             }
         }
 
-        // The value of the item each row picks, for this row ({Binding P[m:w:list|text]}, see
-        // the {per} of agl:Win.Summary):
+        /// <summary>
+        /// The value of the item each row picks, for this row ({Binding P[m:w:list|text]}, see
+        /// the {per} of agl:Win.Summary):
+        /// </summary>
         public PerOfRow P => new PerOfRow(this);
 
-        // Whether column n can be checked in this row ({Binding Free[n]}): it is on in this row,
-        // or in no other (Win.Exclusive="lock"):
+        /// <summary>
+        /// Whether column n can be checked in this row ({Binding Free[n]}): it is on in this row,
+        /// or in no other (Win.Exclusive="lock"):
+        /// </summary>
         public FreeOfRow Free => new FreeOfRow(this);
 
-        // The text of column col, as the list shows it:
+        /// <summary>
+        /// The text of column col, as the list shows it:
+        /// </summary>
         public string this[int col] => _ed.Text(_v, col);
 
         internal string Per(string spec) => _ed.PerText(_v, spec);
@@ -166,7 +176,9 @@ namespace AggioCad.Windows
         internal void FreeChanged() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Free"));
     }
 
-    // Whether a column of one row can be checked (see RowItem.Free):
+    /// <summary>
+    /// Whether a column of one row can be checked (see RowItem.Free):
+    /// </summary>
     public sealed class FreeOfRow
     {
         private readonly RowItem _r;
@@ -176,7 +188,9 @@ namespace AggioCad.Windows
         public bool this[int col] => _r.FreeAt(col);
     }
 
-    // The values of one row by their spec (see RowItem.P):
+    /// <summary>
+    /// The values of one row by their spec (see RowItem.P):
+    /// </summary>
     public sealed class PerOfRow
     {
         private readonly RowItem _r;
@@ -258,13 +272,19 @@ namespace AggioCad.Windows
             _s.OutRows.Add(_k + "/rows");
         }
 
-        // A list of rows of a window: a ListBox with Win.Rows:
+        /// <summary>
+        /// A list of rows of a window: a ListBox with Win.Rows:
+        /// </summary>
         public static bool Is(FrameworkElement fe) => fe is ListBox && !string.IsNullOrEmpty(fe.Name) && Win.GetRows(fe) == "1";
 
-        // The keys the editor fills itself (not the view):
+        /// <summary>
+        /// The keys the editor fills itself (not the view):
+        /// </summary>
         public bool Owns(string key) => key == _k || _fields.Any(f => f.Key == key);
 
-        // ---- The list ----
+        /// <summary>
+        /// ---- The list ----
+        /// </summary>
         public void Fill()
         {
             foreach (var f in _fields)
@@ -295,7 +315,9 @@ namespace AggioCad.Windows
 
         // ---- Changes ----
 
-        // A control changed by the user (its value already in the values):
+        /// <summary>
+        /// A control changed by the user (its value already in the values):
+        /// </summary>
         public void Changed(string key)
         {
             if (key == _k) { Picked(); return; }
@@ -367,7 +389,9 @@ namespace AggioCad.Windows
             Summary();
         }
 
-        // ---- Buttons ----
+        /// <summary>
+        /// ---- Buttons ----
+        /// </summary>
         public bool Click(Button b)
         {
             if (_subs.Contains(b)) { Sub(b); return true; }
@@ -467,7 +491,9 @@ namespace AggioCad.Windows
 
         // ---- State ----
 
-        // The buttons and the fields of one row only, after the rules of the view:
+        /// <summary>
+        /// The buttons and the fields of one row only, after the rules of the view:
+        /// </summary>
         public void Refresh()
         {
             var sel = Selected();
@@ -510,8 +536,10 @@ namespace AggioCad.Windows
             Summary();
         }
 
-        // Before the window closes: a value not valid is shown (false), every row is checked
-        // (the first one not valid selected), at least one row when the list says so:
+        /// <summary>
+        /// Before the window closes: a value not valid is shown (false), every row is checked
+        /// (the first one not valid selected), at least one row when the list says so:
+        /// </summary>
         public bool Check()
         {
             if (_bad != null)
@@ -555,10 +583,14 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // A button that opens a window on the rows (Win.Open with Win.Columns):
+        /// <summary>
+        /// A button that opens a window on the rows (Win.Open with Win.Columns):
+        /// </summary>
         internal bool HasSub(Button b) => _subs.Contains(b);
 
-        // The text of column col of the row v, as the list shows it:
+        /// <summary>
+        /// The text of column col of the row v, as the list shows it:
+        /// </summary>
         internal string Text(string[] v, int col)
         {
             string cell = Cell(v, col);
@@ -569,7 +601,9 @@ namespace AggioCad.Windows
             return labels != null && i >= 0 && i < labels.Count ? labels[i] : cell;
         }
 
-        // The rows of the preset shown (RowsIn), none selected:
+        /// <summary>
+        /// The rows of the preset shown (RowsIn), none selected:
+        /// </summary>
         internal void Load()
         {
             if (_in < 0 || _v.Presets == null) return;
@@ -582,11 +616,15 @@ namespace AggioCad.Windows
             Summary();
         }
 
-        // Column col can be checked in the row v: on in it, or in no other row:
+        /// <summary>
+        /// Column col can be checked in the row v: on in it, or in no other row:
+        /// </summary>
         internal bool Free(string[] v, int col) => Cell(v, col) == "1" || !_rows.Any(r => !ReferenceEquals(r, v) && Cell(r, col) == "1");
 
-        // The value of one row r by its spec "m:w:list[:fm:fp:flist:p|a]|text" (see {per}): 4
-        // significant digits, text (else "") when its item has none:
+        /// <summary>
+        /// The value of one row r by its spec "m:w:list[:fm:fp:flist:p|a]|text" (see {per}): 4
+        /// significant digits, text (else "") when its item has none:
+        /// </summary>
         internal string PerText(string[] r, string spec)
         {
             var a = (spec ?? "").Split(new[] { '|' }, 2);
@@ -597,7 +635,9 @@ namespace AggioCad.Windows
 
         private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
 
-        // The labels of the list of a field, the index of a value in it:
+        /// <summary>
+        /// The labels of the list of a field, the index of a value in it:
+        /// </summary>
         private static List<string> Labels(Field f) => f.All ?? (f.El as ComboBox)?.ItemsSource as List<string>;
 
         private static int IndexOf(Field f, string val)
@@ -606,11 +646,15 @@ namespace AggioCad.Windows
             return Labels(f)?.IndexOf(val) ?? -1;
         }
 
-        // The rows of a column (RowsIn): a row on each line, its columns divided by tabs:
+        /// <summary>
+        /// The rows of a column (RowsIn): a row on each line, its columns divided by tabs:
+        /// </summary>
         private static IEnumerable<string[]> Decode(string cell) =>
             (cell ?? "").Split('\n').Where(l => l.Trim().Length > 0).Select(l => l.TrimEnd('\r').Split('\t'));
 
-        // The value of the field f, as a row keeps it:
+        /// <summary>
+        /// The value of the field f, as a row keeps it:
+        /// </summary>
         private static string Read(Field f)
         {
             switch (f.El)
@@ -628,7 +672,9 @@ namespace AggioCad.Windows
             return "";
         }
 
-        // The columns a button opens a window on (Win.Columns): (key, column) ...:
+        /// <summary>
+        /// The columns a button opens a window on (Win.Columns): (key, column) ...:
+        /// </summary>
         private static List<KeyValuePair<string, int>> ColumnsOf(Button b)
         {
             var res = new List<KeyValuePair<string, int>>();
@@ -642,7 +688,9 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The number v with 4 significant digits at most (as Remote>>Agl:MaterialSig):
+        /// <summary>
+        /// The number v with 4 significant digits at most (as Remote&gt;&gt;Agl:MaterialSig):
+        /// </summary>
         private static string Sig(double v)
         {
             if (v <= 0 || double.IsNaN(v) || double.IsInfinity(v)) return "0";
@@ -667,7 +715,9 @@ namespace AggioCad.Windows
             return c;
         }
 
-        // The items of the list field f for the row r (ListBy: those of the group of the row):
+        /// <summary>
+        /// The items of the list field f for the row r (ListBy: those of the group of the row):
+        /// </summary>
         private List<int> ItemsOf(Field f, string[] r)
         {
             var labels = Labels(f);
@@ -677,7 +727,9 @@ namespace AggioCad.Windows
             return Enumerable.Range(0, n).Where(i => grp.Length == 0 || (i < f.By.Count && Ic.Equals(f.By[i], grp))).ToList();
         }
 
-        // The value of the first item of f for the row r (ListBy), "" when it has none:
+        /// <summary>
+        /// The value of the first item of f for the row r (ListBy), "" when it has none:
+        /// </summary>
         private string FirstOf(Field f, string[] r)
         {
             var items = ItemsOf(f, r);
@@ -687,7 +739,9 @@ namespace AggioCad.Windows
 
         private string Encode() => string.Join("\n", _rows.Select(r => string.Join("\t", r.Select(c => (c ?? "").Replace("\t", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal)))));
 
-        // A change given back to the preset shown (RowsIn):
+        /// <summary>
+        /// A change given back to the preset shown (RowsIn):
+        /// </summary>
         private void Store()
         {
             if (_in >= 0) _v.Presets?.PutShown(_in, Encode());
@@ -702,7 +756,9 @@ namespace AggioCad.Windows
             });
         }
 
-        // The rows selected, the one shown first (the one clicked first):
+        /// <summary>
+        /// The rows selected, the one shown first (the one clicked first):
+        /// </summary>
         private List<int> Selected() => _list.SelectedItems.Cast<RowItem>().Select(i => _items.IndexOf(i)).Where(i => i >= 0).ToList();
 
         private void Select(List<int> sel)
@@ -717,7 +773,9 @@ namespace AggioCad.Windows
             Out();
         }
 
-        // The fields show the row r:
+        /// <summary>
+        /// The fields show the row r:
+        /// </summary>
         private void Show(string[] r)
         {
             // its columns for the rules (k#n):
@@ -761,8 +819,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // The value of key for the row r, as a rule reads it (the value of the window for a key
-        // that is not a field):
+        /// <summary>
+        /// The value of key for the row r, as a rule reads it (the value of the window for a key
+        /// that is not a field):
+        /// </summary>
         private string RowGet(string[] r, string key)
         {
             if (key.StartsWith(_k + "#", StringComparison.Ordinal)
@@ -776,7 +836,9 @@ namespace AggioCad.Windows
 
         private void Out() => _s.Values[_k + ".sel"] = string.Join(" ", Selected().Select(i => i.ToString(CultureInfo.InvariantCulture)));
 
-        // The row r with the group field of the list by group f set to the group of its item val:
+        /// <summary>
+        /// The row r with the group field of the list by group f set to the group of its item val:
+        /// </summary>
         private string[] GroupTo(Field f, string val, string[] r)
         {
             int i = IndexOf(f, val);
@@ -789,8 +851,10 @@ namespace AggioCad.Windows
             return Put(r, g.Col, grp);
         }
 
-        // The field g takes the item of its list (Follows) for the new value of f, when it was
-        // empty or the item of its former value:
+        /// <summary>
+        /// The field g takes the item of its list (Follows) for the new value of f, when it was
+        /// empty or the item of its former value:
+        /// </summary>
         private string[] Follow(Field g, Field f, string was, string now, string[] r)
         {
             if (!_s.Lists.TryGetValue(g.Follows, out var list)) return r;
@@ -801,8 +865,10 @@ namespace AggioCad.Windows
             return Put(r, g.Col, after);
         }
 
-        // A checkbox of a row clicked (Win.Toggle="col"): its column set in its row only, the
-        // fields of the row shown following it:
+        /// <summary>
+        /// A checkbox of a row clicked (Win.Toggle="col"): its column set in its row only, the
+        /// fields of the row shown following it:
+        /// </summary>
         private void Toggled(object sender, RoutedEventArgs e)
         {
             if (!(e.OriginalSource is CheckBox cb) || !(cb.DataContext is RowItem item)) return;
@@ -834,8 +900,10 @@ namespace AggioCad.Windows
             _items[i].V = r;
         }
 
-        // Why the value val of f is not valid, null when it is (row: the row edited, -1 when
-        // none or several):
+        /// <summary>
+        /// Why the value val of f is not valid, null when it is (row: the row edited, -1 when
+        /// none or several):
+        /// </summary>
         private string Problem(Field f, string val, int row)
         {
             if (f.El is TextBox && Win.GetCheck(f.El) is string kind && !View.Valid(kind, val))
@@ -845,7 +913,9 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // Rows picked in the list: the first one in the fields (a value not valid is dropped):
+        /// <summary>
+        /// Rows picked in the list: the first one in the fields (a value not valid is dropped):
+        /// </summary>
         private void Picked()
         {
             if (_bad != null) { _bad = null; _v.Error(""); }
@@ -855,10 +925,14 @@ namespace AggioCad.Windows
             Summary();
         }
 
-        // The row of k/defs of the row r (the same column 0), null when it has none:
+        /// <summary>
+        /// The row of k/defs of the row r (the same column 0), null when it has none:
+        /// </summary>
         private string[] DefOf(string[] r) => _defs?.FirstOrDefault(x => Cell(x, 0) == Cell(r, 0));
 
-        // The row r differs from its row of k/defs:
+        /// <summary>
+        /// The row r differs from its row of k/defs:
+        /// </summary>
         private bool Modified(string[] r)
         {
             var d = DefOf(r);
@@ -867,8 +941,10 @@ namespace AggioCad.Windows
             return false;
         }
 
-        // The window of the button b on the row shown; its OK gives its values to the rows
-        // selected its rules hold for:
+        /// <summary>
+        /// The window of the button b on the row shown; its OK gives its values to the rows
+        /// selected its rules hold for:
+        /// </summary>
         private void Sub(Button b)
         {
             var sel = Selected();
@@ -907,7 +983,9 @@ namespace AggioCad.Windows
             Summary();
         }
 
-        // The message of a field not valid, its text selected:
+        /// <summary>
+        /// The message of a field not valid, its text selected:
+        /// </summary>
         private void Problem(Field f)
         {
             _v.Error(Win.GetCheckMessage(f.El) ?? "This value is not valid.");
@@ -915,7 +993,9 @@ namespace AggioCad.Windows
             if (f.El is TextBox x) x.SelectAll();
         }
 
-        // The text t, followed by " (2)", " (3)"... when another row has it in the column of f:
+        /// <summary>
+        /// The text t, followed by " (2)", " (3)"... when another row has it in the column of f:
+        /// </summary>
         private string UniqueText(Field f, string t)
         {
             string u = t, suffix = Win.GetSuffix(f.El) ?? " (#)";
@@ -943,7 +1023,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The Spec of the tiles of the rows (see Assembly.cs):
+        /// <summary>
+        /// The Spec of the tiles of the rows (see Assembly.cs):
+        /// </summary>
         private void Tiles()
         {
             if (_tiles.Count == 0) return;
@@ -1076,16 +1158,18 @@ namespace AggioCad.Windows
             });
         }
 
-        // {over:spec@rule[@when]|text|unknown}: the total by spec ("m:w:list[...]", as {per}) of
-        // the rows the rule holds for, # in text; unknown when one of them has no data; "" when
-        // the rule holds for none, or the rule when for no row (the continuous layers, those
-        // without a framing, shown once a layer has one: @lfm=@lfm!=). {ratio:first|last:spec@rule|text|unknown}: the first row the rule
-        // holds for parts the rows in two, from the end named (first or last) to that row
-        // included, and the rest: the total of the first part divided by that of the rest (2
-        // decimals, # in text; the low permeance ratio of the building code: the thermal
-        // resistance outboard of the inner surface of the low permeance layer over the one
-        // inboard), unknown when a row has no data or the rest none; "" when the rule holds for
-        // no row:
+        /// <summary>
+        /// {over:spec@rule[@when]|text|unknown}: the total by spec ("m:w:list[...]", as {per}) of
+        /// the rows the rule holds for, # in text; unknown when one of them has no data; "" when
+        /// the rule holds for none, or the rule when for no row (the continuous layers, those
+        /// without a framing, shown once a layer has one: @lfm=@lfm!=). {ratio:first|last:spec@rule|text|unknown}: the first row the rule
+        /// holds for parts the rows in two, from the end named (first or last) to that row
+        /// included, and the rest: the total of the first part divided by that of the rest (2
+        /// decimals, # in text; the low permeance ratio of the building code: the thermal
+        /// resistance outboard of the inner surface of the low permeance layer over the one
+        /// inboard), unknown when a row has no data or the rest none; "" when the rule holds for
+        /// no row:
+        /// </summary>
         private string Over(string rest, bool ratio)
         {
             var a = rest.Split('|');
@@ -1123,7 +1207,9 @@ namespace AggioCad.Windows
             return text.Replace("#", (tot / inb).ToString("0.00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
         }
 
-        // The spec "m:w:list[:fm:fp:flist:p|a]" ({per}; "m:list[...]" for {miss}, no w):
+        /// <summary>
+        /// The spec "m:w:list[:fm:fp:flist:p|a]" ({per}; "m:list[...]" for {miss}, no w):
+        /// </summary>
         private Per PerSpec(string spec, bool withWidth)
         {
             var ps = (spec ?? "").Split(':');
@@ -1148,9 +1234,11 @@ namespace AggioCad.Windows
             return sp;
         }
 
-        // The value of the item the row r picks in the field f (of column col), from the list
-        // data ("a b": a per unit of column wc, plus b): a x the value of column wc + b (b alone
-        // without wc, -1); false when the item has none:
+        /// <summary>
+        /// The value of the item the row r picks in the field f (of column col), from the list
+        /// data ("a b": a per unit of column wc, plus b): a x the value of column wc + b (b alone
+        /// without wc, -1); false when the item has none:
+        /// </summary>
         private bool ItemOf(string[] r, Field f, int col, int wc, List<string> data, out double v)
         {
             v = 0;
@@ -1164,9 +1252,11 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // The value of the row r by the spec sp: its item, or, when it has a framing (its
-        // column FM not "", a share in FP between 0 and 100), its framing and its item put
-        // together (see Per); false when one of them has none:
+        /// <summary>
+        /// The value of the row r by the spec sp: its item, or, when it has a framing (its
+        /// column FM not "", a share in FP between 0 and 100), its framing and its item put
+        /// together (see Per); false when one of them has none:
+        /// </summary>
         private bool PerOf(string[] r, Per sp, out double v)
         {
             if (!ItemOf(r, sp.MF, sp.M, sp.W, sp.Data, out v)) return false;
@@ -1196,12 +1286,14 @@ namespace AggioCad.Windows
             public List<string> Rules = new List<string>();
         }
 
-        // What a {per} or {miss} adds up: the field of column M (its items' data in the list
-        // Data, "a b": a per unit of column W, plus b), and, for a part of the row made of
-        // another item (a framing with its cavity), the field of column FM, its share in
-        // percent in column FP and the data of its items FData, put together in parallel
-        // (Parallel: 100 / (share / framing + rest / cavity), a thermal resistance) or by
-        // their areas (share x framing + rest x cavity, a mass):
+        /// <summary>
+        /// What a {per} or {miss} adds up: the field of column M (its items' data in the list
+        /// Data, "a b": a per unit of column W, plus b), and, for a part of the row made of
+        /// another item (a framing with its cavity), the field of column FM, its share in
+        /// percent in column FP and the data of its items FData, put together in parallel
+        /// (Parallel: 100 / (share / framing + rest / cavity), a thermal resistance) or by
+        /// their areas (share x framing + rest x cavity, a mass):
+        /// </summary>
         private sealed class Per
         {
             public int M;

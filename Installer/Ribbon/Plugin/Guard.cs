@@ -45,7 +45,9 @@ namespace AggioCad.Ribbon
 {
     public static class Guard
     {
-        // The stops seen, for the recording (it takes them) and the counts, for the report:
+        /// <summary>
+        /// The stops seen, for the recording (it takes them) and the counts, for the report:
+        /// </summary>
         public static readonly ConcurrentQueue<(long Ms, int Posts, bool Helped)> Stops = new();
 
         private const int Every = 1000;

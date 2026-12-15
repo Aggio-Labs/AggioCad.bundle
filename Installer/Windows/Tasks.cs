@@ -42,13 +42,17 @@ namespace AggioCad.Windows
         private const string Head = "Id;Done;Task;Added;DoneOn";
         private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
-        // The file kept with the project, the file of the user, the one used (the first while
-        // it is there):
+        /// <summary>
+        /// The file kept with the project, the file of the user, the one used (the first while
+        /// it is there):
+        /// </summary>
         internal static string SharedFile(string project) => Path.Combine(Folder(project), "Tasks.csv");
 
-        // The folder of AggioCad beside the project: AggioCad, or DynALisp, its name before
-        // AggioCad, while the project has only that one (kept there: the users of an older
-        // version read it too), AggioCad for a new one (Remote>>Agl:RevFolder does the same):
+        /// <summary>
+        /// The folder of AggioCad beside the project: AggioCad, or DynALisp, its name before
+        /// AggioCad, while the project has only that one (kept there: the users of an older
+        /// version read it too), AggioCad for a new one (Remote&gt;&gt;Agl:RevFolder does the same):
+        /// </summary>
         internal static string Folder(string project)
         {
             string dir = Path.GetDirectoryName(project) ?? "", now = Path.Combine(dir, "AggioCad"), was = Path.Combine(dir, "DynALisp");
@@ -82,9 +86,11 @@ namespace AggioCad.Windows
 
         internal static string FileOf(string project) => Shared(project) ? SharedFile(project) : UserFile(project);
 
-        // The tasks kept with the project (on) or by the user (off): added to the other file
-        // (the tasks it has already kept), this one deleted. The folder of the project must be
-        // writable to keep them there.
+        /// <summary>
+        /// The tasks kept with the project (on) or by the user (off): added to the other file
+        /// (the tasks it has already kept), this one deleted. The folder of the project must be
+        /// writable to keep them there.
+        /// </summary>
         internal static void Share(string project, bool on)
         {
             string from = on ? UserFile(project) : SharedFile(project), to = on ? SharedFile(project) : UserFile(project);
@@ -108,7 +114,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The tasks of a project, in their order (none when it has no file yet):
+        /// <summary>
+        /// The tasks of a project, in their order (none when it has no file yet):
+        /// </summary>
         internal static List<Item> Read(string project) => ReadFile(FileOf(project));
 
         internal static void Add(string project, string text) =>
@@ -153,8 +161,10 @@ namespace AggioCad.Windows
 
         private static string Today() => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        // The file read again alone (another user may be changing it: tried again for 2 s),
-        // changed, written back:
+        /// <summary>
+        /// The file read again alone (another user may be changing it: tried again for 2 s),
+        /// changed, written back:
+        /// </summary>
         private static void Change(string file, Action<List<Item>> change)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file));

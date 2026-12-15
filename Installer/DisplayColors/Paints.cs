@@ -58,7 +58,9 @@ namespace AggioCad.DisplayColors
         public static long Parted;
         public static volatile string LastError;
 
-        // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
+        /// <summary>
+        /// The colour codes of an Mtext: \C&lt;index&gt;; and \c&lt;true colour&gt;; (not after a \\).
+        /// </summary>
         internal static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
 
         public override int SetAttributes(Drawable d, DrawableTraits traits)
@@ -93,9 +95,11 @@ namespace AggioCad.DisplayColors
             return flags;
         }
 
-        // An object drawn in parts, each in the colour of the mode; false when it is left to
-        // AutoCAD (its colour taken from a block reference not known, or its own). A text is
-        // drawn as a copy in that colour (TextOf; an Mtext without its colour codes).
+        /// <summary>
+        /// An object drawn in parts, each in the colour of the mode; false when it is left to
+        /// AutoCAD (its colour taken from a block reference not known, or its own). A text is
+        /// drawn as a copy in that colour (TextOf; an Mtext without its colour codes).
+        /// </summary>
         internal static bool DrawParts(Entity e, WorldDraw wd)
         {
             var mode = Settings.Mode;
@@ -151,8 +155,10 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        // False when the object depends on a block reference that is not known (AutoCAD drew
-        // the block apart from its references).
+        /// <summary>
+        /// False when the object depends on a block reference that is not known (AutoCAD drew
+        /// the block apart from its references).
+        /// </summary>
         internal static bool Resolve(Entity e, State s, Frame? outer, out Frame f)
         {
             f = default;
@@ -192,8 +198,10 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        // The colour an object is shown in, null: its own; byBlock: its block reference is not
-        // known, it takes the colour AutoCAD gives it.
+        /// <summary>
+        /// The colour an object is shown in, null: its own; byBlock: its block reference is not
+        /// known, it takes the colour AutoCAD gives it.
+        /// </summary>
         internal static Paint Target(Entity e, State s, Mode mode, out bool byBlock)
         {
             byBlock = false;
@@ -206,18 +214,22 @@ namespace AggioCad.DisplayColors
             return PaintOf(f, s, s.TableOf(e.BlockId), mode);
         }
 
-        // An annotative object is drawn at the annotation scale of each viewport: a copy or its
-        // parts (of no drawing, or at the scale of its own drawing) would be drawn out of place
-        // and at another size, in an xref above all: it is left to AutoCAD.
+        /// <summary>
+        /// An annotative object is drawn at the annotation scale of each viewport: a copy or its
+        /// parts (of no drawing, or at the scale of its own drawing) would be drawn out of place
+        /// and at another size, in an xref above all: it is left to AutoCAD.
+        /// </summary>
         internal static bool Annotative(Entity e)
         {
             try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
         }
 
-        // A copy of a text, of no drawing, to draw in another colour: a text as a clone; an
-        // attribute as a new text of the same properties (a clone of an attribute stays tied to
-        // its block reference), its Mtext for a multiline one; null for an attribute not shown
-        // and for an attribute definition (left to AutoCAD).
+        /// <summary>
+        /// A copy of a text, of no drawing, to draw in another colour: a text as a clone; an
+        /// attribute as a new text of the same properties (a clone of an attribute stays tied to
+        /// its block reference), its Mtext for a multiline one; null for an attribute not shown
+        /// and for an attribute definition (left to AutoCAD).
+        /// </summary>
         private static Entity TextOf(DBText t)
         {
             if (t is AttributeDefinition) return null;
@@ -245,7 +257,9 @@ namespace AggioCad.DisplayColors
             return c;
         }
 
-        // The colour of the mode of what an object is shown with, null: its own.
+        /// <summary>
+        /// The colour of the mode of what an object is shown with, null: its own.
+        /// </summary>
         private static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
         {
             if (Settings.KeepNoPlot && f.NoPlot) return null;
@@ -279,10 +293,12 @@ namespace AggioCad.DisplayColors
             }
         }
 
-        // What an object is shown with, as AutoCAD resolves it: an object on layer 0 in a block
-        // takes the layer of its block reference, ByBlock its colour (the block reference
-        // resolved the same way in the block that holds it, Context.Top). Top level, ByBlock is
-        // white and the Normal plot style.
+        /// <summary>
+        /// What an object is shown with, as AutoCAD resolves it: an object on layer 0 in a block
+        /// takes the layer of its block reference, ByBlock its colour (the block reference
+        /// resolved the same way in the block that holds it, Context.Top). Top level, ByBlock is
+        /// white and the Normal plot style.
+        /// </summary>
         public struct Frame
         {
             public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
@@ -296,9 +312,11 @@ namespace AggioCad.DisplayColors
         }
     }
 
-    // The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
-    // multileader, a leader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on
-    // their classes only, so that no other object goes through a WorldDraw of the plugin.
+    /// <summary>
+    /// The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
+    /// multileader, a leader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on
+    /// their classes only, so that no other object goes through a WorldDraw of the plugin.
+    /// </summary>
     public class Parts : DrawableOverrule
     {
         public override bool WorldDraw(Drawable d, WorldDraw wd)
@@ -318,9 +336,11 @@ namespace AggioCad.DisplayColors
         }
     }
 
-    // A block reference or a dimension drawn: what it is shown with is noted while its objects
-    // draw (a stack, by thread), so that an object on layer 0 or ByBlock in it takes its colour
-    // of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
+    /// <summary>
+    /// A block reference or a dimension drawn: what it is shown with is noted while its objects
+    /// draw (a stack, by thread), so that an object on layer 0 or ByBlock in it takes its colour
+    /// of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
+    /// </summary>
     public class Context : DrawableOverrule
     {
         [ThreadStatic]

@@ -45,8 +45,10 @@ namespace AggioCad.Ribbon
 {
     public static class WebPages
     {
-        // The filter of Skin.Map, in JavaScript (the same constants), for the look $NAME (a page
-        // in another look is given back first):
+        /// <summary>
+        /// The filter of Skin.Map, in JavaScript (the same constants), for the look $NAME (a page
+        /// in another look is given back first):
+        /// </summary>
         private const string Template = @"(function(){
 if (window.__dyl === '$NAME') return;
 if (window.__dyl && window.__dylUndo) window.__dylUndo();
@@ -80,7 +82,9 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         private const string UndoScript = "window.__dylUndo && window.__dylUndo();";
 
-        // ---- the browsers of AcWebView.dll (C++) ----
+        /// <summary>
+        /// ---- the browsers of AcWebView.dll (C++) ----
+        /// </summary>
         private const string NameInstance = "?Instance@AcBrowserEngineProxy@WebView@Autodesk@@SAPEAV123@XZ";
         private const string NameIterator = "?newWindowIterator@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxyIterator@23@XZ";
         private const string NameDone = "?done@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAA_NXZ";
@@ -93,21 +97,29 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         private const string NameName = "?name@AcBrowserWindowProxy@WebView@Autodesk@@QEBAPEB_WXZ";
         private const string NameUrl = "?url@AcBrowserWindowProxy@WebView@Autodesk@@QEBAPEB_WXZ";
 
-        // How often the script is run in the browsers of AcWebView (it does nothing a second time
-        // in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
+        /// <summary>
+        /// How often the script is run in the browsers of AcWebView (it does nothing a second time
+        /// in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
+        /// </summary>
         private const int Fast = 150;
 
-        // How often the script is run in the browsers of AcWebView (it does nothing a second time
-        // in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
+        /// <summary>
+        /// How often the script is run in the browsers of AcWebView (it does nothing a second time
+        /// in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
+        /// </summary>
         private const int Slow = 2000;
 
-        // How often the script is run in the browsers of AcWebView (it does nothing a second time
-        // in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
+        /// <summary>
+        /// How often the script is run in the browsers of AcWebView (it does nothing a second time
+        /// in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
+        /// </summary>
         private const int LookEvery = 1000;
 
         private static readonly List<Hooked> Done = new();
 
-        // The browser windows, by name, listed at most every 30 s; those given the script:
+        /// <summary>
+        /// The browser windows, by name, listed at most every 30 s; those given the script:
+        /// </summary>
         private static readonly List<string> _windows = new();
         private static readonly HashSet<string> _hooked = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> _last = new(StringComparer.Ordinal);
@@ -159,7 +171,9 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         private static string Script => _script ??= Template.Replace("$NAME", _look.Name, StringComparison.Ordinal)
             .Replace("$HUE", N(_look.Hue), StringComparison.Ordinal).Replace("$MIN", N(_look.MinSat), StringComparison.Ordinal).Replace("$MAX", N(_look.MaxSat), StringComparison.Ordinal).Replace("$DARK", N(_look.Darker), StringComparison.Ordinal);
 
-        // Run by Skin.OnIdle: on (the palettes wanted, AutoCAD dark) or off; every 2 s at most.
+        /// <summary>
+        /// Run by Skin.OnIdle: on (the palettes wanted, AutoCAD dark) or off; every 2 s at most.
+        /// </summary>
         public static void Apply(bool on, Look look)
         {
             try
@@ -194,10 +208,14 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             catch (System.Exception ex) { _fail = ex.Message; }
         }
 
-        // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
+        /// <summary>
+        /// The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
+        /// </summary>
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
 
-        // What was found, one line each, for (Agl:RibbonSkin "Web"):
+        /// <summary>
+        /// What was found, one line each, for (Agl:RibbonSkin "Web"):
+        /// </summary>
         public static List<string> Report(bool detail = false)
         {
             var r = new List<string>();
@@ -309,7 +327,9 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             Done.Clear();
         }
 
-        // CefSharp: WebBrowserExtensions.ExecuteScriptAsync(browser, script), when there.
+        /// <summary>
+        /// CefSharp: WebBrowserExtensions.ExecuteScriptAsync(browser, script), when there.
+        /// </summary>
         private static bool Cef(object ctl, string script)
         {
             var ext = ctl.GetType().Assembly.GetReferencedAssemblies()
@@ -363,7 +383,9 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             return true;
         }
 
-        // The names of the browser windows (an iterator of AcWebView, ended but not freed):
+        /// <summary>
+        /// The names of the browser windows (an iterator of AcWebView, ended but not freed):
+        /// </summary>
         private static void List()
         {
             _windows.Clear();
@@ -386,8 +408,10 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             _iterEnd(it);
         }
 
-        // The script run in each browser window of AcWebView (it does nothing a second time in
-        // the same page, so it is run every 2 s: a page loaded again gets it again).
+        /// <summary>
+        /// The script run in each browser window of AcWebView (it does nothing a second time in
+        /// the same page, so it is run every 2 s: a page loaded again gets it again).
+        /// </summary>
         private static void Native(string script)
         {
             if (!NativeFind()) return;
@@ -417,7 +441,9 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             }
         }
 
-        // ---- finding them ----
+        /// <summary>
+        /// ---- finding them ----
+        /// </summary>
         private static bool IsBrowserName(string n) =>
             n.IndexOf("WebView2", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("CefSharp", StringComparison.OrdinalIgnoreCase) >= 0;
 
@@ -430,8 +456,10 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
                 || (n.StartsWith("CefSharp.", StringComparison.Ordinal) && n.EndsWith("ChromiumWebBrowser", StringComparison.Ordinal));
         }
 
-        // The browser controls of the WPF windows (their visual trees, a WindowsFormsHost
-        // included) and of the Windows Forms controls of the child windows of AutoCAD.
+        /// <summary>
+        /// The browser controls of the WPF windows (their visual trees, a WindowsFormsHost
+        /// included) and of the Windows Forms controls of the child windows of AutoCAD.
+        /// </summary>
         private static List<object> Controls()
         {
             var found = new List<object>();
@@ -490,9 +518,11 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";
         }
 
-        // What AutoCAD gives to reach its browser, for (Agl:RibbonSkin "Web" "Detail"): the
-        // functions AcWebView.dll exports (the browser of the Start tab is made there, in C++),
-        // and the types and members of AppHomeInterop (managed).
+        /// <summary>
+        /// What AutoCAD gives to reach its browser, for (Agl:RibbonSkin "Web" "Detail"): the
+        /// functions AcWebView.dll exports (the browser of the Start tab is made there, in C++),
+        /// and the types and members of AppHomeInterop (managed).
+        /// </summary>
         private static void Detail(List<string> r)
         {
             foreach (System.Diagnostics.ProcessModule m in System.Diagnostics.Process.GetCurrentProcess().Modules)
@@ -530,8 +560,10 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             }
         }
 
-        // A browser control the script was given: the control, its CoreWebView2 (WebView2) and
-        // the task of AddScriptToExecuteOnDocumentCreatedAsync (its result is the id to remove).
+        /// <summary>
+        /// A browser control the script was given: the control, its CoreWebView2 (WebView2) and
+        /// the task of AddScriptToExecuteOnDocumentCreatedAsync (its result is the id to remove).
+        /// </summary>
         private sealed class Hooked
         {
             public WeakReference Control;

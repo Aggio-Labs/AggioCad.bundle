@@ -59,20 +59,26 @@ namespace AggioCad.Core.Tests
             Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));
         }
 
-        // The rows of In\<name>.csv, n cells each (no rows when it is missing):
+        /// <summary>
+        /// The rows of In\&lt;name&gt;.csv, n cells each (no rows when it is missing):
+        /// </summary>
         private static List<string[]> InRows(string name, int n, Encoding enc) =>
             new Bundle(Path.Combine(In, "none"), ",", enc, null).Rows(Path.Combine(In, name + ".csv"), n);
 
         private static List<string> InCol(string name, Encoding enc) => InRows(name, 1, enc).Select(r => r[0]).ToList();
 
-        // The names of In\<pre>-*.csv, then "missing" (wt:infiles):
+        /// <summary>
+        /// The names of In\&lt;pre&gt;-*.csv, then "missing" (wt:infiles):
+        /// </summary>
         private static List<string> InFiles(string pre) =>
             Directory.GetFiles(In, pre + "-*.csv").Select(f => Path.GetFileNameWithoutExtension(f).Substring(pre.Length + 1))
                      .OrderBy(x => x, StringComparer.Ordinal).Concat(new[] { "missing" }).ToList();
 
         private static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-        // The lines of Reactors.txt, as wt:reactors writes them:
+        /// <summary>
+        /// The lines of Reactors.txt, as wt:reactors writes them:
+        /// </summary>
         private static List<string> Reactors(Encoding enc, int extnames)
         {
             var o = new Out();

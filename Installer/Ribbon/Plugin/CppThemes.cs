@@ -59,22 +59,34 @@ namespace AggioCad.Ribbon
         private const string NameRepaint = "?ForceFrameRepaint@AdApplicationFrame@@QEAAXPEAUHWND__@@@Z";
         private const string NameFrameHwnd = "?GetAppFrameHwnd@AdApplicationFrame@@QEAAPEAUHWND__@@XZ";
         private const int Every = 2000;
-        // ---- drawing again ----
+        /// <summary>
+        /// ---- drawing again ----
+        /// </summary>
         private const uint RDW_INVALIDATE = 0x1;
 
-        // ---- drawing again ----
+        /// <summary>
+        /// ---- drawing again ----
+        /// </summary>
         private const uint RDW_ERASE = 0x4;
 
-        // ---- drawing again ----
+        /// <summary>
+        /// ---- drawing again ----
+        /// </summary>
         private const uint RDW_ALLCHILDREN = 0x80;
 
-        // ---- drawing again ----
+        /// <summary>
+        /// ---- drawing again ----
+        /// </summary>
         private const uint RDW_FRAME = 0x400;
 
-        // ---- the copies of the table (a report) ----
+        /// <summary>
+        /// ---- the copies of the table (a report) ----
+        /// </summary>
         private const string NameGetTheme = "?GetTheme@CAcColorTheme@@SAAEBV1@W4AcColorThemeEnum@@@Z";
 
-        // ---- given to the native themes of the palettes ----
+        /// <summary>
+        /// ---- given to the native themes of the palettes ----
+        /// </summary>
         private const string NameSetColorTheme = "?SetColorTheme@CAdUiTheme@@AEAAXAEBVCAcColorTheme@@W4AcColorThemeEnum@@@Z";
 
         private static readonly Theme Ac = new Theme
@@ -139,7 +151,9 @@ namespace AggioCad.Ribbon
                 t.Name + " " + (t.Fail ?? t.Changed.Count + " colours")));
         }
 
-        // Run by Skin.OnIdle (once a second at most).
+        /// <summary>
+        /// Run by Skin.OnIdle (once a second at most).
+        /// </summary>
         public static void Apply(bool on, Look look)
         {
             try
@@ -179,9 +193,11 @@ namespace AggioCad.Ribbon
             catch (System.Exception ex) { _fail = ex.Message; Host.Log("C++ themes: " + ex.Message); }
         }
 
-        // For (Agl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
-        // are kept (the lists of Properties kept the blue-greys once the current theme was
-        // changed), and the elements of the native themes still in a blue-grey.
+        /// <summary>
+        /// For (Agl:RibbonSkin "Hosted" "Colors"), read only: where the colours of CAcColorTheme
+        /// are kept (the lists of Properties kept the blue-greys once the current theme was
+        /// changed), and the elements of the native themes still in a blue-grey.
+        /// </summary>
         public static void Copies(List<string> r)
         {
             r.Add("Copies of the colours of CAcColorTheme (" + Status() + ")");
@@ -244,10 +260,12 @@ namespace AggioCad.Ribbon
             r.AddRange(NativeThemes.Blues(400));
         }
 
-        // (Agl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
-        // (CAdUiTheme) is given the current CAcColorTheme, in the colours of DynALisp, as AutoCAD gives it when
-        // its theme changes (CAdUiTheme::SetColorTheme, the dark theme: 0), then AutoCAD draws
-        // again. The lists of Properties draw from what the palettes made of it.
+        /// <summary>
+        /// (Agl:RibbonSkin "Hosted" "Push"), done by Apply too: each native theme of the palettes
+        /// (CAdUiTheme) is given the current CAcColorTheme, in the colours of DynALisp, as AutoCAD gives it when
+        /// its theme changes (CAdUiTheme::SetColorTheme, the dark theme: 0), then AutoCAD draws
+        /// again. The lists of Properties draw from what the palettes made of it.
+        /// </summary>
         public static string Push()
         {
             if (!_found) Find();
@@ -257,7 +275,9 @@ namespace AggioCad.Ribbon
             return "CAcColorTheme (" + Ac.Changed.Count + " colours changed) given to " + done.Count + " native themes: " + string.Join(", ", done);
         }
 
-        // The functions of each theme, found once.
+        /// <summary>
+        /// The functions of each theme, found once.
+        /// </summary>
         private static void Find()
         {
             _found = true;
@@ -292,7 +312,9 @@ namespace AggioCad.Ribbon
 
         private static uint Ref(Color c) => (uint)(c.R | (c.G << 8) | (c.B << 16));
 
-        // A blue-grey of AutoCAD's panels, not the blue of what is picked or hovered:
+        /// <summary>
+        /// A blue-grey of AutoCAD's panels, not the blue of what is picked or hovered:
+        /// </summary>
         private static bool Panel(Color c)
         {
             if (!Hosted.Blue(c)) return false;
@@ -300,7 +322,9 @@ namespace AggioCad.Ribbon
             return s <= 0.22;
         }
 
-        // The colours of a theme put in the look, and kept there; true when one was written.
+        /// <summary>
+        /// The colours of a theme put in the look, and kept there; true when one was written.
+        /// </summary>
         private static bool Keep(Theme t)
         {
             if (t.Current == null) return false;
@@ -417,8 +441,10 @@ namespace AggioCad.Ribbon
             return BitConverter.ToString(b).Replace("-", " ", StringComparison.Ordinal);
         }
 
-        // Each native theme found by NativeThemes given the current CAcColorTheme; null when
-        // done, else why not.
+        /// <summary>
+        /// Each native theme found by NativeThemes given the current CAcColorTheme; null when
+        /// done, else why not.
+        /// </summary>
         private static string Give(out List<string> done)
         {
             done = new List<string>();
@@ -450,8 +476,10 @@ namespace AggioCad.Ribbon
 
         private static string Col(uint v) => "#" + (v & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((v >> 8) & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((v >> 16) & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
 
-        // The colours of a theme in its object (offset, 4 bytes a colour) or behind one of its
-        // first 32 pointers:
+        /// <summary>
+        /// The colours of a theme in its object (offset, 4 bytes a colour) or behind one of its
+        /// first 32 pointers:
+        /// </summary>
         private static string Where(nint theme, uint[] vals, List<(string, nint)> ptrs)
         {
             int at = Find(theme, 0x2000, vals);
@@ -495,15 +523,19 @@ namespace AggioCad.Ribbon
         [DllImport("kernel32.dll")]
         private static extern nint VirtualQuery(nint address, out MemoryInfo info, nint length);
 
-        // The memory of a theme committed and writable (PAGE_READWRITE, WRITECOPY and their
-        // EXECUTE forms), so SetColor never writes in read-only data:
+        /// <summary>
+        /// The memory of a theme committed and writable (PAGE_READWRITE, WRITECOPY and their
+        /// EXECUTE forms), so SetColor never writes in read-only data:
+        /// </summary>
         private static bool Writable(nint p)
         {
             if (VirtualQuery(p, out var mi, (nint)Marshal.SizeOf<MemoryInfo>()) == nint.Zero) return false;
             return mi.State == 0x1000 && (mi.Protect & 0xCC) != 0 && (mi.Protect & 0x100) == 0;
         }
 
-        // ---- memory ----
+        /// <summary>
+        /// ---- memory ----
+        /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct MemoryInfo
         {
@@ -517,8 +549,10 @@ namespace AggioCad.Ribbon
             public uint Type;
         }
 
-        // One theme of C++: its functions, and the colours changed (element -> what AutoCAD
-        // gave, what DynALisp gave).
+        /// <summary>
+        /// One theme of C++: its functions, and the colours changed (element -&gt; what AutoCAD
+        /// gave, what DynALisp gave).
+        /// </summary>
         private sealed class Theme
         {
             public readonly Dictionary<int, (uint Was, uint Given)> Changed = new();

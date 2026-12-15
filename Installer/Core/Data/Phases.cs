@@ -30,10 +30,14 @@ namespace AggioCad.Core.Data
 {
     public static class Phases
     {
-        // *ph:never*: the layers never phased (wcmatch, capitals):
+        /// <summary>
+        /// *ph:never*: the layers never phased (wcmatch, capitals):
+        /// </summary>
         public const string Never = "0,DEFPOINTS,*|*";
 
-        // *ph:defaults*: the phases when Phase.csv is missing ((code description) ...):
+        /// <summary>
+        /// *ph:defaults*: the phases when Phase.csv is missing ((code description) ...):
+        /// </summary>
         public static readonly string[][] Defaults =
         {
             new[] { "E", "Existing To Remain" },
@@ -49,17 +53,23 @@ namespace AggioCad.Core.Data
             new[] { "P", "Proposed Work" },
         };
 
-        // *ph:skip*: the commands whose new objects are left on their layer (replaced by the
-        // DynalispPhaseSkip user setting):
+        /// <summary>
+        /// *ph:skip*: the commands whose new objects are left on their layer (replaced by the
+        /// DynalispPhaseSkip user setting):
+        /// </summary>
         public const string Skip = "U,UNDO,REDO,MREDO,OOPS,EXPLODE,XPLODE,BURST,BREAK,BREAKATPOINT,TRIM,EXTEND,FILLET,CHAMFER,JOIN,PEDIT,SPLINEDIT,CONVERTPOLY,OVERKILL,-OVERKILL,HATCHEDIT,-HATCHEDIT,REVCLOUD,PASTE*,COPYTOLAYER,-COPYTOLAYER,LAYMRG,-LAYMRG,XBIND,-XBIND,BIND,REFEDIT,-REFEDIT,REFCLOSE,REFSET,BEDIT,BCLOSE,AUDIT,RECOVER,DXFIN,IMPORT,INSERTOBJ";
 
-        // The file of the phases (read from its user copy when there is one):
+        /// <summary>
+        /// The file of the phases (read from its user copy when there is one):
+        /// </summary>
         public static string File(Bundle b) => Path.Combine(b.Res, "AEC", "Standard", "Phase.csv");
 
-        // (Agl:PhaseList): the phases of the file at path ((code description) ...),
-        // Defaults when it is missing or has none. The description is that of the column
-        // Description.<lang> (lang: Agl:LangAcad, the language of the AutoCAD installed) when
-        // the file has it and the cell is not empty, else the sixth cell. Read as UTF-8:
+        /// <summary>
+        /// (Agl:PhaseList): the phases of the file at path ((code description) ...),
+        /// Defaults when it is missing or has none. The description is that of the column
+        /// Description.&lt;lang&gt; (lang: Agl:LangAcad, the language of the AutoCAD installed) when
+        /// the file has it and the cell is not empty, else the sixth cell. Read as UTF-8:
+        /// </summary>
         public static List<string[]> List(string path, string lang)
         {
             var res = new List<string[]>();
@@ -101,11 +111,15 @@ namespace AggioCad.Core.Data
             return res.Count > 0 ? res : Defaults.ToList();
         }
 
-        // The phases of the file of b:
+        /// <summary>
+        /// The phases of the file of b:
+        /// </summary>
         public static List<string[]> List(Bundle b, string lang) => List(b.UserFile(File(b)), lang);
 
-        // (Agl:PhaseOf lay codes): the code of the phase of a layer ("A-Wall-Full-E" ->
-        // "E"), null when it is not phased:
+        /// <summary>
+        /// (Agl:PhaseOf lay codes): the code of the phase of a layer ("A-Wall-Full-E" -&gt;
+        /// "E"), null when it is not phased:
+        /// </summary>
         public static string Of(string lay, List<string[]> codes)
         {
             if (!Lisp.Wcmatch(lay, "*?-?")) return null;
@@ -113,13 +127,17 @@ namespace AggioCad.Core.Data
             return codes.Any(x => x[0] == c) ? c : null;
         }
 
-        // (Remote>>Agl:PhaseBase lay codes): the layer without its phase:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PhaseBase lay codes): the layer without its phase:
+        /// </summary>
         public static string Base(string lay, List<string[]> codes) =>
             Of(lay, codes) != null ? lay.Substring(0, lay.Length - 2) : lay;
 
-        // (Remote>>Agl:PhaseTarget lay code codes bases): the layer an object on lay goes to in
-        // the phase code, null when it stays on lay: a phased layer takes code for its own, the
-        // layer of a key (bases, Remote>>Agl:LayerKeyPhased) gets it added:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PhaseTarget lay code codes bases): the layer an object on lay goes to in
+        /// the phase code, null when it stays on lay: a phased layer takes code for its own, the
+        /// layer of a key (bases, Remote&gt;&gt;Agl:LayerKeyPhased) gets it added:
+        /// </summary>
         public static string Target(string lay, string code, List<string[]> codes, ICollection<string> bases)
         {
             string up = Lisp.StrCase(lay), res = null;
@@ -129,9 +147,11 @@ namespace AggioCad.Core.Data
             return res != null && !Lisp.SameCase(res, lay) ? res : null;
         }
 
-        // (Remote>>Agl:PhaseColor aci from to): the colour of a layer moved from the phase from
-        // to the phase to (null: no phase): demolished 2#, existing 20# (# the last digit of aci),
-        // that digit alone coming from one of them, else aci; 7 when it is no colour:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PhaseColor aci from to): the colour of a layer moved from the phase from
+        /// to the phase to (null: no phase): demolished 2#, existing 20# (# the last digit of aci),
+        /// that digit alone coming from one of them, else aci; 7 when it is no colour:
+        /// </summary>
         public static int Color(int aci, string from, string to)
         {
             string s = aci.ToString(System.Globalization.CultureInfo.InvariantCulture);

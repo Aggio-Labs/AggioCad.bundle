@@ -35,7 +35,9 @@ namespace AggioCad.Ribbon
 {
     public static class Developer
     {
-        // The tab of AggioDevs.cuix (its menu group AGGIODEVS):
+        /// <summary>
+        /// The tab of AggioDevs.cuix (its menu group AGGIODEVS):
+        /// </summary>
         private const string TabId = "RBN_AGGIODEVS_TAB";
         private const string Title = "AggioDevs";
 
@@ -57,7 +59,9 @@ namespace AggioCad.Ribbon
             Dirty();
         }
 
-        // Shown or hidden again at the next idle (the ribbon made again):
+        /// <summary>
+        /// Shown or hidden again at the next idle (the ribbon made again):
+        /// </summary>
         public static void Dirty()
         {
             _due = true;
@@ -66,8 +70,10 @@ namespace AggioCad.Ribbon
 
         public static string Status() => (On ? "on" : "off") + ", " + _done;
 
-        // AutoCAD idle with no command running (Host.OnIdle): the tab shown or hidden, once a
-        // second at most while it is not there yet (the ribbon is made after the plugin loads).
+        /// <summary>
+        /// AutoCAD idle with no command running (Host.OnIdle): the tab shown or hidden, once a
+        /// second at most while it is not there yet (the ribbon is made after the plugin loads).
+        /// </summary>
         public static void OnIdle()
         {
             if (!_due || Environment.TickCount - _next < 0) return;
@@ -109,12 +115,16 @@ namespace AggioCad.Ribbon
             id != null && (id == TabId || id.EndsWith("." + TabId, StringComparison.OrdinalIgnoreCase));
     }
 
-    // The Lisp function (a class listed in [assembly: CommandClass], Plugin.cs):
+    /// <summary>
+    /// The Lisp function (a class listed in [assembly: CommandClass], Plugin.cs):
+    /// </summary>
     public class DeveloperCommands
     {
-        // (Agl:RibbonDeveloper "1") / (Agl:RibbonDeveloper "0"): the mode turned on or off, the tab
-        // shown or hidden when AutoCAD is idle; returns T. (Agl:RibbonDeveloper): what the plugin
-        // did, for Agl-Diagnostics ("on, the tab shown"...).
+        /// <summary>
+        /// (Agl:RibbonDeveloper "1") / (Agl:RibbonDeveloper "0"): the mode turned on or off, the tab
+        /// shown or hidden when AutoCAD is idle; returns T. (Agl:RibbonDeveloper): what the plugin
+        /// did, for Agl-Diagnostics ("on, the tab shown"...).
+        /// </summary>
         [LispFunction("Agl:RibbonDeveloper")]
         public static object RibbonDeveloper(ResultBuffer args)
         {

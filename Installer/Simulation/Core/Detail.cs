@@ -40,8 +40,10 @@ namespace AggioCad.Simulation.Core
         public int Overlaps;          // the cells inside more than one region of a material
         public List<List<int>> Holes = new List<List<int>>(); // the cells of each hole
 
-        // The detail of the zone (a closed shape), its regions and the target size h of the cells.
-        // More than MaxCells cells: an ArgumentException (a smaller zone, or a coarser grid):
+        /// <summary>
+        /// The detail of the zone (a closed shape), its regions and the target size h of the cells.
+        /// More than MaxCells cells: an ArgumentException (a smaller zone, or a coarser grid):
+        /// </summary>
         public static Detail Read(Shape zone, IList<Region> regions, double h)
         {
             var zb = zone.Bounds;
@@ -132,7 +134,9 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // The holes: the cells of kind Hole, by groups of cells that share a side:
+        /// <summary>
+        /// The holes: the cells of kind Hole, by groups of cells that share a side:
+        /// </summary>
         private void FindHoles()
         {
             int nx = Grid.Nx, ny = Grid.Ny;
@@ -165,7 +169,9 @@ namespace AggioCad.Simulation.Core
             if (Kind[c] == CellKind.Hole && !seen[c]) { seen[c] = true; stack.Push(c); }
         }
 
-        // The rectangles of the cells that pass the test, merged along each row (to draw them):
+        /// <summary>
+        /// The rectangles of the cells that pass the test, merged along each row (to draw them):
+        /// </summary>
         public List<Box> Runs(Func<int, bool> test)
         {
             var res = new List<Box>();

@@ -373,8 +373,10 @@ namespace AggioCad.Simulation
             return res;
         }
 
-        // (Agl:SimulationView "Humidity") or "Temperature": the last run shown again with that
-        // field; nil when there is no run (or no vapour for the humidity):
+        /// <summary>
+        /// (Agl:SimulationView "Humidity") or "Temperature": the last run shown again with that
+        /// field; nil when there is no run (or no vapour for the humidity):
+        /// </summary>
         [LispFunction("Agl:SimulationView")]
         public ResultBuffer View(ResultBuffer args)
         {
@@ -422,10 +424,12 @@ namespace AggioCad.Simulation
             return new ResultBuffer(new TypedValue((int)LispDataType.T_atom));
         }
 
-        // The input of a run (zone size known mats climates, then imperial and metres at ip and
-        // ip + 1), or null with the result to return (res: the check and nil when the detail has
-        // a problem, or a climate of the zone has no temperature, but those of yearly that have
-        // their months; a text when it cannot be read):
+        /// <summary>
+        /// The input of a run (zone size known mats climates, then imperial and metres at ip and
+        /// ip + 1), or null with the result to return (res: the check and nil when the detail has
+        /// a problem, or a climate of the zone has no temperature, but those of yearly that have
+        /// their months; a text when it cannot be read):
+        /// </summary>
         private static Input Prepare(List<object> a, int ip, out ResultBuffer res, ISet<string> yearly = null)
         {
             res = null;
@@ -493,7 +497,9 @@ namespace AggioCad.Simulation
             return inp;
         }
 
-        // The climates of the zone without a humidity (rh by region):
+        /// <summary>
+        /// The climates of the zone without a humidity (rh by region):
+        /// </summary>
         private static SortedSet<string> NoHumidity(Detail d, double[] rh)
         {
             var res = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -502,7 +508,9 @@ namespace AggioCad.Simulation
             return res;
         }
 
-        // The pairs of the heat of a summary:
+        /// <summary>
+        /// The pairs of the heat of a summary:
+        /// </summary>
         private static void Heat(ResultBuffer res, Summary sum)
         {
             Pair(res, "Interior", sum.Interior);
@@ -531,7 +539,9 @@ namespace AggioCad.Simulation
 
         private static ResultBuffer Text(string s) => new ResultBuffer(new TypedValue((int)LispDataType.Text, s));
 
-        // A pair (key . value) of a result, left out when the value is not known:
+        /// <summary>
+        /// A pair (key . value) of a result, left out when the value is not known:
+        /// </summary>
         private static void Pair(ResultBuffer res, string key, object v)
         {
             if (v is double x && (double.IsNaN(x) || double.IsInfinity(x))) return;
@@ -544,7 +554,9 @@ namespace AggioCad.Simulation
             res.Add(new TypedValue((int)LispDataType.DottedPair));
         }
 
-        // A list (key "text" ...) of a result, left out when it is empty:
+        /// <summary>
+        /// A list (key "text" ...) of a result, left out when it is empty:
+        /// </summary>
         private static void List(ResultBuffer res, string key, IEnumerable<string> items)
         {
             var l = new List<string>(items);
@@ -555,7 +567,9 @@ namespace AggioCad.Simulation
             res.Add(new TypedValue((int)LispDataType.ListEnd));
         }
 
-        // Texts "id|value|value..." by id (the values after the id):
+        /// <summary>
+        /// Texts "id|value|value..." by id (the values after the id):
+        /// </summary>
         private static Dictionary<string, string[]> Table(object o)
         {
             var t = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
@@ -574,7 +588,9 @@ namespace AggioCad.Simulation
             return t;
         }
 
-        // The number of the field i of a row (a decimal comma read as a point), NaN when empty:
+        /// <summary>
+        /// The number of the field i of a row (a decimal comma read as a point), NaN when empty:
+        /// </summary>
         private static double Num(string[] row, int i)
         {
             if (row == null || i >= row.Length) return double.NaN;
@@ -582,8 +598,10 @@ namespace AggioCad.Simulation
             return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : double.NaN;
         }
 
-        // The metres of a drawing unit when the Lisp gives none (INSUNITS, the same rule as
-        // Remote>>Agl:MaterialUnitMetres: change both together):
+        /// <summary>
+        /// The metres of a drawing unit when the Lisp gives none (INSUNITS, the same rule as
+        /// Remote&gt;&gt;Agl:MaterialUnitMetres: change both together):
+        /// </summary>
         private static double Metres(Database db)
         {
             switch (db.Insunits)
@@ -597,8 +615,10 @@ namespace AggioCad.Simulation
             }
         }
 
-        // The arguments of a Lisp call: an ObjectId, a double (an integer read as one), a list of
-        // texts (List<string>, nil an empty list), in their order:
+        /// <summary>
+        /// The arguments of a Lisp call: an ObjectId, a double (an integer read as one), a list of
+        /// texts (List&lt;string&gt;, nil an empty list), in their order:
+        /// </summary>
         private static List<object> Args(ResultBuffer rb)
         {
             var res = new List<object>();
@@ -637,9 +657,11 @@ namespace AggioCad.Simulation
             return s;
         }
 
-        // What a run reads from its arguments: the detail checked, the data of each of its
-        // regions by index (lambda, delta: the materials; temp, rh, rs, rsc: the climates), the
-        // materials of the detail without vapour data and its climates without a humidity:
+        /// <summary>
+        /// What a run reads from its arguments: the detail checked, the data of each of its
+        /// regions by index (lambda, delta: the materials; temp, rh, rs, rsc: the climates), the
+        /// materials of the detail without vapour data and its climates without a humidity:
+        /// </summary>
         private class Input
         {
             public Check Ck;

@@ -62,8 +62,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Lineweights
 {
-    // The settings (setenv / getenv: the FixedProfile\General key of the profile), read when
-    // the plugin loads and when the Lisp says they changed.
+    /// <summary>
+    /// The settings (setenv / getenv: the FixedProfile\General key of the profile), read when
+    /// the plugin loads and when the Lisp says they changed.
+    /// </summary>
     public static class Settings
     {
         public static bool On { get; private set; }
@@ -102,8 +104,10 @@ namespace AggioCad.Lineweights
         private static bool _idle;
         private static (bool On, bool PlotStyle)? _applied;
 
-        // (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
-        // settings were just changed, read them again and regenerate the drawings.
+        /// <summary>
+        /// (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
+        /// settings were just changed, read them again and regenerate the drawings.
+        /// </summary>
         [LispFunction("Agl:ScaledLineweights")]
         public static object ScaledLineweights(ResultBuffer args)
         {
@@ -159,8 +163,10 @@ namespace AggioCad.Lineweights
                 + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
         }
 
-        // Adds or removes the overrule as the setting says, and regenerates every drawing when
-        // what they show changed.
+        /// <summary>
+        /// Adds or removes the overrule as the setting says, and regenerates every drawing when
+        /// what they show changed.
+        /// </summary>
         private static void Apply()
         {
             Settings.Read();
@@ -204,8 +210,10 @@ namespace AggioCad.Lineweights
             Later();
         }
 
-        // The objects whose change changes the widths: noted only (a type looked up), the
-        // drawing read again and regenerated when AutoCAD is idle.
+        /// <summary>
+        /// The objects whose change changes the widths: noted only (a type looked up), the
+        /// drawing read again and regenerated when AutoCAD is idle.
+        /// </summary>
         private static void Watch(Document doc)
         {
             try { doc.Database.ObjectModified += OnModified; } catch { }
@@ -235,11 +243,13 @@ namespace AggioCad.Lineweights
             }
         }
 
-        // A change that may change the widths: the drawing is read again when AutoCAD is idle,
-        // and regenerated only when a width did change. Switching between the Model tab and a
-        // layout modifies the layouts and viewports and gives CANNOSCALE back: none of it
-        // changes a width, and a regeneration of every viewport froze AutoCAD for a second or
-        // two in a drawing of many xrefs.
+        /// <summary>
+        /// A change that may change the widths: the drawing is read again when AutoCAD is idle,
+        /// and regenerated only when a width did change. Switching between the Model tab and a
+        /// layout modifies the layouts and viewports and gives CANNOSCALE back: none of it
+        /// changes a width, and a regeneration of every viewport froze AutoCAD for a second or
+        /// two in a drawing of many xrefs.
+        /// </summary>
         private static void Check(Database db, string why)
         {
             if (db == null) return;
@@ -262,8 +272,10 @@ namespace AggioCad.Lineweights
             AcApp.Idle += OnIdle;
         }
 
-        // The current drawing, if it was noted, is read again and regenerated (all its
-        // viewports: the widths of the others are kept by AutoCAD until then).
+        /// <summary>
+        /// The current drawing, if it was noted, is read again and regenerated (all its
+        /// viewports: the widths of the others are kept by AutoCAD until then).
+        /// </summary>
         private static void OnIdle(object sender, EventArgs e)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;

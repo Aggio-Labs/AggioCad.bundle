@@ -37,7 +37,9 @@ using Autodesk.AutoCAD.DatabaseServices;
 
 namespace AggioCad.Properties
 {
-    // What is measured, in the units of the drawing:
+    /// <summary>
+    /// What is measured, in the units of the drawing:
+    /// </summary>
     public static class Measure
     {
         public static bool Length(Entity ent, out double v)
@@ -75,7 +77,9 @@ namespace AggioCad.Properties
 
         public ConvertedProperty(bool area, Guid guid) { _area = area; _guid = guid; }
 
-        // ---- IDynamicProperty2 ----
+        /// <summary>
+        /// ---- IDynamicProperty2 ----
+        /// </summary>
         public int GetGUID(out Guid propGUID) { propGUID = _guid; return Opm.SOk; }
 
         public int GetDisplayName(out string name)
@@ -95,8 +99,10 @@ namespace AggioCad.Properties
             return Opm.SOk;
         }
 
-        // Not read only: a read-only row of the palette cannot be clicked, so its value could not be
-        // selected and copied. SetCurrentValueData ignores what is typed.
+        /// <summary>
+        /// Not read only: a read-only row of the palette cannot be clicked, so its value could not be
+        /// selected and copied. SetCurrentValueData ignores what is typed.
+        /// </summary>
         public int IsPropertyReadOnly(out int readOnly) { readOnly = 0; return Opm.SOk; }
 
         public int GetDescription(out string description)
@@ -121,19 +127,25 @@ namespace AggioCad.Properties
             return Opm.SOk;
         }
 
-        // What is typed is ignored: the palette shows the value again.
+        /// <summary>
+        /// What is typed is ignored: the palette shows the value again.
+        /// </summary>
         public int SetCurrentValueData(object pUnk, object value) => Opm.SOk;
 
         public int Connect(object sink) { _sink = sink; return Opm.SOk; }
 
         public int Disconnect() { _sink = null; return Opm.SOk; }
 
-        // ---- ICategorizeProperties: under Area and Length, in Geometry ----
+        /// <summary>
+        /// ---- ICategorizeProperties: under Area and Length, in Geometry ----
+        /// </summary>
         public int MapPropertyToCategory(int dispid, out int propcat) { propcat = Opm.PropcatGeometry; return Opm.SOk; }
 
         public int GetCategoryName(int propcat, int lcid, out string name) { name = null; return Opm.ENotImpl; }
 
-        // The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
+        /// <summary>
+        /// The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
+        /// </summary>
         private static ObjectId Id(object pUnk)
         {
             if (pUnk == null) return ObjectId.Null;
@@ -144,8 +156,10 @@ namespace AggioCad.Properties
 
         // ---- the value ----
 
-        // The text of the value of the object of pUnk (its COM wrapper), false when the row is
-        // not for it:
+        /// <summary>
+        /// The text of the value of the object of pUnk (its COM wrapper), false when the row is
+        /// not for it:
+        /// </summary>
         private bool Value(object pUnk, out string text)
         {
             text = null;

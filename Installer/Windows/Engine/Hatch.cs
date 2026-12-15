@@ -61,8 +61,10 @@ namespace AggioCad.Windows
         internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static readonly Dictionary<string, Tuple<DateTime, List<PatLine>>> Cache = new Dictionary<string, Tuple<DateTime, List<PatLine>>>(StringComparer.OrdinalIgnoreCase);
 
-        // The families of the pattern name in the .pat file, nil when it is not there. Kept
-        // while the file is not written again (a pattern rebuilt by Agl-RebuildPat is read again):
+        /// <summary>
+        /// The families of the pattern name in the .pat file, nil when it is not there. Kept
+        /// while the file is not written again (a pattern rebuilt by Agl-RebuildPat is read again):
+        /// </summary>
         public static List<PatLine> Read(string file, string name)
         {
             if (string.IsNullOrEmpty(file) || string.IsNullOrEmpty(name)) return null;
@@ -83,7 +85,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // *NAME[, description], then a family a line, up to the next *:
+        /// <summary>
+        /// *NAME[, description], then a family a line, up to the next *:
+        /// </summary>
         public static List<PatLine> Parse(IEnumerable<string> lines, string name)
         {
             List<PatLine> res = null;
@@ -112,10 +116,12 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The size of one repeat of the pattern, in its units: its widest spacing between
-        // lines (a course of bricks, the length of a brick by its joints). The dash periods
-        // are left out: the dots of a stipple are far apart along their lines, but it reads
-        // as a texture at any size:
+        /// <summary>
+        /// The size of one repeat of the pattern, in its units: its widest spacing between
+        /// lines (a course of bricks, the length of a brick by its joints). The dash periods
+        /// are left out: the dots of a stipple are far apart along their lines, but it reads
+        /// as a texture at any size:
+        /// </summary>
         public static double Repeat(List<PatLine> fams)
         {
             double r = 0;
@@ -124,7 +130,9 @@ namespace AggioCad.Windows
         }
     }
 
-    // One line family of a pattern, in the units of the pattern:
+    /// <summary>
+    /// One line family of a pattern, in the units of the pattern:
+    /// </summary>
     public sealed class PatLine
     {
         public double Angle;
@@ -157,13 +165,17 @@ namespace AggioCad.Windows
         public Brush LabelBack { get => (Brush)GetValue(LabelBackProperty); set => SetValue(LabelBackProperty, value); }
         public double Radius { get => (double)GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
 
-        // The scale of a tile zoomed out in its corner (false: a thumbnail too small for it):
+        /// <summary>
+        /// The scale of a tile zoomed out in its corner (false: a thumbnail too small for it):
+        /// </summary>
         public bool ShowScale { get => (bool)GetValue(ShowScaleProperty); set => SetValue(ShowScaleProperty, value); }
 
-        // The drawing scale it is shown at (1:50 -> 50; 0: as its Spec says): each hatch that
-        // follows the drawing scale (a scale other than 1 in its band) is shown at this one,
-        // those that keep their size on paper as they are (the Scale list of the Quick Draw
-        // Gallery, see Gallery.cs):
+        /// <summary>
+        /// The drawing scale it is shown at (1:50 -&gt; 50; 0: as its Spec says): each hatch that
+        /// follows the drawing scale (a scale other than 1 in its band) is shown at this one,
+        /// those that keep their size on paper as they are (the Scale list of the Quick Draw
+        /// Gallery, see Gallery.cs):
+        /// </summary>
         public double DrawScale { get => (double)GetValue(DrawScaleProperty); set => SetValue(DrawScaleProperty, value); }
 
         internal static double Num(string[] f, int i, double def) =>
@@ -204,8 +216,10 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The outlines of the shape of a spec (its G part, see the top of this file), each a
-        // list of points (x, y up), null when it has none:
+        /// <summary>
+        /// The outlines of the shape of a spec (its G part, see the top of this file), each a
+        /// list of points (x, y up), null when it has none:
+        /// </summary>
         internal static List<List<Point>> Loops(string spec)
         {
             foreach (var part in (spec ?? "").Split('*'))
@@ -233,9 +247,11 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The outlines loops fitted in r, a margin around them, as large as they fit (their
-        // proportions kept, centered, y down on the screen): one geometry, a hole where an
-        // outline is inside another one (EvenOdd); null when they have no width or height:
+        /// <summary>
+        /// The outlines loops fitted in r, a margin around them, as large as they fit (their
+        /// proportions kept, centered, y down on the screen): one geometry, a hole where an
+        /// outline is inside another one (EvenOdd); null when they have no width or height:
+        /// </summary>
         internal static Geometry ShapeIn(List<List<Point>> loops, Rect r)
         {
             var all = loops.SelectMany(l => l).ToList();
@@ -346,14 +362,18 @@ namespace AggioCad.Windows
             }
         }
 
-        // The scale of a tile zoomed out (its Model hatches), in its bottom right corner:
+        /// <summary>
+        /// The scale of a tile zoomed out (its Model hatches), in its bottom right corner:
+        /// </summary>
         internal void Label(DrawingContext dc, Rect r, string text)
         {
             var ft = LabelText(text);
             DrawLabel(dc, new Rect(r.Right - ft.Width - 12, r.Bottom - ft.Height - 7, ft.Width + 8, ft.Height + 2), ft);
         }
 
-        // The label centred on x, its top at y (under the wall of an AssemblyTile):
+        /// <summary>
+        /// The label centred on x, its top at y (under the wall of an AssemblyTile):
+        /// </summary>
         internal void Label(DrawingContext dc, double x, double y, string text)
         {
             var ft = LabelText(text);

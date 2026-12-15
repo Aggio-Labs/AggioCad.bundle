@@ -63,16 +63,20 @@ namespace AggioCad.Ribbon
 {
     public static class FileTabs
     {
-        // "Project" or "Sheet set", null while off:
+        /// <summary>
+        /// "Project" or "Sheet set", null while off:
+        /// </summary>
         public static string Mode;
 
         private const double Wide = 2;         // the band, in pixels
 
         private const double Gap = 4;          // between the band and the title
-        // The colours of the projects: saturated, readable on the dark and the light tabs, the
-        // orange and the teal of the logo first.
-        // Also in StartPage.cs of AggioCad.Windows.dll (the dots of the Start page), which calls
-        // ColourIndex by reflection: change them together.
+        /// <summary>
+        /// The colours of the projects: saturated, readable on the dark and the light tabs, the
+        /// orange and the teal of the logo first.
+        /// Also in StartPage.cs of AggioCad.Windows.dll (the dots of the Start page), which calls
+        /// ColourIndex by reflection: change them together.
+        /// </summary>
         private static readonly Color[] Palette =
         {
             Color.FromRgb(0xF2, 0x8C, 0x28),  // orange
@@ -86,25 +90,33 @@ namespace AggioCad.Ribbon
         };
 
         private static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
-        // The bands shown: the tab (the container of its item) and its band.
+        /// <summary>
+        /// The bands shown: the tab (the container of its item) and its band.
+        /// </summary>
         private static readonly Dictionary<FrameworkElement, Band> Shown = new(ReferenceEqualityComparer.Instance);
 
         // ---- the projects ----
 
-        // The project of each folder (the path of its .apj or .dst, "" for none), until the
-        // mode or the drawings open change:
+        /// <summary>
+        /// The project of each folder (the path of its .apj or .dst, "" for none), until the
+        /// mode or the drawings open change:
+        /// </summary>
         private static readonly Dictionary<string, string> Folders = new(StringComparer.OrdinalIgnoreCase);
 
-        // The colour of each project for the session (its index in Palette), and the projects
-        // of the tabs at the last pass:
+        /// <summary>
+        /// The colour of each project for the session (its index in Palette), and the projects
+        /// of the tabs at the last pass:
+        /// </summary>
         private static readonly Dictionary<string, int> Colours = new(StringComparer.OrdinalIgnoreCase);
 
-        // The own colour of each project, kept on this computer (User\Start\Colours.csv,
-        // "Colour;File", the index in Palette and the .apj or .dst), so a project keeps it from
-        // one session to the next and the Start page shows it too. A project seen the first time
-        // takes the colour the fewest projects have, the colour of its name first among them:
-        // two projects take the same colour only once each colour is taken. Read again when the
-        // file changed (another session of AutoCAD).
+        /// <summary>
+        /// The own colour of each project, kept on this computer (User\Start\Colours.csv,
+        /// "Colour;File", the index in Palette and the .apj or .dst), so a project keeps it from
+        /// one session to the next and the Start page shows it too. A project seen the first time
+        /// takes the colour the fewest projects have, the colour of its name first among them:
+        /// two projects take the same colour only once each colour is taken. Read again when the
+        /// file changed (another session of AutoCAD).
+        /// </summary>
         private static readonly Dictionary<string, int> Own = new(StringComparer.OrdinalIgnoreCase);
 
         private static string _fail;
@@ -122,7 +134,9 @@ namespace AggioCad.Ribbon
 
         public static void Start() => Read();
 
-        // The settings, from the registry (setenv / getenv: FixedProfile\General):
+        /// <summary>
+        /// The settings, from the registry (setenv / getenv: FixedProfile\General):
+        /// </summary>
         public static void Read()
         {
             string m = Env("DynalispDisplayOn") == "1" ? Env("DynalispFileTabColors") : null;
@@ -143,8 +157,10 @@ namespace AggioCad.Ribbon
                 + (KeptFile.Refused.Count > 0 ? "; colours of the projects not kept: Colours.csv of a newer format, left as it is" : "");
         }
 
-        // AutoCAD idle: the bands shown again, twice a second at most (the tabs change with no
-        // event: a drawing opened, saved under another name, a tab dragged...).
+        /// <summary>
+        /// AutoCAD idle: the bands shown again, twice a second at most (the tabs change with no
+        /// event: a drawing opened, saved under another name, a tab dragged...).
+        /// </summary>
         public static void OnIdle()
         {
             if (Mode == null && Shown.Count == 0) { _due = false; return; }
@@ -156,8 +172,10 @@ namespace AggioCad.Ribbon
             _waiting = false;
         }
 
-        // The colour of a project (its index in Palette) for the Start page of AggioCad.Windows.dll,
-        // which calls it by reflection: the colour of its tabs while it is open, else its own.
+        /// <summary>
+        /// The colour of a project (its index in Palette) for the Start page of AggioCad.Windows.dll,
+        /// which calls it by reflection: the colour of its tabs while it is open, else its own.
+        /// </summary>
         public static int ColourIndex(string project)
         {
             if (string.IsNullOrEmpty(project)) return -1;
@@ -165,10 +183,12 @@ namespace AggioCad.Ribbon
             return Kept(project);
         }
 
-        // A side of the tab in the coordinates of on: (x at the top, x at the bottom, top, bottom).
-        // The tab of AutoCAD 2027 is a grid of a Rectangle (its body) and Paths 10 px wide (the
-        // slanted separators of the tabs, / ): the side is the leftmost leaning edge of its
-        // shapes as tall as the tab nearly; a straight side (x the same) when none leans.
+        /// <summary>
+        /// A side of the tab in the coordinates of on: (x at the top, x at the bottom, top, bottom).
+        /// The tab of AutoCAD 2027 is a grid of a Rectangle (its body) and Paths 10 px wide (the
+        /// slanted separators of the tabs, / ): the side is the leftmost leaning edge of its
+        /// shapes as tall as the tab nearly; a straight side (x the same) when none leans.
+        /// </summary>
         public static (double, double, double, double) LeftEdge(FrameworkElement on, FrameworkElement tab, Size size)
         {
             (double, double, double, double)? best = null;
@@ -205,11 +225,13 @@ namespace AggioCad.Ribbon
             return best ?? (0, 0, 0, size.Height);
         }
 
-        // The left of the title of the tab in the coordinates of on, NaN when it has none, or of
-        // what is shown just before it: the padlock of a drawing opened read-only or locked by
-        // another user (an Image beside the title), so that the band goes before the padlock, as
-        // before the title of the other tabs, never between them. Only what stands left of the
-        // title and right of the side of the tab, never the close button (a ButtonBase).
+        /// <summary>
+        /// The left of the title of the tab in the coordinates of on, NaN when it has none, or of
+        /// what is shown just before it: the padlock of a drawing opened read-only or locked by
+        /// another user (an Image beside the title), so that the band goes before the padlock, as
+        /// before the title of the other tabs, never between them. Only what stands left of the
+        /// title and right of the side of the tab, never the close button (a ButtonBase).
+        /// </summary>
         public static double TextLeft(FrameworkElement on, FrameworkElement tab)
         {
             try
@@ -236,9 +258,11 @@ namespace AggioCad.Ribbon
 
         // ---- the diagnostic ----
 
-        // What AutoCAD gives of its file tabs: the control, its lists, each tab with its drawing
-        // and its project, then the tree of the control (types, names, sizes) for a version of
-        // AutoCAD whose tabs are not found.
+        /// <summary>
+        /// What AutoCAD gives of its file tabs: the control, its lists, each tab with its drawing
+        /// and its project, then the tree of the control (types, names, sizes) for a version of
+        /// AutoCAD whose tabs are not found.
+        /// </summary>
         public static List<string> Report()
         {
             var lines = new List<string>
@@ -298,15 +322,19 @@ namespace AggioCad.Ribbon
             catch { return null; }
         }
 
-        // ---- the control of the file tabs ----
+        /// <summary>
+        /// ---- the control of the file tabs ----
+        /// </summary>
         private static bool Hidden()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("FILETABSTATE"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
         }
 
-        // Found among the WPF windows of AutoCAD by the name of its type, then kept while it is
-        // shown; looked for again every 5 seconds at most while it is not found (FILETAB off).
+        /// <summary>
+        /// Found among the WPF windows of AutoCAD by the name of its type, then kept while it is
+        /// shown; looked for again every 5 seconds at most while it is not found (FILETAB off).
+        /// </summary>
         private static FrameworkElement Control()
         {
             if (_ctl != null && PresentationSource.FromVisual(_ctl) != null) return _ctl;
@@ -337,8 +365,10 @@ namespace AggioCad.Ribbon
             return null;
         }
 
-        // Its lists of tabs: the tabs shown (tabDrawings) and the tabs that do not fit
-        // (MoreControl, a drop-down list), by their names, else every ItemsControl in it.
+        /// <summary>
+        /// Its lists of tabs: the tabs shown (tabDrawings) and the tabs that do not fit
+        /// (MoreControl, a drop-down list), by their names, else every ItemsControl in it.
+        /// </summary>
         private static List<(ItemsControl List, bool Side)> Lists(FrameworkElement ctl)
         {
             var res = new List<(ItemsControl, bool)>();
@@ -360,14 +390,18 @@ namespace AggioCad.Ribbon
             return false;
         }
 
-        // The drawing of a tab (DrawingWindowData.Doc), null for another tab (the Start tab):
+        /// <summary>
+        /// The drawing of a tab (DrawingWindowData.Doc), null for another tab (the Start tab):
+        /// </summary>
         private static Document DocOf(object item)
         {
             try { return item?.GetType().GetProperty("Doc", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(item) as Document; }
             catch { return null; }
         }
 
-        // The project of a drawing (the path of its .apj or .dst), null when it has none:
+        /// <summary>
+        /// The project of a drawing (the path of its .apj or .dst), null when it has none:
+        /// </summary>
         private static string ProjectOf(Document doc)
         {
             string name;
@@ -393,9 +427,11 @@ namespace AggioCad.Ribbon
             return key == "" ? null : key;
         }
 
-        // The colours of the projects open, in the order of their tabs: a project already open
-        // keeps its colour; one that appears takes the colour it had this session, else its own
-        // colour (Kept), or the next one free when another project open has it.
+        /// <summary>
+        /// The colours of the projects open, in the order of their tabs: a project already open
+        /// keeps its colour; one that appears takes the colour it had this session, else its own
+        /// colour (Kept), or the next one free when another project open has it.
+        /// </summary>
         private static Dictionary<string, int> Assign(List<string> projects)
         {
             var res = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -486,7 +522,9 @@ namespace AggioCad.Ribbon
             return pick;
         }
 
-        // FNV-1a of the name in lower case: the same on every computer and in every session.
+        /// <summary>
+        /// FNV-1a of the name in lower case: the same on every computer and in every session.
+        /// </summary>
         private static uint Hash(string s)
         {
             uint h = 2166136261;
@@ -494,7 +532,9 @@ namespace AggioCad.Ribbon
             return h;
         }
 
-        // ---- the bands ----
+        /// <summary>
+        /// ---- the bands ----
+        /// </summary>
         private static void Apply()
         {
             // The file tabs hidden (FILETABCLOSE): nothing to colour, nothing wrong, and no
@@ -542,7 +582,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // The band of a tab, shown or given its colour; false when it cannot be shown.
+        /// <summary>
+        /// The band of a tab, shown or given its colour; false when it cannot be shown.
+        /// </summary>
         private static bool Show(FrameworkElement tab, Brush fill, bool side)
         {
             if (Shown.TryGetValue(tab, out var band))
@@ -558,10 +600,12 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        // The band, drawn on an element over the tab (on): a thin bar just left of the title of
-        // the tab, slanted as the left side of the tab (the first shape of the tab whose left
-        // edge leans), from its top to its bottom; down the left side of a tab of the list.
-        // Never hit by the mouse, so the tab is clicked, dragged and closed as before.
+        /// <summary>
+        /// The band, drawn on an element over the tab (on): a thin bar just left of the title of
+        /// the tab, slanted as the left side of the tab (the first shape of the tab whose left
+        /// edge leans), from its top to its bottom; down the left side of a tab of the list.
+        /// Never hit by the mouse, so the tab is clicked, dragged and closed as before.
+        /// </summary>
         private static void Draw(DrawingContext dc, FrameworkElement on, FrameworkElement tab, Brush fill, bool side)
         {
             var size = on.RenderSize;
@@ -588,8 +632,10 @@ namespace AggioCad.Ribbon
             dc.DrawGeometry(fill, null, g);
         }
 
-        // What may stand before the title: the images of the tab, and the other elements of the
-        // panel of the title, shown and not empty, never a button or what it holds.
+        /// <summary>
+        /// What may stand before the title: the images of the tab, and the other elements of the
+        /// panel of the title, shown and not empty, never a button or what it holds.
+        /// </summary>
         private static IEnumerable<FrameworkElement> Before(TextBlock title, FrameworkElement tab)
         {
             var seen = new HashSet<FrameworkElement>();
@@ -616,7 +662,9 @@ namespace AggioCad.Ribbon
             return false;
         }
 
-        // The elements of the tab, from the tab down (never the bands of DynALisp):
+        /// <summary>
+        /// The elements of the tab, from the tab down (never the bands of DynALisp):
+        /// </summary>
         private static IEnumerable<DependencyObject> Below(DependencyObject node)
         {
             if (node == null || node is Overlay) yield break;
@@ -667,9 +715,11 @@ namespace AggioCad.Ribbon
             private Strip _strip;
             private AdornerLayer _layer;
 
-            // The colour, and the band drawn again, only when what it is drawn from changed (its
-            // colour, the size of the tab, the place of its title): a band drawn again twice a
-            // second made WPF lay out the file tabs again during a pan or a zoom.
+            /// <summary>
+            /// The colour, and the band drawn again, only when what it is drawn from changed (its
+            /// colour, the size of the tab, the place of its title): a band drawn again twice a
+            /// second made WPF lay out the file tabs again during a pan or a zoom.
+            /// </summary>
             private string _key;
 
             private Band(FrameworkElement tab) { _tab = tab; }
@@ -703,7 +753,9 @@ namespace AggioCad.Ribbon
                 return null;
             }
 
-            // Still on its tab (the tab made again from its template, the tab bar again):
+            /// <summary>
+            /// Still on its tab (the tab made again from its template, the tab bar again):
+            /// </summary>
             public bool Attached()
             {
                 if (_over != null)
@@ -735,9 +787,11 @@ namespace AggioCad.Ribbon
                 try { if (_strip != null) _layer?.Remove(_strip); } catch { }
             }
 
-            // The first grid of the tab (from the tab down) as wide as the tab nearly, always
-            // shown: it and every element between it and the tab visible and opaque (a part of
-            // the template shown only under the mouse is hidden or transparent otherwise).
+            /// <summary>
+            /// The first grid of the tab (from the tab down) as wide as the tab nearly, always
+            /// shown: it and every element between it and the tab visible and opaque (a part of
+            /// the template shown only under the mouse is hidden or transparent otherwise).
+            /// </summary>
             private static Grid HostGrid(FrameworkElement tab)
             {
                 var queue = new Queue<(DependencyObject, int)>();
@@ -763,7 +817,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // The band as an element of the tab:
+        /// <summary>
+        /// The band as an element of the tab:
+        /// </summary>
         private sealed class Overlay : FrameworkElement
         {
             public Brush Fill;
@@ -782,7 +838,9 @@ namespace AggioCad.Ribbon
             protected override void OnRender(DrawingContext dc) => Draw(dc, this, _tab, Fill, Side);
         }
 
-        // The band as an adorner of the tab:
+        /// <summary>
+        /// The band as an adorner of the tab:
+        /// </summary>
         private sealed class Strip : Adorner
         {
             public Brush Fill;
@@ -798,13 +856,17 @@ namespace AggioCad.Ribbon
         }
     }
 
-    // The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
+    /// <summary>
+    /// The Lisp function of the file tabs (see LangCommands: a static class cannot hold it).
+    /// </summary>
     public class FileTabCommands
     {
-        // (Agl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
-        // next time AutoCAD is idle, and returns what it does: "Project (5 tabs, 2 colours)",
-        // "off", "not found: ...". "Tree": what AutoCAD gives of its file tabs, in a text file
-        // of %TEMP% (a diagnostic, for another version of AutoCAD).
+        /// <summary>
+        /// (Agl:RibbonFileTabs ["Tree"]): reads the settings again, shows or removes the bands the
+        /// next time AutoCAD is idle, and returns what it does: "Project (5 tabs, 2 colours)",
+        /// "off", "not found: ...". "Tree": what AutoCAD gives of its file tabs, in a text file
+        /// of %TEMP% (a diagnostic, for another version of AutoCAD).
+        /// </summary>
         [LispFunction("Agl:RibbonFileTabs")]
         public static object RibbonFileTabs(ResultBuffer args)
         {

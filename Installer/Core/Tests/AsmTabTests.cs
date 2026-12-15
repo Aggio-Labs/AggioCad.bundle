@@ -143,8 +143,10 @@ namespace AggioCad.Core.Tests
             return t;
         }
 
-        // The edits of the witness (WitnessTests.Edits) on the first three rows sent, and why the
-        // presets got back are not valid:
+        /// <summary>
+        /// The edits of the witness (WitnessTests.Edits) on the first three rows sent, and why the
+        /// presets got back are not valid:
+        /// </summary>
         private static Dictionary<string, (List<string[]> Out, string Check)> Edited()
         {
             var t = Open();

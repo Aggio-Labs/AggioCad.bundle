@@ -52,8 +52,10 @@ namespace AggioCad.Ribbon
         private string _dst;                     // To: the value picked last (null: none yet)
         private string _sig;                     // the layers and lists shown (to rebuild only on a change)
         private List<string> _layers = new List<string>();
-        // In the Layer Transfer panel, after its Transfer button, which runs Pst-TransferField
-        // (Ribbon.csv), before its Manager button:
+        /// <summary>
+        /// In the Layer Transfer panel, after its Transfer button, which runs Pst-TransferField
+        /// (Ribbon.csv), before its Manager button:
+        /// </summary>
         public override string ButtonId => "RBN_DYL_CMD_PST_TRANSFERFIELD";
         public override string Command => "PST-TRANSFERFIELD";
         public override string Label => "Transfer";
@@ -62,9 +64,11 @@ namespace AggioCad.Ribbon
 
         private string NoneText => _fld == "Status" ? T.S("Unphased") : T.S("None");
 
-        // (Agl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
-        // "Discipline", "Major", "Minor" or "Status", from nil for any value, "" for the layers
-        // without one, to "" to remove the level. nil while no To value is picked.
+        /// <summary>
+        /// (Agl:RibbonTransfer): the transfer chosen in the drop-downs, (level from to): level
+        /// "Discipline", "Major", "Minor" or "Status", from nil for any value, "" for the layers
+        /// without one, to "" to remove the level. nil while no To value is picked.
+        /// </summary>
         [LispFunction("Agl:RibbonTransfer")]
         public static object RibbonTransfer(ResultBuffer args)
         {
@@ -78,10 +82,12 @@ namespace AggioCad.Ribbon
 
         // ---- the layer names ----
 
-        // The fields of an NCS layer name: discipline designator (1 or 2 letters), major group
-        // (4 characters), minor groups (4 characters each, none or more), status (1 character,
-        // optional). False for any other name, and for the layers of the xrefs. Same rule as
-        // Agl:LayTransferNcs of Agl-LayerTransfer.lsp.
+        /// <summary>
+        /// The fields of an NCS layer name: discipline designator (1 or 2 letters), major group
+        /// (4 characters), minor groups (4 characters each, none or more), status (1 character,
+        /// optional). False for any other name, and for the layers of the xrefs. Same rule as
+        /// Agl:LayTransferNcs of Agl-LayerTransfer.lsp.
+        /// </summary>
         public static bool NcsName(string lay, out string disc, out string major, out List<string> minors, out string status)
         {
             disc = major = status = null;
@@ -121,7 +127,9 @@ namespace AggioCad.Ribbon
 
         public override void CommandEnded() => Later();
 
-        // ---- the drop-downs ----
+        /// <summary>
+        /// ---- the drop-downs ----
+        /// </summary>
         public override void Refresh()
         {
             if (Row == null) return;
@@ -151,8 +159,10 @@ namespace AggioCad.Ribbon
             finally { _updating = false; }
         }
 
-        // A fixed width, the width of the Auto-phase and Phase drop-downs (a long item is read
-        // whole in the list when it opens):
+        /// <summary>
+        /// A fixed width, the width of the Auto-phase and Phase drop-downs (a long item is read
+        /// whole in the list when it opens):
+        /// </summary>
         public void Resize()
         {
             if (Row != null) Host.FixWidth(PhaseCombos.Width, _field, _from, _to);
@@ -179,8 +189,10 @@ namespace AggioCad.Ribbon
             return names;
         }
 
-        // The values of the field in the layers (first spelling found), and whether some
-        // layers have none (no minor group, no status):
+        /// <summary>
+        /// The values of the field in the layers (first spelling found), and whether some
+        /// layers have none (no minor group, no status):
+        /// </summary>
         private List<string> Values(out bool none)
         {
             var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -203,7 +215,9 @@ namespace AggioCad.Ribbon
             return seen.Values.ToList();
         }
 
-        // The values of the AEC lists for the field (code, description):
+        /// <summary>
+        /// The values of the AEC lists for the field (code, description):
+        /// </summary>
         private List<KeyValuePair<string, string>> StandardValues() => _fld switch
         {
             "Discipline" => Host.Standard("Dd1").Concat(Host.Standard("Dd2")).ToList(),
@@ -212,7 +226,9 @@ namespace AggioCad.Ribbon
             _ => PhaseCombos.Localized(),
         };
 
-        // The items of From and To, made again when the layers or the lists change:
+        /// <summary>
+        /// The items of From and To, made again when the layers or the lists change:
+        /// </summary>
         private void Fill(string sig, List<string> vals, bool none, List<KeyValuePair<string, string>> std)
         {
             _sig = sig;
@@ -255,8 +271,10 @@ namespace AggioCad.Ribbon
             Resize();
         }
 
-        // A change made by the ribbon itself (not picked by the user) shows the choices again,
-        // at idle time, once a second at most:
+        /// <summary>
+        /// A change made by the ribbon itself (not picked by the user) shows the choices again,
+        /// at idle time, once a second at most:
+        /// </summary>
         private bool ByRibbon(Host.Picks picks)
         {
             if (picks.ByUser) return false;

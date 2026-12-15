@@ -28,7 +28,9 @@ namespace AggioCad.Core.Tests
 {
     public class CsvTests
     {
-        // The folder of DynALisp.bundle, above the folder of the tests:
+        /// <summary>
+        /// The folder of DynALisp.bundle, above the folder of the tests:
+        /// </summary>
         public static string Root()
         {
             var d = new DirectoryInfo(AppContext.BaseDirectory);
@@ -127,8 +129,10 @@ namespace AggioCad.Core.Tests
             Assert.Empty(Csv.Lines(""));
         }
 
-        // Every data file of DynALisp is read, each row with no more cells than its header but
-        // where a cell holds the separator:
+        /// <summary>
+        /// Every data file of DynALisp is read, each row with no more cells than its header but
+        /// where a cell holds the separator:
+        /// </summary>
         [Fact]
         public void EveryDataFileOfDynalispIsRead()
         {
@@ -148,8 +152,10 @@ namespace AggioCad.Core.Tests
             Assert.All(lk.Rows, r => Assert.True(r.Length <= lk.Header.Length + 1, string.Join("|", r)));
         }
 
-        // The files of the Startup Suite (Contents\Resources), read at the startup of each drawing
-        // (Agl:SuiteCsv of AggioCad.mnl): every row with the cells the startup reads.
+        /// <summary>
+        /// The files of the Startup Suite (Contents\Resources), read at the startup of each drawing
+        /// (Agl:SuiteCsv of AggioCad.mnl): every row with the cells the startup reads.
+        /// </summary>
         [Fact]
         public void TheStartupSuiteIsRead()
         {

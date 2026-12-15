@@ -66,10 +66,14 @@ namespace AggioCad.Windows
     // window (Win.Open) or by the Lisp is modal, as before.
     public static class Modeless
     {
-        // Shows a window without a modal loop, over AutoCAD (Bridge.cs):
+        /// <summary>
+        /// Shows a window without a modal loop, over AutoCAD (Bridge.cs):
+        /// </summary>
         public static Action<Window> ShowWindow;
 
-        // Runs a Lisp expression in the current drawing (Bridge.cs); false when it cannot:
+        /// <summary>
+        /// Runs a Lisp expression in the current drawing (Bridge.cs); false when it cannot:
+        /// </summary>
         public static Func<string, bool> Run;
 
         private static State _state;
@@ -83,15 +87,19 @@ namespace AggioCad.Windows
 
         public static bool Shown => _view != null;
 
-        // A window of the Lisp that is shown modeless: one with tabs and an expression to run
-        // it again:
+        /// <summary>
+        /// A window of the Lisp that is shown modeless: one with tabs and an expression to run
+        /// it again:
+        /// </summary>
         public static bool Wants(Session s) =>
             ShowWindow != null && Run != null && s.Lists.TryGetValue("tab", out var t) && t != null && t.Count > 0
             && s.Values.TryGetValue("tab/event", out string e) && !string.IsNullOrEmpty(e);
 
-        // The call of the Lisp on the window file path with the values of s (see above): the
-        // session whose values answer it, with the button in status, or null (shown, nothing
-        // to give back):
+        /// <summary>
+        /// The call of the Lisp on the window file path with the values of s (see above): the
+        /// session whose values answer it, with the button in status, or null (shown, nothing
+        /// to give back):
+        /// </summary>
         public static Session Request(Session s, string path, out int status)
         {
             var got = Take(path, out status);
@@ -111,11 +119,13 @@ namespace AggioCad.Windows
             }
         }
 
-        // The button clicked in the window of path, waiting for the Lisp its event ran: the
-        // session whose values answer it, with the button in status, now taken; null when the
-        // window of path waits for nothing. The function of a tab asks it first
-        // (Installer\Windows\PresetTabs.cs), so a tab run again by a click does not make again
-        // all the values of a window it would not show:
+        /// <summary>
+        /// The button clicked in the window of path, waiting for the Lisp its event ran: the
+        /// session whose values answer it, with the button in status, now taken; null when the
+        /// window of path waits for nothing. The function of a tab asks it first
+        /// (Installer\Windows\PresetTabs.cs), so a tab run again by a click does not make again
+        /// all the values of a window it would not show:
+        /// </summary>
         public static Session Take(string path, out int status)
         {
             status = 0;
@@ -127,7 +137,9 @@ namespace AggioCad.Windows
             return _session;
         }
 
-        // The Lisp is done with the button it took: the window closed when it was not shown again:
+        /// <summary>
+        /// The Lisp is done with the button it took: the window closed when it was not shown again:
+        /// </summary>
         public static void Done()
         {
             if (_state == State.Taken && _view != null) Close(_view.Window);
@@ -140,7 +152,9 @@ namespace AggioCad.Windows
             return -1;
         }
 
-        // The window of path on the values of s, over the window shown (closed once it is drawn):
+        /// <summary>
+        /// The window of path on the values of s, over the window shown (closed once it is drawn):
+        /// </summary>
         private static void Show(Session s, string full)
         {
             StopTimer();
@@ -183,8 +197,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // A button that needs the Lisp clicked in the window: it stays open, disabled, and the
-        // Lisp is run (false: not this window, closed as usual):
+        /// <summary>
+        /// A button that needs the Lisp clicked in the window: it stays open, disabled, and the
+        /// Lisp is run (false: not this window, closed as usual):
+        /// </summary>
         private static bool Clicked(View view, int status)
         {
             if (view != _view) return false;
@@ -206,7 +222,9 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // The window given back to the user, its button dropped:
+        /// <summary>
+        /// The window given back to the user, its button dropped:
+        /// </summary>
         private static void Free()
         {
             StopTimer();
@@ -246,8 +264,10 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // No animation when the window opens and closes (DWMWA_TRANSITIONS_FORCEDISABLED), so
-        // a tab shown over another one does not seem to open:
+        /// <summary>
+        /// No animation when the window opens and closes (DWMWA_TRANSITIONS_FORCEDISABLED), so
+        /// a tab shown over another one does not seem to open:
+        /// </summary>
         private static void NoAnimation(Window w)
         {
             try
@@ -266,19 +286,27 @@ namespace AggioCad.Windows
         private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
     }
 
-    // The content of a window with tabs: the row of tabs on top, the window of the tab under
-    // it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):
+    /// <summary>
+    /// The content of a window with tabs: the row of tabs on top, the window of the tab under
+    /// it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):
+    /// </summary>
     public sealed class TabHost : DockPanel
     {
-        // The status a window closes with when another tab is picked:
+        /// <summary>
+        /// The status a window closes with when another tab is picked:
+        /// </summary>
         public const int Status = 90;
 
-        // The tab shown, and the tab index picked as with a click (a command that opens the
-        // Manager on another tab while it is open, Modeless):
+        /// <summary>
+        /// The tab shown, and the tab index picked as with a click (a command that opens the
+        /// Manager on another tab while it is open, Modeless):
+        /// </summary>
         internal int Current;
         internal Action<int> PickTab;
 
-        // The window of this tab is left (Fit.cs saves its place, so the next tab opens there):
+        /// <summary>
+        /// The window of this tab is left (Fit.cs saves its place, so the next tab opens there):
+        /// </summary>
         internal Action Leaving;
 
         private readonly Border _strip;
@@ -308,7 +336,9 @@ namespace AggioCad.Windows
 
         internal UIElement Strip => _strip;
 
-        // Puts the tabs of the session on the window of view, when the Lisp gave them:
+        /// <summary>
+        /// Puts the tabs of the session on the window of view, when the Lisp gave them:
+        /// </summary>
         internal static void Wrap(View view, Session s)
         {
             if (!s.Lists.TryGetValue("tab", out var titles) || titles == null || titles.Count == 0) return;

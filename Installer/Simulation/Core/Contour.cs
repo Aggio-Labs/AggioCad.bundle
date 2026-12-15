@@ -26,7 +26,9 @@ namespace AggioCad.Simulation.Core
 {
     public static class Contour
     {
-        // The segments where the field v (by cell, NaN where none) is level:
+        /// <summary>
+        /// The segments where the field v (by cell, NaN where none) is level:
+        /// </summary>
         public static List<(P, P)> Segments(Grid g, double[] v, double level)
         {
             var res = new List<(P, P)>();
@@ -65,9 +67,11 @@ namespace AggioCad.Simulation.Core
             return res;
         }
 
-        // The segments joined into lines where they share an end (two ends closer than eps are
-        // the same point): each line its points in order, closed when its first point is its
-        // last. A line of a contour ends only at a surface or the edge of the zone:
+        /// <summary>
+        /// The segments joined into lines where they share an end (two ends closer than eps are
+        /// the same point): each line its points in order, closed when its first point is its
+        /// last. A line of a contour ends only at a surface or the edge of the zone:
+        /// </summary>
         public static List<List<P>> Chains(List<(P, P)> segs, double eps)
         {
             var ends = new Dictionary<(long, long), List<int>>();
@@ -122,8 +126,10 @@ namespace AggioCad.Simulation.Core
             return res;
         }
 
-        // The point of the edge p-q where the value goes past level (an end at level counts as
-        // above, so a value equal on two corners gives one point):
+        /// <summary>
+        /// The point of the edge p-q where the value goes past level (an end at level counts as
+        /// above, so a value equal on two corners gives one point):
+        /// </summary>
         private static void Cut(List<P> pts, double va, double vb, P p, P q, double level)
         {
             if ((va >= level) == (vb >= level)) return;

@@ -313,8 +313,10 @@ namespace AggioCad.Windows
             DependencyProperty.RegisterAttached(name, typeof(string), typeof(Win), new PropertyMetadata(null));
     }
 
-    // "1" as true, anything else as false, for a checkbox bound to a column of a row (see
-    // Win.Toggle): {Binding V[46], Converter={x:Static agl:On.Converter}}:
+    /// <summary>
+    /// "1" as true, anything else as false, for a checkbox bound to a column of a row (see
+    /// Win.Toggle): {Binding V[46], Converter={x:Static agl:On.Converter}}:
+    /// </summary>
     public sealed class On : System.Windows.Data.IValueConverter
     {
         public static readonly On Converter = new On();
@@ -324,10 +326,12 @@ namespace AggioCad.Windows
         public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => value is bool b && b ? "1" : "0";
     }
 
-    // The color of an AutoCAD Color Index ("1" to "255", as a layer key keeps it), for the
-    // Background of a swatch: {Binding Text, ElementName=col, Converter={x:Static
-    // agl:Aci.Converter}}; transparent for anything else. 7 is white, as on a dark
-    // background:
+    /// <summary>
+    /// The color of an AutoCAD Color Index ("1" to "255", as a layer key keeps it), for the
+    /// Background of a swatch: {Binding Text, ElementName=col, Converter={x:Static
+    /// agl:Aci.Converter}}; transparent for anything else. 7 is white, as on a dark
+    /// background:
+    /// </summary>
     public sealed class Aci : System.Windows.Data.IValueConverter
     {
         public static readonly Aci Converter = new Aci();
@@ -370,8 +374,10 @@ namespace AggioCad.Windows
 
         public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => Binding.DoNothing;
 
-        // The ACI table: 1 to 9 named, 10 to 249 a hue every 15 degrees (n / 10 - 1) at five
-        // values, full or half saturation (n mod 10), 250 to 255 grays:
+        /// <summary>
+        /// The ACI table: 1 to 9 named, 10 to 249 a hue every 15 degrees (n / 10 - 1) at five
+        /// values, full or half saturation (n mod 10), 250 to 255 grays:
+        /// </summary>
         internal static System.Windows.Media.Color Rgb(int n)
         {
             int rgb;
@@ -406,21 +412,25 @@ namespace AggioCad.Windows
         }
     }
 
-    // The column n (ConverterParameter, from 0) of an item divided by tabs ("CC\tChange
-    // Color"), "" when it has none: {Binding Converter={x:Static agl:Cell.Converter},
-    // ConverterParameter=1}. As its target needs it: a Visibility (Collapsed while it is
-    // empty), the picture of an Image (the file or the address it names, nothing when it
-    // cannot be read), the Uri of a Hyperlink (null while it is empty):
+    /// <summary>
+    /// The column n (ConverterParameter, from 0) of an item divided by tabs ("CC\tChange
+    /// Color"), "" when it has none: {Binding Converter={x:Static agl:Cell.Converter},
+    /// ConverterParameter=1}. As its target needs it: a Visibility (Collapsed while it is
+    /// empty), the picture of an Image (the file or the address it names, nothing when it
+    /// cannot be read), the Uri of a Hyperlink (null while it is empty):
+    /// </summary>
     public sealed class Cell : System.Windows.Data.IValueConverter
     {
         public static readonly Cell Converter = new Cell();
 
-        // The picture of a file or an address (loaded as the window shows) at its true size:
-        // its pixels at its dpi (the pictures of the docs are drawn at 192 dpi, twice their
-        // size), never enlarged; the Image makes it smaller to fit (MaxWidth, MaxHeight,
-        // StretchDirection DownOnly of Dyl.NotePicture). A file wider than MaxPixels is read
-        // at that width, its dpi lowered as much, so it keeps its true size. Null when it
-        // cannot be read:
+        /// <summary>
+        /// The picture of a file or an address (loaded as the window shows) at its true size:
+        /// its pixels at its dpi (the pictures of the docs are drawn at 192 dpi, twice their
+        /// size), never enlarged; the Image makes it smaller to fit (MaxWidth, MaxHeight,
+        /// StretchDirection DownOnly of Dyl.NotePicture). A file wider than MaxPixels is read
+        /// at that width, its dpi lowered as much, so it keeps its true size. Null when it
+        /// cannot be read:
+        /// </summary>
         private const int MaxPixels = 1400;
 
         public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c)

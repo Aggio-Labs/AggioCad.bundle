@@ -80,10 +80,14 @@ namespace AggioCad.Windows
             _over.Cursor = Cursors.SizeAll;
         }
 
-        // The shape of the frame, its width divided by its height:
+        /// <summary>
+        /// The shape of the frame, its width divided by its height:
+        /// </summary>
         public double Aspect { get => (double)GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
 
-        // The picture of file (none: nothing to frame), the crop given to give as it changes:
+        /// <summary>
+        /// The picture of file (none: nothing to frame), the crop given to give as it changes:
+        /// </summary>
         public void Attach(string file, Action<string> give)
         {
             _give = give;
@@ -98,7 +102,9 @@ namespace AggioCad.Windows
 
         private static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
 
-        // The frame as large as the picture lets it, in its middle:
+        /// <summary>
+        /// The frame as large as the picture lets it, in its middle:
+        /// </summary>
         private void Reset()
         {
             if (_pic == null || _box.ActualWidth <= 0 || _box.ActualHeight <= 0) { Give(); return; }
@@ -125,7 +131,9 @@ namespace AggioCad.Windows
             Give();
         }
 
-        // The part kept, in the pixels of the picture:
+        /// <summary>
+        /// The part kept, in the pixels of the picture:
+        /// </summary>
         private void Give()
         {
             if (_give == null) return;
@@ -138,7 +146,9 @@ namespace AggioCad.Windows
             _give(string.Join(" ", new[] { x, y, w, h }));
         }
 
-        // The frame moved to x, y (its top-left corner), kept on the picture:
+        /// <summary>
+        /// The frame moved to x, y (its top-left corner), kept on the picture:
+        /// </summary>
         private void Place(double x, double y, double w)
         {
             w = Clamp(w, Math.Min(MinSide * Math.Max(1, Aspect), _shown.Width), Math.Min(_shown.Width, _shown.Height * Aspect));
@@ -188,7 +198,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The wheel sizes the frame about its middle:
+        /// <summary>
+        /// The wheel sizes the frame about its middle:
+        /// </summary>
         private void Wheel(object sender, MouseWheelEventArgs e)
         {
             double w = _crop.Width * Math.Pow(1.1, -e.Delta / 120.0);
@@ -201,8 +213,10 @@ namespace AggioCad.Windows
 
     static partial class StartUi
     {
-        // A picture read whole (the file left free), turned as the camera that took it says (the
-        // EXIF orientation of a photo: 3 upside down, 6 and 8 a quarter turn); null when it cannot:
+        /// <summary>
+        /// A picture read whole (the file left free), turned as the camera that took it says (the
+        /// EXIF orientation of a photo: 3 upside down, 6 and 8 a quarter turn); null when it cannot:
+        /// </summary>
         public static BitmapSource Picture(string file)
         {
             if (string.IsNullOrEmpty(file) || !System.IO.File.Exists(file)) return null;

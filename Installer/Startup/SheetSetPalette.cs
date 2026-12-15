@@ -44,16 +44,20 @@ namespace AggioCad.Startup
         private const int PeekWords = 16;
 
         private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
-        // The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
+        /// <summary>
+        /// The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
+        /// </summary>
         private static nint _pal;
 
         private static int _palNext = Environment.TickCount;
         private delegate bool EnumProc(nint h, nint l);
 
-        // The databases of the manager that the palette shows: those whose address is an item
-        // of its list (the item itself, or a word of the object it points to). Null when it
-        // cannot tell: the palette was not made in this session, or it shows a sheet set but no
-        // item of its list is one of the databases (another version of AutoCAD).
+        /// <summary>
+        /// The databases of the manager that the palette shows: those whose address is an item
+        /// of its list (the item itself, or a word of the object it points to). Null when it
+        /// cannot tell: the palette was not made in this session, or it shows a sheet set but no
+        /// item of its list is one of the databases (another version of AutoCAD).
+        /// </summary>
         public static HashSet<string> Shown(List<SheetSetMgr.Db> dbs) => Shown(dbs, out _);
 
         public static string Tree()
@@ -143,9 +147,11 @@ namespace AggioCad.Startup
         [DllImport("kernel32.dll")]
         private static extern nint VirtualQuery(nint a, out MEMORY_BASIC_INFORMATION m, nint len);
 
-        // The words at address a, only when they can be read (committed, readable pages): an
-        // item of the list is the address of an object of AutoCAD, never read blindly (a read
-        // that fails crashes AutoCAD, .NET cannot catch it). Empty when they cannot:
+        /// <summary>
+        /// The words at address a, only when they can be read (committed, readable pages): an
+        /// item of the list is the address of an object of AutoCAD, never read blindly (a read
+        /// that fails crashes AutoCAD, .NET cannot catch it). Empty when they cannot:
+        /// </summary>
         private static long[] Peek(long a)
         {
             int len = PeekWords * nint.Size;
@@ -166,8 +172,10 @@ namespace AggioCad.Startup
         [DllImport("user32.dll")]
         private static extern bool IsWindow(nint h);
 
-        // Kept once found (it lives as long as AutoCAD); looked for again 3 s apart at most while
-        // it is not there, since every window of AutoCAD is read for it:
+        /// <summary>
+        /// Kept once found (it lives as long as AutoCAD); looked for again 3 s apart at most while
+        /// it is not there, since every window of AutoCAD is read for it:
+        /// </summary>
         private static nint Palette()
         {
             if (_pal != nint.Zero && IsWindow(_pal)) return _pal;
@@ -189,7 +197,9 @@ namespace AggioCad.Startup
             return nint.Zero;
         }
 
-        // The first window of class cls (and id, when not 0) under h:
+        /// <summary>
+        /// The first window of class cls (and id, when not 0) under h:
+        /// </summary>
         private static nint Child(nint h, string cls, int id, int depth = 0)
         {
             if (depth > 30) return nint.Zero;
@@ -203,8 +213,10 @@ namespace AggioCad.Startup
             return nint.Zero;
         }
 
-        // The item data of each item of the list of the palette (CB_GETITEMDATA), with the words
-        // it points to; null when the palette is not there:
+        /// <summary>
+        /// The item data of each item of the list of the palette (CB_GETITEMDATA), with the words
+        /// it points to; null when the palette is not there:
+        /// </summary>
         private static List<(long Data, long[] Words)> ComboItems(nint pal)
         {
             nint cb = Child(pal, "ComboBox", 30100);
@@ -220,7 +232,9 @@ namespace AggioCad.Startup
             return lst;
         }
 
-        // The name of the sheet set the palette shows (the root of its Sheet List), "" for none:
+        /// <summary>
+        /// The name of the sheet set the palette shows (the root of its Sheet List), "" for none:
+        /// </summary>
         private static string Current(nint pal)
         {
             nint tv = Child(pal, "SysTreeView32", 30120);
@@ -252,9 +266,11 @@ namespace AggioCad.Startup
             return set;
         }
 
-        // An item of the list is a database: its data, a word of the object it points to, or a
-        // word of an object one of those words points to (an item holds the address of the
-        // sheet set it shows, at its second word in AutoCAD 2027), compared as numbers:
+        /// <summary>
+        /// An item of the list is a database: its data, a word of the object it points to, or a
+        /// word of an object one of those words points to (an item holds the address of the
+        /// sheet set it shows, at its second word in AutoCAD 2027), compared as numbers:
+        /// </summary>
         private static bool Hit(SheetSetMgr.Db db, (long Data, long[] Words) it)
         {
             if (db.Has(it.Data)) return true;
@@ -269,7 +285,9 @@ namespace AggioCad.Startup
             return false;
         }
 
-        // The windows whose text names the Sheet Set Manager (the palette, its caption, its tab):
+        /// <summary>
+        /// The windows whose text names the Sheet Set Manager (the palette, its caption, its tab):
+        /// </summary>
         private static void Find(nint h, List<nint> found, int depth)
         {
             if (depth > 40) return;
@@ -304,7 +322,9 @@ namespace AggioCad.Startup
             }
         }
 
-        // The items of a combo box, a list or a tree:
+        /// <summary>
+        /// The items of a combo box, a list or a tree:
+        /// </summary>
         private static List<string> Items(nint h, string cls)
         {
             var lst = new List<string>();
@@ -384,7 +404,9 @@ namespace AggioCad.Startup
             finally { Marshal.FreeHGlobal(buf); Marshal.FreeHGlobal(item); }
         }
 
-        // The WPF elements of a WPF window, with their texts and the items of their lists:
+        /// <summary>
+        /// The WPF elements of a WPF window, with their texts and the items of their lists:
+        /// </summary>
         private static void Wpf(DependencyObject o, StringBuilder sb, int depth, int n)
         {
             if (depth > 60) return;
@@ -413,7 +435,9 @@ namespace AggioCad.Startup
             for (int i = 0; i < c; i++) Wpf(VisualTreeHelper.GetChild(o, i), sb, depth + 1, n + 1);
         }
 
-        // An item of a WPF list: its text, or its type and its string properties:
+        /// <summary>
+        /// An item of a WPF list: its text, or its type and its string properties:
+        /// </summary>
         private static string Describe(object it)
         {
             if (it == null) return "null";
@@ -434,7 +458,9 @@ namespace AggioCad.Startup
             return sb.ToString();
         }
 
-        // ---- the sheet sets the palette shows ----
+        /// <summary>
+        /// ---- the sheet sets the palette shows ----
+        /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct MEMORY_BASIC_INFORMATION
         {

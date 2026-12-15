@@ -66,8 +66,10 @@ namespace AggioCad.Startup
         private static int _changed;
         private static int _count = -1;
 
-        // (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
-        // when it is not defined (the plugin not loaded).
+        /// <summary>
+        /// (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
+        /// when it is not defined (the plugin not loaded).
+        /// </summary>
         [LispFunction("Agl:CleanStartup")]
         public static object CleanStartup(ResultBuffer args) => true;
 
@@ -92,7 +94,9 @@ namespace AggioCad.Startup
 
         public void Terminate() { }
 
-        // The user setting (setenv / getenv: the FixedProfile\General key of the profile):
+        /// <summary>
+        /// The user setting (setenv / getenv: the FixedProfile\General key of the profile):
+        /// </summary>
         private static bool On()
         {
             string root = HostApplicationServices.Current.UserRegistryProductRootKey;
@@ -131,8 +135,10 @@ namespace AggioCad.Startup
             catch { Stop(); }
         }
 
-        // The lines of the command line (and the temporary lines shown over a floating
-        // command line), nil while it is not made yet or in a version where they are not found:
+        /// <summary>
+        /// The lines of the command line (and the temporary lines shown over a floating
+        /// command line), nil while it is not made yet or in a version where they are not found:
+        /// </summary>
         private static IList History(out IList temp)
         {
             temp = null;
@@ -150,7 +156,9 @@ namespace AggioCad.Startup
             return t.GetProperty("HistoryCollection", all)?.GetValue(vm, null) as IList;
         }
 
-        // The text of a line (CommandHistory.Command):
+        /// <summary>
+        /// The text of a line (CommandHistory.Command):
+        /// </summary>
         private static string Text(object it)
         {
             if (it == null) return "";
@@ -158,7 +166,9 @@ namespace AggioCad.Startup
             return (p?.GetValue(it, null) as string) ?? it.ToString() ?? "";
         }
 
-        // A line kept: the drawing created, the lines of DynALisp, an error or a warning.
+        /// <summary>
+        /// A line kept: the drawing created, the lines of DynALisp, an error or a warning.
+        /// </summary>
         private static bool Keep(string t)
         {
             string l = (t ?? "").Trim().ToLowerInvariant();
@@ -169,11 +179,13 @@ namespace AggioCad.Startup
                    || Reports.Any(r => l.Contains(r, StringComparison.Ordinal));
         }
 
-        // The lines kept go to the end of the list (the command line shows its last lines),
-        // in their order, the others become blank lines before them. The list keeps its
-        // number of lines: AutoCAD adds the next lines from its native history after that
-        // number (CommandEditor.UpdateHistory), so a shorter list would get the old lines
-        // back. The native history itself cannot be cleaned (setMaxLineCount leaves it).
+        /// <summary>
+        /// The lines kept go to the end of the list (the command line shows its last lines),
+        /// in their order, the others become blank lines before them. The list keeps its
+        /// number of lines: AutoCAD adds the next lines from its native history after that
+        /// number (CommandEditor.UpdateHistory), so a shorter list would get the old lines
+        /// back. The native history itself cannot be cleaned (setMaxLineCount leaves it).
+        /// </summary>
         private static void Clean(IList hist, IList temp)
         {
             if (hist.IsReadOnly || hist.IsFixedSize || hist.Count == 0) return;
@@ -196,7 +208,9 @@ namespace AggioCad.Startup
             if (temp != null && !temp.IsReadOnly && !temp.IsFixedSize) temp.Clear();
         }
 
-        // A blank line: a CommandHistory of "" (its constructor is internal):
+        /// <summary>
+        /// A blank line: a CommandHistory of "" (its constructor is internal):
+        /// </summary>
         private static object Blank(Type t)
         {
             var ctor = t.GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(string) }, null);

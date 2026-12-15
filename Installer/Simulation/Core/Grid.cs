@@ -36,8 +36,10 @@ namespace AggioCad.Simulation.Core
         public int Ny => Y.Length - 1;
         public long Count => (long)Nx * Ny;
 
-        // The lines of one axis: the coordinates cs (the vertices) kept within [lo, hi], with lo
-        // and hi themselves, h the target size (drawing units):
+        /// <summary>
+        /// The lines of one axis: the coordinates cs (the vertices) kept within [lo, hi], with lo
+        /// and hi themselves, h the target size (drawing units):
+        /// </summary>
         public static double[] Lines(IEnumerable<double> cs, double lo, double hi, double h)
         {
             if (!(h > 0) || !(hi > lo)) throw new ArgumentException("The size of the grid and of the zone must be more than 0.");
@@ -86,7 +88,9 @@ namespace AggioCad.Simulation.Core
 
         public double Cy(int j) => (Y[j] + Y[j + 1]) / 2;
 
-        // The first index i of the centers at or after x (binary search of the centers):
+        /// <summary>
+        /// The first index i of the centers at or after x (binary search of the centers):
+        /// </summary>
         public int FirstCenterX(double x)
         {
             int lo = 0, hi = Nx;
@@ -99,14 +103,18 @@ namespace AggioCad.Simulation.Core
             return lo;
         }
 
-        // The index of the cell at p (i + j * Nx), -1 outside the grid:
+        /// <summary>
+        /// The index of the cell at p (i + j * Nx), -1 outside the grid:
+        /// </summary>
         public int CellAt(P p)
         {
             if (p.X < X[0] || p.X > X[Nx] || p.Y < Y[0] || p.Y > Y[Ny]) return -1;
             return Index(X, p.X) + (Index(Y, p.Y) * Nx);
         }
 
-        // Calls f(i, j) for every cell whose center is inside the shape (a scan of each row):
+        /// <summary>
+        /// Calls f(i, j) for every cell whose center is inside the shape (a scan of each row):
+        /// </summary>
         public void Fill(Shape s, Action<int, int> f)
         {
             var b = s.Bounds;
@@ -123,7 +131,9 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // The interval of the lines l that holds v (the last one for the last line):
+        /// <summary>
+        /// The interval of the lines l that holds v (the last one for the last line):
+        /// </summary>
         private static int Index(double[] l, double v)
         {
             int lo = 0, hi = l.Length - 2;

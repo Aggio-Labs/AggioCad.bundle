@@ -34,9 +34,11 @@ namespace AggioCad.Windows
 {
     public static class Reveal
     {
-        // Keeps the window w, not shown yet, hidden until it is drawn and settled; shown (null:
-        // nothing) is run in the moment it is shown, before the next frame (the Manager closes
-        // the window of the tab left there):
+        /// <summary>
+        /// Keeps the window w, not shown yet, hidden until it is drawn and settled; shown (null:
+        /// nothing) is run in the moment it is shown, before the next frame (the Manager closes
+        /// the window of the tab left there):
+        /// </summary>
         public static void Attach(Window w, Action shown = null)
         {
             bool done = false, rendered = false;
@@ -77,7 +79,9 @@ namespace AggioCad.Windows
             w.Closed += (a, b) => { done = true; Stop(); };
         }
 
-        // The window w hidden (true) or shown again by Windows; nothing when it cannot be:
+        /// <summary>
+        /// The window w hidden (true) or shown again by Windows; nothing when it cannot be:
+        /// </summary>
         public static void Cloak(Window w, bool on)
         {
             try

@@ -32,8 +32,10 @@ namespace AggioCad.Lineweights
 {
     public sealed class State
     {
-        // The folders of the plot styles (Options > Files), read on the main thread by the
-        // plugin: the COM of AutoCAD is not read from a draw.
+        /// <summary>
+        /// The folders of the plot styles (Options &gt; Files), read on the main thread by the
+        /// plugin: the COM of AutoCAD is not read from a draw.
+        /// </summary>
         public static string[] Dirs = Array.Empty<string>();
 
         public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
@@ -73,10 +75,12 @@ namespace AggioCad.Lineweights
 
         public static void Drop(Database db) { lock (Kept) Kept.Remove(db); }
 
-        // Reads the drawing again and keeps what it read; true when a curve would be drawn
-        // otherwise than with what was kept (a regeneration is needed), false when nothing
-        // that changes a width changed (a layout made current, a viewport panned, the Model
-        // tab given back its annotation scale) or the drawing was not kept yet.
+        /// <summary>
+        /// Reads the drawing again and keeps what it read; true when a curve would be drawn
+        /// otherwise than with what was kept (a regeneration is needed), false when nothing
+        /// that changes a width changed (a layout made current, a viewport panned, the Model
+        /// tab given back its annotation scale) or the drawing was not kept yet.
+        /// </summary>
         public static bool Refresh(Database db)
         {
             var now = Read(db);
@@ -94,8 +98,10 @@ namespace AggioCad.Lineweights
 
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
-        // Whether a viewport modified has another scale than the one kept (a pan in it is not
-        // worth a regeneration).
+        /// <summary>
+        /// Whether a viewport modified has another scale than the one kept (a pan in it is not
+        /// worth a regeneration).
+        /// </summary>
         public static bool ScaleChanged(Viewport vp)
         {
             lock (Kept)
@@ -108,8 +114,10 @@ namespace AggioCad.Lineweights
             }
         }
 
-        // Whether a layer modified has another lineweight, colour or plot style than the one
-        // kept (a layer frozen or turned off is not worth a regeneration).
+        /// <summary>
+        /// Whether a layer modified has another lineweight, colour or plot style than the one
+        /// kept (a layer frozen or turned off is not worth a regeneration).
+        /// </summary>
         public static bool LayerChanged(LayerTableRecord l)
         {
             lock (Kept)
@@ -121,7 +129,9 @@ namespace AggioCad.Lineweights
             }
         }
 
-        // Whether a layout modified has another plot style table than the one kept.
+        /// <summary>
+        /// Whether a layout modified has another plot style table than the one kept.
+        /// </summary>
         public static bool SheetChanged(Layout lay)
         {
             lock (Kept)
@@ -132,7 +142,9 @@ namespace AggioCad.Lineweights
             }
         }
 
-        // The view a draw is made in: a viewport of a layout, else the Model tab.
+        /// <summary>
+        /// The view a draw is made in: a viewport of a layout, else the Model tab.
+        /// </summary>
         public View ViewOf(ObjectId viewport) =>
             !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
 
@@ -215,8 +227,10 @@ namespace AggioCad.Lineweights
 
         private static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
 
-        // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
-        // again only when its file changed; null when it is not found or not read.
+        /// <summary>
+        /// The plot style table of a name (a .ctb or .stb of the plot styles folders), read
+        /// again only when its file changed; null when it is not found or not read.
+        /// </summary>
         private static PlotStyleTable Table(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;

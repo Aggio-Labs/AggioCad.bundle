@@ -55,8 +55,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.DisplayColors
 {
-    // The setting (setenv / getenv: the FixedProfile\General key of the profile) and the
-    // colours of the modes, read when the plugin loads and when the Lisp says they changed.
+    /// <summary>
+    /// The setting (setenv / getenv: the FixedProfile\General key of the profile) and the
+    /// colours of the modes, read when the plugin loads and when the Lisp says they changed.
+    /// </summary>
     public static class Settings
     {
         public static Mode Mode { get; private set; }
@@ -96,9 +98,11 @@ namespace AggioCad.DisplayColors
             catch (System.Exception ex) { Colors = new ColorTable(); Paints.LastError = ex.Message; }
         }
 
-        // Res\DisplayColors.csv of the host, its user copy when there is one (Agl:UserFile):
-        // the same path under User, beside Contents. The DLL is in Contents\Resources or
-        // Contents\Resources\Net10.
+        /// <summary>
+        /// Res\DisplayColors.csv of the host, its user copy when there is one (Agl:UserFile):
+        /// the same path under User, beside Contents. The DLL is in Contents\Resources or
+        /// Contents\Resources\Net10.
+        /// </summary>
         private static string File()
         {
             var dir = new DirectoryInfo(Path.GetDirectoryName(typeof(Settings).Assembly.Location));
@@ -130,8 +134,10 @@ namespace AggioCad.DisplayColors
         private static bool _waiting;      // a check waits for the end of a command or a plot
         private static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
 
-        // (Agl:DisplayColors): what the plugin does. (Agl:DisplayColors "Apply"): the setting or
-        // the colours were just changed, read them again and regenerate the drawings.
+        /// <summary>
+        /// (Agl:DisplayColors): what the plugin does. (Agl:DisplayColors "Apply"): the setting or
+        /// the colours were just changed, read them again and regenerate the drawings.
+        /// </summary>
         [LispFunction("Agl:DisplayColors")]
         public static object DisplayColors(ResultBuffer args)
         {
@@ -184,7 +190,9 @@ namespace AggioCad.DisplayColors
                 + ", " + Built();
         }
 
-        // Why the regenerations were asked, the most frequent first (for (Agl:DisplayColors)).
+        /// <summary>
+        /// Why the regenerations were asked, the most frequent first (for (Agl:DisplayColors)).
+        /// </summary>
         private static void Note(string why)
         {
             lock (Why) Why[why] = Why.TryGetValue(why, out int n) ? n + 1 : 1;
@@ -204,11 +212,15 @@ namespace AggioCad.DisplayColors
             }
         }
 
-        // The build of the DLL loaded (to tell an old DLL left by a pull with AutoCAD open).
+        /// <summary>
+        /// The build of the DLL loaded (to tell an old DLL left by a pull with AutoCAD open).
+        /// </summary>
         private static string Built() => "build " + typeof(Plugin).Assembly.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
 
-        // Adds or removes the overrule as the setting says, and regenerates every drawing when
-        // what they show changed.
+        /// <summary>
+        /// Adds or removes the overrule as the setting says, and regenerates every drawing when
+        /// what they show changed.
+        /// </summary>
         private static void Apply()
         {
             Settings.Read();
@@ -255,9 +267,11 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
-        // The layers added or renamed: their colour worked out at once (a draw only looks it
-        // up), the drawing regenerated when AutoCAD is idle if a layer that has objects changed
-        // colour. A layout added or removed: what is a block of a layout read again.
+        /// <summary>
+        /// The layers added or renamed: their colour worked out at once (a draw only looks it
+        /// up), the drawing regenerated when AutoCAD is idle if a layer that has objects changed
+        /// colour. A layout added or removed: what is a block of a layout read again.
+        /// </summary>
         private static void Watch(Document doc)
         {
             try
@@ -303,9 +317,11 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
-        // A layout of a drawing changed or switched, or an xref (re)loaded: checked once when
-        // AutoCAD is idle, however many times it changed (a switch modifies its layouts several
-        // times), never from the event.
+        /// <summary>
+        /// A layout of a drawing changed or switched, or an xref (re)loaded: checked once when
+        /// AutoCAD is idle, however many times it changed (a switch modifies its layouts several
+        /// times), never from the event.
+        /// </summary>
         private static void Check(Database db)
         {
             if (db == null) return;
@@ -313,8 +329,10 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
-        // A drawing opened (or made current) while the plugin is on, not read yet: it was drawn
-        // without its state, so it is read and regenerated when AutoCAD is idle.
+        /// <summary>
+        /// A drawing opened (or made current) while the plugin is on, not read yet: it was drawn
+        /// without its state, so it is read and regenerated when AutoCAD is idle.
+        /// </summary>
         private static void Opened(Document doc)
         {
             if (!_added || doc == null || State.Find(doc.Database) != null) return;
@@ -323,7 +341,9 @@ namespace AggioCad.DisplayColors
             Later();
         }
 
-        // The state of the drawing current, the host of an xref read from a draw.
+        /// <summary>
+        /// The state of the drawing current, the host of an xref read from a draw.
+        /// </summary>
         private static void SetActive()
         {
             var db = AcApp.DocumentManager.MdiActiveDocument?.Database;
@@ -353,8 +373,10 @@ namespace AggioCad.DisplayColors
             AcApp.Idle += OnIdle;
         }
 
-        // The current drawing: its layouts checked if one changed; if it was noted, or its
-        // plot style tables changed, read again and regenerated (all its viewports).
+        /// <summary>
+        /// The current drawing: its layouts checked if one changed; if it was noted, or its
+        /// plot style tables changed, read again and regenerated (all its viewports).
+        /// </summary>
         private static void OnIdle(object sender, EventArgs e)
         {
             AcApp.Idle -= OnIdle;

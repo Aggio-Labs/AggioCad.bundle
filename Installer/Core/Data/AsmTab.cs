@@ -48,28 +48,38 @@ namespace AggioCad.Core.Data
 {
     public sealed class AsmTab : PresetTab
     {
-        // The controls of the values and their column (Remote>>Dyl:PresetWinTiles):
+        /// <summary>
+        /// The controls of the values and their column (Remote&gt;&gt;Dyl:PresetWinTiles):
+        /// </summary>
         public const string Tiles = "nam:2,grp:1,aex:6,ads:8,afl:9,afn:10,ast:11,aii:12,fam:13,fds:14,abl:16,adl:28";
 
-        // The new preset ((new ...) of Dyl:QuickDrawAsmDlg): a wall of no layers, its Border
-        // lines and Dividing lines on:
+        /// <summary>
+        /// The new preset ((new ...) of Dyl:QuickDrawAsmDlg): a wall of no layers, its Border
+        /// lines and Dividing lines on:
+        /// </summary>
         public static readonly string[] New = { "", "Wall", "New assembly", "", "1~", "1~", "First", "", "", "", "", "", "", "New assembly", "" };
 
-        // The layer key of the border of the Quick Draw preset the window was opened from (null:
-        // from no preset), the units of a pattern (Remote>>Agl:MaterialPatUnits):
+        /// <summary>
+        /// The layer key of the border of the Quick Draw preset the window was opened from (null:
+        /// from no preset), the units of a pattern (Remote&gt;&gt;Agl:MaterialPatUnits):
+        /// </summary>
         public readonly string QdBorder;
 
         public readonly Shows.PatUnits Pats;
-        // What Prep makes besides the groups: the materials of the Material list (qa:mats,
-        // qa:grps), the layer keys (mt:keys), the layer key of new lines (qa:bk), the row Add
-        // starts from (qa:def):
+        /// <summary>
+        /// What Prep makes besides the groups: the materials of the Material list (qa:mats,
+        /// qa:grps), the layer keys (mt:keys), the layer key of new lines (qa:bk), the row Add
+        /// starts from (qa:def):
+        /// </summary>
         public List<string> Keys;
 
         public AsmWindow.Lists Mats;
         public string Bk = "";
         public string[] Def;
-        // *qd:layerhatch*, *mt:ends*, *mt:corners*, *mt:laps*, *mt:joints*: the lists of the Band
-        // Settings window of a layer, (key label), without Ask:
+        /// <summary>
+        /// *qd:layerhatch*, *mt:ends*, *mt:corners*, *mt:laps*, *mt:joints*: the lists of the Band
+        /// Settings window of a layer, (key label), without Ask:
+        /// </summary>
         private static readonly (string, string)[] HatchModes = { ("Line", "Layer center"), ("Edge", "Layer edge"), ("Origin", "Drawing origin") };
 
         private static readonly (string Key, (string, string)[] Items)[] BandLists =
@@ -79,8 +89,10 @@ namespace AggioCad.Core.Data
             ("mlt", new[] { ("First", "First segment"), ("Second", "Next segment") }),
             ("mjo", new[] { ("Interrupted", "Interrupted"), ("Uninterrupted", "Uninterrupted") }),
         };
-        // *qd:layerband*: the band settings of a layer when they are the defaults (its last 13
-        // values, after On):
+        /// <summary>
+        /// *qd:layerband*: the band settings of a layer when they are the defaults (its last 13
+        /// values, after On):
+        /// </summary>
         private static readonly string[] LayerBand = AsmWindow.LayerBand.Concat(Assemblies.LayerScale).ToArray();
 
         private AsmTab(Bundle b, Units u, List<string> defined, string qdBorder, Shows.PatUnits pats) : base(b, u, defined)
@@ -97,22 +109,28 @@ namespace AggioCad.Core.Data
         protected override string TilesText => Tiles;
         protected override int NCols => 16;
 
-        // (Dyl:QuickDrawUnitInches): the inches of a drawing unit:
+        /// <summary>
+        /// (Dyl:QuickDrawUnitInches): the inches of a drawing unit:
+        /// </summary>
         private double UnitInches =>
             U.Insunits == 1 ? 1.0 : U.Insunits == 2 ? 12.0 : U.Insunits == 4 ? 1.0 / 25.4 : U.Insunits == 5 ? 1.0 / 2.54
             : U.Insunits == 6 ? 1000.0 / 25.4 : U.Measurement == 1 ? 1.0 / 25.4 : 1.0;
 
-        // (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix):
-        // the presets as saved, fixed, the defaults missing added, in millimetres; null when the
-        // Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
-        // materials (a materials file of DynALisp 1.1, a default file missing). The assemblies
-        // read unscaled (the factor 1: Assemblies.Scale leaves them as they are):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix):
+        /// the presets as saved, fixed, the defaults missing added, in millimetres; null when the
+        /// Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
+        /// materials (a materials file of DynALisp 1.1, a default file missing). The assemblies
+        /// read unscaled (the factor 1: Assemblies.Scale leaves them as they are):
+        /// </summary>
         public static List<string[]> Read(Bundle b, int dimzin) =>
             Materials.Both(b, dimzin) == null ? null : Assemblies.Read(b, 1.0, dimzin);
 
-        // The patterns of the materials joined to their Cut hatch preset (upper case, SOLID and
-        // none left out), whose units the Lisp gives for the previews of the Material list (see
-        // Vals); null when the Lisp reads the materials:
+        /// <summary>
+        /// The patterns of the materials joined to their Cut hatch preset (upper case, SOLID and
+        /// none left out), whose units the Lisp gives for the previews of the Material list (see
+        /// Vals); null when the Lisp reads the materials:
+        /// </summary>
         public static List<string> Patterns(Bundle b, int dimzin)
         {
             var both = Materials.Both(b, dimzin);
@@ -127,11 +145,13 @@ namespace AggioCad.Core.Data
             return res.ToList();
         }
 
-        // (Remote>>Dyl:PresetDialog "QuickDrawAssembly" (Dyl:QuickDrawAsmDlg r)) up to the window:
-        // the presets (rows: those the Lisp read, null: read here), the preset shown that of id
-        // select (else the one shown last, last, else the first), the Show group shw (the
-        // DynalispPresetShowQuickDrawAssembly setting: All when no preset is in it), the sort
-        // srt of the session. null when the Lisp reads the presets or the materials (see Read):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDialog "QuickDrawAssembly" (Dyl:QuickDrawAsmDlg r)) up to the window:
+        /// the presets (rows: those the Lisp read, null: read here), the preset shown that of id
+        /// select (else the one shown last, last, else the first), the Show group shw (the
+        /// DynalispPresetShowQuickDrawAssembly setting: All when no preset is in it), the sort
+        /// srt of the session. null when the Lisp reads the presets or the materials (see Read):
+        /// </summary>
         public static AsmTab Open(Bundle b, Units u, List<string[]> rows, string select, int? last, string shw, string srt,
                                   List<string> defined, string qdBorder, Shows.PatUnits pats)
         {
@@ -143,13 +163,17 @@ namespace AggioCad.Core.Data
             return t;
         }
 
-        // (Dyl:QuickDrawAsmDecode str): the rows of the layers of the window (a row on each line,
-        // its columns divided by tabs), the lines blank left out:
+        /// <summary>
+        /// (Dyl:QuickDrawAsmDecode str): the rows of the layers of the window (a row on each line,
+        /// its columns divided by tabs), the lines blank left out:
+        /// </summary>
         public static List<string[]> Decode(string str) =>
             str.Split('\n').Where(l => l.Trim(' ', '\t', '\r') != "").Select(l => l.Split('\t')).ToList();
 
-        // (Dyl:QuickDrawLayersOf rows def): the layers of the rows of the window, or the message
-        // of the first one not valid:
+        /// <summary>
+        /// (Dyl:QuickDrawLayersOf rows def): the layers of the rows of the window, or the message
+        /// of the first one not valid:
+        /// </summary>
         public static (List<Layer> Layers, string Msg) LayersOf(List<string[]> rows, string[] def)
         {
             var res = new List<Layer>();
@@ -203,7 +227,9 @@ namespace AggioCad.Core.Data
             return (res, null);
         }
 
-        // (Remote>>Agl:MaterialDlgCheck key val) for the values of a layer and of the lines:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDlgCheck key val) for the values of a layer and of the lines:
+        /// </summary>
         public static string DlgCheck(string key, string val)
         {
             switch (key)
@@ -231,11 +257,13 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:PresetWinPrep) with (Dyl:QuickDrawAsmWinPrep): the groups of the Group
-        // list, the materials of the Material list of a layer, the layer keys (those the
-        // assemblies use with those defined), the layer key of new lines (that of the border of
-        // the Quick Draw preset when it is one of them, else the first one) and the row Add
-        // starts from:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinPrep) with (Dyl:QuickDrawAsmWinPrep): the groups of the Group
+        /// list, the materials of the Material list of a layer, the layer keys (those the
+        /// assemblies use with those defined), the layer key of new lines (that of the border of
+        /// the Quick Draw preset when it is one of them, else the first one) and the row Add
+        /// starts from:
+        /// </summary>
         public override void Prep()
         {
             PrepGroups();
@@ -245,8 +273,10 @@ namespace AggioCad.Core.Data
             Def = AsmWindow.Def(Mats.Mats, Bk);
         }
 
-        // (Remote>>Dyl:PresetWinRows lst): each preset with the columns the window adds
-        // (Dyl:QuickDrawAsmExtra):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinRows lst): each preset with the columns the window adds
+        /// (Dyl:QuickDrawAsmExtra):
+        /// </summary>
         public override List<string[]> Rows(IEnumerable<string[]> lst)
         {
             var group = GroupOf();
@@ -254,8 +284,10 @@ namespace AggioCad.Core.Data
                       .ToList();
         }
 
-        // (Dyl:QuickDrawAsmCheck r): why the assembly r is not valid (null: it is): its layers,
-        // then its lines, then its ratings:
+        /// <summary>
+        /// (Dyl:QuickDrawAsmCheck r): why the assembly r is not valid (null: it is): its layers,
+        /// then its lines, then its ratings:
+        /// </summary>
         public override string RowCheck(string[] r)
         {
             string ls = Lisp.Nth(r, 3) ?? "";
@@ -279,7 +311,9 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // The values of Dyl:QuickDrawAsmWinVals (wvals), after those of every preset window:
+        /// <summary>
+        /// The values of Dyl:QuickDrawAsmWinVals (wvals), after those of every preset window:
+        /// </summary>
         protected override void More(List<WinVal> res)
         {
             var mats = Mats.Mats;
@@ -360,8 +394,10 @@ namespace AggioCad.Core.Data
 
         private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
-        // The message of the first value of checks not valid (Remote>>Agl:MaterialDlgCheck); a
-        // check of no key (default) is left out:
+        /// <summary>
+        /// The message of the first value of checks not valid (Remote&gt;&gt;Agl:MaterialDlgCheck); a
+        /// check of no key (default) is left out:
+        /// </summary>
         private static string First(params (string Key, string Val)[] checks)
         {
             foreach (var c in checks)
@@ -369,14 +405,18 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // The overrides of a hatch (from 1), of a border or of lines (from 2): the color, the
-        // linetype, the linetype scale and the transparency each checked when it is on:
+        /// <summary>
+        /// The overrides of a hatch (from 1), of a border or of lines (from 2): the color, the
+        /// linetype, the linetype scale and the transparency each checked when it is on:
+        /// </summary>
         private static string Overrides(string[] x, int from) =>
             First(new[] { ("bcv", 0), ("blt", 2), ("bsc", 4), ("btr", 8) }
                   .Select(c => Lisp.Nth(x, from + c.Item2) == "1" ? (c.Item1, Lisp.Nth(x, from + c.Item2 + 1)) : default((string, string)))
                   .ToArray());
 
-        // (Dyl:QuickDrawAsmLinesCheck d name):
+        /// <summary>
+        /// (Dyl:QuickDrawAsmLinesCheck d name):
+        /// </summary>
         private static string LinesCheck(string[] d, string name)
         {
             if (d[0] != "1") return null;
@@ -384,7 +424,9 @@ namespace AggioCad.Core.Data
             return Overrides(d, 2);
         }
 
-        // The groups of the materials by id in any case (Dyl:QuickDrawAsmMatGroup), for the rows:
+        /// <summary>
+        /// The groups of the materials by id in any case (Dyl:QuickDrawAsmMatGroup), for the rows:
+        /// </summary>
         private Func<string, string> GroupOf()
         {
             var groups = new Dictionary<string, string>(StringComparer.Ordinal);

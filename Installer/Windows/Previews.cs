@@ -72,7 +72,9 @@ namespace AggioCad.Windows
 
         // ---- the index ----
 
-        // The rows, read again when the file changed (read on the thread of the page too):
+        /// <summary>
+        /// The rows, read again when the file changed (read on the thread of the page too):
+        /// </summary>
         private static Dictionary<string, Row> Rows()
         {
             lock (Gate)
@@ -120,8 +122,10 @@ namespace AggioCad.Windows
 
         private static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
 
-        // The index changed under its lock (read again first: another AutoCAD may have written
-        // it), the pictures no row names any more deleted:
+        /// <summary>
+        /// The index changed under its lock (read again first: another AutoCAD may have written
+        /// it), the pictures no row names any more deleted:
+        /// </summary>
         private static void Change(Action<Dictionary<string, Row>> change)
         {
             lock (Gate)
@@ -188,7 +192,9 @@ namespace AggioCad.Windows
 
         // ---- for the Start page ----
 
-        // The picture chosen for a drawing (a sheet set, a project), null when it has none:
+        /// <summary>
+        /// The picture chosen for a drawing (a sheet set, a project), null when it has none:
+        /// </summary>
         internal static string Of(string path)
         {
             if (!Rows().TryGetValue(Full(path), out var r) || r.Picture.Length == 0) return null;
@@ -198,9 +204,11 @@ namespace AggioCad.Windows
 
         internal static bool Has(string path) => Of(path) != null || Rows().ContainsKey(Full(path));
 
-        // An image file made the picture of a drawing: the part kept (crop, "x y width height"
-        // in its pixels, given by the frame of Agl-StartPagePreview.xaml; null: all of it, of
-        // the shape of the page already), made a PNG of at most MaxSide:
+        /// <summary>
+        /// An image file made the picture of a drawing: the part kept (crop, "x y width height"
+        /// in its pixels, given by the frame of Agl-StartPagePreview.xaml; null: all of it, of
+        /// the shape of the page already), made a PNG of at most MaxSide:
+        /// </summary>
         internal static void Choose(string path, string image, string crop)
         {
             BitmapSource src = StartUi.Picture(image) ?? throw new InvalidDataException("Not a picture: " + Path.GetFileName(image));
@@ -222,7 +230,9 @@ namespace AggioCad.Windows
             Save(Full(path), bytes, null);
         }
 
-        // Its own preview again:
+        /// <summary>
+        /// Its own preview again:
+        /// </summary>
         internal static void Forget(string path)
         {
             string p = Full(path);
@@ -231,8 +241,10 @@ namespace AggioCad.Windows
 
         // ---- the area, in AutoCAD ----
 
-        // After each save of a drawing with an area, its picture made again (once AutoCAD is
-        // idle: the save over, its view free to change), while the Start page is on:
+        /// <summary>
+        /// After each save of a drawing with an area, its picture made again (once AutoCAD is
+        /// idle: the save over, its view free to change), while the Start page is on:
+        /// </summary>
         internal static void Init()
         {
             try
@@ -244,10 +256,12 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = e.Message; }
         }
 
-        // The picture of the area of a drawing made and kept: its view zoomed to the area, the
-        // picture taken (Capture, the size of the viewport, its area cut
-        // out of it), the view given back. False, with why, when the drawing is not on the
-        // layout and space of the area (made at its next save there).
+        /// <summary>
+        /// The picture of the area of a drawing made and kept: its view zoomed to the area, the
+        /// picture taken (Capture, the size of the viewport, its area cut
+        /// out of it), the view given back. False, with why, when the drawing is not on the
+        /// layout and space of the area (made at its next save there).
+        /// </summary>
         internal static bool Make(Document doc, Row area, out string why)
         {
             why = null;
@@ -309,9 +323,11 @@ namespace AggioCad.Windows
             }
         }
 
-        // The area picked in the current drawing (Set preview area... of the Start page, which
-        // opens the drawing and runs (Agl:StartPagePreviewArea)): two corners, kept, and its
-        // picture made at once.
+        /// <summary>
+        /// The area picked in the current drawing (Set preview area... of the Start page, which
+        /// opens the drawing and runs (Agl:StartPagePreviewArea)): two corners, kept, and its
+        /// picture made at once.
+        /// </summary>
         internal static string Pick()
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -337,7 +353,9 @@ namespace AggioCad.Windows
             return "Preview area kept: its picture is shown on the Start page and made again each time the drawing is saved on the " + (layout == "Model" ? "Model tab" : "layout " + layout) + ".";
         }
 
-        // For (Agl:Activity), in Agl-Diagnostics (no path of the user):
+        /// <summary>
+        /// For (Agl:Activity), in Agl-Diagnostics (no path of the user):
+        /// </summary>
         internal static List<string> Report()
         {
             var r = new List<string>();
@@ -354,7 +372,9 @@ namespace AggioCad.Windows
             return r;
         }
 
-        // The picture of a drawing written, with its area (null: a picture chosen, no area):
+        /// <summary>
+        /// The picture of a drawing written, with its area (null: a picture chosen, no area):
+        /// </summary>
         private static void Save(string path, byte[] png, Row area)
         {
             KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
@@ -402,8 +422,10 @@ namespace AggioCad.Windows
             };
         }
 
-        // The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
-        // the paper space of the layout):
+        /// <summary>
+        /// The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
+        /// the paper space of the layout):
+        /// </summary>
         private static string SpaceNow(out string layout)
         {
             layout = Convert.ToString(AcApp.GetSystemVariable("CTAB"), CultureInfo.InvariantCulture) ?? "";
@@ -411,8 +433,10 @@ namespace AggioCad.Windows
             return Convert.ToInt32(AcApp.GetSystemVariable("CVPORT"), CultureInfo.InvariantCulture) == 1 ? "Paper" : "Viewport";
         }
 
-        // The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
-        // gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
+        /// <summary>
+        /// The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
+        /// gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
+        /// </summary>
         private static byte[] Capture(Document doc, uint width, uint height)
         {
             var m = typeof(Document).GetMethod("CapturePreviewImage", new[] { typeof(uint), typeof(uint) });
@@ -436,8 +460,10 @@ namespace AggioCad.Windows
 
     public class PreviewsLisp
     {
-        // (Agl:StartPagePreviewArea): the preview area of the current drawing picked (sent by
-        // the Start page once the drawing is open), what was done said on the command line.
+        /// <summary>
+        /// (Agl:StartPagePreviewArea): the preview area of the current drawing picked (sent by
+        /// the Start page once the drawing is open), what was done said on the command line.
+        /// </summary>
         [LispFunction("Agl:StartPagePreviewArea")]
         public object Area(ResultBuffer args)
         {

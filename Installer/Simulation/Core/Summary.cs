@@ -31,15 +31,19 @@ using System.Collections.Generic;
 
 namespace AggioCad.Simulation.Core
 {
-    // The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C
-    // and above, over ice below.
+    /// <summary>
+    /// The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C
+    /// and above, over ice below.
+    /// </summary>
     public static class Psychro
     {
         public static double Saturation(double t) =>
             t >= 0 ? 610.5 * Math.Exp(17.269 * t / (237.3 + t)) : 610.5 * Math.Exp(21.875 * t / (265.5 + t));
 
-        // The temperature at which the air of temperature t (C) and relative humidity rh (%)
-        // gets saturated:
+        /// <summary>
+        /// The temperature at which the air of temperature t (C) and relative humidity rh (%)
+        /// gets saturated:
+        /// </summary>
         public static double DewPoint(double t, double rh)
         {
             double p = Saturation(t) * rh / 100;
@@ -66,7 +70,9 @@ namespace AggioCad.Simulation.Core
         public double Dew = double.NaN;                // C, of the interior air (NaN: no humidity)
         public double BelowDew;                        // m of interior surface colder than Dew
 
-        // The vapour (see Vapour), when it was computed:
+        /// <summary>
+        /// The vapour (see Vapour), when it was computed:
+        /// </summary>
         public bool Vapour;
         public double MaxRh = double.NaN;              // %, the highest relative humidity of a cell not condensing
         public P MaxRhAt;
@@ -76,10 +82,12 @@ namespace AggioCad.Simulation.Core
         public List<string> CondensingMaterials = new List<string>();
         public bool VapourConverged = true;
 
-        // heat: the solution with the surface resistances of the heat; surface: the one with
-        // those of the condensation (the same one when they are the same); temp and rh: the
-        // temperature (C) and the relative humidity (%, NaN when not known) of each climate
-        // region, by index of the regions:
+        /// <summary>
+        /// heat: the solution with the surface resistances of the heat; surface: the one with
+        /// those of the condensation (the same one when they are the same); temp and rh: the
+        /// temperature (C) and the relative humidity (%, NaN when not known) of each climate
+        /// region, by index of the regions:
+        /// </summary>
         public static Summary Of(Thermal heat, Thermal surface, double[] temp, double[] rh)
         {
             var s = new Summary();
@@ -125,7 +133,9 @@ namespace AggioCad.Simulation.Core
             return s;
         }
 
-        // What the vapour v of the detail tells (metres: of a drawing unit):
+        /// <summary>
+        /// What the vapour v of the detail tells (metres: of a drawing unit):
+        /// </summary>
         public void Add(Vapour v, double metres)
         {
             Vapour = true;

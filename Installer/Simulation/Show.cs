@@ -88,9 +88,11 @@ namespace AggioCad.Simulation
             }
         }
 
-        // The detail d of the zone: its grid (unless it is too dense to be read), its holes, the
-        // objects with a problem (bad: their shapes) and the zone (its shape). w: the width of the
-        // outlines, in drawing units. Returns false when the grid was too dense to be drawn:
+        /// <summary>
+        /// The detail d of the zone: its grid (unless it is too dense to be read), its holes, the
+        /// objects with a problem (bad: their shapes) and the zone (its shape). w: the width of the
+        /// outlines, in drawing units. Returns false when the grid was too dense to be drawn:
+        /// </summary>
         public static bool Detail(Document doc, Detail d, Shape zone, IEnumerable<Shape> bad, double w)
         {
             Clear(doc);
@@ -130,9 +132,11 @@ namespace AggioCad.Simulation
             return grid;
         }
 
-        // The field of a run r over the drawing (its temperatures, or the relative humidity of its
-        // vapour when r.Humidity), with what its summary tells (the dew point, the coldest interior
-        // surface, the cells where vapour condenses), the zone and a legend beside it:
+        /// <summary>
+        /// The field of a run r over the drawing (its temperatures, or the relative humidity of its
+        /// vapour when r.Humidity), with what its summary tells (the dew point, the coldest interior
+        /// surface, the cells where vapour condenses), the zone and a legend beside it:
+        /// </summary>
         public static void Field(Document doc, Result r)
         {
             Clear(doc);
@@ -275,8 +279,10 @@ namespace AggioCad.Simulation
             Add(doc, t);
         }
 
-        // The colour of u, 0 (cold: blue) to 1 (warm: red), white between (diverging, not a
-        // rainbow, which would draw borders the field does not have):
+        /// <summary>
+        /// The colour of u, 0 (cold: blue) to 1 (warm: red), white between (diverging, not a
+        /// rainbow, which would draw borders the field does not have):
+        /// </summary>
         private static Color Of(double u)
         {
             int[] cold = { 33, 102, 172 }, mid = { 247, 247, 247 }, warm = { 178, 24, 43 };
@@ -285,8 +291,10 @@ namespace AggioCad.Simulation
             return Mix(a, b, t);
         }
 
-        // The colour of a relative humidity u, 0 (dry: white) to 1 (saturated: dark blue): a
-        // sequential scale, the field having one end only (ColorBrewer Blues):
+        /// <summary>
+        /// The colour of a relative humidity u, 0 (dry: white) to 1 (saturated: dark blue): a
+        /// sequential scale, the field having one end only (ColorBrewer Blues):
+        /// </summary>
         private static Color Wet(double u)
         {
             int[] dry = { 247, 251, 255 }, wet = { 8, 48, 107 };
@@ -296,7 +304,9 @@ namespace AggioCad.Simulation
         private static Color Mix(int[] a, int[] b, double t) =>
             Color.FromRgb((byte)(a[0] + ((b[0] - a[0]) * t)), (byte)(a[1] + ((b[1] - a[1]) * t)), (byte)(a[2] + ((b[2] - a[2]) * t)));
 
-        // The size of a legend at the right of the zone b: (x0, bw, y0, bh, text height):
+        /// <summary>
+        /// The size of a legend at the right of the zone b: (x0, bw, y0, bh, text height):
+        /// </summary>
         private static (double, double, double, double, double) Place(Box b)
         {
             double size = Math.Max(b.Width, b.Height);
@@ -304,8 +314,10 @@ namespace AggioCad.Simulation
             return (x0, bw, y0, bh, Math.Min(bh / 16, size / 40));
         }
 
-        // The legend at the right of the zone b: the colours from lo (bottom) to hi (top), their
-        // values, the dew point, and the condensation when vapour condenses:
+        /// <summary>
+        /// The legend at the right of the zone b: the colours from lo (bottom) to hi (top), their
+        /// values, the dew point, and the condensation when vapour condenses:
+        /// </summary>
         private static void Legend(Document doc, Box b, double lo, double hi, Summary s, bool imperial)
         {
             var (x0, bw, y0, bh, th) = Place(b);
@@ -327,7 +339,9 @@ namespace AggioCad.Simulation
             Condensation(doc, x0, bw, y0, th, s);
         }
 
-        // The legend of the relative humidity: 0 % (bottom) to 100 % (top):
+        /// <summary>
+        /// The legend of the relative humidity: 0 % (bottom) to 100 % (top):
+        /// </summary>
         private static void WetLegend(Document doc, Box b, Summary s)
         {
             var (x0, bw, y0, bh, th) = Place(b);
@@ -341,7 +355,9 @@ namespace AggioCad.Simulation
             Condensation(doc, x0, bw, y0, th, s);
         }
 
-        // Under a legend, the swatch of the condensation, when vapour condenses:
+        /// <summary>
+        /// Under a legend, the swatch of the condensation, when vapour condenses:
+        /// </summary>
         private static void Condensation(Document doc, double x0, double bw, double y0, double th, Summary s)
         {
             if (s.Condensing == 0) return;
@@ -350,10 +366,14 @@ namespace AggioCad.Simulation
             Label(doc, x0 + bw + (th * 0.6), y, th, "Condensation", Magenta);
         }
 
-        // An id shown as its name (cl-Interior: Interior):
+        /// <summary>
+        /// An id shown as its name (cl-Interior: Interior):
+        /// </summary>
         private static string Name(string id) => id.StartsWith("cl-", StringComparison.OrdinalIgnoreCase) ? id.Substring(3) : id;
 
-        // The runs of cells of one level along each row (level -1 left out):
+        /// <summary>
+        /// The runs of cells of one level along each row (level -1 left out):
+        /// </summary>
         private static IEnumerable<(Box, int)> LevelRuns(Detail d, int[] level)
         {
             var g = d.Grid;
@@ -378,16 +398,20 @@ namespace AggioCad.Simulation
             return n;
         }
 
-        // A vertical line of the grid at i touches the zone at row j (a cell on either side):
+        /// <summary>
+        /// A vertical line of the grid at i touches the zone at row j (a cell on either side):
+        /// </summary>
         private static bool In(Detail d, int i, int j)
         {
             var g = d.Grid;
             return (i > 0 && d.Kind[d.Cell(i - 1, j)] != CellKind.Outside) || (i < g.Nx && d.Kind[d.Cell(i, j)] != CellKind.Outside);
         }
 
-        // A run shown: its two heat flows (Heat with the surface resistances of the heat, Surface
-        // with those of the condensation, shown), its summary, its vapour (null when it was not
-        // computed), its zone, its units, the width of its lines, and the field shown:
+        /// <summary>
+        /// A run shown: its two heat flows (Heat with the surface resistances of the heat, Surface
+        /// with those of the condensation, shown), its summary, its vapour (null when it was not
+        /// computed), its zone, its units, the width of its lines, and the field shown:
+        /// </summary>
         public class Result
         {
             public Thermal Heat;

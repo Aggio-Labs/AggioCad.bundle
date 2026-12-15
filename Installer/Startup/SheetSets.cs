@@ -68,9 +68,11 @@ namespace AggioCad.Startup
 
         // ---- the list remembered ----
 
-        // Write the sheet sets open now (and those that could not be opened at startup), once
-        // they were opened again, only while the setting is on and only when it changed:
-        // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
+        /// <summary>
+        /// Write the sheet sets open now (and those that could not be opened at startup), once
+        /// they were opened again, only while the setting is on and only when it changed:
+        /// The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
+        /// </summary>
         private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
 
         private static DispatcherTimer _timer;
@@ -81,7 +83,9 @@ namespace AggioCad.Startup
         private static string _status = "off";
         private static List<string> _asked = new List<string>();   // sent to OPENSHEETSET
 
-        // ---- the sheet set manager of AutoCAD ----
+        /// <summary>
+        /// ---- the sheet set manager of AutoCAD ----
+        /// </summary>
         private static string _mgrError;
         private static int _saves;
         private static long _saveTicks;
@@ -91,7 +95,9 @@ namespace AggioCad.Startup
         private static int _dropped;
         private static int _byManager;
 
-        // ---- the settings (setenv / getenv: the FixedProfile\General key of the profile) ----
+        /// <summary>
+        /// ---- the settings (setenv / getenv: the FixedProfile\General key of the profile) ----
+        /// </summary>
         private static string Key => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
 
         public static void Start()
@@ -115,9 +121,11 @@ namespace AggioCad.Startup
             _timer.Start();
         }
 
-        // (Agl:SheetSets): what the plugin did, as a text. (Agl:SheetSets "Open"): the files of
-        // the sheet sets open in the manager now (nil when it cannot be reached).
-        // (Agl:SheetSets "Save"): the list written at once (the setting just turned on).
+        /// <summary>
+        /// (Agl:SheetSets): what the plugin did, as a text. (Agl:SheetSets "Open"): the files of
+        /// the sheet sets open in the manager now (nil when it cannot be reached).
+        /// (Agl:SheetSets "Save"): the list written at once (the setting just turned on).
+        /// </summary>
         [LispFunction("Agl:SheetSets")]
         public static object Lisp(ResultBuffer args)
         {
@@ -191,8 +199,10 @@ namespace AggioCad.Startup
         private static List<string> Remembered() =>
             (Get(ListSetting) ?? "").Split('|').Select(p => p.Trim()).Where(p => p != "").ToList();
 
-        // The files of the sheet sets open in the manager, without the same file twice, in its
-        // order; null when it cannot be read (SheetSetMgr.cs, _mgrError says why):
+        /// <summary>
+        /// The files of the sheet sets open in the manager, without the same file twice, in its
+        /// order; null when it cannot be read (SheetSetMgr.cs, _mgrError says why):
+        /// </summary>
         private static List<string> Open()
         {
             try
@@ -268,9 +278,11 @@ namespace AggioCad.Startup
             _timer = null;
         }
 
-        // A line on the command line, then the prompt again when AutoCAD waits for a command
-        // (it was written once AutoCAD had shown its prompt: without it, the line looked like
-        // a question of a command still running):
+        /// <summary>
+        /// A line on the command line, then the prompt again when AutoCAD waits for a command
+        /// (it was written once AutoCAD had shown its prompt: without it, the line looked like
+        /// a question of a command still running):
+        /// </summary>
         private static void Say(string msg)
         {
             try
@@ -296,7 +308,9 @@ namespace AggioCad.Startup
             catch (System.Exception ex) { Done("error: " + ex.Message); }
         }
 
-        // The sheet sets remembered, opened by OPENSHEETSET at the command line:
+        /// <summary>
+        /// The sheet sets remembered, opened by OPENSHEETSET at the command line:
+        /// </summary>
         private static void Reopen(Document doc)
         {
             if (!On()) { Done("off"); return; }
@@ -327,8 +341,10 @@ namespace AggioCad.Startup
             doc.SendStringToExecute(lisp, true, false, false);
         }
 
-        // After the command: a sheet set it did not open is opened in the manager itself; one
-        // that still cannot be opened is kept for the next startup:
+        /// <summary>
+        /// After the command: a sheet set it did not open is opened in the manager itself; one
+        /// that still cannot be opened is kept for the next startup:
+        /// </summary>
         private static void Check()
         {
             var open = Open() ?? new List<string>();

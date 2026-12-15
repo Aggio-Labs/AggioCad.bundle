@@ -46,22 +46,28 @@ namespace AggioCad.Simulation.Core
         public int Isolated;              // the cells of a material that touch no climate
         public int Iterations;
         public double Residual;           // the relative residual reached
-        // Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
-        // of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
-        // Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
-        // root of the cells, not their square root. Returns the iterations:
+        /// <summary>
+        /// Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
+        /// of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
+        /// Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
+        /// root of the cells, not their square root. Returns the iterations:
+        /// </summary>
         private const double Tau = 0.97;
 
-        // Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
-        // of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
-        // Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
-        // root of the cells, not their square root. Returns the iterations:
+        /// <summary>
+        /// Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
+        /// of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
+        /// Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
+        /// root of the cells, not their square root. Returns the iterations:
+        /// </summary>
         private const double Sigma = 0.25;
 
-        // The detail d, the thermal conductivity of each region (W/(m.K), by index of
-        // d.Regions; NaN or 0 for a climate or a material without one), the temperature (C)
-        // and the surface resistance (m2.K/W) of each climate region (by the same index), and
-        // the metres of a drawing unit:
+        /// <summary>
+        /// The detail d, the thermal conductivity of each region (W/(m.K), by index of
+        /// d.Regions; NaN or 0 for a climate or a material without one), the temperature (C)
+        /// and the surface resistance (m2.K/W) of each climate region (by the same index), and
+        /// the metres of a drawing unit:
+        /// </summary>
         public static Thermal Solve(Detail d, double[] lambda, double[] temp, double[] rs, double metres)
         {
             var g = d.Grid;
@@ -118,9 +124,11 @@ namespace AggioCad.Simulation.Core
             return th;
         }
 
-        // The equivalent conductivity of a region of a fixed thermal resistance rsi (an air
-        // space): its thickness over its resistance, its thickness the smaller side of its
-        // bounds (an air space is drawn as a band), in metres:
+        /// <summary>
+        /// The equivalent conductivity of a region of a fixed thermal resistance rsi (an air
+        /// space): its thickness over its resistance, its thickness the smaller side of its
+        /// bounds (an air space is drawn as a band), in metres:
+        /// </summary>
         public static double Equivalent(Shape s, double rsi, double metres)
         {
             var b = s.Bounds;
@@ -137,7 +145,9 @@ namespace AggioCad.Simulation.Core
             return f;
         }
 
-        // The cells of mat joined to a climate through cells of mat (sharing a side):
+        /// <summary>
+        /// The cells of mat joined to a climate through cells of mat (sharing a side):
+        /// </summary>
         internal static bool[] Joined(Detail d, bool[] mat)
         {
             int nx = d.Grid.Nx, ny = d.Grid.Ny, n = nx * ny;
@@ -249,10 +259,12 @@ namespace AggioCad.Simulation.Core
             return it;
         }
 
-        // The face between the cells a and b (b after a on one axis): da and db the half
-        // widths of each (m), len its length (m), from p to q in drawing units. A face between
-        // two cells solved goes in the matrix; one between a cell solved and a climate in its
-        // diagonal and its right side, and is kept as a surface (its conductance in Q for now):
+        /// <summary>
+        /// The face between the cells a and b (b after a on one axis): da and db the half
+        /// widths of each (m), len its length (m), from p to q in drawing units. A face between
+        /// two cells solved goes in the matrix; one between a cell solved and a climate in its
+        /// diagonal and its right side, and is kept as a surface (its conductance in Q for now):
+        /// </summary>
         private static void Face(Detail d, Thermal th, bool[] solved, double[] lambda, double[] temp, double[] rs,
                          int a, int b, double da, double db, double len, P p, P q, double[] diag, double[] g, double[] rhs)
         {
@@ -286,7 +298,9 @@ namespace AggioCad.Simulation.Core
             if (mat[c] && !res[c]) { res[c] = true; stack.Push(c); }
         }
 
-        // y = A x on the cells solved:
+        /// <summary>
+        /// y = A x on the cells solved:
+        /// </summary>
         private static void Mul(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] x, double[] y)
         {
             for (int c = 0; c < n; c++)
@@ -301,7 +315,9 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // z = M^-1 r, M the factorization (pc): forward, then backward (t: a work array):
+        /// <summary>
+        /// z = M^-1 r, M the factorization (pc): forward, then backward (t: a work array):
+        /// </summary>
         private static void Apply(int nx, int n, bool[] on, double[] ge, double[] gn, double[] pc, double[] r, double[] z, double[] t)
         {
             for (int c = 0; c < n; c++)
@@ -323,7 +339,9 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // A face between a cell of a material and a cell of a climate (a surface of the detail):
+        /// <summary>
+        /// A face between a cell of a material and a cell of a climate (a surface of the detail):
+        /// </summary>
         public struct Surface
         {
             public int Cell;        // the cell of the material

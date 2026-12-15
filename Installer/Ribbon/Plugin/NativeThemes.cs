@@ -50,12 +50,16 @@ namespace AggioCad.Ribbon
 {
     public static class NativeThemes
     {
-        // The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
-        // (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
+        /// <summary>
+        /// The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
+        /// (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
+        /// </summary>
         private const int First = 8;
 
-        // The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
-        // (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
+        /// <summary>
+        /// The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
+        /// (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
+        /// </summary>
         private const int Last = 199;
 
         private const string NameGetTheme = "?GetTheme@CAdUiThemeManager@@QEAAPEAVCAdUiTheme@@PEB_W@Z";
@@ -65,13 +69,17 @@ namespace AggioCad.Ribbon
         private const string NameSetColor = "?SetColor@CAdUiTheme@@QEAAHW4AdUiThemeElement@@K@Z";
         private const string NameIsDark = "?IsDark@CAdUiTheme@@QEBA_NXZ";
 
-        // Not needed, used when there: the colours of a theme set together, with one
-        // notification (one SetColor is one redraw of every palette of the theme: they flickered).
+        /// <summary>
+        /// Not needed, used when there: the colours of a theme set together, with one
+        /// notification (one SetColor is one redraw of every palette of the theme: they flickered).
+        /// </summary>
         private const string NameSuspend = "?SuspendModifiedNotifications@CAdUiTheme@@QEAAXXZ";
         private const string NameResume = "?ResumeModifiedNotifications@CAdUiTheme@@QEAAXXZ";
         private const string NameSend = "?SendModifiedNotification@CAdUiTheme@@QEBAXXZ";
 
-        // A function that returns the manager: ?<name>@@YAPEAVCAdUiThemeManager@@XZ
+        /// <summary>
+        /// A function that returns the manager: ?&lt;name&gt;@@YAPEAVCAdUiThemeManager@@XZ
+        /// </summary>
         private const string ManagerSuffix = "@@YAPEAVCAdUiThemeManager@@XZ";
         private const int Limit = 3;
 
@@ -79,26 +87,36 @@ namespace AggioCad.Ribbon
 
         private static readonly Dictionary<string, string> Where = new(StringComparer.Ordinal);
 
-        // Each theme found, as it was the last time the palettes were put in the dark:
+        /// <summary>
+        /// Each theme found, as it was the last time the palettes were put in the dark:
+        /// </summary>
         private static readonly List<string> Seen = new();
 
-        // The names of the functions of CAdUiTheme exported, for (Agl:RibbonSkin "Native" "Exports"):
+        /// <summary>
+        /// The names of the functions of CAdUiTheme exported, for (Agl:RibbonSkin "Native" "Exports"):
+        /// </summary>
         private static readonly List<string> Exported = new();
         private static readonly List<Done> Changed = new();
 
-        // The names of the themes found in AutoCAD 2026 (the search of (Agl:RibbonSkin "Native"
-        // "Search")): asked first, so the search of every module runs only when none is there.
+        /// <summary>
+        /// The names of the themes found in AutoCAD 2026 (the search of (Agl:RibbonSkin "Native"
+        /// "Search")): asked first, so the search of every module runs only when none is there.
+        /// </summary>
         private static readonly string[] Known =
         {
             "ACTIVETHEME", "OwnerDrawButton", "DockControlBar", "DockBar", "PaletteSet", "DialogWorksheet",
             "ToolPalette", "paletteset", "paletteSet", "PropertyPalette"
         };
 
-        // The names already seen (changed, the same theme as another name, or light), not asked again:
+        /// <summary>
+        /// The names already seen (changed, the same theme as another name, or light), not asked again:
+        /// </summary>
         private static readonly HashSet<string> Taken = new(StringComparer.Ordinal);
 
-        // Every colour given, so a theme seen under two names (or sharing its colours with
-        // another one) is never filtered twice, and a colour AutoCAD set again is told apart:
+        /// <summary>
+        /// Every colour given, so a theme seen under two names (or sharing its colours with
+        /// another one) is never filtered twice, and a colour AutoCAD set again is told apart:
+        /// </summary>
         private static readonly HashSet<uint> Given = new();
 
         private static bool _looked;
@@ -116,17 +134,23 @@ namespace AggioCad.Ribbon
         private static List<string> _names = new();
         private static bool _searched;
 
-        // What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
-        // and the module each theme name was found in.
+        /// <summary>
+        /// What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
+        /// and the module each theme name was found in.
+        /// </summary>
         private static int _words;
 
-        // What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
-        // and the module each theme name was found in.
+        /// <summary>
+        /// What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
+        /// and the module each theme name was found in.
+        /// </summary>
         private static int _modules;
         private static long _ms;
 
-        // Run by Skin.OnIdle: on (the palettes wanted, AutoCAD dark) or off. A theme made later
-        // (PropertyPalette, when Properties first opens) is found at the next call.
+        /// <summary>
+        /// Run by Skin.OnIdle: on (the palettes wanted, AutoCAD dark) or off. A theme made later
+        /// (PropertyPalette, when Properties first opens) is found at the next call.
+        /// </summary>
         private static Look _look = Look.Dark;
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -205,7 +229,9 @@ namespace AggioCad.Ribbon
             catch (System.Exception ex) { _fail = ex.Message; Host.Log("native palettes: " + ex.Message); }
         }
 
-        // What was found and done, one line each, for (Agl:RibbonSkin "Native"):
+        /// <summary>
+        /// What was found and done, one line each, for (Agl:RibbonSkin "Native"):
+        /// </summary>
         public static List<string> Report(bool exports = false)
         {
             var r = new List<string>();
@@ -225,12 +251,14 @@ namespace AggioCad.Ribbon
             return r;
         }
 
-        // The elements of the themes changed that had one of these colours (COLORREF), for
-        // (Agl:RibbonSkin "Hosted"): which theme draws what kept the colours of AutoCAD.
-        // After CppThemes gave the current CAcColorTheme to the themes (CAdUiTheme::SetColorTheme):
-        // the colours it set there come from the colours of DynALisp already, so they are taken
-        // as given, never put through Skin.Map again (it darkens each time); one still in a
-        // blue-grey of AutoCAD is left to be filtered again.
+        /// <summary>
+        /// The elements of the themes changed that had one of these colours (COLORREF), for
+        /// (Agl:RibbonSkin "Hosted"): which theme draws what kept the colours of AutoCAD.
+        /// After CppThemes gave the current CAcColorTheme to the themes (CAdUiTheme::SetColorTheme):
+        /// the colours it set there come from the colours of DynALisp already, so they are taken
+        /// as given, never put through Skin.Map again (it darkens each time); one still in a
+        /// blue-grey of AutoCAD is left to be filtered again.
+        /// </summary>
         public static void Adopt()
         {
             if (_getColor == null) return;
@@ -247,7 +275,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // The elements of the themes changed, 0 to max, still in a blue-grey of AutoCAD:
+        /// <summary>
+        /// The elements of the themes changed, 0 to max, still in a blue-grey of AutoCAD:
+        /// </summary>
         public static List<string> Blues(int max)
         {
             var r = new List<string> { "Native themes, the elements in a blue-grey of AutoCAD (0 to " + (max - 1) + "):" };
@@ -289,10 +319,12 @@ namespace AggioCad.Ribbon
             return r;
         }
 
-        // Every word of the read-only data of the modules of the AutoCAD folder asked of the
-        // manager: the names of the themes of another version of AutoCAD, added to those known.
-        // About a second: run when none of the names known is there, or by (Agl:RibbonSkin
-        // "Native" "Search").
+        /// <summary>
+        /// Every word of the read-only data of the modules of the AutoCAD folder asked of the
+        /// manager: the names of the themes of another version of AutoCAD, added to those known.
+        /// About a second: run when none of the names known is there, or by (Agl:RibbonSkin
+        /// "Native" "Search").
+        /// </summary>
         public static void Search()
         {
             if (!Find() && _manager == nint.Zero) return;
@@ -320,7 +352,9 @@ namespace AggioCad.Ribbon
             if (_names.Count > 0 && _fail != null && _fail.StartsWith("no theme name", StringComparison.Ordinal)) _fail = null;
         }
 
-        // The names and addresses of the functions a module exports (its export table):
+        /// <summary>
+        /// The names and addresses of the functions a module exports (its export table):
+        /// </summary>
         internal static void Exports(nint b, Dictionary<string, nint> into, Func<string, bool> keep = null)
         {
             int pe = Marshal.ReadInt32(b, 0x3C);
@@ -342,12 +376,16 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // Puts the colours of a theme through Skin.Map, those it has now: a colour already given
-        // is left (the theme shares it, or was filtered already), and so is a key colour (black
-        // or almost, which a palette may use as its transparent colour).
+        /// <summary>
+        /// Puts the colours of a theme through Skin.Map, those it has now: a colour already given
+        /// is left (the theme shares it, or was filtered already), and so is a key colour (black
+        /// or almost, which a palette may use as its transparent colour).
+        /// </summary>
         private static void Filter(Done d) => Quiet(d.Theme, () => FilterAll(d));
 
-        // The colours of a theme changed with its notifications suspended, then one sent:
+        /// <summary>
+        /// The colours of a theme changed with its notifications suspended, then one sent:
+        /// </summary>
         private static void Quiet(nint theme, Action change)
         {
             if (_suspend == null) { change(); return; }
@@ -378,7 +416,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // A theme AutoCAD keeps setting again: its colours given back, and left alone.
+        /// <summary>
+        /// A theme AutoCAD keeps setting again: its colours given back, and left alone.
+        /// </summary>
         private static void GiveUp(Done d)
         {
             Quiet(d.Theme, () => Back(d));
@@ -417,12 +457,16 @@ namespace AggioCad.Ribbon
             Given.Clear();
         }
 
-        // COLORREF (0x00BBGGRR) and back:
+        /// <summary>
+        /// COLORREF (0x00BBGGRR) and back:
+        /// </summary>
         private static Color FromRef(uint c) => Color.FromRgb((byte)(c & 0xFF), (byte)((c >> 8) & 0xFF), (byte)((c >> 16) & 0xFF));
 
         private static uint ToRef(Color c) => (uint)(c.R | (c.G << 8) | (c.B << 16));
 
-        // ---- finding them ----
+        /// <summary>
+        /// ---- finding them ----
+        /// </summary>
         private static bool Find()
         {
             if (_looked) return _fail == null;
@@ -465,8 +509,10 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        // The words in the read-only data of a module (.rdata), in UTF-16 and in ASCII: the
-        // names the themes may have, with the module they were found in.
+        /// <summary>
+        /// The words in the read-only data of a module (.rdata), in UTF-16 and in ASCII: the
+        /// names the themes may have, with the module they were found in.
+        /// </summary>
         private static void Words(nint b, string module, Dictionary<string, string> into)
         {
             int pe = Marshal.ReadInt32(b, 0x3C);
@@ -509,19 +555,25 @@ namespace AggioCad.Ribbon
                 into.TryAdd(w, module);
         }
 
-        // The themes changed: their pointer, and (element, colour it had, colour given).
+        /// <summary>
+        /// The themes changed: their pointer, and (element, colour it had, colour given).
+        /// </summary>
         private sealed class Done
         {
             public readonly List<(int El, uint Was, uint Now)> Colours = new();
             public nint Theme;
             public string Name;
 
-            // Filtered again (a colour found that DynALisp did not give), the last colour so
-            // found, and given up past Limit: AutoCAD sets it again each time (it would flicker).
+            /// <summary>
+            /// Filtered again (a colour found that DynALisp did not give), the last colour so
+            /// found, and given up past Limit: AutoCAD sets it again each time (it would flicker).
+            /// </summary>
             public int Again;
 
-            // Filtered again (a colour found that DynALisp did not give), the last colour so
-            // found, and given up past Limit: AutoCAD sets it again each time (it would flicker).
+            /// <summary>
+            /// Filtered again (a colour found that DynALisp did not give), the last colour so
+            /// found, and given up past Limit: AutoCAD sets it again each time (it would flicker).
+            /// </summary>
             public int LastEl;
             public uint LastGiven;
             public uint LastFound;

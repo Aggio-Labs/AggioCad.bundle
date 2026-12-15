@@ -103,8 +103,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    // The Lisp functions, their types those of this assembly only: a AggioCad.Core.dll not loaded
-    // fails the call (caught), never the plugin:
+    /// <summary>
+    /// The Lisp functions, their types those of this assembly only: a AggioCad.Core.dll not loaded
+    /// fails the call (caught), never the plugin:
+    /// </summary>
     public class PresetTabs
     {
         [LispFunction("Agl:AsmWindow")]
@@ -158,7 +160,9 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The value of a pair (key . value), null when absent or nil:
+        /// <summary>
+        /// The value of a pair (key . value), null when absent or nil:
+        /// </summary>
         public static object One(Lisp.List ctx, string key)
         {
             var l = Get(ctx, key);
@@ -295,7 +299,9 @@ namespace AggioCad.Windows
             _ => null,
         };
 
-        // The units of the patterns of ctx (pats) into those of the tab:
+        /// <summary>
+        /// The units of the patterns of ctx (pats) into those of the tab:
+        /// </summary>
         private static bool PatsOf(TabKind k, Lisp.List ctx)
         {
             var pl = Get(ctx, "pats");
@@ -312,8 +318,10 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // The end of Remote>>Dyl:PresetDialog on OK, Draw or Save: the presets (and the aliases)
-        // written when they changed, the window given up:
+        /// <summary>
+        /// The end of Remote&gt;&gt;Dyl:PresetDialog on OK, Draw or Save: the presets (and the aliases)
+        /// written when they changed, the window given up:
+        /// </summary>
         private static ResultBuffer Save(TabKind k, Bundle b, PresetTab t, int st, string tab)
         {
             k.Last = t.Idx;
@@ -340,7 +348,9 @@ namespace AggioCad.Windows
             return Result(k, st, t, tab, written == true);
         }
 
-        // The names an alias cannot take of ctx (taken) into those of the tab:
+        /// <summary>
+        /// The names an alias cannot take of ctx (taken) into those of the tab:
+        /// </summary>
         private static void TakenOf(TabKind k, Lisp.List ctx)
         {
             var tl = Get(ctx, "taken");
@@ -349,7 +359,9 @@ namespace AggioCad.Windows
                         .Select(p => p.Select(Lisp.Str).ToArray()).ToList();
         }
 
-        // (-4 ("names" alias ...)):
+        /// <summary>
+        /// (-4 ("names" alias ...)):
+        /// </summary>
         private static ResultBuffer Names(List<string> names)
         {
             var rb = new ResultBuffer();
@@ -366,7 +378,9 @@ namespace AggioCad.Windows
         private static Session NewSession() =>
             new Session { ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false), Dark = Bridge.DarkTheme(), FitToScreen = true, Places = new Places() };
 
-        // A value of the Core into the session, as Bridge.Give puts the values of the Lisp:
+        /// <summary>
+        /// A value of the Core into the session, as Bridge.Give puts the values of the Lisp:
+        /// </summary>
         private static void Put(Session s, WinVal v)
         {
             if (v.Rows != null)
@@ -388,8 +402,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // What the window gave back (Remote>>Dyl:PresetWinGet): the presets, the list, the
-        // Show group, saved as default when Set default was clicked; the tab picked:
+        /// <summary>
+        /// What the window gave back (Remote&gt;&gt;Dyl:PresetWinGet): the presets, the list, the
+        /// Show group, saved as default when Set default was clicked; the tab picked:
+        /// </summary>
         private static string Back(TabKind k, PresetTab t, Session s)
         {
             string V(string key) => s.Values.TryGetValue(key, out var x) ? x : null;
@@ -400,7 +416,9 @@ namespace AggioCad.Windows
             return V("tab");
         }
 
-        // (setenv name value): the user setting of the FixedProfile of AutoCAD:
+        /// <summary>
+        /// (setenv name value): the user setting of the FixedProfile of AutoCAD:
+        /// </summary>
         private static void SetEnv(string name, string value)
         {
             try
@@ -434,8 +452,10 @@ namespace AggioCad.Windows
             foreach (var c in cells) rb.Add(new TypedValue((int)LispDataType.Text, c ?? ""));
         }
 
-        // (status ("tab" . "i") ("id" . id) ("written" . "1") ("counts" (GROUP . n) ...)
-        // ("shown" cell ...) ("sel" (cell ...) ...)):
+        /// <summary>
+        /// (status ("tab" . "i") ("id" . id) ("written" . "1") ("counts" (GROUP . n) ...)
+        /// ("shown" cell ...) ("sel" (cell ...) ...)):
+        /// </summary>
         private static ResultBuffer Result(TabKind k, int status, PresetTab t, string tab, bool? written)
         {
             var rb = new ResultBuffer();
@@ -487,9 +507,11 @@ namespace AggioCad.Windows
         }
     }
 
-    // A tab: what it opens, the codes it gives to the Lisp, what it is given back; the window being
-    // edited (kept for a click of the Manager and for the Lisp), the units of the patterns, the
-    // sort of the list and the preset shown last, for the session:
+    /// <summary>
+    /// A tab: what it opens, the codes it gives to the Lisp, what it is given back; the window being
+    /// edited (kept for a click of the Manager and for the Lisp), the units of the patterns, the
+    /// sort of the list and the preset shown last, for the session:
+    /// </summary>
     internal abstract class TabKind
     {
         public readonly Dictionary<string, (string Units, string File)?> Pats =
@@ -498,8 +520,10 @@ namespace AggioCad.Windows
         public string Srt = "Name";
         public int? Last;
 
-        // A tool with commands: the names an alias cannot take (given with the patterns), the
-        // status and the tab picked of a save waiting for the check of the new aliases (-4):
+        /// <summary>
+        /// A tool with commands: the names an alias cannot take (given with the patterns), the
+        /// status and the tab picked of a save waiting for the check of the new aliases (-4):
+        /// </summary>
         public List<string[]> Taken = new List<string[]>();
         public int? Pending;
         public string PendingTab;
@@ -507,18 +531,26 @@ namespace AggioCad.Windows
         public abstract string What { get; }
         public abstract string ShowSetting { get; }
 
-        // The units of the patterns asked before the window opens (status -3):
+        /// <summary>
+        /// The units of the patterns asked before the window opens (status -3):
+        /// </summary>
         public virtual bool NeedsPats => true;
 
         public Shows.PatUnits PatUnits => p => Pats.TryGetValue(p, out var x) ? x : null;
 
-        // The presets read and the window opened on them; null with the status to give back:
+        /// <summary>
+        /// The presets read and the window opened on them; null with the status to give back:
+        /// </summary>
         public abstract PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status);
 
-        // The codes the Lisp runs, the window shown again after (resume):
+        /// <summary>
+        /// The codes the Lisp runs, the window shown again after (resume):
+        /// </summary>
         public virtual bool ForLisp(int status) => status == 8;
 
-        // What the Lisp gives the window shown again after it ran a code:
+        /// <summary>
+        /// What the Lisp gives the window shown again after it ran a code:
+        /// </summary>
         public virtual void Resume(PresetTab t, Lisp.List ctx)
         {
             // (the layer keys defined again: the Layer Keys window may have added one)
@@ -534,10 +566,14 @@ namespace AggioCad.Windows
             }
         }
 
-        // The presets selected, given with the code (sel):
+        /// <summary>
+        /// The presets selected, given with the code (sel):
+        /// </summary>
         public virtual bool WantsSel(int status) => false;
 
-        // The codes that save the presets first, then go to the Lisp (Quick Shape, Open library):
+        /// <summary>
+        /// The codes that save the presets first, then go to the Lisp (Quick Shape, Open library):
+        /// </summary>
         public virtual bool SavesFirst(int status) => false;
     }
 
@@ -546,7 +582,9 @@ namespace AggioCad.Windows
         public override string What => "the Assembly Presets";
         public override string ShowSetting => "DynalispPresetShowQuickDrawAssembly";
 
-        // (its pats always given: Agl:AsmTabPats reads no .pat file of its own)
+        /// <summary>
+        /// (its pats always given: Agl:AsmTabPats reads no .pat file of its own)
+        /// </summary>
         public override bool NeedsPats => false;
 
         public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
@@ -574,9 +612,11 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // 5 the Layer Keys window, 7 Draw legend..., 8 the Preset Groups window, 10 Pick hatch...,
-        // 11 to 13 the color window of AutoCAD, 14 the .pat file in Notepad (the codes of
-        // Remote>>Agl:MaterialTab):
+        /// <summary>
+        /// 5 the Layer Keys window, 7 Draw legend..., 8 the Preset Groups window, 10 Pick hatch...,
+        /// 11 to 13 the color window of AutoCAD, 14 the .pat file in Notepad (the codes of
+        /// Remote&gt;&gt;Agl:MaterialTab):
+        /// </summary>
         public override bool ForLisp(int status) => status == 5 || status == 7 || status == 8 || (status >= 10 && status <= 14);
 
         public override bool WantsSel(int status) => status == 7;
@@ -602,8 +642,10 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // 8 the Preset Groups window, 9 the Hatch Presets window on the Cut hatch preset, 10 on
-        // the Surface one:
+        /// <summary>
+        /// 8 the Preset Groups window, 9 the Hatch Presets window on the Cut hatch preset, 10 on
+        /// the Surface one:
+        /// </summary>
         public override bool ForLisp(int status) => status >= 8 && status <= 10;
     }
 
@@ -620,8 +662,10 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // 3 Add shape from selection, 6 the Layer Keys window, 8 the Preset Groups window, 9 the
-        // Materials window, 11 the color window of AutoCAD (the codes of Agl:QuickShapeTabCode):
+        /// <summary>
+        /// 3 Add shape from selection, 6 the Layer Keys window, 8 the Preset Groups window, 9 the
+        /// Materials window, 11 the color window of AutoCAD (the codes of Agl:QuickShapeTabCode):
+        /// </summary>
         public override bool ForLisp(int status) => status == 3 || status == 6 || status == 8 || status == 9 || status == 11;
 
         public override bool SavesFirst(int status) => status == 4;
@@ -659,13 +703,17 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // (the assemblies given by the Lisp: rows of AsmsFrom)
+        /// <summary>
+        /// (the assemblies given by the Lisp: rows of AsmsFrom)
+        /// </summary>
         private static List<string[]> Asms(Lisp.List ctx) =>
             TabRun.Get(ctx, "asms")?.Skip(1).OfType<Lisp.List>().Select(r => r.Select(Lisp.Str).ToArray()).ToList();
 
-        // 3 the Band Settings window, 5 the Assembly Presets window, 8 the Preset Groups window,
-        // 9 the Materials window, 12 the Border Settings window, 13 the Hatch Settings window
-        // (the codes of Agl:QuickDrawTabCode):
+        /// <summary>
+        /// 3 the Band Settings window, 5 the Assembly Presets window, 8 the Preset Groups window,
+        /// 9 the Materials window, 12 the Border Settings window, 13 the Hatch Settings window
+        /// (the codes of Agl:QuickDrawTabCode):
+        /// </summary>
         public override bool ForLisp(int status) => status == 3 || status == 5 || status == 8 || status == 9 || status == 12 || status == 13;
 
         public override void Resume(PresetTab t, Lisp.List ctx)

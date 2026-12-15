@@ -47,26 +47,36 @@ namespace AggioCad.Core.Data
 {
     public sealed class ShapeTab : PresetTab
     {
-        // *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
-        // view; the column of its material:
+        /// <summary>
+        /// *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
+        /// view; the column of its material:
+        /// </summary>
         public const int Border = 6;
 
-        // *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
-        // view; the column of its material:
+        /// <summary>
+        /// *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
+        /// view; the column of its material:
+        /// </summary>
         public const int ViewCol = 17;
 
-        // *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
-        // view; the column of its material:
+        /// <summary>
+        /// *qs:border*, *qs:view*: the first column of the border of a preset, the column of its
+        /// view; the column of its material:
+        /// </summary>
         public const int MatCol = 3;
 
-        // The controls of the window and their column (Remote>>Dyl:PresetWinTiles): the name and
-        // the group, the tiles of *qs:tiles* (the scale, the shape, the view, then the border:
-        // its layer key and its linetype in upper case), the material last:
+        /// <summary>
+        /// The controls of the window and their column (Remote&gt;&gt;Dyl:PresetWinTiles): the name and
+        /// the group, the tiles of *qs:tiles* (the scale, the shape, the view, then the border:
+        /// its layer key and its linetype in upper case), the material last:
+        /// </summary>
         public const string Tiles = "nam:2,grp:1,scl:5,shp:4,mvw:17,out:6:up,bco:7,bcv:8,blo:9,blt:10:up,bso:11,bsc:12,bwo:13,"
                                   + "bwt:14,bto:15,btr:16,mat:3";
 
-        // The default presets of *qs:defaults* (id group name material shape scale), before
-        // Default gives them their border:
+        /// <summary>
+        /// The default presets of *qs:defaults* (id group name material shape scale), before
+        /// Default gives them their border:
+        /// </summary>
         public static readonly string[][] DefRows =
         {
             new[] { "qs-Stud2x4", "Section", "Stud 2x4", "mt-WoodFrame", "Shapes|Stud-2x4", "1" },
@@ -77,38 +87,52 @@ namespace AggioCad.Core.Data
             new[] { "qs-HSS4x4", "Section", "HSS 4x4x1/4", "mt-Steel", "Shapes|HSS-4x4-0.25", "1" },
         };
 
-        // The new preset of the window (new), before Default:
+        /// <summary>
+        /// The new preset of the window (new), before Default:
+        /// </summary>
         public static readonly string[] NewRaw = { "", "", "New shape", "mt-Brick", "Shapes|Stud-2x4", "1" };
 
-        // *qs:views*: the views of a preset (the View list):
+        /// <summary>
+        /// *qs:views*: the views of a preset (the View list):
+        /// </summary>
         public static readonly string[] Views = { "Cut", "Surface" };
 
         public readonly Shows.PatUnits Pats;
-        // *qs:new*, the new preset of the window: (Agl:QuickShapeDefault NewRaw):
+        /// <summary>
+        /// *qs:new*, the new preset of the window: (Agl:QuickShapeDefault NewRaw):
+        /// </summary>
         public string[] New;
 
         // ----- the window -----
 
-        // What the window is opened on besides PresetTab: the shapes of the libraries
-        // ("Library|Block", qs:shapes, Agl:QuickShapeList), the units of a pattern:
+        /// <summary>
+        /// What the window is opened on besides PresetTab: the shapes of the libraries
+        /// ("Library|Block", qs:shapes, Agl:QuickShapeList), the units of a pattern:
+        /// </summary>
         public List<string> Shapes;
 
-        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
-        // their Surface (pst:smats), the groups of the material Group list (mgr), the shapes of
-        // the Shape list (qs:refs: those of the libraries, then those used by a preset and not
-        // found), the layer keys (mt:keys):
+        /// <summary>
+        /// What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
+        /// their Surface (pst:smats), the groups of the material Group list (mgr), the shapes of
+        /// the Shape list (qs:refs: those of the libraries, then those used by a preset and not
+        /// found), the layer keys (mt:keys):
+        /// </summary>
         public List<string[]> Mats;
 
-        // What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
-        // their Surface (pst:smats), the groups of the material Group list (mgr), the shapes of
-        // the Shape list (qs:refs: those of the libraries, then those used by a preset and not
-        // found), the layer keys (mt:keys):
+        /// <summary>
+        /// What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
+        /// their Surface (pst:smats), the groups of the material Group list (mgr), the shapes of
+        /// the Shape list (qs:refs: those of the libraries, then those used by a preset and not
+        /// found), the layer keys (mt:keys):
+        /// </summary>
         public List<string[]> SMats;
 
         public List<string> MatGroups;
         public List<string> Refs;
         public List<string> Keys;
-        // *qs:tiles*, in their order, the values the window checks:
+        /// <summary>
+        /// *qs:tiles*, in their order, the values the window checks:
+        /// </summary>
         private static readonly (string, int)[] TileCols =
             new[] { ("scl", 5), ("shp", 4), ("mvw", ViewCol) }.Concat(Materials.BorderTilesAt(Border)).ToArray();
 
@@ -130,12 +154,14 @@ namespace AggioCad.Core.Data
 
         // ----- the presets read -----
 
-        // (Agl:QuickShapeFix row): 18 columns; its group as in the groups of the presets (any
-        // case), its view Cut or Surface (Materials.View), its material and view after
-        // Materials.Moved, its scale "1" when it is not a number greater than 0; a row of a file
-        // without the border columns (no outline key) the border of its material (else of a new
-        // material), the border checked as that of a material (Materials.Fix). Null when the
-        // Lisp reads the materials:
+        /// <summary>
+        /// (Agl:QuickShapeFix row): 18 columns; its group as in the groups of the presets (any
+        /// case), its view Cut or Surface (Materials.View), its material and view after
+        /// Materials.Moved, its scale "1" when it is not a number greater than 0; a row of a file
+        /// without the border columns (no outline key) the border of its material (else of a new
+        /// material), the border checked as that of a material (Materials.Fix). Null when the
+        /// Lisp reads the materials:
+        /// </summary>
         public static string[] Fix(Bundle b, int dimzin, string[] row)
         {
             if (Materials.Both(b, dimzin) == null) return null;
@@ -152,8 +178,10 @@ namespace AggioCad.Core.Data
             return Materials.BorderOf(row, Materials.Fix(Materials.BorderPut(Materials.New, row, Border, null), dimzin, gc), Border, null);
         }
 
-        // (Agl:QuickShapeDefault row): a default preset, the border of its default material (its
-        // hatch preset as shipped, Materials.Defs), fixed:
+        /// <summary>
+        /// (Agl:QuickShapeDefault row): a default preset, the border of its default material (its
+        /// hatch preset as shipped, Materials.Defs), fixed:
+        /// </summary>
         public static string[] Default(Bundle b, int dimzin, string[] row)
         {
             row = Csv.Fit(row, 18);
@@ -162,26 +190,32 @@ namespace AggioCad.Core.Data
             return Fix(b, dimzin, Materials.BorderOf(row, m ?? Materials.New, Border, null));
         }
 
-        // *qs:defaults*: the default presets; null when the Lisp reads the materials:
+        /// <summary>
+        /// *qs:defaults*: the default presets; null when the Lisp reads the materials:
+        /// </summary>
         public static List<string[]> DefsOf(Bundle b, int dimzin)
         {
             if (Materials.Both(b, dimzin) == null) return null;
             return DefRows.Select(r => Default(b, dimzin, r)).ToList();
         }
 
-        // (Agl:QuickShapeRead): the presets read and fixed, the defaults missing added; null when
-        // the Lisp reads the materials:
+        /// <summary>
+        /// (Agl:QuickShapeRead): the presets read and fixed, the defaults missing added; null when
+        /// the Lisp reads the materials:
+        /// </summary>
         public static List<string[]> Read(Bundle b, int dimzin)
         {
             var defs = DefsOf(b, dimzin);
             return defs == null ? null : Presets.Read(b, Spec, defs, r => Fix(b, dimzin, r));
         }
 
-        // (Remote>>Dyl:PresetDialog "QuickShape" (Dyl:QuickShapeDlg)) up to the window: the presets
-        // read (Read), the one shown that of id select (else the one shown last, last, else the
-        // first), the Show group shw (the DynalispPresetShowQuickShape setting), the sort srt of
-        // the session, the aliases; the layer keys defined, the shapes of the libraries. null when
-        // the Lisp reads the materials (a materials file of DynALisp 1.1, a default file missing):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDialog "QuickShape" (Dyl:QuickShapeDlg)) up to the window: the presets
+        /// read (Read), the one shown that of id select (else the one shown last, last, else the
+        /// first), the Show group shw (the DynalispPresetShowQuickShape setting), the sort srt of
+        /// the session, the aliases; the layer keys defined, the shapes of the libraries. null when
+        /// the Lisp reads the materials (a materials file of DynALisp 1.1, a default file missing):
+        /// </summary>
         public static ShapeTab Open(Bundle b, Units u, string select, int? last, string shw, string srt,
                                     List<string> defined, IEnumerable<string> shapes, Shows.PatUnits pats)
         {
@@ -193,9 +227,11 @@ namespace AggioCad.Core.Data
             return t;
         }
 
-        // The patterns of the materials joined to their Cut and to their Surface hatch presets
-        // (upper case, SOLID and none left out), whose units the Lisp gives for the previews of
-        // the Material list; null when the Lisp reads the materials:
+        /// <summary>
+        /// The patterns of the materials joined to their Cut and to their Surface hatch presets
+        /// (upper case, SOLID and none left out), whose units the Lisp gives for the previews of
+        /// the Material list; null when the Lisp reads the materials:
+        /// </summary>
         public static List<string> Patterns(Bundle b, int dimzin)
         {
             var both = Materials.Both(b, dimzin);
@@ -213,10 +249,12 @@ namespace AggioCad.Core.Data
             return res.ToList();
         }
 
-        // (Remote>>Dyl:PresetWinPrep): the groups of the Group list, the materials
-        // (Remote>>Agl:MaterialReadViews), then (Dyl:QuickShapeWinPrep): the shapes of the Shape
-        // list, the layer keys (those defined, then those of the borders of the defaults and of
-        // the presets that are not, Remote>>Agl:MaterialDlgKeys):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinPrep): the groups of the Group list, the materials
+        /// (Remote&gt;&gt;Agl:MaterialReadViews), then (Dyl:QuickShapeWinPrep): the shapes of the Shape
+        /// list, the layer keys (those defined, then those of the borders of the defaults and of
+        /// the presets that are not, Remote&gt;&gt;Agl:MaterialDlgKeys):
+        /// </summary>
         public override void Prep()
         {
             PrepGroups();
@@ -235,15 +273,19 @@ namespace AggioCad.Core.Data
             Keys = KeysOf(Defs.Concat(Lst).Select(r => Lisp.Nth(r, Border)));
         }
 
-        // A shape added to a library (code 3), the shapes read again by the Lisp:
+        /// <summary>
+        /// A shape added to a library (code 3), the shapes read again by the Lisp:
+        /// </summary>
         public void ShapesAre(IEnumerable<string> shapes) => Shapes = shapes.ToList();
 
-        // The values of Remote>>Dyl:PresetWinVals for a window with a material (the materials of
-        // the Material list: (id group name preview PATTERN) each, joined to their Surface too:
-        // its preview and its pattern), the column of the view, the material Group list, the
-        // rule of an outlined preview, then those of Dyl:QuickShapeWinVals (wvals): the shapes
-        // ("Library: Block", one no longer found marked missing), the views, the layer keys of
-        // the border (marked when not defined), the lineweights:
+        /// <summary>
+        /// The values of Remote&gt;&gt;Dyl:PresetWinVals for a window with a material (the materials of
+        /// the Material list: (id group name preview PATTERN) each, joined to their Surface too:
+        /// its preview and its pattern), the column of the view, the material Group list, the
+        /// rule of an outlined preview, then those of Dyl:QuickShapeWinVals (wvals): the shapes
+        /// ("Library: Block", one no longer found marked missing), the views, the layer keys of
+        /// the border (marked when not defined), the lineweights:
+        /// </summary>
         protected override void More(List<WinVal> res)
         {
             res.Add(WinVal.S("pst/mat", MatCol.ToString(CultureInfo.InvariantCulture)));
@@ -267,8 +309,10 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("bwt/vals", Weights));
         }
 
-        // (Dyl:QuickShapeDlgCheck key val): a scale greater than 0, a shape of the libraries, the
-        // border as that of a material (Materials.DlgCheck):
+        /// <summary>
+        /// (Dyl:QuickShapeDlgCheck key val): a scale greater than 0, a shape of the libraries, the
+        /// border as that of a material (Materials.DlgCheck):
+        /// </summary>
         protected override string ValueCheck(string key, string val)
         {
             if (key == "scl" && !(Lisp.Distof(val) is double s && s > 0)) return "The scale must be a number greater than 0.";
@@ -277,7 +321,9 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (vl-string-subst ": " "|" s): its first "|" made ": ":
+        /// <summary>
+        /// (vl-string-subst ": " "|" s): its first "|" made ": ":
+        /// </summary>
         private static string Sub(string s)
         {
             int i = s.IndexOf('|', StringComparison.Ordinal);

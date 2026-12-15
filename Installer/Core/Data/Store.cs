@@ -36,14 +36,18 @@ namespace AggioCad.Core.Data
         private readonly object gate = new object();
         public Store(Encoding enc) { this.enc = enc; }
 
-        // What the store did since the session started, for Agl-Diagnostics:
+        /// <summary>
+        /// What the store did since the session started, for Agl-Diagnostics:
+        /// </summary>
         public int Reads { get; private set; }
 
         public int Hits { get; private set; }
         public double ReadMs { get; private set; }
         public int Files { get { lock (gate) return files.Count; } }
-        // The file at path, read again only when it changed; null when it does not exist or
-        // cannot be read:
+        /// <summary>
+        /// The file at path, read again only when it changed; null when it does not exist or
+        /// cannot be read:
+        /// </summary>
         public Table Get(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
@@ -81,7 +85,9 @@ namespace AggioCad.Core.Data
             }
         }
 
-        // Forget the file at path (every file when path is null or empty):
+        /// <summary>
+        /// Forget the file at path (every file when path is null or empty):
+        /// </summary>
         public void Drop(string path)
         {
             lock (gate)

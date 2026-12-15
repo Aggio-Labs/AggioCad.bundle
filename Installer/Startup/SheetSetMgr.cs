@@ -44,19 +44,27 @@ namespace AggioCad.Startup
 
         private static nint _mgr;      // IAcSmSheetSetMgr*, kept for the session
 
-        // HRESULT f(this, [out] IUnknown**)
+        /// <summary>
+        /// HRESULT f(this, [out] IUnknown**)
+        /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate int OutPtr(nint self, out nint result);
 
-        // HRESULT f(this, [out] BSTR*)
+        /// <summary>
+        /// HRESULT f(this, [out] BSTR*)
+        /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate int OutBstr(nint self, out nint bstr);
 
-        // HRESULT OpenDatabase(this, BSTR filename, VARIANT_BOOL bFailIfAlreadyOpen, [out] IAcSmDatabase**)
+        /// <summary>
+        /// HRESULT OpenDatabase(this, BSTR filename, VARIANT_BOOL bFailIfAlreadyOpen, [out] IAcSmDatabase**)
+        /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate int OpenDb(nint self, [MarshalAs(UnmanagedType.BStr)] string file, short failIfOpen, out nint db);
 
-        // The files of the sheet sets open in the manager, in its order:
+        /// <summary>
+        /// The files of the sheet sets open in the manager, in its order:
+        /// </summary>
         public static List<string> OpenFiles()
         {
             var lst = new List<string>();
@@ -72,7 +80,9 @@ namespace AggioCad.Startup
 
         // ---- the manager ----
 
-        // IAcSmSheetSetMgr* of the manager (one for the session, the one of the palette):
+        /// <summary>
+        /// IAcSmSheetSetMgr* of the manager (one for the session, the one of the palette):
+        /// </summary>
         private static nint Mgr()
         {
             if (_mgr != nint.Zero) return _mgr;
@@ -97,8 +107,10 @@ namespace AggioCad.Startup
             return _mgr;
         }
 
-        // A database open in the manager: its file, its IAcSmDatabase* and its IUnknown*, as
-        // numbers only (released: the manager keeps them), to be found in the palette:
+        /// <summary>
+        /// A database open in the manager: its file, its IAcSmDatabase* and its IUnknown*, as
+        /// numbers only (released: the manager keeps them), to be found in the palette:
+        /// </summary>
         public struct Db
         {
             public string File;
@@ -141,7 +153,9 @@ namespace AggioCad.Startup
             return lst;
         }
 
-        // A sheet set opened in the manager (not failing when it is open already):
+        /// <summary>
+        /// A sheet set opened in the manager (not failing when it is open already):
+        /// </summary>
         public static void OpenDatabase(string file)
         {
             nint m = Mgr();
@@ -150,7 +164,9 @@ namespace AggioCad.Startup
             if (db != nint.Zero) Marshal.Release(db);
         }
 
-        // HRESULT Close(this, IAcSmDatabase*)
+        /// <summary>
+        /// HRESULT Close(this, IAcSmDatabase*)
+        /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate int CloseDb(nint self, nint db);
 
@@ -179,8 +195,10 @@ namespace AggioCad.Startup
             }
         }
 
-        // The sheet set of a database (GetSheetSet): its address and its name (GetName of
-        // IAcSmComponent), what the palette knows it by. Nothing when it cannot be read:
+        /// <summary>
+        /// The sheet set of a database (GetSheetSet): its address and its name (GetName of
+        /// IAcSmComponent), what the palette knows it by. Nothing when it cannot be read:
+        /// </summary>
         private static void SheetSetOf(nint db, ref Db d)
         {
             nint ss = nint.Zero;
@@ -203,7 +221,9 @@ namespace AggioCad.Startup
             finally { if (ss != nint.Zero) Marshal.Release(ss); }
         }
 
-        // GetFileName of a database (IAcSmDatabase*, the method of one of its bases):
+        /// <summary>
+        /// GetFileName of a database (IAcSmDatabase*, the method of one of its bases):
+        /// </summary>
         private static string FileOf(nint db)
         {
             var f = Method<OutBstr>(db, "IAcSmDatabase", "GetFileName");
@@ -213,7 +233,9 @@ namespace AggioCad.Startup
             finally { Marshal.FreeBSTR(b); }
         }
 
-        // ---- calls through the virtual table ----
+        /// <summary>
+        /// ---- calls through the virtual table ----
+        /// </summary>
         private static nint CallPtr(nint self, string iface, string name)
         {
             var f = Method<OutPtr>(self, iface, name);
@@ -236,7 +258,9 @@ namespace AggioCad.Startup
             if (hr < 0) throw new COMException(name + " failed (0x" + hr.ToString("X8", CultureInfo.InvariantCulture) + ")", hr);
         }
 
-        // The interface iface of the object unk (AddRef'd):
+        /// <summary>
+        /// The interface iface of the object unk (AddRef'd):
+        /// </summary>
         private static nint Query(nint unk, string iface)
         {
             Guid iid = Iface(iface).Iid;
@@ -249,8 +273,10 @@ namespace AggioCad.Startup
 
         // ---- the type library ----
 
-        // The type library of the class clsid: the one its key names, or else a file
-        // AcSmComponents*.tlb beside acad.exe:
+        /// <summary>
+        /// The type library of the class clsid: the one its key names, or else a file
+        /// AcSmComponents*.tlb beside acad.exe:
+        /// </summary>
         private static void Lib(Guid clsid)
         {
             if (_lib != null) return;
@@ -285,8 +311,10 @@ namespace AggioCad.Startup
             throw new FileNotFoundException("The type library of AcSmComponents is not found");
         }
 
-        // The versions of the library libid to try: the one of the class first, then those
-        // registered, the newest first:
+        /// <summary>
+        /// The versions of the library libid to try: the one of the class first, then those
+        /// registered, the newest first:
+        /// </summary>
         private static List<(short, short)> Versions(Guid libid, string first)
         {
             var lst = new List<(short, short)>();
@@ -309,8 +337,10 @@ namespace AggioCad.Startup
             return lst;
         }
 
-        // The id and the slots (method name -> index in the virtual table) of the interface
-        // named iface, its bases included:
+        /// <summary>
+        /// The id and the slots (method name -&gt; index in the virtual table) of the interface
+        /// named iface, its bases included:
+        /// </summary>
         private static (Guid Iid, Dictionary<string, int> Slots) Iface(string iface)
         {
             if (_ifaces.TryGetValue(iface, out var known)) return known;
@@ -332,7 +362,9 @@ namespace AggioCad.Startup
             return r;
         }
 
-        // The vtable interface of a dual one (its TKIND_DISPATCH half), else itself:
+        /// <summary>
+        /// The vtable interface of a dual one (its TKIND_DISPATCH half), else itself:
+        /// </summary>
         private static ComTypes.ITypeInfo VtableInfo(ComTypes.ITypeInfo ti)
         {
             if (Attr(ti).typekind != ComTypes.TYPEKIND.TKIND_DISPATCH) return ti;
@@ -354,7 +386,9 @@ namespace AggioCad.Startup
             finally { ti.ReleaseTypeAttr(p); }
         }
 
-        // The methods of one interface (not its bases): the slot of each, from its oVft (bytes):
+        /// <summary>
+        /// The methods of one interface (not its bases): the slot of each, from its oVft (bytes):
+        /// </summary>
         private static void Slots(ComTypes.ITypeInfo ti, Dictionary<string, int> slots)
         {
             var a = Attr(ti);

@@ -47,10 +47,14 @@ namespace AggioCad.Core.Data
 {
     public static class Materials
     {
-        // *lk:nomaterial* (Remote\Agl-LayerKey.lsp): the layer keys kept for compatibility only:
+        /// <summary>
+        /// *lk:nomaterial* (Remote\Agl-LayerKey.lsp): the layer keys kept for compatibility only:
+        /// </summary>
         public const string NoMaterial = "G-DS-ANNO-STD-*";
 
-        // *mt:extra*: the default values of the columns 12 to 63 of a hatch preset:
+        /// <summary>
+        /// *mt:extra*: the default values of the columns 12 to 63 of a hatch preset:
+        /// </summary>
         public static readonly string[] Extra =
         {
             "0", "7", "0", "CONTINUOUS", "0", "1", "0", "25", "0", "50",
@@ -68,8 +72,10 @@ namespace AggioCad.Core.Data
             "Drafting",
         };
 
-        // The keys of *mt:methods*, *mt:justify*, *mt:ends*, *mt:corners*, *mt:laps*,
-        // *mt:joints* and *mt:hatchmodes*, in their order:
+        /// <summary>
+        /// The keys of *mt:methods*, *mt:justify*, *mt:ends*, *mt:corners*, *mt:laps*,
+        /// *mt:joints* and *mt:hatchmodes*, in their order:
+        /// </summary>
         public static readonly string[] Methods = { "Polyline", "Rectangle", "Circle", "Polygon", "Ellipse", "Shrinkwrap", "Pick", "Select", "Linear", "Offset", "Replace" };
 
         public static readonly string[] Justify = { "Ask", "Center", "Edge", "Structural" };
@@ -78,11 +84,15 @@ namespace AggioCad.Core.Data
         public static readonly string[] Laps = { "First", "Second" };
         public static readonly string[] Joints = { "Interrupted", "Uninterrupted" };
         public static readonly string[] HatchModes = { "Line", "Origin" };
-        // *mt:toggles*: the on/off columns:
+        /// <summary>
+        /// *mt:toggles*: the on/off columns:
+        /// </summary>
         public static readonly int[] Toggles = { 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 31, 32, 37, 39, 41, 44, 47, 49, 59 };
 
-        // The id and group of each material of *mt:defaults* (Remote\Agl-Materials.lsp), in its
-        // order: the group a material of an older file in the group Section or Elevation gets:
+        /// <summary>
+        /// The id and group of each material of *mt:defaults* (Remote\Agl-Materials.lsp), in its
+        /// order: the group a material of an older file in the group Section or Elevation gets:
+        /// </summary>
         public static readonly (string Id, string Group)[] CodeGroups =
         {
             ("mt-Demolition", "Phase"), ("mt-NotInContract", "Phase"), ("mt-Existing", "Phase"),
@@ -130,16 +140,22 @@ namespace AggioCad.Core.Data
             ("mt-GypsumConcrete", "Concrete"), ("mt-SteelDeck", "Metal"), ("mt-Void", "Air")
         };
 
-        // *mt:new*: a new material (the optional settings off, associative), and the material of
-        // a preset whose material no longer exists (the border and behaviors of a new preset):
+        /// <summary>
+        /// *mt:new*: a new material (the optional settings off, associative), and the material of
+        /// a preset whose material no longer exists (the border and behaviors of a new preset):
+        /// </summary>
         public static readonly string[] New =
             new[] { "", "", "New material", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "1", "0", "1" }.Concat(Extra).ToArray();
 
-        // *mt:moved*: the materials renamed or folded into another one (old id, new id, view):
+        /// <summary>
+        /// *mt:moved*: the materials renamed or folded into another one (old id, new id, view):
+        /// </summary>
         public static readonly (string Old, string New, string View)[] Moved = { ("cu-ModularBrick", "mt-Brick", "Surface") };
 
-        // *mt:bordertiles*: the controls of the border of a preset and the column of their value in
-        // a material (No border, 31, is not one of them):
+        /// <summary>
+        /// *mt:bordertiles*: the controls of the border of a preset and the column of their value in
+        /// a material (No border, 31, is not one of them):
+        /// </summary>
         public static readonly (string Key, int Col)[] BorderTiles =
         {
             ("out", 7), ("bco", 12), ("bcv", 13), ("blo", 14), ("blt", 15), ("bso", 16), ("bsc", 17), ("bwo", 18), ("bwt", 19),
@@ -152,8 +168,10 @@ namespace AggioCad.Core.Data
         public static PresetSpec HatchSpec => Presets.HatchPreset;
         public static PresetSpec Spec => Presets.Material;
 
-        // (Remote>>Agl:MaterialWidths str): the numbers of str divided by commas, each greater
-        // than 0; null when it is empty or one is not:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialWidths str): the numbers of str divided by commas, each greater
+        /// than 0; null when it is empty or one is not:
+        /// </summary>
         public static double[] Widths(string str)
         {
             if (str == null || str.Trim(' ') == "") return null;
@@ -161,9 +179,11 @@ namespace AggioCad.Core.Data
             return lst.All(v => v is double d && d > 0) ? lst.Select(v => v.Value).ToArray() : null;
         }
 
-        // (Remote>>Agl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
-        // the case of a group of the presets (Remote>>Agl:GroupCase), dimzin DIMZIN (the scale of
-        // a row set for another drawing scale is written with rtos):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
+        /// the case of a group of the presets (Remote&gt;&gt;Agl:GroupCase), dimzin DIMZIN (the scale of
+        /// a row set for another drawing scale is written with rtos):
+        /// </summary>
         public static string[] Fix(string[] row, int dimzin, Func<string, string> groupCase)
         {
             // (a copy: the rows read are shared, never changed)
@@ -209,11 +229,13 @@ namespace AggioCad.Core.Data
             return row;
         }
 
-        // (Remote>>Agl:MaterialRowFix row): a row of the materials fixed (10 columns); a default
-        // material of an older file in the group of the presets it had (Section, Elevation), not
-        // a group of the materials, in its default group (its id as written, CodeGroups); its group
-        // as in the groups of the materials (any case), each value of its data a number greater
-        // than 0 (a decimal comma read as a point), else "":
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialRowFix row): a row of the materials fixed (10 columns); a default
+        /// material of an older file in the group of the presets it had (Section, Elevation), not
+        /// a group of the materials, in its default group (its id as written, CodeGroups); its group
+        /// as in the groups of the materials (any case), each value of its data a number greater
+        /// than 0 (a decimal comma read as a point), else "":
+        /// </summary>
         public static string[] RowFix(Bundle b, string[] row)
         {
             // (a copy: the rows read are shared, never changed)
@@ -233,24 +255,30 @@ namespace AggioCad.Core.Data
             return row;
         }
 
-        // (Remote>>Agl:HatchPresetDefs): the default hatch presets fixed; null when the default
-        // file is missing or has none (the defaults of the code, *hp:defaults*):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:HatchPresetDefs): the default hatch presets fixed; null when the default
+        /// file is missing or has none (the defaults of the code, *hp:defaults*):
+        /// </summary>
         public static List<string[]> HatchDefs(Bundle b, int dimzin)
         {
             Func<string, string> gc = g => Groups.CaseOf(b, g, null);
             return Presets.DefsOf(b, HatchSpec, r => Fix(r, dimzin, gc), null);
         }
 
-        // (Remote>>Agl:MaterialRowDefs): the default materials fixed; null as HatchDefs (the
-        // defaults of the code, *mt:defaults*):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialRowDefs): the default materials fixed; null as HatchDefs (the
+        /// defaults of the code, *mt:defaults*):
+        /// </summary>
         public static List<string[]> RowDefs(Bundle b)
         {
             var raw = Presets.DefsOf(b, Spec, null, null);
             return raw?.Select(r => RowFix(b, r)).ToList();
         }
 
-        // (Remote>>Agl:MaterialOld-p): true when the user copy of the materials file is a file of
-        // DynALisp 1.1 and older (Pattern in column 3 of its header):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialOld-p): true when the user copy of the materials file is a file of
+        /// DynALisp 1.1 and older (Pattern in column 3 of its header):
+        /// </summary>
         public static bool OldP(Bundle b)
         {
             string def = Presets.Default(b, Spec), fle = b.UserFile(def);
@@ -258,9 +286,11 @@ namespace AggioCad.Core.Data
             return Lisp.StrCase(Lisp.Nth(b.Head(fle), 3) ?? "") == "PATTERN";
         }
 
-        // (Remote>>Agl:MaterialBoth): the hatch presets and the materials read, fixed and
-        // cleaned, the defaults missing from the files added (Remote>>Agl:PresetRead); null when
-        // the Lisp reads them (see the header). Kept while none of the files changed:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialBoth): the hatch presets and the materials read, fixed and
+        /// cleaned, the defaults missing from the files added (Remote&gt;&gt;Agl:PresetRead); null when
+        /// the Lisp reads them (see the header). Kept while none of the files changed:
+        /// </summary>
         public static (List<string[]> Hatches, List<string[]> Rows)? Both(Bundle b, int dimzin)
         {
             string stamp = Presets.Stamps(b) + "|" + dimzin;
@@ -291,8 +321,10 @@ namespace AggioCad.Core.Data
             return m == null ? null : Shows.JoinAs(m, both.Value.Hatches, v);
         }
 
-        // (Remote>>Agl:MaterialDefs): the default materials joined to the default hatch presets
-        // (their Cut); null when a default file is missing:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDefs): the default materials joined to the default hatch presets
+        /// (their Cut); null when a default file is missing:
+        /// </summary>
         public static List<string[]> Defs(Bundle b, int dimzin)
         {
             var hps = HatchDefs(b, dimzin);
@@ -300,8 +332,10 @@ namespace AggioCad.Core.Data
             return hps == null || rows == null ? null : rows.Select(m => Shows.Join(m, hps)).ToList();
         }
 
-        // (Remote>>Agl:MaterialView v grp): the view of a preset, "Cut" or "Surface" (any case,
-        // spaces around); an older preset without it, "Surface" in the group Elevation:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialView v grp): the view of a preset, "Cut" or "Surface" (any case,
+        /// spaces around); an older preset without it, "Surface" in the group Elevation:
+        /// </summary>
         public static string View(string v, string grp)
         {
             v = Lisp.StrCase((v ?? "").Trim(' '));
@@ -310,8 +344,10 @@ namespace AggioCad.Core.Data
             return Lisp.StrCase(grp ?? "") == "ELEVATION" ? "Surface" : "Cut";
         }
 
-        // (Remote>>Agl:MaterialMoved id v): the material and the view of a preset after Moved, the
-        // same when its material still exists:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialMoved id v): the material and the view of a preset after Moved, the
+        /// same when its material still exists:
+        /// </summary>
         public static (string Id, string View) MovedOf(Bundle b, int dimzin, string id, string v)
         {
             foreach (var x in Moved)
@@ -319,12 +355,16 @@ namespace AggioCad.Core.Data
             return (id, v);
         }
 
-        // (Remote>>Agl:MaterialBorderTiles start): the same controls, their columns those of a
-        // preset whose border starts at start:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialBorderTiles start): the same controls, their columns those of a
+        /// preset whose border starts at start:
+        /// </summary>
         public static (string Key, int Col)[] BorderTilesAt(int start) => BorderTiles.Select((x, i) => (x.Key, start + i)).ToArray();
 
-        // (Remote>>Agl:MaterialBorderPut mat r start nob): the material mat with the border of the
-        // preset r (from its column start; its No border at nob, null: always a border):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialBorderPut mat r start nob): the material mat with the border of the
+        /// preset r (from its column start; its No border at nob, null: always a border):
+        /// </summary>
         public static string[] BorderPut(string[] mat, string[] r, int start, int? nob)
         {
             var res = (string[])mat.Clone();
@@ -334,7 +374,9 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Remote>>Agl:MaterialBorderOf r mat start nob): the preset r with the border of mat:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialBorderOf r mat start nob): the preset r with the border of mat:
+        /// </summary>
         public static string[] BorderOf(string[] r, string[] mat, int start, int? nob)
         {
             var res = (string[])r.Clone();
@@ -344,8 +386,10 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Remote>>Agl:MaterialDlgCheck key val): why the value val of the control key of a
-        // preset window (the border, the hatch, the behaviors) is not valid, null when it is:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDlgCheck key val): why the value val of the control key of a
+        /// preset window (the border, the hatch, the behaviors) is not valid, null when it is:
+        /// </summary>
         public static string DlgCheck(string key, string val)
         {
             val ??= "";
@@ -418,24 +462,34 @@ namespace AggioCad.Core.Data
 
         private static string Ex(int i) => Extra[i - 12];
 
-        // (car (vl-some ... keys)): the key of keys that is s in any case, null for none:
+        /// <summary>
+        /// (car (vl-some ... keys)): the key of keys that is s in any case, null for none:
+        /// </summary>
         private static string KeyOf(string s, string[] keys) => keys.FirstOrDefault(k => Lisp.StrCase(k) == Lisp.StrCase(s));
 
         private static bool Num(string s, Func<double, bool> ok) => Lisp.Distof(s) is double v && ok(v);
 
-        // (Remote>>Agl:MaterialEndsDefault-p row):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialEndsDefault-p row):
+        /// </summary>
         private static bool EndsDefault(string[] row) =>
             Lisp.StrCase(row[51]) == "SQUARE" && row[52] == "" && Lisp.Distof(row[53]) is double v && Math.Abs(v - 45.0) <= 1e-9;
 
-        // (Remote>>Agl:MaterialCornersDefault-p row):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialCornersDefault-p row):
+        /// </summary>
         private static bool CornersDefault(string[] row) =>
             Lisp.StrCase(row[54]) == "MITERED" && Lisp.Distof(row[55]) is double v && Math.Abs(v - 4.0) <= 1e-9
             && Lisp.StrCase(row[56]) == "FIRST" && Lisp.StrCase(row[57]) == "INTERRUPTED";
 
-        // (wcmatch s "#,##,###,####"): 1 to 4 digits:
+        /// <summary>
+        /// (wcmatch s "#,##,###,####"): 1 to 4 digits:
+        /// </summary>
         private static bool Digits4(string s) => s.Length >= 1 && s.Length <= 4 && s.All(c => c >= '0' && c <= '9');
 
-        // (Remote>>Agl:PresetRead key defs fix) on rows already fixed:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetRead key defs fix) on rows already fixed:
+        /// </summary>
         private static List<string[]> Read(PresetSpec s, IEnumerable<string[]> rows, List<string[]> defs)
         {
             var lst = Presets.Clean(s, rows, defs);

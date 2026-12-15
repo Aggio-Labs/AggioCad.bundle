@@ -43,8 +43,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Properties
 {
-    // The settings (setenv / getenv: the FixedProfile\General key of the profile), read again
-    // at most every half second: the palette asks for each row of each object.
+    /// <summary>
+    /// The settings (setenv / getenv: the FixedProfile\General key of the profile), read again
+    /// at most every half second: the palette asks for each row of each object.
+    /// </summary>
     public static class Settings
     {
         public static readonly bool Fr = Lang() == "fr";
@@ -82,7 +84,9 @@ namespace AggioCad.Properties
             catch { _on = false; }
         }
 
-        // The language of the AutoCAD installed (the lcid ending its product key), as the ribbon:
+        /// <summary>
+        /// The language of the AutoCAD installed (the lcid ending its product key), as the ribbon:
+        /// </summary>
         private static string Lang()
         {
             try
@@ -96,8 +100,10 @@ namespace AggioCad.Properties
 
     public class Plugin : IExtensionApplication
     {
-        // The classes each row is added to (with those derived from them), and the GUID of the
-        // row for each one (never changed: the palette may keep them):
+        /// <summary>
+        /// The classes each row is added to (with those derived from them), and the GUID of the
+        /// row for each one (never changed: the palette may keep them):
+        /// </summary>
         private static readonly (string Class, bool Area, string Guid)[] Rows =
         {
             ("AcDbCurve",  false, "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D01"),
@@ -110,9 +116,11 @@ namespace AggioCad.Properties
         private static string _status = "off";
         private static bool _tried;
 
-        // (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
-        // just turned on, the rows are added now (once a session). Agl-Settings greys out
-        // Converted units when it is not defined (the plugin not loaded).
+        /// <summary>
+        /// (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
+        /// just turned on, the rows are added now (once a session). Agl-Settings greys out
+        /// Converted units when it is not defined (the plugin not loaded).
+        /// </summary>
         [LispFunction("Agl:ConvertedUnits")]
         public static object ConvertedUnits(ResultBuffer args)
         {
@@ -167,8 +175,10 @@ namespace AggioCad.Properties
         }
     }
 
-    // The units offered, by their code (the value of the settings): what one is in meters (or
-    // square meters), and its symbol.
+    /// <summary>
+    /// The units offered, by their code (the value of the settings): what one is in meters (or
+    /// square meters), and its symbol.
+    /// </summary>
     public static class Units
     {
         private static readonly Dictionary<string, (double Meters, string Symbol)> Lengths = new(StringComparer.OrdinalIgnoreCase)
@@ -188,8 +198,10 @@ namespace AggioCad.Properties
 
         public static bool IsArea(string code) => code != null && Areas.ContainsKey(code);
 
-        // The text of a value in the units of the drawing db, in the unit chosen, the number alone
-        // (copied as it is):
+        /// <summary>
+        /// The text of a value in the units of the drawing db, in the unit chosen, the number alone
+        /// (copied as it is):
+        /// </summary>
         public static string Text(Database db, double value, bool area)
         {
             if (db.Insunits == UnitsValue.Undefined)
@@ -201,7 +213,9 @@ namespace AggioCad.Properties
             return v.ToString("F" + prec, CultureInfo.InvariantCulture);
         }
 
-        // The symbol of the unit chosen (m, m²...), shown in the name of the row:
+        /// <summary>
+        /// The symbol of the unit chosen (m, m²...), shown in the name of the row:
+        /// </summary>
         public static string Symbol(bool area) => area ? Areas[Settings.AreaUnit].Symbol : Lengths[Settings.LengthUnit].Symbol;
     }
 }

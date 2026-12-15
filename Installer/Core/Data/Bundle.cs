@@ -34,9 +34,11 @@ namespace AggioCad.Core.Data
 {
     public sealed class Bundle
     {
-        // (*agl:moved*) The folders of defaults that moved, (new, former) under Contents: a user
-        // copy made before keeps its former path, read while the new one has none. The data
-        // files of the host left the Dynalisp module:
+        /// <summary>
+        /// (*agl:moved*) The folders of defaults that moved, (new, former) under Contents: a user
+        /// copy made before keeps its former path, read while the new one has none. The data
+        /// files of the host left the Dynalisp module:
+        /// </summary>
         public static readonly (string New, string Former)[] Moved =
         {
             (@"\Resources\Res\", @"\Modules\Dynalisp\Res\"),
@@ -50,10 +52,14 @@ namespace AggioCad.Core.Data
         public readonly Encoding Enc;
         public readonly Store Store;
 
-        // The presets read (Presets.Read), dropped by each write:
+        /// <summary>
+        /// The presets read (Presets.Read), dropped by each write:
+        /// </summary>
         internal readonly Dictionary<string, object> Reads = new Dictionary<string, object>(StringComparer.Ordinal);
 
-        // The bundle whose Contents folder is contents (its User folder beside it):
+        /// <summary>
+        /// The bundle whose Contents folder is contents (its User folder beside it):
+        /// </summary>
         public Bundle(string contents, string sep, Encoding enc, Store store)
         {
             Contents = Path.GetFullPath(contents).TrimEnd('\\', '/');
@@ -65,20 +71,26 @@ namespace AggioCad.Core.Data
             Store = store ?? new Store(enc);
         }
 
-        // The files written by DynALisp in the session (Agl:CsvWrite counts them in
-        // *agl:datawrites*): what is made from them is made again after a write:
+        /// <summary>
+        /// The files written by DynALisp in the session (Agl:CsvWrite counts them in
+        /// *agl:datawrites*): what is made from them is made again after a write:
+        /// </summary>
         public int Writes { get; private set; }
 
-        // The date and size of the file at path ("" when it does not exist), for what is kept
-        // while none of its files changed:
+        /// <summary>
+        /// The date and size of the file at path ("" when it does not exist), for what is kept
+        /// while none of its files changed:
+        /// </summary>
         public static string Stamp(string path)
         {
             var fi = new FileInfo(path);
             return fi.Exists ? fi.LastWriteTimeUtc.Ticks + ":" + fi.Length : "";
         }
 
-        // (Agl:UserPath path): the user copy of a path under Contents (any case), null for a path
-        // that is not under it:
+        /// <summary>
+        /// (Agl:UserPath path): the user copy of a path under Contents (any case), null for a path
+        /// that is not under it:
+        /// </summary>
         public string UserPath(string path)
         {
             string pre = Contents + Path.DirectorySeparatorChar;
@@ -86,8 +98,10 @@ namespace AggioCad.Core.Data
             return User + path.Substring(Contents.Length);
         }
 
-        // (Agl:UserFormer usr): the former user copy of the user path usr of a moved default,
-        // null when it did not move:
+        /// <summary>
+        /// (Agl:UserFormer usr): the former user copy of the user path usr of a moved default,
+        /// null when it did not move:
+        /// </summary>
         public string UserFormer(string usr)
         {
             if (usr == null || !usr.StartsWith(User, StringComparison.OrdinalIgnoreCase)) return null;
@@ -101,8 +115,10 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Agl:UserFile path): the file to read, its user copy when it exists, else the copy made
-        // before its default moved, else path:
+        /// <summary>
+        /// (Agl:UserFile path): the file to read, its user copy when it exists, else the copy made
+        /// before its default moved, else path:
+        /// </summary>
         public string UserFile(string path)
         {
             string usr = UserPath(path);
@@ -111,7 +127,9 @@ namespace AggioCad.Core.Data
             return old != null && File.Exists(old) ? old : path;
         }
 
-        // (Agl:UserDir dir): the folder to read, the same way:
+        /// <summary>
+        /// (Agl:UserDir dir): the folder to read, the same way:
+        /// </summary>
         public string UserDir(string dir)
         {
             string usr = UserPath(dir);
@@ -120,7 +138,9 @@ namespace AggioCad.Core.Data
             return old != null && Directory.Exists(old) ? old : dir;
         }
 
-        // (Agl:UserFileW path): the file to write, its user copy, its folders made:
+        /// <summary>
+        /// (Agl:UserFileW path): the file to write, its user copy, its folders made:
+        /// </summary>
         public string UserFileW(string path)
         {
             string usr = UserPath(path);
@@ -131,13 +151,19 @@ namespace AggioCad.Core.Data
             return usr;
         }
 
-        // The file at path read (kept for the session), null when it does not exist:
+        /// <summary>
+        /// The file at path read (kept for the session), null when it does not exist:
+        /// </summary>
         public Table Read(string path) => Store.Get(path);
 
-        // (Agl:CsvHead path): its header, null when it has none:
+        /// <summary>
+        /// (Agl:CsvHead path): its header, null when it has none:
+        /// </summary>
         public string[] Head(string path) => Read(path)?.Header;
 
-        // (Agl:CsvRead path n): its rows, each cut or padded to n cells:
+        /// <summary>
+        /// (Agl:CsvRead path n): its rows, each cut or padded to n cells:
+        /// </summary>
         public List<string[]> Rows(string path, int n)
         {
             var res = new List<string[]>();
@@ -146,9 +172,11 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Agl:CsvWrite rows path): the rows (header first) written to path, then the
-        // file dropped from the store and what was made from the files dropped. True once
-        // written, false when it cannot be (open in Excel):
+        /// <summary>
+        /// (Agl:CsvWrite rows path): the rows (header first) written to path, then the
+        /// file dropped from the store and what was made from the files dropped. True once
+        /// written, false when it cannot be (open in Excel):
+        /// </summary>
         public bool Write(IEnumerable<IList<string>> rows, string path)
         {
             bool ok = Csv.WriteFile(path, rows, Sep, Enc);

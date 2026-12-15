@@ -262,13 +262,17 @@ namespace AggioCad.Simulation.Tests
 
         private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
 
-        // The values of each region of d, by a value of each material and climate id:
+        /// <summary>
+        /// The values of each region of d, by a value of each material and climate id:
+        /// </summary>
         private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
-        // A wall of two layers (100 mm of lambda 1.0, then 100 mm of lambda 0.04) between an
-        // interior at 20 C (Rs 0.13, 0.25 for the condensation) and an exterior at -10 C (Rs 0.04),
-        // 200 mm high, in millimetres:
+        /// <summary>
+        /// A wall of two layers (100 mm of lambda 1.0, then 100 mm of lambda 0.04) between an
+        /// interior at 20 C (Rs 0.13, 0.25 for the condensation) and an exterior at -10 C (Rs 0.04),
+        /// 200 mm high, in millimetres:
+        /// </summary>
         private static Detail Wall(double h, out double[] lambda, out double[] temp, out double[] rs, out double[] rsc, out double[] rh)
         {
             var regs = new List<Region>

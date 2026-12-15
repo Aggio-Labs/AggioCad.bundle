@@ -126,13 +126,19 @@ namespace AggioCad.Windows
             Loaded += (a, b) => FocusSearch();
         }
 
-        // A tile selected (its index, -1 none) or its method picked (its value):
+        /// <summary>
+        /// A tile selected (its index, -1 none) or its method picked (its value):
+        /// </summary>
         public event Action<int, string> Selected;
 
-        // A tile double-clicked: its index and its method:
+        /// <summary>
+        /// A tile double-clicked: its index and its method:
+        /// </summary>
         public event Action<int, string> Picked;
 
-        // The item of the right-click menu of a tile clicked: its index:
+        /// <summary>
+        /// The item of the right-click menu of a tile clicked: its index:
+        /// </summary>
         public event Action<int> Edit;
 
         public string Sort { get => (string)GetValue(SortProperty); set => SetValue(SortProperty, value); }
@@ -155,8 +161,10 @@ namespace AggioCad.Windows
         public string Count { get => (string)GetValue(CountProperty); set => SetValue(CountProperty, value); }
         public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
 
-        // The tiles of the items, and the controls that filter them (find: a control of the
-        // window by its name; list: a list given by the Lisp, by its key):
+        /// <summary>
+        /// The tiles of the items, and the controls that filter them (find: a control of the
+        /// window by its name; list: a list given by the Lisp, by its key):
+        /// </summary>
         internal void Attach(Func<string, FrameworkElement> find, Func<string, IList<string>> list)
         {
             var items = list(Name);
@@ -206,12 +214,16 @@ namespace AggioCad.Windows
             Filter();
         }
 
-        // The tile of the item i selected (as the Lisp gives it, a sample: -1 none):
+        /// <summary>
+        /// The tile of the item i selected (as the Lisp gives it, a sample: -1 none):
+        /// </summary>
         internal void SelectIndex(int i) => Select(i >= 0 && i < _items.Count ? _items[i] : null);
 
-        // The Search box given the keyboard focus, once, when the window is active (now, or
-        // as soon as it is: a dialog is activated before its content is loaded), after the
-        // layout of the window (Fit.cs wraps it in a ScrollViewer) at the priority of input:
+        /// <summary>
+        /// The Search box given the keyboard focus, once, when the window is active (now, or
+        /// as soon as it is: a dialog is activated before its content is loaded), after the
+        /// layout of the window (Fit.cs wraps it in a ScrollViewer) at the priority of input:
+        /// </summary>
         private void FocusSearch()
         {
             var w = Window.GetWindow(this);
@@ -242,8 +254,10 @@ namespace AggioCad.Windows
 
         private string Gname(string what) => what + GetHashCode().ToString(CultureInfo.InvariantCulture);
 
-        // A pill for All, for each group with tiles, and for the recent items when there are
-        // some, in the order of the ComboBox (the groups of the Preset Groups window):
+        /// <summary>
+        /// A pill for All, for each group with tiles, and for the recent items when there are
+        /// some, in the order of the ComboBox (the groups of the Preset Groups window):
+        /// </summary>
         private void MakePills(Panel host)
         {
             _pills.Clear();
@@ -263,8 +277,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // A pill for All and for each kind, in the order of its list (each one, even without a
-        // tile, so the kinds read the same in every group):
+        /// <summary>
+        /// A pill for All and for each kind, in the order of its list (each one, even without a
+        /// tile, so the kinds read the same in every group):
+        /// </summary>
         private void MakeKinds(Panel host, IList<string> kinds)
         {
             _kinds.Clear();
@@ -321,7 +337,9 @@ namespace AggioCad.Windows
             return b;
         }
 
-        // The tile selected (null: none), its default method picked:
+        /// <summary>
+        /// The tile selected (null: none), its default method picked:
+        /// </summary>
         private void Select(Item it)
         {
             if (it == _sel) return;
@@ -333,7 +351,9 @@ namespace AggioCad.Windows
             Selected?.Invoke(_sel?.Index ?? -1, _method);
         }
 
-        // The pills of the methods of the tile selected, its method picked:
+        /// <summary>
+        /// The pills of the methods of the tile selected, its method picked:
+        /// </summary>
         private void ShowMethods()
         {
             if (_mths == null) return;
@@ -358,8 +378,10 @@ namespace AggioCad.Windows
 
         private void OnFilter(object sender, EventArgs e) => Filter();
 
-        // The items in the order sort (see Sort): 0 the used last first, then the order of the
-        // list; 1 by name; 2 by kind (in the order of the kinds, the others after), group, name:
+        /// <summary>
+        /// The items in the order sort (see Sort): 0 the used last first, then the order of the
+        /// list; 1 by name; 2 by kind (in the order of the kinds, the others after), group, name:
+        /// </summary>
         private IEnumerable<Item> Ordered(int sort)
         {
             var cmp = StringComparer.CurrentCultureIgnoreCase;
@@ -381,7 +403,9 @@ namespace AggioCad.Windows
             return i < 0 ? int.MaxValue : i;
         }
 
-        // The tiles shown at the drawing scale picked (none: as their Spec says):
+        /// <summary>
+        /// The tiles shown at the drawing scale picked (none: as their Spec says):
+        /// </summary>
         private void OnScale(object sender, EventArgs e)
         {
             int i = _scale?.SelectedIndex ?? -1;

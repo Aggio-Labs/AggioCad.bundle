@@ -45,9 +45,11 @@ namespace AggioCad.Lineweights
         [ThreadStatic]
         private static bool _native;
 
-        // False when the object depends on a block reference that is not known (AutoCAD drew
-        // the block apart from its references): it is left to AutoCAD rather than drawn with
-        // the width of layer 0.
+        /// <summary>
+        /// False when the object depends on a block reference that is not known (AutoCAD drew
+        /// the block apart from its references): it is left to AutoCAD rather than drawn with
+        /// the width of layer 0.
+        /// </summary>
         public static bool Resolve(Entity e, State s, Props? outer, out Props p)
         {
             p = default;
@@ -77,8 +79,10 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        // The curves and the hatches drawn wide, of a drawing only (not the copies a command
-        // drags).
+        /// <summary>
+        /// The curves and the hatches drawn wide, of a drawing only (not the copies a command
+        /// drags).
+        /// </summary>
         public override bool IsApplicable(RXObject o) =>
             Settings.On && (o is Line || o is Arc || o is Circle || o is Polyline || o is Ellipse || o is Spline || o is Hatch)
             && ((DBObject)o).Database != null;
@@ -105,8 +109,10 @@ namespace AggioCad.Lineweights
             finally { _native = false; }
         }
 
-        // The scale of the blocks an object is drawn in (all their transforms): the mean of how
-        // much they stretch two directions of its plane; 1 at the top level.
+        /// <summary>
+        /// The scale of the blocks an object is drawn in (all their transforms): the mean of how
+        /// much they stretch two directions of its plane; 1 at the top level.
+        /// </summary>
         internal static double BlockScale(Matrix3d m, Vector3d n)
         {
             if (m.IsEqualTo(Matrix3d.Identity)) return 1;
@@ -116,8 +122,10 @@ namespace AggioCad.Lineweights
             return k > 1e-12 ? k : 1;
         }
 
-        // The scale the transform lacks for an object of the block owner, drawn in a transform
-        // of scale actual, under the frame f of the stack.
+        /// <summary>
+        /// The scale the transform lacks for an object of the block owner, drawn in a transform
+        /// of scale actual, under the frame f of the stack.
+        /// </summary>
         internal static double Lack(Props? f, ObjectId owner, double actual)
         {
             if (f == null) return 1;
@@ -129,9 +137,11 @@ namespace AggioCad.Lineweights
             return lack;
         }
 
-        // The plot style of what an object plots with in a table: by its colour in a .ctb, by
-        // its plot style name in a .stb; null for none (no table, a true colour, a name the
-        // table does not have).
+        /// <summary>
+        /// The plot style of what an object plots with in a table: by its colour in a .ctb, by
+        /// its plot style name in a .stb; null for none (no table, a true colour, a name the
+        /// table does not have).
+        /// </summary>
         internal static PlotStyle Style(Props p, State s, PlotStyleTable table)
         {
             if (table == null || !Settings.PlotStyle) return null;
@@ -139,7 +149,9 @@ namespace AggioCad.Lineweights
             return table.OfName(p.PlotStyle);
         }
 
-        // The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
+        /// <summary>
+        /// The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
+        /// </summary>
         internal static Polyline Shape(Curve c, double w)
         {
             switch (c)
@@ -216,8 +228,10 @@ namespace AggioCad.Lineweights
             return null;
         }
 
-        // The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
-        // is left to AutoCAD; style: the plot style it plots with, null for none.
+        /// <summary>
+        /// The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
+        /// is left to AutoCAD; style: the plot style it plots with, null for none.
+        /// </summary>
         private static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
         {
             style = null;
@@ -271,9 +285,11 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        // The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
-        // the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
-        // is left to AutoCAD, which draws its fill.
+        /// <summary>
+        /// The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
+        /// the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
+        /// is left to AutoCAD, which draws its fill.
+        /// </summary>
         private static bool DrawHatch(Hatch h, ViewportDraw vd)
         {
             if (h.IsSolidFill || h.IsGradient || (h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID")) return false;
@@ -319,10 +335,12 @@ namespace AggioCad.Lineweights
         private static Polyline New(Vector3d normal, double elevation) =>
             new Polyline { Normal = normal, Elevation = elevation, Plinegen = true };
 
-        // What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0
-        // takes the layer of the block reference, ByBlock its colour, lineweight or plot style
-        // (the block reference resolved the same way in the block that holds it). Top level,
-        // ByBlock is white, the default lineweight and the Normal plot style.
+        /// <summary>
+        /// What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0
+        /// takes the layer of the block reference, ByBlock its colour, lineweight or plot style
+        /// (the block reference resolved the same way in the block that holds it). Top level,
+        /// ByBlock is white, the default lineweight and the Normal plot style.
+        /// </summary>
         public struct Props
         {
             public ObjectId Layer;
@@ -330,10 +348,12 @@ namespace AggioCad.Lineweights
             public int Lineweight;     // hundredths of mm, or -3 (Default)
             public string PlotStyle;
 
-            // The scale the transform of the draw lacks (0: none). A multileader draws the
-            // block of its content itself: ContentBlock is that block, Outer the scale of the
-            // transform the multileader is drawn in, Content the scale of its block (its block
-            // scale times its overall scale), counted only when the transform does not hold it.
+            /// <summary>
+            /// The scale the transform of the draw lacks (0: none). A multileader draws the
+            /// block of its content itself: ContentBlock is that block, Outer the scale of the
+            /// transform the multileader is drawn in, Content the scale of its block (its block
+            /// scale times its overall scale), counted only when the transform does not hold it.
+            /// </summary>
             public double Lack;
             public ObjectId ContentBlock;
             public double Outer;

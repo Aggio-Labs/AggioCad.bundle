@@ -152,9 +152,11 @@ namespace AggioCad.Simulation.Tests
         private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
-        // A wall of two layers, 100 mm each, between an interior at 20 C and 50 % (Rsi 0.13) and
-        // an exterior at -10 C and 80 % (Rse 0.04), 200 mm high, in millimetres: the interior layer
-        // of lambda li and delta di, the exterior one of lambda le and delta de:
+        /// <summary>
+        /// A wall of two layers, 100 mm each, between an interior at 20 C and 50 % (Rsi 0.13) and
+        /// an exterior at -10 C and 80 % (Rse 0.04), 200 mm high, in millimetres: the interior layer
+        /// of lambda li and delta di, the exterior one of lambda le and delta de:
+        /// </summary>
         private static (Detail, Thermal, double[] delta, double[] rh, double[] temp) Wall(double h, double li, double di, double le, double de)
         {
             var regs = new List<Region>

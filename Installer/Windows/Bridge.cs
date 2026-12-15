@@ -62,8 +62,10 @@ namespace AggioCad.Windows
 {
     public class Plugin : IExtensionApplication
     {
-        // The window files name this assembly by its name only (Win.*, OpenButton): found
-        // here whatever folder AutoCAD loaded it from.
+        /// <summary>
+        /// The window files name this assembly by its name only (Win.*, OpenButton): found
+        /// here whatever folder AutoCAD loaded it from.
+        /// </summary>
         public void Initialize()
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolve;
@@ -100,9 +102,11 @@ namespace AggioCad.Windows
             try { Activity.Flush(); } catch { }
         }
 
-        // The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
-        // Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
-        // r,g,b), the color picked as text, null for Cancel:
+        /// <summary>
+        /// The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
+        /// Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
+        /// r,g,b), the color picked as text, null for Cancel:
+        /// </summary>
         private static string PickColor(string text, System.Windows.Window owner)
         {
             var type = typeof(AcApp).Assembly.GetType("Autodesk.AutoCAD.Windows.ColorDialog", true);
@@ -131,8 +135,10 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // This assembly by its name; AggioCad.Core (the data of the windows that read it,
-        // PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
+        /// <summary>
+        /// This assembly by its name; AggioCad.Core (the data of the windows that read it,
+        /// PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
+        /// </summary>
         private static Assembly Resolve(object sender, ResolveEventArgs e)
         {
             var me = typeof(Plugin).Assembly;
@@ -180,8 +186,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
-        // (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
+        /// <summary>
+        /// (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
+        /// (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
+        /// </summary>
         [LispFunction("Agl:WindowDone")]
         public object Done(ResultBuffer args)
         {
@@ -189,17 +197,21 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The main window of AutoCAD, the owner of the windows shown:
+        /// <summary>
+        /// The main window of AutoCAD, the owner of the windows shown:
+        /// </summary>
         internal static nint MainWindow()
         {
             try { return AcApp.MainWindow.Handle; }
             catch { return nint.Zero; }
         }
 
-        // The Interface of Agl-Settings > Display (DynalispInterface, the former
-        // DynalispPaletteColors while it is not set), with Display on, null when it is off or
-        // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
-        // DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
+        /// <summary>
+        /// The Interface of Agl-Settings &gt; Display (DynalispInterface, the former
+        /// DynalispPaletteColors while it is not set), with Display on, null when it is off or
+        /// not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
+        /// DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
+        /// </summary>
         internal static string InterfaceLook()
         {
             try
@@ -218,7 +230,9 @@ namespace AggioCad.Windows
             catch { return null; }
         }
 
-        // (status (key . value) ... (table row ...) ...) of the window of s:
+        /// <summary>
+        /// (status (key . value) ... (table row ...) ...) of the window of s:
+        /// </summary>
         private static ResultBuffer Result(Session s, int status)
         {
             var rb = new ResultBuffer();
@@ -251,7 +265,9 @@ namespace AggioCad.Windows
             return rb;
         }
 
-        // The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
+        /// <summary>
+        /// The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
+        /// </summary>
         internal static bool DarkTheme()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
@@ -268,7 +284,9 @@ namespace AggioCad.Windows
             return msg;
         }
 
-        // The values of the Lisp into the session:
+        /// <summary>
+        /// The values of the Lisp into the session:
+        /// </summary>
         internal static void Give(Session s, Lisp.List vals)
         {
             foreach (var item in vals)
@@ -308,8 +326,10 @@ namespace AggioCad.Windows
         }
     }
 
-    // A Lisp value read from a ResultBuffer: a string, a number, true (T), null (nil) or a
-    // List (Dotted for a dotted pair, (a . b)):
+    /// <summary>
+    /// A Lisp value read from a ResultBuffer: a string, a number, true (T), null (nil) or a
+    /// List (Dotted for a dotted pair, (a . b)):
+    /// </summary>
     internal static class Lisp
     {
         public static List Read(ResultBuffer rb)
@@ -369,11 +389,13 @@ namespace AggioCad.Windows
         public sealed class List : List<object> { public bool Dotted; }
     }
 
-    // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
-    // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
-    // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
-    // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
+    /// <summary>
+    /// Where the windows that can be resized were left (Engine\Fit.cs): the user setting
+    /// DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
+    /// "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
+    /// (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
+    /// LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
+    /// </summary>
     internal sealed class Places : IPlaces
     {
         private const string Setting = "DynalispWindowPlaces";

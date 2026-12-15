@@ -77,8 +77,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    // What a day and a drawing count: the seconds of each time, the counts (by the names of
-    // the columns of the month files, in their order: V).
+    /// <summary>
+    /// What a day and a drawing count: the seconds of each time, the counts (by the names of
+    /// the columns of the month files, in their order: V).
+    /// </summary>
     internal struct Counts
     {
         public static readonly string[] Names = { "Working", "Active", "Editing", "ActiveEditing", "Edits", "PluginEdits", "Added", "Erased" };
@@ -99,7 +101,9 @@ namespace AggioCad.Windows
         public bool AnyWhole => _v != null && _v.Any(x => x >= 1);
         public bool Spent => _v == null || _v.All(x => x < 0.001);
 
-        // the whole seconds and counts, the fractions left for later:
+        /// <summary>
+        /// the whole seconds and counts, the fractions left for later:
+        /// </summary>
         public Counts Whole
         {
             get
@@ -129,9 +133,11 @@ namespace AggioCad.Windows
 
     public class ActivityLisp
     {
-        // (Agl:Activity): what Active time does, a line each (Agl-Diagnostics, Interface; no
-        // path of the user in it); (Agl:Activity "Apply"): the time counted written now (the
-        // setting saved in Agl-Settings).
+        /// <summary>
+        /// (Agl:Activity): what Active time does, a line each (Agl-Diagnostics, Interface; no
+        /// path of the user in it); (Agl:Activity "Apply"): the time counted written now (the
+        /// setting saved in Agl-Settings).
+        /// </summary>
         [LispFunction("Agl:Activity")]
         public object Report(ResultBuffer args)
         {
@@ -161,23 +167,33 @@ namespace AggioCad.Windows
         private const int FlushMs = 120000;
         private const string Header = "Date;Working;Active;Editing;ActiveEditing;Edits;PluginEdits;Added;Erased;Drawing";
 
-        // the former headers, still read (and rewritten in the new form):
+        /// <summary>
+        /// the former headers, still read (and rewritten in the new form):
+        /// </summary>
         private static readonly string[] Former = { "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", "Date;Seconds;Drawing" };
         private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
-        // What is not written yet, by day and drawing:
+        /// <summary>
+        /// What is not written yet, by day and drawing:
+        /// </summary>
         private static readonly Dictionary<(string Day, string Path), Counts> _pending = new Dictionary<(string, string), Counts>();
 
-        // What a drawing changed and not saved yet counts (Editing, Edits), by day, kept until
-        // it is saved (its name then known: a drawing never saved too):
+        /// <summary>
+        /// What a drawing changed and not saved yet counts (Editing, Edits), by day, kept until
+        /// it is saved (its name then known: a drawing never saved too):
+        /// </summary>
         private static readonly Dictionary<Database, Dictionary<string, Counts>> _unsaved = new Dictionary<Database, Dictionary<string, Counts>>();
 
-        // The command (Lisp commands too) running in a drawing, or the changes of a plugin:
+        /// <summary>
+        /// The command (Lisp commands too) running in a drawing, or the changes of a plugin:
+        /// </summary>
         private static readonly Dictionary<Database, Track> _cmd = new Dictionary<Database, Track>();
         private static readonly HashSet<Document> _hooked = new HashSet<Document>();
 
-        // The drawings seen current by the timer (opened: their changes with no command are a
-        // plugin's), and those whose command just ended (until AutoCAD is idle):
+        /// <summary>
+        /// The drawings seen current by the timer (opened: their changes with no command are a
+        /// plugin's), and those whose command just ended (until AutoCAD is idle):
+        /// </summary>
         private static readonly HashSet<Database> _ready = new HashSet<Database>(), _tail = new HashSet<Database>();
         private static readonly HashSet<string> NotEdits = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -185,7 +201,9 @@ namespace AggioCad.Windows
             "WBLOCK", "EXPORT", "PLOT", "PUBLISH", "REGEN", "REGENALL",
         };
 
-        // ---- read for the Start page ----
+        /// <summary>
+        /// ---- read for the Start page ----
+        /// </summary>
         private static readonly Dictionary<string, (DateTime Time, long Size, Dictionary<(string Day, string Path), Counts> Rows)> _cache =
             new Dictionary<string, (DateTime, long, Dictionary<(string, string), Counts>)>(StringComparer.OrdinalIgnoreCase);
 
@@ -197,15 +215,21 @@ namespace AggioCad.Windows
         private static DateTime _lastWrite;
         private static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
 
-        // the counts saved this session (Edits, Plugin edits, Added, Erased):
+        /// <summary>
+        /// the counts saved this session (Edits, Plugin edits, Added, Erased):
+        /// </summary>
         private static Counts _sessionSaved;
 
-        // The ticks of this session, counted or not and why (for (Agl:Activity): the time
-        // counted nowhere tells which test held it back):
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
         private static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
 
         internal static string Folder => Path.Combine(StartPage.Root(), "User", "Start");
-        // The counts saved this session (since AutoCAD started), by the name of their measure:
+        /// <summary>
+        /// The counts saved this session (since AutoCAD started), by the name of their measure:
+        /// </summary>
         internal static Dictionary<string, double> SessionSaved => new Dictionary<string, double>
         {
             ["Edits"] = _sessionSaved.Edits, ["Plugin edits"] = _sessionSaved.PluginEdits, ["Added"] = _sessionSaved.Added, ["Erased"] = _sessionSaved.Erased,
@@ -233,9 +257,11 @@ namespace AggioCad.Windows
 
         internal static bool On() => StartPage.Env(Setting) == "1" && StartPage.Env("DynalispStartPage") == "1";
 
-        // The whole seconds (and the edits) counted written to their month, added to what the
-        // file has (read again under its lock: another AutoCAD may have written it); the
-        // fractions kept:
+        /// <summary>
+        /// The whole seconds (and the edits) counted written to their month, added to what the
+        /// file has (read again under its lock: another AutoCAD may have written it); the
+        /// fractions kept:
+        /// </summary>
         internal static void Flush()
         {
             _lastFlush = Environment.TickCount;
@@ -285,7 +311,9 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = "writing: " + e.Message; }
         }
 
-        // The file opened alone (another AutoCAD writing it: tried again for 2 s):
+        /// <summary>
+        /// The file opened alone (another AutoCAD writing it: tried again for 2 s):
+        /// </summary>
         internal static FileStream Lock(string file)
         {
             for (int i = 0; ; i++)
@@ -295,9 +323,11 @@ namespace AggioCad.Windows
             }
         }
 
-        // The rows of a month: "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", or of the first
-        // version (its header "Date;Seconds;Drawing", or none): "Date;Seconds;Drawing", its
-        // seconds Working time:
+        /// <summary>
+        /// The rows of a month: "Date;Working;Active;Editing;ActiveEditing;Edits;Drawing", or of the first
+        /// version (its header "Date;Seconds;Drawing", or none): "Date;Seconds;Drawing", its
+        /// seconds Working time:
+        /// </summary>
         internal static Dictionary<(string Day, string Path), Counts> Parse(string text)
         {
             var rows = new Dictionary<(string, string), Counts>();
@@ -336,10 +366,12 @@ namespace AggioCad.Windows
             return rows;
         }
 
-        // Every row kept (the months written, and what this session counted not written yet),
-        // as the graph of the Start page takes them: date, Working seconds, drawing, then the
-        // other counts in the order of Counts.Names (Active ... Erased). Safe on another thread only for the files: what is
-        // not written is read by the caller first (Pending).
+        /// <summary>
+        /// Every row kept (the months written, and what this session counted not written yet),
+        /// as the graph of the Start page takes them: date, Working seconds, drawing, then the
+        /// other counts in the order of Counts.Names (Active ... Erased). Safe on another thread only for the files: what is
+        /// not written is read by the caller first (Pending).
+        /// </summary>
         internal static List<string[]> Rows(Dictionary<(string Day, string Path), Counts> pending)
         {
             var all = new Dictionary<(string, string), Counts>();
@@ -381,7 +413,9 @@ namespace AggioCad.Windows
 
         internal static Dictionary<(string Day, string Path), Counts> Pending() => new Dictionary<(string, string), Counts>(_pending);
 
-        // ---- the pins ----
+        /// <summary>
+        /// ---- the pins ----
+        /// </summary>
         internal static List<string> Pins()
         {
             try
@@ -393,7 +427,9 @@ namespace AggioCad.Windows
             catch { return new List<string>(); }
         }
 
-        // A path pinned (last), or unpinned; false when 6 are pinned already:
+        /// <summary>
+        /// A path pinned (last), or unpinned; false when 6 are pinned already:
+        /// </summary>
         internal static bool Pin(string path, bool on)
         {
             var pins = Pins();
@@ -411,7 +447,9 @@ namespace AggioCad.Windows
 
         internal static bool Pinned(string path) => Pins().Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
 
-        // ---- for (Agl:Activity) ----
+        /// <summary>
+        /// ---- for (Agl:Activity) ----
+        /// </summary>
         internal static List<string> Report()
         {
             var r = new List<string>
@@ -442,7 +480,9 @@ namespace AggioCad.Windows
 
         internal static string Dur(double seconds) => StartUi.Dur(seconds);
 
-        // ---- the edits and the saves of each drawing ----
+        /// <summary>
+        /// ---- the edits and the saves of each drawing ----
+        /// </summary>
         private static void Hook(Document doc)
         {
             try
@@ -481,7 +521,9 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // The command of a Lisp expression ("(C:QSAVE)": QSAVE, redefined by Command Optimizer):
+        /// <summary>
+        /// The command of a Lisp expression ("(C:QSAVE)": QSAVE, redefined by Command Optimizer):
+        /// </summary>
         private static string LispName(string first)
         {
             string f = (first ?? "").Trim().TrimStart('(').Trim();
@@ -490,9 +532,11 @@ namespace AggioCad.Windows
             return end < 0 ? f : f.Substring(0, end);
         }
 
-        // A command (the outer one, the commands it runs counted with it; a count left above
-        // 0 by an end lost is ended by the timer, AutoCAD idle with no command running:
-        // Settle); the changes of a plugin not ended yet end first.
+        /// <summary>
+        /// A command (the outer one, the commands it runs counted with it; a count left above
+        /// 0 by an end lost is ended by the timer, AutoCAD idle with no command running:
+        /// Settle); the changes of a plugin not ended yet end first.
+        /// </summary>
         private static void CmdStart(Document doc, string name)
         {
             try
@@ -525,8 +569,10 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // AutoCAD idle: the changes of a plugin since the last time are one edit; a command
-        // just ended is over.
+        /// <summary>
+        /// AutoCAD idle: the changes of a plugin since the last time are one edit; a command
+        /// just ended is over.
+        /// </summary>
         private static void Idle_()
         {
             try
@@ -538,8 +584,10 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // A command ended, or the changes of a plugin: its edit and its objects added and
-        // erased, kept until the drawing is saved.
+        /// <summary>
+        /// A command ended, or the changes of a plugin: its edit and its objects added and
+        /// erased, kept until the drawing is saved.
+        /// </summary>
         private static void Finish(Database db, Track t)
         {
             _cmd.Remove(db);
@@ -551,9 +599,11 @@ namespace AggioCad.Windows
             Add(_unsaved, db, Today(), c);
         }
 
-        // How many of these objects were in a layout (model space, a paper space), not in the
-        // definition of a block: their block table records opened for reading, at the end
-        // (never in the handler of an object).
+        /// <summary>
+        /// How many of these objects were in a layout (model space, a paper space), not in the
+        /// definition of a block: their block table records opened for reading, at the end
+        /// (never in the handler of an object).
+        /// </summary>
         private static double InLayouts(Database db, List<ObjectId> owners)
         {
             if (owners.Count == 0) return 0;
@@ -580,8 +630,10 @@ namespace AggioCad.Windows
             return n;
         }
 
-        // The timer runs only while AutoCAD is idle: a command still counted as running in
-        // the current drawing then lost its end, ended here (no command or Lisp running):
+        /// <summary>
+        /// The timer runs only while AutoCAD is idle: a command still counted as running in
+        /// the current drawing then lost its end, ended here (no command or Lisp running):
+        /// </summary>
         private static void Settle(Document doc)
         {
             if (doc == null) return;
@@ -610,10 +662,12 @@ namespace AggioCad.Windows
 
         private static void Erased(object sender, ObjectErasedEventArgs e) => Mark(sender as Database, e.DBObject, e.Erased ? 2 : 0);
 
-        // An object of the drawing changed (a view or a viewport only is not a change): in the
-        // command running, else (the drawing open, no command just ended) by a plugin; an
-        // entity added or erased noted with the block it is in. Only look-ups: it runs for
-        // every object changed.
+        /// <summary>
+        /// An object of the drawing changed (a view or a viewport only is not a change): in the
+        /// command running, else (the drawing open, no command just ended) by a plugin; an
+        /// entity added or erased noted with the block it is in. Only look-ups: it runs for
+        /// every object changed.
+        /// </summary>
         private static void Mark(Database db, DBObject o, int how)
         {
             if (db == null || o is ViewportTableRecord || o is ViewTableRecord) return;
@@ -631,8 +685,10 @@ namespace AggioCad.Windows
             (how == 1 ? t.AddedIn : t.ErasedIn).Add(owner);
         }
 
-        // Saved: what its changes counted is kept, under the name it is saved as (never the
-        // autosave or a copy of another kind):
+        /// <summary>
+        /// Saved: what its changes counted is kept, under the name it is saved as (never the
+        /// autosave or a copy of another kind):
+        /// </summary>
         private static void Saved(object sender, DatabaseIOEventArgs e)
         {
             try
@@ -669,7 +725,9 @@ namespace AggioCad.Windows
 
         private static string Today() => DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        // ---- the time ----
+        /// <summary>
+        /// ---- the time ----
+        /// </summary>
         private static void Tick()
         {
             try
@@ -741,7 +799,9 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = e.Message; }
         }
 
-        // The drawing saved in a folder; null for a drawing never saved:
+        /// <summary>
+        /// The drawing saved in a folder; null for a drawing never saved:
+        /// </summary>
         private static string SavedPath(Document doc)
         {
             string name = null;
@@ -767,7 +827,9 @@ namespace AggioCad.Windows
 
         private static string N(double v) => ((long)v).ToString(CultureInfo.InvariantCulture);
 
-        // A row of the first version, which had no header ("2026-11-28;120;C:\\...dwg"):
+        /// <summary>
+        /// A row of the first version, which had no header ("2026-11-28;120;C:\\...dwg"):
+        /// </summary>
         private static bool V1Row(string line) => line.Length > 11 && line[10] == ';' && char.IsDigit(line[0]);
 
         [DllImport("user32.dll")]
@@ -783,11 +845,15 @@ namespace AggioCad.Windows
         private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
     }
 
-    // A command running in a drawing, or the changes of a plugin until AutoCAD is idle: how
-    // deep (the command), and what it changed.
+    /// <summary>
+    /// A command running in a drawing, or the changes of a plugin until AutoCAD is idle: how
+    /// deep (the command), and what it changed.
+    /// </summary>
     internal sealed class Track
     {
-        // the layouts (or blocks) of the objects added and erased, told apart at the end:
+        /// <summary>
+        /// the layouts (or blocks) of the objects added and erased, told apart at the end:
+        /// </summary>
         public readonly List<ObjectId> AddedIn = new List<ObjectId>();
 
         public int Depth;
@@ -795,7 +861,9 @@ namespace AggioCad.Windows
         public bool Plugin;
         public bool Changed;
 
-        // the layouts (or blocks) of the objects added and erased, told apart at the end:
+        /// <summary>
+        /// the layouts (or blocks) of the objects added and erased, told apart at the end:
+        /// </summary>
         public readonly List<ObjectId> ErasedIn = new List<ObjectId>();
     }
 }

@@ -40,29 +40,41 @@ namespace AggioCad.Core.Data
 {
     public sealed class MatTab : PresetTab
     {
-        // The tiles of Remote>>Dyl:MaterialDlg and their column, the name and the group first, the
-        // material (its Cut hatch preset) last (Remote>>Dyl:PresetWinTiles):
+        /// <summary>
+        /// The tiles of Remote&gt;&gt;Dyl:MaterialDlg and their column, the name and the group first, the
+        /// material (its Cut hatch preset) last (Remote&gt;&gt;Dyl:PresetWinTiles):
+        /// </summary>
         public const string Tiles = "nam:2,grp:1,sur:4,cnd:5,den:6,rsi:7,vpm:8,vpc:9,mat:3";
 
-        // *mt:newrow*: a new material, no hatch preset yet, no data:
+        /// <summary>
+        /// *mt:newrow*: a new material, no hatch preset yet, no data:
+        /// </summary>
         public static readonly string[] New = { "", "Generic", "New material", "", "", "", "", "", "", "" };
 
-        // The units of a pattern (Remote>>Agl:MaterialPatUnits), for the previews of the hatch
-        // presets:
+        /// <summary>
+        /// The units of a pattern (Remote&gt;&gt;Agl:MaterialPatUnits), for the previews of the hatch
+        /// presets:
+        /// </summary>
         public readonly Shows.PatUnits Pats;
 
-        // What Prep makes besides the groups: the hatch presets of the Cut and Surface lists
-        // (pst:mats, Remote>>Dyl:HatchPresetRead):
+        /// <summary>
+        /// What Prep makes besides the groups: the hatch presets of the Cut and Surface lists
+        /// (pst:mats, Remote&gt;&gt;Dyl:HatchPresetRead):
+        /// </summary>
         public List<string[]> Mats;
 
         private static readonly (string, int)[] TileCols = { ("sur", 4), ("cnd", 5), ("den", 6), ("rsi", 7), ("vpm", 8), ("vpc", 9) };
 
-        // *mt:data*: (column factor) of each value of the data, the value in imperial units its
-        // SI value x factor:
+        /// <summary>
+        /// *mt:data*: (column factor) of each value of the data, the value in imperial units its
+        /// SI value x factor:
+        /// </summary>
         private static readonly (int Col, double F)[] Data = { (5, 6.933471), (6, 0.06242796), (7, 5.678263), (8, 0.688127), (9, 0.0174784) };
 
-        // mt:shown: each value of the data shown in imperial units ((column text) its SI value),
-        // the first one kept, so a value not changed gets back its SI value as it was:
+        /// <summary>
+        /// mt:shown: each value of the data shown in imperial units ((column text) its SI value),
+        /// the first one kept, so a value not changed gets back its SI value as it was:
+        /// </summary>
         private readonly Dictionary<(int, string), string> shown = new Dictionary<(int, string), string>();
 
         private MatTab(Bundle b, Units u, Shows.PatUnits pats) : base(b, u, null)
@@ -80,11 +92,13 @@ namespace AggioCad.Core.Data
 
         protected override (string Key, int Col)[] Checks => TileCols;
 
-        // (Remote>>Dyl:PresetDialog "Material" (Remote>>Dyl:MaterialDlg id)) up to the window: the
-        // materials read (Remote>>Agl:MaterialRead), the one shown that of id select (else the
-        // one shown last, last, else the first), the Show group shw (the
-        // DynalispPresetShowMaterial setting), the sort srt of the session. null when the Lisp
-        // reads the materials (a materials file of DynALisp 1.1, a default file missing):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDialog "Material" (Remote&gt;&gt;Dyl:MaterialDlg id)) up to the window: the
+        /// materials read (Remote&gt;&gt;Agl:MaterialRead), the one shown that of id select (else the
+        /// one shown last, last, else the first), the Show group shw (the
+        /// DynalispPresetShowMaterial setting), the sort srt of the session. null when the Lisp
+        /// reads the materials (a materials file of DynALisp 1.1, a default file missing):
+        /// </summary>
         public static MatTab Open(Bundle b, Units u, string select, int? last, string shw, string srt, Shows.PatUnits pats)
         {
             var both = Materials.Both(b, u.Dimzin);
@@ -94,8 +108,10 @@ namespace AggioCad.Core.Data
             return t;
         }
 
-        // The patterns of the hatch presets (upper case, SOLID and none left out), whose units
-        // the Lisp gives for their previews; null when the Lisp reads the materials:
+        /// <summary>
+        /// The patterns of the hatch presets (upper case, SOLID and none left out), whose units
+        /// the Lisp gives for their previews; null when the Lisp reads the materials:
+        /// </summary>
         public static List<string> Patterns(Bundle b, int dimzin)
         {
             var both = Materials.Both(b, dimzin);
@@ -110,20 +126,26 @@ namespace AggioCad.Core.Data
             return res.ToList();
         }
 
-        // (Remote>>Dyl:PresetWinPrep): the groups of the materials (MaterialGroups.csv), then
-        // the others the materials use; the hatch presets:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinPrep): the groups of the materials (MaterialGroups.csv), then
+        /// the others the materials use; the hatch presets:
+        /// </summary>
         public override void Prep()
         {
             PrepGroups();
             Mats = Materials.Both(B, U.Dimzin).Value.Hatches;
         }
 
-        // (Remote>>Dyl:MaterialWinRow r) on each: its data in imperial units in an imperial
-        // drawing (MEASUREMENT 0), each value shown kept with its SI value:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:MaterialWinRow r) on each: its data in imperial units in an imperial
+        /// drawing (MEASUREMENT 0), each value shown kept with its SI value:
+        /// </summary>
         public override List<string[]> Rows(IEnumerable<string[]> lst) => lst.Select(Row).ToList();
 
-        // (Remote>>Dyl:MaterialWinGet r): its data in SI units again, a value shown and not
-        // changed its SI value as it was:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:MaterialWinGet r): its data in SI units again, a value shown and not
+        /// changed its SI value as it was:
+        /// </summary>
         protected override string[] WinGet(string[] r)
         {
             if (!U.Imperial) return r;
@@ -140,11 +162,13 @@ namespace AggioCad.Core.Data
             return r;
         }
 
-        // The values of Remote>>Dyl:PresetWinVals for a window with a material (the hatch
-        // presets of the Cut list: (id group name preview pattern) each), then those of
-        // Remote>>Dyl:MaterialWinVals (wvals): the Surface list (Same as Cut, then every hatch
-        // preset, "group - name", sorted in any case), mt.imp ("1": the data shown in imperial
-        // units):
+        /// <summary>
+        /// The values of Remote&gt;&gt;Dyl:PresetWinVals for a window with a material (the hatch
+        /// presets of the Cut list: (id group name preview pattern) each), then those of
+        /// Remote&gt;&gt;Dyl:MaterialWinVals (wvals): the Surface list (Same as Cut, then every hatch
+        /// preset, "group - name", sorted in any case), mt.imp ("1": the data shown in imperial
+        /// units):
+        /// </summary>
         protected override void More(List<WinVal> res)
         {
             res.Add(WinVal.S("pst/mat", "3"));
@@ -160,8 +184,10 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.S("mt.imp", U.Imperial ? "1" : "0"));
         }
 
-        // (Remote>>Dyl:MaterialWinCheck key val): a hatch preset that exists ("": none), a value
-        // of the data empty or greater than 0:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:MaterialWinCheck key val): a hatch preset that exists ("": none), a value
+        /// of the data empty or greater than 0:
+        /// </summary>
         protected override string ValueCheck(string key, string val)
         {
             if ((key == "mat" || key == "sur") && val != "" && !Mats.Any(h => h[0] == val))

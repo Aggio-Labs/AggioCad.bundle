@@ -33,9 +33,11 @@ namespace AggioCad.Simulation
 {
     internal static class Keep
     {
-        // The run r of the document: the isotherms every step degrees (in the units shown: F
-        // when r.Imperial), labels of height h, the dew point line and the hatch of the
-        // condensation (hatch: its spacing, in drawing units). Returns what was made:
+        /// <summary>
+        /// The run r of the document: the isotherms every step degrees (in the units shown: F
+        /// when r.Imperial), labels of height h, the dew point line and the hatch of the
+        /// condensation (hatch: its spacing, in drawing units). Returns what was made:
+        /// </summary>
         public static Made Draw(Document doc, Show.Result r, double step, double h, double hatch)
         {
             var made = new Made();
@@ -148,7 +150,9 @@ namespace AggioCad.Simulation
             return made;
         }
 
-        // A polyline through the points l, closed when its ends meet:
+        /// <summary>
+        /// A polyline through the points l, closed when its ends meet:
+        /// </summary>
         private static DbPolyline Line(List<P> l, double eps)
         {
             var pl = new DbPolyline();

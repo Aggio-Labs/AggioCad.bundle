@@ -54,7 +54,9 @@ namespace AggioCad.Ribbon
 {
     public static class Work
     {
-        // ---- the parts turned off for a test ----
+        /// <summary>
+        /// ---- the parts turned off for a test ----
+        /// </summary>
         public static readonly string[] Colours = { "themes", "native", "cpp", "hosted", "web" };
 
         public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands", "guard" };
@@ -66,11 +68,15 @@ namespace AggioCad.Ribbon
         private static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
 
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
-        // The steps of 5 ms or more during a test, to find those that ran in a stall:
+        /// <summary>
+        /// The steps of 5 ms or more during a test, to find those that ran in a stall:
+        /// </summary>
         private static readonly List<(long At, long Ticks, string Name)> Long = new();
 
         private static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
-        // Every step during a test (its end), to find those just before a change of the cursor:
+        /// <summary>
+        /// Every step during a test (its end), to find those just before a change of the cursor:
+        /// </summary>
         private static readonly List<(long End, string Name)> Ends = new();
 
         private static readonly List<(long At, nint From, nint To)> Cursors = new();
@@ -81,7 +87,9 @@ namespace AggioCad.Ribbon
         private static bool _testing;
         private static Thread _watcher;
 
-        // ---- the stalls: the thread of AutoCAD not answering ----
+        /// <summary>
+        /// ---- the stalls: the thread of AutoCAD not answering ----
+        /// </summary>
         private static Dispatcher _ui;
 
         private static Thread _pinger;
@@ -92,7 +100,9 @@ namespace AggioCad.Ribbon
 
         public static string PartsOff() => Off.Count == 0 ? "none off" : string.Join(" ", Parts.Where(Off.Contains)) + " off";
 
-        // Returns the parts turned off after the change, or what the parts are:
+        /// <summary>
+        /// Returns the parts turned off after the change, or what the parts are:
+        /// </summary>
         public static string Switch(string part, bool off)
         {
             var which = string.Equals(part, "all", StringComparison.OrdinalIgnoreCase) ? Parts
@@ -114,7 +124,9 @@ namespace AggioCad.Ribbon
             return PartsOff();
         }
 
-        // One step timed (and counted), what it throws thrown again:
+        /// <summary>
+        /// One step timed (and counted), what it throws thrown again:
+        /// </summary>
         public static void Time(string name, Action step)
         {
             long t0 = Clock.ElapsedTicks;
@@ -122,17 +134,23 @@ namespace AggioCad.Ribbon
             finally { Add(name, Clock.ElapsedTicks - t0, t0); }
         }
 
-        // One time a thing happened (an event, a window repainted):
+        /// <summary>
+        /// One time a thing happened (an event, a window repainted):
+        /// </summary>
         public static void Count(string name) => Add(name, 0, Clock.ElapsedTicks);
 
-        // Called on the thread of AutoCAD when the plugin loads:
+        /// <summary>
+        /// Called on the thread of AutoCAD when the plugin loads:
+        /// </summary>
         public static void Start()
         {
             _ui = Dispatcher.CurrentDispatcher;
             ReadOff();
         }
 
-        // What was left off, once each part has started (Plugin.Initialize):
+        /// <summary>
+        /// What was left off, once each part has started (Plugin.Initialize):
+        /// </summary>
         public static void Started()
         {
             if (Off.Contains("idle")) Host.Listen(false);
@@ -209,7 +227,9 @@ namespace AggioCad.Ribbon
 
         private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
 
-        // The parts left off by a former session, turned off as the plugin loads (before Host.Start):
+        /// <summary>
+        /// The parts left off by a former session, turned off as the plugin loads (before Host.Start):
+        /// </summary>
         private static void ReadOff()
         {
             try
@@ -291,8 +311,10 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // Every 25 ms, a call put on the dispatcher of AutoCAD: the time it waited is the time
-        // AutoCAD did not read its messages (busy drawing, or in code of its own or of a plugin).
+        /// <summary>
+        /// Every 25 ms, a call put on the dispatcher of AutoCAD: the time it waited is the time
+        /// AutoCAD did not read its messages (busy drawing, or in code of its own or of a plugin).
+        /// </summary>
         private static void Ping()
         {
             while (_ping)
@@ -316,7 +338,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // The changes of the cursor, and the steps that ended in the 40 ms before each:
+        /// <summary>
+        /// The changes of the cursor, and the steps that ended in the 40 ms before each:
+        /// </summary>
         private static void Cursor(List<string> r)
         {
             List<(long At, nint From, nint To)> changes;
@@ -357,7 +381,9 @@ namespace AggioCad.Ribbon
                 r.Add("    at " + (Ms(c.At - _since) / 1000.0).ToString("0.000", CultureInfo.InvariantCulture).PadLeft(7) + " s  " + CursorName(c.From) + " -> " + CursorName(c.To));
         }
 
-        // ---- the cursor ----
+        /// <summary>
+        /// ---- the cursor ----
+        /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct CURSORINFO { public int cbSize;
 public int flags; public nint hCursor; public int x;
@@ -367,11 +393,15 @@ public int y; }
 public long Max; }
     }
 
-    // The Lisp function of the test (see LangCommands: a static class cannot hold it).
+    /// <summary>
+    /// The Lisp function of the test (see LangCommands: a static class cannot hold it).
+    /// </summary>
     public class WorkCommands
     {
-        // (Agl:RibbonWork "Start"): starts the test, returns T. (Agl:RibbonWork): ends it and
-        // returns the report, a list of strings (nil when no test was started).
+        /// <summary>
+        /// (Agl:RibbonWork "Start"): starts the test, returns T. (Agl:RibbonWork): ends it and
+        /// returns the report, a list of strings (nil when no test was started).
+        /// </summary>
         [LispFunction("Agl:RibbonWork")]
         public static object RibbonWork(ResultBuffer args)
         {

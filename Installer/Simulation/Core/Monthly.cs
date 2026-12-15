@@ -51,10 +51,12 @@ namespace AggioCad.Simulation.Core
         public double Remaining;                 // g/m still held at the end of the twelve months
         public bool Dries = true;                // every cell dry at the end of the twelve months
 
-        // The detail d, the conductivity (W/(m.K)) and the vapour permeability (ng/(Pa.s.m)) of each
-        // region, the surface resistance of each climate (m2.K/W), the temperature (C) and the
-        // relative humidity (%) of each climate for each month (temp[m][region], rh[m][region],
-        // January first), and the metres of a drawing unit:
+        /// <summary>
+        /// The detail d, the conductivity (W/(m.K)) and the vapour permeability (ng/(Pa.s.m)) of each
+        /// region, the surface resistance of each climate (m2.K/W), the temperature (C) and the
+        /// relative humidity (%) of each climate for each month (temp[m][region], rh[m][region],
+        /// January first), and the metres of a drawing unit:
+        /// </summary>
         public static Monthly Solve(Detail d, double[] lambda, double[] delta, double[] rs, double[][] temp, double[][] rh, double metres)
         {
             int n = d.Grid.Nx * d.Grid.Ny;

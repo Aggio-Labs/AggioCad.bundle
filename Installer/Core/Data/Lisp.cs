@@ -33,21 +33,29 @@ namespace AggioCad.Core.Data
         private static readonly System.Text.RegularExpressions.Regex Number = new System.Text.RegularExpressions.Regex(
             @"^\s*(?<sign>[+-]?)(?:(?<whole>\d+)\s+(?<num>\d+)/(?<den>\d+)|(?<num>\d+)/(?<den>\d+)|(?<dec>(?:\d+\.?\d*|\.\d+))(?:[eE](?<exp>[+-]?\d+)?)?)\s*$");
 
-        // (strcase s): s in capitals, letters with accents too; nil stays nil:
+        /// <summary>
+        /// (strcase s): s in capitals, letters with accents too; nil stays nil:
+        /// </summary>
         public static string StrCase(string s) => s?.ToUpperInvariant();
 
-        // (= (strcase a) (strcase b)): the same names in any case:
+        /// <summary>
+        /// (= (strcase a) (strcase b)): the same names in any case:
+        /// </summary>
         public static bool SameCase(string a, string b) => a != null && b != null && StrCase(a) == StrCase(b);
 
-        // (nth i row): null past its end, as nil (and (/= "" nil) is true, as in Lisp):
+        /// <summary>
+        /// (nth i row): null past its end, as nil (and (/= "" nil) is true, as in Lisp):
+        /// </summary>
         public static string Nth(string[] row, int i) => row != null && i >= 0 && i < row.Length ? row[i] : null;
 
-        // (wcmatch s pattern), as AutoCAD matches it: the pattern divided at each comma (not
-        // one escaped by a backquote), s matching one of them; in each, "*" any characters (none
-        // too), "?" one character, "#" a digit, "@" a letter, "." a character neither letter
-        // nor digit, "[...]" one of the characters between the brackets ("a-z" a range of them,
-        // "[~...]" one character not between them), "`" the next character itself, "~" first
-        // the opposite of the rest; any other character itself, case counting:
+        /// <summary>
+        /// (wcmatch s pattern), as AutoCAD matches it: the pattern divided at each comma (not
+        /// one escaped by a backquote), s matching one of them; in each, "*" any characters (none
+        /// too), "?" one character, "#" a digit, "@" a letter, "." a character neither letter
+        /// nor digit, "[...]" one of the characters between the brackets ("a-z" a range of them,
+        /// "[~...]" one character not between them), "`" the next character itself, "~" first
+        /// the opposite of the rest; any other character itself, case counting:
+        /// </summary>
         public static bool Wcmatch(string s, string pattern)
         {
             if (s == null || pattern == null) return false;
@@ -83,8 +91,10 @@ namespace AggioCad.Core.Data
             return v > int.MaxValue ? int.MaxValue : v < -int.MaxValue ? -int.MaxValue : (int)v;
         }
 
-        // (snvalid s), EXTNAMES 1: a name of a symbol table (a layer...): 1 to 255 characters,
-        // none of < > / \ " : ; ? * | , = ` nor a control character:
+        /// <summary>
+        /// (snvalid s), EXTNAMES 1: a name of a symbol table (a layer...): 1 to 255 characters,
+        /// none of &lt; &gt; / \ " : ; ? * | , = ` nor a control character:
+        /// </summary>
         public static bool Snvalid(string s)
         {
             if (string.IsNullOrEmpty(s) || s.Length > 255) return false;
@@ -116,10 +126,12 @@ namespace AggioCad.Core.Data
             return m.Groups["sign"].Value == "-" ? -v : v;
         }
 
-        // (rtos v 2 n), as the witness of AutoCAD writes it: v read to 16 significant digits,
-        // then rounded half away from zero to n decimals (2.675 -> "2.68", 0.5 -> "1"), no more
-        // decimals than 16 digits hold ("1000.000000000000"), never "-0"; then the zeros of
-        // DIMZIN suppressed (4 the zero before the point, 8 the zeros after the last digit):
+        /// <summary>
+        /// (rtos v 2 n), as the witness of AutoCAD writes it: v read to 16 significant digits,
+        /// then rounded half away from zero to n decimals (2.675 -&gt; "2.68", 0.5 -&gt; "1"), no more
+        /// decimals than 16 digits hold ("1000.000000000000"), never "-0"; then the zeros of
+        /// DIMZIN suppressed (4 the zero before the point, 8 the zeros after the last digit):
+        /// </summary>
         public static string Rtos(double v, int n, int dimzin)
         {
             var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -151,16 +163,20 @@ namespace AggioCad.Core.Data
             return s;
         }
 
-        // (Remote>>Agl:MaterialNumP v n): v with n decimals at most, without its trailing zeros
-        // (50.0 -> "50", 2.5 -> "2.5"):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialNumP v n): v with n decimals at most, without its trailing zeros
+        /// (50.0 -&gt; "50", 2.5 -&gt; "2.5"):
+        /// </summary>
         public static string NumP(double v, int n, int dimzin)
         {
             string s = Rtos(v, n, dimzin);
             return s.Contains('.', StringComparison.Ordinal) ? s.TrimEnd('0').TrimEnd('.') : s;
         }
 
-        // (Remote>>Agl:ListSubst row i v): a copy of row with its cell i made v (unchanged when
-        // it has no cell i):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:ListSubst row i v): a copy of row with its cell i made v (unchanged when
+        /// it has no cell i):
+        /// </summary>
         public static string[] Subst(string[] row, int i, string v)
         {
             var res = (string[])row.Clone();
@@ -168,7 +184,9 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // The patterns of pattern, divided at each comma that is not escaped (the backquotes kept):
+        /// <summary>
+        /// The patterns of pattern, divided at each comma that is not escaped (the backquotes kept):
+        /// </summary>
         private static List<string> Alternatives(string pattern)
         {
             var res = new List<string>();
@@ -286,8 +304,10 @@ namespace AggioCad.Core.Data
             return i == s.Length;
         }
 
-        // One sign of a pattern: its kind ('*', '?', '#', '@', '.', '[' a set, '!' a set never closed, 'c' a character),
-        // the character, the set (its characters and ranges) and whether it is the opposite:
+        /// <summary>
+        /// One sign of a pattern: its kind ('*', '?', '#', '@', '.', '[' a set, '!' a set never closed, 'c' a character),
+        /// the character, the set (its characters and ranges) and whether it is the opposite:
+        /// </summary>
         private sealed class Tok
         {
             public char Kind;

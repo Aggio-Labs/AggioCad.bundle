@@ -37,8 +37,10 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    // What the window depends on, loaded or not (a Remote file of the host, a command
-    // turned on in Agl-Suite, a .NET plugin), named as the groups of wt:sethave:
+    /// <summary>
+    /// What the window depends on, loaded or not (a Remote file of the host, a command
+    /// turned on in Agl-Suite, a .NET plugin), named as the groups of wt:sethave:
+    /// </summary>
     public static class SettingsHave
     {
         public const string Setup = "setup";
@@ -62,7 +64,9 @@ namespace AggioCad.Core.Data
         public const string Activity = "activity";
         public const string FileTabs = "filetabs";
 
-        // In the order of wt:sethave:
+        /// <summary>
+        /// In the order of wt:sethave:
+        /// </summary>
         public static readonly string[] All =
         {
             Setup, Phase, DrawOrder, LayerKey, Display, Prefs, SysVar, Revisions, Shrinkwrap, CmdPhase, CmdDrawOrder,
@@ -74,7 +78,9 @@ namespace AggioCad.Core.Data
     {
         // ----- the lists of the choices, as the Lisp has them (section "set lists") -----
 
-        // *ds:units* and *ds:grids* (Remote\Agl-DrawingSetup.lsp): (key label):
+        /// <summary>
+        /// *ds:units* and *ds:grids* (Remote\Agl-DrawingSetup.lsp): (key label):
+        /// </summary>
         public static readonly (string Key, string Label)[] Units =
         {
             ("MetricMm", "Metric 1 mm"), ("MetricTenthMm", "Metric 0.1 mm"), ("MetricHundredthMm", "Metric 0.01 mm"),
@@ -87,7 +93,9 @@ namespace AggioCad.Core.Data
             ("Centimeter", "Centimeter: 2 mm grid, 1 cm major, 1 mm snap"), ("Meter", "Meter: 100 mm grid, 1 m major, 25 mm snap"),
         };
 
-        // *agl:cvlength*, *agl:cvarea*, *agl:cvprec* (AggioCad.mnl): (code label):
+        /// <summary>
+        /// *agl:cvlength*, *agl:cvarea*, *agl:cvprec* (AggioCad.mnl): (code label):
+        /// </summary>
         public static readonly (string Key, string Label)[] CvLength =
         {
             ("m", "Meters"), ("mm", "Millimeters"), ("cm", "Centimeters"), ("km", "Kilometers"), ("in", "Inches"),
@@ -107,21 +115,29 @@ namespace AggioCad.Core.Data
             ("5", "0.00000"), ("6", "0.000000"), ("7", "0.0000000"), ("8", "0.00000000"),
         };
 
-        // *agl:lineweights* (AggioCad.mnl): Scaled lineweights of the Display window, where the
-        // lineweights come from (key label), not set: AutoCAD shows them (LWDISPLAY):
+        /// <summary>
+        /// *agl:lineweights* (AggioCad.mnl): Scaled lineweights of the Display window, where the
+        /// lineweights come from (key label), not set: AutoCAD shows them (LWDISPLAY):
+        /// </summary>
         public static readonly (string Key, string Label)[] Lineweights = { ("Object", "Object"), ("PlotStyle", "Plot style") };
 
-        // *agl:displaycolors* (AggioCad.mnl): Display colors of the Display window, the mode the
-        // objects are shown in (key label), not set: their own colours (ByLayer):
+        /// <summary>
+        /// *agl:displaycolors* (AggioCad.mnl): Display colors of the Display window, the mode the
+        /// objects are shown in (key label), not set: their own colours (ByLayer):
+        /// </summary>
         public static readonly (string Key, string Label)[] DisplayColors =
             {
                 ("PlotStyle", "Plot style"), ("Designator", "Designator"), ("MajorGroup", "Major group"), ("Phase", "Phases")
             };
 
-        // *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
+        /// <summary>
+        /// *agl:langs* (AggioCad.mnl): the languages of DynALisp, (key code lcid):
+        /// </summary>
         public static readonly (string Key, string Code, string Lcid)[] Langs = { ("English", "en", "409"), ("French", "fr", "40C") };
 
-        // *fp:prefs* (Remote\Agl-FilePrefs.lsp): (what label choices), the first choice the default:
+        /// <summary>
+        /// *fp:prefs* (Remote\Agl-FilePrefs.lsp): (what label choices), the first choice the default:
+        /// </summary>
         public static readonly (string What, string Label, (string Key, string Label)[] Choices)[] FpPrefs =
         {
             ("Class", "AEC library classification",
@@ -137,7 +153,9 @@ namespace AggioCad.Core.Data
              }),
         };
 
-        // *fp:langs*: each language AutoCAD is installed in, (language code lcid):
+        /// <summary>
+        /// *fp:langs*: each language AutoCAD is installed in, (language code lcid):
+        /// </summary>
         public static readonly (string Key, string Code, string Lcid)[] FpLangs =
         {
             ("English", "enu", "409"), ("French", "fra", "40C"), ("Chinese-Simplified", "chs", "804"),
@@ -146,18 +164,24 @@ namespace AggioCad.Core.Data
             ("Polish", "plk", "415"), ("Portuguese", "ptb", "416"), ("Russian", "rus", "419"), ("Spanish", "esp", "40A"),
         };
 
-        // The names of the display choices of each context (Remote>>Agl:DisplayNames): the looks
-        // of *ec:looks*, the backgrounds of *ec:colors*, the colours of the file tabs:
+        /// <summary>
+        /// The names of the display choices of each context (Remote&gt;&gt;Agl:DisplayNames): the looks
+        /// of *ec:looks*, the backgrounds of *ec:colors*, the colours of the file tabs:
+        /// </summary>
         public static readonly string[] Looks = { "AggioCad Dark", "Midnight", "Blueprint", "Forest", "Ember", "Plum" };
         public static readonly string[] ModelColors = { "Black", "Default", "White", "Dark gray", "Dark blue" };
         public static readonly string[] LayoutColors = { "White", "Black" };
         public static readonly string[] TabColors = { "Project", "Sheet set" };
 
-        // *ec:lookwas*: the former names of the looks, read as their new names:
+        /// <summary>
+        /// *ec:lookwas*: the former names of the looks, read as their new names:
+        /// </summary>
         public static readonly (string Former, string Name)[] LookWas = { ("DynALisp Dark", "AggioCad Dark"), ("DynALisp Neutral", "AggioCad Dark"), ("DynALisp", "Midnight") };
 
-        // *agl:prepsteps* and *agl:prepgroups* (AggioCad.mnl): the steps of the output prep, the commands
-        // redefined by group (the first of each one names its column):
+        /// <summary>
+        /// *agl:prepsteps* and *agl:prepgroups* (AggioCad.mnl): the steps of the output prep, the commands
+        /// redefined by group (the first of each one names its column):
+        /// </summary>
         public static readonly (string Key, string Label)[] PrepSteps =
         {
             ("LAYERS", "Turn on and thaw all layers"), ("UNHIDE", "Unhide hidden / isolated objects"),
@@ -175,24 +199,32 @@ namespace AggioCad.Core.Data
             new[] { "REGEN" },
         };
 
-        // *agl:setdefs*: the drawing defaults, (what kind tile):
+        /// <summary>
+        /// *agl:setdefs*: the drawing defaults, (what kind tile):
+        /// </summary>
         public static readonly (string What, string Kind, string Tile)[] SetDefs =
         {
             ("Units", "Imperial", "uim"), ("Units", "Metric", "umt"), ("Grid", "Imperial", "gim"), ("Grid", "Metric", "gmt"),
         };
 
-        // *agl:setprefs*: the tiles of *fp:prefs* in the File Preferences window:
+        /// <summary>
+        /// *agl:setprefs*: the tiles of *fp:prefs* in the File Preferences window:
+        /// </summary>
         public static readonly string[] SetPrefs = { "pcl", "pun", "pla" };
 
-        // *agl:setdisplay* with *ec:prefs*: the popups of the Display window, (tile context
-        // setting), the context named as Remote>>Agl:DisplayNames names it:
+        /// <summary>
+        /// *agl:setdisplay* with *ec:prefs*: the popups of the Display window, (tile context
+        /// setting), the context named as Remote&gt;&gt;Agl:DisplayNames names it:
+        /// </summary>
         public static readonly (string Tile, string Context, string Env)[] SetDisplay =
         {
             ("ifc", "INTERFACE", "DynalispInterface"), ("bkg", "MODEL", "DynalispBackground"),
             ("lbk", "LAYOUT", "DynalispLayoutBackground"), ("ftb", "TABS", "DynalispFileTabColors"),
         };
 
-        // The values of Agl:SetApply, named as *agl:setslots* of AggioCad.mnl, in its order:
+        /// <summary>
+        /// The values of Agl:SetApply, named as *agl:setslots* of AggioCad.mnl, in its order:
+        /// </summary>
         public static readonly string[] Slots =
         {
             "aph", "ado", "prp", "cfg", "defs", "bkg", "pfp", "rea", "syn", "dso", "dpo", "svo", "gaps", "aup", "lkm", "alk",
@@ -201,12 +233,16 @@ namespace AggioCad.Core.Data
 
         public static IEnumerable<string> PrepCmds => PrepGroups.SelectMany(g => g);
 
-        // (Agl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
-        // DynALisp does not have it:
+        /// <summary>
+        /// (Agl:LangAcad): the code of the language of the AutoCAD installed ("fr"), "en" when
+        /// DynALisp does not have it:
+        /// </summary>
         public static string LangAcad(string productKey) =>
             Langs.First(l => l.Key == (OfProductKey(productKey, Langs) ?? "English")).Code;
 
-        // (Agl:Lang): the language of DynALisp, the one of AutoCAD until it is set:
+        /// <summary>
+        /// (Agl:Lang): the language of DynALisp, the one of AutoCAD until it is set:
+        /// </summary>
         public static string Lang(Func<string, string> env, string productKey)
         {
             string key = env("DynalispLanguage");
@@ -214,7 +250,9 @@ namespace AggioCad.Core.Data
             return OfProductKey(productKey, Langs) ?? "English";
         }
 
-        // (Agl:PrefGet what):
+        /// <summary>
+        /// (Agl:PrefGet what):
+        /// </summary>
         public static string PrefGet(Func<string, string> env, string what, string productKey)
         {
             string key = env("DynalispPref" + what);
@@ -224,12 +262,16 @@ namespace AggioCad.Core.Data
             return ch[0].Key;
         }
 
-        // The names of the choices of a context (Remote>>Agl:DisplayNames):
+        /// <summary>
+        /// The names of the choices of a context (Remote&gt;&gt;Agl:DisplayNames):
+        /// </summary>
         public static string[] DisplayNames(string ctx) =>
             ctx == "TABS" ? TabColors : ctx == "INTERFACE" ? Looks : ctx == "MODEL" ? ModelColors : LayoutColors;
 
-        // (Remote>>Agl:DisplayPref): the display settings chosen, in the order of SetDisplay,
-        // null when not set; the Interface not set is the former Palettes or Ribbon setting:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:DisplayPref): the display settings chosen, in the order of SetDisplay,
+        /// null when not set; the Interface not set is the former Palettes or Ribbon setting:
+        /// </summary>
         public static string[] DisplayPref(Func<string, string> env) =>
             SetDisplay.Select(p =>
             {
@@ -248,23 +290,29 @@ namespace AggioCad.Core.Data
                 return DisplayNames(p.Context).Contains(name) ? name : null;
             }).ToArray();
 
-        // (Remote>>Agl:ShrinkwrapStep kind): the gap step, a number greater than 0, its default
-        // without one:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:ShrinkwrapStep kind): the gap step, a number greater than 0, its default
+        /// without one:
+        /// </summary>
         public static double ShrinkwrapStep(Func<string, string> env, string kind)
         {
             var v = Lisp.Distof(env("DynalispShrinkGap" + kind) ?? "");
             return v is double d && d > 0 ? d : kind == "Metric" ? 25.0 : 1.0;
         }
 
-        // (Agl:ScaledLineweightsRead): the key of DynalispScaledLineweights, null when it is not
-        // one:
+        /// <summary>
+        /// (Agl:ScaledLineweightsRead): the key of DynalispScaledLineweights, null when it is not
+        /// one:
+        /// </summary>
         public static string LineweightsRead(Func<string, string> env)
         {
             string k = env("DynalispScaledLineweights");
             return Lineweights.Any(l => l.Key == k) ? k : null;
         }
 
-        // (Agl:DisplayColorsRead): the key of DynalispDisplayColors, null when it is not one:
+        /// <summary>
+        /// (Agl:DisplayColorsRead): the key of DynalispDisplayColors, null when it is not one:
+        /// </summary>
         public static string DisplayColorsRead(Func<string, string> env)
         {
             string k = env("DynalispDisplayColors");
@@ -272,7 +320,9 @@ namespace AggioCad.Core.Data
             return DisplayColors.Any(l => l.Key == k) ? k : null;
         }
 
-        // (Agl:ConvertedUnitsRead):
+        /// <summary>
+        /// (Agl:ConvertedUnitsRead):
+        /// </summary>
         public static ConvertedUnits ConvertedUnitsRead(Func<string, string> env)
         {
             string Of(string name, (string Key, string Label)[] lst)
@@ -290,9 +340,11 @@ namespace AggioCad.Core.Data
             };
         }
 
-        // (Agl:SetRead): the values being edited, read from the user settings (env), the parts
-        // loaded (have), the file of PrepSuite.csv read (prep, null when there is none), the
-        // product key of AutoCAD and DIMZIN (the gap steps are written by rtos):
+        /// <summary>
+        /// (Agl:SetRead): the values being edited, read from the user settings (env), the parts
+        /// loaded (have), the file of PrepSuite.csv read (prep, null when there is none), the
+        /// product key of AutoCAD and DIMZIN (the gap steps are written by rtos):
+        /// </summary>
         public static SettingsValues Read(Func<string, string> env, Func<string, bool> have, Table prep, string productKey, int dimzin)
         {
             bool Has(string g, string name) => have(g) && On(env, name);
@@ -356,18 +408,26 @@ namespace AggioCad.Core.Data
 
         // ----- the output prep -----
 
-        // (Agl:SuiteKey s): its letters A to Z only, in capitals:
+        /// <summary>
+        /// (Agl:SuiteKey s): its letters A to Z only, in capitals:
+        /// </summary>
         public static string SuiteKey(string s) => new string(Lisp.StrCase(s ?? "").Where(c => c >= 'A' && c <= 'Z').ToArray());
 
-        // (Agl:SuiteBit s): "1" for 1, ON, YES, TRUE or X (any case, spaces around), else "0":
+        /// <summary>
+        /// (Agl:SuiteBit s): "1" for 1, ON, YES, TRUE or X (any case, spaces around), else "0":
+        /// </summary>
         public static string SuiteBit(string s) =>
             s != null && new[] { "1", "ON", "YES", "TRUE", "X" }.Contains(Lisp.StrCase(s.Trim(' '))) ? "1" : "0";
 
-        // (Agl:PrepCol cmd): the column of a command, the first of its group:
+        /// <summary>
+        /// (Agl:PrepCol cmd): the column of a command, the first of its group:
+        /// </summary>
         public static string PrepCol(string cmd) => PrepGroups.First(g => g.Contains(cmd))[0];
 
-        // (Agl:PrepRead): the steps each command runs, from the file read (null: none); a step
-        // given twice is the last row of it:
+        /// <summary>
+        /// (Agl:PrepRead): the steps each command runs, from the file read (null: none); a step
+        /// given twice is the last row of it:
+        /// </summary>
         public static List<(string Cmd, List<string> Steps)> PrepRead(Table t)
         {
             var hdr = t?.Header?.Select(SuiteKey).ToList() ?? new List<string>();
@@ -386,7 +446,9 @@ namespace AggioCad.Core.Data
             }).ToList();
         }
 
-        // (Agl:PrepWinVals cfg): the checkboxes t_<STEP>_<COLUMN>, for each command:
+        /// <summary>
+        /// (Agl:PrepWinVals cfg): the checkboxes t_&lt;STEP&gt;_&lt;COLUMN&gt;, for each command:
+        /// </summary>
         public static List<WinVal> PrepVals(List<(string Cmd, List<string> Steps)> cfg)
         {
             var res = new List<WinVal>();
@@ -399,13 +461,17 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Agl:PrepWinGet res):
+        /// <summary>
+        /// (Agl:PrepWinGet res):
+        /// </summary>
         public static List<(string Cmd, List<string> Steps)> PrepGet(IDictionary<string, string> v) =>
             PrepCmds.Select(cmd => (cmd, PrepSteps.Select(s => s.Key).Where(stp => OnOf(v, "t_" + stp + "_" + PrepCol(cmd))).ToList())).ToList();
 
-        // (Dyl:SetWinGet res): the values being edited from those of the window v (the values of
-        // its sub-windows too), what the window does not have kept from was (the file
-        // preferences when not loaded, the gap steps when one is not a number greater than 0):
+        /// <summary>
+        /// (Dyl:SetWinGet res): the values being edited from those of the window v (the values of
+        /// its sub-windows too), what the window does not have kept from was (the file
+        /// preferences when not loaded, the gap steps when one is not a number greater than 0):
+        /// </summary>
         public static SettingsValues Get(SettingsValues was, IDictionary<string, string> v, Func<string, bool> have)
         {
             var s = new SettingsValues
@@ -457,14 +523,18 @@ namespace AggioCad.Core.Data
             return s;
         }
 
-        // The slots whose value changed from old to cur (Agl:SetApply applies only those):
+        /// <summary>
+        /// The slots whose value changed from old to cur (Agl:SetApply applies only those):
+        /// </summary>
         public static List<string> Changed(SettingsValues old, SettingsValues cur) =>
             Slots.Where(k => Key(old, k) != Key(cur, k)).ToList();
 
-        // The user settings the setters of Agl:SetApply write for the slots changed (setenv),
-        // in their order: (name value), value "" to clear one. legacy: the former display
-        // settings that are set (DynalispPaletteColors, DynalispRibbonColors, DynalispColorTheme),
-        // cleared by Remote>>Agl:DisplayPrefSet:
+        /// <summary>
+        /// The user settings the setters of Agl:SetApply write for the slots changed (setenv),
+        /// in their order: (name value), value "" to clear one. legacy: the former display
+        /// settings that are set (DynalispPaletteColors, DynalispRibbonColors, DynalispColorTheme),
+        /// cleared by Remote&gt;&gt;Agl:DisplayPrefSet:
+        /// </summary>
         public static List<(string Name, string Value)> Writes(SettingsValues cur, IEnumerable<string> changed, Func<string, string> env)
         {
             var w = new List<(string, string)>();
@@ -536,7 +606,9 @@ namespace AggioCad.Core.Data
             return w.Distinct().ToList();
         }
 
-        // (Agl:PrepWrite cfg): the rows of PrepSuite.csv, its header first:
+        /// <summary>
+        /// (Agl:PrepWrite cfg): the rows of PrepSuite.csv, its header first:
+        /// </summary>
         public static List<string[]> PrepRows(List<(string Cmd, List<string> Steps)> cfg)
         {
             var cols = PrepGroups.Select(g => g[0]).ToList();
@@ -550,9 +622,11 @@ namespace AggioCad.Core.Data
             return rows;
         }
 
-        // (Dyl:SetWinVals): the values of the window and of its sub-windows, from the values
-        // being edited; git: DynALisp is a git clone (Agl:InfoGit-p); profile: the current
-        // profile of AutoCAD:
+        /// <summary>
+        /// (Dyl:SetWinVals): the values of the window and of its sub-windows, from the values
+        /// being edited; git: DynALisp is a git clone (Agl:InfoGit-p); profile: the current
+        /// profile of AutoCAD:
+        /// </summary>
         public static List<WinVal> Vals(SettingsValues s, Func<string, bool> have, bool git, string profile)
         {
             var v = new List<WinVal>();
@@ -675,11 +749,15 @@ namespace AggioCad.Core.Data
 
         // ----- read -----
 
-        // (= "1" (getenv name)):
+        /// <summary>
+        /// (= "1" (getenv name)):
+        /// </summary>
         private static bool On(Func<string, string> env, string name) => env(name) == "1";
 
-        // The key of a lcid of the product key of AutoCAD (...\ACAD-A101:40C) in langs, null
-        // when none ((wcmatch (strcase (vlax-product-key)) "*:<lcid>")):
+        /// <summary>
+        /// The key of a lcid of the product key of AutoCAD (...\ACAD-A101:40C) in langs, null
+        /// when none ((wcmatch (strcase (vlax-product-key)) "*:&lt;lcid&gt;")):
+        /// </summary>
         private static string OfProductKey(string productKey, IEnumerable<(string Key, string Code, string Lcid)> langs)
         {
             string k = Lisp.StrCase(productKey ?? "");
@@ -687,18 +765,24 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:PresetChoices what):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetChoices what):
+        /// </summary>
         private static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
 
         private static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
 
-        // (Agl:PrepDefault stp cmd): a step PrepSuite.csv does not give:
+        /// <summary>
+        /// (Agl:PrepDefault stp cmd): a step PrepSuite.csv does not give:
+        /// </summary>
         private static bool PrepDefault(string stp, string cmd) =>
             stp == "DRAWORDERCLEAN" ? false : cmd == "REGEN" ? stp == "DRAWORDER" : stp != "DRAWORDER";
 
         // ----- what the window gives back -----
 
-        // (Agl:WinIdx res key): the index picked in a list, 0 when none or not a number:
+        /// <summary>
+        /// (Agl:WinIdx res key): the index picked in a list, 0 when none or not a number:
+        /// </summary>
         private static int Idx(IDictionary<string, string> v, string key)
         {
             if (!v.TryGetValue(key, out var s) || s == null) return 0;
@@ -755,7 +839,9 @@ namespace AggioCad.Core.Data
 
         // ----- the values of the window -----
 
-        // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
+        /// <summary>
+        /// (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
+        /// </summary>
         private static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
 
         private static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
@@ -772,8 +858,10 @@ namespace AggioCad.Core.Data
         }
     }
 
-    // The file preferences being edited (st:pfp): the AggioCad profile toggle, the keys of
-    // *fp:prefs* (Class, Units, Language), the custom dictionaries:
+    /// <summary>
+    /// The file preferences being edited (st:pfp): the AggioCad profile toggle, the keys of
+    /// *fp:prefs* (Class, Units, Language), the custom dictionaries:
+    /// </summary>
     public sealed class FilePrefs
     {
         public bool On;
@@ -781,7 +869,9 @@ namespace AggioCad.Core.Data
         public string[] Keys = new string[3];
     }
 
-    // The converted units being edited (st:cvu): on, codes of the length, area and precision:
+    /// <summary>
+    /// The converted units being edited (st:cvu): on, codes of the length, area and precision:
+    /// </summary>
     public sealed class ConvertedUnits
     {
         public bool On;
@@ -790,7 +880,9 @@ namespace AggioCad.Core.Data
         public string Precision;
     }
 
-    // The values being edited, the st:* of c:Agl-Settings:
+    /// <summary>
+    /// The values being edited, the st:* of c:Agl-Settings:
+    /// </summary>
     public sealed class SettingsValues
     {
         public string[] Defs = new string[4];          // st:defs, in the order of SetDefs (null: not checked)

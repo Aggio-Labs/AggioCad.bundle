@@ -89,13 +89,17 @@ using System.Windows.Shapes;
 
 namespace AggioCad.Windows
 {
-    // A control filled from the table key/rows of the values (View.Fill):
+    /// <summary>
+    /// A control filled from the table key/rows of the values (View.Fill):
+    /// </summary>
     public interface IShowsRows
     {
         void Attach(Func<string, FrameworkElement> find, List<string[]> rows);
     }
 
-    // A control whose cards are laid in columns picked by a ColumnChoice:
+    /// <summary>
+    /// A control whose cards are laid in columns picked by a ColumnChoice:
+    /// </summary>
     public interface IColumns
     {
         int Columns { get; set; }
@@ -103,8 +107,10 @@ namespace AggioCad.Windows
 
     public static class Page
     {
-        // The content of the window w, out of it, in a border that takes its resources (its
-        // theme), its font and its background: what a window file shows as a page.
+        /// <summary>
+        /// The content of the window w, out of it, in a border that takes its resources (its
+        /// theme), its font and its background: what a window file shows as a page.
+        /// </summary>
         public static Border Of(Window w)
         {
             var content = (UIElement)w.Content;
@@ -128,7 +134,9 @@ namespace AggioCad.Windows
         }
     }
 
-    // ---- the recent drawings ----
+    /// <summary>
+    /// ---- the recent drawings ----
+    /// </summary>
     public class RecentDrawings : ContentControl, IShowsRows, IColumns
     {
         public const string RowsSuffix = StartUi.RowsSuffix;
@@ -142,8 +150,10 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register("Columns", typeof(int), typeof(RecentDrawings),
             new PropertyMetadata(0, (d, e) => ((RecentDrawings)d).Fit()));
 
-        // What a drawing can pin (the label of its menu item, the path, pinned already), given
-        // by the plugin; none: the drawing itself only.
+        /// <summary>
+        /// What a drawing can pin (the label of its menu item, the path, pinned already), given
+        /// by the plugin; none: the drawing itself only.
+        /// </summary>
         public Func<string, List<(string Label, string Path, bool Pinned)>> PinChoices;
 
         public Func<string, bool> HasPreview;
@@ -156,7 +166,9 @@ namespace AggioCad.Windows
 
         private int _perRow;
 
-        // The rows shown, to draw the tiles again only when they changed:
+        /// <summary>
+        /// The rows shown, to draw the tiles again only when they changed:
+        /// </summary>
         private List<string[]> _rows;
         private TextBox _search;
         private TextBlock _count;
@@ -175,16 +187,20 @@ namespace AggioCad.Windows
             _panel.SizeChanged += (s, e) => Fit();
         }
 
-        // A drawing to open (its path, read-only), a drawing to show in its folder, a path to
-        // pin or unpin (Pin: its path, true to pin):
+        /// <summary>
+        /// A drawing to open (its path, read-only), a drawing to show in its folder, a path to
+        /// pin or unpin (Pin: its path, true to pin):
+        /// </summary>
         public event Action<string, bool> Opened;
 
         public event Action<string> Folder;
 
         public event Action<string, bool> Pin;
 
-        // A picture chosen for a drawing (its path, then Picture, Area or Own), and whether it
-        // has one (given by the plugin):
+        /// <summary>
+        /// A picture chosen for a drawing (its path, then Picture, Area or Own), and whether it
+        /// has one (given by the plugin):
+        /// </summary>
         public event Action<string, string> Preview;
 
         public string Search { get => (string)GetValue(SearchProperty); set => SetValue(SearchProperty, value); }
@@ -192,17 +208,25 @@ namespace AggioCad.Windows
         public double TileWidth { get => (double)GetValue(TileWidthProperty); set => SetValue(TileWidthProperty, value); }
         public int Max { get => (int)GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
 
-        // Rows of tiles shown at most (0: Max only), as many tiles in a row as fit:
+        /// <summary>
+        /// Rows of tiles shown at most (0: Max only), as many tiles in a row as fit:
+        /// </summary>
         public int Rows { get => (int)GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
 
-        // The graph a tile clicked shows the time of (an ActivityGraph):
+        /// <summary>
+        /// The graph a tile clicked shows the time of (an ActivityGraph):
+        /// </summary>
         public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
 
-        // Tiles in a row (0: as many as fit at TileWidth), each as wide as a row divided by them:
+        /// <summary>
+        /// Tiles in a row (0: as many as fit at TileWidth), each as wide as a row divided by them:
+        /// </summary>
         public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
 
-        // The tiles of the rows (null: none yet, read), and the controls that filter them
-        // (find: a control of the window by its name):
+        /// <summary>
+        /// The tiles of the rows (null: none yet, read), and the controls that filter them
+        /// (find: a control of the window by its name):
+        /// </summary>
         public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
         {
             var g = find(Graph ?? "") as ActivityGraph;
@@ -251,7 +275,9 @@ namespace AggioCad.Windows
         internal static bool Same(List<string[]> a, List<string[]> b) =>
             a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(t => t);
 
-        // A sheet set of the recent list (its time: the drawings of its folder):
+        /// <summary>
+        /// A sheet set of the recent list (its time: the drawings of its folder):
+        /// </summary>
         private static bool Dst(string path) => path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase);
 
         private void Mark()
@@ -347,7 +373,9 @@ namespace AggioCad.Windows
         }
     }
 
-    // ---- the pins ----
+    /// <summary>
+    /// ---- the pins ----
+    /// </summary>
     public class PinnedItems : ContentControl, IShowsRows, IColumns
     {
         public static readonly DependencyProperty GraphProperty = DependencyProperty.Register("Graph", typeof(string), typeof(PinnedItems));
@@ -383,13 +411,17 @@ namespace AggioCad.Windows
 
         public event Action<string> Unpinned;
 
-        // A picture chosen for a pin (as for the recent drawings):
+        /// <summary>
+        /// A picture chosen for a pin (as for the recent drawings):
+        /// </summary>
         public event Action<string, string> Preview;
 
         public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
         public double CardWidth { get => (double)GetValue(CardWidthProperty); set => SetValue(CardWidthProperty, value); }
 
-        // Cards in a row (0: as many as fit at CardWidth), their pictures larger as they widen:
+        /// <summary>
+        /// Cards in a row (0: as many as fit at CardWidth), their pictures larger as they widen:
+        /// </summary>
         public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
 
         public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)
@@ -429,7 +461,9 @@ namespace AggioCad.Windows
             }
         }, Columns);
 
-        // The card of the scope of the graph marked:
+        /// <summary>
+        /// The card of the scope of the graph marked:
+        /// </summary>
         private void Mark()
         {
             foreach (var (card, path) in _cards)
@@ -442,8 +476,10 @@ namespace AggioCad.Windows
             Mark();
         }
 
-        // A card opened: a drawing, a sheet set (in the Sheet Set Manager), a project (its
-        // folder: no command opens one):
+        /// <summary>
+        /// A card opened: a drawing, a sheet set (in the Sheet Set Manager), a project (its
+        /// folder: no command opens one):
+        /// </summary>
         private void Open(string path, string kind)
         {
             if (kind == "Project") Folder?.Invoke(path);
@@ -504,9 +540,11 @@ namespace AggioCad.Windows
 
     static partial class StartUi
     {
-        // The shape of every picture of a drawing on the page (its width / its height): the
-        // tiles and the cards are cut to it, a picture filling its frame (Previews.cs makes
-        // the pictures chosen in it, Frame.cs frames a picture of another shape):
+        /// <summary>
+        /// The shape of every picture of a drawing on the page (its width / its height): the
+        /// tiles and the cards are cut to it, a picture filling its frame (Previews.cs makes
+        /// the pictures chosen in it, Frame.cs frames a picture of another shape):
+        /// </summary>
         public const double PreviewAspect = 1.6;
 
         public const string RowsSuffix = "/rows";
@@ -522,8 +560,10 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // A card that shows (click) or opens (double click) what it is: the first click of a
-        // double click shows it, the second opens it; Enter opens it too.
+        /// <summary>
+        /// A card that shows (click) or opens (double click) what it is: the first click of a
+        /// double click shows it, the second opens it; Enter opens it too.
+        /// </summary>
         public static void ClickOrOpen(Button b, Action click, Action open)
         {
             b.PreviewMouseLeftButtonDown += (s, e) =>
@@ -535,8 +575,10 @@ namespace AggioCad.Windows
             b.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) { open(); e.Handled = true; } };
         }
 
-        // The sheet set or project of a drawing: a dot of its colour (#RRGGBB, as its file tabs)
-        // and its name; null when it has none:
+        /// <summary>
+        /// The sheet set or project of a drawing: a dot of its colour (#RRGGBB, as its file tabs)
+        /// and its name; null when it has none:
+        /// </summary>
         public static FrameworkElement Group(string name, string colour)
         {
             if (string.IsNullOrEmpty(name)) return null;
@@ -550,7 +592,9 @@ namespace AggioCad.Windows
             return line;
         }
 
-        // A title that goes on a second line when it is too long for one (cut after the second):
+        /// <summary>
+        /// A title that goes on a second line when it is too long for one (cut after the second):
+        /// </summary>
         public static TextBlock Title(string text, string brush = null, double size = 0, bool bold = false)
         {
             var t = Text(text, brush, size, bold);
@@ -566,8 +610,10 @@ namespace AggioCad.Windows
             return m;
         }
 
-        // The items of a menu that give a drawing a picture of the user's choice: an image,
-        // the area of the drawing (area: a drawing found), or its own preview again:
+        /// <summary>
+        /// The items of a menu that give a drawing a picture of the user's choice: an image,
+        /// the area of the drawing (area: a drawing found), or its own preview again:
+        /// </summary>
         public static void PreviewItems(ContextMenu menu, string path, bool area, Func<string, bool> has, Action<string, string> run)
         {
             if (run == null) return;
@@ -578,7 +624,9 @@ namespace AggioCad.Windows
             menu.Items.Add(MenuOf("Use its own preview", () => run(path, "Own"), has?.Invoke(path) == true));
         }
 
-        // A text that acts as a link (Accent, underlined under the mouse):
+        /// <summary>
+        /// A text that acts as a link (Accent, underlined under the mouse):
+        /// </summary>
         public static TextBlock Link(string text, Action run, string brush = "Dyl.Accent")
         {
             var t = Text(text, brush);
@@ -589,7 +637,9 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // The picture of a .png file (read at once, the file left free), null when it cannot:
+        /// <summary>
+        /// The picture of a .png file (read at once, the file left free), null when it cannot:
+        /// </summary>
         public static ImageSource Thumb(string file)
         {
             if (string.IsNullOrEmpty(file) || !System.IO.File.Exists(file)) return null;
@@ -607,8 +657,10 @@ namespace AggioCad.Windows
             catch { return null; }
         }
 
-        // A drawing without a picture: a sheet with its corner folded, in the muted ink; a sheet
-        // set: three sheets; a project: a folder.
+        /// <summary>
+        /// A drawing without a picture: a sheet with its corner folded, in the muted ink; a sheet
+        /// set: three sheets; a project: a folder.
+        /// </summary>
         public static UIElement Glyph(string kind, double scale = 1)
         {
             string data = kind == "Sheet set"
@@ -631,7 +683,9 @@ namespace AggioCad.Windows
             return p;
         }
 
-        // "3 h 05", "12 min", "< 1 min":
+        /// <summary>
+        /// "3 h 05", "12 min", "&lt; 1 min":
+        /// </summary>
         public static string Dur(double seconds)
         {
             long m = (long)Math.Round(seconds / 60);
@@ -640,11 +694,13 @@ namespace AggioCad.Windows
             return (m / 60) + " h " + (m % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
-        // The cards of a row as wide as it, all alike: as many as fit at their least width
-        // min, with a gap after each (the panel is given a margin of -gap on its right, so the
-        // last card of a row ends at the edge of the column); each card resized by size when
-        // given (a picture that follows its width). Gives how many fit in a row:
-        // columns > 0: that many in a row, whatever their width.
+        /// <summary>
+        /// The cards of a row as wide as it, all alike: as many as fit at their least width
+        /// min, with a gap after each (the panel is given a margin of -gap on its right, so the
+        /// last card of a row ends at the edge of the column); each card resized by size when
+        /// given (a picture that follows its width). Gives how many fit in a row:
+        /// columns &gt; 0: that many in a row, whatever their width.
+        /// </summary>
         public static int FillRow(WrapPanel panel, double min, double gap, Action<FrameworkElement, double> size = null, int columns = 0)
         {
             double w = panel.ActualWidth;
@@ -663,7 +719,9 @@ namespace AggioCad.Windows
             return n;
         }
 
-        // The name of a drawing and its folder:
+        /// <summary>
+        /// The name of a drawing and its folder:
+        /// </summary>
         public static string Name(string path)
         {
             try { return System.IO.Path.GetFileNameWithoutExtension(path); } catch { return path; }
@@ -675,10 +733,14 @@ namespace AggioCad.Windows
         }
     }
 
-    // ---- the active time ----
+    /// <summary>
+    /// ---- the active time ----
+    /// </summary>
     public class ActivityGraph : ContentControl, IShowsRows
     {
-        // The measures, in the order of their pills: name, what its total is of, what it counts.
+        /// <summary>
+        /// The measures, in the order of their pills: name, what its total is of, what it counts.
+        /// </summary>
         public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits", "Plugin edits", "Added", "Erased" };
 
         private const double Cell = 11;
@@ -691,13 +753,17 @@ namespace AggioCad.Windows
         private static readonly double[] ObjectLevels = { 1, 50, 250, 1000 };           // the objects of a level 1 to 4
         private static readonly double[] Opacities = { 0.32, 0.55, 0.78, 1.0 };
 
-        // the field of each measure in a row:
+        /// <summary>
+        /// the field of each measure in a row:
+        /// </summary>
         private static readonly int[] Fields = { 3, 1, 5, 4, 6, 7, 8, 9 };
 
         private readonly TextBlock _total = StartUi.Text("", "Dyl.Heading", 14.5);
         private readonly TextBlock _legend;
 
-        // the row of the legend, as wide as the grid (its text wraps under it):
+        /// <summary>
+        /// the row of the legend, as wide as the grid (its text wraps under it):
+        /// </summary>
         private readonly DockPanel _legendRow;
         private readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
         private readonly TextBlock _all;
@@ -708,10 +774,14 @@ namespace AggioCad.Windows
         private readonly StackPanel _list = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
         private readonly StackPanel _details = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
 
-        // The sheet sets and projects whose drawings are shown (by their name):
+        /// <summary>
+        /// The sheet sets and projects whose drawings are shown (by their name):
+        /// </summary>
         private readonly HashSet<string> _open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        // the width of the card inside (the squares grow to fill it, Pitch at least):
+        /// <summary>
+        /// the width of the card inside (the squares grow to fill it, Pitch at least):
+        /// </summary>
         private double _avail;
 
         private string _measure = "Working";
@@ -798,10 +868,14 @@ namespace AggioCad.Windows
 
         public event Action<string> MeasurePicked;
 
-        // The scope changed here (Show all): the pins mark their card again.
+        /// <summary>
+        /// The scope changed here (Show all): the pins mark their card again.
+        /// </summary>
         public event Action Scopes;
 
-        // The measure shown (Working when unknown):
+        /// <summary>
+        /// The measure shown (Working when unknown):
+        /// </summary>
         public string MeasureShown
         {
             get => _measure;
@@ -815,7 +889,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The counts saved this session, by measure, beside the total of a count:
+        /// <summary>
+        /// The counts saved this session, by measure, beside the total of a count:
+        /// </summary>
         public Dictionary<string, double> SessionSaved
         {
             get => _session;
@@ -849,8 +925,10 @@ namespace AggioCad.Windows
             Draw();
         }
 
-        // Only the time of a drawing, or of the drawings of a folder (a sheet set, a project:
-        // the folder of its file and every folder under it); null: all of it.
+        /// <summary>
+        /// Only the time of a drawing, or of the drawings of a folder (a sheet set, a project:
+        /// the folder of its file and every folder under it); null: all of it.
+        /// </summary>
         public void SetScope(string path, string name, bool folder)
         {
             _scope = path;
@@ -860,14 +938,18 @@ namespace AggioCad.Windows
             Scopes?.Invoke();
         }
 
-        // A card clicked: its time only, clicked again: all of it.
+        /// <summary>
+        /// A card clicked: its time only, clicked again: all of it.
+        /// </summary>
         public void ToggleScope(string path, string name, bool folder)
         {
             if (string.Equals(_scope, path, StringComparison.OrdinalIgnoreCase)) SetScope(null, null, false);
             else SetScope(path, name, folder);
         }
 
-        // a count, not a time; its unit (one, many):
+        /// <summary>
+        /// a count, not a time; its unit (one, many):
+        /// </summary>
         private static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
 
         private static (string One, string Many) Unit(string m) =>
@@ -918,7 +1000,9 @@ namespace AggioCad.Windows
 
         private double Value(Row r) => r.V[Fields[Math.Max(0, Array.IndexOf(Measures, _measure))]];
 
-        // A value as it is read: a time, or a count:
+        /// <summary>
+        /// A value as it is read: a time, or a count:
+        /// </summary>
         private string Say(double v) => IsEdits ? Count(v) : StartUi.Dur(v);
 
         private string Count(double v)
@@ -1044,7 +1128,9 @@ namespace AggioCad.Windows
             return b;
         }
 
-        // The drawings of the day or the month picked, else of the last month with time:
+        /// <summary>
+        /// The drawings of the day or the month picked, else of the last month with time:
+        /// </summary>
         private void DrawDetails(List<Row> rows, DateTime from, DateTime to)
         {
             _list.Children.Clear();
@@ -1125,9 +1211,11 @@ namespace AggioCad.Windows
             if (items.Count > 8) _list.Children.Add(Small("... and " + (items.Count - 8) + " more", new Thickness(0, 4, 0, 0)));
         }
 
-        // A line of the list: its time (and days), a bar against the most, and the drawing
-        // (a link that opens it), indented under its sheet set or project; no drawing: the
-        // caller adds its title.
+        /// <summary>
+        /// A line of the list: its time (and days), a bar against the most, and the drawing
+        /// (a link that opens it), indented under its sheet set or project; no drawing: the
+        /// caller adds its title.
+        /// </summary>
         private DockPanel Line(string path, double value, int days, double most, double indent)
         {
             var line = new DockPanel { Margin = new Thickness(indent, 4, 0, 0) };
@@ -1154,7 +1242,9 @@ namespace AggioCad.Windows
             return line;
         }
 
-        // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
+        /// <summary>
+        /// a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
+        /// </summary>
         private struct Row { public DateTime Day; public double[] V; public string Path;
 public string Group;
 public string Colour; }
@@ -1162,9 +1252,11 @@ public string Colour; }
 
     // ---- the columns picked ----
 
-    // <agl:ColumnChoice x:Name="pnc" Target="pin" Choices="1,2,3,4"/>: the columns of the cards
-    // of Target (an IColumns), as small pills; its value the columns picked ("" or 0: as many
-    // as fit), given by the plugin, Picked raised when the user picks one (to keep it).
+    /// <summary>
+    /// &lt;agl:ColumnChoice x:Name="pnc" Target="pin" Choices="1,2,3,4"/&gt;: the columns of the cards
+    /// of Target (an IColumns), as small pills; its value the columns picked ("" or 0: as many
+    /// as fit), given by the plugin, Picked raised when the user picks one (to keep it).
+    /// </summary>
     public class ColumnChoice : ContentControl
     {
         public static readonly DependencyProperty TargetProperty = DependencyProperty.Register("Target", typeof(string), typeof(ColumnChoice));
@@ -1227,7 +1319,9 @@ public string Colour; }
         }
     }
 
-    // ---- the templates ----
+    /// <summary>
+    /// ---- the templates ----
+    /// </summary>
     public class TemplateList : ContentControl, IShowsRows
     {
         private readonly StackPanel _list = new StackPanel();
@@ -1244,7 +1338,9 @@ public string Colour; }
             Content = stack;
         }
 
-        // A drawing to start from a template (its path), the templates to browse:
+        /// <summary>
+        /// A drawing to start from a template (its path), the templates to browse:
+        /// </summary>
         public event Action<string> New;
 
         public event Action Browse;
@@ -1278,7 +1374,9 @@ public string Colour; }
         }
     }
 
-    // ---- the tasks of the projects ----
+    /// <summary>
+    /// ---- the tasks of the projects ----
+    /// </summary>
     public class ProjectTasks : ContentControl, IShowsRows
     {
         private readonly StackPanel _cards = new StackPanel();
@@ -1295,14 +1393,18 @@ public string Colour; }
             Content = stack;
         }
 
-        // A task added (project, text), checked or not (project, id, done), deleted (project, id):
+        /// <summary>
+        /// A task added (project, text), checked or not (project, id, done), deleted (project, id):
+        /// </summary>
         public event Action<string, string> Added;
 
         public event Action<string, string, bool> Checked;
 
         public event Action<string, string> Removed;
 
-        // Its tasks kept with the project (project, true) or by the user (false):
+        /// <summary>
+        /// Its tasks kept with the project (project, true) or by the user (false):
+        /// </summary>
         public event Action<string, bool> Shared;
 
         public void Attach(Func<string, FrameworkElement> find, List<string[]> rows)

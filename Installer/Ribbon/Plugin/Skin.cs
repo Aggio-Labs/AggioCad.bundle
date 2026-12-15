@@ -70,17 +70,23 @@ namespace AggioCad.Ribbon
             () => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme,
             t => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme = (Autodesk.Windows.Palettes.PaletteTheme)t);
 
-        // A colour more saturated than this is a colour, not a grey: it stays.
+        /// <summary>
+        /// A colour more saturated than this is a colour, not a grey: it stays.
+        /// </summary>
         private const double Grey = 0.35;
 
-        // A colour lighter than this is a text or a light line: it only takes the hue.
+        /// <summary>
+        /// A colour lighter than this is a text or a light line: it only takes the hue.
+        /// </summary>
         private const double Light = 0.6;
         private const int Fast = 20000;
 
         private static readonly SkinTarget[] Targets = { Ribbon, Palettes };
 
-        // What was done when, from the time the plugin loaded (Agl:RibbonSkin "Timeline"):
-        // each status that changed, the idle gaps longer than 300 ms, the main window shown.
+        /// <summary>
+        /// What was done when, from the time the plugin loaded (Agl:RibbonSkin "Timeline"):
+        /// each status that changed, the idle gaps longer than 300 ms, the main window shown.
+        /// </summary>
         private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
         private static readonly List<string> Timeline = new();
         private static readonly Dictionary<string, string> LastStatus = new();
@@ -88,24 +94,30 @@ namespace AggioCad.Ribbon
         private static bool _due = true;
         private static int _next = Environment.TickCount;
 
-        // How often the colours are checked: every 100 ms for 20 s after the plugin loads, the
-        // settings are read again, COLORTHEME changes or a drawing is opened (the palettes,
-        // the tabs and their themes are made one after the other then, and each would show the
-        // blue-greys of AutoCAD for a second or two), once a second after that (Hosted.cs and
-        // CppThemes.cs every 2 s).
+        /// <summary>
+        /// How often the colours are checked: every 100 ms for 20 s after the plugin loads, the
+        /// settings are read again, COLORTHEME changes or a drawing is opened (the palettes,
+        /// the tabs and their themes are made one after the other then, and each would show the
+        /// blue-greys of AutoCAD for a second or two), once a second after that (Hosted.cs and
+        /// CppThemes.cs every 2 s).
+        /// </summary>
         private static int _fastUntil = Environment.TickCount + Fast;
 
-        // While Settling, a timer of the dispatcher calls OnIdle too: AutoCAD raises no Idle
-        // while it opens the first drawing and runs its startup (the Lisp of the drawings), the
-        // time its palettes and tabs are made, and each stayed in the blue-greys of AutoCAD
-        // until then.
+        /// <summary>
+        /// While Settling, a timer of the dispatcher calls OnIdle too: AutoCAD raises no Idle
+        /// while it opens the first drawing and runs its startup (the Lisp of the drawings), the
+        /// time its palettes and tabs are made, and each stayed in the blue-greys of AutoCAD
+        /// until then.
+        /// </summary>
         private static System.Windows.Threading.DispatcherTimer _timer;
         private static long _lastTick = -1;
         private static bool _shown;
 
-        // Every colour of the theme through Map; keep (in place): where to remember what it was.
-        // Returns how many were changed.
-        // The look the filter puts the colours in, while a theme is filtered:
+        /// <summary>
+        /// Every colour of the theme through Map; keep (in place): where to remember what it was.
+        /// Returns how many were changed.
+        /// The look the filter puts the colours in, while a theme is filtered:
+        /// </summary>
         private static Look _look = Look.Dark;
 
         public static bool Settling => Environment.TickCount - _fastUntil < 0;
@@ -123,10 +135,14 @@ namespace AggioCad.Ribbon
             if (_timer != null && !_timer.IsEnabled && !Work.IsOff("timers")) _timer.Start();
         }
 
-        // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
+        /// <summary>
+        /// The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
+        /// </summary>
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
 
-        // Applied again at the next idle (a part turned off or on, Work.cs):
+        /// <summary>
+        /// Applied again at the next idle (a part turned off or on, Work.cs):
+        /// </summary>
         public static void Due() { _due = true; _next = Environment.TickCount; }
 
         public static void Start()
@@ -163,7 +179,9 @@ namespace AggioCad.Ribbon
             Tick("load");
         }
 
-        // The settings, from the registry (setenv / getenv: FixedProfile\General):
+        /// <summary>
+        /// The settings, from the registry (setenv / getenv: FixedProfile\General):
+        /// </summary>
         public static void Read()
         {
             bool on = Env("DynalispDisplayOn") == "1";
@@ -190,12 +208,16 @@ namespace AggioCad.Ribbon
             catch { return true; }
         }
 
-        // Run by Host.OnIdle: the skin put on, kept on (AutoCAD makes another theme current when
-        // COLORTHEME changes or the ribbon is made again) or taken off, once a second at most
-        // (every 100 ms while Settling).
+        /// <summary>
+        /// Run by Host.OnIdle: the skin put on, kept on (AutoCAD makes another theme current when
+        /// COLORTHEME changes or the ribbon is made again) or taken off, once a second at most
+        /// (every 100 ms while Settling).
+        /// </summary>
         public static void OnIdle() => Tick("idle");
 
-        // The theme and every part of it, for Hosted.cs: they are filtered here, never there.
+        /// <summary>
+        /// The theme and every part of it, for Hosted.cs: they are filtered here, never there.
+        /// </summary>
         public static void Parts(object node, HashSet<object> into)
         {
             if (node == null || !into.Add(node)) return;
@@ -207,12 +229,14 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // A copy of a theme, of its own type, or null: the Theme of the ribbon, frozen while
-        // AutoCAD starts, clones into a RibbonTheme, which ComponentManager.CurrentTheme does
-        // not take; a new Theme given its values, even part by part, drew the quick access
-        // toolbar and the InfoCenter light (tried twice in AutoCAD 2027: their colours are not
-        // in properties a copy reaches), so the target waits until AutoCAD makes a theme current
-        // that can be changed in place (about 3 s after it starts).
+        /// <summary>
+        /// A copy of a theme, of its own type, or null: the Theme of the ribbon, frozen while
+        /// AutoCAD starts, clones into a RibbonTheme, which ComponentManager.CurrentTheme does
+        /// not take; a new Theme given its values, even part by part, drew the quick access
+        /// toolbar and the InfoCenter light (tried twice in AutoCAD 2027: their colours are not
+        /// in properties a copy reaches), so the target waits until AutoCAD makes a theme current
+        /// that can be changed in place (about 3 s after it starts).
+        /// </summary>
         public static object CopyOf(object cur)
         {
             var c = ((Freezable)cur).Clone();
@@ -236,8 +260,10 @@ namespace AggioCad.Ribbon
 
         // ---- the filter ----
 
-        // A colour of AutoCAD's dark theme in the dark of the DynALisp windows: a grey (not
-        // saturated) takes their hue; a dark one gets darker; a saturated one stays.
+        /// <summary>
+        /// A colour of AutoCAD's dark theme in the dark of the DynALisp windows: a grey (not
+        /// saturated) takes their hue; a dark one gets darker; a saturated one stays.
+        /// </summary>
         public static Color Map(Color c) => Map(c, _look);
 
         public static Color Map(Color c, Look look)
@@ -346,8 +372,10 @@ namespace AggioCad.Ribbon
 
         // ---- the walk of the theme ----
 
-        // The parts of a theme are Freezable objects of Autodesk (RibbonTheme, TabTheme,
-        // ApplicationMenuTheme...); their colours are its Brush and Color properties.
+        /// <summary>
+        /// The parts of a theme are Freezable objects of Autodesk (RibbonTheme, TabTheme,
+        /// ApplicationMenuTheme...); their colours are its Brush and Color properties.
+        /// </summary>
         private static bool IsPart(Type t) =>
             typeof(Freezable).IsAssignableFrom(t) && !typeof(Brush).IsAssignableFrom(t)
             && (t.Namespace ?? "").StartsWith("Autodesk", StringComparison.Ordinal);
@@ -444,13 +472,17 @@ namespace AggioCad.Ribbon
         }
     }
 
-    // The Lisp function of the skin (see LangCommands: a static class cannot hold it).
+    /// <summary>
+    /// The Lisp function of the skin (see LangCommands: a static class cannot hold it).
+    /// </summary>
     public class SkinCommands
     {
-        // (Agl:RibbonSkin ["Palettes"]): reads the settings again, applies or removes the skin
-        // the next time AutoCAD is idle, and returns what it does with the ribbon (or the
-        // palettes): "DynALisp (57 colours)", "off", "waiting for the dark theme", "not found:
-        // ..." (Agl-Settings, Agl-Diagnostics).
+        /// <summary>
+        /// (Agl:RibbonSkin ["Palettes"]): reads the settings again, applies or removes the skin
+        /// the next time AutoCAD is idle, and returns what it does with the ribbon (or the
+        /// palettes): "DynALisp (57 colours)", "off", "waiting for the dark theme", "not found:
+        /// ..." (Agl-Settings, Agl-Diagnostics).
+        /// </summary>
         [LispFunction("Agl:RibbonSkin")]
         public static object RibbonSkin(ResultBuffer args)
         {
@@ -522,30 +554,40 @@ namespace AggioCad.Ribbon
         }
     }
 
-    // One theme object of AutoCAD put in the colours of DynALisp: how to get it and make
-    // another one current, the setting that turns it on, and what it changed.
+    /// <summary>
+    /// One theme object of AutoCAD put in the colours of DynALisp: how to get it and make
+    /// another one current, the setting that turns it on, and what it changed.
+    /// </summary>
     public sealed class SkinTarget
     {
         public readonly string Name;
         public readonly string Setting;
         public bool Wanted;
 
-        // The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
+        /// <summary>
+        /// The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
+        /// </summary>
         public Look Look = Look.Dark;
 
-        // The themes AutoCAD made current again after one was put in the colours of DynALisp:
-        // past Limit, AutoCAD fights back (they would flicker), and the target gives up.
+        /// <summary>
+        /// The themes AutoCAD made current again after one was put in the colours of DynALisp:
+        /// past Limit, AutoCAD fights back (they would flicker), and the target gives up.
+        /// </summary>
         public int Again;
 
-        // A copy of the theme made current even when it is not frozen, until AutoCAD made
-        // another one current CopyTries times:
+        /// <summary>
+        /// A copy of the theme made current even when it is not frozen, until AutoCAD made
+        /// another one current CopyTries times:
+        /// </summary>
         public bool Copy = true;
 
         private const int Limit = 5;
         private const int CopyTries = 2;
         private readonly Func<object> _get;
         private readonly Action<object> _set;
-        // The theme changed in place: (object, property, value it had), to give them back.
+        /// <summary>
+        /// The theme changed in place: (object, property, value it had), to give them back.
+        /// </summary>
         private readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
 
         private Look _applied;
@@ -564,11 +606,15 @@ namespace AggioCad.Ribbon
 
         public bool Busy => Wanted || _inPlace != null || _copy != null;
 
-        // In the look (or not wanted, given up, AutoCAD light): the cover can be taken away.
+        /// <summary>
+        /// In the look (or not wanted, given up, AutoCAD light): the cover can be taken away.
+        /// </summary>
         public bool Done => !Wanted || Work.IsOff("themes") || _gaveUp || !Skin.Dark() || ((_inPlace != null || _copy != null) && _applied == Look);
 
-        // The themes this target changed or made current, and the one a copy was made from
-        // (Hosted.cs leaves them to it):
+        /// <summary>
+        /// The themes this target changed or made current, and the one a copy was made from
+        /// (Hosted.cs leaves them to it):
+        /// </summary>
         public IEnumerable<object> Themes() => new[] { _inPlace, _copy, _orig, Current() }.Where(t => t != null);
 
         public string Status()
@@ -644,8 +690,10 @@ namespace AggioCad.Ribbon
             else { Undo(); _gaveUp = false; Again = 0; }
         }
 
-        // The colours given back: the theme changed in place, or the theme the copy was made
-        // from made current again (when AutoCAD has not made another one current since).
+        /// <summary>
+        /// The colours given back: the theme changed in place, or the theme the copy was made
+        /// from made current again (when AutoCAD has not made another one current since).
+        /// </summary>
         private void Undo()
         {
             foreach (var (node, prop, was) in Enumerable.Reverse(_changed))
@@ -663,17 +711,23 @@ namespace AggioCad.Ribbon
         }
     }
 
-    // A look the greys of AutoCAD are put in: the value of the setting (Ribbon, Palettes), the
-    // hue and saturation the greys take, and how much darker the surfaces get.
+    /// <summary>
+    /// A look the greys of AutoCAD are put in: the value of the setting (Ribbon, Palettes), the
+    /// hue and saturation the greys take, and how much darker the surfaces get.
+    /// </summary>
     public sealed class Look
     {
-        // AggioCad Dark, the default: a neutral grey, no hue, the panels near 17 % (#2C2C2C),
-        // beside a model space almost black (#121212). Formerly DynALisp Dark, and DynALisp Neutral before it.
+        /// <summary>
+        /// AggioCad Dark, the default: a neutral grey, no hue, the panels near 17 % (#2C2C2C),
+        /// beside a model space almost black (#121212). Formerly DynALisp Dark, and DynALisp Neutral before it.
+        /// </summary>
         public static readonly Look Dark = new Look("AggioCad Dark", new[] { "DynALisp Dark", "DynALisp Neutral" }, 0, 0, 0, 0.62);
 
-        // Midnight: the blue-grey of the dark DynALisp windows (#252A32, #313844: 217 degrees,
-        // 10 to 16 %), darker: AutoCAD's dark panels (a lightness of about 28 %) near 20 %.
-        // Formerly DynALisp.
+        /// <summary>
+        /// Midnight: the blue-grey of the dark DynALisp windows (#252A32, #313844: 217 degrees,
+        /// 10 to 16 %), darker: AutoCAD's dark panels (a lightness of about 28 %) near 20 %.
+        /// Formerly DynALisp.
+        /// </summary>
         public static readonly Look Midnight = new Look("Midnight", new[] { "DynALisp" }, 217, 0.10, 0.16, 0.70);
 
         // The same in a hue of their own, more saturated so they tell apart at a glance:
@@ -698,8 +752,10 @@ namespace AggioCad.Ribbon
             Name = name; Was = was ?? new string[0]; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
         }
 
-        // The look of a value of the setting (its name, or the name it had before), null for
-        // any other (not set, off):
+        /// <summary>
+        /// The look of a value of the setting (its name, or the name it had before), null for
+        /// any other (not set, off):
+        /// </summary>
         public static Look Of(string name) => string.IsNullOrEmpty(name) ? null : All.FirstOrDefault(l => l.Name == name || l.Was.Contains(name));
     }
 }

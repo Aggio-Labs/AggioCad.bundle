@@ -60,13 +60,17 @@ namespace AggioCad.Ribbon
         private const int MaxNodes = 60000;
         private static readonly Dictionary<object, Found> Themes = new(ReferenceEqualityComparer.Instance);
 
-        // The windows already walked: a new one (a palette opened) is walked at once, all of
-        // them again every 30 s at most when their number changed (a tree filled later).
+        /// <summary>
+        /// The windows already walked: a new one (a palette opened) is walked at once, all of
+        /// them again every 30 s at most when their number changed (a tree filled later).
+        /// </summary>
         private static readonly HashSet<PresentationSource> Walked = new(ReferenceEqualityComparer.Instance);
 
-        // The colour properties whose binding source may be a theme, with the type that has
-        // each (Control.BackgroundProperty is the one of Panel, added to Control: its
-        // OwnerType says Panel, so it cannot tell which elements have it):
+        /// <summary>
+        /// The colour properties whose binding source may be a theme, with the type that has
+        /// each (Control.BackgroundProperty is the one of Panel, added to Control: its
+        /// OwnerType says Panel, so it cannot tell which elements have it):
+        /// </summary>
         private static readonly (Type Type, DependencyProperty Prop)[] Colours =
         {
             (typeof(Control), Control.BackgroundProperty), (typeof(Control), Control.BorderBrushProperty),
@@ -79,14 +83,16 @@ namespace AggioCad.Ribbon
 
         // ---- the tabs ----
 
-        // The file tabs and the layout tabs (SwitchContentControl of AcWindows.dll) get their
-        // colour from the code of AutoCAD, in their Background (a value or a binding of its
-        // own, set again as their state changes: current, under the mouse), which the shapes
-        // of their template (a Rectangle, the Paths of the slanted sides) are bound to. Those
-        // shapes are given the colour of Background in the look, again each time Background
-        // changes (a ValueChanged handler); Background itself is left to AutoCAD, and the
-        // shapes get their binding back when it is turned off. The lists of tabs
-        // (SwitchItemsControl) are watched, so a tab added (a drawing opened) is found at once.
+        /// <summary>
+        /// The file tabs and the layout tabs (SwitchContentControl of AcWindows.dll) get their
+        /// colour from the code of AutoCAD, in their Background (a value or a binding of its
+        /// own, set again as their state changes: current, under the mouse), which the shapes
+        /// of their template (a Rectangle, the Paths of the slanted sides) are bound to. Those
+        /// shapes are given the colour of Background in the look, again each time Background
+        /// changes (a ValueChanged handler); Background itself is left to AutoCAD, and the
+        /// shapes get their binding back when it is turned off. The lists of tabs
+        /// (SwitchItemsControl) are watched, so a tab added (a drawing opened) is found at once.
+        /// </summary>
         private static readonly HashSet<Control> Tabbed = new(ReferenceEqualityComparer.Instance);
 
         private static readonly HashSet<Shape> TabShapes = new(ReferenceEqualityComparer.Instance);
@@ -102,10 +108,12 @@ namespace AggioCad.Ribbon
         private static int _ms;
         private static string _fail;
         private static int _tabFixed;
-        // The colour themes of AutoCAD in C++, read only, for (Agl:RibbonSkin "Hosted" "Colors"):
-        // CAcColorTheme of AdUi (from which the native themes and their controls take their
-        // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
-        // from 0 until the call fails or Max: how many elements they have is not known.
+        /// <summary>
+        /// The colour themes of AutoCAD in C++, read only, for (Agl:RibbonSkin "Hosted" "Colors"):
+        /// CAcColorTheme of AdUi (from which the native themes and their controls take their
+        /// colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
+        /// from 0 until the call fails or Max: how many elements they have is not known.
+        /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate nint StaticFn();
 
@@ -124,7 +132,9 @@ namespace AggioCad.Ribbon
             + "; " + Tabbed.Count + " tabs, " + TabShapes.Count + " shapes recoloured"
             + (_tabTypes.Count > 0 ? " (Background: " + string.Join(", ", _tabTypes) + ")" : "");
 
-        // Run by Skin.OnIdle (once a second at most).
+        /// <summary>
+        /// Run by Skin.OnIdle (once a second at most).
+        /// </summary>
         public static void Apply(bool on, Look look)
         {
             try
@@ -234,15 +244,19 @@ namespace AggioCad.Ribbon
 
         // ---- the report ----
 
-        // A blue-grey of AutoCAD's dark theme (#222933, #2A303B, #3B4453, #4E5A6E: 215 to 220
-        // degrees, 17 to 20 %), not a grey of AggioCad Dark nor a blue of what is picked.
+        /// <summary>
+        /// A blue-grey of AutoCAD's dark theme (#222933, #2A303B, #3B4453, #4E5A6E: 215 to 220
+        /// degrees, 17 to 20 %), not a grey of AggioCad Dark nor a blue of what is picked.
+        /// </summary>
         internal static bool Blue(Color c)
         {
             Skin.ToHsl(c, out double h, out double s, out double l);
             return h >= 200 && h <= 235 && s >= 0.12 && s <= 0.32 && l >= 0.08 && l <= 0.5;
         }
 
-        // The themes of Skin.cs and their parts: never filtered here.
+        /// <summary>
+        /// The themes of Skin.cs and their parts: never filtered here.
+        /// </summary>
         private static HashSet<object> Skinned()
         {
             var set = new HashSet<object>(ReferenceEqualityComparer.Instance);
@@ -255,7 +269,9 @@ namespace AggioCad.Ribbon
             v is Freezable && v is not Brush && v is not Transform && v is not Geometry && v is not ImageSource
             && (v.GetType().Namespace ?? "").StartsWith("Autodesk", StringComparison.Ordinal);
 
-        // Each WPF window of AutoCAD walked: the themes it draws with, filtered.
+        /// <summary>
+        /// Each WPF window of AutoCAD walked: the themes it draws with, filtered.
+        /// </summary>
         private static void Walk()
         {
             var sw = Stopwatch.StartNew();
@@ -287,7 +303,9 @@ namespace AggioCad.Ribbon
         private static IEnumerable<PresentationSource> Sources() =>
             PresentationSource.CurrentSources.Cast<PresentationSource>().Where(s => s?.RootVisual != null && !s.IsDisposed);
 
-        // The tree of a window, each theme it holds given to found (with where it was found).
+        /// <summary>
+        /// The tree of a window, each theme it holds given to found (with where it was found).
+        /// </summary>
         private static void Visit(DependencyObject root, string top, Action<object, string> found, ref int nodes)
         {
             var stack = new Stack<DependencyObject>();
@@ -380,8 +398,10 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // A theme whose part set its colours again (the file tabs read them again when a
-        // drawing opens): what it set is filtered, past Limit given up (it would flicker).
+        /// <summary>
+        /// A theme whose part set its colours again (the file tabs read them again when a
+        /// drawing opens): what it set is filtered, past Limit given up (it would flicker).
+        /// </summary>
         private static void Keep()
         {
             foreach (var f in Themes.Values)
@@ -438,7 +458,9 @@ namespace AggioCad.Ribbon
             }));
         }
 
-        // The shapes of the template of a tab bound to its Background, or given its colour:
+        /// <summary>
+        /// The shapes of the template of a tab bound to its Background, or given its colour:
+        /// </summary>
         private static IEnumerable<Shape> Shapes(Control c)
         {
             var stack = new Stack<(DependencyObject, int)>();
@@ -481,7 +503,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // A brush of a tab in the look (a plain colour or a gradient), null when it stays:
+        /// <summary>
+        /// A brush of a tab in the look (a plain colour or a gradient), null when it stays:
+        /// </summary>
         private static Brush MapTab(Brush b)
         {
             switch (b)
@@ -581,8 +605,10 @@ namespace AggioCad.Ribbon
                 "-", 120);
         }
 
-        // The functions exported by the modules of AutoCAD whose name speaks of the frame
-        // (AdImpApplicationFrame draws the title bar in C++) and of its colours:
+        /// <summary>
+        /// The functions exported by the modules of AutoCAD whose name speaks of the frame
+        /// (AdImpApplicationFrame draws the title bar in C++) and of its colours:
+        /// </summary>
         private static void Frame(List<string> r)
         {
             int n = 0;
@@ -745,7 +771,9 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // ---- the windows on the screen ----
+        /// <summary>
+        /// ---- the windows on the screen ----
+        /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct RECT { public int Left;
 public int Top;
@@ -766,7 +794,9 @@ public int ClrUsed;
 public int ClrImportant;
         }
 
-        // A theme found and filtered: what it had (to give it back) and what it was given.
+        /// <summary>
+        /// A theme found and filtered: what it had (to give it back) and what it was given.
+        /// </summary>
         private sealed class Found
         {
             public readonly List<(object Node, PropertyInfo Prop, object Was)> Kept = new();

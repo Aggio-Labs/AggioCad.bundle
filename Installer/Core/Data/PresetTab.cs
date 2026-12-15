@@ -39,8 +39,10 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    // A value of a window, as the Lisp gave it to Agl:Window: a text, a list (its key ends with
-    // /list or /vals) or a table (its rows), in the order they are given:
+    /// <summary>
+    /// A value of a window, as the Lisp gave it to Agl:Window: a text, a list (its key ends with
+    /// /list or /vals) or a table (its rows), in the order they are given:
+    /// </summary>
     public sealed class WinVal
     {
         public string Key;
@@ -57,45 +59,61 @@ namespace AggioCad.Core.Data
 
     public abstract class PresetTab
     {
-        // *pst:sorts*:
+        /// <summary>
+        /// *pst:sorts*:
+        /// </summary>
         public static readonly string[] Sorts = { "Name", "Group" };
 
-        // *mt:weights*: the lineweights of AutoCAD, in hundredths of mm:
+        /// <summary>
+        /// *mt:weights*: the lineweights of AutoCAD, in hundredths of mm:
+        /// </summary>
         public static readonly string[] Weights =
         {
             "0", "5", "9", "13", "15", "18", "20", "25", "30", "35", "40", "50", "53", "60", "70", "80", "90",
                                                     "100", "106", "120", "140", "158", "200", "211"
         };
 
-        // What the window is opened on: the bundle, the units of the drawing, the names of the
-        // layer keys defined (Remote>>Agl:LayerKeyRead, in its order):
+        /// <summary>
+        /// What the window is opened on: the bundle, the units of the drawing, the names of the
+        /// layer keys defined (Remote&gt;&gt;Agl:LayerKeyRead, in its order):
+        /// </summary>
         public readonly Bundle B;
         public readonly Units U;
         public List<string> Defined;
 
-        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
-        // preset shown, those selected, the filter, the sort, the Show group; the rows last
-        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// <summary>
+        /// pst:* of Remote&gt;&gt;Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        /// preset shown, those selected, the filter, the sort, the Show group; the rows last
+        /// sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// </summary>
         public List<string[]> Lst;
 
-        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
-        // preset shown, those selected, the filter, the sort, the Show group; the rows last
-        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// <summary>
+        /// pst:* of Remote&gt;&gt;Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        /// preset shown, those selected, the filter, the sort, the Show group; the rows last
+        /// sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// </summary>
         public List<string[]> Lst0;
 
-        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
-        // preset shown, those selected, the filter, the sort, the Show group; the rows last
-        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// <summary>
+        /// pst:* of Remote&gt;&gt;Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        /// preset shown, those selected, the filter, the sort, the Show group; the rows last
+        /// sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// </summary>
         public List<string[]> Defs;
 
-        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
-        // preset shown, those selected, the filter, the sort, the Show group; the rows last
-        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// <summary>
+        /// pst:* of Remote&gt;&gt;Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        /// preset shown, those selected, the filter, the sort, the Show group; the rows last
+        /// sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// </summary>
         public List<string[]> Sent;
 
-        // pst:* of Remote>>Dyl:PresetDialog: the presets edited, as read, the defaults, the
-        // preset shown, those selected, the filter, the sort, the Show group; the rows last
-        // sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// <summary>
+        /// pst:* of Remote&gt;&gt;Dyl:PresetDialog: the presets edited, as read, the defaults, the
+        /// preset shown, those selected, the filter, the sort, the Show group; the rows last
+        /// sent and the presets they were made from; the groups of the Group list (pst:grps):
+        /// </summary>
         public List<string[]> SentOf;
         public int Idx;
         public List<int> Sel;
@@ -104,9 +122,11 @@ namespace AggioCad.Core.Data
         public string Shw = "";
         public List<string> Grps;
 
-        // A tool with commands (pst:als, pst:als0): the aliases being edited and as read, (alias
-        // command) each; the names an alias cannot take, (NAME what-has-it) each, that only the
-        // Lisp knows (Remote>>Agl:PresetCmdsTaken); true when the aliases could not be written:
+        /// <summary>
+        /// A tool with commands (pst:als, pst:als0): the aliases being edited and as read, (alias
+        /// command) each; the names an alias cannot take, (NAME what-has-it) each, that only the
+        /// Lisp knows (Remote&gt;&gt;Agl:PresetCmdsTaken); true when the aliases could not be written:
+        /// </summary>
         public List<string[]> Als, Als0;
         public List<string[]> Taken = new List<string[]>();
         public bool AliasesFailed;
@@ -118,19 +138,27 @@ namespace AggioCad.Core.Data
             Defined = defined ?? new List<string>();
         }
 
-        // The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
-        // presets), its title and what its presets are called (noun), a new preset (new), the
-        // controls of its values and their column (the tiles of its App part, then those of the
-        // window, see Remote>>Dyl:PresetWinTiles), the columns the window compares (wncols):
+        /// <summary>
+        /// The spec of the tool (*agl:presetspecs*), the kind of its groups (nil: those of the
+        /// presets), its title and what its presets are called (noun), a new preset (new), the
+        /// controls of its values and their column (the tiles of its App part, then those of the
+        /// window, see Remote&gt;&gt;Dyl:PresetWinTiles), the columns the window compares (wncols):
+        /// </summary>
         public abstract PresetSpec Tool { get; }
         public abstract string[] NewRow { get; }
-        // The columns of a preset in the file:
+        /// <summary>
+        /// The columns of a preset in the file:
+        /// </summary>
         public int Cols => Tool.Header.Length;
 
-        // (Remote>>Dyl:PresetDlgCmds-p): the presets are commands (aliases, Draw):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDlgCmds-p): the presets are commands (aliases, Draw):
+        /// </summary>
         public bool Cmds => Tool.Cmd != null;
 
-        // The preset shown (null: none):
+        /// <summary>
+        /// The preset shown (null: none):
+        /// </summary>
         public string[] Shown => Idx >= 0 && Idx < Lst.Count ? Lst[Idx] : null;
 
         protected virtual string GroupKind => null;
@@ -139,15 +167,21 @@ namespace AggioCad.Core.Data
         protected abstract string TilesText { get; }
         protected virtual int NCols => Cols;
 
-        // (wprefix . "4|*=QS-"): the text of a new alias, by the value of a column:
+        /// <summary>
+        /// (wprefix . "4|*=QS-"): the text of a new alias, by the value of a column:
+        /// </summary>
         protected virtual string Prefix => "";
 
-        // The tiles of the App part checked, (key column) in their order (the tiles of its
-        // spec, never the name, the group nor the material):
+        /// <summary>
+        /// The tiles of the App part checked, (key column) in their order (the tiles of its
+        /// spec, never the name, the group nor the material):
+        /// </summary>
         protected virtual (string Key, int Col)[] Checks => new (string, int)[0];
 
-        // (Remote>>Agl:MaterialColorParse s): (n) for an AutoCAD color 1-255, (r g b) for
-        // "r,g,b", null when it is not one:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialColorParse s): (n) for an AutoCAD color 1-255, (r g b) for
+        /// "r,g,b", null when it is not one:
+        /// </summary>
         public static int[] ColorParse(string s)
         {
             s = (s ?? "").Trim(' ');
@@ -158,9 +192,11 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // The renames of the groups of the presets made in the Preset Groups window ((old new)
-        // ..., Remote>>Dyl:PresetDlgGroupsSync): given to the presets edited, to those as read
-        // and to the Show group:
+        /// <summary>
+        /// The renames of the groups of the presets made in the Preset Groups window ((old new)
+        /// ..., Remote&gt;&gt;Dyl:PresetDlgGroupsSync): given to the presets edited, to those as read
+        /// and to the Show group:
+        /// </summary>
         public void Renamed(IEnumerable<(string Old, string New)> pairs)
         {
             var ps = pairs.ToList();
@@ -177,11 +213,15 @@ namespace AggioCad.Core.Data
             if (Shw != "") Shw = Of(Shw);
         }
 
-        // (Remote>>Dyl:PresetWinPrep): what the window is made from, before it is shown:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinPrep): what the window is made from, before it is shown:
+        /// </summary>
         public abstract void Prep();
 
-        // (Remote>>Dyl:PresetWinRows lst): each preset as the window shows it (wrow), with the
-        // columns it adds (extra); as it is when the App has neither:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinRows lst): each preset as the window shows it (wrow), with the
+        /// columns it adds (extra); as it is when the App has neither:
+        /// </summary>
         public virtual List<string[]> Rows(IEnumerable<string[]> lst) => lst.ToList();
 
         // (Remote>>Dyl:PresetWinVals err): the values of the window, those of the App (More) after
@@ -226,9 +266,11 @@ namespace AggioCad.Core.Data
 
         // ----- what the window gives back -----
 
-        // (Remote>>Dyl:PresetWinBack rows n): the presets of the rows got back. A row as it was
-        // sent (at the same place, or with the same id) is the preset it was made from, as it
-        // was read; the others through WinGet (wget), cut to the columns of the file:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinBack rows n): the presets of the rows got back. A row as it was
+        /// sent (at the same place, or with the same id) is the preset it was made from, as it
+        /// was read; the others through WinGet (wget), cut to the columns of the file:
+        /// </summary>
         public List<string[]> Back(List<string[]> rows)
         {
             var sent = Sent ?? new List<string[]>();
@@ -254,9 +296,11 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:PresetWinGet res): the presets of the rows got back (null: the window
-        // gave no table), the aliases (a tool with commands), the preset shown and those
-        // selected, the filter, the Show group and the sort:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinGet res): the presets of the rows got back (null: the window
+        /// gave no table), the aliases (a tool with commands), the preset shown and those
+        /// selected, the filter, the Show group and the sort:
+        /// </summary>
         public void Get(List<string[]> rows, string idx, string sel, string flt, string shw, string srt, List<string[]> als = null)
         {
             if (rows != null)
@@ -277,8 +321,10 @@ namespace AggioCad.Core.Data
             Srt = si >= 0 && si < Sorts.Length ? Sorts[si] : "Name";
         }
 
-        // Why the preset r is not valid (null: it is): the check of the App on each value of its
-        // tiles ((check key val), Checks), in their order, then its rowcheck:
+        /// <summary>
+        /// Why the preset r is not valid (null: it is): the check of the App on each value of its
+        /// tiles ((check key val), Checks), in their order, then its rowcheck:
+        /// </summary>
         public virtual string RowCheck(string[] r)
         {
             foreach (var (key, col) in Checks)
@@ -286,9 +332,11 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:PresetWinCheck): the message of the first preset changed since the window
-        // opened that is not valid, its name first, the preset shown and selected (null: all
-        // are valid):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinCheck): the message of the first preset changed since the window
+        /// opened that is not valid, its name first, the preset shown and selected (null: all
+        /// are valid):
+        /// </summary>
         public string Check()
         {
             for (int i = 0; i < Lst.Count; i++)
@@ -307,14 +355,18 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // The aliases added since the window opened (not among those read, the same alias of the
-        // same command), whose names the Lisp checks are not commands of AutoCAD (getcname):
+        /// <summary>
+        /// The aliases added since the window opened (not among those read, the same alias of the
+        /// same command), whose names the Lisp checks are not commands of AutoCAD (getcname):
+        /// </summary>
         public List<string> NewAliases() =>
             !Cmds || Als == null ? new List<string>()
             : Als.Where(p => !(Als0 ?? new List<string[]>()).Any(q => Same(p, q))).Select(p => p[0]).ToList();
 
-        // The end of (Remote>>Dyl:PresetWinCheck): the first alias added whose name is a command
-        // of AutoCAD (cmds, those the Lisp found) removed, and why (null: none is):
+        /// <summary>
+        /// The end of (Remote&gt;&gt;Dyl:PresetWinCheck): the first alias added whose name is a command
+        /// of AutoCAD (cmds, those the Lisp found) removed, and why (null: none is):
+        /// </summary>
         public string AliasCheck(IEnumerable<string> cmds)
         {
             var bad = new HashSet<string>(cmds ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
@@ -331,8 +383,10 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Remote>>Dyl:PresetDlgPut i val): the value val given to the column i of every preset
-        // selected:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDlgPut i val): the value val given to the column i of every preset
+        /// selected:
+        /// </summary>
         public void Put(int i, string val)
         {
             foreach (int j in SelOf())
@@ -346,8 +400,10 @@ namespace AggioCad.Core.Data
             }
         }
 
-        // The presets selected in the order of the list, then those selected that it does not
-        // show (Remote>>Dyl:MaterialDlgSelected), the presets being edited:
+        /// <summary>
+        /// The presets selected in the order of the list, then those selected that it does not
+        /// show (Remote&gt;&gt;Dyl:MaterialDlgSelected), the presets being edited:
+        /// </summary>
         public List<string[]> Selected()
         {
             var sel = SelOf();
@@ -356,8 +412,10 @@ namespace AggioCad.Core.Data
                        .Where(i => i >= 0 && i < Lst.Count).Select(i => Lst[i]).ToList();
         }
 
-        // The presets of each group in upper case (Remote>>Dyl:PresetDlgGroupCounts), for the
-        // Preset Groups window:
+        /// <summary>
+        /// The presets of each group in upper case (Remote&gt;&gt;Dyl:PresetDlgGroupCounts), for the
+        /// Preset Groups window:
+        /// </summary>
         public List<(string Group, int Count)> GroupCounts()
         {
             var res = new List<(string, int)>();
@@ -371,10 +429,12 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // The presets given their ids (Remote>>Agl:PresetIds), written when they or the aliases
-        // changed (the end of Remote>>Dyl:PresetDialog on OK, Draw or Save), then the aliases when
-        // they changed (AliasesFailed when they cannot be): true once written, false when they
-        // cannot be (open in Excel), null when nothing changed:
+        /// <summary>
+        /// The presets given their ids (Remote&gt;&gt;Agl:PresetIds), written when they or the aliases
+        /// changed (the end of Remote&gt;&gt;Dyl:PresetDialog on OK, Draw or Save), then the aliases when
+        /// they changed (AliasesFailed when they cannot be): true once written, false when they
+        /// cannot be (open in Excel), null when nothing changed:
+        /// </summary>
         public bool? Write()
         {
             Lst = Presets.Ids(Lst);
@@ -387,7 +447,9 @@ namespace AggioCad.Core.Data
             return true;
         }
 
-        // (Remote>>Agl:LayerKeyMaterial-p key): a key a material may have (*lk:nomaterial*):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyMaterial-p key): a key a material may have (*lk:nomaterial*):
+        /// </summary>
         protected static bool MaterialKey(string k) => !Lisp.Wcmatch(Lisp.StrCase(k), "G-DS-ANNO-STD-*");
 
         protected static bool Same(string[] a, string[] b) =>
@@ -395,14 +457,18 @@ namespace AggioCad.Core.Data
 
         // ----- what the checks of the materials share -----
 
-        // (wcmatch v "#,##..."): v of min to max digits:
+        /// <summary>
+        /// (wcmatch v "#,##..."): v of min to max digits:
+        /// </summary>
         protected static bool IsDigits(string v, int min, int max) =>
             v != null && v.Length >= min && v.Length <= max && v.All(c => c >= '0' && c <= '9');
 
-        // (Remote>>Dyl:PresetDialog key dlg) up to the window: the presets lst, the defaults defs,
-        // the preset shown that of id select (else the one shown last, last, else the first),
-        // the Show group shw (the DynalispPresetShow<tool> setting: All when no preset is in
-        // it), the sort srt of the session:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDialog key dlg) up to the window: the presets lst, the defaults defs,
+        /// the preset shown that of id select (else the one shown last, last, else the first),
+        /// the Show group shw (the DynalispPresetShow&lt;tool&gt; setting: All when no preset is in
+        /// it), the sort srt of the session:
+        /// </summary>
         protected void Init(List<string[]> lst, List<string[]> defs, string select, int? last, string shw, string srt)
         {
             Lst = lst;
@@ -428,9 +494,11 @@ namespace AggioCad.Core.Data
             }
         }
 
-        // (Remote>>Dyl:PresetDlgView nil): the indexes of the presets of the Show group and of the
-        // filter, in the order of the sort (the same key: the file order). A tool without
-        // commands, its line its group and its name:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDlgView nil): the indexes of the presets of the Show group and of the
+        /// filter, in the order of the sort (the same key: the file order). A tool without
+        /// commands, its line its group and its name:
+        /// </summary>
         protected List<int> View()
         {
             string f = Lisp.StrCase((Flt ?? "").Trim(' '));
@@ -446,15 +514,19 @@ namespace AggioCad.Core.Data
             return lst.OrderBy(key, StringComparer.Ordinal).ThenBy(i => i).ToList();
         }
 
-        // (Remote>>Dyl:PresetDlgGrps): the groups of its kind, then the others the presets use:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDlgGrps): the groups of its kind, then the others the presets use:
+        /// </summary>
         protected void PrepGroups()
         {
             Grps = Groups.Of(B, GroupKind).ToList();
             foreach (var r in Lst) if (!Grps.Contains(r[1])) Grps.Add(r[1]);
         }
 
-        // (Remote>>Agl:MaterialDlgKeys nil used): the layer keys defined that a material may have,
-        // then those used that are not, sorted in any case:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDlgKeys nil used): the layer keys defined that a material may have,
+        /// then those used that are not, sorted in any case:
+        /// </summary>
         protected List<string> KeysOf(IEnumerable<string> used)
         {
             var keys = Defined.Where(MaterialKey).ToList();
@@ -463,24 +535,36 @@ namespace AggioCad.Core.Data
             return keys.OrderBy(Lisp.StrCase, StringComparer.Ordinal).ToList();
         }
 
-        // The layer keys of a list, those not defined marked:
+        /// <summary>
+        /// The layer keys of a list, those not defined marked:
+        /// </summary>
         protected List<string> Marked(IEnumerable<string> keys) =>
             keys.Select(k => Defined.Contains(k) ? k : k + "   (not defined)").ToList();
 
-        // The values of the App part, after those of every preset window:
+        /// <summary>
+        /// The values of the App part, after those of every preset window:
+        /// </summary>
         protected abstract void More(List<WinVal> res);
 
-        // (Remote>>Dyl:PresetDlgSel): the presets selected, the one shown with them:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDlgSel): the presets selected, the one shown with them:
+        /// </summary>
         protected List<int> SelOf() => Sel.Contains(Idx) ? Sel : new List<int> { Idx };
 
-        // (wget r) of the App: a row got back, edited or added, as a preset (before it is cut to
-        // the columns of the file):
+        /// <summary>
+        /// (wget r) of the App: a row got back, edited or added, as a preset (before it is cut to
+        /// the columns of the file):
+        /// </summary>
         protected virtual string[] WinGet(string[] r) => r;
 
-        // (check key val) of the App:
+        /// <summary>
+        /// (check key val) of the App:
+        /// </summary>
         protected virtual string ValueCheck(string key, string val) => null;
 
-        // (Remote>>Dyl:PresetWinCut r n):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinCut r n):
+        /// </summary>
         private static string[] Cut(string[] r, int n)
         {
             var res = new string[n];
@@ -488,7 +572,9 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Remote>>Dyl:PresetDlgInShow-p r):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDlgInShow-p r):
+        /// </summary>
         private bool InShow(string[] r) => Shw == "" || Lisp.SameCase(Shw, Lisp.Nth(r, 1));
     }
 }

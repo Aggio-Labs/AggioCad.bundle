@@ -179,7 +179,9 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "QD-A" }, Aliases.Of("PST-QUICKDRAWA", als));
         }
 
-        // The specs of the C# are those of *agl:presetspecs* in the Lisp files:
+        /// <summary>
+        /// The specs of the C# are those of *agl:presetspecs* in the Lisp files:
+        /// </summary>
         [Fact]
         public void TheSpecsAreThoseOfTheLisp()
         {
@@ -207,7 +209,9 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        // The groups when their file cannot be read are those of the Lisp:
+        /// <summary>
+        /// The groups when their file cannot be read are those of the Lisp:
+        /// </summary>
         [Fact]
         public void TheDefaultGroupsAreThoseOfTheLisp()
         {
@@ -224,7 +228,9 @@ namespace AggioCad.Core.Tests
         }
     }
 
-    // The folder of the repository (the tests run from Installer\Core\Tests\bin\...):
+    /// <summary>
+    /// The folder of the repository (the tests run from Installer\Core\Tests\bin\...):
+    /// </summary>
     internal static class Repo
     {
         public static string Root
@@ -238,9 +244,11 @@ namespace AggioCad.Core.Tests
         }
     }
 
-    // A reader of the Lisp files, enough for their data: lists, strings, numbers, symbols
-    // ("#name", in lower case), 'x as (#quote x), a dotted pair (a . b) as [a, b] with the
-    // pair flagged by "#." between them; comments left out:
+    /// <summary>
+    /// A reader of the Lisp files, enough for their data: lists, strings, numbers, symbols
+    /// ("#name", in lower case), 'x as (#quote x), a dotted pair (a . b) as [a, b] with the
+    /// pair flagged by "#." between them; comments left out:
+    /// </summary>
     internal static class Sexp
     {
         public static List<object> ReadAll(string text)
@@ -255,7 +263,9 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        // Each '("Key" (prop . value) (header ...) ...) of a form: its properties:
+        /// <summary>
+        /// Each '("Key" (prop . value) (header ...) ...) of a form: its properties:
+        /// </summary>
         public static void FindSpecs(object form, Dictionary<string, Dictionary<string, object>> specs)
         {
             if (!(form is List<object> l)) return;
@@ -337,7 +347,9 @@ namespace AggioCad.Core.Tests
         }
     }
 
-    // A bundle of its own in a temporary folder (Contents and User), its files written in UTF-8:
+    /// <summary>
+    /// A bundle of its own in a temporary folder (Contents and User), its files written in UTF-8:
+    /// </summary>
     internal sealed class TempBundle : IDisposable
     {
         public readonly string Root;

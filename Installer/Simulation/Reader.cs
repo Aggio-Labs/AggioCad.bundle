@@ -39,13 +39,17 @@ namespace AggioCad.Simulation
     {
         public const string App = "AGGIOCAD";
 
-        // Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
+        /// <summary>
+        /// Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
+        /// </summary>
         public const string FormerApp = "DYNALISP";
         private const double ArcStep = Math.PI / 18;   // 10 degrees
         private const int CurveSamples = 96;
 
-        // The Key=value strings of the AGGIOCAD data of an object, else of its DYNALISP data
-        // (empty when it has none):
+        /// <summary>
+        /// The Key=value strings of the AGGIOCAD data of an object, else of its DYNALISP data
+        /// (empty when it has none):
+        /// </summary>
         public static Dictionary<string, string> Tags(DBObject o)
         {
             var res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -67,7 +71,9 @@ namespace AggioCad.Simulation
         public static string Tag(Dictionary<string, string> tags, string key) =>
             tags.TryGetValue(key, out var v) ? v ?? "" : "";
 
-        // The shape of a closed curve (nil when it is not closed or not a curve read here):
+        /// <summary>
+        /// The shape of a closed curve (nil when it is not closed or not a curve read here):
+        /// </summary>
         public static Shape CurveShape(Entity e)
         {
             var pts = new List<P>();
@@ -111,7 +117,9 @@ namespace AggioCad.Simulation
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        // The shape of a hatch: each of its loops, in the coordinates of the drawing:
+        /// <summary>
+        /// The shape of a hatch: each of its loops, in the coordinates of the drawing:
+        /// </summary>
         public static Shape HatchShape(Hatch h)
         {
             var sh = new Shape();
@@ -172,7 +180,9 @@ namespace AggioCad.Simulation
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        // The objects of the space of the zone that make the detail of zone box zb:
+        /// <summary>
+        /// The objects of the space of the zone that make the detail of zone box zb:
+        /// </summary>
         public static List<Source> Read(Transaction tr, BlockTableRecord space, ObjectId zoneId, Box zb)
         {
             var order = new Dictionary<ObjectId, int>();
@@ -232,7 +242,9 @@ namespace AggioCad.Simulation
 
         private static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
 
-        // The points inside the arc from a to b of bulge bu (a and b left out):
+        /// <summary>
+        /// The points inside the arc from a to b of bulge bu (a and b left out):
+        /// </summary>
         private static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
         {
             double th = 4 * Math.Atan(bu);
@@ -254,7 +266,9 @@ namespace AggioCad.Simulation
         }
     }
 
-    // An object read: its region and what it is.
+    /// <summary>
+    /// An object read: its region and what it is.
+    /// </summary>
     internal class Source
     {
         public ObjectId Id;

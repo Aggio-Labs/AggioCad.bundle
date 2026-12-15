@@ -36,7 +36,9 @@ public class PlotStylesTests
         return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "Printers", "Plot Styles", name);
     }
 
-    // A table as AutoCAD writes it: the header, then the text compressed.
+    /// <summary>
+    /// A table as AutoCAD writes it: the header, then the text compressed.
+    /// </summary>
     private static byte[] Write(string text)
     {
         var body = Encoding.Latin1.GetBytes(text + "\0");

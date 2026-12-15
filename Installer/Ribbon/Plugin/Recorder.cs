@@ -71,7 +71,9 @@ namespace AggioCad.Ribbon
         private static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
         private static readonly Queue<(long At, long Ticks, string Name)> Last = new();
         private static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
-        // ---- the drawings and the commands ----
+        /// <summary>
+        /// ---- the drawings and the commands ----
+        /// </summary>
         private static readonly HashSet<Document> Watched = new();
 
         private static DateTime _began;
@@ -81,7 +83,9 @@ namespace AggioCad.Ribbon
         private static long _lastIdle = -1;
         private static long _noIdleMinute;
         private static int _idlesMinute;
-        // ---- the stalls and the cursor, watched by threads of their own ----
+        /// <summary>
+        /// ---- the stalls and the cursor, watched by threads of their own ----
+        /// </summary>
         private static Dispatcher _ui;
 
         private static volatile bool _run;
@@ -169,7 +173,9 @@ namespace AggioCad.Ribbon
             return File;
         }
 
-        // The user felt the bug: a mark, and what the last 15 s were made of.
+        /// <summary>
+        /// The user felt the bug: a mark, and what the last 15 s were made of.
+        /// </summary>
         public static void Mark()
         {
             if (!On) return;
@@ -190,7 +196,9 @@ namespace AggioCad.Ribbon
             Badge.Marked();
         }
 
-        // A part of the colours turned off or on from the badge, while the bug shows or not:
+        /// <summary>
+        /// A part of the colours turned off or on from the badge, while the bug shows or not:
+        /// </summary>
         public static void Switch(string part, bool off, string label)
         {
             if (!On) return;
@@ -249,7 +257,9 @@ namespace AggioCad.Ribbon
             a.Ticks += ticks;
         }
 
-        // The command running and the steps of the plugin of 5 ms or more between two times:
+        /// <summary>
+        /// The command running and the steps of the plugin of 5 ms or more between two times:
+        /// </summary>
         private static string During(long from, long to)
         {
             var steps = Last.Where(l => l.At + l.Ticks >= from && l.At <= to && Ms(l.Ticks) >= 5)
@@ -354,7 +364,9 @@ namespace AggioCad.Ribbon
             _command = null;
         }
 
-        // ---- the file ----
+        /// <summary>
+        /// ---- the file ----
+        /// </summary>
         private static void Line(string text) => Pending.Add(DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + text);
 
         private static void Flush()
@@ -375,7 +387,9 @@ namespace AggioCad.Ribbon
             catch { return null; }
         }
 
-        // Each second: the stalls come in, the badge shows the time; each minute, a summary.
+        /// <summary>
+        /// Each second: the stalls come in, the badge shows the time; each minute, a summary.
+        /// </summary>
         private static void OnSecond(object s, EventArgs e)
         {
             _seconds++;
@@ -421,7 +435,9 @@ namespace AggioCad.Ribbon
         [StructLayout(LayoutKind.Sequential)]
         private struct CURSORINFO { public int cbSize, flags; public nint hCursor; public int x, y; }
 
-        // ---- the badge ----
+        /// <summary>
+        /// ---- the badge ----
+        /// </summary>
         private static class Badge
         {
             private const string Xaml = @"<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
@@ -460,8 +476,10 @@ namespace AggioCad.Ribbon
 
             private const uint SWP_NOZORDER = 0x4;
             private const uint SWP_NOACTIVATE = 0x10;
-            // The parts of the colours, each turned off or on at once (Work.Switch, kept in
-            // DynalispRibbonOff for the next sessions too), each change written in the file:
+            /// <summary>
+            /// The parts of the colours, each turned off or on at once (Work.Switch, kept in
+            /// DynalispRibbonOff for the next sessions too), each change written in the file:
+            /// </summary>
             private static readonly (string Part, string En, string Fr)[] Colours =
             {
                 ("cpp", "Lists, buttons and title bar", "Listes, boutons et barre de titre"),
@@ -591,16 +609,22 @@ public int Right;
 public int Bottom; }
         }
 
-        // ---- what the plugin did: each step (Work.Add calls Step while it records) ----
+        /// <summary>
+        /// ---- what the plugin did: each step (Work.Add calls Step while it records) ----
+        /// </summary>
         private sealed class Agg { public int Count; public long Ticks; }
     }
 
-    // The Lisp function of the recording (see LangCommands: a static class cannot hold it).
+    /// <summary>
+    /// The Lisp function of the recording (see LangCommands: a static class cannot hold it).
+    /// </summary>
     public class RecordCommands
     {
-        // (Agl:RibbonRecord "Start"): starts it, returns the file. (Agl:RibbonRecord "Stop"):
-        // ends it, returns the file (nil when none ran). (Agl:RibbonRecord "Mark"): a mark.
-        // (Agl:RibbonRecord): the file while it records, nil when it does not.
+        /// <summary>
+        /// (Agl:RibbonRecord "Start"): starts it, returns the file. (Agl:RibbonRecord "Stop"):
+        /// ends it, returns the file (nil when none ran). (Agl:RibbonRecord "Mark"): a mark.
+        /// (Agl:RibbonRecord): the file while it records, nil when it does not.
+        /// </summary>
         [LispFunction("Agl:RibbonRecord")]
         public static object RibbonRecord(ResultBuffer args)
         {
