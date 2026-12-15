@@ -50,30 +50,30 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program allows the user to automatically generate polylines in modelspace representing the outline of a selected paperspace viewport, 
+<p>This program allows the user to automatically generate polylines in modelspace representing the outline of a selected paperspace viewport,
                 all viewports in the active paperspace layout, or all viewports found in all paperspace layouts.</p>
 <p>The program offers three custom commands:</p>
 <h3><em>Outline Selected Viewport (VPO)</em></h3>
 <p>This command is only available in paperspace (that is, when a layout tab other than the Model tab is the current layout, and no viewports are active).
-                Upon issuing the command syntax <span class="fixw">VPO</span> at the AutoCAD command-line, the user is prompted to select a viewport for which to construct 
+                Upon issuing the command syntax <span class="fixw">VPO</span> at the AutoCAD command-line, the user is prompted to select a viewport for which to construct
                 the viewport outline in modelspace.</p>
 <p>Following a valid selection, the boundary of the selected viewport is transformed appropriately to account for the position, scale, rotation, &amp;
                 orientation of the modelspace view displayed through the selected viewport, and a 2D polyline (LWPolyline) representing this transformed boundary is
                 constructed in modelspace.</p>
 <h3><em>Outline All Viewports in the Active Layout (VPOL)</em></h3>
-<p>This command is also only available in paperspace and, upon issuing the command syntax <span class="fixw">VPOL</span> at the AutoCAD command-line, 
+<p>This command is also only available in paperspace and, upon issuing the command syntax <span class="fixw">VPOL</span> at the AutoCAD command-line,
                 the program will automatically acquire &amp; generate an outline for all viewports found in the active paperspace layout.</p>
 <p>The user is notified at the command-line if no viewports are found in the active paperspace layout.</p>
 <h3><em>Outline All Viewports all Layouts (VPOA)</em></h3>
-<p>Upon issuing the command syntax <span class="fixw">VPOA</span> at the AutoCAD command-line, 
+<p>Upon issuing the command syntax <span class="fixw">VPOA</span> at the AutoCAD command-line,
                 the program will automatically acquire &amp; generate an outline for all viewports found in all paperspace layouts of the active drawing.</p>
 <p>The user is notified at the command-line if no viewports are found in any paperspace layout.</p>
 <hr/>
-<p>The program is compatible for use with all Rectangular, Polygonal &amp; Clipped Viewports (including those with Arc segments), and with all 
+<p>The program is compatible for use with all Rectangular, Polygonal &amp; Clipped Viewports (including those with Arc segments), and with all
                 views &amp; construction planes.</p>
-<p>The program also offers the ability to optionally offset the polyline outline to the interior of the viewport boundary by a predetermined number 
+<p>The program also offers the ability to optionally offset the polyline outline to the interior of the viewport boundary by a predetermined number
                 of paperspace units specified in the 'Program Parameters' section of the program source code.</p>
-<p>The program may also be configured to automatically apply a predefined set of properties (e.g. layer, colour, linetype, etc.) to the resulting 
+<p>The program may also be configured to automatically apply a predefined set of properties (e.g. layer, colour, linetype, etc.) to the resulting
                 polyline outline - these properties are also listed within the 'Program Parameters' section of the source code.</p>
 <div class="cent">
 <h2>Demonstration</h2>

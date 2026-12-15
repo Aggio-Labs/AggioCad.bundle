@@ -53,11 +53,11 @@
 <h3>The aim of this program is to reduce the construction of an AutoCAD Script to a single line.</h3>
 <p>The program assumes the user is conversant in writing scripts for AutoCAD, if not, refer to my tutorial: <a href="https://lee-mac.com/scriptwriting.html" target="_blank">
                 An Introduction to Script Writing</a>.</p>
-<p>This program is designed to greatly reduce the time involved in writing scripts as an alternative to the usual scripting 
+<p>This program is designed to greatly reduce the time involved in writing scripts as an alternative to the usual scripting
                 programs available.</p>
 <p>Upon starting the program, the user is presented with a dialog interface. Near the top, the user may enter a <span class="fixw">Script
                 Line</span> - this is the list of commands that will be performed on each drawing in the selected directory (and subdirectories).</p>
-<p>The user only needs to write the first line of the script, which will be performed on every drawing in the selected directory; this is 
+<p>The user only needs to write the first line of the script, which will be performed on every drawing in the selected directory; this is
                 achieved through the use of a special token string to represent the drawing filename in the line of script operations.</p>
 <h2>Example</h2>
 <p>Consider the example from my script writing tutorial:</p>
@@ -74,13 +74,13 @@
 <span class="cmt"><span class="func">_.open</span> <span class="str">*file*</span> <span class="func">_.circle</span> 0,0,0 5 <span class="func">_.save</span>  _Y <span class="func">_.close</span></span>
 </pre>
 </div>
-<p>The program will then replace this token with the filename of each drawing in the selected directory (and subdirectories), and 
+<p>The program will then replace this token with the filename of each drawing in the selected directory (and subdirectories), and
                 subsequently run the constructed script.</p>
 <h2>Additional Controls</h2>
-<p>The programs provides additional buttons to save even more time in writing the script line operations: the user may quickly insert 
-                the <span class="fixw">*file*</span> token or clear the existing line by pressing the 
+<p>The programs provides additional buttons to save even more time in writing the script line operations: the user may quickly insert
+                the <span class="fixw">*file*</span> token or clear the existing line by pressing the
                 <span class="fixw">Filename</span> and <span class="fixw">Clear</span> buttons respectively.</p>
-<p>Scripts may also be saved for later use, or existing scripts may be loaded into the program using the <span class="fixw">Load</span> / 
+<p>Scripts may also be saved for later use, or existing scripts may be loaded into the program using the <span class="fixw">Load</span> /
                 <span class="fixw">Save</span> buttons.</p>
 <div class="cent">
 <h2>Preview</h2>

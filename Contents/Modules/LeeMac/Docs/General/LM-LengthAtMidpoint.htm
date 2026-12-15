@@ -50,16 +50,16 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program automatically generates multiline text (MText) objects positioned over the midpoint of every object in a user selection, 
+<p>This program automatically generates multiline text (MText) objects positioned over the midpoint of every object in a user selection,
                 with each item of MText containing a field expression referencing the length of the object.</p>
 <p>Upon issuing the command syntax <span class="fixw">midlen</span> at the AutoCAD command-line, the program will prompt
                 the user for a selection of objects for which to display the length. Following a valid selection, the program will
-                proceed to generate an MText object located at the midpoint of each selected object, and containing a field expression 
+                proceed to generate an MText object located at the midpoint of each selected object, and containing a field expression
                 referencing the length of the object.</p>
 <p>The program is compatible for use with Arcs, Circles, Lines, LWPolylines, 2D &amp; 3D Polylines, and will perform
                 successfully with objects constructed in any UCS plane, and under all active UCS &amp; View settings.</p>
-<p>The program will generate MText objects positioned directly over the midpoint of each object, and aligned with 
-                the object whilst preserving text readability. The MText will have a background mask enabled and will use the 
+<p>The program will generate MText objects positioned directly over the midpoint of each object, and aligned with
+                the object whilst preserving text readability. The MText will have a background mask enabled and will use the
                 active Text Style and Text Height settings at the time of running the program.</p>
 <div class="cent">
 <h2>Demonstration</h2>
@@ -67,17 +67,17 @@
 </div>
 <p>In the above demonstration, the <span class="fixw">FIELDDISPLAY</span> system variable is set to <span class="fixw">0</span>.</p>
 <h2>Length Format</h2>
-<p>The field formatting code indicated at the top of the program source code (line 26) may be altered to display 
+<p>The field formatting code indicated at the top of the program source code (line 26) may be altered to display
                 the length in a desired format:</p>
 <div class="code"><pre><span class="brkt">(</span><span class="func">setq</span> fmt <span class="str">"%lu6"</span><span class="brkt">)</span> <span class="cmt">;; Field Formatting</span></pre></div>
 <p>To determine the correct formatting code to be used, perform the following steps:</p>
 <div class="spacedbullets">
 <ul>
-<li>Type <span class="fixw">FIELD</span> at the AutoCAD command-line and press 
+<li>Type <span class="fixw">FIELD</span> at the AutoCAD command-line and press
                         <span class="fixw">ENTER</span> to open the Field dialog.</li>
 <li>Select <span class="fixw">Objects</span> from the 'Field Category' drop-down menu.</li>
 <li>Select <span class="fixw">Object</span> from the 'Field Names' section.</li>
-<li>Select an object (with length) from the drawing by clicking the object selection button 
+<li>Select an object (with length) from the drawing by clicking the object selection button
                         adjacent to the 'Object Type' box.</li>
 <li>Select the <span class="fixw">Length</span> property from the 'Property' panel.</li>
 <li>Configure the formatting options as desired.</li>

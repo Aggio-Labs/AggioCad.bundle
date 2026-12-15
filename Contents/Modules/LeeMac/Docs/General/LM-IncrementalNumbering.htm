@@ -65,25 +65,25 @@
 </ul>
 </div>
 <h2 id="numincdescription">Program Description</h2>
-<p>Incremental Numbering Suite enables the user to dynamically place incrementing alphabetical or numerical text in a drawing, 
+<p>Incremental Numbering Suite enables the user to dynamically place incrementing alphabetical or numerical text in a drawing,
                 with a range of positioning utilities.</p>
 <p>The sequential text can be created using Text, MText or Attributed Blocks; furthermore, the style and formatting of these objects
                 can be altered directly from the main dialog, with all settings remembered between drawing sessions.</p>
-<p>The user can modify the Text or Block layer, choose from a list of available Text Styles in the drawing, alter the Text or MText 
-                alignment, and also change the Text Height by either entering an arbitrary value, picking a value from the drawing, or using the 
+<p>The user can modify the Text or Block layer, choose from a list of available Text Styles in the drawing, alter the Text or MText
+                alignment, and also change the Text Height by either entering an arbitrary value, picking a value from the drawing, or using the
                 height defined by the selected Text Style.</p>
 <p>If the Object type is set to use an attributed block, the user may choose the block that is to be used from a list of attribute
                 blocks defined in the drawing, or select a block object directly from the drawing.</p>
-<p>The user also has control over which attribute will house the incrementing string, and the scale at which the block is inserted. 
-                This scale value can take an arbitrary value entered by the user or picked from the drawing, or can be dependent upon the current 
+<p>The user also has control over which attribute will house the incrementing string, and the scale at which the block is inserted.
+                This scale value can take an arbitrary value entered by the user or picked from the drawing, or can be dependent upon the current
                 value of a selected System Variable, such as <span class="fixw">DIMSCALE</span>.</p>
-<p>If MText is selected, the user may also toggle the use of an MText Background Mask and control both the Background Mask Offset 
+<p>If MText is selected, the user may also toggle the use of an MText Background Mask and control both the Background Mask Offset
                 Factor and Colour.</p>
-<p>The user can build the incrementing content using arbitrarily many numerical, alphabetical, or alphanumerical components, 
-                with the increment amount and increment frequency controlled independently for each component. Components may use decimals and 
+<p>The user can build the incrementing content using arbitrarily many numerical, alphabetical, or alphanumerical components,
+                with the increment amount and increment frequency controlled independently for each component. Components may use decimals and
                 leading zeroes, and may also be static (i.e. non-incrementing).</p>
-<p>If the user has chosen to use Text or MText objects in which to house the incremental text, there is an additional option to 
-                enclose such objects with a border. The border may be Circular, Rectangular, Slot or an n-sided Polygon; created on a layer chosen 
+<p>If the user has chosen to use Text or MText objects in which to house the incremental text, there is an additional option to
+                enclose such objects with a border. The border may be Circular, Rectangular, Slot or an n-sided Polygon; created on a layer chosen
                 from the main dialog.</p>
 <p>The size of the border may be controlled using an Offset Factor from the Text or MText object. The Offset Factor has behaviour
                 identical to that of the Background Mask Offset Factor wherein the offset is dependent upon the text height: an offset factor of 1.0
@@ -97,16 +97,16 @@
 </div>
 <h2 id="numincbuilder">Content Builder</h2>
 <p>The program allows the user to construct the incrementing string from an arbitrary number incrementing or static components.</p>
-<p>On clicking the <span class="fixw">'Build'</span> button in the top-right of the dialog, the user is presented with the 
+<p>On clicking the <span class="fixw">'Build'</span> button in the top-right of the dialog, the user is presented with the
                 <span class="fixw">'Content Builder'</span> dialog, through which an incrementing string can be built from any number
                 of incrementing or static components.</p>
 <p>At the top of the dialog, the user may specify the text content of the component, the increment amount, and the frequency
                 of the increment. If the component should be static (i.e. non-incrementing), the user can specify an increment amount of
                 <span class="fixw">0</span> or leave both the increment amount and frequency blank.</p>
-<p>The user may also optionally specify a reset value and reset frequency for each component. If such fields are specified, 
+<p>The user may also optionally specify a reset value and reset frequency for each component. If such fields are specified,
                 the value of the component will be set to the reset value at every multiple of the reset frequency.</p>
-<p>The component text may be alphabetical, numerical, or alphanumerical, and may use decimals and/or leading zeroes. For 
-                numerical component text, the increment amount may be positive or negative and may also use decimal values. The increment 
+<p>The component text may be alphabetical, numerical, or alphanumerical, and may use decimals and/or leading zeroes. For
+                numerical component text, the increment amount may be positive or negative and may also use decimal values. The increment
                 frequency (and optional reset frequency) should be a positive non-zero integer.</p>
 <p>The Global Counter found below the <span class="fixw">'Build'</span> button on the main dialog is the underlying counter governing the timing of
                 the increments: when the global counter is a multiple of the increment frequency, the component text will be incremented
@@ -120,29 +120,29 @@
                 using the <span class="fixw">'Save'</span> button located in the lower-left of the main dialog; such files may then be
                 subsequently loaded using the corresponding <span class="fixw">'Load'</span> button.</p>
 <h2 id="numincarray">Creating an Array</h2>
-<p>The program also offers the ability for the user to array the selected object, with the content automatically incremented 
+<p>The program also offers the ability for the user to array the selected object, with the content automatically incremented
                 sequentially for each object in the array.</p>
 <p> Upon enabling the option to <span class="fixw">'Create Array'</span> (located towards the base of the center panel of the dialog),
                 the user can specify the number of items in the array and furthermore control the rotation of each object in the array, either relative
                 to the direction of the array, or by entering a fixed value or picking such value from the drawing.</p>
-<p>After submitting the desired dialog settings, the user is then prompted to specify a base point for the array. This is the point 
+<p>After submitting the desired dialog settings, the user is then prompted to specify a base point for the array. This is the point
                 at which the first object in the array will be created and the point from which the array will emanate.</p>
-<p>Following the valid specification of an array base point, the user is given the option to supply either an 
+<p>Following the valid specification of an array base point, the user is given the option to supply either an
                 <span class="fixw">array spacing vector</span>,
                 or the <span class="fixw">array endpoint</span>.</p>
-<p>The <span class="fixw">array spacing vector</span> describes the vector between each successive object in the array. 
+<p>The <span class="fixw">array spacing vector</span> describes the vector between each successive object in the array.
                 Conversely, the <span class="fixw">array endpoint</span> specifies
-                the point at which the last object in the array will be inserted; with the remaining objects inserted equispaced between the two 
+                the point at which the last object in the array will be inserted; with the remaining objects inserted equispaced between the two
                 points.</p>
 <div class="cent">
 <h2>Array Example 1</h2>
-<p>Demonstrating the difference between <span class="fixw">Spacing Vector</span> and 
-                    <span class="fixw">Endpoint</span> specification, with Object Rotation set to 
+<p>Demonstrating the difference between <span class="fixw">Spacing Vector</span> and
+                    <span class="fixw">Endpoint</span> specification, with Object Rotation set to
                     <span class="fixw">'Aligned'</span>.</p>
 <img alt="NumInc Array Example 1" height="160" src="images/LM-NumIncA1.gif" width="650"/>
 </div>
 <p>Concerning object rotation, the user has three options to determine how objects are oriented relative to the array.
-                If the user decides to align objects in the direction of the array, the rotation of each object will reflect the direction of the 
+                If the user decides to align objects in the direction of the array, the rotation of each object will reflect the direction of the
                 array vector.</p>
 <p>Similarly, selecting to rotate objects perpendicular to the array will result in objects oriented at right-angles to the array
                 direction, whilst retaining readability.</p>
@@ -153,11 +153,11 @@
 <img alt="NumInc Array Example 2" height="160" src="images/LM-NumIncA2.gif" width="650"/>
 </div>
 <h2 id="numincdynamicmode">Dynamic Mode</h2>
-<p>Dynamic Mode is activated by enabling the option: <span class="fixw">'Enable Dynamic Mode'</span>. 
+<p>Dynamic Mode is activated by enabling the option: <span class="fixw">'Enable Dynamic Mode'</span>.
                 This mode will display a real-time preview of
                 the Text, MText or Attributed Block with any border or background mask that may be specified.</p>
 <h3>Note:</h3>
-<p>As a result of the method used to display the real-time preview, Dynamic Mode restricts the use of 
+<p>As a result of the method used to display the real-time preview, Dynamic Mode restricts the use of
                 standard AutoCAD functionality such as Object Snap, Orthomode, Tracking etc. To enable such functionality, uncheck the
                 <span class="fixw">'Enable Dynamic Mode'</span> option in the top-left of the dialog.</p>
 <p>Various positioning controls displayed at the command line:</p>
@@ -291,13 +291,13 @@
 </div>
 <h2 id="numincreplace">Replace Existing Annotation Content</h2>
 <p>Upon pressing <span class="fixw">R</span> or <span class="fixw">r</span> during object placement, the user may
-                select a primary or nested text, mtext, single-line &amp; multiline attribute, dimension, or multileader 
+                select a primary or nested text, mtext, single-line &amp; multiline attribute, dimension, or multileader
                 containing mtext or attributed block content.</p>
 <p>Following a valid selection, the text content of the selected annotation object will be updated to display
                 the incrementing string.</p>
-<p>If the selected attributed block or multileader attributed block contains more than one attribute, the user 
+<p>If the selected attributed block or multileader attributed block contains more than one attribute, the user
                 will be prompted to specify the tag of the attribute whose value is to be replaced with the sequential text string.</p>
-<p>The user can exit this mode and return to standard text placement by pressing <span class="fixw">Enter</span>, 
+<p>The user can exit this mode and return to standard text placement by pressing <span class="fixw">Enter</span>,
                 <span class="fixw">Space</span>, or by <span class="fixw">Right-clicking</span> the mouse at the prompt.</p>
 <h2 id="numincstandardmode">Standard Placement Mode</h2>
 <p>This mode is available when the <span class="fixw">'Enable Dynamic Mode'</span> control is disabled (unticked).</p>

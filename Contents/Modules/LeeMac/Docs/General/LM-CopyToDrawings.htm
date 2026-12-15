@@ -52,21 +52,21 @@
 <h2>Program Description</h2>
 <p>This program enables the user to copy a selection of objects to a selected set of drawings, <strong>without opening the drawings
                 in the AutoCAD Editor.</strong></p>
-<p>Upon issuing the command syntax <span class="fixw">c2dwg</span> at the AutoCAD command-line, the program will first prompt the 
+<p>Upon issuing the command syntax <span class="fixw">c2dwg</span> at the AutoCAD command-line, the program will first prompt the
                 user to make a selection of objects residing in the active drawing layout that are to be copied.</p>
-<p>Following a valid selection of the objects, the program utilises my 
+<p>Following a valid selection of the objects, the program utilises my
                 <a href="https://lee-mac.com/getfilesdialog.html" target="_blank" title="Get Files Dialog">Get Files Dialog</a>
-                function and will present the user with a dialog interface where the user may compile a list of drawings (dwg/dwt/dws) to which the 
+                function and will present the user with a dialog interface where the user may compile a list of drawings (dwg/dwt/dws) to which the
                 selected objects will be copied.</p>
 <p>The program will then proceed to copy every object in the selection to each selected drawing, using an ObjectDBX interface if the drawing
                 unopened.</p>
-<p>The program will retain all information associated with each copied object, including the position, scale, rotation, etc. Properties 
+<p>The program will retain all information associated with each copied object, including the position, scale, rotation, etc. Properties
                 such as layers &amp; linetypes will be imported if not already present in the external drawing. Similarly, the drawing layout in which
                 the source objects reside will be created if not already present in the external drawing.</p>
-<p>The program is compatible for use with all drawing objects (including XRefs, Attributed Blocks &amp; Dynamic Blocks) with the 
+<p>The program is compatible for use with all drawing objects (including XRefs, Attributed Blocks &amp; Dynamic Blocks) with the
                 exception of Viewports.</p>
-<p>After copying the set of objects to each drawing, the program will save the external drawing. Due to a restriction on the 
-                <em>saveas</em> method when invoked through an ObjectDBX interface, all drawings  will be saved to the native format, i.e. the 
+<p>After copying the set of objects to each drawing, the program will save the external drawing. Due to a restriction on the
+                <em>saveas</em> method when invoked through an ObjectDBX interface, all drawings  will be saved to the native format, i.e. the
                 latest version available - this is unfortunately unavoidable.</p>
 <p>Note that when saving drawings through ObjectDBX, drawing file thumbnails will be lost until the next manual save.</p>
         <details class="bundled">

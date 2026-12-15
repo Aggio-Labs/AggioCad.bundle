@@ -62,40 +62,40 @@
 </ul>
 </div>
 <h2 id="desc">Program Description</h2>
-<p>This program offers two commands to allow a user to generate a field expression referencing either the area or the 
+<p>This program offers two commands to allow a user to generate a field expression referencing either the area or the
                 length/perimeter/circumference of one or more selected objects.</p>
-<p>In the case of selecting multiple objects, the field expression will reference the sum of the areas or lengths of 
+<p>In the case of selecting multiple objects, the field expression will reference the sum of the areas or lengths of
                 all objects in the selection.</p>
 <p>The program will also optionally prompt the user for a selection of objects whose lengths or areas are to be
                 subtracted from the total. The user may dismiss this second prompt if no values are to be subtracted, or the prompt
                 may be disabled completely by changing the subtraction prompt parameter supplied to the main function.</p>
 <p>The user may opt to specify a point at which to create a new multiline text object housing the field expression,
-                pick a table cell in which the field should be inserted, or select an existing single-line text, multiline text, 
+                pick a table cell in which the field should be inserted, or select an existing single-line text, multiline text,
                 multileader, or attribute to be populated with the field expression.</p>
 <h3 id="lf">Length Field</h3>
-<p>Upon issuing the command syntax <span class="fixw">LF</span> (Length Field) at the AutoCAD command-line, the 
+<p>Upon issuing the command syntax <span class="fixw">LF</span> (Length Field) at the AutoCAD command-line, the
                 program first prompts the user to make a selection of objects for which to return the length summation.</p>
 <p>At this prompt, the user may select any number of Arcs, Circles, Lines, 2D Polylines (light or heavy), or 3D Polylines.</p>
 <h3 id="af">Area Field</h3>
-<p>Alternatively, upon issuing the command syntax <span class="fixw">AF</span> (Area Field) at the AutoCAD command-line, 
+<p>Alternatively, upon issuing the command syntax <span class="fixw">AF</span> (Area Field) at the AutoCAD command-line,
                 the program will prompt the user to make a selection of objects for which to return the area summation.</p>
-<p>At this prompt, the user may select any number of Arcs, Circles, Ellipses, Hatches, 2D Polylines (light or heavy), 
-                Regions, or Splines. If the selected object is open, the area is computed as though a straight line connects the 
+<p>At this prompt, the user may select any number of Arcs, Circles, Ellipses, Hatches, 2D Polylines (light or heavy),
+                Regions, or Splines. If the selected object is open, the area is computed as though a straight line connects the
                 start point and endpoint.</p>
 <h3 id="output">Field Output</h3>
-<p>The user is then prompted to specify a point or table cell to insert a field expression referencing the 
+<p>The user is then prompted to specify a point or table cell to insert a field expression referencing the
                 summation of the lengths or areas of the selected objects.</p>
-<p>At this prompt, the user may also choose the 'Object' option in order to populate the content of an 
+<p>At this prompt, the user may also choose the 'Object' option in order to populate the content of an
                 existing annotation object with the field expression.</p>
 <p>Upon choosing this option, the user may select any single-line text (DText), multiline text (MText),
-                single-line or multiline attribute, attributed block, or multileader (MLeader) with either multiline text 
+                single-line or multiline attribute, attributed block, or multileader (MLeader) with either multiline text
                 or attributed block content.</p>
 <p>If the user selects an attributed block or attributed multileader with more than one attribute, the user
-                is presented with a dialog interface listing the available attributes, and is prompted to select a destination 
+                is presented with a dialog interface listing the available attributes, and is prompted to select a destination
                 for the field expression.</p>
-<p>The user may optionally predefine the target block/multileader attribute by specifying the attribute tag 
+<p>The user may optionally predefine the target block/multileader attribute by specifying the attribute tag
                 where noted at the top of the program source code.</p>
-<p>The resulting field expression will display the sum of the lengths or areas of the selected objects, formatted using the field 
+<p>The resulting field expression will display the sum of the lengths or areas of the selected objects, formatted using the field
                 formatting code specified at the top of each command definition.</p>
 <div class="cent">
 <h2 id="demo">Demonstration</h2>
@@ -112,14 +112,14 @@
 <span class="cmt">;;----------------------------------------------------------------------;;</span>
 <span class="cmt">;; Length Field Commands                                                ;;</span>
 <span class="cmt">;;----------------------------------------------------------------------;;</span>
- 
+
 <span class="brkt">(</span><span class="func">defun</span> c:lf  <span class="brkt">(</span> <span class="brkt">)</span> <span class="brkt">(</span>lengthfield <span class="func">nil</span> <span class="func"> t </span> <span class="str">"%lu6"</span><span class="brkt">))</span>             <span class="cmt">;; Current units, subtraction prompt</span>
 <span class="brkt">(</span><span class="func">defun</span> c:lfm <span class="brkt">(</span> <span class="brkt">)</span> <span class="brkt">(</span>lengthfield <span class="func">nil</span> <span class="func">nil</span> <span class="str">"%lu6%ct8[0.001]"</span><span class="brkt">))</span>  <span class="cmt">;; Current units with 0.001 conversion factor (mm-&gt;m), no subtraction prompt</span>
- 
+
 <span class="cmt">;;----------------------------------------------------------------------;;</span>
 <span class="cmt">;; Area Field Commands                                                  ;;</span>
 <span class="cmt">;;----------------------------------------------------------------------;;</span>
- 
+
 <span class="brkt">(</span><span class="func">defun</span> c:af  <span class="brkt">(</span> <span class="brkt">)</span> <span class="brkt">(</span>areafield <span class="func">nil</span> <span class="func"> t </span> <span class="str">"%lu6%qf1"</span><span class="brkt">))</span>           <span class="cmt">;; Current units, subtraction prompt</span>
 <span class="brkt">(</span><span class="func">defun</span> c:afm <span class="brkt">(</span> <span class="brkt">)</span> <span class="brkt">(</span>areafield <span class="func">nil</span> <span class="func">nil</span> <span class="str">"%lu6%qf1%ct8[1e-6]"</span><span class="brkt">))</span> <span class="cmt">;; Current units with 1e-6 (0.000001) conversion factor (mm2-&gt;m2), no subtraction prompt</span>
 </pre>
@@ -129,15 +129,15 @@
 <pre><span class="brkt">(</span><span class="func">defun</span> c:<span class="cmt">&lt;Command-Name&gt;</span> <span class="brkt">(</span> <span class="brkt">)</span> <span class="brkt">(</span>lengthfield <span class="str">&lt;Target-Attribute-Tag&gt;</span> <span class="func">&lt;Subtraction-Prompt&gt;</span> <span class="str">&lt;Field-Formatting-Code&gt;</span><span class="brkt">))</span></pre>
 </div>
 <p>Here, the <span class="fixw">&lt;Target-Attribute-Tag&gt;</span> may be the tag name of an attribute reference
-                to be populated with the field expression (such tag is <u>not</u> case-sensitive), or <span class="fixw">nil</span> 
+                to be populated with the field expression (such tag is <u>not</u> case-sensitive), or <span class="fixw">nil</span>
                 if the user is permitted to select any attribute.</p>
 <h3><em>For example:</em></h3>
 <div class="code">
 <pre><span class="brkt">(</span><span class="func">defun</span> c:myaf <span class="brkt">(</span> <span class="brkt">)</span> <span class="brkt">(</span>areafield <span class="str">"TAG1"</span> <span class="func">t</span> <span class="str">"%lu2%pr3%ps[Area:,]%ct8[0.1]"</span><span class="brkt">))</span></pre>
 </div>
 <p>The above custom command may be invoked at the AutoCAD command-line using the syntax
-                <span class="fixw">myaf</span> and targets an attribute with tag name <span class="fixw">"TAG1"</span>, 
-                prompting the user for a selection of objects whose areas are to be added to the total, followed by a selection 
+                <span class="fixw">myaf</span> and targets an attribute with tag name <span class="fixw">"TAG1"</span>,
+                prompting the user for a selection of objects whose areas are to be added to the total, followed by a selection
                 of objects whose areas are to be subtracted from the total, with the resulting area formatted:</p>
 <div class="unspacedbullets">
 <ul>
@@ -148,16 +148,16 @@
 </ul>
 </div>
 <h3 id="format">Length / Area Formatting Code</h3>
-<p>The field formatting code supplied as the second parameter for each custom command may be altered to display 
+<p>The field formatting code supplied as the second parameter for each custom command may be altered to display
                 the length or area in a desired format:</p>
 <p>To determine the correct formatting code to be used, perform the following steps:</p>
 <div class="spacedbullets">
 <ul>
-<li>Type <span class="fixw">FIELD</span> at the AutoCAD command-line and press 
+<li>Type <span class="fixw">FIELD</span> at the AutoCAD command-line and press
                         <span class="fixw">ENTER</span> to open the Field dialog.</li>
 <li>Select <span class="fixw">Objects</span> from the 'Field Category' drop-down menu.</li>
 <li>Select <span class="fixw">Object</span> from the 'Field Names' section.</li>
-<li>Select an object (with length or area) from the drawing by clicking the object selection button 
+<li>Select an object (with length or area) from the drawing by clicking the object selection button
                         adjacent to the 'Object Type' box.</li>
 <li>Select the <span class="fixw">Length</span> or <span class="fixw">Area</span> property from the 'Property' panel (or equivalent property for Arcs &amp; Circles).</li>
 <li>Configure the formatting options as desired.</li>
