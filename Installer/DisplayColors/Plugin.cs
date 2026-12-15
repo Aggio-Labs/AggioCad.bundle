@@ -43,6 +43,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using AggioCad.Diagnostics;
 using AggioCad.DisplayColors.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -72,9 +73,13 @@ namespace AggioCad.DisplayColors
         static bool _idle;
         static bool _waiting;      // a check waits for the end of a command or a plot
         static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
+        static readonly int Regenerated = Steps.Name("display colors: idle check and regeneration"),
+            Changed = Steps.Name("display colors: layers and layouts changed"),
+            Switched = Steps.Name("display colors: drawing switched");
 
         public void Initialize()
         {
+            Steps.Publish("display colors");
             try
             {
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
@@ -220,13 +225,19 @@ namespace AggioCad.DisplayColors
         {
             if (!_added) return;
             var o = e.DBObject;
-            if (o is LayerTableRecord l)
+            if (!(o is LayerTableRecord || o is Layout || o is BlockTableRecord)) return;
+            long t0 = Steps.Begin();
+            try
             {
-                string why = State.LayerChanged(l);
-                if (why != null) Dirty(sender as Database, why);
+                if (o is LayerTableRecord l)
+                {
+                    string why = State.LayerChanged(l);
+                    if (why != null) Dirty(sender as Database, why);
+                }
+                else if (o is Layout) Check(sender as Database);
+                else if (o is BlockTableRecord b && b.IsFromExternalReference) Check(sender as Database);
             }
-            else if (o is Layout) Check(sender as Database);
-            else if (o is BlockTableRecord b && b.IsFromExternalReference) Check(sender as Database);
+            finally { Steps.End(Changed, t0); }
         }
 
         static void Dirty(Database db, string why)
@@ -267,11 +278,16 @@ namespace AggioCad.DisplayColors
 
         static void OnActivated(object sender, DocumentCollectionEventArgs e)
         {
-            SetActive();
-            Opened(e.Document);
-            bool stale;
-            lock (Stale) stale = e.Document != null && (Stale.Contains(e.Document) || Layouts.Contains(e.Document.Database));
-            if (stale) Later();
+            long t0 = Steps.Begin();
+            try
+            {
+                SetActive();
+                Opened(e.Document);
+                bool stale;
+                lock (Stale) stale = e.Document != null && (Stale.Contains(e.Document) || Layouts.Contains(e.Document.Database));
+                if (stale) Later();
+            }
+            finally { Steps.End(Switched, t0); }
         }
 
         static void Resume()
@@ -301,6 +317,7 @@ namespace AggioCad.DisplayColors
             bool busy;
             try { busy = Paints.Plotting || !doc.Editor.IsQuiescent; } catch { busy = true; }
             if (busy) { _waiting = true; return; }
+            long t0 = Steps.Begin();
             bool regen, check;
             lock (Stale)
             {
@@ -318,6 +335,7 @@ namespace AggioCad.DisplayColors
                 _regens++;
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Regenerated, t0); }
         }
     }
 

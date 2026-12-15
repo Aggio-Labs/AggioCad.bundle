@@ -59,6 +59,7 @@ using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
 using AggioCad.Core.Data;
+using AggioCad.Diagnostics;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 using L = AggioCad.Core.Data.Lisp;
 
@@ -95,16 +96,23 @@ namespace AggioCad.Windows
         static readonly Dictionary<Database, string> _preset = new Dictionary<Database, string>();
         static string _fail;
         static int _runs, _moved;
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        static readonly int Started = Steps.Name("reactors: command started"),
+            Added = Steps.Name("reactors: objects added noted"),
+            Ended = Steps.Name("reactors: end of command (keys, phase, draw order)"),
+            Regenerated = Steps.Name("reactors: regeneration after draw order"),
+            Switched = Steps.Name("reactors: drawing switched (settings sync)");
 
         public static void Init()
         {
+            Steps.Publish("reactors");
             try
             {
                 var dm = AcApp.DocumentManager;
                 dm.DocumentCreated += (a, b) => Hook(b.Document);
                 dm.DocumentToBeDestroyed += (a, b) => Unhook(b.Document);
-                dm.DocumentBecameCurrent += (a, b) => Guard(() => SyncCurrent(b.Document));
-                dm.DocumentToBeDeactivated += (a, b) => Guard(() => SyncLeave(b.Document));
+                dm.DocumentBecameCurrent += (a, b) => Guard(() => Steps.Time(Switched, () => SyncCurrent(b.Document)));
+                dm.DocumentToBeDeactivated += (a, b) => Guard(() => Steps.Time(Switched, () => SyncLeave(b.Document)));
                 foreach (Document d in dm) Hook(d);
             }
             catch (System.Exception e) { _fail = "starting: " + e.Message; }
@@ -120,7 +128,7 @@ namespace AggioCad.Windows
             {
                 if (doc == null || _docs.ContainsKey(doc)) return;
                 _docs[doc] = new State { Stamp = Stamp() };
-                doc.CommandWillStart += (a, e) => Guard(() => CmdStart(doc, e.GlobalCommandName));
+                doc.CommandWillStart += (a, e) => Guard(() => Steps.Time(Started, () => CmdStart(doc, e.GlobalCommandName)));
                 doc.CommandEnded += (a, e) => Guard(() => CmdEnd(doc));
                 doc.CommandCancelled += (a, e) => Guard(() => CmdEnd(doc));
                 doc.CommandFailed += (a, e) => Guard(() => CmdEnd(doc));
@@ -233,6 +241,7 @@ namespace AggioCad.Windows
 
         static void Appended(object sender, ObjectEventArgs e)
         {
+            long t0 = Steps.Begin();
             try
             {
                 if (!(e.DBObject is Entity)) return;
@@ -249,6 +258,7 @@ namespace AggioCad.Windows
                 }
             }
             catch (System.Exception x) { _fail = "an object added: " + x.Message; }
+            finally { Steps.End(Added, t0); }
         }
 
         // ---- the end of a command: everything in one go ----
@@ -268,6 +278,7 @@ namespace AggioCad.Windows
             bool regen = false;
             var msgs = new List<string>();
             st.Busy = true;
+            long t0 = Steps.Begin();
             try
             {
                 var b = AggioCad.Core.Plugin.BundleOf(Path.Combine(StartPage.Root(), "Contents"));
@@ -287,11 +298,13 @@ namespace AggioCad.Windows
                     }
                     tr.Commit();
                 }
-                if (regen) doc.Editor.Regen();
+                Steps.End(Ended, t0);
+                t0 = 0;
+                if (regen) Steps.Time(Regenerated, () => doc.Editor.Regen());
                 _runs++;
             }
             catch (System.Exception e) { _fail = "the end of " + st.Cmd + ": " + e.Message; }
-            finally { st.Busy = false; }
+            finally { st.Busy = false; Steps.End(Ended, t0); }
             foreach (var m in msgs) doc.Editor.WriteMessage("\n" + m);
         }
 
@@ -769,7 +782,7 @@ namespace AggioCad.Windows
 
         static void SyncIdle(object sender, EventArgs e)
         {
-            Guard(() =>
+            Steps.Time(Switched, () => Guard(() =>
             {
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
                 if (doc == null || !_docs.TryGetValue(doc, out var st) || !st.Pending)
@@ -785,7 +798,7 @@ namespace AggioCad.Windows
                 st.Behind = false;
                 st.Stamp = Stamp() ?? st.Stamp;
                 doc.SendStringToExecute("(if Agl:SetSync (Agl:SetSync))\n", false, false, false);
-            });
+            }));
         }
 
         // ---- the count of Pst-DiagnosticsReactorEvents ----

@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #<n> Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
+
+- `Installer/Ribbon/Plugin/Steps.cs`, linked in DisplayColors, Lineweights and
+  Windows: steps named and timed only while a recording runs
+- Each plugin publishes a `Func<bool, object>` in the AppDomain data
+  (`AggioCad.Work.<source>`); `Recorder.Collect` takes its steps each second
+- Bursts of 5 ms or more named in the stalls; summaries give the time of each
+  plugin (ribbon, display colors, scaled lineweights, reactors)
+
 ### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview

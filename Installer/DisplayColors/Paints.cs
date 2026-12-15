@@ -40,6 +40,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
+using AggioCad.Diagnostics;
 using AggioCad.DisplayColors.Core;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.Colors;
@@ -60,10 +61,16 @@ namespace AggioCad.DisplayColors
         // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
         internal static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
 
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Given = Steps.Name("display colors: colours given"),
+            Redrawn = Steps.Name("display colors: texts drawn in parts"),
+            Read = Steps.Name("display colors: blocks and dimensions read");
+
         public override int SetAttributes(Drawable d, DrawableTraits traits)
         {
             int flags = base.SetAttributes(d, traits);
             if (Plotting) return flags;
+            long t0 = Steps.Begin();
             try
             {
                 if (!(d is Entity e) || e.Database == null) return flags;
@@ -82,6 +89,7 @@ namespace AggioCad.DisplayColors
                 Interlocked.Increment(ref Painted);
             }
             catch (System.Exception ex) { LastError = ex.Message; }
+            finally { Steps.End(Given, t0); }
             return flags;
         }
 
@@ -288,11 +296,13 @@ namespace AggioCad.DisplayColors
                      || e is DBText && Settings.Texts == 2
                      || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
                 return base.WorldDraw(d, wd);
+            long t0 = Steps.Begin();
             try
             {
                 if (Paints.DrawParts(e, wd)) { Interlocked.Increment(ref Paints.Parted); return true; }
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Paints.Redrawn, t0); }
             return base.WorldDraw(d, wd);
         }
     }
@@ -324,12 +334,14 @@ namespace AggioCad.DisplayColors
         {
             _stack ??= new List<Paints.Frame?>();
             Paints.Frame? f = null;
+            long t0 = Steps.Begin();
             try
             {
                 var s = e?.Database != null && !Paints.Plotting ? State.ForDraw(e.Database) : null;
                 if (s != null && Paints.Resolve(e, s, Top, out var r)) f = r;
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Paints.Read, t0); }
             _stack.Add(f);
         }
 

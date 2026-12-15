@@ -26,6 +26,7 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
+using AggioCad.Diagnostics;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -41,6 +42,10 @@ namespace AggioCad.Lineweights
         public static long Drawn, Native, Unknown;
         public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
+
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Widened = Steps.Name("scaled lineweights: lines drawn wide"),
+            Read = Steps.Name("scaled lineweights: blocks and dimensions read");
 
         // The curves and the hatches drawn wide, of a drawing only (not the copies a command
         // drags).
@@ -59,9 +64,10 @@ namespace AggioCad.Lineweights
         {
             if (_native) { base.ViewportDraw(d, vd); return; }
             bool done = false;
-            long t0 = Stopwatch.GetTimestamp();
+            long t0 = Stopwatch.GetTimestamp(), s0 = Steps.Begin();
             try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
             catch (System.Exception ex) { LastError = ex.Message; }
+            finally { Steps.End(Widened, s0); }
             Interlocked.Add(ref Ticks, Stopwatch.GetTimestamp() - t0);
             if (done) { Interlocked.Increment(ref Drawn); return; }
             Interlocked.Increment(ref Native);
