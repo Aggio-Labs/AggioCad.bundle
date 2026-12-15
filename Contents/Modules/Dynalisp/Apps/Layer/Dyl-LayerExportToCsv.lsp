@@ -1,16 +1,16 @@
 ;; LayerExportToCsv - Exports the layers of the current drawing to a CSV file
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -26,24 +26,24 @@
 ;; Export Layers To CSV
 ;; Exports every layer of the drawing with its properties to a CSV file in the Downloads folder.
 
-(defun C:Dyl-LayerExportToCsv (/ *error* doc layers layer-obj i layer-name layer-color layer-lw layer-lt layer-plot 
-                           layer-trans layer-desc layer-on layer-freeze layer-vpfreeze layer-list row csv-path 
-                           file-handle lw-val lw-str color-val color-str trans-val trans-str plot-val plot-str on-val 
+(defun C:Dyl-LayerExportToCsv (/ *error* doc layers layer-obj i layer-name layer-color layer-lw layer-lt layer-plot
+                           layer-trans layer-desc layer-on layer-freeze layer-vpfreeze layer-list row csv-path
+                           file-handle lw-val lw-str color-val color-str trans-val trans-str plot-val plot-str on-val
                            on-str freeze-val freeze-str vpfreeze-val vpfreeze-str username downloads-path
-                          ) 
+                          )
 
   ;; ---- Error handler ----
-  (defun *error* (msg) 
+  (defun *error* (msg)
     (if file-handle (close file-handle))
-    (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*EXIT*"))) 
+    (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*EXIT*")))
       (princ (strcat "\nError: " msg))
     )
     (princ)
   )
 
   ;; ---- Helper: convert AutoCAD lineweight integer to readable string ----
-  (defun lw->string (lw) 
-    (cond 
+  (defun lw->string (lw)
+    (cond
       ((= lw -3) "Default")
       ((= lw -2) "ByBlock")
       ((= lw -1) "ByLayer")
@@ -76,8 +76,8 @@
   )
 
   ;; ---- Helper: convert ACI color index to readable string ----
-  (defun color->string (col) 
-    (cond 
+  (defun color->string (col)
+    (cond
       ((= col 0) "ByBlock")
       ((= col 256) "ByLayer")
       ((= col 1) "Red (1)")
@@ -92,9 +92,9 @@
   )
 
   ;; ---- Helper: escape a string for CSV (wrap in quotes if needed) ----
-  (defun csv-escape (s) 
-    (if 
-      (or (vl-string-search "," s) 
+  (defun csv-escape (s)
+    (if
+      (or (vl-string-search "," s)
           (vl-string-search "\"" s)
           (vl-string-search (chr 10) s)
       )
@@ -106,7 +106,7 @@
   ;; ---- Resolve Windows Downloads folder path ----
   ;; Try environment variables in order of preference
   (setq username (getenv "USERNAME"))
-  (setq downloads-path (cond 
+  (setq downloads-path (cond
                          ;; USERPROFILE gives C:\Users\<name>
                          ((getenv "USERPROFILE")
                           (strcat (getenv "USERPROFILE") "\\Downloads\\")
@@ -122,7 +122,7 @@
 
   ;; Build full CSV file path with timestamp to avoid overwriting
   ;; CDATE returns a real number in YYYYMMDD.HHMMSSmmm format - convert to string first
-  (setq csv-path (strcat downloads-path 
+  (setq csv-path (strcat downloads-path
                          "layers_"
                          (substr (rtos (getvar "CDATE") 2 0) 1 8)
                          ".csv"
@@ -136,7 +136,7 @@
   (setq layers (vla-get-Layers doc))
   (setq layer-list '())
 
-  (vlax-for layer-obj layers 
+  (vlax-for layer-obj layers
     (setq layer-name (vla-get-Name layer-obj))
     (setq color-val (vla-get-color layer-obj))
     (setq lw-val (vla-get-Lineweight layer-obj))
@@ -144,35 +144,35 @@
     (setq plot-val (vla-get-Plottable layer-obj))
 
     ;; Transparency (0-90). Property may not exist in older AutoCAD
-    (setq trans-val (if (vlax-property-available-p layer-obj 'LayerTransparency) 
+    (setq trans-val (if (vlax-property-available-p layer-obj 'LayerTransparency)
                       (vla-get-LayerTransparency layer-obj)
                       0
                     )
     )
 
     ;; Description - available in AutoCAD 2016+
-    (setq layer-desc (if (vlax-property-available-p layer-obj 'Description) 
+    (setq layer-desc (if (vlax-property-available-p layer-obj 'Description)
                        (vla-get-Description layer-obj)
                        ""
                      )
     )
 
     ;; On/Off state (:vlax-true = On, :vlax-false = Off)
-    (setq on-val (if (vlax-property-available-p layer-obj 'LayerOn) 
+    (setq on-val (if (vlax-property-available-p layer-obj 'LayerOn)
                    (vla-get-LayerOn layer-obj)
                    :vlax-true
                  )
     )
 
     ;; Freeze/Thaw (:vlax-true = Frozen, :vlax-false = Thawed)
-    (setq freeze-val (if (vlax-property-available-p layer-obj 'Freeze) 
+    (setq freeze-val (if (vlax-property-available-p layer-obj 'Freeze)
                        (vla-get-Freeze layer-obj)
                        :vlax-false
                      )
     )
 
     ;; New Viewport Freeze - ViewportDefault (:vlax-true = frozen in new VPs)
-    (setq vpfreeze-val (if (vlax-property-available-p layer-obj 'ViewportDefault) 
+    (setq vpfreeze-val (if (vlax-property-available-p layer-obj 'ViewportDefault)
                          (vla-get-ViewportDefault layer-obj)
                          :vlax-false
                        )
@@ -195,7 +195,7 @@
   )
 
   ;; Sort by layer name
-  (setq layer-list (vl-sort layer-list 
+  (setq layer-list (vl-sort layer-list
                             '(lambda (a b) (< (strcase (car a)) (strcase (car b))))
                    )
   )
@@ -203,8 +203,8 @@
   ;; ---- Write CSV file ----
   (setq file-handle (open csv-path "w"))
 
-  (if (null file-handle) 
-    (progn 
+  (if (null file-handle)
+    (progn
       (princ (strcat "\nERROR: Cannot write to " csv-path))
       (princ "\nPlease check that the Downloads folder exists and is writable.")
       (exit)
@@ -212,8 +212,8 @@
   )
 
   ;; Write BOM for Excel UTF-8 compatibility + header row
-  (write-line 
-    (strcat (chr 239) 
+  (write-line
+    (strcat (chr 239)
             (chr 187)
             (chr 191)
             "Layer Name,Color,Lineweight,Linetype,Plot,Transparency,On/Off,Freeze,New VP Freeze,Description"
@@ -222,10 +222,10 @@
   )
 
   ;; Write each layer row
-  (foreach row layer-list 
-    (write-line 
-      (apply 'strcat 
-             (list 
+  (foreach row layer-list
+    (write-line
+      (apply 'strcat
+             (list
                (csv-escape (nth 0 row))
                ","
                (csv-escape (nth 1 row))

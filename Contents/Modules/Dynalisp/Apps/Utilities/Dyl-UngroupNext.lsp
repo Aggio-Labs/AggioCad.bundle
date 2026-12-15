@@ -1,16 +1,16 @@
 ;; UngroupNext - Dissolves every group association of a selection
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -56,7 +56,7 @@
 ;; Ungroup Nested
 ;; Removes every group, at every nesting level, that contains the selected objects.
 
-(defun c:Dyl-UngroupNext (/ doc ss n i selentities anydeleted groups grouplist grp gname count j memberobj matched) 
+(defun c:Dyl-UngroupNext (/ doc ss n i selentities anydeleted groups grouplist grp gname count j memberobj matched)
 
   (vl-load-com)
 
@@ -65,7 +65,7 @@
   (princ "\nUNGROUPNEXT - select object(s)/group(s) to fully ungroup (all overlapping groups will be removed): ")
   (setq ss (ssget))
 
-  (cond 
+  (cond
     ((null ss)
      (princ "\nNothing selected.")
     )
@@ -74,13 +74,13 @@
      (setq selentities '())
      (setq n (sslength ss))
      (setq i 0)
-     (while (< i n) 
+     (while (< i n)
        (setq selentities (cons (ssname ss i) selentities))
        (setq i (1+ i))
      )
 
      (setq anydeleted T)
-     (while anydeleted 
+     (while anydeleted
        (setq anydeleted nil)
        (setq groups (vla-get-Groups doc))
 
@@ -89,27 +89,27 @@
        (setq grouplist '())
        (vlax-for g groups (setq grouplist (cons g grouplist)))
 
-       (foreach grp grouplist 
-         (if 
-           (not 
-             (vl-catch-all-error-p 
+       (foreach grp grouplist
+         (if
+           (not
+             (vl-catch-all-error-p
                (vl-catch-all-apply 'vlax-erased-p (list grp))
              )
            )
-           (if (not (vlax-erased-p grp)) 
-             (progn 
+           (if (not (vlax-erased-p grp))
+             (progn
                (setq count (vla-get-Count grp))
                (setq matched nil)
                (setq j 0)
-               (while (and (not matched) (< j count)) 
+               (while (and (not matched) (< j count))
                  (setq memberobj (vla-Item grp j))
-                 (if (member (vlax-vla-object->ename memberobj) selentities) 
+                 (if (member (vlax-vla-object->ename memberobj) selentities)
                    (setq matched T)
                  )
                  (setq j (1+ j))
                )
-               (if matched 
-                 (progn 
+               (if matched
+                 (progn
                    (setq gname (vla-get-Name grp))
                    (princ (strcat "\n  Ungrouping: " gname))
                    (vla-Delete grp)

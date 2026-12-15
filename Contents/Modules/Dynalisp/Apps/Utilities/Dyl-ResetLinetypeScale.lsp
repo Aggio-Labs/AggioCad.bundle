@@ -1,16 +1,16 @@
 ;; ResetLtScale - Resets the linetype scale of all objects to 1.0
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -43,16 +43,16 @@
 ;;;   Remet a 1.0 l'echelle de type de ligne d'un objet VLA.
 ;;;   Retourne T si l'objet a ete modifie, nil sinon.
 ;;; --------------------------------------------------------------------------
-(defun rlts:fix-object (obj / cur res) 
+(defun rlts:fix-object (obj / cur res)
   (setq res nil)
-  (if (vlax-property-available-p obj 'LinetypeScale T) 
-    (progn 
+  (if (vlax-property-available-p obj 'LinetypeScale T)
+    (progn
       (setq cur (vl-catch-all-apply 'vlax-get (list obj 'LinetypeScale)))
-      (if 
-        (and (numberp cur) 
+      (if
+        (and (numberp cur)
              (not (equal cur 1.0 1e-8))
-             (not 
-               (vl-catch-all-error-p 
+             (not
+               (vl-catch-all-error-p
                  (vl-catch-all-apply 'vlax-put (list obj 'LinetypeScale 1.0))
                )
              )
@@ -69,16 +69,16 @@
 ;;;   Traite les attributs d'une reference de bloc (INSERT).
 ;;;   Retourne le nombre d'attributs modifies.
 ;;; --------------------------------------------------------------------------
-(defun rlts:fix-attributes (obj / atts n) 
+(defun rlts:fix-attributes (obj / atts n)
   (setq n 0)
-  (if 
-    (and (member (vla-get-ObjectName obj) '("AcDbBlockReference" "AcDbMInsertBlock")) 
+  (if
+    (and (member (vla-get-ObjectName obj) '("AcDbBlockReference" "AcDbMInsertBlock"))
          (= (vla-get-HasAttributes obj) :vlax-true)
     )
-    (progn 
+    (progn
       (setq atts (vl-catch-all-apply 'vlax-invoke (list obj 'GetAttributes)))
-      (if (listp atts) 
-        (foreach a atts 
+      (if (listp atts)
+        (foreach a atts
           (if (rlts:fix-object a) (setq n (1+ n)))
         )
       )
@@ -92,9 +92,9 @@
 ;;;   Parcourt un conteneur (espace objet ou presentation) et traite
 ;;;   chaque objet. Retourne le nombre d'objets modifies.
 ;;; --------------------------------------------------------------------------
-(defun rlts:process-block (blk / n) 
+(defun rlts:process-block (blk / n)
   (setq n 0)
-  (vlax-for obj blk 
+  (vlax-for obj blk
     (if (rlts:fix-object obj) (setq n (1+ n)))
     (setq n (+ n (rlts:fix-attributes obj)))
   )
@@ -104,12 +104,12 @@
 ;; Reset Linetype Scale
 ;; Resets the linetype scale of every object in model space and all layouts to 1.0.
 
-(defun c:Dyl-ResetLinetypeScale (/ *error* doc total spaces oldcmd) 
+(defun c:Dyl-ResetLinetypeScale (/ *error* doc total spaces oldcmd)
 
-  (defun *error* (msg) 
+  (defun *error* (msg)
     (if oldcmd (setvar "CMDECHO" oldcmd))
     (if doc (vla-EndUndoMark doc))
-    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*"))) 
+    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*")))
       (princ (strcat "\nErreur : " msg))
     )
     (princ)
@@ -127,12 +127,12 @@
 
   ;; Parcourt uniquement les blocs de presentation (espace objet + onglets),
   ;; en excluant les definitions de blocs ordinaires et les xrefs.
-  (vlax-for blk (vla-get-Blocks doc) 
-    (if 
-      (and (= (vla-get-IsLayout blk) :vlax-true) 
+  (vlax-for blk (vla-get-Blocks doc)
+    (if
+      (and (= (vla-get-IsLayout blk) :vlax-true)
            (= (vla-get-IsXref blk) :vlax-false)
       )
-      (progn 
+      (progn
         (setq spaces (1+ spaces))
         (setq total (+ total (rlts:process-block blk)))
       )
@@ -144,15 +144,15 @@
 
   (if (> total 0) (command "_.REGENALL"))
 
-  (princ 
-    (strcat "\nLTS1 : " 
+  (princ
+    (strcat "\nLTS1 : "
             (itoa total)
             " objet(s) remis a une echelle de type de ligne de 1.0 dans "
             (itoa spaces)
             " espace(s)."
     )
   )
-  (if (zerop total) 
+  (if (zerop total)
     (princ "\n      Aucun objet a corriger.")
   )
   (princ)

@@ -1,16 +1,16 @@
 ;; MLList - Lists multileaders and blocks grouped by attribute values
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -26,44 +26,44 @@
 ;; Multileader and Block List
 ;; Lists the selected multileaders and blocks grouped by attribute values with a count per group.
 
-(defun c:Dyl-MultileaderList (/ ss i ent obj doc blocks blkname blkdef tag val key disp entry tally total count atts) 
+(defun c:Dyl-MultileaderList (/ ss i ent obj doc blocks blkname blkdef tag val key disp entry tally total count atts)
   (vl-load-com)
   (setq ss (ssget "_I" '((-4 . "<OR") (0 . "MULTILEADER") (0 . "INSERT") (-4 . "OR>"))))
-  (if (not ss) 
-    (progn 
+  (if (not ss)
+    (progn
       (princ "\nSelect multileaders or blocks: ")
       (setq ss (ssget '((-4 . "<OR") (0 . "MULTILEADER") (0 . "INSERT") (-4 . "OR>"))))
     )
   )
-  (if ss 
-    (progn 
+  (if ss
+    (progn
       (setq doc    (vla-get-ActiveDocument (vlax-get-acad-object))
             blocks (vla-get-Blocks doc)
             i      0
             tally  nil
             total  0
       )
-      (repeat (sslength ss) 
+      (repeat (sslength ss)
         (setq ent   (ssname ss i)
               obj   (vlax-ename->vla-object ent)
               key   ""
               disp  ""
               total (1+ total)
         )
-        (cond 
+        (cond
           ;; --- Block insert ---
           ((= (vla-get-ObjectName obj) "AcDbBlockReference")
            (setq blkname (vla-get-Name obj)
                  key     (strcat "BLK:" blkname)
                  disp    ""
            )
-           (if (= (vla-get-HasAttributes obj) :vlax-true) 
-             (foreach attref (vlax-safearray->list (vlax-variant-value (vla-GetAttributes obj))) 
+           (if (= (vla-get-HasAttributes obj) :vlax-true)
+             (foreach attref (vlax-safearray->list (vlax-variant-value (vla-GetAttributes obj)))
                (setq tag (vla-get-TagString attref)
                      val (vla-get-TextString attref)
                )
                (setq key  (strcat key "|" tag "=" val)
-                     disp (strcat disp 
+                     disp (strcat disp
                                   (if (= disp "") "" "  ")
                                   tag
                                   "=\""
@@ -81,18 +81,18 @@
                  key     (strcat "BLK:" blkname)
            )
            (setq blkdef (vla-Item blocks blkname))
-           (vlax-for sub blkdef 
-             (if (= (vla-get-ObjectName sub) "AcDbAttributeDefinition") 
-               (progn 
+           (vlax-for sub blkdef
+             (if (= (vla-get-ObjectName sub) "AcDbAttributeDefinition")
+               (progn
                  (setq tag (vla-get-TagString sub)
-                       val (vl-catch-all-apply 
+                       val (vl-catch-all-apply
                              'vla-GetBlockAttributeValue
                              (list obj (vla-get-ObjectID sub))
                            )
                        val (if (vl-catch-all-error-p val) "<error>" val)
                  )
                  (setq key  (strcat key "|" tag "=" val)
-                       disp (strcat disp 
+                       disp (strcat disp
                                     (if (= disp "") "" "  ")
                                     tag
                                     "=\""
@@ -119,14 +119,14 @@
           )
         )
         (setq entry (assoc key tally))
-        (if entry 
+        (if entry
           (setq tally (subst (list key (1+ (cadr entry)) disp) entry tally))
           (setq tally (append tally (list (list key 1 disp))))
         )
         (setq i (1+ i))
       )
       (setq tally (vl-sort tally (function (lambda (a b) (< (caddr a) (caddr b))))))
-      (foreach entry tally 
+      (foreach entry tally
         (setq count (cadr entry)
               disp  (caddr entry)
         )
