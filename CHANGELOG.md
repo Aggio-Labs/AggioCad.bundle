@@ -71,6 +71,10 @@ all of them.
 In every window, Open Docs is now a small link at the bottom left, away from
 the buttons that close the window.
 
+### Fix: System Variables opens with an empty profile
+
+Agl-SysVars stopped with an error when its profile had no variable yet.
+
 ## 2.3 - 2026-12-14
 
 ### New: Developer mode and its AggioDevs tab

@@ -37,6 +37,8 @@ commits.
   Keys) and 20 (window places reset in .NET)
 - The window opens on All settings, its search box focused, and comes back to
   the page shown after a command
+- Agl-SysVars: `consp nil` on a profile without rows (`nth` of `nil` in
+  `sv:boxval` and `sv:vals`), the Default profile shipped empty
 - Preset windows: Set default removed; one setting, Group shown at opening
   (`DynalispPresetShowLast`): All each time, or the group shown last, kept in
   `DynalispPresetShow<tool>` by `PresetTabs.cs` as the window closes

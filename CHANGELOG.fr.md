@@ -55,6 +55,11 @@ toutes.
 Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
 loin des boutons qui ferment la fenêtre.
 
+### Correction : System Variables s'ouvre sur un profil vide
+
+Agl-SysVars s'arrêtait sur une erreur quand son profil n'avait encore aucune
+variable.
+
 ## 2.3 - 2026-12-14
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs
