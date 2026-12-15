@@ -426,7 +426,7 @@ def localized(link, lang):
 def tool(it, cmds, lang):
     name = html.escape(it['name'])
     link = localized(doc_link(it['cmd'], cmds), lang)
-    s = '<a href="{}">{}</a>'.format(link, name) if link else name
+    s = f'<a href="{link}">{name}</a>' if link else name
     if it['cmd'] in PLUGIN:
         s += TEXT[lang]['drops'] % PLUGIN[it['cmd']][0][lang]
     return s
@@ -492,11 +492,11 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
 
 
 def begin():
-    return BEGIN if not KEY else BEGIN.replace(' -->', ' {} -->'.format(KEY))
+    return BEGIN if not KEY else BEGIN.replace(' -->', f' {KEY} -->')
 
 
 def end():
-    return END if not KEY else END.replace(' -->', ' {} -->'.format(KEY))
+    return END if not KEY else END.replace(' -->', f' {KEY} -->')
 
 
 def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
@@ -529,7 +529,7 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
             for base, draw in jobs:
                 im = draw()
                 sizes[base] = im.width // S
-                f = '{}{}.png'.format(base, suffix)
+                f = f'{base}{suffix}.png'
                 keep.add(f.lower())
                 if save(im, os.path.join(out_dir, f)):
                     written.append(f)
@@ -546,7 +546,7 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
         i, j = page.find(begin()), page.find(end())
         if i < 0 or j < 0:
             written.append(
-                '(no {} in {}: its Panels section is not written)'.format(begin(), os.path.basename(path))
+                f'(no {begin()} in {os.path.basename(path)}: its Panels section is not written)'
             )
             continue
         eol = '\r\n' if '\r\n' in page else '\n'

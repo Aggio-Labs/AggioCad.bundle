@@ -159,7 +159,7 @@ def _ring_path(coords, parts, turn):
         p[0] * math.cos(a) - p[1] * math.sin(a),
         p[0] * math.sin(a) + p[1] * math.cos(a),
     )
-    num = lambda v: ('{:.3f}'.format(v)).rstrip('0').rstrip('.')
+    num = lambda v: (f'{v:.3f}').rstrip('0').rstrip('.')
     f = lambda p: '{},{}'.format(*tuple(num(v) for v in rot(p)))
     d = 'M' + f(corners[0])
     for k in range(m):
@@ -176,7 +176,7 @@ def _ring_path(coords, parts, turn):
         span = ccw(a0, a1) if grow else ccw(a1, a0)
         if m == 1:  # a whole circle: two half arcs
             q = (2 * cx - p0[0], 2 * cy - p0[1])
-            d += ' A{},{} 0 0 1 {} A{},{} 0 0 1 {}'.format(num(r), num(r), f(q), num(r), num(r), f(p0))
+            d += f' A{num(r)},{num(r)} 0 0 1 {f(q)} A{num(r)},{num(r)} 0 0 1 {f(p0)}'
             continue
         # turning by -45 degrees keeps the direction of a sweep (a rotation, not a mirror)
         d += ' A%s,%s 0 %d %d %s' % (
@@ -224,8 +224,8 @@ def mark(ring, colors=(ORANGE, TEAL)):
 def logo(ring, colors=(ORANGE, TEAL)):
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="100" height="100">'
-        '<title>DynALisp</title>{}</svg>\n'
-    ).format(mark(ring, colors))
+        f'<title>DynALisp</title>{mark(ring, colors)}</svg>\n'
+    )
 
 
 def main():

@@ -276,7 +276,7 @@ def main():
             items = sorted(c for c in found if c[0] == kind)
             print('%s: %d' % (kind, len(items)))
             for c in items:
-                print('  {}  {}'.format(c[1], c[2]))
+                print(f'  {c[1]}  {c[2]}')
     for c in new:
         print('New crossing: {}  {}  {}'.format(*c))
     for c in gone:

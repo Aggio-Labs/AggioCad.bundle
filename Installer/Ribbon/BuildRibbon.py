@@ -271,7 +271,7 @@ class Builder:
         src = own or (parent if parent and RibbonIcons.render(parent, 16) is not None else None)
         if not src:
             self.warnings.append(
-                'No icon for {}: a placeholder is used (add it to RibbonIcons.py).'.format(cmd)
+                f'No icon for {cmd}: a placeholder is used (add it to RibbonIcons.py).'
             )
             src = cmd
         names = []
@@ -291,21 +291,21 @@ class Builder:
         """
         if cmd in self.macro_ids:
             return self.macro_ids[cmd]
-        uid = 'MM_{}_'.format(T.tag) + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
+        uid = f'MM_{T.tag}_' + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
         self.macro_cmd[cmd] = command or cmd
         small, large = self.icon(cmd, parent)
         self.macros.append(
             '\n'.join(
                 [
-                    '    <MenuMacro UID="{}">'.format(uid),
+                    f'    <MenuMacro UID="{uid}">',
                     '      <Macro type="Any">',
                     '        <Revision MajorVersion="16" MinorVersion="2" UserVersion="1" />',
                     '        ' + REV,
                     '        <Name xlate="true" UID="{}">{}</Name>'.format(self.uid('XLS'), escape(name)),
                     '        <Command>{}{}</Command>'.format('^C^C' if cancel else '', escape(command or cmd)),
                     '        <HelpString xlate="true" UID="{}">{}</HelpString>'.format(self.uid('XLS'), escape(desc)),
-                    '        <SmallImage Name="{}" />'.format(small),
-                    '        <LargeImage Name="{}" />'.format(large),
+                    f'        <SmallImage Name="{small}" />',
+                    f'        <LargeImage Name="{large}" />',
                     '        <CLICommand xlate="true" UID="{}">{}</CLICommand>'.format(self.uid('XLS'), escape(parent if command else cmd)),
                     '      </Macro>',
                     '    </MenuMacro>',
@@ -322,7 +322,7 @@ class Builder:
         (see translations).
         """
         sp = ' ' * ind
-        uid = 'RBN_{}_CMD_'.format(T.tag) + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
+        uid = f'RBN_{T.tag}_CMD_' + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
         if uid in self.buttons:
             uid = self.uid()
         self.buttons.add(uid)
@@ -341,8 +341,8 @@ class Builder:
         return '\n'.join(
             [
                 sp
-                + '<RibbonCommandButton UID="{}" Id="AcRibbonCommandButton" Text="{}" ButtonStyle="{}" '
-                'MenuMacroID="{}" KeyTip="">'.format(uid, attr(text), style, self.macro_ids[cmd]),
+                + f'<RibbonCommandButton UID="{uid}" Id="AcRibbonCommandButton" Text="{attr(text)}" ButtonStyle="{style}" '
+                f'MenuMacroID="{self.macro_ids[cmd]}" KeyTip="">',
                 sp
                 + '  <TooltipTitle xlate="true" UID="{}">{}</TooltipTitle>'.format(self.uid('XLS'), escape(title)),
                 sp + '  ' + REV,
@@ -355,7 +355,7 @@ class Builder:
         return '\n'.join(
             [
                 sp
-                + '<RibbonSeparator UID="{}" Id="AcRibbonSeparator" SeparatorStyle="Line">'.format(self.uid()),
+                + f'<RibbonSeparator UID="{self.uid()}" Id="AcRibbonSeparator" SeparatorStyle="Line">',
                 sp + '  ' + REV,
                 sp + '</RibbonSeparator>',
             ]
@@ -401,14 +401,14 @@ class Builder:
         return '\n'.join(out)
 
     def panel(self, name, items, tr=None):
-        uid = 'RBN_{}_PANEL_'.format(T.tag) + re.sub(r'[^A-Z0-9]', '_', name.upper())
+        uid = f'RBN_{T.tag}_PANEL_' + re.sub(r'[^A-Z0-9]', '_', name.upper())
         for lang, title in (tr or {}).items():
             self.tr.setdefault(lang, []).append((uid, '', name, title, '', ''))
         out = [
-            '    <RibbonPanelSource UID="{}" Text="{}" HiddenInEditor="false">'.format(uid, attr(name)),
+            f'    <RibbonPanelSource UID="{uid}" Text="{attr(name)}" HiddenInEditor="false">',
             '      ' + REV,
             '      <Name xlate="true" UID="{}">{} - {}</Name>'.format(self.uid('XLS'), TAB, escape(name)),
-            '      <RibbonRow UID="{}">'.format(self.uid()),
+            f'      <RibbonRow UID="{self.uid()}">',
             '        ' + REV,
         ]
         main = [it for it in items if not it['stack'].startswith('>')]
@@ -426,10 +426,10 @@ class Builder:
             while i < len(items) and items[i]['stack'] == it['stack'] and len(stack) < 3:
                 stack.append(items[i])
                 i += 1
-            out += ['        <RibbonRowPanel UID="{}">'.format(self.uid()), '          ' + REV]
+            out += [f'        <RibbonRowPanel UID="{self.uid()}">', '          ' + REV]
             for s in stack:
                 out += [
-                    '          <RibbonRow UID="{}">'.format(self.uid()),
+                    f'          <RibbonRow UID="{self.uid()}">',
                     '            ' + REV,
                     self.item(s, False, 12),
                     '          </RibbonRow>',
@@ -439,7 +439,7 @@ class Builder:
         # the slide-out: a row per stack, under the panel break
         if slide:
             out += [
-                '      <RibbonPanelBreak UID="{}" Id="AcRibbonPanelBreak">'.format(self.uid()),
+                f'      <RibbonPanelBreak UID="{self.uid()}" Id="AcRibbonPanelBreak">',
                 '        ' + REV,
                 '      </RibbonPanelBreak>',
             ]
@@ -449,7 +449,7 @@ class Builder:
                     rows.append((it['stack'], []))
                 rows[-1][1].append(it)
             for _, its in rows:
-                out += ['      <RibbonRow UID="{}">'.format(self.uid()), '        ' + REV]
+                out += [f'      <RibbonRow UID="{self.uid()}">', '        ' + REV]
                 out += [self.item(it, False, 8) for it in its]
                 out.append('      </RibbonRow>')
         out.append('    </RibbonPanelSource>')
@@ -489,7 +489,7 @@ def item_translations(cmd, name, kids, static, langs, b):
         def get(key, en, table=table, lang=lang):
             t = table.get(key)
             if not t or not t[0]:
-                b.warnings.append('No {} name for {} in Ribbon.{}.csv.'.format(lang, key, lang))
+                b.warnings.append(f'No {lang} name for {key} in Ribbon.{lang}.csv.')
                 return en
             return t[0]
 
@@ -515,8 +515,8 @@ def write_translations(b):
     """
     done = []
     for lang, rows in b.tr.items():
-        path = os.path.splitext(CUIX)[0] + '.Ribbon.{}.csv'.format(lang)
-        rows = [('RBN_{}_TAB'.format(T.tag), '', TAB, b.tab_tr.get(lang, TAB), '', '')] + rows
+        path = os.path.splitext(CUIX)[0] + f'.Ribbon.{lang}.csv'
+        rows = [(f'RBN_{T.tag}_TAB', '', TAB, b.tab_tr.get(lang, TAB), '', '')] + rows
         text = 'Id;Macro;English;Text;Title;Description\r\n' + ''.join(
             '{};{};{};{};{};{}\r\n'.format(*tuple(v.replace(';', ',').replace('\r', ' ').replace('\n', ' ') for v in row))
             for row in rows
@@ -575,7 +575,7 @@ def build():
         desc = (r.get('Description') or '').strip() or row.get('Description') or ''
         if not name:
             b.warnings.append(
-                '{} is not in StartupSuite.csv and has no Name in Ribbon.csv: skipped.'.format(cmd)
+                f'{cmd} is not in StartupSuite.csv and has no Name in Ribbon.csv: skipped.'
             )
             continue
         b.macro(cmd, name, desc, cancel=(r.get('Selection') or '').strip() != '1')
@@ -585,15 +585,15 @@ def build():
             # @<variable>=<value>|...: each item sets the variable, then runs the command:
             var, vals = spec[1:].split('=', 1)
             for v in [v.strip() for v in vals.split('|') if v.strip()]:
-                key = '{}={}'.format(cmd, v)
+                key = f'{cmd}={v}'
                 b.macro(
                     key,
-                    '{}: {}'.format(name, v),
+                    f'{name}: {v}',
                     desc,
                     cmd,
-                    '(setq {} "{}") {}'.format(var.strip(), v, cmd),
+                    f'(setq {var.strip()} "{v}") {cmd}',
                 )
-                items.append((key, v, '{}: {}'.format(name, v)))
+                items.append((key, v, f'{name}: {v}'))
         else:
             kids = children_of(cmd, spec, cmds, files)
             labels = short_names([cmds[k].get('Name') or k for k in kids])
@@ -602,7 +602,7 @@ def build():
                 items.append((k, label, cmds[k].get('Name') or k))
         if not panels or panels[-1][0] != panel:
             if any(p[0] == panel for p in panels):
-                b.warnings.append('The rows of panel {} are not together in Ribbon.csv.'.format(panel))
+                b.warnings.append(f'The rows of panel {panel} are not together in Ribbon.csv.')
             panels.append((panel, []))
         panels[-1][1].append(
             {
@@ -634,17 +634,17 @@ def build():
             t = table.get('Panel:' + name)
             if not t:
                 b.warnings.append(
-                    'No {} title for the panel {} in Ribbon.{}.csv.'.format(lang, name, lang)
+                    f'No {lang} title for the panel {name} in Ribbon.{lang}.csv.'
                 )
             b.panel_tr[lang][name] = t[0] if t else name
     srcs = [
         b.panel(name, items, {lang: b.panel_tr[lang][name] for lang in langs})
         for name, items in panels
     ]
-    pre = 'RBN_{}_PANEL_'.format(T.tag)
+    pre = f'RBN_{T.tag}_PANEL_'
     refs = [
-        '      <RibbonPanelSourceReference UID="RBN_{}_REF_{}" PanelId="{}" ResizeStyle="Default">\n'
-        '        {}\n      </RibbonPanelSourceReference>'.format(T.tag, uid[len(pre) :], uid, REV)
+        f'      <RibbonPanelSourceReference UID="RBN_{T.tag}_REF_{uid[len(pre) :]}" PanelId="{uid}" ResizeStyle="Default">\n'
+        f'        {REV}\n      </RibbonPanelSourceReference>'
         for uid, _ in srcs
     ]
     ribbon = '\n'.join(
@@ -659,9 +659,9 @@ def build():
             '  <RibbonTabSourceCollection>',
             # WorkspaceBehavior: the tab of a partial CUIx is added to the workspaces of the
             # main CUIx (without it, it is never shown nor offered in Show Tabs):
-            '    <RibbonTabSource Text="{}" UID="RBN_{}_TAB" KeyTip="{}" WorkspaceBehavior="MergeOrAddTab">'.format(TAB, T.tag, T.keytip),
+            f'    <RibbonTabSource Text="{TAB}" UID="RBN_{T.tag}_TAB" KeyTip="{T.keytip}" WorkspaceBehavior="MergeOrAddTab">',
             '      ' + REV,
-            '      <Name xlate="true" UID="XLS_{}_TAB">{}</Name>'.format(T.tag, TAB),
+            f'      <Name xlate="true" UID="XLS_{T.tag}_TAB">{TAB}</Name>',
         ]
         + refs
         + ['    </RibbonTabSource>', '  </RibbonTabSourceCollection>', '</RibbonRoot>']
@@ -670,7 +670,7 @@ def build():
     menugroup = '\n'.join(
         [
             '<MenuGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
-            'Name="{}" DisplayName="{}">'.format(MENUGROUP, MENUGROUP),
+            f'Name="{MENUGROUP}" DisplayName="{MENUGROUP}">',
             '  <MacroGroup Name="%s">' % ('DynALisp' if not T.key else TAB),
         ]
         + b.macros
@@ -692,7 +692,7 @@ def context_menus(b, cmds):
         name = (r.get('Name') or '').strip() or row.get('Name') or ''
         if not name:
             b.warnings.append(
-                '{} (context menu {}) is not in StartupSuite.csv and has no Name: skipped.'.format(cmd, alias)
+                f'{cmd} (context menu {alias}) is not in StartupSuite.csv and has no Name: skipped.'
             )
             continue
         uid = b.macro('CTX-' + cmd, name, row.get('Description') or '', cmd, cmd, cancel=False)
@@ -710,7 +710,7 @@ def context_menus(b, cmds):
             '  <PopMenu hasDiesel="false" UID="PM_{}_{}">'.format(T.tag, re.sub(r'[^A-Z0-9]', '_', alias)),
             '    ' + REV,
             '    <Alias>POP%d</Alias>' % (900 + n),
-            '    <Alias>{}</Alias>'.format(escape(alias)),
+            f'    <Alias>{escape(alias)}</Alias>',
             '    <Name xlate="true" UID="{}">{} - {}</Name>'.format(b.uid('XLS'), TAB, escape(alias)),
         ]
         for uid, name in items:
@@ -719,7 +719,7 @@ def context_menus(b, cmds):
                 '      ' + REV,
                 '      <NameRef UID="{}" xlate="true">{}</NameRef>'.format(b.uid('XLS'), escape(name)),
                 '      <MenuItem>',
-                '        <MacroRef MenuMacroID="{}" />'.format(uid),
+                f'        <MacroRef MenuMacroID="{uid}" />',
                 '      </MenuItem>',
                 '    </PopMenuItem>',
             ]
@@ -741,7 +741,7 @@ def write_cuix(menugroup, ribbon, popmenus, images):
     old.close()
     if not own:
         keep = [
-            (n, re.sub(rb'UID="([A-Z]+)_241_', ('UID="\\1_{}_'.format(T.tag)).encode(), d))
+            (n, re.sub(rb'UID="([A-Z]+)_241_', (f'UID="\\1_{T.tag}_').encode(), d))
             for n, d in keep
         ]
     parts = keep + [
@@ -766,20 +766,20 @@ def write_cuix(menugroup, ribbon, popmenus, images):
     ]
     for i, (n, _) in enumerate(parts):
         rels.append(
-            '<Relationship Type="CUI" Target="/{}" Id="R{:016x}" />'.format(n, 0xD71A000000000000 + i)
+            f'<Relationship Type="CUI" Target="/{n}" Id="R{0xD71A000000000000 + i:016x}" />'
         )
     for i, (n, _) in enumerate(imgs):
         rels.append(
-            '<Relationship Type="Image" Target="/{}" Id="R{:016x}" />'.format(n, 0xD71B000000000000 + i)
+            f'<Relationship Type="Image" Target="/{n}" Id="R{0xD71B000000000000 + i:016x}" />'
         )
     rels.append('</Relationships>')
     now = datetime.datetime.now().astimezone().isoformat(timespec='microseconds')
     info = [bom + '<?xml version="1.0" encoding="utf-8"?>', '<MenuPackageParts>']
     for n, _ in parts + imgs:
-        info.append('  <PartData PartData_Name="/{}" PartData_Modified="{}" />'.format(n, now))
+        info.append(f'  <PartData PartData_Name="/{n}" PartData_Modified="{now}" />')
     info += [
-        '  <PartData PartData_Name="/VirtualMNRRoot" PartData_Modified="{}" />'.format(now),
-        '  <PartData PartData_Name="/Menu_Package_Info.xml" PartData_Modified="{}" />'.format(now),
+        f'  <PartData PartData_Name="/VirtualMNRRoot" PartData_Modified="{now}" />',
+        f'  <PartData PartData_Name="/Menu_Package_Info.xml" PartData_Modified="{now}" />',
         '</MenuPackageParts>',
     ]
     tmp = CUIX + '.tmp'

@@ -178,13 +178,13 @@ def nav(path, eol, indent):
     for c, _, label, name, _ in LANGS:
         target = in_lang(base, c)
         if c == code:
-            out.append('<span class="on" title="{}">{}</span>'.format(name, label))
+            out.append(f'<span class="on" title="{name}">{label}</span>')
         elif os.path.exists(target):
             out.append(
-                '<a href="{}" hreflang="{}" lang="{}" title="{}">{}</a>'.format(os.path.basename(target), c, c, name, label)
+                f'<a href="{os.path.basename(target)}" hreflang="{c}" lang="{c}" title="{name}">{label}</a>'
             )
         else:
-            out.append('<span class="off" title="{}">{}</span>'.format(off, label))
+            out.append(f'<span class="off" title="{off}">{label}</span>')
     return indent + '<nav class="lang" aria-label="Language">' + ''.join(out) + '</nav>' + eol
 
 
@@ -252,7 +252,7 @@ def window_block(prog, wins, code, eol):
     """The windows of the page prog in its language code (see the top of this file)."""
     here = os.path.dirname(prog)
     its, _ = WINDOW_TEXTS.get(code, WINDOW_TEXTS['en'])
-    out = ['<!-- dyl:windows -->', '<h2 id="windows">{}</h2>'.format(its)]
+    out = ['<!-- dyl:windows -->', f'<h2 id="windows">{its}</h2>']
     for w in wins:
         src = in_lang(w, code)
         if not os.path.exists(src):
@@ -290,7 +290,7 @@ def window_block(prog, wins, code, eol):
             return re.sub(r' id="[^"]*"', '', fragment)
 
         anchor = 'window-' + re.sub(r'^(agl|dyl)-', '', os.path.basename(w)[:-4].lower())
-        out.append('<h3 id="{}">{}</h3>'.format(anchor, name))
+        out.append(f'<h3 id="{anchor}">{name}</h3>')
         desc = re.search(r'<p>(.*?)</p>', body, re.S)
         if desc:
             out.append(move(desc.group(0)))
@@ -299,7 +299,7 @@ def window_block(prog, wins, code, eol):
                 rel = os.path.relpath(os.path.join(there, *pic.split('/')), here).replace(
                     os.sep, '/'
                 )
-                out.append('<!-- picture: {} -->'.format(rel))
+                out.append(f'<!-- picture: {rel} -->')
         m = WINDOW_H2.search(body)
         if m:
             part = re.split(r'<h2[\s>]', body[m.end() :], maxsplit=1)[0]
@@ -339,7 +339,7 @@ def show_windows(text, path, eol):
     # the row Windows of the program table:
     _, label = WINDOW_TEXTS.get(code, WINDOW_TEXTS['en'])
     links = ', '.join(
-        '<a href="#window-{}">{}</a>'.format(a, n)
+        f'<a href="#window-{a}">{n}</a>'
         for a, n in re.findall(r'<h3 id="window-([^"]+)">(.*?)</h3>', block)
     )
     m = re.search(r'(<div class="programs">\s*<table>)(.*?)(</table>)', text, re.S)
@@ -347,7 +347,7 @@ def show_windows(text, path, eol):
         rows = [
             r
             for r in re.findall(r'<tr[^>]*>.*?</tr>', m.group(2), re.S)
-            if not re.search(r'<td>{}</td>'.format(re.escape(label)), r)
+            if not re.search(rf'<td>{re.escape(label)}</td>', r)
         ]
         cells = [re.findall(r'<td>(.*?)</td>', r, re.S) for r in rows]
         labels = command_labels()
@@ -360,7 +360,7 @@ def show_windows(text, path, eol):
             + eol.join(
                 ('<tr class="alt">' if i % 2 == 0 else '<tr>')
                 + eol
-                + eol.join('<td>{}</td>'.format(c) for c in r)
+                + eol.join(f'<td>{c}</td>' for c in r)
                 + eol
                 + '</tr>'
                 for i, r in enumerate(cells)
@@ -422,7 +422,7 @@ def write_rows(text, m, cells, eol):
         + eol.join(
             ('<tr class="alt">' if i % 2 == 0 else '<tr>')
             + eol
-            + eol.join('<td>{}</td>'.format(c) for c in r)
+            + eol.join(f'<td>{c}</td>' for c in r)
             + eol
             + '</tr>'
             for i, r in enumerate(cells)
@@ -460,13 +460,13 @@ def show_commands(text, path, eol):
     t = COMMAND_TEXTS.get(code, COMMAND_TEXTS['en'])
     see = (' &ndash; ' + t['see']) if 'id="aliases"' in text else ''
     cmds = [stem.upper()] + [c for c in cmds if c != stem.upper()]
-    names = ['<span class="fixw">{}</span>'.format(spelled.get(c, c)) for c in cmds]
+    names = [f'<span class="fixw">{spelled.get(c, c)}</span>' for c in cmds]
     cmd = (
         ', '.join(names)
         if len(names) <= 3
         else names[0] + ' ' + t['others'].format(n=len(names) - 1) + see
     )
-    als = ['<span class="fixw alias">{}</span>'.format(a) for c in cmds for a in aliases.get(c, [])]
+    als = [f'<span class="fixw alias">{a}</span>' for c in cmds for a in aliases.get(c, [])]
     alias = (
         ', '.join(als)
         if len(als) <= 8
@@ -520,7 +520,7 @@ def changelog(code):
     """The versions released of What's New in the language code: [(heading, [(kind, title,
     lines, picture)])], newest first, the picture from the root of the repository.
     """
-    name = 'CHANGELOG.md' if code == 'en' else 'CHANGELOG.{}.md'.format(code)
+    name = 'CHANGELOG.md' if code == 'en' else f'CHANGELOG.{code}.md'
     path = os.path.join(REPO, name)
     if not os.path.exists(path):
         return []
@@ -571,9 +571,9 @@ def releases_block(path, eol):
                 if k != kind:
                     continue
                 if kind is not None and kind != last:
-                    out.append('<h3>{}</h3>'.format(heads[kind]))
+                    out.append(f'<h3>{heads[kind]}</h3>')
                     last = kind
-                out.append('<h4>{}</h4>'.format(html_text(title)))
+                out.append(f'<h4>{html_text(title)}</h4>')
                 para, items = [], []
                 for l in lines:
                     if l.startswith('- '):
@@ -586,7 +586,7 @@ def releases_block(path, eol):
                     out.append('<p>{}</p>'.format(html_text(' '.join(para))))
                 if items:
                     out.append('<ul>')
-                    out += ['<li>{}</li>'.format(html_text(i)) for i in items]
+                    out += [f'<li>{html_text(i)}</li>' for i in items]
                     out.append('</ul>')
                 if pic:
                     rel = os.path.relpath(
@@ -708,7 +708,7 @@ def build_page(path, write=True):
         j = text.find('\n', i) + 1
         text = text[:j] + nav(path, eol, indent) + text[j:]
     code, _ = lang_of(path)
-    text = re.sub(r'<html lang="[^"]*">', '<html lang="{}">'.format(code), text, count=1)
+    text = re.sub(r'<html lang="[^"]*">', f'<html lang="{code}">', text, count=1)
     if text != old:
         if write:
             with open(path, 'w', encoding='utf-8', newline='') as f:
@@ -724,7 +724,7 @@ def check(path):
     bad = []
     for href in re.findall(r'(?:href|src|srcset)="([^"]+)"', text):
         if re.match(r'[a-z]+:', href) or href.startswith('#'):
-            if href.startswith('#') and len(href) > 1 and ('id="{}"'.format(href[1:])) not in text:
+            if href.startswith('#') and len(href) > 1 and (f'id="{href[1:]}"') not in text:
                 bad.append((href, 'no such anchor'))
             continue
         file, _, anchor = href.partition('#')
@@ -733,7 +733,7 @@ def check(path):
             bad.append((href, 'no such file'))
         elif anchor and target.lower().endswith('.htm'):
             with open(target, encoding='utf-8') as f:
-                if ('id="{}"'.format(anchor)) not in f.read():
+                if (f'id="{anchor}"') not in f.read():
                     bad.append((href, 'no such anchor'))
     return bad
 
@@ -828,12 +828,12 @@ def main():
         notes = release_notes(version)
         if notes is None:
             print(
-                "CHANGELOG.md has no notes for version {} (a '## {}' section).".format(version, version)
+                f"CHANGELOG.md has no notes for version {version} (a '## {version}' section)."
             )
             sys.exit(1)
         with open(dest, 'w', encoding='utf-8', newline='\n') as f:
             f.write(notes)
-        print('Notes of the release of {} written: {}'.format(version, dest))
+        print(f'Notes of the release of {version} written: {dest}')
         return
     check_only = '--check' in sys.argv
     missing = '--missing' in sys.argv
@@ -848,14 +848,14 @@ def main():
     ncredit = 0
     for p in pages:
         for href, why in check(p):
-            print('Broken link: {} -> {} ({})'.format(shown(p), href, why))
+            print(f'Broken link: {shown(p)} -> {href} ({why})')
             nbad += 1
         mod, kind, _ = kind_of(p)
         if mod == 'LeeMac' and kind == 'guide' and os.path.basename(p) != 'index.htm':
             with open(p, encoding='utf-8') as f:
                 if LEEMAC_NOTE not in f.read():
                     print(
-                        'No credit to Lee Mac: {} (a note beginning {}...)'.format(shown(p), LEEMAC_NOTE)
+                        f'No credit to Lee Mac: {shown(p)} (a note beginning {LEEMAC_NOTE}...)'
                     )
                     ncredit += 1
     # The website has the pages git knows only (never MyTools, ignored); the app opens the
@@ -869,7 +869,7 @@ def main():
     listed = write_pages(guide, not check_only)
     if check_only:
         for p in changed:
-            print('Not up to date: {}'.format(shown(p)))
+            print(f'Not up to date: {shown(p)}')
         if listed:
             print('Not up to date: Contents/Resources/DocsPages.txt')
         print('%d broken links, %d LeeMac pages without their credit.' % (nbad, ncredit))
@@ -919,7 +919,7 @@ def main():
             for p, l in pics:
                 if p not in done:
                     what = ', '.join(n for n, f in l if not f) if l else 'no picture placeholder'
-                    print('   {} ({})'.format(shown(p), what))
+                    print(f'   {shown(p)} ({what})')
 
 
 if __name__ == '__main__':
