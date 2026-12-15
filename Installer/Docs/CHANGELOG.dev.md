@@ -20,7 +20,7 @@ commits.
 
 ## Next
 
-### #115 Show the lineweight and the properties of the object under the cursor
+### #122 Show the lineweight and the properties of the object under the cursor
 
 - New host App `Agl-LineweightMonitor` (alias `LWM`, Troubleshooting): toggles
   `(Agl:LineweightMonitor)` of `AggioCad.Lineweights.dll` for the session

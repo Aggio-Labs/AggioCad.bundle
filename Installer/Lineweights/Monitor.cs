@@ -53,14 +53,16 @@ namespace AggioCad.Lineweights
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly HashSet<Editor> Watched = new HashSet<Editor>();
-        static string _key, _text;
-        static MethodInfo _shown;
+        static string _key, _text;          // the path, view and setting of the last tooltip, and its text
+        static MethodInfo _shown;           // Explain.Shown of AggioCad.DisplayColors.dll, null when not loaded
         static bool _looked;
-        public static long Shown;
+        public static long Shown;           // the tooltips shown, for (Agl:ScaledLineweights)
         public static volatile string LastError;
 
+        // Whether the tooltip is shown, for the session.
         public static bool On { get; private set; }
 
+        // Turns the tooltip on or off in every drawing open.
         public static void Set(bool on)
         {
             On = on;
@@ -81,6 +83,7 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { LastError = ex.Message; }
         }
 
+        // A drawing closed: its editor is no longer watched.
         public static void Forget(Document doc)
         {
             try { if (doc?.Editor != null) Watched.Remove(doc.Editor); } catch { }
@@ -89,6 +92,7 @@ namespace AggioCad.Lineweights
         // What it reads changed (a layer, a layout, a setting): the tooltip is worked out again.
         public static void Changed() => _key = null;
 
+        // The cursor moved: the tooltip of the object under it.
         static void OnPoint(object sender, PointMonitorEventArgs e)
         {
             if (!On || !(sender is Editor ed)) return;
@@ -126,6 +130,8 @@ namespace AggioCad.Lineweights
             public string PlotStyle;
         }
 
+        // The text of the tooltip of the object at the end of the path ids (the block references
+        // it is in, from the outermost, then the object), seen in the viewport given.
         public static string Of(Document doc, ObjectId[] ids, ObjectId viewport)
         {
             var host = State.Of(doc.Database);
@@ -162,6 +168,7 @@ namespace AggioCad.Lineweights
             return sb.ToString();
         }
 
+        // The first line: its kind and the blocks it is in.
         static void Head(StringBuilder sb, Entity e, List<string> blocks)
         {
             sb.Append(e.GetRXClass().DxfName);
@@ -173,7 +180,7 @@ namespace AggioCad.Lineweights
         {
             bool floating = nested && e.LayerId == e.Database.LayerZero && outer != null;
             sb.Append("\nLayer: " + Name(tr, e.LayerId) + (floating ? " > " + Name(tr, lv.Layer) + " (of its block)" : ""));
-            sb.Append("\nColor: " + Set(e.Color) + Then(e.Color.IsByLayer || e.Color.IsByBlock, Colour(lv.Color)));
+            sb.Append("\nColor: " + AsSet(e.Color) + Then(e.Color.IsByLayer || e.Color.IsByBlock, Colour(lv.Color)));
             sb.Append("\nLinetype: " + e.Linetype + Then(IsBy(e.Linetype), Name(tr, lv.Linetype))
                 + (Math.Abs(e.LinetypeScale - 1) > 1e-9 ? ", scale " + N(e.LinetypeScale) : ""));
             sb.Append("\nLineweight: " + Lw(e.LineWeight) + Then(IsBy(e.LineWeight), Lw(lv.Lineweight)));
@@ -283,12 +290,14 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { LastError = ex.Message; return null; }
         }
 
+        // "block <name>" or "xref <name>" (a dynamic block by its own name).
         static string BlockName(Transaction tr, BlockReference br)
         {
             var btr = Safe(() => tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead) as BlockTableRecord);
             return (btr?.IsFromExternalReference == true ? "xref " : "block ") + (btr?.Name ?? "?");
         }
 
+        // The name of a layer or a linetype.
         static string Name(Transaction tr, ObjectId id)
         {
             if (id.IsNull) return "?";
@@ -296,7 +305,8 @@ namespace AggioCad.Lineweights
             return o is SymbolTableRecord r ? r.Name : "?";
         }
 
-        static string Set(Color c) => c.IsByLayer ? "ByLayer" : c.IsByBlock ? "ByBlock" : Colour(c);
+        // A colour as set, and as resolved.
+        static string AsSet(Color c) => c.IsByLayer ? "ByLayer" : c.IsByBlock ? "ByBlock" : Colour(c);
 
         static string Colour(Color c)
         {
@@ -307,6 +317,7 @@ namespace AggioCad.Lineweights
             return c.ColorNameForDisplay;
         }
 
+        // A lineweight in mm, ByLayer, ByBlock or Default (LWDEFAULT).
         static string Lw(LineWeight lw)
         {
             if (lw == LineWeight.ByLayer) return "ByLayer";
@@ -320,21 +331,27 @@ namespace AggioCad.Lineweights
             return Widths.Millimetres((int)lw) is double mm ? N(mm) + " mm" : ((int)lw).ToString(Inv);
         }
 
+        // A transparency in percent (0 to 90), ByLayer or ByBlock.
         static string Transp(Transparency t) =>
             t.IsByLayer ? "ByLayer" : t.IsByBlock ? "ByBlock" : t.IsByAlpha
                 ? ((int)Math.Round((255 - t.Alpha) * 100 / 255.0)).ToString(Inv) : "0";
 
+        // Whether a value is taken from the layer or the block reference.
         static bool IsBy(string v) =>
             string.Equals(v, "ByLayer", StringComparison.OrdinalIgnoreCase) || string.Equals(v, "ByBlock", StringComparison.OrdinalIgnoreCase);
 
         static bool IsBy(LineWeight lw) => lw == LineWeight.ByLayer || lw == LineWeight.ByBlock;
 
+        // " > value" after a value taken from the layer or the block reference.
         static string Then(bool by, string value) => by ? " > " + value : "";
 
+        // An object id as a key of the last tooltip.
         static string Id(ObjectId id) => id.OldIdPtr.ToInt64().ToString(Inv);
 
+        // A number as the tooltip writes it.
         static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
 
+        // A property that may throw (a proxy, an object being modified): default then.
         static T Safe<T>(Func<T> f) { try { return f(); } catch { return default; } }
     }
 }
