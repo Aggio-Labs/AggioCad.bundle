@@ -47,10 +47,15 @@
   )
 )
 
+;;; Add the line s to the report (dg:out, last first).
 (defun dg:add (s) (setq dg:out (cons s dg:out)))
+;;; Add the line "k: v" to the report, v as a text (dg:str).
 (defun dg:kv (k v) (dg:add (strcat "  " k ": " (dg:str v))))
+;;; Add the heading of a part of a section to the report.
 (defun dg:sub (s) (dg:add (strcat "  -- " s)))
+;;; Add an item of a list to the report, x as a text (dg:str).
 (defun dg:item (s) (dg:add (strcat "     " (dg:str s))))
+;;; Add a note [i] to the report: something worth knowing, not a problem.
 (defun dg:note (s) (dg:add (strcat "  [i] " s)))
 
 ;;;  A problem: in its section, and in the list at the top of the report:
@@ -67,8 +72,10 @@
   )
 )
 
+;;; Return the number n on two digits ("07").
 (defun dg:pad (n) (if (< n 10) (strcat "0" (itoa n)) (itoa n)))
 
+;;; Return the date and time now ("2026-11-13 14:05:22").
 (defun dg:now () (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD HH:MM:SS)"))
 
 ;;;  Date of a file ("2026-11-13 14:05"), nil when it is missing:
@@ -174,6 +181,7 @@
   )
 )
 
+;;; Return the parts of str cut at del, the empty ones left out (nil or "" gives nil).
 (defun dg:split (str del) (vl-remove "" (Agl:LM:str->lst (cond (str) ("")) del)))
 
 ;;;  The command name of a Startup Suite or alias name, without C: and in capitals:
@@ -182,7 +190,9 @@
   (if (= "C:" (substr s 1 2)) (substr s 3) s)
 )
 
+;;; Return the AutoCAD application object.
 (defun dg:acad () (vlax-get-acad-object))
+;;; Return the active document.
 (defun dg:doc () (vla-get-ActiveDocument (vlax-get-acad-object)))
 
 ;;-------------------------=={ Shared facts }==------------------------;;
@@ -295,6 +305,9 @@
   )
 )
 
+;;; The section AggioCad of the report: the install, the startup of this drawing, the modules,
+;;; the Assistant, the sheet sets, the converted units and the developer mode, each check run
+;;; apart (dg:try).
 (defun dg:s-aggiocad ()
   (dg:try 'dg:dyl-install)
   (dg:try 'dg:dyl-startup)
@@ -345,6 +358,8 @@
 ;;;  an empty text that reached the Lisp as nil):
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
+;;; The Assistant (AggioLabs:Info of its plugin, when it is loaded): Claude Code installed or
+;;; not, its version and its folders.
 (defun dg:agl-assistant (/ info v)
   (if AggioLabs:Info
     (progn
@@ -501,6 +516,8 @@
 ;;;  2027 and later, Resources\<name> in 2025 and 2026 (PackageContents.xml):
 (defun dg:dll (name) (strcat "Resources\\" (if (dg:net10-p) "Net10\\" "") name))
 
+;;; The install of AggioCad: its version, the latest release, the git clone it runs from (its
+;;; branch and commit), the What's New shown and the ribbon.
 (defun dg:dyl-install (/ git ver lst res wnf wnv wnk rbn)
   (setq ver (Agl:InfoVersion))
   (dg:kv "Version" ver)
@@ -662,6 +679,8 @@
   (dg:kv "User folder" (if lst (strcat (itoa (length lst)) " file(s) of your own") "none (every file is the default)"))
 )
 
+;;; The startup of this drawing: whether it ran, its time, and the time of each of its steps,
+;;; the slowest first (Agl:StartupMark of AggioCad.mnl).
 (defun dg:dyl-startup (/ lst tot)
   (dg:sub "Startup of this drawing")
   (dg:kv "Started" (if *agl:started* "yes" "no"))
@@ -726,6 +745,8 @@
   )
 )
 
+;;; The modules of Contents\Modules: their manifest (Module.csv), what was loaded of each, and
+;;; a module of the user without a manifest.
 (defun dg:dyl-modules (/ n)
   (dg:sub "Modules (Lisp files)")
   (if (not Agl:ModuleGet) (dg:bad "The manifests of the modules are not read (Agl:ModuleGet not defined)"))
@@ -767,6 +788,9 @@
 
 ;;-------------------------=={ AutoCAD }==------------------------;;
 
+;;; The section AutoCAD of the report: the product, the system variables that change how
+;;; programs load, the support file search path and the applications loaded, each check run
+;;; apart (dg:try).
 (defun dg:s-autocad ()
   (dg:try 'dg:acad-product)
   (dg:try 'dg:acad-vars)
@@ -774,6 +798,8 @@
   (dg:try 'dg:acad-loaded)
 )
 
+;;; The product of AutoCAD: its name, version, registry key and language, the AEC objects
+;;; loaded, the version of Windows and the profile.
 (defun dg:acad-product (/ win bld prf names)
   (dg:kv "Product" (dg:product))
   (dg:kv "Version" (strcat (vla-get-Version (dg:acad)) ", ACADVER " (dg:str (getvar "ACADVER"))))
@@ -812,6 +838,7 @@
   (if (= 0 (getvar "ACADLSPASDOC")) (dg:note "ACADLSPASDOC is 0: acad.lsp is loaded in the first drawing only"))
 )
 
+;;; The support file search path: each folder, a folder listed twice or missing reported.
 (defun dg:acad-paths (/ lst seen)
   (dg:sub "Support file search path")
   (foreach p (dg:split (getenv "ACAD") ";")
@@ -830,6 +857,7 @@
   )
 )
 
+;;; The ARX and .NET applications, the menus and the application bundles loaded.
 (defun dg:acad-loaded (/ inf)
   (dg:sub "ARX and .NET applications loaded (arx)")
   (foreach a (acad_strlsort (arx)) (dg:item a))
@@ -848,6 +876,8 @@
 
 ;;-------------------------=={ Conflicts }==------------------------;;
 
+;;; The section Conflicts of the report: the Lisp files, acad.pgp aliases, reactors and
+;;; display settings of other programs that clash with AggioCad, each check run apart.
 (defun dg:s-conflicts ()
   (dg:try 'dg:cf-files)
   (dg:try 'dg:cf-pgp)
@@ -919,6 +949,8 @@
 ;;;  Startup Suite, the other application bundles, and the support folders outside the
 ;;;  folders of AutoCAD itself (at most 300 files):
 (defun dg:cf-sources (/ lst add pf)
+  ;;; Add the Lisp file f to lst (of dg:cf-sources, its caller) when it exists, is not listed yet
+  ;;; and is not in the folder of AggioCad; 300 files at most.
   (defun add (f)
     (if (and f
              (findfile f)
@@ -956,6 +988,8 @@
   (substr s 1 e)
 )
 
+;;; The Lisp files of other programs (dg:cf-sources): each one that replaces S::STARTUP or
+;;; defines a command or a function of AggioCad is reported as a conflict.
 (defun dg:cf-files (/ names srcs u p n rea)
   (dg:sub "Lisp files of other programs")
   (setq names (dg:dylnames)
@@ -1057,11 +1091,14 @@
 
 ;;-------------------------=={ Startup Suite }==------------------------;;
 
+;;; The section Startup Suite of the report: its rows and its aliases, each check run apart.
 (defun dg:s-suite ()
   (dg:try 'dg:suite-rows)
   (dg:try 'dg:suite-aliases)
 )
 
+;;; The rows of the Startup Suite: its file (a newer default reported), the commands it turns
+;;; on and their modules, and what it points to that is missing.
 (defun dg:suite-rows (/ recs on mods m paths undef seen docs)
   (setq recs (Agl:SuiteRecs))
   (dg:kv "File" (Agl:UserFile *agl:suite))
@@ -1143,6 +1180,8 @@
 
 ;;-------------------------=={ Settings }==------------------------;;
 
+;;; The section Settings of the report: the AggioCad settings, the user copies, the data
+;;; files, the assemblies and the materials, each check run apart.
 (defun dg:s-settings ()
   (dg:try 'dg:set-values)
   (dg:try 'dg:set-user)
@@ -1161,6 +1200,8 @@
   )
 )
 
+;;; The AggioCad settings (each setenv value), and whether the Settings window of .NET is
+;;; loaded and has changes no drawing applied yet.
 (defun dg:set-values ()
   (dg:sub "AggioCad settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
@@ -1340,11 +1381,15 @@
 
 ;;-------------------------=={ Reactors }==------------------------;;
 
+;;; The section Reactors of the report: the state of the reactors of AggioCad and those of
+;;; this drawing, each check run apart.
 (defun dg:s-reactors ()
   (dg:try 'dg:rea-state)
   (dg:try 'dg:rea-list)
 )
 
+;;; The state of the reactors: the settings that turn them on, the counter fix, and what the
+;;; reactors of AggioCad.Windows.dll did (Agl:Reactors), with the error they kept.
 (defun dg:rea-state (/ on net)
   (setq on (= "1" (getenv "DynalispReactors")))
   (foreach v '("DynalispReactors" "DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")
@@ -1369,6 +1414,7 @@
   (dg:kv "MODEMACRO" (getvar "MODEMACRO"))
 )
 
+;;; The reactors of this drawing, by kind: their data, owners and reactions.
 (defun dg:rea-list ()
   (dg:sub "Reactors of this drawing")
   (foreach grp (vlr-reactors)
@@ -1386,6 +1432,8 @@
 
 ;;-------------------------=={ Drawing }==------------------------;;
 
+;;; The section Drawing of the report: the file, the spaces, the tables, the objects, the
+;;; revisions and the materials of this drawing, each check run apart.
 (defun dg:s-drawing ()
   (dg:try 'dg:dwg-file)
   (dg:try 'dg:dwg-spaces)
@@ -1546,6 +1594,8 @@
   )
 )
 
+;;; The drawing: its file, size and date, whether it changed since saved, and its system
+;;; variables of units and scale.
 (defun dg:dwg-file (/ f)
   (setq f (strcat (getvar "DWGPREFIX") (getvar "DWGNAME")))
   (dg:kv "Drawing" (if (= 1 (getvar "DWGTITLED")) f (strcat (getvar "DWGNAME") " (never saved)")))
@@ -1575,6 +1625,8 @@
   )
 )
 
+;;; The tables of the drawing: the layers (off, frozen, locked), the block definitions and
+;;; the xrefs.
 (defun dg:dwg-tables (/ n off frz lck blks xrs ed)
   (setq n 0 off 0 frz 0 lck 0)
   (vlax-for l (vla-get-Layers (dg:doc))
@@ -1848,6 +1900,7 @@
 
 ;;;  Percent-encode a string for a URL (UTF-8):
 (defun dg:hex (n) (strcat "%" (substr "0123456789ABCDEF" (1+ (lsh n -4)) 1) (substr "0123456789ABCDEF" (1+ (logand n 15)) 1)))
+;;; Return str encoded for a URL: UTF-8, each byte that is not a letter, digit or -._~ as %XX.
 (defun dg:url (str)
   (apply 'strcat
          (mapcar '(lambda (c)

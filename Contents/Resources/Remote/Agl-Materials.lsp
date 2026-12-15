@@ -388,58 +388,58 @@
   )
 )
 
-;;  The layers of an assembly (Assembly column, Linear): a band made of several layers side by
-;;  side, from its left border to its right one (looking from the start of the line). Each
-;;  layer is kind:ref:thickness, the layers divided by | (never ; or , : the separators of
-;;  the CSV files). Its kind: P, a band hatched with a material (ref: its id); S, a space (no
-;;  hatch); L, a line (ref: its layer key, no thickness). The thickness of
-;;  P and S in drawing units. A P layer can have four more fields: its hatch, its own band
-;;  settings, its own border, the values of each divided by ~, and "1" when it is a
-;;  load-bearing layer (the line of the band in the middle of them all, justification
-;;  Load-bearing layers, see *mt:justify*; one layer at most, the structural layer, up to
-;;  DynALisp 1.1):
-;;    hatch   the layer key of its hatch in place of the hatch layer key of its material
-;;            (P:mt-Brick:90:HATCH, "": the key of its material); then, when it has no hatch or
-;;            overrides a property of its hatch, ~on (Has a hatch: "1", "0" no hatch, the
-;;            outline only) and the properties it overrides, as the border below (color
-;;            on~color~linetype on~linetype~...~transparency; the key alone otherwise)
-;;    band    on~hatch~ends~extension~angle~corners~miter~lap~joints~scale by width~width
-;;            factor~origin on line~origin X~origin Y (on "1"; off "0", the values kept for
-;;            when it is on again; see *mt:bandwindows*; hatch: Line, the middle of the layer,
-;;            Edge, its border nearer to the line of the band, or Origin; an older file has
-;;            the first 9 only, the scale and the origin then off, or a 10th value Edge, the
-;;            hatch on Edge)
-;;    border  on~key, then the properties of the key it overrides, as the border of a preset
-;;            (see *mt:bordertiles*): color on~color~linetype on~linetype~linetype scale
-;;            on~scale~lineweight on~lineweight~transparency on~transparency (the commas of
-;;            an r,g,b color written as dots); on~key alone when it overrides none
-;;  (P:mt-Brick:90::1~Line~Extended~~45~Lapped~4~First~Interrupted~0~1~0~0~0:1~A-WALL:1).
-;;  Then three more fields of what the layer is, not how it is drawn:
-;;    framing   a discontinuous layer (the studs and the insulation between them, the
-;;              material of the layer): the id of the material of its framing and its share
-;;              of the area in percent, more than 0 and less than 100 (mt-WoodFrame~23); its
-;;              thermal resistance and its mass are those of both (see
-;;              Remote>>Agl:MaterialLayerValues); every other layer is continuous: the
-;;              thermal resistance of the continuous layers, over the thermal bridges of the
-;;              framing, is added up apart (see Remote>>Agl:MaterialAssemblyData)
-;;    variable  "1" when its thickness varies (a tapered insulation): its values are those of
-;;              the thickness given
-;;    low perm  "1" for the layer of low air and vapour permeance (one at most): the ratio of
-;;              the thermal resistance outboard of its inner surface to that inboard of it
-;;              (NBC 9.25.5.2, see Remote>>Agl:MaterialPermRatio)
-;;  (P:mt-MineralWool:140::::1:mt-WoodFrame~23, load-bearing).
-;;  A file of an older version gave a P layer the id of a Quick Draw preset: Quick Draw reads
-;;  it as the material of that preset (Agl:QuickDrawAsmFix). Returns
-;;  ((kind ref thickness [hatch-key band border bearing hatch framing variable low-perm]) ...), the layers that are
-;;  valid only (ref and layer key in upper case for L; the hatch key in upper case, "" for the
-;;  key of the material; band (its 14 values) and border as lists of their values, nil when there are none, the
-;;  border with its 12 values, the overrides off when it has only 2; bearing "1", else nil;
-;;  hatch: on and the 10 overrides of the hatch, on and the overrides off when it has none;
-;;  framing (id percent), nil without; variable and low perm "1", else nil):
 ;;  The scale and the origin of the hatch of a layer in its band settings (scale by width,
 ;;  width factor, origin on line, origin X, origin Y) when it has none (an older file): off:
 (setq *mt:layerscale* '("0" "1" "0" "0" "0"))
 
+;;;  The layers of an assembly (Assembly column, Linear): a band made of several layers side by
+;;;  side, from its left border to its right one (looking from the start of the line). Each
+;;;  layer is kind:ref:thickness, the layers divided by | (never ; or , : the separators of
+;;;  the CSV files). Its kind: P, a band hatched with a material (ref: its id); S, a space (no
+;;;  hatch); L, a line (ref: its layer key, no thickness). The thickness of
+;;;  P and S in drawing units. A P layer can have four more fields: its hatch, its own band
+;;;  settings, its own border, the values of each divided by ~, and "1" when it is a
+;;;  load-bearing layer (the line of the band in the middle of them all, justification
+;;;  Load-bearing layers, see *mt:justify*; one layer at most, the structural layer, up to
+;;;  DynALisp 1.1):
+;;;    hatch   the layer key of its hatch in place of the hatch layer key of its material
+;;;            (P:mt-Brick:90:HATCH, "": the key of its material); then, when it has no hatch or
+;;;            overrides a property of its hatch, ~on (Has a hatch: "1", "0" no hatch, the
+;;;            outline only) and the properties it overrides, as the border below (color
+;;;            on~color~linetype on~linetype~...~transparency; the key alone otherwise)
+;;;    band    on~hatch~ends~extension~angle~corners~miter~lap~joints~scale by width~width
+;;;            factor~origin on line~origin X~origin Y (on "1"; off "0", the values kept for
+;;;            when it is on again; see *mt:bandwindows*; hatch: Line, the middle of the layer,
+;;;            Edge, its border nearer to the line of the band, or Origin; an older file has
+;;;            the first 9 only, the scale and the origin then off, or a 10th value Edge, the
+;;;            hatch on Edge)
+;;;    border  on~key, then the properties of the key it overrides, as the border of a preset
+;;;            (see *mt:bordertiles*): color on~color~linetype on~linetype~linetype scale
+;;;            on~scale~lineweight on~lineweight~transparency on~transparency (the commas of
+;;;            an r,g,b color written as dots); on~key alone when it overrides none
+;;;  (P:mt-Brick:90::1~Line~Extended~~45~Lapped~4~First~Interrupted~0~1~0~0~0:1~A-WALL:1).
+;;;  Then three more fields of what the layer is, not how it is drawn:
+;;;    framing   a discontinuous layer (the studs and the insulation between them, the
+;;;              material of the layer): the id of the material of its framing and its share
+;;;              of the area in percent, more than 0 and less than 100 (mt-WoodFrame~23); its
+;;;              thermal resistance and its mass are those of both (see
+;;;              Remote>>Agl:MaterialLayerValues); every other layer is continuous: the
+;;;              thermal resistance of the continuous layers, over the thermal bridges of the
+;;;              framing, is added up apart (see Remote>>Agl:MaterialAssemblyData)
+;;;    variable  "1" when its thickness varies (a tapered insulation): its values are those of
+;;;              the thickness given
+;;;    low perm  "1" for the layer of low air and vapour permeance (one at most): the ratio of
+;;;              the thermal resistance outboard of its inner surface to that inboard of it
+;;;              (NBC 9.25.5.2, see Remote>>Agl:MaterialPermRatio)
+;;;  (P:mt-MineralWool:140::::1:mt-WoodFrame~23, load-bearing).
+;;;  A file of an older version gave a P layer the id of a Quick Draw preset: Quick Draw reads
+;;;  it as the material of that preset (Agl:QuickDrawAsmFix). Returns
+;;;  ((kind ref thickness [hatch-key band border bearing hatch framing variable low-perm]) ...), the layers that are
+;;;  valid only (ref and layer key in upper case for L; the hatch key in upper case, "" for the
+;;;  key of the material; band (its 14 values) and border as lists of their values, nil when there are none, the
+;;;  border with its 12 values, the overrides off when it has only 2; bearing "1", else nil;
+;;;  hatch: on and the 10 overrides of the hatch, on and the overrides off when it has none;
+;;;  framing (id percent), nil without; variable and low perm "1", else nil):
 (defun Remote>>Agl:MaterialLayers (str / res k r w b d h f)
   (if (= 'STR (type str))
     (foreach x (Agl:LM:str->lst str "|")
@@ -528,6 +528,8 @@
   )
 )
 
+;;;  Return the lines field of a layer as it is written: the values of its border b divided by
+;;;  ~ (see Remote>>Agl:MaterialLayerBorderStr).
 (defun Remote>>Agl:MaterialLinesStr (b)
   (Agl:LM:lst->str (Remote>>Agl:MaterialLayerBorderStr b) "~")
 )
@@ -1504,13 +1506,14 @@
   (Remote>>Agl:MaterialHatchAt mat outs 0.0)
 )
 
-;;;  Same as Remote>>Agl:MaterialHatch, the hatch turned by ang degrees more than the angle of
-;;;  the material (e.g. the angle of the line of a Quick Draw Linear band):
 ;;;  Give the background color c (see Remote>>Agl:MaterialColorParse) to the hatch e: a new
 ;;;  AcCmColor of this release set to c (the one of a hatch without background is "none" and
 ;;;  may not take a color), else the one of the hatch. A message when it cannot be set:
 (defun Remote>>Agl:MaterialBackgroundPut (e c / o res mt:bgset)
   (setq o (vlax-ename->vla-object e))
+
+  ;;;  Give the color c to the AcCmColor bc and bc to the background of the hatch o. Returns T
+  ;;;  (an error is caught by the caller).
   (defun mt:bgset (bc)
     (if (= 1 (length c))
       (vla-put-ColorIndex bc (car c))
@@ -1559,6 +1562,8 @@
   )
 )
 
+;;;  Same as Remote>>Agl:MaterialHatch, the hatch turned by ang degrees more than the angle of
+;;;  the material (e.g. the angle of the line of a Quick Draw Linear band).
 ;;;  The optional settings of the material (see Remote>>Agl:MaterialProps) are given to the
 ;;;  outlines and to the hatch: its draw order (always behind its border) set while it is made
 ;;;  (HPDRAWORDER, restored after; HPLAYER set to the current layer meanwhile, so a frozen
@@ -2309,6 +2314,8 @@
         ed  (entget e)
         pat (strcase (vla-get-PatternName o))
   )
+
+  ;;;  Keep the value val of column i: added to res and to the row r.
   (defun put (i val) (setq res (cons (cons i val) res) r (Remote>>Agl:ListSubst r i val)))
   (cond
     ((= 1 (vla-get-HatchObjectType o)) (princ "\nA gradient is not a hatch pattern: nothing copied.") nil)

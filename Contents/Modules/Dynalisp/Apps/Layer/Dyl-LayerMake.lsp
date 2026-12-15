@@ -16,6 +16,9 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
+;;; Make the layers of the layer lists *lst (or of the names given), asking the placeholders
+;;; of their names (*typ, *dir and *lst described inside); *cop: the field that gives the
+;;; colors (DesignatorColor, MajorColor, MinorColor, StackColor or PhaseColor).
 (Defun Dyl-LayerMake (*typ *dir *lst *cop / *error* *cme *doc *lys *lin *pha *data *lyl *nwl *lyr *dsc *sel *nbr
                      *ddr *maj *mjd *trd *row *fld *str *col *truecolor *id *exp *lw *lt *plt *obj *new *upd *res)
   ;; *typ = "Csv" for layer lists or "Lyr" for a list of (name . description)

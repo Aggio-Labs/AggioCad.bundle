@@ -5,6 +5,8 @@
 ;;; Fix Blocks ByBlock
 ;;; Moves the entities of the selected block definitions to layer 0 with ByBlock color, linetype and lineweight.
 (defun c:Dyl-SetByBlock (/ SSET intCount ENAM ELST BNAM FLST FIX1)
+  ;;;  Move the entities of the block definition named BNAM to layer 0, ByBlock, once (FLST: the
+  ;;;  definitions done), and those of the blocks nested in it. Sets FLST of c:Dyl-SetByBlock.
   (defun FIX1 (BNAM / BENAM BONAM)
     (if (not (member BNAM FLST))
       (progn

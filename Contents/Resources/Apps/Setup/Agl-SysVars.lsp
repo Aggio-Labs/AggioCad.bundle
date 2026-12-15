@@ -122,6 +122,8 @@
 (defun sv:lines (val)
   (read (strcat "(" (cond (val) ("")) ")"))
 )
+
+;;;  Return the indexes l as a text ("0 3"), "" for none.
 (defun sv:linestr (l)
   (if l (Agl:LM:lst->str (mapcar 'itoa l) " ") "")
 )

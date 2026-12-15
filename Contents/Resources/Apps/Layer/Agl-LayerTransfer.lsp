@@ -75,17 +75,17 @@
   (or (null src) (= (strcase val) (strcase src)))
 )
 
-;;; the target of lay for the Field transfer: the field *lt:fld ("Discipline", "Major",
-;;; "Minor" or "Status") of value *lt:src (nil: any, "": none) given the value *lt:dst ("":
-;;; none), the other fields kept. Minor group: the one of value *lt:src, the first one for
-;;; any (added after the major group when the name has none). lay itself when it does not
-;;; match:
-;;;  A copy of the list lst with its item at index i replaced by val:
+;;; A copy of the list lst with its item at index i replaced by val:
 (defun Dyl-LayTransfer-Subst (lst i val / n)
   (setq n -1)
   (mapcar '(lambda (x) (if (= i (setq n (1+ n))) val x)) lst)
 )
 
+;;; The target of lay for the Field transfer: the field *lt:fld ("Discipline", "Major",
+;;; "Minor" or "Status") of value *lt:src (nil: any, "": none) given the value *lt:dst ("":
+;;; none), the other fields kept. Minor group: the one of value *lt:src, the first one for
+;;; any (added after the major group when the name has none). lay itself when it does not
+;;; match:
 (defun Dyl-LayTransfer-FieldTarget (lay / n d mj mn st i)
   (if (setq n (Dyl-LayTransfer-Ncs lay))
     (progn
@@ -334,6 +334,12 @@
   )
 )
 
+;;;  Transfer the selected objects (their own layer, their attributes and the content of their
+;;;  blocks) from the layers that match *pat to their target layers (see
+;;;  Dyl-LayTransfer-Target), the target layers made from the source ones when missing, and
+;;;  the blocks copied under their converted names (see Dyl-LayTransfer-Block). Called by the
+;;;  transfer commands, which set *typ (and *lt:fld, *lt:src, *lt:dst for a Field transfer) and
+;;;  *msg.
 (defun Dyl-LayTransfer (*pat *new / olderr *doc *layers *blocks *ss *objs *blks *map *lst *lck *tgt *src-obj *tgt-obj
                         *src-clr *key
                        )
@@ -356,6 +362,9 @@
   ;; *key     - the target as its layer key says it should be (Dyl-LayTransfer-Key), nil: not a key layer
 
   (setq olderr *error*)
+
+  ;;;  Escape or an error: the message said, the undo group closed and the former *error*
+  ;;;  given back.
   (defun *error* (*erm)
     (princ
       (strcat "\n--> Error in Dyl-LayTransfer application : "

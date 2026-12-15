@@ -120,6 +120,7 @@
                   )
 )
 
+;;;  Return the Display preferences of AutoCAD (a VLA object).
 (defun ec:display () (vla-get-display (vla-get-preferences (vlax-get-acad-object))))
 
 ;;;  The background around the paper of the layouts, an OLE color (nil: never set):

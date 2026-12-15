@@ -201,6 +201,8 @@
 
 ;;;  The tabs of the tools whose windows are in Remote (no App to load):
 (defun Remote>>Agl:ManagerMaterials () (Remote>>Agl:MaterialDialog (Remote>>Agl:ManagerSelect "Materials")) nil)
+
+;;;  The Hatch Presets tab, the preset selected in the Manager shown first.
 (defun Remote>>Agl:ManagerHatchPresets () (Remote>>Agl:HatchPresetDialog (Remote>>Agl:ManagerSelect "HatchPresets")) nil)
 
 (princ)

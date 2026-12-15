@@ -448,6 +448,8 @@
 ;;;  Remote>>Agl:MaterialHatch: the closed curves are hatched, the other objects are linework):
 (defun Agl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n lk:ask lk:asked)
 
+  ;;;  Escape or an error: the current layer given back, the shape purged, the undo mark closed,
+  ;;;  the message said unless the user cancelled.
   (defun *error* (msg)
     (if lyr (setvar "CLAYER" lyr))
     (Agl:QuickShapePurge)
@@ -527,6 +529,7 @@
   (vl-bb-ref '*qs:recent*)
 )
 
+;;;  Put the shape id first in the recent shapes (*qs:recent*, on the blackboard), twelve at most.
 (defun Agl:QuickShapeRecentAdd (id / l u res)
   (setq u (strcase id)
         l (cons id (vl-remove-if '(lambda (x) (= u (strcase x))) (Agl:QuickShapeRecent)))

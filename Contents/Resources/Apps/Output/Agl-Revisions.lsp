@@ -34,6 +34,8 @@
 
 ;;;  Indexes "0 3" <-> (0 3):
 (defun Agl:RevSelOf (str) (if (and str (/= "" str)) (read (strcat "(" str ")"))))
+
+;;;  Return the indexes sel as a text ("0 3"), "" for none.
 (defun Agl:RevSelStr (sel) (cond ((Agl:LM:lst->str (mapcar 'itoa sel) " ")) ("")))
 
 ;;;  Today, the date of a new revision:
@@ -115,6 +117,8 @@
 ;;;  (English and French), nil when none. row: a tag of a revision row:
 (defun Agl:RevGuess (tag row / w has)
   (setq w (Agl:RevWords tag))
+
+  ;;;  T when one of the words lst is a word of the tag.
   (defun has (lst) (vl-some '(lambda (x) (member x w)) lst))
   (cond
     ((and row (has '("DATE"))) 4)

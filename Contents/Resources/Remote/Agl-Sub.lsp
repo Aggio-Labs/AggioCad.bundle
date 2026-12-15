@@ -196,6 +196,9 @@
 )
 (setq Remote>>Dyl:CsvRead Agl:CsvRead)  ; former name, for a module of the user written before AggioCad (MyTools)
 
+;;;  Agl:CsvRead without AggioCad.Core.dll: read the rows of the CSV file fle, header row
+;;;  excluded, each cut or padded to n cells trimmed of spaces, the separator found in the
+;;;  header row. nil when the file cannot be opened.
 (defun Remote>>Agl:CsvReadLisp (fle n / des str sep idx row lst)
   (repeat n (setq idx (cons (setq n (1- n)) idx)))
   (if (setq des (open fle "r"))

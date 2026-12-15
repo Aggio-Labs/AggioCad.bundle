@@ -74,8 +74,6 @@
   def
 )
 
-;;;  Make the outlines of the hatch with a method of *qd:modes*, returns their enames:
-;;;  sides: the number of sides of Polygon (text, "": asked by POLYGON):
 ;;;  Shrinkwrap gap tolerance of the material mat: 0.0 when its gap override is off (the gap
 ;;;  step of Agl-Settings is tried when no outline is found), else its gap of the drawing units
 ;;;  (MEASUREMENT: imperial, metric), nil when that gap is empty (asked at every Shrinkwrap):
@@ -96,6 +94,9 @@
   )
 )
 
+;;; Make the outlines to hatch with the method mode: an AutoCAD drawing command (Rectangle,
+;;; Circle, Polygon of sides sides, Ellipse...), BOUNDARY on picked points, or Shrinkwrap with
+;;; the gap tolerance gap (nil: asked). Returns the enames of the outlines.
 (defun Agl:QuickDrawOutlines (mode sides gap)
   (cond
     ((= "Rectangle" mode) (Agl:QuickDrawDraw '("_.rectang")))
@@ -134,6 +135,7 @@
 
 ;;;  Point without its Z, vector of unit length:
 (defun Agl:QuickDraw2d (p) (list (car p) (cadr p)))
+;;; Return the vector v made one unit long.
 (defun Agl:QuickDrawUnit (v / l)
   (setq l (distance '(0.0 0.0) v))
   (mapcar '(lambda (x) (/ x l)) v)
@@ -478,10 +480,15 @@
 
 ;;;  2D vectors:
 (defun Agl:QdAdd (a b) (list (+ (car a) (car b)) (+ (cadr a) (cadr b))))
+;;; Return the 2D vector a - b.
 (defun Agl:QdSub (a b) (list (- (car a) (car b)) (- (cadr a) (cadr b))))
+;;; Return the 2D vector a times the number s.
 (defun Agl:QdMul (a s) (list (* (car a) s) (* (cadr a) s)))
+;;; Return the cross product of the 2D vectors a and b (positive when b turns left of a).
 (defun Agl:QdCross (a b) (- (* (car a) (cadr b)) (* (cadr a) (car b))))
+;;; Return the dot product of the 2D vectors a and b.
 (defun Agl:QdDot (a b) (+ (* (car a) (car b)) (* (cadr a) (cadr b))))
+;;; Return the vector u turned a quarter turn to the left.
 (defun Agl:QdLeft (u) (list (- (cadr u)) (car u)))
 
 ;;;  Intersection of the line through a along u and the line through b along v (nil: parallel):
@@ -2284,6 +2291,8 @@
                     qd:borders qd:borderents qd:layers qd:inner scl m lk:ask lk:asked
                    )
 
+  ;;; Escape or an error: the layer and the undo mark of Agl:QuickDraw given back, the message
+  ;;; said unless the user cancelled.
   (defun *error* (msg)
     (redraw)
     (if lyr (setvar "CLAYER" lyr))
@@ -2451,6 +2460,8 @@
   (vl-bb-ref '*qd:recent*)
 )
 
+;;; Put the preset id first in the recent presets of Quick Draw (*qd:recent*, kept on the
+;;; blackboard for every drawing), twelve at most.
 (defun Agl:QuickDrawRecentAdd (id / l u res)
   (setq u (strcase id)
         l (cons id (vl-remove-if '(lambda (x) (= u (strcase x))) (Agl:QuickDrawRecent)))
@@ -2830,6 +2841,7 @@
   (strcat out (Agl:QuickDrawNatPad num))
 )
 
+;;; Return the number n (a text) padded with zeros to 8 digits, so it sorts as a number.
 (defun Agl:QuickDrawNatPad (n)
   (if (= "" n) "" (strcat (substr "00000000" 1 (max 0 (- 8 (strlen n)))) n))
 )
@@ -3480,6 +3492,7 @@
   (Agl:QuickDrawAsmScale row (Agl:QuickDrawAsmFactor) 8)
 )
 
+;;; Return the assembly id of the assemblies file: its row, found as written, else in any case.
 (defun Agl:QuickDrawAsmGet (id / all u)
   (setq all (Agl:QuickDrawAsmRead))
   ;;  (the id as it is written found at once, else in any case:)
@@ -3603,10 +3616,12 @@
   )
 )
 
+;;; Return the layers of the assembly v (a text, see Remote>>Agl:MaterialLayers), "" without it.
 (defun Agl:QuickDrawAsmLayers (v / a)
   (cond ((if (setq a (Agl:QuickDrawAsmRow v)) (nth 3 a))) (""))
 )
 
+;;; Return the lines of the assembly v: (border-lines dividing-lines).
 (defun Agl:QuickDrawAsmLines (v / a)
   (setq a (Agl:QuickDrawAsmRow v))
   (list (Remote>>Agl:MaterialLines (if a (nth 4 a))) (Remote>>Agl:MaterialLines (if a (nth 5 a))))

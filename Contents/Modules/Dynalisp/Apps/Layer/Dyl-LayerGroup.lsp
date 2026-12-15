@@ -16,6 +16,10 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
+;;; Make the layer group filters of the layer properties manager by discipline (Dyl-A for
+;;; the A-* layers, Dyl-C...), each with its groups by kind of view (Dyl-A-Detail, Dyl-A-Elev,
+;;; Dyl-A-Plan, Dyl-A-Sect), made again from the layers of the drawing (the locals described
+;;; inside).
 (defun Dyl:LayGroup (/ *lcl *obj *lyr *nme *ent *len *tst *ctr *lst *tst:nme *dscp *grp1 *grp2 *grp3
                       *grp4 _root _dict _datalist _xname)
 

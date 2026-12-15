@@ -30,6 +30,8 @@
   )
 )
 
+;;;  Return the sheet set folder of *dir: the first folder, from *dir up, that holds a .dst file,
+;;;  nil when none does.
 (defun Local>>Dyl:FindSheetSetDir (*dir / *par)
   ;; *dir = [str] folder to start the upward search from
   ;; Returns the first folder containing a .dst file, or nil

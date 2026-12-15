@@ -16,6 +16,9 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
+;;; Show, hide and screen the layers of the drawing (and of the viewports selected in a
+;;; layout) by name patterns, the groups of layers expanded, for the filter commands below
+;;; (each argument described inside). Asks for the viewports in a layout.
 (defun Dyl-LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg / *error* *cme *xrl *blk *nam *rst *dir *fll
                         *inp *ctr *out *lst *ss *vps *vpa *dyl-marked *dyl-in-error)
 
@@ -784,9 +787,8 @@
   (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0004
-;; Shows the existing to remain layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
-
+;;; Existing View Stack 0004
+;;; Shows the existing to remain layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
 (Defun c:Pst-ExistingViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
@@ -940,9 +942,8 @@
   (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0004
-;; Shows the existing and demolition layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
-
+;;; Demolition View Stack 0004
+;;; Shows the existing and demolition layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
 (Defun c:Pst-DemolitionViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
@@ -1112,9 +1113,8 @@
   (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0004
-;; Shows the existing and new work layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
-
+;;; New Work View Stack 0004
+;;; Shows the existing and new work layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
 (Defun c:Pst-NewWorkViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")

@@ -52,8 +52,6 @@
   (princ)
 )
 
-;;; Save
-;;; Runs the output prep steps checked for All saves in Agl-Settings, then the native SAVE dialog.
 ;;;  The steps of the output prep before the native command cmd, caught: a step that fails
 ;;;  is said, any command it left running is cancelled, and the native command runs all the
 ;;;  same, so a drawing is always saved and plotted (an error stopped the save):
@@ -66,6 +64,8 @@
   )
 )
 
+;;; Save
+;;; Runs the output prep steps checked for All saves in Agl-Settings, then the native SAVE dialog.
 (defun c:SAVE ()
   (Agl:PrepSafe "SAVE")
   (initdia)

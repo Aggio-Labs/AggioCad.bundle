@@ -16,6 +16,9 @@
 
 ;;-------------------------=={ Functions }==------------------------;;
 
+;;; The startup of AggioCad in each drawing (run once per drawing by Agl:StartupOnce, from
+;;; S::STARTUP): the settings, the Startup Suite, the modules, the aliases and the menu, each
+;;; step timed and its errors kept for the summary line and the diagnostics.
 (defun-q dyl:startup ()
   (vl-load-com)
 
@@ -2026,6 +2029,7 @@
     )
   )
 
+  ;;; Command: index the Startup Suite again (Agl:Suite), its user copy updated.
   (defun c:Agl-SuiteUpdate ()
     (Agl:Suite T)
     (princ (strcat "\nStartupSuite updated: " (Agl:UserFile *agl:suite)))
@@ -2583,6 +2587,7 @@
   ;;; machine), then the folders of the PATH holding code.cmd (the bin folder,
   ;;; next to Code.exe):
   (defun Agl:VSCodeExe (/ env)
+    ;;; Return the environment variable var, "" when it is not set.
     (defun env (var) (cond ((getenv var)) ("")))
     (cond
       ((vl-some 'findfile
@@ -2685,6 +2690,7 @@
     )
   )
 
+  ;;; Command: open the bundle in VS Code (Agl:VSCode).
   (defun c:Agl-VSCode ()
     (Agl:VSCode)
     (princ)
@@ -2895,6 +2901,7 @@
   (defun Agl:DocsUrl (f)
     (strcat "file:///" (vl-string-translate "\\" "/" (Agl:DocsSpaces f)))
   )
+  ;;; Return s with its spaces escaped (%20).
   (defun Agl:DocsSpaces (s)
     (while (vl-string-search " " s) (setq s (vl-string-subst "%20" " " s)))
     s
@@ -3079,6 +3086,7 @@
           a  (max 2 (/ (- r l) 3))
           c  (if on -16 8)
     )
+    ;;; Draw a line of the icon in the colour c of its caller, from (x1 y1) to (x2 y2).
     (defun ln (x1 y1 x2 y2) (vector_image x1 y1 x2 y2 c))
     (start_image key)
     (fill_image 0 0 w h -15)
@@ -3298,8 +3306,10 @@
   ;;;  a checkbox on, the index picked in a list (0 when none):
   (defun Agl:WinGet (res key) (cdr (assoc key (cdr res))))
   (setq Dyl:WinGet Agl:WinGet)  ; former name, for a module of the user written before AggioCad (MyTools)
+  ;;; Tell if the checkbox key of the values res of a window is on.
   (defun Agl:WinOn-p (res key) (= "1" (Agl:WinGet res key)))
   (setq Dyl:WinOn-p Agl:WinOn-p)  ; former name, for a module of the user written before AggioCad (MyTools)
+  ;;; Return the index picked in the list key of the values res of a window (0 when none).
   (defun Agl:WinIdx (res key) (max 0 (atoi (cond ((Agl:WinGet res key)) ("0")))))
   (setq Dyl:WinIdx Agl:WinIdx)  ; former name, for a module of the user written before AggioCad (MyTools)
 
@@ -3434,6 +3444,8 @@
     (if (= 200 (vlax-get-property req 'Status)) (vlax-get-property req 'ResponseText))
   )
 
+  ;;; Return the text at url (an HTTP GET through WinHttp), nil when it cannot be read
+  ;;; (offline, timeout, not found...).
   (defun Agl:InfoHttp (url / req res)
     (if (setq req (vlax-create-object "WinHttp.WinHttpRequest.5.1"))
       (progn
@@ -4443,6 +4455,7 @@
     (foreach tbl (TBL:all-tables) (TBL:shrink-rows tbl))
     (princ)
   )
+  ;;; Command: fit the rows of every table of the drawing to the height of their text.
   (defun c:TBLFIX ()
     (TBL:ShrinkAllTables)
     (princ "\nAll table rows fitted to their text height.")
@@ -4860,6 +4873,9 @@
   ;;; ---------------------------------------------------------------------------
   ;;; Utility commands
   ;;; ---------------------------------------------------------------------------
+
+  ;;; Utility command: give back the native commands the output prep redefined, for this
+  ;;; session.
   (defun c:Agl-RestoreCommands ()
     (Agl:RedefineAll nil)
     (princ "\n[PrepBeforeOutput] Native commands restored for this session.")
@@ -4919,6 +4935,8 @@
   ;;; Resources\AggioCad.Startup.dll (source in Installer\Startup), which defines
   ;;; Agl:CleanStartup; applies from the next startup:
   (defun Agl:CleanStartupOn-p () (= "1" (getenv "DynalispCleanStartup")))
+  ;;; Set the clean startup on (on T) or off, and say what it changes (setenv
+  ;;; DynalispCleanStartup); applies from the next startup.
   (defun Agl:CleanStartupSet (on)
     (setenv "DynalispCleanStartup" (if on "1" "0"))
     (princ (strcat "\nClean startup "
@@ -4939,6 +4957,8 @@
   ;;; computer, *agl:setslocal*). Turned on, the sheet sets open now are remembered at once;
   ;;; turned off, the list is forgotten:
   (defun Agl:SheetSetsOn-p () (= "1" (getenv "DynalispSheetSetReopen")))
+  ;;; Set the reopening of the sheet sets on (on T) or off (setenv DynalispSheetSetReopen) and
+  ;;; say so: on, the sheet sets open now are remembered; off, the list is forgotten.
   (defun Agl:SheetSetsSet (on)
     (setenv "DynalispSheetSetReopen" (if on "1" "0"))
     (if on
@@ -4966,6 +4986,8 @@
   ;;; stays trusted (Samuel, 2026-12-11): the uninstall removes it with the other paths into the
   ;;; folder (CleanProduct of Installer\AggioCad.iss):
   (defun Agl:DeveloperOn-p () (= "1" (getenv "DynalispDeveloper")))
+  ;;; Set the developer mode on (on T) or off (setenv DynalispDeveloper): the AggioDevs tab
+  ;;; shown or hidden, the folder of AggioCad trusted; say what it did.
   (defun Agl:DeveloperSet (on / res)
     (setenv "DynalispDeveloper" (if on "1" "0"))
     (if Agl:RibbonDeveloper (vl-catch-all-apply 'Agl:RibbonDeveloper (list (if on "1" "0"))))
@@ -5054,6 +5076,8 @@
           )
     )
   )
+  ;;; Set the converted units of the Properties palette: vals is (on length area precision),
+  ;;; written to their settings; the plugin applies them at once.
   (defun Agl:ConvertedUnitsSet (vals)
     (setenv "DynalispConvertedUnits" (if (car vals) "1" "0"))
     (mapcar 'setenv
@@ -5083,6 +5107,8 @@
   ;;; told at once when it is saved. Turned on while the Start tab is off (STARTMODE 0), the
   ;;; tab is turned back on, since the page is shown in it:
   (defun Agl:StartPageOn-p () (= "1" (getenv "DynalispStartPage")))
+  ;;; Set the Start page of AggioCad on (on T) or off (setenv DynalispStartPage), the Start tab
+  ;;; turned back on when it was off; say what it changes.
   (defun Agl:StartPageSet (on)
     (setenv "DynalispStartPage" (if on "1" "0"))
     (if (and on (= 0 (getvar "STARTMODE"))) (setvar "STARTMODE" 1))
@@ -5104,6 +5130,8 @@
   ;;; defines Agl:Activity and reads the setting itself at each count: the time counted is
   ;;; written at once when it is saved.
   (defun Agl:ActivityOn-p () (= "1" (getenv "DynalispActivity")))
+  ;;; Set the count of the active time on (on T) or off (setenv DynalispActivity) and say what
+  ;;; it changes.
   (defun Agl:ActivitySet (on)
     (setenv "DynalispActivity" (if on "1" "0"))
     (if Agl:Activity (vl-catch-all-apply 'Agl:Activity '("Apply")))
@@ -5117,6 +5145,7 @@
     )
   )
 
+  ;;; Set the language of AggioCad to key (setenv DynalispLanguage): the docs open in it.
   (defun Agl:LangSet (key)
     (setenv "DynalispLanguage" key)
     (princ (strcat "\nLanguage of AggioCad: " key ". The docs open in it from now on."))
@@ -5279,6 +5308,8 @@
   ;;; preferences window (Agl-Settings-FilePreferences.xaml): their lists, in the *fp:prefs* order, then
   ;;; the custom dictionary toggle (pcd):
   (setq *agl:setprefs* '("pcl" "pun" "pla"))
+  ;;; Return the file preferences being edited (on class units language custom), as described
+  ;;; above, nil when Agl-FilePrefs.lsp is not loaded.
   (defun Agl:SetPrefsRead ()
     (if Agl:PrefGet
       (append (cons (Remote>>Agl:PrefOn-p) (mapcar '(lambda (p) (Agl:PrefGet (car p))) *fp:prefs*))
@@ -5297,9 +5328,12 @@
   ;;; by Resources\AggioCad.Lineweights.dll, which reads its settings itself and is told they
   ;;; changed by (Agl:ScaledLineweights "Apply"). (key label), as Settings.Lineweights:
   (setq *agl:lineweights* '(("Object" "Object") ("PlotStyle" "Plot style")))
+  ;;; Return the source of the scaled lineweights set (a key of *agl:lineweights*), or nil.
   (defun Agl:ScaledLineweightsRead (/ k)
     (if (assoc (setq k (getenv "DynalispScaledLineweights")) *agl:lineweights*) k)
   )
+  ;;; Set the scaled lineweights to key (on nil: off), tell the plugin to apply them, and say
+  ;;; what it did.
   (defun Agl:ScaledLineweightsSet (key on / r)
     (setenv "DynalispScaledLineweights" (cond (key) ("")))
     (if Agl:ScaledLineweights (setq r (vl-catch-all-apply 'Agl:ScaledLineweights '("Apply"))))
@@ -5326,12 +5360,17 @@
                               ("Phase" "Phases")
                              )
   )
+  ;;; Return the mode of the display colors set (a key of *agl:displaycolors*; BlackWhite, a
+  ;;; former name, read as PlotStyle), or nil.
   (defun Agl:DisplayColorsRead (/ k)
     (setq k (getenv "DynalispDisplayColors"))
     (if (= k "BlackWhite") (setq k "PlotStyle"))
     (if (assoc k *agl:displaycolors*) k)
   )
+  ;;; Tell if the display colors are kept off the plot preview (DynalispDisplayColorsNoPlot).
   (defun Agl:DisplayColorsNoPlot-p () (= "1" (getenv "DynalispDisplayColorsNoPlot")))
+  ;;; Set the display colors to key (on nil: off), and nop to keep them off the plot preview;
+  ;;; tell the plugin to apply them, and say what it did.
   (defun Agl:DisplayColorsSet (key on nop / r)
     (setenv "DynalispDisplayColors" (cond (key) ("")))
     (setenv "DynalispDisplayColorsNoPlot" (if nop "1" "0"))
@@ -5618,6 +5657,8 @@
   ;;; applied...) for those values only. Right away when a drawing opened the window, at the
   ;;; next drawing that opens when the Start page opened it without one (its startup step):
   (defun Agl:SetPending-p () (/= "" (cond ((getenv "DynalispSettingsPending")) (""))))
+  ;;; Apply the settings that the Settings window saved while no drawing applied them
+  ;;; (DynalispSettingsPending): those values only; the st: values of Agl:SetRead are its locals.
   (defun Agl:SetPending (/ names st:defs st:dso st:aph st:ado st:prp st:cfg st:bkg st:dpo st:svo st:pfp st:rea st:syn st:gaps st:aup st:lkm st:alk st:csu st:lng st:rvo st:ssr st:stp st:act st:cvu st:dev st:slw st:dcl st:dcn)
     (setq names (Agl:LM:str->lst (cond ((getenv "DynalispSettingsPending")) ("")) ","))
     (setenv "DynalispSettingsPending" "")

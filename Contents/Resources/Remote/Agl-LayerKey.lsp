@@ -494,9 +494,6 @@
   (= 1 sta)
 )
 
-;;;  Check the layer of rec (its layer in the drawing) against rec, once per session: when it
-;;;  differs, it is updated or kept as remembered, else the user is asked (only while no
-;;;  command runs: else asked the next time the key is used):
 ;;;  What *lk:checked* keeps of the layer of rec: its name and the values it is checked against
 ;;;  (a key edited since, e.g. Keep this color in every phase checked, gives other values: the
 ;;;  layer is checked again):
@@ -504,6 +501,9 @@
   (list (strcase (nth 1 rec)) (nth 2 rec) (strcase (nth 3 rec)) (nth 4 rec) (nth 5 rec))
 )
 
+;;;  Check the layer of rec (its layer in the drawing) against rec, once per session: when it
+;;;  differs, it is updated or kept as remembered, else the user is asked (only while no
+;;;  command runs: else asked the next time the key is used):
 (defun Agl:LayerKeyCheck (rec / nam dif m)
   (setq nam (Remote>>Agl:LayerKeyChecked rec))
   (cond

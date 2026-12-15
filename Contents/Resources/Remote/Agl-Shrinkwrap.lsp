@@ -420,7 +420,9 @@
 ;;;  have the smaller area. Returns the selection set of the outlines kept (an outline that
 ;;;  cannot be offset is kept as it is):
 (defun Remote>>Agl:ShrinkwrapShrink (out d / res i e o a b area keep)
+  ;;;  Return the total area of the objects lst (0 for those without an area).
   (defun area (lst) (apply '+ (mapcar '(lambda (x) (if (vlax-property-available-p x 'Area) (vla-get-Area x) 0.0)) lst)))
+  ;;;  Return the objects made by vla-Offset (r, its result caught), nil when it failed.
   (defun keep (r) (if (vl-catch-all-error-p r) nil (vlax-safearray->list (vlax-variant-value r))))
   (setq res (ssadd))
   (repeat (setq i (sslength out))

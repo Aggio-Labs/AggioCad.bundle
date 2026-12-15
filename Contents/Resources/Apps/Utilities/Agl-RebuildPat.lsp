@@ -132,6 +132,8 @@
 ;;;   Angle unit conversions.
 ;;; --------------------------------------------------------------------------
 (defun rpat:deg->rad (deg) (* pi (/ deg 180.0)))
+
+;;;  Return the angle rad (radians) in degrees.
 (defun rpat:rad->deg (rad) (* 180.0 (/ rad pi)))
 
 ;;; --------------------------------------------------------------------------
@@ -794,9 +796,7 @@
                          new-name rebuilt replaced renamed available cancelled failed path-added
                         )
 
-  ;; ------------------------------------------------------------------------
   ;;; Error handler: restores system variables and reports real errors only
-  ;; ------------------------------------------------------------------------
   (defun *error* (msg)
     (if old-dimzin (setvar "DIMZIN" old-dimzin))
     (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*")))

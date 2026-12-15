@@ -120,6 +120,7 @@
 ;;; Switch the layer colors to the pen colors (restore nil), or give them back their saved
 ;;; color (restore T), on every layer or on the layers of the selected objects:
 (defun LPC:Run (restore / *error* doc scp sel rules nam c aci rule new sav n ok kept none bad)
+  ;;;  Escape or an error: the undo mark closed, the message said unless the user cancelled.
   (defun *error* (msg)
     (if doc (vla-EndUndoMark doc))
     (if (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*")) (princ (strcat "\nError: " msg)))

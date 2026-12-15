@@ -103,6 +103,8 @@
 ;;;  Revisions sync on (Agl-Settings): every sheet updated as it opens. Off on a new
 ;;;  installation:
 (defun Remote>>Agl:RevSyncOn-p () (= "1" (getenv "DynalispRevisionSync")))
+
+;;;  Turn the revisions sync on (on T) or off.
 (defun Remote>>Agl:RevSyncSet (on) (setenv "DynalispRevisionSync" (if on "1" "0")))
 
 ;;;  Value of the attribute att of an XML line (<Project Name="..." ...>), nil when missing:
@@ -220,6 +222,7 @@
 ;;;  The sheet drawings of the project: every .dwg of its sheet folder and its sub-folders
 ;;;  (full paths, sorted):
 (defun Remote>>Agl:RevSheetFiles (prj / walk lst)
+  ;;;  Add the drawings of the folder dir and of its sub-folders to lst.
   (defun walk (dir)
     (foreach f (vl-directory-files dir "*.dwg" 1) (setq lst (cons (strcat dir "\\" f) lst)))
     (foreach d (vl-directory-files dir nil -1)
@@ -279,6 +282,8 @@
 
 ;;;  ids text ("1|3") <-> list of ids ("1" "3"):
 (defun Remote>>Agl:RevIds (str) (vl-remove "" (Agl:LM:str->lst (cond (str) ("")) "|")))
+
+;;;  Return the ids as a text ("1|3"), "" for none.
 (defun Remote>>Agl:RevIdsStr (ids) (cond ((Agl:LM:lst->str ids "|")) ("")))
 
 ;;;  The revisions of the project, in their sequence:
@@ -291,6 +296,7 @@
   (reverse lst)
 )
 
+;;;  Write the revisions lst of the project to its Revisions.csv.
 (defun Remote>>Agl:RevWrite (prj lst)
   (Remote>>Agl:RevCsvWrite (Remote>>Agl:RevPath prj "Revisions.csv") *rev:hdr* lst)
 )
@@ -306,6 +312,7 @@
   )
 )
 
+;;;  Write the settings sets of the project ((setting . value) ...) to its RevisionSettings.csv.
 (defun Remote>>Agl:RevSettingsWrite (prj sets)
   (Remote>>Agl:RevCsvWrite (Remote>>Agl:RevPath prj "RevisionSettings.csv")
                            *rev:sethdr*
@@ -322,6 +329,8 @@
   )
 )
 
+;;;  Write the sheets lst of the project ((file layout hand clouds) ...) to its Sheets.csv,
+;;;  sorted by file then layout.
 (defun Remote>>Agl:RevSheetsWrite (prj lst)
   (Remote>>Agl:RevCsvWrite
     (Remote>>Agl:RevPath prj "Sheets.csv")
@@ -382,6 +391,7 @@
   )
 )
 
+;;;  Write the title blocks lst to the user copy of the title blocks file.
 (defun Remote>>Agl:RevBlocksWrite (lst)
   (Remote>>Agl:RevCsvWrite (Agl:UserFileW (Remote>>Agl:RevBlocksFile))
                            *rev:blkhdr*

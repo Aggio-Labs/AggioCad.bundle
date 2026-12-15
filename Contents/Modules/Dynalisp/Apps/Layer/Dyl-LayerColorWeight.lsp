@@ -84,6 +84,7 @@
 ;;; Match the lineweight of the layers with their color (tocolor nil), or their color with
 ;;; their lineweight (tocolor T), on every layer or on the layers of the selected objects:
 (defun LCW:Run (tocolor / *error* doc scp sel ed nam aci lw new n ok bad)
+  ;;;  Escape or an error: the undo mark closed, the message said unless the user cancelled.
   (defun *error* (msg)
     (if doc (vla-EndUndoMark doc))
     (if (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*")) (princ (strcat "\nError: " msg)))

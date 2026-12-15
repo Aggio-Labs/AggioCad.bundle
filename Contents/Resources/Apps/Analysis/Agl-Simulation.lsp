@@ -125,8 +125,10 @@
                       )
 )
 
-;;  The columns of the values of a climate (2 to 29), and a row r padded to all of them:
+;;  The columns of the values of a climate (2 to 29):
 (setq *sim:climcols* '(2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29))
+
+;;;  Return the row r padded with empty cells to the 30 cells of a climate.
 (defun Agl:SimPad (r)
   (while (< (length r) 30) (setq r (append r (list ""))))
   r
@@ -149,6 +151,7 @@
 ;;  The imperial factors of the values shown (a temperature in F is C x 1.8 + 32), by column:
 (setq *sim:climdata* (append '((2 . T) (4 . 5.678263) (5 . 5.678263)) (mapcar '(lambda (c) (cons c T)) '(6 7 8 9 10 11 12 13 14 15 16 17))))
 
+;;;  Return the climates file of the host (its user copy is read and written, see Agl:UserFile).
 (defun Agl:SimClimFile ()
   (strcat *agl:res "\\Climates.csv")
 )
@@ -180,6 +183,9 @@
     ((Remote>>Agl:MaterialNumP (* x f) 4))
   )
 )
+
+;;;  The inverse of Agl:SimShown: return the value v of column c as it is stored (SI), from v as
+;;;  shown (imp T: in imperial units), "" when v is not a number.
 (defun Agl:SimStored (v c imp / x f)
   (cond
     ((not (setq x (Agl:SimNum v))) "")
@@ -270,6 +276,7 @@
   (strcase (cond ((and e (entget e) (Remote>>Agl:MaterialTag e "Role"))) ("")))
 )
 
+;;;  T when the entity e is a simulation zone (its Role tag).
 (defun Agl:SimZone-p (e)
   (= "SIMULATIONZONE" (Agl:SimRole e))
 )

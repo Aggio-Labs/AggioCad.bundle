@@ -72,6 +72,8 @@
 ;;  The JSON of the handles given to a tool:
 (setq *agl:asthandles* "{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"A handle, as given by the other tools (\\\"2F1\\\")\"},\"description\":\"The handles of the objects\"}")
 
+;;;  Return the tools of DynALisp given to the Assistant (op "Tools", args unused): ("tools"
+;;;  spec ...), each spec made by Remote>>Agl:AssistantSpec.
 (defun Remote>>Agl:AssistantTools (args)
   (list
     (cons "tools"
@@ -833,6 +835,8 @@
   (repeat n (setq lst (cdr lst)))
   lst
 )
+
+;;;  Return the first n items of the list lst.
 (defun Remote>>Agl:AssistantTake (lst n / res)
   (while (and lst (> n 0)) (setq res (cons (car lst) res) lst (cdr lst) n (1- n)))
   (reverse res)

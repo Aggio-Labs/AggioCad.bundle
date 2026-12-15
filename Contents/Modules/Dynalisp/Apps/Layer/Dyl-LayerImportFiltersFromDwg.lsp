@@ -419,6 +419,8 @@
                   lfi:*n-ok* lfi:*n-rep* lfi:*n-ren* lfi:*n-skip*
                   lfi:*n-group* lfi:*n-fail*)
 
+  ;;;  Escape or an error: the source drawing released, the undo mark closed and CMDECHO given
+  ;;;  back, the message said unless the user cancelled.
   (defun *error* (msg)
     (if (and release srcdoc)
       (vl-catch-all-apply 'vlax-release-object (list srcdoc))

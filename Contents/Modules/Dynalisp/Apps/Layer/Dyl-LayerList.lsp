@@ -44,6 +44,8 @@
 )
 
 
+;;;  Draw at pt, on the layer ln, a line and the name of the layer, with its description when it
+;;;  has one. Returns the point of the next layer, below.
 (defun lnd-list (pt ln / desln)
   (entmake (list '(0 . "line") (cons 10 pt) (cons 11 (mapcar '+ pt '(200 0))) (cons 8 ln)))
   (entmake (list '(0 . "text") (cons 10 (mapcar '+ pt '(0 1))) '(40 . 2.25) (cons 1 ln) (cons 8 ln)))

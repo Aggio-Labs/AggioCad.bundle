@@ -219,6 +219,8 @@
 ;;;  Stamp of the last change saved (override, active profile or its values): a drawing
 ;;;  already open applies the profile again when it changed (see Agl:SetSync):
 (defun Remote>>Agl:SysVarStamp () (getenv "DynalispSysVarStamp"))
+
+;;;  Stamp a change now (CDATE), so the drawings already open apply the profile again.
 (defun Remote>>Agl:SysVarStampSet () (setenv "DynalispSysVarStamp" (rtos (getvar "CDATE") 2 8)))
 
 ;;;  Set the preferred values of the active profile in the current drawing while the

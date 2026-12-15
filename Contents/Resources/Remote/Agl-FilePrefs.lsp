@@ -144,6 +144,7 @@
 )
 (setq Remote>>Dyl:PrefGet Agl:PrefGet)  ; former name, for a module of the user written before AggioCad (MyTools)
 
+;;;  Set the preference what (Standard, Units, Language...) to the key key, for every drawing.
 (defun Remote>>Agl:PrefSet (what key)
   (setenv (strcat "DynalispPref" what) key)
 )
@@ -198,6 +199,7 @@
   )
 )
 
+;;;  Return the text val with every tok replaced by new.
 (defun Remote>>Agl:PrefSubst (val tok new)
   (while (vl-string-search tok val) (setq val (vl-string-subst new tok val)))
   val
@@ -311,6 +313,7 @@
   (= "1" (getenv "DynalispPrefCustomDict"))
 )
 
+;;;  Turn the custom dictionary of AggioCad on (on T) or off, for every drawing.
 (defun Remote>>Agl:PrefCustomSet (on)
   (setenv "DynalispPrefCustomDict" (if on "1" "0"))
 )
@@ -525,6 +528,7 @@
 
 ;;-------------------------=={ Profile }==------------------------;;
 
+;;; Return the Profiles of the preferences of AutoCAD (a VLA object).
 (defun Remote>>Agl:PrefProfiles ()
   (vla-get-Profiles (vla-get-Preferences (vlax-get-acad-object)))
 )
@@ -541,6 +545,7 @@
   (if (= 'SAFEARRAY (type var)) (vlax-safearray->list var))
 )
 
+;;;  T when the names a and b are the same, in any case.
 (defun Remote>>Agl:PrefIs-p (a b)
   (= (strcase a) (strcase b))
 )
