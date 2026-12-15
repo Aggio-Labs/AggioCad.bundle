@@ -191,6 +191,10 @@ old_loc = by_prefix(read_jsonc(loc_out))
 old_rem = by_prefix(read_jsonc(rem_out))
 
 
+# A kept description already ends with the Requires line of the last run.
+REQUIRES = re.compile(r'\nRequires: [^\n]*$')
+
+
 def esc(s):
     return s.replace('$', '\\$')
 
@@ -243,7 +247,10 @@ for f in funcs:
             dict(
                 prefix=p,
                 body=[esc(b) for b in body],
-                description=((o and o['description']) or desc).replace('Remote>>', 'Local>>') + req,
+                description=REQUIRES.sub('', (o and o['description']) or desc).replace(
+                    'Remote>>', 'Local>>'
+                )
+                + req,
             ),
         )
     )
