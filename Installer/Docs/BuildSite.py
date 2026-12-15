@@ -206,7 +206,8 @@ LINK = re.compile(r'((?:href|src|srcset)=")([^"#:]*)((?:#[^"]*)?")')
 
 def order(mod):
     """The order of the modules: the host (AggioCad) first, then the Dynalisp module, then the
-    others by name."""
+    others by name.
+    """
     return (mod.upper() != BuildDocs.HOST.upper(), mod.upper() != 'DYNALISP', mod.upper())
 
 
@@ -216,7 +217,8 @@ def text(code, key):
 
 def home_file(code):
     """The User Guide home of a language: index.html in English, index.<code>.html otherwise
-    (the name Agl:DocsAll opens)."""
+    (the name Agl:DocsAll opens).
+    """
     return 'index.html' if code == 'en' else 'index.%s.html' % code
 
 
@@ -226,7 +228,8 @@ def norm(path):
 
 def site_of(src):
     """The place on the website (a path with /) of the source file src (a full path), None
-    when the website does not have it."""
+    when the website does not have it.
+    """
     rel = os.path.relpath(src, REPO).split(os.sep)
     if (
         len(rel) > 4
@@ -256,7 +259,8 @@ def relative(target, frm):
 
 def fix_links(text_, src, dst, missing):
     """Every relative link of the page src (on the website at dst) pointed to the place of
-    its target on the website. A target the website does not have is listed in missing."""
+    its target on the website. A target the website does not have is listed in missing.
+    """
 
     def sub(m):
         file = m.group(2)
@@ -283,7 +287,8 @@ def news_of(code):
 
 def news_link(dst, code, kind):
     """The What's New link of the column: in the User Guide, the page of every version for the
-    users, in the language of the page; in the Developer docs, every change merged (dev_news)."""
+    users, in the language of the page; in the Developer docs, every change merged (dev_news).
+    """
     target = news_of(code) if kind == 'guide' else DEV_NEWS
     on = dst in ((NEWS, target) if kind == 'guide' else (DEV_NEWS,))
     return mod_link(dst, target, text(code, 'news'), on).replace('class="mod', 'class="mod news', 1)
@@ -292,7 +297,8 @@ def news_link(dst, code, kind):
 def space_link(dst, code, kind, twin):
     """The link of the column to the other set: Developer docs from the User Guide, back to the
     User Guide from the Developer docs; to the same tool there (twin, a place on the website or
-    None), else to the home of that set."""
+    None), else to the home of that set.
+    """
     if kind == 'guide':
         return '<a class="space" href="%s">%s &rarr;</a>' % (
             relative(twin or 'dev/index.html', dst),
@@ -327,13 +333,15 @@ def slug(fragment):
 
 def short(fragment):
     """A heading of a module index in the column: its text without the English name in
-    parentheses of a French group (Dessin (Draw))."""
+    parentheses of a French group (Dessin (Draw)).
+    """
     return html.escape(re.sub(r'\s*\([^)]*\)$', '', plain(fragment)))
 
 
 def mark(dst):
     """The logo of AggioCad on the page dst, its dark version in the dark mode of the browser
-    (docs.css: #home .mark)."""
+    (docs.css: #home .mark).
+    """
     logo = relative('images/aggiocad-logo.svg', dst)
     return (
         '<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="%s">'
@@ -343,7 +351,8 @@ def mark(dst):
 
 def index_of(mod, kind, code):
     """The source of the index of a module in a set and a language (the English one when it has
-    none in that language), None when the website does not have it."""
+    none in that language), None when the website does not have it.
+    """
     folder = os.path.join(BuildDocs.root_of(mod), 'Docs' if kind == 'guide' else 'DevDocs')
     for name in ([BuildDocs.in_lang('index.htm', code)] if kind == 'guide' else []) + ['index.htm']:
         src = os.path.join(folder, name)
@@ -355,7 +364,8 @@ def index_of(mod, kind, code):
 def tree(src):
     """The pages of a module index by group: [(section, labelled, [(group, id, [(name, place,
     window, program)])])]. A group is an h3 of a section (h2), labelled in the column; a section
-    whose rows have no h3 is a group itself. program: the place of the program of a window."""
+    whose rows have no h3 is a group itself. program: the place of the program of a window.
+    """
     if src in TREES:
         return TREES[src]
     with open(src, encoding='utf-8') as f:
@@ -407,7 +417,8 @@ def nav_column(dst, code, kind, mod, twin=None):
     """The navigation column of the page dst: the link to the other set (space_link); in the
     Developer docs their home, the Read me and the conventions; then the section Modules, a
     sub-section per module, the pages of the module of the page under it; What's New and the
-    Licence at its foot."""
+    Licence at its foot.
+    """
     out = [
         '<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
         space_link(dst, code, kind, twin),
@@ -494,7 +505,8 @@ def licence_of(code):
 
 def crumbs(dst, code, kind, mod):
     """The path of the page dst above its title: its module, its group, the program of a window
-    (none on a home)."""
+    (none on a home).
+    """
     if dst in [home_file(c) for c, *_ in BuildDocs.LANGS] + ['dev/index.html']:
         return ''
     if mod is None:
@@ -550,7 +562,8 @@ def header_home(dst, code, kind):
 
 def frame(text_, dst, code, kind, mod, twin=None):
     """A page of the docs in the frame of the website: the logo in its header, the path above its
-    title, the column after it, the footer of the site; the link back to the index dropped."""
+    title, the column after it, the footer of the site; the link back to the index dropped.
+    """
     text_ = text_.replace(HEADER, header_home(dst, code, kind), 1)
     if 'fonts.googleapis.com' not in text_:
         text_ = text_.replace('<link rel="stylesheet"', FONTS + '<link rel="stylesheet"', 1)
@@ -588,7 +601,8 @@ def frame(text_, dst, code, kind, mod, twin=None):
 
 def true_size(path):
     """(width, height) of a picture in CSS pixels: a PNG at 96 dpi per pixel of its pHYs (192 dpi:
-    half its pixels), a GIF at its pixels; None when it cannot be read."""
+    half its pixels), a GIF at its pixels; None when it cannot be read.
+    """
     try:
         with open(path, 'rb') as f:
             data = f.read()
@@ -654,7 +668,8 @@ def page(text_, src, dst, kind, twin, missing):
 
 def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home=False):
     """A page of the website made here (the homes, the Markdown files), in the frame of the
-    others: mod, the module whose column it shows."""
+    others: mod, the module whose column it shows.
+    """
     nav = ''
     if langs:
         if kind == 'guide':
@@ -705,7 +720,8 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
 
 def module_indexes(pages, code):
     """{module: (path, title, sentence)} of the module indexes of DocsPages.txt in the
-    language code, the English one for a module without an index in that language."""
+    language code, the English one for a module without an index in that language.
+    """
     suf = next(s for c, s, *_ in BuildDocs.LANGS if c == code)
     idx = {}
     for path, t, s in pages:
@@ -728,7 +744,8 @@ def plain(fragment):
 
 def command_names(fragments):
     """The commands and aliases named in fixw in the html fragments, each once (never a
-    pattern such as Pst-*, a path or a file)."""
+    pattern such as Pst-*, a path or a file).
+    """
     names = []
     for frag in fragments:
         for n in FIXW.findall(frag):
@@ -744,7 +761,8 @@ def tools(pages, code):
     module indexes (the group: their h3, else their h2) and from each page: its h1, its
     commands and aliases (the syntax of its index row, its rows Command and Default aliases, its table of
     command names and aliases, whose names go in words), and its description (the paragraphs
-    of its first h2; the first paragraph after its h1 when it has no h2)."""
+    of its first h2; the first paragraph after its h1 when it has no h2).
+    """
     out, seen = [], set()
     listed = {p for p, *_ in pages}
     for mod, (path, mtitle, _) in sorted(
@@ -869,7 +887,8 @@ def search_box(data, code, label=None):
     and case ignored), the module table hidden while it shows results. Without JavaScript
     the box stays hidden and the home is the module table alone. (box, script): the script
     goes after the module table, which it hides. data: the tools (tools()), label: the label of
-    the box (Search the tools)."""
+    the box (Search the tools).
+    """
     data = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     found = html.escape(json.dumps(text(code, 'found'), ensure_ascii=False), quote=True)
     return (
@@ -894,7 +913,8 @@ def search_box(data, code, label=None):
 def banner(code, dst=None):
     """The banner of the User Guide home in the language code (English for a language it does not
     have), its dark version in the dark mode of the browser: copies of the AggioCad banner of the
-    brand kit (Aggio-Labs/.github, assets/brand/produits), shown 760 px wide at most."""
+    brand kit (Aggio-Labs/.github, assets/brand/produits), shown 760 px wide at most.
+    """
     ext = '.fr' if code == 'fr' else ''
     with open(
         os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner%s.svg' % ext),
@@ -914,7 +934,8 @@ def banner(code, dst=None):
 def guide_home(pages, code):
     """The User Guide home in the language code, kept simple: the banner, the search box of the
     tools, the Download and All the tools buttons, and AggioCad then its modules (order), each
-    one its index in that language when it has one. The Developer home is built the same way."""
+    one its index in that language when it has one. The Developer home is built the same way.
+    """
     dst = home_file(code)
     idx = module_indexes(pages, code)
     mods = sorted(idx, key=order)
@@ -944,7 +965,8 @@ def home_body(code, dst, found, label, buttons, cards, needs=None):
     """The content of a home: the banner, the buttons [(link, text)], the first one primary, what
     it needs in a short line (the version of AutoCAD, said only on the User Guide home), the search
     box (found: the tools it searches, label: its label) and the cards ({module: card}) on two
-    levels, AggioCad then its modules, which its results replace."""
+    levels, AggioCad then its modules, which its results replace.
+    """
     box, script = search_box(found, code, label)
     host = cards.pop(BuildDocs.HOST, '')
     cards = ''.join(cards.values())
@@ -971,7 +993,8 @@ def home_body(code, dst, found, label, buttons, cards, needs=None):
 def dev_home(pages):
     """The Developer home, built as the User Guide home: the banner, the search box of the
     developer docs of the tools (those that have a dev page), the Source on GitHub and Read me
-    buttons, and the modules (their developer index)."""
+    buttons, and the modules (their developer index).
+    """
     dst = 'dev/index.html'
     found = []
     for t in tools(pages, 'en'):
@@ -1007,7 +1030,8 @@ def dev_home(pages):
 def dev_news():
     """What's New of the Developer docs, from CHANGELOG.dev.md (kept by each pull request when it is
     merged): its versions, each pull request (its number linked to GitHub) and its lines; the
-    version of a release linked to its page; the explanation above the first version left out."""
+    version of a release linked to its page; the explanation above the first version left out.
+    """
     with open(os.path.join(REPO, 'Installer', 'Docs', 'CHANGELOG.dev.md'), encoding='utf-8') as f:
         md = f.read()
     md = md[md.find('\n## ') + 1 :] if '\n## ' in md else md

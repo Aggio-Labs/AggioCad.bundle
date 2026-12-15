@@ -12,6 +12,7 @@
 
 import math
 import random
+
 from PIL import Image, ImageDraw, ImageFont
 
 INK = (58, 64, 76, 255)
@@ -61,7 +62,7 @@ class Ic:
         return max(1, int(round(px * self.SS)))
 
     def u(self, px):
-        """px pixels of the size drawn, in units."""
+        """Px pixels of the size drawn, in units."""
         return px * 32.0 / self.size
 
     # --- shapes
@@ -1322,7 +1323,8 @@ def i_diagnostics(c):
 
 def i_simulation(c):
     """A section of a wall in a gradient from cold (blue) to warm (red), its cells drawn: the
-    temperatures of a simulation over a 2D detail."""
+    temperatures of a simulation over a 2D detail.
+    """
     cols = (BLUE, BLUE_L, ORANGE_L, RED)
     x0, x1, y0, y1 = 4, 28, 4, 28
     w = (x1 - x0) / len(cols)

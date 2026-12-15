@@ -265,7 +265,8 @@ class Builder:
 
     def icon(self, cmd, parent=None):
         """The image names (small, large) of cmd: its own icon, the icon of its main
-        command, or a placeholder."""
+        command, or a placeholder.
+        """
         own = cmd if RibbonIcons.render(cmd, 16) is not None else None
         src = own or (parent if parent and RibbonIcons.render(parent, 16) is not None else None)
         if not src:
@@ -286,7 +287,8 @@ class Builder:
 
     def macro(self, cmd, name, desc, parent=None, command=None, cancel=True):
         """The macro running cmd (or the text command, cmd then being its key); cancel:
-        ^C^C first (ends the command running; a context menu keeps the selection)."""
+        ^C^C first (ends the command running; a context menu keeps the selection).
+        """
         if cmd in self.macro_ids:
             return self.macro_ids[cmd]
         uid = 'MM_%s_' % T.tag + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
@@ -321,7 +323,8 @@ class Builder:
         """A command button. The first button of a command has the UID RBN_DYL_CMD_<command>,
         so that the ribbon plugin finds it (Plugin\\PhaseCombos.cs adds its drop-downs after
         the Layer Phase button). tr: {lang: (label, title)}, its text in the other languages
-        (see translations)."""
+        (see translations).
+        """
         sp = ' ' * ind
         uid = 'RBN_%s_CMD_' % T.tag + re.sub(r'[^A-Z0-9]', '_', cmd.upper())
         if uid in self.buttons:
@@ -369,7 +372,8 @@ class Builder:
         The split button follows the item picked last (the main command first): its face
         shows the image of that item's macro. A split button that does not follow shows its
         own SmallImage / LargeImage, which AutoCAD reads only from its resources, never
-        from the images stored in a partial CUIx (its face would have no icon)."""
+        from the images stored in a partial CUIx (its face would have no icon).
+        """
         if it.get('sep'):
             return self.separator(ind)
         style = 'LargeWithText' if large else 'SmallWithText'
@@ -466,7 +470,8 @@ def translations():
     (AGL-GALLERY=Section) or Panel:<title>. Name: the label of the button (for a
     command whose label is set by the Name of Ribbon.csv, that label: Quick Draw Manager), the
     full name of a child (its label is made the same way as in English, see short_names), the
-    label of an item of a variable; tooltip: its description."""
+    label of an item of a variable; tooltip: its description.
+    """
     out = {}
     for f in sorted(os.listdir(T.src)):
         m = re.match(r'Ribbon\.([a-z]{2})\.csv$', f)
@@ -484,7 +489,8 @@ def translations():
 
 def item_translations(cmd, name, kids, static, langs, b):
     """{lang: {'name': label, 'kids': [(label, title)...]}} of a button and its children, the
-    English text where a translation is missing (with a warning)."""
+    English text where a translation is missing (with a warning).
+    """
     out = {}
     for lang, table in langs.items():
 
@@ -513,7 +519,8 @@ def write_translations(b):
     language, by its UID. Columns: Id;Macro;English;Text;Title;Description: its UID, its macro
     without ^C^C and its English label (to find it when AutoCAD does not give it its UID), then
     its label, the title and the text of its tooltip in that language. The first row is the tab
-    (RBN_<tag>_TAB), by which the plugin finds the tab of the file."""
+    (RBN_<tag>_TAB), by which the plugin finds the tab of the file.
+    """
     done = []
     for lang, rows in b.tr.items():
         path = os.path.splitext(CUIX)[0] + '.Ribbon.%s.csv' % lang

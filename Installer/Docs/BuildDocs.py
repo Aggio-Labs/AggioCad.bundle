@@ -212,7 +212,8 @@ def fix_links(text, path):
 def windows_of():
     """{English path of a program page: [English paths of its windows]}, from the index of each
     module: a row <tr class="window"> belongs to the program above it and to the programs its
-    "Window of ..." names."""
+    "Window of ..." names.
+    """
     global _windows
     if _windows is None:
         _windows = {}
@@ -374,7 +375,8 @@ def show_windows(text, path, eol):
 
 def suite():
     """({(module, file in lower case): [commands]}, {command: [aliases]}, {command: its spelling})
-    of the default Startup Suite: the commands in upper case, without C:."""
+    of the default Startup Suite: the commands in upper case, without C:.
+    """
     global _suite
     if _suite is None:
         files, aliases, spelled = {}, {}, {}
@@ -440,7 +442,8 @@ def command_labels():
 
 def show_commands(text, path, eol):
     """The page with the rows Command and Default aliases of its program table (see the top of
-    this file)."""
+    this file).
+    """
     if os.sep + 'Docs' + os.sep not in path:
         return text
     code, base = lang_of(path)
@@ -479,7 +482,8 @@ def show_commands(text, path, eol):
 
 def git_files():
     """The files git knows under Contents/Modules and the docs of the host (committed, or new
-    and not ignored), as normalized full paths."""
+    and not ignored), as normalized full paths.
+    """
     out = subprocess.run(
         [
             'git',
@@ -516,7 +520,8 @@ KIND_HEADS = {
 
 def changelog(code):
     """The versions released of What's New in the language code: [(heading, [(kind, title,
-    lines, picture)])], newest first, the picture from the root of the repository."""
+    lines, picture)])], newest first, the picture from the root of the repository.
+    """
     name = 'CHANGELOG.md' if code == 'en' else 'CHANGELOG.%s.md' % code
     path = os.path.join(REPO, name)
     if not os.path.exists(path):
@@ -609,7 +614,8 @@ def site_url(pic):
 def true_width(pic):
     """The width in pixels at which the picture pic, from the root of the repository, keeps
     its true size: its pixels at its dpi (the docs draw them at 192 dpi, twice their size on
-    screen). None when it is not a PNG this computer has."""
+    screen). None when it is not a PNG this computer has.
+    """
     try:
         with open(os.path.join(REPO, *pic.split('/')), 'rb') as f:
             data = f.read()
@@ -637,7 +643,8 @@ def release_notes(version):
     per kind (New features, Changes, Bug fixes), then one bullet per change, its title in
     bold and its text after it, its picture under it from the docs website at its true size,
     NOTES_WIDTH at most (an <img> with its width: a Markdown picture would fill the column). None when
-    CHANGELOG.md has no section for version."""
+    CHANGELOG.md has no section for version.
+    """
     for head, chgs in changelog('en'):
         if head.split(' ')[0].lstrip('v') != version:
             continue
@@ -741,7 +748,8 @@ def text_of(html):
 
 def index_info(path):
     """(title, sentence) of a module index: its first h1, the first sentence of the first
-    paragraph after it (as Agl:DocsIndexInfo reads a local index)."""
+    paragraph after it (as Agl:DocsIndexInfo reads a local index).
+    """
     with open(path, encoding='utf-8') as f:
         text = f.read()
     title, sentence = '', ''
@@ -760,7 +768,8 @@ def index_info(path):
 
 def site_path(page):
     """<Module>/<path> of a page on the website (Contents/Modules/<Module>/Docs/<path>,
-    AggioCad/<path> for Contents/Resources/Docs/<path>)."""
+    AggioCad/<path> for Contents/Resources/Docs/<path>).
+    """
     mod, (_, *rest) = split_path(page)
     return '/'.join([mod] + rest)
 
@@ -800,7 +809,8 @@ def kind_of(path):
 
 def twin(path):
     """The page of the other set for the same tool (a dev page has no language: the twin of
-    a French guide page is the English dev page), whether it exists or not."""
+    a French guide page is the English dev page), whether it exists or not.
+    """
     mod, kind, rest = kind_of(path)
     if kind == 'guide':
         rest = rest[:-1] + [os.path.basename(lang_of(path)[1])]

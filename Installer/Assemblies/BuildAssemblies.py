@@ -11,9 +11,12 @@ short description holds only what all of them share, in a few words (Steel Studs
 
     python Installer/Assemblies/BuildAssemblies.py
 
-Copyright (C) 2026  Samuel Martineau. GNU General Public License v3 or later (see LICENSE)."""
+Copyright (C) 2026  Samuel Martineau. GNU General Public License v3 or later (see LICENSE).
+"""
 
-import os, re, sys
+import os
+import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -126,7 +129,8 @@ def layers(spec):
 def wall_parts(r):
     """The parts of the short description of a wall (Steel Studs 152, 2-2 Gypsum), each a list of
     texts from the most precise to the most general: the family keeps, for each part, the most
-    precise text all its variants share, and leaves out a part they do not share."""
+    precise text all its variants share, and leaves out a part they do not share.
+    """
     i, kind, studs, ab, rc, s1, s2 = r[:7]
     if kind == 'W':
         core = ['Wood Studs']

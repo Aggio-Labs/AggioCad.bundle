@@ -24,9 +24,8 @@ import io
 import os
 import re
 
-from PIL import Image, ImageDraw, ImageFont
-
 import RibbonIcons
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -366,7 +365,8 @@ def slug(name):
 def doc_link(cmd, cmds):
     """The page of cmd relative to Docs\\Plugins: the page named as the command (a Pst-* child
     with a page of its own), else the page of its file, in the docs of its module (the first
-    folder of its Path: AggioCad, the host, is Contents\\Resources)."""
+    folder of its Path: AggioCad, the host, is Contents\\Resources).
+    """
     if cmd in CORE:
         return CORE[cmd]
     r = cmds.get(cmd)
@@ -445,7 +445,8 @@ def picture(base, w, alt):
 def localized_panels(panels, lang, panel_tr):
     """[(title, items, base)] of the panels in lang: their titles and the labels of their
     buttons translated (BuildRibbon.py, Ribbon.<lang>.csv); base: the name of their pictures
-    (Draw, Draw-fr)."""
+    (Draw, Draw-fr).
+    """
     out = []
     for name, items in panels:
         its = []
@@ -502,7 +503,8 @@ def end():
 def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
     """The pictures and the Panels section of the page, in each language of TEXT (the French
     pictures: Draw-fr.png), for the tab of the host (key '') or of the module key; returns the
-    files written."""
+    files written.
+    """
     global KEY, TAB
     KEY, TAB = key, tab
     out_dir = os.path.join(OUT, key) if key else OUT

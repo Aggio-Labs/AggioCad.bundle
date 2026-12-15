@@ -42,8 +42,9 @@ T_END, T_SIDE, TWIST = 7.0, -0.6, 9  # lining: thickness at the ends, on the sid
 # transforms: it opens and edits as it is in Inkscape or Illustrator.
 
 import math
-from shapely.geometry import Point, LineString
+
 from shapely import affinity
+from shapely.geometry import LineString, Point
 
 Q = 256  # segments per quarter of a circle, to find the outlines
 

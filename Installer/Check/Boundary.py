@@ -86,7 +86,8 @@ def rel(path):
 
 def strip_lisp(text, strings=None):
     """The code of a Lisp file without its comments and strings (each string becomes ""),
-    each string added to the list strings when one is given."""
+    each string added to the list strings when one is given.
+    """
     out, i, n = [], 0, len(text)
     while i < n:
         c = text[i]
