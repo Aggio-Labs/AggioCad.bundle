@@ -30,13 +30,13 @@
 //
 // The first page of the side bar (the main page, when the window has one) is shown when the
 // window opens (the one shown last when it opens again in the same session of AutoCAD, the
-// value win/page when the caller gives it). A search shows, from every page, the sections
-// whose title holds every word typed (accents and case ignored, as Win.Filter), whole, and in
-// the others the rows that hold them (a row: each element of the section, the descriptions
-// under it, Dyl.Desc, going with it, and its hint, the tooltip shown on hover), the words
-// marked; each section with the name of its page before its title, each item of the side bar
-// with the number of its sections found (the items without any faded). Clicking an item of the
-// side bar leaves the search for its page.
+// value win/page when the caller gives it). A search shows, from every page, the sections that
+// hold every word typed (accents and case ignored, as Win.Filter), whole: in their title,
+// their rows and descriptions (Dyl.Desc), or their hints (the tooltip of a row, or of the
+// GroupBox, moved to its title, shown on hover). The words found are marked; a row (or a
+// title) found only by its hint has its label marked whole. Each section shows the name of its
+// page before its title, each item of the side bar the number of its sections found (the items
+// without any faded). Clicking an item of the side bar leaves the search for its page.
 // Ctrl+F puts the caret in the search box.
 //
 // The rules of the window (Win.VisibleBy) still hold on the sections and their rows: the
@@ -177,6 +177,14 @@ namespace AggioCad.Windows
                     s.Heads.AddRange(hp.Children.OfType<TextBlock>().Where(t => t != s.Crumb && string.IsNullOrEmpty(t.Name)));
                     break;
             }
+            // the hint of the section (the ToolTip of its GroupBox) on its title, so the hints of its
+            // rows are not hidden by it:
+            if (g.ToolTip != null && s.Heads.FirstOrDefault() is TextBlock head)
+            {
+                head.ToolTip = g.ToolTip;
+                g.ToolTip = null;
+                ToolTipService.SetShowOnDisabled(head, true);
+            }
             // (the rows of a StackPanel in the section, the settings a switch greys out, are
             // rows of the section)
             List<FrameworkElement> row = null;
@@ -252,15 +260,11 @@ namespace AggioCad.Windows
             foreach (var s in _sections)
             {
                 bool rule = Rule(s.Box);
-                bool whole = searching && Holds(s.Heads);
-                bool any = false;
                 foreach (var row in s.Rows)
-                {
-                    bool show = !searching || whole || Holds(row);
-                    any |= searching && !whole && show && Rule(row[0]);
-                    foreach (var e in row) e.Visibility = show && Rule(e) ? Visibility.Visible : Visibility.Collapsed;
-                }
-                bool shown = rule && (searching ? whole || any : main || s.Page == _page);
+                    foreach (var e in row) e.Visibility = Rule(e) ? Visibility.Visible : Visibility.Collapsed;
+                // a section found is shown whole, the words found marked in it:
+                bool hit = searching && Holds(s.Heads.Concat(s.Rows.Where(r => Rule(r[0])).SelectMany(r => r)));
+                bool shown = rule && (searching ? hit : main || s.Page == _page);
                 if (shown) seen.Add(s.Page);
                 s.Box.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
                 s.Crumb.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
@@ -268,9 +272,8 @@ namespace AggioCad.Windows
                 if (shown && searching)
                 {
                     found[s.Page] = found.TryGetValue(s.Page, out int n) ? n + 1 : 1;
-                    foreach (var h in s.Heads) Mark(h);
-                    foreach (var row in s.Rows.Where(r => r[0].Visibility == Visibility.Visible))
-                        foreach (var e in row) Mark(e);
+                    MarkPart(s.Heads);
+                    foreach (var row in s.Rows.Where(r => r[0].Visibility == Visibility.Visible)) MarkPart(row);
                 }
             }
             foreach (var kv in _heads)
@@ -302,9 +305,11 @@ namespace AggioCad.Windows
         // The texts of an element as the user reads them: its labels and descriptions, the
         // labels of its switches and buttons, its hint (its tooltip); never what a list holds or
         // a box was given:
-        static IEnumerable<string> Texts(FrameworkElement e)
+        static IEnumerable<string> Texts(FrameworkElement e) => Texts(e, true);
+
+        static IEnumerable<string> Texts(FrameworkElement e, bool tips)
         {
-            if (e.ToolTip is string tip) yield return tip;
+            if (tips && e.ToolTip is string tip) yield return tip;
             switch (e)
             {
                 case TextBlock t: yield return t.Text; yield break;
@@ -312,10 +317,45 @@ namespace AggioCad.Windows
                 case ContentControl c when c.Content is string s: yield return s.Replace("_", "", StringComparison.Ordinal); yield break;
             }
             foreach (var c in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>())
-                foreach (var s in Texts(c)) yield return s;
+                foreach (var s in Texts(c, tips)) yield return s;
         }
 
         // ---- The words found, marked ----
+
+        // The words found in a row (or the title of a section) marked; when they are only in its
+        // hint (its tooltip), its label marked whole:
+        void MarkPart(List<FrameworkElement> part)
+        {
+            bool seen = part.SelectMany(e => Texts(e, false)).Any(t => Hits(t).Any());
+            if (seen) { foreach (var e in part) Mark(e); return; }
+            if (!part.SelectMany(Texts).Any(t => Hits(t).Any())) return;
+            foreach (var e in part)
+                if (MarkWhole(e)) return;
+        }
+
+        // The first text of an element, its label, marked whole:
+        bool MarkWhole(FrameworkElement e)
+        {
+            switch (e)
+            {
+                case TextBlock t when !string.IsNullOrEmpty(t.Text) && (!Named(t) || Desc(t)):
+                    if (_marked.ContainsKey(t)) return true;
+                    _marked[t] = t.Text;
+                    Fill(t, t.Text, true);
+                    return true;
+                case ComboBox _: case TextBox _: case ListBox _:
+                    return false;
+                case ContentControl c when c.Content is string s && !(c is Button):
+                    _marked[c] = s;
+                    var tb = new TextBlock();
+                    Fill(tb, s.Replace("_", "", StringComparison.Ordinal), true);
+                    c.Content = tb;
+                    return true;
+            }
+            foreach (var k in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>().ToList())
+                if (MarkWhole(k)) return true;
+            return false;
+        }
 
         void Mark(FrameworkElement e)
         {
@@ -346,9 +386,9 @@ namespace AggioCad.Windows
             Fill(t, text);
         }
 
-        void Fill(TextBlock t, string text)
+        void Fill(TextBlock t, string text, bool whole = false)
         {
-            var hits = Hits(text).OrderBy(h => h.Item1).ToList();
+            var hits = whole ? new List<(int, int)> { (0, text.Length) } : Hits(text).OrderBy(h => h.Item1).ToList();
             t.Inlines.Clear();
             int at = 0;
             foreach (var (start, end) in hits)

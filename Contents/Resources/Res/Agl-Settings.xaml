@@ -79,10 +79,10 @@
           <!-- ===== General ===== -->
           <!-- The language of AggioCad (DynalispLanguage, Agl:Lang): its docs only (the ribbon is in
                the language of the AutoCAD installed). Not the Language of File Preferences: -->
-          <GroupBox Header="Language" agl:Win.Page="general">
+          <GroupBox ToolTip="The language the docs of AggioCad open in." Header="Language" agl:Win.Page="general">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The language the docs open in."/>
-              <DockPanel ToolTip="English or French.">
+              <DockPanel ToolTip="English or French. The docs of AggioCad open in this language; the ribbon and the phases always follow the language of your AutoCAD.">
                 <ComboBox x:Name="lng" DockPanel.Dock="Right" Width="260"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Language"/>
               </DockPanel>
@@ -90,10 +90,10 @@
           </GroupBox>
           <!-- New versions of AggioCad (DynalispAutoUpdate); for a git clone, greyed out and its
                description says so (aud, given by Settings.Vals): -->
-          <GroupBox Header="Updates" agl:Win.Page="general">
+          <GroupBox ToolTip="New versions of AggioCad, installed for you or not." Header="Updates" agl:Win.Page="general">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="New versions of AggioCad."/>
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="aup" Content="Install updates automatically"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Looks for a new version of AggioCad once a day and installs it when you close AutoCAD. What's New then shows what changed. Not available in a copy made with git." x:Name="aup" Content="Install updates automatically"/>
               <TextBlock x:Name="aud" Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Checks daily, installs as AutoCAD closes."/>
             </StackPanel>
           </GroupBox>
@@ -108,7 +108,7 @@
                (AggioCad.DisplayColors.dll), its open button the colours of each mode
                (Agl-Settings-DisplayColors.xaml); first item of each: not set. More display settings go
                here, one row each (*agl:setdisplay*, Settings.Vals, Settings.Get): -->
-          <GroupBox agl:Win.Page="display">
+          <GroupBox ToolTip="The colors and looks of AutoCAD: the theme of the interface, the background of the model space and the layouts, the colors of the file tabs, the width of the lines and the colors objects are shown in. Off: AutoCAD keeps its own." agl:Win.Page="display">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="dpo" DockPanel.Dock="Right" Margin="0"/>
@@ -118,27 +118,27 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Applied in every drawing."/>
               <StackPanel x:Name="dpm" agl:Win.EnabledBy="dpo">
-                <DockPanel Margin="0,0,0,6" ToolTip="Ribbon, palettes and windows, light or dark.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The look of AutoCAD and AggioCad: the colors of the ribbon, the palettes, the Properties palette and the AggioCad windows. AggioCad Dark is a neutral grey; the other looks are tinted.">
                   <ComboBox x:Name="ifc" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Interface"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="The background of the drawing.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The background color of the model space, in place of the one of the interface: a softer dark gray or the dark blue of old blueprints, for example.">
                   <ComboBox x:Name="bkg" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Model space"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="The paper and the background around it.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The color of the paper of the layouts and of the background around it, in place of those of the interface.">
                   <ComboBox x:Name="lbk" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layouts"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="A color band by project or sheet set.">
+                <DockPanel Margin="0,0,0,6" ToolTip="Colors the tabs of the open drawings with a band by project or by sheet set, so the drawings of one job are easy to spot.">
                   <ComboBox x:Name="ftb" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="File tabs"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="Lines as wide as they print, at scale.">
+                <DockPanel Margin="0,0,0,6" ToolTip="Shows the lines on the screen as wide as they print, at the scale of the drawing or of each viewport: by the lineweight of each object, or by the pen of the plot style of the layout.">
                   <ComboBox x:Name="slw" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Scaled lineweights"/>
                 </DockPanel>
-                <DockPanel ToolTip="By plot color, discipline, group or phase.">
+                <DockPanel ToolTip="Shows each object in the color it prints in (Plot style), or in the color of its discipline, major group or phase. Only the screen changes: plots stay as they are. The square button edits the colors of each mode.">
                   <ComboBox x:Name="dcl" DockPanel.Dock="Right" Width="260"/>
                   <agl:OpenButton x:Name="dcm" DockPanel.Dock="Right" Margin="0,0,6,0" agl:Win.Open="Agl-Settings-DisplayColors.xaml"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Display colors"/>
@@ -148,20 +148,20 @@
           </GroupBox>
 
           <!-- ===== Startup ===== -->
-          <GroupBox Header="Startup" agl:Win.Page="startup">
+          <GroupBox ToolTip="What AggioCad does each time AutoCAD starts." Header="Startup" agl:Win.Page="startup">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Each time AutoCAD starts."/>
               <!-- Clean startup (DynalispCleanStartup, AggioCad.Startup.dll): -->
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="csu" Content="Clean startup"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Hides the messages AutoCAD and other programs print on the command line as AutoCAD starts, so only what matters stays." x:Name="csu" Content="Clean startup"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Clears the startup messages."/>
               <!-- Reopen sheet sets (DynalispSheetSetReopen, SheetSets.cs of AggioCad.Startup.dll): -->
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="ssr" Content="Reopen sheet sets"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Opens again the sheet sets you had open when AutoCAD closed, each time it starts." x:Name="ssr" Content="Reopen sheet sets"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Opens your sheet sets again."/>
             </StackPanel>
           </GroupBox>
           <!-- Start page (DynalispStartPage, StartPage.cs of AggioCad.Windows.dll), and the active
                time it shows (DynalispActivity, Activity.cs): -->
-          <GroupBox agl:Win.Page="startup">
+          <GroupBox ToolTip="An AggioCad page in the Start tab of AutoCAD: your projects and drawings with their previews, pins, tasks, and the time spent in each drawing." agl:Win.Page="startup">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="stp" DockPanel.Dock="Right" Margin="0"/>
@@ -170,7 +170,7 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The AggioCad page in the Start tab."/>
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="act" Content="Active time" agl:Win.EnabledBy="stp"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Counts the time you really work in each drawing, without the pauses, and shows it on the Start page. It stays on this computer." x:Name="act" Content="Active time" agl:Win.EnabledBy="stp"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Time spent in each drawing, kept on this computer."/>
             </StackPanel>
           </GroupBox>
@@ -180,7 +180,7 @@
                (im) and metric (mt) drawings, first item: not checked; the Shrinkwrap gap step
                (Remote\Agl-Shrinkwrap.lsp, DynalispShrinkGapImperial / Metric), used even while the
                switch is off: -->
-          <GroupBox agl:Win.Page="overrides">
+          <GroupBox ToolTip="Each drawing that opens is checked against these defaults: units, grid and snap. One that differs is set back to its default. Imperial and metric drawings each have their own." agl:Win.Page="overrides">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="dso" DockPanel.Dock="Right" Margin="0"/>
@@ -190,7 +190,7 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Checked in every drawing: one that differs is set to its default."/>
               <StackPanel x:Name="dsm">
-                <Grid ToolTip="Units, grid and snap spacing, Shrinkwrap gap.">
+                <Grid ToolTip="Units and their precision, grid and snap spacing, for imperial and metric drawings, and the step of the gap Shrinkwrap leaves around objects.">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="200"/>
@@ -221,7 +221,7 @@
           <!-- The AggioCad profile (Remote\Agl-FilePrefs.lsp, Res\FilePrefs.csv): the lists in the
                *fp:prefs* order (*agl:setprefs*: pcl pun pla), whether the custom dictionary of the
                language is used (pcd, DynalispPrefCustomDict), the current profile (pfs): -->
-          <GroupBox agl:Win.Page="overrides">
+          <GroupBox ToolTip="Points the folders of AutoCAD to those of AggioCad for the way you work: the templates, the AutoCAD Architecture content and the spell checker follow your classification, units and language. Your own options are left untouched." agl:Win.Page="overrides">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="pfo" DockPanel.Dock="Right" Margin="0"/>
@@ -231,19 +231,19 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The folders, units and language of your drawings."/>
               <StackPanel x:Name="pfm" agl:Win.EnabledBy="pfo">
-                <DockPanel Margin="0,0,0,6" ToolTip="NBS CAWS, MasterFormat or OmniClass.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The classification of the AutoCAD Architecture content: NBS CAWS, CSI MasterFormat or OmniClass.">
                   <ComboBox x:Name="pcl" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="AEC library classification"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="Imperial or metric templates and content.">
+                <DockPanel Margin="0,0,0,6" ToolTip="Imperial or metric: the templates and the content AutoCAD uses for new drawings.">
                   <ComboBox x:Name="pun" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Drawing units"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="Templates, content and spell checker.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The language of the templates, the content and the spell checker. It is not the language of AggioCad, chosen in General.">
                   <ComboBox x:Name="pla" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Content language"/>
                 </DockPanel>
-                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Building and drafting words." x:Name="pcd" Content="Use the custom dictionary of the language"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Adds the AggioCad dictionary of building and drafting words to the spell checker, for the content language." x:Name="pcd" Content="Use the custom dictionary of the language"/>
                 <TextBlock x:Name="pfs" Style="{DynamicResource Dyl.Desc}" Margin="0,6,0,0"/>
               </StackPanel>
             </StackPanel>
@@ -251,7 +251,7 @@
           <!-- The units of the converted length and area rows of the Properties palette
                (DynalispConvertedUnits, AggioCad.Properties.dll) and their precision, first item of
                the precision: the one of the drawing (*agl:cvlength*, *agl:cvarea*, *agl:cvprec*): -->
-          <GroupBox agl:Win.Page="overrides">
+          <GroupBox ToolTip="Adds rows to the Properties palette with the length and the area of the selected objects in another unit, such as feet and square feet in a metric drawing." agl:Win.Page="overrides">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="cvo" DockPanel.Dock="Right" Margin="0"/>
@@ -261,15 +261,15 @@
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="The area and the length in the Properties palette."/>
               <StackPanel x:Name="cvm" agl:Win.EnabledBy="cvo">
-                <DockPanel Margin="0,0,0,6" ToolTip="Length of lines and curves.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The unit of the length shown in the Properties palette for lines, polylines and curves, beside the length in drawing units.">
                   <ComboBox x:Name="cvl" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Length"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="Area of hatches and closed shapes.">
+                <DockPanel Margin="0,0,0,6" ToolTip="The unit of the area shown in the Properties palette for hatches and closed shapes, square feet in a metric drawing for example.">
                   <ComboBox x:Name="cva" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Area"/>
                 </DockPanel>
-                <DockPanel ToolTip="Decimal places.">
+                <DockPanel ToolTip="The decimal places of the converted length and area. The first choice keeps the precision of the drawing.">
                   <ComboBox x:Name="cvp" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Precision"/>
                 </DockPanel>
@@ -277,7 +277,7 @@
             </StackPanel>
           </GroupBox>
           <!-- System variables (DynalispSysVarOn): its open button runs Agl-SysVars (6), the profiles: -->
-          <GroupBox agl:Win.Page="overrides">
+          <GroupBox ToolTip="Sets your preferred AutoCAD system variables in every drawing that opens, from the profile you choose." agl:Win.Page="overrides">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="svo" DockPanel.Dock="Right" Margin="0"/>
@@ -286,7 +286,7 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Your preferred AutoCAD variables."/>
-              <DockPanel ToolTip="AutoCAD variables set in each drawing.">
+              <DockPanel ToolTip="Opens the System Variables window, to choose the profile of AutoCAD variables set in each drawing and to edit it.">
                 <agl:OpenButton x:Name="svm" DockPanel.Dock="Right" agl:Win.Close="6" agl:Win.EnabledBy="svo"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Profiles" agl:Win.EnabledBy="svo"/>
               </DockPanel>
@@ -294,7 +294,7 @@
           </GroupBox>
           <!-- The save and print commands and REGEN redefined (Agl-CmdOptimizer), the steps they run
                in the Output Prep window (a grid of its own): -->
-          <GroupBox agl:Win.Page="overrides">
+          <GroupBox ToolTip="Before you save, plot, preview or regen, AggioCad runs the steps you choose to clean up the drawing, then the AutoCAD command runs as usual." agl:Win.Page="overrides">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="prp" DockPanel.Dock="Right" Margin="0"/>
@@ -303,14 +303,14 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Cleans up the drawing before you save or plot."/>
-              <DockPanel ToolTip="Thaw layers, reload xrefs, update data links...">
+              <DockPanel ToolTip="Opens the steps run before each save, plot, preview or regen: thaw and show all layers and objects, reload the xrefs, update the data links, fit the table rows, apply the draw order or regenerate.">
                 <agl:OpenButton x:Name="prs" DockPanel.Dock="Right" agl:Win.Open="Agl-Settings-OutputPrep.xaml"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Steps before each command"/>
               </DockPanel>
             </StackPanel>
           </GroupBox>
           <!-- Revisions (DynalispRevisionSync): its open button runs Pst-RevisionTitleBlocks (8): -->
-          <GroupBox agl:Win.Page="overrides">
+          <GroupBox ToolTip="When a sheet opens, its title block is updated with the revisions of the project." agl:Win.Page="overrides">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="rvo" DockPanel.Dock="Right" Margin="0"/>
@@ -319,7 +319,7 @@
             </GroupBox.Header>
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Title blocks updated with the revisions when a sheet opens."/>
-              <DockPanel ToolTip="Title blocks that list the revisions.">
+              <DockPanel ToolTip="Opens the list of title blocks that show the revisions, updated when a sheet opens.">
                 <agl:OpenButton x:Name="rvm" DockPanel.Dock="Right" agl:Win.Close="8"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Title blocks"/>
               </DockPanel>
@@ -329,11 +329,11 @@
           <!-- ===== Layer keys ===== -->
           <!-- The answer remembered to "update this layer to its layer key?", one of the two at most
                (DynalispLayerKeyUpdate, DynalispLayerKeyKeep): -->
-          <GroupBox Header="Existing layers" agl:Win.Page="layerkeys">
+          <GroupBox ToolTip="When a layer already in the drawing differs from its layer key, AggioCad asks whether to update it. Your answer can be remembered here." Header="Existing layers" agl:Win.Page="layerkeys">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="A layer already in the drawing that differs from its key."/>
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="lku" Content="Update them without asking" agl:Win.Excludes="lkk"/>
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="lkk" Content="Keep them without asking" agl:Win.Excludes="lku"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="A layer of the drawing that differs from its layer key is updated to the key, without asking." x:Name="lku" Content="Update them without asking" agl:Win.Excludes="lkk"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="A layer of the drawing that differs from its layer key is kept as it is, without asking." x:Name="lkk" Content="Keep them without asking" agl:Win.Excludes="lku"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Both off: asked when the key is used."/>
             </StackPanel>
           </GroupBox>
@@ -342,7 +342,7 @@
           <!-- AggioCad reactors (DynalispReactors) turns them all off: the reactors under it are
                greyed out while it is off. Each open button runs its command, then opens this window
                again: Agl-LayerPhase (4), Agl-DrawOrder (5), Agl-ObjectLayerKeys (7): -->
-          <GroupBox agl:Win.Page="reactors">
+          <GroupBox ToolTip="The reactors work on their own as you draw: they phase new objects, order them and put them on the right layer. Off: none of them runs." agl:Win.Page="reactors">
             <GroupBox.Header>
               <DockPanel>
                 <CheckBox x:Name="rea" DockPanel.Dock="Right" Margin="0"/>
@@ -353,20 +353,20 @@
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Act on new objects as you draw. Off: no reactor runs."/>
               <DockPanel>
                 <agl:OpenButton x:Name="lph" DockPanel.Dock="Right" agl:Win.Close="4"/>
-                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="aph" Content="Auto-phase new objects" agl:Win.EnabledBy="rea"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Puts each new object on the active phase of the drawing. The square button opens the phases." x:Name="aph" Content="Auto-phase new objects" agl:Win.EnabledBy="rea"/>
               </DockPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Puts new objects on the active phase."/>
               <DockPanel>
                 <agl:OpenButton x:Name="ldo" DockPanel.Dock="Right" agl:Win.Close="5"/>
-                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="ado" Content="Auto draw order" agl:Win.EnabledBy="rea"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Puts each new object in the draw order of its layer level, so hatches stay behind the lines. The square button opens the draw order." x:Name="ado" Content="Auto draw order" agl:Win.EnabledBy="rea"/>
               </DockPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Stacks new objects by layer level."/>
               <DockPanel>
                 <agl:OpenButton x:Name="lol" DockPanel.Dock="Right" agl:Win.Close="7"/>
-                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="alk" Content="Auto layer keys" agl:Win.EnabledBy="rea"/>
+                <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="Puts new dimensions, text and other annotations on the layer of their layer key. The square button opens the object layer keys." x:Name="alk" Content="Auto layer keys" agl:Win.EnabledBy="rea"/>
               </DockPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,6" Text="Puts new dimensions, text on their key."/>
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="syn" Content="Settings sync" agl:Win.EnabledBy="rea"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="When you switch to another open drawing, it takes the settings saved here since it was last in front." x:Name="syn" Content="Settings sync" agl:Win.EnabledBy="rea"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="Open drawings follow saved settings."/>
             </StackPanel>
           </GroupBox>
@@ -375,10 +375,10 @@
           <!-- Developer mode (DynalispDeveloper, Agl:DeveloperSet of AggioCad.mnl): the AggioDevs tab
                of the ribbon (Developer.cs of AggioCad.Ribbon.dll) and the folder of AggioCad trusted
                by AutoCAD (TRUSTEDPATHS), still trusted once the mode is turned off: -->
-          <GroupBox Header="Developer" agl:Win.Page="developer">
+          <GroupBox ToolTip="Settings for those who change AggioCad itself." Header="Developer" agl:Win.Page="developer">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="For those who change AggioCad."/>
-              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" x:Name="dev" Content="Developer mode"/>
+              <CheckBox Style="{DynamicResource Dyl.Check}" Margin="0,4" ToolTip="For those who change AggioCad from a copy made with git: shows the AggioDevs tab of the ribbon, with the diagnostics and the tools of the code, and AutoCAD stops asking before loading AggioCad files." x:Name="dev" Content="Developer mode"/>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="21,0,0,0" Text="AggioDevs tab, AggioCad folder trusted."/>
             </StackPanel>
           </GroupBox>
