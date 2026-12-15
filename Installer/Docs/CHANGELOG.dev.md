@@ -20,6 +20,14 @@ commits.
 
 ## Next
 
+### #121 Check the code on each push with the shared workflows
+
+- `.github/workflows/checks.yml`: the shared checks of Aggio Labs (files,
+  Python, HTML, CSS, PowerShell) and `Boundary.py`, `Lisp.py`,
+  `BuildDocs.py --check`
+- `.htmlvalidateignore` leaves out the Lee Mac pages and those of the
+  templates
+
 ### #120 Follow the C# convention with StyleCop and XML comments
 
 - StyleCop.Analyzers and the XML documentation on in every project
