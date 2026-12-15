@@ -867,6 +867,10 @@ span.rea {
 }
 
 /* Sketches (the options of a tool, drawn) */
+.sk-defs {
+    position: absolute;
+}
+
 .sketches {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
