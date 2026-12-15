@@ -369,10 +369,10 @@ changing the simulation, its zones, its climates or what it shows.
   (System variables, Revisions) opens from a small square *open* button. A new
   setting goes in the section it belongs to, a new section in its page, a new
   page in the side bar, never a window of its own. Each row and each section
-  has a hint, its tooltip, a sentence or two on what it does, shown on hover,
-  never a line more in the window (Samuel, 2026-12-14: a window that stays
-  light). The search reads the hints too and shows each section found whole,
-  the words found marked.
+  has a hint, its tooltip, a sentence or two on what it does, shown once the
+  mouse stays a second on its label (never over a list), never a line more in
+  the window (Samuel, 2026-12-14: a window that stays light). The search reads
+  the hints too and shows each section found whole, the words found marked.
 - Every setting applies to **all drawings**, never to one drawing only: it is a
   `Dynalisp*` user setting (`getenv` / `setenv`). Open drawings catch up when
   they become current (Settings sync), applying only what changed since they

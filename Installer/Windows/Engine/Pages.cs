@@ -183,7 +183,7 @@ namespace AggioCad.Windows
             {
                 head.ToolTip = g.ToolTip;
                 g.ToolTip = null;
-                ToolTipService.SetShowOnDisabled(head, true);
+                Hint(head);
             }
             // (the rows of a StackPanel in the section, the settings a switch greys out, are
             // rows of the section)
@@ -196,8 +196,7 @@ namespace AggioCad.Windows
                     // the description of the section, before its first row, is part of its title:
                     if (row == null && Desc(c)) { s.Heads.Add(c); continue; }
                     if (row != null && Desc(c)) { row.Add(c); continue; }
-                    // its hint shown on hover even while the row is greyed out:
-                    if (c.ToolTip != null) ToolTipService.SetShowOnDisabled(c, true);
+                    if (c.ToolTip != null) HintOnLabels(c);
                     row = new List<FrameworkElement> { c };
                     s.Rows.Add(row);
                 }
@@ -207,6 +206,33 @@ namespace AggioCad.Windows
         }
 
         static bool Named(FrameworkElement e) => !string.IsNullOrEmpty(e.Name);
+
+        // The hint of a row on its labels only, never over its lists and boxes: shown once the
+        // mouse has stayed a second on the text, even while the row is greyed out. A switch keeps
+        // it (its label is its own):
+        static void HintOnLabels(FrameworkElement row)
+        {
+            if (row is ContentControl) { Hint(row); return; }
+            var labels = Labels(row).ToList();
+            if (labels.Count == 0) { Hint(row); return; }
+            foreach (var t in labels) { t.ToolTip = row.ToolTip; Hint(t); }
+            row.ToolTip = null;
+        }
+
+        static IEnumerable<TextBlock> Labels(FrameworkElement e)
+        {
+            foreach (var c in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>())
+            {
+                if (c is TextBlock t) { if (!Named(t) && !Desc(t)) yield return t; continue; }
+                if (c is Panel) foreach (var k in Labels(c)) yield return k;
+            }
+        }
+
+        static void Hint(FrameworkElement e)
+        {
+            ToolTipService.SetShowOnDisabled(e, true);
+            ToolTipService.SetInitialShowDelay(e, 1000);
+        }
 
         static bool Desc(FrameworkElement e) =>
             e is TextBlock t && ReferenceEquals(t.Style, t.TryFindResource("Dyl.Desc"));
