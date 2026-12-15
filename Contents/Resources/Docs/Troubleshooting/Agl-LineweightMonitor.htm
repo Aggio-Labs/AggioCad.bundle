@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lineweight Monitor</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><a href="Agl-LineweightMonitor.fr.htm" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    </div>
+
+    <div id="content">
+        <h1>Lineweight Monitor</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Command</td>
+<td><span class="fixw">Agl-LineweightMonitor</span></td>
+</tr>
+<tr>
+<td>Default alias</td>
+<td><span class="fixw alias">LWM</span></td>
+</tr>
+</table>
+</div>
+<h2>Program Description</h2>
+<p>A line looks too thick, too thin or in the wrong color? Hover over it: a tooltip shows how it is set and what it is shown with, so you see at once where its width and its color come from.</p>
+<!-- picture: images/Agl-LineweightMonitor-use.gif -->
+<h2>How To Use</h2>
+<div class="spacedbullets">
+<ol>
+<li>Type <span class="fixw">LWM</span>, or click <em>Lineweight Monitor</em> in the Troubleshooting panel of the ribbon.</li>
+<li>Rest the cursor on an object, without a command running: its tooltip opens.</li>
+<li>Read each property as it is set on the object, then, after <span class="fixw">&gt;</span>, the value it takes (ByLayer, ByBlock, layer 0 of a block).</li>
+<li>Type <span class="fixw">LWM</span> again to turn it off.</li>
+</ol>
+</div>
+<h2>The Tooltip</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>First line</strong> &ndash; the kind of object, and the blocks or xrefs it is in.</li>
+<li><strong>Layer</strong> &ndash; its layer; in a block, an object on layer 0 shows the layer of the block it takes.</li>
+<li><strong>Color, Linetype, Lineweight, Transparency</strong> &ndash; as set, then as resolved. <strong>Plot style</strong> too in a drawing of named plot styles.</li>
+<li><strong>Pen</strong> &ndash; with Scaled lineweights on Plot style: the lineweight of the pen of the plot style table, or that the pen uses the lineweight of the object.</li>
+<li><strong>Shown</strong> &ndash; the width it is drawn at on the screen, in drawing units, and the scale; or why AutoCAD shows it itself (a fill, a polyline with a width of its own, Scaled lineweights off).</li>
+<li><strong>Shown in</strong> &ndash; with Display colors on: the color it is shown in, and the mode.</li>
+</ul>
+</div>
+<h2>Works With</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Plugins/ScaledLineweights.htm">Scaled Lineweights</a> &ndash; the pen and the width shown.</li>
+<li><a href="../Plugins/DisplayColors.htm">Display Colors</a> &ndash; the color shown.</li>
+<li><a href="../Core/Agl-Settings.htm#display">Settings</a> &ndash; where both are chosen, in the Display window.</li>
+</ul>
+</div>
+<h2>Good To Know</h2>
+<div class="spacedbullets">
+<ul>
+<li>It stays on until you turn it off or close AutoCAD, in every drawing.</li>
+<li>It works without Scaled lineweights or Display colors: the properties are always shown.</li>
+<li>Nothing is changed in the drawing.</li>
+</ul>
+</div>
+<h2>Known Limitations</h2>
+<div class="spacedbullets">
+<ul>
+<li>A dimension or a multileader is shown as one object: the lines inside it keep their own lineweights.</li>
+<li>No tooltip while a command runs.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad docs index</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

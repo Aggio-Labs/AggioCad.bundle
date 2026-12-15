@@ -1141,6 +1141,17 @@ def i_diagnostics(c):
            1 if c.small else 1.3)
 
 
+def i_lineweightmonitor(c):
+    """Three lines of three lineweights, the cursor on the widest one and its tooltip above."""
+    for y, w in ((24, 1.2), (19, 2.4), (13, 4)):
+        c.line([(2, y), (17, y)], INK, w if not c.small else max(1, w * 0.75), caps=False)
+    c.rect(14, 2, 30, 11, PAPER, TEAL, 1 if c.small else 1.3, r=1.5)
+    if not c.small:
+        text_lines(c, 17, 5, 27, 2, 3)
+    c.poly([(17, 13), (17, 28), (20.5, 24.5), (23, 30), (25.5, 29), (23, 23.5), (28, 23.5)], PAPER, INK,
+           1 if c.small else 1.2)
+
+
 def i_simulation(c):
     """A section of a wall in a gradient from cold (blue) to warm (red), its cells drawn: the
     temperatures of a simulation over a 2D detail."""
@@ -1348,6 +1359,7 @@ ICONS = {
     'AGL-SIMULATION': i_simulation,
     # troubleshooting, and the AggioDevs tab
     'AGL-DIAGNOSTICS': i_diagnostics,
+    'AGL-LINEWEIGHTMONITOR': i_lineweightmonitor,
     'PST-DIAGNOSTICSAGGIOCAD': i_diag_aggiocad,
     'PST-DIAGNOSTICSAUTOCAD': i_diag_autocad,
     'PST-DIAGNOSTICSCONFLICTS': i_diag_conflicts,

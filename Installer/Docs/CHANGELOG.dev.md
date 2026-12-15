@@ -20,6 +20,16 @@ commits.
 
 ## Next
 
+### #115 Show the lineweight and the properties of the object under the cursor
+
+- New host App `Agl-LineweightMonitor` (alias `LWM`, Troubleshooting): toggles
+  `(Agl:LineweightMonitor)` of `AggioCad.Lineweights.dll` for the session
+- `Monitor.cs`: a `PointMonitor` tooltip, each property as set then resolved
+  along the block path, pen and width as `Wide.cs` draws them
+- `AggioCad.DisplayColors.dll`: `Explain.Shown(ObjectId[])`, the colour shown,
+  called by reflection (no reference between the two plugins)
+- Ribbon button and icon, docs EN/FR and DevDocs page
+
 ### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview
