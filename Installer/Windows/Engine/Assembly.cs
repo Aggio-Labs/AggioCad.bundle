@@ -93,9 +93,9 @@ namespace AggioCad.Windows
         internal double Unit, PaperScale;
 
         // Where the wall starts on the left (its open side), on the screen:
-        double _xs;
+        private double _xs;
 
-        sealed class Layer
+        private sealed class Layer
         {
             public HatchTile.Band B;
             public string End = "Square";
@@ -106,7 +106,7 @@ namespace AggioCad.Windows
             public double Reach;           // how far its end goes past the end of the line
         }
 
-        static List<Layer> Parse(string spec)
+        private static List<Layer> Parse(string spec)
         {
             var res = new List<Layer>();
             foreach (var part in (spec ?? "").Split('*'))
@@ -269,10 +269,10 @@ namespace AggioCad.Windows
 
         // The ends of the layer l: its own (across its own thickness), else those of the band
         // (across the whole band w):
-        Layer Across(Layer l, Layer w) => l.Own ? l : w;
+        private Layer Across(Layer l, Layer w) => l.Own ? l : w;
 
         // How far past the end of the line the end of l reaches, on the screen:
-        double Reach(Layer l, Layer w, double yc, double k)
+        private double Reach(Layer l, Layer w, double yc, double k)
         {
             var a = Across(l, w);
             switch (l.End)
@@ -291,7 +291,7 @@ namespace AggioCad.Windows
 
         // The line an Angled end turns around: that of the band (yc), or the own line of a
         // layer with its own band settings: its middle, or its border nearer to yc (Edge):
-        static double Pivot(Layer l, double yc)
+        private static double Pivot(Layer l, double yc)
         {
             if (!l.Own) return yc;
             double mid = (l.Top + l.Bottom) / 2;
@@ -300,11 +300,11 @@ namespace AggioCad.Windows
         }
 
         // The extension of Extended (half the width across which it ends when it has none):
-        static double Ext(Layer l, Layer a, double k) => l.Ext.HasValue ? l.Ext.Value * k : (a.Bottom - a.Top) / 2;
+        private static double Ext(Layer l, Layer a, double k) => l.Ext.HasValue ? l.Ext.Value * k : (a.Bottom - a.Top) / 2;
 
         // Where the end of l is at the height y, past the end of the line (its own ends or
         // those of the band w; yc: the line drawn):
-        double EndAt(Layer l, Layer w, double y, double yc, double k)
+        private double EndAt(Layer l, Layer w, double y, double yc, double k)
         {
             var a = Across(l, w);
             switch (l.End)
@@ -320,7 +320,7 @@ namespace AggioCad.Windows
 
         // The outline of the layer l, from the left of the wall (_xs) to its end at x0 (closed: the
         // shape to hatch; else its border: its two sides and its end, but Open):
-        Geometry Outline(Layer l, Layer w, double x0, double yc, double k, bool closed)
+        private Geometry Outline(Layer l, Layer w, double x0, double yc, double k, bool closed)
         {
             double xt = x0 + EndAt(l, w, l.Top, yc, k), xb = x0 + EndAt(l, w, l.Bottom, yc, k);
             var g = new StreamGeometry();

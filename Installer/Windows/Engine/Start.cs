@@ -292,19 +292,19 @@ namespace AggioCad.Windows
         public int Rows { get => (int)GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
         // The graph a tile clicked shows the time of (an ActivityGraph):
         public string Graph { get => (string)GetValue(GraphProperty); set => SetValue(GraphProperty, value); }
-        ActivityGraph _graph;
+        private ActivityGraph _graph;
 
         // A sheet set of the recent list (its time: the drawings of its folder):
-        static bool Dst(string path) => path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase);
+        private static bool Dst(string path) => path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase);
 
-        void Mark()
+        private void Mark()
         {
             foreach (var it in _items)
                 it.Tile.Tag = _graph != null && string.Equals(_graph.ScopePath, it.Path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
         }
         // Tiles in a row (0: as many as fit at TileWidth), each as wide as a row divided by them:
         public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
-        int _perRow;
+        private int _perRow;
 
         // A drawing to open (its path, read-only), a drawing to show in its folder, a path to
         // pin or unpin (Pin: its path, true to pin):
@@ -321,19 +321,19 @@ namespace AggioCad.Windows
 
         public const string RowsSuffix = StartUi.RowsSuffix;
 
-        sealed class Item
+        private sealed class Item
         {
             public Button Tile;
             public string Path, Hay;
         }
 
-        readonly WrapPanel _panel = new WrapPanel();
-        readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-        readonly List<Item> _items = new List<Item>();
+        private readonly WrapPanel _panel = new WrapPanel();
+        private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        private readonly List<Item> _items = new List<Item>();
         // The rows shown, to draw the tiles again only when they changed:
-        List<string[]> _rows;
-        TextBox _search;
-        TextBlock _count;
+        private List<string[]> _rows;
+        private TextBox _search;
+        private TextBlock _count;
 
         public RecentDrawings()
         {
@@ -348,7 +348,7 @@ namespace AggioCad.Windows
             _panel.SizeChanged += (s, e) => Fit();
         }
 
-        void Fit()
+        private void Fit()
         {
             int n = StartUi.FillRow(_panel, TileWidth, 10, (f, w) =>
             {
@@ -404,9 +404,9 @@ namespace AggioCad.Windows
         internal static bool Same(List<string[]> a, List<string[]> b) =>
             a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(t => t);
 
-        void OnSearch(object sender, TextChangedEventArgs e) => Filter();
+        private void OnSearch(object sender, TextChangedEventArgs e) => Filter();
 
-        void Filter()
+        private void Filter()
         {
             var words = View.Fold(_search?.Text ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             int shown = 0, max = Max > 0 ? Max : int.MaxValue;
@@ -429,7 +429,7 @@ namespace AggioCad.Windows
             }
         }
 
-        Button Tile(Item it, string name, string folder, string when, string thumb, bool missing, string group, string colour)
+        private Button Tile(Item it, string name, string folder, string when, string thumb, bool missing, string group, string colour)
         {
             double w = TileWidth;
             var pic = new Border { Height = Math.Round((w - 16) / StartUi.PreviewAspect), CornerRadius = new CornerRadius(4), ClipToBounds = true };
@@ -484,7 +484,7 @@ namespace AggioCad.Windows
         // Cards in a row (0: as many as fit at CardWidth), their pictures larger as they widen:
         public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
 
-        void Fit() => StartUi.FillRow(_panel, CardWidth, 10, (f, w) =>
+        private void Fit() => StartUi.FillRow(_panel, CardWidth, 10, (f, w) =>
         {
             if (f is Button b && b.Content is DockPanel d && d.Children.Count > 0 && d.Children[0] is Border pic)
             {
@@ -500,11 +500,11 @@ namespace AggioCad.Windows
         public event Action<string, string> Preview;
         public Func<string, bool> HasPreview;
 
-        readonly WrapPanel _panel = new WrapPanel();
-        readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
-        readonly List<(Button Card, string Path)> _cards = new List<(Button, string)>();
-        List<string[]> _rows;
-        ActivityGraph _graph;
+        private readonly WrapPanel _panel = new WrapPanel();
+        private readonly TextBlock _empty = new TextBlock { Margin = new Thickness(2, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
+        private readonly List<(Button Card, string Path)> _cards = new List<(Button, string)>();
+        private List<string[]> _rows;
+        private ActivityGraph _graph;
 
         public PinnedItems()
         {
@@ -546,13 +546,13 @@ namespace AggioCad.Windows
         }
 
         // The card of the scope of the graph marked:
-        void Mark()
+        private void Mark()
         {
             foreach (var (card, path) in _cards)
                 card.Tag = _graph != null && string.Equals(_graph.ScopePath, path, StringComparison.OrdinalIgnoreCase) ? "sel" : null;
         }
 
-        void Scope(string path, string name, string kind)
+        private void Scope(string path, string name, string kind)
         {
             _graph?.ToggleScope(path, name, kind != "Drawing");
             Mark();
@@ -560,13 +560,13 @@ namespace AggioCad.Windows
 
         // A card opened: a drawing, a sheet set (in the Sheet Set Manager), a project (its
         // folder: no command opens one):
-        void Open(string path, string kind)
+        private void Open(string path, string kind)
         {
             if (kind == "Project") Folder?.Invoke(path);
             else Opened?.Invoke(path, false);
         }
 
-        Button Card(string path, string name, string kind, string where, string time, string thumb, bool missing, string group, string colour)
+        private Button Card(string path, string name, string kind, string where, string time, string thumb, bool missing, string group, string colour)
         {
             var pic = new Border { Width = 58, Height = 36, CornerRadius = new CornerRadius(4), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top };
             pic.SetResourceReference(Border.BackgroundProperty, "Dyl.Input");
@@ -619,27 +619,27 @@ namespace AggioCad.Windows
 
     public class ActivityGraph : ContentControl, IShowsRows
     {
-        const double Cell = 11, Pitch = 14, Left = 30, Top = 18;
+        private const double Cell = 11, Pitch = 14, Left = 30, Top = 18;
         // the width of the card inside (the squares grow to fill it, Pitch at least):
-        double _avail;
-        static readonly double[] Levels = { 1, 3600, 3 * 3600, 6 * 3600 };       // the seconds of a level 1 to 4
-        static readonly double[] EditLevels = { 1, 25, 100, 250 };              // the edits of a level 1 to 4
-        static readonly double[] ObjectLevels = { 1, 50, 250, 1000 };           // the objects of a level 1 to 4
-        static readonly double[] Opacities = { 0.32, 0.55, 0.78, 1.0 };
+        private double _avail;
+        private static readonly double[] Levels = { 1, 3600, 3 * 3600, 6 * 3600 };       // the seconds of a level 1 to 4
+        private static readonly double[] EditLevels = { 1, 25, 100, 250 };              // the edits of a level 1 to 4
+        private static readonly double[] ObjectLevels = { 1, 50, 250, 1000 };           // the objects of a level 1 to 4
+        private static readonly double[] Opacities = { 0.32, 0.55, 0.78, 1.0 };
 
         // The measures, in the order of their pills: name, what its total is of, what it counts.
         public static readonly string[] Measures = { "Active", "Working", "Active editing", "Editing", "Edits", "Plugin edits", "Added", "Erased" };
         // the field of each measure in a row:
-        static readonly int[] Fields = { 3, 1, 5, 4, 6, 7, 8, 9 };
-        const int GroupField = 10;
+        private static readonly int[] Fields = { 3, 1, 5, 4, 6, 7, 8, 9 };
+        private const int GroupField = 10;
         // a count, not a time; its unit (one, many):
-        static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
-        static (string One, string Many) Unit(string m) =>
+        private static bool IsCount(string m) => Array.IndexOf(Measures, m) >= 4;
+        private static (string One, string Many) Unit(string m) =>
             m == "Plugin edits" ? ("plugin edit", "plugin edits") : m == "Added" ? ("object added", "objects added")
             : m == "Erased" ? ("object erased", "objects erased") : ("edit", "edits");
-        static string Of(string m) =>
+        private static string Of(string m) =>
             m == "Active" ? "active time" : m == "Editing" ? "editing time" : m == "Active editing" ? "active editing time" : "working time";
-        static string Note(string m) =>
+        private static string Note(string m) =>
             m == "Active" ? "The mouse or the keyboard used in the last 15 seconds, each day. Counted even without a change or a save: see Active editing."
             : m == "Active editing" ? "Active time from a change to its save, kept when the drawing is saved, each day."
             : m == "Editing" ? "Working time from a change to its save, reading included, kept when the drawing is saved, each day."
@@ -653,10 +653,10 @@ namespace AggioCad.Windows
         public event Action<string> MeasurePicked;
 
         // a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
-        struct Row { public DateTime Day; public double[] V; public string Path, Group, Colour; }
+        private struct Row { public DateTime Day; public double[] V; public string Path, Group, Colour; }
 
-        string _measure = "Working";
-        Dictionary<string, double> _session = new Dictionary<string, double>();
+        private string _measure = "Working";
+        private Dictionary<string, double> _session = new Dictionary<string, double>();
 
         // The measure shown (Working when unknown):
         public string MeasureShown
@@ -685,39 +685,39 @@ namespace AggioCad.Windows
             }
         }
 
-        bool IsEdits => IsCount(_measure);
+        private bool IsEdits => IsCount(_measure);
 
-        double Value(Row r) => r.V[Fields[Math.Max(0, Array.IndexOf(Measures, _measure))]];
+        private double Value(Row r) => r.V[Fields[Math.Max(0, Array.IndexOf(Measures, _measure))]];
 
         // A value as it is read: a time, or a count:
-        string Say(double v) => IsEdits ? Count(v) : StartUi.Dur(v);
+        private string Say(double v) => IsEdits ? Count(v) : StartUi.Dur(v);
 
-        string Count(double v)
+        private string Count(double v)
         {
             long n = (long)v;
             var u = Unit(_measure);
             return n.ToString("N0", CultureInfo.InvariantCulture) + " " + (n == 1 ? u.One : u.Many);
         }
 
-        readonly TextBlock _total = StartUi.Text("", "Dyl.Heading", 14.5);
-        readonly TextBlock _legend;
+        private readonly TextBlock _total = StartUi.Text("", "Dyl.Heading", 14.5);
+        private readonly TextBlock _legend;
         // the row of the legend, as wide as the grid (its text wraps under it):
-        readonly DockPanel _legendRow;
-        readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
-        readonly TextBlock _all;
-        readonly Canvas _grid = new Canvas();
-        readonly StackPanel _years = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 0, 0) };
-        readonly TextBlock _period = StartUi.Text("", "Dyl.Heading", 13, true);
-        readonly TextBlock _summary = StartUi.Text("", "Dyl.Muted", 12);
-        readonly StackPanel _list = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
-        readonly StackPanel _details = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
-        List<Row> _rows = new List<Row>();
-        List<string[]> _raw;
-        int _year;                                // 0: the last 12 months
-        DateTime? _day;                           // the day picked, or the first of the month picked
-        bool _month;
-        string _scope, _scopeName;
-        bool _scopeFolder;
+        private readonly DockPanel _legendRow;
+        private readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        private readonly TextBlock _all;
+        private readonly Canvas _grid = new Canvas();
+        private readonly StackPanel _years = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 0, 0) };
+        private readonly TextBlock _period = StartUi.Text("", "Dyl.Heading", 13, true);
+        private readonly TextBlock _summary = StartUi.Text("", "Dyl.Muted", 12);
+        private readonly StackPanel _list = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
+        private readonly StackPanel _details = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
+        private List<Row> _rows = new List<Row>();
+        private List<string[]> _raw;
+        private int _year;                                // 0: the last 12 months
+        private DateTime? _day;                           // the day picked, or the first of the month picked
+        private bool _month;
+        private string _scope, _scopeName;
+        private bool _scopeFolder;
 
         public string ScopePath => _scope;
 
@@ -807,7 +807,7 @@ namespace AggioCad.Windows
             Draw();
         }
 
-        static double Num(string[] r, int i) =>
+        private static double Num(string[] r, int i) =>
             long.TryParse(StartUi.F(r, i), NumberStyles.Integer, CultureInfo.InvariantCulture, out long n) && n > 0 ? n : 0;
 
         // Only the time of a drawing, or of the drawings of a folder (a sheet set, a project:
@@ -828,7 +828,7 @@ namespace AggioCad.Windows
             else SetScope(path, name, folder);
         }
 
-        bool InScope(string p)
+        private bool InScope(string p)
         {
             if (_scope == null) return true;
             if (!_scopeFolder) return string.Equals(p, _scope, StringComparison.OrdinalIgnoreCase);
@@ -836,14 +836,14 @@ namespace AggioCad.Windows
             return p.StartsWith(dir, StringComparison.OrdinalIgnoreCase);
         }
 
-        (DateTime From, DateTime To) Range()
+        private (DateTime From, DateTime To) Range()
         {
             var today = DateTime.Today;
             if (_year == 0) return (today.AddDays(-364), today);
             return (new DateTime(_year, 1, 1), new DateTime(_year, 12, 31) < today ? new DateTime(_year, 12, 31) : today);
         }
 
-        void Draw()
+        private void Draw()
         {
             var (from, to) = Range();
             var rows = _rows.Where(r => InScope(r.Path)).ToList();
@@ -862,7 +862,7 @@ namespace AggioCad.Windows
             DrawDetails(rows, from, to);
         }
 
-        void DrawGrid(DateTime from, DateTime to, Dictionary<DateTime, double> days)
+        private void DrawGrid(DateTime from, DateTime to, Dictionary<DateTime, double> days)
         {
             _grid.Children.Clear();
             // the columns: the weeks, Sunday first; the end of the year shown whole (a year past)
@@ -905,21 +905,21 @@ namespace AggioCad.Windows
                 }
         }
 
-        void Place(UIElement e, double x, double y)
+        private void Place(UIElement e, double x, double y)
         {
             Canvas.SetLeft(e, x);
             Canvas.SetTop(e, y);
             _grid.Children.Add(e);
         }
 
-        static int Level(double s, double[] levels)
+        private static int Level(double s, double[] levels)
         {
             int l = 0;
             while (l < levels.Length && s >= levels[l]) l++;
             return l;
         }
 
-        static Rectangle Square(int level, Thickness margin, double size = Cell)
+        private static Rectangle Square(int level, Thickness margin, double size = Cell)
         {
             var r = new Rectangle { Width = size, Height = size, RadiusX = Math.Max(2, size / 6), RadiusY = Math.Max(2, size / 6), Margin = margin, VerticalAlignment = VerticalAlignment.Center };
             if (level == 0) r.SetResourceReference(Shape.FillProperty, "Dyl.Hover");
@@ -927,7 +927,7 @@ namespace AggioCad.Windows
             return r;
         }
 
-        static TextBlock Small(string text, Thickness margin)
+        private static TextBlock Small(string text, Thickness margin)
         {
             var t = StartUi.Text(text, "Dyl.Muted", 11);
             t.Margin = margin;
@@ -935,14 +935,14 @@ namespace AggioCad.Windows
             return t;
         }
 
-        void Pick(DateTime day, bool month)
+        private void Pick(DateTime day, bool month)
         {
             if (_day == day && _month == month) _day = null;
             else { _day = day; _month = month; }
             Draw();
         }
 
-        void DrawYears()
+        private void DrawYears()
         {
             _years.Children.Clear();
             var years = _rows.Select(r => r.Day.Year).Distinct().OrderByDescending(y => y).ToList();
@@ -951,7 +951,7 @@ namespace AggioCad.Windows
             foreach (var y in years) _years.Children.Add(Year(y.ToString(CultureInfo.InvariantCulture), y));
         }
 
-        RadioButton Year(string text, int year)
+        private RadioButton Year(string text, int year)
         {
             var b = new RadioButton { Content = text, IsChecked = _year == year, Margin = new Thickness(6, 0, 0, 0), GroupName = "years" + GetHashCode() };
             b.SetResourceReference(StyleProperty, "Dyl.PillSmall");
@@ -960,7 +960,7 @@ namespace AggioCad.Windows
         }
 
         // The drawings of the day or the month picked, else of the last month with time:
-        void DrawDetails(List<Row> rows, DateTime from, DateTime to)
+        private void DrawDetails(List<Row> rows, DateTime from, DateTime to)
         {
             _list.Children.Clear();
             DateTime a, b;
@@ -1032,12 +1032,12 @@ namespace AggioCad.Windows
         }
 
         // The sheet sets and projects whose drawings are shown (by their name):
-        readonly HashSet<string> _open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         // A line of the list: its time (and days), a bar against the most, and the drawing
         // (a link that opens it), indented under its sheet set or project; no drawing: the
         // caller adds its title.
-        DockPanel Line(string path, double value, int days, double most, double indent)
+        private DockPanel Line(string path, double value, int days, double most, double indent)
         {
             var line = new DockPanel { Margin = new Thickness(indent, 4, 0, 0) };
             var bar = new Border { Width = 90, Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -1078,10 +1078,10 @@ namespace AggioCad.Windows
 
         public event Action<int> Picked;
 
-        readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        IColumns _target;
-        int _value = -1;
-        string _built;
+        private readonly StackPanel _pills = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        private IColumns _target;
+        private int _value = -1;
+        private string _built;
 
         public ColumnChoice()
         {
@@ -1098,7 +1098,7 @@ namespace AggioCad.Windows
             Set(n, false);
         }
 
-        void Build()
+        private void Build()
         {
             if (_built == Choices) return;
             _built = Choices;
@@ -1117,7 +1117,7 @@ namespace AggioCad.Windows
                 }
         }
 
-        void Set(int n, bool picked)
+        private void Set(int n, bool picked)
         {
             if (n == _value && !picked) return;
             bool changed = n != _value;
@@ -1136,8 +1136,8 @@ namespace AggioCad.Windows
         public event Action<string> New;
         public event Action Browse;
 
-        readonly StackPanel _list = new StackPanel();
-        List<string[]> _rows;
+        private readonly StackPanel _list = new StackPanel();
+        private List<string[]> _rows;
 
         public TemplateList()
         {
@@ -1189,9 +1189,9 @@ namespace AggioCad.Windows
         // Its tasks kept with the project (project, true) or by the user (false):
         public event Action<string, bool> Shared;
 
-        readonly StackPanel _cards = new StackPanel();
-        readonly TextBlock _empty = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        List<string[]> _rows;
+        private readonly StackPanel _cards = new StackPanel();
+        private readonly TextBlock _empty = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        private List<string[]> _rows;
 
         public ProjectTasks()
         {
@@ -1215,7 +1215,7 @@ namespace AggioCad.Windows
                                          StartUi.F(g.First(), 7) == "1", g.Where(r => StartUi.F(r, 3).Length > 0).ToList()));
         }
 
-        Border Card(string project, string name, string kind, string error, bool shared, List<string[]> tasks)
+        private Border Card(string project, string name, string kind, string error, bool shared, List<string[]> tasks)
         {
             int done = tasks.Count(t => StartUi.F(t, 4) == "1");
             var stack = new StackPanel();

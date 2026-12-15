@@ -29,9 +29,9 @@ namespace AggioCad.Core.Tests
 {
     public class MaterialsTests
     {
-        static string[] Hp(params string[] cells) => Csv.Fit(cells, 64);
+        private static string[] Hp(params string[] cells) => Csv.Fit(cells, 64);
 
-        static string[] Fix(string[] row, int dimzin = 0) => Materials.Fix(row, dimzin, g => g == "wall" ? "Wall" : g);
+        private static string[] Fix(string[] row, int dimzin = 0) => Materials.Fix(row, dimzin, g => g == "wall" ? "Wall" : g);
 
         [Fact]
         public void TheDefaultsOfTheCodeMatchTheLisp()

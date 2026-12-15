@@ -28,7 +28,7 @@ namespace AggioCad.Core.Tests
 {
     public class CsvTests
     {
-        static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
+        private static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
 
         [Fact]
         public void PlainCellsAreDividedAtTheSeparator()

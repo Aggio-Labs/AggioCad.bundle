@@ -141,7 +141,7 @@ namespace AggioCad.Core.Data
             return a.Length.CompareTo(b.Length);
         });
 
-        static int Rank(char c) =>
+        private static int Rank(char c) =>
             c == '-' ? 0 : c == '_' ? 1 : c >= '0' && c <= '9' ? 2 + c - '0' : c >= 'A' && c <= 'Z' ? 12 + c - 'A' : 100 + c;
     }
 }

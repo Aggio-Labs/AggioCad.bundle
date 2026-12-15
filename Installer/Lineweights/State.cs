@@ -45,8 +45,8 @@ namespace AggioCad.Lineweights
         public View Model = new View { Scale = 1 };
         public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
 
-        static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
-        static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
 
         // The folders of the plot styles (Options > Files), read on the main thread by the
         // plugin: the COM of AutoCAD is not read from a draw.
@@ -94,7 +94,7 @@ namespace AggioCad.Lineweights
             }
         }
 
-        static bool SameWidths(State a, State b)
+        private static bool SameWidths(State a, State b)
         {
             if (a.Metric != b.Metric || a.ColorDependent != b.ColorDependent || a.LwDefault != b.LwDefault
                 || a.LayerZero != b.LayerZero || !a.Spaces.SetEquals(b.Spaces) || !Same(a.Model, b.Model))
@@ -111,7 +111,7 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        static bool Same(View a, View b) =>
+        private static bool Same(View a, View b) =>
             ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
@@ -156,9 +156,9 @@ namespace AggioCad.Lineweights
         public View ViewOf(ObjectId viewport) =>
             !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
 
-        static double ScaleOf(Viewport vp) => vp.CustomScale > 0 ? 1 / vp.CustomScale : 1;
+        private static double ScaleOf(Viewport vp) => vp.CustomScale > 0 ? 1 / vp.CustomScale : 1;
 
-        static State Read(Database db)
+        private static State Read(Database db)
         {
             var s = new State
             {
@@ -209,11 +209,11 @@ namespace AggioCad.Lineweights
             return s;
         }
 
-        static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
+        private static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
 
         // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
         // again only when its file changed; null when it is not found or not read.
-        static PlotStyleTable Table(string name)
+        private static PlotStyleTable Table(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
             string path = null;

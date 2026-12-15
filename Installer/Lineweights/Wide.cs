@@ -37,7 +37,7 @@ namespace AggioCad.Lineweights
 {
     public class Wide : DrawableOverrule
     {
-        [ThreadStatic] static bool _native;
+        [ThreadStatic] private static bool _native;
         public static long Drawn, Native, Unknown;
         public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
@@ -72,7 +72,7 @@ namespace AggioCad.Lineweights
 
         // The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
         // is left to AutoCAD; style: the plot style it plots with, null for none.
-        static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
+        private static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
         {
             style = null;
             var s = State.Of(e.Database);
@@ -94,7 +94,7 @@ namespace AggioCad.Lineweights
             return w > 0 && !double.IsNaN(w) && !double.IsInfinity(w) ? w : 0;
         }
 
-        static bool Draw(Curve c, ViewportDraw vd)
+        private static bool Draw(Curve c, ViewportDraw vd)
         {
             Vector3d normal;
             try { normal = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { normal = Vector3d.ZAxis; }
@@ -124,7 +124,7 @@ namespace AggioCad.Lineweights
         // The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
         // the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
         // is left to AutoCAD, which draws its fill.
-        static bool DrawHatch(Hatch h, ViewportDraw vd)
+        private static bool DrawHatch(Hatch h, ViewportDraw vd)
         {
             if (h.IsSolidFill || h.IsGradient || h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID") return false;
             try { if (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None) return false; }
@@ -236,7 +236,7 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
+        private static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
 
         // The plot style of what an object plots with in a table: by its colour in a .ctb, by
         // its plot style name in a .stb; null for none (no table, a true colour, a name the
@@ -319,7 +319,7 @@ namespace AggioCad.Lineweights
             return null;
         }
 
-        static Polyline New(Vector3d normal, double elevation) =>
+        private static Polyline New(Vector3d normal, double elevation) =>
             new Polyline { Normal = normal, Elevation = elevation, Plinegen = true };
     }
 }

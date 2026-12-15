@@ -108,7 +108,7 @@ namespace AggioCad.Windows
         // The item of the right-click menu of a tile clicked: its index:
         public event Action<int> Edit;
 
-        sealed class Item
+        private sealed class Item
         {
             public Button Tile;
             public HatchTile Hatch;
@@ -117,21 +117,21 @@ namespace AggioCad.Windows
             public int Index, Rank;
         }
 
-        static readonly StringComparison Ic = StringComparison.CurrentCultureIgnoreCase;
-        readonly WrapPanel _panel = new WrapPanel();
-        readonly List<Item> _items = new List<Item>();
-        readonly List<RadioButton> _pills = new List<RadioButton>(), _kinds = new List<RadioButton>();
-        List<string[]> _methods = new List<string[]>();
-        ComboBox _group, _scale, _sort;
-        List<string> _kindOrder = new List<string>();
-        string _order;
-        List<double> _scales = new List<double>();
-        TextBox _search;
-        TextBlock _count;
-        Panel _mths;
-        string _kind;
-        Item _sel;
-        string _method = "";
+        private static readonly StringComparison Ic = StringComparison.CurrentCultureIgnoreCase;
+        private readonly WrapPanel _panel = new WrapPanel();
+        private readonly List<Item> _items = new List<Item>();
+        private readonly List<RadioButton> _pills = new List<RadioButton>(), _kinds = new List<RadioButton>();
+        private List<string[]> _methods = new List<string[]>();
+        private ComboBox _group, _scale, _sort;
+        private List<string> _kindOrder = new List<string>();
+        private string _order;
+        private List<double> _scales = new List<double>();
+        private TextBox _search;
+        private TextBlock _count;
+        private Panel _mths;
+        private string _kind;
+        private Item _sel;
+        private string _method = "";
 
         public Gallery()
         {
@@ -147,12 +147,12 @@ namespace AggioCad.Windows
             Loaded += (a, b) => FocusSearch();
         }
 
-        bool _focused;
+        private bool _focused;
 
         // The Search box given the keyboard focus, once, when the window is active (now, or
         // as soon as it is: a dialog is activated before its content is loaded), after the
         // layout of the window (Fit.cs wraps it in a ScrollViewer) at the priority of input:
-        void FocusSearch()
+        private void FocusSearch()
         {
             var w = Window.GetWindow(this);
             if (_focused || w == null) return;
@@ -221,7 +221,7 @@ namespace AggioCad.Windows
             Filter();
         }
 
-        RadioButton Pill(string text, string group, Action picked, string tip = null, string style = "Dyl.Pill")
+        private RadioButton Pill(string text, string group, Action picked, string tip = null, string style = "Dyl.Pill")
         {
             var p = new RadioButton { Content = text, GroupName = group, ToolTip = string.IsNullOrEmpty(tip) ? null : tip };
             p.SetResourceReference(StyleProperty, style);
@@ -229,11 +229,11 @@ namespace AggioCad.Windows
             return p;
         }
 
-        string Gname(string what) => what + GetHashCode().ToString(CultureInfo.InvariantCulture);
+        private string Gname(string what) => what + GetHashCode().ToString(CultureInfo.InvariantCulture);
 
         // A pill for All, for each group with tiles, and for the recent items when there are
         // some, in the order of the ComboBox (the groups of the Preset Groups window):
-        void MakePills(Panel host)
+        private void MakePills(Panel host)
         {
             _pills.Clear();
             if (host == null || _group == null) return;
@@ -254,7 +254,7 @@ namespace AggioCad.Windows
 
         // A pill for All and for each kind, in the order of its list (each one, even without a
         // tile, so the kinds read the same in every group):
-        void MakeKinds(Panel host, IList<string> kinds)
+        private void MakeKinds(Panel host, IList<string> kinds)
         {
             _kinds.Clear();
             _kind = null;
@@ -274,9 +274,9 @@ namespace AggioCad.Windows
             _kinds[0].IsChecked = true;
         }
 
-        bool IsRecent(string g) => !string.IsNullOrEmpty(Recent) && string.Equals(g, Recent, Ic);
+        private bool IsRecent(string g) => !string.IsNullOrEmpty(Recent) && string.Equals(g, Recent, Ic);
 
-        Button Tile(Item it, string spec)
+        private Button Tile(Item it, string spec)
         {
             var hatch = new HatchTile { Spec = spec, Height = 74, Radius = 5 };
             hatch.SetResourceReference(HatchTile.InkProperty, "Dyl.Text");
@@ -310,7 +310,7 @@ namespace AggioCad.Windows
         internal void SelectIndex(int i) => Select(i >= 0 && i < _items.Count ? _items[i] : null);
 
         // The tile selected (null: none), its default method picked:
-        void Select(Item it)
+        private void Select(Item it)
         {
             if (it == _sel) return;
             if (_sel != null) _sel.Tile.Tag = null;
@@ -322,7 +322,7 @@ namespace AggioCad.Windows
         }
 
         // The pills of the methods of the tile selected, its method picked:
-        void ShowMethods()
+        private void ShowMethods()
         {
             if (_mths == null) return;
             _mths.Children.Clear();
@@ -343,11 +343,11 @@ namespace AggioCad.Windows
             }
         }
 
-        void OnFilter(object sender, EventArgs e) => Filter();
+        private void OnFilter(object sender, EventArgs e) => Filter();
 
         // The items in the order sort (see Sort): 0 the used last first, then the order of the
         // list; 1 by name; 2 by kind (in the order of the kinds, the others after), group, name:
-        IEnumerable<Item> Ordered(int sort)
+        private IEnumerable<Item> Ordered(int sort)
         {
             var cmp = StringComparer.CurrentCultureIgnoreCase;
             switch (sort)
@@ -362,21 +362,21 @@ namespace AggioCad.Windows
             }
         }
 
-        int KindRank(string kind)
+        private int KindRank(string kind)
         {
             int i = _kindOrder.FindIndex(k => string.Equals(k, kind, Ic));
             return i < 0 ? int.MaxValue : i;
         }
 
         // The tiles shown at the drawing scale picked (none: as their Spec says):
-        void OnScale(object sender, EventArgs e)
+        private void OnScale(object sender, EventArgs e)
         {
             int i = _scale?.SelectedIndex ?? -1;
             double ds = i >= 0 && i < _scales.Count ? _scales[i] : 0;
             foreach (var it in _items) it.Hatch.DrawScale = ds > 0 ? ds : 0;
         }
 
-        void Filter()
+        private void Filter()
         {
             int sel = _group?.SelectedIndex ?? -1;
             string grp = sel > 0 ? _group.SelectedItem as string : null;

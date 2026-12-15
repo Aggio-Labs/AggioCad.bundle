@@ -135,8 +135,8 @@ namespace AggioCad.Ribbon
     public sealed class SkinTarget
     {
         public readonly string Name, Setting;
-        readonly Func<object> _get;
-        readonly Action<object> _set;
+        private readonly Func<object> _get;
+        private readonly Action<object> _set;
         public SkinTarget(string name, string setting, Func<object> get, Action<object> set)
         {
             Name = name; Setting = setting; _get = get; _set = set;
@@ -145,22 +145,22 @@ namespace AggioCad.Ribbon
         public bool Wanted;
         // The look chosen (AggioCad Dark, Midnight...), and the one the theme was put in:
         public Look Look = Look.Dark;
-        Look _applied;
-        string _fail;
+        private Look _applied;
+        private string _fail;
         // The theme changed in place: (object, property, value it had), to give them back.
-        readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
-        object _inPlace;        // the theme changed in place
-        object _copy, _orig;    // the copy made current, and the theme it was made from
-        int _count;             // the colours changed
+        private readonly List<(object Node, PropertyInfo Prop, object Was)> _changed = new();
+        private object _inPlace;        // the theme changed in place
+        private object _copy, _orig;    // the copy made current, and the theme it was made from
+        private int _count;             // the colours changed
         // The themes AutoCAD made current again after one was put in the colours of DynALisp:
         // past Limit, AutoCAD fights back (they would flicker), and the target gives up.
         public int Again;
-        bool _gaveUp, _waiting;
-        const int Limit = 5;
+        private bool _gaveUp, _waiting;
+        private const int Limit = 5;
         // A copy of the theme made current even when it is not frozen, until AutoCAD made
         // another one current CopyTries times:
         public bool Copy = true;
-        const int CopyTries = 2;
+        private const int CopyTries = 2;
 
         public bool Busy => Wanted || _inPlace != null || _copy != null;
 
@@ -183,7 +183,7 @@ namespace AggioCad.Ribbon
             return Look.Name + " (on the next idle)";
         }
 
-        object Current()
+        private object Current()
         {
             try { return _get(); }
             catch (System.Exception ex) { _fail = ex.Message; return null; }
@@ -195,7 +195,7 @@ namespace AggioCad.Ribbon
             catch (System.Exception ex) { _fail = ex.Message; Host.Log(Name + " colours: " + ex.Message); }
         }
 
-        void Run()
+        private void Run()
         {
             object cur = Current();
             if (cur == null) { _fail ??= Name + " theme"; return; }
@@ -243,7 +243,7 @@ namespace AggioCad.Ribbon
 
         // The colours given back: the theme changed in place, or the theme the copy was made
         // from made current again (when AutoCAD has not made another one current since).
-        void Undo()
+        private void Undo()
         {
             foreach (var (node, prop, was) in Enumerable.Reverse(_changed))
                 try { prop.SetValue(node, was); } catch { }
@@ -266,7 +266,7 @@ namespace AggioCad.Ribbon
         public readonly string Name;
         public readonly string[] Was;
         public readonly double Hue, MinSat, MaxSat, Darker;
-        Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
+        private Look(string name, string[] was, double hue, double minSat, double maxSat, double darker)
         {
             Name = name; Was = was ?? new string[0]; Hue = hue; MinSat = minSat; MaxSat = maxSat; Darker = darker;
         }
@@ -286,7 +286,7 @@ namespace AggioCad.Ribbon
         public static readonly Look Ember = new Look("Ember", null, 22, 0.24, 0.32, 0.66);
         public static readonly Look Plum = new Look("Plum", null, 285, 0.22, 0.28, 0.66);
 
-        static readonly Look[] All = { Dark, Midnight, Blueprint, Forest, Ember, Plum };
+        private static readonly Look[] All = { Dark, Midnight, Blueprint, Forest, Ember, Plum };
 
         // The look of a value of the setting (its name, or the name it had before), null for
         // any other (not set, off):
@@ -296,9 +296,9 @@ namespace AggioCad.Ribbon
     public static class Skin
     {
         // A colour more saturated than this is a colour, not a grey: it stays.
-        const double Grey = 0.35;
+        private const double Grey = 0.35;
         // A colour lighter than this is a text or a light line: it only takes the hue.
-        const double Light = 0.6;
+        private const double Light = 0.6;
 
         public static readonly SkinTarget Ribbon = new SkinTarget("ribbon", "DynalispRibbonColors",
             () => ComponentManager.CurrentTheme,
@@ -308,40 +308,40 @@ namespace AggioCad.Ribbon
             () => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme,
             t => Autodesk.Windows.Themes.ThemeManager.PaletteSettings.CurrentTheme = (Autodesk.Windows.Palettes.PaletteTheme)t);
 
-        static readonly SkinTarget[] Targets = { Ribbon, Palettes };
+        private static readonly SkinTarget[] Targets = { Ribbon, Palettes };
 
-        static bool _due = true;
-        static int _next = Environment.TickCount;
+        private static bool _due = true;
+        private static int _next = Environment.TickCount;
 
         // How often the colours are checked: every 100 ms for 20 s after the plugin loads, the
         // settings are read again, COLORTHEME changes or a drawing is opened (the palettes,
         // the tabs and their themes are made one after the other then, and each would show the
         // blue-greys of AutoCAD for a second or two), once a second after that (Hosted.cs and
         // CppThemes.cs every 2 s).
-        static int _fastUntil = Environment.TickCount + Fast;
-        const int Fast = 20000;
+        private static int _fastUntil = Environment.TickCount + Fast;
+        private const int Fast = 20000;
         public static bool Settling => Environment.TickCount - _fastUntil < 0;
 
         // While Settling, a timer of the dispatcher calls OnIdle too: AutoCAD raises no Idle
         // while it opens the first drawing and runs its startup (the Lisp of the drawings), the
         // time its palettes and tabs are made, and each stayed in the blue-greys of AutoCAD
         // until then.
-        static System.Windows.Threading.DispatcherTimer _timer;
+        private static System.Windows.Threading.DispatcherTimer _timer;
 
         // What was done when, from the time the plugin loaded (Agl:RibbonSkin "Timeline"):
         // each status that changed, the idle gaps longer than 300 ms, the main window shown.
-        static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
-        static readonly List<string> Timeline = new();
-        static readonly Dictionary<string, string> LastStatus = new();
-        static long _lastTick = -1;
-        static bool _shown;
+        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+        private static readonly List<string> Timeline = new();
+        private static readonly Dictionary<string, string> LastStatus = new();
+        private static long _lastTick = -1;
+        private static bool _shown;
 
         public static void Mark(string what)
         {
             if (Timeline.Count < 400) Timeline.Add(Clock.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture).PadLeft(7) + " ms  " + what);
         }
 
-        static void Timed(string name, Action step)
+        private static void Timed(string name, Action step)
         {
             long t0 = Clock.ElapsedMilliseconds;
             Work.Time("colours: " + name, step);
@@ -351,7 +351,7 @@ namespace AggioCad.Ribbon
 
         public static List<string> TimelineReport() => new List<string>(Timeline);
 
-        static void Track(string name, Func<string> status)
+        private static void Track(string name, Func<string> status)
         {
             string s;
             try { s = status(); } catch (System.Exception ex) { s = "error: " + ex.Message; }
@@ -360,7 +360,7 @@ namespace AggioCad.Ribbon
             Mark(name + ": " + s);
         }
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
         public static void Settle()
         {
             _fastUntil = Environment.TickCount + Fast;
@@ -423,7 +423,7 @@ namespace AggioCad.Ribbon
             Settle();
         }
 
-        static string Env(string name)
+        private static string Env(string name)
         {
             try
             {
@@ -445,7 +445,7 @@ namespace AggioCad.Ribbon
         // (every 100 ms while Settling).
         public static void OnIdle() => Tick("idle");
 
-        static void Tick(string from)
+        private static void Tick(string from)
         {
             long now = Clock.ElapsedMilliseconds;
             if (from == "idle")
@@ -490,11 +490,11 @@ namespace AggioCad.Ribbon
 
         // The parts of a theme are Freezable objects of Autodesk (RibbonTheme, TabTheme,
         // ApplicationMenuTheme...); their colours are its Brush and Color properties.
-        static bool IsPart(Type t) =>
+        private static bool IsPart(Type t) =>
             typeof(Freezable).IsAssignableFrom(t) && !typeof(Brush).IsAssignableFrom(t)
             && (t.Namespace ?? "").StartsWith("Autodesk", StringComparison.Ordinal);
 
-        static IEnumerable<PropertyInfo> Props(object node) =>
+        private static IEnumerable<PropertyInfo> Props(object node) =>
             node.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(p => p.CanRead && p.GetIndexParameters().Length == 0);
 
@@ -528,7 +528,7 @@ namespace AggioCad.Ribbon
             return Unfrozen(theme, seen);
         }
 
-        static bool Unfrozen(object node, HashSet<object> seen)
+        private static bool Unfrozen(object node, HashSet<object> seen)
         {
             if (node == null || !seen.Add(node)) return true;
             if (node is Freezable f && f.IsFrozen) return false;
@@ -545,7 +545,7 @@ namespace AggioCad.Ribbon
         // Every colour of the theme through Map; keep (in place): where to remember what it was.
         // Returns how many were changed.
         // The look the filter puts the colours in, while a theme is filtered:
-        static Look _look = Look.Dark;
+        private static Look _look = Look.Dark;
 
         public static int Filter(object theme, List<(object, PropertyInfo, object)> keep, Look look)
         {
@@ -556,7 +556,7 @@ namespace AggioCad.Ribbon
             finally { _look = was; }
         }
 
-        static int Filter(object node, List<(object, PropertyInfo, object)> keep, HashSet<object> seen)
+        private static int Filter(object node, List<(object, PropertyInfo, object)> keep, HashSet<object> seen)
         {
             if (node == null || !seen.Add(node)) return 0;
             int n = 0;
@@ -580,7 +580,7 @@ namespace AggioCad.Ribbon
             return n;
         }
 
-        static Brush MapBrush(Brush b)
+        private static Brush MapBrush(Brush b)
         {
             switch (b)
             {
@@ -637,7 +637,7 @@ namespace AggioCad.Ribbon
             h *= 60;
         }
 
-        static Color FromHsl(byte a, double h, double s, double l)
+        private static Color FromHsl(byte a, double h, double s, double l)
         {
             double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
             double k = h / 360;

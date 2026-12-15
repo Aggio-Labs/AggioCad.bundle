@@ -91,7 +91,7 @@ namespace AggioCad.Windows
         // The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
         // Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
         // r,g,b), the color picked as text, null for Cancel:
-        static string PickColor(string text, System.Windows.Window owner)
+        private static string PickColor(string text, System.Windows.Window owner)
         {
             var type = typeof(AcApp).Assembly.GetType("Autodesk.AutoCAD.Windows.ColorDialog", true);
             dynamic d = Activator.CreateInstance(type);
@@ -109,7 +109,7 @@ namespace AggioCad.Windows
             return c.Red.ToString(CultureInfo.InvariantCulture) + "," + c.Green.ToString(CultureInfo.InvariantCulture) + "," + c.Blue.ToString(CultureInfo.InvariantCulture);
         }
 
-        static bool Run(string expr)
+        private static bool Run(string expr)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return false;
@@ -126,7 +126,7 @@ namespace AggioCad.Windows
 
         // This assembly by its name; AggioCad.Core (the data of the windows that read it,
         // PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
-        static Assembly Resolve(object sender, ResolveEventArgs e)
+        private static Assembly Resolve(object sender, ResolveEventArgs e)
         {
             var me = typeof(Plugin).Assembly;
             string name = new AssemblyName(e.Name).Name;
@@ -188,7 +188,7 @@ namespace AggioCad.Windows
         }
 
         // (status (key . value) ... (table row ...) ...) of the window of s:
-        static ResultBuffer Result(Session s, int status)
+        private static ResultBuffer Result(Session s, int status)
         {
             var rb = new ResultBuffer();
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -288,13 +288,13 @@ namespace AggioCad.Windows
     // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
     // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
     // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
-    sealed class Places : IPlaces
+    internal sealed class Places : IPlaces
     {
-        const string Setting = "DynalispWindowPlaces";
+        private const string Setting = "DynalispWindowPlaces";
 
-        static string KeyPath => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
+        private static string KeyPath => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
 
-        static Dictionary<string, string> Read()
+        private static Dictionary<string, string> Read()
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
@@ -334,7 +334,7 @@ namespace AggioCad.Windows
 
     // A Lisp value read from a ResultBuffer: a string, a number, true (T), null (nil) or a
     // List (Dotted for a dotted pair, (a . b)):
-    static class Lisp
+    internal static class Lisp
     {
         public sealed class List : List<object> { public bool Dotted; }
 

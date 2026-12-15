@@ -36,20 +36,20 @@ using Region = AggioCad.Simulation.Core.Region;
 namespace AggioCad.Simulation
 {
     // An object read: its region and what it is.
-    class Source
+    internal class Source
     {
         public ObjectId Id;
         public Region Region;
         public bool Tagged;     // it carries a Material (or a Climate) key
     }
 
-    static class Reader
+    internal static class Reader
     {
         public const string App = "AGGIOCAD";
         // Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
         public const string FormerApp = "DYNALISP";
-        const double ArcStep = Math.PI / 18;   // 10 degrees
-        const int CurveSamples = 96;
+        private const double ArcStep = Math.PI / 18;   // 10 degrees
+        private const int CurveSamples = 96;
 
         // The Key=value strings of the AGGIOCAD data of an object, else of its DYNALISP data
         // (empty when it has none):
@@ -115,7 +115,7 @@ namespace AggioCad.Simulation
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
+        private static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
 
         // The shape of a hatch: each of its loops, in the coordinates of the drawing:
         public static Shape HatchShape(Hatch h)
@@ -171,7 +171,7 @@ namespace AggioCad.Simulation
         }
 
         // The points inside the arc from a to b of bulge bu (a and b left out):
-        static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
+        private static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
         {
             double th = 4 * Math.Atan(bu);
             int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(th) / ArcStep));

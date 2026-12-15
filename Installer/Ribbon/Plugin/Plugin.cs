@@ -104,18 +104,18 @@ namespace AggioCad.Ribbon
         }
 
         public bool Pending = true;
-        int _notBefore = Environment.TickCount;
+        private int _notBefore = Environment.TickCount;
         public bool Due => Pending && Environment.TickCount - _notBefore >= 0;
     }
 
     public static class Host
     {
-        const string TabId = "RBN_DYL_TAB";
+        private const string TabId = "RBN_DYL_TAB";
 
-        static readonly List<Part> Parts = new List<Part>();
-        static bool _dirty = true;
-        static int _nextTry = Environment.TickCount;   // not 0: TickCount is negative half of the time
-        static readonly HashSet<Document> Watched = new HashSet<Document>();
+        private static readonly List<Part> Parts = new List<Part>();
+        private static bool _dirty = true;
+        private static int _nextTry = Environment.TickCount;   // not 0: TickCount is negative half of the time
+        private static readonly HashSet<Document> Watched = new HashSet<Document>();
 
         public static void Add(Part p) => Parts.Add(p);
 
@@ -132,7 +132,7 @@ namespace AggioCad.Ribbon
         }
 
         // The Idle event of AutoCAD handled, or no longer (Agl:RibbonWork "Off" "idle"):
-        static bool _listening;
+        private static bool _listening;
         public static void Listen(bool on)
         {
             if (on == _listening) return;
@@ -140,7 +140,7 @@ namespace AggioCad.Ribbon
             if (on) AcApp.Idle += OnIdle; else AcApp.Idle -= OnIdle;
         }
 
-        static void Watch(Document d)
+        private static void Watch(Document d)
         {
             if (d == null || !Watched.Add(d)) return;
             d.CommandEnded += (s, e) => Ended();
@@ -148,20 +148,20 @@ namespace AggioCad.Ribbon
             d.LispEnded += (s, e) => Ended();
         }
 
-        static void Ended()
+        private static void Ended()
         {
             if (Work.IsOff("commands")) return;
             Work.Time("ribbon: drop-downs after a command", () => Each(p => p.CommandEnded()));
         }
 
-        static void WatchPaletteSet()
+        private static void WatchPaletteSet()
         {
             _dirty = true;
             if (RibbonServices.RibbonPaletteSet != null)
                 RibbonServices.RibbonPaletteSet.WorkspaceLoaded += (s, e) => { _dirty = true; T.Dirty(); Developer.Dirty(); };
         }
 
-        static void Each(Action<Part> a)
+        private static void Each(Action<Part> a)
         {
             foreach (var p in Parts)
                 try { a(p); } catch (System.Exception ex) { Log(ex.Message); }
@@ -176,7 +176,7 @@ namespace AggioCad.Ribbon
 
         // The ribbon is changed only here: AutoCAD idle, a drawing open and no command running
         // (the startup commands of AutoCAD Architecture, a Lisp expression...):
-        static void OnIdle(object sender, EventArgs e)
+        private static void OnIdle(object sender, EventArgs e)
         {
             // The colours change no part of the ribbon: they need no quiet, and are not kept
             // waiting by the startup of the drawings.
@@ -207,7 +207,7 @@ namespace AggioCad.Ribbon
             try { Developer.OnIdle(); } catch (System.Exception ex) { Log("AggioDevs tab: " + ex.Message); }
         }
 
-        static int _nextLang = Environment.TickCount;
+        private static int _nextLang = Environment.TickCount;
 
         // The drop-downs of every part made again (their language changed): Ensure puts them
         // back, the next time AutoCAD is idle.
@@ -218,7 +218,7 @@ namespace AggioCad.Ribbon
             _nextTry = Environment.TickCount;
         }
 
-        static bool Quiet()
+        private static bool Quiet()
         {
             try { var d = Doc; return d != null && d.Editor.IsQuiescent; }
             catch { return false; }
@@ -226,10 +226,10 @@ namespace AggioCad.Ribbon
 
         // ---- the ribbon ----
 
-        static bool IdIs(string id, string want) =>
+        private static bool IdIs(string id, string want) =>
             id != null && (id == want || id.EndsWith("." + want, StringComparison.OrdinalIgnoreCase));
 
-        static RibbonPanelSource Panel(Part part)
+        private static RibbonPanelSource Panel(Part part)
         {
             var ribbon = ComponentManager.Ribbon;
             var tab = ribbon?.Tabs.FirstOrDefault(t => IdIs(t.Id, TabId))
@@ -239,7 +239,7 @@ namespace AggioCad.Ribbon
             return panel?.Source;
         }
 
-        static bool Contains(IEnumerable<RibbonItem> items, RibbonItem item)
+        private static bool Contains(IEnumerable<RibbonItem> items, RibbonItem item)
         {
             foreach (var it in items)
                 if (ReferenceEquals(it, item) || (it is RibbonRowPanel rp && Contains(rp.Items, item))) return true;
@@ -247,7 +247,7 @@ namespace AggioCad.Ribbon
         }
 
         // The button of a part: its id, its label (the name of the command) or its macro.
-        static bool IsButton(RibbonItem it, Part p)
+        private static bool IsButton(RibbonItem it, Part p)
         {
             if (IdIs(it.Id, p.ButtonId)) return true;
             static string Bare(string s) => new string((s ?? "").Where(ch => !char.IsWhiteSpace(ch)).ToArray());
@@ -312,8 +312,8 @@ namespace AggioCad.Ribbon
         // which must never run a setter (it turned auto-phase back on).
         public sealed class Picks
         {
-            bool _open;
-            int _closed = Environment.TickCount - 60000;
+            private bool _open;
+            private int _closed = Environment.TickCount - 60000;
 
             public Picks(RibbonCombo c)
             {
@@ -364,8 +364,8 @@ namespace AggioCad.Ribbon
 
         // The smallest width of a drop-down, and the room of its arrow and margins added to
         // its longest item:
-        const double MinWidth = 160;
-        const double Room = 44;
+        private const double MinWidth = 160;
+        private const double Room = 44;
 
         // The drop-downs of a stack as wide as their longest item (the same width, so that they
         // line up), measured in the font of the ribbon; texts: items that are not in them yet.

@@ -94,7 +94,7 @@ namespace AggioCad.Ribbon
         // orange and the teal of the logo first.
         // Also in StartPage.cs of AggioCad.Windows.dll (the dots of the Start page), which calls
         // ColourIndex by reflection: change them together.
-        static readonly Color[] Palette =
+        private static readonly Color[] Palette =
         {
             Color.FromRgb(0xF2, 0x8C, 0x28),  // orange
             Color.FromRgb(0x1F, 0xB5, 0xA8),  // teal
@@ -105,22 +105,22 @@ namespace AggioCad.Ribbon
             Color.FromRgb(0xE2, 0x5D, 0x8E),  // pink
             Color.FromRgb(0xD9, 0x44, 0x3A),  // red
         };
-        static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
+        private static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
 
 
         // "Project" or "Sheet set", null while off:
         public static string Mode;
-        static string _fail;
-        static int _tabs, _colours;
-        static bool _hidden;           // the file tabs not shown (FILETABSTATE 0)
-        static bool _due = true;
-        static bool _waiting = true;   // the mode changed, not applied yet
-        static int _next = Environment.TickCount;
-        static int _nextFind = Environment.TickCount;
-        static FrameworkElement _ctl;  // the DocumentSwitchControl
+        private static string _fail;
+        private static int _tabs, _colours;
+        private static bool _hidden;           // the file tabs not shown (FILETABSTATE 0)
+        private static bool _due = true;
+        private static bool _waiting = true;   // the mode changed, not applied yet
+        private static int _next = Environment.TickCount;
+        private static int _nextFind = Environment.TickCount;
+        private static FrameworkElement _ctl;  // the DocumentSwitchControl
 
         // The bands shown: the tab (the container of its item) and its band.
-        static readonly Dictionary<FrameworkElement, Band> Shown = new(ReferenceEqualityComparer.Instance);
+        private static readonly Dictionary<FrameworkElement, Band> Shown = new(ReferenceEqualityComparer.Instance);
 
         public static void Start() => Read();
 
@@ -135,7 +135,7 @@ namespace AggioCad.Ribbon
             _next = Environment.TickCount;
         }
 
-        static string Env(string name)
+        private static string Env(string name)
         {
             try
             {
@@ -171,7 +171,7 @@ namespace AggioCad.Ribbon
 
         // ---- the control of the file tabs ----
 
-        static bool Hidden()
+        private static bool Hidden()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("FILETABSTATE"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
@@ -179,7 +179,7 @@ namespace AggioCad.Ribbon
 
         // Found among the WPF windows of AutoCAD by the name of its type, then kept while it is
         // shown; looked for again every 5 seconds at most while it is not found (FILETAB off).
-        static FrameworkElement Control()
+        private static FrameworkElement Control()
         {
             if (_ctl != null && PresentationSource.FromVisual(_ctl) != null) return _ctl;
             _ctl = null;
@@ -193,7 +193,7 @@ namespace AggioCad.Ribbon
             return null;
         }
 
-        static DependencyObject Find(DependencyObject node, Func<DependencyObject, bool> test, int depth)
+        private static DependencyObject Find(DependencyObject node, Func<DependencyObject, bool> test, int depth)
         {
             if (node == null || depth > 60) return null;
             if (test(node)) return node;
@@ -209,7 +209,7 @@ namespace AggioCad.Ribbon
 
         // Its lists of tabs: the tabs shown (tabDrawings) and the tabs that do not fit
         // (MoreControl, a drop-down list), by their names, else every ItemsControl in it.
-        static List<(ItemsControl List, bool Side)> Lists(FrameworkElement ctl)
+        private static List<(ItemsControl List, bool Side)> Lists(FrameworkElement ctl)
         {
             var res = new List<(ItemsControl, bool)>();
             if (ctl.FindName("tabDrawings") is ItemsControl tabs) res.Add((tabs, false));
@@ -222,7 +222,7 @@ namespace AggioCad.Ribbon
             return res;
         }
 
-        static bool IsWindow(object item)
+        private static bool IsWindow(object item)
         {
             for (var t = item?.GetType(); t != null; t = t.BaseType)
                 if (t.Name == "WindowData") return true;
@@ -230,7 +230,7 @@ namespace AggioCad.Ribbon
         }
 
         // The drawing of a tab (DrawingWindowData.Doc), null for another tab (the Start tab):
-        static Document DocOf(object item)
+        private static Document DocOf(object item)
         {
             try { return item?.GetType().GetProperty("Doc", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(item) as Document; }
             catch { return null; }
@@ -240,11 +240,11 @@ namespace AggioCad.Ribbon
 
         // The project of each folder (the path of its .apj or .dst, "" for none), until the
         // mode or the drawings open change:
-        static readonly Dictionary<string, string> Folders = new(StringComparer.OrdinalIgnoreCase);
-        static string _docsSeen = "";
+        private static readonly Dictionary<string, string> Folders = new(StringComparer.OrdinalIgnoreCase);
+        private static string _docsSeen = "";
 
         // The project of a drawing (the path of its .apj or .dst), null when it has none:
-        static string ProjectOf(Document doc)
+        private static string ProjectOf(Document doc)
         {
             string name;
             try { name = doc?.Name; } catch { return null; }
@@ -269,13 +269,13 @@ namespace AggioCad.Ribbon
 
         // The colour of each project for the session (its index in Palette), and the projects
         // of the tabs at the last pass:
-        static readonly Dictionary<string, int> Colours = new(StringComparer.OrdinalIgnoreCase);
-        static HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, int> Colours = new(StringComparer.OrdinalIgnoreCase);
+        private static HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
 
         // The colours of the projects open, in the order of their tabs: a project already open
         // keeps its colour; one that appears takes the colour it had this session, else its own
         // colour (Kept), or the next one free when another project open has it.
-        static Dictionary<string, int> Assign(List<string> projects)
+        private static Dictionary<string, int> Assign(List<string> projects)
         {
             var res = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in projects.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -312,10 +312,10 @@ namespace AggioCad.Ribbon
         // takes the colour the fewest projects have, the colour of its name first among them:
         // two projects take the same colour only once each colour is taken. Read again when the
         // file changed (another session of AutoCAD).
-        static readonly Dictionary<string, int> Own = new(StringComparer.OrdinalIgnoreCase);
-        static DateTime _ownStamp = DateTime.MinValue;
+        private static readonly Dictionary<string, int> Own = new(StringComparer.OrdinalIgnoreCase);
+        private static DateTime _ownStamp = DateTime.MinValue;
 
-        static string OwnFile()
+        private static string OwnFile()
         {
             string dir = Path.GetDirectoryName(typeof(FileTabs).Assembly.Location) ?? ".";
             for (var d = new DirectoryInfo(dir); d != null; d = d.Parent)
@@ -324,7 +324,7 @@ namespace AggioCad.Ribbon
             return null;
         }
 
-        static int Kept(string project)
+        private static int Kept(string project)
         {
             int hash = (int)(Hash(Path.GetFileNameWithoutExtension(project ?? "")) % (uint)Palette.Length);
             string file = null;
@@ -375,7 +375,7 @@ namespace AggioCad.Ribbon
         }
 
         // FNV-1a of the name in lower case: the same on every computer and in every session.
-        static uint Hash(string s)
+        private static uint Hash(string s)
         {
             uint h = 2166136261;
             foreach (char ch in (s ?? "").ToLowerInvariant()) { h ^= ch; h *= 16777619; }
@@ -384,7 +384,7 @@ namespace AggioCad.Ribbon
 
         // ---- the bands ----
 
-        static void Apply()
+        private static void Apply()
         {
             // The file tabs hidden (FILETABCLOSE): nothing to colour, nothing wrong, and no
             // window of AutoCAD searched for them.
@@ -429,7 +429,7 @@ namespace AggioCad.Ribbon
         }
 
         // The band of a tab, shown or given its colour; false when it cannot be shown.
-        static bool Show(FrameworkElement tab, Brush fill, bool side)
+        private static bool Show(FrameworkElement tab, Brush fill, bool side)
         {
             if (Shown.TryGetValue(tab, out var band))
             {
@@ -450,16 +450,16 @@ namespace AggioCad.Ribbon
         //   - else an adorner over the tab (Strip), when the tab has an adorner layer above it;
         //   - else none: never an element of the template recoloured (the first border of the tab
         //     of AutoCAD 2027 is its close button, shown only under the mouse).
-        sealed class Band
+        private sealed class Band
         {
-            readonly FrameworkElement _tab;
-            Overlay _over;
-            Grid _grid;
-            Strip _strip;
-            AdornerLayer _layer;
+            private readonly FrameworkElement _tab;
+            private Overlay _over;
+            private Grid _grid;
+            private Strip _strip;
+            private AdornerLayer _layer;
             public string How => _over != null ? "grid" : _strip != null ? "adorner" : "-";
 
-            Band(FrameworkElement tab) { _tab = tab; }
+            private Band(FrameworkElement tab) { _tab = tab; }
 
             public static Band On(FrameworkElement tab, Brush fill, bool side)
             {
@@ -489,7 +489,7 @@ namespace AggioCad.Ribbon
             // The first grid of the tab (from the tab down) as wide as the tab nearly, always
             // shown: it and every element between it and the tab visible and opaque (a part of
             // the template shown only under the mouse is hidden or transparent otherwise).
-            static Grid HostGrid(FrameworkElement tab)
+            private static Grid HostGrid(FrameworkElement tab)
             {
                 var queue = new Queue<(DependencyObject, int)>();
                 queue.Enqueue((tab, 0));
@@ -515,7 +515,7 @@ namespace AggioCad.Ribbon
                        && (_layer.GetAdorners(_tab)?.Contains(_strip) ?? false);
             }
 
-            static bool IsAncestor(DependencyObject up, DependencyObject node)
+            private static bool IsAncestor(DependencyObject up, DependencyObject node)
             {
                 for (var n = node; n != null; n = VisualTreeHelper.GetParent(n))
                     if (ReferenceEquals(n, up)) return true;
@@ -525,7 +525,7 @@ namespace AggioCad.Ribbon
             // The colour, and the band drawn again, only when what it is drawn from changed (its
             // colour, the size of the tab, the place of its title): a band drawn again twice a
             // second made WPF lay out the file tabs again during a pan or a zoom.
-            string _key;
+            private string _key;
 
             public void Set(Brush fill, bool side)
             {
@@ -551,7 +551,7 @@ namespace AggioCad.Ribbon
         // the tab, slanted as the left side of the tab (the first shape of the tab whose left
         // edge leans), from its top to its bottom; down the left side of a tab of the list.
         // Never hit by the mouse, so the tab is clicked, dragged and closed as before.
-        static void Draw(DrawingContext dc, FrameworkElement on, FrameworkElement tab, Brush fill, bool side)
+        private static void Draw(DrawingContext dc, FrameworkElement on, FrameworkElement tab, Brush fill, bool side)
         {
             var size = on.RenderSize;
             if (fill == null || size.Width <= 0 || size.Height <= 0) return;
@@ -575,8 +575,8 @@ namespace AggioCad.Ribbon
             dc.DrawGeometry(fill, null, g);
         }
 
-        const double Wide = 2;         // the band, in pixels
-        const double Gap = 4;          // between the band and the title
+        private const double Wide = 2;         // the band, in pixels
+        private const double Gap = 4;          // between the band and the title
 
         // A side of the tab in the coordinates of on: (x at the top, x at the bottom, top, bottom).
         // The tab of AutoCAD 2027 is a grid of a Rectangle (its body) and Paths 10 px wide (the
@@ -645,7 +645,7 @@ namespace AggioCad.Ribbon
 
         // What may stand before the title: the images of the tab, and the other elements of the
         // panel of the title, shown and not empty, never a button or what it holds.
-        static IEnumerable<FrameworkElement> Before(TextBlock title, FrameworkElement tab)
+        private static IEnumerable<FrameworkElement> Before(TextBlock title, FrameworkElement tab)
         {
             var seen = new HashSet<FrameworkElement>();
             var list = new List<FrameworkElement>();
@@ -659,7 +659,7 @@ namespace AggioCad.Ribbon
                     yield return e;
         }
 
-        static bool InButton(DependencyObject node, FrameworkElement tab)
+        private static bool InButton(DependencyObject node, FrameworkElement tab)
         {
             for (var n = node; n != null && !ReferenceEquals(n, tab); n = VisualTreeHelper.GetParent(n))
                 if (n is System.Windows.Controls.Primitives.ButtonBase) return true;
@@ -667,7 +667,7 @@ namespace AggioCad.Ribbon
         }
 
         // The elements of the tab, from the tab down (never the bands of DynALisp):
-        static IEnumerable<DependencyObject> Below(DependencyObject node)
+        private static IEnumerable<DependencyObject> Below(DependencyObject node)
         {
             if (node == null || node is Overlay) yield break;
             yield return node;
@@ -678,11 +678,11 @@ namespace AggioCad.Ribbon
         }
 
         // The band as an element of the tab:
-        sealed class Overlay : FrameworkElement
+        private sealed class Overlay : FrameworkElement
         {
             public Brush Fill;
             public bool Side;
-            readonly FrameworkElement _tab;
+            private readonly FrameworkElement _tab;
             public Overlay(FrameworkElement tab)
             {
                 _tab = tab;
@@ -695,7 +695,7 @@ namespace AggioCad.Ribbon
         }
 
         // The band as an adorner of the tab:
-        sealed class Strip : Adorner
+        private sealed class Strip : Adorner
         {
             public Brush Fill;
             public bool Side;
@@ -760,7 +760,7 @@ namespace AggioCad.Ribbon
             return lines;
         }
 
-        static void Tree(DependencyObject node, int depth, List<string> lines)
+        private static void Tree(DependencyObject node, int depth, List<string> lines)
         {
             if (node == null || depth > 25 || lines.Count > 4000) return;
             string name = node is FrameworkElement fe && !string.IsNullOrEmpty(fe.Name) ? " #" + fe.Name : "";
@@ -772,15 +772,15 @@ namespace AggioCad.Ribbon
             for (int i = 0; i < n; i++) Tree(VisualTreeHelper.GetChild(node, i), depth + 1, lines);
         }
 
-        static string Edge(FrameworkElement tab)
+        private static string Edge(FrameworkElement tab)
         {
             var (xt, xb, yt, yb) = LeftEdge(tab, tab, tab.RenderSize);
             return "(" + Math.Round(xb, 1) + "," + Math.Round(yb, 1) + ")-(" + Math.Round(xt, 1) + "," + Math.Round(yt, 1) + ")";
         }
 
-        static string Size(FrameworkElement e) => Math.Round(e.ActualWidth) + "x" + Math.Round(e.ActualHeight);
+        private static string Size(FrameworkElement e) => Math.Round(e.ActualWidth) + "x" + Math.Round(e.ActualHeight);
 
-        static string Safe(Func<object> f)
+        private static string Safe(Func<object> f)
         {
             try { return Convert.ToString(f(), CultureInfo.InvariantCulture); } catch (System.Exception ex) { return "(" + ex.GetType().Name + ")"; }
         }

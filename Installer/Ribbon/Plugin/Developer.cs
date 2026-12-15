@@ -56,13 +56,13 @@ namespace AggioCad.Ribbon
     public static class Developer
     {
         // The tab of AggioDevs.cuix (its menu group AGGIODEVS):
-        const string TabId = "RBN_AGGIODEVS_TAB";
-        const string Title = "AggioDevs";
+        private const string TabId = "RBN_AGGIODEVS_TAB";
+        private const string Title = "AggioDevs";
 
         public static bool On { get; private set; }
-        static bool _due = true;
-        static int _next = Environment.TickCount;
-        static string _done = "not applied yet";
+        private static bool _due = true;
+        private static int _next = Environment.TickCount;
+        private static string _done = "not applied yet";
 
         public static void Start()
         {
@@ -83,7 +83,7 @@ namespace AggioCad.Ribbon
             _next = Environment.TickCount;
         }
 
-        static string Env(string name)
+        private static string Env(string name)
         {
             try
             {
@@ -96,7 +96,7 @@ namespace AggioCad.Ribbon
 
         public static string Status() => (On ? "on" : "off") + ", " + _done;
 
-        static bool IdIs(string id) =>
+        private static bool IdIs(string id) =>
             id != null && (id == TabId || id.EndsWith("." + TabId, StringComparison.OrdinalIgnoreCase));
 
         // AutoCAD idle with no command running (Host.OnIdle): the tab shown or hidden, once a

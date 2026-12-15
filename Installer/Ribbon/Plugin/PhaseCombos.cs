@@ -26,10 +26,10 @@ namespace AggioCad.Ribbon
     public class PhaseCombos
     {
         // Document.UserData keys: the phase of the drawing ("" none), the state asked once:
-        const string PhaseKey = "AggioCad.Phase";
-        const string AskedKey = "AggioCad.PhaseAsked";
+        private const string PhaseKey = "AggioCad.Phase";
+        private const string AskedKey = "AggioCad.PhaseAsked";
 
-        static readonly List<KeyValuePair<string, string>> Defaults = new List<KeyValuePair<string, string>>
+        private static readonly List<KeyValuePair<string, string>> Defaults = new List<KeyValuePair<string, string>>
         {
             new("E", "Existing To Remain"), new("D", "Existing To Demolish"), new("N", "New Work"),
             new("T", "Temporary Work"), new("F", "Future Work"),
@@ -37,7 +37,7 @@ namespace AggioCad.Ribbon
 
         // The phases of Phase.csv (sent by DynALisp), also used by the Status of Layer Transfer:
         public static List<KeyValuePair<string, string>> Phases = Defaults;
-        static bool _auto, _reactors;
+        private static bool _auto, _reactors;
 
         // The phases with their descriptions in the language of the AutoCAD installed (T.Lang): the Description.<lang>
         // column of Phase.csv, read by the plugin (Host.Standard, in UTF-8; the Lisp side reads
@@ -90,21 +90,21 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        static string Text(TypedValue[] v, ref int i)
+        private static string Text(TypedValue[] v, ref int i)
         {
             if (i >= v.Length) return null;
             var t = v[i++];
             return t.TypeCode == (int)LispDataType.Text && (string)t.Value != "" ? (string)t.Value : null;
         }
 
-        static bool Bool(TypedValue[] v, ref int i)
+        private static bool Bool(TypedValue[] v, ref int i)
         {
             if (i >= v.Length) return false;
             return v[i++].TypeCode != (int)LispDataType.Nil;
         }
 
         // Auto-phase and the reactors switch, read from the user settings (getenv):
-        static void ReadSettings()
+        private static void ReadSettings()
         {
             try
             {
@@ -139,11 +139,11 @@ namespace AggioCad.Ribbon
             public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
             public override string PanelTitle => "Drawing Behaviors";
 
-            RibbonCombo _autoCombo, _phaseCombo;
-            RibbonButton _autoOn, _autoOff;
-            Host.Picks _autoPicks, _phasePicks;
-            List<KeyValuePair<string, string>> _shown;
-            bool _updating;
+            private RibbonCombo _autoCombo, _phaseCombo;
+            private RibbonButton _autoOn, _autoOff;
+            private Host.Picks _autoPicks, _phasePicks;
+            private List<KeyValuePair<string, string>> _shown;
+            private bool _updating;
 
             public Combos() => ReadSettings();
 
@@ -212,9 +212,9 @@ namespace AggioCad.Ribbon
 
             // A change made by the ribbon itself (not picked by the user) shows the state
             // again, at idle time, once a second at most:
-            void ShowAgain() => Later(1000);
+            private void ShowAgain() => Later(1000);
 
-            void OnAutoPicked(object sender, RibbonPropertyChangedEventArgs e)
+            private void OnAutoPicked(object sender, RibbonPropertyChangedEventArgs e)
             {
                 if (_updating) return;
                 var b = _autoCombo.Current as RibbonButton;
@@ -228,7 +228,7 @@ namespace AggioCad.Ribbon
                 Host.Run("(progn (if Remote>>Agl:PhaseAutoSet (Remote>>Agl:PhaseAutoSet " + (on ? "T" : "nil") + ")) (princ))");
             }
 
-            void OnPhasePicked(object sender, RibbonPropertyChangedEventArgs e)
+            private void OnPhasePicked(object sender, RibbonPropertyChangedEventArgs e)
             {
                 if (_updating) return;
                 var b = _phaseCombo.Current as RibbonButton;

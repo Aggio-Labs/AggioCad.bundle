@@ -24,13 +24,13 @@ namespace AggioCad.Core.Tests
 {
     public class StoreTests : IDisposable
     {
-        readonly string dir = Path.Combine(Path.GetTempPath(), "AggioCad.Core.Tests." + Guid.NewGuid().ToString("N"));
-        readonly Store store = new Store(Encoding.Latin1);
+        private readonly string dir = Path.Combine(Path.GetTempPath(), "AggioCad.Core.Tests." + Guid.NewGuid().ToString("N"));
+        private readonly Store store = new Store(Encoding.Latin1);
 
         public StoreTests() { Directory.CreateDirectory(dir); }
         public void Dispose() { try { Directory.Delete(dir, true); } catch (Exception) { } }
 
-        string Write(string name, string text)
+        private string Write(string name, string text)
         {
             var p = Path.Combine(dir, name);
             File.WriteAllText(p, text, Encoding.Latin1);

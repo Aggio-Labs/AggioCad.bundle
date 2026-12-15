@@ -31,12 +31,12 @@ using AggioCad.Core.Data;
 
 namespace AggioCad.Windows
 {
-    static class SettingsColors
+    internal static class SettingsColors
     {
         public const string Key = "dcr", Mode = "dmo", Filter = "flt";
 
         // The modes that have colours of their own (key label), as Settings.DisplayColors:
-        static IEnumerable<(string Key, string Label)> Modes =>
+        private static IEnumerable<(string Key, string Label)> Modes =>
             Settings.DisplayColors.Where(m => m.Key != "PlotStyle");
 
         public static string File(string res) => Path.Combine(res, "DisplayColors.csv");
@@ -59,10 +59,10 @@ namespace AggioCad.Windows
             return res;
         }
 
-        static int Col(string[] head, string name) =>
+        private static int Col(string[] head, string name) =>
             Array.FindIndex(head, h => string.Equals((h ?? "").Trim().Trim('﻿', '"'), name, StringComparison.OrdinalIgnoreCase));
 
-        static string Cell(string[] r, int i) => i < r.Length ? (r[i] ?? "").Trim() : "";
+        private static string Cell(string[] r, int i) => i < r.Length ? (r[i] ?? "").Trim() : "";
 
         public static bool Same(List<string[]> a, List<string[]> b) =>
             a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(s => s);
@@ -107,11 +107,11 @@ namespace AggioCad.Windows
         public static bool Write(Bundle b, string res, List<string[]> rows) =>
             b.Write(new[] { new[] { "Mode", "Code", "Color" } }.Concat(rows).ToList(), b.UserFileW(File(res)));
 
-        static string Label(string key) => Modes.FirstOrDefault(m => m.Key == key).Label ?? key;
+        private static string Label(string key) => Modes.FirstOrDefault(m => m.Key == key).Label ?? key;
 
         // The description of each code of the layer standard ("Designator|A", "MajorGroup|WALL",
         // "Phase|E"), in the language lang ("fr") when the file has it:
-        static Dictionary<string, string> Descriptions(Bundle b, string res, string lang)
+        private static Dictionary<string, string> Descriptions(Bundle b, string res, string lang)
         {
             var d = new Dictionary<string, string>(StringComparer.Ordinal);
             void Add(string mode, string file)

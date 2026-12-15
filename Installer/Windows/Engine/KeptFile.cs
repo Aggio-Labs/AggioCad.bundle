@@ -20,7 +20,7 @@ namespace AggioCad.Shared
     internal static class KeptFile
     {
         // The files left alone in this session, as the report names them:
-        static readonly List<string> _refused = new List<string>();
+        private static readonly List<string> _refused = new List<string>();
 
         internal static List<string> Refused { get { lock (_refused) return _refused.ToList(); } }
 
@@ -74,7 +74,7 @@ namespace AggioCad.Shared
 
         // A file as the report names it: its folder and name, never a path (the user's) nor
         // the name of a project (the tasks):
-        static string Label(string file)
+        private static string Label(string file)
         {
             string dir = Path.GetFileName(Path.GetDirectoryName(file) ?? "");
             if (string.Equals(dir, "Tasks", StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetFileName(file), "Tasks.csv", StringComparison.OrdinalIgnoreCase))

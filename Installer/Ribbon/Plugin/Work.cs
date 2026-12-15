@@ -83,32 +83,32 @@ namespace AggioCad.Ribbon
 
     public static class Work
     {
-        sealed class Stat { public int Count; public long Ticks, Max; }
+        private sealed class Stat { public int Count; public long Ticks, Max; }
 
-        static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
-        static readonly Stopwatch Clock = Stopwatch.StartNew();
-        static long _since;
-        static bool _testing;
+        private static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        private static long _since;
+        private static bool _testing;
 
         // The steps of 5 ms or more during a test, to find those that ran in a stall:
-        static readonly List<(long At, long Ticks, string Name)> Long = new();
-        const int LongMax = 5000;
+        private static readonly List<(long At, long Ticks, string Name)> Long = new();
+        private const int LongMax = 5000;
 
-        static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
 
         // ---- the parts turned off for a test ----
 
         public static readonly string[] Colours = { "themes", "native", "cpp", "hosted", "web" };
         public static readonly string[] Parts = { "idle", "themes", "native", "cpp", "hosted", "web", "filetabs", "ribbon", "timers", "commands", "guard" };
-        static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
-        const string Setting = "DynalispRibbonOff";
+        private static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
+        private const string Setting = "DynalispRibbonOff";
 
         public static bool IsOff(string part) => Off.Contains(part);
 
         public static string PartsOff() => Off.Count == 0 ? "none off" : string.Join(" ", Parts.Where(Off.Contains)) + " off";
 
         // The parts left off by a former session, turned off as the plugin loads (before Host.Start):
-        static void ReadOff()
+        private static void ReadOff()
         {
             try
             {
@@ -120,7 +120,7 @@ namespace AggioCad.Ribbon
             catch { }
         }
 
-        static void WriteOff()
+        private static void WriteOff()
         {
             try
             {
@@ -163,10 +163,10 @@ namespace AggioCad.Ribbon
         public static void Count(string name) => Add(name, 0, Clock.ElapsedTicks);
 
         // Every step during a test (its end), to find those just before a change of the cursor:
-        static readonly List<(long End, string Name)> Ends = new();
-        const int EndsMax = 300000;
+        private static readonly List<(long End, string Name)> Ends = new();
+        private const int EndsMax = 300000;
 
-        static void Add(string name, long ticks, long at)
+        private static void Add(string name, long ticks, long at)
         {
             if (!Stats.TryGetValue(name, out var s)) Stats[name] = s = new Stat();
             s.Count++;
@@ -181,15 +181,15 @@ namespace AggioCad.Ribbon
         // ---- the cursor ----
 
         [StructLayout(LayoutKind.Sequential)]
-        struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
-        [DllImport("user32.dll")] static extern bool GetCursorInfo(ref CURSORINFO pci);
-        [DllImport("user32.dll")] static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr name);
+        private struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
+        [DllImport("user32.dll")] private static extern bool GetCursorInfo(ref CURSORINFO pci);
+        [DllImport("user32.dll")] private static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr name);
 
-        static Thread _watcher;
-        static readonly List<(long At, IntPtr From, IntPtr To)> Cursors = new();
-        static readonly Dictionary<IntPtr, string> CursorNames = new();
+        private static Thread _watcher;
+        private static readonly List<(long At, IntPtr From, IntPtr To)> Cursors = new();
+        private static readonly Dictionary<IntPtr, string> CursorNames = new();
 
-        static string CursorName(IntPtr h)
+        private static string CursorName(IntPtr h)
         {
             if (CursorNames.Count == 0)
                 foreach (var (id, n) in new[] { (32512, "arrow"), (32513, "I-beam"), (32514, "wait"), (32515, "cross"), (32516, "up arrow"),
@@ -203,7 +203,7 @@ namespace AggioCad.Ribbon
             return CursorNames.TryGetValue(h, out var name) ? name : "cursor 0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture);
         }
 
-        static void Watch()
+        private static void Watch()
         {
             IntPtr last = IntPtr.Zero;
             bool first = true;
@@ -224,13 +224,13 @@ namespace AggioCad.Ribbon
 
         // ---- the stalls: the thread of AutoCAD not answering ----
 
-        static Dispatcher _ui;
-        static Thread _pinger;
-        static volatile bool _ping;
-        static readonly object Lock = new();
-        static readonly List<(long At, long Ticks)> Stalls = new();
-        static long _worst, _answers;
-        const int Every = 25, Stall = 100;
+        private static Dispatcher _ui;
+        private static Thread _pinger;
+        private static volatile bool _ping;
+        private static readonly object Lock = new();
+        private static readonly List<(long At, long Ticks)> Stalls = new();
+        private static long _worst, _answers;
+        private const int Every = 25, Stall = 100;
 
         // Called on the thread of AutoCAD when the plugin loads:
         public static void Start()
@@ -265,7 +265,7 @@ namespace AggioCad.Ribbon
 
         // Every 25 ms, a call put on the dispatcher of AutoCAD: the time it waited is the time
         // AutoCAD did not read its messages (busy drawing, or in code of its own or of a plugin).
-        static void Ping()
+        private static void Ping()
         {
             while (_ping)
             {
@@ -334,7 +334,7 @@ namespace AggioCad.Ribbon
         }
 
         // The changes of the cursor, and the steps that ended in the 40 ms before each:
-        static void Cursor(List<string> r)
+        private static void Cursor(List<string> r)
         {
             List<(long At, IntPtr From, IntPtr To)> changes;
             List<(long End, string Name)> ends;

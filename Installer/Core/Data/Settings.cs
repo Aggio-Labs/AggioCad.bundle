@@ -207,11 +207,11 @@ namespace AggioCad.Core.Data
         // ----- read -----
 
         // (= "1" (getenv name)):
-        static bool On(Func<string, string> env, string name) => env(name) == "1";
+        private static bool On(Func<string, string> env, string name) => env(name) == "1";
 
         // The key of a lcid of the product key of AutoCAD (...\ACAD-A101:40C) in langs, null
         // when none ((wcmatch (strcase (vlax-product-key)) "*:<lcid>")):
-        static string OfProductKey(string productKey, IEnumerable<(string Key, string Code, string Lcid)> langs)
+        private static string OfProductKey(string productKey, IEnumerable<(string Key, string Code, string Lcid)> langs)
         {
             string k = Lisp.StrCase(productKey ?? "");
             foreach (var l in langs) if (k.EndsWith(":" + l.Lcid, StringComparison.Ordinal)) return l.Key;
@@ -232,7 +232,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Dyl:PresetChoices what):
-        static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
+        private static (string Key, string Label)[] Choices(string what) => FpPrefs.First(p => p.What == what).Choices;
 
         // (Agl:PrefGet what):
         public static string PrefGet(Func<string, string> env, string what, string productKey)
@@ -248,7 +248,7 @@ namespace AggioCad.Core.Data
         public static string[] DisplayNames(string ctx) =>
             ctx == "TABS" ? TabColors : ctx == "INTERFACE" ? Looks : ctx == "MODEL" ? ModelColors : LayoutColors;
 
-        static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
+        private static string WasOf(string v) => LookWas.Where(w => w.Former == v).Select(w => w.Name).FirstOrDefault();
 
         // (Remote>>Agl:DisplayPref): the display settings chosen, in the order of SetDisplay,
         // null when not set; the Interface not set is the former Palettes or Ribbon setting:
@@ -379,7 +379,7 @@ namespace AggioCad.Core.Data
         public static string PrepCol(string cmd) => PrepGroups.First(g => g.Contains(cmd))[0];
 
         // (Agl:PrepDefault stp cmd): a step PrepSuite.csv does not give:
-        static bool PrepDefault(string stp, string cmd) =>
+        private static bool PrepDefault(string stp, string cmd) =>
             stp == "DRAWORDERCLEAN" ? false : cmd == "REGEN" ? stp == "DRAWORDER" : stp != "DRAWORDER";
 
         // (Agl:PrepRead): the steps each command runs, from the file read (null: none); a step
@@ -417,7 +417,7 @@ namespace AggioCad.Core.Data
         // ----- what the window gives back -----
 
         // (Agl:WinIdx res key): the index picked in a list, 0 when none or not a number:
-        static int Idx(IDictionary<string, string> v, string key)
+        private static int Idx(IDictionary<string, string> v, string key)
         {
             if (!v.TryGetValue(key, out var s) || s == null) return 0;
             int i = 0, n = 0;
@@ -429,9 +429,9 @@ namespace AggioCad.Core.Data
             return Math.Max(0, neg ? -n : n);
         }
 
-        static bool OnOf(IDictionary<string, string> v, string key) => v.TryGetValue(key, out var s) && s == "1";
+        private static bool OnOf(IDictionary<string, string> v, string key) => v.TryGetValue(key, out var s) && s == "1";
 
-        static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
+        private static T NthOf<T>(IList<T> lst, int i) where T : class => i >= 0 && i < lst.Count ? lst[i] : null;
 
         // (Agl:PrepWinGet res):
         public static List<(string Cmd, List<string> Steps)> PrepGet(IDictionary<string, string> v) =>
@@ -493,7 +493,7 @@ namespace AggioCad.Core.Data
             "csu", "lng", "rvo", "ssr", "stp", "act", "cvu", "dev", "slw", "dcl", "dcn",
         };
 
-        static string Key(SettingsValues s, string slot)
+        private static string Key(SettingsValues s, string slot)
         {
             string J(IEnumerable<string> x) => string.Join("\u001f", x.Select(c => c ?? "\u001e"));
             switch (slot)
@@ -621,13 +621,13 @@ namespace AggioCad.Core.Data
         // ----- the values of the window -----
 
         // (Agl:WinTog key on), (Agl:WinList key items idx), (Agl:WinOff keys off):
-        static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
-        static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
+        private static WinVal Tog(string key, bool on) => WinVal.S(key, on ? "1" : "0");
+        private static IEnumerable<WinVal> List(string key, IEnumerable<string> items, int idx) =>
             new[] { WinVal.L(key + "/list", items), WinVal.S(key, idx.ToString(CultureInfo.InvariantCulture)) };
-        static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
+        private static IEnumerable<WinVal> Off(bool off, params string[] keys) =>
             off ? keys.Select(k => WinVal.S(k + "/off", "1")) : Enumerable.Empty<WinVal>();
 
-        static int Pos<T>(IEnumerable<T> lst, Func<T, bool> f)
+        private static int Pos<T>(IEnumerable<T> lst, Func<T, bool> f)
         {
             int i = 0;
             foreach (var x in lst) { if (f(x)) return i; i++; }

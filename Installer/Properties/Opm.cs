@@ -87,8 +87,8 @@ namespace AggioCad.Properties
         public const int SOk = 0;
         public const int ENotImpl = unchecked((int)0x80004001);
 
-        const int IsA = 1;            // AcRxObject::isA
-        const int FirstOwn = 7;       // the first virtual method of a class derived from AcRxObject
+        private const int IsA = 1;            // AcRxObject::isA
+        private const int FirstOwn = 7;       // the first virtual method of a class derived from AcRxObject
 
         // The property manager of the class named (AcDbCurve...), or an exception that says what
         // was not found:
@@ -118,11 +118,11 @@ namespace AggioCad.Properties
             throw new InvalidOperationException("the property manager of " + className + " is not an IPropertyManager2");
         }
 
-        static RXClass Class(string name) =>
+        private static RXClass Class(string name) =>
             SystemObjects.ClassDictionary.At(name) as RXClass
             ?? throw new InvalidOperationException("class " + name + " not found");
 
-        static unsafe IntPtr Slot(IntPtr obj, int index)
+        private static unsafe IntPtr Slot(IntPtr obj, int index)
         {
             if (obj == IntPtr.Zero) throw new InvalidOperationException("null object");
             IntPtr* table = *(IntPtr**)obj;
@@ -131,7 +131,7 @@ namespace AggioCad.Properties
 
         // obj is an object of the class named (or of a class derived from it), by its isA and
         // the parents of its class:
-        static void Check(IntPtr obj, string expected)
+        private static void Check(IntPtr obj, string expected)
         {
             IntPtr isA;
             unsafe

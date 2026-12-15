@@ -36,8 +36,8 @@ namespace AggioCad.Lineweights
 {
     public static class Explain
     {
-        const int MaxRows = 40, MaxDepth = 8;
-        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        private const int MaxRows = 40, MaxDepth = 8;
+        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         public static string Of(string handle)
         {
@@ -84,7 +84,7 @@ namespace AggioCad.Lineweights
             return sb.ToString();
         }
 
-        static void Walk(Transaction tr, Entity e, State s, State.View view, Wide.Props? outer, double scale, string path, int depth,
+        private static void Walk(Transaction tr, Entity e, State s, State.View view, Wide.Props? outer, double scale, string path, int depth,
             Dictionary<string, int> rows, List<string> order)
         {
             if (depth > MaxDepth) return;
@@ -136,7 +136,7 @@ namespace AggioCad.Lineweights
             if (depth == 0) Add(e.GetRXClass().DxfName + ": not a curve, shown by AutoCAD.", rows, order);
         }
 
-        static string Row(Transaction tr, Entity c, State s, State.View view, Wide.Props? outer, double scale)
+        private static string Row(Transaction tr, Entity c, State s, State.View view, Wide.Props? outer, double scale)
         {
             string type = c.GetRXClass().DxfName;
             if (!(c is Line || c is Arc || c is Circle || c is Polyline || c is Ellipse || c is Spline || c is Hatch))
@@ -183,18 +183,18 @@ namespace AggioCad.Lineweights
             return sb.Append(".").ToString();
         }
 
-        static string Lw(int lw, State s) =>
+        private static string Lw(int lw, State s) =>
             Widths.Millimetres(lw) is double mm ? N(mm) + " mm" : "Default (" + N(Widths.Millimetres(s.LwDefault) ?? 0.25) + " mm)";
 
-        static string Name(Transaction tr, ObjectId layer)
+        private static string Name(Transaction tr, ObjectId layer)
         {
             try { return ((LayerTableRecord)tr.GetObject(layer, OpenMode.ForRead)).Name; }
             catch { return "?"; }
         }
 
-        static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
+        private static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
 
-        static void Add(string row, Dictionary<string, int> rows, List<string> order)
+        private static void Add(string row, Dictionary<string, int> rows, List<string> order)
         {
             if (rows.ContainsKey(row)) rows[row]++;
             else { rows[row] = 1; order.Add(row); }

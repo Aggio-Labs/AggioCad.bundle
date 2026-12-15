@@ -85,7 +85,7 @@ namespace AggioCad.Windows
         // or its Win.Close.
         public int Show(string path) => Show(path, null);
 
-        int Show(string path, Window owner)
+        private int Show(string path, Window owner)
         {
             var view = Open(path, owner);
             // a window of several tabs is kept at the one place, whatever its tab (Tabs.cs):
@@ -108,7 +108,7 @@ namespace AggioCad.Windows
         // The window of path on the values, not shown yet (the pictures tool renders it):
         public View Open(string path) => Open(path, null);
 
-        View Open(string path, Window owner)
+        private View Open(string path, Window owner)
         {
             var w = Load(path, Dark);
             if (Values.TryGetValue("win/title", out string title) && !string.IsNullOrEmpty(title))
@@ -181,7 +181,7 @@ namespace AggioCad.Windows
     // greys, as the ribbon and the palettes around them.
     public static class Theme
     {
-        static ResourceDictionary _styles;
+        private static ResourceDictionary _styles;
 
         // The look of the Interface of Agl-Settings > Display (AggioCad Dark, Midnight,
         // Blueprint, Forest, Ember, Plum), null while it is not set: read by Bridge.cs at each
@@ -198,7 +198,7 @@ namespace AggioCad.Windows
         public static bool Neutral() => Look() == "AggioCad Dark";
 
         // Dark: the grey blue of the palettes of AutoCAD (and of Midnight); light: its light greys.
-        static readonly Dictionary<string, string> DarkColors = new Dictionary<string, string>
+        private static readonly Dictionary<string, string> DarkColors = new Dictionary<string, string>
         {
             ["Back"] = "#252A32", ["Surface"] = "#313844", ["Border"] = "#3C4452", ["BorderStrong"] = "#4C5566",
             ["Text"] = "#E6EAF0", ["Heading"] = "#FFFFFF", ["Muted"] = "#A3ADBC", ["Disabled"] = "#6E7889",
@@ -209,7 +209,7 @@ namespace AggioCad.Windows
         // Dark under AggioCad Dark: the same colours without their hue, a fifth darker (the
         // palettes of AutoCAD go from #3B4453 to #2C2C2C under it: a card #2F2F2F sits by
         // them); the texts keep their lightness, the blue of what is picked and the red stay.
-        static readonly Dictionary<string, string> NeutralColors = new Dictionary<string, string>
+        private static readonly Dictionary<string, string> NeutralColors = new Dictionary<string, string>
         {
             ["Back"] = "#232323", ["Surface"] = "#2F2F2F", ["Border"] = "#383838", ["BorderStrong"] = "#474747",
             ["Text"] = "#EBEBEB", ["Heading"] = "#FFFFFF", ["Muted"] = "#AFAFAF", ["Disabled"] = "#7B7B7B",
@@ -217,7 +217,7 @@ namespace AggioCad.Windows
             ["Accent"] = "#0696D7", ["AccentHover"] = "#22A9E8", ["AccentText"] = "#FFFFFF", ["ErrorText"] = "#FF8F85",
             ["TitleBar"] = "#1C1C1C", ["TitleText"] = "#EBEBEB", ["ButtonBack"] = "#373737",
         };
-        static readonly Dictionary<string, string> LightColors = new Dictionary<string, string>
+        private static readonly Dictionary<string, string> LightColors = new Dictionary<string, string>
         {
             ["Back"] = "#E9ECEF", ["Surface"] = "#FFFFFF", ["Border"] = "#D5DAE0", ["BorderStrong"] = "#B9C1CB",
             ["Text"] = "#1F2933", ["Heading"] = "#111820", ["Muted"] = "#5F6B7A", ["Disabled"] = "#A3ACB8",
@@ -230,7 +230,7 @@ namespace AggioCad.Windows
         // DarkColors in their hue and saturation, the darker ones darker still by a factor (the
         // texts keep their lightness and little of the hue, the blue of what is picked and the
         // red stay); no look, the grey blue of AutoCAD.
-        static readonly Dictionary<string, (double Hue, double Sat, double Darker)> Tints = new Dictionary<string, (double, double, double)>
+        private static readonly Dictionary<string, (double Hue, double Sat, double Darker)> Tints = new Dictionary<string, (double, double, double)>
         {
             ["Midnight"] = (217, 0.16, 0.88),
             ["Blueprint"] = (212, 0.42, 0.90),
@@ -238,9 +238,9 @@ namespace AggioCad.Windows
             ["Ember"] = (22, 0.28, 0.85),
             ["Plum"] = (285, 0.26, 0.85),
         };
-        static readonly Dictionary<string, Dictionary<string, string>> Tinted = new Dictionary<string, Dictionary<string, string>>();
+        private static readonly Dictionary<string, Dictionary<string, string>> Tinted = new Dictionary<string, Dictionary<string, string>>();
 
-        static Dictionary<string, string> DarkOf(string look)
+        private static Dictionary<string, string> DarkOf(string look)
         {
             if (look == "AggioCad Dark") return NeutralColors;
             if (look == null || !Tints.TryGetValue(look, out var t)) return DarkColors;
@@ -261,7 +261,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static void ToHsl(Color c, out double h, out double s, out double l)
+        private static void ToHsl(Color c, out double h, out double s, out double l)
         {
             double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
             double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
@@ -275,7 +275,7 @@ namespace AggioCad.Windows
             h *= 60;
         }
 
-        static string FromHsl(double h, double s, double l)
+        private static string FromHsl(double h, double s, double l)
         {
             double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, k = h / 360;
             double Ch(double t)
@@ -291,7 +291,7 @@ namespace AggioCad.Windows
             return string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", B(Ch(k + 1.0 / 3)), B(Ch(k)), B(Ch(k - 1.0 / 3)));
         }
 
-        static ResourceDictionary Styles()
+        private static ResourceDictionary Styles()
         {
             if (_styles != null) return _styles;
             using (var s = typeof(Theme).Assembly.GetManifestResourceStream("AggioCad.Windows.Theme.xaml"))
@@ -318,7 +318,7 @@ namespace AggioCad.Windows
             return d;
         }
 
-        static Brush Hatch(Color ink, double angle)
+        private static Brush Hatch(Color ink, double angle)
         {
             var pen = new Pen(new SolidColorBrush(ink), 0.8);
             var tile = new Rect(0, 0, 7, 7);
@@ -355,10 +355,10 @@ namespace AggioCad.Windows
         }
 
         [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
         // The dark title bar of Windows 10 (20H1) and 11; nothing in an older Windows:
-        static void DarkTitleBar(Window w)
+        private static void DarkTitleBar(Window w)
         {
             try
             {
@@ -374,10 +374,10 @@ namespace AggioCad.Windows
     // A window open on the values of its session:
     public sealed class View
     {
-        readonly Session _s;
-        readonly string _dir;
-        readonly List<FrameworkElement> _all = new List<FrameworkElement>();
-        bool _filling, _closed;
+        private readonly Session _s;
+        private readonly string _dir;
+        private readonly List<FrameworkElement> _all = new List<FrameworkElement>();
+        private bool _filling, _closed;
 
         public readonly Window Window;
         public int Status { get; private set; }
@@ -414,7 +414,7 @@ namespace AggioCad.Windows
         // A link of the window (a Hyperlink and its NavigateUri, in the template of a list:
         // the docs page of a change of What's New) opens what it names, the window staying
         // open, as Open Docs:
-        void Navigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+        private void Navigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
         {
             e.Handled = true;
             try { Session.OpenTarget(e.Uri?.OriginalString); }
@@ -422,16 +422,16 @@ namespace AggioCad.Windows
         }
 
         // Every element of the window (its logical tree: what the file holds):
-        void Collect(DependencyObject o)
+        private void Collect(DependencyObject o)
         {
             if (o is FrameworkElement fe) _all.Add(fe);
             foreach (var c in LogicalTreeHelper.GetChildren(o))
                 if (c is DependencyObject d) Collect(d);
         }
 
-        static bool Named(FrameworkElement fe) => !string.IsNullOrEmpty(fe.Name);
+        private static bool Named(FrameworkElement fe) => !string.IsNullOrEmpty(fe.Name);
 
-        void Wire(FrameworkElement fe)
+        private void Wire(FrameworkElement fe)
         {
             switch (fe)
             {
@@ -485,7 +485,7 @@ namespace AggioCad.Windows
         }
 
         // A key run by an editor of the window (presets, rows, Startup Suite):
-        bool Owned(string key) =>
+        private bool Owned(string key) =>
             (Presets != null && Presets.Owns(key)) || (Rows != null && Rows.Owns(key)) || (Suite != null && Suite.Owns(key));
 
         // The value of a plain list, as get_tile of a DCL list_box: the index of its item
@@ -507,7 +507,7 @@ namespace AggioCad.Windows
         }
 
         // Selects the items of a plain list from its value (see ListValue):
-        static void SelectList(ListBox l, string v)
+        private static void SelectList(ListBox l, string v)
         {
             // the indexes are those of all its items, while a search filters it too:
             var all = l.ItemsSource as System.Collections.IList ?? l.Items;
@@ -523,7 +523,7 @@ namespace AggioCad.Windows
 
         // A button that selects items of a list (Win.Selects): "lst:*" all of them, "lst:"
         // none, "lst:@key" the indexes held by the value of key:
-        void Selects(string s)
+        private void Selects(string s)
         {
             int c = s.IndexOf(':', StringComparison.Ordinal);
             if (c < 0 || !(Find(s.Substring(0, c)) is ListBox l)) return;
@@ -541,7 +541,7 @@ namespace AggioCad.Windows
         }
 
         // The list key scrolled to its item i, at its top (Win.Jump):
-        void Jump(string key, int i)
+        private void Jump(string key, int i)
         {
             if (!(Find(key) is ListBox t) || i < 0 || i >= t.Items.Count) return;
             t.ScrollIntoView(t.Items[i]);
@@ -554,7 +554,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static ScrollViewer ScrollerOf(DependencyObject d)
+        private static ScrollViewer ScrollerOf(DependencyObject d)
         {
             if (d is ScrollViewer sv) return sv;
             for (int k = 0; k < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); k++)
@@ -564,7 +564,7 @@ namespace AggioCad.Windows
 
         // The text boxes a list fills with the columns of its item picked (Win.Fills="var:0,
         // val:1": the item divided by tabs), as the action of a DCL list_box did:
-        void FillFrom(ListBox l)
+        private void FillFrom(ListBox l)
         {
             string fills = Win.GetFills(l);
             if (string.IsNullOrEmpty(fills) || !(l.SelectedItem is string item)) return;
@@ -593,7 +593,7 @@ namespace AggioCad.Windows
         // columns 0 or 2 hold each word typed, accents and case ignored; "lst": the whole item;
         // "lst:4;ind:5": the columns 5 in place of 4 while the checkbox ind is on). The text
         // naming the list in its Win.CountOf shows how many are listed (Win.CountText):
-        void Filter(TextBox x)
+        private void Filter(TextBox x)
         {
             string spec = Win.GetFilter(x);
             if (string.IsNullOrEmpty(spec)) return;
@@ -652,7 +652,7 @@ namespace AggioCad.Windows
 
         // The texts that count the items of the list l listed (Win.CountOf="lst", Win.CountText
         // "{0} of {1} words": those listed, all of them):
-        void Count(ListBox l)
+        private void Count(ListBox l)
         {
             foreach (var tb in _all.OfType<TextBlock>().Where(t => Win.GetCountOf(t) == l.Name))
             {
@@ -665,7 +665,7 @@ namespace AggioCad.Windows
 
         // The item of a list that holds o (an element of its template), null when o is not
         // in an item (its scroll bar):
-        static DependencyObject Item(DependencyObject o)
+        private static DependencyObject Item(DependencyObject o)
         {
             while (o != null && !(o is ListBoxItem))
                 o = o is Visual || o is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(o) : LogicalTreeHelper.GetParent(o);
@@ -676,7 +676,7 @@ namespace AggioCad.Windows
         // the Win.Close of the gallery):
         // A tile of the gallery g picked: the window closed with its index and the status of
         // the Win.Close of the gallery (1 without), or edit (the item of its right-click menu):
-        void Pick(Gallery g, int index, int edit = 0)
+        private void Pick(Gallery g, int index, int edit = 0)
         {
             _s.Values[g.Name] = index.ToString(CultureInfo.InvariantCulture);
             int status = 1;
@@ -688,7 +688,7 @@ namespace AggioCad.Windows
             if (!_closed) Window.Close();
         }
 
-        void Changed(string key, string value, FrameworkElement from)
+        private void Changed(string key, string value, FrameworkElement from)
         {
             if (_filling) return;
             _s.Values[key] = value;
@@ -730,7 +730,7 @@ namespace AggioCad.Windows
             finally { _filling = was; }
         }
 
-        static IEnumerable<string> Keys(string list) =>
+        private static IEnumerable<string> Keys(string list) =>
             list.Split(',').Select(k => k.Trim()).Where(k => k.Length > 0);
 
         // The controls from the values (a control without a value gives its own to the values,
@@ -845,8 +845,8 @@ namespace AggioCad.Windows
         // selected (the sheets of a project, what each one has of the revision picked). l can
         // be a drop-down (a ComboBox: the units of the pattern picked), followed each time the
         // rules are read again (Refresh), since a preset window sets it quietly:
-        readonly Dictionary<string, object> _byOwn = new Dictionary<string, object>();
-        void Follow(Selector l)
+        private readonly Dictionary<string, object> _byOwn = new Dictionary<string, object>();
+        private void Follow(Selector l)
         {
             var targets = _all.Where(e => Named(e) && Win.GetItemsBy(e) == l.Name).ToList();
             if (targets.Count == 0) return;
@@ -923,7 +923,7 @@ namespace AggioCad.Windows
             return false;
         }
 
-        static bool All(string rule, Func<string, string> get)
+        private static bool All(string rule, Func<string, string> get)
         {
             foreach (var k in Keys(rule))
             {
@@ -946,13 +946,13 @@ namespace AggioCad.Windows
             return true;
         }
 
-        string Docs()
+        private string Docs()
         {
             _s.Values.TryGetValue(Session.DocsKey(Win.GetDocs(Window)), out string t);
             return string.IsNullOrEmpty(t) ? null : t;
         }
 
-        void Click(Button b)
+        private void Click(Button b)
         {
             if (b.Name == "docs") { try { Session.OpenTarget(Docs()); } catch (Exception e) { Error("Unable to open the docs: " + e.Message); } return; }
             if (Presets != null && Presets.Click(b)) { Refresh(); return; }
@@ -1015,7 +1015,7 @@ namespace AggioCad.Windows
         internal Func<int, bool> Intercept;
 
         // The text boxes checked (Win.Check) before the window closes:
-        bool Checks()
+        private bool Checks()
         {
             if (Presets != null) return Presets.Check() && (Rows == null || Rows.Check());
             if (Rows != null && !Rows.Check()) return false;
@@ -1075,7 +1075,7 @@ namespace AggioCad.Windows
         }
 
         // An AutoCAD color: 1 to 255, or r,g,b (0 to 255 each), as Remote>>Agl:MaterialColorParse:
-        static bool Color(string text)
+        private static bool Color(string text)
         {
             var f = text.Split(',');
             if (f.Length != 1 && f.Length != 3) return false;

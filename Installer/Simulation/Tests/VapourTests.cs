@@ -24,21 +24,21 @@ namespace AggioCad.Simulation.Tests
 {
     public class VapourTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
-        static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
-        static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
+        private static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
+        private static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
 
-        static double[] By(Detail d, Dictionary<string, double> v) =>
+        private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
-        const double Ti = 20, Te = -10, RhI = 50, RhE = 80;
+        private const double Ti = 20, Te = -10, RhI = 50, RhE = 80;
 
         // A wall of two layers, 100 mm each, between an interior at 20 C and 50 % (Rsi 0.13) and
         // an exterior at -10 C and 80 % (Rse 0.04), 200 mm high, in millimetres: the interior layer
         // of lambda li and delta di, the exterior one of lambda le and delta de:
-        static (Detail, Thermal, double[] delta, double[] rh, double[] temp) Wall(double h, double li, double di, double le, double de)
+        private static (Detail, Thermal, double[] delta, double[] rh, double[] temp) Wall(double h, double li, double di, double le, double de)
         {
             var regs = new List<Region>
             {

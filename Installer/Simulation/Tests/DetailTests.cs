@@ -24,11 +24,11 @@ namespace AggioCad.Simulation.Tests
 {
     public class DetailTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
-        static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
-        static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
+        private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
+        private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
 
         [Fact]
         public void LinesGoThroughTheVerticesAndKeepTheTargetSize()

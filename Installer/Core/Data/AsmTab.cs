@@ -69,7 +69,7 @@ namespace AggioCad.Core.Data
         public string Bk = "";
         public string[] Def;
 
-        AsmTab(Bundle b, Units u, List<string> defined, string qdBorder, Shows.PatUnits pats) : base(b, u, defined)
+        private AsmTab(Bundle b, Units u, List<string> defined, string qdBorder, Shows.PatUnits pats) : base(b, u, defined)
         {
             QdBorder = qdBorder;
             Pats = pats ?? (p => null);
@@ -130,7 +130,7 @@ namespace AggioCad.Core.Data
         }
 
         // The groups of the materials by id in any case (Dyl:QuickDrawAsmMatGroup), for the rows:
-        Func<string, string> GroupOf()
+        private Func<string, string> GroupOf()
         {
             var groups = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var m in Mats.Mats)
@@ -159,8 +159,8 @@ namespace AggioCad.Core.Data
 
         // *qd:layerhatch*, *mt:ends*, *mt:corners*, *mt:laps*, *mt:joints*: the lists of the Band
         // Settings window of a layer, (key label), without Ask:
-        static readonly (string, string)[] HatchModes = { ("Line", "Layer center"), ("Edge", "Layer edge"), ("Origin", "Drawing origin") };
-        static readonly (string Key, (string, string)[] Items)[] BandLists =
+        private static readonly (string, string)[] HatchModes = { ("Line", "Layer center"), ("Edge", "Layer edge"), ("Origin", "Drawing origin") };
+        private static readonly (string Key, (string, string)[] Items)[] BandLists =
         {
             ("men", new[] { ("Square", "Square"), ("Open", "Open"), ("Extended", "Extended"), ("Round", "Round"), ("Angled", "Angled") }),
             ("mco", new[] { ("Mitered", "Mitered"), ("Beveled", "Beveled"), ("Round", "Round"), ("Lapped", "Lapped") }),
@@ -169,7 +169,7 @@ namespace AggioCad.Core.Data
         };
 
         // (Dyl:QuickDrawUnitInches): the inches of a drawing unit:
-        double UnitInches =>
+        private double UnitInches =>
             U.Insunits == 1 ? 1.0 : U.Insunits == 2 ? 12.0 : U.Insunits == 4 ? 1.0 / 25.4 : U.Insunits == 5 ? 1.0 / 2.54
             : U.Insunits == 6 ? 1000.0 / 25.4 : U.Measurement == 1 ? 1.0 / 25.4 : 1.0;
 
@@ -254,9 +254,9 @@ namespace AggioCad.Core.Data
 
         // *qd:layerband*: the band settings of a layer when they are the defaults (its last 13
         // values, after On):
-        static readonly string[] LayerBand = AsmWindow.LayerBand.Concat(Assemblies.LayerScale).ToArray();
+        private static readonly string[] LayerBand = AsmWindow.LayerBand.Concat(Assemblies.LayerScale).ToArray();
 
-        static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
+        private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
         // (Dyl:QuickDrawLayersOf rows def): the layers of the rows of the window, or the message
         // of the first one not valid:
@@ -302,7 +302,7 @@ namespace AggioCad.Core.Data
 
         // The message of the first value of checks not valid (Remote>>Agl:MaterialDlgCheck); a
         // check of no key (default) is left out:
-        static string First(params (string Key, string Val)[] checks)
+        private static string First(params (string Key, string Val)[] checks)
         {
             foreach (var c in checks)
                 if (c.Key != null && DlgCheck(c.Key, c.Val) is string m) return m;
@@ -311,7 +311,7 @@ namespace AggioCad.Core.Data
 
         // The overrides of a hatch (from 1), of a border or of lines (from 2): the color, the
         // linetype, the linetype scale and the transparency each checked when it is on:
-        static string Overrides(string[] x, int from) =>
+        private static string Overrides(string[] x, int from) =>
             First(new[] { ("bcv", 0), ("blt", 2), ("bsc", 4), ("btr", 8) }
                   .Select(c => Lisp.Nth(x, from + c.Item2) == "1" ? (c.Item1, Lisp.Nth(x, from + c.Item2 + 1)) : default((string, string)))
                   .ToArray());
@@ -368,7 +368,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Dyl:QuickDrawAsmLinesCheck d name):
-        static string LinesCheck(string[] d, string name)
+        private static string LinesCheck(string[] d, string name)
         {
             if (d[0] != "1") return null;
             if (d[1] == "") return name + ": no layer key, add one in the Layer Keys window.";

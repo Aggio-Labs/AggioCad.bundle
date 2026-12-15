@@ -183,7 +183,7 @@ namespace AggioCad.Simulation.Core
         // by one cell too. A cell wet stays held. Returns the sweeps:
         public const int MaxSweeps = 2000;
 
-        static int Relax(Vapour v, bool[] solved, bool[] held, bool[] wet, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp)
+        private static int Relax(Vapour v, bool[] solved, bool[] held, bool[] wet, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp)
         {
             var p = v.Pv;
             var near = new bool[n];
@@ -223,7 +223,7 @@ namespace AggioCad.Simulation.Core
         // The face between the cells a and b (b after a on one axis), as Thermal.Face: between two
         // cells solved, its conductance in g[a]; between a cell solved and a climate with a
         // pressure, in kc and kp of the cell:
-        static void Face(Detail d, bool[] solved, double[] delta, double[] pc, int a, int b, double da, double db, double len,
+        private static void Face(Detail d, bool[] solved, double[] delta, double[] pc, int a, int b, double da, double db, double len,
                          double[] g, double[] kc, double[] kp)
         {
             if (solved[a] && solved[b])
@@ -245,7 +245,7 @@ namespace AggioCad.Simulation.Core
         // The face of conductance k between the cell c (not held) and its neighbour e: in the
         // matrix when e is not held either (its coupling in a[c] when e is after c), on the right
         // side when e is held (at its saturation pressure):
-        static void Couple(int c, int e, double k, bool[] on, bool[] held, double[] psat, double[] diag, double[] b, double[] a)
+        private static void Couple(int c, int e, double k, bool[] on, bool[] held, double[] psat, double[] diag, double[] b, double[] a)
         {
             if (k == 0) return;
             diag[c] += k;
@@ -254,7 +254,7 @@ namespace AggioCad.Simulation.Core
         }
 
         // What comes into the cell c less what goes out (ng/(s.m)), its neighbours and climates:
-        static double Net(Vapour v, int c, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp, bool[] solved)
+        private static double Net(Vapour v, int c, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp, bool[] solved)
         {
             double p = v.Pv[c], net = kp[c] - kc[c] * p;
             if (c + 1 < n && ge[c] != 0) net += ge[c] * (v.Pv[c + 1] - p);

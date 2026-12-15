@@ -30,15 +30,15 @@ namespace AggioCad.Core.Data
 {
     public sealed class Store
     {
-        sealed class Entry
+        private sealed class Entry
         {
             public long Date, Size;
             public Table Table;
         }
 
-        readonly Encoding enc;
-        readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
-        readonly object gate = new object();
+        private readonly Encoding enc;
+        private readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+        private readonly object gate = new object();
 
         // What the store did since the session started, for Agl-Diagnostics:
         public int Reads { get; private set; }

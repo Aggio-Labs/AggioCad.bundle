@@ -10,7 +10,7 @@ using Xunit;
 
 public class PlotStylesTests
 {
-    static string Res(string name)
+    private static string Res(string name)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
@@ -20,7 +20,7 @@ public class PlotStylesTests
     }
 
     // A table as AutoCAD writes it: the header, then the text compressed.
-    static byte[] Write(string text)
+    private static byte[] Write(string text)
     {
         var body = Encoding.Latin1.GetBytes(text + "\0");
         using var packed = new MemoryStream();

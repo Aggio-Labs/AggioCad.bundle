@@ -122,7 +122,7 @@ namespace AggioCad.Windows
         [LispFunction("Agl:QuickDrawWindow")]
         public object QuickDraw(ResultBuffer args) => Show(args, "Agl:QuickDrawWindow", () => TabRun.QuickDraw);
 
-        static object Show(ResultBuffer args, string name, Func<TabKind> kind)
+        private static object Show(ResultBuffer args, string name, Func<TabKind> kind)
         {
             string what = "the window";
             try
@@ -145,7 +145,7 @@ namespace AggioCad.Windows
     // A tab: what it opens, the codes it gives to the Lisp, what it is given back; the window being
     // edited (kept for a click of the Manager and for the Lisp), the units of the patterns, the
     // sort of the list and the preset shown last, for the session:
-    abstract class TabKind
+    internal abstract class TabKind
     {
         public PresetTab Tab;
         public string Srt = "Name";
@@ -194,7 +194,7 @@ namespace AggioCad.Windows
         public Shows.PatUnits PatUnits => p => Pats.TryGetValue(p, out var x) ? x : null;
     }
 
-    sealed class AsmKind : TabKind
+    internal sealed class AsmKind : TabKind
     {
         public override string What => "the Assembly Presets";
         public override string ShowSetting => "DynalispPresetShowQuickDrawAssembly";
@@ -214,7 +214,7 @@ namespace AggioCad.Windows
         public override bool NeedsPats => false;
     }
 
-    sealed class HatchKind : TabKind
+    internal sealed class HatchKind : TabKind
     {
         public override string What => "the Hatch Presets";
         public override string ShowSetting => "DynalispPresetShowHatchPreset";
@@ -243,7 +243,7 @@ namespace AggioCad.Windows
         }
     }
 
-    sealed class MatKind : TabKind
+    internal sealed class MatKind : TabKind
     {
         public override string What => "the Materials";
         public override string ShowSetting => "DynalispPresetShowMaterial";
@@ -260,7 +260,7 @@ namespace AggioCad.Windows
         public override bool ForLisp(int status) => status >= 8 && status <= 10;
     }
 
-    sealed class ShapeKind : TabKind
+    internal sealed class ShapeKind : TabKind
     {
         public override string What => "Quick Shape";
         public override string ShowSetting => "DynalispPresetShowQuickShape";
@@ -286,13 +286,13 @@ namespace AggioCad.Windows
         }
     }
 
-    sealed class QuickDrawKind : TabKind
+    internal sealed class QuickDrawKind : TabKind
     {
         public override string What => "Quick Draw";
         public override string ShowSetting => "DynalispPresetShowQuickDraw";
 
         // (the assemblies given by the Lisp: rows of AsmsFrom)
-        static List<string[]> Asms(Lisp.List ctx) =>
+        private static List<string[]> Asms(Lisp.List ctx) =>
             TabRun.Get(ctx, "asms")?.Skip(1).OfType<Lisp.List>().Select(r => r.Select(Lisp.Str).ToArray()).ToList();
 
         public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
@@ -327,7 +327,7 @@ namespace AggioCad.Windows
         }
     }
 
-    static class TabRun
+    internal static class TabRun
     {
         public static readonly TabKind Asm = new AsmKind(), Hatch = new HatchKind(), Mat = new MatKind(), Shape = new ShapeKind(),
                                        QuickDraw = new QuickDrawKind();
@@ -357,7 +357,7 @@ namespace AggioCad.Windows
             _ => 0,
         };
 
-        static double? Real(object o) => o switch
+        private static double? Real(object o) => o switch
         {
             double d => d,
             short s => s,
@@ -368,7 +368,7 @@ namespace AggioCad.Windows
         public static List<string> Strs(Lisp.List l) => l == null ? new List<string>() : l.Skip(1).Select(Lisp.Str).ToList();
 
         // The units of the patterns of ctx (pats) into those of the tab:
-        static bool PatsOf(TabKind k, Lisp.List ctx)
+        private static bool PatsOf(TabKind k, Lisp.List ctx)
         {
             var pl = Get(ctx, "pats");
             if (pl == null) return false;
@@ -485,7 +485,7 @@ namespace AggioCad.Windows
 
         // The end of Remote>>Dyl:PresetDialog on OK, Draw or Save: the presets (and the aliases)
         // written when they changed, the window given up:
-        static ResultBuffer Save(TabKind k, Bundle b, PresetTab t, int st, string tab)
+        private static ResultBuffer Save(TabKind k, Bundle b, PresetTab t, int st, string tab)
         {
             k.Last = t.Idx;
             var written = t.Write();
@@ -506,7 +506,7 @@ namespace AggioCad.Windows
         }
 
         // The names an alias cannot take of ctx (taken) into those of the tab:
-        static void TakenOf(TabKind k, Lisp.List ctx)
+        private static void TakenOf(TabKind k, Lisp.List ctx)
         {
             var tl = Get(ctx, "taken");
             if (tl == null) return;
@@ -515,7 +515,7 @@ namespace AggioCad.Windows
         }
 
         // (-4 ("names" alias ...)):
-        static ResultBuffer Names(List<string> names)
+        private static ResultBuffer Names(List<string> names)
         {
             var rb = new ResultBuffer();
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -528,11 +528,11 @@ namespace AggioCad.Windows
             return rb;
         }
 
-        static Session NewSession() =>
+        private static Session NewSession() =>
             new Session { ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false), Dark = Bridge.DarkTheme(), FitToScreen = true, Places = new Places() };
 
         // A value of the Core into the session, as Bridge.Give puts the values of the Lisp:
-        static void Put(Session s, WinVal v)
+        private static void Put(Session s, WinVal v)
         {
             if (v.Rows != null) s.Rows[v.Key] = v.Rows;
             else if (v.List != null)
@@ -549,7 +549,7 @@ namespace AggioCad.Windows
 
         // What the window gave back (Remote>>Dyl:PresetWinGet): the presets, the list, the
         // Show group, saved as default when Set default was clicked; the tab picked:
-        static string Back(TabKind k, PresetTab t, Session s)
+        private static string Back(TabKind k, PresetTab t, Session s)
         {
             string V(string key) => s.Values.TryGetValue(key, out var x) ? x : null;
             t.Get(s.Rows.TryGetValue("pst/rows", out var rows) ? rows : null, V("pst.idx"), V("pst.sel"), V("flt"), V("pst.shw"), V("srt"),
@@ -560,7 +560,7 @@ namespace AggioCad.Windows
         }
 
         // (setenv name value): the user setting of the FixedProfile of AutoCAD:
-        static void SetEnv(string name, string value)
+        private static void SetEnv(string name, string value)
         {
             try
             {
@@ -571,7 +571,7 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        static ResultBuffer Code(int status)
+        private static ResultBuffer Code(int status)
         {
             var rb = new ResultBuffer();
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
@@ -580,7 +580,7 @@ namespace AggioCad.Windows
             return rb;
         }
 
-        static void Pair(ResultBuffer rb, string key, string value)
+        private static void Pair(ResultBuffer rb, string key, string value)
         {
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             rb.Add(new TypedValue((int)LispDataType.Text, key));
@@ -588,14 +588,14 @@ namespace AggioCad.Windows
             rb.Add(new TypedValue((int)LispDataType.DottedPair));
         }
 
-        static void Cells(ResultBuffer rb, IEnumerable<string> cells)
+        private static void Cells(ResultBuffer rb, IEnumerable<string> cells)
         {
             foreach (var c in cells) rb.Add(new TypedValue((int)LispDataType.Text, c ?? ""));
         }
 
         // (status ("tab" . "i") ("id" . id) ("written" . "1") ("counts" (GROUP . n) ...)
         // ("shown" cell ...) ("sel" (cell ...) ...)):
-        static ResultBuffer Result(TabKind k, int status, PresetTab t, string tab, bool? written)
+        private static ResultBuffer Result(TabKind k, int status, PresetTab t, string tab, bool? written)
         {
             var rb = new ResultBuffer();
             rb.Add(new TypedValue((int)LispDataType.ListBegin));

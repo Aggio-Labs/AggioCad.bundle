@@ -31,7 +31,7 @@ using DbPolyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
 namespace AggioCad.Simulation
 {
-    static class Keep
+    internal static class Keep
     {
         public class Made
         {
@@ -148,7 +148,7 @@ namespace AggioCad.Simulation
         }
 
         // A polyline through the points l, closed when its ends meet:
-        static DbPolyline Line(List<P> l, double eps)
+        private static DbPolyline Line(List<P> l, double eps)
         {
             var pl = new DbPolyline();
             bool closed = l.Count > 3 && Math.Abs(l[0].X - l[l.Count - 1].X) < eps && Math.Abs(l[0].Y - l[l.Count - 1].Y) < eps;

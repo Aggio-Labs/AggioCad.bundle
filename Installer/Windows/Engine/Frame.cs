@@ -41,21 +41,21 @@ namespace AggioCad.Windows
         // The shape of the frame, its width divided by its height:
         public double Aspect { get => (double)GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
 
-        const double Handle = 12, MinSide = 32;
+        private const double Handle = 12, MinSide = 32;
 
-        readonly Grid _box = new Grid { ClipToBounds = true };
-        readonly Image _image = new Image { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        readonly Canvas _over = new Canvas { Background = Brushes.Transparent };
-        readonly Path _mask = new Path { Fill = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), IsHitTestVisible = false };
-        readonly Rectangle _frame = new Rectangle { StrokeThickness = 2, IsHitTestVisible = false };
-        readonly Rectangle _grip = new Rectangle { Width = Handle, Height = Handle, Cursor = Cursors.SizeNWSE };
-        readonly TextBlock _none = StartUi.Text("No picture", "Dyl.Muted");
-        BitmapSource _pic;
-        Rect _shown, _crop;               // the picture as shown, the frame (both in the control)
-        Point _from;
-        Rect _start;
-        int _drag;                        // 0 none, 1 moving, 2 sizing
-        Action<string> _give;
+        private readonly Grid _box = new Grid { ClipToBounds = true };
+        private readonly Image _image = new Image { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        private readonly Canvas _over = new Canvas { Background = Brushes.Transparent };
+        private readonly Path _mask = new Path { Fill = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), IsHitTestVisible = false };
+        private readonly Rectangle _frame = new Rectangle { StrokeThickness = 2, IsHitTestVisible = false };
+        private readonly Rectangle _grip = new Rectangle { Width = Handle, Height = Handle, Cursor = Cursors.SizeNWSE };
+        private readonly TextBlock _none = StartUi.Text("No picture", "Dyl.Muted");
+        private BitmapSource _pic;
+        private Rect _shown, _crop;               // the picture as shown, the frame (both in the control)
+        private Point _from;
+        private Rect _start;
+        private int _drag;                        // 0 none, 1 moving, 2 sizing
+        private Action<string> _give;
 
         public PictureFrame()
         {
@@ -92,7 +92,7 @@ namespace AggioCad.Windows
         }
 
         // The frame as large as the picture lets it, in its middle:
-        void Reset()
+        private void Reset()
         {
             if (_pic == null || _box.ActualWidth <= 0 || _box.ActualHeight <= 0) { Give(); return; }
             double s = Math.Min(_box.ActualWidth / _pic.PixelWidth, _box.ActualHeight / _pic.PixelHeight);
@@ -103,7 +103,7 @@ namespace AggioCad.Windows
             Draw();
         }
 
-        void Draw()
+        private void Draw()
         {
             var g = new GeometryGroup { FillRule = FillRule.EvenOdd };
             g.Children.Add(new RectangleGeometry(_shown));
@@ -119,7 +119,7 @@ namespace AggioCad.Windows
         }
 
         // The part kept, in the pixels of the picture:
-        void Give()
+        private void Give()
         {
             if (_give == null) return;
             if (_pic == null || _shown.Width <= 0) { _give(""); return; }
@@ -131,11 +131,11 @@ namespace AggioCad.Windows
             _give(string.Join(" ", new[] { x, y, w, h }));
         }
 
-        static int Clamp(int v, int a, int b) => Math.Max(a, Math.Min(b, v));
-        static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
+        private static int Clamp(int v, int a, int b) => Math.Max(a, Math.Min(b, v));
+        private static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
 
         // The frame moved to x, y (its top-left corner), kept on the picture:
-        void Place(double x, double y, double w)
+        private void Place(double x, double y, double w)
         {
             w = Clamp(w, Math.Min(MinSide * Math.Max(1, Aspect), _shown.Width), Math.Min(_shown.Width, _shown.Height * Aspect));
             double h = w / Aspect;
@@ -145,7 +145,7 @@ namespace AggioCad.Windows
             Draw();
         }
 
-        void Down(object sender, MouseButtonEventArgs e)
+        private void Down(object sender, MouseButtonEventArgs e)
         {
             var p = e.GetPosition(_over);
             var grip = new Rect(_crop.Right - Handle, _crop.Bottom - Handle, Handle * 1.5, Handle * 1.5);
@@ -162,7 +162,7 @@ namespace AggioCad.Windows
             e.Handled = true;
         }
 
-        void Move(object sender, MouseEventArgs e)
+        private void Move(object sender, MouseEventArgs e)
         {
             if (_drag == 0) return;
             var p = e.GetPosition(_over);
@@ -178,7 +178,7 @@ namespace AggioCad.Windows
         }
 
         // The wheel sizes the frame about its middle:
-        void Wheel(object sender, MouseWheelEventArgs e)
+        private void Wheel(object sender, MouseWheelEventArgs e)
         {
             double w = _crop.Width * Math.Pow(1.1, -e.Delta / 120.0);
             w = Clamp(w, Math.Min(MinSide * Math.Max(1, Aspect), _shown.Width), Math.Min(_shown.Width, _shown.Height * Aspect));

@@ -58,7 +58,7 @@ namespace AggioCad.Core.Data
         // defaults:
         public static readonly string[] LayerBand = { "Line", "Square", "", "45", "Mitered", "4", "First", "Interrupted" };
 
-        static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
+        private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
         // (Dyl:QuickDrawAsmWinMats lst) for the presets lst (the layers, Border lines and
         // Dividing lines of each one, its columns 3, 4 and 5): the materials by group, in the
@@ -144,7 +144,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Dyl:QuickDrawLayersDefBorder def): the border of a row as the layers keep it:
-        static string[] DefBorder(string[] r) => Sub(r, 14, 2).Concat(Sub(r, 17, 10)).ToArray();
+        private static string[] DefBorder(string[] r) => Sub(r, 14, 2).Concat(Sub(r, 17, 10)).ToArray();
 
         // (Dyl:QuickDrawLayersRows lst def): the rows of the window for the P layers of lst, group
         // the group of a material (Dyl:QuickDrawAsmMatGroup):
@@ -172,7 +172,7 @@ namespace AggioCad.Core.Data
 
         // (Dyl:QuickDrawAsmLinesOf str): the lines split for the window, on the key bk when they
         // have none; off when there is no key at all:
-        static string[] LinesOf(string str, string bk)
+        private static string[] LinesOf(string str, string bk)
         {
             var b = Assemblies.Lines(str);
             if (b[1] != "") return b;

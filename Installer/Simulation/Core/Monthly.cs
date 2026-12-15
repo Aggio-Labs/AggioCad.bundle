@@ -133,7 +133,7 @@ namespace AggioCad.Simulation.Core
             return res;
         }
 
-        static bool Same(double[] a, double[] b)
+        private static bool Same(double[] a, double[] b)
         {
             for (int i = 0; i < a.Length; i++)
                 if (!(a[i] == b[i] || (double.IsNaN(a[i]) && double.IsNaN(b[i])))) return false;

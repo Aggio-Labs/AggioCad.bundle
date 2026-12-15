@@ -59,10 +59,10 @@ using System.Windows.Threading;
 
 namespace AggioCad.Windows
 {
-    static class Program
+    internal static class Program
     {
         [STAThread]
-        static int Main(string[] args)
+        private static int Main(string[] args)
         {
             string root = Root();
             if (root == null) { Console.Error.WriteLine("PackageContents.xml not found above " + Environment.CurrentDirectory); return 2; }
@@ -117,15 +117,15 @@ namespace AggioCad.Windows
 
         // ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
 
-        sealed class MemPlaces : IPlaces
+        private sealed class MemPlaces : IPlaces
         {
-            readonly Dictionary<string, string> _d = new Dictionary<string, string>();
+            private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
             public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
             public void Set(string name, string value) => _d[name] = value;
             public string First => _d.Keys.FirstOrDefault();
         }
 
-        static void FitCheck(string xaml, string sample)
+        private static void FitCheck(string xaml, string sample)
         {
             Console.WriteLine(Path.GetFileName(xaml) + ":");
             var places = new MemPlaces();
@@ -155,9 +155,9 @@ namespace AggioCad.Windows
             s.Show(xaml);
         }
 
-        static string Sz(Size z) => Math.Round(z.Width) + "x" + Math.Round(z.Height);
+        private static string Sz(Size z) => Math.Round(z.Width) + "x" + Math.Round(z.Height);
 
-        static void Report(string label, Window w)
+        private static void Report(string label, Window w)
         {
             var sv = w.Content as ScrollViewer;
             var sb = new System.Text.StringBuilder();
@@ -181,7 +181,7 @@ namespace AggioCad.Windows
             Console.WriteLine(sb.ToString());
         }
 
-        static void Pump(int ms)
+        private static void Pump(int ms)
         {
             var frame = new DispatcherFrame();
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
@@ -191,7 +191,7 @@ namespace AggioCad.Windows
         }
 
         // The folder of PackageContents.xml, from the current folder up:
-        static string Root()
+        private static string Root()
         {
             for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
                 if (File.Exists(Path.Combine(d.FullName, "PackageContents.xml"))) return d.FullName;
@@ -200,11 +200,11 @@ namespace AggioCad.Windows
 
         // The items of a list, divided by |; \| is a | inside an item (a shape of Quick Shape,
         // Library|Block):
-        static List<string> Items(string value) =>
+        private static List<string> Items(string value) =>
             value.Replace("\\|", "\u0001", StringComparison.Ordinal).Split('|').Select(x => x.Replace("\u0001", "|", StringComparison.Ordinal)).ToList();
 
         // The values of a sample file, as the Lisp gives them:
-        static void Read(Session s, string sample)
+        private static void Read(Session s, string sample)
         {
             if (!File.Exists(sample)) throw new FileNotFoundException("Sample values not found: " + sample);
             foreach (var raw in File.ReadAllLines(sample))
@@ -232,7 +232,7 @@ namespace AggioCad.Windows
         }
 
         // The part of a window a Section names (see the top of this file):
-        static FrameworkElement Part(DependencyObject root, string spec)
+        private static FrameworkElement Part(DependencyObject root, string spec)
         {
             int colon = spec.IndexOf(':', StringComparison.Ordinal);
             string type = colon > 0 ? spec.Substring(0, colon) : null, name = colon > 0 ? spec.Substring(colon + 1) : spec;
@@ -258,7 +258,7 @@ namespace AggioCad.Windows
         }
 
         // Every element of a type below root, in the visual tree:
-        static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
+        private static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
             {
@@ -269,12 +269,12 @@ namespace AggioCad.Windows
         }
 
         // The picture of the light theme beside the one of AggioCad Dark: <Page>-window-light.png.
-        static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
+        private static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
 
         // The margin of the window kept around a section:
-        const double SectionPad = 12;
+        private const double SectionPad = 12;
 
-        static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
+        private static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
         {
             var s = new Session { Dark = dark };
             Read(s, sample);

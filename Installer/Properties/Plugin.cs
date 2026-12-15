@@ -47,7 +47,7 @@ namespace AggioCad.Properties
     {
         // The classes each row is added to (with those derived from them), and the GUID of the
         // row for each one (never changed: the palette may keep them):
-        static readonly (string Class, bool Area, string Guid)[] Rows =
+        private static readonly (string Class, bool Area, string Guid)[] Rows =
         {
             ("AcDbCurve",  false, "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D01"),
             ("AcDbCurve",  true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D02"),
@@ -55,9 +55,9 @@ namespace AggioCad.Properties
             ("AcDbRegion", true,  "6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D04"),
         };
 
-        static readonly List<ConvertedProperty> Added = new List<ConvertedProperty>();
-        static string _status = "off";
-        static bool _tried;
+        private static readonly List<ConvertedProperty> Added = new List<ConvertedProperty>();
+        private static string _status = "off";
+        private static bool _tried;
 
         public void Initialize()
         {
@@ -72,7 +72,7 @@ namespace AggioCad.Properties
 
         public void Terminate() { }
 
-        static void OnIdle(object sender, EventArgs e)
+        private static void OnIdle(object sender, EventArgs e)
         {
             AcApp.Idle -= OnIdle;
             Add();
@@ -91,7 +91,7 @@ namespace AggioCad.Properties
             return Settings.On || Added.Count > 0 ? _status : "off";
         }
 
-        static void Add()
+        private static void Add()
         {
             if (_tried) return;
             _tried = true;
@@ -118,10 +118,10 @@ namespace AggioCad.Properties
     // at most every half second: the palette asks for each row of each object.
     public static class Settings
     {
-        static int _read = int.MinValue;
-        static bool _on;
-        static string _length = "m", _area = "m2";
-        static int _precision = -1;
+        private static int _read = int.MinValue;
+        private static bool _on;
+        private static string _length = "m", _area = "m2";
+        private static int _precision = -1;
 
         public static readonly bool Fr = Lang() == "fr";
 
@@ -130,7 +130,7 @@ namespace AggioCad.Properties
         public static string AreaUnit { get { Read(); return _area; } }
         public static int Precision { get { Read(); return _precision; } }   // -1: the drawing's
 
-        static void Read()
+        private static void Read()
         {
             int now = Environment.TickCount;
             if (_read != int.MinValue && unchecked(now - _read) < 500) return;
@@ -153,7 +153,7 @@ namespace AggioCad.Properties
         }
 
         // The language of the AutoCAD installed (the lcid ending its product key), as the ribbon:
-        static string Lang()
+        private static string Lang()
         {
             try
             {
@@ -168,13 +168,13 @@ namespace AggioCad.Properties
     // square meters), and its symbol.
     public static class Units
     {
-        static readonly Dictionary<string, (double Meters, string Symbol)> Lengths = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, (double Meters, string Symbol)> Lengths = new(StringComparer.OrdinalIgnoreCase)
         {
             ["mm"] = (0.001, "mm"), ["cm"] = (0.01, "cm"), ["m"] = (1, "m"), ["km"] = (1000, "km"),
             ["in"] = (0.0254, "in"), ["ft"] = (0.3048, "ft"), ["yd"] = (0.9144, "yd"), ["mi"] = (1609.344, "mi"),
         };
 
-        static readonly Dictionary<string, (double Meters, string Symbol)> Areas = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, (double Meters, string Symbol)> Areas = new(StringComparer.OrdinalIgnoreCase)
         {
             ["mm2"] = (1e-6, "mm²"), ["cm2"] = (1e-4, "cm²"), ["m2"] = (1, "m²"), ["ha"] = (1e4, "ha"), ["km2"] = (1e6, "km²"),
             ["in2"] = (0.00064516, "in²"), ["ft2"] = (0.09290304, "ft²"), ["yd2"] = (0.83612736, "yd²"),

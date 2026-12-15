@@ -51,8 +51,8 @@ namespace AggioCad.Windows
         // The status a window closes with when another tab is picked:
         public const int Status = 90;
 
-        readonly Border _strip;
-        UIElement _body;
+        private readonly Border _strip;
+        private UIElement _body;
 
         public string Place { get; }
 
@@ -69,7 +69,7 @@ namespace AggioCad.Windows
             }
         }
 
-        TabHost(Border strip, string place)
+        private TabHost(Border strip, string place)
         {
             _strip = strip;
             Place = place;
@@ -116,7 +116,7 @@ namespace AggioCad.Windows
             };
         }
 
-        static Border Tab(string title, bool on, int index, Action<int> pick)
+        private static Border Tab(string title, bool on, int index, Action<int> pick)
         {
             var text = new TextBlock { Text = title, FontSize = 13 };
             var tab = new Border
@@ -147,7 +147,7 @@ namespace AggioCad.Windows
         // Another tab picked: the window ends with Status (its values checked first, as OK;
         // when one is not valid it stays on its tab), the tab picked in "tab". A window shown
         // by Modeless stays open, its button given to the Lisp; any other closes:
-        static void Pick(View view, Session s, int cur, int index)
+        private static void Pick(View view, Session s, int cur, int index)
         {
             if (index == cur) return;
             s.Values.TryGetValue("tab", out string before);
@@ -189,14 +189,14 @@ namespace AggioCad.Windows
     // window (Win.Open) or by the Lisp is modal, as before.
     public static class Modeless
     {
-        enum State { None, Open, Pending, Taken }
+        private enum State { None, Open, Pending, Taken }
 
-        static State _state;
-        static View _view;
-        static Session _session;
-        static string _file;
-        static int _status;
-        static DispatcherTimer _timer;
+        private static State _state;
+        private static View _view;
+        private static Session _session;
+        private static string _file;
+        private static int _status;
+        private static DispatcherTimer _timer;
 
         // Shows a window without a modal loop, over AutoCAD (Bridge.cs):
         public static Action<Window> ShowWindow;
@@ -256,14 +256,14 @@ namespace AggioCad.Windows
             else if (_state == State.Pending && _view != null) Free();
         }
 
-        static int Index(Session s)
+        private static int Index(Session s)
         {
             if (s.Values.TryGetValue("tab", out string v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i)) return i;
             return -1;
         }
 
         // The window of path on the values of s, over the window shown (closed once it is drawn):
-        static void Show(Session s, string full)
+        private static void Show(Session s, string full)
         {
             StopTimer();
             var old = _view;
@@ -305,7 +305,7 @@ namespace AggioCad.Windows
 
         // A button that needs the Lisp clicked in the window: it stays open, disabled, and the
         // Lisp is run (false: not this window, closed as usual):
-        static bool Clicked(View view, int status)
+        private static bool Clicked(View view, int status)
         {
             if (view != _view) return false;
             // (a click while the Lisp has the window: nothing)
@@ -325,26 +325,26 @@ namespace AggioCad.Windows
         }
 
         // The window given back to the user, its button dropped:
-        static void Free()
+        private static void Free()
         {
             StopTimer();
             _state = State.Open;
             if (_view != null) { Enable(_view.Window, true); Activate(_view.Window); }
         }
 
-        static void StopTimer()
+        private static void StopTimer()
         {
             if (_timer == null) return;
             _timer.Stop();
             _timer = null;
         }
 
-        static void Close(Window w)
+        private static void Close(Window w)
         {
             try { w.Close(); } catch { }
         }
 
-        static void Activate(Window w)
+        private static void Activate(Window w)
         {
             try
             {
@@ -354,7 +354,7 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        static void Enable(Window w, bool on)
+        private static void Enable(Window w, bool on)
         {
             try
             {
@@ -366,7 +366,7 @@ namespace AggioCad.Windows
 
         // No animation when the window opens and closes (DWMWA_TRANSITIONS_FORCEDISABLED), so
         // a tab shown over another one does not seem to open:
-        static void NoAnimation(Window w)
+        private static void NoAnimation(Window w)
         {
             try
             {
@@ -377,7 +377,7 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        [DllImport("user32.dll")] static extern bool EnableWindow(IntPtr hwnd, bool enable);
-        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("user32.dll")] private static extern bool EnableWindow(IntPtr hwnd, bool enable);
+        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     }
 }

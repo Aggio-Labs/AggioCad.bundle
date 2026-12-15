@@ -37,10 +37,10 @@ using AggioCad.Shared;
 
 namespace AggioCad.Windows
 {
-    static class ProjectTasksFile
+    internal static class ProjectTasksFile
     {
-        static readonly Encoding Utf8 = new UTF8Encoding(false);
-        const string Head = "Id;Done;Task;Added;DoneOn";
+        private static readonly Encoding Utf8 = new UTF8Encoding(false);
+        private const string Head = "Id;Done;Task;Added;DoneOn";
 
         internal sealed class Item
         {
@@ -105,14 +105,14 @@ namespace AggioCad.Windows
         // The tasks of a project, in their order (none when it has no file yet):
         internal static List<Item> Read(string project) => ReadFile(FileOf(project));
 
-        static List<Item> ReadFile(string file)
+        private static List<Item> ReadFile(string file)
         {
             if (!File.Exists(file)) return new List<Item>();
             using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             using (var sr = new StreamReader(fs, Utf8)) return Parse(sr.ReadToEnd());
         }
 
-        static List<Item> Parse(string text)
+        private static List<Item> Parse(string text)
         {
             var items = new List<Item>();
             foreach (var line in text.Split('\n'))
@@ -128,7 +128,7 @@ namespace AggioCad.Windows
             return items;
         }
 
-        static string Today() => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        private static string Today() => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         internal static void Add(string project, string text) =>
             Change(FileOf(project), items => items.Add(new Item
@@ -148,7 +148,7 @@ namespace AggioCad.Windows
 
         // The file read again alone (another user may be changing it: tried again for 2 s),
         // changed, written back:
-        static void Change(string file, Action<List<Item>> change)
+        private static void Change(string file, Action<List<Item>> change)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file));
             for (int i = 0; ; i++)

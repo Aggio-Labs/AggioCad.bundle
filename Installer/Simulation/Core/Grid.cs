@@ -103,7 +103,7 @@ namespace AggioCad.Simulation.Core
         }
 
         // The interval of the lines l that holds v (the last one for the last line):
-        static int Index(double[] l, double v)
+        private static int Index(double[] l, double v)
         {
             int lo = 0, hi = l.Length - 2;
             while (lo < hi)

@@ -61,7 +61,7 @@ namespace AggioCad.Ribbon
         public static string Lang { get; private set; } = "en";
 
         // The strings of the plugin itself (the drop-downs), by language:
-        static readonly Dictionary<string, Dictionary<string, string>> Strings = new()
+        private static readonly Dictionary<string, Dictionary<string, string>> Strings = new()
         {
             ["fr"] = new()
             {
@@ -101,7 +101,7 @@ namespace AggioCad.Ribbon
         // the AutoCAD installed (the lcid ending its product key, ...\ACAD-A104:40C), English for
         // another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Agl-Settings)
         // is not read: it is the language of the docs only.
-        static readonly Dictionary<string, string> Lcids = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, string> Lcids = new(StringComparer.OrdinalIgnoreCase)
             { ["409"] = "en", ["40C"] = "fr" };
 
         public static void Start()
@@ -119,7 +119,7 @@ namespace AggioCad.Ribbon
             Dirty();
         }
 
-        static string _start;
+        private static string _start;
 
         // (Agl:RibbonLang "fr"): the language of the AutoCAD installed. Returns T.
         public static object RibbonLang(ResultBuffer args)
@@ -156,7 +156,7 @@ namespace AggioCad.Ribbon
 
         // ---- the tab ----
 
-        sealed class Entry
+        private sealed class Entry
         {
             public string Id, Macro, English, Text, Title, Desc;
         }
@@ -164,7 +164,7 @@ namespace AggioCad.Ribbon
         // A tab and the texts of the language for it (none in English), found by the UID of an
         // item, else by its macro (AutoCAD may not give an item of a partial CUIx its UID), else by
         // its English label:
-        sealed class Sheet
+        private sealed class Sheet
         {
             public string TabId, File;
             public bool Host;
@@ -172,24 +172,24 @@ namespace AggioCad.Ribbon
             public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase), ByEnglish = new(StringComparer.OrdinalIgnoreCase);
             public List<Entry> ByMacro = new();
         }
-        static List<Sheet> _sheets = new();
-        static List<Entry> _entries;
-        static Sheet _sheet;      // the tab being translated (Find)
-        static string _file;
-        static bool _dirty, _asked, _tab;
-        static int _applied, _tries;
-        static int _panels, _panelsDone, _items, _itemsDone, _byId, _byMacro, _byText;
-        static readonly List<string> _missed = new();
+        private static List<Sheet> _sheets = new();
+        private static List<Entry> _entries;
+        private static Sheet _sheet;      // the tab being translated (Find)
+        private static string _file;
+        private static bool _dirty, _asked, _tab;
+        private static int _applied, _tries;
+        private static int _panels, _panelsDone, _items, _itemsDone, _byId, _byMacro, _byText;
+        private static readonly List<string> _missed = new();
 
         // The texts of the CUIx (English) of each item, kept on the item itself the first time it
         // is seen (a ribbon made again has new items, in English again):
-        sealed class Original
+        private sealed class Original
         {
             public string Text, Title;
             public object Content, Tip;
             public bool Plain;   // its tooltip was not a RibbonToolTip (kept in Tip)
         }
-        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Original> Originals = new();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Original> Originals = new();
 
         // The English title of a panel (the title of the CUIx, before it was translated), so the
         // parts still find their panel by its title on a translated tab (Host.Panel):
@@ -202,7 +202,7 @@ namespace AggioCad.Ribbon
         // The tabs: the host (AggioCad.cuix, menu group DYNALISP), its AggioDevs tab (AggioDevs.cuix,
         // Developer.cs), then each module whose manifest has a Ribbon line, with their CUIx: (tab UID,
         // the file of its texts without its language).
-        static List<(string Tab, string Base, bool Host)> Tabs()
+        private static List<(string Tab, string Base, bool Host)> Tabs()
         {
             var tabs = new List<(string, string, bool)>
             {
@@ -230,7 +230,7 @@ namespace AggioCad.Ribbon
             return tabs;
         }
 
-        static void Load(string code)
+        private static void Load(string code)
         {
             _entries = new List<Entry>();
             _sheets = new List<Sheet>();
@@ -267,12 +267,12 @@ namespace AggioCad.Ribbon
         }
 
         // A label with its spaces and line breaks made one space:
-        static string Norm(string s) => string.Join(" ", (s ?? "").Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+        private static string Norm(string s) => string.Join(" ", (s ?? "").Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
 
         // The UID of an item without the prefix AutoCAD may give it (DYNALISP.RBN_DYL_...):
-        static string Bare(string id) => id == null ? null : id.Substring(id.LastIndexOf('.') + 1);
+        private static string Bare(string id) => id == null ? null : id.Substring(id.LastIndexOf('.') + 1);
 
-        static Entry Find(string id, string macro, string english, out int how)
+        private static Entry Find(string id, string macro, string english, out int how)
         {
             how = 0;
             var s = _sheet;
@@ -337,7 +337,7 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        static void Walk(IEnumerable<RibbonItem> items)
+        private static void Walk(IEnumerable<RibbonItem> items)
         {
             foreach (var it in items)
             {
@@ -352,7 +352,7 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static void Item(RibbonItem it)
+        private static void Item(RibbonItem it)
         {
             // Only the buttons of the CUIx: not the separators, breaks, labels and drop-downs:
             if (!(it is RibbonButton)) return;
@@ -394,7 +394,7 @@ namespace AggioCad.Ribbon
 
         // The label on two lines when the label of the CUIx is (a large button), cut at the
         // space nearest its middle, as two_lines of BuildRibbon.py:
-        static string Lines(string text, string org)
+        private static string Lines(string text, string org)
         {
             if (org == null) return text;
             string br = org.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : org.Contains('\r', StringComparison.Ordinal) ? "\r" : org.Contains('\n', StringComparison.Ordinal) ? "\n" : null;

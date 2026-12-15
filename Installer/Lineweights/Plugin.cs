@@ -64,18 +64,18 @@ namespace AggioCad.Lineweights
 {
     public class Plugin : IExtensionApplication
     {
-        static Wide _overrule;
-        static Context _context;
-        static bool _added;
-        static string _error;
-        static readonly HashSet<Document> Stale = new HashSet<Document>();          // regenerated when idle
-        static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
-        static long _regens, _checked;
-        static string _lastRegen;
-        static PlotReactorManager _plots;
-        static volatile bool _plotting;
-        static bool _idle;
-        static (bool On, bool PlotStyle)? _applied;
+        private static Wide _overrule;
+        private static Context _context;
+        private static bool _added;
+        private static string _error;
+        private static readonly HashSet<Document> Stale = new HashSet<Document>();          // regenerated when idle
+        private static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
+        private static long _regens, _checked;
+        private static string _lastRegen;
+        private static PlotReactorManager _plots;
+        private static volatile bool _plotting;
+        private static bool _idle;
+        private static (bool On, bool PlotStyle)? _applied;
 
         public void Initialize()
         {
@@ -120,7 +120,7 @@ namespace AggioCad.Lineweights
             return Status();
         }
 
-        static string Status()
+        private static string Status()
         {
             if (_error != null) return "not added: " + _error;
             if (!Settings.On) return "off";
@@ -135,7 +135,7 @@ namespace AggioCad.Lineweights
 
         // Adds or removes the overrule as the setting says, and regenerates every drawing when
         // what they show changed.
-        static void Apply()
+        private static void Apply()
         {
             Settings.Read();
             State.ReadDirs();
@@ -179,12 +179,12 @@ namespace AggioCad.Lineweights
 
         // The objects whose change changes the widths: noted only (a type looked up), the
         // drawing read again and regenerated when AutoCAD is idle.
-        static void Watch(Document doc)
+        private static void Watch(Document doc)
         {
             try { doc.Database.ObjectModified += OnModified; } catch { }
         }
 
-        static void OnModified(object sender, ObjectEventArgs e)
+        private static void OnModified(object sender, ObjectEventArgs e)
         {
             if (!_added) return;
             var o = e.DBObject;
@@ -193,7 +193,7 @@ namespace AggioCad.Lineweights
             else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
         }
 
-        static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
+        private static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
         {
             if (!_added) return;
             string n = e.Name?.ToUpperInvariant();
@@ -212,14 +212,14 @@ namespace AggioCad.Lineweights
         // layout modifies the layouts and viewports and gives CANNOSCALE back: none of it
         // changes a width, and a regeneration of every viewport froze AutoCAD for a second or
         // two in a drawing of many xrefs.
-        static void Check(Database db, string why)
+        private static void Check(Database db, string why)
         {
             if (db == null) return;
             lock (Checks) Checks[db] = why;
             Later();
         }
 
-        static void OnActivated(object sender, DocumentCollectionEventArgs e)
+        private static void OnActivated(object sender, DocumentCollectionEventArgs e)
         {
             bool stale;
             lock (Stale) stale = e.Document != null && Stale.Contains(e.Document);
@@ -227,7 +227,7 @@ namespace AggioCad.Lineweights
             if (stale) Later();
         }
 
-        static void Later()
+        private static void Later()
         {
             if (_idle) return;
             _idle = true;
@@ -236,7 +236,7 @@ namespace AggioCad.Lineweights
 
         // The current drawing, if it was noted, is read again and regenerated (all its
         // viewports: the widths of the others are kept by AutoCAD until then).
-        static void OnIdle(object sender, EventArgs e)
+        private static void OnIdle(object sender, EventArgs e)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             // Never while a plot or its preview is made, nor while a command runs: a

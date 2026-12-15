@@ -54,11 +54,11 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    static class Previews
+    internal static class Previews
     {
-        const int MaxSide = 960;
-        static readonly Encoding Utf8 = new UTF8Encoding(false);
-        const string Head = "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing";
+        private const int MaxSide = 960;
+        private static readonly Encoding Utf8 = new UTF8Encoding(false);
+        private const string Head = "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing";
 
         internal sealed class Row
         {
@@ -67,18 +67,18 @@ namespace AggioCad.Windows
             public bool HasArea => Layout.Length > 0;
         }
 
-        static string Dir => Path.Combine(Activity.Folder, "Previews");
-        static string Index => Path.Combine(Activity.Folder, "Previews.csv");
-        static readonly object Gate = new object();
-        static DateTime _readTime;
-        static long _readSize = -1;
-        static Dictionary<string, Row> _rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
-        static string _fail, _lastMade;
+        private static string Dir => Path.Combine(Activity.Folder, "Previews");
+        private static string Index => Path.Combine(Activity.Folder, "Previews.csv");
+        private static readonly object Gate = new object();
+        private static DateTime _readTime;
+        private static long _readSize = -1;
+        private static Dictionary<string, Row> _rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
+        private static string _fail, _lastMade;
 
         // ---- the index ----
 
         // The rows, read again when the file changed (read on the thread of the page too):
-        static Dictionary<string, Row> Rows()
+        private static Dictionary<string, Row> Rows()
         {
             lock (Gate)
             {
@@ -102,7 +102,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static List<Row> Parse(string text)
+        private static List<Row> Parse(string text)
         {
             var rows = new List<Row>();
             foreach (var line in text.Split('\n'))
@@ -119,11 +119,11 @@ namespace AggioCad.Windows
             return rows;
         }
 
-        static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+        private static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
 
         // The index changed under its lock (read again first: another AutoCAD may have written
         // it), the pictures no row names any more deleted:
-        static void Change(Action<Dictionary<string, Row>> change)
+        private static void Change(Action<Dictionary<string, Row>> change)
         {
             lock (Gate)
             {
@@ -156,7 +156,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static string Key(string path)
+        private static string Key(string path)
         {
 #pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
@@ -164,7 +164,7 @@ namespace AggioCad.Windows
 #pragma warning restore CA5350
         }
 
-        static string Full(string path)
+        private static string Full(string path)
         {
             try { return Path.GetFullPath(path); } catch { return path; }
         }
@@ -205,7 +205,7 @@ namespace AggioCad.Windows
         }
 
         // The picture of a drawing written, with its area (null: a picture chosen, no area):
-        static void Save(string path, byte[] png, Row area)
+        private static void Save(string path, byte[] png, Row area)
         {
             KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
             string name = Key(path) + "-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + ".png";
@@ -243,7 +243,7 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = e.Message; }
         }
 
-        static void Watch(Document doc)
+        private static void Watch(Document doc)
         {
             if (doc == null) return;
             doc.CommandEnded += (s, e) =>
@@ -274,7 +274,7 @@ namespace AggioCad.Windows
 
         // The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
         // the paper space of the layout):
-        static string SpaceNow(out string layout)
+        private static string SpaceNow(out string layout)
         {
             layout = Convert.ToString(AcApp.GetSystemVariable("CTAB"), CultureInfo.InvariantCulture) ?? "";
             if (Convert.ToInt32(AcApp.GetSystemVariable("TILEMODE"), CultureInfo.InvariantCulture) == 1) { layout = "Model"; return "Model"; }
@@ -345,7 +345,7 @@ namespace AggioCad.Windows
 
         // The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
         // gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
-        static byte[] Capture(Document doc, uint width, uint height)
+        private static byte[] Capture(Document doc, uint width, uint height)
         {
             var m = typeof(Document).GetMethod("CapturePreviewImage", new[] { typeof(uint), typeof(uint) });
             if (m == null) return null;

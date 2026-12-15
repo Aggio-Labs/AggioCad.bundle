@@ -9,7 +9,7 @@ using Xunit;
 
 public class ModesTests
 {
-    static string Shipped()
+    private static string Shipped()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
@@ -18,7 +18,7 @@ public class ModesTests
         return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
     }
 
-    const string Sample = "﻿Mode;Code;Color\r\nDesignator;A;7\r\nDesignator;AD;1\r\nDesignator;S;#FF8000\r\n"
+    private const string Sample = "﻿Mode;Code;Color\r\nDesignator;A;7\r\nDesignator;AD;1\r\nDesignator;S;#FF8000\r\n"
         + "Designator;*;\r\nMajorGroup;Wall;3\r\nMajorGroup;*;8\r\nPhase;E;8\r\nPhase;D;1\r\nPhase;-;5\r\n"
         + "Phase;e;2\r\nNone;X;4\r\n";
 

@@ -77,14 +77,14 @@ namespace AggioCad.Core.Data
         };
 
         // *mt:layerscol*: the assembly in a material:
-        const int MatLayers = 60;
+        private const int MatLayers = 60;
 
         // *qd:subtiles*: the behaviors set in the Band Settings window, not tiles of this one:
-        static readonly string[] SubTiles = { "mht", "men", "mex", "mea", "mco", "mml", "mlt", "mjo", "meo", "mcn", "msw", "mfc", "mor", "moa", "mof" };
+        private static readonly string[] SubTiles = { "mht", "men", "mex", "mea", "mco", "mml", "mlt", "mjo", "meo", "mcn", "msw", "mfc", "mor", "moa", "mof" };
 
         // *qd:tiles*: the tiles of the window and their column, in their order (the behaviors, the
         // border, the view), the values the window checks:
-        static readonly (string Key, int Col)[] TileCols =
+        private static readonly (string Key, int Col)[] TileCols =
             Behaviors.Where(x => !SubTiles.Contains(x.Key)).Select(x => (x.Key, x.Col))
                      .Concat(Materials.BorderTilesAt(Border)).Concat(new[] { ("mvw", ViewCol) }).ToArray();
 
@@ -98,7 +98,7 @@ namespace AggioCad.Core.Data
                 .Concat(new[] { "mat:3", "hbr:28:inv,hha:53:inv,mbs:41,mak:38,mei:56,mwl:57,mld:59,hbi:60,hhi:61" }));
 
         // *qd:hatchnew*: the hatch of a preset of an older file, without it (columns 42 to 53):
-        static readonly string[] HatchNew = new[] { "" }.Concat(Materials.Extra.Take(10)).Concat(new[] { "0" }).ToArray();
+        private static readonly string[] HatchNew = new[] { "" }.Concat(Materials.Extra.Take(10)).Concat(new[] { "0" }).ToArray();
 
         // The default presets of *qd:defrows* (id group name material method), before Default
         // gives them the behaviors and the border of their material:
@@ -153,7 +153,7 @@ namespace AggioCad.Core.Data
         // ----- the presets read -----
 
         // (Agl:QuickDrawPad row): at least 55 columns (a copy: the rows read are shared):
-        static string[] Pad(string[] row)
+        private static string[] Pad(string[] row)
         {
             var r = new List<string>(row);
             while (r.Count < Cols55) r.Add("");
@@ -162,7 +162,7 @@ namespace AggioCad.Core.Data
 
         // (Agl:QuickDrawMatRaw mat r): the material mat with the behaviors and the border of the
         // preset r in its columns:
-        static string[] MatRaw(string[] mat, string[] r)
+        private static string[] MatRaw(string[] mat, string[] r)
         {
             var m = (string[])mat.Clone();
             foreach (var x in Behaviors)
@@ -172,7 +172,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Agl:QuickDrawFrom r mat): the preset r with the behaviors and the border of mat:
-        static string[] From(string[] r, string[] mat)
+        private static string[] From(string[] r, string[] mat)
         {
             var res = (string[])r.Clone();
             foreach (var x in Behaviors)
@@ -183,7 +183,7 @@ namespace AggioCad.Core.Data
 
         // (Agl:QuickDrawOverride r ovr mat): behaviors of its own (those of mat, else of a new
         // preset), Override "1"; ovr false: Override "0":
-        static string[] OverrideOf(string[] r, bool ovr, string[] mat) =>
+        private static string[] OverrideOf(string[] r, bool ovr, string[] mat) =>
             Lisp.Subst(From(r, ovr && mat != null ? mat : Materials.New), Override, ovr ? "1" : "0");
 
         // (Agl:QuickDrawFix row): 55 columns; its view Cut or Surface, its material and view after
@@ -220,7 +220,7 @@ namespace AggioCad.Core.Data
 
         // (Agl:QuickDrawHatchFix row): a preset without its hatch columns the key and the
         // properties of its material, a hatch; the key in upper case:
-        static string[] HatchFix(string[] r)
+        private static string[] HatchFix(string[] r)
         {
             r = (string[])r.Clone();
             if (r[NoHatch] != "0" && r[NoHatch] != "1")
@@ -232,7 +232,7 @@ namespace AggioCad.Core.Data
         // (Agl:QuickDrawBandFix row): Custom band settings "1" or "0", its ends and corners on the
         // same; a preset of an older file, without it, gets it on when its band was not drawn as
         // the defaults, the ends or corners it did not have of its own set to the defaults:
-        static string[] BandFix(string[] r)
+        private static string[] BandFix(string[] r)
         {
             r = (string[])r.Clone();
             bool on;
@@ -359,13 +359,13 @@ namespace AggioCad.Core.Data
         // The assemblies of the window, sorted, and found by id (Agl:QuickDrawAsmGet: as it is
         // written, else in any case); those the Lisp gave (null: made by the C#):
         public List<Asm> Asms;
-        Dictionary<string, Asm> asmExact, asmUpper;
+        private Dictionary<string, Asm> asmExact, asmUpper;
         public List<string[]> LispAsms;
 
         // The assemblies given by the Lisp, when the C# cannot make them:
         public void AsmsAre(List<string[]> rows) => LispAsms = rows;
 
-        void AsmsMake()
+        private void AsmsMake()
         {
             Asms = LispAsms != null ? AsmsFrom(LispAsms) : AsmsOf(B, U, Pats) ?? new List<Asm>();
             asmExact = new Dictionary<string, Asm>(StringComparer.Ordinal);
@@ -393,7 +393,7 @@ namespace AggioCad.Core.Data
         // (Agl:QuickDrawAsmRow v) and (Agl:QuickDrawAsmShow a): what is shown of the assembly v (an
         // id, or the layers themselves in a preset of an older file) and whether a layer of it is
         // load-bearing; null for none:
-        (string[] Show, bool Bearing)? AsmOf(string v)
+        private (string[] Show, bool Bearing)? AsmOf(string v)
         {
             if (string.IsNullOrEmpty(v)) return null;
             if (v.Contains(':', StringComparison.Ordinal))
@@ -408,7 +408,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Agl:QuickDrawAsmShow nil): an assembly of no layers:
-        string[] NoAsm() => new[] { "No layers", Lisp.NumP(0.0, 4, U.Dimzin), "", "" };
+        private string[] NoAsm() => new[] { "No layers", Lisp.NumP(0.0, 4, U.Dimzin), "", "" };
 
         // ----- the window -----
 
@@ -421,7 +421,7 @@ namespace AggioCad.Core.Data
         public List<string[]> Mats, SMats;
         public List<string> MatGroups, Keys;
 
-        QuickDrawTab(Bundle b, Units u, List<string> defined, Shows.PatUnits pats) : base(b, u, defined)
+        private QuickDrawTab(Bundle b, Units u, List<string> defined, Shows.PatUnits pats) : base(b, u, defined)
         {
             Pats = pats ?? (p => null);
         }
@@ -467,18 +467,18 @@ namespace AggioCad.Core.Data
 
         // (Dyl:QuickDrawAsmDlgAssembly-p r): drawn as an assembly (Linear, Offset or a method asked,
         // Assembly checked):
-        static bool AsmP(string[] r)
+        private static bool AsmP(string[] r)
         {
             string m = Lisp.Nth(r, Method);
             return (m == "Linear" || m == "Offset" || m == "") && Lisp.Nth(r, AsmOn) == "1";
         }
 
         // (Agl:QuickDrawNoHatch-p r): drawn without hatch (No hatch, not Replace hatches):
-        static bool NoHatchP(string[] r) => Lisp.Nth(r, NoHatch) == "1" && Lisp.Nth(r, Method) != "Replace";
+        private static bool NoHatchP(string[] r) => Lisp.Nth(r, NoHatch) == "1" && Lisp.Nth(r, Method) != "Replace";
 
         // (Dyl:QuickDrawPropsText k v): a layer key k and the properties it overrides (10 values)
         // as a summary: MED, Color 1, Lineweight 0.35 mm:
-        string PropsText(string k, string[] v)
+        private string PropsText(string k, string[] v)
         {
             var res = new List<string> { k };
             foreach (var (i, label) in new[] { (0, "Color "), (2, "Linetype "), (4, "Linetype scale "), (6, "Lineweight "), (8, "Transparency ") })
@@ -487,12 +487,12 @@ namespace AggioCad.Core.Data
             return string.Join(", ", res);
         }
 
-        static string[] Sub(string[] r, int start, int n) => Enumerable.Range(start, n).Select(i => Lisp.Nth(r, i)).ToArray();
+        private static string[] Sub(string[] r, int start, int n) => Enumerable.Range(start, n).Select(i => Lisp.Nth(r, i)).ToArray();
 
         // (Dyl:QuickDrawBorderText r), (Dyl:QuickDrawHatchText r):
-        string BorderText(string[] r) => PropsText(Lisp.Nth(r, Border) ?? "", Sub(r, Border + 1, 10));
+        private string BorderText(string[] r) => PropsText(Lisp.Nth(r, Border) ?? "", Sub(r, Border + 1, 10));
 
-        string HatchText(string[] r)
+        private string HatchText(string[] r)
         {
             string k = Lisp.Nth(r, Hatch) ?? "";
             return PropsText(k != "" ? k : "From material", Sub(r, Hatch + 1, 10));
@@ -503,7 +503,7 @@ namespace AggioCad.Core.Data
         // of its material drawn with Custom band settings on: its own, Square and Mitered for an
         // assembly), the width of its layers, their preview, their description, the summary of
         // its border and of its hatch:
-        string[] Extra(string[] r)
+        private string[] Extra(string[] r)
         {
             var s = AsmOf(Lisp.Nth(r, AsmCol))?.Show ?? NoAsm();
             bool asm = AsmP(r);

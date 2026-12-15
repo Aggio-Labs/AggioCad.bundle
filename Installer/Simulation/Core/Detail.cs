@@ -107,7 +107,7 @@ namespace AggioCad.Simulation.Core
             return d;
         }
 
-        static IEnumerable<double> Coords(List<Shape> shapes, bool x)
+        private static IEnumerable<double> Coords(List<Shape> shapes, bool x)
         {
             foreach (var s in shapes)
                 foreach (var l in s.Loops)
@@ -115,7 +115,7 @@ namespace AggioCad.Simulation.Core
         }
 
         // The holes: the cells of kind Hole, by groups of cells that share a side:
-        void FindHoles()
+        private void FindHoles()
         {
             int nx = Grid.Nx, ny = Grid.Ny;
             var seen = new bool[Kind.Length];
@@ -141,7 +141,7 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        void Visit(int c, bool[] seen, Stack<int> stack)
+        private void Visit(int c, bool[] seen, Stack<int> stack)
         {
             if (Kind[c] == CellKind.Hole && !seen[c]) { seen[c] = true; stack.Push(c); }
         }

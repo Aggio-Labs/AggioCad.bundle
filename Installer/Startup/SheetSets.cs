@@ -59,20 +59,20 @@ namespace AggioCad.Startup
 {
     public class SheetSets
     {
-        const string Setting = "DynalispSheetSetReopen";
-        const string ListSetting = "DynalispSheetSets";
-        const int Quiet = 2000;      // ms idle, no command running, before they are opened
-        const int Verify = 1000;     // ms idle after the command, before they are checked
+        private const string Setting = "DynalispSheetSetReopen";
+        private const string ListSetting = "DynalispSheetSets";
+        private const int Quiet = 2000;      // ms idle, no command running, before they are opened
+        private const int Verify = 1000;     // ms idle after the command, before they are checked
 
-        static DispatcherTimer _timer;
-        static int _phase;           // 0 waiting for a drawing, 1 the command sent, 2 done
-        static int _quietSince = Environment.TickCount;
-        static bool _ready;          // the list may be written (the sheet sets reopened)
-        static bool _quitting;       // AutoCAD quits: the list is kept as it was written
-        static string _status = "off";
-        static List<string> _asked = new List<string>();   // sent to OPENSHEETSET
-        static readonly List<string> _kept = new List<string>();  // could not be opened: kept
-        static readonly HashSet<Document> Watched = new HashSet<Document>();
+        private static DispatcherTimer _timer;
+        private static int _phase;           // 0 waiting for a drawing, 1 the command sent, 2 done
+        private static int _quietSince = Environment.TickCount;
+        private static bool _ready;          // the list may be written (the sheet sets reopened)
+        private static bool _quitting;       // AutoCAD quits: the list is kept as it was written
+        private static string _status = "off";
+        private static List<string> _asked = new List<string>();   // sent to OPENSHEETSET
+        private static readonly List<string> _kept = new List<string>();  // could not be opened: kept
+        private static readonly HashSet<Document> Watched = new HashSet<Document>();
 
         public static void Start()
         {
@@ -93,7 +93,7 @@ namespace AggioCad.Startup
             _timer.Start();
         }
 
-        static void Watch(Document d)
+        private static void Watch(Document d)
         {
             if (d == null || !Watched.Add(d)) return;
             d.CommandEnded += (s, e) => Save();
@@ -103,32 +103,32 @@ namespace AggioCad.Startup
 
         // ---- the settings (setenv / getenv: the FixedProfile\General key of the profile) ----
 
-        static string Key => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
+        private static string Key => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
 
-        static string Get(string name)
+        private static string Get(string name)
         {
             using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Key))
                 return key?.GetValue(name) as string;
         }
 
-        static void Set(string name, string value)
+        private static void Set(string name, string value)
         {
             using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Key))
                 key?.SetValue(name, value ?? "");
         }
 
-        static bool On() => Get(Setting) == "1";
+        private static bool On() => Get(Setting) == "1";
 
-        static List<string> Remembered() =>
+        private static List<string> Remembered() =>
             (Get(ListSetting) ?? "").Split('|').Select(p => p.Trim()).Where(p => p != "").ToList();
 
         // ---- the sheet set manager of AutoCAD ----
 
-        static string _mgrError;
+        private static string _mgrError;
 
         // The files of the sheet sets open in the manager, without the same file twice, in its
         // order; null when it cannot be read (SheetSetMgr.cs, _mgrError says why):
-        static List<string> Open()
+        private static List<string> Open()
         {
             try
             {
@@ -141,32 +141,32 @@ namespace AggioCad.Startup
             catch (System.Exception ex) { _mgrError = (ex.InnerException ?? ex).Message; return null; }
         }
 
-        static bool Same(string a, string b)
+        private static bool Same(string a, string b)
         {
             try { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
             catch { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
         }
 
-        static bool BesideProject(string f)
+        private static bool BesideProject(string f)
         {
             try { return Directory.GetFiles(Path.GetDirectoryName(f), "*.apj").Length > 0; }
             catch { return false; }
         }
 
-        static bool IsOpen(List<string> open, string f) => open != null && open.Any(x => Same(x, f));
+        private static bool IsOpen(List<string> open, string f) => open != null && open.Any(x => Same(x, f));
 
         // ---- the list remembered ----
 
         // Write the sheet sets open now (and those that could not be opened at startup), once
         // they were opened again, only while the setting is on and only when it changed:
         // The time of each Save, for the test of Pst-DiagnosticsReactorEvents ((Agl:SheetSets "Work")):
-        static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
-        static int _saves;
-        static long _saveTicks, _saveMax, _workSince = -1;
+        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+        private static int _saves;
+        private static long _saveTicks, _saveMax, _workSince = -1;
 
-        static long Ms(long ticks) => ticks * 1000 / System.Diagnostics.Stopwatch.Frequency;
+        private static long Ms(long ticks) => ticks * 1000 / System.Diagnostics.Stopwatch.Frequency;
 
-        static void Save()
+        private static void Save()
         {
             long t0 = Clock.ElapsedTicks;
             try { SaveNow(); }
@@ -179,7 +179,7 @@ namespace AggioCad.Startup
             }
         }
 
-        static void SaveNow()
+        private static void SaveNow()
         {
             try
             {
@@ -202,7 +202,7 @@ namespace AggioCad.Startup
             catch { }
         }
 
-        static void Stop()
+        private static void Stop()
         {
             if (_timer == null) return;
             _timer.Stop();
@@ -213,7 +213,7 @@ namespace AggioCad.Startup
         // A line on the command line, then the prompt again when AutoCAD waits for a command
         // (it was written once AutoCAD had shown its prompt: without it, the line looked like
         // a question of a command still running):
-        static void Say(string msg)
+        private static void Say(string msg)
         {
             try
             {
@@ -225,7 +225,7 @@ namespace AggioCad.Startup
             catch { }
         }
 
-        static void OnTick(object sender, EventArgs e)
+        private static void OnTick(object sender, EventArgs e)
         {
             try
             {
@@ -239,7 +239,7 @@ namespace AggioCad.Startup
         }
 
         // The sheet sets remembered, opened by OPENSHEETSET at the command line:
-        static void Reopen(Document doc)
+        private static void Reopen(Document doc)
         {
             if (!On()) { Done("off"); return; }
             var open = Open();
@@ -267,11 +267,11 @@ namespace AggioCad.Startup
             doc.SendStringToExecute(lisp, true, false, false);
         }
 
-        static int _dropped, _byManager;
+        private static int _dropped, _byManager;
 
         // After the command: a sheet set it did not open is opened in the manager itself; one
         // that still cannot be opened is kept for the next startup:
-        static void Check()
+        private static void Check()
         {
             var open = Open() ?? new List<string>();
             foreach (var f in _asked)
@@ -287,7 +287,7 @@ namespace AggioCad.Startup
             Done(null);
         }
 
-        static void Done(string status)
+        private static void Done(string status)
         {
             Stop();
             _phase = 2;

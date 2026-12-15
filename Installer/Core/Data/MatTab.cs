@@ -55,11 +55,11 @@ namespace AggioCad.Core.Data
         // material (its Cut hatch preset) last (Remote>>Dyl:PresetWinTiles):
         public const string Tiles = "nam:2,grp:1,sur:4,cnd:5,den:6,rsi:7,vpm:8,vpc:9,mat:3";
 
-        static readonly (string, int)[] TileCols = { ("sur", 4), ("cnd", 5), ("den", 6), ("rsi", 7), ("vpm", 8), ("vpc", 9) };
+        private static readonly (string, int)[] TileCols = { ("sur", 4), ("cnd", 5), ("den", 6), ("rsi", 7), ("vpm", 8), ("vpc", 9) };
 
         // *mt:data*: (column factor) of each value of the data, the value in imperial units its
         // SI value x factor:
-        static readonly (int Col, double F)[] Data = { (5, 6.933471), (6, 0.06242796), (7, 5.678263), (8, 0.688127), (9, 0.0174784) };
+        private static readonly (int Col, double F)[] Data = { (5, 6.933471), (6, 0.06242796), (7, 5.678263), (8, 0.688127), (9, 0.0174784) };
 
         // The units of a pattern (Remote>>Agl:MaterialPatUnits), for the previews of the hatch
         // presets:
@@ -71,9 +71,9 @@ namespace AggioCad.Core.Data
 
         // mt:shown: each value of the data shown in imperial units ((column text) its SI value),
         // the first one kept, so a value not changed gets back its SI value as it was:
-        readonly Dictionary<(int, string), string> shown = new Dictionary<(int, string), string>();
+        private readonly Dictionary<(int, string), string> shown = new Dictionary<(int, string), string>();
 
-        MatTab(Bundle b, Units u, Shows.PatUnits pats) : base(b, u, null)
+        private MatTab(Bundle b, Units u, Shows.PatUnits pats) : base(b, u, null)
         {
             Pats = pats ?? (p => null);
         }
@@ -119,7 +119,7 @@ namespace AggioCad.Core.Data
         // drawing (MEASUREMENT 0), each value shown kept with its SI value:
         public override List<string[]> Rows(IEnumerable<string[]> lst) => lst.Select(Row).ToList();
 
-        string[] Row(string[] r)
+        private string[] Row(string[] r)
         {
             if (!U.Imperial) return r;
             foreach (var (col, f) in Data)

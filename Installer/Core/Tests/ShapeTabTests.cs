@@ -29,14 +29,14 @@ namespace AggioCad.Core.Tests
 {
     public class ShapeTabTests
     {
-        static Bundle Case() =>
+        private static Bundle Case() =>
             new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
 
-        static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
+        private static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
 
-        static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Other|Block A" };
+        private static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Other|Block A" };
 
-        static ShapeTab Open(string select = null)
+        private static ShapeTab Open(string select = null)
         {
             var t = ShapeTab.Open(Case(), Metric, select, null, "", "Name", new List<string> { "WALL", "HATCH" }, Shapes,
                                   p => ("Imperial", "C:\\Pat\\acad.pat"));

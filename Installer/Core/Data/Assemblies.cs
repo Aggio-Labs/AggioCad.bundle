@@ -69,17 +69,17 @@ namespace AggioCad.Core.Data
         public static readonly string[] LayerScale = { "0", "1", "0", "0", "0" };
 
         // (Agl:LM:lst->str lst del): nil (null) for an empty list:
-        static string Join(IList<string> lst, string del) => lst == null || lst.Count == 0 ? null : string.Join(del, lst);
+        private static string Join(IList<string> lst, string del) => lst == null || lst.Count == 0 ? null : string.Join(del, lst);
 
         // (Agl:LM:str->lst str del):
-        static string[] Split(string s, string del) => s.Split(new[] { del }, StringSplitOptions.None);
+        private static string[] Split(string s, string del) => s.Split(new[] { del }, StringSplitOptions.None);
 
         // (vl-string-translate a b s) for one character:
-        static string Tr(string s, char a, char b) => s?.Replace(a, b);
+        private static string Tr(string s, char a, char b) => s?.Replace(a, b);
 
-        static string[] Cat(params IEnumerable<string>[] parts) => parts.SelectMany(p => p).ToArray();
+        private static string[] Cat(params IEnumerable<string>[] parts) => parts.SelectMany(p => p).ToArray();
 
-        static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
+        private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
         // (Remote>>Agl:MaterialScale-p str): a number greater than 0:
         public static bool ScaleP(string s) => Lisp.Distof(s) is double v && v > 0;
@@ -90,7 +90,7 @@ namespace AggioCad.Core.Data
 
         // A border or lines of 12 values as they are read: on, key in upper case, the comma of
         // the color, the linetype in upper case:
-        static string[] Border12(string on, string[] d) =>
+        private static string[] Border12(string on, string[] d) =>
             Cat(new[] { on, Lisp.StrCase(d[1]), d[2], Tr(d[3], '.', ','), d[4], Lisp.StrCase(d[5]) }, Sub(d, 6, 6));
 
         // (Remote>>Agl:MaterialLayers str): the layers that are valid only:
@@ -141,7 +141,7 @@ namespace AggioCad.Core.Data
 
         // (Remote>>Agl:MaterialLayerBorderStr b): on and key alone when it overrides nothing,
         // the commas of its color as dots; null for none:
-        static string[] BorderStr(string[] b)
+        private static string[] BorderStr(string[] b)
         {
             if (b == null) return null;
             if (!new[] { 2, 4, 6, 8, 10 }.Any(i => Lisp.Nth(b, i) == "1")) return new[] { b[0], b[1] };
@@ -150,7 +150,7 @@ namespace AggioCad.Core.Data
 
         // (Remote>>Agl:MaterialLayerHatchStr k h): its key, then its hatch when it has none or
         // overrides a property of it:
-        static string HatchStr(string k, string[] h)
+        private static string HatchStr(string k, string[] h)
         {
             if (h != null && (h[0] == "0" || new[] { 1, 3, 5, 7, 9 }.Any(i => Lisp.Nth(h, i) == "1")))
                 return Join(Cat(new[] { k ?? "" }, Lisp.Subst(h, 2, Tr(Lisp.Nth(h, 2) ?? "", ',', '.'))), "~");
@@ -304,7 +304,7 @@ namespace AggioCad.Core.Data
 
         // The ids of the materials in upper case (those of the file and the defaults), null when
         // the default file is missing (the materials of the code of the Lisp):
-        static HashSet<string> MaterialIds(Bundle b)
+        private static HashSet<string> MaterialIds(Bundle b)
         {
             var defs = Presets.DefsOf(b, Presets.Material, null, null);
             if (defs == null) return null;
@@ -312,7 +312,7 @@ namespace AggioCad.Core.Data
             return new HashSet<string>(lst.Concat(defs).Select(r => Lisp.StrCase(r[0])), StringComparer.Ordinal);
         }
 
-        sealed class Kept
+        private sealed class Kept
         {
             public string Stamp;
             public List<string[]> Rows;

@@ -143,7 +143,7 @@ namespace AggioCad.DisplayColors
         // attribute as a new text of the same properties (a clone of an attribute stays tied to
         // its block reference), its Mtext for a multiline one; null for an attribute not shown
         // and for an attribute definition (left to AutoCAD).
-        static Entity TextOf(DBText t)
+        private static Entity TextOf(DBText t)
         {
             if (t is AttributeDefinition) return null;
             if (!(t is AttributeReference a)) return t.GetType() == typeof(DBText) ? (Entity)t.Clone() : null;
@@ -225,7 +225,7 @@ namespace AggioCad.DisplayColors
         }
 
         // The colour of the mode of what an object is shown with, null: its own.
-        static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
+        private static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
         {
             if (Settings.KeepNoPlot && f.NoPlot) return null;
             if (mode != Mode.PlotStyle) return f.LayerPaint;
@@ -259,11 +259,11 @@ namespace AggioCad.DisplayColors
             try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
         }
 
-        static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
+        private static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
 
-        static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
+        private static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
 
-        static void Set(DrawableTraits traits, Paint p)
+        private static void Set(DrawableTraits traits, Paint p)
         {
             if (p.True)
                 traits.TrueColor = new EntityColor(p.R, p.G, p.B);
@@ -302,7 +302,7 @@ namespace AggioCad.DisplayColors
     // of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
     public class Context : DrawableOverrule
     {
-        [ThreadStatic] static List<Paints.Frame?> _stack;
+        [ThreadStatic] private static List<Paints.Frame?> _stack;
 
         public static Paints.Frame? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 
@@ -320,7 +320,7 @@ namespace AggioCad.DisplayColors
             finally { Pop(); }
         }
 
-        static void Push(Entity e)
+        private static void Push(Entity e)
         {
             _stack ??= new List<Paints.Frame?>();
             Paints.Frame? f = null;
@@ -333,7 +333,7 @@ namespace AggioCad.DisplayColors
             _stack.Add(f);
         }
 
-        static void Pop()
+        private static void Pop()
         {
             if (_stack != null && _stack.Count > 0) _stack.RemoveAt(_stack.Count - 1);
         }

@@ -24,18 +24,18 @@ namespace AggioCad.Simulation.Tests
 {
     public class MonthlyTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
-        static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
-        static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
+        private static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
+        private static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
 
-        static double[] By(Detail d, Dictionary<string, double> v) =>
+        private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
         // A wall of two layers, 100 mm each, 200 mm high, in millimetres, 5 mm cells: the interior
         // layer of lambda li and delta di, the exterior one of lambda le and delta de:
-        static (Detail d, double[] lambda, double[] delta, double[] rs) Wall(double li, double di, double le, double de)
+        private static (Detail d, double[] lambda, double[] delta, double[] rs) Wall(double li, double di, double le, double de)
         {
             var regs = new List<Region>
             {
@@ -52,7 +52,7 @@ namespace AggioCad.Simulation.Tests
         }
 
         // The climates of each month: the interior at 20 C and 50 %, the exterior of te[m] and rhe[m]:
-        static (double[][] temp, double[][] rh) Year(Detail d, double[] te, double[] rhe)
+        private static (double[][] temp, double[][] rh) Year(Detail d, double[] te, double[] rhe)
         {
             var temp = new double[12][];
             var rh = new double[12][];
@@ -64,7 +64,7 @@ namespace AggioCad.Simulation.Tests
             return (temp, rh);
         }
 
-        static double[] All(double x) => Enumerable.Repeat(x, 12).ToArray();
+        private static double[] All(double x) => Enumerable.Repeat(x, 12).ToArray();
 
         [Fact]
         public void AWallWithAVapourBarrierOnTheWarmSideNeverCondenses()

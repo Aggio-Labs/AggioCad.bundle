@@ -84,7 +84,7 @@ namespace AggioCad.Core.Data
                                   + "bwt:14,bto:15,btr:16,mat:3";
 
         // *qs:tiles*, in their order, the values the window checks:
-        static readonly (string, int)[] TileCols =
+        private static readonly (string, int)[] TileCols =
             new[] { ("scl", 5), ("shp", 4), ("mvw", ViewCol) }.Concat(Materials.BorderTilesAt(Border)).ToArray();
 
         // ----- the presets read -----
@@ -153,7 +153,7 @@ namespace AggioCad.Core.Data
         public List<string[]> Mats, SMats;
         public List<string> MatGroups, Refs, Keys;
 
-        ShapeTab(Bundle b, Units u, List<string> defined, IEnumerable<string> shapes, Shows.PatUnits pats) : base(b, u, defined)
+        private ShapeTab(Bundle b, Units u, List<string> defined, IEnumerable<string> shapes, Shows.PatUnits pats) : base(b, u, defined)
         {
             Shapes = (shapes ?? Enumerable.Empty<string>()).ToList();
             Pats = pats ?? (p => null);
@@ -246,7 +246,7 @@ namespace AggioCad.Core.Data
         }
 
         // (vl-string-subst ": " "|" s): its first "|" made ": ":
-        static string Sub(string s)
+        private static string Sub(string s)
         {
             int i = s.IndexOf('|', StringComparison.Ordinal);
             return i < 0 ? s : s.Substring(0, i) + ": " + s.Substring(i + 1);

@@ -65,7 +65,7 @@ namespace AggioCad.Windows
 
     public static class Pat
     {
-        static readonly Dictionary<string, Tuple<DateTime, List<PatLine>>> Cache = new Dictionary<string, Tuple<DateTime, List<PatLine>>>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, Tuple<DateTime, List<PatLine>>> Cache = new Dictionary<string, Tuple<DateTime, List<PatLine>>>(StringComparer.OrdinalIgnoreCase);
         internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         // The families of the pattern name in the .pat file, nil when it is not there. Kept
@@ -139,7 +139,7 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty ShowScaleProperty = Reg("ShowScale", typeof(bool), true);
         public static readonly DependencyProperty DrawScaleProperty = Reg("DrawScale", typeof(double), 0.0);
 
-        static DependencyProperty Reg(string n, Type t, object def) =>
+        private static DependencyProperty Reg(string n, Type t, object def) =>
             DependencyProperty.Register(n, t, typeof(HatchTile), new FrameworkPropertyMetadata(def, FrameworkPropertyMetadataOptions.AffectsRender));
 
         public string Spec { get => (string)GetValue(SpecProperty); set => SetValue(SpecProperty, value); }
@@ -157,7 +157,7 @@ namespace AggioCad.Windows
 
         internal const double Dpi = 96;       // WPF units an inch
         internal const double Repeats = 3;    // repeats of a Model pattern at least, in the height of the tile
-        const int MaxLines = 20000;   // segments of a tile at most (a pattern too fine is grey)
+        private const int MaxLines = 20000;   // segments of a tile at most (a pattern too fine is grey)
         internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         internal static readonly double[] Steps = { 1, 2, 2.5, 4, 5, 8, 10, 16, 20, 25, 40, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000 };
 
@@ -397,7 +397,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static void Seg(StreamGeometryContext ctx, double bx, double by, double ux, double uy, double t0, double t1)
+        private static void Seg(StreamGeometryContext ctx, double bx, double by, double ux, double uy, double t0, double t1)
         {
             ctx.BeginFigure(new Point(bx + ux * t0, by + uy * t0), false, false);
             ctx.LineTo(new Point(bx + ux * t1, by + uy * t1), true, false);
@@ -417,7 +417,7 @@ namespace AggioCad.Windows
             DrawLabel(dc, new Rect(x - ft.Width / 2 - 4, y, ft.Width + 8, ft.Height + 2), ft);
         }
 
-        FormattedText LabelText(string text)
+        private FormattedText LabelText(string text)
         {
             double ppd = 1;
             try { ppd = VisualTreeHelper.GetDpi(this).PixelsPerDip; } catch { }
@@ -425,7 +425,7 @@ namespace AggioCad.Windows
                 new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 10.5, Ink, ppd);
         }
 
-        void DrawLabel(DrawingContext dc, Rect box, FormattedText ft)
+        private void DrawLabel(DrawingContext dc, Rect box, FormattedText ft)
         {
             dc.DrawRoundedRectangle(LabelBack, null, box, 3, 3);
             dc.DrawText(ft, new Point(box.X + 4, box.Y + 1));

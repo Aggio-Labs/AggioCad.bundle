@@ -32,7 +32,7 @@ namespace AggioCad.Core.Tests
 {
     public class PresetsTests
     {
-        static string[] R(params string[] cells) => cells;
+        private static string[] R(params string[] cells) => cells;
 
         [Fact]
         public void CamelKeepsTheLettersAndDigits()
@@ -217,7 +217,7 @@ namespace AggioCad.Core.Tests
     }
 
     // The folder of the repository (the tests run from Installer\Core\Tests\bin\...):
-    static class Repo
+    internal static class Repo
     {
         public static string Root
         {
@@ -231,7 +231,7 @@ namespace AggioCad.Core.Tests
     }
 
     // A bundle of its own in a temporary folder (Contents and User), its files written in UTF-8:
-    sealed class TempBundle : IDisposable
+    internal sealed class TempBundle : IDisposable
     {
         public readonly string Root;
         public readonly Bundle Bundle;
@@ -244,7 +244,7 @@ namespace AggioCad.Core.Tests
             Bundle = new Bundle(Path.Combine(Root, "Contents"), sep, new UTF8Encoding(false), null);
         }
 
-        void Put(string path, string text)
+        private void Put(string path, string text)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, text);
@@ -264,7 +264,7 @@ namespace AggioCad.Core.Tests
     // A reader of the Lisp files, enough for their data: lists, strings, numbers, symbols
     // ("#name", in lower case), 'x as (#quote x), a dotted pair (a . b) as [a, b] with the
     // pair flagged by "#." between them; comments left out:
-    static class Sexp
+    internal static class Sexp
     {
         public static List<object> ReadAll(string text)
         {
@@ -278,7 +278,7 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        static void Skip(string t, ref int i)
+        private static void Skip(string t, ref int i)
         {
             while (i < t.Length)
             {
@@ -288,7 +288,7 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        static object Read(string t, ref int i)
+        private static object Read(string t, ref int i)
         {
             Skip(t, ref i);
             char c = t[i];

@@ -28,10 +28,10 @@ namespace AggioCad.Core.Tests
 {
     public class AsmWindowTests
     {
-        static Bundle Case() =>
+        private static Bundle Case() =>
             new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
 
-        static readonly Units Metric = new Units { Measurement = 1, Insunits = 4, Dimzin = 0 };
+        private static readonly Units Metric = new Units { Measurement = 1, Insunits = 4, Dimzin = 0 };
 
         [Fact]
         public void TheMaterialsAreListedByGroupThenByName()

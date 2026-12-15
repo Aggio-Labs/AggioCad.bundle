@@ -47,7 +47,7 @@ namespace AggioCad.Ribbon
     {
         // The filter of Skin.Map, in JavaScript (the same constants), for the look $NAME (a page
         // in another look is given back first):
-        const string Template = @"(function(){
+        private const string Template = @"(function(){
 if (window.__dyl === '$NAME') return;
 if (window.__dyl && window.__dylUndo) window.__dylUndo();
 window.__dyl = '$NAME';
@@ -78,25 +78,25 @@ window.__dylUndo=function(){ mo.disconnect(); for(var i=done.length-1;i>=0;i--){
 if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();";
 
-        static Look _look = Look.Dark;
-        static string _script;
-        static string Script => _script ??= Template.Replace("$NAME", _look.Name, StringComparison.Ordinal)
+        private static Look _look = Look.Dark;
+        private static string _script;
+        private static string Script => _script ??= Template.Replace("$NAME", _look.Name, StringComparison.Ordinal)
             .Replace("$HUE", N(_look.Hue), StringComparison.Ordinal).Replace("$MIN", N(_look.MinSat), StringComparison.Ordinal).Replace("$MAX", N(_look.MaxSat), StringComparison.Ordinal).Replace("$DARK", N(_look.Darker), StringComparison.Ordinal);
-        static string N(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        private static string N(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-        const string UndoScript = "window.__dylUndo && window.__dylUndo();";
+        private const string UndoScript = "window.__dylUndo && window.__dylUndo();";
 
         // A browser control the script was given: the control, its CoreWebView2 (WebView2) and
         // the task of AddScriptToExecuteOnDocumentCreatedAsync (its result is the id to remove).
-        sealed class Hooked
+        private sealed class Hooked
         {
             public WeakReference Control;
             public object Core;
             public object AddTask;
         }
-        static readonly List<Hooked> Done = new();
-        static string _fail;
-        static int _next = Environment.TickCount;
+        private static readonly List<Hooked> Done = new();
+        private static string _fail;
+        private static int _next = Environment.TickCount;
 
         // Run by Skin.OnIdle: on (the palettes wanted, AutoCAD dark) or off; every 2 s at most.
         public static void Apply(bool on, Look look)
@@ -131,7 +131,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             catch (System.Exception ex) { _fail = ex.Message; }
         }
 
-        static void Hook(object ctl)
+        private static void Hook(object ctl)
         {
             if (Done.Any(h => ReferenceEquals(h.Control.Target, ctl))) return;
             var core = Get(ctl, "CoreWebView2");
@@ -147,7 +147,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             // A WebView2 not ready yet (no CoreWebView2): tried again at the next call.
         }
 
-        static void Undo()
+        private static void Undo()
         {
             if (_hooked.Count > 0) { try { Native(UndoScript); } catch { } _hooked.Clear(); }
             foreach (var h in Done)
@@ -170,7 +170,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         }
 
         // CefSharp: WebBrowserExtensions.ExecuteScriptAsync(browser, script), when there.
-        static bool Cef(object ctl, string script)
+        private static bool Cef(object ctl, string script)
         {
             var ext = ctl.GetType().Assembly.GetReferencedAssemblies()
                 .Select(n => { try { return Assembly.Load(n); } catch { return null; } })
@@ -187,13 +187,13 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             return true;
         }
 
-        static object Get(object o, string prop)
+        private static object Get(object o, string prop)
         {
             try { return o.GetType().GetProperty(prop, BindingFlags.Public | BindingFlags.Instance)?.GetValue(o); }
             catch { return null; }
         }
 
-        static object Call(object o, string name, string arg)
+        private static object Call(object o, string name, string arg)
         {
             var m = o.GetType().GetMethod(name, BindingFlags.Public | BindingFlags.Instance, null, new[] { typeof(string) }, null);
             return m?.Invoke(o, new object[] { arg });
@@ -201,51 +201,51 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         // ---- the browsers of AcWebView.dll (C++) ----
 
-        const string NameInstance = "?Instance@AcBrowserEngineProxy@WebView@Autodesk@@SAPEAV123@XZ";
-        const string NameIterator = "?newWindowIterator@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxyIterator@23@XZ";
-        const string NameDone = "?done@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAA_NXZ";
-        const string NameCurrent = "?current@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxy@23@XZ";
-        const string NameNext = "?next@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAAXXZ";
-        const string NameIterEnd = "??1AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAA@XZ";
-        const string NameFind = "?findBrowserWindowByName@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxy@23@PEB_W@Z";
-        const string NameFindUrl = "?findBrowserWindowByUrl@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxy@23@PEB_W@Z";
-        const string NameExecute = "?executeScript@AcBrowserWindowProxy@WebView@Autodesk@@QEAA_NPEB_W@Z";
-        const string NameName = "?name@AcBrowserWindowProxy@WebView@Autodesk@@QEBAPEB_WXZ";
-        const string NameUrl = "?url@AcBrowserWindowProxy@WebView@Autodesk@@QEBAPEB_WXZ";
+        private const string NameInstance = "?Instance@AcBrowserEngineProxy@WebView@Autodesk@@SAPEAV123@XZ";
+        private const string NameIterator = "?newWindowIterator@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxyIterator@23@XZ";
+        private const string NameDone = "?done@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAA_NXZ";
+        private const string NameCurrent = "?current@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxy@23@XZ";
+        private const string NameNext = "?next@AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAAXXZ";
+        private const string NameIterEnd = "??1AcBrowserWindowProxyIterator@WebView@Autodesk@@QEAA@XZ";
+        private const string NameFind = "?findBrowserWindowByName@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxy@23@PEB_W@Z";
+        private const string NameFindUrl = "?findBrowserWindowByUrl@AcBrowserEngineProxy@WebView@Autodesk@@QEAAPEAVAcBrowserWindowProxy@23@PEB_W@Z";
+        private const string NameExecute = "?executeScript@AcBrowserWindowProxy@WebView@Autodesk@@QEAA_NPEB_W@Z";
+        private const string NameName = "?name@AcBrowserWindowProxy@WebView@Autodesk@@QEBAPEB_WXZ";
+        private const string NameUrl = "?url@AcBrowserWindowProxy@WebView@Autodesk@@QEBAPEB_WXZ";
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr StaticFn();
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate IntPtr PtrFn(IntPtr self);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate byte BoolFn(IntPtr self);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate void VoidFn(IntPtr self);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] delegate IntPtr FindFn(IntPtr self, string name);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] delegate byte ExecFn(IntPtr self, string script);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StaticFn();
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate IntPtr PtrFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate byte BoolFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate void VoidFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] private delegate IntPtr FindFn(IntPtr self, string name);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] private delegate byte ExecFn(IntPtr self, string script);
 
-        static bool _nLooked;
-        static string _nFail;
-        static IntPtr _engine;
-        static PtrFn _iterator, _current, _name, _url;
-        static BoolFn _done;
-        static VoidFn _nextWin, _iterEnd;
-        static FindFn _find, _findUrl;
-        static ExecFn _exec;
+        private static bool _nLooked;
+        private static string _nFail;
+        private static IntPtr _engine;
+        private static PtrFn _iterator, _current, _name, _url;
+        private static BoolFn _done;
+        private static VoidFn _nextWin, _iterEnd;
+        private static FindFn _find, _findUrl;
+        private static ExecFn _exec;
         // The browser windows, by name, listed at most every 30 s; those given the script:
-        static readonly List<string> _windows = new();
-        static readonly HashSet<string> _hooked = new(StringComparer.Ordinal);
-        static int _nextList = Environment.TickCount;
-        static readonly Dictionary<string, string> _last = new(StringComparer.Ordinal);
+        private static readonly List<string> _windows = new();
+        private static readonly HashSet<string> _hooked = new(StringComparer.Ordinal);
+        private static int _nextList = Environment.TickCount;
+        private static readonly Dictionary<string, string> _last = new(StringComparer.Ordinal);
 
-        static System.Windows.Threading.DispatcherTimer _timer;
+        private static System.Windows.Threading.DispatcherTimer _timer;
 
         // The timer stopped or started again (Agl:RibbonWork "Off" "timers"):
         public static void Timer(bool on) { if (on) _timer?.Start(); else _timer?.Stop(); }
         // How often the script is run in the browsers of AcWebView (it does nothing a second time
         // in a page), and their windows looked for again (the windows of Chrome of AutoCAD):
-        const int Fast = 150, Slow = 2000, LookEvery = 1000;
-        static int _fastUntil = Environment.TickCount;
-        static int _nextFind = Environment.TickCount, _nextLook = Environment.TickCount;
-        static string _chrome = "";
+        private const int Fast = 150, Slow = 2000, LookEvery = 1000;
+        private static int _fastUntil = Environment.TickCount;
+        private static int _nextFind = Environment.TickCount, _nextLook = Environment.TickCount;
+        private static string _chrome = "";
 
-        static bool NativeFind()
+        private static bool NativeFind()
         {
             if (_nLooked) return _nFail == null;
             if (Environment.TickCount - _nextFind < 0) return false;    // AcWebView.dll not loaded yet: asked every 2 s
@@ -270,7 +270,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         }
 
         // The names of the browser windows (an iterator of AcWebView, ended but not freed):
-        static void List()
+        private static void List()
         {
             _windows.Clear();
             _last.Clear();
@@ -292,7 +292,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         // The script run in each browser window of AcWebView (it does nothing a second time in
         // the same page, so it is run every 2 s: a page loaded again gets it again).
-        static void Native(string script)
+        private static void Native(string script)
         {
             if (!NativeFind()) return;
             // Listed again when the windows of Chrome of AutoCAD change (a browser made or
@@ -320,12 +320,12 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         // ---- finding them ----
 
-        static bool IsBrowserName(string n) =>
+        private static bool IsBrowserName(string n) =>
             n.IndexOf("WebView2", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("CefSharp", StringComparison.OrdinalIgnoreCase) >= 0;
 
-        static bool BrowserLoaded() => AppDomain.CurrentDomain.GetAssemblies().Any(a => IsBrowserName(a.GetName().Name ?? ""));
+        private static bool BrowserLoaded() => AppDomain.CurrentDomain.GetAssemblies().Any(a => IsBrowserName(a.GetName().Name ?? ""));
 
-        static bool IsBrowser(object o)
+        private static bool IsBrowser(object o)
         {
             string n = o.GetType().FullName ?? "";
             return n.StartsWith("Microsoft.Web.WebView2.", StringComparison.Ordinal) && n.EndsWith(".WebView2", StringComparison.Ordinal)
@@ -334,7 +334,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 
         // The browser controls of the WPF windows (their visual trees, a WindowsFormsHost
         // included) and of the Windows Forms controls of the child windows of AutoCAD.
-        static List<object> Controls()
+        private static List<object> Controls()
         {
             var found = new List<object>();
             foreach (PresentationSource src in PresentationSource.CurrentSources)
@@ -350,7 +350,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             return found;
         }
 
-        static void Walk(DependencyObject d, List<object> found)
+        private static void Walk(DependencyObject d, List<object> found)
         {
             if (IsBrowser(d)) { found.Add(d); return; }
             int n = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetChildrenCount(d) : 0;
@@ -358,26 +358,26 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
             if (d.GetType().Name == "WindowsFormsHost" && Get(d, "Child") is object child && IsBrowser(child)) found.Add(child);
         }
 
-        static MethodInfo FromHandle()
+        private static MethodInfo FromHandle()
         {
             var t = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "System.Windows.Forms")?.GetType("System.Windows.Forms.Control");
             return t?.GetMethod("FromHandle", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(IntPtr) }, null);
         }
 
-        delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
-        [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr lParam);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
-        [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr hwnd);
-        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+        private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+        [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr lParam);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
+        [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
 
-        static List<IntPtr> Children(IntPtr parent)
+        private static List<IntPtr> Children(IntPtr parent)
         {
             var all = new List<IntPtr>();
             EnumChildWindows(parent, (h, _) => { all.Add(h); return true; }, IntPtr.Zero);
             return all;
         }
 
-        static string Class(IntPtr h)
+        private static string Class(IntPtr h)
         {
             var sb = new StringBuilder(256);
             return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";
@@ -386,7 +386,7 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         // What AutoCAD gives to reach its browser, for (Agl:RibbonSkin "Web" "Detail"): the
         // functions AcWebView.dll exports (the browser of the Start tab is made there, in C++),
         // and the types and members of AppHomeInterop (managed).
-        static void Detail(List<string> r)
+        private static void Detail(List<string> r)
         {
             foreach (System.Diagnostics.ProcessModule m in System.Diagnostics.Process.GetCurrentProcess().Modules)
             {

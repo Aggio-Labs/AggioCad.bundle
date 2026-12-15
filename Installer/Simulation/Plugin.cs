@@ -140,7 +140,7 @@ namespace AggioCad.Simulation
         // What a run reads from its arguments: the detail checked, the data of each of its
         // regions by index (lambda, delta: the materials; temp, rh, rs, rsc: the climates), the
         // materials of the detail without vapour data and its climates without a humidity:
-        class Input
+        private class Input
         {
             public Check Ck;
             public double[] Lambda, Delta, Temp, Rh, Rs, Rsc;
@@ -156,7 +156,7 @@ namespace AggioCad.Simulation
         // ip + 1), or null with the result to return (res: the check and nil when the detail has
         // a problem, or a climate of the zone has no temperature, but those of yearly that have
         // their months; a text when it cannot be read):
-        static Input Prepare(List<object> a, int ip, out ResultBuffer res, ISet<string> yearly = null)
+        private static Input Prepare(List<object> a, int ip, out ResultBuffer res, ISet<string> yearly = null)
         {
             res = null;
             var mats = Table(a[3]);
@@ -222,7 +222,7 @@ namespace AggioCad.Simulation
         }
 
         // The climates of the zone without a humidity (rh by region):
-        static SortedSet<string> NoHumidity(Detail d, double[] rh)
+        private static SortedSet<string> NoHumidity(Detail d, double[] rh)
         {
             var res = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int r = 0; r < d.Regions.Count; r++)
@@ -300,7 +300,7 @@ namespace AggioCad.Simulation
         }
 
         // The pairs of the heat of a summary:
-        static void Heat(ResultBuffer res, Summary sum)
+        private static void Heat(ResultBuffer res, Summary sum)
         {
             Pair(res, "Interior", sum.Interior);
             Pair(res, "Exterior", sum.Exterior);
@@ -529,10 +529,10 @@ namespace AggioCad.Simulation
             return new ResultBuffer(new TypedValue((int)LispDataType.T_atom));
         }
 
-        static ResultBuffer Text(string s) => new ResultBuffer(new TypedValue((int)LispDataType.Text, s));
+        private static ResultBuffer Text(string s) => new ResultBuffer(new TypedValue((int)LispDataType.Text, s));
 
         // A pair (key . value) of a result, left out when the value is not known:
-        static void Pair(ResultBuffer res, string key, object v)
+        private static void Pair(ResultBuffer res, string key, object v)
         {
             if (v is double x && (double.IsNaN(x) || double.IsInfinity(x))) return;
             if (v is string t && t.Length == 0) return;
@@ -545,7 +545,7 @@ namespace AggioCad.Simulation
         }
 
         // A list (key "text" ...) of a result, left out when it is empty:
-        static void List(ResultBuffer res, string key, IEnumerable<string> items)
+        private static void List(ResultBuffer res, string key, IEnumerable<string> items)
         {
             var l = new List<string>(items);
             if (l.Count == 0) return;
@@ -556,7 +556,7 @@ namespace AggioCad.Simulation
         }
 
         // Texts "id|value|value..." by id (the values after the id):
-        static Dictionary<string, string[]> Table(object o)
+        private static Dictionary<string, string[]> Table(object o)
         {
             var t = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             if (o is List<string> l)
@@ -572,7 +572,7 @@ namespace AggioCad.Simulation
         }
 
         // The number of the field i of a row (a decimal comma read as a point), NaN when empty:
-        static double Num(string[] row, int i)
+        private static double Num(string[] row, int i)
         {
             if (row == null || i >= row.Length) return double.NaN;
             var s = row[i].Trim().Replace(',', '.');
@@ -581,7 +581,7 @@ namespace AggioCad.Simulation
 
         // The metres of a drawing unit when the Lisp gives none (INSUNITS, the same rule as
         // Remote>>Agl:MaterialUnitMetres: change both together):
-        static double Metres(Database db)
+        private static double Metres(Database db)
         {
             switch (db.Insunits)
             {
@@ -596,7 +596,7 @@ namespace AggioCad.Simulation
 
         // The arguments of a Lisp call: an ObjectId, a double (an integer read as one), a list of
         // texts (List<string>, nil an empty list), in their order:
-        static List<object> Args(ResultBuffer rb)
+        private static List<object> Args(ResultBuffer rb)
         {
             var res = new List<object>();
             if (rb == null) return res;
@@ -626,7 +626,7 @@ namespace AggioCad.Simulation
             return res;
         }
 
-        static HashSet<string> Set(object o)
+        private static HashSet<string> Set(object o)
         {
             var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (o is List<string> l) foreach (var x in l) s.Add(x);

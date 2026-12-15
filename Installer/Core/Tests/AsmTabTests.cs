@@ -30,14 +30,14 @@ namespace AggioCad.Core.Tests
 {
     public class AsmTabTests
     {
-        static Bundle Case() =>
+        private static Bundle Case() =>
             new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
 
-        static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
+        private static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
 
-        static readonly List<string> Keys = new List<string> { "WALL", "HATCH", "THIN", "G-DS-ANNO-STD-TEXT" };
+        private static readonly List<string> Keys = new List<string> { "WALL", "HATCH", "THIN", "G-DS-ANNO-STD-TEXT" };
 
-        static AsmTab Open(string select = null, string border = null)
+        private static AsmTab Open(string select = null, string border = null)
         {
             var t = AsmTab.Open(Case(), Metric, null, select, null, "", "Name", Keys, border, p => ("Imperial", "C:\\Pat\\acad.pat"));
             t.Prep();
@@ -75,7 +75,7 @@ namespace AggioCad.Core.Tests
 
         // The edits of the witness (WitnessTests.Edits) on the first three rows sent, and why the
         // presets got back are not valid:
-        static Dictionary<string, (List<string[]> Out, string Check)> Edited()
+        private static Dictionary<string, (List<string[]> Out, string Check)> Edited()
         {
             var t = Open();
             t.Vals(null);

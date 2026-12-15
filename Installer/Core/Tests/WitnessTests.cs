@@ -34,24 +34,24 @@ namespace AggioCad.Core.Tests
 {
     public partial class WitnessTests
     {
-        static readonly string Dir = Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness");
-        static string In => Path.Combine(Dir, "In");
-        static string LispDir => Path.Combine(Dir, "Lisp");
+        private static readonly string Dir = Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness");
+        private static string In => Path.Combine(Dir, "In");
+        private static string LispDir => Path.Combine(Dir, "Lisp");
         // The sections whose Lisp is gone (the window code of a tab moved to .NET: asmwin,
         // asmtab), taken by the last witness that had it and kept as they were, compared with
         // the C# as the sections of Lisp are:
-        static string KeptDir => Path.Combine(Dir, "Kept");
+        private static string KeptDir => Path.Combine(Dir, "Kept");
 
-        const char Us = (char)31, Nil = (char)30;
-        static readonly string[] Keys = { "QuickShape", "QuickDrawAssembly", "QuickDraw", "Material", "HatchPreset" };
+        private const char Us = (char)31, Nil = (char)30;
+        private static readonly string[] Keys = { "QuickShape", "QuickDrawAssembly", "QuickDraw", "Material", "HatchPreset" };
 
         // ----- what the C# gives, written as Witness.lsp writes it -----
 
-        static string Cell(string s) => s ?? Nil.ToString();
-        static string Cell(bool b) => b ? "T" : Nil.ToString();
-        static string Line(IEnumerable<string> cells) => cells == null || !cells.Any() ? Nil.ToString() : string.Join(Us.ToString(), cells.Select(Cell));
+        private static string Cell(string s) => s ?? Nil.ToString();
+        private static string Cell(bool b) => b ? "T" : Nil.ToString();
+        private static string Line(IEnumerable<string> cells) => cells == null || !cells.Any() ? Nil.ToString() : string.Join(Us.ToString(), cells.Select(Cell));
 
-        sealed class Out
+        private sealed class Out
         {
             public readonly List<string> Lines = new List<string>();
             public void Put(string s) => Lines.Add(s);
@@ -63,7 +63,7 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        static string Rel(string root, string p)
+        private static string Rel(string root, string p)
         {
             if (p == null) return null;
             string pre = root + Path.DirectorySeparatorChar;
@@ -71,34 +71,34 @@ namespace AggioCad.Core.Tests
             return r.Replace('/', '\\');
         }
 
-        static void Copy(string from, string to)
+        private static void Copy(string from, string to)
         {
             Directory.CreateDirectory(to);
             foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
             foreach (var d in Directory.GetDirectories(from)) Copy(d, Path.Combine(to, Path.GetFileName(d)));
         }
 
-        static List<string> Names(Encoding enc) =>
+        private static List<string> Names(Encoding enc) =>
             new Bundle(Path.Combine(In, "none"), ",", enc, null).Rows(Path.Combine(In, "Probes.csv"), 1).Select(r => r[0]).ToList();
 
         // The texts read as numbers, the numbers written, the units of the assemblies of Witness.lsp
         // (wt:nums, wt:reals, wt:dimzins, wt:factors), in the same order:
-        static readonly string[] Nums =
+        private static readonly string[] Nums =
         {
             "5", ".5", "5.", "-1.5", "+2", "1,5", "", "a", " 5", "5 ", "1e3", "1E-2", "1/2", "0", "-0",
             "12.70", "007", "1.2.3", "--1", "e5", "5e", "1'", "15.9", "0.62598425", "1 1/2", "2'6\"",
         };
-        static readonly double[] Reals =
+        private static readonly double[] Reals =
         {
             0.0, 0.5, -0.5, 1.0, 2.5, 10.0, 0.125, 2.675, 1.005, 15.9, 0.62598425, -0.00001, 123456.789,
             0.1, 0.3, 15.9 * (0.001 / 0.0254), 89.0 * (0.001 / 0.0254), 1.0 / 3.0, 1e-9,
             99.99999999, 0.05, 0.015, 12.7, 38.1, -0.004, 0.0005, 1e15,
         };
-        static readonly int[] Dimzins = { 0, 3, 4, 8, 12 };
-        static readonly (string, double)[] Factors = { ("inch", 0.001 / 0.0254), ("metre", 0.001 / 1.0) };
+        private static readonly int[] Dimzins = { 0, 3, 4, 8, 12 };
+        private static readonly (string, double)[] Factors = { ("inch", 0.001 / 0.0254), ("metre", 0.001 / 1.0) };
 
         // Probes.txt:
-        static List<string> Probes(List<string> names)
+        private static List<string> Probes(List<string> names)
         {
             var o = new Out();
             o.Sec("camel");
@@ -122,14 +122,14 @@ namespace AggioCad.Core.Tests
         // acad_strlsort follows the order of the words of Windows (its language, its accents):
         // the C# follows it only for the names of commands (Aliases.Order), so only they are
         // compared, as the witness sorts them (its section strlsort):
-        static void Strlsort(List<string> lisp, List<string> names)
+        private static void Strlsort(List<string> lisp, List<string> names)
         {
             var sorted = Sections(lisp)["strlsort"][0].Split(Us).Where(Aliases.NameOk).ToList();
             Assert.Equal(sorted, names.Where(Aliases.NameOk).OrderBy(x => x, Aliases.Order).ToList());
         }
 
         // <case>\Witness.txt, the case copied to root (its files written there):
-        static List<string> Case(string name, string root, string sep, Encoding enc, List<string> names, List<string> lisp = null)
+        private static List<string> Case(string name, string root, string sep, Encoding enc, List<string> names, List<string> lisp = null)
         {
             Copy(Path.Combine(In, name), root);
             Directory.CreateDirectory(Path.Combine(root, "Contents", "Resources", "Res"));
@@ -186,7 +186,7 @@ namespace AggioCad.Core.Tests
         // The assemblies of the case (wt:assemblies); a case read by the Lisp (Assemblies.Read
         // gives null: a layer of an older file made of a Quick Draw preset) has a line
         // #assemblies lisp in place of its rows:
-        static void Assembly(Bundle b, Out o)
+        private static void Assembly(Bundle b, Out o)
         {
             o.Rows("assemblies defs", Assemblies.Defs(b));
             var read = Assemblies.Read(b, 1.0, 0);
@@ -209,7 +209,7 @@ namespace AggioCad.Core.Tests
         // Lisp (Materials.HatchDefs, RowDefs or Both give null: a default file missing, a
         // material of an older file in the group Section) has a line #materials lisp in place of
         // its rows:
-        static void Material(Bundle b, Out o)
+        private static void Material(Bundle b, Out o)
         {
             bool old = Materials.OldP(b);
             o.Put("#materials old" + Us + Cell(old));
@@ -235,10 +235,10 @@ namespace AggioCad.Core.Tests
 
         // The setups of the drawing of Witness.lsp (wt:setups): MEASUREMENT, INSUNITS, LUNITS,
         // LUPREC and DIMZIN:
-        static readonly (string Name, int[] Vars)[] Setups = { ("metric", new[] { 1, 4, 2, 4, 0 }), ("imperial", new[] { 0, 1, 2, 3, 8 }) };
+        private static readonly (string Name, int[] Vars)[] Setups = { ("metric", new[] { 1, 4, 2, 4, 0 }), ("imperial", new[] { 0, 1, 2, 3, 8 }) };
 
         // The units of a pattern in the witness (wt:pat), never those of the computer:
-        static (string, string)? Pat(string p) =>
+        private static (string, string)? Pat(string p) =>
             p.Contains("ISO", StringComparison.Ordinal) || p.StartsWith("AR-", StringComparison.Ordinal) ? ("Metric", "C:\\Pat\\" + p + ".pat")
             : p.StartsWith("NO", StringComparison.Ordinal) ? null
             : ("Imperial", "C:\\Pat\\acad.pat");
@@ -247,7 +247,7 @@ namespace AggioCad.Core.Tests
         // scale the witness had (its line #shows scale; 1:50 without a witness), the newlines of
         // a description as (char)29; a case the Lisp makes (Shows.All gives null) has a line
         // #shows lisp in place of its rows:
-        static void Show(Bundle b, Out o, List<string> lisp)
+        private static void Show(Bundle b, Out o, List<string> lisp)
         {
             string scale = "0.020000000000000";
             if (lisp != null && Sections(lisp).TryGetValue("shows scale", out var sc) && sc.Count > 0) scale = sc[0];
@@ -275,7 +275,7 @@ namespace AggioCad.Core.Tests
         // drawing of the setups; the layer key of new lines is the one of the witness (the layer
         // keys stay in the Lisp; "" without a witness). A case the Lisp makes (a materials file of
         // DynALisp 1.1, AsmWindow.Mats gives null) has a line #asmwin lisp in place of its rows:
-        static void AsmWin(Bundle b, Out o, List<string> lisp)
+        private static void AsmWin(Bundle b, Out o, List<string> lisp)
         {
             var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
             var lines = new Out();
@@ -315,7 +315,7 @@ namespace AggioCad.Core.Tests
         // they are not valid (check). A case the Lisp makes (AsmTab.Open gives null: a materials
         // file of DynALisp 1.1, a default file missing) has a line #asmtab lisp in place of
         // them; a witness taken before them has none of them:
-        static void AsmTabs(Bundle b, Out o, List<string> lisp)
+        private static void AsmTabs(Bundle b, Out o, List<string> lisp)
         {
             var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
             bool witnessed = secs.TryGetValue("asmtab scale", out var sc) && sc.Count > 0;
@@ -368,7 +368,7 @@ namespace AggioCad.Core.Tests
 
         // The patterns the witness finds on the support path (wt:found), sorted as
         // acad_strlsort sorts them (wt:supportfake):
-        static readonly string[] Found = { "ANSI31", "AR-CONC", "ACAD_ISO02W100", "BRICK", "ANSI37", "CROSS", "NOFILE", "SOLID", "ZIGZAG",
+        private static readonly string[] Found = { "ANSI31", "AR-CONC", "ACAD_ISO02W100", "BRICK", "ANSI37", "CROSS", "NOFILE", "SOLID", "ZIGZAG",
                                            "AR-B816", "GOST_GLASS", "DOTS" };
 
         // The Hatch Presets (hptab) and Materials (mattab) windows as the preset engine showed
@@ -380,7 +380,7 @@ namespace AggioCad.Core.Tests
         // (check). A case the Lisp makes (a materials file of DynALisp 1.1, a default file
         // missing) has a line #<sec> lisp in place of them; a witness taken before them has none
         // of them, and the C# gives none either:
-        static void PresetTabs(Bundle b, Out o, List<string> lisp, string sec,
+        private static void PresetTabs(Bundle b, Out o, List<string> lisp, string sec,
                                List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> edits, string mark)
         {
             var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
@@ -437,7 +437,7 @@ namespace AggioCad.Core.Tests
         }
 
         // The shapes the witness finds in the libraries (wt:shapes):
-        static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Shapes|Brick-Modular", "Shapes|CMU-8", "Other|Block A",
+        private static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Shapes|Brick-Modular", "Shapes|CMU-8", "Other|Block A",
                                             "Other|HSS-4x4-0.5" };
 
         // Quick Shape (wt:qstab), in each drawing of Setups at the drawing scale and with the layer
@@ -451,7 +451,7 @@ namespace AggioCad.Core.Tests
         // line #qstab lisp in place of them; a witness taken before them has none of them, and
         // the C# gives none either. The Lisp of the window is gone: its sections (qstab vals,
         // qstab edit) are those of Witness\Kept, taken on 2026-12-02:
-        static void QsTab(Bundle b, Out o, List<string> lisp)
+        private static void QsTab(Bundle b, Out o, List<string> lisp)
         {
             var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
             bool witnessed = secs.TryGetValue("qstab scale", out var sc) && sc.Count > 0;
@@ -517,7 +517,7 @@ namespace AggioCad.Core.Tests
         // witness taken before them has none of them, and the C# gives none either. The Lisp of the
         // window is gone: its sections (qdtab vals, qdtab edit) are those of Witness\Kept, taken on
         // 2026-12-08:
-        static void QdTab(Bundle b, Out o, List<string> lisp)
+        private static void QdTab(Bundle b, Out o, List<string> lisp)
         {
             var secs = lisp != null ? Sections(lisp) : new Dictionary<string, List<string>>();
             bool witnessed = secs.TryGetValue("qdtab scale", out var sc) && sc.Count > 0;
@@ -575,7 +575,7 @@ namespace AggioCad.Core.Tests
         // the sides, the gap, the justification with and without an assembly, an assembly
         // missing, neither a hatch nor a border, the view, the border), the columns the window
         // adds edited, a preset added, deleted, moved:
-        static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QdEdits = Common(
+        private static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QdEdits = Common(
             new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
             {
                 ("same", (t, rs) => rs),
@@ -609,7 +609,7 @@ namespace AggioCad.Core.Tests
             (2, "Added"), (3, "mt-Ins"));
 
         // wt:qsedits:
-        static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QsEdits = Common(
+        private static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> QsEdits = Common(
             new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
             {
                 ("same", (t, rs) => rs),
@@ -637,10 +637,10 @@ namespace AggioCad.Core.Tests
 
         // wt:hpedits, wt:matedits: the edits made in each window to the first rows sent (rs),
         // null when an edit cannot be made on them:
-        static Func<PresetTab, List<string[]>, List<string[]>> First(params (int, string)[] pairs) =>
+        private static Func<PresetTab, List<string[]>, List<string[]>> First(params (int, string)[] pairs) =>
             (t, rs) => new[] { Cells(rs[0], pairs) }.Concat(rs.Skip(1)).ToList();
 
-        static List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> Common(
+        private static List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> Common(
             List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> edits, params (int, string)[] added)
         {
             string[] New(PresetTab t) => t.Rows(new[] { t.NewRow })[0];
@@ -653,7 +653,7 @@ namespace AggioCad.Core.Tests
             }).ToList();
         }
 
-        static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> HpEdits = Common(
+        private static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> HpEdits = Common(
             new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
             {
                 ("same", (t, rs) => rs),
@@ -682,7 +682,7 @@ namespace AggioCad.Core.Tests
             },
             (2, "Added"), (3, "ANSI31"));
 
-        static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> MatEdits = Common(
+        private static readonly List<(string, Func<PresetTab, List<string[]>, List<string[]>>)> MatEdits = Common(
             new List<(string, Func<PresetTab, List<string[]>, List<string[]>>)>
             {
                 ("same", (t, rs) => rs),
@@ -703,12 +703,12 @@ namespace AggioCad.Core.Tests
             },
             (2, "Added"), (3, "hp-Void"), (5, "0.04"));
 
-        static string Nl(string s) => s?.Replace('\n', (char)29);
+        private static string Nl(string s) => s?.Replace('\n', (char)29);
 
         // A value of the window on one line (wt:val): S and its text, L and its items, R and the
         // cells of each row (a line each), N and the count of the rows of the presets and of their
         // defaults:
-        static void Val(Out o, WinVal v, bool counts = true)
+        private static void Val(Out o, WinVal v, bool counts = true)
         {
             if (v.Text != null) o.Put(Line(new[] { v.Key, "S", Nl(v.Text) }));
             else if (counts && v.Rows != null && v.Rows.Count > 0 && (v.Key == "pst/rows" || v.Key == "pst/defs"))
@@ -719,16 +719,16 @@ namespace AggioCad.Core.Tests
         }
 
         // (Dyl:QuickDrawAsmEncode rows):
-        static string Encode(IEnumerable<string[]> rows) => string.Join("\n", rows.Select(r => string.Join("\t", r)));
+        private static string Encode(IEnumerable<string[]> rows) => string.Join("\n", rows.Select(r => string.Join("\t", r)));
 
         // wt:cells, wt:layer:
-        static string[] Cells(string[] r, params (int, string)[] pairs)
+        private static string[] Cells(string[] r, params (int, string)[] pairs)
         {
             foreach (var (i, x) in pairs) r = Lisp.Subst(r, i, x);
             return r;
         }
 
-        static string[] LayerCells(string[] r, params (int, string)[] pairs)
+        private static string[] LayerCells(string[] r, params (int, string)[] pairs)
         {
             var ls = AsmTab.Decode(Lisp.Nth(r, 15) ?? "");
             if (ls.Count == 0) return null;
@@ -789,14 +789,14 @@ namespace AggioCad.Core.Tests
             };
         }
 
-        const string LispRead = "assemblies lisp", MatLisp = "materials lisp", ShowLisp = "shows lisp", AsmWinLisp = "asmwin lisp",
+        private const string LispRead = "assemblies lisp", MatLisp = "materials lisp", ShowLisp = "shows lisp", AsmWinLisp = "asmwin lisp",
                      AsmTabLisp = "asmtab lisp", HpTabLisp = "hptab lisp", MatTabLisp = "mattab lisp", QsTabLisp = "qstab lisp",
                      QdTabLisp = "qdtab lisp";
 
         // The cases whose assemblies or materials the Lisp reads, the C# giving null: the
         // marker, the cases, the sections of the Lisp then left out (those of its prefix, but
         // the one kept):
-        static readonly (string Mark, string[] Cases, string Prefix, string Kept)[] ReadByLisp =
+        private static readonly (string Mark, string[] Cases, string Prefix, string Kept)[] ReadByLisp =
         {
             (LispRead, new[] { "assemblies-preset" }, "assemblies ", "assemblies defs"),
             (MatLisp, new[] { "assemblies", "assemblies-preset", "empty" }, "materials ", "materials old"),
@@ -811,7 +811,7 @@ namespace AggioCad.Core.Tests
 
         // ----- the witness of the Lisp -----
 
-        static Dictionary<string, string> Info()
+        private static Dictionary<string, string> Info()
         {
             var res = new Dictionary<string, string>();
             foreach (var l in ReadLines(Path.Combine(LispDir, "Info.txt")).Skip(1))
@@ -822,7 +822,7 @@ namespace AggioCad.Core.Tests
             return res;
         }
 
-        static List<string> ReadLines(string path)
+        private static List<string> ReadLines(string path)
         {
             var text = File.ReadAllText(path, new UTF8Encoding(false)).TrimStart('﻿');
             var lines = Csv.Lines(text);
@@ -830,7 +830,7 @@ namespace AggioCad.Core.Tests
             return lines;
         }
 
-        static Encoding CodePage(string name)
+        private static Encoding CodePage(string name)
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             var digits = new string((name ?? "").Where(char.IsDigit).ToArray());
@@ -838,7 +838,7 @@ namespace AggioCad.Core.Tests
         }
 
         // The sections of both, the first line that differs in each, all of them at once:
-        static void Same(string what, List<string> lisp, List<string> cs)
+        private static void Same(string what, List<string> lisp, List<string> cs)
         {
             var bad = new List<string>();
             var a = Sections(lisp);
@@ -862,9 +862,9 @@ namespace AggioCad.Core.Tests
             Assert.True(bad.Count == 0, string.Join("\n", bad));
         }
 
-        static string Show(string s) => s.Replace(Us, '|').Replace(Nil, '~');
+        private static string Show(string s) => s.Replace(Us, '|').Replace(Nil, '~');
 
-        static Dictionary<string, List<string>> Sections(List<string> lines)
+        private static Dictionary<string, List<string>> Sections(List<string> lines)
         {
             var res = new Dictionary<string, List<string>>();
             List<string> cur = null;
@@ -956,7 +956,7 @@ namespace AggioCad.Core.Tests
         // ----- Settings.txt: the settings of Agl-Settings (Settings.cs) -----
 
         // The section "set lists": the lists of the choices, as Witness.lsp writes them:
-        static List<string> SettingsLists()
+        private static List<string> SettingsLists()
         {
             var o = new Out();
             o.Sec("set lists");
@@ -983,11 +983,11 @@ namespace AggioCad.Core.Tests
         }
 
         // The files of PrepSuite.csv of Witness.lsp (wt:setpreps), In\Prep-<name>.csv:
-        static readonly string[] Preps = { "default", "comma", "tab", "quoted", "missing" };
-        static Table Prep(string name, Encoding enc) => Csv.ReadFile(Path.Combine(In, "Prep-" + name + ".csv"), enc);
+        private static readonly string[] Preps = { "default", "comma", "tab", "quoted", "missing" };
+        private static Table Prep(string name, Encoding enc) => Csv.ReadFile(Path.Combine(In, "Prep-" + name + ".csv"), enc);
 
         // The sections "set prep <name>" and "set prepvals <name>":
-        static List<string> SettingsPreps(Encoding enc)
+        private static List<string> SettingsPreps(Encoding enc)
         {
             var o = new Out();
             foreach (var p in Preps)
@@ -1002,7 +1002,7 @@ namespace AggioCad.Core.Tests
 
         // The values of the window in a state "<env> <have> <dimzin> <prep>", from what the Lisp
         // was given (its section "set in"): the user settings (env) and the groups loaded (have):
-        static List<string> SettingsVals(string state, Dictionary<string, string> env, Dictionary<string, bool> have,
+        private static List<string> SettingsVals(string state, Dictionary<string, string> env, Dictionary<string, bool> have,
                                          Dictionary<string, string> inputs, Encoding enc)
         {
             var parts = state.Split(' ');

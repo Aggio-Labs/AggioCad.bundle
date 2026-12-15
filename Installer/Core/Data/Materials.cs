@@ -84,12 +84,12 @@ namespace AggioCad.Core.Data
         // *lk:nomaterial* (Remote\Agl-LayerKey.lsp): the layer keys kept for compatibility only:
         public const string NoMaterial = "G-DS-ANNO-STD-*";
 
-        static string Ex(int i) => Extra[i - 12];
+        private static string Ex(int i) => Extra[i - 12];
 
         // (car (vl-some ... keys)): the key of keys that is s in any case, null for none:
-        static string KeyOf(string s, string[] keys) => keys.FirstOrDefault(k => Lisp.StrCase(k) == Lisp.StrCase(s));
+        private static string KeyOf(string s, string[] keys) => keys.FirstOrDefault(k => Lisp.StrCase(k) == Lisp.StrCase(s));
 
-        static bool Num(string s, Func<double, bool> ok) => Lisp.Distof(s) is double v && ok(v);
+        private static bool Num(string s, Func<double, bool> ok) => Lisp.Distof(s) is double v && ok(v);
 
         // (Remote>>Agl:MaterialWidths str): the numbers of str divided by commas, each greater
         // than 0; null when it is empty or one is not:
@@ -101,16 +101,16 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Agl:MaterialEndsDefault-p row):
-        static bool EndsDefault(string[] row) =>
+        private static bool EndsDefault(string[] row) =>
             Lisp.StrCase(row[51]) == "SQUARE" && row[52] == "" && Lisp.Distof(row[53]) is double v && Math.Abs(v - 45.0) <= 1e-9;
 
         // (Remote>>Agl:MaterialCornersDefault-p row):
-        static bool CornersDefault(string[] row) =>
+        private static bool CornersDefault(string[] row) =>
             Lisp.StrCase(row[54]) == "MITERED" && Lisp.Distof(row[55]) is double v && Math.Abs(v - 4.0) <= 1e-9
             && Lisp.StrCase(row[56]) == "FIRST" && Lisp.StrCase(row[57]) == "INTERRUPTED";
 
         // (wcmatch s "#,##,###,####"): 1 to 4 digits:
-        static bool Digits4(string s) => s.Length >= 1 && s.Length <= 4 && s.All(c => c >= '0' && c <= '9');
+        private static bool Digits4(string s) => s.Length >= 1 && s.Length <= 4 && s.All(c => c >= '0' && c <= '9');
 
         // (Remote>>Agl:MaterialFix row): a row of the hatch presets fixed (64 columns), groupCase
         // the case of a group of the presets (Remote>>Agl:GroupCase), dimzin DIMZIN (the scale of
@@ -209,7 +209,7 @@ namespace AggioCad.Core.Data
             ("mt-GypsumConcrete", "Concrete"), ("mt-SteelDeck", "Metal"), ("mt-Void", "Air")
         };
 
-        static readonly Dictionary<string, string> codeGroups = CodeGroups.GroupBy(x => x.Id, StringComparer.Ordinal)
+        private static readonly Dictionary<string, string> codeGroups = CodeGroups.GroupBy(x => x.Id, StringComparer.Ordinal)
                                                                           .ToDictionary(g => g.Key, g => g.First().Group, StringComparer.Ordinal);
 
         // (Remote>>Agl:MaterialRowFix row): a row of the materials fixed (10 columns); a default
@@ -433,7 +433,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Agl:PresetRead key defs fix) on rows already fixed:
-        static List<string[]> Read(PresetSpec s, IEnumerable<string[]> rows, List<string[]> defs)
+        private static List<string[]> Read(PresetSpec s, IEnumerable<string[]> rows, List<string[]> defs)
         {
             var lst = Presets.Clean(s, rows, defs);
             var ids = new HashSet<string>(lst.Select(r => r[0]), StringComparer.Ordinal);
@@ -441,7 +441,7 @@ namespace AggioCad.Core.Data
             return lst;
         }
 
-        sealed class Kept
+        private sealed class Kept
         {
             public string Stamp;
             public (List<string[]>, List<string[]>)? Both;

@@ -54,7 +54,7 @@ namespace AggioCad.Core.Data
         }
 
         // The patterns of pattern, divided at each comma that is not escaped (the backquotes kept):
-        static List<string> Alternatives(string pattern)
+        private static List<string> Alternatives(string pattern)
         {
             var res = new List<string>();
             var cur = new System.Text.StringBuilder();
@@ -80,14 +80,14 @@ namespace AggioCad.Core.Data
 
         // One sign of a pattern: its kind ('*', '?', '#', '@', '.', '[' a set, '!' a set never closed, 'c' a character),
         // the character, the set (its characters and ranges) and whether it is the opposite:
-        sealed class Tok
+        private sealed class Tok
         {
             public char Kind, Char;
             public List<(char, char)> Set;
             public bool Not;
         }
 
-        static List<Tok> Tokens(string p)
+        private static List<Tok> Tokens(string p)
         {
             var res = new List<Tok>();
             for (int i = 0; i < p.Length; i++)
@@ -130,7 +130,7 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        static bool One(Tok t, char c)
+        private static bool One(Tok t, char c)
         {
             switch (t.Kind)
             {
@@ -147,7 +147,7 @@ namespace AggioCad.Core.Data
             }
         }
 
-        static bool Match(string s, int i, List<Tok> p, int j)
+        private static bool Match(string s, int i, List<Tok> p, int j)
         {
             while (j < p.Count)
             {
@@ -198,7 +198,7 @@ namespace AggioCad.Core.Data
         // one, as the witness of AutoCAD reads them: digits with a point (".5", "5." too), a sign
         // before them, an exponent after them ("1e3"; "5e" is 5), or a fraction ("1/2", "1 1/2");
         // spaces around them; never a comma, feet or inches:
-        static readonly System.Text.RegularExpressions.Regex Number = new System.Text.RegularExpressions.Regex(
+        private static readonly System.Text.RegularExpressions.Regex Number = new System.Text.RegularExpressions.Regex(
             @"^\s*(?<sign>[+-]?)(?:(?<whole>\d+)\s+(?<num>\d+)/(?<den>\d+)|(?<num>\d+)/(?<den>\d+)|(?<dec>(?:\d+\.?\d*|\.\d+))(?:[eE](?<exp>[+-]?\d+)?)?)\s*$");
 
         public static double? Distof(string s)

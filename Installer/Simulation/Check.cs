@@ -31,7 +31,7 @@ using Region = AggioCad.Simulation.Core.Region;
 
 namespace AggioCad.Simulation
 {
-    class Check
+    internal class Check
     {
         public Shape Zone;
         public Detail Detail;

@@ -53,22 +53,22 @@ namespace AggioCad.Ribbon
                 new TypedValue((int)LispDataType.Text, p._dst));
         }
 
-        const string Any = "\u0001";   // the tag of Any (From)
+        private const string Any = "\u0001";   // the tag of Any (From)
 
-        static readonly (string Tag, string Text)[] Fields =
+        private static readonly (string Tag, string Text)[] Fields =
         {
             ("Discipline", "Discipline designator"), ("Major", "Major group"), ("Minor", "Minor group"), ("Status", "Status"),
         };
 
-        RibbonCombo _field, _from, _to;
-        RibbonItem _prompt;
-        Host.Picks _fieldPicks, _fromPicks, _toPicks;
-        bool _updating;
-        string _fld = "Status";          // the field
-        string _src = Any;               // From: Any, "" none, or a value
-        string _dst;                     // To: the value picked last (null: none yet)
-        string _sig;                     // the layers and lists shown (to rebuild only on a change)
-        List<string> _layers = new List<string>();
+        private RibbonCombo _field, _from, _to;
+        private RibbonItem _prompt;
+        private Host.Picks _fieldPicks, _fromPicks, _toPicks;
+        private bool _updating;
+        private string _fld = "Status";          // the field
+        private string _src = Any;               // From: Any, "" none, or a value
+        private string _dst;                     // To: the value picked last (null: none yet)
+        private string _sig;                     // the layers and lists shown (to rebuild only on a change)
+        private List<string> _layers = new List<string>();
 
         public override RibbonRowPanel Build()
         {
@@ -114,7 +114,7 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        List<string> ReadLayers()
+        private List<string> ReadLayers()
         {
             var names = new List<string>();
             var doc = Host.Doc;
@@ -131,7 +131,7 @@ namespace AggioCad.Ribbon
 
         // The values of the field in the layers (first spelling found), and whether some
         // layers have none (no minor group, no status):
-        List<string> Values(out bool none)
+        private List<string> Values(out bool none)
         {
             var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             none = false;
@@ -153,7 +153,7 @@ namespace AggioCad.Ribbon
         }
 
         // The values of the AEC lists for the field (code, description):
-        List<KeyValuePair<string, string>> StandardValues() => _fld switch
+        private List<KeyValuePair<string, string>> StandardValues() => _fld switch
         {
             "Discipline" => Host.Standard("Dd1").Concat(Host.Standard("Dd2")).ToList(),
             "Major" => Host.Standard("Major"),
@@ -161,7 +161,7 @@ namespace AggioCad.Ribbon
             _ => PhaseCombos.Localized(),
         };
 
-        string NoneText => _fld == "Status" ? T.S("Unphased") : T.S("None");
+        private string NoneText => _fld == "Status" ? T.S("Unphased") : T.S("None");
 
         // ---- the drop-downs ----
 
@@ -192,13 +192,13 @@ namespace AggioCad.Ribbon
             finally { _updating = false; }
         }
 
-        static void Show(RibbonCombo c, RibbonItem it)
+        private static void Show(RibbonCombo c, RibbonItem it)
         {
             if (!ReferenceEquals(c.Current, it)) c.Current = it;
         }
 
         // The items of From and To, made again when the layers or the lists change:
-        void Fill(string sig, List<string> vals, bool none, List<KeyValuePair<string, string>> std)
+        private void Fill(string sig, List<string> vals, bool none, List<KeyValuePair<string, string>> std)
         {
             _sig = sig;
 
@@ -235,14 +235,14 @@ namespace AggioCad.Ribbon
 
         // A change made by the ribbon itself (not picked by the user) shows the choices again,
         // at idle time, once a second at most:
-        bool ByRibbon(Host.Picks picks)
+        private bool ByRibbon(Host.Picks picks)
         {
             if (picks.ByUser) return false;
             Later(1000);
             return true;
         }
 
-        void OnField(object sender, RibbonPropertyChangedEventArgs e)
+        private void OnField(object sender, RibbonPropertyChangedEventArgs e)
         {
             if (_updating || ByRibbon(_fieldPicks) || !(_field.Current is RibbonItem it) || (string)it.Tag == _fld) return;
             _fld = (string)it.Tag;
@@ -251,7 +251,7 @@ namespace AggioCad.Ribbon
             Later();
         }
 
-        void OnFrom(object sender, RibbonPropertyChangedEventArgs e)
+        private void OnFrom(object sender, RibbonPropertyChangedEventArgs e)
         {
             if (_updating || ByRibbon(_fromPicks) || !(_from.Current is RibbonItem it)) return;
             _src = (string)it.Tag;
@@ -264,7 +264,7 @@ namespace AggioCad.Ribbon
             if (Row != null) Host.FixWidth(PhaseCombos.Width, _field, _from, _to);
         }
 
-        void OnTo(object sender, RibbonPropertyChangedEventArgs e)
+        private void OnTo(object sender, RibbonPropertyChangedEventArgs e)
         {
             if (_updating || ByRibbon(_toPicks) || !(_to.Current is RibbonItem it)) return;
             _dst = (string)it.Tag;

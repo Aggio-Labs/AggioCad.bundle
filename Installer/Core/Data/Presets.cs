@@ -56,13 +56,13 @@ namespace AggioCad.Core.Data
 
     public static class Presets
     {
-        static readonly string[] Border =
+        private static readonly string[] Border =
         {
             "BorderColorOn", "BorderColor", "BorderLinetypeOn", "BorderLinetype", "BorderLtScaleOn", "BorderLtScale",
             "BorderLineweightOn", "BorderLineweight", "BorderTransparencyOn", "BorderTransparency",
         };
 
-        static string[] Cols(params object[] parts)
+        private static string[] Cols(params object[] parts)
         {
             var res = new List<string>();
             foreach (var p in parts)
@@ -246,7 +246,7 @@ namespace AggioCad.Core.Data
             return lst;
         }
 
-        sealed class Kept
+        private sealed class Kept
         {
             public string Stamp;
             public Func<string[], string[]> Fix;

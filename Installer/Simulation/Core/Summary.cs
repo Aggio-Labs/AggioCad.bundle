@@ -129,7 +129,7 @@ namespace AggioCad.Simulation.Core
             Rate = v.Total() * 86400 * 1e-9;
         }
 
-        static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     }
 
     // The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C

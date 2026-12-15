@@ -52,53 +52,53 @@ namespace AggioCad.Ribbon
     {
         // The colours of AdUiThemeElement: kPaletteBackground (8) to kAppFrameQATOuterBorder
         // (199), the elements known (adui Global Enums.h); 0 to 7 are fonts.
-        const int First = 8, Last = 199;
+        private const int First = 8, Last = 199;
 
-        const string NameGetTheme = "?GetTheme@CAdUiThemeManager@@QEAAPEAVCAdUiTheme@@PEB_W@Z";
-        const string NameHasTheme = "?HasTheme@CAdUiThemeManager@@QEBAHPEB_W@Z";
-        const string NameRelease = "?ReleaseTheme@CAdUiThemeManager@@QEAAHPEAVCAdUiTheme@@@Z";
-        const string NameGetColor = "?GetColor@CAdUiTheme@@QEBAKW4AdUiThemeElement@@@Z";
-        const string NameSetColor = "?SetColor@CAdUiTheme@@QEAAHW4AdUiThemeElement@@K@Z";
-        const string NameIsDark = "?IsDark@CAdUiTheme@@QEBA_NXZ";
+        private const string NameGetTheme = "?GetTheme@CAdUiThemeManager@@QEAAPEAVCAdUiTheme@@PEB_W@Z";
+        private const string NameHasTheme = "?HasTheme@CAdUiThemeManager@@QEBAHPEB_W@Z";
+        private const string NameRelease = "?ReleaseTheme@CAdUiThemeManager@@QEAAHPEAVCAdUiTheme@@@Z";
+        private const string NameGetColor = "?GetColor@CAdUiTheme@@QEBAKW4AdUiThemeElement@@@Z";
+        private const string NameSetColor = "?SetColor@CAdUiTheme@@QEAAHW4AdUiThemeElement@@K@Z";
+        private const string NameIsDark = "?IsDark@CAdUiTheme@@QEBA_NXZ";
         // Not needed, used when there: the colours of a theme set together, with one
         // notification (one SetColor is one redraw of every palette of the theme: they flickered).
-        const string NameSuspend = "?SuspendModifiedNotifications@CAdUiTheme@@QEAAXXZ";
-        const string NameResume = "?ResumeModifiedNotifications@CAdUiTheme@@QEAAXXZ";
-        const string NameSend = "?SendModifiedNotification@CAdUiTheme@@QEBAXXZ";
+        private const string NameSuspend = "?SuspendModifiedNotifications@CAdUiTheme@@QEAAXXZ";
+        private const string NameResume = "?ResumeModifiedNotifications@CAdUiTheme@@QEAAXXZ";
+        private const string NameSend = "?SendModifiedNotification@CAdUiTheme@@QEBAXXZ";
         // A function that returns the manager: ?<name>@@YAPEAVCAdUiThemeManager@@XZ
-        const string ManagerSuffix = "@@YAPEAVCAdUiThemeManager@@XZ";
+        private const string ManagerSuffix = "@@YAPEAVCAdUiThemeManager@@XZ";
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr GetManagerFn();
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] delegate IntPtr GetThemeFn(IntPtr self, string name);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] delegate int HasThemeFn(IntPtr self, string name);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate int ReleaseFn(IntPtr self, IntPtr theme);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate uint GetColorFn(IntPtr self, int element);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate int SetColorFn(IntPtr self, int element, uint color);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate byte IsDarkFn(IntPtr self);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate void ThemeFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr GetManagerFn();
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] private delegate IntPtr GetThemeFn(IntPtr self, string name);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall, CharSet = CharSet.Unicode)] private delegate int HasThemeFn(IntPtr self, string name);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate int ReleaseFn(IntPtr self, IntPtr theme);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate uint GetColorFn(IntPtr self, int element);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate int SetColorFn(IntPtr self, int element, uint color);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate byte IsDarkFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate void ThemeFn(IntPtr self);
 
-        static bool _looked;
-        static string _fail;
-        static IntPtr _manager;
-        static GetThemeFn _getTheme;
-        static HasThemeFn _hasTheme;
-        static ReleaseFn _release;
-        static GetColorFn _getColor;
-        static SetColorFn _setColor;
-        static IsDarkFn _isDark;
-        static ThemeFn _suspend, _resume, _send;
-        static List<string> _names = new();
-        static bool _searched;
+        private static bool _looked;
+        private static string _fail;
+        private static IntPtr _manager;
+        private static GetThemeFn _getTheme;
+        private static HasThemeFn _hasTheme;
+        private static ReleaseFn _release;
+        private static GetColorFn _getColor;
+        private static SetColorFn _setColor;
+        private static IsDarkFn _isDark;
+        private static ThemeFn _suspend, _resume, _send;
+        private static List<string> _names = new();
+        private static bool _searched;
         // What the search saw, for (Agl:RibbonSkin "Native"): the words, the modules, the time,
         // and the module each theme name was found in.
-        static int _words, _modules;
-        static long _ms;
-        static readonly Dictionary<string, string> Where = new(StringComparer.Ordinal);
+        private static int _words, _modules;
+        private static long _ms;
+        private static readonly Dictionary<string, string> Where = new(StringComparer.Ordinal);
         // Each theme found, as it was the last time the palettes were put in the dark:
-        static readonly List<string> Seen = new();
+        private static readonly List<string> Seen = new();
 
         // The themes changed: their pointer, and (element, colour it had, colour given).
-        sealed class Done
+        private sealed class Done
         {
             public IntPtr Theme;
             public string Name;
@@ -109,10 +109,10 @@ namespace AggioCad.Ribbon
             public uint LastGiven, LastFound;
             public bool GaveUp;
         }
-        const int Limit = 3;
+        private const int Limit = 3;
         // The names of the functions of CAdUiTheme exported, for (Agl:RibbonSkin "Native" "Exports"):
-        static readonly List<string> Exported = new();
-        static readonly List<Done> Changed = new();
+        private static readonly List<string> Exported = new();
+        private static readonly List<Done> Changed = new();
 
         public static string Status()
         {
@@ -123,19 +123,19 @@ namespace AggioCad.Ribbon
 
         // The names of the themes found in AutoCAD 2026 (the search of (Agl:RibbonSkin "Native"
         // "Search")): asked first, so the search of every module runs only when none is there.
-        static readonly string[] Known = {
+        private static readonly string[] Known = {
             "ACTIVETHEME", "OwnerDrawButton", "DockControlBar", "DockBar", "PaletteSet", "DialogWorksheet",
             "ToolPalette", "paletteset", "paletteSet", "PropertyPalette" };
 
         // The names already seen (changed, the same theme as another name, or light), not asked again:
-        static readonly HashSet<string> Taken = new(StringComparer.Ordinal);
+        private static readonly HashSet<string> Taken = new(StringComparer.Ordinal);
         // Every colour given, so a theme seen under two names (or sharing its colours with
         // another one) is never filtered twice, and a colour AutoCAD set again is told apart:
-        static readonly HashSet<uint> Given = new();
+        private static readonly HashSet<uint> Given = new();
 
         // Run by Skin.OnIdle: on (the palettes wanted, AutoCAD dark) or off. A theme made later
         // (PropertyPalette, when Properties first opens) is found at the next call.
-        static Look _look = Look.Dark;
+        private static Look _look = Look.Dark;
 
         public static void Apply(bool on, Look look)
         {
@@ -184,10 +184,10 @@ namespace AggioCad.Ribbon
         // Puts the colours of a theme through Skin.Map, those it has now: a colour already given
         // is left (the theme shares it, or was filtered already), and so is a key colour (black
         // or almost, which a palette may use as its transparent colour).
-        static void Filter(Done d) => Quiet(d.Theme, () => FilterAll(d));
+        private static void Filter(Done d) => Quiet(d.Theme, () => FilterAll(d));
 
         // The colours of a theme changed with its notifications suspended, then one sent:
-        static void Quiet(IntPtr theme, Action change)
+        private static void Quiet(IntPtr theme, Action change)
         {
             if (_suspend == null) { change(); return; }
             _suspend(theme);
@@ -195,7 +195,7 @@ namespace AggioCad.Ribbon
             finally { _resume(theme); _send(theme); }
         }
 
-        static void FilterAll(Done d)
+        private static void FilterAll(Done d)
         {
             var was = d.Colours.ToDictionary(c => c.El);
             d.Colours.Clear();
@@ -217,7 +217,7 @@ namespace AggioCad.Ribbon
         }
 
         // A theme AutoCAD keeps setting again: its colours given back, and left alone.
-        static void GiveUp(Done d)
+        private static void GiveUp(Done d)
         {
             Quiet(d.Theme, () => Back(d));
             d.Colours.Clear();
@@ -225,7 +225,7 @@ namespace AggioCad.Ribbon
             Host.Log("native palettes: " + d.Name + " given up, set again " + d.Again + " times");
         }
 
-        static bool Key(uint c) => (c & 0xFF) <= 3 && ((c >> 8) & 0xFF) <= 3 && ((c >> 16) & 0xFF) <= 3;
+        private static bool Key(uint c) => (c & 0xFF) <= 3 && ((c >> 8) & 0xFF) <= 3 && ((c >> 16) & 0xFF) <= 3;
 
         // What was found and done, one line each, for (Agl:RibbonSkin "Native"):
         public static List<string> Report(bool exports = false)
@@ -301,15 +301,15 @@ namespace AggioCad.Ribbon
             return r;
         }
 
-        static string Hex(uint c) => "#" + (c & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((c >> 8) & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((c >> 16) & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
+        private static string Hex(uint c) => "#" + (c & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((c >> 8) & 0xFF).ToString("X2", CultureInfo.InvariantCulture) + ((c >> 16) & 0xFF).ToString("X2", CultureInfo.InvariantCulture);
 
-        static void Back(Done d)
+        private static void Back(Done d)
         {
             foreach (var (el, was, now) in d.Colours)
                 if (_getColor(d.Theme, el) == now) _setColor(d.Theme, el, was);
         }
 
-        static void Undo()
+        private static void Undo()
         {
             Taken.Clear();
             Seen.Clear();
@@ -329,12 +329,12 @@ namespace AggioCad.Ribbon
         }
 
         // COLORREF (0x00BBGGRR) and back:
-        static Color FromRef(uint c) => Color.FromRgb((byte)(c & 0xFF), (byte)((c >> 8) & 0xFF), (byte)((c >> 16) & 0xFF));
-        static uint ToRef(Color c) => (uint)(c.R | (c.G << 8) | (c.B << 16));
+        private static Color FromRef(uint c) => Color.FromRgb((byte)(c & 0xFF), (byte)((c >> 8) & 0xFF), (byte)((c >> 16) & 0xFF));
+        private static uint ToRef(Color c) => (uint)(c.R | (c.G << 8) | (c.B << 16));
 
         // ---- finding them ----
 
-        static bool Find()
+        private static bool Find()
         {
             if (_looked) return _fail == null;
             _looked = true;
@@ -428,7 +428,7 @@ namespace AggioCad.Ribbon
 
         // The words in the read-only data of a module (.rdata), in UTF-16 and in ASCII: the
         // names the themes may have, with the module they were found in.
-        static void Words(IntPtr b, string module, Dictionary<string, string> into)
+        private static void Words(IntPtr b, string module, Dictionary<string, string> into)
         {
             int pe = Marshal.ReadInt32(b, 0x3C);
             int sections = Marshal.ReadInt16(b, pe + 6);
@@ -461,11 +461,11 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static bool Part(char c) => char.IsLetterOrDigit(c) || c == '_' || c == ' ' || c == '.' || c == '-';
+        private static bool Part(char c) => char.IsLetterOrDigit(c) || c == '_' || c == ' ' || c == '.' || c == '-';
 
-        const int MaxWords = 1500000;
+        private const int MaxWords = 1500000;
 
-        static void Take(string w, string module, Dictionary<string, string> into)
+        private static void Take(string w, string module, Dictionary<string, string> into)
         {
             if (w.Length >= 3 && w.Length <= 40 && char.IsLetter(w[0]) && into.Count < MaxWords)
                 into.TryAdd(w, module);

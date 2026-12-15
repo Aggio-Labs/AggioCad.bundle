@@ -57,21 +57,21 @@ namespace AggioCad.DisplayColors
 {
     public class Plugin : IExtensionApplication
     {
-        static Paints _overrule;
-        static Parts _parts;
-        static Context _context;
-        static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Leader), typeof(Table) };
-        static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
-        static bool _added;
-        static string _error;
-        static PlotReactorManager _plots;
-        static readonly HashSet<Document> Stale = new HashSet<Document>();
-        static readonly HashSet<Database> Layouts = new HashSet<Database>();
-        static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
-        static int _regens;
-        static bool _idle;
-        static bool _waiting;      // a check waits for the end of a command or a plot
-        static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
+        private static Paints _overrule;
+        private static Parts _parts;
+        private static Context _context;
+        private static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Leader), typeof(Table) };
+        private static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
+        private static bool _added;
+        private static string _error;
+        private static PlotReactorManager _plots;
+        private static readonly HashSet<Document> Stale = new HashSet<Document>();
+        private static readonly HashSet<Database> Layouts = new HashSet<Database>();
+        private static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static int _regens;
+        private static bool _idle;
+        private static bool _waiting;      // a check waits for the end of a command or a plot
+        private static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
 
         public void Initialize()
         {
@@ -111,7 +111,7 @@ namespace AggioCad.DisplayColors
             return Status();
         }
 
-        static string Status()
+        private static string Status()
         {
             if (_error != null) return "not added: " + _error;
             if (Settings.Mode == Mode.ByLayer) return "off";
@@ -128,12 +128,12 @@ namespace AggioCad.DisplayColors
         }
 
         // Why the regenerations were asked, the most frequent first (for (Agl:DisplayColors)).
-        static void Note(string why)
+        private static void Note(string why)
         {
             lock (Why) Why[why] = Why.TryGetValue(why, out int n) ? n + 1 : 1;
         }
 
-        static string Asked()
+        private static string Asked()
         {
             lock (Why)
             {
@@ -148,11 +148,11 @@ namespace AggioCad.DisplayColors
         }
 
         // The build of the DLL loaded (to tell an old DLL left by a pull with AutoCAD open).
-        static string Built() => "build " + typeof(Plugin).Assembly.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
+        private static string Built() => "build " + typeof(Plugin).Assembly.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
 
         // Adds or removes the overrule as the setting says, and regenerates every drawing when
         // what they show changed.
-        static void Apply()
+        private static void Apply()
         {
             Settings.Read();
             State.ReadDirs();
@@ -199,7 +199,7 @@ namespace AggioCad.DisplayColors
         // The layers added or renamed: their colour worked out at once (a draw only looks it
         // up), the drawing regenerated when AutoCAD is idle if a layer that has objects changed
         // colour. A layout added or removed: what is a block of a layout read again.
-        static void Watch(Document doc)
+        private static void Watch(Document doc)
         {
             try
             {
@@ -216,7 +216,7 @@ namespace AggioCad.DisplayColors
             catch { }
         }
 
-        static void OnObject(object sender, ObjectEventArgs e)
+        private static void OnObject(object sender, ObjectEventArgs e)
         {
             if (!_added) return;
             var o = e.DBObject;
@@ -229,7 +229,7 @@ namespace AggioCad.DisplayColors
             else if (o is BlockTableRecord b && b.IsFromExternalReference) Check(sender as Database);
         }
 
-        static void Dirty(Database db, string why)
+        private static void Dirty(Database db, string why)
         {
             if (db == null) return;
             Note(why);
@@ -241,7 +241,7 @@ namespace AggioCad.DisplayColors
         // A layout of a drawing changed or switched, or an xref (re)loaded: checked once when
         // AutoCAD is idle, however many times it changed (a switch modifies its layouts several
         // times), never from the event.
-        static void Check(Database db)
+        private static void Check(Database db)
         {
             if (db == null) return;
             lock (Stale) Layouts.Add(db);
@@ -250,7 +250,7 @@ namespace AggioCad.DisplayColors
 
         // A drawing opened (or made current) while the plugin is on, not read yet: it was drawn
         // without its state, so it is read and regenerated when AutoCAD is idle.
-        static void Opened(Document doc)
+        private static void Opened(Document doc)
         {
             if (!_added || doc == null || State.Find(doc.Database) != null) return;
             Note("drawing opened");
@@ -259,13 +259,13 @@ namespace AggioCad.DisplayColors
         }
 
         // The state of the drawing current, the host of an xref read from a draw.
-        static void SetActive()
+        private static void SetActive()
         {
             var db = AcApp.DocumentManager.MdiActiveDocument?.Database;
             State.Active = db != null ? State.Find(db) : null;
         }
 
-        static void OnActivated(object sender, DocumentCollectionEventArgs e)
+        private static void OnActivated(object sender, DocumentCollectionEventArgs e)
         {
             SetActive();
             Opened(e.Document);
@@ -274,14 +274,14 @@ namespace AggioCad.DisplayColors
             if (stale) Later();
         }
 
-        static void Resume()
+        private static void Resume()
         {
             if (!_waiting) return;
             _waiting = false;
             Later();
         }
 
-        static void Later()
+        private static void Later()
         {
             if (_idle) return;
             _idle = true;
@@ -290,7 +290,7 @@ namespace AggioCad.DisplayColors
 
         // The current drawing: its layouts checked if one changed; if it was noted, or its
         // plot style tables changed, read again and regenerated (all its viewports).
-        static void OnIdle(object sender, EventArgs e)
+        private static void OnIdle(object sender, EventArgs e)
         {
             AcApp.Idle -= OnIdle;
             _idle = false;
@@ -363,7 +363,7 @@ namespace AggioCad.DisplayColors
         // Res\DisplayColors.csv of the host, its user copy when there is one (Agl:UserFile):
         // the same path under User, beside Contents. The DLL is in Contents\Resources or
         // Contents\Resources\Net10.
-        static string File()
+        private static string File()
         {
             var dir = new DirectoryInfo(Path.GetDirectoryName(typeof(Settings).Assembly.Location));
             while (dir != null && !dir.Name.Equals("Contents", StringComparison.OrdinalIgnoreCase)) dir = dir.Parent;

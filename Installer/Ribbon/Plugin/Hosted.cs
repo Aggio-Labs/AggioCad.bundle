@@ -55,7 +55,7 @@ namespace AggioCad.Ribbon
     public static class Hosted
     {
         // A theme found and filtered: what it had (to give it back) and what it was given.
-        sealed class Found
+        private sealed class Found
         {
             public object Theme;
             public string Where;
@@ -65,21 +65,21 @@ namespace AggioCad.Ribbon
             public bool Frozen;
         }
 
-        static readonly Dictionary<object, Found> Themes = new(ReferenceEqualityComparer.Instance);
-        static bool _on;
-        static Look _look = Look.Dark;
-        static int _sources = -1, _next, _full, _walked, _ms;
+        private static readonly Dictionary<object, Found> Themes = new(ReferenceEqualityComparer.Instance);
+        private static bool _on;
+        private static Look _look = Look.Dark;
+        private static int _sources = -1, _next, _full, _walked, _ms;
         // The windows already walked: a new one (a palette opened) is walked at once, all of
         // them again every 30 s at most when their number changed (a tree filled later).
-        static readonly HashSet<PresentationSource> Walked = new(ReferenceEqualityComparer.Instance);
-        const int Full = 30000;
-        static string _fail;
-        const int Every = 2000, Limit = 3, MaxNodes = 60000;
+        private static readonly HashSet<PresentationSource> Walked = new(ReferenceEqualityComparer.Instance);
+        private const int Full = 30000;
+        private static string _fail;
+        private const int Every = 2000, Limit = 3, MaxNodes = 60000;
 
         // The colour properties whose binding source may be a theme, with the type that has
         // each (Control.BackgroundProperty is the one of Panel, added to Control: its
         // OwnerType says Panel, so it cannot tell which elements have it):
-        static readonly (Type Type, DependencyProperty Prop)[] Colours = {
+        private static readonly (Type Type, DependencyProperty Prop)[] Colours = {
             (typeof(Control), Control.BackgroundProperty), (typeof(Control), Control.BorderBrushProperty),
             (typeof(Control), Control.ForegroundProperty),
             (typeof(Border), Border.BackgroundProperty), (typeof(Border), Border.BorderBrushProperty),
@@ -126,7 +126,7 @@ namespace AggioCad.Ribbon
         }
 
         // The themes of Skin.cs and their parts: never filtered here.
-        static HashSet<object> Skinned()
+        private static HashSet<object> Skinned()
         {
             var set = new HashSet<object>(ReferenceEqualityComparer.Instance);
             foreach (var t in new[] { Skin.Ribbon, Skin.Palettes })
@@ -134,12 +134,12 @@ namespace AggioCad.Ribbon
             return set;
         }
 
-        static bool IsTheme(object v) =>
+        private static bool IsTheme(object v) =>
             v is Freezable && v is not Brush && v is not Transform && v is not Geometry && v is not ImageSource
             && (v.GetType().Namespace ?? "").StartsWith("Autodesk", StringComparison.Ordinal);
 
         // Each WPF window of AutoCAD walked: the themes it draws with, filtered.
-        static void Walk()
+        private static void Walk()
         {
             var sw = Stopwatch.StartNew();
             var skinned = Skinned();
@@ -163,11 +163,11 @@ namespace AggioCad.Ribbon
             _fail = null;
         }
 
-        static IEnumerable<PresentationSource> Sources() =>
+        private static IEnumerable<PresentationSource> Sources() =>
             PresentationSource.CurrentSources.Cast<PresentationSource>().Where(s => s?.RootVisual != null && !s.IsDisposed);
 
         // The tree of a window, each theme it holds given to found (with where it was found).
-        static void Visit(DependencyObject root, string top, Action<object, string> found, ref int nodes)
+        private static void Visit(DependencyObject root, string top, Action<object, string> found, ref int nodes)
         {
             var stack = new Stack<DependencyObject>();
             if (root != null) stack.Push(root);
@@ -202,7 +202,7 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static IEnumerable<object> BindingSources(DependencyObject d, DependencyProperty dp)
+        private static IEnumerable<object> BindingSources(DependencyObject d, DependencyProperty dp)
         {
             BindingExpressionBase b;
             try { b = BindingOperations.GetBindingExpressionBase(d, dp); } catch { yield break; }
@@ -215,7 +215,7 @@ namespace AggioCad.Ribbon
                     if (y.ResolvedSource != null) yield return y.ResolvedSource;
         }
 
-        static IEnumerable<object> Values(ResourceDictionary rd, int depth = 0)
+        private static IEnumerable<object> Values(ResourceDictionary rd, int depth = 0)
         {
             var list = new List<object>();
             try { foreach (var k in rd.Keys) { try { list.Add(rd[k]); } catch { } } } catch { }
@@ -224,7 +224,7 @@ namespace AggioCad.Ribbon
             return list;
         }
 
-        static void Take(object th, string where)
+        private static void Take(object th, string where)
         {
             if (Themes.TryGetValue(th, out var f)) return;
             f = new Found { Theme = th, Where = where };
@@ -233,7 +233,7 @@ namespace AggioCad.Ribbon
             Filter(f);
         }
 
-        static void Filter(Found f)
+        private static void Filter(Found f)
         {
             int from = f.Kept.Count;
             Skin.Filter(f.Theme, f.Kept, _look);
@@ -247,7 +247,7 @@ namespace AggioCad.Ribbon
 
         // A theme whose part set its colours again (the file tabs read them again when a
         // drawing opens): what it set is filtered, past Limit given up (it would flicker).
-        static void Keep()
+        private static void Keep()
         {
             foreach (var f in Themes.Values)
             {
@@ -278,14 +278,14 @@ namespace AggioCad.Ribbon
         // changes (a ValueChanged handler); Background itself is left to AutoCAD, and the
         // shapes get their binding back when it is turned off. The lists of tabs
         // (SwitchItemsControl) are watched, so a tab added (a drawing opened) is found at once.
-        static readonly HashSet<Control> Tabbed = new(ReferenceEqualityComparer.Instance);
-        static readonly HashSet<Shape> TabShapes = new(ReferenceEqualityComparer.Instance);
-        static readonly Dictionary<Brush, Brush> TabMapped = new(ReferenceEqualityComparer.Instance);
-        static readonly HashSet<ItemsControl> Lists = new(ReferenceEqualityComparer.Instance);
-        static readonly HashSet<string> _tabTypes = new();
-        static int _tabFixed;
+        private static readonly HashSet<Control> Tabbed = new(ReferenceEqualityComparer.Instance);
+        private static readonly HashSet<Shape> TabShapes = new(ReferenceEqualityComparer.Instance);
+        private static readonly Dictionary<Brush, Brush> TabMapped = new(ReferenceEqualityComparer.Instance);
+        private static readonly HashSet<ItemsControl> Lists = new(ReferenceEqualityComparer.Instance);
+        private static readonly HashSet<string> _tabTypes = new();
+        private static int _tabFixed;
 
-        static void Tabs(DependencyObject d)
+        private static void Tabs(DependencyObject d)
         {
             string n = d.GetType().Name;
             if (d is Control c && n == "SwitchContentControl" && Tabbed.Add(c))
@@ -298,10 +298,10 @@ namespace AggioCad.Ribbon
                 ((INotifyCollectionChanged)ic.Items).CollectionChanged += OnList;
         }
 
-        static void OnTab(object sender, EventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (its colour changed)", () => Fix(c)); }
-        static void OnTabLoaded(object sender, RoutedEventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (loaded)", () => Fix(c)); }
+        private static void OnTab(object sender, EventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (its colour changed)", () => Fix(c)); }
+        private static void OnTabLoaded(object sender, RoutedEventArgs e) { if (sender is Control c) Work.Time("colours: a tab recoloured (loaded)", () => Fix(c)); }
 
-        static void OnList(object sender, NotifyCollectionChangedEventArgs e)
+        private static void OnList(object sender, NotifyCollectionChangedEventArgs e)
         {
             var ic = Lists.FirstOrDefault(l => ReferenceEquals(l.Items, sender));
             if (ic == null) return;
@@ -315,7 +315,7 @@ namespace AggioCad.Ribbon
         }
 
         // The shapes of the template of a tab bound to its Background, or given its colour:
-        static IEnumerable<Shape> Shapes(Control c)
+        private static IEnumerable<Shape> Shapes(Control c)
         {
             var stack = new Stack<(DependencyObject, int)>();
             stack.Push((c, 0));
@@ -336,7 +336,7 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static void Fix(Control c)
+        private static void Fix(Control c)
         {
             if (!_on || !Tabbed.Contains(c)) return;
             var bg = c.Background;
@@ -356,7 +356,7 @@ namespace AggioCad.Ribbon
         }
 
         // A brush of a tab in the look (a plain colour or a gradient), null when it stays:
-        static Brush MapTab(Brush b)
+        private static Brush MapTab(Brush b)
         {
             switch (b)
             {
@@ -382,7 +382,7 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static void TabsBack()
+        private static void TabsBack()
         {
             foreach (var c in Tabbed)
             {
@@ -399,7 +399,7 @@ namespace AggioCad.Ribbon
             Lists.Clear();
         }
 
-        static void Undo()
+        private static void Undo()
         {
             TabsBack();
             foreach (var f in Themes.Values)
@@ -420,7 +420,7 @@ namespace AggioCad.Ribbon
             return h >= 200 && h <= 235 && s >= 0.12 && s <= 0.32 && l >= 0.08 && l <= 0.5;
         }
 
-        static string Hex(Color c) => "#" + c.R.ToString("X2", CultureInfo.InvariantCulture) + c.G.ToString("X2", CultureInfo.InvariantCulture) + c.B.ToString("X2", CultureInfo.InvariantCulture);
+        private static string Hex(Color c) => "#" + c.R.ToString("X2", CultureInfo.InvariantCulture) + c.G.ToString("X2", CultureInfo.InvariantCulture) + c.B.ToString("X2", CultureInfo.InvariantCulture);
 
         public static List<string> Report(bool colours = false)
         {
@@ -498,11 +498,11 @@ namespace AggioCad.Ribbon
         // CAcColorTheme of AdUi (from which the native themes and their controls take their
         // colours) and AdColorTheme of AdApplicationFrame.dll (the title bar), each element
         // from 0 until the call fails or Max: how many elements they have is not known.
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr StaticFn();
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate uint ColorFn(IntPtr self, int element);
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int IntFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StaticFn();
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] private delegate uint ColorFn(IntPtr self, int element);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int IntFn();
 
-        static void Colours2(List<string> r)
+        private static void Colours2(List<string> r)
         {
             void One(string prefix, string getName, string colName, string darkName, int max)
             {
@@ -540,7 +540,7 @@ namespace AggioCad.Ribbon
 
         // The functions exported by the modules of AutoCAD whose name speaks of the frame
         // (AdImpApplicationFrame draws the title bar in C++) and of its colours:
-        static void Frame(List<string> r)
+        private static void Frame(List<string> r)
         {
             int n = 0;
             foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
@@ -564,7 +564,7 @@ namespace AggioCad.Ribbon
             if (n == 0) r.Add("  none");
         }
 
-        static string Trim(string path)
+        private static string Trim(string path)
         {
             var parts = path.Split(" > ");
             return parts.Length <= 6 ? path : parts[0] + " > ... > " + string.Join(" > ", parts.Skip(parts.Length - 5));
@@ -572,36 +572,36 @@ namespace AggioCad.Ribbon
 
         // ---- the windows on the screen ----
 
-        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
-        delegate bool EnumProc(IntPtr h, IntPtr l);
-        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
-        [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
-        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
-        [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
-        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
-        [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
-        [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
-        [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleBitmap(IntPtr dc, int w, int h);
-        [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
-        [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr d, int x, int y, int w, int h, IntPtr s, int sx, int sy, int op);
-        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
-        [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
-        [DllImport("gdi32.dll")] static extern int GetDIBits(IntPtr dc, IntPtr bmp, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFO bi, uint usage);
+        [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+        private delegate bool EnumProc(IntPtr h, IntPtr l);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc f, IntPtr l);
+        [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr h);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr h);
+        [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr h, IntPtr dc);
+        [DllImport("user32.dll")] private static extern int GetSystemMetrics(int i);
+        [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr dc);
+        [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleBitmap(IntPtr dc, int w, int h);
+        [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
+        [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr d, int x, int y, int w, int h, IntPtr s, int sx, int sy, int op);
+        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr o);
+        [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr dc);
+        [DllImport("gdi32.dll")] private static extern int GetDIBits(IntPtr dc, IntPtr bmp, uint start, uint lines, [Out] byte[] bits, ref BITMAPINFO bi, uint usage);
         [StructLayout(LayoutKind.Sequential)]
-        struct BITMAPINFO
+        private struct BITMAPINFO
         {
             public int Size, Width, Height; public short Planes, BitCount; public int Compression, SizeImage, XPels, YPels, ClrUsed, ClrImportant;
         }
 
-        static string ClassOf(IntPtr h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
-        static string TextOf(IntPtr h) { var sb = new StringBuilder(128); return GetWindowText(h, sb, 128) > 0 ? sb.ToString() : ""; }
+        private static string ClassOf(IntPtr h) { var sb = new StringBuilder(256); return GetClassName(h, sb, 256) > 0 ? sb.ToString() : ""; }
+        private static string TextOf(IntPtr h) { var sb = new StringBuilder(128); return GetWindowText(h, sb, 128) > 0 ? sb.ToString() : ""; }
 
-        static void Pixels(List<string> r)
+        private static void Pixels(List<string> r)
         {
             int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77), vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
             byte[] bits = new byte[vw * vh * 4];

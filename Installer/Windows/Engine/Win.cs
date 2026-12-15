@@ -118,7 +118,7 @@ namespace AggioCad.Windows
 {
     public static class Win
     {
-        static DependencyProperty Prop(string name) =>
+        private static DependencyProperty Prop(string name) =>
             DependencyProperty.RegisterAttached(name, typeof(string), typeof(Win), new PropertyMetadata(null));
 
         public static readonly DependencyProperty DocsProperty = Prop("Docs");
@@ -281,9 +281,9 @@ namespace AggioCad.Windows
         }
         public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => Binding.DoNothing;
 
-        static readonly int[] Low = { 0, 0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFFFFFF, 0x808080, 0xC0C0C0 };
-        static readonly int[] Grays = { 0x333333, 0x505050, 0x696969, 0x828282, 0xBEBEBE, 0xFFFFFF };
-        static readonly double[] Values = { 1.0, 0.8, 0.6, 0.5, 0.3 };
+        private static readonly int[] Low = { 0, 0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFFFFFF, 0x808080, 0xC0C0C0 };
+        private static readonly int[] Grays = { 0x333333, 0x505050, 0x696969, 0x828282, 0xBEBEBE, 0xFFFFFF };
+        private static readonly double[] Values = { 1.0, 0.8, 0.6, 0.5, 0.3 };
 
         // The ACI table: 1 to 9 named, 10 to 249 a hue every 15 degrees (n / 10 - 1) at five
         // values, full or half saturation (n mod 10), 250 to 255 grays:
@@ -338,8 +338,8 @@ namespace AggioCad.Windows
         // StretchDirection DownOnly of Dyl.NotePicture). A file wider than MaxPixels is read
         // at that width, its dpi lowered as much, so it keeps its true size. Null when it
         // cannot be read:
-        const int MaxPixels = 1400;
-        static System.Windows.Media.ImageSource Picture(string s)
+        private const int MaxPixels = 1400;
+        private static System.Windows.Media.ImageSource Picture(string s)
         {
             if (!System.Uri.TryCreate(s.Trim(), System.UriKind.Absolute, out var u)) return null;
             try

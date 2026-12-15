@@ -111,7 +111,7 @@ namespace AggioCad.Simulation.Core
         // widths of each (m), len its length (m), from p to q in drawing units. A face between
         // two cells solved goes in the matrix; one between a cell solved and a climate in its
         // diagonal and its right side, and is kept as a surface (its conductance in Q for now):
-        static void Face(Detail d, Thermal th, bool[] solved, double[] lambda, double[] temp, double[] rs,
+        private static void Face(Detail d, Thermal th, bool[] solved, double[] lambda, double[] temp, double[] rs,
                          int a, int b, double da, double db, double len, P p, P q, double[] diag, double[] g, double[] rhs)
         {
             if (solved[a] && solved[b])
@@ -162,13 +162,13 @@ namespace AggioCad.Simulation.Core
             return res;
         }
 
-        static void Visit(int c, bool[] mat, bool[] res, Stack<int> stack)
+        private static void Visit(int c, bool[] mat, bool[] res, Stack<int> stack)
         {
             if (mat[c] && !res[c]) { res[c] = true; stack.Push(c); }
         }
 
         // y = A x on the cells solved:
-        static void Mul(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] x, double[] y)
+        private static void Mul(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] x, double[] y)
         {
             for (int c = 0; c < n; c++)
             {
@@ -186,7 +186,7 @@ namespace AggioCad.Simulation.Core
         // of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
         // Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
         // root of the cells, not their square root. Returns the iterations:
-        const double Tau = 0.97, Sigma = 0.25;
+        private const double Tau = 0.97, Sigma = 0.25;
 
         internal static int Pcg(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] b, double[] x, out double residual,
                                 bool warm = false, double tolerance = Tolerance)
@@ -265,7 +265,7 @@ namespace AggioCad.Simulation.Core
         }
 
         // z = M^-1 r, M the factorization (pc): forward, then backward (t: a work array):
-        static void Apply(int nx, int n, bool[] on, double[] ge, double[] gn, double[] pc, double[] r, double[] z, double[] t)
+        private static void Apply(int nx, int n, bool[] on, double[] ge, double[] gn, double[] pc, double[] r, double[] z, double[] t)
         {
             for (int c = 0; c < n; c++)
             {

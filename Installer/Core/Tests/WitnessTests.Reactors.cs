@@ -32,31 +32,31 @@ namespace AggioCad.Core.Tests
 {
     public partial class WitnessTests
     {
-        static readonly string[] Ints =
+        private static readonly string[] Ints =
         {
             "99999999999", "-99999999999", "2147483647", "2147483648", "-2147483648", " +7x", "0x1A", "12abc", "  -0012",
             "1000", "999", "05", "+0"
         };
-        static readonly int[] Acis = { 0, 1, 5, 7, 10, 25, 99, 200, 205, 249, 255 };
-        static readonly string[] Froms = { null, "E", "D", "N" };
-        static readonly string[] Bases = { "A-DETL-THIN", "A-WALL-FULL", "A-ANNO" };
-        static readonly string[] Langs = { "en", "fr", "es" };
+        private static readonly int[] Acis = { 0, 1, 5, 7, 10, 25, 99, 200, 205, 249, 255 };
+        private static readonly string[] Froms = { null, "E", "D", "N" };
+        private static readonly string[] Bases = { "A-DETL-THIN", "A-WALL-FULL", "A-ANNO" };
+        private static readonly string[] Langs = { "en", "fr", "es" };
 
         // The rows of In\<name>.csv, n cells each (no rows when it is missing):
-        static List<string[]> InRows(string name, int n, Encoding enc) =>
+        private static List<string[]> InRows(string name, int n, Encoding enc) =>
             new Bundle(Path.Combine(In, "none"), ",", enc, null).Rows(Path.Combine(In, name + ".csv"), n);
 
-        static List<string> InCol(string name, Encoding enc) => InRows(name, 1, enc).Select(r => r[0]).ToList();
+        private static List<string> InCol(string name, Encoding enc) => InRows(name, 1, enc).Select(r => r[0]).ToList();
 
         // The names of In\<pre>-*.csv, then "missing" (wt:infiles):
-        static List<string> InFiles(string pre) =>
+        private static List<string> InFiles(string pre) =>
             Directory.GetFiles(In, pre + "-*.csv").Select(f => Path.GetFileNameWithoutExtension(f).Substring(pre.Length + 1))
                      .OrderBy(x => x, StringComparer.Ordinal).Concat(new[] { "missing" }).ToList();
 
-        static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        private static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         // The lines of Reactors.txt, as wt:reactors writes them:
-        static List<string> Reactors(Encoding enc, int extnames)
+        private static List<string> Reactors(Encoding enc, int extnames)
         {
             var o = new Out();
             var names = Names(enc);

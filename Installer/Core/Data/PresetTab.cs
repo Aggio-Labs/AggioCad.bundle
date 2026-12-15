@@ -140,7 +140,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Dyl:PresetDlgInShow-p r):
-        bool InShow(string[] r) => Shw == "" || Lisp.SameCase(Shw, Lisp.Nth(r, 1));
+        private bool InShow(string[] r) => Shw == "" || Lisp.SameCase(Shw, Lisp.Nth(r, 1));
 
         // (Remote>>Dyl:PresetDlgView nil): the indexes of the presets of the Show group and of the
         // filter, in the order of the sort (the same key: the file order). A tool without
@@ -285,7 +285,7 @@ namespace AggioCad.Core.Data
             ReferenceEquals(a, b) || (a != null && b != null && a.SequenceEqual(b, StringComparer.Ordinal));
 
         // (Remote>>Dyl:PresetWinCut r n):
-        static string[] Cut(string[] r, int n)
+        private static string[] Cut(string[] r, int n)
         {
             var res = new string[n];
             for (int i = 0; i < n; i++) res[i] = Lisp.Nth(r, i) ?? "";

@@ -29,7 +29,7 @@ namespace AggioCad.Core.Tests
 {
     public class AssembliesTests
     {
-        static string[] Row(params string[] cells) => Csv.Fit(cells, 15);
+        private static string[] Row(params string[] cells) => Csv.Fit(cells, 15);
 
         [Fact]
         public void LayersKeepTheValidOnes()

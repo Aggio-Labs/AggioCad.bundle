@@ -34,36 +34,36 @@ using ComTypes = System.Runtime.InteropServices.ComTypes;
 
 namespace AggioCad.Startup
 {
-    static class SheetSetMgr
+    internal static class SheetSetMgr
     {
         [DllImport("oleaut32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
-        static extern ComTypes.ITypeLib LoadRegTypeLib(ref Guid rguid, short wVerMajor, short wVerMinor, int lcid);
+        private static extern ComTypes.ITypeLib LoadRegTypeLib(ref Guid rguid, short wVerMajor, short wVerMinor, int lcid);
 
         [DllImport("oleaut32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
-        static extern ComTypes.ITypeLib LoadTypeLibEx(string szFile, int regkind);
+        private static extern ComTypes.ITypeLib LoadTypeLibEx(string szFile, int regkind);
 
         // HRESULT f(this, [out] IUnknown**)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        delegate int OutPtr(IntPtr self, out IntPtr result);
+        private delegate int OutPtr(IntPtr self, out IntPtr result);
 
         // HRESULT f(this, [out] BSTR*)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        delegate int OutBstr(IntPtr self, out IntPtr bstr);
+        private delegate int OutBstr(IntPtr self, out IntPtr bstr);
 
         // HRESULT OpenDatabase(this, BSTR filename, VARIANT_BOOL bFailIfAlreadyOpen, [out] IAcSmDatabase**)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        delegate int OpenDb(IntPtr self, [MarshalAs(UnmanagedType.BStr)] string file, short failIfOpen, out IntPtr db);
+        private delegate int OpenDb(IntPtr self, [MarshalAs(UnmanagedType.BStr)] string file, short failIfOpen, out IntPtr db);
 
-        static ComTypes.ITypeLib _lib;
-        static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
+        private static ComTypes.ITypeLib _lib;
+        private static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
             new Dictionary<string, (Guid, Dictionary<string, int>)>(StringComparer.OrdinalIgnoreCase);
-        static IntPtr _mgr;      // IAcSmSheetSetMgr*, kept for the session
+        private static IntPtr _mgr;      // IAcSmSheetSetMgr*, kept for the session
         public static string ProgId, Library;
 
         // ---- the manager ----
 
         // IAcSmSheetSetMgr* of the manager (one for the session, the one of the palette):
-        static IntPtr Mgr()
+        private static IntPtr Mgr()
         {
             if (_mgr != IntPtr.Zero) return _mgr;
             var v = Autodesk.AutoCAD.ApplicationServices.Application.Version;
@@ -142,7 +142,7 @@ namespace AggioCad.Startup
 
         // HRESULT Close(this, IAcSmDatabase*)
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        delegate int CloseDb(IntPtr self, IntPtr db);
+        private delegate int CloseDb(IntPtr self, IntPtr db);
 
         // The title of the sheet set of a file (the name the Sheet Set Manager shows), read
         // from the database open in the manager, else opened for the moment and closed again;
@@ -171,7 +171,7 @@ namespace AggioCad.Startup
 
         // The sheet set of a database (GetSheetSet): its address and its name (GetName of
         // IAcSmComponent), what the palette knows it by. Nothing when it cannot be read:
-        static void SheetSetOf(IntPtr db, ref Db d)
+        private static void SheetSetOf(IntPtr db, ref Db d)
         {
             IntPtr ss = IntPtr.Zero;
             try
@@ -194,7 +194,7 @@ namespace AggioCad.Startup
         }
 
         // GetFileName of a database (IAcSmDatabase*, the method of one of its bases):
-        static string FileOf(IntPtr db)
+        private static string FileOf(IntPtr db)
         {
             var f = Method<OutBstr>(db, "IAcSmDatabase", "GetFileName");
             Check(f(db, out IntPtr b), "GetFileName");
@@ -205,7 +205,7 @@ namespace AggioCad.Startup
 
         // ---- calls through the virtual table ----
 
-        static IntPtr CallPtr(IntPtr self, string iface, string name)
+        private static IntPtr CallPtr(IntPtr self, string iface, string name)
         {
             var f = Method<OutPtr>(self, iface, name);
             int hr = f(self, out IntPtr r);
@@ -213,7 +213,7 @@ namespace AggioCad.Startup
             return r;   // S_FALSE with nothing: the end of an enumerator
         }
 
-        static T Method<T>(IntPtr self, string iface, string name) where T : Delegate
+        private static T Method<T>(IntPtr self, string iface, string name) where T : Delegate
         {
             if (!Iface(iface).Slots.TryGetValue(name, out int slot))
                 throw new MissingMethodException(iface + "." + name + " is not in " + Library);
@@ -222,13 +222,13 @@ namespace AggioCad.Startup
             return Marshal.GetDelegateForFunctionPointer<T>(fn);
         }
 
-        static void Check(int hr, string name)
+        private static void Check(int hr, string name)
         {
             if (hr < 0) throw new COMException(name + " failed (0x" + hr.ToString("X8", CultureInfo.InvariantCulture) + ")", hr);
         }
 
         // The interface iface of the object unk (AddRef'd):
-        static IntPtr Query(IntPtr unk, string iface)
+        private static IntPtr Query(IntPtr unk, string iface)
         {
             Guid iid = Iface(iface).Iid;
 #pragma warning disable CS9191   // ref in .NET 8, in in .NET 10: the same code for both builds
@@ -242,7 +242,7 @@ namespace AggioCad.Startup
 
         // The type library of the class clsid: the one its key names, or else a file
         // AcSmComponents*.tlb beside acad.exe:
-        static void Lib(Guid clsid)
+        private static void Lib(Guid clsid)
         {
             if (_lib != null) return;
             using (var k = Registry.ClassesRoot.OpenSubKey(@"CLSID\{" + clsid + @"}\TypeLib"))
@@ -276,7 +276,7 @@ namespace AggioCad.Startup
 
         // The versions of the library libid to try: the one of the class first, then those
         // registered, the newest first:
-        static List<(short, short)> Versions(Guid libid, string first)
+        private static List<(short, short)> Versions(Guid libid, string first)
         {
             var lst = new List<(short, short)>();
             void Add(string s)
@@ -298,7 +298,7 @@ namespace AggioCad.Startup
 
         // The id and the slots (method name -> index in the virtual table) of the interface
         // named iface, its bases included:
-        static (Guid Iid, Dictionary<string, int> Slots) Iface(string iface)
+        private static (Guid Iid, Dictionary<string, int> Slots) Iface(string iface)
         {
             if (_ifaces.TryGetValue(iface, out var known)) return known;
             if (_lib == null) Mgr();
@@ -319,21 +319,21 @@ namespace AggioCad.Startup
         }
 
         // The vtable interface of a dual one (its TKIND_DISPATCH half), else itself:
-        static ComTypes.ITypeInfo VtableInfo(ComTypes.ITypeInfo ti)
+        private static ComTypes.ITypeInfo VtableInfo(ComTypes.ITypeInfo ti)
         {
             if (Attr(ti).typekind != ComTypes.TYPEKIND.TKIND_DISPATCH) return ti;
             try { ti.GetRefTypeOfImplType(-1, out int h); ti.GetRefTypeInfo(h, out var v); return v; }
             catch { return ti; }
         }
 
-        static ComTypes.ITypeInfo Base(ComTypes.ITypeInfo ti)
+        private static ComTypes.ITypeInfo Base(ComTypes.ITypeInfo ti)
         {
             if (Attr(ti).cImplTypes < 1) return null;
             try { ti.GetRefTypeOfImplType(0, out int h); ti.GetRefTypeInfo(h, out var b); return b; }
             catch { return null; }
         }
 
-        static ComTypes.TYPEATTR Attr(ComTypes.ITypeInfo ti)
+        private static ComTypes.TYPEATTR Attr(ComTypes.ITypeInfo ti)
         {
             ti.GetTypeAttr(out IntPtr p);
             try { return Marshal.PtrToStructure<ComTypes.TYPEATTR>(p); }
@@ -341,7 +341,7 @@ namespace AggioCad.Startup
         }
 
         // The methods of one interface (not its bases): the slot of each, from its oVft (bytes):
-        static void Slots(ComTypes.ITypeInfo ti, Dictionary<string, int> slots)
+        private static void Slots(ComTypes.ITypeInfo ti, Dictionary<string, int> slots)
         {
             var a = Attr(ti);
             for (int i = 0; i < a.cFuncs; i++)

@@ -114,7 +114,7 @@ namespace AggioCad.Simulation.Core
 
         // The point of the edge p-q where the value goes past level (an end at level counts as
         // above, so a value equal on two corners gives one point):
-        static void Cut(List<P> pts, double va, double vb, P p, P q, double level)
+        private static void Cut(List<P> pts, double va, double vb, P p, P q, double level)
         {
             if ((va >= level) == (vb >= level)) return;
             double t = (level - va) / (vb - va);

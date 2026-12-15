@@ -40,9 +40,9 @@ namespace AggioCad.Properties
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
     public class ConvertedProperty : IDynamicProperty2, ICategorizeProperties
     {
-        readonly bool _area;
-        readonly Guid _guid;
-        object _sink;
+        private readonly bool _area;
+        private readonly Guid _guid;
+        private object _sink;
 
         public ConvertedProperty(bool area, Guid guid) { _area = area; _guid = guid; }
 
@@ -110,7 +110,7 @@ namespace AggioCad.Properties
 
         // The text of the value of the object of pUnk (its COM wrapper), false when the row is
         // not for it:
-        bool Value(object pUnk, out string text)
+        private bool Value(object pUnk, out string text)
         {
             text = null;
             ObjectId id = Id(pUnk);
@@ -131,7 +131,7 @@ namespace AggioCad.Properties
         }
 
         // The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
-        static ObjectId Id(object pUnk)
+        private static ObjectId Id(object pUnk)
         {
             if (pUnk == null) return ObjectId.Null;
             object v = pUnk.GetType().InvokeMember("ObjectID", BindingFlags.GetProperty, null, pUnk, null, CultureInfo.InvariantCulture);

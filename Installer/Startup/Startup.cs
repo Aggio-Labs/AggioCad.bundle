@@ -50,13 +50,13 @@ namespace AggioCad.Startup
 {
     public class Plugin : IExtensionApplication
     {
-        const string Setting = "DynalispCleanStartup";
-        const int Quiet = 2000;          // ms without a new line, no command running
-        const int WaitDynALisp = 30000;  // ms to wait for "DynALisp loaded" (then clean anyway)
-        const int GiveUp = 120000;       // ms after which nothing is done
+        private const string Setting = "DynalispCleanStartup";
+        private const int Quiet = 2000;          // ms without a new line, no command running
+        private const int WaitDynALisp = 30000;  // ms to wait for "DynALisp loaded" (then clean anyway)
+        private const int GiveUp = 120000;       // ms after which nothing is done
 
-        static DispatcherTimer _timer;
-        static int _start, _changed, _count = -1;
+        private static DispatcherTimer _timer;
+        private static int _start, _changed, _count = -1;
 
         public void Initialize()
         {
@@ -84,14 +84,14 @@ namespace AggioCad.Startup
         public static object CleanStartup(ResultBuffer args) => true;
 
         // The user setting (setenv / getenv: the FixedProfile\General key of the profile):
-        static bool On()
+        private static bool On()
         {
             string root = HostApplicationServices.Current.UserRegistryProductRootKey;
             using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
                 return key != null && (key.GetValue(Setting) as string) == "1";
         }
 
-        static void Stop()
+        private static void Stop()
         {
             if (_timer == null) return;
             _timer.Stop();
@@ -99,7 +99,7 @@ namespace AggioCad.Startup
             _timer = null;
         }
 
-        static void OnTick(object sender, EventArgs e)
+        private static void OnTick(object sender, EventArgs e)
         {
             try
             {
@@ -123,7 +123,7 @@ namespace AggioCad.Startup
 
         // The lines of the command line (and the temporary lines shown over a floating
         // command line), nil while it is not made yet or in a version where they are not found:
-        static IList History(out IList temp)
+        private static IList History(out IList temp)
         {
             temp = null;
             var asm = AppDomain.CurrentDomain.GetAssemblies()
@@ -140,21 +140,21 @@ namespace AggioCad.Startup
         }
 
         // The text of a line (CommandHistory.Command):
-        static string Text(object it)
+        private static string Text(object it)
         {
             if (it == null) return "";
             var p = it.GetType().GetProperty("Command", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             return (p?.GetValue(it, null) as string) ?? it.ToString() ?? "";
         }
 
-        static readonly string[] Reports =
+        private static readonly string[] Reports =
         {
             "error", "warning", "exception", "failed", "unable", "cannot", "can't", "not found",
             "invalid", "unknown command", "missing",
         };
 
         // A line kept: the drawing created, the lines of DynALisp, an error or a warning.
-        static bool Keep(string t)
+        private static bool Keep(string t)
         {
             string l = (t ?? "").Trim().ToLowerInvariant();
             if (l.StartsWith("command:", StringComparison.Ordinal)) l = l.Substring(8).Trim();
@@ -169,7 +169,7 @@ namespace AggioCad.Startup
         // number of lines: AutoCAD adds the next lines from its native history after that
         // number (CommandEditor.UpdateHistory), so a shorter list would get the old lines
         // back. The native history itself cannot be cleaned (setMaxLineCount leaves it).
-        static void Clean(IList hist, IList temp)
+        private static void Clean(IList hist, IList temp)
         {
             if (hist.IsReadOnly || hist.IsFixedSize || hist.Count == 0) return;
             var items = hist.Cast<object>().ToList();
@@ -190,7 +190,7 @@ namespace AggioCad.Startup
         }
 
         // A blank line: a CommandHistory of "" (its constructor is internal):
-        static object Blank(Type t)
+        private static object Blank(Type t)
         {
             var ctor = t.GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(string) }, null);
             return ctor?.Invoke(new object[] { "" });

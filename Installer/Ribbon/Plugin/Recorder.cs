@@ -82,26 +82,26 @@ namespace AggioCad.Ribbon
         public static bool On { get; private set; }
         public static string File { get; private set; }
 
-        static readonly Stopwatch Clock = Stopwatch.StartNew();
-        static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
-        static long Now => Clock.ElapsedTicks;
-        static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+        private static long Now => Clock.ElapsedTicks;
+        private static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
 
-        const int Ping = 50, Stall = 300, SlowCommand = 1000, Recent = 15000;
+        private const int Ping = 50, Stall = 300, SlowCommand = 1000, Recent = 15000;
 
-        static DateTime _began;
-        static DispatcherTimer _timer;
-        static int _seconds;
-        static readonly List<string> Pending = new();
+        private static DateTime _began;
+        private static DispatcherTimer _timer;
+        private static int _seconds;
+        private static readonly List<string> Pending = new();
 
         // ---- what the plugin did: each step (Work.Add calls Step while it records) ----
 
-        sealed class Agg { public int Count; public long Ticks; }
-        static readonly Dictionary<string, Agg> Minute = new(StringComparer.Ordinal);
-        static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
-        static readonly Queue<(long At, long Ticks, string Name)> Last = new();
-        static long _lastIdle = -1, _noIdleMinute;
-        static int _idlesMinute;
+        private sealed class Agg { public int Count; public long Ticks; }
+        private static readonly Dictionary<string, Agg> Minute = new(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
+        private static readonly Queue<(long At, long Ticks, string Name)> Last = new();
+        private static long _lastIdle = -1, _noIdleMinute;
+        private static int _idlesMinute;
 
         public static void Step(string name, long ticks)
         {
@@ -124,7 +124,7 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static void Add(Dictionary<string, Agg> d, string name, long ticks)
+        private static void Add(Dictionary<string, Agg> d, string name, long ticks)
         {
             if (!d.TryGetValue(name, out var a)) d[name] = a = new Agg();
             a.Count++;
@@ -132,7 +132,7 @@ namespace AggioCad.Ribbon
         }
 
         // The command running and the steps of the plugin of 5 ms or more between two times:
-        static string During(long from, long to)
+        private static string During(long from, long to)
         {
             var steps = Last.Where(l => l.At + l.Ticks >= from && l.At <= to && Ms(l.Ticks) >= 5)
                             .GroupBy(l => l.Name).Select(g => g.Key + " " + Ms(g.Sum(x => x.Ticks)) + " ms").ToList();
@@ -142,16 +142,16 @@ namespace AggioCad.Ribbon
 
         // ---- the stalls and the cursor, watched by threads of their own ----
 
-        static Dispatcher _ui;
-        static volatile bool _run;
-        static Thread _pinger, _watcher;
-        static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
-        static int _stallsMinute, _cursorMinute, _answers;
-        static long _stallMaxMinute;
-        static int _stallsWhole, _cursorWhole, _marks;
-        static long _stallMaxWhole;
+        private static Dispatcher _ui;
+        private static volatile bool _run;
+        private static Thread _pinger, _watcher;
+        private static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
+        private static int _stallsMinute, _cursorMinute, _answers;
+        private static long _stallMaxMinute;
+        private static int _stallsWhole, _cursorWhole, _marks;
+        private static long _stallMaxWhole;
 
-        static void Pinger()
+        private static void Pinger()
         {
             while (_run)
             {
@@ -168,10 +168,10 @@ namespace AggioCad.Ribbon
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
-        [DllImport("user32.dll")] static extern bool GetCursorInfo(ref CURSORINFO pci);
+        private struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public int x, y; }
+        [DllImport("user32.dll")] private static extern bool GetCursorInfo(ref CURSORINFO pci);
 
-        static void Watcher()
+        private static void Watcher()
         {
             IntPtr last = IntPtr.Zero;
             bool first = true;
@@ -191,30 +191,30 @@ namespace AggioCad.Ribbon
 
         // ---- the drawings and the commands ----
 
-        static readonly HashSet<Document> Watched = new();
-        static string _command;
-        static long _commandAt;
-        static int _commandsMinute, _commandsWhole;
+        private static readonly HashSet<Document> Watched = new();
+        private static string _command;
+        private static long _commandAt;
+        private static int _commandsMinute, _commandsWhole;
 
-        static string NameOf(Document d)
+        private static string NameOf(Document d)
         {
             try { return Path.GetFileName(d?.Name ?? "") is string n && n != "" ? n : "?"; }
             catch { return "?"; }
         }
 
-        static int Docs()
+        private static int Docs()
         {
             int n = 0;
             try { foreach (var _ in AcApp.DocumentManager) n++; } catch { }
             return n;
         }
 
-        static void OnCreated(object s, DocumentCollectionEventArgs e) { Watch(e.Document); Line("drawing opened: " + NameOf(e.Document) + " (" + Docs() + " open)"); }
-        static void OnCurrent(object s, DocumentCollectionEventArgs e) { Watch(e.Document); Line("drawing made current: " + NameOf(e.Document)); }
-        static void OnClosing(object s, DocumentCollectionEventArgs e) { Line("drawing closed: " + NameOf(e.Document)); Unwatch(e.Document); }
-        static void OnQuit(object s, EventArgs e) { try { Stop(false); } catch { } }
+        private static void OnCreated(object s, DocumentCollectionEventArgs e) { Watch(e.Document); Line("drawing opened: " + NameOf(e.Document) + " (" + Docs() + " open)"); }
+        private static void OnCurrent(object s, DocumentCollectionEventArgs e) { Watch(e.Document); Line("drawing made current: " + NameOf(e.Document)); }
+        private static void OnClosing(object s, DocumentCollectionEventArgs e) { Line("drawing closed: " + NameOf(e.Document)); Unwatch(e.Document); }
+        private static void OnQuit(object s, EventArgs e) { try { Stop(false); } catch { } }
 
-        static void Watch(Document d)
+        private static void Watch(Document d)
         {
             if (d == null || !Watched.Add(d)) return;
             d.CommandWillStart += OnStart;
@@ -223,7 +223,7 @@ namespace AggioCad.Ribbon
             d.CommandFailed += OnEnd;
         }
 
-        static void Unwatch(Document d)
+        private static void Unwatch(Document d)
         {
             if (d == null || !Watched.Remove(d)) return;
             try
@@ -236,7 +236,7 @@ namespace AggioCad.Ribbon
             catch { }
         }
 
-        static void OnStart(object s, CommandEventArgs e)
+        private static void OnStart(object s, CommandEventArgs e)
         {
             _command = e.GlobalCommandName;
             _commandAt = Now;
@@ -244,7 +244,7 @@ namespace AggioCad.Ribbon
             _commandsWhole++;
         }
 
-        static void OnEnd(object s, CommandEventArgs e)
+        private static void OnEnd(object s, CommandEventArgs e)
         {
             if (_command != null && Ms(Now - _commandAt) >= SlowCommand)
                 Line("command " + e.GlobalCommandName + ": " + (Ms(Now - _commandAt) / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " s");
@@ -253,16 +253,16 @@ namespace AggioCad.Ribbon
 
         // ---- the file ----
 
-        static void Line(string text) => Pending.Add(DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + text);
+        private static void Line(string text) => Pending.Add(DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + text);
 
-        static void Flush()
+        private static void Flush()
         {
             if (File == null || Pending.Count == 0) return;
             try { System.IO.File.AppendAllLines(File, Pending); Pending.Clear(); }
             catch { if (Pending.Count > 5000) Pending.RemoveRange(0, Pending.Count - 5000); }
         }
 
-        static string Env(string name)
+        private static string Env(string name)
         {
             try
             {
@@ -317,7 +317,7 @@ namespace AggioCad.Ribbon
         }
 
         // Each second: the stalls come in, the badge shows the time; each minute, a summary.
-        static void OnSecond(object s, EventArgs e)
+        private static void OnSecond(object s, EventArgs e)
         {
             _seconds++;
             Drain();
@@ -326,7 +326,7 @@ namespace AggioCad.Ribbon
             Flush();
         }
 
-        static void Drain()
+        private static void Drain()
         {
             while (Guard.Stops.TryDequeue(out var g))
                 Line("the WPF queue of AutoCAD stopped for " + g.Ms + " ms (ribbon, palettes, tabs): "
@@ -340,7 +340,7 @@ namespace AggioCad.Ribbon
             }
         }
 
-        static void Summary()
+        private static void Summary()
         {
             int cursor = Interlocked.Exchange(ref _cursorMinute, 0);
             _cursorWhole += cursor;
@@ -427,15 +427,15 @@ namespace AggioCad.Ribbon
 
         // ---- the badge ----
 
-        static class Badge
+        private static class Badge
         {
-            static Window _w;
-            static TextBlock _time, _note;
+            private static Window _w;
+            private static TextBlock _time, _note;
 
-            static bool French => (Env("DynalispLanguage") ?? (T.Lang == "fr" ? "French" : "English")) == "French";
-            static string S(string en, string fr) => French ? fr : en;
+            private static bool French => (Env("DynalispLanguage") ?? (T.Lang == "fr" ? "French" : "English")) == "French";
+            private static string S(string en, string fr) => French ? fr : en;
 
-            const string Xaml = @"<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
+            private const string Xaml = @"<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
         Background='#C62828' CornerRadius='15' Padding='12,5,6,5' Cursor='SizeAll'>
   <Border.Resources>
@@ -467,10 +467,10 @@ namespace AggioCad.Ribbon
   </StackPanel>
 </Border>";
 
-            [StructLayout(LayoutKind.Sequential)] struct Rect { public int Left, Top, Right, Bottom; }
-            [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Rect r);
-            [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-            const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+            [StructLayout(LayoutKind.Sequential)] private struct Rect { public int Left, Top, Right, Bottom; }
+            [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Rect r);
+            [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+            private const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
 
             public static void Show()
             {
@@ -529,7 +529,7 @@ namespace AggioCad.Ribbon
 
             // The parts of the colours, each turned off or on at once (Work.Switch, kept in
             // DynalispRibbonOff for the next sessions too), each change written in the file:
-            static readonly (string Part, string En, string Fr)[] Colours =
+            private static readonly (string Part, string En, string Fr)[] Colours =
             {
                 ("cpp", "Lists, buttons and title bar", "Listes, boutons et barre de titre"),
                 ("hosted", "File and layout tabs", "Onglets de fichiers et de présentations"),
@@ -538,7 +538,7 @@ namespace AggioCad.Ribbon
                 ("web", "Start page", "Page Start"),
             };
 
-            static ContextMenu Menu()
+            private static ContextMenu Menu()
             {
                 var m = new ContextMenu();
                 foreach (var (part, en, fr) in Colours)
@@ -554,7 +554,7 @@ namespace AggioCad.Ribbon
                 return m;
             }
 
-            static bool Inside<TParent>(DependencyObject o) where TParent : DependencyObject
+            private static bool Inside<TParent>(DependencyObject o) where TParent : DependencyObject
             {
                 for (var n = o; n != null; n = n is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(n) ?? LogicalTreeHelper.GetParent(n) : LogicalTreeHelper.GetParent(n))
                     if (n is TParent) return true;
@@ -563,7 +563,7 @@ namespace AggioCad.Ribbon
 
             public static void Time(TimeSpan t) { if (_time != null) _time.Text = t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture); }
 
-            static DispatcherTimer _clear;
+            private static DispatcherTimer _clear;
 
             public static void Marked()
             {

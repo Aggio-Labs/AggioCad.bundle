@@ -24,20 +24,20 @@ namespace AggioCad.Simulation.Tests
 {
     public class ThermalTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
-        static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
-        static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
+        private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
+        private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
 
         // The values of each region of d, by a value of each material and climate id:
-        static double[] By(Detail d, Dictionary<string, double> v) =>
+        private static double[] By(Detail d, Dictionary<string, double> v) =>
             d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
 
         // A wall of two layers (100 mm of lambda 1.0, then 100 mm of lambda 0.04) between an
         // interior at 20 C (Rs 0.13, 0.25 for the condensation) and an exterior at -10 C (Rs 0.04),
         // 200 mm high, in millimetres:
-        static Detail Wall(double h, out double[] lambda, out double[] temp, out double[] rs, out double[] rsc, out double[] rh)
+        private static Detail Wall(double h, out double[] lambda, out double[] temp, out double[] rs, out double[] rsc, out double[] rh)
         {
             var regs = new List<Region>
             {
@@ -55,7 +55,7 @@ namespace AggioCad.Simulation.Tests
             return d;
         }
 
-        const double RTotal = 0.13 + 0.1 / 1.0 + 0.1 / 0.04 + 0.04;
+        private const double RTotal = 0.13 + 0.1 / 1.0 + 0.1 / 0.04 + 0.04;
 
         [Theory]
         [InlineData(50)]
@@ -222,7 +222,7 @@ namespace AggioCad.Simulation.Tests
             Assert.Contains(segs, s => Near(s, new P(1, 1.5), new P(0.5, 1)));
         }
 
-        static bool Near((P, P) s, P a, P b)
+        private static bool Near((P, P) s, P a, P b)
         {
             bool Eq(P p, P q) => Math.Abs(p.X - q.X) < 1e-9 && Math.Abs(p.Y - q.Y) < 1e-9;
             return (Eq(s.Item1, a) && Eq(s.Item2, b)) || (Eq(s.Item1, b) && Eq(s.Item2, a));

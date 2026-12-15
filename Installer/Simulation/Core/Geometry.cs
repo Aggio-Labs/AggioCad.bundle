@@ -58,7 +58,7 @@ namespace AggioCad.Simulation.Core
             if (l.Count >= 3) Loops.Add(l);
         }
 
-        static bool Same(P a, P b) => Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12;
+        private static bool Same(P a, P b) => Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12;
 
         public Box Bounds
         {

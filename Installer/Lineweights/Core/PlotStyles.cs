@@ -73,8 +73,8 @@ namespace AggioCad.Lineweights.Core
         public bool ColorDependent;                       // .ctb
         public readonly List<PlotStyle> Styles = new List<PlotStyle>();
         public readonly Dictionary<int, double> Lineweights = new Dictionary<int, double>();
-        readonly Dictionary<string, PlotStyle> _byName = new Dictionary<string, PlotStyle>(StringComparer.OrdinalIgnoreCase);
-        readonly Dictionary<int, PlotStyle> _byIndex = new Dictionary<int, PlotStyle>();
+        private readonly Dictionary<string, PlotStyle> _byName = new Dictionary<string, PlotStyle>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<int, PlotStyle> _byIndex = new Dictionary<int, PlotStyle>();
 
         // The table of a file, or an exception when it is not one.
         public static PlotStyleTable Read(string path) => Parse(Text(File.ReadAllBytes(path)));
@@ -153,7 +153,7 @@ namespace AggioCad.Lineweights.Core
             return t;
         }
 
-        void Add(PlotStyle s)
+        private void Add(PlotStyle s)
         {
             Styles.Add(s);
             _byIndex[s.Index] = s;

@@ -45,25 +45,25 @@ namespace AggioCad.Ribbon
 {
     public static class Guard
     {
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int RegisterWindowMessage(string name);
-        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int RegisterWindowMessage(string name);
+        [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
 
-        const int Every = 1000, Late = 2000, Again = 2000;
+        private const int Every = 1000, Late = 2000, Again = 2000;
 
-        static Dispatcher _ui;
-        static IntPtr _hwnd;
-        static int _msg;
-        static Thread _thread;
-        static volatile bool _run;
-        static string _fail;
+        private static Dispatcher _ui;
+        private static IntPtr _hwnd;
+        private static int _msg;
+        private static Thread _thread;
+        private static volatile bool _run;
+        private static string _fail;
 
-        static readonly Stopwatch Clock = Stopwatch.StartNew();
-        static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
 
         // The stops seen, for the recording (it takes them) and the counts, for the report:
         public static readonly ConcurrentQueue<(long Ms, int Posts, bool Helped)> Stops = new();
-        static int _stops, _helped, _posts;
-        static long _longest;
+        private static int _stops, _helped, _posts;
+        private static long _longest;
 
         public static void Start()
         {
@@ -91,7 +91,7 @@ namespace AggioCad.Ribbon
             _run = false;
         }
 
-        static void Run()
+        private static void Run()
         {
             while (_run)
             {

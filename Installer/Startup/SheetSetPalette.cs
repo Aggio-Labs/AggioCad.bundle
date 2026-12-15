@@ -35,42 +35,42 @@ using System.Windows.Media;
 
 namespace AggioCad.Startup
 {
-    static class SheetSetPalette
+    internal static class SheetSetPalette
     {
-        delegate bool EnumProc(IntPtr h, IntPtr l);
+        private delegate bool EnumProc(IntPtr h, IntPtr l);
 
-        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
-        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-        [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr h, int i);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, StringBuilder l);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc f, IntPtr l);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h, uint cmd);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr h);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr h, int i);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, StringBuilder l);
 
-        const uint GW_HWNDNEXT = 2, GW_CHILD = 5;
-        const int GWL_STYLE = -16;
-        static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
+        private const uint GW_HWNDNEXT = 2, GW_CHILD = 5;
+        private const int GWL_STYLE = -16;
+        private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
 
         // ---- the sheet sets the palette shows ----
 
         [StructLayout(LayoutKind.Sequential)]
-        struct MEMORY_BASIC_INFORMATION
+        private struct MEMORY_BASIC_INFORMATION
         {
             public IntPtr BaseAddress, AllocationBase; public uint AllocationProtect; public IntPtr RegionSize;
             public uint State, Protect, Type;
         }
 
-        [DllImport("kernel32.dll")] static extern IntPtr VirtualQuery(IntPtr a, out MEMORY_BASIC_INFORMATION m, IntPtr len);
+        [DllImport("kernel32.dll")] private static extern IntPtr VirtualQuery(IntPtr a, out MEMORY_BASIC_INFORMATION m, IntPtr len);
 
-        const int PeekWords = 16;
+        private const int PeekWords = 16;
 
         // The words at address a, only when they can be read (committed, readable pages): an
         // item of the list is the address of an object of AutoCAD, never read blindly (a read
         // that fails crashes AutoCAD, .NET cannot catch it). Empty when they cannot:
-        static long[] Peek(long a)
+        private static long[] Peek(long a)
         {
             int len = PeekWords * IntPtr.Size;
             if (a < 0x10000 || a % IntPtr.Size != 0) return new long[0];
@@ -87,14 +87,14 @@ namespace AggioCad.Startup
         }
 
         // The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
-        static IntPtr _pal;
-        static int _palNext = Environment.TickCount;
+        private static IntPtr _pal;
+        private static int _palNext = Environment.TickCount;
 
-        [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+        [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr h);
 
         // Kept once found (it lives as long as AutoCAD); looked for again 3 s apart at most while
         // it is not there, since every window of AutoCAD is read for it:
-        static IntPtr Palette()
+        private static IntPtr Palette()
         {
             if (_pal != IntPtr.Zero && IsWindow(_pal)) return _pal;
             _pal = IntPtr.Zero;
@@ -103,7 +103,7 @@ namespace AggioCad.Startup
             return _pal = FindPalette();
         }
 
-        static IntPtr FindPalette()
+        private static IntPtr FindPalette()
         {
             uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
             var tops = new List<IntPtr>();
@@ -116,7 +116,7 @@ namespace AggioCad.Startup
         }
 
         // The first window of class cls (and id, when not 0) under h:
-        static IntPtr Child(IntPtr h, string cls, int id, int depth = 0)
+        private static IntPtr Child(IntPtr h, string cls, int id, int depth = 0)
         {
             if (depth > 30) return IntPtr.Zero;
             for (var c = GetWindow(h, GW_CHILD); c != IntPtr.Zero; c = GetWindow(c, GW_HWNDNEXT))
@@ -130,7 +130,7 @@ namespace AggioCad.Startup
 
         // The item data of each item of the list of the palette (CB_GETITEMDATA), with the words
         // it points to; null when the palette is not there:
-        static List<(long Data, long[] Words)> ComboItems(IntPtr pal)
+        private static List<(long Data, long[] Words)> ComboItems(IntPtr pal)
         {
             IntPtr cb = Child(pal, "ComboBox", 30100);
             if (cb == IntPtr.Zero) return null;
@@ -145,7 +145,7 @@ namespace AggioCad.Startup
         }
 
         // The name of the sheet set the palette shows (the root of its Sheet List), "" for none:
-        static string Current(IntPtr pal)
+        private static string Current(IntPtr pal)
         {
             IntPtr tv = Child(pal, "SysTreeView32", 30120);
             if (tv == IntPtr.Zero) return "";
@@ -160,7 +160,7 @@ namespace AggioCad.Startup
         // item of its list is one of the databases (another version of AutoCAD).
         public static HashSet<string> Shown(List<SheetSetMgr.Db> dbs) => Shown(dbs, out _);
 
-        static HashSet<string> Shown(List<SheetSetMgr.Db> dbs, out string why)
+        private static HashSet<string> Shown(List<SheetSetMgr.Db> dbs, out string why)
         {
             why = null;
             IntPtr pal = Palette();
@@ -182,7 +182,7 @@ namespace AggioCad.Startup
         // An item of the list is a database: its data, a word of the object it points to, or a
         // word of an object one of those words points to (an item holds the address of the
         // sheet set it shows, at its second word in AutoCAD 2027), compared as numbers:
-        static bool Hit(SheetSetMgr.Db db, (long Data, long[] Words) it)
+        private static bool Hit(SheetSetMgr.Db db, (long Data, long[] Words) it)
         {
             if (db.Has(it.Data)) return true;
             foreach (var w in it.Words)
@@ -243,21 +243,21 @@ namespace AggioCad.Startup
         }
 
         // The windows whose text names the Sheet Set Manager (the palette, its caption, its tab):
-        static void Find(IntPtr h, List<IntPtr> found, int depth)
+        private static void Find(IntPtr h, List<IntPtr> found, int depth)
         {
             if (depth > 40) return;
             if (Named.IsMatch(Text(h))) found.Add(h);
             for (var c = GetWindow(h, GW_CHILD); c != IntPtr.Zero; c = GetWindow(c, GW_HWNDNEXT)) Find(c, found, depth + 1);
         }
 
-        static string Class(IntPtr h) { var s = new StringBuilder(256); return GetClassName(h, s, 256) > 0 ? s.ToString() : ""; }
-        static string Text(IntPtr h) { var s = new StringBuilder(512); return GetWindowText(h, s, 512) > 0 ? s.ToString() : ""; }
+        private static string Class(IntPtr h) { var s = new StringBuilder(256); return GetClassName(h, s, 256) > 0 ? s.ToString() : ""; }
+        private static string Text(IntPtr h) { var s = new StringBuilder(512); return GetWindowText(h, s, 512) > 0 ? s.ToString() : ""; }
 
-        static string Line(IntPtr h) =>
+        private static string Line(IntPtr h) =>
             Class(h) + " \"" + Text(h) + "\" id=" + GetDlgCtrlID(h) + (IsWindowVisible(h) ? "" : " (hidden)")
             + " style=0x" + ((long)GetWindowLongPtr(h, GWL_STYLE)).ToString("X", CultureInfo.InvariantCulture);
 
-        static void Dump(IntPtr h, StringBuilder sb, int depth, HashSet<IntPtr> done)
+        private static void Dump(IntPtr h, StringBuilder sb, int depth, HashSet<IntPtr> done)
         {
             if (depth > 30 || !done.Add(h)) return;
             string pad = new string(' ', depth * 2);
@@ -277,7 +277,7 @@ namespace AggioCad.Startup
         }
 
         // The items of a combo box, a list or a tree:
-        static List<string> Items(IntPtr h, string cls)
+        private static List<string> Items(IntPtr h, string cls)
         {
             var lst = new List<string>();
             long style = (long)GetWindowLongPtr(h, GWL_STYLE);
@@ -296,7 +296,7 @@ namespace AggioCad.Startup
             return lst;
         }
 
-        static void Strings(IntPtr h, List<string> lst, uint count, uint len, uint text, bool hasStrings)
+        private static void Strings(IntPtr h, List<string> lst, uint count, uint len, uint text, bool hasStrings)
         {
             int n = (int)SendMessage(h, count, IntPtr.Zero, IntPtr.Zero);
             lst.Add("(" + n + " items" + (hasStrings ? "" : ", owner drawn without strings") + ")");
@@ -312,13 +312,13 @@ namespace AggioCad.Startup
         }
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct COMBOBOXEXITEM
+        private struct COMBOBOXEXITEM
         {
             public uint mask; public IntPtr iItem; public IntPtr pszText; public int cchTextMax;
             public int iImage, iSelectedImage, iOverlay, iIndent; public IntPtr lParam;
         }
 
-        static void ComboEx(IntPtr h, List<string> lst)
+        private static void ComboEx(IntPtr h, List<string> lst)
         {
             int n = (int)SendMessage(h, 0x146, IntPtr.Zero, IntPtr.Zero);
             lst.Add("(" + n + " items)");
@@ -339,13 +339,13 @@ namespace AggioCad.Startup
         }
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct TVITEM
+        private struct TVITEM
         {
             public uint mask; public IntPtr hItem; public uint state, stateMask; public IntPtr pszText;
             public int cchTextMax, iImage, iSelectedImage, cChildren; public IntPtr lParam;
         }
 
-        static void Tree(IntPtr h, List<string> lst)
+        private static void Tree(IntPtr h, List<string> lst)
         {
             IntPtr buf = Marshal.AllocHGlobal(2048);
             IntPtr item = Marshal.AllocHGlobal(Marshal.SizeOf<TVITEM>());
@@ -370,7 +370,7 @@ namespace AggioCad.Startup
         }
 
         // The WPF elements of a WPF window, with their texts and the items of their lists:
-        static void Wpf(DependencyObject o, StringBuilder sb, int depth, int n)
+        private static void Wpf(DependencyObject o, StringBuilder sb, int depth, int n)
         {
             if (depth > 60) return;
             string pad = new string(' ', depth * 2);
@@ -395,7 +395,7 @@ namespace AggioCad.Startup
         }
 
         // An item of a WPF list: its text, or its type and its string properties:
-        static string Describe(object it)
+        private static string Describe(object it)
         {
             if (it == null) return "null";
             if (it is string s) return s;

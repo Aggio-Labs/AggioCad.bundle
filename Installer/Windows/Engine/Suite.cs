@@ -69,8 +69,8 @@ namespace AggioCad.Windows
     // A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
     public sealed class SuiteItem : INotifyPropertyChanged
     {
-        bool _on;
-        string _fold = "", _command = "", _aliases = "";
+        private bool _on;
+        private string _fold = "", _command = "", _aliases = "";
         internal int Index;
         internal Action<SuiteItem> Toggled;
 
@@ -94,8 +94,8 @@ namespace AggioCad.Windows
         public string Group { get; internal set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
-        void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        void Set(ref string field, string value, string name)
+        private void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        private void Set(ref string field, string value, string name)
         {
             if (field == value) return;
             field = value;
@@ -103,34 +103,34 @@ namespace AggioCad.Windows
         }
     }
 
-    sealed class SuiteEditor
+    internal sealed class SuiteEditor
     {
         public const string RowsKey = "ste/rows";
         // The columns of ste/rows:
-        const int COn = 0, CCmd = 1, CFile = 2, CMod = 3, CGrp = 4, CPath = 5, CName = 6, CDesc = 7,
+        private const int COn = 0, CCmd = 1, CFile = 2, CMod = 3, CGrp = 4, CPath = 5, CName = 6, CDesc = 7,
                   CMain = 8, CKids = 9, CPreset = 10, CDyn = 11, CIsMain = 12, CDocs = 13, CHint = 14, CLisp = 15;
-        static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
-        const int MaxOpen = 10;
-        const string Folded = "\u25B8", Unfolded = "\u25BE";
+        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
+        private const int MaxOpen = 10;
+        private const string Folded = "\u25B8", Unfolded = "\u25BE";
 
-        readonly View _v;
-        readonly Session _s;
-        readonly List<string[]> _rows, _als;
-        readonly Dictionary<string, string> _taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        readonly SuiteItem[] _items;
-        readonly HashSet<string> _opens = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        readonly ListBox _list, _alsList;
-        readonly ComboBox _mod, _grp;
-        readonly TextBox _aln;
+        private readonly View _v;
+        private readonly Session _s;
+        private readonly List<string[]> _rows, _als;
+        private readonly Dictionary<string, string> _taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly SuiteItem[] _items;
+        private readonly HashSet<string> _opens = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly ListBox _list, _alsList;
+        private readonly ComboBox _mod, _grp;
+        private readonly TextBox _aln;
 
-        List<int> _ord = new List<int>();        // the rows in the order of the sort
-        List<int> _vis = new List<int>();        // the rows listed
-        List<int> _sel = new List<int>();        // the rows selected (listed)
-        List<string> _mods = new List<string>(), _grps = new List<string>();
-        string _modVal = "", _grpVal = "";
-        string _acmd;                            // the command of the aliases panel
-        List<string> _alst = new List<string>(); // its aliases
-        string _pth;                             // a message in place of the third line of the selection
+        private List<int> _ord = new List<int>();        // the rows in the order of the sort
+        private List<int> _vis = new List<int>();        // the rows listed
+        private List<int> _sel = new List<int>();        // the rows selected (listed)
+        private List<string> _mods = new List<string>(), _grps = new List<string>();
+        private string _modVal = "", _grpVal = "";
+        private string _acmd;                            // the command of the aliases panel
+        private List<string> _alst = new List<string>(); // its aliases
+        private string _pth;                             // a message in place of the third line of the selection
 
         public SuiteEditor(View v)
         {
@@ -210,14 +210,14 @@ namespace AggioCad.Windows
         }
 
         // The element (fe or one of its parents in the line) whose Tag is tag:
-        static FrameworkElement Tagged(DependencyObject d, string tag)
+        private static FrameworkElement Tagged(DependencyObject d, string tag)
         {
             for (; d != null && !(d is ListBoxItem); d = Parent(d))
                 if (d is FrameworkElement fe && (fe.Tag as string) == tag) return fe;
             return null;
         }
 
-        static bool InCheck(DependencyObject d)
+        private static bool InCheck(DependencyObject d)
         {
             for (; d != null && !(d is ListBoxItem); d = Parent(d))
                 if (d is ToggleButton) return true;
@@ -225,36 +225,36 @@ namespace AggioCad.Windows
         }
 
         // The parent of an element of a line (a text run has no visual parent):
-        static DependencyObject Parent(DependencyObject d) =>
+        private static DependencyObject Parent(DependencyObject d) =>
             d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
 
-        List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
-        string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
-        static int Int(string s, int def) =>
+        private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
+        private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
+        private static int Int(string s, int def) =>
             int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : def;
-        static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
+        private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
 
         public bool Owns(string key) =>
             key == "lst" || key == "mod" || key == "grp" || key == "als" || key == "aln" ||
             key == "cnt" || key == "nam" || key == "des" || key == "pth" || key == "ams";
 
-        bool ShowKids => Val("sch") == "1";
-        bool ShowOff => Val("sof") == "1";
-        int Shw => Int(Val("shw"), 0);
-        int Sort => Int(Val("srt"), 3);
-        string Search => (Val("flt") ?? "").Trim();
+        private bool ShowKids => Val("sch") == "1";
+        private bool ShowOff => Val("sof") == "1";
+        private int Shw => Int(Val("shw"), 0);
+        private int Sort => Int(Val("srt"), 3);
+        private string Search => (Val("flt") ?? "").Trim();
 
-        bool IsChild(int i) => Cell(_rows[i], CMain).Length > 0;
-        int Kids(int i) => Int(Cell(_rows[i], CKids), 0);
-        bool IsDyn(int i) => Cell(_rows[i], CDyn) == "1";
-        bool IsOn(int i) => Cell(_rows[i], COn) == "1";
-        string Command(int i) => Cell(_rows[i], CCmd);
+        private bool IsChild(int i) => Cell(_rows[i], CMain).Length > 0;
+        private int Kids(int i) => Int(Cell(_rows[i], CKids), 0);
+        private bool IsDyn(int i) => Cell(_rows[i], CDyn) == "1";
+        private bool IsOn(int i) => Cell(_rows[i], COn) == "1";
+        private string Command(int i) => Cell(_rows[i], CCmd);
 
-        List<string> AliasesOf(string cmd) =>
+        private List<string> AliasesOf(string cmd) =>
             string.IsNullOrEmpty(cmd) ? new List<string>()
             : _als.Where(p => p.Length > 1 && Ic.Equals(p[1], cmd)).Select(p => p[0]).ToList();
 
-        string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
+        private string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
 
         // ---- The list ----
 
@@ -268,7 +268,7 @@ namespace AggioCad.Windows
 
         // The rows in the order of the sort (Command, Aliases, Name, Module, Group; the order
         // of the file for the same value), a child after its main command:
-        void Sorted()
+        private void Sorted()
         {
             int k = Sort;
             string Key(int i)
@@ -298,11 +298,11 @@ namespace AggioCad.Windows
         }
 
         // A command turned off is listed only with Show unloaded commands, or Show: Off:
-        bool Shown(int i) => ShowOff || Shw == 2 || IsOn(i);
+        private bool Shown(int i) => ShowOff || Shw == 2 || IsOn(i);
 
         // The Module list: All, then the modules of the commands that can be listed; the
         // module picked kept while it is there, else All:
-        void Modules()
+        private void Modules()
         {
             var lst = Enumerable.Range(0, _rows.Count).Where(Shown).Select(i => Cell(_rows[i], CMod))
                                 .Where(m => m.Length > 0).Distinct(Ic).OrderBy(m => m, Ic).ToList();
@@ -319,7 +319,7 @@ namespace AggioCad.Windows
         }
 
         // The Group list: All, then the groups of the module picked ("(root)": the Apps folder):
-        void Groups()
+        private void Groups()
         {
             var lst = Enumerable.Range(0, _rows.Count).Select(i => _rows[i])
                                 .Where(r => _modVal.Length == 0 || Ic.Equals(Cell(r, CMod), _modVal))
@@ -340,7 +340,7 @@ namespace AggioCad.Windows
         // The rows listed: those of the module, the group, Show and the search; a child when
         // its main command is unfolded or when searching, unless the children are hidden. The
         // search also finds a command by its aliases:
-        bool Listed(int i)
+        private bool Listed(int i)
         {
             var r = _rows[i];
             if (_modVal.Length > 0 && !Ic.Equals(Cell(r, CMod), _modVal)) return false;
@@ -362,7 +362,7 @@ namespace AggioCad.Windows
         // The line of a row: a child shows its name in the Command column, under its main
         // command, and its aliases (or its command when it runs by its own name); a main
         // command with children shows how many it has:
-        void Line(int i)
+        private void Line(int i)
         {
             var r = _rows[i];
             var it = _items[i];
@@ -377,7 +377,7 @@ namespace AggioCad.Windows
         }
 
         // The list again, in the order of the sort, the selection still listed kept:
-        void List()
+        private void List()
         {
             _vis = _ord.Where(Listed).ToList();
             _sel = _sel.Where(_vis.Contains).ToList();
@@ -390,7 +390,7 @@ namespace AggioCad.Windows
             Info();
         }
 
-        void Reselect()
+        private void Reselect()
         {
             _list.SelectedItems.Clear();
             foreach (int i in _sel) _list.SelectedItems.Add(_items[i]);
@@ -400,7 +400,7 @@ namespace AggioCad.Windows
 
         // How many, the command selected (its name, its description, its main command or its
         // children, the other files of the same command), its aliases:
-        void Info()
+        private void Info()
         {
             int on = _rows.Count(r => Cell(r, COn) == "1");
             Text("cnt", _vis.Count + " listed   |   " + on + " on / " + _rows.Count + " total   |   " + _als.Count + " aliases");
@@ -433,17 +433,17 @@ namespace AggioCad.Windows
             _pth = null;
         }
 
-        void Text(string key, string text)
+        private void Text(string key, string text)
         {
             _s.Values[key] = text;
             if (_v.Find(key) is TextBlock tb) tb.Text = text;
         }
 
         // The rows of ids that can be turned on and off (a dynamic child follows its main command):
-        List<int> Own(IEnumerable<int> ids) => ids.Where(i => !IsDyn(i)).ToList();
+        private List<int> Own(IEnumerable<int> ids) => ids.Where(i => !IsDyn(i)).ToList();
 
         // Main commands or children selected: the files whose children they fold:
-        List<string> FoldPaths(IEnumerable<int> ids) =>
+        private List<string> FoldPaths(IEnumerable<int> ids) =>
             ids.Where(i => Kids(i) > 0 || IsChild(i)).Select(i => Cell(_rows[i], CPath)).Distinct(Ic).ToList();
 
         public void Refresh()
@@ -461,13 +461,13 @@ namespace AggioCad.Windows
             Enable("adel", picked);
         }
 
-        void Enable(string key, bool on)
+        private void Enable(string key, bool on)
         {
             if (_v.Find(key) is FrameworkElement fe) fe.IsEnabled = on && !_s.Off.Contains(key);
         }
 
         // What the Lisp gets back (with ste/rows and ste/als, kept up to date as they are):
-        void Out()
+        private void Out()
         {
             _s.Values["ste.opens"] = string.Join("|", _opens);
             _s.Values["ste.mod"] = _modVal;
@@ -538,7 +538,7 @@ namespace AggioCad.Windows
         }
 
         // Clear: every module, Show All, no search:
-        void Clear()
+        private void Clear()
         {
             _modVal = "";
             _grpVal = "";
@@ -556,7 +556,7 @@ namespace AggioCad.Windows
         // On/Off: the commands ids turned on when one of them is off, off when they are all
         // on (to: "1" or "0", the value of a checkbox clicked). A main command gives its value
         // to its dynamic children:
-        void Switch(List<int> ids, string to)
+        private void Switch(List<int> ids, string to)
         {
             ids = Own(ids);
             if (ids.Count == 0) { List(); return; }
@@ -580,7 +580,7 @@ namespace AggioCad.Windows
 
         // Folds or unfolds the children of the main command of the file path; unfolded, the
         // main command goes to the top of the list, so its children can be seen:
-        void Fold(string path)
+        private void Fold(string path)
         {
             bool open = !_opens.Contains(path);
             if (open) _opens.Add(path); else _opens.Remove(path);
@@ -589,7 +589,7 @@ namespace AggioCad.Windows
             Out();
         }
 
-        int MainOf(string path)
+        private int MainOf(string path)
         {
             for (int i = 0; i < _rows.Count; i++)
                 if (Ic.Equals(Cell(_rows[i], CPath), path) && Kids(i) > 0 && !IsChild(i)) return i;
@@ -599,7 +599,7 @@ namespace AggioCad.Windows
         // Fold/Unfold: the main commands of the lines selected, a child standing for its main
         // command; folded when one of them is unfolded, unfolded otherwise. The main command
         // is selected too, so it stays selected once its children are folded:
-        void FoldSel()
+        private void FoldSel()
         {
             var paths = FoldPaths(_sel);
             if (paths.Count == 0) return;
@@ -617,7 +617,7 @@ namespace AggioCad.Windows
 
         // Fold/Unfold All: the main commands listed, unfolded when one of them is folded, else
         // all folded:
-        void FoldAll()
+        private void FoldAll()
         {
             var paths = FoldPaths(_vis);
             if (paths.Count == 0) return;
@@ -627,7 +627,7 @@ namespace AggioCad.Windows
         }
 
         // The row i at the top of the list (the list scrolls by lines):
-        void Top(int i)
+        private void Top(int i)
         {
             if (i < 0 || !_vis.Contains(i)) return;
             _list.UpdateLayout();
@@ -636,7 +636,7 @@ namespace AggioCad.Windows
             else _list.ScrollIntoView(_items[i]);
         }
 
-        static ScrollViewer Scroller(DependencyObject d)
+        private static ScrollViewer Scroller(DependencyObject d)
         {
             if (d is ScrollViewer sv) return sv;
             for (int k = 0; k < VisualTreeHelper.GetChildrenCount(d); k++)
@@ -648,7 +648,7 @@ namespace AggioCad.Windows
 
         // The docs pages of the commands ids, each page once; the page the first one without
         // a page would have is said:
-        void OpenDocs(List<int> ids)
+        private void OpenDocs(List<int> ids)
         {
             var targets = new List<string>();
             string miss = null;
@@ -664,7 +664,7 @@ namespace AggioCad.Windows
         }
 
         // The Lisp files of the commands ids, each file once:
-        void OpenLisp(List<int> ids)
+        private void OpenLisp(List<int> ids)
         {
             var files = new List<string>();
             foreach (int i in ids)
@@ -679,7 +679,7 @@ namespace AggioCad.Windows
 
         // Opens the targets with their Windows association (Notepad when that fails); more
         // than 10 at once is refused (likely a wrong selection):
-        void Shell(List<string> targets)
+        private void Shell(List<string> targets)
         {
             if (targets.Count > MaxOpen) { _pth = targets.Count + " files to open: select " + MaxOpen + " items or fewer"; return; }
             foreach (var t in targets)
@@ -697,7 +697,7 @@ namespace AggioCad.Windows
         // ---- Aliases ----
 
         // The panel for the selection: the aliases of the one command selected:
-        void Aliases()
+        private void Aliases()
         {
             int r = _sel.Count == 1 ? _sel[0] : -1;
             _acmd = r >= 0 && Command(r).Length > 0 ? Command(r) : null;
@@ -717,11 +717,11 @@ namespace AggioCad.Windows
                 : taken ?? "Pick an alias to rename or remove it.");
         }
 
-        bool IsCommand(string name) => _rows.Any(x => Ic.Equals(Cell(x, CCmd), name));
+        private bool IsCommand(string name) => _rows.Any(x => Ic.Equals(Cell(x, CCmd), name));
 
-        void Say(string msg) => Text("ams", msg);
+        private void Say(string msg) => Text("ams", msg);
 
-        void AliasPicked()
+        private void AliasPicked()
         {
             int i = _alsList?.SelectedIndex ?? -1;
             if (i < 0 || i >= _alst.Count) return;
@@ -729,14 +729,14 @@ namespace AggioCad.Windows
             Say("");
         }
 
-        string Typed()
+        private string Typed()
         {
             string a = (_aln?.Text ?? "").Trim().ToUpperInvariant();
             return a.StartsWith("C:", StringComparison.Ordinal) ? a.Substring(2) : a;
         }
 
         // Why the alias a cannot be given (old: the alias renamed), null when it can:
-        string AliasProblem(string a, string old)
+        private string AliasProblem(string a, string old)
         {
             if (a.Length == 0) return "Type an alias name.";
             if (!a.All(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) return "Use letters, digits, - and _ only.";
@@ -752,7 +752,7 @@ namespace AggioCad.Windows
         }
 
         // The aliases of the command changed: its lines and the panel again, the message:
-        void AliasDone(string msg)
+        private void AliasDone(string msg)
         {
             string cmd = _acmd;
             if (Sort == 1) Sorted();
@@ -761,7 +761,7 @@ namespace AggioCad.Windows
             Say(msg);
         }
 
-        void AliasAdd()
+        private void AliasAdd()
         {
             if (_acmd == null) return;
             string a = Typed(), err = AliasProblem(a, null);
@@ -770,9 +770,9 @@ namespace AggioCad.Windows
             AliasDone(a + " added.");
         }
 
-        string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
+        private string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
 
-        void AliasRename()
+        private void AliasRename()
         {
             string old = PickedAlias, a = Typed();
             if (old == null) { Say("Pick the alias to rename."); return; }
@@ -783,7 +783,7 @@ namespace AggioCad.Windows
             AliasDone(old + " renamed " + a + ".");
         }
 
-        void AliasRemove()
+        private void AliasRemove()
         {
             string old = PickedAlias;
             if (old == null) { Say("Pick the alias to remove."); return; }

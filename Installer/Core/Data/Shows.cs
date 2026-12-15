@@ -67,7 +67,7 @@ namespace AggioCad.Core.Data
     {
         // *mt:asmdata*: the factors of the data of an assembly in imperial units (RSI -> R,
         // kg/m2 -> lb/ft2):
-        const double RImp = 5.678263, MImp = 0.2048161;
+        private const double RImp = 5.678263, MImp = 0.2048161;
 
         // *hp:none*: the hatch of a material without hatch preset (no pattern):
         public static readonly string[] HpNone =
@@ -98,12 +98,12 @@ namespace AggioCad.Core.Data
 
         // What a material is looked for in (Agl:QuickDrawGalleryMat): the materials joined
         // (pst:mats), by id as written, else in any case:
-        sealed class Mats
+        private sealed class Mats
         {
             public readonly List<string[]> Joined, Rows;
-            readonly Dictionary<string, string[]> exact = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            readonly Dictionary<string, string[]> upper = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            readonly Dictionary<string, string[]> rowsUp = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            private readonly Dictionary<string, string[]> exact = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            private readonly Dictionary<string, string[]> upper = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            private readonly Dictionary<string, string[]> rowsUp = new Dictionary<string, string[]>(StringComparer.Ordinal);
 
             public Mats(List<string[]> hps, List<string[]> rows)
             {
@@ -132,7 +132,7 @@ namespace AggioCad.Core.Data
         }
 
         // (rtos v) of the drawing: its LUNITS decimal, LUPREC decimals:
-        static string Rtos(double v, Units u) => Lisp.Rtos(v, u.Luprec, u.Dimzin);
+        private static string Rtos(double v, Units u) => Lisp.Rtos(v, u.Luprec, u.Dimzin);
 
         // (atoi s) of C: its leading spaces, a sign, its digits:
         internal static int Atoi(string s)
@@ -145,7 +145,7 @@ namespace AggioCad.Core.Data
             return (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, sign * n));
         }
 
-        static double Thick(Layer l) => Lisp.Distof(l.Thick) ?? 0.0;
+        private static double Thick(Layer l) => Lisp.Distof(l.Thick) ?? 0.0;
 
         // (Remote>>Agl:MaterialSig v):
         public static string Sig(double v, int dimzin)
@@ -171,7 +171,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Agl:MaterialLayerOf id th mats):
-        static (double? R, double? M) LayerOf(string id, double th, Mats mats, Units u)
+        private static (double? R, double? M) LayerOf(string id, double th, Mats mats, Units u)
         {
             var m = mats.Row(id);
             var d = m != null ? LayerData(m, u) : (null, null, null);
@@ -179,7 +179,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Agl:MaterialLayerValues l mats):
-        static (double? R, double? M) LayerValues(Layer l, Mats mats, Units u)
+        private static (double? R, double? M) LayerValues(Layer l, Mats mats, Units u)
         {
             double th = Thick(l);
             var c = LayerOf(l.Ref, th, mats, u);
@@ -202,7 +202,7 @@ namespace AggioCad.Core.Data
             public double? C, Ratio;
         }
 
-        static AsmData Data(List<Layer> ls, Mats mats, string ext, Units u)
+        private static AsmData Data(List<Layer> ls, Mats mats, string ext, Units u)
         {
             var d = new AsmData();
             foreach (var l in ls)
@@ -223,7 +223,7 @@ namespace AggioCad.Core.Data
 
         // (Remote>>Agl:MaterialPermRatio ls mats ext): nil without a layer of low permeance, -1
         // when a layer has no thermal resistance or nothing is inboard:
-        static double? PermRatio(List<Layer> ls, Mats mats, string ext, Units u)
+        private static double? PermRatio(List<Layer> ls, Mats mats, string ext, Units u)
         {
             var lst = Lisp.StrCase(ext ?? "") == "LAST" ? Enumerable.Reverse(ls).ToList() : ls;
             if (!lst.Any(l => l.LowPerm == "1")) return null;
@@ -240,10 +240,10 @@ namespace AggioCad.Core.Data
             return bad ? -1 : 0.0 < i ? o / i : -1;
         }
 
-        static string Miss(int n) => n == 0 ? "" : n == 1 ? "  (1 layer unknown)" : "  (" + n + " layers unknown)";
+        private static string Miss(int n) => n == 0 ? "" : n == 1 ? "  (1 layer unknown)" : "  (" + n + " layers unknown)";
 
         // (Remote>>Agl:MaterialAssemblyText d):
-        static string DataText(AsmData d, Units u)
+        private static string DataText(AsmData d, Units u)
         {
             string rs = u.Imperial ? "R " : "RSI ";
             return "Thermal resistance  " + rs + Sig(d.R, u.Dimzin) + Miss(d.NR)
@@ -253,7 +253,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Agl:QuickDrawLayersDesc ls ext):
-        static string Desc(List<Layer> ls, string ext, Mats mats, Units u)
+        private static string Desc(List<Layer> ls, string ext, Mats mats, Units u)
         {
             if (ls.Count == 0) return "";
             double sum = 0.0;
@@ -278,14 +278,14 @@ namespace AggioCad.Core.Data
         }
 
         // (Agl:QuickDrawAsmMinutes v):
-        static string Minutes(string v, int dimzin)
+        private static string Minutes(string v, int dimzin)
         {
             int n = Atoi(v);
             return 60 <= n && n % 30 == 0 ? Lisp.NumP(n / 60.0, 4, dimzin) + " h" : n + " min";
         }
 
         // (Agl:QuickDrawAsmRatingsText a):
-        static string Ratings(string[] a, int dimzin)
+        private static string Ratings(string[] a, int dimzin)
         {
             var lst = new List<string>();
             if (a[9] != "") lst.Add("Fire-resistance rating " + Minutes(a[9], dimzin));
@@ -316,7 +316,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Agl:QuickDrawGalleryLayers ls lines):
-        static string Preview(List<Layer> ls, string[] border, string[] dividing, Mats mats, Units u, PatUnits pats)
+        private static string Preview(List<Layer> ls, string[] border, string[] dividing, Mats mats, Units u, PatUnits pats)
         {
             var res = new List<string>();   // (as the Lisp list: its first item first)
             foreach (var l in ls)
@@ -340,7 +340,7 @@ namespace AggioCad.Core.Data
         // (Agl:QuickDrawAsmShow a): what its layers are, their width, its preview and its
         // description; null when one of its layers is not a P layer (the assemblies fixed have
         // none):
-        static string[] Show(string[] a, Mats mats, Units u, PatUnits pats)
+        private static string[] Show(string[] a, Mats mats, Units u, PatUnits pats)
         {
             var ls = Assemblies.Layers(a[3]);
             if (ls.Any(l => l.Kind != "P")) return null;
@@ -418,7 +418,7 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        sealed class Kept
+        private sealed class Kept
         {
             public string Stamp;
             public List<string[]> Rows;

@@ -100,7 +100,7 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        static string[] Trim(List<string> cells)
+        private static string[] Trim(List<string> cells)
         {
             var res = new string[cells.Count];
             for (int i = 0; i < res.Length; i++) res[i] = cells[i].Trim(' ');
@@ -137,20 +137,20 @@ namespace AggioCad.Core.Data
         }
 
         // (wcmatch s "\"*\""): a quote first and last, two characters at least:
-        static bool Quoted(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] == '"';
+        private static bool Quoted(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] == '"';
 
         // (wcmatch s "\"*[~\"]"): a quote first, another character last:
-        static bool Opens(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] != '"';
+        private static bool Opens(string s) => s.Length >= 2 && s[0] == '"' && s[s.Length - 1] != '"';
 
         // (wcmatch s "~*[~\"]*"): no character but quotes (none at all too):
-        static bool QuotesOnly(string s)
+        private static bool QuotesOnly(string s)
         {
             foreach (char c in s) if (c != '"') return false;
             return true;
         }
 
         // Agl:LM:csv-replacequotes: each "" made ", from the left:
-        static string Unquote(string s) => s.Replace("\"\"", "\"", StringComparison.Ordinal);
+        private static string Unquote(string s) => s.Replace("\"\"", "\"", StringComparison.Ordinal);
 
         // The end of a line written by write-line:
         public const string LineEnd = "\r\n";

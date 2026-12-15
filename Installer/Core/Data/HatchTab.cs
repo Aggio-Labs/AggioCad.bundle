@@ -58,7 +58,7 @@ namespace AggioCad.Core.Data
         public const string Tiles = "nam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,"
                                   + "hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50";
 
-        static readonly (string, int)[] TileCols =
+        private static readonly (string, int)[] TileCols =
         {
             ("pat", 3), ("typ", 63), ("simp", 4), ("ang", 6), ("hat", 8), ("ano", 9), ("sdw", 10), ("hco", 22), ("hcl", 23),
             ("hbo", 24), ("hbg", 25), ("hwo", 26), ("hwt", 27), ("hto", 28), ("htr", 29), ("asc", 30), ("hxo", 41), ("hxb", 42),
@@ -77,7 +77,7 @@ namespace AggioCad.Core.Data
         // once for the window), the layer keys (mt:keys):
         public List<string> PatList, Keys;
 
-        HatchTab(Bundle b, Units u, List<string> defined, IEnumerable<string> found, Shows.PatUnits pats) : base(b, u, defined)
+        private HatchTab(Bundle b, Units u, List<string> defined, IEnumerable<string> found, Shows.PatUnits pats) : base(b, u, defined)
         {
             Found = (found ?? Enumerable.Empty<string>()).ToList();
             Pats = pats ?? (p => null);
@@ -146,7 +146,7 @@ namespace AggioCad.Core.Data
         }
 
         // (Remote>>Dyl:MaterialUnitText (list "" "" "" nam)): the line under the scale:
-        string UnitText(string nam)
+        private string UnitText(string nam)
         {
             string u = Pats(nam)?.Units;
             bool m = U.Measurement == 1;
@@ -158,7 +158,7 @@ namespace AggioCad.Core.Data
             return u + " pattern, like this drawing.";
         }
 
-        static bool NoPat(string n) => n == "" || n == "SOLID";
+        private static bool NoPat(string n) => n == "" || n == "SOLID";
 
         // The values of Remote>>Dyl:HatchPresetWinVals (wvals), after those of every preset
         // window:

@@ -107,7 +107,7 @@ namespace AggioCad.DisplayColors.Core
             return (dd.ToUpperInvariant(), mj, st.ToUpperInvariant());
         }
 
-        static bool IsLetters(string s)
+        private static bool IsLetters(string s)
         {
             foreach (char c in s) if (!(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z')) return false;
             return true;
@@ -168,7 +168,7 @@ namespace AggioCad.DisplayColors.Core
     // The colours of each mode, the rows of DisplayColors.csv (Mode,Code,Color).
     public sealed class ColorTable
     {
-        readonly Dictionary<Mode, Dictionary<string, Paint>> _rows = new Dictionary<Mode, Dictionary<string, Paint>>();
+        private readonly Dictionary<Mode, Dictionary<string, Paint>> _rows = new Dictionary<Mode, Dictionary<string, Paint>>();
 
         public Dictionary<string, Paint> Of(Mode m) => _rows.TryGetValue(m, out var r) ? r : null;
 
@@ -219,10 +219,10 @@ namespace AggioCad.DisplayColors.Core
             catch (UnauthorizedAccessException) { return new ColorTable(); }
         }
 
-        static string Cell(List<string> row, int i) => i < row.Count ? row[i].Trim().Trim('"').Trim() : "";
+        private static string Cell(List<string> row, int i) => i < row.Count ? row[i].Trim().Trim('"').Trim() : "";
 
         // A line of CSV divided by sep, the quotes of a cell kept out ("a,b" is one cell).
-        static List<string> Split(string line, char sep)
+        private static List<string> Split(string line, char sep)
         {
             var res = new List<string>();
             var cur = new StringBuilder();

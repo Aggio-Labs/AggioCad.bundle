@@ -116,13 +116,13 @@ namespace AggioCad.Core
     {
         // The files read in the encoding of (open file "r") of AutoLISP: the ANSI code page of
         // Windows (MBCS), the one the Lisp side reads and writes them in:
-        static readonly Encoding ansi = Ansi();
-        static readonly Store store = new Store(ansi);
+        private static readonly Encoding ansi = Ansi();
+        private static readonly Store store = new Store(ansi);
 
         [DllImport("kernel32.dll")]
-        static extern int GetACP();
+        private static extern int GetACP();
 
-        static Encoding Ansi()
+        private static Encoding Ansi()
         {
             try
             {
@@ -201,7 +201,7 @@ namespace AggioCad.Core
         }
 
         // The bundles read, by their Contents folder (the witness points the Lisp at others):
-        static readonly Dictionary<string, Bundle> bundles = new Dictionary<string, Bundle>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, Bundle> bundles = new Dictionary<string, Bundle>(StringComparer.OrdinalIgnoreCase);
 
         // The bundle of the Contents folder contents, kept for the session (the files it reads
         // shared by every drawing); also the bundle of the windows of AggioCad.Windows.dll that
@@ -263,7 +263,7 @@ namespace AggioCad.Core
         }
 
         // The system variables of the drawing, from the argument i on (see Data\Shows.cs):
-        static Units UnitsOf(List<object> a, int i) => a.Count < i + 6 ? null : new Units
+        private static Units UnitsOf(List<object> a, int i) => a.Count < i + 6 ? null : new Units
         {
             CannoScale = Real(a[i]),
             Measurement = Int(a[i + 1]),
@@ -341,7 +341,7 @@ namespace AggioCad.Core
         }
 
         // A list of rows as the Lisp gets it, nil for none:
-        static ResultBuffer Rows(List<string[]> rows)
+        private static ResultBuffer Rows(List<string[]> rows)
         {
             if (rows == null || rows.Count == 0) return null;
             var rb = new List<TypedValue>(rows.Count * 17 + 2);
@@ -350,7 +350,7 @@ namespace AggioCad.Core
         }
 
         // The rows added to rb as one list (nil for none):
-        static void AddRows(List<TypedValue> rb, List<string[]> rows)
+        private static void AddRows(List<TypedValue> rb, List<string[]> rows)
         {
             if (rows == null || rows.Count == 0)
             {
@@ -383,7 +383,7 @@ namespace AggioCad.Core
             return rb;
         }
 
-        static void Pair(ResultBuffer rb, string key, int value)
+        private static void Pair(ResultBuffer rb, string key, int value)
         {
             rb.Add(new TypedValue((int)LispDataType.ListBegin));
             rb.Add(new TypedValue((int)LispDataType.Text, key));
@@ -394,13 +394,13 @@ namespace AggioCad.Core
         // The ResultBuffer of the values, made at once from their array, never with an Add for
         // each value (a chain of resbufs grown one by one): the 735 rows of 9 cells of the
         // Startup Suite given that way took longer than dividing the file in Lisp:
-        static ResultBuffer Result(List<TypedValue> values)
+        private static ResultBuffer Result(List<TypedValue> values)
         {
             return new ResultBuffer(values.ToArray());
         }
 
         // The arguments of a call, the atoms only (a string, a number, null for nil):
-        static List<object> Args(ResultBuffer args)
+        private static List<object> Args(ResultBuffer args)
         {
             var res = new List<object>();
             if (args == null) return res;
@@ -411,7 +411,7 @@ namespace AggioCad.Core
 
         // The arguments of a call as they are written, a list given as a List<object> (its
         // atoms a string, a number, null for nil):
-        static List<object> Tree(ResultBuffer args)
+        private static List<object> Tree(ResultBuffer args)
         {
             var root = new List<object>();
             if (args == null) return root;
@@ -442,7 +442,7 @@ namespace AggioCad.Core
             return root;
         }
 
-        static double? Real(object o)
+        private static double? Real(object o)
         {
             switch (o)
             {
@@ -453,7 +453,7 @@ namespace AggioCad.Core
             }
         }
 
-        static int Int(object o)
+        private static int Int(object o)
         {
             switch (o)
             {
