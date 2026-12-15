@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #119 Bring the style sheet, the pages and Build.ps1 to their conventions
+
+- CSS: `docs.css` passes Stylelint, one declaration a line, its colours all
+  custom properties; the sketch classes `sk-ha`...`sk-hd` (were `sk-hA`...)
+- HTML: no inline style; the pages of the host and of Dynalisp pass
+  html-validate
+- PowerShell: `Build.ps1` has a help block (`Get-Help`) and passes
+  PSScriptAnalyzer
+
 ### #118 Follow the AutoLISP conventions and check them
 
 - AutoLISP: every function has its `;;;` block right above it, every file its
