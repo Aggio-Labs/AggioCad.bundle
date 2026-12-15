@@ -56,24 +56,15 @@ using System.Windows.Media;
 
 namespace AggioCad.Windows
 {
-    // One line family of a pattern, in the units of the pattern:
-    public sealed class PatLine
-    {
-        public double Angle;
-        public double X;
-        public double Y;
-        public double Dx;
-        public double Dy;
-        public double[] Dashes;
-    }
-
     public static class Pat
     {
-        private static readonly Dictionary<string, Tuple<DateTime, List<PatLine>>> Cache = new Dictionary<string, Tuple<DateTime, List<PatLine>>>(StringComparer.OrdinalIgnoreCase);
         internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        private static readonly Dictionary<string, Tuple<DateTime, List<PatLine>>> Cache = new Dictionary<string, Tuple<DateTime, List<PatLine>>>(StringComparer.OrdinalIgnoreCase);
 
-        // The families of the pattern name in the .pat file, nil when it is not there. Kept
-        // while the file is not written again (a pattern rebuilt by Agl-RebuildPat is read again):
+        /// <summary>
+        /// The families of the pattern name in the .pat file, nil when it is not there. Kept
+        /// while the file is not written again (a pattern rebuilt by Agl-RebuildPat is read again):
+        /// </summary>
         public static List<PatLine> Read(string file, string name)
         {
             if (string.IsNullOrEmpty(file) || string.IsNullOrEmpty(name)) return null;
@@ -94,7 +85,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // *NAME[, description], then a family a line, up to the next *:
+        /// <summary>
+        /// *NAME[, description], then a family a line, up to the next *:
+        /// </summary>
         public static List<PatLine> Parse(IEnumerable<string> lines, string name)
         {
             List<PatLine> res = null;
@@ -123,16 +116,31 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The size of one repeat of the pattern, in its units: its widest spacing between
-        // lines (a course of bricks, the length of a brick by its joints). The dash periods
-        // are left out: the dots of a stipple are far apart along their lines, but it reads
-        // as a texture at any size:
+        /// <summary>
+        /// The size of one repeat of the pattern, in its units: its widest spacing between
+        /// lines (a course of bricks, the length of a brick by its joints). The dash periods
+        /// are left out: the dots of a stipple are far apart along their lines, but it reads
+        /// as a texture at any size:
+        /// </summary>
         public static double Repeat(List<PatLine> fams)
         {
             double r = 0;
             foreach (var f in fams) r = Math.Max(r, Math.Abs(f.Dy));
             return r;
         }
+    }
+
+    /// <summary>
+    /// One line family of a pattern, in the units of the pattern:
+    /// </summary>
+    public sealed class PatLine
+    {
+        public double Angle;
+        public double X;
+        public double Y;
+        public double Dx;
+        public double Dy;
+        public double[] Dashes;
     }
 
     public class HatchTile : FrameworkElement
@@ -145,8 +153,11 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty ShowScaleProperty = Reg("ShowScale", typeof(bool), true);
         public static readonly DependencyProperty DrawScaleProperty = Reg("DrawScale", typeof(double), 0.0);
 
-        private static DependencyProperty Reg(string n, Type t, object def) =>
-            DependencyProperty.Register(n, t, typeof(HatchTile), new FrameworkPropertyMetadata(def, FrameworkPropertyMetadataOptions.AffectsRender));
+        internal const double Dpi = 96;       // WPF units an inch
+        internal const double Repeats = 3;    // repeats of a Model pattern at least, in the height of the tile
+        internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        internal static readonly double[] Steps = { 1, 2, 2.5, 4, 5, 8, 10, 16, 20, 25, 40, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000 };
+        private const int MaxLines = 20000;   // segments of a tile at most (a pattern too fine is grey)
 
         public string Spec { get => (string)GetValue(SpecProperty); set => SetValue(SpecProperty, value); }
         public Brush Ink { get => (Brush)GetValue(InkProperty); set => SetValue(InkProperty, value); }
@@ -154,33 +165,18 @@ namespace AggioCad.Windows
         public Brush LabelBack { get => (Brush)GetValue(LabelBackProperty); set => SetValue(LabelBackProperty, value); }
         public double Radius { get => (double)GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
 
-        // The scale of a tile zoomed out in its corner (false: a thumbnail too small for it):
+        /// <summary>
+        /// The scale of a tile zoomed out in its corner (false: a thumbnail too small for it):
+        /// </summary>
         public bool ShowScale { get => (bool)GetValue(ShowScaleProperty); set => SetValue(ShowScaleProperty, value); }
 
-        // The drawing scale it is shown at (1:50 -> 50; 0: as its Spec says): each hatch that
-        // follows the drawing scale (a scale other than 1 in its band) is shown at this one,
-        // those that keep their size on paper as they are (the Scale list of the Quick Draw
-        // Gallery, see Gallery.cs):
+        /// <summary>
+        /// The drawing scale it is shown at (1:50 -&gt; 50; 0: as its Spec says): each hatch that
+        /// follows the drawing scale (a scale other than 1 in its band) is shown at this one,
+        /// those that keep their size on paper as they are (the Scale list of the Quick Draw
+        /// Gallery, see Gallery.cs):
+        /// </summary>
         public double DrawScale { get => (double)GetValue(DrawScaleProperty); set => SetValue(DrawScaleProperty, value); }
-
-        internal const double Dpi = 96;       // WPF units an inch
-        internal const double Repeats = 3;    // repeats of a Model pattern at least, in the height of the tile
-        private const int MaxLines = 20000;   // segments of a tile at most (a pattern too fine is grey)
-        internal static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        internal static readonly double[] Steps = { 1, 2, 2.5, 4, 5, 8, 10, 16, 20, 25, 40, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000 };
-
-        internal sealed class Band
-        {
-            public string Kind = "X";
-            public string Pattern;
-            public string File;
-            public double Width;
-            public double Ppu = 1;
-            public double Angle;
-            public double Scale = 1;
-            public bool Model;                // a Model hatch: zoomed out to show its pattern
-            public List<PatLine> Fams;
-        }
 
         internal static double Num(string[] f, int i, double def) =>
             i < f.Length && double.TryParse(f[i], NumberStyles.Float, Inv, out double d) ? d : def;
@@ -220,8 +216,10 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The outlines of the shape of a spec (its G part, see the top of this file), each a
-        // list of points (x, y up), null when it has none:
+        /// <summary>
+        /// The outlines of the shape of a spec (its G part, see the top of this file), each a
+        /// list of points (x, y up), null when it has none:
+        /// </summary>
         internal static List<List<Point>> Loops(string spec)
         {
             foreach (var part in (spec ?? "").Split('*'))
@@ -249,9 +247,11 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The outlines loops fitted in r, a margin around them, as large as they fit (their
-        // proportions kept, centered, y down on the screen): one geometry, a hole where an
-        // outline is inside another one (EvenOdd); null when they have no width or height:
+        /// <summary>
+        /// The outlines loops fitted in r, a margin around them, as large as they fit (their
+        /// proportions kept, centered, y down on the screen): one geometry, a hole where an
+        /// outline is inside another one (EvenOdd); null when they have no width or height:
+        /// </summary>
         internal static Geometry ShapeIn(List<List<Point>> loops, Rect r)
         {
             var all = loops.SelectMany(l => l).ToList();
@@ -274,82 +274,6 @@ namespace AggioCad.Windows
 
             g.Freeze();
             return g;
-        }
-
-        protected override void OnRender(DrawingContext dc)
-        {
-            var r = new Rect(0, 0, ActualWidth, ActualHeight);
-            if (r.Width < 2 || r.Height < 2) return;
-            var bands = Bands(Spec, DrawScale);
-            bool outline = bands.RemoveAll(b => b.Kind == "O") > 0;
-            var pen = new Pen(Ink, 1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            pen.Freeze();
-            dc.PushClip(new RectangleGeometry(r, Radius, Radius));
-            dc.DrawRectangle(Fill, null, r);
-
-            // A shape: the bands drawn inside its outlines only:
-            var loops = Loops(Spec);
-            var shape = loops == null ? null : ShapeIn(loops, r);
-            if (shape != null) dc.PushClip(shape);
-
-            // One zoom for the Model hatches of the tile: the least that shows each of their
-            // patterns Repeats times. A Drafting hatch is never zoomed: 1:1, as every other
-            // Drafting hatch, so their sizes compare:
-            double zoom = 1, scale = 1;
-            foreach (var b in bands.Where(b => b.Kind == "P" && b.Model))
-            {
-                double px = Pat.Repeat(b.Fams) * b.Ppu * Dpi;
-                zoom = Math.Max(zoom, px * Repeats / r.Height);
-                scale = Math.Max(scale, b.Scale);
-            }
-
-            zoom = Steps.FirstOrDefault(s => s >= zoom - 1e-9) is double z && z > 0 ? z : Math.Ceiling(zoom);
-
-            // The bands side by side, as wide as their part of the total (3 units at least):
-            var wide = bands.Where(b => b.Kind != "L").ToList();
-            double tot = wide.Sum(b => b.Width);
-            if (wide.Count == 0 || tot <= 0) { foreach (var b in wide) b.Width = 1; tot = Math.Max(1, wide.Count); }
-            var ws = wide.Select(b => Math.Max(3.0, r.Width * b.Width / tot)).ToList();
-            double fit = r.Width / ws.Sum();
-            double x = 0;
-            int i = 0;
-            foreach (var b in bands)
-            {
-                if (b.Kind == "L")
-                {
-                    double lx = Math.Min(r.Width - 1, Math.Max(1, x));
-                    dc.DrawLine(new Pen(Ink, 2), new Point(lx, 0), new Point(lx, r.Height));
-                    continue;
-                }
-
-                double w = ws[i++] * fit;
-                var br = new Rect(x, 0, w, r.Height);
-                dc.PushClip(new RectangleGeometry(br));
-                Draw(dc, br, b, b.Model ? zoom : 1, pen);
-                dc.Pop();
-                if (x > 0) dc.DrawLine(pen, new Point(x, 0), new Point(x, r.Height));
-                x += w;
-            }
-
-            if (shape != null) dc.Pop();
-
-            // The border of a shape: its outlines:
-            if (outline && shape != null)
-            {
-                dc.DrawGeometry(null, new Pen(Ink, r.Height < 40 ? 1.5 : 2) { LineJoin = PenLineJoin.Round }, shape);
-            }
-
-            // The border of the preset: a line around the tile, as thick as a line between
-            // two bands (thinner in a thumbnail):
-            else if (outline)
-            {
-                double t = r.Height < 40 ? 1.5 : 2;
-                var o = new Rect(t / 2, t / 2, Math.Max(0, r.Width - t), Math.Max(0, r.Height - t));
-                dc.DrawRoundedRectangle(null, new Pen(Ink, t), o, Math.Max(0, Radius - (t / 2)), Math.Max(0, Radius - (t / 2)));
-            }
-
-            if (zoom > 1 && ShowScale) Label(dc, r, "1:" + (scale * zoom).ToString("0.##", Inv));
-            dc.Pop();
         }
 
         internal void Draw(DrawingContext dc, Rect r, Band b, double zoom, Pen pen)
@@ -438,24 +362,107 @@ namespace AggioCad.Windows
             }
         }
 
-        private static void Seg(StreamGeometryContext ctx, double bx, double by, double ux, double uy, double t0, double t1)
-        {
-            ctx.BeginFigure(new Point(bx + (ux * t0), by + (uy * t0)), false, false);
-            ctx.LineTo(new Point(bx + (ux * t1), by + (uy * t1)), true, false);
-        }
-
-        // The scale of a tile zoomed out (its Model hatches), in its bottom right corner:
+        /// <summary>
+        /// The scale of a tile zoomed out (its Model hatches), in its bottom right corner:
+        /// </summary>
         internal void Label(DrawingContext dc, Rect r, string text)
         {
             var ft = LabelText(text);
             DrawLabel(dc, new Rect(r.Right - ft.Width - 12, r.Bottom - ft.Height - 7, ft.Width + 8, ft.Height + 2), ft);
         }
 
-        // The label centred on x, its top at y (under the wall of an AssemblyTile):
+        /// <summary>
+        /// The label centred on x, its top at y (under the wall of an AssemblyTile):
+        /// </summary>
         internal void Label(DrawingContext dc, double x, double y, string text)
         {
             var ft = LabelText(text);
             DrawLabel(dc, new Rect(x - (ft.Width / 2) - 4, y, ft.Width + 8, ft.Height + 2), ft);
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            var r = new Rect(0, 0, ActualWidth, ActualHeight);
+            if (r.Width < 2 || r.Height < 2) return;
+            var bands = Bands(Spec, DrawScale);
+            bool outline = bands.RemoveAll(b => b.Kind == "O") > 0;
+            var pen = new Pen(Ink, 1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            pen.Freeze();
+            dc.PushClip(new RectangleGeometry(r, Radius, Radius));
+            dc.DrawRectangle(Fill, null, r);
+
+            // A shape: the bands drawn inside its outlines only:
+            var loops = Loops(Spec);
+            var shape = loops == null ? null : ShapeIn(loops, r);
+            if (shape != null) dc.PushClip(shape);
+
+            // One zoom for the Model hatches of the tile: the least that shows each of their
+            // patterns Repeats times. A Drafting hatch is never zoomed: 1:1, as every other
+            // Drafting hatch, so their sizes compare:
+            double zoom = 1, scale = 1;
+            foreach (var b in bands.Where(b => b.Kind == "P" && b.Model))
+            {
+                double px = Pat.Repeat(b.Fams) * b.Ppu * Dpi;
+                zoom = Math.Max(zoom, px * Repeats / r.Height);
+                scale = Math.Max(scale, b.Scale);
+            }
+
+            zoom = Steps.FirstOrDefault(s => s >= zoom - 1e-9) is double z && z > 0 ? z : Math.Ceiling(zoom);
+
+            // The bands side by side, as wide as their part of the total (3 units at least):
+            var wide = bands.Where(b => b.Kind != "L").ToList();
+            double tot = wide.Sum(b => b.Width);
+            if (wide.Count == 0 || tot <= 0) { foreach (var b in wide) b.Width = 1; tot = Math.Max(1, wide.Count); }
+            var ws = wide.Select(b => Math.Max(3.0, r.Width * b.Width / tot)).ToList();
+            double fit = r.Width / ws.Sum();
+            double x = 0;
+            int i = 0;
+            foreach (var b in bands)
+            {
+                if (b.Kind == "L")
+                {
+                    double lx = Math.Min(r.Width - 1, Math.Max(1, x));
+                    dc.DrawLine(new Pen(Ink, 2), new Point(lx, 0), new Point(lx, r.Height));
+                    continue;
+                }
+
+                double w = ws[i++] * fit;
+                var br = new Rect(x, 0, w, r.Height);
+                dc.PushClip(new RectangleGeometry(br));
+                Draw(dc, br, b, b.Model ? zoom : 1, pen);
+                dc.Pop();
+                if (x > 0) dc.DrawLine(pen, new Point(x, 0), new Point(x, r.Height));
+                x += w;
+            }
+
+            if (shape != null) dc.Pop();
+
+            // The border of a shape: its outlines:
+            if (outline && shape != null)
+            {
+                dc.DrawGeometry(null, new Pen(Ink, r.Height < 40 ? 1.5 : 2) { LineJoin = PenLineJoin.Round }, shape);
+            }
+
+            // The border of the preset: a line around the tile, as thick as a line between
+            // two bands (thinner in a thumbnail):
+            else if (outline)
+            {
+                double t = r.Height < 40 ? 1.5 : 2;
+                var o = new Rect(t / 2, t / 2, Math.Max(0, r.Width - t), Math.Max(0, r.Height - t));
+                dc.DrawRoundedRectangle(null, new Pen(Ink, t), o, Math.Max(0, Radius - (t / 2)), Math.Max(0, Radius - (t / 2)));
+            }
+
+            if (zoom > 1 && ShowScale) Label(dc, r, "1:" + (scale * zoom).ToString("0.##", Inv));
+            dc.Pop();
+        }
+
+        private static DependencyProperty Reg(string n, Type t, object def) =>
+            DependencyProperty.Register(n, t, typeof(HatchTile), new FrameworkPropertyMetadata(def, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        private static void Seg(StreamGeometryContext ctx, double bx, double by, double ux, double uy, double t0, double t1)
+        {
+            ctx.BeginFigure(new Point(bx + (ux * t0), by + (uy * t0)), false, false);
+            ctx.LineTo(new Point(bx + (ux * t1), by + (uy * t1)), true, false);
         }
 
         private FormattedText LabelText(string text)
@@ -470,6 +477,19 @@ namespace AggioCad.Windows
         {
             dc.DrawRoundedRectangle(LabelBack, null, box, 3, 3);
             dc.DrawText(ft, new Point(box.X + 4, box.Y + 1));
+        }
+
+        internal sealed class Band
+        {
+            public string Kind = "X";
+            public string Pattern;
+            public string File;
+            public double Width;
+            public double Ppu = 1;
+            public double Angle;
+            public double Scale = 1;
+            public bool Model;                // a Model hatch: zoomed out to show its pattern
+            public List<PatLine> Fams;
         }
     }
 }

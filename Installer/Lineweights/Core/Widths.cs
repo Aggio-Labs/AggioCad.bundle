@@ -25,9 +25,11 @@ namespace AggioCad.Lineweights.Core
 {
     public static class Widths
     {
-        // The width in drawing units of a lineweight in millimetres, for a scale given as the
-        // drawing units for one paper unit (DrawingUnits / PaperUnits of an annotation scale,
-        // 1 / CustomScale of a viewport, 1 in paper space).
+        /// <summary>
+        /// The width in drawing units of a lineweight in millimetres, for a scale given as the
+        /// drawing units for one paper unit (DrawingUnits / PaperUnits of an annotation scale,
+        /// 1 / CustomScale of a viewport, 1 in paper space).
+        /// </summary>
         public static double Of(double millimetres, double drawingPerPaper, bool metric)
         {
             if (millimetres <= 0 || drawingPerPaper <= 0 || double.IsNaN(drawingPerPaper) || double.IsInfinity(drawingPerPaper)) return 0;
@@ -35,8 +37,10 @@ namespace AggioCad.Lineweights.Core
             return paper * drawingPerPaper;
         }
 
-        // The millimetres of a lineweight of AutoCAD (LineWeight: hundredths of a millimetre,
-        // 0 to 211), or null for ByLayer (-1), ByBlock (-2), Default (-3) or another value.
+        /// <summary>
+        /// The millimetres of a lineweight of AutoCAD (LineWeight: hundredths of a millimetre,
+        /// 0 to 211), or null for ByLayer (-1), ByBlock (-2), Default (-3) or another value.
+        /// </summary>
         public static double? Millimetres(int lineweight) =>
             lineweight >= 0 && lineweight <= 211 ? lineweight / 100.0 : (double?)null;
     }

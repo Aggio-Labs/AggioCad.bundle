@@ -63,8 +63,10 @@ using System.Windows.Media;
 
 namespace AggioCad.Windows
 {
-    // Where the windows were left, by the name of their file ("Agl-Suite"): "left,top,width,
-    // height,maximized" in device-independent units (Bridge.cs keeps them in the registry):
+    /// <summary>
+    /// Where the windows were left, by the name of their file ("Agl-Suite"): "left,top,width,
+    /// height,maximized" in device-independent units (Bridge.cs keeps them in the registry):
+    /// </summary>
     public interface IPlaces
     {
         string Get(string name);
@@ -74,52 +76,36 @@ namespace AggioCad.Windows
 
     internal sealed class Fit
     {
-        // A list that grows with the window: its height at the size of the file and its least:
-        private sealed class Grow
-        {
-            public FrameworkElement E;
-            public double Nat;
-            public double Min;
-            public Rect Box;
-            public readonly List<Grow> Stack = new List<Grow>();
-        }
-
-        // What grows wider with the window: an element of a fixed Width, or a fixed column:
-        private sealed class Wide
-        {
-            public FrameworkElement E;
-            public ColumnDefinition C;
-            public Grid G;
-            public double Nat;
-            public double Min;
-            public Rect Box;
-            public readonly List<Wide> Side = new List<Wide>();
-            public bool Fixed;          // narrower only, never wider (no list in it)
-
-            public double Give => Nat - Min;
-        }
-
-        // What Distribute does, for Shots -fit (null in AutoCAD; set by Shots, in its own assembly):
+        /// <summary>
+        /// What Distribute does, for Shots -fit (null in AutoCAD; set by Shots, in its own assembly):
+        /// </summary>
         internal static Action<string> Trace = null;
 
         private const double ListLeast = 100;
+
         private const double GalleryLeast = 200;
         private const double ListDefault = 240;
-
-        // the least size of a window of several tabs (its content, under the tabs):
+        /// <summary>
+        /// the least size of a window of several tabs (its content, under the tabs):
+        /// </summary>
         private const double TabsLeastW = 480;
 
-        // the least size of a window of several tabs (its content, under the tabs):
+        /// <summary>
+        /// the least size of a window of several tabs (its content, under the tabs):
+        /// </summary>
         private const double TabsLeastH = 240;
-        private static readonly Size Inf = new Size(double.PositiveInfinity, double.PositiveInfinity);
 
+        private static readonly Size Inf = new Size(double.PositiveInfinity, double.PositiveInfinity);
         private readonly Window _w;
+
         private readonly string _name;
         private readonly IPlaces _places;
         private readonly ScrollViewer _sv;
         private readonly FrameworkElement _content;
         private readonly List<Grow> _grows = new List<Grow>();
         private readonly List<Wide> _wides = new List<Wide>();
+        private readonly TabHost _tabs;
+
         private double _natW;
         private double _leastW;
         private bool _ready;
@@ -129,25 +115,6 @@ namespace AggioCad.Windows
         private Size _lastWant;
         private int _runs;
         private int _runsSince;
-
-        // (a window of several tabs, the Manager, always: one size and one place for every tab)
-        private bool Resizable => _grows.Count > 0 || _tabs != null;
-
-        // Makes the window w (of the file name, without its extension) fit, before it is shown:
-        // (a window of several tabs, Tabs.cs: the window of its tab, under its tabs, which
-        // never scroll)
-        internal static void Attach(Window w, string name, IPlaces places)
-        {
-            // (a Fit lives on the events of its window: it is not kept here)
-            if (w.Content is TabHost h) { if (h.Body is FrameworkElement b) _ = new Fit(w, b, name, places, h); }
-            else if (w.Content is FrameworkElement c)
-            {
-                _ = new Fit(w, c, name, places, null);
-            }
-        }
-
-        private readonly TabHost _tabs;
-
         private Fit(Window w, FrameworkElement content, string name, IPlaces places, TabHost tabs)
         {
             _w = w;
@@ -185,12 +152,24 @@ namespace AggioCad.Windows
             w.Closing += (a, b) => { try { Save(); } catch { } };
         }
 
-        // ---- What grows ----
-        private void Find(DependencyObject o)
+        /// <summary>
+        /// (a window of several tabs, the Manager, always: one size and one place for every tab)
+        /// </summary>
+        private bool Resizable => _grows.Count > 0 || _tabs != null;
+
+        /// <summary>
+        /// Makes the window w (of the file name, without its extension) fit, before it is shown:
+        /// (a window of several tabs, Tabs.cs: the window of its tab, under its tabs, which
+        /// never scroll)
+        /// </summary>
+        internal static void Attach(Window w, string name, IPlaces places)
         {
-            if (o is FrameworkElement fe && Growable(fe)) { _grows.Add(new Grow { E = fe }); return; }
-            foreach (var c in LogicalTreeHelper.GetChildren(o))
-                if (c is DependencyObject d) Find(d);
+            // (a Fit lives on the events of its window: it is not kept here)
+            if (w.Content is TabHost h) { if (h.Body is FrameworkElement b) _ = new Fit(w, b, name, places, h); }
+            else if (w.Content is FrameworkElement c)
+            {
+                _ = new Fit(w, c, name, places, null);
+            }
         }
 
         private static bool Local(DependencyObject o, DependencyProperty p) => o.ReadLocalValue(p) != DependencyProperty.UnsetValue;
@@ -211,7 +190,84 @@ namespace AggioCad.Windows
             }
         }
 
-        // Shown: neither it nor what holds it collapsed or hidden (Win.VisibleBy):
+        /// <summary>
+        /// The least width of what has a fixed width: its MinWidth when it is below it:
+        /// </summary>
+        private static double Least(double width, double min) => min > 0 && min < width ? min : width;
+
+        private static void SetWidth(Wide t, double v)
+        {
+            if (t.C != null) { if (Math.Abs(t.C.Width.Value - v) > 0.5) t.C.Width = new GridLength(v); }
+            else if (Math.Abs(t.E.Width - v) > 0.5)
+            {
+                t.E.Width = v;
+            }
+        }
+
+        private static bool Over(double a0, double a1, double b0, double b1) => a0 < b1 - 0.5 && b0 < a1 - 0.5;
+
+        private static double Clamp(double v, double lo, double hi) => hi < lo ? lo : Math.Max(lo, Math.Min(hi, v));
+
+        private static void Height(Grow g, double h)
+        {
+            if (Math.Abs(g.E.Height - h) > 0.5) g.E.Height = h;
+        }
+
+        private static bool Same(Size a, Size b) => Math.Abs(a.Width - b.Width) < 0.5 && Math.Abs(a.Height - b.Height) < 0.5;
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out RECT r);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(nint hwnd, out RECT r);
+
+        [DllImport("user32.dll")]
+        private static extern nint MonitorFromPoint(POINT pt, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(nint monitor, ref MONITORINFO mi);
+
+        [DllImport("user32.dll")]
+        private static extern int GetWindowLong(nint hwnd, int index);
+
+        [DllImport("user32.dll")]
+        private static extern int SetWindowLong(nint hwnd, int index, int value);
+
+        /// <summary>
+        /// The work area (the screen but the taskbar) of the screen at the point (device
+        /// pixels), in device-independent units:
+        /// </summary>
+        private static Rect WorkArea(double x, double y, double sx, double sy)
+        {
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+            var mon = MonitorFromPoint(new POINT { X = (int)x, Y = (int)y }, 2);
+            if (mon == nint.Zero || !GetMonitorInfo(mon, ref mi)) return SystemParameters.WorkArea;
+            var r = mi.rcWork;
+            return new Rect(r.Left * sx, r.Top * sy, (r.Right - r.Left) * sx, (r.Bottom - r.Top) * sy);
+        }
+
+        /// <summary>
+        /// A modal window is never minimized: no minimize button.
+        /// </summary>
+        private static void NoMinimize(nint hwnd)
+        {
+            const int GWL_STYLE = -16, WS_MINIMIZEBOX = 0x20000;
+            _ = SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MINIMIZEBOX);  // (a window without it is only drawn otherwise)
+        }
+
+        /// <summary>
+        /// ---- What grows ----
+        /// </summary>
+        private void Find(DependencyObject o)
+        {
+            if (o is FrameworkElement fe && Growable(fe)) { _grows.Add(new Grow { E = fe }); return; }
+            foreach (var c in LogicalTreeHelper.GetChildren(o))
+                if (c is DependencyObject d) Find(d);
+        }
+
+        /// <summary>
+        /// Shown: neither it nor what holds it collapsed or hidden (Win.VisibleBy):
+        /// </summary>
         private bool Shown(FrameworkElement e)
         {
             for (DependencyObject o = e; o != null; o = LogicalTreeHelper.GetParent(o))
@@ -239,8 +295,10 @@ namespace AggioCad.Windows
             return r.IsEmpty ? r : new Rect(r.X + c.Offset, r.Y, c.ActualWidth, r.Height);
         }
 
-        // What holds the lists and has a fixed width: the Width of a panel, the fixed column
-        // of a Grid (or its column marked agl:Win.Grow="1"), a list of a fixed Width itself:
+        /// <summary>
+        /// What holds the lists and has a fixed width: the Width of a panel, the fixed column
+        /// of a Grid (or its column marked agl:Win.Grow="1"), a list of a fixed Width itself:
+        /// </summary>
         private void Widen()
         {
             var seen = new HashSet<object>();
@@ -297,22 +355,10 @@ namespace AggioCad.Windows
             Cols(_content);
         }
 
-        // The least width of what has a fixed width: its MinWidth when it is below it:
-        private static double Least(double width, double min) => min > 0 && min < width ? min : width;
-
-        private static void SetWidth(Wide t, double v)
-        {
-            if (t.C != null) { if (Math.Abs(t.C.Width.Value - v) > 0.5) t.C.Width = new GridLength(v); }
-            else if (Math.Abs(t.E.Width - v) > 0.5)
-            {
-                t.E.Width = v;
-            }
-        }
-
-        private static bool Over(double a0, double a1, double b0, double b1) => a0 < b1 - 0.5 && b0 < a1 - 0.5;
-
-        // The lists one above the other (they share the height) and what is side by side
-        // (they share the width):
+        /// <summary>
+        /// The lists one above the other (they share the height) and what is side by side
+        /// (they share the width):
+        /// </summary>
         private void Relate()
         {
             foreach (var a in _grows)
@@ -336,7 +382,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // ---- The size and the place of the window ----
+        /// <summary>
+        /// ---- The size and the place of the window ----
+        /// </summary>
         private void Place()
         {
             var hwnd = new WindowInteropHelper(_w).Handle;
@@ -458,9 +506,9 @@ namespace AggioCad.Windows
             Distribute();
         }
 
-        private static double Clamp(double v, double lo, double hi) => hi < lo ? lo : Math.Max(lo, Math.Min(hi, v));
-
-        // The place saved, in device-independent units:
+        /// <summary>
+        /// The place saved, in device-independent units:
+        /// </summary>
         private Rect? Saved(out bool max)
         {
             max = false;
@@ -487,8 +535,10 @@ namespace AggioCad.Windows
 
         // ---- The lists follow the size of the window ----
 
-        // Measures the content again at once: what holds a list changed is measured again,
-        // not only the list (a parent measured before keeps its size until then):
+        /// <summary>
+        /// Measures the content again at once: what holds a list changed is measured again,
+        /// not only the list (a parent measured before keeps its size until then):
+        /// </summary>
         private void Remeasure()
         {
             void Dirty(DependencyObject o)
@@ -505,10 +555,12 @@ namespace AggioCad.Windows
             _content.Measure(Inf);
         }
 
-        // The height and the width the window has more or less than its content go to its
-        // lists and to what holds them. The scroll bars are shown only when the content
-        // cannot fit, decided from the size of the window alone: a bar shown or hidden by
-        // the content itself would change the room it has, and so the content, again.
+        /// <summary>
+        /// The height and the width the window has more or less than its content go to its
+        /// lists and to what holds them. The scroll bars are shown only when the content
+        /// cannot fit, decided from the size of the window alone: a bar shown or hidden by
+        /// the content itself would change the room it has, and so the content, again.
+        /// </summary>
         private void Distribute()
         {
             if (!_ready || _busy) return;
@@ -617,14 +669,9 @@ namespace AggioCad.Windows
             finally { _busy = false; }
         }
 
-        private static void Height(Grow g, double h)
-        {
-            if (Math.Abs(g.E.Height - h) > 0.5) g.E.Height = h;
-        }
-
-        private static bool Same(Size a, Size b) => Math.Abs(a.Width - b.Width) < 0.5 && Math.Abs(a.Height - b.Height) < 0.5;
-
-        // ---- Windows ----
+        /// <summary>
+        /// ---- Windows ----
+        /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct RECT { public int Left;
 public int Top;
@@ -639,40 +686,33 @@ public int Y; }
         private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
 public RECT rcWork; public int dwFlags; }
 
-        [DllImport("user32.dll")]
-        private static extern bool GetWindowRect(nint hwnd, out RECT r);
-
-        [DllImport("user32.dll")]
-        private static extern bool GetClientRect(nint hwnd, out RECT r);
-
-        [DllImport("user32.dll")]
-        private static extern nint MonitorFromPoint(POINT pt, uint flags);
-
-        [DllImport("user32.dll")]
-        private static extern bool GetMonitorInfo(nint monitor, ref MONITORINFO mi);
-
-        [DllImport("user32.dll")]
-        private static extern int GetWindowLong(nint hwnd, int index);
-
-        [DllImport("user32.dll")]
-        private static extern int SetWindowLong(nint hwnd, int index, int value);
-
-        // The work area (the screen but the taskbar) of the screen at the point (device
-        // pixels), in device-independent units:
-        private static Rect WorkArea(double x, double y, double sx, double sy)
+        /// <summary>
+        /// A list that grows with the window: its height at the size of the file and its least:
+        /// </summary>
+        private sealed class Grow
         {
-            var mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
-            var mon = MonitorFromPoint(new POINT { X = (int)x, Y = (int)y }, 2);
-            if (mon == nint.Zero || !GetMonitorInfo(mon, ref mi)) return SystemParameters.WorkArea;
-            var r = mi.rcWork;
-            return new Rect(r.Left * sx, r.Top * sy, (r.Right - r.Left) * sx, (r.Bottom - r.Top) * sy);
+            public readonly List<Grow> Stack = new List<Grow>();
+            public FrameworkElement E;
+            public double Nat;
+            public double Min;
+            public Rect Box;
         }
 
-        // A modal window is never minimized: no minimize button.
-        private static void NoMinimize(nint hwnd)
+        /// <summary>
+        /// What grows wider with the window: an element of a fixed Width, or a fixed column:
+        /// </summary>
+        private sealed class Wide
         {
-            const int GWL_STYLE = -16, WS_MINIMIZEBOX = 0x20000;
-            _ = SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MINIMIZEBOX);  // (a window without it is only drawn otherwise)
+            public readonly List<Wide> Side = new List<Wide>();
+            public FrameworkElement E;
+            public ColumnDefinition C;
+            public Grid G;
+            public double Nat;
+            public double Min;
+            public Rect Box;
+            public bool Fixed;          // narrower only, never wider (no list in it)
+
+            public double Give => Nat - Min;
         }
     }
 }

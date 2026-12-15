@@ -29,10 +29,6 @@ namespace AggioCad.Core.Tests
 {
     public class MaterialsTests
     {
-        private static string[] Hp(params string[] cells) => Csv.Fit(cells, 64);
-
-        private static string[] Fix(string[] row, int dimzin = 0) => Materials.Fix(row, dimzin, g => g == "wall" ? "Wall" : g);
-
         [Fact]
         public void TheDefaultsOfTheCodeMatchTheLisp()
         {
@@ -50,6 +46,10 @@ namespace AggioCad.Core.Tests
                                                              .Select(m => (m.Groups[1].Value, m.Groups[2].Value));
             Assert.Equal(defs, Materials.CodeGroups);
         }
+
+        private static string[] Hp(params string[] cells) => Csv.Fit(cells, 64);
+
+        private static string[] Fix(string[] row, int dimzin = 0) => Materials.Fix(row, dimzin, g => g == "wall" ? "Wall" : g);
 
         [Fact]
         public void AShortRowGetsTheDefaults()

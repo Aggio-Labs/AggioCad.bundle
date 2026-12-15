@@ -41,26 +41,11 @@ using Autodesk.Windows;
 
 namespace AggioCad.Ribbon
 {
-    // The Lisp functions of the translation. AutoCAD registers the LispFunction methods only of
-    // the classes listed in [assembly: CommandClass] (Plugin.cs): a static class like T is not
-    // one, so they are here.
-    public class LangCommands
-    {
-        // (Agl:RibbonLang "fr"): the language of the AutoCAD installed, given when DynALisp loads. Returns T.
-        [LispFunction("Agl:RibbonLang")]
-        public static object RibbonLang(ResultBuffer args) => T.RibbonLang(args);
-
-        // (Agl:RibbonLangInfo): what the translation of the tab found.
-        [LispFunction("Agl:RibbonLangInfo")]
-        public static object RibbonLangInfo(ResultBuffer args) => T.RibbonLangInfo(args);
-    }
-
     public static class T
     {
-        // The language of the tab, the one of the AutoCAD installed: en, fr...
-        public static string Lang { get; private set; } = "en";
-
-        // The strings of the plugin itself (the drop-downs), by language:
+        /// <summary>
+        /// The strings of the plugin itself (the drop-downs), by language:
+        /// </summary>
         private static readonly Dictionary<string, Dictionary<string, string>> Strings = new()
         {
             ["fr"] = new()
@@ -92,17 +77,49 @@ namespace AggioCad.Ribbon
             },
         };
 
-        // A string of the plugin in the language:
-        public static string S(string en) =>
-            Strings.TryGetValue(Lang, out var d) && d.TryGetValue(en, out var s) ? s : en;
-
-        // The language when the plugin loads, read by the plugin itself, so the tab is in it
-        // whatever the order in which AutoCAD loads the plugin and AggioCad.mnl: the language of
-        // the AutoCAD installed (the lcid ending its product key, ...\ACAD-A104:40C), English for
-        // another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Agl-Settings)
-        // is not read: it is the language of the docs only.
+        /// <summary>
+        /// The language when the plugin loads, read by the plugin itself, so the tab is in it
+        /// whatever the order in which AutoCAD loads the plugin and AggioCad.mnl: the language of
+        /// the AutoCAD installed (the lcid ending its product key, ...\ACAD-A104:40C), English for
+        /// another one: the same rule as Agl:LangAcad. DynalispLanguage (Language in Agl-Settings)
+        /// is not read: it is the language of the docs only.
+        /// </summary>
         private static readonly Dictionary<string, string> Lcids = new(StringComparer.OrdinalIgnoreCase)
             { ["409"] = "en", ["40C"] = "fr" };
+
+        private static readonly List<string> _missed = new();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Original> Originals = new();
+
+        private static string _start;
+
+        private static List<Sheet> _sheets = new();
+
+        private static List<Entry> _entries;
+        private static Sheet _sheet;      // the tab being translated (Find)
+        private static string _file;
+        private static bool _dirty;
+        private static bool _asked;
+        private static bool _tab;
+        private static int _applied, _tries;
+        private static int _panels;
+        private static int _panelsDone;
+        private static int _items;
+        private static int _itemsDone;
+        private static int _byId;
+        private static int _byMacro;
+        private static int _byText;
+        /// <summary>
+        /// The language of the tab, the one of the AutoCAD installed: en, fr...
+        /// </summary>
+        public static string Lang { get; private set; } = "en";
+
+        public static bool Due => _dirty && _entries != null;
+
+        /// <summary>
+        /// A string of the plugin in the language:
+        /// </summary>
+        public static string S(string en) =>
+            Strings.TryGetValue(Lang, out var d) && d.TryGetValue(en, out var s) ? s : en;
 
         public static void Start()
         {
@@ -119,9 +136,9 @@ namespace AggioCad.Ribbon
             Dirty();
         }
 
-        private static string _start;
-
-        // (Agl:RibbonLang "fr"): the language of the AutoCAD installed. Returns T.
+        /// <summary>
+        /// (Agl:RibbonLang "fr"): the language of the AutoCAD installed. Returns T.
+        /// </summary>
         public static object RibbonLang(ResultBuffer args)
         {
             try
@@ -142,9 +159,11 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        // (Agl:RibbonLangInfo): what the translation of the tab found, to see why an item is not
-        // translated: the language, the texts read, the items of the tab and how they were found,
-        // and a few items not found (their id | label | macro).
+        /// <summary>
+        /// (Agl:RibbonLangInfo): what the translation of the tab found, to see why an item is not
+        /// translated: the language, the texts read, the items of the tab and how they were found,
+        /// and a few items not found (their id | label | macro).
+        /// </summary>
         public static object RibbonLangInfo(ResultBuffer args)
         {
             return string.Format(CultureInfo.InvariantCulture,
@@ -155,71 +174,72 @@ namespace AggioCad.Ribbon
                 _missed.Count == 0 ? "none" : string.Join(" ; ", _missed), _start ?? "not read", _applied);
         }
 
-        // ---- the tab ----
-        private sealed class Entry
-        {
-            public string Id;
-            public string Macro;
-            public string English;
-            public string Text;
-            public string Title;
-            public string Desc;
-        }
-
-        // A tab and the texts of the language for it (none in English), found by the UID of an
-        // item, else by its macro (AutoCAD may not give an item of a partial CUIx its UID), else by
-        // its English label:
-        private sealed class Sheet
-        {
-            public string TabId;
-            public string File;
-            public bool Host;
-            public List<Entry> Entries = new();
-            public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase);
-            public Dictionary<string, Entry> ByEnglish = new(StringComparer.OrdinalIgnoreCase);
-            public List<Entry> ByMacro = new();
-        }
-
-        private static List<Sheet> _sheets = new();
-        private static List<Entry> _entries;
-        private static Sheet _sheet;      // the tab being translated (Find)
-        private static string _file;
-        private static bool _dirty;
-        private static bool _asked;
-        private static bool _tab;
-        private static int _applied, _tries;
-        private static int _panels;
-        private static int _panelsDone;
-        private static int _items;
-        private static int _itemsDone;
-        private static int _byId;
-        private static int _byMacro;
-        private static int _byText;
-        private static readonly List<string> _missed = new();
-
-        // The texts of the CUIx (English) of each item, kept on the item itself the first time it
-        // is seen (a ribbon made again has new items, in English again):
-        private sealed class Original
-        {
-            public string Text, Title;
-            public object Content, Tip;
-            public bool Plain;   // its tooltip was not a RibbonToolTip (kept in Tip)
-        }
-
-        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Original> Originals = new();
-
-        // The English title of a panel (the title of the CUIx, before it was translated), so the
-        // parts still find their panel by its title on a translated tab (Host.Panel):
+        /// <summary>
+        /// The English title of a panel (the title of the CUIx, before it was translated), so the
+        /// parts still find their panel by its title on a translated tab (Host.Panel):
+        /// </summary>
         public static string OriginalTitle(RibbonPanelSource src) =>
             src != null && Originals.TryGetValue(src, out var o) ? o.Text : src?.Title;
 
         public static void Dirty() { _dirty = true; _tries = 0; }
 
-        public static bool Due => _dirty && _entries != null;
+        /// <summary>
+        /// Put the texts of the language on each tab (run by Host.OnIdle). False when a tab is not
+        /// there yet (tried again later: the AggioCad tab until it comes, the tab of a module 30
+        /// times at most, its CUIx may not be loaded).
+        /// </summary>
+        public static bool Apply()
+        {
+            var ribbon = ComponentManager.Ribbon;
+            _panels = _panelsDone = _items = _itemsDone = _byId = _byMacro = _byText = 0;
+            _missed.Clear();
+            bool all = true;
+            _tab = false;
+            foreach (var s in _sheets)
+            {
+                var tab = ribbon?.Tabs.FirstOrDefault(t => Bare(t.Id) == s.TabId);
+                if (tab == null && s.Host)
+                    tab = ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
+                if (tab == null)
+                {
+                    if (s.Host) return false;
+                    all = false;
+                    continue;
+                }
 
-        // The tabs: the host (AggioCad.cuix, menu group DYNALISP), its AggioDevs tab (AggioDevs.cuix,
-        // Developer.cs), then each module whose manifest has a Ribbon line, with their CUIx: (tab UID,
-        // the file of its texts without its language).
+                if (s.Host) _tab = true;
+                _sheet = s;
+                var torg = Originals.GetValue(tab, _ => new Original { Text = tab.Title });
+                string ttitle = s.ById.TryGetValue(s.TabId, out var te) && te.Text != "" ? te.Text : torg.Text;
+                if (tab.Title != ttitle) tab.Title = ttitle;
+                foreach (var panel in tab.Panels)
+                {
+                    var src = panel.Source;
+                    if (src == null) continue;
+                    _panels++;
+                    var org = Originals.GetValue(src, _ => new Original { Text = src.Title });
+                    var e = Find(src.Id, null, org.Text, out _);
+                    if (e != null) _panelsDone++;
+                    string title = e != null && e.Text != "" ? e.Text : org.Text;
+                    if (src.Title != title) src.Title = title;
+                    Walk(src.Items);
+                }
+            }
+
+            _sheet = null;
+            if (Lang != "en" && _entries.Count > 0 && _itemsDone == 0)
+                Host.Log("the tab could not be translated: no item found, see (Agl:RibbonLangInfo).");
+            _applied++;
+            if (!all && ++_tries < 30) return false;
+            _dirty = false;
+            return true;
+        }
+
+        /// <summary>
+        /// The tabs: the host (AggioCad.cuix, menu group DYNALISP), its AggioDevs tab (AggioDevs.cuix,
+        /// Developer.cs), then each module whose manifest has a Ribbon line, with their CUIx: (tab UID,
+        /// the file of its texts without its language).
+        /// </summary>
         private static List<(string Tab, string Base, bool Host)> Tabs()
         {
             var tabs = new List<(string, string, bool)>
@@ -290,10 +310,14 @@ namespace AggioCad.Ribbon
             _file = files.Count == 0 ? null : string.Join(", ", files);
         }
 
-        // A label with its spaces and line breaks made one space:
+        /// <summary>
+        /// A label with its spaces and line breaks made one space:
+        /// </summary>
         private static string Norm(string s) => string.Join(" ", (s ?? "").Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
 
-        // The UID of an item without the prefix AutoCAD may give it (DYNALISP.RBN_DYL_...):
+        /// <summary>
+        /// The UID of an item without the prefix AutoCAD may give it (DYNALISP.RBN_DYL_...):
+        /// </summary>
         private static string Bare(string id) => id == null ? null : id.Substring(id.LastIndexOf('.') + 1);
 
         private static Entry Find(string id, string macro, string english, out int how)
@@ -312,56 +336,6 @@ namespace AggioCad.Ribbon
 
             if (s.ByEnglish.TryGetValue(Norm(english), out e)) { how = 3; return e; }
             return null;
-        }
-
-        // Put the texts of the language on each tab (run by Host.OnIdle). False when a tab is not
-        // there yet (tried again later: the AggioCad tab until it comes, the tab of a module 30
-        // times at most, its CUIx may not be loaded).
-        public static bool Apply()
-        {
-            var ribbon = ComponentManager.Ribbon;
-            _panels = _panelsDone = _items = _itemsDone = _byId = _byMacro = _byText = 0;
-            _missed.Clear();
-            bool all = true;
-            _tab = false;
-            foreach (var s in _sheets)
-            {
-                var tab = ribbon?.Tabs.FirstOrDefault(t => Bare(t.Id) == s.TabId);
-                if (tab == null && s.Host)
-                    tab = ribbon?.Tabs.FirstOrDefault(t => t.Title == "AggioCad" || t.Title == "DynALisp");
-                if (tab == null)
-                {
-                    if (s.Host) return false;
-                    all = false;
-                    continue;
-                }
-
-                if (s.Host) _tab = true;
-                _sheet = s;
-                var torg = Originals.GetValue(tab, _ => new Original { Text = tab.Title });
-                string ttitle = s.ById.TryGetValue(s.TabId, out var te) && te.Text != "" ? te.Text : torg.Text;
-                if (tab.Title != ttitle) tab.Title = ttitle;
-                foreach (var panel in tab.Panels)
-                {
-                    var src = panel.Source;
-                    if (src == null) continue;
-                    _panels++;
-                    var org = Originals.GetValue(src, _ => new Original { Text = src.Title });
-                    var e = Find(src.Id, null, org.Text, out _);
-                    if (e != null) _panelsDone++;
-                    string title = e != null && e.Text != "" ? e.Text : org.Text;
-                    if (src.Title != title) src.Title = title;
-                    Walk(src.Items);
-                }
-            }
-
-            _sheet = null;
-            if (Lang != "en" && _entries.Count > 0 && _itemsDone == 0)
-                Host.Log("the tab could not be translated: no item found, see (Agl:RibbonLangInfo).");
-            _applied++;
-            if (!all && ++_tries < 30) return false;
-            _dirty = false;
-            return true;
         }
 
         private static void Walk(IEnumerable<RibbonItem> items)
@@ -427,8 +401,10 @@ namespace AggioCad.Ribbon
             }
         }
 
-        // The label on two lines when the label of the CUIx is (a large button), cut at the
-        // space nearest its middle, as two_lines of BuildRibbon.py:
+        /// <summary>
+        /// The label on two lines when the label of the CUIx is (a large button), cut at the
+        /// space nearest its middle, as two_lines of BuildRibbon.py:
+        /// </summary>
         private static string Lines(string text, string org)
         {
             if (org == null) return text;
@@ -439,5 +415,65 @@ namespace AggioCad.Ribbon
                 if (text[i] == ' ' && (best < 0 || Math.Abs(i - (text.Length / 2.0)) < Math.Abs(best - (text.Length / 2.0)))) best = i;
             return best < 0 ? text : text.Substring(0, best) + br + text.Substring(best + 1);
         }
+
+        /// <summary>
+        /// ---- the tab ----
+        /// </summary>
+        private sealed class Entry
+        {
+            public string Id;
+            public string Macro;
+            public string English;
+            public string Text;
+            public string Title;
+            public string Desc;
+        }
+
+        /// <summary>
+        /// A tab and the texts of the language for it (none in English), found by the UID of an
+        /// item, else by its macro (AutoCAD may not give an item of a partial CUIx its UID), else by
+        /// its English label:
+        /// </summary>
+        private sealed class Sheet
+        {
+            public string TabId;
+            public string File;
+            public bool Host;
+            public List<Entry> Entries = new();
+            public Dictionary<string, Entry> ById = new(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<string, Entry> ByEnglish = new(StringComparer.OrdinalIgnoreCase);
+            public List<Entry> ByMacro = new();
+        }
+
+        /// <summary>
+        /// The texts of the CUIx (English) of each item, kept on the item itself the first time it
+        /// is seen (a ribbon made again has new items, in English again):
+        /// </summary>
+        private sealed class Original
+        {
+            public string Text, Title;
+            public object Content, Tip;
+            public bool Plain;   // its tooltip was not a RibbonToolTip (kept in Tip)
+        }
+    }
+
+    /// <summary>
+    /// The Lisp functions of the translation. AutoCAD registers the LispFunction methods only of
+    /// the classes listed in [assembly: CommandClass] (Plugin.cs): a static class like T is not
+    /// one, so they are here.
+    /// </summary>
+    public class LangCommands
+    {
+        /// <summary>
+        /// (Agl:RibbonLang "fr"): the language of the AutoCAD installed, given when DynALisp loads. Returns T.
+        /// </summary>
+        [LispFunction("Agl:RibbonLang")]
+        public static object RibbonLang(ResultBuffer args) => T.RibbonLang(args);
+
+        /// <summary>
+        /// (Agl:RibbonLangInfo): what the translation of the tab found.
+        /// </summary>
+        [LispFunction("Agl:RibbonLangInfo")]
+        public static object RibbonLangInfo(ResultBuffer args) => T.RibbonLangInfo(args);
     }
 }

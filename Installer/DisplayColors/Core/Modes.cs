@@ -43,51 +43,14 @@ namespace AggioCad.DisplayColors.Core
 {
     public enum Mode { ByLayer, PlotStyle, Designator, MajorGroup, Phase }
 
-    // A colour to show: an index of AutoCAD (Aci) or a true colour (R, G, B, Aci 0).
-    public sealed class Paint
-    {
-        public int Aci;
-        public byte R;
-        public byte G;
-        public byte B;
-
-        public bool True => Aci == 0;
-
-        public static readonly Paint White = new Paint { Aci = 7 };
-
-        // "1" to "255", "r,g,b" or "#RRGGBB"; null for an empty or unknown value (the object
-        // keeps its own colour).
-        public static Paint Parse(string s)
-        {
-            s = (s ?? "").Trim();
-            if (s.Length == 0) return null;
-            if (s[0] == '#' && s.Length == 7
-                && int.TryParse(s.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int rgb))
-                return new Paint { R = (byte)(rgb >> 16), G = (byte)(rgb >> 8), B = (byte)rgb };
-            var f = s.Split(',');
-            if (f.Length == 3)
-            {
-                var c = new int[3];
-                for (int i = 0; i < 3; i++)
-                    if (!int.TryParse(f[i].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out c[i]) || c[i] > 255) return null;
-                return new Paint { R = (byte)c[0], G = (byte)c[1], B = (byte)c[2] };
-            }
-
-            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int aci) && aci >= 1 && aci <= 255)
-                return new Paint { Aci = aci };
-            return null;
-        }
-
-        public override string ToString() =>
-            True ? R + "," + G + "," + B : Aci.ToString(CultureInfo.InvariantCulture);
-    }
-
     public static class Modes
     {
         public const string Other = "*";
         public const string Unphased = "-";
 
-        // The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
+        /// <summary>
+        /// The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
+        /// </summary>
         public static Mode Parse(string s)
         {
             // Black and White, the first mode, became Plot style (Samuel, 2026-12-14):
@@ -97,8 +60,10 @@ namespace AggioCad.DisplayColors.Core
             return Mode.ByLayer;
         }
 
-        // The fields of a layer name as the standard writes it, null when it is not one: the
-        // designator, the major group and the status ("" when it has none). The xref is left out.
+        /// <summary>
+        /// The fields of a layer name as the standard writes it, null when it is not one: the
+        /// designator, the major group and the status ("" when it has none). The xref is left out.
+        /// </summary>
         public static (string Designator, string Major, string Status)? Fields(string layer)
         {
             if (string.IsNullOrEmpty(layer)) return null;
@@ -112,13 +77,9 @@ namespace AggioCad.DisplayColors.Core
             return (dd.ToUpperInvariant(), mj, st.ToUpperInvariant());
         }
 
-        private static bool IsLetters(string s)
-        {
-            foreach (char c in s) if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
-            return true;
-        }
-
-        // The colour a layer is shown in, in a mode, with the colours of table; null: its own.
+        /// <summary>
+        /// The colour a layer is shown in, in a mode, with the colours of table; null: its own.
+        /// </summary>
         public static Paint Of(Mode mode, string layer, ColorTable table)
         {
             switch (mode)
@@ -150,11 +111,19 @@ namespace AggioCad.DisplayColors.Core
             return rows.TryGetValue(Other, out p) ? p : null;
         }
 
-        // The colour an object is shown in by the Plot style mode: the colour it plots in
-        // (pen, 0xRRGGBB; null: the colour of the object, rgb), in grey (its luminance) when
-        // grayscale, screened toward white (screen: 0 white to 100 full). An object in colour 7
-        // with the object's colour plots black. Black is shown in colour 7 (black on a light
-        // background, white on a dark one), as the paper shows it; a screened black stays grey.
+        private static bool IsLetters(string s)
+        {
+            foreach (char c in s) if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// The colour an object is shown in by the Plot style mode: the colour it plots in
+        /// (pen, 0xRRGGBB; null: the colour of the object, rgb), in grey (its luminance) when
+        /// grayscale, screened toward white (screen: 0 white to 100 full). An object in colour 7
+        /// with the object's colour plots black. Black is shown in colour 7 (black on a light
+        /// background, white on a dark one), as the paper shows it; a screened black stays grey.
+        /// </summary>
         public static Paint Plotted(int? pen, int rgb, bool aci7, bool grayscale, int screen)
         {
             int c = pen ?? (aci7 ? 0 : rgb);
@@ -173,17 +142,62 @@ namespace AggioCad.DisplayColors.Core
         }
     }
 
-    // The colours of each mode, the rows of DisplayColors.csv (Mode,Code,Color).
+    /// <summary>
+    /// A colour to show: an index of AutoCAD (Aci) or a true colour (R, G, B, Aci 0).
+    /// </summary>
+    public sealed class Paint
+    {
+        public static readonly Paint White = new Paint { Aci = 7 };
+
+        public int Aci;
+        public byte R;
+        public byte G;
+        public byte B;
+
+        public bool True => Aci == 0;
+
+        /// <summary>
+        /// "1" to "255", "r,g,b" or "#RRGGBB"; null for an empty or unknown value (the object
+        /// keeps its own colour).
+        /// </summary>
+        public static Paint Parse(string s)
+        {
+            s = (s ?? "").Trim();
+            if (s.Length == 0) return null;
+            if (s[0] == '#' && s.Length == 7
+                && int.TryParse(s.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int rgb))
+                return new Paint { R = (byte)(rgb >> 16), G = (byte)(rgb >> 8), B = (byte)rgb };
+            var f = s.Split(',');
+            if (f.Length == 3)
+            {
+                var c = new int[3];
+                for (int i = 0; i < 3; i++)
+                    if (!int.TryParse(f[i].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out c[i]) || c[i] > 255) return null;
+                return new Paint { R = (byte)c[0], G = (byte)c[1], B = (byte)c[2] };
+            }
+
+            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int aci) && aci >= 1 && aci <= 255)
+                return new Paint { Aci = aci };
+            return null;
+        }
+
+        public override string ToString() =>
+            True ? R + "," + G + "," + B : Aci.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// The colours of each mode, the rows of DisplayColors.csv (Mode,Code,Color).
+    /// </summary>
     public sealed class ColorTable
     {
         private readonly Dictionary<Mode, Dictionary<string, Paint>> _rows = new Dictionary<Mode, Dictionary<string, Paint>>();
 
-        public Dictionary<string, Paint> Of(Mode m) => _rows.TryGetValue(m, out var r) ? r : null;
-
-        // The table of a text: its header names the columns Mode, Code and Color (in any order,
-        // any case), divided by commas, semicolons or tabs (Agl:CsvWrite writes the list
-        // separator of Windows). A row of an unknown mode is left out; a code is compared without
-        // its case; a code given twice keeps its first row.
+        /// <summary>
+        /// The table of a text: its header names the columns Mode, Code and Color (in any order,
+        /// any case), divided by commas, semicolons or tabs (Agl:CsvWrite writes the list
+        /// separator of Windows). A row of an unknown mode is left out; a code is compared without
+        /// its case; a code given twice keeps its first row.
+        /// </summary>
         public static ColorTable Parse(string text)
         {
             var t = new ColorTable();
@@ -212,9 +226,13 @@ namespace AggioCad.DisplayColors.Core
             return t;
         }
 
-        // The table of a file (UTF-8, else the ANSI code page of Windows as Agl:CsvWrite
-        // writes it; the codes and colours are ASCII either way), an empty one when it cannot be
-        // read.
+        public Dictionary<string, Paint> Of(Mode m) => _rows.TryGetValue(m, out var r) ? r : null;
+
+        /// <summary>
+        /// The table of a file (UTF-8, else the ANSI code page of Windows as Agl:CsvWrite
+        /// writes it; the codes and colours are ASCII either way), an empty one when it cannot be
+        /// read.
+        /// </summary>
         public static ColorTable Read(string path)
         {
             try
@@ -230,7 +248,9 @@ namespace AggioCad.DisplayColors.Core
 
         private static string Cell(List<string> row, int i) => i < row.Count ? row[i].Trim().Trim('"').Trim() : "";
 
-        // A line of CSV divided by sep, the quotes of a cell kept out ("a,b" is one cell).
+        /// <summary>
+        /// A line of CSV divided by sep, the quotes of a cell kept out ("a,b" is one cell).
+        /// </summary>
         private static List<string> Split(string line, char sep)
         {
             var res = new List<string>();

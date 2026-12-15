@@ -42,32 +42,23 @@ namespace AggioCad.Simulation
 {
     internal static class Show
     {
+        public const int MaxLines = 1500;   // grid lines drawn at most on each axis
+
+        public const int MaxRuns = 20000;   // filled rectangles drawn at most
+        public const int Levels = 32;       // the colours of the temperatures
+
+        public const int MaxFieldRuns = 60000;
         private static readonly Dictionary<Document, List<Entity>> _shown = new Dictionary<Document, List<Entity>>();
         private static readonly Dictionary<Document, Result> _last = new Dictionary<Document, Result>();
-
-        // A run shown: its two heat flows (Heat with the surface resistances of the heat, Surface
-        // with those of the condensation, shown), its summary, its vapour (null when it was not
-        // computed), its zone, its units, the width of its lines, and the field shown:
-        public class Result
-        {
-            public Thermal Heat;
-            public Thermal Surface;
-            public Summary Summary;
-            public Vapour Vapour;
-            public Shape Zone;
-            public bool Imperial;
-            public double W;
-            public bool Humidity;
-        }
-
-        private static bool _hooked;
-
-        public const int MaxLines = 1500;   // grid lines drawn at most on each axis
-        public const int MaxRuns = 20000;   // filled rectangles drawn at most
 
         private static readonly Color Grey = Color.FromColorIndex(ColorMethod.ByAci, 253);
         private static readonly Color Red = Color.FromColorIndex(ColorMethod.ByAci, 1);
         private static readonly Color Orange = Color.FromColorIndex(ColorMethod.ByAci, 30);
+
+        private static readonly Color Magenta = Color.FromColorIndex(ColorMethod.ByAci, 6);
+        private static readonly Color Ink = Color.FromColorIndex(ColorMethod.ByAci, 7);
+
+        private static bool _hooked;
 
         public static Result Last(Document doc) => doc != null && _last.TryGetValue(doc, out var t) ? t : null;
 
@@ -85,50 +76,6 @@ namespace AggioCad.Simulation
             _shown.Remove(doc);
         }
 
-        private static void Add(Document doc, Entity e)
-        {
-            if (!_hooked)
-            {
-                AcApp.DocumentManager.DocumentToBeDestroyed += (s, a) => Clear(a.Document);
-                _hooked = true;
-            }
-
-            if (!_shown.TryGetValue(doc, out var list)) _shown[doc] = list = new List<Entity>();
-            list.Add(e);
-            TransientManager.CurrentTransientManager.AddTransient(e, TransientDrawingMode.DirectTopmost, 128, new IntegerCollection());
-        }
-
-        private static void Line(Document doc, double x0, double y0, double x1, double y1, Color c)
-        {
-            var l = new Line(new Point3d(x0, y0, 0), new Point3d(x1, y1, 0)) { Color = c };
-            Add(doc, l);
-        }
-
-        private static void Fill(Document doc, Box b, Color c, byte alpha = 128)
-        {
-            var s = new Solid(new Point3d(b.X0, b.Y0, 0), new Point3d(b.X1, b.Y0, 0), new Point3d(b.X0, b.Y1, 0), new Point3d(b.X1, b.Y1, 0))
-            {
-                Color = c,
-                Transparency = new Transparency(alpha),
-            };
-            Add(doc, s);
-        }
-
-        private static void Segment(Document doc, P a, P b, Color c, double width)
-        {
-            var pl = new DbPolyline();
-            pl.AddVertexAt(0, new Point2d(a.X, a.Y), 0, width, width);
-            pl.AddVertexAt(1, new Point2d(b.X, b.Y), 0, width, width);
-            pl.Color = c;
-            Add(doc, pl);
-        }
-
-        private static void Label(Document doc, double x, double y, double h, string text, Color c)
-        {
-            var t = new DBText { Position = new Point3d(x, y, 0), Height = h, TextString = text, Color = c };
-            Add(doc, t);
-        }
-
         public static void Outline(Document doc, Shape sh, Color c, double width)
         {
             foreach (var loop in sh.Loops)
@@ -141,9 +88,11 @@ namespace AggioCad.Simulation
             }
         }
 
-        // The detail d of the zone: its grid (unless it is too dense to be read), its holes, the
-        // objects with a problem (bad: their shapes) and the zone (its shape). w: the width of the
-        // outlines, in drawing units. Returns false when the grid was too dense to be drawn:
+        /// <summary>
+        /// The detail d of the zone: its grid (unless it is too dense to be read), its holes, the
+        /// objects with a problem (bad: their shapes) and the zone (its shape). w: the width of the
+        /// outlines, in drawing units. Returns false when the grid was too dense to be drawn:
+        /// </summary>
         public static bool Detail(Document doc, Detail d, Shape zone, IEnumerable<Shape> bad, double w)
         {
             Clear(doc);
@@ -183,36 +132,11 @@ namespace AggioCad.Simulation
             return grid;
         }
 
-        public const int Levels = 32;       // the colours of the temperatures
-        public const int MaxFieldRuns = 60000;
-
-        private static readonly Color Magenta = Color.FromColorIndex(ColorMethod.ByAci, 6);
-        private static readonly Color Ink = Color.FromColorIndex(ColorMethod.ByAci, 7);
-
-        // The colour of u, 0 (cold: blue) to 1 (warm: red), white between (diverging, not a
-        // rainbow, which would draw borders the field does not have):
-        private static Color Of(double u)
-        {
-            int[] cold = { 33, 102, 172 }, mid = { 247, 247, 247 }, warm = { 178, 24, 43 };
-            int[] a = u < 0.5 ? cold : mid, b = u < 0.5 ? mid : warm;
-            double t = u < 0.5 ? u * 2 : (u - 0.5) * 2;
-            return Mix(a, b, t);
-        }
-
-        // The colour of a relative humidity u, 0 (dry: white) to 1 (saturated: dark blue): a
-        // sequential scale, the field having one end only (ColorBrewer Blues):
-        private static Color Wet(double u)
-        {
-            int[] dry = { 247, 251, 255 }, wet = { 8, 48, 107 };
-            return Mix(dry, wet, Math.Max(0, Math.Min(1, u)));
-        }
-
-        private static Color Mix(int[] a, int[] b, double t) =>
-            Color.FromRgb((byte)(a[0] + ((b[0] - a[0]) * t)), (byte)(a[1] + ((b[1] - a[1]) * t)), (byte)(a[2] + ((b[2] - a[2]) * t)));
-
-        // The field of a run r over the drawing (its temperatures, or the relative humidity of its
-        // vapour when r.Humidity), with what its summary tells (the dew point, the coldest interior
-        // surface, the cells where vapour condenses), the zone and a legend beside it:
+        /// <summary>
+        /// The field of a run r over the drawing (its temperatures, or the relative humidity of its
+        /// vapour when r.Humidity), with what its summary tells (the dew point, the coldest interior
+        /// surface, the cells where vapour condenses), the zone and a legend beside it:
+        /// </summary>
         public static void Field(Document doc, Result r)
         {
             Clear(doc);
@@ -311,7 +235,78 @@ namespace AggioCad.Simulation
             return true;
         }
 
-        // The size of a legend at the right of the zone b: (x0, bw, y0, bh, text height):
+        private static void Add(Document doc, Entity e)
+        {
+            if (!_hooked)
+            {
+                AcApp.DocumentManager.DocumentToBeDestroyed += (s, a) => Clear(a.Document);
+                _hooked = true;
+            }
+
+            if (!_shown.TryGetValue(doc, out var list)) _shown[doc] = list = new List<Entity>();
+            list.Add(e);
+            TransientManager.CurrentTransientManager.AddTransient(e, TransientDrawingMode.DirectTopmost, 128, new IntegerCollection());
+        }
+
+        private static void Line(Document doc, double x0, double y0, double x1, double y1, Color c)
+        {
+            var l = new Line(new Point3d(x0, y0, 0), new Point3d(x1, y1, 0)) { Color = c };
+            Add(doc, l);
+        }
+
+        private static void Fill(Document doc, Box b, Color c, byte alpha = 128)
+        {
+            var s = new Solid(new Point3d(b.X0, b.Y0, 0), new Point3d(b.X1, b.Y0, 0), new Point3d(b.X0, b.Y1, 0), new Point3d(b.X1, b.Y1, 0))
+            {
+                Color = c,
+                Transparency = new Transparency(alpha),
+            };
+            Add(doc, s);
+        }
+
+        private static void Segment(Document doc, P a, P b, Color c, double width)
+        {
+            var pl = new DbPolyline();
+            pl.AddVertexAt(0, new Point2d(a.X, a.Y), 0, width, width);
+            pl.AddVertexAt(1, new Point2d(b.X, b.Y), 0, width, width);
+            pl.Color = c;
+            Add(doc, pl);
+        }
+
+        private static void Label(Document doc, double x, double y, double h, string text, Color c)
+        {
+            var t = new DBText { Position = new Point3d(x, y, 0), Height = h, TextString = text, Color = c };
+            Add(doc, t);
+        }
+
+        /// <summary>
+        /// The colour of u, 0 (cold: blue) to 1 (warm: red), white between (diverging, not a
+        /// rainbow, which would draw borders the field does not have):
+        /// </summary>
+        private static Color Of(double u)
+        {
+            int[] cold = { 33, 102, 172 }, mid = { 247, 247, 247 }, warm = { 178, 24, 43 };
+            int[] a = u < 0.5 ? cold : mid, b = u < 0.5 ? mid : warm;
+            double t = u < 0.5 ? u * 2 : (u - 0.5) * 2;
+            return Mix(a, b, t);
+        }
+
+        /// <summary>
+        /// The colour of a relative humidity u, 0 (dry: white) to 1 (saturated: dark blue): a
+        /// sequential scale, the field having one end only (ColorBrewer Blues):
+        /// </summary>
+        private static Color Wet(double u)
+        {
+            int[] dry = { 247, 251, 255 }, wet = { 8, 48, 107 };
+            return Mix(dry, wet, Math.Max(0, Math.Min(1, u)));
+        }
+
+        private static Color Mix(int[] a, int[] b, double t) =>
+            Color.FromRgb((byte)(a[0] + ((b[0] - a[0]) * t)), (byte)(a[1] + ((b[1] - a[1]) * t)), (byte)(a[2] + ((b[2] - a[2]) * t)));
+
+        /// <summary>
+        /// The size of a legend at the right of the zone b: (x0, bw, y0, bh, text height):
+        /// </summary>
         private static (double, double, double, double, double) Place(Box b)
         {
             double size = Math.Max(b.Width, b.Height);
@@ -319,8 +314,10 @@ namespace AggioCad.Simulation
             return (x0, bw, y0, bh, Math.Min(bh / 16, size / 40));
         }
 
-        // The legend at the right of the zone b: the colours from lo (bottom) to hi (top), their
-        // values, the dew point, and the condensation when vapour condenses:
+        /// <summary>
+        /// The legend at the right of the zone b: the colours from lo (bottom) to hi (top), their
+        /// values, the dew point, and the condensation when vapour condenses:
+        /// </summary>
         private static void Legend(Document doc, Box b, double lo, double hi, Summary s, bool imperial)
         {
             var (x0, bw, y0, bh, th) = Place(b);
@@ -342,7 +339,9 @@ namespace AggioCad.Simulation
             Condensation(doc, x0, bw, y0, th, s);
         }
 
-        // The legend of the relative humidity: 0 % (bottom) to 100 % (top):
+        /// <summary>
+        /// The legend of the relative humidity: 0 % (bottom) to 100 % (top):
+        /// </summary>
         private static void WetLegend(Document doc, Box b, Summary s)
         {
             var (x0, bw, y0, bh, th) = Place(b);
@@ -356,7 +355,9 @@ namespace AggioCad.Simulation
             Condensation(doc, x0, bw, y0, th, s);
         }
 
-        // Under a legend, the swatch of the condensation, when vapour condenses:
+        /// <summary>
+        /// Under a legend, the swatch of the condensation, when vapour condenses:
+        /// </summary>
         private static void Condensation(Document doc, double x0, double bw, double y0, double th, Summary s)
         {
             if (s.Condensing == 0) return;
@@ -365,10 +366,14 @@ namespace AggioCad.Simulation
             Label(doc, x0 + bw + (th * 0.6), y, th, "Condensation", Magenta);
         }
 
-        // An id shown as its name (cl-Interior: Interior):
+        /// <summary>
+        /// An id shown as its name (cl-Interior: Interior):
+        /// </summary>
         private static string Name(string id) => id.StartsWith("cl-", StringComparison.OrdinalIgnoreCase) ? id.Substring(3) : id;
 
-        // The runs of cells of one level along each row (level -1 left out):
+        /// <summary>
+        /// The runs of cells of one level along each row (level -1 left out):
+        /// </summary>
         private static IEnumerable<(Box, int)> LevelRuns(Detail d, int[] level)
         {
             var g = d.Grid;
@@ -393,11 +398,30 @@ namespace AggioCad.Simulation
             return n;
         }
 
-        // A vertical line of the grid at i touches the zone at row j (a cell on either side):
+        /// <summary>
+        /// A vertical line of the grid at i touches the zone at row j (a cell on either side):
+        /// </summary>
         private static bool In(Detail d, int i, int j)
         {
             var g = d.Grid;
             return (i > 0 && d.Kind[d.Cell(i - 1, j)] != CellKind.Outside) || (i < g.Nx && d.Kind[d.Cell(i, j)] != CellKind.Outside);
+        }
+
+        /// <summary>
+        /// A run shown: its two heat flows (Heat with the surface resistances of the heat, Surface
+        /// with those of the condensation, shown), its summary, its vapour (null when it was not
+        /// computed), its zone, its units, the width of its lines, and the field shown:
+        /// </summary>
+        public class Result
+        {
+            public Thermal Heat;
+            public Thermal Surface;
+            public Summary Summary;
+            public Vapour Vapour;
+            public Shape Zone;
+            public bool Imperial;
+            public double W;
+            public bool Humidity;
         }
     }
 }

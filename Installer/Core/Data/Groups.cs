@@ -31,18 +31,12 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    public sealed class GroupKind
-    {
-        public string Kind;
-        public string File;
-        public string Noun;
-        public string[] Defaults;
-    }
-
     public static class Groups
     {
-        // *grp:kinds*, with *grp:defaults* and *grp:matdefaults*, the groups when the file cannot
-        // be read:
+        /// <summary>
+        /// *grp:kinds*, with *grp:defaults* and *grp:matdefaults*, the groups when the file cannot
+        /// be read:
+        /// </summary>
         public static readonly GroupKind[] Kinds =
         {
             new GroupKind
@@ -65,14 +59,20 @@ namespace AggioCad.Core.Data
             },
         };
 
-        // (Remote>>Agl:GroupsKind k): the kind k, the groups of the presets for any other k:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupsKind k): the kind k, the groups of the presets for any other k:
+        /// </summary>
         public static GroupKind KindOf(string k) => (k != null ? Kinds.FirstOrDefault(x => x.Kind == k) : null) ?? Kinds[0];
 
-        // (Remote>>Agl:GroupsFileOf k): the default file of the kind k:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupsFileOf k): the default file of the kind k:
+        /// </summary>
         public static string FileOf(Bundle b, string k) => Path.Combine(b.Res, KindOf(k).File);
 
-        // (Remote>>Agl:GroupsRead f): the groups of the file f, its rows without the empty and
-        // the repeated ones (any case); empty when it has none:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupsRead f): the groups of the file f, its rows without the empty and
+        /// the repeated ones (any case); empty when it has none:
+        /// </summary>
         public static List<string> Read(Bundle b, string f)
         {
             var res = new List<string>();
@@ -83,8 +83,10 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (Remote>>Agl:GroupsOf k): the groups of the kind k (the user copy of its file, else the
-        // default), its defaults when it has none:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupsOf k): the groups of the kind k (the user copy of its file, else the
+        /// default), its defaults when it has none:
+        /// </summary>
         public static List<string> Of(Bundle b, string k)
         {
             var d = KindOf(k);
@@ -92,24 +94,38 @@ namespace AggioCad.Core.Data
             return res.Count > 0 ? res : d.Defaults.ToList();
         }
 
-        // (Remote>>Agl:GroupsDefaultsOf k): the default groups of the kind k (its file as shipped):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupsDefaultsOf k): the default groups of the kind k (its file as shipped):
+        /// </summary>
         public static List<string> DefaultsOf(Bundle b, string k)
         {
             var res = Read(b, FileOf(b, k));
             return res.Count > 0 ? res : KindOf(k).Defaults.ToList();
         }
 
-        // (Remote>>Agl:GroupCaseOf g k): g as written in the groups of the kind k (any case),
-        // else g itself:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupCaseOf g k): g as written in the groups of the kind k (any case),
+        /// else g itself:
+        /// </summary>
         public static string CaseOf(Bundle b, string g, string k) => Of(b, k).FirstOrDefault(x => Lisp.SameCase(x, g)) ?? g;
 
-        // (Remote>>Agl:GroupsWriteOf lst k): the groups lst of the kind k written to the user copy
-        // of its file. True once written, false when it cannot be:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:GroupsWriteOf lst k): the groups lst of the kind k written to the user copy
+        /// of its file. True once written, false when it cannot be:
+        /// </summary>
         public static bool Write(Bundle b, IEnumerable<string> lst, string k)
         {
             var rows = new List<IList<string>> { new[] { "Group" } };
             rows.AddRange(lst.Select(g => (IList<string>)new[] { g }));
             return b.Write(rows, b.UserFileW(FileOf(b, k)));
         }
+    }
+
+    public sealed class GroupKind
+    {
+        public string Kind;
+        public string File;
+        public string Noun;
+        public string[] Defaults;
     }
 }

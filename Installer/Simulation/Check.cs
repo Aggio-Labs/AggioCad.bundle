@@ -49,9 +49,11 @@ namespace AggioCad.Simulation
 
         public bool Problems => NoMaterial + Unknown + NoData + BadClimates + Detail.Holes.Count > 0 || ClimateCells == 0;
 
-        // The zone zoneId read with cells of the size h (drawing units): known the ids of every
-        // material, data those that have thermal data, climates the ids of every climate. Null
-        // (and the error) when it cannot be read:
+        /// <summary>
+        /// The zone zoneId read with cells of the size h (drawing units): known the ids of every
+        /// material, data those that have thermal data, climates the ids of every climate. Null
+        /// (and the error) when it cannot be read:
+        /// </summary>
         public static Check Of(Transaction tr, ObjectId zoneId, double h, HashSet<string> known, HashSet<string> data,
                                HashSet<string> climates, out string error)
         {
@@ -100,15 +102,19 @@ namespace AggioCad.Simulation
             return ck;
         }
 
-        // The grid and the problems over the drawing:
+        /// <summary>
+        /// The grid and the problems over the drawing:
+        /// </summary>
         public void Show(Document doc)
         {
             var zb = Zone.Bounds;
             Grid = Simulation.Show.Detail(doc, Detail, Zone, Bad, Math.Max(zb.Width, zb.Height) / 400);
         }
 
-        // (cells nx ny regions nomaterial unknown nodata holes overlaps badclimates climatecells
-        // grid (material ...) (climate ...)), as a list:
+        /// <summary>
+        /// (cells nx ny regions nomaterial unknown nodata holes overlaps badclimates climatecells
+        /// grid (material ...) (climate ...)), as a list:
+        /// </summary>
         public void Write(ResultBuffer res)
         {
             var d = Detail;

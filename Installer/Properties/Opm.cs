@@ -44,8 +44,10 @@ using Autodesk.AutoCAD.Runtime;
 
 namespace AggioCad.Properties
 {
-    // A property of the palette (dynprops.h). The palette calls it for each object selected
-    // (pUnk: its COM wrapper, IAcadObject).
+    /// <summary>
+    /// A property of the palette (dynprops.h). The palette calls it for each object selected
+    /// (pUnk: its COM wrapper, IAcadObject).
+    /// </summary>
     [ComImport, Guid("9CAF41C2-CA86-4ffb-B05A-AC43C424D076"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IDynamicProperty2
     {
@@ -83,7 +85,9 @@ namespace AggioCad.Properties
         int Disconnect();
     }
 
-    // The category of a property (category.h): the palette asks the property for it.
+    /// <summary>
+    /// The category of a property (category.h): the palette asks the property for it.
+    /// </summary>
     [ComImport, Guid("4D07FC10-F931-11ce-B001-00AA006884E5"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface ICategorizeProperties
     {
@@ -94,7 +98,9 @@ namespace AggioCad.Properties
         int GetCategoryName(int propcat, int lcid, [MarshalAs(UnmanagedType.BStr)] out string name);
     }
 
-    // The property manager of a class (dynprops.h).
+    /// <summary>
+    /// The property manager of a class (dynprops.h).
+    /// </summary>
     [ComImport, Guid("FABC1C70-1044-4aa0-BF8D-91FFF9052715"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IPropertyManager2
     {
@@ -118,8 +124,10 @@ namespace AggioCad.Properties
         private const int IsA = 1;            // AcRxObject::isA
         private const int FirstOwn = 7;       // the first virtual method of a class derived from AcRxObject
 
-        // The property manager of the class named (AcDbCurve...), or an exception that says what
-        // was not found:
+        /// <summary>
+        /// The property manager of the class named (AcDbCurve...), or an exception that says what
+        /// was not found:
+        /// </summary>
         public static IPropertyManager2 Manager(string className)
         {
             RXClass cls = Class(className);
@@ -160,8 +168,10 @@ namespace AggioCad.Properties
             return table[index];
         }
 
-        // obj is an object of the class named (or of a class derived from it), by its isA and
-        // the parents of its class:
+        /// <summary>
+        /// obj is an object of the class named (or of a class derived from it), by its isA and
+        /// the parents of its class:
+        /// </summary>
         private static void Check(nint obj, string expected)
         {
             nint isA;

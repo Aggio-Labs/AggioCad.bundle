@@ -39,21 +39,6 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    // The spec of a preset tool, as its entry of *agl:presetspecs*:
-    public sealed class PresetSpec
-    {
-        public string Key;          // key of the tool ("QuickDraw")
-        public string File;         // (file . "QuickDraw.csv"), in the Res folder
-        public string[] Header;     // (header ...)
-        public string Default;      // (default . "QD-*"): wcmatch of the default ids (capitals)
-        public bool Blank3;         // (blank3 . T): the column 3 may be empty
-        public int Head;            // (head . n): 0 without
-        public string Groups;       // (groups . "Material"): null for the groups of the presets
-        public string Base;         // (base . "Pst-QuickDraw"): command prefix of the defaults
-        public string Cmd;          // (cmd . "Pst-QuickDrawCustom"): of the custom presets
-        public string Title;        // (title . "Quick Draw")
-    }
-
     public static class Presets
     {
         private static readonly string[] Border =
@@ -61,18 +46,6 @@ namespace AggioCad.Core.Data
             "BorderColorOn", "BorderColor", "BorderLinetypeOn", "BorderLinetype", "BorderLtScaleOn", "BorderLtScale",
             "BorderLineweightOn", "BorderLineweight", "BorderTransparencyOn", "BorderTransparency",
         };
-
-        private static string[] Cols(params object[] parts)
-        {
-            var res = new List<string>();
-            foreach (var p in parts)
-            {
-                if (p is string s) res.Add(s);
-                else res.AddRange((string[])p);
-            }
-
-            return res.ToArray();
-        }
 
         public static readonly PresetSpec QuickDraw = new PresetSpec
         {
@@ -126,20 +99,28 @@ namespace AggioCad.Core.Data
             Header = Cols("Id", "Group", "Name", "Cut", "Surface", "Conductivity", "Density", "Resistance", "Permeability", "Permeance"),
         };
 
-        // The specs in the order of *agl:presetspecs* (each Remote file puts its own first, in
-        // the order the Remote files load: Agl-Materials, Agl-QuickDrawPresets,
-        // Agl-QuickShapePresets), which the stamps of a read follow:
+        /// <summary>
+        /// The specs in the order of *agl:presetspecs* (each Remote file puts its own first, in
+        /// the order the Remote files load: Agl-Materials, Agl-QuickDrawPresets,
+        /// Agl-QuickShapePresets), which the stamps of a read follow:
+        /// </summary>
         public static readonly PresetSpec[] All = { QuickShape, QuickDrawAssembly, QuickDraw, Material, HatchPreset };
 
-        // The spec of the tool key, null for none:
+        /// <summary>
+        /// The spec of the tool key, null for none:
+        /// </summary>
         public static PresetSpec Spec(string key) => All.FirstOrDefault(s => s.Key == key);
 
-        // (Remote>>Agl:PresetDefault key): the default file of the tool:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetDefault key): the default file of the tool:
+        /// </summary>
         public static string Default(Bundle b, PresetSpec s) => Path.Combine(b.Res, s.File);
 
-        // (Remote>>Agl:PresetFile key): the user copy when there is one, else the default; with
-        // Head, a user copy whose header does not begin with the first Head names of the header
-        // of the tool (any case) is a file of an older version, and the default is read:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetFile key): the user copy when there is one, else the default; with
+        /// Head, a user copy whose header does not begin with the first Head names of the header
+        /// of the tool (any case) is a file of an older version, and the default is read:
+        /// </summary>
         public static string File(Bundle b, PresetSpec s)
         {
             string def = Default(b, s), fle = b.UserFile(def);
@@ -150,14 +131,20 @@ namespace AggioCad.Core.Data
             return a.SequenceEqual(c) ? fle : def;
         }
 
-        // (Remote>>Agl:PresetFileW key): the file to write, the user copy:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetFileW key): the file to write, the user copy:
+        /// </summary>
         public static string FileW(Bundle b, PresetSpec s) => b.UserFileW(Default(b, s));
 
-        // (Remote>>Agl:PresetCsv key): the rows of the file, as many cells as the header:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetCsv key): the rows of the file, as many cells as the header:
+        /// </summary>
         public static List<string[]> Csv(Bundle b, PresetSpec s) => b.Rows(File(b, s), s.Header.Length);
 
-        // (Remote>>Agl:PresetCamel name): its letters and digits (ASCII) in CamelCase, a letter
-        // made a capital after anything else ("Modular brick 2" -> "ModularBrick2"):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetCamel name): its letters and digits (ASCII) in CamelCase, a letter
+        /// made a capital after anything else ("Modular brick 2" -&gt; "ModularBrick2"):
+        /// </summary>
         public static string Camel(string name)
         {
             var sb = new System.Text.StringBuilder();
@@ -179,9 +166,11 @@ namespace AggioCad.Core.Data
             return sb.ToString();
         }
 
-        // (Remote>>Agl:PresetIds lst): the presets without id ("") given a custom id made from
-        // their name, unique in lst in any case (cu-Test, cu-Test2...); cu-Preset for a name
-        // without letters or digits. The others as they are:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetIds lst): the presets without id ("") given a custom id made from
+        /// their name, unique in lst in any case (cu-Test, cu-Test2...); cu-Preset for a name
+        /// without letters or digits. The others as they are:
+        /// </summary>
         public static List<string[]> Ids(List<string[]> lst)
         {
             var ids = new HashSet<string>(lst.Select(r => Lisp.StrCase(r[0])), StringComparer.Ordinal);
@@ -200,7 +189,9 @@ namespace AggioCad.Core.Data
             return res;
         }
 
-        // (assoc id lst): the first row of lst whose id is id (case counts), null for none:
+        /// <summary>
+        /// (assoc id lst): the first row of lst whose id is id (case counts), null for none:
+        /// </summary>
         public static string[] Assoc(string id, IEnumerable<string[]> lst)
         {
             if (lst == null) return null;
@@ -208,11 +199,13 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Remote>>Agl:PresetClean key rows defs): defs are the default presets of the tool (null:
-        // the default ids told apart by their pattern). An id that is neither a default nor a
-        // custom id (cu-...) given once is cleared; the rows without name, or without column 3
-        // (unless Blank3), and the default ids given again are dropped; then the presets without
-        // id get one:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetClean key rows defs): defs are the default presets of the tool (null:
+        /// the default ids told apart by their pattern). An id that is neither a default nor a
+        /// custom id (cu-...) given once is cleared; the rows without name, or without column 3
+        /// (unless Blank3), and the default ids given again are dropped; then the presets without
+        /// id get one:
+        /// </summary>
         public static List<string[]> Clean(PresetSpec s, IEnumerable<string[]> rows, List<string[]> defs)
         {
             var lst = new List<string[]>();
@@ -256,15 +249,10 @@ namespace AggioCad.Core.Data
             return lst;
         }
 
-        private sealed class Kept
-        {
-            public string Stamp;
-            public Func<string[], string[]> Fix;
-            public List<string[]> Rows;
-        }
-
-        // (Remote>>Agl:PresetStamps): the date and size of the file of every tool and of every
-        // kind of groups (a row gets the case of its group), with the count of the writes:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetStamps): the date and size of the file of every tool and of every
+        /// kind of groups (a row gets the case of its group), with the count of the writes:
+        /// </summary>
         public static string Stamps(Bundle b)
         {
             var parts = All.Select(s => Bundle.Stamp(b.UserFile(Default(b, s))))
@@ -272,9 +260,11 @@ namespace AggioCad.Core.Data
             return string.Join(";", parts) + "|" + b.Writes;
         }
 
-        // (Remote>>Agl:MaterialDefsOf key fix cache lst): the rows of the default file of the tool
-        // (under Contents, never its user copy) through fix, without the rows that have no id or
-        // no name; fallback when the file does not exist or has no such row:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDefsOf key fix cache lst): the rows of the default file of the tool
+        /// (under Contents, never its user copy) through fix, without the rows that have no id or
+        /// no name; fallback when the file does not exist or has no such row:
+        /// </summary>
         public static List<string[]> DefsOf(Bundle b, PresetSpec s, Func<string[], string[]> fix, List<string[]> fallback)
         {
             string fle = Default(b, s);
@@ -284,9 +274,11 @@ namespace AggioCad.Core.Data
             return rows.Count > 0 ? rows : fallback;
         }
 
-        // (Remote>>Agl:PresetWrite key lst): the presets written to the user copy of the file,
-        // its header first, the new custom presets given their id. True once written, false when
-        // it cannot be (open in Excel):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetWrite key lst): the presets written to the user copy of the file,
+        /// its header first, the new custom presets given their id. True once written, false when
+        /// it cannot be (open in Excel):
+        /// </summary>
         public static bool Write(Bundle b, PresetSpec s, List<string[]> lst)
         {
             b.Reads.Clear();
@@ -295,8 +287,10 @@ namespace AggioCad.Core.Data
             return b.Write(rows, FileW(b, s));
         }
 
-        // (Remote>>Agl:PresetCmd key id): the command of the custom preset id ("cu-Test" ->
-        // "Pst-QuickDrawCustomTest"):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetCmd key id): the command of the custom preset id ("cu-Test" -&gt;
+        /// "Pst-QuickDrawCustomTest"):
+        /// </summary>
         public static string Cmd(PresetSpec s, string id) => s.Cmd + (id.Length > 3 ? id.Substring(3) : "");
 
         // (Remote>>Agl:PresetCommand key id): the command of the preset id, default or custom;
@@ -307,5 +301,41 @@ namespace AggioCad.Core.Data
             if (Lisp.Wcmatch(Lisp.StrCase(id), "CU-*")) return Cmd(s, id);
             return s.Base + (id.Length > 3 ? id.Substring(3) : "");
         }
+
+        private static string[] Cols(params object[] parts)
+        {
+            var res = new List<string>();
+            foreach (var p in parts)
+            {
+                if (p is string s) res.Add(s);
+                else res.AddRange((string[])p);
+            }
+
+            return res.ToArray();
+        }
+
+        private sealed class Kept
+        {
+            public string Stamp;
+            public Func<string[], string[]> Fix;
+            public List<string[]> Rows;
+        }
+    }
+
+    /// <summary>
+    /// The spec of a preset tool, as its entry of *agl:presetspecs*:
+    /// </summary>
+    public sealed class PresetSpec
+    {
+        public string Key;          // key of the tool ("QuickDraw")
+        public string File;         // (file . "QuickDraw.csv"), in the Res folder
+        public string[] Header;     // (header ...)
+        public string Default;      // (default . "QD-*"): wcmatch of the default ids (capitals)
+        public bool Blank3;         // (blank3 . T): the column 3 may be empty
+        public int Head;            // (head . n): 0 without
+        public string Groups;       // (groups . "Material"): null for the groups of the presets
+        public string Base;         // (base . "Pst-QuickDraw"): command prefix of the defaults
+        public string Cmd;          // (cmd . "Pst-QuickDrawCustom"): of the custom presets
+        public string Title;        // (title . "Quick Draw")
     }
 }

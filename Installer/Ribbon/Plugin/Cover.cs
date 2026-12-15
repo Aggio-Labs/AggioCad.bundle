@@ -35,32 +35,19 @@ namespace AggioCad.Ribbon
 {
     public static class Cover
     {
+        private const int Longest = 6000;
+        private const uint SWP_NOACTIVATE = 0x10;
+
+        private const uint SWP_SHOWWINDOW = 0x40;
         private static Window _w;
         private static int _until;
-        private const int Longest = 6000;
 
         public static bool Shown => _w != null;
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct Rect { public int Left;
-public int Top;
-public int Right;
-public int Bottom; }
-
-        [DllImport("user32.dll")]
-        private static extern bool GetWindowRect(nint hwnd, out Rect r);
-
-        [DllImport("user32.dll")]
-        private static extern bool IsIconic(nint hwnd);
-
-        [DllImport("user32.dll")]
-        private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
-
-        private const uint SWP_NOACTIVATE = 0x10;
-        private const uint SWP_SHOWWINDOW = 0x40;
-
-        // Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
-        // AggioCad Dark):
+        /// <summary>
+        /// Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
+        /// AggioCad Dark):
+        /// </summary>
         public static void Show(Look look)
         {
             if (_w != null) return;
@@ -92,7 +79,9 @@ public int Bottom; }
             catch (System.Exception ex) { Skin.Mark("cover: " + ex.Message); _w = null; }
         }
 
-        // Taken away when done, or after Longest:
+        /// <summary>
+        /// Taken away when done, or after Longest:
+        /// </summary>
         public static void Check(bool done)
         {
             if (_w == null) return;
@@ -108,5 +97,20 @@ public int Bottom; }
             }
             catch { try { w.Close(); } catch { } }
         }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out Rect r);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(nint hwnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Rect { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
     }
 }

@@ -32,27 +32,25 @@ namespace AggioCad.Lineweights
 {
     public sealed class State
     {
-        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; }
-
-        public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
-
-        public bool Metric;
-        public ObjectId LayerZero;
-        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
-        public bool ColorDependent;
-        public int LwDefault = 25;
-        public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
-        public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
-        public View Model = new View { Scale = 1 };
-        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
-
-        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
-        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
-
-        // The folders of the plot styles (Options > Files), read on the main thread by the
-        // plugin: the COM of AutoCAD is not read from a draw.
+        /// <summary>
+        /// The folders of the plot styles (Options &gt; Files), read on the main thread by the
+        /// plugin: the COM of AutoCAD is not read from a draw.
+        /// </summary>
         public static string[] Dirs = Array.Empty<string>();
 
+        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
+        public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
+        public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
+        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
+        public bool Metric;
+
+        public ObjectId LayerZero;
+        public bool ColorDependent;
+        public int LwDefault = 25;
+        public View Model = new View { Scale = 1 };
+        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+
+        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
         public static void ReadDirs()
         {
             try
@@ -77,10 +75,12 @@ namespace AggioCad.Lineweights
 
         public static void Drop(Database db) { lock (Kept) Kept.Remove(db); }
 
-        // Reads the drawing again and keeps what it read; true when a curve would be drawn
-        // otherwise than with what was kept (a regeneration is needed), false when nothing
-        // that changes a width changed (a layout made current, a viewport panned, the Model
-        // tab given back its annotation scale) or the drawing was not kept yet.
+        /// <summary>
+        /// Reads the drawing again and keeps what it read; true when a curve would be drawn
+        /// otherwise than with what was kept (a regeneration is needed), false when nothing
+        /// that changes a width changed (a layout made current, a viewport panned, the Model
+        /// tab given back its annotation scale) or the drawing was not kept yet.
+        /// </summary>
         public static bool Refresh(Database db)
         {
             var now = Read(db);
@@ -95,6 +95,58 @@ namespace AggioCad.Lineweights
                 return had && !SameWidths(was, now);
             }
         }
+
+        public static void DropAll() { lock (Kept) Kept.Clear(); }
+
+        /// <summary>
+        /// Whether a viewport modified has another scale than the one kept (a pan in it is not
+        /// worth a regeneration).
+        /// </summary>
+        public static bool ScaleChanged(Viewport vp)
+        {
+            lock (Kept)
+            {
+                if (!Kept.TryGetValue(vp.Database, out var s)) return false;
+                if (!s.Views.TryGetValue(vp.ObjectId, out var v)) return true;
+
+                // Paper space itself is always drawn at 1:1, whatever its CustomScale says:
+                return !v.Paper && Math.Abs(v.Scale - ScaleOf(vp)) > 1e-12 * Math.Max(1, v.Scale);
+            }
+        }
+
+        /// <summary>
+        /// Whether a layer modified has another lineweight, colour or plot style than the one
+        /// kept (a layer frozen or turned off is not worth a regeneration).
+        /// </summary>
+        public static bool LayerChanged(LayerTableRecord l)
+        {
+            lock (Kept)
+            {
+                if (!Kept.TryGetValue(l.Database, out var s)) return false;
+                if (!s.Layers.TryGetValue(l.ObjectId, out var k)) return true;
+                return k.Lineweight != (int)l.LineWeight || k.Aci != (l.Color.IsByAci ? l.Color.ColorIndex : -1)
+                    || k.PlotStyle != Safe(() => l.PlotStyleName);
+            }
+        }
+
+        /// <summary>
+        /// Whether a layout modified has another plot style table than the one kept.
+        /// </summary>
+        public static bool SheetChanged(Layout lay)
+        {
+            lock (Kept)
+            {
+                if (!Kept.TryGetValue(lay.Database, out var s)) return false;
+                return !s.Sheets.TryGetValue(lay.ObjectId, out var name)
+                    || !string.Equals(name, Safe(() => lay.CurrentStyleSheet), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        /// <summary>
+        /// The view a draw is made in: a viewport of a layout, else the Model tab.
+        /// </summary>
+        public View ViewOf(ObjectId viewport) =>
+            !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
 
         private static bool SameWidths(State a, State b)
         {
@@ -116,50 +168,6 @@ namespace AggioCad.Lineweights
 
         private static bool Same(View a, View b) =>
             ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
-
-        public static void DropAll() { lock (Kept) Kept.Clear(); }
-
-        // Whether a viewport modified has another scale than the one kept (a pan in it is not
-        // worth a regeneration).
-        public static bool ScaleChanged(Viewport vp)
-        {
-            lock (Kept)
-            {
-                if (!Kept.TryGetValue(vp.Database, out var s)) return false;
-                if (!s.Views.TryGetValue(vp.ObjectId, out var v)) return true;
-
-                // Paper space itself is always drawn at 1:1, whatever its CustomScale says:
-                return !v.Paper && Math.Abs(v.Scale - ScaleOf(vp)) > 1e-12 * Math.Max(1, v.Scale);
-            }
-        }
-
-        // Whether a layer modified has another lineweight, colour or plot style than the one
-        // kept (a layer frozen or turned off is not worth a regeneration).
-        public static bool LayerChanged(LayerTableRecord l)
-        {
-            lock (Kept)
-            {
-                if (!Kept.TryGetValue(l.Database, out var s)) return false;
-                if (!s.Layers.TryGetValue(l.ObjectId, out var k)) return true;
-                return k.Lineweight != (int)l.LineWeight || k.Aci != (l.Color.IsByAci ? l.Color.ColorIndex : -1)
-                    || k.PlotStyle != Safe(() => l.PlotStyleName);
-            }
-        }
-
-        // Whether a layout modified has another plot style table than the one kept.
-        public static bool SheetChanged(Layout lay)
-        {
-            lock (Kept)
-            {
-                if (!Kept.TryGetValue(lay.Database, out var s)) return false;
-                return !s.Sheets.TryGetValue(lay.ObjectId, out var name)
-                    || !string.Equals(name, Safe(() => lay.CurrentStyleSheet), StringComparison.OrdinalIgnoreCase);
-            }
-        }
-
-        // The view a draw is made in: a viewport of a layout, else the Model tab.
-        public View ViewOf(ObjectId viewport) =>
-            !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
 
         private static double ScaleOf(Viewport vp) => vp.CustomScale > 0 ? 1 / vp.CustomScale : 1;
 
@@ -219,8 +227,10 @@ namespace AggioCad.Lineweights
 
         private static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
 
-        // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
-        // again only when its file changed; null when it is not found or not read.
+        /// <summary>
+        /// The plot style table of a name (a .ctb or .stb of the plot styles folders), read
+        /// again only when its file changed; null when it is not found or not read.
+        /// </summary>
         private static PlotStyleTable Table(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
@@ -249,5 +259,9 @@ namespace AggioCad.Lineweights
             }
             catch (System.Exception ex) { Wide.LastError = name + ": " + ex.Message; return null; }
         }
+
+        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; }
+
+        public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
     }
 }

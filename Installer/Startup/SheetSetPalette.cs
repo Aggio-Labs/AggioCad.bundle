@@ -37,194 +37,28 @@ namespace AggioCad.Startup
 {
     internal static class SheetSetPalette
     {
-        private delegate bool EnumProc(nint h, nint l);
-
-        [DllImport("user32.dll")]
-        private static extern bool EnumWindows(EnumProc f, nint l);
-
-        [DllImport("user32.dll")]
-        private static extern uint GetWindowThreadProcessId(nint h, out uint pid);
-
-        [DllImport("user32.dll")]
-        private static extern nint GetWindow(nint h, uint cmd);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern int GetClassName(nint h, StringBuilder s, int n);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern int GetWindowText(nint h, StringBuilder s, int n);
-
-        [DllImport("user32.dll")]
-        private static extern bool IsWindowVisible(nint h);
-
-        [DllImport("user32.dll")]
-        private static extern int GetDlgCtrlID(nint h);
-
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-        private static extern nint GetWindowLongPtr(nint h, int i);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern nint SendMessage(nint h, uint m, nint w, nint l);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern nint SendMessage(nint h, uint m, nint w, StringBuilder l);
-
         private const uint GW_HWNDNEXT = 2;
+
         private const uint GW_CHILD = 5;
         private const int GWL_STYLE = -16;
-        private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
-
-        // ---- the sheet sets the palette shows ----
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MEMORY_BASIC_INFORMATION
-        {
-            public nint BaseAddress;
-            public nint AllocationBase; public uint AllocationProtect; public nint RegionSize;
-            public uint State;
-            public uint Protect;
-            public uint Type;
-        }
-
-        [DllImport("kernel32.dll")]
-        private static extern nint VirtualQuery(nint a, out MEMORY_BASIC_INFORMATION m, nint len);
-
         private const int PeekWords = 16;
 
-        // The words at address a, only when they can be read (committed, readable pages): an
-        // item of the list is the address of an object of AutoCAD, never read blindly (a read
-        // that fails crashes AutoCAD, .NET cannot catch it). Empty when they cannot:
-        private static long[] Peek(long a)
-        {
-            int len = PeekWords * nint.Size;
-            if (a < 0x10000 || a % nint.Size != 0) return new long[0];
-            for (long p = a; p < a + len;)
-            {
-                if (VirtualQuery(checked((nint)p), out var m, (nint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION>()) == nint.Zero) return new long[0];
-                const uint readable = 0x02 | 0x04 | 0x08 | 0x20 | 0x40 | 0x80;
-                if (m.State != 0x1000 || (m.Protect & readable) == 0 || (m.Protect & 0x100) != 0) return new long[0];
-                p = (long)m.BaseAddress + (long)m.RegionSize;
-            }
-
-            var w = new long[PeekWords];
-            for (int i = 0; i < PeekWords; i++) w[i] = (long)Marshal.ReadIntPtr(checked((nint)(a + (i * nint.Size))));
-            return w;
-        }
-
-        // The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
+        private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
+        /// <summary>
+        /// The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
+        /// </summary>
         private static nint _pal;
+
         private static int _palNext = Environment.TickCount;
+        private delegate bool EnumProc(nint h, nint l);
 
-        [DllImport("user32.dll")]
-        private static extern bool IsWindow(nint h);
-
-        // Kept once found (it lives as long as AutoCAD); looked for again 3 s apart at most while
-        // it is not there, since every window of AutoCAD is read for it:
-        private static nint Palette()
-        {
-            if (_pal != nint.Zero && IsWindow(_pal)) return _pal;
-            _pal = nint.Zero;
-            if (Environment.TickCount - _palNext < 0) return nint.Zero;
-            _palNext = Environment.TickCount + 3000;
-            return _pal = FindPalette();
-        }
-
-        private static nint FindPalette()
-        {
-            uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
-            var tops = new List<nint>();
-            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, nint.Zero);
-            var found = new List<nint>();
-            foreach (var t in tops) Find(t, found, 0);
-            foreach (var h in found)
-                if (Text(h).IndexOf("web", StringComparison.OrdinalIgnoreCase) < 0 && Child(h, "ComboBox", 30100) != nint.Zero) return h;
-            return nint.Zero;
-        }
-
-        // The first window of class cls (and id, when not 0) under h:
-        private static nint Child(nint h, string cls, int id, int depth = 0)
-        {
-            if (depth > 30) return nint.Zero;
-            for (var c = GetWindow(h, GW_CHILD); c != nint.Zero; c = GetWindow(c, GW_HWNDNEXT))
-            {
-                if (string.Equals(Class(c), cls, StringComparison.OrdinalIgnoreCase) && (id == 0 || GetDlgCtrlID(c) == id)) return c;
-                var r = Child(c, cls, id, depth + 1);
-                if (r != nint.Zero) return r;
-            }
-
-            return nint.Zero;
-        }
-
-        // The item data of each item of the list of the palette (CB_GETITEMDATA), with the words
-        // it points to; null when the palette is not there:
-        private static List<(long Data, long[] Words)> ComboItems(nint pal)
-        {
-            nint cb = Child(pal, "ComboBox", 30100);
-            if (cb == nint.Zero) return null;
-            var lst = new List<(long, long[])>();
-            int n = (int)SendMessage(cb, 0x146 /* CB_GETCOUNT */, nint.Zero, nint.Zero);
-            for (int i = 0; i < n && i < 200; i++)
-            {
-                long d = (long)SendMessage(cb, 0x150 /* CB_GETITEMDATA */, (nint)i, nint.Zero);
-                lst.Add((d, Peek(d)));
-            }
-
-            return lst;
-        }
-
-        // The name of the sheet set the palette shows (the root of its Sheet List), "" for none:
-        private static string Current(nint pal)
-        {
-            nint tv = Child(pal, "SysTreeView32", 30120);
-            if (tv == nint.Zero) return "";
-            var lst = new List<string>();
-            Tree(tv, lst);
-            return lst.Count > 0 ? lst[0].Trim() : "";
-        }
-
-        // The databases of the manager that the palette shows: those whose address is an item
-        // of its list (the item itself, or a word of the object it points to). Null when it
-        // cannot tell: the palette was not made in this session, or it shows a sheet set but no
-        // item of its list is one of the databases (another version of AutoCAD).
+        /// <summary>
+        /// The databases of the manager that the palette shows: those whose address is an item
+        /// of its list (the item itself, or a word of the object it points to). Null when it
+        /// cannot tell: the palette was not made in this session, or it shows a sheet set but no
+        /// item of its list is one of the databases (another version of AutoCAD).
+        /// </summary>
         public static HashSet<string> Shown(List<SheetSetMgr.Db> dbs) => Shown(dbs, out _);
-
-        private static HashSet<string> Shown(List<SheetSetMgr.Db> dbs, out string why)
-        {
-            why = null;
-            nint pal = Palette();
-            if (pal == nint.Zero) { why = "the palette was not made in this session"; return null; }
-            var items = ComboItems(pal);
-            if (items == null) { why = "its list was not found"; return null; }
-            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var db in dbs)
-            {
-                foreach (var it in items)
-                    if (Hit(db, it)) { set.Add(db.File); break; }
-            }
-
-            // The sheet set its Sheet List shows is open in it, whatever its list holds:
-            string cur = Current(pal);
-            foreach (var db in dbs)
-                if (cur != "" && string.Equals(db.Name, cur, StringComparison.OrdinalIgnoreCase)) set.Add(db.File);
-            if (set.Count == 0 && cur != "") { why = "no item of its list is a database of the manager"; return null; }
-            return set;
-        }
-
-        // An item of the list is a database: its data, a word of the object it points to, or a
-        // word of an object one of those words points to (an item holds the address of the
-        // sheet set it shows, at its second word in AutoCAD 2027), compared as numbers:
-        private static bool Hit(SheetSetMgr.Db db, (long Data, long[] Words) it)
-        {
-            if (db.Has(it.Data)) return true;
-            foreach (var w in it.Words)
-                if (db.Has(w)) return true;
-            foreach (var w in it.Words)
-            {
-                foreach (var w2 in Peek(w))
-                    if (db.Has(w2)) return true;
-            }
-
-            return false;
-        }
 
         public static string Tree()
         {
@@ -280,7 +114,180 @@ namespace AggioCad.Startup
             return path;
         }
 
-        // The windows whose text names the Sheet Set Manager (the palette, its caption, its tab):
+        [DllImport("user32.dll")]
+        private static extern bool EnumWindows(EnumProc f, nint l);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(nint h, out uint pid);
+
+        [DllImport("user32.dll")]
+        private static extern nint GetWindow(nint h, uint cmd);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetClassName(nint h, StringBuilder s, int n);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetWindowText(nint h, StringBuilder s, int n);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(nint h);
+
+        [DllImport("user32.dll")]
+        private static extern int GetDlgCtrlID(nint h);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+        private static extern nint GetWindowLongPtr(nint h, int i);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern nint SendMessage(nint h, uint m, nint w, nint l);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern nint SendMessage(nint h, uint m, nint w, StringBuilder l);
+
+        [DllImport("kernel32.dll")]
+        private static extern nint VirtualQuery(nint a, out MEMORY_BASIC_INFORMATION m, nint len);
+
+        /// <summary>
+        /// The words at address a, only when they can be read (committed, readable pages): an
+        /// item of the list is the address of an object of AutoCAD, never read blindly (a read
+        /// that fails crashes AutoCAD, .NET cannot catch it). Empty when they cannot:
+        /// </summary>
+        private static long[] Peek(long a)
+        {
+            int len = PeekWords * nint.Size;
+            if (a < 0x10000 || a % nint.Size != 0) return new long[0];
+            for (long p = a; p < a + len;)
+            {
+                if (VirtualQuery(checked((nint)p), out var m, (nint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION>()) == nint.Zero) return new long[0];
+                const uint readable = 0x02 | 0x04 | 0x08 | 0x20 | 0x40 | 0x80;
+                if (m.State != 0x1000 || (m.Protect & readable) == 0 || (m.Protect & 0x100) != 0) return new long[0];
+                p = (long)m.BaseAddress + (long)m.RegionSize;
+            }
+
+            var w = new long[PeekWords];
+            for (int i = 0; i < PeekWords; i++) w[i] = (long)Marshal.ReadIntPtr(checked((nint)(a + (i * nint.Size))));
+            return w;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(nint h);
+
+        /// <summary>
+        /// Kept once found (it lives as long as AutoCAD); looked for again 3 s apart at most while
+        /// it is not there, since every window of AutoCAD is read for it:
+        /// </summary>
+        private static nint Palette()
+        {
+            if (_pal != nint.Zero && IsWindow(_pal)) return _pal;
+            _pal = nint.Zero;
+            if (Environment.TickCount - _palNext < 0) return nint.Zero;
+            _palNext = Environment.TickCount + 3000;
+            return _pal = FindPalette();
+        }
+
+        private static nint FindPalette()
+        {
+            uint me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+            var tops = new List<nint>();
+            EnumWindows((h, l) => { _ = GetWindowThreadProcessId(h, out uint pid); if (pid == me) tops.Add(h); return true; }, nint.Zero);
+            var found = new List<nint>();
+            foreach (var t in tops) Find(t, found, 0);
+            foreach (var h in found)
+                if (Text(h).IndexOf("web", StringComparison.OrdinalIgnoreCase) < 0 && Child(h, "ComboBox", 30100) != nint.Zero) return h;
+            return nint.Zero;
+        }
+
+        /// <summary>
+        /// The first window of class cls (and id, when not 0) under h:
+        /// </summary>
+        private static nint Child(nint h, string cls, int id, int depth = 0)
+        {
+            if (depth > 30) return nint.Zero;
+            for (var c = GetWindow(h, GW_CHILD); c != nint.Zero; c = GetWindow(c, GW_HWNDNEXT))
+            {
+                if (string.Equals(Class(c), cls, StringComparison.OrdinalIgnoreCase) && (id == 0 || GetDlgCtrlID(c) == id)) return c;
+                var r = Child(c, cls, id, depth + 1);
+                if (r != nint.Zero) return r;
+            }
+
+            return nint.Zero;
+        }
+
+        /// <summary>
+        /// The item data of each item of the list of the palette (CB_GETITEMDATA), with the words
+        /// it points to; null when the palette is not there:
+        /// </summary>
+        private static List<(long Data, long[] Words)> ComboItems(nint pal)
+        {
+            nint cb = Child(pal, "ComboBox", 30100);
+            if (cb == nint.Zero) return null;
+            var lst = new List<(long, long[])>();
+            int n = (int)SendMessage(cb, 0x146 /* CB_GETCOUNT */, nint.Zero, nint.Zero);
+            for (int i = 0; i < n && i < 200; i++)
+            {
+                long d = (long)SendMessage(cb, 0x150 /* CB_GETITEMDATA */, (nint)i, nint.Zero);
+                lst.Add((d, Peek(d)));
+            }
+
+            return lst;
+        }
+
+        /// <summary>
+        /// The name of the sheet set the palette shows (the root of its Sheet List), "" for none:
+        /// </summary>
+        private static string Current(nint pal)
+        {
+            nint tv = Child(pal, "SysTreeView32", 30120);
+            if (tv == nint.Zero) return "";
+            var lst = new List<string>();
+            Tree(tv, lst);
+            return lst.Count > 0 ? lst[0].Trim() : "";
+        }
+
+        private static HashSet<string> Shown(List<SheetSetMgr.Db> dbs, out string why)
+        {
+            why = null;
+            nint pal = Palette();
+            if (pal == nint.Zero) { why = "the palette was not made in this session"; return null; }
+            var items = ComboItems(pal);
+            if (items == null) { why = "its list was not found"; return null; }
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var db in dbs)
+            {
+                foreach (var it in items)
+                    if (Hit(db, it)) { set.Add(db.File); break; }
+            }
+
+            // The sheet set its Sheet List shows is open in it, whatever its list holds:
+            string cur = Current(pal);
+            foreach (var db in dbs)
+                if (cur != "" && string.Equals(db.Name, cur, StringComparison.OrdinalIgnoreCase)) set.Add(db.File);
+            if (set.Count == 0 && cur != "") { why = "no item of its list is a database of the manager"; return null; }
+            return set;
+        }
+
+        /// <summary>
+        /// An item of the list is a database: its data, a word of the object it points to, or a
+        /// word of an object one of those words points to (an item holds the address of the
+        /// sheet set it shows, at its second word in AutoCAD 2027), compared as numbers:
+        /// </summary>
+        private static bool Hit(SheetSetMgr.Db db, (long Data, long[] Words) it)
+        {
+            if (db.Has(it.Data)) return true;
+            foreach (var w in it.Words)
+                if (db.Has(w)) return true;
+            foreach (var w in it.Words)
+            {
+                foreach (var w2 in Peek(w))
+                    if (db.Has(w2)) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The windows whose text names the Sheet Set Manager (the palette, its caption, its tab):
+        /// </summary>
         private static void Find(nint h, List<nint> found, int depth)
         {
             if (depth > 40) return;
@@ -315,7 +322,9 @@ namespace AggioCad.Startup
             }
         }
 
-        // The items of a combo box, a list or a tree:
+        /// <summary>
+        /// The items of a combo box, a list or a tree:
+        /// </summary>
         private static List<string> Items(nint h, string cls)
         {
             var lst = new List<string>();
@@ -350,16 +359,6 @@ namespace AggioCad.Startup
             }
         }
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct COMBOBOXEXITEM
-        {
-            public uint mask; public nint iItem; public nint pszText; public int cchTextMax;
-            public int iImage;
-            public int iSelectedImage;
-            public int iOverlay;
-            public int iIndent; public nint lParam;
-        }
-
         private static void ComboEx(nint h, List<string> lst)
         {
             int n = (int)SendMessage(h, 0x146, nint.Zero, nint.Zero);
@@ -378,17 +377,6 @@ namespace AggioCad.Startup
                 }
             }
             finally { Marshal.FreeHGlobal(buf); Marshal.FreeHGlobal(item); }
-        }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct TVITEM
-        {
-            public uint mask; public nint hItem; public uint state;
-public uint stateMask; public nint pszText;
-            public int cchTextMax;
-            public int iImage;
-            public int iSelectedImage;
-            public int cChildren; public nint lParam;
         }
 
         private static void Tree(nint h, List<string> lst)
@@ -416,7 +404,9 @@ public uint stateMask; public nint pszText;
             finally { Marshal.FreeHGlobal(buf); Marshal.FreeHGlobal(item); }
         }
 
-        // The WPF elements of a WPF window, with their texts and the items of their lists:
+        /// <summary>
+        /// The WPF elements of a WPF window, with their texts and the items of their lists:
+        /// </summary>
         private static void Wpf(DependencyObject o, StringBuilder sb, int depth, int n)
         {
             if (depth > 60) return;
@@ -445,7 +435,9 @@ public uint stateMask; public nint pszText;
             for (int i = 0; i < c; i++) Wpf(VisualTreeHelper.GetChild(o, i), sb, depth + 1, n + 1);
         }
 
-        // An item of a WPF list: its text, or its type and its string properties:
+        /// <summary>
+        /// An item of a WPF list: its text, or its type and its string properties:
+        /// </summary>
         private static string Describe(object it)
         {
             if (it == null) return "null";
@@ -464,6 +456,40 @@ public uint stateMask; public nint pszText;
             }
             catch { }
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// ---- the sheet sets the palette shows ----
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORY_BASIC_INFORMATION
+        {
+            public nint BaseAddress;
+            public nint AllocationBase; public uint AllocationProtect; public nint RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct COMBOBOXEXITEM
+        {
+            public uint mask; public nint iItem; public nint pszText; public int cchTextMax;
+            public int iImage;
+            public int iSelectedImage;
+            public int iOverlay;
+            public int iIndent; public nint lParam;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct TVITEM
+        {
+            public uint mask; public nint hItem; public uint state;
+public uint stateMask; public nint pszText;
+            public int cchTextMax;
+            public int iImage;
+            public int iSelectedImage;
+            public int cChildren; public nint lParam;
         }
     }
 }

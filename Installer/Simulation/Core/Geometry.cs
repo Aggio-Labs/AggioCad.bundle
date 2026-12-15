@@ -61,16 +61,6 @@ namespace AggioCad.Simulation.Core
 
         public Shape(params P[] loop) { AddLoop(loop); }
 
-        // A loop of at least three points (its last point not repeated); a shorter one is left out:
-        public void AddLoop(IEnumerable<P> pts)
-        {
-            var l = new List<P>(pts);
-            if (l.Count > 1 && Same(l[0], l[l.Count - 1])) l.RemoveAt(l.Count - 1);
-            if (l.Count >= 3) Loops.Add(l);
-        }
-
-        private static bool Same(P a, P b) => Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12;
-
         public Box Bounds
         {
             get
@@ -81,7 +71,9 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // The area, even-odd (the islands taken away), for the summaries and the tests:
+        /// <summary>
+        /// The area, even-odd (the islands taken away), for the summaries and the tests:
+        /// </summary>
         public double Area
         {
             get
@@ -98,9 +90,21 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // The x where the loops cross the line y, sorted: the shape is inside between the 1st and
-        // the 2nd, the 3rd and the 4th... (even-odd). A vertex on the line counts once (the
-        // half-open test of each edge):
+        /// <summary>
+        /// A loop of at least three points (its last point not repeated); a shorter one is left out:
+        /// </summary>
+        public void AddLoop(IEnumerable<P> pts)
+        {
+            var l = new List<P>(pts);
+            if (l.Count > 1 && Same(l[0], l[l.Count - 1])) l.RemoveAt(l.Count - 1);
+            if (l.Count >= 3) Loops.Add(l);
+        }
+
+        /// <summary>
+        /// The x where the loops cross the line y, sorted: the shape is inside between the 1st and
+        /// the 2nd, the 3rd and the 4th... (even-odd). A vertex on the line counts once (the
+        /// half-open test of each edge):
+        /// </summary>
         public List<double> Crossings(double y)
         {
             var xs = new List<double>();
@@ -124,13 +128,17 @@ namespace AggioCad.Simulation.Core
             foreach (var x in xs) if (x < p.X) n++;
             return (n & 1) == 1;
         }
+
+        private static bool Same(P a, P b) => Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12;
     }
 
-    // A region of the detail: a hatch or a closed curve of the drawing, what it is made of
-    // (Material: the id of a material, "" for a hatch without one) or the climate it is
-    // (Climate: the id of a climate, for a climate zone), its place in the draw order (Order:
-    // the higher one is in front, and wins where two regions overlap) and the object it comes
-    // from (Source: an index of the plugin, to show it).
+    /// <summary>
+    /// A region of the detail: a hatch or a closed curve of the drawing, what it is made of
+    /// (Material: the id of a material, "" for a hatch without one) or the climate it is
+    /// (Climate: the id of a climate, for a climate zone), its place in the draw order (Order:
+    /// the higher one is in front, and wins where two regions overlap) and the object it comes
+    /// from (Source: an index of the plugin, to show it).
+    /// </summary>
     public class Region
     {
         public Shape Shape;

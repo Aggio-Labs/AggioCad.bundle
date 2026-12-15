@@ -29,8 +29,6 @@ namespace AggioCad.Core.Tests
 {
     public class AssembliesTests
     {
-        private static string[] Row(params string[] cells) => Csv.Fit(cells, 15);
-
         [Fact]
         public void LayersKeepTheValidOnes()
         {
@@ -43,6 +41,8 @@ namespace AggioCad.Core.Tests
             Assert.Null(ls[0].Band);
             Assert.Null(ls[0].Border);
         }
+
+        private static string[] Row(params string[] cells) => Csv.Fit(cells, 15);
 
         [Fact]
         public void LayersStrWritesOnlyTheFieldsGiven()

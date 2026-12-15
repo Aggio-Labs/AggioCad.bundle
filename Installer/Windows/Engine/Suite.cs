@@ -66,29 +66,37 @@ using System.Windows.Media;
 
 namespace AggioCad.Windows
 {
-    // A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
+    /// <summary>
+    /// A line of the list of the Startup Suite window, shown by the ItemTemplate of the list:
+    /// </summary>
     public sealed class SuiteItem : INotifyPropertyChanged
     {
+        internal int Index;
+        internal Action<SuiteItem> Toggled;
         private bool _on;
         private string _fold = "";
         private string _command = "";
         private string _aliases = "";
-        internal int Index;
-        internal Action<SuiteItem> Toggled;
 
-        // Turned on: its checkbox (a click on it turns the command on or off):
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        /// <summary>
+        /// Turned on: its checkbox (a click on it turns the command on or off):
+        /// </summary>
         public bool On
         {
             get => _on;
             set { if (_on == value) return; _on = value; Notify("On"); Toggled?.Invoke(this); }
         }
 
-        internal void SetOn(bool on) { if (_on == on) return; _on = on; Notify("On"); }
-
-        // A dynamic child is turned on and off with its main command:
+        /// <summary>
+        /// A dynamic child is turned on and off with its main command:
+        /// </summary>
         public bool CanToggle { get; internal set; }
 
-        // A main command with children: its mark, folded or unfolded ("" else):
+        /// <summary>
+        /// A main command with children: its mark, folded or unfolded ("" else):
+        /// </summary>
         public string Fold { get => _fold; internal set => Set(ref _fold, value, "Fold"); }
         public bool Child { get; internal set; }
         public string Command { get => _command; internal set => Set(ref _command, value, "Command"); }
@@ -97,7 +105,7 @@ namespace AggioCad.Windows
         public string Module { get; internal set; }
         public string Group { get; internal set; }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        internal void SetOn(bool on) { if (_on == on) return; _on = on; Notify("On"); }
 
         private void Notify(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
@@ -113,58 +121,90 @@ namespace AggioCad.Windows
     {
         public const string RowsKey = "ste/rows";
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int COn = 0;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CCmd = 1;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CFile = 2;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CMod = 3;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CGrp = 4;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CPath = 5;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CName = 6;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CDesc = 7;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CMain = 8;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CKids = 9;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CPreset = 10;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CDyn = 11;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CIsMain = 12;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CDocs = 13;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CHint = 14;
 
-        // The columns of ste/rows:
+        /// <summary>
+        /// The columns of ste/rows:
+        /// </summary>
         private const int CLisp = 15;
-
-        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
         private const int MaxOpen = 10;
         private const string Folded = "\u25B8";
         private const string Unfolded = "\u25BE";
+
+        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
 
         private readonly View _v;
         private readonly Session _s;
@@ -272,61 +312,21 @@ namespace AggioCad.Windows
             _sel = (Val("ste.sel") ?? "").Split(' ').Select(x => Int(x, -1)).Where(i => i >= 0 && i < _rows.Count).Distinct().ToList();
         }
 
-        // The element (fe or one of its parents in the line) whose Tag is tag:
-        private static FrameworkElement Tagged(DependencyObject d, string tag)
-        {
-            for (; d != null && !(d is ListBoxItem); d = Parent(d))
-                if (d is FrameworkElement fe && (fe.Tag as string) == tag) return fe;
-            return null;
-        }
-
-        private static bool InCheck(DependencyObject d)
-        {
-            for (; d != null && !(d is ListBoxItem); d = Parent(d))
-                if (d is ToggleButton) return true;
-            return false;
-        }
-
-        // The parent of an element of a line (a text run has no visual parent):
-        private static DependencyObject Parent(DependencyObject d) =>
-            d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
-
-        private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
-
-        private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
-
-        private static int Int(string s, int def) =>
-            int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : def;
-
-        private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
-
-        public bool Owns(string key) =>
-            key == "lst" || key == "mod" || key == "grp" || key == "als" || key == "aln" ||
-            key == "cnt" || key == "nam" || key == "des" || key == "pth" || key == "ams";
-
         private bool ShowKids => Val("sch") == "1";
         private bool ShowOff => Val("sof") == "1";
         private int Shw => Int(Val("shw"), 0);
         private int Sort => Int(Val("srt"), 3);
         private string Search => (Val("flt") ?? "").Trim();
 
-        private bool IsChild(int i) => Cell(_rows[i], CMain).Length > 0;
+        private string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
 
-        private int Kids(int i) => Int(Cell(_rows[i], CKids), 0);
+        public bool Owns(string key) =>
+            key == "lst" || key == "mod" || key == "grp" || key == "als" || key == "aln" ||
+            key == "cnt" || key == "nam" || key == "des" || key == "pth" || key == "ams";
 
-        private bool IsDyn(int i) => Cell(_rows[i], CDyn) == "1";
-
-        private bool IsOn(int i) => Cell(_rows[i], COn) == "1";
-
-        private string Command(int i) => Cell(_rows[i], CCmd);
-
-        private List<string> AliasesOf(string cmd) =>
-            string.IsNullOrEmpty(cmd) ? new List<string>()
-            : _als.Where(p => p.Length > 1 && Ic.Equals(p[1], cmd)).Select(p => p[0]).ToList();
-
-        private string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
-
-        // ---- The list ----
+        /// <summary>
+        /// ---- The list ----
+        /// </summary>
         public void Fill()
         {
             Sorted();
@@ -334,193 +334,6 @@ namespace AggioCad.Windows
             List();
             Out();
         }
-
-        // The rows in the order of the sort (Command, Aliases, Name, Module, Group; the order
-        // of the file for the same value), a child after its main command:
-        private void Sorted()
-        {
-            int k = Sort;
-            string Key(int i)
-            {
-                var r = _rows[i];
-                switch (k)
-                {
-                    case 0: return (Command(i).Length == 0 ? Cell(r, CFile) : Command(i)).ToUpperInvariant();
-                    case 1: { string a = AliasText(i); return a.Length == 0 ? "~" : a.ToUpperInvariant(); }
-                    case 2: return Cell(r, CName).ToUpperInvariant();
-                    case 3: return (Cell(r, CMod) + "\t" + Cell(r, CGrp)).ToUpperInvariant();
-                    default: return (Cell(r, CGrp) + "\t" + Cell(r, CMod)).ToUpperInvariant();
-                }
-            }
-
-            var keys = new string[_rows.Count];
-            string cur = null, curPath = null;
-            for (int i = 0; i < _rows.Count; i++)
-            {
-                if (!(cur != null && IsChild(i) && Ic.Equals(Cell(_rows[i], CPath), curPath)))
-                {
-                    cur = Key(i) + "\t" + i.ToString("D6", CultureInfo.InvariantCulture);
-                    curPath = Cell(_rows[i], CPath);
-                }
-
-                keys[i] = cur + "\t" + i.ToString("D6", CultureInfo.InvariantCulture);
-            }
-
-            _ord = Enumerable.Range(0, _rows.Count).OrderBy(i => keys[i], StringComparer.Ordinal).ToList();
-        }
-
-        // A command turned off is listed only with Show unloaded commands, or Show: Off:
-        private bool Shown(int i) => ShowOff || Shw == 2 || IsOn(i);
-
-        // The Module list: All, then the modules of the commands that can be listed; the
-        // module picked kept while it is there, else All:
-        private void Modules()
-        {
-            var lst = Enumerable.Range(0, _rows.Count).Where(Shown).Select(i => Cell(_rows[i], CMod))
-                                .Where(m => m.Length > 0).Distinct(Ic).OrderBy(m => m, Ic).ToList();
-            lst.Insert(0, "All");
-            if (_modVal.Length > 0 && !lst.Skip(1).Contains(_modVal, Ic)) { _modVal = ""; _grpVal = ""; }
-            _mods = lst;
-            _v.Quiet(() =>
-            {
-                if (_mod == null) return;
-                _mod.ItemsSource = _mods;
-                _mod.SelectedIndex = _modVal.Length == 0 ? 0 : Math.Max(0, _mods.FindIndex(m => Ic.Equals(m, _modVal)));
-            });
-            Groups();
-        }
-
-        // The Group list: All, then the groups of the module picked ("(root)": the Apps folder):
-        private void Groups()
-        {
-            var lst = Enumerable.Range(0, _rows.Count).Select(i => _rows[i])
-                                .Where(r => _modVal.Length == 0 || Ic.Equals(Cell(r, CMod), _modVal))
-                                .Select(r => Cell(r, CGrp)).Distinct(Ic).OrderBy(g => g, Ic).ToList();
-            if (_grpVal.Length > 0 && !lst.Contains(_grpVal, Ic)) _grpVal = "";
-            _grps = lst;
-            var labels = lst.Select(g => g.Length == 0 ? "(root)" : g).ToList();
-            labels.Insert(0, "All");
-            _v.Quiet(() =>
-            {
-                if (_grp == null) return;
-                _grp.ItemsSource = labels;
-                int gi = _grpVal.Length == 0 ? -1 : _grps.FindIndex(g => Ic.Equals(g, _grpVal));
-                _grp.SelectedIndex = gi < 0 ? 0 : gi + 1;
-            });
-        }
-
-        // The rows listed: those of the module, the group, Show and the search; a child when
-        // its main command is unfolded or when searching, unless the children are hidden. The
-        // search also finds a command by its aliases:
-        private bool Listed(int i)
-        {
-            var r = _rows[i];
-            if (_modVal.Length > 0 && !Ic.Equals(Cell(r, CMod), _modVal)) return false;
-            if (_grpVal.Length > 0 && !Ic.Equals(Cell(r, CGrp), _grpVal)) return false;
-            switch (Shw)
-            {
-                case 1: if (!IsOn(i)) return false; break;
-                case 2: if (IsOn(i)) return false; break;
-                case 3: if (AliasesOf(Command(i)).Count == 0) return false; break;
-            }
-
-            if (!Shown(i)) return false;
-            string txt = Search;
-            if (IsChild(i) && !(ShowKids && (txt.Length > 0 || _opens.Contains(Cell(r, CPath))))) return false;
-            if (txt.Length == 0) return true;
-            return new[] { Command(i), Cell(r, CFile), Cell(r, CName), Cell(r, CDesc), AliasText(i) }
-                .Any(s => s.IndexOf(txt, StringComparison.OrdinalIgnoreCase) >= 0);
-        }
-
-        // The line of a row: a child shows its name in the Command column, under its main
-        // command, and its aliases (or its command when it runs by its own name); a main
-        // command with children shows how many it has:
-        private void Line(int i)
-        {
-            var r = _rows[i];
-            var it = _items[i];
-            it.SetOn(IsOn(i));
-            it.Fold = !ShowKids || IsChild(i) || Kids(i) == 0 ? "" : _opens.Contains(Cell(r, CPath)) ? Unfolded : Folded;
-            it.Command = Command(i).Length == 0 ? "(whole file) " + Cell(r, CFile)
-                       : IsChild(i) ? Cell(r, CName)
-                       : Kids(i) > 0 ? Command(i) + " (" + Kids(i).ToString(CultureInfo.InvariantCulture) + ")"
-                       : Command(i);
-            string a = AliasText(i);
-            it.Aliases = a.Length > 0 ? a : !IsChild(i) ? "" : Cell(r, CPreset) == "1" ? "(no alias)" : Command(i);
-        }
-
-        // The list again, in the order of the sort, the selection still listed kept:
-        private void List()
-        {
-            _vis = _ord.Where(Listed).ToList();
-            _sel = _sel.Where(_vis.Contains).ToList();
-            foreach (int i in _vis) Line(i);
-            _v.Quiet(() =>
-            {
-                _list.ItemsSource = _vis.Select(i => _items[i]).ToList();
-                Reselect();
-            });
-            Info();
-        }
-
-        private void Reselect()
-        {
-            _list.SelectedItems.Clear();
-            foreach (int i in _sel) _list.SelectedItems.Add(_items[i]);
-        }
-
-        // ---- The selection ----
-
-        // How many, the command selected (its name, its description, its main command or its
-        // children, the other files of the same command), its aliases:
-        private void Info()
-        {
-            int on = _rows.Count(r => Cell(r, COn) == "1");
-            Text("cnt", _vis.Count + " listed   |   " + on + " on / " + _rows.Count + " total   |   " + _als.Count + " aliases");
-            Aliases();
-            if (_sel.Count == 0) { Text("nam", ""); Text("des", ""); Text("pth", _pth ?? ""); }
-            else if (_sel.Count > 1) { Text("nam", _sel.Count + " items selected"); Text("des", ""); Text("pth", _pth ?? ""); }
-            else
-            {
-                int i = _sel[0];
-                var r = _rows[i];
-                string a = AliasText(i);
-                Text("nam", Command(i).Length == 0 ? Cell(r, CFile) + " (whole file)"
-                          : IsChild(i) ? (a.Length > 0 ? a : Cell(r, CPreset) == "1" ? "(no alias)" : Command(i)) + " - " + Cell(r, CName)
-                          : Command(i) + " - " + Cell(r, CName));
-                Text("des", Command(i).Length == 0 ? "No command: turning it on loads the whole file." : Cell(r, CDesc));
-                var parts = new List<string>();
-                if (IsChild(i))
-                    parts.Add("Child of " + Cell(r, CMain) + ", runs " + Command(i) + (IsDyn(i) ? " (custom preset, on / off with it)" : ""));
-                if (Kids(i) > 0) parts.Add(Kids(i) + (Kids(i) == 1 ? " child command" : " child commands") + ": double-click to fold / unfold");
-
-                // The other files defining the same command:
-                if (Command(i).Length > 0)
-                {
-                    var dup = Enumerable.Range(0, _rows.Count)
-                        .Where(j => j != i && Command(j) == Command(i) && !Ic.Equals(Cell(_rows[j], CPath), Cell(r, CPath)))
-                        .Select(j => Cell(_rows[j], CMod) + "\\" + Cell(_rows[j], CFile) + (IsOn(j) ? " (on)" : "")).ToList();
-                    if (dup.Count > 0) parts.Add("Also defined in: " + string.Join(", ", dup));
-                }
-
-                Text("pth", _pth ?? string.Join("   |   ", parts));
-            }
-
-            _pth = null;
-        }
-
-        private void Text(string key, string text)
-        {
-            _s.Values[key] = text;
-            if (_v.Find(key) is TextBlock tb) tb.Text = text;
-        }
-
-        // The rows of ids that can be turned on and off (a dynamic child follows its main command):
-        private List<int> Own(IEnumerable<int> ids) => ids.Where(i => !IsDyn(i)).ToList();
-
-        // Main commands or children selected: the files whose children they fold:
-        private List<string> FoldPaths(IEnumerable<int> ids) =>
-            ids.Where(i => Kids(i) > 0 || IsChild(i)).Select(i => Cell(_rows[i], CPath)).Distinct(Ic).ToList();
 
         public void Refresh()
         {
@@ -537,21 +350,9 @@ namespace AggioCad.Windows
             Enable("adel", picked);
         }
 
-        private void Enable(string key, bool on)
-        {
-            if (_v.Find(key) is FrameworkElement fe) fe.IsEnabled = on && !_s.Off.Contains(key);
-        }
-
-        // What the Lisp gets back (with ste/rows and ste/als, kept up to date as they are):
-        private void Out()
-        {
-            _s.Values["ste.opens"] = string.Join("|", _opens);
-            _s.Values["ste.mod"] = _modVal;
-            _s.Values["ste.grp"] = _grpVal;
-            _s.Values["ste.sel"] = string.Join(" ", _sel.Select(i => i.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        // ---- Changes ----
+        /// <summary>
+        /// ---- Changes ----
+        /// </summary>
         public void Changed(string key)
         {
             switch (key)
@@ -614,7 +415,288 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // Clear: every module, Show All, no search:
+        /// <summary>
+        /// The element (fe or one of its parents in the line) whose Tag is tag:
+        /// </summary>
+        private static FrameworkElement Tagged(DependencyObject d, string tag)
+        {
+            for (; d != null && !(d is ListBoxItem); d = Parent(d))
+                if (d is FrameworkElement fe && (fe.Tag as string) == tag) return fe;
+            return null;
+        }
+
+        private static bool InCheck(DependencyObject d)
+        {
+            for (; d != null && !(d is ListBoxItem); d = Parent(d))
+                if (d is ToggleButton) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The parent of an element of a line (a text run has no visual parent):
+        /// </summary>
+        private static DependencyObject Parent(DependencyObject d) =>
+            d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+
+        private static int Int(string s, int def) =>
+            int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : def;
+
+        private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
+
+        private static ScrollViewer Scroller(DependencyObject d)
+        {
+            if (d is ScrollViewer sv) return sv;
+            for (int k = 0; k < VisualTreeHelper.GetChildrenCount(d); k++)
+                if (Scroller(VisualTreeHelper.GetChild(d, k)) is ScrollViewer s) return s;
+            return null;
+        }
+
+        private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
+
+        private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
+
+        private bool IsChild(int i) => Cell(_rows[i], CMain).Length > 0;
+
+        private int Kids(int i) => Int(Cell(_rows[i], CKids), 0);
+
+        private bool IsDyn(int i) => Cell(_rows[i], CDyn) == "1";
+
+        private bool IsOn(int i) => Cell(_rows[i], COn) == "1";
+
+        private string Command(int i) => Cell(_rows[i], CCmd);
+
+        private List<string> AliasesOf(string cmd) =>
+            string.IsNullOrEmpty(cmd) ? new List<string>()
+            : _als.Where(p => p.Length > 1 && Ic.Equals(p[1], cmd)).Select(p => p[0]).ToList();
+
+        private string AliasText(int i) => string.Join(", ", AliasesOf(Command(i)));
+
+        /// <summary>
+        /// The rows in the order of the sort (Command, Aliases, Name, Module, Group; the order
+        /// of the file for the same value), a child after its main command:
+        /// </summary>
+        private void Sorted()
+        {
+            int k = Sort;
+            string Key(int i)
+            {
+                var r = _rows[i];
+                switch (k)
+                {
+                    case 0: return (Command(i).Length == 0 ? Cell(r, CFile) : Command(i)).ToUpperInvariant();
+                    case 1: { string a = AliasText(i); return a.Length == 0 ? "~" : a.ToUpperInvariant(); }
+                    case 2: return Cell(r, CName).ToUpperInvariant();
+                    case 3: return (Cell(r, CMod) + "\t" + Cell(r, CGrp)).ToUpperInvariant();
+                    default: return (Cell(r, CGrp) + "\t" + Cell(r, CMod)).ToUpperInvariant();
+                }
+            }
+
+            var keys = new string[_rows.Count];
+            string cur = null, curPath = null;
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                if (!(cur != null && IsChild(i) && Ic.Equals(Cell(_rows[i], CPath), curPath)))
+                {
+                    cur = Key(i) + "\t" + i.ToString("D6", CultureInfo.InvariantCulture);
+                    curPath = Cell(_rows[i], CPath);
+                }
+
+                keys[i] = cur + "\t" + i.ToString("D6", CultureInfo.InvariantCulture);
+            }
+
+            _ord = Enumerable.Range(0, _rows.Count).OrderBy(i => keys[i], StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>
+        /// A command turned off is listed only with Show unloaded commands, or Show: Off:
+        /// </summary>
+        private bool Shown(int i) => ShowOff || Shw == 2 || IsOn(i);
+
+        /// <summary>
+        /// The Module list: All, then the modules of the commands that can be listed; the
+        /// module picked kept while it is there, else All:
+        /// </summary>
+        private void Modules()
+        {
+            var lst = Enumerable.Range(0, _rows.Count).Where(Shown).Select(i => Cell(_rows[i], CMod))
+                                .Where(m => m.Length > 0).Distinct(Ic).OrderBy(m => m, Ic).ToList();
+            lst.Insert(0, "All");
+            if (_modVal.Length > 0 && !lst.Skip(1).Contains(_modVal, Ic)) { _modVal = ""; _grpVal = ""; }
+            _mods = lst;
+            _v.Quiet(() =>
+            {
+                if (_mod == null) return;
+                _mod.ItemsSource = _mods;
+                _mod.SelectedIndex = _modVal.Length == 0 ? 0 : Math.Max(0, _mods.FindIndex(m => Ic.Equals(m, _modVal)));
+            });
+            Groups();
+        }
+
+        /// <summary>
+        /// The Group list: All, then the groups of the module picked ("(root)": the Apps folder):
+        /// </summary>
+        private void Groups()
+        {
+            var lst = Enumerable.Range(0, _rows.Count).Select(i => _rows[i])
+                                .Where(r => _modVal.Length == 0 || Ic.Equals(Cell(r, CMod), _modVal))
+                                .Select(r => Cell(r, CGrp)).Distinct(Ic).OrderBy(g => g, Ic).ToList();
+            if (_grpVal.Length > 0 && !lst.Contains(_grpVal, Ic)) _grpVal = "";
+            _grps = lst;
+            var labels = lst.Select(g => g.Length == 0 ? "(root)" : g).ToList();
+            labels.Insert(0, "All");
+            _v.Quiet(() =>
+            {
+                if (_grp == null) return;
+                _grp.ItemsSource = labels;
+                int gi = _grpVal.Length == 0 ? -1 : _grps.FindIndex(g => Ic.Equals(g, _grpVal));
+                _grp.SelectedIndex = gi < 0 ? 0 : gi + 1;
+            });
+        }
+
+        /// <summary>
+        /// The rows listed: those of the module, the group, Show and the search; a child when
+        /// its main command is unfolded or when searching, unless the children are hidden. The
+        /// search also finds a command by its aliases:
+        /// </summary>
+        private bool Listed(int i)
+        {
+            var r = _rows[i];
+            if (_modVal.Length > 0 && !Ic.Equals(Cell(r, CMod), _modVal)) return false;
+            if (_grpVal.Length > 0 && !Ic.Equals(Cell(r, CGrp), _grpVal)) return false;
+            switch (Shw)
+            {
+                case 1: if (!IsOn(i)) return false; break;
+                case 2: if (IsOn(i)) return false; break;
+                case 3: if (AliasesOf(Command(i)).Count == 0) return false; break;
+            }
+
+            if (!Shown(i)) return false;
+            string txt = Search;
+            if (IsChild(i) && !(ShowKids && (txt.Length > 0 || _opens.Contains(Cell(r, CPath))))) return false;
+            if (txt.Length == 0) return true;
+            return new[] { Command(i), Cell(r, CFile), Cell(r, CName), Cell(r, CDesc), AliasText(i) }
+                .Any(s => s.IndexOf(txt, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        /// <summary>
+        /// The line of a row: a child shows its name in the Command column, under its main
+        /// command, and its aliases (or its command when it runs by its own name); a main
+        /// command with children shows how many it has:
+        /// </summary>
+        private void Line(int i)
+        {
+            var r = _rows[i];
+            var it = _items[i];
+            it.SetOn(IsOn(i));
+            it.Fold = !ShowKids || IsChild(i) || Kids(i) == 0 ? "" : _opens.Contains(Cell(r, CPath)) ? Unfolded : Folded;
+            it.Command = Command(i).Length == 0 ? "(whole file) " + Cell(r, CFile)
+                       : IsChild(i) ? Cell(r, CName)
+                       : Kids(i) > 0 ? Command(i) + " (" + Kids(i).ToString(CultureInfo.InvariantCulture) + ")"
+                       : Command(i);
+            string a = AliasText(i);
+            it.Aliases = a.Length > 0 ? a : !IsChild(i) ? "" : Cell(r, CPreset) == "1" ? "(no alias)" : Command(i);
+        }
+
+        /// <summary>
+        /// The list again, in the order of the sort, the selection still listed kept:
+        /// </summary>
+        private void List()
+        {
+            _vis = _ord.Where(Listed).ToList();
+            _sel = _sel.Where(_vis.Contains).ToList();
+            foreach (int i in _vis) Line(i);
+            _v.Quiet(() =>
+            {
+                _list.ItemsSource = _vis.Select(i => _items[i]).ToList();
+                Reselect();
+            });
+            Info();
+        }
+
+        private void Reselect()
+        {
+            _list.SelectedItems.Clear();
+            foreach (int i in _sel) _list.SelectedItems.Add(_items[i]);
+        }
+
+        // ---- The selection ----
+
+        /// <summary>
+        /// How many, the command selected (its name, its description, its main command or its
+        /// children, the other files of the same command), its aliases:
+        /// </summary>
+        private void Info()
+        {
+            int on = _rows.Count(r => Cell(r, COn) == "1");
+            Text("cnt", _vis.Count + " listed   |   " + on + " on / " + _rows.Count + " total   |   " + _als.Count + " aliases");
+            Aliases();
+            if (_sel.Count == 0) { Text("nam", ""); Text("des", ""); Text("pth", _pth ?? ""); }
+            else if (_sel.Count > 1) { Text("nam", _sel.Count + " items selected"); Text("des", ""); Text("pth", _pth ?? ""); }
+            else
+            {
+                int i = _sel[0];
+                var r = _rows[i];
+                string a = AliasText(i);
+                Text("nam", Command(i).Length == 0 ? Cell(r, CFile) + " (whole file)"
+                          : IsChild(i) ? (a.Length > 0 ? a : Cell(r, CPreset) == "1" ? "(no alias)" : Command(i)) + " - " + Cell(r, CName)
+                          : Command(i) + " - " + Cell(r, CName));
+                Text("des", Command(i).Length == 0 ? "No command: turning it on loads the whole file." : Cell(r, CDesc));
+                var parts = new List<string>();
+                if (IsChild(i))
+                    parts.Add("Child of " + Cell(r, CMain) + ", runs " + Command(i) + (IsDyn(i) ? " (custom preset, on / off with it)" : ""));
+                if (Kids(i) > 0) parts.Add(Kids(i) + (Kids(i) == 1 ? " child command" : " child commands") + ": double-click to fold / unfold");
+
+                // The other files defining the same command:
+                if (Command(i).Length > 0)
+                {
+                    var dup = Enumerable.Range(0, _rows.Count)
+                        .Where(j => j != i && Command(j) == Command(i) && !Ic.Equals(Cell(_rows[j], CPath), Cell(r, CPath)))
+                        .Select(j => Cell(_rows[j], CMod) + "\\" + Cell(_rows[j], CFile) + (IsOn(j) ? " (on)" : "")).ToList();
+                    if (dup.Count > 0) parts.Add("Also defined in: " + string.Join(", ", dup));
+                }
+
+                Text("pth", _pth ?? string.Join("   |   ", parts));
+            }
+
+            _pth = null;
+        }
+
+        private void Text(string key, string text)
+        {
+            _s.Values[key] = text;
+            if (_v.Find(key) is TextBlock tb) tb.Text = text;
+        }
+
+        /// <summary>
+        /// The rows of ids that can be turned on and off (a dynamic child follows its main command):
+        /// </summary>
+        private List<int> Own(IEnumerable<int> ids) => ids.Where(i => !IsDyn(i)).ToList();
+
+        /// <summary>
+        /// Main commands or children selected: the files whose children they fold:
+        /// </summary>
+        private List<string> FoldPaths(IEnumerable<int> ids) =>
+            ids.Where(i => Kids(i) > 0 || IsChild(i)).Select(i => Cell(_rows[i], CPath)).Distinct(Ic).ToList();
+
+        private void Enable(string key, bool on)
+        {
+            if (_v.Find(key) is FrameworkElement fe) fe.IsEnabled = on && !_s.Off.Contains(key);
+        }
+
+        /// <summary>
+        /// What the Lisp gets back (with ste/rows and ste/als, kept up to date as they are):
+        /// </summary>
+        private void Out()
+        {
+            _s.Values["ste.opens"] = string.Join("|", _opens);
+            _s.Values["ste.mod"] = _modVal;
+            _s.Values["ste.grp"] = _grpVal;
+            _s.Values["ste.sel"] = string.Join(" ", _sel.Select(i => i.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        /// <summary>
+        /// Clear: every module, Show All, no search:
+        /// </summary>
         private void Clear()
         {
             _modVal = "";
@@ -630,9 +712,11 @@ namespace AggioCad.Windows
             List();
         }
 
-        // On/Off: the commands ids turned on when one of them is off, off when they are all
-        // on (to: "1" or "0", the value of a checkbox clicked). A main command gives its value
-        // to its dynamic children:
+        /// <summary>
+        /// On/Off: the commands ids turned on when one of them is off, off when they are all
+        /// on (to: "1" or "0", the value of a checkbox clicked). A main command gives its value
+        /// to its dynamic children:
+        /// </summary>
         private void Switch(List<int> ids, string to)
         {
             ids = Own(ids);
@@ -660,8 +744,10 @@ namespace AggioCad.Windows
 
         // ---- Folding ----
 
-        // Folds or unfolds the children of the main command of the file path; unfolded, the
-        // main command goes to the top of the list, so its children can be seen:
+        /// <summary>
+        /// Folds or unfolds the children of the main command of the file path; unfolded, the
+        /// main command goes to the top of the list, so its children can be seen:
+        /// </summary>
         private void Fold(string path)
         {
             bool open = !_opens.Contains(path);
@@ -678,9 +764,11 @@ namespace AggioCad.Windows
             return -1;
         }
 
-        // Fold/Unfold: the main commands of the lines selected, a child standing for its main
-        // command; folded when one of them is unfolded, unfolded otherwise. The main command
-        // is selected too, so it stays selected once its children are folded:
+        /// <summary>
+        /// Fold/Unfold: the main commands of the lines selected, a child standing for its main
+        /// command; folded when one of them is unfolded, unfolded otherwise. The main command
+        /// is selected too, so it stays selected once its children are folded:
+        /// </summary>
         private void FoldSel()
         {
             var paths = FoldPaths(_sel);
@@ -698,8 +786,10 @@ namespace AggioCad.Windows
             if (open && tops.Count > 0) Top(tops[0]);
         }
 
-        // Fold/Unfold All: the main commands listed, unfolded when one of them is folded, else
-        // all folded:
+        /// <summary>
+        /// Fold/Unfold All: the main commands listed, unfolded when one of them is folded, else
+        /// all folded:
+        /// </summary>
         private void FoldAll()
         {
             var paths = FoldPaths(_vis);
@@ -709,7 +799,9 @@ namespace AggioCad.Windows
             List();
         }
 
-        // The row i at the top of the list (the list scrolls by lines):
+        /// <summary>
+        /// The row i at the top of the list (the list scrolls by lines):
+        /// </summary>
         private void Top(int i)
         {
             if (i < 0 || !_vis.Contains(i)) return;
@@ -719,18 +811,12 @@ namespace AggioCad.Windows
             else _list.ScrollIntoView(_items[i]);
         }
 
-        private static ScrollViewer Scroller(DependencyObject d)
-        {
-            if (d is ScrollViewer sv) return sv;
-            for (int k = 0; k < VisualTreeHelper.GetChildrenCount(d); k++)
-                if (Scroller(VisualTreeHelper.GetChild(d, k)) is ScrollViewer s) return s;
-            return null;
-        }
-
         // ---- Docs and Lisp files ----
 
-        // The docs pages of the commands ids, each page once; the page the first one without
-        // a page would have is said:
+        /// <summary>
+        /// The docs pages of the commands ids, each page once; the page the first one without
+        /// a page would have is said:
+        /// </summary>
         private void OpenDocs(List<int> ids)
         {
             var targets = new List<string>();
@@ -750,7 +836,9 @@ namespace AggioCad.Windows
             Info();
         }
 
-        // The Lisp files of the commands ids, each file once:
+        /// <summary>
+        /// The Lisp files of the commands ids, each file once:
+        /// </summary>
         private void OpenLisp(List<int> ids)
         {
             var files = new List<string>();
@@ -765,8 +853,10 @@ namespace AggioCad.Windows
             Info();
         }
 
-        // Opens the targets with their Windows association (Notepad when that fails); more
-        // than 10 at once is refused (likely a wrong selection):
+        /// <summary>
+        /// Opens the targets with their Windows association (Notepad when that fails); more
+        /// than 10 at once is refused (likely a wrong selection):
+        /// </summary>
         private void Shell(List<string> targets)
         {
             if (targets.Count > MaxOpen) { _pth = targets.Count + " files to open: select " + MaxOpen + " items or fewer"; return; }
@@ -784,7 +874,9 @@ namespace AggioCad.Windows
 
         // ---- Aliases ----
 
-        // The panel for the selection: the aliases of the one command selected:
+        /// <summary>
+        /// The panel for the selection: the aliases of the one command selected:
+        /// </summary>
         private void Aliases()
         {
             int r = _sel.Count == 1 ? _sel[0] : -1;
@@ -823,7 +915,9 @@ namespace AggioCad.Windows
             return a.StartsWith("C:", StringComparison.Ordinal) ? a.Substring(2) : a;
         }
 
-        // Why the alias a cannot be given (old: the alias renamed), null when it can:
+        /// <summary>
+        /// Why the alias a cannot be given (old: the alias renamed), null when it can:
+        /// </summary>
         private string AliasProblem(string a, string old)
         {
             if (a.Length == 0) return "Type an alias name.";
@@ -839,7 +933,9 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The aliases of the command changed: its lines and the panel again, the message:
+        /// <summary>
+        /// The aliases of the command changed: its lines and the panel again, the message:
+        /// </summary>
         private void AliasDone(string msg)
         {
             string cmd = _acmd;
@@ -860,8 +956,6 @@ namespace AggioCad.Windows
             _als.Add(new[] { a, _acmd });
             AliasDone(a + " added.");
         }
-
-        private string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
 
         private void AliasRename()
         {

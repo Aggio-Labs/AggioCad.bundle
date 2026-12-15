@@ -37,113 +37,9 @@ using Autodesk.AutoCAD.DatabaseServices;
 
 namespace AggioCad.Properties
 {
-    [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
-    public class ConvertedProperty : IDynamicProperty2, ICategorizeProperties
-    {
-        private readonly bool _area;
-        private readonly Guid _guid;
-        private object _sink;
-
-        public ConvertedProperty(bool area, Guid guid) { _area = area; _guid = guid; }
-
-        // ---- IDynamicProperty2 ----
-        public int GetGUID(out Guid propGUID) { propGUID = _guid; return Opm.SOk; }
-
-        public int GetDisplayName(out string name)
-        {
-            string unit = "";
-            try { unit = " (" + Units.Symbol(_area) + ")"; }
-            catch { }
-            name = (Settings.Fr ? (_area ? "Aire" : "Longueur") : (_area ? "Area" : "Length")) + unit;
-            return Opm.SOk;
-        }
-
-        public int IsPropertyEnabled(object pUnk, out int enabled)
-        {
-            enabled = 0;
-            try { enabled = Settings.On && Value(pUnk, out _) ? 1 : 0; }
-            catch { }
-            return Opm.SOk;
-        }
-
-        // Not read only: a read-only row of the palette cannot be clicked, so its value could not be
-        // selected and copied. SetCurrentValueData ignores what is typed.
-        public int IsPropertyReadOnly(out int readOnly) { readOnly = 0; return Opm.SOk; }
-
-        public int GetDescription(out string description)
-        {
-            description = Settings.Fr
-                ? (_area ? "L'aire dans l'unité choisie dans Agl-Settings (Converted units). Cliquez pour la copier."
-                         : "La longueur dans l'unité choisie dans Agl-Settings (Converted units). Cliquez pour la copier.")
-                : (_area ? "The area in the unit chosen in Agl-Settings (Converted units). Click to copy it."
-                         : "The length in the unit chosen in Agl-Settings (Converted units). Click to copy it.");
-            return Opm.SOk;
-        }
-
-        public int GetCurrentValueName(out string name) { name = null; return Opm.ENotImpl; }
-
-        public int GetCurrentValueType(out ushort varType) { varType = 8; return Opm.SOk; } // VT_BSTR
-
-        public int GetCurrentValueData(object pUnk, out object value)
-        {
-            value = "";
-            try { if (Value(pUnk, out string text)) value = text; }
-            catch { }
-            return Opm.SOk;
-        }
-
-        // What is typed is ignored: the palette shows the value again.
-        public int SetCurrentValueData(object pUnk, object value) => Opm.SOk;
-
-        public int Connect(object sink) { _sink = sink; return Opm.SOk; }
-
-        public int Disconnect() { _sink = null; return Opm.SOk; }
-
-        // ---- ICategorizeProperties: under Area and Length, in Geometry ----
-        public int MapPropertyToCategory(int dispid, out int propcat) { propcat = Opm.PropcatGeometry; return Opm.SOk; }
-
-        public int GetCategoryName(int propcat, int lcid, out string name) { name = null; return Opm.ENotImpl; }
-
-        // ---- the value ----
-
-        // The text of the value of the object of pUnk (its COM wrapper), false when the row is
-        // not for it:
-        private bool Value(object pUnk, out string text)
-        {
-            text = null;
-            ObjectId id = Id(pUnk);
-            if (id.IsNull || id.IsErased) return false;
-            using (var tr = id.Database.TransactionManager.StartOpenCloseTransaction())
-            {
-                if (!(tr.GetObject(id, OpenMode.ForRead, false) is Entity ent)) return false;
-                double v;
-                if (_area)
-                {
-                    if (!Measure.Area(ent, out v)) return false;
-                }
-                else if (!Measure.Length(ent, out v))
-                {
-                    return false;
-                }
-
-                text = Units.Text(ent.Database, v, _area);
-                tr.Commit();
-            }
-
-            return true;
-        }
-
-        // The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
-        private static ObjectId Id(object pUnk)
-        {
-            if (pUnk == null) return ObjectId.Null;
-            object v = pUnk.GetType().InvokeMember("ObjectID", BindingFlags.GetProperty, null, pUnk, null, CultureInfo.InvariantCulture);
-            long p = Convert.ToInt64(v, CultureInfo.InvariantCulture);
-            return p == 0 ? ObjectId.Null : new ObjectId(new nint(p));
-        }
-    }
-
-    // What is measured, in the units of the drawing:
+    /// <summary>
+    /// What is measured, in the units of the drawing:
+    /// </summary>
     public static class Measure
     {
         public static bool Length(Entity ent, out double v)
@@ -169,6 +65,124 @@ namespace AggioCad.Properties
                 case Curve c: v = c.Area; return true;
                 default: return false;
             }
+        }
+    }
+
+    [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
+    public class ConvertedProperty : IDynamicProperty2, ICategorizeProperties
+    {
+        private readonly bool _area;
+        private readonly Guid _guid;
+        private object _sink;
+
+        public ConvertedProperty(bool area, Guid guid) { _area = area; _guid = guid; }
+
+        /// <summary>
+        /// ---- IDynamicProperty2 ----
+        /// </summary>
+        public int GetGUID(out Guid propGUID) { propGUID = _guid; return Opm.SOk; }
+
+        public int GetDisplayName(out string name)
+        {
+            string unit = "";
+            try { unit = " (" + Units.Symbol(_area) + ")"; }
+            catch { }
+            name = (Settings.Fr ? (_area ? "Aire" : "Longueur") : (_area ? "Area" : "Length")) + unit;
+            return Opm.SOk;
+        }
+
+        public int IsPropertyEnabled(object pUnk, out int enabled)
+        {
+            enabled = 0;
+            try { enabled = Settings.On && Value(pUnk, out _) ? 1 : 0; }
+            catch { }
+            return Opm.SOk;
+        }
+
+        /// <summary>
+        /// Not read only: a read-only row of the palette cannot be clicked, so its value could not be
+        /// selected and copied. SetCurrentValueData ignores what is typed.
+        /// </summary>
+        public int IsPropertyReadOnly(out int readOnly) { readOnly = 0; return Opm.SOk; }
+
+        public int GetDescription(out string description)
+        {
+            description = Settings.Fr
+                ? (_area ? "L'aire dans l'unité choisie dans Agl-Settings (Converted units). Cliquez pour la copier."
+                         : "La longueur dans l'unité choisie dans Agl-Settings (Converted units). Cliquez pour la copier.")
+                : (_area ? "The area in the unit chosen in Agl-Settings (Converted units). Click to copy it."
+                         : "The length in the unit chosen in Agl-Settings (Converted units). Click to copy it.");
+            return Opm.SOk;
+        }
+
+        public int GetCurrentValueName(out string name) { name = null; return Opm.ENotImpl; }
+
+        public int GetCurrentValueType(out ushort varType) { varType = 8; return Opm.SOk; } // VT_BSTR
+
+        public int GetCurrentValueData(object pUnk, out object value)
+        {
+            value = "";
+            try { if (Value(pUnk, out string text)) value = text; }
+            catch { }
+            return Opm.SOk;
+        }
+
+        /// <summary>
+        /// What is typed is ignored: the palette shows the value again.
+        /// </summary>
+        public int SetCurrentValueData(object pUnk, object value) => Opm.SOk;
+
+        public int Connect(object sink) { _sink = sink; return Opm.SOk; }
+
+        public int Disconnect() { _sink = null; return Opm.SOk; }
+
+        /// <summary>
+        /// ---- ICategorizeProperties: under Area and Length, in Geometry ----
+        /// </summary>
+        public int MapPropertyToCategory(int dispid, out int propcat) { propcat = Opm.PropcatGeometry; return Opm.SOk; }
+
+        public int GetCategoryName(int propcat, int lcid, out string name) { name = null; return Opm.ENotImpl; }
+
+        /// <summary>
+        /// The object of a COM wrapper of AutoCAD (IAcadObject.ObjectID, by IDispatch):
+        /// </summary>
+        private static ObjectId Id(object pUnk)
+        {
+            if (pUnk == null) return ObjectId.Null;
+            object v = pUnk.GetType().InvokeMember("ObjectID", BindingFlags.GetProperty, null, pUnk, null, CultureInfo.InvariantCulture);
+            long p = Convert.ToInt64(v, CultureInfo.InvariantCulture);
+            return p == 0 ? ObjectId.Null : new ObjectId(new nint(p));
+        }
+
+        // ---- the value ----
+
+        /// <summary>
+        /// The text of the value of the object of pUnk (its COM wrapper), false when the row is
+        /// not for it:
+        /// </summary>
+        private bool Value(object pUnk, out string text)
+        {
+            text = null;
+            ObjectId id = Id(pUnk);
+            if (id.IsNull || id.IsErased) return false;
+            using (var tr = id.Database.TransactionManager.StartOpenCloseTransaction())
+            {
+                if (!(tr.GetObject(id, OpenMode.ForRead, false) is Entity ent)) return false;
+                double v;
+                if (_area)
+                {
+                    if (!Measure.Area(ent, out v)) return false;
+                }
+                else if (!Measure.Length(ent, out v))
+                {
+                    return false;
+                }
+
+                text = Units.Text(ent.Database, v, _area);
+                tr.Commit();
+            }
+
+            return true;
         }
     }
 }

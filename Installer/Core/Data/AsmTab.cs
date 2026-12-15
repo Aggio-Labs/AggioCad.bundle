@@ -48,26 +48,52 @@ namespace AggioCad.Core.Data
 {
     public sealed class AsmTab : PresetTab
     {
-        public static PresetSpec Spec => Presets.QuickDrawAssembly;
-        public override PresetSpec Tool => Spec;
-        protected override string Title => "Assembly Presets";
-        protected override string Noun => "assemblies";
-        public override string[] NewRow => New;
-        protected override string TilesText => Tiles;
-        protected override int NCols => 16;
+        /// <summary>
+        /// The controls of the values and their column (Remote&gt;&gt;Dyl:PresetWinTiles):
+        /// </summary>
+        public const string Tiles = "nam:2,grp:1,aex:6,ads:8,afl:9,afn:10,ast:11,aii:12,fam:13,fds:14,abl:16,adl:28";
 
-        // The layer key of the border of the Quick Draw preset the window was opened from (null:
-        // from no preset), the units of a pattern (Remote>>Agl:MaterialPatUnits):
+        /// <summary>
+        /// The new preset ((new ...) of Dyl:QuickDrawAsmDlg): a wall of no layers, its Border
+        /// lines and Dividing lines on:
+        /// </summary>
+        public static readonly string[] New = { "", "Wall", "New assembly", "", "1~", "1~", "First", "", "", "", "", "", "", "New assembly", "" };
+
+        /// <summary>
+        /// The layer key of the border of the Quick Draw preset the window was opened from (null:
+        /// from no preset), the units of a pattern (Remote&gt;&gt;Agl:MaterialPatUnits):
+        /// </summary>
         public readonly string QdBorder;
-        public readonly Shows.PatUnits Pats;
 
-        // What Prep makes besides the groups: the materials of the Material list (qa:mats,
-        // qa:grps), the layer keys (mt:keys), the layer key of new lines (qa:bk), the row Add
-        // starts from (qa:def):
+        public readonly Shows.PatUnits Pats;
+        /// <summary>
+        /// What Prep makes besides the groups: the materials of the Material list (qa:mats,
+        /// qa:grps), the layer keys (mt:keys), the layer key of new lines (qa:bk), the row Add
+        /// starts from (qa:def):
+        /// </summary>
         public List<string> Keys;
+
         public AsmWindow.Lists Mats;
         public string Bk = "";
         public string[] Def;
+        /// <summary>
+        /// *qd:layerhatch*, *mt:ends*, *mt:corners*, *mt:laps*, *mt:joints*: the lists of the Band
+        /// Settings window of a layer, (key label), without Ask:
+        /// </summary>
+        private static readonly (string, string)[] HatchModes = { ("Line", "Layer center"), ("Edge", "Layer edge"), ("Origin", "Drawing origin") };
+
+        private static readonly (string Key, (string, string)[] Items)[] BandLists =
+        {
+            ("men", new[] { ("Square", "Square"), ("Open", "Open"), ("Extended", "Extended"), ("Round", "Round"), ("Angled", "Angled") }),
+            ("mco", new[] { ("Mitered", "Mitered"), ("Beveled", "Beveled"), ("Round", "Round"), ("Lapped", "Lapped") }),
+            ("mlt", new[] { ("First", "First segment"), ("Second", "Next segment") }),
+            ("mjo", new[] { ("Interrupted", "Interrupted"), ("Uninterrupted", "Uninterrupted") }),
+        };
+        /// <summary>
+        /// *qd:layerband*: the band settings of a layer when they are the defaults (its last 13
+        /// values, after On):
+        /// </summary>
+        private static readonly string[] LayerBand = AsmWindow.LayerBand.Concat(Assemblies.LayerScale).ToArray();
 
         private AsmTab(Bundle b, Units u, List<string> defined, string qdBorder, Shows.PatUnits pats) : base(b, u, defined)
         {
@@ -75,17 +101,36 @@ namespace AggioCad.Core.Data
             Pats = pats ?? (p => null);
         }
 
-        // (Remote>>Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix):
-        // the presets as saved, fixed, the defaults missing added, in millimetres; null when the
-        // Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
-        // materials (a materials file of DynALisp 1.1, a default file missing). The assemblies
-        // read unscaled (the factor 1: Assemblies.Scale leaves them as they are):
+        public static PresetSpec Spec => Presets.QuickDrawAssembly;
+        public override PresetSpec Tool => Spec;
+        public override string[] NewRow => New;
+        protected override string Title => "Assembly Presets";
+        protected override string Noun => "assemblies";
+        protected override string TilesText => Tiles;
+        protected override int NCols => 16;
+
+        /// <summary>
+        /// (Dyl:QuickDrawUnitInches): the inches of a drawing unit:
+        /// </summary>
+        private double UnitInches =>
+            U.Insunits == 1 ? 1.0 : U.Insunits == 2 ? 12.0 : U.Insunits == 4 ? 1.0 / 25.4 : U.Insunits == 5 ? 1.0 / 2.54
+            : U.Insunits == 6 ? 1000.0 / 25.4 : U.Measurement == 1 ? 1.0 / 25.4 : 1.0;
+
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PresetRead "QuickDrawAssembly" (Agl:QuickDrawAsmDefs) 'Agl:QuickDrawAsmFix):
+        /// the presets as saved, fixed, the defaults missing added, in millimetres; null when the
+        /// Lisp reads them (a layer made of a Quick Draw preset, see Assemblies.NeedsLisp) or the
+        /// materials (a materials file of DynALisp 1.1, a default file missing). The assemblies
+        /// read unscaled (the factor 1: Assemblies.Scale leaves them as they are):
+        /// </summary>
         public static List<string[]> Read(Bundle b, int dimzin) =>
             Materials.Both(b, dimzin) == null ? null : Assemblies.Read(b, 1.0, dimzin);
 
-        // The patterns of the materials joined to their Cut hatch preset (upper case, SOLID and
-        // none left out), whose units the Lisp gives for the previews of the Material list (see
-        // Vals); null when the Lisp reads the materials:
+        /// <summary>
+        /// The patterns of the materials joined to their Cut hatch preset (upper case, SOLID and
+        /// none left out), whose units the Lisp gives for the previews of the Material list (see
+        /// Vals); null when the Lisp reads the materials:
+        /// </summary>
         public static List<string> Patterns(Bundle b, int dimzin)
         {
             var both = Materials.Both(b, dimzin);
@@ -100,11 +145,13 @@ namespace AggioCad.Core.Data
             return res.ToList();
         }
 
-        // (Remote>>Dyl:PresetDialog "QuickDrawAssembly" (Dyl:QuickDrawAsmDlg r)) up to the window:
-        // the presets (rows: those the Lisp read, null: read here), the preset shown that of id
-        // select (else the one shown last, last, else the first), the Show group shw (the
-        // DynalispPresetShowQuickDrawAssembly setting: All when no preset is in it), the sort
-        // srt of the session. null when the Lisp reads the presets or the materials (see Read):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDialog "QuickDrawAssembly" (Dyl:QuickDrawAsmDlg r)) up to the window:
+        /// the presets (rows: those the Lisp read, null: read here), the preset shown that of id
+        /// select (else the one shown last, last, else the first), the Show group shw (the
+        /// DynalispPresetShowQuickDrawAssembly setting: All when no preset is in it), the sort
+        /// srt of the session. null when the Lisp reads the presets or the materials (see Read):
+        /// </summary>
         public static AsmTab Open(Bundle b, Units u, List<string[]> rows, string select, int? last, string shw, string srt,
                                   List<string> defined, string qdBorder, Shows.PatUnits pats)
         {
@@ -116,11 +163,107 @@ namespace AggioCad.Core.Data
             return t;
         }
 
-        // (Remote>>Dyl:PresetWinPrep) with (Dyl:QuickDrawAsmWinPrep): the groups of the Group
-        // list, the materials of the Material list of a layer, the layer keys (those the
-        // assemblies use with those defined), the layer key of new lines (that of the border of
-        // the Quick Draw preset when it is one of them, else the first one) and the row Add
-        // starts from:
+        /// <summary>
+        /// (Dyl:QuickDrawAsmDecode str): the rows of the layers of the window (a row on each line,
+        /// its columns divided by tabs), the lines blank left out:
+        /// </summary>
+        public static List<string[]> Decode(string str) =>
+            str.Split('\n').Where(l => l.Trim(' ', '\t', '\r') != "").Select(l => l.Split('\t')).ToList();
+
+        /// <summary>
+        /// (Dyl:QuickDrawLayersOf rows def): the layers of the rows of the window, or the message
+        /// of the first one not valid:
+        /// </summary>
+        public static (List<Layer> Layers, string Msg) LayersOf(List<string[]> rows, string[] def)
+        {
+            var res = new List<Layer>();
+            foreach (var row in rows)
+            {
+                var r = row.Length >= def.Length ? row : row.Concat(def.Skip(row.Length)).ToArray();
+                var b = Sub(r, 5, 9).Concat(Sub(r, 38, 5)).ToArray();
+                var d = Sub(r, 14, 2).Concat(Sub(r, 17, 10)).ToArray();
+                var h = Sub(r, 27, 11);
+                if (h.Length < 11) h = Sub(def, 27, 11);
+                string msg = null;
+                if (!Assemblies.ScaleP(r[2]))
+                {
+                    msg = "The thickness must be a number greater than 0.";
+                }
+                else if (r[1] == "")
+                {
+                    msg = "No material: add one in the Materials window.";
+                }
+                else if (r[44] != "" && !Assemblies.ShareP(r[45]))
+                {
+                    msg = "The framing must be a percentage greater than 0 and less than 100.";
+                }
+                else if (b[0] == "1" && (msg = First(("mex", b[3]), ("mea", b[4]), ("mml", b[6]))) != null) { }
+                else if (b[0] == "1" && (msg = First(b[9] == "1" ? ("mfc", b[10]) : default, b[11] == "1" ? ("moa", b[12]) : default,
+                                                     b[11] == "1" ? ("mof", b[13]) : default)) != null) { }
+                else if (d[0] == "1" && d[1] == "")
+                {
+                    msg = "No layer key for the border: add one in the Layer Keys window.";
+                }
+                else if (h[0] == "1" && (msg = Overrides(h, 1)) != null) { }
+                else if (d[0] == "1" && (msg = Overrides(d, 2)) != null) { }
+                if (msg != null) return (null, msg);
+                res.Add(new Layer
+                {
+                    Kind = "P",
+                    Ref = r[1],
+                    Thick = r[2],
+                    HatchKey = r[3],
+                    Band = b[0] == "1" || !b.Skip(1).SequenceEqual(LayerBand, StringComparer.Ordinal) ? b : null,
+                    Border = d[0] == "1" || d[1] != Lisp.Nth(def, 15) || new[] { 2, 4, 6, 8, 10 }.Any(i => d[i] == "1")
+                        ? Lisp.Subst(d, 5, Lisp.StrCase(d[5])) : null,
+                    Bearing = r[16] == "1" ? "1" : null,
+                    Hatch = Lisp.Subst(h, 4, Lisp.StrCase(h[4])),
+                    Framing = r[44] != "" ? new[] { r[44], r[45].Trim(' ').Replace(',', '.') } : null,
+                    Variable = r[46] == "1" ? "1" : null,
+                    LowPerm = r[47] == "1" ? "1" : null,
+                });
+            }
+
+            return (res, null);
+        }
+
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDlgCheck key val) for the values of a layer and of the lines:
+        /// </summary>
+        public static string DlgCheck(string key, string val)
+        {
+            switch (key)
+            {
+                case "bcv":
+                    return ColorParse(val) == null
+                        ? "A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it." : null;
+                case "blt": return val == "" ? "The linetype cannot be empty." : null;
+                case "bsc": return !Assemblies.ScaleP(val) ? "The linetype scale must be a number greater than 0." : null;
+                case "btr":
+                    return !(IsDigits(val, 1, 2) && int.Parse(val, CultureInfo.InvariantCulture) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
+                case "mfc": return !Assemblies.ScaleP(val) ? "The width factor must be a number greater than 0." : null;
+                case "mof": return Lisp.Distof(val) == null ? "The origin Y offset must be a number (0: on the line)." : null;
+                case "moa": return Lisp.Distof(val) == null ? "The origin X offset must be a number (0: at the start of the segment)." : null;
+                case "mex":
+                    return val != "" && !(Lisp.Distof(val) is double e && e >= 0)
+                        ? "The extension must be a number, 0 or more (empty: half the width)." : null;
+                case "mea":
+                    return !(Lisp.Distof(val) is double a && a >= -80 && a <= 80)
+                        ? "The end angle must be a number from -80 to 80 (0: square)." : null;
+                case "mml":
+                    return !(Lisp.Distof(val) is double l && l >= 1) ? "The miter limit must be a number, 1 or more (x the width)." : null;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinPrep) with (Dyl:QuickDrawAsmWinPrep): the groups of the Group
+        /// list, the materials of the Material list of a layer, the layer keys (those the
+        /// assemblies use with those defined), the layer key of new lines (that of the border of
+        /// the Quick Draw preset when it is one of them, else the first one) and the row Add
+        /// starts from:
+        /// </summary>
         public override void Prep()
         {
             PrepGroups();
@@ -130,21 +273,10 @@ namespace AggioCad.Core.Data
             Def = AsmWindow.Def(Mats.Mats, Bk);
         }
 
-        // The groups of the materials by id in any case (Dyl:QuickDrawAsmMatGroup), for the rows:
-        private Func<string, string> GroupOf()
-        {
-            var groups = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var m in Mats.Mats)
-            {
-                var k = Lisp.StrCase(m.Id);
-                if (!groups.ContainsKey(k)) groups[k] = m.Group;
-            }
-
-            return id => groups.TryGetValue(Lisp.StrCase(id ?? ""), out var g) ? g : "";
-        }
-
-        // (Remote>>Dyl:PresetWinRows lst): each preset with the columns the window adds
-        // (Dyl:QuickDrawAsmExtra):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinRows lst): each preset with the columns the window adds
+        /// (Dyl:QuickDrawAsmExtra):
+        /// </summary>
         public override List<string[]> Rows(IEnumerable<string[]> lst)
         {
             var group = GroupOf();
@@ -152,30 +284,36 @@ namespace AggioCad.Core.Data
                       .ToList();
         }
 
-        // The new preset ((new ...) of Dyl:QuickDrawAsmDlg): a wall of no layers, its Border
-        // lines and Dividing lines on:
-        public static readonly string[] New = { "", "Wall", "New assembly", "", "1~", "1~", "First", "", "", "", "", "", "", "New assembly", "" };
-
-        // The controls of the values and their column (Remote>>Dyl:PresetWinTiles):
-        public const string Tiles = "nam:2,grp:1,aex:6,ads:8,afl:9,afn:10,ast:11,aii:12,fam:13,fds:14,abl:16,adl:28";
-
-        // *qd:layerhatch*, *mt:ends*, *mt:corners*, *mt:laps*, *mt:joints*: the lists of the Band
-        // Settings window of a layer, (key label), without Ask:
-        private static readonly (string, string)[] HatchModes = { ("Line", "Layer center"), ("Edge", "Layer edge"), ("Origin", "Drawing origin") };
-        private static readonly (string Key, (string, string)[] Items)[] BandLists =
+        /// <summary>
+        /// (Dyl:QuickDrawAsmCheck r): why the assembly r is not valid (null: it is): its layers,
+        /// then its lines, then its ratings:
+        /// </summary>
+        public override string RowCheck(string[] r)
         {
-            ("men", new[] { ("Square", "Square"), ("Open", "Open"), ("Extended", "Extended"), ("Round", "Round"), ("Angled", "Angled") }),
-            ("mco", new[] { ("Mitered", "Mitered"), ("Beveled", "Beveled"), ("Round", "Round"), ("Lapped", "Lapped") }),
-            ("mlt", new[] { ("First", "First segment"), ("Second", "Next segment") }),
-            ("mjo", new[] { ("Interrupted", "Interrupted"), ("Uninterrupted", "Uninterrupted") }),
-        };
+            string ls = Lisp.Nth(r, 3) ?? "";
+            if (ls.Contains('\t', StringComparison.Ordinal)) return LayersOf(Decode(ls), Def).Msg;
+            if (Assemblies.Layers(ls).Count == 0) return "No layers: add one.";
+            var m = LinesCheck(Assemblies.Lines(Lisp.Nth(r, 4)), "Border lines") ?? LinesCheck(Assemblies.Lines(Lisp.Nth(r, 5)), "Dividing lines");
+            if (m != null) return m;
+            var msgs = new[]
+            {
+                "The fire-resistance ratings must be whole numbers of minutes.",
+                "The fire-resistance ratings must be whole numbers of minutes.",
+                "The STC must be a whole number.",
+                "The IIC must be a whole number.",
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                string v = Lisp.Nth(r, 9 + i) ?? "";
+                if (!(v == "" || IsDigits(v, 1, int.MaxValue))) return msgs[i];
+            }
 
-        // (Dyl:QuickDrawUnitInches): the inches of a drawing unit:
-        private double UnitInches =>
-            U.Insunits == 1 ? 1.0 : U.Insunits == 2 ? 12.0 : U.Insunits == 4 ? 1.0 / 25.4 : U.Insunits == 5 ? 1.0 / 2.54
-            : U.Insunits == 6 ? 1000.0 / 25.4 : U.Measurement == 1 ? 1.0 / 25.4 : 1.0;
+            return null;
+        }
 
-        // The values of Dyl:QuickDrawAsmWinVals (wvals), after those of every preset window:
+        /// <summary>
+        /// The values of Dyl:QuickDrawAsmWinVals (wvals), after those of every preset window:
+        /// </summary>
         protected override void More(List<WinVal> res)
         {
             var mats = Mats.Mats;
@@ -254,74 +392,12 @@ namespace AggioCad.Core.Data
             return r;
         }
 
-        // (Dyl:QuickDrawAsmDecode str): the rows of the layers of the window (a row on each line,
-        // its columns divided by tabs), the lines blank left out:
-        public static List<string[]> Decode(string str) =>
-            str.Split('\n').Where(l => l.Trim(' ', '\t', '\r') != "").Select(l => l.Split('\t')).ToList();
-
-        // *qd:layerband*: the band settings of a layer when they are the defaults (its last 13
-        // values, after On):
-        private static readonly string[] LayerBand = AsmWindow.LayerBand.Concat(Assemblies.LayerScale).ToArray();
-
         private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
 
-        // (Dyl:QuickDrawLayersOf rows def): the layers of the rows of the window, or the message
-        // of the first one not valid:
-        public static (List<Layer> Layers, string Msg) LayersOf(List<string[]> rows, string[] def)
-        {
-            var res = new List<Layer>();
-            foreach (var row in rows)
-            {
-                var r = row.Length >= def.Length ? row : row.Concat(def.Skip(row.Length)).ToArray();
-                var b = Sub(r, 5, 9).Concat(Sub(r, 38, 5)).ToArray();
-                var d = Sub(r, 14, 2).Concat(Sub(r, 17, 10)).ToArray();
-                var h = Sub(r, 27, 11);
-                if (h.Length < 11) h = Sub(def, 27, 11);
-                string msg = null;
-                if (!Assemblies.ScaleP(r[2]))
-                {
-                    msg = "The thickness must be a number greater than 0.";
-                }
-                else if (r[1] == "")
-                {
-                    msg = "No material: add one in the Materials window.";
-                }
-                else if (r[44] != "" && !Assemblies.ShareP(r[45]))
-                {
-                    msg = "The framing must be a percentage greater than 0 and less than 100.";
-                }
-                else if (b[0] == "1" && (msg = First(("mex", b[3]), ("mea", b[4]), ("mml", b[6]))) != null) { }
-                else if (b[0] == "1" && (msg = First(b[9] == "1" ? ("mfc", b[10]) : default, b[11] == "1" ? ("moa", b[12]) : default,
-                                                     b[11] == "1" ? ("mof", b[13]) : default)) != null) { }
-                else if (d[0] == "1" && d[1] == "")
-                {
-                    msg = "No layer key for the border: add one in the Layer Keys window.";
-                }
-                else if (h[0] == "1" && (msg = Overrides(h, 1)) != null) { }
-                else if (d[0] == "1" && (msg = Overrides(d, 2)) != null) { }
-                if (msg != null) return (null, msg);
-                res.Add(new Layer
-                {
-                    Kind = "P",
-                    Ref = r[1],
-                    Thick = r[2],
-                    HatchKey = r[3],
-                    Band = b[0] == "1" || !b.Skip(1).SequenceEqual(LayerBand, StringComparer.Ordinal) ? b : null,
-                    Border = d[0] == "1" || d[1] != Lisp.Nth(def, 15) || new[] { 2, 4, 6, 8, 10 }.Any(i => d[i] == "1")
-                        ? Lisp.Subst(d, 5, Lisp.StrCase(d[5])) : null,
-                    Bearing = r[16] == "1" ? "1" : null,
-                    Hatch = Lisp.Subst(h, 4, Lisp.StrCase(h[4])),
-                    Framing = r[44] != "" ? new[] { r[44], r[45].Trim(' ').Replace(',', '.') } : null,
-                    Variable = r[46] == "1" ? "1" : null,
-                    LowPerm = r[47] == "1" ? "1" : null,
-                });
-            }
-
-            return (res, null);
-        }
-
-        // The message of the first value of checks not valid (Remote>>Agl:MaterialDlgCheck); a
-        // check of no key (default) is left out:
+        /// <summary>
+        /// The message of the first value of checks not valid (Remote&gt;&gt;Agl:MaterialDlgCheck); a
+        /// check of no key (default) is left out:
+        /// </summary>
         private static string First(params (string Key, string Val)[] checks)
         {
             foreach (var c in checks)
@@ -329,72 +405,38 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // The overrides of a hatch (from 1), of a border or of lines (from 2): the color, the
-        // linetype, the linetype scale and the transparency each checked when it is on:
+        /// <summary>
+        /// The overrides of a hatch (from 1), of a border or of lines (from 2): the color, the
+        /// linetype, the linetype scale and the transparency each checked when it is on:
+        /// </summary>
         private static string Overrides(string[] x, int from) =>
             First(new[] { ("bcv", 0), ("blt", 2), ("bsc", 4), ("btr", 8) }
                   .Select(c => Lisp.Nth(x, from + c.Item2) == "1" ? (c.Item1, Lisp.Nth(x, from + c.Item2 + 1)) : default((string, string)))
                   .ToArray());
 
-        // (Remote>>Agl:MaterialDlgCheck key val) for the values of a layer and of the lines:
-        public static string DlgCheck(string key, string val)
-        {
-            switch (key)
-            {
-                case "bcv":
-                    return ColorParse(val) == null
-                        ? "A color is an AutoCAD color number 1-255 or r,g,b (0-255 each), or use the open button beside it." : null;
-                case "blt": return val == "" ? "The linetype cannot be empty." : null;
-                case "bsc": return !Assemblies.ScaleP(val) ? "The linetype scale must be a number greater than 0." : null;
-                case "btr":
-                    return !(IsDigits(val, 1, 2) && int.Parse(val, CultureInfo.InvariantCulture) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
-                case "mfc": return !Assemblies.ScaleP(val) ? "The width factor must be a number greater than 0." : null;
-                case "mof": return Lisp.Distof(val) == null ? "The origin Y offset must be a number (0: on the line)." : null;
-                case "moa": return Lisp.Distof(val) == null ? "The origin X offset must be a number (0: at the start of the segment)." : null;
-                case "mex":
-                    return val != "" && !(Lisp.Distof(val) is double e && e >= 0)
-                        ? "The extension must be a number, 0 or more (empty: half the width)." : null;
-                case "mea":
-                    return !(Lisp.Distof(val) is double a && a >= -80 && a <= 80)
-                        ? "The end angle must be a number from -80 to 80 (0: square)." : null;
-                case "mml":
-                    return !(Lisp.Distof(val) is double l && l >= 1) ? "The miter limit must be a number, 1 or more (x the width)." : null;
-            }
-
-            return null;
-        }
-
-        // (Dyl:QuickDrawAsmCheck r): why the assembly r is not valid (null: it is): its layers,
-        // then its lines, then its ratings:
-        public override string RowCheck(string[] r)
-        {
-            string ls = Lisp.Nth(r, 3) ?? "";
-            if (ls.Contains('\t', StringComparison.Ordinal)) return LayersOf(Decode(ls), Def).Msg;
-            if (Assemblies.Layers(ls).Count == 0) return "No layers: add one.";
-            var m = LinesCheck(Assemblies.Lines(Lisp.Nth(r, 4)), "Border lines") ?? LinesCheck(Assemblies.Lines(Lisp.Nth(r, 5)), "Dividing lines");
-            if (m != null) return m;
-            var msgs = new[]
-            {
-                "The fire-resistance ratings must be whole numbers of minutes.",
-                "The fire-resistance ratings must be whole numbers of minutes.",
-                "The STC must be a whole number.",
-                "The IIC must be a whole number.",
-            };
-            for (int i = 0; i < 4; i++)
-            {
-                string v = Lisp.Nth(r, 9 + i) ?? "";
-                if (!(v == "" || IsDigits(v, 1, int.MaxValue))) return msgs[i];
-            }
-
-            return null;
-        }
-
-        // (Dyl:QuickDrawAsmLinesCheck d name):
+        /// <summary>
+        /// (Dyl:QuickDrawAsmLinesCheck d name):
+        /// </summary>
         private static string LinesCheck(string[] d, string name)
         {
             if (d[0] != "1") return null;
             if (d[1] == "") return name + ": no layer key, add one in the Layer Keys window.";
             return Overrides(d, 2);
+        }
+
+        /// <summary>
+        /// The groups of the materials by id in any case (Dyl:QuickDrawAsmMatGroup), for the rows:
+        /// </summary>
+        private Func<string, string> GroupOf()
+        {
+            var groups = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var m in Mats.Mats)
+            {
+                var k = Lisp.StrCase(m.Id);
+                if (!groups.ContainsKey(k)) groups[k] = m.Group;
+            }
+
+            return id => groups.TryGetValue(Lisp.StrCase(id ?? ""), out var g) ? g : "";
         }
     }
 }

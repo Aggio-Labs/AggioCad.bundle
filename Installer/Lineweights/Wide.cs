@@ -37,188 +37,19 @@ namespace AggioCad.Lineweights
 {
     public class Wide : DrawableOverrule
     {
-        [ThreadStatic]
-        private static bool _native;
         public static long Drawn;
         public static long Native;
         public static long Unknown;
         public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
+        [ThreadStatic]
+        private static bool _native;
 
-        // The curves and the hatches drawn wide, of a drawing only (not the copies a command
-        // drags).
-        public override bool IsApplicable(RXObject o) =>
-            Settings.On && (o is Line || o is Arc || o is Circle || o is Polyline || o is Ellipse || o is Spline || o is Hatch)
-            && ((DBObject)o).Database != null;
-
-        public override bool WorldDraw(Drawable d, WorldDraw wd)
-        {
-            if (_native || wd.Context.IsPlotGeneration || wd.RegenType != RegenType.StandardDisplay)
-                return base.WorldDraw(d, wd);
-            return false;      // drawn by ViewportDraw
-        }
-
-        public override void ViewportDraw(Drawable d, ViewportDraw vd)
-        {
-            if (_native) { base.ViewportDraw(d, vd); return; }
-            bool done = false;
-            long t0 = Stopwatch.GetTimestamp();
-            try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
-            catch (System.Exception ex) { LastError = ex.Message; }
-            Interlocked.Add(ref Ticks, Stopwatch.GetTimestamp() - t0);
-            if (done) { Interlocked.Increment(ref Drawn); return; }
-            Interlocked.Increment(ref Native);
-            _native = true;
-            try { vd.Geometry.Draw(d); }
-            finally { _native = false; }
-        }
-
-        // The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
-        // is left to AutoCAD; style: the plot style it plots with, null for none.
-        private static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
-        {
-            style = null;
-            var s = State.Of(e.Database);
-
-            // The view of the viewport, from the drawing it belongs to (an object of an xref
-            // is of the drawing of the xref, the viewport of the drawing open):
-            var vid = vd.ViewportObjectId;
-            var host = !vid.IsNull && vid.Database != null && vid.Database != e.Database ? State.Of(vid.Database) : s;
-            var view = host.ViewOf(vid);
-            if (!Resolve(e, s, Context.Top, out var p)) return 0;
-            style = Style(p, s, view.Table);
-            double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t
-                      : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
-            double w = Widths.Of(mm, view.Scale, host.Metric);
-            if (w <= 0) return 0;
-
-            // In a block inserted at a scale (a symbol, a tag, an annotative block), the object
-            // is drawn in the coordinates of the block: its width is divided by that scale.
-            double k = BlockScale(vd.Geometry.ModelToWorldTransform, normal);
-            w /= k * Lack(Context.Top, e.BlockId, k);
-            return w > 0 && !double.IsNaN(w) && !double.IsInfinity(w) ? w : 0;
-        }
-
-        private static bool Draw(Curve c, ViewportDraw vd)
-        {
-            Vector3d normal;
-            try { normal = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { normal = Vector3d.ZAxis; }
-            double w = Width(c, normal, vd, out var style);
-            if (w <= 0) return false;
-
-            var traits = vd.SubEntityTraits;
-            using (var pl = Shape(c, w))
-            {
-                if (pl == null || pl.NumberOfVertices < 2) return false;
-                int n = pl.NumberOfVertices;
-                vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
-
-                // The round ends of a lineweight plotted (butt and square left square):
-                bool round = style == null || style.EndStyle >= 2;
-                if (round && !pl.Closed)
-                {
-                    var fill = traits.FillType;
-                    traits.FillType = FillType.FillAlways;
-                    vd.Geometry.Circle(pl.GetPoint3dAt(0), w / 2, pl.Normal);
-                    vd.Geometry.Circle(pl.GetPoint3dAt(n - 1), w / 2, pl.Normal);
-                    traits.FillType = fill;
-                }
-            }
-
-            return true;
-        }
-
-        // The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
-        // the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
-        // is left to AutoCAD, which draws its fill.
-        private static bool DrawHatch(Hatch h, ViewportDraw vd)
-        {
-            if (h.IsSolidFill || h.IsGradient || (h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID")) return false;
-            try { if (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None) return false; }
-            catch { }
-            var normal = h.Normal;
-            double w = Width(h, normal, vd, out _);
-            if (w <= 0) return false;
-            int n = h.NumberOfHatchLines;
-            if (n <= 0) return false;
-            var traits = vd.SubEntityTraits;
-            var m = Matrix3d.PlaneToWorld(normal);
-            double z = h.Elevation;
-            using (var pl = New(normal, z))
-            {
-                pl.AddVertexAt(0, Point2d.Origin, 0, w, w);
-                pl.AddVertexAt(1, new Point2d(1, 0), 0, w, w);
-                for (int i = 0; i < n; i++)
-                {
-                    var l = h.GetHatchLineDataAt(i);
-                    var a = l.StartPoint;
-                    var b = l.EndPoint;
-                    if (a.GetDistanceTo(b) < w * 1e-3)
-                    {
-                        var fill = traits.FillType;
-                        traits.FillType = FillType.FillAlways;
-                        vd.Geometry.Circle(new Point3d(a.X, a.Y, z).TransformBy(m), w / 2, normal);
-                        traits.FillType = fill;
-                        continue;
-                    }
-
-                    pl.SetPointAt(0, a);
-                    pl.SetPointAt(1, b);
-                    vd.Geometry.Polyline(pl, 0, 1);
-                }
-            }
-
-            return true;
-        }
-
-        // The scale of the blocks an object is drawn in (all their transforms): the mean of how
-        // much they stretch two directions of its plane; 1 at the top level.
-        internal static double BlockScale(Matrix3d m, Vector3d n)
-        {
-            if (m.IsEqualTo(Matrix3d.Identity)) return 1;
-            var u = n.GetPerpendicularVector().GetNormal();
-            var v = n.CrossProduct(u).GetNormal();
-            double k = Math.Sqrt(u.TransformBy(m).Length * v.TransformBy(m).Length);
-            return k > 1e-12 ? k : 1;
-        }
-
-        // What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0
-        // takes the layer of the block reference, ByBlock its colour, lineweight or plot style
-        // (the block reference resolved the same way in the block that holds it). Top level,
-        // ByBlock is white, the default lineweight and the Normal plot style.
-        public struct Props
-        {
-            public ObjectId Layer;
-            public int Aci;            // 1 to 255, -1 for a true colour
-            public int Lineweight;     // hundredths of mm, or -3 (Default)
-            public string PlotStyle;
-
-            // The scale the transform of the draw lacks (0: none). A multileader draws the
-            // block of its content itself: ContentBlock is that block, Outer the scale of the
-            // transform the multileader is drawn in, Content the scale of its block (its block
-            // scale times its overall scale), counted only when the transform does not hold it.
-            public double Lack;
-            public ObjectId ContentBlock;
-            public double Outer;
-            public double Content;
-        }
-
-        // The scale the transform lacks for an object of the block owner, drawn in a transform
-        // of scale actual, under the frame f of the stack.
-        internal static double Lack(Props? f, ObjectId owner, double actual)
-        {
-            if (f == null) return 1;
-            var t = f.Value;
-            double lack = t.Lack > 0 ? t.Lack : 1;
-            if (!t.ContentBlock.IsNull && t.ContentBlock == owner && t.Content > 0
-                && Math.Abs(actual - t.Outer) <= 1e-6 * Math.Max(1, t.Outer))
-                return lack * t.Content;
-            return lack;
-        }
-
-        // False when the object depends on a block reference that is not known (AutoCAD drew
-        // the block apart from its references): it is left to AutoCAD rather than drawn with
-        // the width of layer 0.
+        /// <summary>
+        /// False when the object depends on a block reference that is not known (AutoCAD drew
+        /// the block apart from its references): it is left to AutoCAD rather than drawn with
+        /// the width of layer 0.
+        /// </summary>
         public static bool Resolve(Entity e, State s, Props? outer, out Props p)
         {
             p = default;
@@ -248,11 +79,69 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        private static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
+        /// <summary>
+        /// The curves and the hatches drawn wide, of a drawing only (not the copies a command
+        /// drags).
+        /// </summary>
+        public override bool IsApplicable(RXObject o) =>
+            Settings.On && (o is Line || o is Arc || o is Circle || o is Polyline || o is Ellipse || o is Spline || o is Hatch)
+            && ((DBObject)o).Database != null;
 
-        // The plot style of what an object plots with in a table: by its colour in a .ctb, by
-        // its plot style name in a .stb; null for none (no table, a true colour, a name the
-        // table does not have).
+        public override bool WorldDraw(Drawable d, WorldDraw wd)
+        {
+            if (_native || wd.Context.IsPlotGeneration || wd.RegenType != RegenType.StandardDisplay)
+                return base.WorldDraw(d, wd);
+            return false;      // drawn by ViewportDraw
+        }
+
+        public override void ViewportDraw(Drawable d, ViewportDraw vd)
+        {
+            if (_native) { base.ViewportDraw(d, vd); return; }
+            bool done = false;
+            long t0 = Stopwatch.GetTimestamp();
+            try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
+            catch (System.Exception ex) { LastError = ex.Message; }
+            Interlocked.Add(ref Ticks, Stopwatch.GetTimestamp() - t0);
+            if (done) { Interlocked.Increment(ref Drawn); return; }
+            Interlocked.Increment(ref Native);
+            _native = true;
+            try { vd.Geometry.Draw(d); }
+            finally { _native = false; }
+        }
+
+        /// <summary>
+        /// The scale of the blocks an object is drawn in (all their transforms): the mean of how
+        /// much they stretch two directions of its plane; 1 at the top level.
+        /// </summary>
+        internal static double BlockScale(Matrix3d m, Vector3d n)
+        {
+            if (m.IsEqualTo(Matrix3d.Identity)) return 1;
+            var u = n.GetPerpendicularVector().GetNormal();
+            var v = n.CrossProduct(u).GetNormal();
+            double k = Math.Sqrt(u.TransformBy(m).Length * v.TransformBy(m).Length);
+            return k > 1e-12 ? k : 1;
+        }
+
+        /// <summary>
+        /// The scale the transform lacks for an object of the block owner, drawn in a transform
+        /// of scale actual, under the frame f of the stack.
+        /// </summary>
+        internal static double Lack(Props? f, ObjectId owner, double actual)
+        {
+            if (f == null) return 1;
+            var t = f.Value;
+            double lack = t.Lack > 0 ? t.Lack : 1;
+            if (!t.ContentBlock.IsNull && t.ContentBlock == owner && t.Content > 0
+                && Math.Abs(actual - t.Outer) <= 1e-6 * Math.Max(1, t.Outer))
+                return lack * t.Content;
+            return lack;
+        }
+
+        /// <summary>
+        /// The plot style of what an object plots with in a table: by its colour in a .ctb, by
+        /// its plot style name in a .stb; null for none (no table, a true colour, a name the
+        /// table does not have).
+        /// </summary>
         internal static PlotStyle Style(Props p, State s, PlotStyleTable table)
         {
             if (table == null || !Settings.PlotStyle) return null;
@@ -260,7 +149,9 @@ namespace AggioCad.Lineweights
             return table.OfName(p.PlotStyle);
         }
 
-        // The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
+        /// <summary>
+        /// The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
+        /// </summary>
         internal static Polyline Shape(Curve c, double w)
         {
             switch (c)
@@ -337,7 +228,136 @@ namespace AggioCad.Lineweights
             return null;
         }
 
+        /// <summary>
+        /// The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
+        /// is left to AutoCAD; style: the plot style it plots with, null for none.
+        /// </summary>
+        private static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
+        {
+            style = null;
+            var s = State.Of(e.Database);
+
+            // The view of the viewport, from the drawing it belongs to (an object of an xref
+            // is of the drawing of the xref, the viewport of the drawing open):
+            var vid = vd.ViewportObjectId;
+            var host = !vid.IsNull && vid.Database != null && vid.Database != e.Database ? State.Of(vid.Database) : s;
+            var view = host.ViewOf(vid);
+            if (!Resolve(e, s, Context.Top, out var p)) return 0;
+            style = Style(p, s, view.Table);
+            double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t
+                      : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
+            double w = Widths.Of(mm, view.Scale, host.Metric);
+            if (w <= 0) return 0;
+
+            // In a block inserted at a scale (a symbol, a tag, an annotative block), the object
+            // is drawn in the coordinates of the block: its width is divided by that scale.
+            double k = BlockScale(vd.Geometry.ModelToWorldTransform, normal);
+            w /= k * Lack(Context.Top, e.BlockId, k);
+            return w > 0 && !double.IsNaN(w) && !double.IsInfinity(w) ? w : 0;
+        }
+
+        private static bool Draw(Curve c, ViewportDraw vd)
+        {
+            Vector3d normal;
+            try { normal = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { normal = Vector3d.ZAxis; }
+            double w = Width(c, normal, vd, out var style);
+            if (w <= 0) return false;
+
+            var traits = vd.SubEntityTraits;
+            using (var pl = Shape(c, w))
+            {
+                if (pl == null || pl.NumberOfVertices < 2) return false;
+                int n = pl.NumberOfVertices;
+                vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
+
+                // The round ends of a lineweight plotted (butt and square left square):
+                bool round = style == null || style.EndStyle >= 2;
+                if (round && !pl.Closed)
+                {
+                    var fill = traits.FillType;
+                    traits.FillType = FillType.FillAlways;
+                    vd.Geometry.Circle(pl.GetPoint3dAt(0), w / 2, pl.Normal);
+                    vd.Geometry.Circle(pl.GetPoint3dAt(n - 1), w / 2, pl.Normal);
+                    traits.FillType = fill;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
+        /// the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
+        /// is left to AutoCAD, which draws its fill.
+        /// </summary>
+        private static bool DrawHatch(Hatch h, ViewportDraw vd)
+        {
+            if (h.IsSolidFill || h.IsGradient || (h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID")) return false;
+            try { if (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None) return false; }
+            catch { }
+            var normal = h.Normal;
+            double w = Width(h, normal, vd, out _);
+            if (w <= 0) return false;
+            int n = h.NumberOfHatchLines;
+            if (n <= 0) return false;
+            var traits = vd.SubEntityTraits;
+            var m = Matrix3d.PlaneToWorld(normal);
+            double z = h.Elevation;
+            using (var pl = New(normal, z))
+            {
+                pl.AddVertexAt(0, Point2d.Origin, 0, w, w);
+                pl.AddVertexAt(1, new Point2d(1, 0), 0, w, w);
+                for (int i = 0; i < n; i++)
+                {
+                    var l = h.GetHatchLineDataAt(i);
+                    var a = l.StartPoint;
+                    var b = l.EndPoint;
+                    if (a.GetDistanceTo(b) < w * 1e-3)
+                    {
+                        var fill = traits.FillType;
+                        traits.FillType = FillType.FillAlways;
+                        vd.Geometry.Circle(new Point3d(a.X, a.Y, z).TransformBy(m), w / 2, normal);
+                        traits.FillType = fill;
+                        continue;
+                    }
+
+                    pl.SetPointAt(0, a);
+                    pl.SetPointAt(1, b);
+                    vd.Geometry.Polyline(pl, 0, 1);
+                }
+            }
+
+            return true;
+        }
+
+        private static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
+
         private static Polyline New(Vector3d normal, double elevation) =>
             new Polyline { Normal = normal, Elevation = elevation, Plinegen = true };
+
+        /// <summary>
+        /// What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0
+        /// takes the layer of the block reference, ByBlock its colour, lineweight or plot style
+        /// (the block reference resolved the same way in the block that holds it). Top level,
+        /// ByBlock is white, the default lineweight and the Normal plot style.
+        /// </summary>
+        public struct Props
+        {
+            public ObjectId Layer;
+            public int Aci;            // 1 to 255, -1 for a true colour
+            public int Lineweight;     // hundredths of mm, or -3 (Default)
+            public string PlotStyle;
+
+            /// <summary>
+            /// The scale the transform of the draw lacks (0: none). A multileader draws the
+            /// block of its content itself: ContentBlock is that block, Outer the scale of the
+            /// transform the multileader is drawn in, Content the scale of its block (its block
+            /// scale times its overall scale), counted only when the transform does not hold it.
+            /// </summary>
+            public double Lack;
+            public ObjectId ContentBlock;
+            public double Outer;
+            public double Content;
+        }
     }
 }

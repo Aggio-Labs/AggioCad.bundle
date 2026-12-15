@@ -61,6 +61,11 @@ namespace AggioCad.Windows
 {
     internal static class Program
     {
+        /// <summary>
+        /// The margin of the window kept around a section:
+        /// </summary>
+        private const double SectionPad = 12;
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -118,18 +123,6 @@ namespace AggioCad.Windows
 
             Console.WriteLine(done + " pictures drawn" + (errors > 0 ? ", " + errors + " failed" : "") + ".");
             return errors > 0 ? 1 : 0;
-        }
-
-        // ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
-        private sealed class MemPlaces : IPlaces
-        {
-            private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
-
-            public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
-
-            public void Set(string name, string value) => _d[name] = value;
-
-            public string First => _d.Keys.FirstOrDefault();
         }
 
         private static void FitCheck(string xaml, string sample)
@@ -201,7 +194,9 @@ namespace AggioCad.Windows
             Dispatcher.PushFrame(frame);
         }
 
-        // The folder of PackageContents.xml, from the current folder up:
+        /// <summary>
+        /// The folder of PackageContents.xml, from the current folder up:
+        /// </summary>
         private static string Root()
         {
             for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
@@ -209,12 +204,16 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The items of a list, divided by |; \| is a | inside an item (a shape of Quick Shape,
-        // Library|Block):
+        /// <summary>
+        /// The items of a list, divided by |; \| is a | inside an item (a shape of Quick Shape,
+        /// Library|Block):
+        /// </summary>
         private static List<string> Items(string value) =>
             value.Replace("\\|", "\u0001", StringComparison.Ordinal).Split('|').Select(x => x.Replace("\u0001", "|", StringComparison.Ordinal)).ToList();
 
-        // The values of a sample file, as the Lisp gives them:
+        /// <summary>
+        /// The values of a sample file, as the Lisp gives them:
+        /// </summary>
         private static void Read(Session s, string sample)
         {
             if (!File.Exists(sample)) throw new FileNotFoundException("Sample values not found: " + sample);
@@ -252,7 +251,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The part of a window a Section names (see the top of this file):
+        /// <summary>
+        /// The part of a window a Section names (see the top of this file):
+        /// </summary>
         private static FrameworkElement Part(DependencyObject root, string spec)
         {
             int colon = spec.IndexOf(':', StringComparison.Ordinal);
@@ -280,7 +281,9 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // Every element of a type below root, in the visual tree:
+        /// <summary>
+        /// Every element of a type below root, in the visual tree:
+        /// </summary>
         private static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -291,11 +294,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // The picture of the light theme beside the one of AggioCad Dark: <Page>-window-light.png.
+        /// <summary>
+        /// The picture of the light theme beside the one of AggioCad Dark: &lt;Page&gt;-window-light.png.
+        /// </summary>
         private static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
-
-        // The margin of the window kept around a section:
-        private const double SectionPad = 12;
 
         private static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
         {
@@ -396,6 +398,20 @@ namespace AggioCad.Windows
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(picture));
             using (var fs = File.Create(png)) enc.Save(fs);
+        }
+
+        /// <summary>
+        /// ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
+        /// </summary>
+        private sealed class MemPlaces : IPlaces
+        {
+            private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
+
+            public string First => _d.Keys.FirstOrDefault();
+
+            public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
+
+            public void Set(string name, string value) => _d[name] = value;
         }
     }
 }

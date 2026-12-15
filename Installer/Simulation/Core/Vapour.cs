@@ -43,6 +43,18 @@ namespace AggioCad.Simulation.Core
 {
     public class Vapour
     {
+        public const int MaxRounds = 200;
+
+        public const double Loose = 1e-6;   // the residual of the solves while the cells held change
+        /// <summary>
+        /// Between two solves, the cells held and the cells next to them relaxed alone (projected
+        /// Gauss-Seidel): each one at the pressure its neighbours give it, held at the saturation
+        /// pressure when that is above it. The edge of a band of cells held moves by one cell a
+        /// sweep, at the cost of the band alone, where a solve of the whole detail would move it
+        /// by one cell too. A cell wet stays held. Returns the sweeps:
+        /// </summary>
+        public const int MaxSweeps = 2000;
+
         public Detail Detail;
         public double[] Pv;              // by cell: Pa, NaN where no material or not solved
         public double[] Psat;            // by cell: Pa, the saturation pressure at its temperature
@@ -53,25 +65,13 @@ namespace AggioCad.Simulation.Core
         public int Sweeps;               // the sweeps of the cells around the cells held, between them
         public bool Converged = true;    // false when the cells held still changed after MaxRounds
 
-        public const int MaxRounds = 200;
-        public const double Loose = 1e-6;   // the residual of the solves while the cells held change
-
-        // The relative humidity of the cell c (0 to 1), NaN where it has none:
-        public double Rh(int c) => Pv[c] / Psat[c];
-
-        // The total condensing, ng/(s.m) of depth:
-        public double Total()
-        {
-            double t = 0;
-            foreach (var r in Rate) t += r;
-            return t;
-        }
-
-        // The detail d, the water vapour permeability of each region (ng/(Pa.s.m), by index of
-        // d.Regions; NaN or 0 for a climate or a material without one), the relative humidity
-        // (%) of each climate region, the heat flow th (its temperatures by cell, and of the
-        // climates temp, C), and the metres of a drawing unit; wet, by cell, the cells that hold
-        // water (null: none):
+        /// <summary>
+        /// The detail d, the water vapour permeability of each region (ng/(Pa.s.m), by index of
+        /// d.Regions; NaN or 0 for a climate or a material without one), the relative humidity
+        /// (%) of each climate region, the heat flow th (its temperatures by cell, and of the
+        /// climates temp, C), and the metres of a drawing unit; wet, by cell, the cells that hold
+        /// water (null: none):
+        /// </summary>
         public static Vapour Solve(Detail d, double[] delta, double[] rh, Thermal th, double[] temp, double metres, bool[] wet = null)
         {
             var g = d.Grid;
@@ -187,12 +187,31 @@ namespace AggioCad.Simulation.Core
             return v;
         }
 
-        // Between two solves, the cells held and the cells next to them relaxed alone (projected
-        // Gauss-Seidel): each one at the pressure its neighbours give it, held at the saturation
-        // pressure when that is above it. The edge of a band of cells held moves by one cell a
-        // sweep, at the cost of the band alone, where a solve of the whole detail would move it
-        // by one cell too. A cell wet stays held. Returns the sweeps:
-        public const int MaxSweeps = 2000;
+        /// <summary>
+        /// The equivalent permeability of a region of a fixed permeance w (a membrane): its
+        /// permeance times its thickness, the smaller side of its bounds, in metres:
+        /// </summary>
+        public static double Equivalent(Shape s, double w, double metres)
+        {
+            var bb = s.Bounds;
+            if (bb.IsEmpty || !(w > 0)) return double.NaN;
+            return Math.Min(bb.Width, bb.Height) * metres * w;
+        }
+
+        /// <summary>
+        /// The relative humidity of the cell c (0 to 1), NaN where it has none:
+        /// </summary>
+        public double Rh(int c) => Pv[c] / Psat[c];
+
+        /// <summary>
+        /// The total condensing, ng/(s.m) of depth:
+        /// </summary>
+        public double Total()
+        {
+            double t = 0;
+            foreach (var r in Rate) t += r;
+            return t;
+        }
 
         private static int Relax(Vapour v, bool[] solved, bool[] held, bool[] wet, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp)
         {
@@ -233,9 +252,11 @@ namespace AggioCad.Simulation.Core
             return sweep;
         }
 
-        // The face between the cells a and b (b after a on one axis), as Thermal.Face: between two
-        // cells solved, its conductance in g[a]; between a cell solved and a climate with a
-        // pressure, in kc and kp of the cell:
+        /// <summary>
+        /// The face between the cells a and b (b after a on one axis), as Thermal.Face: between two
+        /// cells solved, its conductance in g[a]; between a cell solved and a climate with a
+        /// pressure, in kc and kp of the cell:
+        /// </summary>
         private static void Face(Detail d, bool[] solved, double[] delta, double[] pc, int a, int b, double da, double db, double len,
                          double[] g, double[] kc, double[] kp)
         {
@@ -260,9 +281,11 @@ namespace AggioCad.Simulation.Core
             kp[m] += k * pc[cl];
         }
 
-        // The face of conductance k between the cell c (not held) and its neighbour e: in the
-        // matrix when e is not held either (its coupling in a[c] when e is after c), on the right
-        // side when e is held (at its saturation pressure):
+        /// <summary>
+        /// The face of conductance k between the cell c (not held) and its neighbour e: in the
+        /// matrix when e is not held either (its coupling in a[c] when e is after c), on the right
+        /// side when e is held (at its saturation pressure):
+        /// </summary>
         private static void Couple(int c, int e, double k, bool[] on, bool[] held, double[] psat, double[] diag, double[] b, double[] a)
         {
             if (k == 0) return;
@@ -274,7 +297,9 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // What comes into the cell c less what goes out (ng/(s.m)), its neighbours and climates:
+        /// <summary>
+        /// What comes into the cell c less what goes out (ng/(s.m)), its neighbours and climates:
+        /// </summary>
         private static double Net(Vapour v, int c, int nx, int n, double[] ge, double[] gn, double[] kc, double[] kp, bool[] solved)
         {
             double p = v.Pv[c], net = kp[c] - (kc[c] * p);
@@ -283,15 +308,6 @@ namespace AggioCad.Simulation.Core
             if (c + nx < n && gn[c] != 0) net += gn[c] * (v.Pv[c + nx] - p);
             if (c >= nx && gn[c - nx] != 0) net += gn[c - nx] * (v.Pv[c - nx] - p);
             return net;
-        }
-
-        // The equivalent permeability of a region of a fixed permeance w (a membrane): its
-        // permeance times its thickness, the smaller side of its bounds, in metres:
-        public static double Equivalent(Shape s, double w, double metres)
-        {
-            var bb = s.Bounds;
-            if (bb.IsEmpty || !(w > 0)) return double.NaN;
-            return Math.Min(bb.Width, bb.Height) * metres * w;
         }
     }
 }

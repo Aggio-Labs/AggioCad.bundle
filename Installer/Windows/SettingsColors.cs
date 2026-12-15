@@ -37,14 +37,18 @@ namespace AggioCad.Windows
         public const string Mode = "dmo";
         public const string Filter = "flt";
 
-        // The modes that have colours of their own (key label), as Settings.DisplayColors:
+        /// <summary>
+        /// The modes that have colours of their own (key label), as Settings.DisplayColors:
+        /// </summary>
         private static IEnumerable<(string Key, string Label)> Modes =>
             Settings.DisplayColors.Where(m => m.Key != "PlotStyle");
 
         public static string File(string res) => Path.Combine(res, "DisplayColors.csv");
 
-        // The rows (mode key, code, color) of a file, in its order, without its header; none when
-        // it cannot be read:
+        /// <summary>
+        /// The rows (mode key, code, color) of a file, in its order, without its header; none when
+        /// it cannot be read:
+        /// </summary>
         public static List<string[]> Read(Bundle b, string path)
         {
             var res = new List<string[]>();
@@ -62,16 +66,18 @@ namespace AggioCad.Windows
             return res;
         }
 
+        public static bool Same(List<string[]> a, List<string[]> b) =>
+            a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(s => s);
+
         private static int Col(string[] head, string name) =>
             Array.FindIndex(head, h => string.Equals((h ?? "").Trim().Trim('﻿', '"'), name, StringComparison.OrdinalIgnoreCase));
 
         private static string Cell(string[] r, int i) => i < r.Length ? (r[i] ?? "").Trim() : "";
 
-        public static bool Same(List<string[]> a, List<string[]> b) =>
-            a.Count == b.Count && a.Zip(b, (x, y) => x.SequenceEqual(y)).All(s => s);
-
-        // The rows, the defaults (Reset), the new row and the modes given to the window; its
-        // filter on the mode chosen (key, null: none):
+        /// <summary>
+        /// The rows, the defaults (Reset), the new row and the modes given to the window; its
+        /// filter on the mode chosen (key, null: none):
+        /// </summary>
         public static void Give(Session s, Bundle b, string res, List<string[]> rows, string mode, string lang)
         {
             var desc = Descriptions(b, res, lang);
@@ -89,8 +95,10 @@ namespace AggioCad.Windows
             s.Values[Filter] = mode != null && Modes.Any(m => m.Key == mode) ? Label(mode) : "";
         }
 
-        // The rows (mode key, code, color) of the window: a code given twice in a mode keeps its
-        // first row, as the plugin reads it.
+        /// <summary>
+        /// The rows (mode key, code, color) of the window: a code given twice in a mode keeps its
+        /// first row, as the plugin reads it.
+        /// </summary>
         public static List<string[]> Got(Session s)
         {
             var res = new List<string[]>();
@@ -107,14 +115,18 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The rows written, their header first:
+        /// <summary>
+        /// The rows written, their header first:
+        /// </summary>
         public static bool Write(Bundle b, string res, List<string[]> rows) =>
             b.Write(new[] { new[] { "Mode", "Code", "Color" } }.Concat(rows).ToList(), b.UserFileW(File(res)));
 
         private static string Label(string key) => Modes.FirstOrDefault(m => m.Key == key).Label ?? key;
 
-        // The description of each code of the layer standard ("Designator|A", "MajorGroup|WALL",
-        // "Phase|E"), in the language lang ("fr") when the file has it:
+        /// <summary>
+        /// The description of each code of the layer standard ("Designator|A", "MajorGroup|WALL",
+        /// "Phase|E"), in the language lang ("fr") when the file has it:
+        /// </summary>
         private static Dictionary<string, string> Descriptions(Bundle b, string res, string lang)
         {
             var d = new Dictionary<string, string>(StringComparer.Ordinal);

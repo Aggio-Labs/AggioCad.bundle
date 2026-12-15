@@ -25,7 +25,11 @@ namespace AggioCad.Ribbon
 {
     public class PhaseCombos
     {
-        // Document.UserData keys: the phase of the drawing ("" none), the state asked once:
+        public static readonly Combos Part = new Combos();
+
+        /// <summary>
+        /// Document.UserData keys: the phase of the drawing ("" none), the state asked once:
+        /// </summary>
         private const string PhaseKey = "AggioCad.Phase";
         private const string AskedKey = "AggioCad.PhaseAsked";
 
@@ -35,15 +39,26 @@ namespace AggioCad.Ribbon
             new("T", "Temporary Work"), new("F", "Future Work"),
         };
 
-        // The phases of Phase.csv (sent by DynALisp), also used by the Status of Layer Transfer:
+        /// <summary>
+        /// The phases of Phase.csv (sent by DynALisp), also used by the Status of Layer Transfer:
+        /// </summary>
         public static List<KeyValuePair<string, string>> Phases = Defaults;
         private static bool _auto;
         private static bool _reactors;
 
-        // The phases with their descriptions in the language of the AutoCAD installed (T.Lang): the Description.<lang>
-        // column of Phase.csv, read by the plugin (Host.Standard, in UTF-8; the Lisp side reads
-        // the file in the code page of Windows and sends the English descriptions). The English
-        // one for a phase the column does not have:
+        /// <summary>
+        /// The width of the Auto-phase and Phase drop-downs: their longest item (the Layer
+        /// Transfer drop-downs have the same width):
+        /// </summary>
+        public static double Width => Host.FitWidth(
+            new[] { T.S("Auto-phase On (reactors off)"), T.S("Auto-phase Off"), T.S("None") }.Concat(Localized().Select(p => p.Key + " - " + p.Value)));
+
+        /// <summary>
+        /// The phases with their descriptions in the language of the AutoCAD installed (T.Lang): the Description.&lt;lang&gt;
+        /// column of Phase.csv, read by the plugin (Host.Standard, in UTF-8; the Lisp side reads
+        /// the file in the code page of Windows and sends the English descriptions). The English
+        /// one for a phase the column does not have:
+        /// </summary>
         public static List<KeyValuePair<string, string>> Localized()
         {
             if (T.Lang == "en") return Phases;
@@ -53,16 +68,11 @@ namespace AggioCad.Ribbon
             return Phases.Select(p => new KeyValuePair<string, string>(p.Key, local.TryGetValue(p.Key, out var d) ? d : p.Value)).ToList();
         }
 
-        // The width of the Auto-phase and Phase drop-downs: their longest item (the Layer
-        // Transfer drop-downs have the same width):
-        public static double Width => Host.FitWidth(
-            new[] { T.S("Auto-phase On (reactors off)"), T.S("Auto-phase Off"), T.S("None") }.Concat(Localized().Select(p => p.Key + " - " + p.Value)));
-
-        public static readonly Combos Part = new Combos();
-
-        // (Agl:RibbonPhase code auto reactors phases): the active phase of the current drawing
-        // (nil: none), auto-phase on, the DynALisp reactors on, and the phases of Phase.csv
-        // as a flat list ("E" "Existing To Remain" "D" ...). Returns T.
+        /// <summary>
+        /// (Agl:RibbonPhase code auto reactors phases): the active phase of the current drawing
+        /// (nil: none), auto-phase on, the DynALisp reactors on, and the phases of Phase.csv
+        /// as a flat list ("E" "Existing To Remain" "D" ...). Returns T.
+        /// </summary>
         [LispFunction("Agl:RibbonPhase")]
         public static object RibbonPhase(ResultBuffer args)
         {
@@ -94,35 +104,10 @@ namespace AggioCad.Ribbon
             return true;
         }
 
-        private static string Text(TypedValue[] v, ref int i)
-        {
-            if (i >= v.Length) return null;
-            var t = v[i++];
-            return t.TypeCode == (int)LispDataType.Text && (string)t.Value != "" ? (string)t.Value : null;
-        }
-
-        private static bool Bool(TypedValue[] v, ref int i)
-        {
-            if (i >= v.Length) return false;
-            return v[i++].TypeCode != (int)LispDataType.Nil;
-        }
-
-        // Auto-phase and the reactors switch, read from the user settings (getenv):
-        private static void ReadSettings()
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
-                if (key == null) return;
-                _auto = (key.GetValue("DynalispPhaseAuto") as string) == "1";
-                _reactors = (key.GetValue("DynalispReactors") as string) == "1";
-            }
-            catch { }
-        }
-
-        // A drawing whose phase is not known yet (made current before the plugin was loaded)
-        // asks DynALisp for it once, when AutoCAD waits for a command:
+        /// <summary>
+        /// A drawing whose phase is not known yet (made current before the plugin was loaded)
+        /// asks DynALisp for it once, when AutoCAD waits for a command:
+        /// </summary>
         public static void AskOnIdle()
         {
             var doc = Host.Doc;
@@ -136,21 +121,50 @@ namespace AggioCad.Ribbon
             catch { }
         }
 
+        private static string Text(TypedValue[] v, ref int i)
+        {
+            if (i >= v.Length) return null;
+            var t = v[i++];
+            return t.TypeCode == (int)LispDataType.Text && (string)t.Value != "" ? (string)t.Value : null;
+        }
+
+        private static bool Bool(TypedValue[] v, ref int i)
+        {
+            if (i >= v.Length) return false;
+            return v[i++].TypeCode != (int)LispDataType.Nil;
+        }
+
+        /// <summary>
+        /// Auto-phase and the reactors switch, read from the user settings (getenv):
+        /// </summary>
+        private static void ReadSettings()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General");
+                if (key == null) return;
+                _auto = (key.GetValue("DynalispPhaseAuto") as string) == "1";
+                _reactors = (key.GetValue("DynalispReactors") as string) == "1";
+            }
+            catch { }
+        }
+
         public class Combos : Part
         {
-            public override string ButtonId => "RBN_DYL_CMD_AGL_LAYERPHASE";
-            public override string Command => "AGL-LAYERPHASE";
-            public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
-            public override string PanelTitle => "Drawing Behaviors";
-
             private RibbonCombo _autoCombo;
+
             private RibbonCombo _phaseCombo;
             private RibbonButton _autoOn, _autoOff;
             private Host.Picks _autoPicks, _phasePicks;
             private List<KeyValuePair<string, string>> _shown;
             private bool _updating;
-
             public Combos() => ReadSettings();
+
+            public override string ButtonId => "RBN_DYL_CMD_AGL_LAYERPHASE";
+            public override string Command => "AGL-LAYERPHASE";
+            public override string PanelId => "RBN_DYL_PANEL_DRAWING_BEHAVIORS";
+            public override string PanelTitle => "Drawing Behaviors";
 
             public override RibbonRowPanel Build()
             {
@@ -174,8 +188,10 @@ namespace AggioCad.Ribbon
                 Later();
             }
 
-            // Show the state: auto-phase, and the phase of the current drawing (nothing picked
-            // while it is not known).
+            /// <summary>
+            /// Show the state: auto-phase, and the phase of the current drawing (nothing picked
+            /// while it is not known).
+            /// </summary>
             public override void Refresh()
             {
                 if (Row == null) return;
@@ -217,8 +233,10 @@ namespace AggioCad.Ribbon
                 finally { _updating = false; }
             }
 
-            // A change made by the ribbon itself (not picked by the user) shows the state
-            // again, at idle time, once a second at most:
+            /// <summary>
+            /// A change made by the ribbon itself (not picked by the user) shows the state
+            /// again, at idle time, once a second at most:
+            /// </summary>
             private void ShowAgain() => Later(1000);
 
             private void OnAutoPicked(object sender, RibbonPropertyChangedEventArgs e)

@@ -10,31 +10,6 @@ using Xunit;
 
 public class PlotStylesTests
 {
-    private static string Res(string name)
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
-            dir = dir.Parent;
-        Assert.NotNull(dir);
-        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "Printers", "Plot Styles", name);
-    }
-
-    // A table as AutoCAD writes it: the header, then the text compressed.
-    private static byte[] Write(string text)
-    {
-        var body = Encoding.Latin1.GetBytes(text + "\0");
-        using var packed = new MemoryStream();
-        using (var z = new ZLibStream(packed, CompressionLevel.Optimal, true)) z.Write(body);
-        var head = new MemoryStream();
-        head.Write(Encoding.ASCII.GetBytes("PIAFILEVERSION_2.0,STBVER1,compress\r\npmzlibcodec"));
-        head.Write(BitConverter.GetBytes(0u));
-        head.Write(BitConverter.GetBytes((uint)body.Length));
-        head.Write(BitConverter.GetBytes((uint)packed.Length));
-        head.Write(packed.ToArray());
-        Assert.Equal(60 + packed.Length, head.Length);
-        return head.ToArray();
-    }
-
     [Fact]
     public void ReadsTheStandardCtb()
     {
@@ -50,6 +25,33 @@ public class PlotStylesTests
         Assert.Equal(2, red.EndStyle);
         Assert.Null(t.OfColor(0));
         Assert.Null(t.OfColor(256));
+    }
+
+    private static string Res(string name)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "Printers", "Plot Styles", name);
+    }
+
+    /// <summary>
+    /// A table as AutoCAD writes it: the header, then the text compressed.
+    /// </summary>
+    private static byte[] Write(string text)
+    {
+        var body = Encoding.Latin1.GetBytes(text + "\0");
+        using var packed = new MemoryStream();
+        using (var z = new ZLibStream(packed, CompressionLevel.Optimal, true)) z.Write(body);
+        var head = new MemoryStream();
+        head.Write(Encoding.ASCII.GetBytes("PIAFILEVERSION_2.0,STBVER1,compress\r\npmzlibcodec"));
+        head.Write(BitConverter.GetBytes(0u));
+        head.Write(BitConverter.GetBytes((uint)body.Length));
+        head.Write(BitConverter.GetBytes((uint)packed.Length));
+        head.Write(packed.ToArray());
+        Assert.Equal(60 + packed.Length, head.Length);
+        return head.ToArray();
     }
 
     [Fact]
