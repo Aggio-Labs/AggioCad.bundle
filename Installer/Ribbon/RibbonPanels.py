@@ -61,10 +61,10 @@ DARK = dict(
 
 
 def dynalisp_dark(c):
-    l = (max(c[:3]) + min(c[:3])) / 2 / 255
-    if l < 0.6:
-        l *= 0.62
-    v = round(l * 255)
+    light = (max(c[:3]) + min(c[:3])) / 2 / 255
+    if light < 0.6:
+        light *= 0.62
+    v = round(light * 255)
     return (v, v, v, c[3])
 
 
@@ -240,7 +240,7 @@ def separator():
 
 
 def combos(rows, cw):
-    lw = max([tw(l) for l, _ in rows] + [0])
+    lw = max([tw(text) for text, _ in rows] + [0])
     lw = lw + 6 if lw else 0
 
     def draw(c, x, y, t):
@@ -466,7 +466,9 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
         '<p>{}</p>'.format(html.escape(w['intro'], quote=False)),
         picture(tab, sizes[tab], w['tab'] % TAB),
     ]
-    for (name, _), (title, items, base) in zip(panels, localized_panels(panels, lang, panel_tr)):
+    for (name, _), (title, items, base) in zip(
+        panels, localized_panels(panels, lang, panel_tr), strict=True
+    ):
         main = [
             tool(it, cmds, lang)
             for it in items

@@ -510,12 +510,13 @@ def item_translations(cmd, name, kids, static, langs, b):
         if static:
             labels = [get(k, lbl) for k, lbl, _ in kids]
             titles = [
-                ('%s : %s' if lang == 'fr' else '%s: %s') % (get(cmd, name), l) for l in labels
+                ('%s : %s' if lang == 'fr' else '%s: %s') % (get(cmd, name), short)
+                for short in labels
             ]
         else:
             titles = [get(k, title) for k, _, title in kids]
             labels = short_names(titles)
-        out[lang] = {'name': get(cmd, name), 'kids': list(zip(labels, titles))}
+        out[lang] = {'name': get(cmd, name), 'kids': list(zip(labels, titles, strict=True))}
     return out
 
 
@@ -537,7 +538,10 @@ def write_translations(b):
             )
             for row in rows
         )
-        old = open(path, encoding='utf-8-sig').read() if os.path.exists(path) else None
+        old = None
+        if os.path.exists(path):
+            with open(path, encoding='utf-8-sig') as f:
+                old = f.read()
         if old != text.replace('\r\n', '\n'):
             with open(path, 'w', encoding='utf-8-sig', newline='') as f:
                 f.write(text)
@@ -613,7 +617,7 @@ def build():
         else:
             kids = children_of(cmd, spec, cmds, files)
             labels = short_names([cmds[k].get('Name') or k for k in kids])
-            for k, label in zip(kids, labels):
+            for k, label in zip(kids, labels, strict=True):
                 b.macro(k, cmds[k].get('Name') or k, cmds[k].get('Description') or '', cmd)
                 items.append((k, label, cmds[k].get('Name') or k))
         if not panels or panels[-1][0] != panel:

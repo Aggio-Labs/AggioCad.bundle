@@ -404,7 +404,7 @@ def pattern(c, kind, x0, y0, x1, y1, bg, fg=INK, clip=None):
                 s.circle(x, y, s.u(0.55), fg, None)
     elif kind in ('stipple', 'texture', 'sand'):
         n = {'stipple': (14, 34), 'texture': (20, 60), 'sand': (24, 70)}[kind][0 if c.small else 1]
-        for i in range(n):
+        for _ in range(n):
             s.circle(rnd.uniform(0, 32), rnd.uniform(0, 32), s.u(0.5), fg, None)
     elif kind == 'wood':  # plank: grain
         for i in range(-2, 12):
@@ -474,7 +474,7 @@ def pattern(c, kind, x0, y0, x1, y1, bg, fg=INK, clip=None):
             else:
                 s.line([(x, y), (x + s.u(2), y)], fg, lw, caps=False)
     elif kind in ('gravel', 'crushed'):
-        for i in range(8 if c.small else 16):
+        for _ in range(8 if c.small else 16):
             x, y = rnd.uniform(0, 32), rnd.uniform(0, 32)
             r = s.u(rnd.uniform(1.2, 2.0))
             if kind == 'gravel':

@@ -513,10 +513,11 @@ def floor(r):
 
 def rows(name, fn):
     out = []
-    for line in open(os.path.join(HERE, name), encoding='utf-8'):
-        line = line.strip()
-        if line and not line.startswith('#'):
-            out.append(fn(line.split(';')))
+    with open(os.path.join(HERE, name), encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith('#'):
+                out.append(fn(line.split(';')))
     return out
 
 

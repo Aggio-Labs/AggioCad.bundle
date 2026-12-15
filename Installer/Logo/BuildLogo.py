@@ -20,7 +20,11 @@
 # The logo and the banner of AggioCad (the README, the docs website) are not drawn here: they are
 # copies of the brand kit of Aggio Labs (Aggio-Labs/.github, assets/brand/produits).
 
+import math
 import os
+
+from shapely import affinity
+from shapely.geometry import LineString, Point
 
 ORANGE = '#E07A1F'
 TEAL = '#1E9592'
@@ -41,27 +45,25 @@ T_END, T_SIDE, TWIST = 7.0, -0.6, 9  # lining: thickness at the ends, on the sid
 # the circles and lines it is made of, so the file holds true arcs, few nodes and no masks or
 # transforms: it opens and edits as it is in Inkscape or Illustrator.
 
-import math
-
-from shapely import affinity
-from shapely.geometry import LineString, Point
-
 Q = 256  # segments per quarter of a circle, to find the outlines
 
 
-def stadium(l, h, turn=0):
-    shape = LineString([(-l, 0), (l, 0)]).buffer(h, quad_segs=Q)
+def stadium(half, h, turn=0):
+    shape = LineString([(-half, 0), (half, 0)]).buffer(h, quad_segs=Q)
     return affinity.rotate(shape, turn, origin=(0, 0)) if turn else shape
 
 
-def stadium_parts(l, h, turn=0):
+def stadium_parts(half, h, turn=0):
     """The circles and lines of a stadium: ('c', cx, cy, r) and ('l', px, py, dx, dy)."""
     a = math.radians(turn)
     c, s = math.cos(a), math.sin(a)
-    rot = lambda x, y: (x * c - y * s, x * s + y * c)
+
+    def rot(x, y):
+        return (x * c - y * s, x * s + y * c)
+
     out = []
     for e in (-1, 1):
-        out.append(('c',) + rot(e * l, 0) + (h,))
+        out.append(('c',) + rot(e * half, 0) + (h,))
         out.append(('l',) + rot(0, e * h) + rot(1, 0))
     return out
 
@@ -119,14 +121,15 @@ def _meet(a, b, near):
                 (mx - h * (y1 - y0) / d, my + h * (x1 - x0) / d),
             ]
     else:
-        c, l = (a, b) if a[0] == 'c' else (b, a)
+        c, line = (a, b) if a[0] == 'c' else (b, a)
         _, cx, cy, r = c
-        _, px, py, dx, dy = l
+        _, px, py, dx, dy = line
         fx, fy = px - cx, py - cy
-        A, B, C = dx * dx + dy * dy, 2 * (fx * dx + fy * dy), fx * fx + fy * fy - r * r
-        disc = B * B - 4 * A * C
+        # where the line meets the circle: qa t^2 + qb t + qc = 0
+        qa, qb, qc = dx * dx + dy * dy, 2 * (fx * dx + fy * dy), fx * fx + fy * fy - r * r
+        disc = qb * qb - 4 * qa * qc
         if disc >= 0:
-            for t in ((-B - math.sqrt(disc)) / (2 * A), (-B + math.sqrt(disc)) / (2 * A)):
+            for t in ((-qb - math.sqrt(disc)) / (2 * qa), (-qb + math.sqrt(disc)) / (2 * qa)):
                 pts.append((px + t * dx, py + t * dy))
     return min(pts, key=lambda p: math.hypot(p[0] - near[0], p[1] - near[1])) if pts else near
 
@@ -155,12 +158,22 @@ def _ring_path(coords, parts, turn):
         for k in range(m)
     ]
     a = math.radians(turn)
-    rot = lambda p: (
-        p[0] * math.cos(a) - p[1] * math.sin(a),
-        p[0] * math.sin(a) + p[1] * math.cos(a),
-    )
-    num = lambda v: (f'{v:.3f}').rstrip('0').rstrip('.')
-    f = lambda p: '{},{}'.format(*tuple(num(v) for v in rot(p)))
+
+    def rot(p):
+        return (
+            p[0] * math.cos(a) - p[1] * math.sin(a),
+            p[0] * math.sin(a) + p[1] * math.cos(a),
+        )
+
+    def num(v):
+        return f'{v:.3f}'.rstrip('0').rstrip('.')
+
+    def f(p):
+        return '{},{}'.format(*(num(v) for v in rot(p)))
+
+    def ccw(u, v):
+        return (v - u) % (2 * math.pi)
+
     d = 'M' + f(corners[0])
     for k in range(m):
         part = parts[runs[k][0]]
@@ -170,7 +183,6 @@ def _ring_path(coords, parts, turn):
             continue
         _, cx, cy, r = part
         mid_pt = runs[k][1][len(runs[k][1]) // 2]
-        ccw = lambda u, v: (v - u) % (2 * math.pi)
         a0, am, a1 = (math.atan2(q[1] - cy, q[0] - cx) for q in (p0, mid_pt, p1))
         grow = ccw(a0, am) < ccw(a0, a1)  # from p0 to p1 through mid, the angle grows
         span = ccw(a0, a1) if grow else ccw(a1, a0)

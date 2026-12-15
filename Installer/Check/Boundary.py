@@ -252,7 +252,9 @@ def load_baseline():
     if not os.path.exists(BASELINE):
         return set()
     return {
-        tuple(l.split('\t')) for l in read(BASELINE).splitlines() if l and not l.startswith('#')
+        tuple(row.split('\t'))
+        for row in read(BASELINE).splitlines()
+        if row and not row.startswith('#')
     }
 
 

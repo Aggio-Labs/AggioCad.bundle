@@ -14,11 +14,12 @@ src = f'{root}/Contents/Modules/LeeMac/Remote/LM-Sub.lsp'
 loc_out = f'{root}/.vscode/LM-LocalSub.code-snippets'
 rem_out = f'{root}/.vscode/LM-RemoteSub.code-snippets'
 
-text = open(src, encoding='utf-8').read().replace('\r\n', '\n')
+with open(src, encoding='utf-8') as fh:
+    text = fh.read().replace('\r\n', '\n')
 lines = text.split('\n')
 offs = [0]
-for l in lines:
-    offs.append(offs[-1] + len(l) + 1)
+for line in lines:
+    offs.append(offs[-1] + len(line) + 1)
 
 
 def form_end(pos):
@@ -31,10 +32,7 @@ def form_end(pos):
             while text[i] != '"':
                 i += 2 if text[i] == '\\' else 1
         elif c == ';':
-            if text.startswith(';|', i):
-                i = text.index('|;', i + 2) + 1
-            else:
-                i = text.index('\n', i)
+            i = text.index('|;', i + 2) + 1 if text.startswith(';|', i) else text.index('\n', i)
         elif c == '(':
             depth += 1
         elif c == ')':
@@ -79,17 +77,17 @@ def header(ln):
 # ---- parse LM-Sub.lsp ------------------------------------------------------
 funcs = []  # dicts: name, region, header, code, args
 regions = []
-for ln, l in enumerate(lines):
-    m = re.match(r';#region (.*)', l)
+for ln, line in enumerate(lines):
+    m = re.match(r';#region (.*)', line)
     if m:
         regions.append(m.group(1).strip())
         continue
-    if l.startswith(';#endregion'):
+    if line.startswith(';#endregion'):
         regions.pop()
         continue
     m = (
         re.match(r'\(defun (\S+)\s*(?:\(([^)]*)\)|nil\b)', text[offs[ln] : offs[ln] + 2000])
-        if l.startswith('(defun')
+        if line.startswith('(defun')
         else None
     )
     if not m:
@@ -153,7 +151,8 @@ def deps(f):
 # ---- read existing snippets (lenient: tolerate missing commas) -------------
 def read_jsonc(path):
     try:
-        s = open(path, encoding='utf-8').read()
+        with open(path, encoding='utf-8') as fh:
+            s = fh.read()
     except FileNotFoundError:
         return {}
     toks, i, n = [], 0, len(s)
@@ -227,7 +226,8 @@ def write(path, head, entries):
             f'\t}}{"," if i < last else ""}'
         )
     buf.append('}')
-    open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(buf) + '\n')
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('\n'.join(buf) + '\n')
 
 
 loc, rem = [], []

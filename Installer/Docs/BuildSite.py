@@ -522,9 +522,9 @@ def crumbs(dst, code, kind, mod):
             return ''
         idx = site_of(src)
         parts = [(idx, label(mod, kind, code, src))]
-        for sec, labelled, groups in tree(src):
+        for _sec, _labelled, groups in tree(src):
             for g, gid, items in groups:
-                for n, p, w, prog in items:
+                for _n, p, _w, prog in items:
                     if p == dst:
                         parts.append((idx + '#' + gid, short(g)))
                         if prog:
@@ -780,7 +780,7 @@ def tools(pages, code):
                 text_ = f.read()
             h1 = re.search(r'<h1>(.*?)</h1>', text_, re.S)
             title = plain(h1.group(1)) if h1 else plain(m.group(2))
-            labels = '|'.join(re.escape(l) for l in BuildDocs.command_labels())
+            labels = '|'.join(re.escape(name) for name in BuildDocs.command_labels())
             syntax = ' '.join(re.findall(rf'<td>(?:{labels})</td>\s*<td>(.*?)</td>', text_, re.S))
             block = re.search(r'<!-- dyl:aliases -->(.*?)<!-- /dyl:aliases -->', text_, re.S)
             rows = (

@@ -233,7 +233,7 @@ def windows_of():
                 if not win
             }
             last = None
-            for win, href, name, rest in rows:
+            for win, href, _name, rest in rows:
                 path = os.path.normpath(os.path.join(here, href))
                 if not win:
                     last = path
@@ -306,7 +306,7 @@ def window_block(prog, wins, code, eol):
             part = PICTURE.sub('', part)
             part = re.sub(r'<p>(?:(?!</p>).)*&larr;.*?</p>', '', part, flags=re.S)
             part = re.sub(r'<(/?)h3', r'<\1h4', part)
-            part = eol.join(l for l in part.strip().splitlines() if l.strip())
+            part = eol.join(line for line in part.strip().splitlines() if line.strip())
             if part:
                 out.append(move(part))
         out.append(
@@ -384,7 +384,7 @@ def suite():
         with open(SUITE, encoding='utf-8') as f:
             head = f.readline().rstrip('\r\n').split(';')
             for line in f:
-                row = dict(zip(head, line.rstrip('\r\n').split(';')))
+                row = dict(zip(head, line.rstrip('\r\n').split(';'), strict=False))
                 cmd = row.get('Command', '')[2:].upper()
                 if cmd:
                     files.setdefault((row['Module'].lower(), row['File'].lower()), []).append(cmd)
@@ -435,7 +435,7 @@ def write_rows(text, m, cells, eol):
 
 
 def command_labels():
-    return {l for t in COMMAND_TEXTS.values() for k in ('cmd', 'alias') for l in t[k]} | set(
+    return {name for t in COMMAND_TEXTS.values() for k in ('cmd', 'alias') for name in t[k]} | set(
         OLD_SYNTAX
     )
 
@@ -579,13 +579,13 @@ def releases_block(path, eol):
                     last = kind
                 out.append(f'<h4>{html_text(title)}</h4>')
                 para, items = [], []
-                for l in lines:
-                    if l.startswith('- '):
-                        items.append(l[2:])
+                for line in lines:
+                    if line.startswith('- '):
+                        items.append(line[2:])
                     elif items:
-                        items[-1] += ' ' + l
+                        items[-1] += ' ' + line
                     else:
-                        para.append(l)
+                        para.append(line)
                 if para:
                     out.append('<p>{}</p>'.format(html_text(' '.join(para))))
                 if items:
@@ -661,13 +661,13 @@ def release_notes(version):
                 out += ['## ' + KIND_HEADS['en'][kind], '']
             for _, title, lines, pic in mine:
                 para, items = [], []
-                for l in lines:
-                    if l.startswith('- '):
-                        items.append(l[2:])
+                for line in lines:
+                    if line.startswith('- '):
+                        items.append(line[2:])
                     elif items:
-                        items[-1] += ' ' + l
+                        items[-1] += ' ' + line
                     else:
-                        para.append(l)
+                        para.append(line)
                 text = ' '.join(para)
                 out.append('- **{}**{}'.format(title.rstrip('.'), ': ' + text if text else ''))
                 out += ['    - ' + i for i in items]
@@ -678,7 +678,10 @@ def release_notes(version):
                         f'  <img src="{site_url(pic)}" alt="{html.escape(title.rstrip("."))}" width="{w}">'
                     )
                     out.append('')
-        return '\n'.join(l for i, l in enumerate(out) if l or (i and out[i - 1])).strip() + '\n'
+        return (
+            '\n'.join(line for i, line in enumerate(out) if line or (i and out[i - 1])).strip()
+            + '\n'
+        )
     return None
 
 
@@ -912,12 +915,16 @@ def main():
                 if p not in withdev:
                     print('   ' + shown(p))
         pics = [(p, pictures(p)) for p in base]
-        done = [p for p, l in pics if l and all(f for _, f in l)]
+        done = [p for p, shots in pics if shots and all(f for _, f in shots)]
         print(f'{mod}: {len(done)} of {len(base)} guide pages with their pictures.')
         if missing:
-            for p, l in pics:
+            for p, shots in pics:
                 if p not in done:
-                    what = ', '.join(n for n, f in l if not f) if l else 'no picture placeholder'
+                    what = (
+                        ', '.join(n for n, f in shots if not f)
+                        if shots
+                        else 'no picture placeholder'
+                    )
                     print(f'   {shown(p)} ({what})')
 
 
