@@ -25,16 +25,14 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Materials
-;; Opens a window to create and edit the materials used by Quick Draw and Quick Shape: their hatch presets and their data.
-
+;;; Materials
+;;; Opens a window to create and edit the materials used by Quick Draw and Quick Shape: their hatch presets and their data.
 (defun c:Agl-Materials ()
   (Remote>>Agl:Manager "Materials")
   (princ)
 )
-;; Material Assign
-;; Gives a material to the hatches and closed outlines selected, or takes it off (None), so a detail drawn without AggioCad can be simulated.
-
+;;; Material Assign
+;;; Gives a material to the hatches and closed outlines selected, or takes it off (None), so a detail drawn without AggioCad can be simulated.
 (defun c:Pst-MaterialAssign (/ ss id)
   (if (setq ss (Agl:MaterialSel "\nSelect the hatches and closed outlines to give a material:" T))
     (if (setq id (Agl:MaterialAssignDialog (Remote>>Agl:MaterialOf (ssname ss 0)) (sslength ss)))
@@ -44,9 +42,8 @@
   (princ)
 )
 
-;; Material Match
-;; Gives the material of an object to other hatches and closed outlines, as MATCHPROP does for properties.
-
+;;; Material Match
+;;; Gives the material of an object to other hatches and closed outlines, as MATCHPROP does for properties.
 (defun c:Pst-MaterialMatch (/ src id ss)
   (while (and (setq src (entsel "\nSelect the object whose material to give: "))
               (not (setq id (Remote>>Agl:MaterialOf (car src))))
@@ -67,9 +64,8 @@
   (princ)
 )
 
-;; Material Show
-;; Shows the material of the objects selected, with its data, the tool and the preset that drew them.
-
+;;; Material Show
+;;; Shows the material of the objects selected, with its data, the tool and the preset that drew them.
 (defun c:Pst-MaterialShow (/ ss)
   (if (setq ss (ssget "_I"))
     (sssetfirst nil nil)
@@ -89,9 +85,9 @@
 ;;  on what they draw; the commands above write it on any hatch or closed outline, so a detail
 ;;  drawn without AggioCad can be simulated too.
 
-;;  The objects picked that can carry a material (a hatch or a closed curve, see
-;;  Remote>>Agl:MaterialTaggable-p): those selected before the command when pre is T, else
-;;  asked after the prompt msg. An open curve is left out, with a message. nil when none:
+;;;  The objects picked that can carry a material (a hatch or a closed curve, see
+;;;  Remote>>Agl:MaterialTaggable-p): those selected before the command when pre is T, else
+;;;  asked after the prompt msg. An open curve is left out, with a message. nil when none:
 (defun Agl:MaterialSel (msg pre / flt ss res i e skip)
   (setq flt (list (cons 0 *mt:tagtypes*)))
   (if (and pre (setq ss (ssget "_I" flt)))
@@ -119,13 +115,13 @@
   )
 )
 
-;;  The material row of the id (as the Materials window edits it: id group name cut surface
-;;  conductivity density resistance), nil when it no longer exists:
+;;;  The material row of the id (as the Materials window edits it: id group name cut surface
+;;;  conductivity density resistance), nil when it no longer exists:
 (defun Agl:MaterialRowOf (id)
   (cond ((assoc id (cadr (Remote>>Agl:MaterialBoth)))) ((assoc id (Remote>>Agl:MaterialRowDefs))))
 )
 
-;;  The material id as the user reads it: "Name (Group)", "id (no longer exists)":
+;;;  The material id as the user reads it: "Name (Group)", "id (no longer exists)":
 (defun Agl:MaterialLabel (id / m)
   (if (setq m (Agl:MaterialRowOf id))
     (strcat (nth 2 m) " (" (nth 1 m) ")")
@@ -133,9 +129,9 @@
   )
 )
 
-;;  The items of the Material list of the Assign Material window: (("" . "None") (id . "Group
-;;  - Name") ...), by the order of the groups of the materials (a group that is not one of
-;;  them after), then by name:
+;;;  The items of the Material list of the Assign Material window: (("" . "None") (id . "Group
+;;;  - Name") ...), by the order of the groups of the materials (a group that is not one of
+;;;  them after), then by name:
 (defun Agl:MaterialAssignList (/ grps rows)
   (setq grps (mapcar 'strcase (Remote>>Agl:GroupsOf "Material"))
         rows (vl-sort (cadr (Remote>>Agl:MaterialBoth))
@@ -153,10 +149,10 @@
   (cons '("" . "None") (mapcar '(lambda (m) (cons (car m) (strcat (cadr m) " - " (caddr m)))) rows))
 )
 
-;;  The Assign Material window (Res\Agl-MaterialAssign.xaml) for n objects, cur the id of the
-;;  material of the first one (nil: none, None picked): its open button opens the Materials
-;;  window (code 2), then this one again on the material picked. Returns the id picked, ""
-;;  for None, nil on Cancel:
+;;;  The Assign Material window (Res\Agl-MaterialAssign.xaml) for n objects, cur the id of the
+;;;  material of the first one (nil: none, None picked): its open button opens the Materials
+;;;  window (code 2), then this one again on the material picked. Returns the id picked, ""
+;;;  for None, nil on Cancel:
 (defun Agl:MaterialAssignDialog (cur n / lst res)
   (while
     (progn
@@ -179,9 +175,9 @@
   (if (= 1 (car res)) (car (nth (Agl:WinIdx res "mat") lst)))
 )
 
-;;  Give the material id ("": none) to the objects of the selection ss, in place of the one
-;;  they have and of the tool and preset that drew them (the data of another tool are kept),
-;;  in one undo step, with a message:
+;;;  Give the material id ("": none) to the objects of the selection ss, in place of the one
+;;;  they have and of the tool and preset that drew them (the data of another tool are kept),
+;;;  in one undo step, with a message:
 (defun Agl:MaterialGive (ss id / doc i n bad)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
         i   0
@@ -205,8 +201,8 @@
   (if (< 0 bad) (princ (strcat "\n--> " (itoa bad) " object(s) not changed (on a locked layer).")))
 )
 
-;;  The data of the material row m as text, in the units of the drawing as the Materials window
-;;  shows them (see *mt:data*), "" when it has none:
+;;;  The data of the material row m as text, in the units of the drawing as the Materials window
+;;;  shows them (see *mt:data*), "" when it has none:
 (defun Agl:MaterialDataText (m / imp lst v)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (foreach d (list (list 5 "Conductivity" "W/m.K" "Btu.in/h.ft2.F")
@@ -228,8 +224,8 @@
   (Agl:LM:lst->str (reverse lst) ", ")
 )
 
-;;  Show the material of the objects of the selection ss on the command line: for one object,
-;;  its material, its data and what drew it; for several, how many of each material:
+;;;  Show the material of the objects of the selection ss on the command line: for one object,
+;;;  its material, its data and what drew it; for several, how many of each material:
 (defun Agl:MaterialShow (ss / e id m d tg cnt i k)
   (if (= 1 (sslength ss))
     (progn

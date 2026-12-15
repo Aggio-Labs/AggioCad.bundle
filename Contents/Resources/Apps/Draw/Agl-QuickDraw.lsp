@@ -25,7 +25,7 @@
       *qd:justify* *mt:justify*
 )
 
-;;  Main entities created after the entity mark (nil: from the start of the drawing):
+;;;  Main entities created after the entity mark (nil: from the start of the drawing):
 (defun Agl:QuickDrawAfter (mark / lst)
   (while (setq mark (if mark (entnext mark) (entnext)))
     (if
@@ -38,7 +38,7 @@
   (reverse lst)
 )
 
-;;  Run a drawing command and let the user finish it, returns the entities it created:
+;;;  Run a drawing command and let the user finish it, returns the entities it created:
 (defun Agl:QuickDrawDraw (cmd / mark)
   (setq mark (entlast))
   (apply 'command cmd)
@@ -46,13 +46,13 @@
   (Agl:QuickDrawAfter mark)
 )
 
-;;  Selection set -> list of enames:
+;;;  Selection set -> list of enames:
 (defun Agl:QuickDrawSsList (ss / i lst)
   (if ss (repeat (setq i (sslength ss)) (setq lst (cons (ssname ss (setq i (1- i))) lst))))
   lst
 )
 
-;;  Ask the method of a preset that has none, the last one given by default (saved with setenv):
+;;;  Ask the method of a preset that has none, the last one given by default (saved with setenv):
 (defun Agl:QuickDrawAsk (/ def kw)
   (setq def (cond
               ((assoc (getenv "DynalispQuickDrawMode") *qd:modes*) (getenv "DynalispQuickDrawMode"))
@@ -74,11 +74,11 @@
   def
 )
 
-;;  Make the outlines of the hatch with a method of *qd:modes*, returns their enames:
-;;  sides: the number of sides of Polygon (text, "": asked by POLYGON):
-;;  Shrinkwrap gap tolerance of the material mat: 0.0 when its gap override is off (the gap
-;;  step of Agl-Settings is tried when no outline is found), else its gap of the drawing units
-;;  (MEASUREMENT: imperial, metric), nil when that gap is empty (asked at every Shrinkwrap):
+;;;  Make the outlines of the hatch with a method of *qd:modes*, returns their enames:
+;;;  sides: the number of sides of Polygon (text, "": asked by POLYGON):
+;;;  Shrinkwrap gap tolerance of the material mat: 0.0 when its gap override is off (the gap
+;;;  step of Agl-Settings is tried when no outline is found), else its gap of the drawing units
+;;;  (MEASUREMENT: imperial, metric), nil when that gap is empty (asked at every Shrinkwrap):
 (defun Agl:QuickDrawGap (mat / v)
   (cond
     ((/= "1" (nth 44 mat)) 0.0)
@@ -87,7 +87,7 @@
   )
 )
 
-;;  Ask the gap tolerance (0 by default; larger gaps tried when no outline is found):
+;;;  Ask the gap tolerance (0 by default; larger gaps tried when no outline is found):
 (defun Agl:QuickDrawGapAsk ()
   (initget 4)
   (cond
@@ -132,15 +132,15 @@
 ;;  segment is a closed outline (mitered with the next one) with its own hatch, turned by the
 ;;  angle of the segment, so the hatch follows the line.
 
-;;  Point without its Z, vector of unit length:
+;;;  Point without its Z, vector of unit length:
 (defun Agl:QuickDraw2d (p) (list (car p) (cadr p)))
 (defun Agl:QuickDrawUnit (v / l)
   (setq l (distance '(0.0 0.0) v))
   (mapcar '(lambda (x) (/ x l)) v)
 )
 
-;;  Distances of the left and right borders of a band of width w to the line (positive: on
-;;  its left), the line drawn from jus (see *qd:justify*):
+;;;  Distances of the left and right borders of a band of width w to the line (positive: on
+;;;  its left), the line drawn from jus (see *qd:justify*):
 (defun Agl:QuickDrawSides (w jus)
   (cond
     ((= "Left" jus) (list 0.0 (- w)))
@@ -149,8 +149,8 @@
   )
 )
 
-;;  Show the line pts and the border of its band while it is drawn (temporary vectors), with
-;;  its ends, corners and joints (an assembly: the joins of its layers and its Line layers):
+;;;  Show the line pts and the border of its band while it is drawn (temporary vectors), with
+;;;  its ends, corners and joints (an assembly: the joins of its layers and its Line layers):
 (defun Agl:QuickDrawPreview (pts w jus / pp opt)
   (redraw)
   (if (cdr pts)
@@ -164,9 +164,9 @@
   )
 )
 
-;;  Preview of the band of the line pp (closed: the last point joins the first), width w,
-;;  justification jus (Center, Left, Right), options opt: its border and its joints when
-;;  they are drawn; an assembly (qd:layers), the joins of its layers and its Line layers too:
+;;;  Preview of the band of the line pp (closed: the last point joins the first), width w,
+;;;  justification jus (Center, Left, Right), options opt: its border and its joints when
+;;;  they are drawn; an assembly (qd:layers), the joins of its layers and its Line layers too:
 (defun Agl:QuickDrawGrBand (pp closed w jus opt / g)
   (if qd:layers
     (progn
@@ -178,17 +178,17 @@
   )
 )
 
-;;  The side of the band picked last with Edge ("Left": the line is its left border, the band
-;;  on its right; "Right": the other way), the band on the left of the line by default:
+;;;  The side of the band picked last with Edge ("Left": the line is its left border, the band
+;;;  on its right; "Right": the other way), the band on the left of the line by default:
 (defun Agl:QuickDrawLastSide ()
   (if (member (getenv "DynalispQuickDrawSide") '("Left" "Right")) (getenv "DynalispQuickDrawSide") "Right")
 )
 
-;;  Edge: the side of the band of the line pp (2D UCS points) drawn by Linear, width w, picked
-;;  as Offset does: the band is previewed on the side of the cursor while it moves (see
-;;  Agl:QuickDrawSidePreview); a click picks that side, Enter, Space or a right click the side
-;;  of the cursor, C (Center) centers the band on the line. Returns the justification of the
-;;  band: "Left" or "Right" (see Agl:QuickDrawSideJus), "Center"; the side is remembered:
+;;;  Edge: the side of the band of the line pp (2D UCS points) drawn by Linear, width w, picked
+;;;  as Offset does: the band is previewed on the side of the cursor while it moves (see
+;;;  Agl:QuickDrawSidePreview); a click picks that side, Enter, Space or a right click the side
+;;;  of the cursor, C (Center) centers the band on the line. Returns the justification of the
+;;;  band: "Left" or "Right" (see Agl:QuickDrawSideJus), "Center"; the side is remembered:
 (defun Agl:QuickDrawAskSidePts (pp w / g pos res done)
   (princ "\nSide of the band: pick a point on its side or [Center] <side of the cursor>: ")
   (Agl:QuickDrawPreview pp w (Agl:QuickDrawLastSide))
@@ -210,8 +210,8 @@
   res
 )
 
-;;  Ask a width among the widths lst (numbers): one of them, or any other one typed. Enter
-;;  keeps the default: the last width used when it is one of them, else the first:
+;;;  Ask a width among the widths lst (numbers): one of them, or any other one typed. Enter
+;;;  keeps the default: the last width used when it is one of them, else the first:
 (defun Agl:QuickDrawAskWidth (lst / txt last def res)
   (setq txt  (mapcar '(lambda (v) (rtos v 2 (if (equal v (fix v) 1e-9) 0 4))) lst)
         last (distof (cond ((getenv "DynalispQuickDrawWidth")) ("")) 2)
@@ -226,19 +226,19 @@
   )
 )
 
-;;  Draw a Linear band: the width wid and the justification jus of the material (wid "": the
-;;  last width used, asked when there is none; several widths divided by commas: asked among
-;;  them; an assembly: the width of its layers; jus "Ask": asked first, the last one given by
-;;  default), both can be changed at the first prompt for this band only. Center: the line
-;;  is the center of the band; Edge: one of its borders, the band on the side picked once
-;;  the line is drawn, as Offset (see Agl:QuickDrawAskSidePts), shown meanwhile on the side
-;;  picked last. off and aln: the offsets of the hatch origin across the line and along it,
-;;  from the start of each segment; sf: the width factor when the hatch scale is the width x
-;;  sf (the offsets are then in pattern units, multiplied by that scale, so they follow the
-;;  width), else nil.
-;;  Returns ((outline angle origin) ...): one closed outline per segment, the angle of the
-;;  segment in degrees and the hatch origin on the line (WCS), nil when no line was drawn.
-;;  Sets qd:width (local of Agl:QuickDraw) to the width drawn:
+;;;  Draw a Linear band: the width wid and the justification jus of the material (wid "": the
+;;;  last width used, asked when there is none; several widths divided by commas: asked among
+;;;  them; an assembly: the width of its layers; jus "Ask": asked first, the last one given by
+;;;  default), both can be changed at the first prompt for this band only. Center: the line
+;;;  is the center of the band; Edge: one of its borders, the band on the side picked once
+;;;  the line is drawn, as Offset (see Agl:QuickDrawAskSidePts), shown meanwhile on the side
+;;;  picked last. off and aln: the offsets of the hatch origin across the line and along it,
+;;;  from the start of each segment; sf: the width factor when the hatch scale is the width x
+;;;  sf (the offsets are then in pattern units, multiplied by that scale, so they follow the
+;;;  width), else nil.
+;;;  Returns ((outline angle origin) ...): one closed outline per segment, the angle of the
+;;;  segment in degrees and the hatch origin on the line (WCS), nil when no line was drawn.
+;;;  Sets qd:width (local of Agl:QuickDraw) to the width drawn:
 (defun Agl:QuickDrawLinear (wid jus off aln sf / w wj p q pts)
   ;;  An assembly: the width of its layers (see Agl:QuickDrawLayersGet):
   (setq wj  (Agl:QuickDrawWidthJus (if qd:layers (rtos (Agl:QuickDrawLayersWidth qd:layers) 2 8) wid) jus)
@@ -321,15 +321,15 @@
   )
 )
 
-;;  The justifications the line of the band can be given when it is drawn: Center, Edge, and
-;;  Structural (the keyword Bearing: Load-bearing layers) for an assembly with a load-bearing
-;;  layer (qd:layers, see Agl:QuickDrawLayersCore):
+;;;  The justifications the line of the band can be given when it is drawn: Center, Edge, and
+;;;  Structural (the keyword Bearing: Load-bearing layers) for an assembly with a load-bearing
+;;;  layer (qd:layers, see Agl:QuickDrawLayersCore):
 (defun Agl:QuickDrawJusKeys ()
   (append '("Center" "Edge") (if (Agl:QuickDrawLayersCore qd:layers) '("Structural")))
 )
 
-;;  Ask the justification of the band, jus by default (see Agl:QuickDrawJusKeys; Structural
-;;  asked as Bearing):
+;;;  Ask the justification of the band, jus by default (see Agl:QuickDrawJusKeys; Structural
+;;;  asked as Bearing):
 (defun Agl:QuickDrawAskJus (jus / ks kw q)
   (setq ks (Agl:QuickDrawJusKeys))
   (if (not (member jus ks)) (setq jus "Center"))
@@ -339,11 +339,11 @@
   (cond ((= "Bearing" q) "Structural") (q) (jus))
 )
 
-;;  The line of an assembly on its load-bearing layers (Load-bearing layers, the key
-;;  Structural of *mt:justify*): the distance from the line to the left border of the band of
-;;  the layers lay (see Agl:QuickDrawLayersGet), the line in the middle of the load-bearing
-;;  layers together, from the border of the first one to the far border of the last one; nil
-;;  without one:
+;;;  The line of an assembly on its load-bearing layers (Load-bearing layers, the key
+;;;  Structural of *mt:justify*): the distance from the line to the left border of the band of
+;;;  the layers lay (see Agl:QuickDrawLayersGet), the line in the middle of the load-bearing
+;;;  layers together, from the border of the first one to the far border of the last one; nil
+;;;  without one:
 (defun Agl:QuickDrawLayersCore (lay / d a b)
   (setq d 0.0)
   (foreach l lay
@@ -357,11 +357,11 @@
   (if a (/ (+ a b) 2.0))
 )
 
-;;  The width and the justification of a band (Linear, Offset): the width wid and the
-;;  justification jus of the material (wid "": the last width used, asked when there is none;
-;;  several widths divided by commas: asked among them; jus "Ask": asked, the last one given
-;;  by default; Left and Right of an older preset: Edge). Returns (width justify), width nil
-;;  when none was given:
+;;;  The width and the justification of a band (Linear, Offset): the width wid and the
+;;;  justification jus of the material (wid "": the last width used, asked when there is none;
+;;;  several widths divided by commas: asked among them; jus "Ask": asked, the last one given
+;;;  by default; Left and Right of an older preset: Edge). Returns (width justify), width nil
+;;;  when none was given:
 (defun Agl:QuickDrawWidthJus (wid jus / ws w q)
   (setq ws (Remote>>Agl:MaterialWidths wid)
         w  (cond
@@ -395,10 +395,10 @@
   (list w jus)
 )
 
-;;  The outlines of the band of the line pp (2D UCS points; closed: the last point joins the
-;;  first), width w, justification jus, the hatch origin moved by off across the line and aln
-;;  along it, at the elevation z: those of the assembly qd:layers when it has one (see
-;;  Agl:QuickDrawLayersSegs), else of one band (see Agl:QuickDrawBandSegs):
+;;;  The outlines of the band of the line pp (2D UCS points; closed: the last point joins the
+;;;  first), width w, justification jus, the hatch origin moved by off across the line and aln
+;;;  along it, at the elevation z: those of the assembly qd:layers when it has one (see
+;;;  Agl:QuickDrawLayersSegs), else of one band (see Agl:QuickDrawBandSegs):
 (defun Agl:QuickDrawSegs (pp closed w jus off aln z)
   (if qd:layers
     (Agl:QuickDrawLayersSegs pp closed jus z)
@@ -406,9 +406,9 @@
   )
 )
 
-;;  One band: ((outlines angle origin temp fixed) ...), an outline per segment (or the
-;;  outline of the whole band, see below); temp: hatched as without border (its border made
-;;  apart, see Agl:QuickDrawBorderMake), fixed: from the drawing origin:
+;;;  One band: ((outlines angle origin temp fixed) ...), an outline per segment (or the
+;;;  outline of the whole band, see below); temp: hatched as without border (its border made
+;;;  apart, see Agl:QuickDrawBorderMake), fixed: from the drawing origin:
 (defun Agl:QuickDrawBandSegs (pp closed w jus off aln z / opt g opn sep line apart d res)
   (setq opt   (cond (qd:opt) ((Agl:QuickDrawBandDefaults)))
         g     (Agl:QdBand pp closed w jus opt)
@@ -476,7 +476,7 @@
 ;;  see Agl:QuickDrawBandOpts. A path is a list of (point . bulge): 2D UCS points, each with
 ;;  the bulge of the arc to the next point (0.0: a straight line).
 
-;;  2D vectors:
+;;;  2D vectors:
 (defun Agl:QdAdd (a b) (list (+ (car a) (car b)) (+ (cadr a) (cadr b))))
 (defun Agl:QdSub (a b) (list (- (car a) (car b)) (- (cadr a) (cadr b))))
 (defun Agl:QdMul (a s) (list (* (car a) s) (* (cadr a) s)))
@@ -484,12 +484,12 @@
 (defun Agl:QdDot (a b) (+ (* (car a) (car b)) (* (cadr a) (cadr b))))
 (defun Agl:QdLeft (u) (list (- (cadr u)) (car u)))
 
-;;  Intersection of the line through a along u and the line through b along v (nil: parallel):
+;;;  Intersection of the line through a along u and the line through b along v (nil: parallel):
 (defun Agl:QdInters (a u b v)
   (inters a (Agl:QdAdd a u) b (Agl:QdAdd b v) nil)
 )
 
-;;  Bulge of the arc from a to b around the center c, the shorter way (0.0 when a or b is c):
+;;;  Bulge of the arc from a to b around the center c, the shorter way (0.0 when a or b is c):
 (defun Agl:QdBulge (a b c / x y g)
   (setq x (Agl:QdSub a c)
         y (Agl:QdSub b c)
@@ -503,13 +503,13 @@
   )
 )
 
-;;  Bulge of the half circle from a to b that passes on the side of the point q:
+;;;  Bulge of the half circle from a to b that passes on the side of the point q:
 (defun Agl:QdHalf (a b q)
   (if (< (Agl:QdCross (Agl:QdSub b a) (Agl:QdSub q a)) 0.0) 1.0 -1.0)
 )
 
-;;  The path p the other way: each arc keeps its bulge, of the other sign, on the point it
-;;  now starts from; the last point gets 0.0:
+;;;  The path p the other way: each arc keeps its bulge, of the other sign, on the point it
+;;;  now starts from; the last point gets 0.0:
 (defun Agl:QdReverse (p / res prev)
   (setq prev 0.0)
   (foreach x p
@@ -520,14 +520,14 @@
   res
 )
 
-;;  The default options of a band (as before they could be set): square ends, mitered
-;;  corners (limit 4), joints drawn, the hatch following the line:
+;;;  The default options of a band (as before they could be set): square ends, mitered
+;;;  corners (limit 4), joints drawn, the hatch following the line:
 (defun Agl:QuickDrawBandDefaults ()
   (list "Square" nil (/ pi 4.0) "Mitered" 4.0 "First" "Interrupted" "Line")
 )
 
-;;  Ask a key of the list lst (*mt:ends*, *mt:corners*, without Ask) for a band, the last one
-;;  given by default (the user setting env, else def):
+;;;  Ask a key of the list lst (*mt:ends*, *mt:corners*, without Ask) for a band, the last one
+;;;  given by default (the user setting env, else def):
 (defun Agl:QuickDrawAskKey (msg lst env def / k)
   (if (assoc (getenv env) lst) (setq def (getenv env)))
   (initget (Agl:LM:lst->str (mapcar 'car lst) " "))
@@ -538,9 +538,9 @@
   def
 )
 
-;;  The options of a band from the material mat (its behavior columns, see *mt:ends*): its
-;;  ends and corners asked now when they are Ask when drawn; the extension nil for half the
-;;  width, the end angle in radians:
+;;;  The options of a band from the material mat (its behavior columns, see *mt:ends*): its
+;;;  ends and corners asked now when they are Ask when drawn; the extension nil for half the
+;;;  width, the end angle in radians:
 (defun Agl:QuickDrawBandOpts (mat / e c eo co)
   ;;  Their own ends (61) and corners (62) when they are checked, else the defaults (the
   ;;  ends and corners of the material kept for when they are checked again):
@@ -562,8 +562,8 @@
   )
 )
 
-;;  Ends option of the prompts of Linear and Offset: the ends of the next bands (qd:opt), with
-;;  the extension of Extended and the angle of Angled:
+;;;  Ends option of the prompts of Linear and Offset: the ends of the next bands (qd:opt), with
+;;;  the extension of Extended and the angle of Angled:
 (defun Agl:QuickDrawAskEnds (/ k v)
   (initget "Square Open Extended Round Angled")
   (if (setq k (getkword (strcat "\nEnds [Square/Open/Extended/Round/Angled] <" (car qd:opt) ">: ")))
@@ -586,8 +586,8 @@
   )
 )
 
-;;  Corners option of the prompts of Linear and Offset: the corners, joints or hatch of the
-;;  next bands (qd:opt):
+;;;  Corners option of the prompts of Linear and Offset: the corners, joints or hatch of the
+;;;  next bands (qd:opt):
 (defun Agl:QuickDrawAskCorners (/ k)
   (initget "Mitered Beveled Round Lapped Joints Hatch")
   (setq k (getkword (strcat "\nCorners [Mitered/Beveled/Round/Lapped/Joints/Hatch] <" (nth 3 qd:opt) ">: ")))
@@ -608,19 +608,19 @@
   )
 )
 
-;;  The point where the borders at d from the line (positive: on its left) of the segment of
-;;  direction ui and of the next one of direction uj meet, at the corner p (the border of the
-;;  first segment when they are parallel):
+;;;  The point where the borders at d from the line (positive: on its left) of the segment of
+;;;  direction ui and of the next one of direction uj meet, at the corner p (the border of the
+;;;  first segment when they are parallel):
 (defun Agl:QdMiter (p ui uj d / a)
   (setq a (Agl:QdAdd p (Agl:QdMul (Agl:QdLeft ui) d)))
   (cond ((Agl:QdInters a ui (Agl:QdAdd p (Agl:QdMul (Agl:QdLeft uj) d)) uj)) (a))
 )
 
-;;  How the band turns at the corner p, from the segment of direction ui to the next one of
-;;  direction uj, its borders at dl and dr (the whole band, see Agl:QuickDrawSides), width w,
-;;  options opt: the corners of opt, Mitered beveled when its miter is longer than the limit
-;;  (x the width, from the inner corner); nil when the band goes straight on. The same for
-;;  every layer of an assembly, so their corners meet:
+;;;  How the band turns at the corner p, from the segment of direction ui to the next one of
+;;;  direction uj, its borders at dl and dr (the whole band, see Agl:QuickDrawSides), width w,
+;;;  options opt: the corners of opt, Mitered beveled when its miter is longer than the limit
+;;;  (x the width, from the inner corner); nil when the band goes straight on. The same for
+;;;  every layer of an assembly, so their corners meet:
 (defun Agl:QdTrim (p ui uj dl dr w opt / turn trim)
   (setq turn (Agl:QdCross ui uj))
   (if (< 1e-9 (abs turn))
@@ -638,13 +638,13 @@
   )
 )
 
-;;  The border at d from the line at the corner p (from the segment of direction ui to the
-;;  next one of direction uj), the corners trim (see Agl:QdTrim). Returns (end start whole
-;;  split): the end of that border on the first segment and its start on the next one (paths
-;;  along the line), the border of the whole band through the corner (a path), and the point
-;;  of it where the outlines of the two segments meet. On the inner side of the turn, with
-;;  Mitered and Lapped and when the band goes straight on: the miter point. On the outer side,
-;;  Beveled: a line across the corner, Round: an arc around p, both split in their middle:
+;;;  The border at d from the line at the corner p (from the segment of direction ui to the
+;;;  next one of direction uj), the corners trim (see Agl:QdTrim). Returns (end start whole
+;;;  split): the end of that border on the first segment and its start on the next one (paths
+;;;  along the line), the border of the whole band through the corner (a path), and the point
+;;;  of it where the outlines of the two segments meet. On the inner side of the turn, with
+;;;  Mitered and Lapped and when the band goes straight on: the miter point. On the outer side,
+;;;  Beveled: a line across the corner, Round: an arc around p, both split in their middle:
 (defun Agl:QdBorderAt (p ui uj d trim / ni nj oi oj s m)
   (setq ni (Agl:QdLeft ui)
         nj (Agl:QdLeft uj)
@@ -683,13 +683,13 @@
   )
 )
 
-;;  The corner of a band (or of a layer of an assembly) at the point p of its line, between
-;;  the segment of direction ui and the next one of direction uj, its borders at dl and dr
-;;  from the line, the corners trim of the whole band (see Agl:QdTrim), options opt. Returns
-;;  (end start left right joint): the end of the outline of the first segment (a path from
-;;  its left border to its right one), the start of the outline of the next one (from its
-;;  right border to its left one), the left and the right borders at the corner (paths along
-;;  the line), and the joint of the two outlines (two points, drawn with Interrupted joints):
+;;;  The corner of a band (or of a layer of an assembly) at the point p of its line, between
+;;;  the segment of direction ui and the next one of direction uj, its borders at dl and dr
+;;;  from the line, the corners trim of the whole band (see Agl:QdTrim), options opt. Returns
+;;;  (end start left right joint): the end of the outline of the first segment (a path from
+;;;  its left border to its right one), the start of the outline of the next one (from its
+;;;  right border to its left one), the left and the right borders at the corner (paths along
+;;;  the line), and the joint of the two outlines (two points, drawn with Interrupted joints):
 (defun Agl:QdCorner (p ui uj dl dr trim opt / ni nj lft din dout ai aj oi oj c m k io jo l r)
   (setq ni (Agl:QdLeft ui)
         nj (Agl:QdLeft uj)
@@ -751,8 +751,8 @@
   )
 )
 
-;;  Bulge of the arc from a to b around the center c that passes on the side of the point q
-;;  when it is a half circle (else the shorter way):
+;;;  Bulge of the arc from a to b around the center c that passes on the side of the point q
+;;;  when it is a half circle (else the shorter way):
 (defun Agl:QdArc (a b c q / x y)
   (setq x (Agl:QdSub a c)
         y (Agl:QdSub b c)
@@ -763,11 +763,11 @@
   )
 )
 
-;;  The point at d from the line (positive: on its left) of the end of a band at the point a
-;;  of its line, its segment of direction u, the borders of the whole band at (dl dr) bd,
-;;  width w, options opt. start T: the start of the band, else its end. Square and Open:
-;;  across at a; Extended: moved out along the line (by half the width when the extension
-;;  is empty); Angled: turned around a (a layer: around its own line); Round: on the half circle across the whole band:
+;;;  The point at d from the line (positive: on its left) of the end of a band at the point a
+;;;  of its line, its segment of direction u, the borders of the whole band at (dl dr) bd,
+;;;  width w, options opt. start T: the start of the band, else its end. Square and Open:
+;;;  across at a; Extended: moved out along the line (by half the width when the extension
+;;;  is empty); Angled: turned around a (a layer: around its own line); Round: on the half circle across the whole band:
 (defun Agl:QdEndPt (a u d bd w opt start / k e dc)
   (setq k (car opt)
         e 0.0
@@ -787,12 +787,12 @@
   (Agl:QdAdd (Agl:QdAdd a (Agl:QdMul (Agl:QdLeft u) d)) (Agl:QdMul u e))
 )
 
-;;  The end of a band (or of a layer of an assembly) at the point a of its line, its segment
-;;  of direction u, its borders at dl and dr, the borders of the whole band bd, width w (of
-;;  the whole band), options opt (see Agl:QdEndPt). start T: the start of the band, a path
-;;  from its right border to its left one; else its end, from its left border to its right
-;;  one. Round: its part of the half circle across the whole band, outward (a layer inside
-;;  the band reaches it along its borders):
+;;;  The end of a band (or of a layer of an assembly) at the point a of its line, its segment
+;;;  of direction u, its borders at dl and dr, the borders of the whole band bd, width w (of
+;;;  the whole band), options opt (see Agl:QdEndPt). start T: the start of the band, a path
+;;;  from its right border to its left one; else its end, from its left border to its right
+;;;  one. Round: its part of the half circle across the whole band, outward (a layer inside
+;;;  the band reaches it along its borders):
 (defun Agl:QdEnd (a u dl dr bd w opt start / n l r ql qr c)
   (setq n (Agl:QdLeft u)
         l (Agl:QdEndPt a u dl bd w opt start)
@@ -813,7 +813,7 @@
   )
 )
 
-;;  The path p without its repeated points (each keeps the bulge of the last one):
+;;;  The path p without its repeated points (each keeps the bulge of the last one):
 (defun Agl:QdClean (p / res)
   (foreach x p
     (if (and res (< (distance (car x) (car (car res))) 1e-9))
@@ -824,17 +824,17 @@
   (reverse res)
 )
 
-;;  The band of the line pp (2D UCS points; closed: the last point joins the first) between
-;;  its borders at dl and dr from the line (a layer of an assembly, or the whole band): us,
-;;  the direction of each segment; trims, how the band turns at each corner (see
-;;  Agl:QdTrim); bd, the borders of the whole band (dl dr), w its width; options opt. Returns
-;;  (pieces unions borders joints): pieces, the outline of each segment ((path index) ...);
-;;  unions, the outline of the whole band (one path; two around a closed line, the inner one
-;;  an island of the hatch); borders, its border once drawn ((path closed) ...: the union, its
-;;  two sides apart when the ends are Open); joints, the joint at each corner ((a b) ...); sides,
-;;  the pieces of its border (left right start end): its left and right sides along the line
-;;  (paths from its start to its end; around a closed line, loops), the paths across its start
-;;  and its end (nil around a closed line), see Agl:QdLayersBorders:
+;;;  The band of the line pp (2D UCS points; closed: the last point joins the first) between
+;;;  its borders at dl and dr from the line (a layer of an assembly, or the whole band): us,
+;;;  the direction of each segment; trims, how the band turns at each corner (see
+;;;  Agl:QdTrim); bd, the borders of the whole band (dl dr), w its width; options opt. Returns
+;;;  (pieces unions borders joints): pieces, the outline of each segment ((path index) ...);
+;;;  unions, the outline of the whole band (one path; two around a closed line, the inner one
+;;;  an island of the hatch); borders, its border once drawn ((path closed) ...: the union, its
+;;;  two sides apart when the ends are Open); joints, the joint at each corner ((a b) ...); sides,
+;;;  the pieces of its border (left right start end): its left and right sides along the line
+;;;  (paths from its start to its end; around a closed line, loops), the paths across its start
+;;;  and its end (nil around a closed line), see Agl:QdLayersBorders:
 (defun Agl:QdBandOne (pp closed us trims dl dr bd w opt / np n i cors sc ec pcs st en lf rt un brd)
   (setq np (length pp)
         n  (length us)
@@ -895,9 +895,9 @@
   )
 )
 
-;;  The line at d from the line pp (a join of two layers of an assembly, a Line layer): the
-;;  border at d of the band (see Agl:QdBandOne), from its start to its end. Returns (path
-;;  closed):
+;;;  The line at d from the line pp (a join of two layers of an assembly, a Line layer): the
+;;;  border at d of the band (see Agl:QdBandOne), from its start to its end. Returns (path
+;;;  closed):
 (defun Agl:QdLineAt (pp closed us trims d bd w opt / np n i res)
   (setq np (length pp)
         n  (length us)
@@ -919,9 +919,9 @@
   )
 )
 
-;;  How the band of the line pp (closed: the last point joins the first) turns at each of its
-;;  corners (see Agl:QdTrim), us the direction of each segment, its borders bd (dl dr), width
-;;  w, options opt:
+;;;  How the band of the line pp (closed: the last point joins the first) turns at each of its
+;;;  corners (see Agl:QdTrim), us the direction of each segment, its borders bd (dl dr), width
+;;;  w, options opt:
 (defun Agl:QdTrims (pp closed us bd w opt / np n i res)
   (setq np (length pp)
         n  (length us)
@@ -935,16 +935,16 @@
   (reverse res)
 )
 
-;;  The geometry of the band of the line pp (see Agl:QdBandOne) made of the layers lays,
-;;  ((dl dr [lopt [bkey]]) ...) from its left border to its right one, options opt, and the
-;;  lines at the distances offs from the line. Every layer turns its corners and ends as the
-;;  whole band does, so they meet; a layer with its own options lopt (its own band settings)
-;;  turns and ends as a band of its own, across its own thickness. Returns (layers borders
-;;  joints lines): layers, the pieces and unions of each layer ((pieces unions) ...);
-;;  borders, the border of the whole band ((path closed [key]) ...); joints, those drawn (the
-;;  joints Interrupted: (a b [key]) ...); lines, ((path closed) ...) for offs. When a layer
-;;  has its own options or its own border (bkey), each layer is outlined apart (see
-;;  Agl:QdLayersBorders):
+;;;  The geometry of the band of the line pp (see Agl:QdBandOne) made of the layers lays,
+;;;  ((dl dr [lopt [bkey]]) ...) from its left border to its right one, options opt, and the
+;;;  lines at the distances offs from the line. Every layer turns its corners and ends as the
+;;;  whole band does, so they meet; a layer with its own options lopt (its own band settings)
+;;;  turns and ends as a band of its own, across its own thickness. Returns (layers borders
+;;;  joints lines): layers, the pieces and unions of each layer ((pieces unions) ...);
+;;;  borders, the border of the whole band ((path closed [key]) ...); joints, those drawn (the
+;;;  joints Interrupted: (a b [key]) ...); lines, ((path closed) ...) for offs. When a layer
+;;;  has its own options or its own border (bkey), each layer is outlined apart (see
+;;;  Agl:QdLayersBorders):
 (defun Agl:QdBandLayers (pp closed lays opt offs / bd w np n i us trims res bj)
   (setq bd (list (car (car lays)) (cadr (last lays)))
         w  (- (car bd) (cadr bd))
@@ -986,24 +986,24 @@
   )
 )
 
-;;  T when the paths a and b are the same (their points and bulges):
+;;;  T when the paths a and b are the same (their points and bulges):
 (defun Agl:QdSamePath (a b)
   (and (= (length a) (length b))
        (vl-every '(lambda (x y) (and (< (distance (car x) (car y)) 1e-8) (equal (cdr x) (cdr y) 1e-8))) a b)
   )
 )
 
-;;  The borders and the joints of the layers lays of an assembly ((dl dr lopt bkey) ...) when
-;;  some have their own band settings (lopt) or their own border (bkey): res, their geometry
-;;  (see Agl:QdBandOne); opt, the options of the band. Each layer is outlined as it ends: its
-;;  sides, its start and end (but Open). Its start, its end and the sides of the band are its
-;;  Border lines (key nil: the border of the preset, see Agl:QuickDrawMat); the line between
-;;  two layers is drawn once when they meet on it (twice when they turn their corners apart):
-;;  by the layer with its own border (the first one when both have one), else as the Dividing
-;;  lines (qd:inner; not drawn when they are off). A layer with its own border draws all its
-;;  lines on its layer key, its whole outline as one closed polyline when it has it. The
-;;  joints of each layer when its joints are drawn (Interrupted), on its key. Returns (borders
-;;  joints): ((path closed key) ...); ((a b key) ...):
+;;;  The borders and the joints of the layers lays of an assembly ((dl dr lopt bkey) ...) when
+;;;  some have their own band settings (lopt) or their own border (bkey): res, their geometry
+;;;  (see Agl:QdBandOne); opt, the options of the band. Each layer is outlined as it ends: its
+;;;  sides, its start and end (but Open). Its start, its end and the sides of the band are its
+;;;  Border lines (key nil: the border of the preset, see Agl:QuickDrawMat); the line between
+;;;  two layers is drawn once when they meet on it (twice when they turn their corners apart):
+;;;  by the layer with its own border (the first one when both have one), else as the Dividing
+;;;  lines (qd:inner; not drawn when they are off). A layer with its own border draws all its
+;;;  lines on its layer key, its whole outline as one closed polyline when it has it. The
+;;;  joints of each layer when its joints are drawn (Interrupted), on its key. Returns (borders
+;;;  joints): ((path closed key) ...); ((a b key) ...):
 (defun Agl:QdLayersBorders (lays res opt closed / n i ly x o k nk sd nsd own jts out pcs)
   (setq n   (length lays)
         own (mapcar '(lambda (ly) nil) lays)
@@ -1063,22 +1063,22 @@
   (list out jts)
 )
 
-;;  The pieces own of the layers (see Agl:QdLayersBorders) with the path p (closed or not) on
-;;  the key k added to those of the layer i:
+;;;  The pieces own of the layers (see Agl:QdLayersBorders) with the path p (closed or not) on
+;;;  the key k added to those of the layer i:
 (defun Agl:QdOwnAdd (own i p closed k)
   (Remote>>Agl:ListSubst own i (append (nth i own) (list (list p closed k))))
 )
 
-;;  The geometry of the band of the line pp (closed: the last point joins the first), width
-;;  w, justification jus, options opt. Returns (pieces unions borders joints), see
-;;  Agl:QdBandOne:
+;;;  The geometry of the band of the line pp (closed: the last point joins the first), width
+;;;  w, justification jus, options opt. Returns (pieces unions borders joints), see
+;;;  Agl:QdBandOne:
 (defun Agl:QdBand (pp closed w jus opt / g)
   (setq g (Agl:QdBandLayers pp closed (list (Agl:QuickDrawSides w jus)) opt nil))
   (list (car (car (car g))) (cadr (car (car g))) (cadr g) (caddr g))
 )
 
-;;  A polyline of the path p (2D UCS points at the elevation z), closed or not, on the current
-;;  layer, the repeated points dropped. Returns its ename:
+;;;  A polyline of the path p (2D UCS points at the elevation z), closed or not, on the current
+;;;  layer, the repeated points dropped. Returns its ename:
 (defun Agl:QdPline (p closed z / res w)
   (foreach x p
     (if (and res (< (distance (car x) (car (car res))) 1e-9))
@@ -1105,8 +1105,8 @@
   )
 )
 
-;;  The points of the arc from a to b of bulge bu (a straight line: a only), b left out, the
-;;  arc as 8 chords:
+;;;  The points of the arc from a to b of bulge bu (a straight line: a only), b left out, the
+;;;  arc as 8 chords:
 (defun Agl:QdArcPts (a b bu / th s d c r a0 i res)
   (if (< (abs bu) 1e-9)
     (list a)
@@ -1129,7 +1129,7 @@
   )
 )
 
-;;  Draw the path p (closed or not) as temporary vectors:
+;;;  Draw the path p (closed or not) as temporary vectors:
 (defun Agl:QdGrPath (p closed / pts)
   (if closed (setq p (append p (list (car p)))))
   (while (cdr p)
@@ -1141,8 +1141,8 @@
   (mapcar '(lambda (a b) (grdraw a b -1 0)) pts (cdr pts))
 )
 
-;;  Preview of the band of the geometry g (see Agl:QdBand) with the options opt: its border,
-;;  and its joints when they are drawn:
+;;;  Preview of the band of the geometry g (see Agl:QdBand) with the options opt: its border,
+;;;  and its joints when they are drawn:
 (defun Agl:QdGrBand (g opt)
   (foreach b (caddr g) (Agl:QdGrPath (car b) (cadr b)))
   (if (= "Interrupted" (nth 6 opt))
@@ -1150,14 +1150,14 @@
   )
 )
 
-;;  The borders of the bands drawn apart from their hatches (qd:borders, ((path closed z key)
-;;  ...), and qd:borderents, the borders of curves already made, see Agl:QuickDrawCurveBand:
-;;  enames, or (ename . key)), made or brought to the front after the hatches, so they are
-;;  drawn over them: on the outline layer key of the material mat with its border settings;
-;;  none when it has no border (an assembly: its Border lines, see Agl:QuickDrawAsmBorder). A
-;;  border with a key is drawn even without border: the Dividing lines of an assembly, or the
-;;  lines of a layer with its own border, on their layer key with the properties they
-;;  override (see Agl:QuickDrawBorderKey):
+;;;  The borders of the bands drawn apart from their hatches (qd:borders, ((path closed z key)
+;;;  ...), and qd:borderents, the borders of curves already made, see Agl:QuickDrawCurveBand:
+;;;  enames, or (ename . key)), made or brought to the front after the hatches, so they are
+;;;  drawn over them: on the outline layer key of the material mat with its border settings;
+;;;  none when it has no border (an assembly: its Border lines, see Agl:QuickDrawAsmBorder). A
+;;;  border with a key is drawn even without border: the Dividing lines of an assembly, or the
+;;;  lines of a layer with its own border, on their layer key with the properties they
+;;;  override (see Agl:QuickDrawBorderKey):
 (defun Agl:QuickDrawBorderMake (mat / ss nob e k)
   (setq nob (= "1" (nth 31 mat))
         ss  (ssadd)
@@ -1191,9 +1191,9 @@
   (if (< 0 (sslength ss)) (command "_.draworder" ss "" "_f"))
 )
 
-;;  The border e on the key k of a line: a layer key, its properties ByLayer; or a border of
-;;  an assembly (the border of a layer, its Dividing lines, see Agl:QuickDrawLayerBorder), on
-;;  its layer key with the properties it overrides:
+;;;  The border e on the key k of a line: a layer key, its properties ByLayer; or a border of
+;;;  an assembly (the border of a layer, its Dividing lines, see Agl:QuickDrawLayerBorder), on
+;;;  its layer key with the properties it overrides:
 (defun Agl:QuickDrawBorderKey (e k)
   (if (listp k)
     (progn
@@ -1221,28 +1221,28 @@
 ;;  The layers of the band drawn (qd:layers, local of Agl:QuickDraw): ((kind thickness mat
 ;;  key name) ...), see Agl:QuickDrawLayersGet.
 
-;;  The width of the band of the layers lys (resolved, see Agl:QuickDrawLayersGet):
+;;;  The width of the band of the layers lys (resolved, see Agl:QuickDrawLayersGet):
 (defun Agl:QuickDrawLayersWidth (lys)
   (apply '+ (cons 0.0 (mapcar 'cadr lys)))
 )
 
-;;  The layers of the assembly of the material mat (its behaviors, see Agl:QuickDrawMat: its
-;;  assembly preset, see Agl:QuickDrawAsmLayers), nil
-;;  when its assembly is off or has no thickness: ((kind thickness mat key name lopt bkey
-;;  ljus core n) ...). A Hatch layer (P) has its material, with the scale and the origin of its
-;;  hatch of its own band settings when they are on (Scale by width, Origin on line; else the
-;;  scale of the material, the origin on the line of the layer, see Agl:QuickDrawLayerMat),
-;;  its name, the options of its own band settings when they are on (see
-;;  Agl:QuickDrawLayerOpts, nil: those of the band), its own border when it has one (nil: none;
-;;  see Agl:QuickDrawLayerBorder), the line of the layer its own band settings align its hatch to
-;;  (Center: its middle, Edge: its border nearer to the line of the band, Hatch aligned to
-;;  Layer center or Layer edge, see Agl:QuickDrawLayerPivot and Agl:QuickDrawLayerHatch; nil:
-;;  none, its middle), T when it is a load-bearing layer (see Agl:QuickDrawLayersCore) and its
-;;  number in the assembly preset (1 the first; written on its hatches, see
-;;  Remote>>Agl:MaterialTagSet). A layer whose material no longer exists is drawn as a space
-;;  (S), with a message. The
-;;  lines between the layers of the assembly, its Dividing lines: qd:inner (see
-;;  Agl:QuickDrawInner):
+;;;  The layers of the assembly of the material mat (its behaviors, see Agl:QuickDrawMat: its
+;;;  assembly preset, see Agl:QuickDrawAsmLayers), nil
+;;;  when its assembly is off or has no thickness: ((kind thickness mat key name lopt bkey
+;;;  ljus core n) ...). A Hatch layer (P) has its material, with the scale and the origin of its
+;;;  hatch of its own band settings when they are on (Scale by width, Origin on line; else the
+;;;  scale of the material, the origin on the line of the layer, see Agl:QuickDrawLayerMat),
+;;;  its name, the options of its own band settings when they are on (see
+;;;  Agl:QuickDrawLayerOpts, nil: those of the band), its own border when it has one (nil: none;
+;;;  see Agl:QuickDrawLayerBorder), the line of the layer its own band settings align its hatch to
+;;;  (Center: its middle, Edge: its border nearer to the line of the band, Hatch aligned to
+;;;  Layer center or Layer edge, see Agl:QuickDrawLayerPivot and Agl:QuickDrawLayerHatch; nil:
+;;;  none, its middle), T when it is a load-bearing layer (see Agl:QuickDrawLayersCore) and its
+;;;  number in the assembly preset (1 the first; written on its hatches, see
+;;;  Remote>>Agl:MaterialTagSet). A layer whose material no longer exists is drawn as a space
+;;;  (S), with a message. The
+;;;  lines between the layers of the assembly, its Dividing lines: qd:inner (see
+;;;  Agl:QuickDrawInner):
 (defun Agl:QuickDrawLayersGet (mat / res m w n)
   (if (= "1" (nth 59 mat))
     (progn
@@ -1285,13 +1285,13 @@
   )
 )
 
-;;  The material m of a Hatch layer of an assembly with the scale and the origin of its hatch
-;;  (the behavior columns 37 to 40 and 46 of a material, see *mt:behaviortiles*) of its own
-;;  band settings b (see Remote>>Agl:MaterialLayers) when they are on, else off (the scale of
-;;  the material, the origin on the line of the layer, see Agl:QuickDrawLayerHatch); the
-;;  hatch of its band along the line (58; a layer aligns its hatch with its own band settings,
-;;  see Agl:QuickDrawLayerOpts). Only a preset gives a material its behaviors (see
-;;  Agl:QuickDrawMat): those it holds are not read for a layer:
+;;;  The material m of a Hatch layer of an assembly with the scale and the origin of its hatch
+;;;  (the behavior columns 37 to 40 and 46 of a material, see *mt:behaviortiles*) of its own
+;;;  band settings b (see Remote>>Agl:MaterialLayers) when they are on, else off (the scale of
+;;;  the material, the origin on the line of the layer, see Agl:QuickDrawLayerHatch); the
+;;;  hatch of its band along the line (58; a layer aligns its hatch with its own band settings,
+;;;  see Agl:QuickDrawLayerOpts). Only a preset gives a material its behaviors (see
+;;;  Agl:QuickDrawMat): those it holds are not read for a layer:
 (defun Agl:QuickDrawLayerMat (m b / on org)
   (setq on  (= "1" (car b))
         org (and on (= "1" (nth 11 b)))
@@ -1308,9 +1308,9 @@
   m
 )
 
-;;  The own border d of a layer of an assembly (see Remote>>Agl:MaterialLayers: on key, then
-;;  the properties it overrides) as the border columns of a material (its layer key at 7, its
-;;  overrides from 12, see Remote>>Agl:MaterialProps), nil when it has none:
+;;;  The own border d of a layer of an assembly (see Remote>>Agl:MaterialLayers: on key, then
+;;;  the properties it overrides) as the border columns of a material (its layer key at 7, its
+;;;  overrides from 12, see Remote>>Agl:MaterialProps), nil when it has none:
 (defun Agl:QuickDrawLayerBorder (d)
   (if (and (= "1" (car d)) (/= "" (cadr d)))
     (append '(nil nil nil nil nil nil nil) (list (cadr d)) '(nil nil nil nil)
@@ -1319,9 +1319,9 @@
   )
 )
 
-;;  The options of a band (see Agl:QuickDrawBandOpts) of the own band settings b of a layer of
-;;  an assembly (see Remote>>Agl:MaterialLayers: on hatch ends extension angle corners miter
-;;  lap joints), never asked (Ask: the default):
+;;;  The options of a band (see Agl:QuickDrawBandOpts) of the own band settings b of a layer of
+;;;  an assembly (see Remote>>Agl:MaterialLayers: on hatch ends extension angle corners miter
+;;;  lap joints), never asked (Ask: the default):
 (defun Agl:QuickDrawLayerOpts (b / e c)
   (setq e (if (assoc (nth 2 b) (cdr *mt:ends*)) (nth 2 b) "Square")
         c (if (assoc (nth 5 b) (cdr *mt:corners*)) (nth 5 b) "Mitered")
@@ -1337,7 +1337,7 @@
   )
 )
 
-;;  What the layer l is, for the messages:
+;;;  What the layer l is, for the messages:
 (defun Agl:QuickDrawLayerName (l)
   (cond
     ((= "P" (car l)) (nth 4 l))
@@ -1345,10 +1345,10 @@
   )
 )
 
-;;  The options lopt of the layer l of an assembly (see Agl:QuickDrawLayersGet) between dl
-;;  and dr from the line, with the line of the layer after them (nth 8: the distance its
-;;  Angled ends turn around, see Agl:QdEndPt): its middle (its justification Center), or its
-;;  border nearer to the line of the band (Edge); nil without its own band settings:
+;;;  The options lopt of the layer l of an assembly (see Agl:QuickDrawLayersGet) between dl
+;;;  and dr from the line, with the line of the layer after them (nth 8: the distance its
+;;;  Angled ends turn around, see Agl:QdEndPt): its middle (its justification Center), or its
+;;;  border nearer to the line of the band (Edge); nil without its own band settings:
 (defun Agl:QuickDrawLayerPivot (l dl dr / mid)
   (setq mid (/ (+ dl dr) 2.0))
   (if (nth 5 l)
@@ -1358,16 +1358,16 @@
   )
 )
 
-;;  The layers qd:layers across the band of the line pp (closed: the last point joins the
-;;  first), justification jus, options opt: from the left border of the band to its right one
-;;  (Center, Structural: the line on the middle of the load-bearing layers), from the line toward
-;;  the band when the line is a border ("Right": the band on its left, the layers then the
-;;  other way). Returns (g bands sides keys): g, the geometry of
-;;  the bands of the layers (see Agl:QdBandLayers), with their lines: the joins of two of
-;;  them, its Dividing lines (none when they are off, or when a layer has its own band
-;;  settings or border: each layer is outlined then, see Agl:QdLayersBorders); bands, those
-;;  layers; sides, their borders ((dl dr lopt bkey) ...); keys, the key of each line (the
-;;  Dividing lines, qd:inner):
+;;;  The layers qd:layers across the band of the line pp (closed: the last point joins the
+;;;  first), justification jus, options opt: from the left border of the band to its right one
+;;;  (Center, Structural: the line on the middle of the load-bearing layers), from the line toward
+;;;  the band when the line is a border ("Right": the band on its left, the layers then the
+;;;  other way). Returns (g bands sides keys): g, the geometry of
+;;;  the bands of the layers (see Agl:QdBandLayers), with their lines: the joins of two of
+;;;  them, its Dividing lines (none when they are off, or when a layer has its own band
+;;;  settings or border: each layer is outlined then, see Agl:QdLayersBorders); bands, those
+;;;  layers; sides, their borders ((dl dr lopt bkey) ...); keys, the key of each line (the
+;;;  Dividing lines, qd:inner):
 (defun Agl:QuickDrawLayersBand (pp closed jus opt / cur own lays bands joins)
   (setq cur (cond ((and (= "Structural" jus) (Agl:QuickDrawLayersCore qd:layers)))
                   ((car (Agl:QuickDrawSides (Agl:QuickDrawLayersWidth qd:layers) jus)))
@@ -1388,23 +1388,23 @@
   )
 )
 
-;;  The hatch origin (WCS) on a segment from a, of direction u (2D UCS), at the elevation z:
-;;  moved by aln along it and by d across it (positive: on its left):
+;;;  The hatch origin (WCS) on a segment from a, of direction u (2D UCS), at the elevation z:
+;;;  moved by aln along it and by d across it (positive: on its left):
 (defun Agl:QuickDrawSegOrigin (a u d aln z)
   (trans (list (+ (car a) (* aln (car u)) (- (* d (cadr u)))) (+ (cadr a) (* aln (cadr u)) (* d (car u))) z) 1 0)
 )
 
-;;  The outlines to hatch of the Hatch layer ly of an assembly: geo, its pieces and unions
-;;  (see Agl:QdBandLayers), sd its borders (dl dr), pp the line, sep: Interrupted joints,
-;;  line: the hatch following the line, z the elevation. As Agl:QuickDrawSegs, each with the
-;;  material of the layer and its hatch scale (the thickness x its width factor, Scale by
-;;  width of its own band settings, see Agl:QuickDrawLayerMat; nil: the scale of its material)
-;;  and the number of the layer in its assembly preset: ((outlines angle origin T fixed mat
-;;  scale n) ...), hatched
-;;  without border (the borders are drawn apart). The hatch origin of the layer: on its line,
-;;  its center (Center, and without its own band settings) or its border nearer to the line
-;;  of the band (Edge), as its own band settings say, moved by its Origin on line (X along
-;;  the line, Y into the layer):
+;;;  The outlines to hatch of the Hatch layer ly of an assembly: geo, its pieces and unions
+;;;  (see Agl:QdBandLayers), sd its borders (dl dr), pp the line, sep: Interrupted joints,
+;;;  line: the hatch following the line, z the elevation. As Agl:QuickDrawSegs, each with the
+;;;  material of the layer and its hatch scale (the thickness x its width factor, Scale by
+;;;  width of its own band settings, see Agl:QuickDrawLayerMat; nil: the scale of its material)
+;;;  and the number of the layer in its assembly preset: ((outlines angle origin T fixed mat
+;;;  scale n) ...), hatched
+;;;  without border (the borders are drawn apart). The hatch origin of the layer: on its line,
+;;;  its center (Center, and without its own band settings) or its border nearer to the line
+;;;  of the band (Edge), as its own band settings say, moved by its Origin on line (X along
+;;;  the line, Y into the layer):
 (defun Agl:QuickDrawLayerHatch (pp geo ly sd sep line z / m sc mid d aln)
   (setq m   (caddr ly)
         sc  (if (= "1" (nth 37 m)) (* (cadr ly) (cond ((distof (nth 38 m) 2)) (1.0))))
@@ -1441,12 +1441,12 @@
   )
 )
 
-;;  The outlines of the assembly qd:layers along the line pp (see Agl:QuickDrawSegs): those of
-;;  each Hatch layer (its joints and its hatch following the line or not as its own band
-;;  settings say, else as the band); the border of the band, the joins of its layers (or the
-;;  outline of each one, on its own border key when it has one), its Line layers and its
-;;  joints (Interrupted) go to qd:borders, drawn after the hatches (see
-;;  Agl:QuickDrawBorderMake):
+;;;  The outlines of the assembly qd:layers along the line pp (see Agl:QuickDrawSegs): those of
+;;;  each Hatch layer (its joints and its hatch following the line or not as its own band
+;;;  settings say, else as the band); the border of the band, the joins of its layers (or the
+;;;  outline of each one, on its own border key when it has one), its Line layers and its
+;;;  joints (Interrupted) go to qd:borders, drawn after the hatches (see
+;;;  Agl:QuickDrawBorderMake):
 (defun Agl:QuickDrawLayersSegs (pp closed jus z / opt r g res)
   (setq opt (cond (qd:opt) ((Agl:QuickDrawBandDefaults)))
         r   (Agl:QuickDrawLayersBand pp closed jus opt)
@@ -1481,9 +1481,9 @@
 ;;  objects are kept as they are.
 (setq *qd:offsettypes* "LINE,ARC,CIRCLE,ELLIPSE,SPLINE,LWPOLYLINE,POLYLINE")
 
-;;  The vertices (2D UCS) of e when it is made of straight segments only (a line, a polyline
-;;  without arcs), with whether it is closed and its elevation: (points closed z), nil for a
-;;  curved object. Repeated vertices are dropped:
+;;;  The vertices (2D UCS) of e when it is made of straight segments only (a line, a polyline
+;;;  without arcs), with whether it is closed and its elevation: (points closed z), nil for a
+;;;  curved object. Repeated vertices are dropped:
 (defun Agl:QuickDrawStraight (e / ed typ pts closed res)
   (setq ed  (entget e)
         typ (cdr (assoc 0 ed))
@@ -1515,10 +1515,10 @@
   )
 )
 
-;;  The justification of the band of the line pp (2D UCS points, closed: the last point joins
-;;  the first) for the side point p (UCS, nil: both sides): the side of p from the segment
-;;  nearest to it. On its left: the line is the right border of the band ("Right"); on its
-;;  right: "Left"; no point: "Center":
+;;;  The justification of the band of the line pp (2D UCS points, closed: the last point joins
+;;;  the first) for the side point p (UCS, nil: both sides): the side of p from the segment
+;;;  nearest to it. On its left: the line is the right border of the band ("Right"); on its
+;;;  right: "Left"; no point: "Center":
 (defun Agl:QuickDrawSideJus (pp closed p / segs best bd a b u t0 q d)
   (if (not p)
     "Center"
@@ -1550,8 +1550,8 @@
   )
 )
 
-;;  The curves made by offsetting e by d (enames, nil when AutoCAD cannot offset it), the
-;;  corners of the band (qd:opt); d 0: a copy of e:
+;;;  The curves made by offsetting e by d (enames, nil when AutoCAD cannot offset it), the
+;;;  corners of the band (qd:opt); d 0: a copy of e:
 (defun Agl:QuickDrawOffsetCurve (e d / o r g)
   (setq o (vlax-ename->vla-object e))
   (cond
@@ -1574,16 +1574,16 @@
   )
 )
 
-;;  Distance from the point p (UCS) to the curve e:
+;;;  Distance from the point p (UCS) to the curve e:
 (defun Agl:QuickDrawDistTo (e p / w)
   (setq w (trans p 1 0))
   (distance w (vlax-curve-getClosestPointTo e w))
 )
 
-;;  The two borders of the band of the curved object e (an arc, a circle, a polyline with
-;;  arcs...), width w: toward the side point p (UCS) as OFFSET does, the copy of e and its
-;;  offset by w on the side of p (both offsets made, the one nearer to p kept); no point: the
-;;  offsets of e by w / 2 on each side. Returns (border border), nil when they cannot be made:
+;;;  The two borders of the band of the curved object e (an arc, a circle, a polyline with
+;;;  arcs...), width w: toward the side point p (UCS) as OFFSET does, the copy of e and its
+;;;  offset by w on the side of p (both offsets made, the one nearer to p kept); no point: the
+;;;  offsets of e by w / 2 on each side. Returns (border border), nil when they cannot be made:
 (defun Agl:QuickDrawCurveBorders (e w p / a b)
   (if p
     (progn
@@ -1619,10 +1619,10 @@
   )
 )
 
-;;  The closing piece of the band of the curved object e between the ends a and b (WCS) of
-;;  its borders: a line, or a half circle outward for Round ends (a polyline arc, on the side
-;;  of the end of e it is nearer to); sq T: a line. Extended and Angled ends are square on a
-;;  curve:
+;;;  The closing piece of the band of the curved object e between the ends a and b (WCS) of
+;;;  its borders: a line, or a half circle outward for Round ends (a polyline arc, on the side
+;;;  of the end of e it is nearer to); sq T: a line. Extended and Angled ends are square on a
+;;;  curve:
 (defun Agl:QuickDrawCurveEnd (e a b sq / m sp ep u q)
   (if (and (not sq) (= "Round" (car qd:opt)))
     (progn
@@ -1646,8 +1646,8 @@
   )
 )
 
-;;  The ends of the curves a and b (WCS), the start of a with the nearest end of b:
-;;  (start-a end-a end-of-b-near-start-a other-end-of-b):
+;;;  The ends of the curves a and b (WCS), the start of a with the nearest end of b:
+;;;  (start-a end-a end-of-b-near-start-a other-end-of-b):
 (defun Agl:QuickDrawCurveEnds (a b / ends)
   (setq ends (list (vlax-curve-getStartPoint a) (vlax-curve-getEndPoint a)
                    (vlax-curve-getStartPoint b) (vlax-curve-getEndPoint b)
@@ -1659,10 +1659,10 @@
   )
 )
 
-;;  The outline between the two borders a and b of the band of the curved object e: closed,
-;;  both (the inner one an island of the hatch); open, one closed outline, the borders joined
-;;  by their ends (see Agl:QuickDrawCurveEnd, sq T: lines across) with JOIN. Returns the
-;;  outlines (enames), nil when they cannot be joined (a, b and the ends erased):
+;;;  The outline between the two borders a and b of the band of the curved object e: closed,
+;;;  both (the inner one an island of the hatch); open, one closed outline, the borders joined
+;;;  by their ends (see Agl:QuickDrawCurveEnd, sq T: lines across) with JOIN. Returns the
+;;;  outlines (enames), nil when they cannot be joined (a, b and the ends erased):
 (defun Agl:QuickDrawCurveOutline (e a b sq / ends l1 l2 mark res)
   (if (vlax-curve-isClosed e)
     (list a b)
@@ -1688,10 +1688,10 @@
   )
 )
 
-;;  The band of the curved object e, width w, side point p (see Agl:QuickDrawCurveBorders).
-;;  Closed: both borders, the inner one an island of the hatch. Open: one closed outline, the
-;;  borders joined by their ends (see Agl:QuickDrawCurveOutline). Returns the outlines
-;;  (enames), nil with a message when it cannot be made:
+;;;  The band of the curved object e, width w, side point p (see Agl:QuickDrawCurveBorders).
+;;;  Closed: both borders, the inner one an island of the hatch. Open: one closed outline, the
+;;;  borders joined by their ends (see Agl:QuickDrawCurveOutline). Returns the outlines
+;;;  (enames), nil with a message when it cannot be made:
 (defun Agl:QuickDrawCurveBand (e w p / brd cp res)
   (if (not (setq brd (Agl:QuickDrawCurveBorders e w p)))
     (progn
@@ -1719,9 +1719,9 @@
   )
 )
 
-;;  The sign of the offsets of the curve e toward the point p (UCS): 1 or -1 (as in
-;;  Agl:QuickDrawCurveBorders: the offset by w nearer to p), nil when e cannot be offset by w
-;;  on that side:
+;;;  The sign of the offsets of the curve e toward the point p (UCS): 1 or -1 (as in
+;;;  Agl:QuickDrawCurveBorders: the offset by w nearer to p), nil when e cannot be offset by w
+;;;  on that side:
 (defun Agl:QuickDrawCurveSign (e w p / a b res)
   (setq a   (Agl:QuickDrawOffsetCurve e w)
         b   (Agl:QuickDrawOffsetCurve e (- w))
@@ -1737,8 +1737,8 @@
   res
 )
 
-;;  The places across the assembly qd:layers, from its first layer: ((from to layer) ...),
-;;  the distances from the start of the first layer:
+;;;  The places across the assembly qd:layers, from its first layer: ((from to layer) ...),
+;;;  the distances from the start of the first layer:
 (defun Agl:QuickDrawLayersPlaces (/ cur bands)
   (setq cur 0.0)
   (foreach l qd:layers
@@ -1749,20 +1749,20 @@
   (reverse bands)
 )
 
-;;  The assembly qd:layers along the curved object e (an arc, a circle, a spline, a polyline
-;;  with arcs), side point p (UCS, nil: both sides): the first layer on e, the others toward p;
-;;  both sides: centered on e, the first layer on its left (looking along it). A curve made at
-;;  every place across it (the offsets of e, see Agl:QuickDrawOffsetCurve): each Hatch layer
-;;  is the outline between its two curves (see Agl:QuickDrawCurveOutline, its ends square),
-;;  hatched with the angle of its material (from the drawing origin with Drawing origin,
-;;  its own or that of the band);
-;;  the curves are the borders of the band (its edges, its Border lines, and the joins of its
-;;  layers, its Dividing lines: none when they are off), with lines across its ends but Open
-;;  (qd:borderents). When a layer has its own band settings or border, the lines across the
-;;  ends are those of each layer (but Open, its own or the band's), and a curve on the side
-;;  of a layer with its own border is on that border's layer key, as Agl:QdLayersBorders.
-;;  Returns ((outlines angle origin T fixed mat scale) ...) as Agl:QuickDrawLayerHatch, nil
-;;  with a message when the curves cannot be made:
+;;;  The assembly qd:layers along the curved object e (an arc, a circle, a spline, a polyline
+;;;  with arcs), side point p (UCS, nil: both sides): the first layer on e, the others toward p;
+;;;  both sides: centered on e, the first layer on its left (looking along it). A curve made at
+;;;  every place across it (the offsets of e, see Agl:QuickDrawOffsetCurve): each Hatch layer
+;;;  is the outline between its two curves (see Agl:QuickDrawCurveOutline, its ends square),
+;;;  hatched with the angle of its material (from the drawing origin with Drawing origin,
+;;;  its own or that of the band);
+;;;  the curves are the borders of the band (its edges, its Border lines, and the joins of its
+;;;  layers, its Dividing lines: none when they are off), with lines across its ends but Open
+;;;  (qd:borderents). When a layer has its own band settings or border, the lines across the
+;;;  ends are those of each layer (but Open, its own or the band's), and a curve on the side
+;;;  of a layer with its own border is on that border's layer key, as Agl:QdLayersBorders.
+;;;  Returns ((outlines angle origin T fixed mat scale) ...) as Agl:QuickDrawLayerHatch, nil
+;;;  with a message when the curves cannot be made:
 (defun Agl:QuickDrawCurveLayers (e p / w k smp org pl we cums crvs ok res c a b q lst ends m sc own bk del)
   (setq w   (Agl:QuickDrawLayersWidth qd:layers)
         own (vl-some '(lambda (l) (or (nth 5 l) (nth 6 l))) qd:layers)
@@ -1876,8 +1876,8 @@
   )
 )
 
-;;  Points along the curved object e for its preview: ((point normal) ...), 2D UCS, the
-;;  normal of unit length to its left, 64 intervals of equal length:
+;;;  Points along the curved object e for its preview: ((point normal) ...), 2D UCS, the
+;;;  normal of unit length to its left, 64 intervals of equal length:
 (defun Agl:QuickDrawCurveSamples (e / len n i par p dv u res)
   (setq len (vlax-curve-getDistAtParam e (vlax-curve-getEndParam e))
         n   64
@@ -1901,16 +1901,16 @@
   (reverse res)
 )
 
-;;  Draw a polyline of the points pts as temporary vectors:
+;;;  Draw a polyline of the points pts as temporary vectors:
 (defun Agl:QuickDrawGrLine (pts)
   (mapcar '(lambda (a b) (grdraw a b -1 0)) pts (cdr pts))
 )
 
-;;  Preview of the band of the object e, width w, for the cursor at p (UCS): its borders on the
-;;  side of p (temporary vectors, the object highlighted; e nil: the line of Linear drawn).
-;;  st: its straight segments (see Agl:QuickDrawStraight), else smp: the samples of the curve
-;;  (see Agl:QuickDrawCurveSamples), the far border drawn from them (an assembly: the joins of
-;;  its layers too):
+;;;  Preview of the band of the object e, width w, for the cursor at p (UCS): its borders on the
+;;;  side of p (temporary vectors, the object highlighted; e nil: the line of Linear drawn).
+;;;  st: its straight segments (see Agl:QuickDrawStraight), else smp: the samples of the curve
+;;;  (see Agl:QuickDrawCurveSamples), the far border drawn from them (an assembly: the joins of
+;;;  its layers too):
 (defun Agl:QuickDrawSidePreview (e st smp w p / near nd k far pl)
   (redraw)
   (if e (redraw e 3) (mapcar '(lambda (a b) (grdraw a b -1 1)) (car st) (cdr (car st))))
@@ -1951,10 +1951,10 @@
   )
 )
 
-;;  Ask the side of the band of the object e, width w, as OFFSET does: the band is previewed
-;;  on the side of the cursor while it moves (see Agl:QuickDrawSidePreview); a click picks
-;;  that side, Enter, Space, a right click or B (Both sides) centers the band on the object.
-;;  Returns the point picked (UCS), nil for both sides:
+;;;  Ask the side of the band of the object e, width w, as OFFSET does: the band is previewed
+;;;  on the side of the cursor while it moves (see Agl:QuickDrawSidePreview); a click picks
+;;;  that side, Enter, Space, a right click or B (Both sides) centers the band on the object.
+;;;  Returns the point picked (UCS), nil for both sides:
 (defun Agl:QuickDrawAskSide (e w / st smp g res done)
   (setq st  (Agl:QuickDrawStraight e)
         smp (if (not st) (Agl:QuickDrawCurveSamples e))
@@ -1975,10 +1975,10 @@
   res
 )
 
-;;  The band of the object o, width w, side point side (see Agl:QuickDrawAskSide), made now
-;;  (its outlines shown before the next object is picked): ((outlines angle origin) ...), see
-;;  Agl:QuickDrawOffsetBands. An assembly (qd:layers): its layers from the object toward the
-;;  side (see Agl:QuickDrawLayersBand, Agl:QuickDrawCurveLayers):
+;;;  The band of the object o, width w, side point side (see Agl:QuickDrawAskSide), made now
+;;;  (its outlines shown before the next object is picked): ((outlines angle origin) ...), see
+;;;  Agl:QuickDrawOffsetBands. An assembly (qd:layers): its layers from the object toward the
+;;;  side (see Agl:QuickDrawLayersBand, Agl:QuickDrawCurveLayers):
 (defun Agl:QuickDrawOffsetOne (o w side off aln sf / st q org)
   (setq org (= "Origin" (nth 7 qd:opt)))
   (cond
@@ -2010,14 +2010,14 @@
   )
 )
 
-;;  Offset: the bands of the objects selected before the command (PICKFIRST), else of the
-;;  objects picked one by one (the width can be changed at each pick; an assembly: its layers
-;;  flipped), each with the side of its band (see Agl:QuickDrawAskSide), made as soon as its
-;;  side is picked. The parameters are those of Agl:QuickDrawLinear (its justification is not
-;;  used: the side is picked). Returns ((outlines angle origin) ...): for an object made of
-;;  straight segments, one outline per segment as Linear (see Agl:QuickDrawSegs); for a curved
-;;  one, its outlines, the angle 0.0 (the angle of the material) and no origin. Sets qd:width
-;;  (local of Agl:QuickDraw) to the width used:
+;;;  Offset: the bands of the objects selected before the command (PICKFIRST), else of the
+;;;  objects picked one by one (the width can be changed at each pick; an assembly: its layers
+;;;  flipped), each with the side of its band (see Agl:QuickDrawAskSide), made as soon as its
+;;;  side is picked. The parameters are those of Agl:QuickDrawLinear (its justification is not
+;;;  used: the side is picked). Returns ((outlines angle origin) ...): for an object made of
+;;;  straight segments, one outline per segment as Linear (see Agl:QuickDrawSegs); for a curved
+;;;  one, its outlines, the angle 0.0 (the angle of the material) and no origin. Sets qd:width
+;;;  (local of Agl:QuickDraw) to the width used:
 (defun Agl:QuickDrawOffsetBands (wid jus off aln sf / ss w objs p q segs)
   ;;  The objects selected before the command, read before any prompt (an assembly: the width
   ;;  of its layers):
@@ -2084,9 +2084,9 @@
 
 ;;-------------------------=={ Draw }==------------------------;;
 
-;;  Pick, Select and Replace hatch areas that already have their outlines: the border of the
-;;  preset is never added there, the user is asked whether it replaces the existing border
-;;  (No by default). T when it does; nil when the material mat has no border (31, No border):
+;;;  Pick, Select and Replace hatch areas that already have their outlines: the border of the
+;;;  preset is never added there, the user is asked whether it replaces the existing border
+;;;  (No by default). T when it does; nil when the material mat has no border (31, No border):
 (defun Agl:QuickDrawBorderAsk (mat)
   (and (/= "1" (nth 31 mat))
        (progn
@@ -2096,13 +2096,13 @@
   )
 )
 
-;;  T when the entity e is on a locked layer:
+;;;  T when the entity e is on a locked layer:
 (defun Agl:QuickDrawLocked-p (e)
   (= 4 (logand 4 (cond ((cdr (assoc 70 (tblsearch "LAYER" (cdr (assoc 8 (entget e))))))) (0))))
 )
 
-;;  Points of the curve e to check it against an outline: its ends and points between them
-;;  (a polyline: each vertex and the middle of each segment; a line: its ends and middle):
+;;;  Points of the curve e to check it against an outline: its ends and points between them
+;;;  (a polyline: each vertex and the middle of each segment; a line: its ends and middle):
 (defun Agl:QuickDrawCurvePts (e / s f n typ i res)
   (setq s   (vlax-curve-getStartParam e)
         f   (vlax-curve-getEndParam e)
@@ -2120,11 +2120,11 @@
   (vl-remove nil res)
 )
 
-;;  The existing border of the closed outlines outs: the curves of the space shown that lie on
-;;  them all along (every point of Agl:QuickDrawCurvePts within a tolerance of one of them),
-;;  outs excepted, on a layer not locked. A curve that goes past the outlines (a long line of
-;;  which only a part is the border) is not part of it. Looked for in the box of outs on the
-;;  screen (crossing polygon), where Pick and Replace pick them:
+;;;  The existing border of the closed outlines outs: the curves of the space shown that lie on
+;;;  them all along (every point of Agl:QuickDrawCurvePts within a tolerance of one of them),
+;;;  outs excepted, on a layer not locked. A curve that goes past the outlines (a long line of
+;;;  which only a part is the border) is not part of it. Looked for in the box of outs on the
+;;;  screen (crossing polygon), where Pick and Replace pick them:
 (defun Agl:QuickDrawBorderOld (outs / lo hi a b fuz ss res)
   (foreach o outs
     (if (not (vl-catch-all-error-p (vl-catch-all-apply 'vla-GetBoundingBox (list (vlax-ename->vla-object o) 'a 'b))))
@@ -2168,15 +2168,15 @@
   res
 )
 
-;;  Erase the entities ents (the existing border replaced), with a message:
+;;;  Erase the entities ents (the existing border replaced), with a message:
 (defun Agl:QuickDrawBorderErase (ents)
   (foreach e ents (entdel e))
   (if ents (princ (strcat "\n" (itoa (length ents)) " object(s) of the existing border erased.")))
 )
 
-;;  Select, the border replaced: each object selected (outs) replaced by a copy of itself, a
-;;  new object, so that Auto-phase gives it the active phase as it does every object made;
-;;  returns the copies. An object on a locked layer is kept as it is:
+;;;  Select, the border replaced: each object selected (outs) replaced by a copy of itself, a
+;;;  new object, so that Auto-phase gives it the active phase as it does every object made;
+;;;  returns the copies. An object on a locked layer is kept as it is:
 (defun Agl:QuickDrawBorderRenew (outs / c res)
   (foreach e outs
     (if (and (not (Agl:QuickDrawLocked-p e))
@@ -2192,11 +2192,11 @@
   (reverse res)
 )
 
-;;  Replace, the border replaced: each hatch of hatches gets a new boundary (polylines, recreate
-;;  Boundary of -HATCHEDIT, an associative hatch disassociated first), associated with it when
-;;  the material mat is associative (30); the objects of the existing border are erased (see
-;;  Agl:QuickDrawBorderOld) and the new boundary gets the border of mat (its layer key and its
-;;  properties), over the hatch. A new object: Auto-phase gives it the active phase:
+;;;  Replace, the border replaced: each hatch of hatches gets a new boundary (polylines, recreate
+;;;  Boundary of -HATCHEDIT, an associative hatch disassociated first), associated with it when
+;;;  the material mat is associative (30); the objects of the existing border are erased (see
+;;;  Agl:QuickDrawBorderOld) and the new boundary gets the border of mat (its layer key and its
+;;;  properties), over the hatch. A new object: Auto-phase gives it the active phase:
 (defun Agl:QuickDrawReplaceBorder (mat hatches / mark outs n)
   (setq mark (entlast))
   (foreach h hatches
@@ -2225,19 +2225,19 @@
   )
 )
 
-;;  T when the material mat makes no hatch (No hatch, or a hatch preset without pattern):
+;;;  T when the material mat makes no hatch (No hatch, or a hatch preset without pattern):
 (defun Agl:QuickDrawNoHatchMat-p (mat)
   (or (= "1" (nth *mt:nohatch* mat)) (= "" (cond ((nth 3 mat)) (""))))
 )
 
-;;  Pick internal points: the hatch made as the HATCH command of AutoCAD makes it, the points
-;;  picked in -HATCH itself (see Remote>>Agl:MaterialHatchAt), so the area and its islands are
-;;  those AutoCAD finds, in one hatch (the boundaries -BOUNDARY made were hatched together as
-;;  selected objects, which filled the wrong rings when it traced objects hidden by a layer
-;;  turned off). No border is added; when the preset has one, the user is asked whether it
-;;  replaces the existing border (Agl:QuickDrawReplaceBorder, as for Replace: the boundary of
-;;  the hatch recreated, the curves under it erased). A material without hatch keeps the
-;;  outlines of -BOUNDARY (Agl:QuickDrawOutlines), its region:
+;;;  Pick internal points: the hatch made as the HATCH command of AutoCAD makes it, the points
+;;;  picked in -HATCH itself (see Remote>>Agl:MaterialHatchAt), so the area and its islands are
+;;;  those AutoCAD finds, in one hatch (the boundaries -BOUNDARY made were hatched together as
+;;;  selected objects, which filled the wrong rings when it traced objects hidden by a layer
+;;;  turned off). No border is added; when the preset has one, the user is asked whether it
+;;;  replaces the existing border (Agl:QuickDrawReplaceBorder, as for Replace: the boundary of
+;;;  the hatch recreated, the curves under it erased). A material without hatch keeps the
+;;;  outlines of -BOUNDARY (Agl:QuickDrawOutlines), its region:
 (defun Agl:QuickDrawPick (mat / mark hs)
   (princ (strcat "\nQuick Draw - " (cadr (assoc "Pick" *qd:modes*)) ":"))
   (setq mark (entlast))
@@ -2249,10 +2249,10 @@
   )
 )
 
-;;  Replace: the hatches selected before the command (PICKFIRST), else those selected now (not
-;;  on a locked layer), get the hatch of the material mat (see Remote>>Agl:MaterialReplace):
-;;  their boundary is kept, the border of the preset is not added; when the preset has one,
-;;  the user is asked whether it replaces the existing border (Agl:QuickDrawReplaceBorder):
+;;;  Replace: the hatches selected before the command (PICKFIRST), else those selected now (not
+;;;  on a locked layer), get the hatch of the material mat (see Remote>>Agl:MaterialReplace):
+;;;  their boundary is kept, the border of the preset is not added; when the preset has one,
+;;;  the user is asked whether it replaces the existing border (Agl:QuickDrawReplaceBorder):
 (defun Agl:QuickDrawReplace (mat / ss done bad)
   (setq ss  (cond
               ((ssget "_I" '((0 . "HATCH"))))
@@ -2276,10 +2276,10 @@
   )
 )
 
-;;  Make the outlines with the method mode (asked when it is not a method of *qd:modes*), then
-;;  hatch them with the material mat (see Remote>>Agl:MaterialHatch). The behaviors of the
-;;  material give the band of Linear (width and justify, see Agl:QuickDrawLinear, each
-;;  segment hatched along its angle) and the sides of Polygon:
+;;;  Make the outlines with the method mode (asked when it is not a method of *qd:modes*), then
+;;;  hatch them with the material mat (see Remote>>Agl:MaterialHatch). The behaviors of the
+;;;  material give the band of Linear (width and justify, see Agl:QuickDrawLinear, each
+;;;  segment hatched along its angle) and the sides of Polygon:
 (defun Agl:QuickDraw (mat mode / *error* doc lyr out bad segs mt:keepouts mt:scale mt:origin qd:width qd:opt
                     qd:borders qd:borderents qd:layers qd:inner scl m lk:ask lk:asked
                    )
@@ -2423,10 +2423,10 @@
   (princ)
 )
 
-;;  Draw a preset: its material gives the hatch (the hatch preset of its view, Cut or
-;;  Surface), the preset how it is drawn and its border (its behaviors and border settings,
-;;  put in the columns of the material). What it draws carries its material, the tool and
-;;  the preset (mt:tag, see Remote>>Agl:MaterialTagSet):
+;;;  Draw a preset: its material gives the hatch (the hatch preset of its view, Cut or
+;;;  Surface), the preset how it is drawn and its border (its behaviors and border settings,
+;;;  put in the columns of the material). What it draws carries its material, the tool and
+;;;  the preset (mt:tag, see Remote>>Agl:MaterialTagSet):
 (defun Agl:QuickDrawRun (rec / mat mt:tag)
   (if (setq mat (Remote>>Agl:MaterialGetAs (nth 3 rec) (nth *qd:view* rec)))
     (progn
@@ -2445,8 +2445,8 @@
   )
 )
 
-;;  The presets drawn last, the last one first (their ids, 12 at most), for the Recent group
-;;  of the gallery: kept on the blackboard, so every drawing of the session shares them:
+;;;  The presets drawn last, the last one first (their ids, 12 at most), for the Recent group
+;;;  of the gallery: kept on the blackboard, so every drawing of the session shares them:
 (defun Agl:QuickDrawRecent ()
   (vl-bb-ref '*qd:recent*)
 )
@@ -2539,20 +2539,20 @@
 ;;  material no longer exists:
 (setq *qd:matnew* *mt:new*)
 
-;;  The material mat with the behaviors and the border of the preset r in its columns, its
-;;  band as it is drawn: its own while Custom band settings is on (its ends and corners on, 61
-;;  and 62), else the defaults (hatch along the line, ends and corners off, see
-;;  Agl:QuickDrawBandOpts; the scales of the material and the drawing origin: Scale by
-;;  width and Origin on line off). An assembly has the defaults: its layers have their own
-;;  band settings (see Agl:QuickDrawLayerPivot). The justification (the line drawn, 35) is
-;;  the preset's, whatever Custom band settings is, an assembly's included. An assembly has
-;;  no border of the preset either: its border is the Border lines of its assembly preset
-;;  (see Agl:QuickDrawAsmBorder), its layers have their own (Has a border of the Assembly
-;;  Presets window). The hatch of the preset (its key
-;;  and the properties it overrides, see Remote>>Agl:MaterialHatchOver) goes in the hatch
-;;  columns of mat (not for Replace hatches, which gives its material as it is: Has a hatch
-;;  is greyed out), No hatch in its column *mt:nohatch* (never for Replace hatches, nor for an
-;;  assembly: its layers have their own hatch, see Agl:QuickDrawLayersGet):
+;;;  The material mat with the behaviors and the border of the preset r in its columns, its
+;;;  band as it is drawn: its own while Custom band settings is on (its ends and corners on, 61
+;;;  and 62), else the defaults (hatch along the line, ends and corners off, see
+;;;  Agl:QuickDrawBandOpts; the scales of the material and the drawing origin: Scale by
+;;;  width and Origin on line off). An assembly has the defaults: its layers have their own
+;;;  band settings (see Agl:QuickDrawLayerPivot). The justification (the line drawn, 35) is
+;;;  the preset's, whatever Custom band settings is, an assembly's included. An assembly has
+;;;  no border of the preset either: its border is the Border lines of its assembly preset
+;;;  (see Agl:QuickDrawAsmBorder), its layers have their own (Has a border of the Assembly
+;;;  Presets window). The hatch of the preset (its key
+;;;  and the properties it overrides, see Remote>>Agl:MaterialHatchOver) goes in the hatch
+;;;  columns of mat (not for Replace hatches, which gives its material as it is: Has a hatch
+;;;  is greyed out), No hatch in its column *mt:nohatch* (never for Replace hatches, nor for an
+;;;  assembly: its layers have their own hatch, see Agl:QuickDrawLayersGet):
 (defun Agl:QuickDrawMat (mat r / asm on)
   (setq asm (and (member (nth 4 r) '("Linear" "Offset" "")) (= "1" (nth 37 r)))
         on  (and (not asm) (= "1" (nth *qd:bandon* r)))
@@ -2570,9 +2570,9 @@
   )
 )
 
-;;  The material mat of an assembly with its Border lines b (see Remote>>Agl:MaterialLines) as
-;;  its border: their layer key (7) and the properties they override (12 to 21, see
-;;  *mt:bordertiles*), No border (31) when they are off (or have no key):
+;;;  The material mat of an assembly with its Border lines b (see Remote>>Agl:MaterialLines) as
+;;;  its border: their layer key (7) and the properties they override (12 to 21, see
+;;;  *mt:bordertiles*), No border (31) when they are off (or have no key):
 (defun Agl:QuickDrawAsmBorder (mat b / i)
   (if (and (= "1" (car b)) (/= "" (cadr b)))
     (progn
@@ -2590,26 +2590,26 @@
   )
 )
 
-;;  The Dividing lines of the assembly of the material mat (its column *mt:layerscol*, see
-;;  Agl:QuickDrawAsmLines) as the border of a layer (see Agl:QuickDrawLayerBorder), nil when
-;;  they are off: the lines between its layers, unless a layer has its own border there:
+;;;  The Dividing lines of the assembly of the material mat (its column *mt:layerscol*, see
+;;;  Agl:QuickDrawAsmLines) as the border of a layer (see Agl:QuickDrawLayerBorder), nil when
+;;;  they are off: the lines between its layers, unless a layer has its own border there:
 (defun Agl:QuickDrawInner (mat)
   (Agl:QuickDrawLayerBorder (cadr (Agl:QuickDrawAsmLines (nth *mt:layerscol* mat))))
 )
 
-;;  The hatch of the preset r: its key and the properties it overrides (11 values, see
-;;  *mt:hatchtiles*), nil for a preset without its hatch columns:
+;;;  The hatch of the preset r: its key and the properties it overrides (11 values, see
+;;;  *mt:hatchtiles*), nil for a preset without its hatch columns:
 (defun Agl:QuickDrawHatchOf (r)
   (if (nth *qd:nohatch* r) (Agl:LM:sublst r *qd:hatch* 11))
 )
 
-;;  T when the preset r is drawn without hatch (No hatch, not Replace hatches):
+;;;  T when the preset r is drawn without hatch (No hatch, not Replace hatches):
 (defun Agl:QuickDrawNoHatch-p (r)
   (and (= "1" (nth *qd:nohatch* r)) (/= "Replace" (nth 4 r)))
 )
 
-;;  The material mat with the behaviors and the border of the preset r in its columns, as
-;;  they are stored (the values of the Band Settings window even while it is off):
+;;;  The material mat with the behaviors and the border of the preset r in its columns, as
+;;;  they are stored (the values of the Band Settings window even while it is off):
 (defun Agl:QuickDrawMatRaw (mat r)
   (foreach x *qd:behaviors*
     (setq mat (Remote>>Agl:ListSubst mat (cdr (assoc (car x) *mt:behaviortiles*)) (nth (cdr x) r)))
@@ -2618,7 +2618,7 @@
   (Remote>>Agl:MaterialBorderPut mat r *qd:border* *qd:noborder*)
 )
 
-;;  The preset r with the behaviors and the border of the material mat:
+;;;  The preset r with the behaviors and the border of the material mat:
 (defun Agl:QuickDrawFrom (r mat)
   (foreach x *qd:behaviors*
     (setq r (Remote>>Agl:ListSubst r (cdr x) (nth (cdr (assoc (car x) *mt:behaviortiles*)) mat)))
@@ -2627,30 +2627,30 @@
   (Remote>>Agl:MaterialBorderOf r mat *qd:border* *qd:noborder*)
 )
 
-;;  The preset r with behaviors of its own (ovr T), those of the material mat (nil: the
-;;  defaults of a new preset), Override "1"; ovr nil: its behaviors emptied, Override "0":
+;;;  The preset r with behaviors of its own (ovr T), those of the material mat (nil: the
+;;;  defaults of a new preset), Override "1"; ovr nil: its behaviors emptied, Override "0":
 (defun Agl:QuickDrawOverride (r ovr mat)
   (Remote>>Agl:ListSubst (Agl:QuickDrawFrom r (if (and ovr mat) mat *qd:matnew*)) 5 (if ovr "1" "0"))
 )
 
-;;  A row of the presets file with its 55 columns (the band, assembly, ends, corners, Custom
-;;  band settings, hatch and view columns of an older file: empty, given their defaults by
-;;  Agl:QuickDrawFix; ends and corners on when they are not the defaults, see
-;;  Remote>>Agl:MaterialFix):
+;;;  A row of the presets file with its 55 columns (the band, assembly, ends, corners, Custom
+;;;  band settings, hatch and view columns of an older file: empty, given their defaults by
+;;;  Agl:QuickDrawFix; ends and corners on when they are not the defaults, see
+;;;  Remote>>Agl:MaterialFix):
 (defun Agl:QuickDrawPad (row)
   (while (< (length row) 55) (setq row (append row (list ""))))
   row
 )
 
-;;  Values of a row of the presets file: the behaviors checked as those of a material (see
-;;  Remote>>Agl:MaterialFix). A preset of an older file drawn with the behaviors of its
-;;  material (Override "0", or no Override column: written before the presets had
-;;  behaviors) gets those of its material (the material as edited), and keeps a method of
-;;  its own when it had one; Override is then "1". A preset of a file without the border
-;;  columns (no outline key) gets the border of its material. Its group as in the groups
-;;  (any case; a group not listed there is kept, as in the Materials window). Its view Cut or
-;;  Surface (an older file: Surface in the Elevation group), its material and view after
-;;  *mt:moved* (the Modular Brick of DynALisp 1.1: Brick, Surface):
+;;;  Values of a row of the presets file: the behaviors checked as those of a material (see
+;;;  Remote>>Agl:MaterialFix). A preset of an older file drawn with the behaviors of its
+;;;  material (Override "0", or no Override column: written before the presets had
+;;;  behaviors) gets those of its material (the material as edited), and keeps a method of
+;;;  its own when it had one; Override is then "1". A preset of a file without the border
+;;;  columns (no outline key) gets the border of its material. Its group as in the groups
+;;;  (any case; a group not listed there is kept, as in the Materials window). Its view Cut or
+;;;  Surface (an older file: Surface in the Elevation group), its material and view after
+;;;  *mt:moved* (the Modular Brick of DynALisp 1.1: Brick, Surface):
 (defun Agl:QuickDrawFix (row / m)
   (setq row (Agl:QuickDrawPad row))
   (setq row (Remote>>Agl:ListSubst row *qd:view* (Remote>>Agl:MaterialView (nth *qd:view* row) (nth 1 row)))
@@ -2689,9 +2689,9 @@
   (Agl:QuickDrawHatchFix (Agl:QuickDrawBandFix row))
 )
 
-;;  The hatch of the preset row (see *qd:hatch*): a preset of an older file, without it, gets a
-;;  hatch with the key and the properties of its material; the key in upper case, No hatch
-;;  "1" or "0":
+;;;  The hatch of the preset row (see *qd:hatch*): a preset of an older file, without it, gets a
+;;;  hatch with the key and the properties of its material; the key in upper case, No hatch
+;;;  "1" or "0":
 (defun Agl:QuickDrawHatchFix (row / i)
   (if (not (member (nth *qd:nohatch* row) '("0" "1")))
     (progn
@@ -2702,10 +2702,10 @@
   (Remote>>Agl:ListSubst row *qd:hatch* (strcase (vl-string-trim " " (nth *qd:hatch* row))))
 )
 
-;;  Custom band settings of the preset row ("1" or "0"), ends-on and corners-on (39, 40) the
-;;  same. A preset of an older file, without it, gets it on when its band was not drawn as the
-;;  defaults (its own ends or corners, the hatch from the drawing origin, scaled by the width or from an origin on the line), the ends or corners it
-;;  did not have of its own set to the defaults, so it draws as before:
+;;;  Custom band settings of the preset row ("1" or "0"), ends-on and corners-on (39, 40) the
+;;;  same. A preset of an older file, without it, gets it on when its band was not drawn as the
+;;;  defaults (its own ends or corners, the hatch from the drawing origin, scaled by the width or from an origin on the line), the ends or corners it
+;;;  did not have of its own set to the defaults, so it draws as before:
 (defun Agl:QuickDrawBandFix (row / on)
   (if (member (nth *qd:bandon* row) '("0" "1"))
     (setq on (= "1" (nth *qd:bandon* row)))
@@ -2734,8 +2734,8 @@
   (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst (Remote>>Agl:ListSubst row *qd:bandon* on) 39 on) 40 on)
 )
 
-;;  A default preset (id group name material): the behaviors and border of its default material
-;;  (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Agl:MaterialDefs):
+;;;  A default preset (id group name material): the behaviors and border of its default material
+;;;  (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Agl:MaterialDefs):
 (defun Agl:QuickDrawDefault (row)
   (Agl:QuickDrawFix (Agl:QuickDrawOverride (Agl:QuickDrawPad row) T (assoc (nth 3 row) (Remote>>Agl:MaterialDefs))))
 )
@@ -2783,12 +2783,12 @@
 )
 (setq *qd:defaults* (mapcar 'Agl:QuickDrawDefault *qd:defrows*))
 
-;;  Read the presets file. Default presets missing from the file are added with their default values:
+;;;  Read the presets file. Default presets missing from the file are added with their default values:
 (defun Agl:QuickDrawRead ()
   (Remote>>Agl:PresetRead "QuickDraw" *qd:defaults* 'Agl:QuickDrawFix)
 )
 
-;;  Return the preset id, with the values edited by the user:
+;;;  Return the preset id, with the values edited by the user:
 (defun Agl:QuickDrawGet (id)
   (Remote>>Agl:PresetGet "QuickDraw" *qd:defaults* 'Agl:QuickDrawFix id)
 )
@@ -2805,16 +2805,16 @@
 ;;  Agl:QuickDrawTabCode) and what is shown of the assemblies when the plugin cannot make it
 ;;  (Agl:QuickDrawTabAsms).
 
-;;  Material of the preset r, joined to the hatch preset of its view (see
-;;  Remote>>Agl:MaterialGetAs), the defaults when it no longer exists:
+;;;  Material of the preset r, joined to the hatch preset of its view (see
+;;;  Remote>>Agl:MaterialGetAs), the defaults when it no longer exists:
 (defun Agl:QuickDrawDlgMat (r)
   (cond ((Remote>>Agl:MaterialGetAs (nth 3 r) (Remote>>Agl:MaterialView (nth *qd:view* r) (nth 1 r))))
         (*qd:matnew*)
   )
 )
 
-;;  A name as it is sorted: in upper case, its numbers padded with zeros, so W2a comes before
-;;  W10a (the numbers of the assemblies of the building code):
+;;;  A name as it is sorted: in upper case, its numbers padded with zeros, so W2a comes before
+;;;  W10a (the numbers of the assemblies of the building code):
 (defun Agl:QuickDrawNatKey (str / out num)
   (setq out ""
         num ""
@@ -2834,17 +2834,17 @@
   (if (= "" n) "" (strcat (substr "00000000" 1 (max 0 (- 8 (strlen n)))) n))
 )
 
-;;  T when the preset r is drawn as an assembly (Linear, Offset, or a method asked when drawn):
+;;;  T when the preset r is drawn as an assembly (Linear, Offset, or a method asked when drawn):
 (defun Agl:QuickDrawDlgAssembly-p (r)
   (and (member (nth 4 r) '("Linear" "Offset" "")) (= "1" (nth 37 r)))
 )
 
-;;  The description of the assembly of the layers ls (see Remote>>Agl:MaterialLayers) under
-;;  its preview: its total thickness, then each layer on a line of its own, from its left
-;;  border, with its thickness (the load-bearing layers marked, and what else they are), in the
-;;  units of the drawing, then its thermal resistance and its mass per area (from the data of
-;;  its materials, qd:mrows: the material rows read by the window, see
-;;  Remote>>Agl:MaterialAssemblyData); "" without layers:
+;;;  The description of the assembly of the layers ls (see Remote>>Agl:MaterialLayers) under
+;;;  its preview: its total thickness, then each layer on a line of its own, from its left
+;;;  border, with its thickness (the load-bearing layers marked, and what else they are), in the
+;;;  units of the drawing, then its thermal resistance and its mass per area (from the data of
+;;;  its materials, qd:mrows: the material rows read by the window, see
+;;;  Remote>>Agl:MaterialAssemblyData); "" without layers:
 (defun Agl:QuickDrawLayersDesc (ls ext / rec)
   (if ls
     (apply 'strcat
@@ -2882,11 +2882,11 @@
   )
 )
 
-;;  The assembly presets (Agl:QuickDrawAsmRead) sorted by group and name (Agl:QuickDrawNatKey),
-;;  kept with the read they were sorted from and the place of each one in it (*qd:asmsorted*:
-;;  (read sorted places), see Agl:QuickDrawAsmShowsCore): sorted again
-;;  only once they were read again. Each name made into its key once, not at each comparison:
-;;  the 860 assemblies of the building code, sorted at each Quick Draw window, took seconds:
+;;;  The assembly presets (Agl:QuickDrawAsmRead) sorted by group and name (Agl:QuickDrawNatKey),
+;;;  kept with the read they were sorted from and the place of each one in it (*qd:asmsorted*:
+;;;  (read sorted places), see Agl:QuickDrawAsmShowsCore): sorted again
+;;;  only once they were read again. Each name made into its key once, not at each comparison:
+;;;  the 860 assemblies of the building code, sorted at each Quick Draw window, took seconds:
 (defun Agl:QuickDrawAsmSorted (/ all idx)
   (setq all (Agl:QuickDrawAsmRead))
   (if (not (and *qd:asmsorted* (eq all (car *qd:asmsorted*))))
@@ -2897,14 +2897,14 @@
   (cadr *qd:asmsorted*)
 )
 
-;;  What the Quick Draw window shows of each assembly preset of the list asms
-;;  (Agl:QuickDrawAsmSorted), as pst/follow/rows: ((id what-it-shows...) ...) (see
-;;  Agl:QuickDrawAsmShow). Kept (*qd:asmshows*: (asms context rows)) and made again only for
-;;  another list, or when what they are made from changed: the materials and their data (the
-;;  hatch of each layer, the description), the drawing scale and units (the previews, the
-;;  thicknesses). Made at each Quick Draw window, the 860 assemblies took seconds. Kept for
-;;  the whole session too (*qd:asmshowsbb*, Remote>>Agl:SessionKept, with the scale and units
-;;  of the drawing): made in each new drawing, they took 1.2 s:
+;;;  What the Quick Draw window shows of each assembly preset of the list asms
+;;;  (Agl:QuickDrawAsmSorted), as pst/follow/rows: ((id what-it-shows...) ...) (see
+;;;  Agl:QuickDrawAsmShow). Kept (*qd:asmshows*: (asms context rows)) and made again only for
+;;;  another list, or when what they are made from changed: the materials and their data (the
+;;;  hatch of each layer, the description), the drawing scale and units (the previews, the
+;;;  thicknesses). Made at each Quick Draw window, the 860 assemblies took seconds. Kept for
+;;;  the whole session too (*qd:asmshowsbb*, Remote>>Agl:SessionKept, with the scale and units
+;;;  of the drawing): made in each new drawing, they took 1.2 s:
 (defun Agl:QuickDrawAsmShows (asms / ctx)
   (setq ctx (list pst:mats qd:mrows
                   (mapcar 'getvar '("CANNOSCALEVALUE" "MEASUREMENT" "INSUNITS" "LUNITS" "LUPREC" "DIMZIN" "UNITMODE"))
@@ -2929,12 +2929,12 @@
   (caddr *qd:asmshows*)
 )
 
-;;  The same made by AggioCad.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
-;;  for the session), for the assemblies sorted from those it read (*qd:asmsorted*): its rows,
-;;  in the order the assemblies were read, put in the order of asms, the units of each pattern
-;;  given by the Lisp (Remote>>Agl:MaterialPatUnits, found on the support path of AutoCAD); nil
-;;  when the Lisp makes them (the plugin not loaded, units that are not decimal, an assembly or
-;;  a material the Lisp reads, an assembly of another list):
+;;;  The same made by AggioCad.Core when it is loaded (Installer\Core\Data\Shows.cs, kept by it
+;;;  for the session), for the assemblies sorted from those it read (*qd:asmsorted*): its rows,
+;;;  in the order the assemblies were read, put in the order of asms, the units of each pattern
+;;;  given by the Lisp (Remote>>Agl:MaterialPatUnits, found on the support path of AutoCAD); nil
+;;;  when the Lisp makes them (the plugin not loaded, units that are not decimal, an assembly or
+;;;  a material the Lisp reads, an assembly of another list):
 (defun Agl:QuickDrawAsmShowsCore (asms / vars pats rows res)
   (if (and Agl:AsmShows
            Agl:AsmPats
@@ -2970,23 +2970,23 @@
       *qd:asmshows*  nil
 )
 
-;;  Show the Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager). Shown by
-;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
-;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
-;;  the preset engine gave, checked by the witness files, section qdtab). The Lisp gives it
-;;  what only the Lisp has (Agl:QuickDrawTabCtx): the layer keys, then, asked once when the
-;;  window opens (status -3, so a click of the Manager is answered at once), the units of the
-;;  patterns of the previews and the names an alias cannot take (Agl:QuickDrawTabOnce); what
-;;  is shown of the assemblies when the C# cannot make it (status -1: a drawing whose lengths
-;;  are not decimal, the assemblies read by the Lisp; Agl:QuickDrawTabAsms, given again after
-;;  the Assembly Presets window); it tells which new aliases are commands of AutoCAD (status
-;;  -4: getcname, their names given) and runs the buttons that need it (Agl:QuickDrawTabCode),
-;;  the window then shown again on the presets being edited. The assemblies of an older file
-;;  are migrated first (Agl:QuickDrawAsmMigrate, only when a preset still has its layers), a
-;;  materials file of DynALisp 1.1 split (the Core reads the files written). Draw and Save
-;;  write the presets file and the aliases; returns the preset to draw on Draw (its row), nil
-;;  on Save and Cancel:
+;;;  Show the Quick Draw window (Res\Agl-QuickDraw.xaml, a tab of the Manager). Shown by
+;;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:QuickDrawWindow:
+;;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\QuickDrawTab.cs, the same values as
+;;;  the preset engine gave, checked by the witness files, section qdtab). The Lisp gives it
+;;;  what only the Lisp has (Agl:QuickDrawTabCtx): the layer keys, then, asked once when the
+;;;  window opens (status -3, so a click of the Manager is answered at once), the units of the
+;;;  patterns of the previews and the names an alias cannot take (Agl:QuickDrawTabOnce); what
+;;;  is shown of the assemblies when the C# cannot make it (status -1: a drawing whose lengths
+;;;  are not decimal, the assemblies read by the Lisp; Agl:QuickDrawTabAsms, given again after
+;;;  the Assembly Presets window); it tells which new aliases are commands of AutoCAD (status
+;;;  -4: getcname, their names given) and runs the buttons that need it (Agl:QuickDrawTabCode),
+;;;  the window then shown again on the presets being edited. The assemblies of an older file
+;;;  are migrated first (Agl:QuickDrawAsmMigrate, only when a preset still has its layers), a
+;;;  materials file of DynALisp 1.1 split (the Core reads the files written). Draw and Save
+;;;  write the presets file and the aliases; returns the preset to draw on Draw (its row), nil
+;;;  on Save and Cancel:
 (defun Agl:QuickDrawDialog (/ file path tabs more res sta add once lasm asms)
   (setq file "Agl-QuickDraw.xaml"
         path (Agl:WinFile file)
@@ -3059,11 +3059,11 @@
   )
 )
 
-;;  What the Quick Draw window gets from the Lisp at each call (see
-;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
-;;  (tabs T), and more (what Agl:QuickDrawTabOnce gives, what a button gives the window shown
-;;  again, the assemblies shown by the Lisp): the system variables, the default Show group, the
-;;  layer keys, the tabs and the Open Docs buttons:
+;;;  What the Quick Draw window gets from the Lisp at each call (see
+;;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
+;;;  (tabs T), and more (what Agl:QuickDrawTabOnce gives, what a button gives the window shown
+;;;  again, the assemblies shown by the Lisp): the system variables, the default Show group, the
+;;;  layer keys, the tabs and the Open Docs buttons:
 (defun Agl:QuickDrawTabCtx (path tabs more)
   (append
     (list (cons "contents" *agl:contents)
@@ -3088,10 +3088,10 @@
   )
 )
 
-;;  What the window asks for when it opens (status -3): the units of the patterns of the
-;;  materials (the previews of the Material list) and of the assemblies (Agl:AsmPats, their
-;;  previews), see Remote>>Agl:MaterialTabUnits, and the names an alias cannot take
-;;  (Remote>>Agl:PresetCmdsTaken):
+;;;  What the window asks for when it opens (status -3): the units of the patterns of the
+;;;  materials (the previews of the Material list) and of the assemblies (Agl:AsmPats, their
+;;;  previews), see Remote>>Agl:MaterialTabUnits, and the names an alias cannot take
+;;;  (Remote>>Agl:PresetCmdsTaken):
 (defun Agl:QuickDrawTabOnce (/ pats)
   (foreach p (append (Agl:PresetTabPats *agl:contents (getvar "DIMZIN") "QuickDraw")
                      (apply 'Agl:AsmPats
@@ -3105,10 +3105,10 @@
   )
 )
 
-;;  The assemblies of the window when the C# cannot show them (status -1): sorted by group and
-;;  name (Agl:QuickDrawAsmSorted), each one (id name bearing layers width preview description),
-;;  bearing "1" when a layer of it is load-bearing, what is shown of it made by the Lisp
-;;  (Agl:QuickDrawAsmShows, on the materials read as the window reads them):
+;;;  The assemblies of the window when the C# cannot show them (status -1): sorted by group and
+;;;  name (Agl:QuickDrawAsmSorted), each one (id name bearing layers width preview description),
+;;;  bearing "1" when a layer of it is load-bearing, what is shown of it made by the Lisp
+;;;  (Agl:QuickDrawAsmShows, on the materials read as the window reads them):
 (defun Agl:QuickDrawTabAsms (/ pst:mats qd:mrows asms)
   (setq pst:mats (Remote>>Agl:MaterialRead)
         qd:mrows (cadr (Remote>>Agl:MaterialBoth))
@@ -3127,13 +3127,13 @@
   )
 )
 
-;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
-;;  r), run here; what the window shown again is given ((key . value) ...: the groups renamed,
-;;  the values given to the presets selected): 8 the Preset Groups window; 9 the Materials
-;;  window on the material of r, the material selected on OK given to column 3;
-;;  *mt:layerspick* the Assembly Presets window on the assembly of r, the one selected on OK
-;;  given to its column; *mt:bandpick* the Band Settings window, *mt:borderpick* the Border
-;;  Settings window, *mt:hatchsetpick* the Hatch Settings window, their values given on OK:
+;;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
+;;;  r), run here; what the window shown again is given ((key . value) ...: the groups renamed,
+;;;  the values given to the presets selected): 8 the Preset Groups window; 9 the Materials
+;;;  window on the material of r, the material selected on OK given to column 3;
+;;;  *mt:layerspick* the Assembly Presets window on the assembly of r, the one selected on OK
+;;;  given to its column; *mt:bandpick* the Band Settings window, *mt:borderpick* the Border
+;;;  Settings window, *mt:hatchsetpick* the Hatch Settings window, their values given on OK:
 (defun Agl:QuickDrawTabCode (sta res / r ren v mt:keys)
   (setq r (cdr (assoc "shown" (cdr res))))
   (cond
@@ -3174,8 +3174,8 @@
 ;;  numbers and sketches the ends and the corners; OK gives them to every preset selected (see
 ;;  Agl:QuickDrawTabCode).
 
-;;  The values of the window for the tiles of a band window, the material m: a popup its
-;;  labels, the keys of its items and the index of the one picked, an edit box its text:
+;;;  The values of the window for the tiles of a band window, the material m: a popup its
+;;;  labels, the keys of its items and the index of the one picked, an edit box its text:
 (defun Agl:QuickDrawBandVals (tiles m / v res)
   (foreach x tiles
     (setq v   (cond ((nth (cdr (assoc (car x) *mt:behaviortiles*)) m)) (""))
@@ -3193,14 +3193,14 @@
   res
 )
 
-;;  The Band Settings window on the preset r. Returns its values ((key . value) ...) on OK,
-;;  nil on Cancel (or when the window cannot be shown). The method of the preset (mth, no
-;;  control), its justification (mjs, no control: the line of the sketches) and solid ("1": a SOLID hatch, without scale or
-;;  origin) are given with them. Pick... closes it with *mt:originpick*: the hatch origin is
-;;  picked on a sample band of the material with the values of the window (see
-;;  Remote>>Agl:MaterialOriginPick), and the window opens again on it. The values are checked
-;;  again (see Remote>>Agl:MaterialDlgCheck; the factor and the offsets only while their
-;;  checkbox is on): one not valid is said, nothing given:
+;;;  The Band Settings window on the preset r. Returns its values ((key . value) ...) on OK,
+;;;  nil on Cancel (or when the window cannot be shown). The method of the preset (mth, no
+;;;  control), its justification (mjs, no control: the line of the sketches) and solid ("1": a SOLID hatch, without scale or
+;;;  origin) are given with them. Pick... closes it with *mt:originpick*: the hatch origin is
+;;;  picked on a sample band of the material with the values of the window (see
+;;;  Remote>>Agl:MaterialOriginPick), and the window opens again on it. The values are checked
+;;;  again (see Remote>>Agl:MaterialDlgCheck; the factor and the offsets only while their
+;;;  checkbox is on): one not valid is said, nothing given:
 (defun Agl:QuickDrawBandDialog (r / tiles m res vals msg p)
   (setq tiles (cddr (assoc "BandSettings" *mt:bandwindows*))
         m     (Agl:QuickDrawMatRaw (Agl:QuickDrawDlgMat r) r)
@@ -3267,14 +3267,14 @@
 ;;  windows edit the border and the hatch of a Hatch layer of an assembly, opened by the
 ;;  Assembly Presets window itself (sub "1").
 
-;;  The tiles of the Hatch Settings window with the column of their value in a preset:
+;;;  The tiles of the Hatch Settings window with the column of their value in a preset:
 (defun Agl:QuickDrawHatchTiles (/ i)
   (setq i (1- *qd:hatch*))
   (mapcar '(lambda (x) (cons (car x) (setq i (1+ i)))) *mt:hatchtiles*)
 )
 
-;;  The values of a window of tiles (the border tiles, the hatch tiles) for the columns of the
-;;  preset r, the layer keys keys ("": From material) and the layer keys defined lks:
+;;;  The values of a window of tiles (the border tiles, the hatch tiles) for the columns of the
+;;;  preset r, the layer keys keys ("": From material) and the layer keys defined lks:
 (defun Agl:QuickDrawPropsVals (r tiles keys lks / res)
   (foreach x tiles
     (setq res (append res
@@ -3304,11 +3304,11 @@
   res
 )
 
-;;  The window file of tiles (their first one the layer key) on the preset r. Returns its
-;;  values ((column . value) ...) on OK, nil on Cancel (or when the window cannot be shown).
-;;  An override on is checked again (see Remote>>Agl:MaterialDlgCheck): one not valid is said,
-;;  nothing given. The layer key of a hatch may be "" (From material), not that of a
-;;  border:
+;;;  The window file of tiles (their first one the layer key) on the preset r. Returns its
+;;;  values ((column . value) ...) on OK, nil on Cancel (or when the window cannot be shown).
+;;;  An override on is checked again (see Remote>>Agl:MaterialDlgCheck): one not valid is said,
+;;;  nothing given. The layer key of a hatch may be "" (From material), not that of a
+;;;  border:
 (defun Agl:QuickDrawPropsDialog (r file tiles / hatch col lks keys res k v msg)
   (setq hatch (= "hky" (caar tiles))
         col   (cdar tiles)
@@ -3358,12 +3358,12 @@
   )
 )
 
-;;  The Border Settings window on the preset r (see Agl:QuickDrawPropsDialog):
+;;;  The Border Settings window on the preset r (see Agl:QuickDrawPropsDialog):
 (defun Agl:QuickDrawBorderDialog (r)
   (Agl:QuickDrawPropsDialog r "Agl-QuickDrawBorderSettings.xaml" (Remote>>Agl:MaterialBorderTiles *qd:border*))
 )
 
-;;  The Hatch Settings window on the preset r (see Agl:QuickDrawPropsDialog):
+;;;  The Hatch Settings window on the preset r (see Agl:QuickDrawPropsDialog):
 (defun Agl:QuickDrawHatchDialog (r)
   (Agl:QuickDrawPropsDialog r "Agl-QuickDrawHatchSettings.xaml" (Agl:QuickDrawHatchTiles))
 )
@@ -3380,10 +3380,10 @@
 ;;  (the spec of the preset engine) is gone; what it gave is kept by the witness files
 ;;  (Installer\Core\Tests\Witness\Kept, sections asmwin and asmtab).
 
-;;  The assembly presets as saved, with the default assemblies missing from the file (see
-;;  Agl:QuickDrawAsmDefs), their thicknesses in the units of the drawing (see
-;;  Agl:QuickDrawAsmToDwg); read again once their file changed or in a drawing of other units.
-;;  And the one of id:
+;;;  The assembly presets as saved, with the default assemblies missing from the file (see
+;;;  Agl:QuickDrawAsmDefs), their thicknesses in the units of the drawing (see
+;;;  Agl:QuickDrawAsmToDwg); read again once their file changed or in a drawing of other units.
+;;;  And the one of id:
 (defun Agl:QuickDrawAsmRead (/ f s)
   (setq f (Remote>>Agl:PresetFile "QuickDrawAssembly")
         s (list f (vl-file-systime f) (Agl:QuickDrawAsmFactor))
@@ -3400,12 +3400,12 @@
   (cdr *qd:asmcache*)
 )
 
-;;  The assemblies read, fixed and in the units of the drawing (see Agl:QuickDrawAsmRead): by
-;;  AggioCad.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
-;;  same rows, checked by the witness files: read and fixed in Lisp, the 860 assemblies took
-;;  0.9 s of the first window of each session), else here; also here for a file the core leaves
-;;  to the Lisp (a layer of an older file made of a Quick Draw preset, see
-;;  Agl:QuickDrawAsmFixLayer):
+;;;  The assemblies read, fixed and in the units of the drawing (see Agl:QuickDrawAsmRead): by
+;;;  AggioCad.Core.dll while it is loaded (Agl:AsmRead, Installer\Core\Data\Assemblies.cs, the
+;;;  same rows, checked by the witness files: read and fixed in Lisp, the 860 assemblies took
+;;;  0.9 s of the first window of each session), else here; also here for a file the core leaves
+;;;  to the Lisp (a layer of an older file made of a Quick Draw preset, see
+;;;  Agl:QuickDrawAsmFixLayer):
 (defun Agl:QuickDrawAsmReadAll ()
   (cond
     ;;  (if, never and: and gives T, not the rows)
@@ -3417,11 +3417,11 @@
   )
 )
 
-;;  The default assemblies (as-*, Res\QuickDrawAssemblies.csv as shipped, never its user copy):
-;;  the typical assemblies of the building code, read once, as they are written (their
-;;  thicknesses in millimetres, Units "mm"). A user copy has the ones it changed; the others
-;;  are added to it when it is read (see Remote>>Agl:PresetRead), and Reset gives them back.
-;;  Read by AggioCad.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
+;;;  The default assemblies (as-*, Res\QuickDrawAssemblies.csv as shipped, never its user copy):
+;;;  the typical assemblies of the building code, read once, as they are written (their
+;;;  thicknesses in millimetres, Units "mm"). A user copy has the ones it changed; the others
+;;;  are added to it when it is read (see Remote>>Agl:PresetRead), and Reset gives them back.
+;;;  Read by AggioCad.Core.dll while it is loaded (Agl:AsmDefs, the same rows):
 (defun Agl:QuickDrawAsmDefs ()
   (if (not *qd:asmdefs*)
     (setq *qd:asmdefs*
@@ -3442,18 +3442,18 @@
   *qd:asmdefs*
 )
 
-;;  The units of the thicknesses of the assemblies: those of the drawing (Units "", the
-;;  assemblies the user makes), or millimetres (Units "mm", the default assemblies), converted
-;;  to the units of the drawing as they are read, and back as they are saved, so an assembly in
-;;  millimetres draws at its size in every drawing. The drawing units in a millimetre (see
-;;  Remote>>Agl:MaterialUnitMetres: INSUNITS, else MEASUREMENT):
+;;;  The units of the thicknesses of the assemblies: those of the drawing (Units "", the
+;;;  assemblies the user makes), or millimetres (Units "mm", the default assemblies), converted
+;;;  to the units of the drawing as they are read, and back as they are saved, so an assembly in
+;;;  millimetres draws at its size in every drawing. The drawing units in a millimetre (see
+;;;  Remote>>Agl:MaterialUnitMetres: INSUNITS, else MEASUREMENT):
 (defun Agl:QuickDrawAsmFactor ()
   (/ 0.001 (Remote>>Agl:MaterialUnitMetres))
 )
 
-;;  The assembly row with its thicknesses multiplied by f (an assembly in millimetres; any
-;;  other as it is), each written with n decimals at most. Layers that are not a valid list
-;;  (tabs in its column 3) are left as they are:
+;;;  The assembly row with its thicknesses multiplied by f (an assembly in millimetres; any
+;;;  other as it is), each written with n decimals at most. Layers that are not a valid list
+;;;  (tabs in its column 3) are left as they are:
 (defun Agl:QuickDrawAsmScale (row f n)
   (if (and (= "mm" (nth 7 row)) (/= 1.0 f) (not (vl-string-search "\t" (nth 3 row))))
     (Remote>>Agl:ListSubst
@@ -3474,8 +3474,8 @@
   )
 )
 
-;;  An assembly in millimetres in the units of the drawing (8 decimals, as a value converted
-;;  back gives the millimetres it was; the window gives them back in millimetres, 4 decimals):
+;;;  An assembly in millimetres in the units of the drawing (8 decimals, as a value converted
+;;;  back gives the millimetres it was; the window gives them back in millimetres, 4 decimals):
 (defun Agl:QuickDrawAsmToDwg (row)
   (Agl:QuickDrawAsmScale row (Agl:QuickDrawAsmFactor) 8)
 )
@@ -3489,24 +3489,24 @@
   )
 )
 
-;;  A row of the assemblies file (id group name layers border-lines dividing-lines exterior
-;;  units description load-bearing-rating non-load-bearing-rating stc iic family
-;;  family-description): its units "mm" or
-;;  "" (the units of the drawing), its ratings as they are written (whole numbers checked by
-;;  the window, see AsmTab.RowCheck in Installer\Core\Data\AsmTab.cs),
-;;  its group as in the groups, its exterior side First (its first layer, the default) or
-;;  Last (for the low permeance ratio, see Remote>>Agl:MaterialPermRatio), its layers those that are valid, its lines (see
-;;  Remote>>Agl:MaterialLines) as they are written. A row of an older file: a Hatch layer
-;;  hatched as a Quick Draw preset (its id in place of that of a material) gets the material
-;;  of that preset, and the scale and origin of its hatch when both have their own band
-;;  settings (see Agl:QuickDrawAsmFixLayer); a Space layer becomes a layer of the Void
-;;  material, of its thickness, without a border of its own; a Line layer is no longer a
-;;  layer: when the row has no lines of that kind, the first Line layer on a face (no layer
-;;  with a thickness before it, or none after it) gives its layer key to the Border lines,
-;;  the first one between two layers its key to the Dividing lines. Its family (column 13)
-;;  and the short description of its family (14): in a file written before the families,
-;;  those of the default assembly of its id (as-*, *qd:asmdefs*, read before the file: see
-;;  Agl:QuickDrawAsmRead), else its name alone (a family of one variant):
+;;;  A row of the assemblies file (id group name layers border-lines dividing-lines exterior
+;;;  units description load-bearing-rating non-load-bearing-rating stc iic family
+;;;  family-description): its units "mm" or
+;;;  "" (the units of the drawing), its ratings as they are written (whole numbers checked by
+;;;  the window, see AsmTab.RowCheck in Installer\Core\Data\AsmTab.cs),
+;;;  its group as in the groups, its exterior side First (its first layer, the default) or
+;;;  Last (for the low permeance ratio, see Remote>>Agl:MaterialPermRatio), its layers those that are valid, its lines (see
+;;;  Remote>>Agl:MaterialLines) as they are written. A row of an older file: a Hatch layer
+;;;  hatched as a Quick Draw preset (its id in place of that of a material) gets the material
+;;;  of that preset, and the scale and origin of its hatch when both have their own band
+;;;  settings (see Agl:QuickDrawAsmFixLayer); a Space layer becomes a layer of the Void
+;;;  material, of its thickness, without a border of its own; a Line layer is no longer a
+;;;  layer: when the row has no lines of that kind, the first Line layer on a face (no layer
+;;;  with a thickness before it, or none after it) gives its layer key to the Border lines,
+;;;  the first one between two layers its key to the Dividing lines. Its family (column 13)
+;;;  and the short description of its family (14): in a file written before the families,
+;;;  those of the default assembly of its id (as-*, *qd:asmdefs*, read before the file: see
+;;;  Agl:QuickDrawAsmRead), else its name alone (a family of one variant):
 (defun Agl:QuickDrawAsmFix (row / mats ls bl dl bk dk i new d)
   (while (< (length row) 15) (setq row (append row (list ""))))
   (if (= "" (nth 13 row))
@@ -3560,13 +3560,13 @@
   )
 )
 
-;;  The layer l (see Remote>>Agl:MaterialLayers) of an older file: a Hatch layer whose id is
-;;  not one of the materials (their ids in upper case, read once for the row in mats, a local
-;;  variable of Agl:QuickDrawAsmFix, only for an id that is not the id of a default material,
-;;  mt-*: a default assembly never reads them) but a Quick Draw preset's has the
-;;  material of that preset; when the preset and the layer have their own band settings, the
-;;  layer takes the scale and the origin of the hatch of the preset (Scale by width, width
-;;  factor, Origin on line, X, Y), which it used to have:
+;;;  The layer l (see Remote>>Agl:MaterialLayers) of an older file: a Hatch layer whose id is
+;;;  not one of the materials (their ids in upper case, read once for the row in mats, a local
+;;;  variable of Agl:QuickDrawAsmFix, only for an id that is not the id of a default material,
+;;;  mt-*: a default assembly never reads them) but a Quick Draw preset's has the
+;;;  material of that preset; when the preset and the layer have their own band settings, the
+;;;  layer takes the scale and the origin of the hatch of the preset (Scale by width, width
+;;;  factor, Origin on line, X, Y), which it used to have:
 (defun Agl:QuickDrawAsmFixLayer (l / rec b)
   (if (and (= "P" (car l))
            (not (wcmatch (strcase (cadr l)) "MT-*"))
@@ -3589,11 +3589,11 @@
   )
 )
 
-;;  The assembly preset of the assembly v of a preset (its column 38, the column 60 of its
-;;  material): the row of that id, nil when it no longer exists; in a preset of an older file,
-;;  the layers themselves (they hold ":", see Agl:QuickDrawAsmMigrate), as a row of their own
-;;  (see Agl:QuickDrawAsmFix). Then its layers (a text, see Remote>>Agl:MaterialLayers; ""
-;;  without it) and its lines ((border-lines dividing-lines), see Remote>>Agl:MaterialLines):
+;;;  The assembly preset of the assembly v of a preset (its column 38, the column 60 of its
+;;;  material): the row of that id, nil when it no longer exists; in a preset of an older file,
+;;;  the layers themselves (they hold ":", see Agl:QuickDrawAsmMigrate), as a row of their own
+;;;  (see Agl:QuickDrawAsmFix). Then its layers (a text, see Remote>>Agl:MaterialLayers; ""
+;;;  without it) and its lines ((border-lines dividing-lines), see Remote>>Agl:MaterialLines):
 (defun Agl:QuickDrawAsmRow (v)
   (cond
     ((/= 'STR (type v)) nil)
@@ -3612,12 +3612,12 @@
   (list (Remote>>Agl:MaterialLines (if a (nth 4 a))) (Remote>>Agl:MaterialLines (if a (nth 5 a))))
 )
 
-;;  The presets of an older file with the layers of their assembly in their column 38 get an
-;;  assembly preset of their own (named after the preset, in its group, its layers read as
-;;  materials, see Agl:QuickDrawAsmOld; one with the same layers is used again), its id in
-;;  their column 38. Both files saved now (when the Quick Draw window opens): a file that
-;;  cannot be written leaves them as they were (their layers still drawn, see
-;;  Agl:QuickDrawAsmLayers), and the assembly saved is found again the next time:
+;;;  The presets of an older file with the layers of their assembly in their column 38 get an
+;;;  assembly preset of their own (named after the preset, in its group, its layers read as
+;;;  materials, see Agl:QuickDrawAsmOld; one with the same layers is used again), its id in
+;;;  their column 38. Both files saved now (when the Quick Draw window opens): a file that
+;;;  cannot be written leaves them as they were (their layers still drawn, see
+;;;  Agl:QuickDrawAsmLayers), and the assembly saved is found again the next time:
 (defun Agl:QuickDrawAsmMigrate (/ rows asms new olds l a n i nam)
   (setq rows (Agl:QuickDrawRead))
   (if (vl-some '(lambda (r) (vl-string-search ":" (nth *qd:layerscol* r))) rows)
@@ -3675,11 +3675,11 @@
   )
 )
 
-;;  The assembly of the preset r of an older file (the layers in its column 38) as a row of
-;;  the assemblies file (see Agl:QuickDrawAsmFix: its layers with the ids of their materials),
-;;  in the group of the preset, named after it. Its lines that no Line layer gave a key to
-;;  are the border of the preset (its layer key and overrides; off with No border), as the
-;;  assembly was outlined and its layers divided:
+;;;  The assembly of the preset r of an older file (the layers in its column 38) as a row of
+;;;  the assemblies file (see Agl:QuickDrawAsmFix: its layers with the ids of their materials),
+;;;  in the group of the preset, named after it. Its lines that no Line layer gave a key to
+;;;  are the border of the preset (its layer key and overrides; off with No border), as the
+;;;  assembly was outlined and its layers divided:
 (defun Agl:QuickDrawAsmOld (r / a b)
   (setq a (Agl:QuickDrawAsmFix (list "" (nth 1 r) (nth 2 r) (nth *qd:layerscol* r) "" ""))
         b (cons (if (= "1" (nth *qd:noborder* r)) "0" "1")
@@ -3694,12 +3694,12 @@
   a
 )
 
-;;  What the Quick Draw window shows of the assembly a (an assembly preset, see
-;;  Agl:QuickDrawAsmRow; nil: none), the columns 55, 57, 58 and 59 of a preset (see
-;;  QuickDrawTab.cs of the Core): what its layers are, their width, its preview (its layers side by
-;;  side, with its lines, see Agl:QuickDrawGalleryLayers; "" without layers) and its
-;;  description (see Agl:QuickDrawLayersDesc), then its ratings (see
-;;  Agl:QuickDrawAsmRatingsText) and the description of the assembly itself:
+;;;  What the Quick Draw window shows of the assembly a (an assembly preset, see
+;;;  Agl:QuickDrawAsmRow; nil: none), the columns 55, 57, 58 and 59 of a preset (see
+;;;  QuickDrawTab.cs of the Core): what its layers are, their width, its preview (its layers side by
+;;;  side, with its lines, see Agl:QuickDrawGalleryLayers; "" without layers) and its
+;;;  description (see Agl:QuickDrawLayersDesc), then its ratings (see
+;;;  Agl:QuickDrawAsmRatingsText) and the description of the assembly itself:
 (defun Agl:QuickDrawAsmShow (a / ls lst d r)
   ;;  (nth on nil fails in AutoCAD: a preset without an assembly gives nil)
   (setq ls  (cond ((if a (nth 3 a))) (""))
@@ -3716,9 +3716,9 @@
   )
 )
 
-;;  The ratings of the assembly a (see Agl:QuickDrawAsmFix), for its description: its
-;;  fire-resistance ratings (load-bearing, non-load-bearing), its STC and its IIC, those it
-;;  has, "" when it has none:
+;;;  The ratings of the assembly a (see Agl:QuickDrawAsmFix), for its description: its
+;;;  fire-resistance ratings (load-bearing, non-load-bearing), its STC and its IIC, those it
+;;;  has, "" when it has none:
 (defun Agl:QuickDrawAsmRatingsText (a / lst)
   (if (/= "" (cond ((nth 9 a)) (""))) (setq lst (cons (strcat "Fire-resistance rating " (Agl:QuickDrawAsmMinutes (nth 9 a))) lst)))
   (if (/= "" (cond ((nth 10 a)) (""))) (setq lst (cons (strcat (if lst "non-load-bearing " "Fire-resistance rating, non-load-bearing ") (Agl:QuickDrawAsmMinutes (nth 10 a))) lst)))
@@ -3727,7 +3727,7 @@
   (cond ((Agl:LM:lst->str (reverse lst) ", ")) (""))
 )
 
-;;  A rating in minutes as the code writes it: "45" -> "45 min", "60" -> "1 h", "90" -> "1.5 h":
+;;;  A rating in minutes as the code writes it: "45" -> "45 min", "60" -> "1 h", "90" -> "1.5 h":
 (defun Agl:QuickDrawAsmMinutes (v / n)
   (setq n (atoi v))
   (if (and (<= 60 n) (= 0 (rem n 30)))
@@ -3736,18 +3736,18 @@
   )
 )
 
-;;  The Assembly Presets window, opened from the Quick Draw window (its presets qd, its preset
-;;  shown r), on the assembly of r; a new assembly has its Border lines and Dividing lines on.
-;;  Shown by AggioCad.Windows.dll, its assemblies made into rows, read back, checked and saved by
-;;  AggioCad.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
-;;  Installer\Core\Data\AsmTab.cs, the same values as the preset engine gave, checked by the
-;;  witness files): the 860 assemblies made into rows by the Core, then given to the Lisp and by
-;;  the Lisp to the window, took most of the time of the tab. The Lisp gives it what only the
-;;  Lisp has (Agl:QuickDrawAsmCtx), reads the assemblies of an older file made of a Quick Draw
-;;  preset (status -1: Agl:QuickDrawAsmFixLayer) and shows the Preset Groups window (status 8,
-;;  then the window again on the assemblies being edited, given the groups renamed). A
-;;  materials file of DynALisp 1.1 is split first (the Core reads the files written).
-;;  Returns (id) of the assembly selected on OK (and Save), nil on Cancel:
+;;;  The Assembly Presets window, opened from the Quick Draw window (its presets qd, its preset
+;;;  shown r), on the assembly of r; a new assembly has its Border lines and Dividing lines on.
+;;;  Shown by AggioCad.Windows.dll, its assemblies made into rows, read back, checked and saved by
+;;;  AggioCad.Core.dll with no Lisp in between (Agl:AsmWindow, Installer\Windows\PresetTabs.cs and
+;;;  Installer\Core\Data\AsmTab.cs, the same values as the preset engine gave, checked by the
+;;;  witness files): the 860 assemblies made into rows by the Core, then given to the Lisp and by
+;;;  the Lisp to the window, took most of the time of the tab. The Lisp gives it what only the
+;;;  Lisp has (Agl:QuickDrawAsmCtx), reads the assemblies of an older file made of a Quick Draw
+;;;  preset (status -1: Agl:QuickDrawAsmFixLayer) and shows the Preset Groups window (status 8,
+;;;  then the window again on the assemblies being edited, given the groups renamed). A
+;;;  materials file of DynALisp 1.1 is split first (the Core reads the files written).
+;;;  Returns (id) of the assembly selected on OK (and Save), nil on Cancel:
 (defun Agl:QuickDrawAsmDialog (qd r / file path tabs rows ren res sta more)
   (setq file "Agl-AssemblyPresets.xaml"
         path (Agl:WinFile file)
@@ -3798,13 +3798,13 @@
   )
 )
 
-;;  What the Assembly Presets window gets from the Lisp (see Installer\Windows\PresetTabs.cs),
-;;  opened on the window file path from the Quick Draw preset r (nil: from no preset, the tab
-;;  of the Manager), with the tabs of the Manager (tabs T), the assemblies read by the Lisp
-;;  (rows, nil: by the Core), and shown again after the Preset Groups window (resume T, the
-;;  groups renamed ren): the system variables, the layer keys, the layer key of the border
-;;  and the assembly of r, the default Show group, the units of the patterns of the materials,
-;;  the tabs and the Open Docs buttons:
+;;;  What the Assembly Presets window gets from the Lisp (see Installer\Windows\PresetTabs.cs),
+;;;  opened on the window file path from the Quick Draw preset r (nil: from no preset, the tab
+;;;  of the Manager), with the tabs of the Manager (tabs T), the assemblies read by the Lisp
+;;;  (rows, nil: by the Core), and shown again after the Preset Groups window (resume T, the
+;;;  groups renamed ren): the system variables, the layer keys, the layer key of the border
+;;;  and the assembly of r, the default Show group, the units of the patterns of the materials,
+;;;  the tabs and the Open Docs buttons:
 (defun Agl:QuickDrawAsmCtx (path r tabs rows ren resume / id)
   (setq id (if r (cond ((nth *qd:layerscol* r)) (""))))
   (append
@@ -3841,8 +3841,8 @@
   )
 )
 
-;;  The Assembly Presets tab of the Manager (Remote\Agl-Manager.lsp): the window on its own,
-;;  opened from no Quick Draw preset; OK saves the assemblies:
+;;;  The Assembly Presets tab of the Manager (Remote\Agl-Manager.lsp): the window on its own,
+;;;  opened from no Quick Draw preset; OK saves the assemblies:
 (defun Agl:QuickDrawAsmManager ()
   (Agl:QuickDrawAsmDialog nil nil)
   nil
@@ -3855,8 +3855,8 @@
 ;;  each preset, the preview of its hatch as it plots (drawn by the plugin from its pattern).
 ;;  qg:mats: the materials read by the gallery (those of the layers of the assemblies).
 
-;;  The material id of a Hatch layer of an assembly (any case), nil when it no longer exists:
-;;  among the materials read by the window (pst:mats) or the gallery (qg:mats), else read:
+;;;  The material id of a Hatch layer of an assembly (any case), nil when it no longer exists:
+;;;  among the materials read by the window (pst:mats) or the gallery (qg:mats), else read:
 (defun Agl:QuickDrawGalleryMat (id / mats u)
   (setq mats (cond (pst:mats) (qg:mats)))
   ;;  (the id as it is written found at once, else in any case:)
@@ -3867,24 +3867,24 @@
   )
 )
 
-;;  A band of the preview of a tile, w wide (see Remote>>Agl:MaterialBand):
+;;;  A band of the preview of a tile, w wide (see Remote>>Agl:MaterialBand):
 (defun Agl:QuickDrawGalleryBand (kind mat w)
   (Remote>>Agl:MaterialBand kind mat w)
 )
 
-;;  The preview of the preset x ((rec . mat), see qg:all), as the gallery and the Quick Draw
-;;  window show it: its bands (Agl:QuickDrawGalleryBands), outlined ("O*" first, see
-;;  Installer\Windows\Engine\Hatch.cs) when it has a border (an assembly never: its layers
-;;  have their own):
+;;;  The preview of the preset x ((rec . mat), see qg:all), as the gallery and the Quick Draw
+;;;  window show it: its bands (Agl:QuickDrawGalleryBands), outlined ("O*" first, see
+;;;  Installer\Windows\Engine\Hatch.cs) when it has a border (an assembly never: its layers
+;;;  have their own):
 (defun Agl:QuickDrawGallerySpec (x)
   (strcat (if (and (/= "1" (nth *qd:noborder* (car x))) (not (Agl:QuickDrawDlgAssembly-p (car x)))) "O*" "")
           (Agl:QuickDrawGalleryBands x)
   )
 )
 
-;;  The bands of the preview of the preset x: an assembly (Linear, its Assembly checked) as
-;;  the layers of its assembly preset (see Agl:QuickDrawGalleryLayers); any other preset as
-;;  its hatch. The bands divided by "*":
+;;;  The bands of the preview of the preset x: an assembly (Linear, its Assembly checked) as
+;;;  the layers of its assembly preset (see Agl:QuickDrawGalleryLayers); any other preset as
+;;;  its hatch. The bands divided by "*":
 (defun Agl:QuickDrawGalleryBands (x / rec a ls)
   (setq rec (car x))
   (if (and (= "1" (nth 37 rec))
@@ -3896,12 +3896,12 @@
   )
 )
 
-;;  The layers ls of an assembly side by side (see Remote>>Agl:MaterialLayers), each band the
-;;  hatch of its own material (see Agl:QuickDrawGalleryMat; a space without Has a hatch or
-;;  for the Void material), with its lines ((border-lines dividing-lines), see
-;;  Remote>>Agl:MaterialLines): outlined ("O*" first) with Border lines, a line between two
-;;  layers with Dividing lines, a layer with a border of its own between two lines; a line
-;;  drawn once:
+;;;  The layers ls of an assembly side by side (see Remote>>Agl:MaterialLayers), each band the
+;;;  hatch of its own material (see Agl:QuickDrawGalleryMat; a space without Has a hatch or
+;;;  for the Void material), with its lines ((border-lines dividing-lines), see
+;;;  Remote>>Agl:MaterialLines): outlined ("O*" first) with Border lines, a line between two
+;;;  layers with Dividing lines, a layer with a border of its own between two lines; a line
+;;;  drawn once:
 (defun Agl:QuickDrawGalleryLayers (ls lines / res b m)
   (foreach l ls
     (setq b   (Agl:QuickDrawGalleryBand
@@ -3927,9 +3927,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Quick Draw
-;; Opens a dialog to edit, create and draw the quick draw presets.
-
+;;; Quick Draw
+;;; Opens a dialog to edit, create and draw the quick draw presets.
 (defun c:Agl-QuickDraw ()
   (Remote>>Agl:Manager "QuickDraw")
   (princ)
@@ -3937,180 +3936,145 @@
 
 ;#region phase
 
-;; Quick Draw Demolition
-;; Draws a closed outline and fills it with the demolition phase hatch.
-
+;;; Quick Draw Demolition
+;;; Draws a closed outline and fills it with the demolition phase hatch.
 (defun c:Pst-QuickDrawDemolition () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Demolition")))
 
-;; Quick Draw Not In Contract
-;; Draws a closed outline and fills it with the not in contract phase hatch.
-
+;;; Quick Draw Not In Contract
+;;; Draws a closed outline and fills it with the not in contract phase hatch.
 (defun c:Pst-QuickDrawNotInContract () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-NotInContract")))
 
-;; Quick Draw Existing
-;; Draws a closed outline and fills it with the existing phase background screen.
-
+;;; Quick Draw Existing
+;;; Draws a closed outline and fills it with the existing phase background screen.
 (defun c:Pst-QuickDrawExisting () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Existing")))
 ;#endregion
 ;#region section
 
-;; Quick Draw Concrete
-;; Draws a closed outline and fills it with the concrete section hatch.
-
+;;; Quick Draw Concrete
+;;; Draws a closed outline and fills it with the concrete section hatch.
 (defun c:Pst-QuickDrawConcrete () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Concrete")))
 
-;; Quick Draw Lightweight Concrete
-;; Draws a closed outline and fills it with the lightweight concrete section hatch.
-
+;;; Quick Draw Lightweight Concrete
+;;; Draws a closed outline and fills it with the lightweight concrete section hatch.
 (defun c:Pst-QuickDrawLightweightConcrete () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-LightweightConcrete")))
 
-;; Quick Draw Mortar
-;; Draws a closed outline and fills it with the mortar section hatch.
-
+;;; Quick Draw Mortar
+;;; Draws a closed outline and fills it with the mortar section hatch.
 (defun c:Pst-QuickDrawMortar () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Mortar")))
 
-;; Quick Draw Brick
-;; Draws a closed outline and fills it with the brick section hatch.
-
+;;; Quick Draw Brick
+;;; Draws a closed outline and fills it with the brick section hatch.
 (defun c:Pst-QuickDrawBrick () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Brick")))
 
-;; Quick Draw Stone
-;; Draws a closed outline and fills it with the stone section hatch.
-
+;;; Quick Draw Stone
+;;; Draws a closed outline and fills it with the stone section hatch.
 (defun c:Pst-QuickDrawStone () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Stone")))
 
-;; Quick Draw CMU
-;; Draws a closed outline and fills it with the concrete masonry unit section hatch.
-
+;;; Quick Draw CMU
+;;; Draws a closed outline and fills it with the concrete masonry unit section hatch.
 (defun c:Pst-QuickDrawCMU () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-CMU")))
 
-;; Quick Draw Firebrick
-;; Draws a closed outline and fills it with the firebrick section hatch.
-
+;;; Quick Draw Firebrick
+;;; Draws a closed outline and fills it with the firebrick section hatch.
 (defun c:Pst-QuickDrawFirebrick () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Firebrick")))
 
-;; Quick Draw Marble
-;; Draws a closed outline and fills it with the marble section hatch.
-
+;;; Quick Draw Marble
+;;; Draws a closed outline and fills it with the marble section hatch.
 (defun c:Pst-QuickDrawMarble () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Marble")))
 
-;; Quick Draw Grout
-;; Draws a closed outline and fills it with the grout section hatch.
-
+;;; Quick Draw Grout
+;;; Draws a closed outline and fills it with the grout section hatch.
 (defun c:Pst-QuickDrawGrout () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Grout")))
 
-;; Quick Draw Iron
-;; Draws a closed outline and fills it with the iron section hatch.
-
+;;; Quick Draw Iron
+;;; Draws a closed outline and fills it with the iron section hatch.
 (defun c:Pst-QuickDrawIron () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Iron")))
 
-;; Quick Draw Steel
-;; Draws a closed outline and fills it with the steel section hatch.
-
+;;; Quick Draw Steel
+;;; Draws a closed outline and fills it with the steel section hatch.
 (defun c:Pst-QuickDrawSteel () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Steel")))
 
-;; Quick Draw Bronze
-;; Draws a closed outline and fills it with the bronze section hatch.
-
+;;; Quick Draw Bronze
+;;; Draws a closed outline and fills it with the bronze section hatch.
 (defun c:Pst-QuickDrawBronze () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Bronze")))
 
-;; Quick Draw Lead
-;; Draws a closed outline and fills it with the lead section hatch.
-
+;;; Quick Draw Lead
+;;; Draws a closed outline and fills it with the lead section hatch.
 (defun c:Pst-QuickDrawLead () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Lead")))
 
-;; Quick Draw Aluminium
-;; Draws a closed outline and fills it with the aluminium section hatch.
-
+;;; Quick Draw Aluminium
+;;; Draws a closed outline and fills it with the aluminium section hatch.
 (defun c:Pst-QuickDrawAluminium () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Aluminium")))
 
-;; Quick Draw Plywood
-;; Draws a closed outline and fills it with the plywood section hatch.
-
+;;; Quick Draw Plywood
+;;; Draws a closed outline and fills it with the plywood section hatch.
 (defun c:Pst-QuickDrawPlywood () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Plywood")))
 
-;; Quick Draw Wood Plank
-;; Draws a closed outline and fills it with the wood plank section hatch.
-
+;;; Quick Draw Wood Plank
+;;; Draws a closed outline and fills it with the wood plank section hatch.
 (defun c:Pst-QuickDrawWoodPlank () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-WoodPlank")))
 
-;; Quick Draw Wood Frame
-;; Draws a closed outline and fills it with the wood framing section hatch.
-
+;;; Quick Draw Wood Frame
+;;; Draws a closed outline and fills it with the wood framing section hatch.
 (defun c:Pst-QuickDrawWoodFrame () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-WoodFrame")))
 
-;; Quick Draw Particleboard
-;; Draws a closed outline and fills it with the particleboard section hatch.
-
+;;; Quick Draw Particleboard
+;;; Draws a closed outline and fills it with the particleboard section hatch.
 (defun c:Pst-QuickDrawParticleboard () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Particleboard")))
 
-;; Quick Draw Hardboard
-;; Draws a closed outline and fills it with the hardboard section hatch.
-
+;;; Quick Draw Hardboard
+;;; Draws a closed outline and fills it with the hardboard section hatch.
 (defun c:Pst-QuickDrawHardboard () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Hardboard")))
 
-;; Quick Draw Plastic
-;; Draws a closed outline and fills it with the plastic section hatch.
-
+;;; Quick Draw Plastic
+;;; Draws a closed outline and fills it with the plastic section hatch.
 (defun c:Pst-QuickDrawPlastic () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Plastic")))
 
-;; Quick Draw Loose Insulation
-;; Draws a closed outline and fills it with the loose fill insulation section hatch.
-
+;;; Quick Draw Loose Insulation
+;;; Draws a closed outline and fills it with the loose fill insulation section hatch.
 (defun c:Pst-QuickDrawLooseInsulation () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-LooseInsulation")))
 
-;; Quick Draw Spray Insulation
-;; Draws a closed outline and fills it with the spray foam insulation section hatch.
-
+;;; Quick Draw Spray Insulation
+;;; Draws a closed outline and fills it with the spray foam insulation section hatch.
 (defun c:Pst-QuickDrawSprayInsulation () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-SprayInsulation")))
 
-;; Quick Draw Rigid Insulation
-;; Draws a closed outline and fills it with the rigid insulation section hatch.
-
+;;; Quick Draw Rigid Insulation
+;;; Draws a closed outline and fills it with the rigid insulation section hatch.
 (defun c:Pst-QuickDrawRigidInsulation () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-RigidInsulation")))
 
-;; Quick Draw Gypsum
-;; Draws a closed outline and fills it with the gypsum board section hatch.
-
+;;; Quick Draw Gypsum
+;;; Draws a closed outline and fills it with the gypsum board section hatch.
 (defun c:Pst-QuickDrawGypsum () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Gypsum")))
 
-;; Quick Draw Plaster
-;; Draws a closed outline and fills it with the plaster section hatch.
-
+;;; Quick Draw Plaster
+;;; Draws a closed outline and fills it with the plaster section hatch.
 (defun c:Pst-QuickDrawPlaster () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Plaster")))
 
-;; Quick Draw Compacted Soil
-;; Draws a closed outline and fills it with the compacted soil section hatch.
-
+;;; Quick Draw Compacted Soil
+;;; Draws a closed outline and fills it with the compacted soil section hatch.
 (defun c:Pst-QuickDrawCompactedSoil () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-CompactedSoil")))
 
-;; Quick Draw Topsoil
-;; Draws a closed outline and fills it with the topsoil section hatch.
-
+;;; Quick Draw Topsoil
+;;; Draws a closed outline and fills it with the topsoil section hatch.
 (defun c:Pst-QuickDrawTopsoil () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Topsoil")))
 
-;; Quick Draw Undisturbed Soil
-;; Draws a closed outline and fills it with the undisturbed soil section hatch.
-
+;;; Quick Draw Undisturbed Soil
+;;; Draws a closed outline and fills it with the undisturbed soil section hatch.
 (defun c:Pst-QuickDrawUndisturbedSoil () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-UndisturbedSoil")))
 
-;; Quick Draw Sand
-;; Draws a closed outline and fills it with the sand section hatch.
-
+;;; Quick Draw Sand
+;;; Draws a closed outline and fills it with the sand section hatch.
 (defun c:Pst-QuickDrawSand () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Sand")))
 
-;; Quick Draw Asphalt
-;; Draws a closed outline and fills it with the asphalt section hatch.
-
+;;; Quick Draw Asphalt
+;;; Draws a closed outline and fills it with the asphalt section hatch.
 (defun c:Pst-QuickDrawAsphalt () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Asphalt")))
 
-;; Quick Draw Gravel
-;; Draws a closed outline and fills it with the gravel section hatch.
-
+;;; Quick Draw Gravel
+;;; Draws a closed outline and fills it with the gravel section hatch.
 (defun c:Pst-QuickDrawGravel () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-Gravel")))
 
-;; Quick Draw Crushed Stone
-;; Draws a closed outline and fills it with the crushed stone section hatch.
-
+;;; Quick Draw Crushed Stone
+;;; Draws a closed outline and fills it with the crushed stone section hatch.
 (defun c:Pst-QuickDrawCrushedStone () (Agl:QuickDrawRun (Agl:QuickDrawGet "qd-CrushedStone")))
 ;#endregion

@@ -23,9 +23,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Manager
-;; Opens the Manager: the windows that set up the drawing tools (Quick Draw, Assembly Presets, Quick Shape, Materials, Hatch Presets) as the tabs of one window.
-
+;;; Manager
+;;; Opens the Manager: the windows that set up the drawing tools (Quick Draw, Assembly Presets, Quick Shape, Materials, Hatch Presets) as the tabs of one window.
 (defun c:Agl-Manager ()
   (Remote>>Agl:Manager nil)
   (princ)

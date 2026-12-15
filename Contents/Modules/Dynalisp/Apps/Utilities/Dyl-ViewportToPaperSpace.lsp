@@ -1011,14 +1011,13 @@
 ;;;     5. Restore layer locks and system variables, then report.
 ;;; --------------------------------------------------------------------------
 
-;; Viewport To Paper Space
-;; Recreates the model space objects seen through the selected viewports in paper space, then deletes the viewports.
-
+;;; Viewport To Paper Space
+;;; Recreates the model space objects seen through the selected viewports in paper space, then deletes the viewports.
 (defun c:Dyl-ViewportToPaperSpace (/ *error* doc paper-space old-cmdecho undo-open mode selection cache adjust-ltscale index result total
                 processed skipped
                )
 
-  ;; ---- Error handler : restore the drawing state -------------------------
+  ;;; Error handler : restore the drawing state
   (defun *error* (msg)
     (vp2ps:relock-layers)
     (if old-cmdecho (setvar "CMDECHO" old-cmdecho))

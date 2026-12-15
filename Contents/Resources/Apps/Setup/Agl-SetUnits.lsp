@@ -22,36 +22,31 @@
 ;;  Resources\Remote\Agl-DrawingSetup.lsp, where the default units of the imperial
 ;;  and metric drawings (chosen in Agl-Settings) are checked when each drawing opens.
 
-;; Set Units
-;; Lists the unit settings with their aliases and applies the one picked.
-
+;;; Set Units
+;;; Lists the unit settings with their aliases and applies the one picked.
 (defun c:Agl-SetUnits ()
   (Agl:ChildPicker "Agl-SetUnits.lsp" "Set Units" "Double-click a unit setting (or OK) to apply it." '*su:last*)
 )
 
-;;  Apply the unit preset key and confirm it:
+;;;  Apply the unit preset key and confirm it:
 (defun su:apply (key)
   (Remote>>Agl:UnitsApply key)
   (princ (strcat "\nUnits set to " (Remote>>Agl:UnitsName key) "."))
   (princ)
 )
 
-;; Units Metric 1 mm
-;; Sets the drawing units to decimal with a 1 mm precision.
-
+;;; Units Metric 1 mm
+;;; Sets the drawing units to decimal with a 1 mm precision.
 (defun c:Pst-UnitsMetricMm () (su:apply "MetricMm"))
 
-;; Units Metric 0.1 mm
-;; Sets the drawing units to decimal with a 0.1 mm precision.
-
+;;; Units Metric 0.1 mm
+;;; Sets the drawing units to decimal with a 0.1 mm precision.
 (defun c:Pst-UnitsMetricTenthMm () (su:apply "MetricTenthMm"))
 
-;; Units Metric 0.01 mm
-;; Sets the drawing units to decimal with a 0.01 mm precision.
-
+;;; Units Metric 0.01 mm
+;;; Sets the drawing units to decimal with a 0.01 mm precision.
 (defun c:Pst-UnitsMetricHundredthMm () (su:apply "MetricHundredthMm"))
 
-;; Units Imperial 1/16 in
-;; Sets the drawing units to architectural with a 1/16 in precision.
-
+;;; Units Imperial 1/16 in
+;;; Sets the drawing units to architectural with a 1/16 in precision.
 (defun c:Pst-UnitsImperialSixteenthIn () (su:apply "ImperialSixteenthIn"))

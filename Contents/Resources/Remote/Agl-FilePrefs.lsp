@@ -126,10 +126,10 @@
 
 ;;-------------------------=={ Preferences }==------------------------;;
 
-;;  Choices of the preference what: ((key label) ...)
+;;;  Choices of the preference what: ((key label) ...)
 (defun Remote>>Agl:PrefChoices (what) (caddr (assoc what *fp:prefs*)))
 
-;;  Key of the preference what ("Class", "Units" or "Language"), its default when not set:
+;;;  Key of the preference what ("Class", "Units" or "Language"), its default when not set:
 (defun Agl:PrefGet (what / key)
   (setq key (getenv (strcat "DynalispPref" what)))
   (cond
@@ -148,22 +148,22 @@
   (setenv (strcat "DynalispPref" what) key)
 )
 
-;;  T when AutoCAD uses the AggioCad profile (off by default):
+;;;  T when AutoCAD uses the AggioCad profile (off by default):
 (defun Remote>>Agl:PrefOn-p ()
   (= "1" (getenv "DynalispPrefProfile"))
 )
 
-;;  The labels of the preferences: "NBS CAWS (Global), Metric (Global), English"
+;;;  The labels of the preferences: "NBS CAWS (Global), Metric (Global), English"
 (defun Remote>>Agl:PrefLabel ()
   (Agl:LM:lst->str (mapcar '(lambda (p) (cadr (assoc (Agl:PrefGet (car p)) (caddr p)))) *fp:prefs*) ", ")
 )
 
-;;  Paths of the preferences (its user copy when there is one):
+;;;  Paths of the preferences (its user copy when there is one):
 (defun Remote>>Agl:PrefFile ()
   (Agl:UserFile (strcat *agl:res "\\FilePrefs.csv"))
 )
 
-;;  What the profile was set from: the preferences, the version and the time of the file:
+;;;  What the profile was set from: the preferences, the version and the time of the file:
 (defun Remote>>Agl:PrefStamp ()
   (strcat (Agl:LM:lst->str (mapcar '(lambda (p) (Agl:PrefGet (car p))) *fp:prefs*) "|")
           "|"
@@ -175,9 +175,9 @@
 
 ;;-------------------------=={ Paths }==------------------------;;
 
-;;  AutoCAD Architecture content folder of the language lang ({ACA}): the folder of the
-;;  language next to the one of the AEC content of the profile name (...\ACA 2027\enu\AEC
-;;  Content -> ...\ACA 2027\fra), nil when there is none (AutoCAD without Architecture):
+;;;  AutoCAD Architecture content folder of the language lang ({ACA}): the folder of the
+;;;  language next to the one of the AEC content of the profile name (...\ACA 2027\enu\AEC
+;;;  Content -> ...\ACA 2027\fra), nil when there is none (AutoCAD without Architecture):
 (defun Remote>>Agl:PrefContent (name lang / dir)
   (if
     (and (setq dir (vl-registry-read (strcat (Remote>>Agl:PrefKey name) "\\Preferences\\AecDcArch80") "DCAecContentRoot"))
@@ -189,7 +189,7 @@
   )
 )
 
-;;  Content folders of every language installed ({ACA*}), the one of lang first:
+;;;  Content folders of every language installed ({ACA*}), the one of lang first:
 (defun Remote>>Agl:PrefContents (name lang)
   (vl-remove nil
              (mapcar '(lambda (l) (Remote>>Agl:PrefContent name l))
@@ -203,17 +203,17 @@
   val
 )
 
-;;  User copy of the file path under Contents ({DYLU}), copied from path the first time
-;;  (the path itself when it is not under Contents or cannot be copied):
+;;;  User copy of the file path under Contents ({DYLU}), copied from path the first time
+;;;  (the path itself when it is not under Contents or cannot be copied):
 (defun Remote>>Agl:PrefUserCopy (path / usr)
   (setq usr (Agl:UserFileW path))
   (if (and (not (findfile usr)) (findfile path)) (vl-file-copy path usr))
   (if (findfile usr) usr path)
 )
 
-;;  Paths to try for the value val of FilePrefs.csv, aca the {ACA} folder, acas the
-;;  {ACA*} folders: one path per content folder for {ACA*}, none when it uses {ACA} and
-;;  aca is nil:
+;;;  Paths to try for the value val of FilePrefs.csv, aca the {ACA} folder, acas the
+;;;  {ACA*} folders: one path per content folder for {ACA*}, none when it uses {ACA} and
+;;;  aca is nil:
 (defun Remote>>Agl:PrefExpand (val aca acas / lst)
   (setq lst (cond
               ((vl-string-search "{ACA*}" val) (mapcar '(lambda (a) (Remote>>Agl:PrefSubst val "{ACA*}" a)) acas))
@@ -231,8 +231,8 @@
   )
 )
 
-;;  The path val when it exists, nil when not. A file name with * or ? is the first file
-;;  of its folder that matches it (AecDtlComponents*.mdb):
+;;;  The path val when it exists, nil when not. A file name with * or ? is the first file
+;;;  of its folder that matches it (AecDtlComponents*.mdb):
 (defun Remote>>Agl:PrefResolve (val / pos pat dir fnd)
   (setq pos (vl-string-position 92 val nil T))
   (cond
@@ -250,23 +250,23 @@
   )
 )
 
-;;  T when every path of val (separated by ;) is a folder or a file:
+;;;  T when every path of val (separated by ;) is a folder or a file:
 (defun Remote>>Agl:PrefExists-p (val / lst)
   (and (setq lst (vl-remove "" (mapcar '(lambda (p) (vl-string-trim " " p)) (Agl:LM:str->lst val ";"))))
        (vl-every '(lambda (p) (setq p (vl-string-right-trim "\\" p)) (or (vl-file-directory-p p) (findfile p))) lst)
   )
 )
 
-;;  T when the cell of a row (* or empty: any) matches the preference key:
+;;;  T when the cell of a row (* or empty: any) matches the preference key:
 (defun Remote>>Agl:PrefMatch-p (cell key)
   (or (= "" cell) (wcmatch (strcase key) (strcase cell)))
 )
 
-;;  Paths of the preferences, aca the {ACA} folder, acas the {ACA*} folders, only the
-;;  setting only when not nil (in upper case: "FILES:CUSTOMDICTIONARY"):
-;;  (((SETTING setting value) ...) missing), the first row of each setting that matches
-;;  and whose path exists (SETTING in upper case), and the settings that matched with no
-;;  path found:
+;;;  Paths of the preferences, aca the {ACA} folder, acas the {ACA*} folders, only the
+;;;  setting only when not nil (in upper case: "FILES:CUSTOMDICTIONARY"):
+;;;  (((SETTING setting value) ...) missing), the first row of each setting that matches
+;;;  and whose path exists (SETTING in upper case), and the settings that matched with no
+;;;  path found:
 (defun Remote>>Agl:PrefTargets (aca acas only / keys nam res wanted val)
   (setq keys (mapcar '(lambda (p) (Agl:PrefGet (car p))) *fp:prefs*))
   (foreach r (Agl:CsvRead (Remote>>Agl:PrefFile) 5)
@@ -290,9 +290,9 @@
 
 ;;-------------------------=={ Main dictionary }==------------------------;;
 
-;;  Main dictionary of the language lang (DCTMAIN): its code when AutoCAD has the
-;;  dictionary (<code>.dct in the support path or the Support folder of AutoCAD), else
-;;  "enu" (American English):
+;;;  Main dictionary of the language lang (DCTMAIN): its code when AutoCAD has the
+;;;  dictionary (<code>.dct in the support path or the Support folder of AutoCAD), else
+;;;  "enu" (American English):
 (defun Agl:PrefDictionary (lang / code)
   (if
     (and (setq code (cadr (assoc lang *fp:langs*)))
@@ -306,7 +306,7 @@
 )
 (setq Remote>>Dyl:PrefDictionary Agl:PrefDictionary)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-;;  T when the DynALisp custom dictionaries are used (Agl-Settings, off by default):
+;;;  T when the DynALisp custom dictionaries are used (Agl-Settings, off by default):
 (defun Remote>>Agl:PrefCustomOn-p ()
   (= "1" (getenv "DynalispPrefCustomDict"))
 )
@@ -315,8 +315,8 @@
   (setenv "DynalispPrefCustomDict" (if on "1" "0"))
 )
 
-;;  T when the custom dictionary path is an AggioCad one (Res\Dictionaries, its user copy,
-;;  or where they were before they moved to the host, Modules\Dynalisp\Res\Dictionaries):
+;;;  T when the custom dictionary path is an AggioCad one (Res\Dictionaries, its user copy,
+;;;  or where they were before they moved to the host, Modules\Dynalisp\Res\Dictionaries):
 (defun Remote>>Agl:PrefCustomOwn-p (path / dir)
   (setq dir (strcat *agl:res "\\Dictionaries"))
   (and (/= "" path)
@@ -334,23 +334,23 @@
   )
 )
 
-;;  DynALisp custom dictionary of the preferences: the Files:CustomDictionary row of
-;;  FilePrefs.csv that matches and whose file exists, nil when they are not used or the
-;;  language has none:
+;;;  DynALisp custom dictionary of the preferences: the Files:CustomDictionary row of
+;;;  FilePrefs.csv that matches and whose file exists, nil when they are not used or the
+;;;  language has none:
 (defun Remote>>Agl:PrefCustom ()
   (if (and Agl:CsvRead (Remote>>Agl:PrefCustomOn-p))
     (caddr (car (car (Remote>>Agl:PrefTargets nil nil "FILES:CUSTOMDICTIONARY"))))
   )
 )
 
-;;  Make the dictionaries of the preferences current (kept by the current profile): the
-;;  main dictionary of the language (DCTMAIN), and the DynALisp custom dictionary of the
-;;  language when there is one (DCTCUST, see Remote>>Agl:PrefCustom). Without one, a
-;;  DynALisp custom dictionary current is replaced by the one it replaced
-;;  (DynalispPrefCustomBase), else by the sample.cus of AutoCAD; another one is left as it
-;;  is. Returns the code of the main dictionary. Unlike the profile, they are set in every
-;;  drawing opened: a shortcut starting AutoCAD with another profile
-;;  (/p "AutoCAD Architecture (Global)") would leave the dictionaries of that profile:
+;;;  Make the dictionaries of the preferences current (kept by the current profile): the
+;;;  main dictionary of the language (DCTMAIN), and the DynALisp custom dictionary of the
+;;;  language when there is one (DCTCUST, see Remote>>Agl:PrefCustom). Without one, a
+;;;  DynALisp custom dictionary current is replaced by the one it replaced
+;;;  (DynalispPrefCustomBase), else by the sample.cus of AutoCAD; another one is left as it
+;;;  is. Returns the code of the main dictionary. Unlike the profile, they are set in every
+;;;  drawing opened: a shortcut starting AutoCAD with another profile
+;;;  (/p "AutoCAD Architecture (Global)") would leave the dictionaries of that profile:
 (defun Remote>>Agl:PrefDictionarySet (/ dct cus cur old)
   (setq dct (Agl:PrefDictionary (Agl:PrefGet "Language"))
         cur (getvar "DCTCUST")
@@ -378,9 +378,9 @@
 
 ;;-------------------------=={ Detail databases }==------------------------;;
 
-;;  Registry key of the AutoCAD Architecture options shared by every profile of this
-;;  AutoCAD (HKCU\<product>\AEC\<version>, the latest version), nil when there is none
-;;  (AutoCAD without Architecture):
+;;;  Registry key of the AutoCAD Architecture options shared by every profile of this
+;;;  AutoCAD (HKCU\<product>\AEC\<version>, the latest version), nil when there is none
+;;;  (AutoCAD without Architecture):
 (defun Remote>>Agl:PrefAecRoot (/ aec)
   (setq aec (strcat "HKEY_CURRENT_USER\\" (vlax-product-key) "\\AEC"))
   (vl-some '(lambda (v) (if (vl-registry-descendents (strcat aec "\\" v)) (strcat aec "\\" v)))
@@ -388,8 +388,8 @@
   )
 )
 
-;;  Write val to the registry values of spec ("<key>|<value>[,<value>...]", key under
-;;  base). T when written, nil when there is no base or no "|":
+;;;  Write val to the registry values of spec ("<key>|<value>[,<value>...]", key under
+;;;  base). T when written, nil when there is no base or no "|":
 (defun Remote>>Agl:PrefWrite (base spec val / p)
   (if (and base (setq p (vl-string-position (ascii "|") spec)))
     (progn
@@ -401,27 +401,27 @@
   )
 )
 
-;;  Registry list of the detail databases of kind ("Components" or "Keynotes") of
-;;  AutoCAD Architecture (AEC\<version>\AecRcpBase80\Databases\<kind>), nil when there
-;;  is none:
+;;;  Registry list of the detail databases of kind ("Components" or "Keynotes") of
+;;;  AutoCAD Architecture (AEC\<version>\AecRcpBase80\Databases\<kind>), nil when there
+;;;  is none:
 (defun Remote>>Agl:PrefDbList (kind / aec)
   (if (setq aec (Remote>>Agl:PrefAecRoot))
     (strcat aec "\\AecRcpBase80\\Databases\\" kind)
   )
 )
 
-;;  T when the database entry key (registry) is the database path:
+;;;  T when the database entry key (registry) is the database path:
 (defun Remote>>Agl:PrefDbAt-p (key path / loc)
   (and (setq loc (vl-registry-read key "DatabaseLocation")) (= (strcase loc) (strcase path)))
 )
 
-;;  Id under which the list lst registers the database path, nil when it does not:
+;;;  Id under which the list lst registers the database path, nil when it does not:
 (defun Remote>>Agl:PrefDbFind (lst path)
   (vl-some '(lambda (k) (if (Remote>>Agl:PrefDbAt-p (strcat lst "\\" k) path) k)) (vl-registry-descendents lst))
 )
 
-;;  Id of the database path in the list of another AutoCAD (another language or release)
-;;  than the list own, nil when none registers it:
+;;;  Id of the database path in the list of another AutoCAD (another language or release)
+;;;  than the list own, nil when none registers it:
 (defun Remote>>Agl:PrefDbKnown (kind path own / root lst res)
   (setq root "HKEY_CURRENT_USER\\Software\\Autodesk\\AutoCAD")
   (foreach rel (vl-registry-descendents root)
@@ -437,7 +437,7 @@
   res
 )
 
-;;  The string s in single quotes for PowerShell (' doubled):
+;;;  The string s in single quotes for PowerShell (' doubled):
 (defun Remote>>Agl:PrefPsQuote (s / i)
   (setq i 0)
   (while (setq i (vl-string-search "'" s i))
@@ -448,10 +448,10 @@
   (strcat "'" s "'")
 )
 
-;;  Id written inside the database file path of kind: AutoCAD Architecture knows a
-;;  database by it, a database registered under another id is not used. It is the
-;;  {GUID} next to the word Component (or Keynote), read by PowerShell (the file is
-;;  binary). Kept for the session in *fp:guids*. nil when it cannot be read:
+;;;  Id written inside the database file path of kind: AutoCAD Architecture knows a
+;;;  database by it, a database registered under another id is not used. It is the
+;;;  {GUID} next to the word Component (or Keynote), read by PowerShell (the file is
+;;;  binary). Kept for the session in *fp:guids*. nil when it cannot be read:
 (defun Remote>>Agl:PrefDbFileGuid (kind path / w tmp wsh des res)
   (cond
     ((cdr (assoc (strcase path) *fp:guids*)))
@@ -491,11 +491,11 @@
   )
 )
 
-;;  Id of the detail database path of kind, the one of the file (else the one another
-;;  AutoCAD registers it under), added to the list of AutoCAD Architecture when it is
-;;  not there. An entry of the same file under another id is removed (made up by a
-;;  previous version: AutoCAD Architecture ignores it). nil when there is no list
-;;  (AutoCAD without Architecture) or no id:
+;;;  Id of the detail database path of kind, the one of the file (else the one another
+;;;  AutoCAD registers it under), added to the list of AutoCAD Architecture when it is
+;;;  not there. An entry of the same file under another id is removed (made up by a
+;;;  previous version: AutoCAD Architecture ignores it). nil when there is no list
+;;;  (AutoCAD without Architecture) or no id:
 (defun Remote>>Agl:PrefDbGuid (kind path / lst g)
   (if
     (and (setq lst (Remote>>Agl:PrefDbList kind))
@@ -529,12 +529,12 @@
   (vla-get-Profiles (vla-get-Preferences (vlax-get-acad-object)))
 )
 
-;;  Registry key of the profile name:
+;;;  Registry key of the profile name:
 (defun Remote>>Agl:PrefKey (name)
   (strcat "HKEY_CURRENT_USER\\" (vlax-product-key) "\\Profiles\\" name)
 )
 
-;;  Names of the profiles of prf:
+;;;  Names of the profiles of prf:
 (defun Remote>>Agl:PrefNames (prf / var)
   (vla-GetAllProfileNames prf 'var)
   (if (= 'VARIANT (type var)) (setq var (vlax-variant-value var)))
@@ -545,13 +545,13 @@
   (= (strcase a) (strcase b))
 )
 
-;;  T when name is the profile of AggioCad, or of DynALisp before it:
+;;;  T when name is the profile of AggioCad, or of DynALisp before it:
 (defun Remote>>Agl:PrefOurs-p (name)
   (or (Remote>>Agl:PrefIs-p name *fp:profile*) (Remote>>Agl:PrefIs-p name *fp:profilewas*))
 )
 
-;;  The profile of DynALisp renamed AggioCad, when there is no AggioCad one yet. Done only
-;;  while it is not current (AutoCAD keeps the current profile in memory):
+;;;  The profile of DynALisp renamed AggioCad, when there is no AggioCad one yet. Done only
+;;;  while it is not current (AutoCAD keeps the current profile in memory):
 (defun Remote>>Agl:PrefRename (prf / names)
   (setq names (Remote>>Agl:PrefNames prf))
   (if (and (vl-some '(lambda (n) (Remote>>Agl:PrefIs-p n *fp:profilewas*)) names)
@@ -562,8 +562,8 @@
   )
 )
 
-;;  Profile made current while the AggioCad profile is written, or when it is turned off:
-;;  the one it was made from, else another one, else a copy of it:
+;;;  Profile made current while the AggioCad profile is written, or when it is turned off:
+;;;  the one it was made from, else another one, else a copy of it:
 (defun Remote>>Agl:PrefBase (prf / names base)
   (setq names (vl-remove-if 'Remote>>Agl:PrefOurs-p (Remote>>Agl:PrefNames prf))
         base  (getenv "DynalispPrefBase")
@@ -578,8 +578,8 @@
   )
 )
 
-;;  Turn the AggioCad profile on or off (saved for every drawing). Off, the profile it was
-;;  made from is made current again; on, it is set by Remote>>Agl:PrefApply:
+;;;  Turn the AggioCad profile on or off (saved for every drawing). Off, the profile it was
+;;;  made from is made current again; on, it is set by Remote>>Agl:PrefApply:
 (defun Remote>>Agl:PrefProfileSet (on / prf)
   (setenv "DynalispPrefProfile" (if on "1" "0"))
   (setq prf (Remote>>Agl:PrefProfiles))
@@ -588,13 +588,13 @@
   )
 )
 
-;;  Make the AggioCad profile current with the paths of the preferences, when it is on
-;;  (force T, from a command). Without force (a drawing opened) it is only checked: a
-;;  profile made current while a drawing opens reloads the menus of every drawing, runs
-;;  their startup again and can stop AutoCAD with an unknown exception. The registry
-;;  values are written while it is not current: AutoCAD keeps the current profile in
-;;  memory and reads a profile again when it is made current. Returns a status line, nil
-;;  when it is off:
+;;;  Make the AggioCad profile current with the paths of the preferences, when it is on
+;;;  (force T, from a command). Without force (a drawing opened) it is only checked: a
+;;;  profile made current while a drawing opens reloads the menus of every drawing, runs
+;;;  their startup again and can stop AutoCAD with an unknown exception. The registry
+;;;  values are written while it is not current: AutoCAD keeps the current profile in
+;;;  memory and reads a profile again when it is made current. Returns a status line, nil
+;;;  when it is off:
 (defun Remote>>Agl:PrefApply (force / prf act aca tgt key g n dct)
   (setq prf (Remote>>Agl:PrefProfiles)
         act (vla-get-ActiveProfile prf)
@@ -690,9 +690,9 @@
 
 ;;-------------------------=={ Plot styles }==------------------------;;
 
-;;  The Plot Styles folder of the host (Res\Printers\Plot Styles) added to the plot style
-;;  search path of the profile, checked at each startup; the folder where it was before it
-;;  moved to the host (Modules\Dynalisp\Res\Printers\Plot Styles) taken out of it:
+;;;  The Plot Styles folder of the host (Res\Printers\Plot Styles) added to the plot style
+;;;  search path of the profile, checked at each startup; the folder where it was before it
+;;;  moved to the host (Modules\Dynalisp\Res\Printers\Plot Styles) taken out of it:
 (defun Remote>>Agl:PlotStylePath (/ dir old pth lst)
   (setq dir (strcat *agl:res "\\Printers\\Plot Styles")
         old (Agl:FormerDefault dir)

@@ -14,9 +14,8 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-;; Color ByLayer
-;; Sets the color of the selected objects to ByLayer.
-
+;;; Color ByLayer
+;;; Sets the color of the selected objects to ByLayer.
 (defun c:Dyl-ColorByLayer (/ ss)
   (setq ss (ssget))
   (if ss
@@ -29,9 +28,8 @@
 )
 
 
-;; Change Color
-;; Sets the color of the selected objects to a color picked in the color dialog.
-
+;;; Change Color
+;;; Sets the color of the selected objects to a color picked in the color dialog.
 (defun c:Pst-ChangeColor (/ usercol ss)
   (while (not (setq usercol (acad_colordlg 256))))
   (prompt "Select all object to change to one color.")

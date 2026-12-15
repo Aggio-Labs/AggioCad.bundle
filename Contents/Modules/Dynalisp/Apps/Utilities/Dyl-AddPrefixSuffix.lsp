@@ -41,9 +41,8 @@
 ;;;     the whole operation.
 ;;; ==============================================================
 
-;; Text Prefix Suffix
-;; Adds a user string as a prefix or suffix to the selected Text and Mtext objects.
-
+;;; Text Prefix Suffix
+;;; Adds a user string as a prefix or suffix to the selected Text and Mtext objects.
 (defun c:Dyl-AddPrefixSuffix (/ ss n i ent obj choice addstr txt newtxt count doc)
 
   (vl-load-com)

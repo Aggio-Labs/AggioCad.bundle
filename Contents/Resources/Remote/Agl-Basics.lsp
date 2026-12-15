@@ -16,15 +16,14 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The functions of Lee Mac (http://www.lee-mac.com, who keeps all the credit for them)
-;;  that the AggioCad host uses, copied as they are from Modules\LeeMac\Remote\LM-Sub.lsp
-;;  under the prefix Agl:LM: (the lists and texts, the CSV files, a selection, a folder
-;;  picked): the host never calls a function of a module (Conventions\Modules.md), and the
-;;  Dynalisp module keeps its own copy of those it uses (Remote\Dyl-Basics.lsp). A function
-;;  changed here is changed in LM-Sub.lsp and Dyl-Basics.lsp too. A file of the host until
-;;  step 4 of the split moves it out of the module (HOST_IN_MODULE of Boundary.py); loads
-;;  before the Dyl- files of the folder, Agl-LayerPhase.lsp reads Phase.csv with them.
-
+;;;  The functions of Lee Mac (http://www.lee-mac.com, who keeps all the credit for them)
+;;;  that the AggioCad host uses, copied as they are from Modules\LeeMac\Remote\LM-Sub.lsp
+;;;  under the prefix Agl:LM: (the lists and texts, the CSV files, a selection, a folder
+;;;  picked): the host never calls a function of a module (Conventions\Modules.md), and the
+;;;  Dynalisp module keeps its own copy of those it uses (Remote\Dyl-Basics.lsp). A function
+;;;  changed here is changed in LM-Sub.lsp and Dyl-Basics.lsp too. A file of the host until
+;;;  step 4 of the split moves it out of the module (HOST_IN_MODULE of Boundary.py); loads
+;;;  before the Dyl- files of the folder, Agl-LayerPhase.lsp reads Phase.csv with them.
 (defun Agl:LM:lst->str (lst del)
   (if (cdr lst)
     (strcat (car lst) del (Agl:LM:lst->str (cdr lst) del))

@@ -41,7 +41,7 @@
 ;;  answers. It loads an App only when it is turned on (Quick Draw), never turns one on, and
 ;;  says a value it does not have unknown, never made up.
 
-;;  The call op on its arguments args, its errors caught:
+;;;  The call op on its arguments args, its errors caught:
 (defun Remote>>Agl:AssistantCall (op args / f r)
   (setq f (cond
             ((= op "Tools") 'Remote>>Agl:AssistantTools)
@@ -63,8 +63,8 @@
 
 ;;---------------------------=={ The tools }==---------------------------;;
 
-;;  A tool: its name, description, JSON Schema (a text), write (T: approved on a card first)
-;;  and what the palette says while it runs:
+;;;  A tool: its name, description, JSON Schema (a text), write (T: approved on a card first)
+;;;  and what the palette says while it runs:
 (defun Remote>>Agl:AssistantSpec (name desc schema write activity)
   (list (cons "name" name) (cons "description" desc) (cons "schema" schema) (cons "write" write) (cons "activity" activity))
 )
@@ -131,20 +131,20 @@
   )
 )
 
-;;  The instructions of DynALisp added to those of the Assistant (Extension.txt, or its User
-;;  copy):
+;;;  The instructions of DynALisp added to those of the Assistant (Extension.txt, or its User
+;;;  copy):
 (defun Remote>>Agl:AssistantPrompt (args / f)
   (if (setq f (findfile (Agl:UserFile (strcat *agl:res "\\Assistant\\Extension.txt"))))
     (list (cons "file" f))
   )
 )
 
-;;  The value of key of the input of a tool:
+;;;  The value of key of the input of a tool:
 (defun Remote>>Agl:AssistantIn (key input)
   (cdr (assoc key input))
 )
 
-;;  The tool (car args) on its input (cadr args):
+;;;  The tool (car args) on its input (cadr args):
 (defun Remote>>Agl:AssistantTool (args / tool in)
   (setq tool (car args)
         in   (cadr args)
@@ -159,12 +159,12 @@
   )
 )
 
-;;  n objects (the plural with s), as a card says it:
+;;;  n objects (the plural with s), as a card says it:
 (defun Remote>>Agl:AssistantCount (n noun)
   (strcat (itoa n) " " noun (if (= 1 n) "" "s"))
 )
 
-;;  The action of the input of dynalisp_action, or an error: (action handles) or (("error" . m)):
+;;;  The action of the input of dynalisp_action, or an error: (action handles) or (("error" . m)):
 (defun Remote>>Agl:AssistantActionOf (in / act hs)
   (setq act (strcase (vl-princ-to-string (Remote>>Agl:AssistantIn "action" in)) T)
         hs  (Remote>>Agl:AssistantHandles in)
@@ -183,7 +183,7 @@
   )
 )
 
-;;  The card of a write (dynalisp_action): its sentence and the objects it changes:
+;;;  The card of a write (dynalisp_action): its sentence and the objects it changes:
 (defun Remote>>Agl:AssistantCard (args / in a m)
   (setq in (cadr args))
   (cond
@@ -207,7 +207,7 @@
   )
 )
 
-;;  dynalisp_action, once approved:
+;;;  dynalisp_action, once approved:
 (defun Remote>>Agl:AssistantAction (in / a)
   (setq a (Remote>>Agl:AssistantActionOf in))
   (cond
@@ -219,12 +219,12 @@
 
 ;;---------------------------=={ Helpers }==-----------------------------;;
 
-;;  The number of the text s ("" or not a number: nil), a decimal comma read as a point:
+;;;  The number of the text s ("" or not a number: nil), a decimal comma read as a point:
 (defun Remote>>Agl:AssistantNum (s)
   (if (= 'STR (type s)) (distof (vl-string-translate "," "." s) 2))
 )
 
-;;  The row of id among rows (its first column, any case), nil when none:
+;;;  The row of id among rows (its first column, any case), nil when none:
 (defun Remote>>Agl:AssistantFind (id rows / u)
   (if (= 'STR (type id))
     (progn
@@ -234,13 +234,13 @@
   )
 )
 
-;;  The column named col of the row of the presets of the tool key (its header):
+;;;  The column named col of the row of the presets of the tool key (its header):
 (defun Remote>>Agl:AssistantCol (key col row / i)
   (if (setq i (vl-position col (Remote>>Agl:PresetProp key 'header))) (nth i row))
 )
 
-;;  The presets of the tool key as saved, with the default presets missing from its file
-;;  (an older user copy), as written (no fix of an App): the rows with an id:
+;;;  The presets of the tool key as saved, with the default presets missing from its file
+;;;  (an older user copy), as written (no fix of an App): the rows with an id:
 (defun Remote>>Agl:AssistantRows (key / lst)
   (setq lst (Remote>>Agl:PresetCsv key))
   (foreach x (Agl:CsvRead (Remote>>Agl:PresetDefault key) (length (Remote>>Agl:PresetProp key 'header)))
@@ -249,8 +249,8 @@
   (vl-remove-if '(lambda (r) (= "" (car r))) lst)
 )
 
-;;  Why the functions of Quick Draw are not defined, nil once they are: its Apps file loaded
-;;  when it is turned on in the Startup Suite, never while it is off (the user turns it on):
+;;;  Why the functions of Quick Draw are not defined, nil once they are: its Apps file loaded
+;;;  when it is turned on in the Startup Suite, never while it is off (the user turns it on):
 (defun Remote>>Agl:AssistantNeedQuickDraw (/ pth)
   (setq pth (Remote>>Agl:PresetProp "QuickDraw" 'path))
   (cond
@@ -265,7 +265,7 @@
 
 ;;--------------------------=={ Materials }==----------------------------;;
 
-;;  The hatch preset id among the hatch presets hps, as "name (pattern)"; nil without one:
+;;;  The hatch preset id among the hatch presets hps, as "name (pattern)"; nil without one:
 (defun Remote>>Agl:AssistantHatch (id hps / h)
   (cond
     ((or (not id) (= "" id)) nil)
@@ -276,7 +276,7 @@
   )
 )
 
-;;  The material row m (Materials.csv: its data in SI) as an object, its hatch presets among hps:
+;;;  The material row m (Materials.csv: its data in SI) as an object, its hatch presets among hps:
 (defun Remote>>Agl:AssistantMaterial (m hps)
   (list (cons "id" (car m))
         (cons "group" (nth 1 m))
@@ -289,7 +289,7 @@
   )
 )
 
-;;  The materials of the ids of args (nil: every material), their data in SI:
+;;;  The materials of the ids of args (nil: every material), their data in SI:
 (defun Remote>>Agl:AssistantMaterials (args / b m res)
   (setq b (Remote>>Agl:MaterialBoth))
   (foreach id (cond (args) ((mapcar 'car (cadr b))))
@@ -308,7 +308,7 @@
 
 ;;--------------------------=={ Assemblies }==---------------------------;;
 
-;;  The assemblies of Quick Draw, without their layers:
+;;;  The assemblies of Quick Draw, without their layers:
 (defun Remote>>Agl:AssistantAssemblies (args / err)
   (if (setq err (Remote>>Agl:AssistantNeedQuickDraw))
     (list (cons "error" err))
@@ -328,8 +328,8 @@
   )
 )
 
-;;  A layer l of an assembly (see Remote>>Agl:MaterialLayers), its materials among mats, u the
-;;  metres of a drawing unit:
+;;;  A layer l of an assembly (see Remote>>Agl:MaterialLayers), its materials among mats, u the
+;;;  metres of a drawing unit:
 (defun Remote>>Agl:AssistantLayer (l mats u / th m v fr)
   (setq th (cond ((Remote>>Agl:AssistantNum (caddr l))) (0.0))
         m  (Remote>>Agl:AssistantFind (cadr l) mats)
@@ -356,8 +356,8 @@
   )
 )
 
-;;  The assembly of id (the first of args) with its layers and its data, in the units of the
-;;  drawing (see Remote>>Agl:MaterialAssemblyData):
+;;;  The assembly of id (the first of args) with its layers and its data, in the units of the
+;;;  drawing (see Remote>>Agl:MaterialAssemblyData):
 (defun Remote>>Agl:AssistantAssembly (args / err a ls mats u d th)
   (cond
     ((setq err (Remote>>Agl:AssistantNeedQuickDraw)) (list (cons "error" err)))
@@ -407,7 +407,7 @@
 
 ;;---------------------------=={ Presets }==-----------------------------;;
 
-;;  The presets of the kind of args: QuickDraw, QuickShape, Material, HatchPreset or LayerKey:
+;;;  The presets of the kind of args: QuickDraw, QuickShape, Material, HatchPreset or LayerKey:
 (defun Remote>>Agl:AssistantPresets (args / k)
   (setq k (strcase (vl-princ-to-string (car args))))
   (cond
@@ -489,9 +489,9 @@
 
 ;;---------------------------=={ Actions }==-----------------------------;;
 
-;;  Give the material id (the first of args; "": take it off) to the objects of the handles of
-;;  args (the second), as Pst-MaterialAssign does: the hatches and closed curves only, the keys
-;;  of the tool that drew them dropped:
+;;;  Give the material id (the first of args; "": take it off) to the objects of the handles of
+;;;  args (the second), as Pst-MaterialAssign does: the hatches and closed curves only, the keys
+;;;  of the tool that drew them dropped:
 (defun Remote>>Agl:AssistantAssign (args / id m e done bad)
   (setq id (car args))
   (cond
@@ -519,9 +519,9 @@
   )
 )
 
-;;  Hatch the closed curves of the handles of args (the second) with the Quick Draw preset id
-;;  (the first), as its method Select closed objects does: its material (the hatch preset of
-;;  its view), its hatch and its border, the curves kept as its outlines:
+;;;  Hatch the closed curves of the handles of args (the second) with the Quick Draw preset id
+;;;  (the first), as its method Select closed objects does: its material (the hatch preset of
+;;;  its view), its hatch and its border, the curves kept as its outlines:
 (defun Remote>>Agl:AssistantQuickDraw (args / err rec mat outs e mark made mt:tag mt:keepouts mt:legend mt:scale mt:origin)
   (cond
     ((setq err (Remote>>Agl:AssistantNeedQuickDraw)) (list (cons "error" err)))
@@ -566,9 +566,9 @@
 
 ;;-------------------------=={ Lineweights }==---------------------------;;
 
-;;  explain_lineweights: the text of AggioCad.Lineweights.dll for each handle
-;;  ((Agl:ScaledLineweights "Explain" handle), Explain.cs), the same any program running Lisp
-;;  can read:
+;;;  explain_lineweights: the text of AggioCad.Lineweights.dll for each handle
+;;;  ((Agl:ScaledLineweights "Explain" handle), Explain.cs), the same any program running Lisp
+;;;  can read:
 (defun Remote>>Agl:AssistantLineweights (in / hs)
   (setq hs (Remote>>Agl:AssistantHandles in))
   (cond
@@ -586,15 +586,15 @@
 
 ;;--------------------------=={ Regions }==------------------------------;;
 
-;;  The handles of the input of a tool: a list of strings, or a text "2F1,2F2" or "2F1 2F2":
+;;;  The handles of the input of a tool: a list of strings, or a text "2F1,2F2" or "2F1 2F2":
 (defun Remote>>Agl:AssistantHandles (in / v)
   (setq v (Remote>>Agl:AssistantIn "handles" in))
   (if (= 'STR (type v)) (setq v (Remote>>Agl:AssistantSplit (vl-string-translate "," " " v))))
   (vl-remove-if-not '(lambda (h) (and (= 'STR (type h)) (/= "" h))) (if (listp v) v))
 )
 
-;;  The name of the layout of the space s of a tool ("current" or nil, "model", a layout),
-;;  "Model" for the model space, or (("error" . m)):
+;;;  The name of the layout of the space s of a tool ("current" or nil, "model", a layout),
+;;;  "Model" for the model space, or (("error" . m)):
 (defun Remote>>Agl:AssistantLayout (s / u)
   (cond
     ((or (not (= 'STR (type s))) (= "" s) (= "CURRENT" (strcase s)))
@@ -606,7 +606,7 @@
   )
 )
 
-;;  The bounding box of the entity e: (xmin ymin xmax ymax), nil when it has none:
+;;;  The bounding box of the entity e: (xmin ymin xmax ymax), nil when it has none:
 (defun Remote>>Agl:AssistantBox (e / mn mx r)
   (setq r (vl-catch-all-apply 'vla-GetBoundingBox (list (vlax-ename->vla-object e) 'mn 'mx)))
   (if (not (vl-catch-all-error-p r))
@@ -619,8 +619,8 @@
   )
 )
 
-;;  The area of the region e (a hatch, or a closed curve), nil when it is not one or its
-;;  area cannot be read; 'open for a curve that is not closed:
+;;;  The area of the region e (a hatch, or a closed curve), nil when it is not one or its
+;;;  area cannot be read; 'open for a curve that is not closed:
 (defun Remote>>Agl:AssistantArea (e typ / a c)
   (cond
     ((= typ "HATCH")
@@ -632,10 +632,10 @@
   )
 )
 
-;;  The regions of a detail (get_materials): the hatches and closed curves of the handles of
-;;  in, else of the selection (AggioLabs:Selection, kept by the plugin), else of the space;
-;;  those with a material or a role unless untagged; a page of 200, their area in drawing
-;;  units and m2, the area of each material, and the data of their materials (in SI):
+;;;  The regions of a detail (get_materials): the hatches and closed curves of the handles of
+;;;  in, else of the selection (AggioLabs:Selection, kept by the plugin), else of the space;
+;;;  those with a material or a role unless untagged; a page of 200, their area in drawing
+;;;  units and m2, the area of each material, and the data of their materials (in SI):
 (defun Remote>>Agl:AssistantGetMaterials (in / hs sel sp from lay ents ss i w untagged offset m
                                                lst bymat total without e ed typ area tags mat role box r x ids res)
   (setq hs     (Remote>>Agl:AssistantHandles in)
@@ -766,12 +766,12 @@
         )
 )
 
-;;  The words of the text s (divided by spaces), in lower case:
+;;;  The words of the text s (divided by spaces), in lower case:
 (defun Remote>>Agl:AssistantWords (s)
   (Remote>>Agl:AssistantSplit (strcase s T))
 )
 
-;;  The words of the text s, divided by spaces:
+;;;  The words of the text s, divided by spaces:
 (defun Remote>>Agl:AssistantSplit (s / i res)
   (setq s (vl-string-trim " " s))
   (while (/= "" s)
@@ -783,8 +783,8 @@
   (reverse res)
 )
 
-;;  The presets of a kind (list_presets), filtered by the words of search and by group, a
-;;  page of 200, with the groups of them all:
+;;;  The presets of a kind (list_presets), filtered by the words of search and by group, a
+;;;  page of 200, with the groups of them all:
 (defun Remote>>Agl:AssistantListPresets (in / kind k v all words grp hits offset page groups)
   (setq kind (strcase (vl-princ-to-string (Remote>>Agl:AssistantIn "kind" in)) T))
   (cond
@@ -828,7 +828,7 @@
   )
 )
 
-;;  The list lst without its first n items, and its first n items:
+;;;  The list lst without its first n items, and its first n items:
 (defun Remote>>Agl:AssistantDrop (lst n)
   (repeat n (setq lst (cdr lst)))
   lst
@@ -840,9 +840,9 @@
 
 ;;--------------------------=={ Announce }==-----------------------------;;
 
-;;  Tell the Assistant (its plugin loaded: AggioLabs:Extension defined) that DynALisp adds its
-;;  tools, with them and its instructions; quietly nothing without it. DynALisp has no command
-;;  of the Assistant: a plugin loaded after this drawing gets the tools in the next one.
+;;;  Tell the Assistant (its plugin loaded: AggioLabs:Extension defined) that DynALisp adds its
+;;;  tools, with them and its instructions; quietly nothing without it. DynALisp has no command
+;;;  of the Assistant: a plugin loaded after this drawing gets the tools in the next one.
 (defun Remote>>Agl:AssistantAnnounce ()
   (if AggioLabs:Extension
     (vl-catch-all-apply

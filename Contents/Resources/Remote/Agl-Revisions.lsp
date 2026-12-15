@@ -95,17 +95,17 @@
 ;;  again):
 (setq *rev:setdefs* '(("Numbering" . "Project") ("Start" . "1") ("LastId" . "0")))
 
-;;  RevisionBlocks.csv, the default (the user copy is read in its place, Agl:UserFile):
+;;;  RevisionBlocks.csv, the default (the user copy is read in its place, Agl:UserFile):
 (defun Remote>>Agl:RevBlocksFile ()
   (strcat *agl:res "\\RevisionBlocks.csv")
 )
 
-;;  Revisions sync on (Agl-Settings): every sheet updated as it opens. Off on a new
-;;  installation:
+;;;  Revisions sync on (Agl-Settings): every sheet updated as it opens. Off on a new
+;;;  installation:
 (defun Remote>>Agl:RevSyncOn-p () (= "1" (getenv "DynalispRevisionSync")))
 (defun Remote>>Agl:RevSyncSet (on) (setenv "DynalispRevisionSync" (if on "1" "0")))
 
-;;  Value of the attribute att of an XML line (<Project Name="..." ...>), nil when missing:
+;;;  Value of the attribute att of an XML line (<Project Name="..." ...>), nil when missing:
 (defun Remote>>Agl:RevXmlAtt (str att / pos end)
   (if (setq pos (vl-string-search (strcat " " att "=\"") str))
     (progn
@@ -115,7 +115,7 @@
   )
 )
 
-;;  Text of the element tag of an XML line (<SheetLocation>Sheets\</SheetLocation>):
+;;;  Text of the element tag of an XML line (<SheetLocation>Sheets\</SheetLocation>):
 (defun Remote>>Agl:RevXmlText (str tag / pos end)
   (if (setq pos (vl-string-search (strcat "<" tag ">") str))
     (progn
@@ -125,7 +125,7 @@
   )
 )
 
-;;  Open a file as UTF-8 when this AutoCAD can (2021 and later), else as ANSI:
+;;;  Open a file as UTF-8 when this AutoCAD can (2021 and later), else as ANSI:
 (defun Remote>>Agl:RevOpen (fle mode / des)
   (if (vl-catch-all-error-p (setq des (vl-catch-all-apply 'open (list fle mode "utf8"))))
     (open fle mode)
@@ -133,9 +133,9 @@
   )
 )
 
-;;  The project of the folder dir (the folder of a drawing): the first folder holding a
-;;  .apj, from dir up. Returns (root apj name number sheets data), nil when none:
-;;  root the folder of the .apj, sheets the folder of its sheets, data its AggioCad folder.
+;;;  The project of the folder dir (the folder of a drawing): the first folder holding a
+;;;  .apj, from dir up. Returns (root apj name number sheets data), nil when none:
+;;;  root the folder of the .apj, sheets the folder of its sheets, data its AggioCad folder.
 (defun Remote>>Agl:RevProject (dir / apj prv n des str name num loc)
   (setq dir (vl-string-right-trim "\\/" (cond (dir) (""))) n 0)
   (while (and (not apj) (/= "" dir) (< n 40))
@@ -182,10 +182,10 @@
   )
 )
 
-;;  The folder of AggioCad in the folder dir of a project: AggioCad, or DynALisp, its name
-;;  before AggioCad, while the project has only that one (kept there: the users of an older
-;;  version read it too), AggioCad for a new one. Tasks.cs of AggioCad.Windows.dll
-;;  (ProjectTasksFile.Folder) does the same:
+;;;  The folder of AggioCad in the folder dir of a project: AggioCad, or DynALisp, its name
+;;;  before AggioCad, while the project has only that one (kept there: the users of an older
+;;;  version read it too), AggioCad for a new one. Tasks.cs of AggioCad.Windows.dll
+;;;  (ProjectTasksFile.Folder) does the same:
 (defun Remote>>Agl:RevFolder (dir)
   (cond
     ((vl-file-directory-p (strcat dir "\\AggioCad")) (strcat dir "\\AggioCad"))
@@ -194,16 +194,16 @@
   )
 )
 
-;;  The project of the current drawing, nil when it is not saved in one:
+;;;  The project of the current drawing, nil when it is not saved in one:
 (defun Remote>>Agl:RevProjectOf ()
   (if (= 1 (getvar "DWGTITLED")) (Remote>>Agl:RevProject (getvar "DWGPREFIX")))
 )
 
-;;  A file of the AggioCad folder of the project prj:
+;;;  A file of the AggioCad folder of the project prj:
 (defun Remote>>Agl:RevPath (prj name) (strcat (nth 5 prj) "\\" name))
 
-;;  Path of the drawing file relative to the project (as Sheets.csv keeps it), or the
-;;  full path when it is not in the project:
+;;;  Path of the drawing file relative to the project (as Sheets.csv keeps it), or the
+;;;  full path when it is not in the project:
 (defun Remote>>Agl:RevRel (prj file / root)
   (setq root (strcat (car prj) "\\"))
   (if (= (strcase root) (strcase (substr file 1 (strlen root))))
@@ -212,13 +212,13 @@
   )
 )
 
-;;  Full path of a file of Sheets.csv:
+;;;  Full path of a file of Sheets.csv:
 (defun Remote>>Agl:RevFull (prj rel)
   (if (wcmatch rel "?:*,\\\\*") rel (strcat (car prj) "\\" rel))
 )
 
-;;  The sheet drawings of the project: every .dwg of its sheet folder and its sub-folders
-;;  (full paths, sorted):
+;;;  The sheet drawings of the project: every .dwg of its sheet folder and its sub-folders
+;;;  (full paths, sorted):
 (defun Remote>>Agl:RevSheetFiles (prj / walk lst)
   (defun walk (dir)
     (foreach f (vl-directory-files dir "*.dwg" 1) (setq lst (cons (strcat dir "\\" f) lst)))
@@ -232,9 +232,9 @@
 
 ;;-------------------------=={ Files }==------------------------;;
 
-;;  Rows of a file of the project (or RevisionBlocks.csv), header excluded, each cut or
-;;  padded to n cells. The separator is found in the header (";", tab or ","). nil when the
-;;  file does not exist:
+;;;  Rows of a file of the project (or RevisionBlocks.csv), header excluded, each cut or
+;;;  padded to n cells. The separator is found in the header (";", tab or ","). nil when the
+;;;  file does not exist:
 (defun Remote>>Agl:RevCsvRead (fle n / des str sep idx row lst)
   (repeat n (setq idx (cons (setq n (1- n)) idx)))
   (if (and fle (findfile fle) (setq des (Remote>>Agl:RevOpen fle "r")))
@@ -260,8 +260,8 @@
   (reverse lst)
 )
 
-;;  Write the header hdr and the rows of a file, divided by ";" (its folder made when
-;;  missing). Returns T once written, nil when it cannot be (open in Excel...):
+;;;  Write the header hdr and the rows of a file, divided by ";" (its folder made when
+;;;  missing). Returns T once written, nil when it cannot be (open in Excel...):
 (defun Remote>>Agl:RevCsvWrite (fle hdr rows / des)
   (if (not (vl-file-directory-p (vl-filename-directory fle))) (vl-mkdir (vl-filename-directory fle)))
   (if (setq des (Remote>>Agl:RevOpen fle "w"))
@@ -273,15 +273,15 @@
   )
 )
 
-;;  Date and time a file was last written, to find out whether another user changed it
-;;  (nil when it does not exist):
+;;;  Date and time a file was last written, to find out whether another user changed it
+;;;  (nil when it does not exist):
 (defun Remote>>Agl:RevStamp (fle) (if (findfile fle) (vl-file-systime fle)))
 
-;;  ids text ("1|3") <-> list of ids ("1" "3"):
+;;;  ids text ("1|3") <-> list of ids ("1" "3"):
 (defun Remote>>Agl:RevIds (str) (vl-remove "" (Agl:LM:str->lst (cond (str) ("")) "|")))
 (defun Remote>>Agl:RevIdsStr (ids) (cond ((Agl:LM:lst->str ids "|")) ("")))
 
-;;  The revisions of the project, in their sequence:
+;;;  The revisions of the project, in their sequence:
 (defun Remote>>Agl:RevRead (prj / lst)
   (foreach r (Remote>>Agl:RevCsvRead (Remote>>Agl:RevPath prj "Revisions.csv") (length *rev:hdr*))
     (if (/= "" (car r))
@@ -295,7 +295,7 @@
   (Remote>>Agl:RevCsvWrite (Remote>>Agl:RevPath prj "Revisions.csv") *rev:hdr* lst)
 )
 
-;;  The settings of the project, every one of *rev:setdefs*: ((setting . value) ...)
+;;;  The settings of the project, every one of *rev:setdefs*: ((setting . value) ...)
 (defun Remote>>Agl:RevSettings (prj / rows)
   (setq rows (Remote>>Agl:RevCsvRead (Remote>>Agl:RevPath prj "RevisionSettings.csv") 2))
   (mapcar '(lambda (d / r)
@@ -313,7 +313,7 @@
   )
 )
 
-;;  The sheets of Sheets.csv: ((file layout hand clouds) ...), hand and clouds lists of ids:
+;;;  The sheets of Sheets.csv: ((file layout hand clouds) ...), hand and clouds lists of ids:
 (defun Remote>>Agl:RevSheets (prj)
   (mapcar '(lambda (r) (list (car r) (cadr r) (Remote>>Agl:RevIds (caddr r)) (Remote>>Agl:RevIds (cadddr r))))
           (vl-remove-if '(lambda (r) (= "" (car r)))
@@ -339,19 +339,19 @@
   )
 )
 
-;;  Same sheet (file and layout, any case):
+;;;  Same sheet (file and layout, any case):
 (defun Remote>>Agl:RevSame-p (a b)
   (and (= (strcase (car a)) (strcase (car b))) (= (strcase (cadr a)) (strcase (cadr b))))
 )
 
-;;  The row of the sheet (file layout) in the sheets lst, nil when none:
+;;;  The row of the sheet (file layout) in the sheets lst, nil when none:
 (defun Remote>>Agl:RevSheetRow (lst file layout)
   (vl-some '(lambda (s) (if (Remote>>Agl:RevSame-p s (list file layout)) s)) lst)
 )
 
-;;  Put the rows of the drawings files (relative paths) in Sheets.csv, read again just
-;;  before (another user may have changed it): their former rows are replaced by rows.
-;;  Written only when it changes:
+;;;  Put the rows of the drawings files (relative paths) in Sheets.csv, read again just
+;;;  before (another user may have changed it): their former rows are replaced by rows.
+;;;  Written only when it changes:
 (defun Remote>>Agl:RevSheetsMerge (prj files rows / old new)
   (setq files (mapcar 'strcase files)
         old   (Remote>>Agl:RevSheets prj)
@@ -365,8 +365,8 @@
   )
 )
 
-;;  The title blocks of RevisionBlocks.csv: (block rows first number date description
-;;  issuedto issuedby current currentdate), rows an integer, the others in upper case:
+;;;  The title blocks of RevisionBlocks.csv: (block rows first number date description
+;;;  issuedto issuedby current currentdate), rows an integer, the others in upper case:
 (defun Remote>>Agl:RevBlocks ()
   (mapcar '(lambda (r)
              (append (list (strcase (car r))
@@ -391,7 +391,7 @@
 
 ;;-------------------------=={ Numbers }==------------------------;;
 
-;;  n as letters: 1 A, 26 Z, 27 AA...
+;;;  n as letters: 1 A, 26 Z, 27 AA...
 (defun Remote>>Agl:RevAlpha (n / s)
   (setq s "")
   (while (> n 0)
@@ -403,9 +403,9 @@
   s
 )
 
-;;  Numbers of the revisions revs (in their sequence), each counted among the revisions of
-;;  revs of its numbering: ((id . number) ...), "" for numbering None. start: the first
-;;  number of the Numeric ones (1 or 0):
+;;;  Numbers of the revisions revs (in their sequence), each counted among the revisions of
+;;;  revs of its numbering: ((id . number) ...), "" for numbering None. start: the first
+;;;  number of the Numeric ones (1 or 0):
 (defun Remote>>Agl:RevNumbers (revs start / cnt res k sch)
   (foreach r revs
     (setq sch (nth 1 r))
@@ -420,14 +420,14 @@
   (reverse res)
 )
 
-;;  The revisions of revs that are in the list of ids, in their sequence:
+;;;  The revisions of revs that are in the list of ids, in their sequence:
 (defun Remote>>Agl:RevOn (revs ids)
   (vl-remove-if-not '(lambda (r) (member (car r) ids)) revs)
 )
 
-;;  The numbers of the revisions of a sheet (its ids), per project or per sheet as set in
-;;  the project (sets); all: the numbers of every revision (per project), given to save
-;;  computing them for each sheet:
+;;;  The numbers of the revisions of a sheet (its ids), per project or per sheet as set in
+;;;  the project (sets); all: the numbers of every revision (per project), given to save
+;;;  computing them for each sheet:
 (defun Remote>>Agl:RevSheetNumbers (revs sets ids all / start)
   (setq start (atoi (cdr (assoc "Start" sets))))
   (if (= "Sheet" (cdr (assoc "Numbering" sets)))
@@ -438,7 +438,7 @@
 
 ;;-------------------------=={ Drawings }==------------------------;;
 
-;;  The values of the XData of *rev:app* of an object: ("id" "kind"), nil when none:
+;;;  The values of the XData of *rev:app* of an object: ("id" "kind"), nil when none:
 (defun Remote>>Agl:RevXData (obj / typ val res)
   (if
     (and (not (vl-catch-all-error-p (vl-catch-all-apply 'vla-GetXData (list obj *rev:app* 'typ 'val))))
@@ -455,7 +455,7 @@
   )
 )
 
-;;  The XRecord of a layout: (ids flag), nil when it has none:
+;;;  The XRecord of a layout: (ids flag), nil when it has none:
 (defun Remote>>Agl:RevXrecGet (lay / dic xr typ val lst)
   (if
     (and (= :vlax-true (vla-get-HasExtensionDictionary lay))
@@ -475,8 +475,8 @@
   )
 )
 
-;;  Write the XRecord of a layout: the ids given to it, flag 1 while attributes are to be
-;;  set again:
+;;;  Write the XRecord of a layout: the ids given to it, flag 1 while attributes are to be
+;;;  set again:
 (defun Remote>>Agl:RevXrecPut (lay ids flag / dic xr)
   (setq dic (vla-GetExtensionDictionary lay))
   (if (vl-catch-all-error-p (setq xr (vl-catch-all-apply 'vla-Item (list dic *rev:xrec*))))
@@ -491,7 +491,7 @@
   )
 )
 
-;;  Name of a block reference (its dynamic block for a dynamic one), upper case:
+;;;  Name of a block reference (its dynamic block for a dynamic one), upper case:
 (defun Remote>>Agl:RevBlockName (obj / nam)
   (if (vl-catch-all-error-p (setq nam (vl-catch-all-apply 'vla-get-EffectiveName (list obj))))
     (setq nam (vla-get-Name obj))
@@ -499,16 +499,16 @@
   (strcase nam)
 )
 
-;;  The title block of RevisionBlocks.csv (maps) of a block name, nil when none:
+;;;  The title block of RevisionBlocks.csv (maps) of a block name, nil when none:
 (defun Remote>>Agl:RevBlockMap (nam maps)
   ;;  The name itself first: a name picked (Agl:RevBlocksGuess) is saved as it is, and one
   ;;  with a wildcard character (#, @, ., ~, [...) does not match itself in wcmatch:
   (vl-some '(lambda (m) (if (or (= (strcase nam) (strcase (car m))) (wcmatch nam (car m))) m)) maps)
 )
 
-;;  The objects of a layout that DynALisp writes: (clouds tags blocks), clouds the ids of
-;;  its revision clouds, tags ((ref . id) ...) its revision tags, blocks ((ref . map) ...)
-;;  its title blocks:
+;;;  The objects of a layout that DynALisp writes: (clouds tags blocks), clouds the ids of
+;;;  its revision clouds, tags ((ref . id) ...) its revision tags, blocks ((ref . map) ...)
+;;;  its title blocks:
 (defun Remote>>Agl:RevScan (blk maps / typ xd m clouds tags blocks)
   (vlax-for o blk
     (setq typ (vla-get-ObjectName o))
@@ -531,21 +531,21 @@
   (list clouds tags blocks)
 )
 
-;;  The attributes of a block reference: ((TAG . attribute) ...):
+;;;  The attributes of a block reference: ((TAG . attribute) ...):
 (defun Remote>>Agl:RevAtts (ref)
   (mapcar '(lambda (a) (cons (strcase (vla-get-TagString a)) a)) (vlax-invoke ref 'GetAttributes))
 )
 
-;;  Tag of a revision row: # replaced by the number of the row:
+;;;  Tag of a revision row: # replaced by the number of the row:
 (defun Remote>>Agl:RevTagOf (pat i / pos)
   (while (setq pos (vl-string-search "#" pat)) (setq pat (vl-string-subst (itoa i) "#" pat)))
   pat
 )
 
-;;  Set the text of an attribute when it differs. Returns 1 when set, 0 when it was the
-;;  same, 101 for an attribute that is not left-justified set with ObjectDBX (dbx T): its
-;;  layout is marked (see *rev:xrec*). The counts of a layout are added: 0 nothing set,
-;;  100 or more a layout to mark:
+;;;  Set the text of an attribute when it differs. Returns 1 when set, 0 when it was the
+;;;  same, 101 for an attribute that is not left-justified set with ObjectDBX (dbx T): its
+;;;  layout is marked (see *rev:xrec*). The counts of a layout are added: 0 nothing set,
+;;;  100 or more a layout to mark:
 (defun Remote>>Agl:RevPut (att val dbx)
   (cond
     ((= val (vla-get-TextString att)) 0)
@@ -555,9 +555,9 @@
   )
 )
 
-;;  Fill a title block (ref) of the map m with the revisions of its sheet (on, in their
-;;  sequence) and their numbers (nums: ((id . number) ...)). Returns its count of
-;;  attributes set (see Remote>>Agl:RevPut):
+;;;  Fill a title block (ref) of the map m with the revisions of its sheet (on, in their
+;;;  sequence) and their numbers (nums: ((id . number) ...)). Returns its count of
+;;;  attributes set (see Remote>>Agl:RevPut):
 (defun Remote>>Agl:RevFill (ref m on nums dbx / atts n lst i r cnt cur att val)
   (setq atts (Remote>>Agl:RevAtts ref)
         n    (cadr m)
@@ -600,8 +600,8 @@
   cnt
 )
 
-;;  Set again the text of the attributes of the title blocks and tags (after an update
-;;  with ObjectDBX, which did not move the ones not left-justified):
+;;;  Set again the text of the attributes of the title blocks and tags (after an update
+;;;  with ObjectDBX, which did not move the ones not left-justified):
 (defun Remote>>Agl:RevRealign (scan)
   (foreach x (append (cadr scan) (caddr scan))
     (foreach a (vlax-invoke (car x) 'GetAttributes)
@@ -612,14 +612,14 @@
   )
 )
 
-;;  Update the sheets of a drawing (doc: the active document, another open one or an
-;;  ObjectDBX one, dbx T) of the project prj: for each layout, the revisions given to it
-;;  (from the sheets of Sheets.csv shts, else from its XRecord when Sheets.csv does not
-;;  have it: a drawing renamed or copied keeps its revisions), its clouds, its title blocks
-;;  and its tags. Only what differs is written.
-;;  revs, sets, maps: the revisions, settings and title blocks, all: the numbers per project.
-;;  Returns (count rows): count the number of values written, rows the rows of Sheets.csv
-;;  of the drawing.
+;;;  Update the sheets of a drawing (doc: the active document, another open one or an
+;;;  ObjectDBX one, dbx T) of the project prj: for each layout, the revisions given to it
+;;;  (from the sheets of Sheets.csv shts, else from its XRecord when Sheets.csv does not
+;;;  have it: a drawing renamed or copied keeps its revisions), its clouds, its title blocks
+;;;  and its tags. Only what differs is written.
+;;;  revs, sets, maps: the revisions, settings and title blocks, all: the numbers per project.
+;;;  Returns (count rows): count the number of values written, rows the rows of Sheets.csv
+;;;  of the drawing.
 (defun Remote>>Agl:RevSyncDoc (doc file prj revs sets maps shts all dbx / rel cnt rows nam row xr hand scan on nums flag c)
   (setq rel (Remote>>Agl:RevRel prj file)
         cnt 0
@@ -668,7 +668,7 @@
   (list cnt (reverse rows))
 )
 
-;;  The drawing of the documents open in this AutoCAD whose path is file, nil when none:
+;;;  The drawing of the documents open in this AutoCAD whose path is file, nil when none:
 (defun Remote>>Agl:RevOpenDoc (file / doc)
   (vlax-for d (vla-get-Documents (vlax-get-acad-object))
     (if (= (strcase (vla-get-FullName d)) (strcase file)) (setq doc d))
@@ -676,7 +676,7 @@
   doc
 )
 
-;;  User who has the drawing file open, from its lock file (.dwl), nil when none:
+;;;  User who has the drawing file open, from its lock file (.dwl), nil when none:
 (defun Remote>>Agl:RevLockedBy (file / dwl des str)
   (setq dwl (strcat (vl-filename-directory file) "\\" (vl-filename-base file) ".dwl"))
   (if (findfile dwl)
@@ -687,11 +687,11 @@
   )
 )
 
-;;  Update the sheet drawings files (full paths) of the project prj. The active drawing and
-;;  the other drawings open in this AutoCAD are updated (not saved), the closed ones with
-;;  ObjectDBX (saved), a drawing open by another user skipped. Sheets.csv gets their rows.
-;;  Returns ((file status) ...), status "Updated", "Up to date", "Updated, not saved",
-;;  "Open by <user>" or "--> <error>":
+;;;  Update the sheet drawings files (full paths) of the project prj. The active drawing and
+;;;  the other drawings open in this AutoCAD are updated (not saved), the closed ones with
+;;;  ObjectDBX (saved), a drawing open by another user skipped. Sheets.csv gets their rows.
+;;;  Returns ((file status) ...), status "Updated", "Up to date", "Updated, not saved",
+;;;  "Open by <user>" or "--> <error>":
 (defun Remote>>Agl:RevUpdateFiles (prj files / acad revs sets maps shts all dbx res rows done doc who r n)
   (setq acad (vlax-get-acad-object)
         revs (Remote>>Agl:RevRead prj)
@@ -763,8 +763,8 @@
   (reverse res)
 )
 
-;;  The current drawing, when it is a sheet of its project prj (in its sheet folder),
-;;  nil when not:
+;;;  The current drawing, when it is a sheet of its project prj (in its sheet folder),
+;;;  nil when not:
 (defun Remote>>Agl:RevSheetThis (prj / f dir)
   (setq f   (strcat (getvar "DWGPREFIX") (getvar "DWGNAME"))
         dir (strcat (strcase (nth 4 prj)) "\\")
@@ -772,8 +772,8 @@
   (if (= dir (strcase (substr f 1 (strlen dir)))) f)
 )
 
-;;  The rows of Sheets.csv of a drawing (doc) read without changing it: its layouts, the
-;;  revisions of their XRecords and their clouds:
+;;;  The rows of Sheets.csv of a drawing (doc) read without changing it: its layouts, the
+;;;  revisions of their XRecords and their clouds:
 (defun Remote>>Agl:RevSheetRows (doc file prj / rel xr rows)
   (setq rel (Remote>>Agl:RevRel prj file))
   (vlax-for lay (vla-get-Layouts doc)
@@ -786,8 +786,8 @@
   (reverse rows)
 )
 
-;;  Read the sheet drawings files (full paths) of the project prj into Sheets.csv, without
-;;  changing them (the open ones as they are, the closed ones with ObjectDBX, read-only):
+;;;  Read the sheet drawings files (full paths) of the project prj into Sheets.csv, without
+;;;  changing them (the open ones as they are, the closed ones with ObjectDBX, read-only):
 (defun Remote>>Agl:RevReadFiles (prj files / acad dbx doc r rows done)
   (setq acad (vlax-get-acad-object))
   (foreach f files
@@ -813,8 +813,8 @@
   (if done (Remote>>Agl:RevSheetsMerge prj done rows))
 )
 
-;;  Update the current drawing when it is a sheet of a project. Returns a status: "...
-;;  updated" or nil (nothing to do), an error with --> (see Agl:StartupStep):
+;;;  Update the current drawing when it is a sheet of a project. Returns a status: "...
+;;;  updated" or nil (nothing to do), an error with --> (see Agl:StartupStep):
 (defun Remote>>Agl:RevUpdateThis (/ prj f r)
   (if (and (setq prj (Remote>>Agl:RevProjectOf)) (setq f (Remote>>Agl:RevSheetThis prj)))
     (progn
@@ -828,9 +828,9 @@
   )
 )
 
-;;  Startup step of every drawing opened while Revisions is on (Agl-Settings): the sheets
-;;  of a drawing of a project updated, only when its project has revisions. nil when
-;;  off, not in a project, or up to date:
+;;;  Startup step of every drawing opened while Revisions is on (Agl-Settings): the sheets
+;;;  of a drawing of a project updated, only when its project has revisions. nil when
+;;;  off, not in a project, or up to date:
 (defun Remote>>Agl:RevisionsWatch (/ prj)
   (if (and (Remote>>Agl:RevSyncOn-p)
            (setq prj (Remote>>Agl:RevProjectOf))

@@ -45,12 +45,12 @@
 
 ;;-------------------------=={ Files }==------------------------;;
 
-;;  Folder of the dictionaries (defaults under Contents):
+;;;  Folder of the dictionaries (defaults under Contents):
 (defun dic:dir ()
   (strcat (Agl:ResDir) "\\Dictionaries")
 )
 
-;;  Names of the definitions files (*-def.csv) of the folder and of its user copy, sorted:
+;;;  Names of the definitions files (*-def.csv) of the folder and of its user copy, sorted:
 (defun dic:files (/ dir usr lst)
   (setq dir (dic:dir)
         usr (Agl:UserPath dir)
@@ -63,17 +63,17 @@
   (acad_strlsort lst)
 )
 
-;;  File to read of the definitions file name: its user copy when there is one:
+;;;  File to read of the definitions file name: its user copy when there is one:
 (defun dic:path (name)
   (Agl:UserFile (strcat (dic:dir) "\\" name))
 )
 
-;;  Code of a definitions file name ("fra-def.csv" -> "fra"):
+;;;  Code of a definitions file name ("fra-def.csv" -> "fra"):
 (defun dic:code (name)
   (substr name 1 (- (strlen name) 8))
 )
 
-;;  Open the file to read it as UTF-8 (as ANSI when this AutoCAD cannot):
+;;;  Open the file to read it as UTF-8 (as ANSI when this AutoCAD cannot):
 (defun dic:open (fle / des)
   (if (or (vl-catch-all-error-p (setq des (vl-catch-all-apply 'open (list fle "r" "utf8")))) (not des))
     (open fle "r")
@@ -83,7 +83,7 @@
 
 ;;-------------------------=={ Words }==------------------------;;
 
-;;  str without accents nor ligatures, in upper case, to search it:
+;;;  str without accents nor ligatures, in upper case, to search it:
 (defun dic:fold (str)
   (setq str (vl-string-translate *dic:acc* *dic:asc* str))
   (foreach p *dic:lig*
@@ -92,9 +92,9 @@
   (strcase str)
 )
 
-;;  Words of a definitions file, sorted: ((word forms type category subcategory
-;;  definition see-also WORD WORD+FORMS DEFINITION) ...), the last three folded to search
-;;  them (see dic:fold):
+;;;  Words of a definitions file, sorted: ((word forms type category subcategory
+;;;  definition see-also WORD WORD+FORMS DEFINITION) ...), the last three folded to search
+;;;  them (see dic:fold):
 (defun dic:read (fle / des str sep row lst)
   (if (setq des (dic:open fle))
     (progn
@@ -132,17 +132,17 @@
   (vl-sort lst '(lambda (a b) (< (nth 7 a) (nth 7 b))))
 )
 
-;;  Items of a comma separated cell, trimmed, empty ones left out:
+;;;  Items of a comma separated cell, trimmed, empty ones left out:
 (defun dic:split (str)
   (vl-remove "" (mapcar '(lambda (s) (vl-string-trim " " s)) (Remote>>LM:str->lst str ",")))
 )
 
-;;  Types of a Type cell ("n.m./adj." -> ("n.m." "adj.")):
+;;;  Types of a Type cell ("n.m./adj." -> ("n.m." "adj.")):
 (defun dic:types (str)
   (vl-remove "" (mapcar '(lambda (s) (vl-string-trim " " s)) (Remote>>LM:str->lst str "/")))
 )
 
-;;  Distinct values of the function fn over the words lst, sorted:
+;;;  Distinct values of the function fn over the words lst, sorted:
 (defun dic:distinct (fn lst / res)
   (foreach e lst
     (foreach v (apply fn (list e))
@@ -152,7 +152,7 @@
   (vl-sort res '(lambda (a b) (< (dic:fold a) (dic:fold b))))
 )
 
-;;  Copy str to the Windows clipboard, T when done:
+;;;  Copy str to the Windows clipboard, T when done:
 (defun dic:clip (str / htm res)
   (if (setq htm (vlax-create-object "htmlfile"))
     (progn
@@ -168,7 +168,7 @@
   )
 )
 
-;;  Open the file path with its Windows association (Excel), Notepad when that fails:
+;;;  Open the file path with its Windows association (Excel), Notepad when that fails:
 (defun dic:shell (path / shl)
   (setq shl (vl-catch-all-apply 'vla-getinterfaceobject (list (vlax-get-acad-object) "Shell.Application")))
   (cond
@@ -192,10 +192,10 @@
 ;;  dic:ind (T: also in the definitions), dic:cur (the word shown), dic:msg (the message
 ;;  under the definition).
 
-;;  A cell without tab, to be a column of an item of the window:
+;;;  A cell without tab, to be a column of an item of the window:
 (defun dic:cell (str) (vl-string-translate "\t" " " str))
 
-;;  Load the definitions file dic:idx, every filter cleared:
+;;;  Load the definitions file dic:idx, every filter cleared:
 (defun dic:winload ()
   (setq dic:all  (if (nth dic:idx dic:dics) (dic:read (dic:path (nth dic:idx dic:dics))))
         dic:cats (cons "All categories" (dic:distinct '(lambda (e) (list (nth 3 e))) dic:all))
@@ -205,7 +205,7 @@
   (dic:winclear)
 )
 
-;;  Clear the search and the filters:
+;;;  Clear the search and the filters:
 (defun dic:winclear ()
   (setq dic:cat 0
         dic:typ 0
@@ -214,7 +214,7 @@
   (dic:winsubs)
 )
 
-;;  Subcategories of the category chosen (of every category when all are):
+;;;  Subcategories of the category chosen (of every category when all are):
 (defun dic:winsubs ()
   (setq dic:subs (cons "All subcategories"
                        (dic:distinct '(lambda (e) (if (or (= 0 dic:cat) (= (nth 3 e) (nth dic:cat dic:cats))) (list (nth 4 e))))
@@ -225,7 +225,7 @@
   )
 )
 
-;;  T when the word e passes the filters (the search is made by the window):
+;;;  T when the word e passes the filters (the search is made by the window):
 (defun dic:match-p (e)
   (and (or (= 0 dic:cat) (= (nth 3 e) (nth dic:cat dic:cats)))
        (or (= 0 dic:sub) (= (nth 4 e) (nth dic:sub dic:subs)))
@@ -233,10 +233,10 @@
   )
 )
 
-;;  The item of the word e: its word, type, category and subcategory shown, then the word
-;;  and its forms (searched), the same with its definition (searched with Also in the
-;;  definitions), and what the Definition box shows (its word and type, its forms, its
-;;  definition, its class, its See also words):
+;;;  The item of the word e: its word, type, category and subcategory shown, then the word
+;;;  and its forms (searched), the same with its definition (searched with Also in the
+;;;  definitions), and what the Definition box shows (its word and type, its forms, its
+;;;  definition, its class, its See also words):
 (defun dic:item (e)
   (apply 'strcat
          (cdr (apply 'append
@@ -259,8 +259,8 @@
   )
 )
 
-;;  The values of the window: the lists, the words that pass the filters, the word shown
-;;  (the first one when it no longer passes) and its definition:
+;;;  The values of the window: the lists, the words that pass the filters, the word shown
+;;;  (the first one when it no longer passes) and its definition:
 (defun dic:winvals (/ i e see)
   (setq dic:view (vl-remove-if-not 'dic:match-p dic:all)
         i        (cond ((if dic:cur (vl-position dic:cur dic:view))) (0))
@@ -286,8 +286,8 @@
   )
 )
 
-;;  Keep what the window got back: the search typed, Also in the definitions, the word
-;;  picked (nil: none):
+;;;  Keep what the window got back: the search typed, Also in the definitions, the word
+;;;  picked (nil: none):
 (defun dic:winget (res / i)
   (setq dic:src (cond ((Agl:WinGet res "src")) (""))
         dic:ind (Agl:WinOn-p res "ind")
@@ -297,8 +297,8 @@
   )
 )
 
-;;  Go to the See also word picked (index i of the See also list of the word shown): the
-;;  filters and the search are cleared when it does not pass them:
+;;;  Go to the See also word picked (index i of the See also list of the word shown): the
+;;;  filters and the search are cleared when it does not pass them:
 (defun dic:winjump (i / w e)
   (setq w (if dic:cur (nth i (dic:split (nth 6 dic:cur))))
         e (if w (vl-some '(lambda (x) (if (= w (car x)) x)) dic:all))
@@ -313,7 +313,7 @@
   )
 )
 
-;;  Copy the word shown to the clipboard:
+;;;  Copy the word shown to the clipboard:
 (defun dic:wincopy ()
   (if dic:cur
     (setq dic:msg (if (dic:clip (car dic:cur)) (strcat "Copied: " (car dic:cur)) "--> Unable to copy to the clipboard"))
@@ -327,9 +327,8 @@
 ;;  Copy word (7, a word double-clicked): it is shown again on the words of the new
 ;;  choice. Edit list... (8) opens the definitions file.
 
-;; Dictionary
-;; Searches the words of the DynALisp dictionaries, their definitions and categories, in the language of the file preferences.
-
+;;; Dictionary
+;;; Searches the words of the DynALisp dictionaries, their definitions and categories, in the language of the file preferences.
 (defun c:Dyl-Dictionary (/ res sta dic:dics dic:idx dic:all dic:view dic:cats dic:subs dic:typs dic:cat dic:sub dic:typ
                          dic:src dic:ind dic:cur dic:msg fle usr
                         )

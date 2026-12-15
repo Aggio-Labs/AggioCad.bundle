@@ -28,7 +28,7 @@
   ;;   0000                   the stack asked (0001...), dropped for None
   ;;   ----                   an empty field, dropped; a ~ pads a short field, dropped
 
-  ;; Error handling function:
+  ;;; Error handling function:
   (defun *error* (*erm)
     (if *cme (setvar 'cmdecho *cme))
     (if *doc (vla-EndUndoMark *doc))
@@ -483,13 +483,13 @@
   (princ)
 )
 
-;; The first n items of a list (nil past its end).
+;;; The first n items of a list (nil past its end).
 (defun Local>>FirstN (n lst / res)
   (repeat n (setq res (cons (car lst) res) lst (cdr lst)))
   (vl-remove nil (reverse res))
 )
 
-;; The description of a major group in the AEC standard (Major.csv), else the group itself.
+;;; The description of a major group in the AEC standard (Major.csv), else the group itself.
 (defun Local>>MajorDesc (maj / row res)
   (foreach row (Local>>LM:readcsv (Agl:UserFile (strcat (Agl:ResDir) "\\AEC\\Standard\\Major.csv")))
     (if (and (not res) (= (strcase maj) (strcase (vl-string-left-trim "\357\273\277" (car row)))) (nth 5 row) (/= "" (nth 5 row)))
@@ -499,8 +499,8 @@
   (cond (res) (maj))
 )
 
-;; The linetype to give a layer: lt, loaded from the .lin file of the drawing units when
-;; the drawing does not have it yet, else Continuous.
+;;; The linetype to give a layer: lt, loaded from the .lin file of the drawing units when
+;;; the drawing does not have it yet, else Continuous.
 (defun Local>>Linetype (doc lt lin)
   (cond
     ((tblsearch "LTYPE" lt) lt)
@@ -512,9 +512,9 @@
   )
 )
 
-;; Makes or updates the layer name with its properties, without making it current.
-;; col is an ACI ("151") or, rgb true, "R,G,B"; lw is in millimetres ("0.18").
-;; Returns the layer, or the error caught.
+;;; Makes or updates the layer name with its properties, without making it current.
+;;; col is an ACI ("151") or, rgb true, "R,G,B"; lw is in millimetres ("0.18").
+;;; Returns the layer, or the error caught.
 (defun Local>>LayerPut (lys name col rgb lw lt plt dsc / lay clr rgbl)
   (vl-catch-all-apply
     '(lambda ()
@@ -537,8 +537,8 @@
      )
   )
 )
-;; "Yes" when a string of the lists of strings *lol matches the pattern *pat, else "No"
-;; (given back at the end: the result of the loop is a list, never "Yes"):
+;;; "Yes" when a string of the lists of strings *lol matches the pattern *pat, else "No"
+;;; (given back at the end: the result of the loop is a list, never "Yes"):
 (defun Local>>getMatching (*pat *lol / *trd)
   (setq *trd "No")
   (mapcar
@@ -556,9 +556,9 @@
 )
 
 
-  ;; Read CSV  -  Lee Mac
-  ;; Parses a CSV file into a matrix list of cell values.
-  ;; csv - [str] filename of CSV file to read
+;;; Read CSV  -  Lee Mac
+;;; Parses a CSV file into a matrix list of cell values.
+;;; csv - [str] filename of CSV file to read
 (defun Local>>LM:readcsv (csv / des lst sep str)
   (if (setq des (open csv "r"))
     (progn
@@ -573,11 +573,11 @@
   (reverse lst)
 )
 
-  ;; CSV -> List  -  Lee Mac
-  ;; Parses a line from a CSV file into a list of cell values.
-  ;; str - [str] string read from CSV file
-  ;; sep - [str] CSV separator token
-  ;; pos - [int] initial position index (always zero)
+;;; CSV -> List  -  Lee Mac
+;;; Parses a line from a CSV file into a list of cell values.
+;;; str - [str] string read from CSV file
+;;; sep - [str] CSV separator token
+;;; pos - [int] initial position index (always zero)
 (defun Local>>LM:csv->lst (str sep pos / s)
   (cond
     ((not (setq pos (vl-string-search sep str pos)))
@@ -601,10 +601,10 @@
   )
 )
 
-  ;; List to String  -  Lee Mac
-  ;; Concatenates each string in a supplied list, separated by a given delimiter
-  ;; lst - [lst] List of strings to concatenate
-  ;; del - [str] Delimiter string to separate each item
+;;; List to String  -  Lee Mac
+;;; Concatenates each string in a supplied list, separated by a given delimiter
+;;; lst - [lst] List of strings to concatenate
+;;; del - [str] Delimiter string to separate each item
 (defun Local>>LM:lst->str (lst del)
   (if (cdr lst)
     (strcat (car lst) del (Local>>LM:lst->str (cdr lst) del))
@@ -613,8 +613,8 @@
 )
 
 
-  ;; ACI -> RGB  -  Lee Mac
-  ;; Args: c - [int] ACI (AutoCAD Colour Index) Colour (1<=c<=255)
+;;; ACI -> RGB  -  Lee Mac
+;;; Args: c - [int] ACI (AutoCAD Colour Index) Colour (1<=c<=255)
 (defun Local>>LM:ACI->RGB (c / o r)
   (if (setq o (vla-getinterfaceobject (Local>>LM:acapp) (strcat "autocad.accmcolor." (substr (getvar 'acadver) 1 2))))
     (progn
@@ -634,8 +634,8 @@
   )
 )
 
-  ;; Application Object  -  Lee Mac
-  ;; Returns the VLA Application Object
+;;; Application Object  -  Lee Mac
+;;; Returns the VLA Application Object
 (defun Local>>LM:acapp nil
   (eval (list 'defun 'Local>>LM:acapp 'nil (vlax-get-acad-object)))
   (Local>>LM:acapp)
@@ -646,18 +646,16 @@
 ;;  The layer sets are the child commands Pst-Make*Layers below, run by their
 ;;  aliases (LL-A-FLOOR...) or picked in the Dyl-LayerMake dialog.
 
-;; Make Layers
-;; Lists the layer sets with their aliases and creates the layers of the one picked.
-
+;;; Make Layers
+;;; Lists the layer sets with their aliases and creates the layers of the one picked.
 (defun c:Dyl-LayerMake ()
   (Agl:ChildPicker "Dyl-LayerMake.lsp" "Make Layers" "Double-click a layer set (or OK) to create its layers." '*lm:last*)
 )
 
   ;#region layer list
 
-;; Make Basic Drawing Layers
-;; Creates the basic drawing layers from the Dynalisp CSV layer list.
-
+;;; Make Basic Drawing Layers
+;;; Creates the basic drawing layers from the Dynalisp CSV layer list.
 (defun c:Pst-MakeBasicDrawingLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -666,9 +664,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Elevation Layers
-;; Creates the architectural elevation, equipment and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Elevation Layers
+;;; Creates the architectural elevation, equipment and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalElevationLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -677,9 +674,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Section Layers
-;; Creates the architectural section, equipment and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Section Layers
+;;; Creates the architectural section, equipment and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalSectionLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -688,9 +684,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Detail Layers
-;; Creates the architectural detail, equipment and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Detail Layers
+;;; Creates the architectural detail, equipment and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalDetailLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -699,9 +694,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Floor Plan Layers
-;; Creates the architectural floor plan, equipment and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Floor Plan Layers
+;;; Creates the architectural floor plan, equipment and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalFloorPlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -710,9 +704,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Roof Plan Layers
-;; Creates the architectural roof plan, equipment and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Roof Plan Layers
+;;; Creates the architectural roof plan, equipment and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalRoofPlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -721,9 +714,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Ceiling Plan Layers
-;; Creates the architectural ceiling plan, floor, equipment and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Ceiling Plan Layers
+;;; Creates the architectural ceiling plan, floor, equipment and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalCeilingPlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -732,9 +724,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make Architectural Furniture Plan Layers
-;; Creates the architectural furniture plan, floor and annotation layers from the CSV layer lists.
-
+;;; Make Architectural Furniture Plan Layers
+;;; Creates the architectural furniture plan, floor and annotation layers from the CSV layer lists.
 (defun c:Pst-MakeArchitecturalFurniturePlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -743,9 +734,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make NCS Level 1 Layers
-;; Creates the NCS level 1 layers of every discipline from the CSV layer lists.
-
+;;; Make NCS Level 1 Layers
+;;; Creates the NCS level 1 layers of every discipline from the CSV layer lists.
 (defun c:Pst-MakeNCSLevel1Layers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -754,9 +744,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make NCS Level 2 Layers
-;; Creates the NCS level 2 layers of every discipline from the CSV layer lists.
-
+;;; Make NCS Level 2 Layers
+;;; Creates the NCS level 2 layers of every discipline from the CSV layer lists.
 (defun c:Pst-MakeNCSLevel2Layers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
@@ -765,9 +754,8 @@
   (Dyl-LayerMake *typ *dir *lst *cop)
 )
 
-;; Make NCS Level 3 Layers
-;; Creates the NCS level 3 layers of every discipline from the CSV layer lists.
-
+;;; Make NCS Level 3 Layers
+;;; Creates the NCS level 3 layers of every discipline from the CSV layer lists.
 (defun c:Pst-MakeNCSLevel3Layers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil

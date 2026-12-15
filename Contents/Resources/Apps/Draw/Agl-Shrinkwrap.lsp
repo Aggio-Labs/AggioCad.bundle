@@ -21,9 +21,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Shrinkwrap
-;; Draws closed polylines around the outside of the selected objects (replaces AECLINEWORKSHRINKWRAP).
-
+;;; Shrinkwrap
+;;; Draws closed polylines around the outside of the selected objects (replaces AECLINEWORKSHRINKWRAP).
 (defun c:Agl-Shrinkwrap (/ *error* doc ss out gap g)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (defun *error* (msg)

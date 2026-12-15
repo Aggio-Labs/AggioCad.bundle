@@ -122,12 +122,12 @@
 
 (defun ec:display () (vla-get-display (vla-get-preferences (vlax-get-acad-object))))
 
-;;  The background around the paper of the layouts, an OLE color (nil: never set):
+;;;  The background around the paper of the layouts, an OLE color (nil: never set):
 (defun ec:around (/ v)
   (if (and (setq v (getenv "Paper background")) (/= "" v)) (atoi v))
 )
 
-;;  A display preference as an OLE color, nil when it cannot be read:
+;;;  A display preference as an OLE color, nil when it cannot be read:
 (defun ec:get (prop / c)
   (if (not (vl-catch-all-error-p
              (setq c (vl-catch-all-apply
@@ -140,7 +140,7 @@
   )
 )
 
-;;  Names of the choices of a context (interface, model, layout or tabs):
+;;;  Names of the choices of a context (interface, model, layout or tabs):
 (defun Remote>>Agl:DisplayNames (ctx)
   (cond
     ((= ctx 'tabs) '("Project" "Sheet set"))
@@ -148,16 +148,16 @@
   )
 )
 
-;;  The ribbon plugin told that the settings changed: what it does with the ribbon
-;;  ("DynALisp", "off"...), nil when it is not loaded:
+;;;  The ribbon plugin told that the settings changed: what it does with the ribbon
+;;;  ("DynALisp", "off"...), nil when it is not loaded:
 (defun ec:ribbon ()
   (if Agl:RibbonSkin (Agl:RibbonSkin))
 )
 
-;;  What a context (model or layout) is set to while Display is on: (NAME BACKGROUND
-;;  CROSSHAIR [AROUND]), the background chosen in place of the one of the interface, or
-;;  the one of the interface; the background around the paper is the one of the
-;;  interface. nil when neither is set:
+;;;  What a context (model or layout) is set to while Display is on: (NAME BACKGROUND
+;;;  CROSSHAIR [AROUND]), the background chosen in place of the one of the interface, or
+;;;  the one of the interface; the background around the paper is the one of the
+;;;  interface. nil when neither is set:
 (defun Remote>>Agl:DisplayWant (ctx / pref own look)
   (setq pref (Remote>>Agl:DisplayPref)
         own  (assoc (if (= ctx 'model) (cadr pref) (caddr pref)) (cddr (assoc ctx *ec:colors*)))
@@ -171,7 +171,7 @@
   )
 )
 
-;;  T when the colors of a context are those it is set to (or nothing is wanted):
+;;;  T when the colors of a context are those it is set to (or nothing is wanted):
 (defun Remote>>Agl:DisplayHas (ctx / w props)
   (setq w     (Remote>>Agl:DisplayWant ctx)
         props (cadr (assoc ctx *ec:colors*))
@@ -184,7 +184,7 @@
   )
 )
 
-;;  Set a context to what it is wanted to be (Remote>>Agl:DisplayWant), its name:
+;;;  Set a context to what it is wanted to be (Remote>>Agl:DisplayWant), its name:
 (defun ec:set (ctx / w props)
   (if (setq w (Remote>>Agl:DisplayWant ctx))
     (progn
@@ -199,20 +199,20 @@
 
 ;;-------------------------=={ Display settings }==------------------------;;
 
-;;  T when the display settings are applied (Display in Agl-Settings, off by default):
+;;;  T when the display settings are applied (Display in Agl-Settings, off by default):
 (defun Remote>>Agl:DisplayOn-p ()
   (= "1" (getenv "DynalispDisplayOn"))
 )
 
-;;  Turn the display settings on or off:
+;;;  Turn the display settings on or off:
 (defun Remote>>Agl:DisplayOnSet (on)
   (setenv "DynalispDisplayOn" (if on "1" "0"))
   (ec:ribbon)
 )
 
-;;  The display settings chosen, in the order of *ec:prefs*: (INTERFACE MODEL LAYOUT TABS),
-;;  each a name, nil when it is not set. The Interface not set is the former Palettes
-;;  or Ribbon setting; a former name of a look is read as its new name (*ec:lookwas*):
+;;;  The display settings chosen, in the order of *ec:prefs*: (INTERFACE MODEL LAYOUT TABS),
+;;;  each a name, nil when it is not set. The Interface not set is the former Palettes
+;;;  or Ribbon setting; a former name of a look is read as its new name (*ec:lookwas*):
 (defun Remote>>Agl:DisplayPref ()
   (mapcar '(lambda (p / name)
              (setq name (getenv (car p)))
@@ -239,8 +239,8 @@
   )
 )
 
-;;  Choose the display settings, a list in the order of *ec:prefs* (nil: not set); the
-;;  former Ribbon and Palettes settings are cleared, the Interface taking their place:
+;;;  Choose the display settings, a list in the order of *ec:prefs* (nil: not set); the
+;;;  former Ribbon and Palettes settings are cleared, the Interface taking their place:
 (defun Remote>>Agl:DisplayPrefSet (lst)
   (mapcar '(lambda (p name) (setenv (car p) (cond (name) ("")))) *ec:prefs* lst)
   (foreach k '("DynalispPaletteColors" "DynalispRibbonColors" "DynalispColorTheme")
@@ -249,9 +249,9 @@
   (ec:ribbon)
 )
 
-;;  Apply the display settings chosen while they are on: the model space and the layouts
-;;  set when they differ, the interface by the ribbon plugin. Returns a status line, nil
-;;  when no display setting is chosen:
+;;;  Apply the display settings chosen while they are on: the model space and the layouts
+;;;  set when they differ, the interface by the ribbon plugin. Returns a status line, nil
+;;;  when no display setting is chosen:
 (defun Remote>>Agl:DisplayApply (/ done rbn)
   (setq rbn (ec:ribbon))
   (if (Remote>>Agl:DisplayOn-p)

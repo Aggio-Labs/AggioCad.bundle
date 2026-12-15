@@ -63,7 +63,7 @@
 ;; SHARED UTILITIES
 ;; ==================================================================
 
-;; Trim leading/trailing whitespace and CR/LF
+;;; Trim leading/trailing whitespace and CR/LF
 (defun il:trim (s)
   (while
     (and (> (strlen s) 0)
@@ -80,7 +80,7 @@
   s
 )
 
-;; Strip UTF-8 BOM from first line
+;;; Strip UTF-8 BOM from first line
 (defun il:strip-bom (s)
   (while
     (and (> (strlen s) 0)
@@ -91,7 +91,7 @@
   s
 )
 
-;; Split a CSV line into a list of strings, handles quoted fields
+;;; Split a CSV line into a list of strings, handles quoted fields
 (defun il:csv-split (line / fields ch i len in-quote field)
   (setq fields   '()
         field    ""
@@ -129,7 +129,7 @@
   (append fields (list field))
 )
 
-;; Parse color string -> ACI integer
+;;; Parse color string -> ACI integer
 (defun il:parse-color (cs / uc ns)
   (setq uc (strcase (il:trim cs)))
   (cond
@@ -150,7 +150,7 @@
   )
 )
 
-;; Parse lineweight string -> AutoCAD lw integer (hundredths mm)
+;;; Parse lineweight string -> AutoCAD lw integer (hundredths mm)
 (defun il:parse-lw (lws / uc ms mv)
   (setq uc (strcase (il:trim lws)))
   (cond
@@ -165,7 +165,7 @@
   )
 )
 
-;; Parse transparency string -> integer 0-90
+;;; Parse transparency string -> integer 0-90
 (defun il:parse-trans (ts / c)
   (setq c (il:trim ts))
   (if (= (substr c (strlen c) 1) "%")
@@ -174,7 +174,7 @@
   (atoi (il:trim c))
 )
 
-;; Return linetype VLA object or nil
+;;; Return linetype VLA object or nil
 (defun il:find-lt (nm doc / r)
   (setq r nil)
   (vlax-for lt (vla-get-Linetypes doc)
@@ -183,7 +183,7 @@
   r
 )
 
-;; Try to load linetype from acad.lin / acadiso.lin
+;;; Try to load linetype from acad.lin / acadiso.lin
 (defun il:load-lt (nm doc / sp lf ok)
   (setq ok nil)
   (foreach lf '("acad.lin" "acadiso.lin")
@@ -204,7 +204,7 @@
   ok
 )
 
-;; Split a string on a single-char delimiter, return list
+;;; Split a string on a single-char delimiter, return list
 (defun il:split-str (s delim / parts cur i ch)
   (setq parts '()
         cur   ""
@@ -220,7 +220,7 @@
   (append parts (list cur))
 )
 
-;; Check if a named layer state exists in the drawing
+;;; Check if a named layer state exists in the drawing
 (defun il:state-exists-p (sname doc / lsm names ok err)
   (setq ok nil)
   (setq err
@@ -243,7 +243,7 @@
   ok
 )
 
-;; Restore a named layer state
+;;; Restore a named layer state
 (defun il:state-restore (sname doc / lsm err)
   (setq err
     (vl-catch-all-apply
@@ -262,7 +262,7 @@
   )
 )
 
-;; Save (or overwrite) a named layer state from current layer settings
+;;; Save (or overwrite) a named layer state from current layer settings
 (defun il:state-save (sname doc / lsm err)
   (setq err
     (vl-catch-all-apply
@@ -285,8 +285,8 @@
   )
 )
 
-;; Ask user: use existing state or import new CSV?
-;; Uses plain command-line prompt (no DCL) for reliability
+;;; Ask user: use existing state or import new CSV?
+;;; Uses plain command-line prompt (no DCL) for reliability
 (defun il:ask-conflict (sname / ans)
   (princ (strcat "\nLayer state \"" sname "\" already exists in this drawing."))
   (princ "\n  [U] Use existing layer state")
@@ -301,10 +301,10 @@
 )
 
 
-;; ==================================================================
-;; CORE ENGINE: apply a CSV file to the current drawing layers
-;; Returns number of layers updated.
-;; ==================================================================
+;;; ==================================================================
+;;; CORE ENGINE: apply a CSV file to the current drawing layers
+;;; Returns number of layers updated.
+;;; ==================================================================
 (defun il:apply-csv (csv-path / file-handle raw-line rows header-skipped col-list layer-name color-str lw-str lt-str
                      plot-str trans-str on-str freeze-str vpfreeze-str desc-str doc layers layer-obj aci-val lw-val
                      trans-val plot-val on-val freeze-val vpfreeze-val lt-obj updated missing skipped log
@@ -446,13 +446,13 @@
 )
 
 
-;; ==================================================================
-;; MASTER DISPATCHER
-;; Called by every preset command with its specific parameters.
-;; csv-file   - filename only (must be in *il-lsp-folder*)
-;; state-name - AutoCAD layer state name (nil = no state management)
-;; disp-label - human-readable label for command-line messages
-;; ==================================================================
+;;; ==================================================================
+;;; MASTER DISPATCHER
+;;; Called by every preset command with its specific parameters.
+;;; csv-file   - filename only (must be in *il-lsp-folder*)
+;;; state-name - AutoCAD layer state name (nil = no state management)
+;;; disp-label - human-readable label for command-line messages
+;;; ==================================================================
 (defun il:run-preset (csv-file state-name disp-label / csv-path doc decision)
 
   (princ (strcat "\n--- " disp-label " ---"))
@@ -534,80 +534,68 @@
 
 ;; --- ARCHITECTURAL ---
 
-;; Architectural Floor Plan Layers
-;; Imports the architectural floor plan layers from their preset CSV and saves a layer state.
-
+;;; Architectural Floor Plan Layers
+;;; Imports the architectural floor plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-ArchitecturalFloorPlanLayers () (il:run-preset "preset_arch_floor.csv" "ARCH-FLOOR" "Architectural - Floor Plan"))
 
-;; Architectural Ceiling Plan Layers
-;; Imports the architectural ceiling plan layers from their preset CSV and saves a layer state.
-
+;;; Architectural Ceiling Plan Layers
+;;; Imports the architectural ceiling plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-ArchitecturalCeilingPlanLayers () (il:run-preset "preset_arch_ceiling.csv" "ARCH-CEILING" "Architectural - Ceiling Plan"))
 
-;; Architectural Roof Plan Layers
-;; Imports the architectural roof plan layers from their preset CSV and saves a layer state.
-
+;;; Architectural Roof Plan Layers
+;;; Imports the architectural roof plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-ArchitecturalRoofPlanLayers () (il:run-preset "preset_arch_roof.csv" "ARCH-ROOF" "Architectural - Roof Plan"))
 
 ;; --- INTERIOR ---
 
-;; Interior Furnishing Plan Layers
-;; Imports the interior furnishing plan layers from their preset CSV and saves a layer state.
-
+;;; Interior Furnishing Plan Layers
+;;; Imports the interior furnishing plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-InteriorFurnishingPlanLayers () (il:run-preset "preset_int_furnish.csv" "INT-FURNISH" "Interior - Furnishing Plan"))
 
-;; Interior Finish Plan Layers
-;; Imports the interior finish plan layers from their preset CSV and saves a layer state.
-
+;;; Interior Finish Plan Layers
+;;; Imports the interior finish plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-InteriorFinishPlanLayers () (il:run-preset "preset_int_finish.csv" "INT-FINISH" "Interior - Finish Plan"))
 
 ;; --- LANDSCAPE ---
 
-;; Landscape Plantings Plan Layers
-;; Imports the landscape plantings plan layers from their preset CSV and saves a layer state.
-
+;;; Landscape Plantings Plan Layers
+;;; Imports the landscape plantings plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-LandscapePlantingsPlanLayers () (il:run-preset "preset_landscape.csv" "LANDSCAPE" "Landscape Plantings Identification Plan"))
 
 ;; --- CIVIL ---
 
-;; Civil Property Plan Layers
-;; Imports the civil property plan layers from their preset CSV and saves a layer state.
-
+;;; Civil Property Plan Layers
+;;; Imports the civil property plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-CivilPropertyPlanLayers () (il:run-preset "preset_civil.csv" "CIVIL" "Civil Property Plan"))
 
 ;; --- STRUCTURAL ---
 
-;; Structural Floor Plan Layers
-;; Imports the structural floor plan layers from their preset CSV and saves a layer state.
-
+;;; Structural Floor Plan Layers
+;;; Imports the structural floor plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-StructuralFloorPlanLayers () (il:run-preset "preset_structural.csv" "STRUCTURAL" "Structural Floor Plan"))
 
 ;; --- ELECTRICAL ---
 
-;; Electrical Floor Plan Layers
-;; Imports the electrical floor plan layers from their preset CSV and saves a layer state.
-
+;;; Electrical Floor Plan Layers
+;;; Imports the electrical floor plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-ElectricalFloorPlanLayers () (il:run-preset "preset_electrical.csv" "ELECTRICAL" "Electrical Floor Plan"))
 
 ;; --- PLUMBING ---
 
-;; Plumbing Floor Plan Layers
-;; Imports the plumbing floor plan layers from their preset CSV and saves a layer state.
-
+;;; Plumbing Floor Plan Layers
+;;; Imports the plumbing floor plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-PlumbingFloorPlanLayers () (il:run-preset "preset_plumbing.csv" "PLUMBING" "Plumbing Floor Plan"))
 
 ;; --- MECHANICAL ---
 
-;; Mechanical Floor Plan Layers
-;; Imports the mechanical floor plan layers from their preset CSV and saves a layer state.
-
+;;; Mechanical Floor Plan Layers
+;;; Imports the mechanical floor plan layers from their preset CSV and saves a layer state.
 (defun c:Pst-MechanicalFloorPlanLayers () (il:run-preset "preset_mechanical.csv" "MECHANICAL" "Mechanical Floor Plan"))
 
 ;; --- BROWSE (no layer state) ---
 
-;; Import Layers From CSV
-;; Imports layers from a browsed CSV file without saving a layer state.
-
+;;; Import Layers From CSV
+;;; Imports layers from a browsed CSV file without saving a layer state.
 (defun c:Dyl-LayerImportFromCsv (/ csv-path)
   (princ "\n--- Import Layers from CSV (Browse) ---")
   (setq csv-path (getfiled "Select Layer CSV File"

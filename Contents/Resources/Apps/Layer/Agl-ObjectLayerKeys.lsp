@@ -29,8 +29,8 @@
 ;;  selected), ol:keys (the keys of the Layer key list, "" first: none), ol:lks (the layer
 ;;  keys, see Remote>>Agl:LayerKeyRead).
 
-;;  The layer the key key gives in this drawing (in the active phase while auto-phase is on),
-;;  as text: missing layers say so, an undefined key too:
+;;;  The layer the key key gives in this drawing (in the active phase while auto-phase is on),
+;;;  as text: missing layers say so, an undefined key too:
 (defun Agl:ObjectKeysLayer (key / rec lay)
   (cond
     ((= "" key) "Current layer")
@@ -40,8 +40,8 @@
   )
 )
 
-;;  The rows of the window for the keys lst ((id key) ...): (id kind key layer) for each kind
-;;  of *olk:objects*:
+;;;  The rows of the window for the keys lst ((id key) ...): (id kind key layer) for each kind
+;;;  of *olk:objects*:
 (defun Agl:ObjectKeysRows (lst / k)
   (mapcar '(lambda (o)
              (setq k (cond ((cadr (assoc (car o) lst))) ("")))
@@ -51,18 +51,18 @@
   )
 )
 
-;;  The keys of the Layer key list: none, then the layer keys and the keys of the kinds that
-;;  are not defined, sorted:
+;;;  The keys of the Layer key list: none, then the layer keys and the keys of the kinds that
+;;;  are not defined, sorted:
 (defun Agl:ObjectKeysKeys (/ lst)
   (setq lst (mapcar 'car ol:lks))
   (foreach x ol:lst (if (and (/= "" (cadr x)) (not (member (cadr x) lst))) (setq lst (cons (cadr x) lst))))
   (cons "" (vl-sort lst '(lambda (a b) (< (strcase a) (strcase b)))))
 )
 
-;;  The Object Layer Keys window: the key of the new objects of each kind (see *olk:objects*).
-;;  The open button of the key closes it with 3: the Layer Keys window, a key double-clicked
-;;  there given to the kinds selected, then this one again. OK saves ObjectLayerKeys.csv.
-;;  Returns T when saved:
+;;;  The Object Layer Keys window: the key of the new objects of each kind (see *olk:objects*).
+;;;  The open button of the key closes it with 3: the Layer Keys window, a key double-clicked
+;;;  there given to the kinds selected, then this one again. OK saves ObjectLayerKeys.csv.
+;;;  Returns T when saved:
 (defun Agl:ObjectKeysDialog (/ ol:lst ol:sel ol:keys ol:lks res sta k)
   (setq ol:lst (Remote>>Agl:ObjectKeysRead)
         sta    3
@@ -115,9 +115,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Object Layer Keys
-;; Opens a window to assign a layer key to the new dimensions, leaders, text and other common objects.
-
+;;; Object Layer Keys
+;;; Opens a window to assign a layer key to the new dimensions, leaders, text and other common objects.
 (defun c:Agl-ObjectLayerKeys ()
   (Agl:ObjectKeysDialog)
   (princ)

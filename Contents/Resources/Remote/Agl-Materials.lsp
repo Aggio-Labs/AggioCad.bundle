@@ -376,9 +376,9 @@
 ;;  a group of the materials (Section, Elevation), gets its default group (see
 ;;  Remote>>Agl:MaterialRowFix).
 
-;;  Widths of the Linear method of a material (Width column): the numbers of the text str
-;;  divided by commas ("100" or "100,150,200"), nil when it is empty or one of them is not a
-;;  number greater than 0:
+;;;  Widths of the Linear method of a material (Width column): the numbers of the text str
+;;;  divided by commas ("100" or "100,150,200"), nil when it is empty or one of them is not a
+;;;  number greater than 0:
 (defun Remote>>Agl:MaterialWidths (str / lst)
   (if (and (= 'STR (type str)) (/= "" (vl-string-trim " " str)))
     (progn
@@ -500,8 +500,8 @@
   (reverse res)
 )
 
-;;  The values of the border b of a layer as they are written (see Remote>>Agl:MaterialLayers):
-;;  on and key alone when it overrides nothing, the commas of its color as dots:
+;;;  The values of the border b of a layer as they are written (see Remote>>Agl:MaterialLayers):
+;;;  on and key alone when it overrides nothing, the commas of its color as dots:
 (defun Remote>>Agl:MaterialLayerBorderStr (b)
   (cond
     ((not b) nil)
@@ -510,11 +510,11 @@
   )
 )
 
-;;  The lines of an assembly (Border lines, Dividing lines: the columns 4 and 5 of an assembly
-;;  preset, see Agl:QuickDrawAsmFix) of the text str, as the border of a layer (on key, then
-;;  the properties they override, 12 values, see Remote>>Agl:MaterialLayers): on "1" or "0",
-;;  key, overrides; off on no key, overriding nothing, when str is empty (an older file). And
-;;  the text of the lines b, as they are written (see Remote>>Agl:MaterialLayerBorderStr):
+;;;  The lines of an assembly (Border lines, Dividing lines: the columns 4 and 5 of an assembly
+;;;  preset, see Agl:QuickDrawAsmFix) of the text str, as the border of a layer (on key, then
+;;;  the properties they override, 12 values, see Remote>>Agl:MaterialLayers): on "1" or "0",
+;;;  key, overrides; off on no key, overriding nothing, when str is empty (an older file). And
+;;;  the text of the lines b, as they are written (see Remote>>Agl:MaterialLayerBorderStr):
 (defun Remote>>Agl:MaterialLines (str / d)
   (setq d (Agl:LM:str->lst (if (= 'STR (type str)) str "") "~"))
   (cond
@@ -532,9 +532,9 @@
   (Agl:LM:lst->str (Remote>>Agl:MaterialLayerBorderStr b) "~")
 )
 
-;;  The hatch field of a layer as it is written (see Remote>>Agl:MaterialLayers): its key k,
-;;  then, when it has no hatch or overrides a property of it, the values of its hatch h (on,
-;;  then the overrides, the commas of its color as dots):
+;;;  The hatch field of a layer as it is written (see Remote>>Agl:MaterialLayers): its key k,
+;;;  then, when it has no hatch or overrides a property of it, the values of its hatch h (on,
+;;;  then the overrides, the commas of its color as dots):
 (defun Remote>>Agl:MaterialLayerHatchStr (k h)
   (if (and h (or (= "0" (car h)) (vl-some '(lambda (i) (= "1" (nth i h))) '(1 3 5 7 9))))
     (Agl:LM:lst->str (cons (cond (k) ("")) (Remote>>Agl:ListSubst h 2 (vl-string-translate "," "." (cond ((nth 2 h)) ("")))))
@@ -544,8 +544,8 @@
   )
 )
 
-;;  The text of the layers lst (see Remote>>Agl:MaterialLayers) for the Assembly column (the
-;;  fields of a P layer after its thickness only when it has them):
+;;;  The text of the layers lst (see Remote>>Agl:MaterialLayers) for the Assembly column (the
+;;;  fields of a P layer after its thickness only when it has them):
 (defun Remote>>Agl:MaterialLayersStr (lst)
   (cond
     ((Agl:LM:lst->str
@@ -576,13 +576,13 @@
   )
 )
 
-;;  A share of the area of a framing in percent (see Remote>>Agl:MaterialLayers): a number
-;;  greater than 0 and less than 100 (a decimal comma read as a point):
+;;;  A share of the area of a framing in percent (see Remote>>Agl:MaterialLayers): a number
+;;;  greater than 0 and less than 100 (a decimal comma read as a point):
 (defun Remote>>Agl:MaterialShare-p (v / n)
   (and (= 'STR (type v)) (setq n (distof (vl-string-translate "," "." v) 2)) (< 0 n 100))
 )
 
-;;  What the layers of the text str are, for the Behaviors box: "3 layers", "No layers":
+;;;  What the layers of the text str are, for the Behaviors box: "3 layers", "No layers":
 (defun Remote>>Agl:MaterialLayersText (str / n)
   (setq n (length (vl-remove-if '(lambda (l) (= "L" (car l))) (Remote>>Agl:MaterialLayers str))))
   (cond
@@ -592,7 +592,7 @@
   )
 )
 
-;;  T when the text str is a number greater than 0 (a scale):
+;;;  T when the text str is a number greater than 0 (a scale):
 (defun Remote>>Agl:MaterialScale-p (str / v)
   (and (= 'STR (type str)) (setq v (distof str 2)) (< 0 v))
 )
@@ -675,14 +675,14 @@
 ;;  setting, the behaviors):
 (setq *mt:toggles* '(9 10 12 14 16 18 20 22 24 26 28 30 31 32 37 39 41 44 47 49 59))
 
-;;  T when the ends of the bands of the row are the defaults (Square, the extension and
-;;  the end angle as a new one: see *mt:extra*):
+;;;  T when the ends of the bands of the row are the defaults (Square, the extension and
+;;;  the end angle as a new one: see *mt:extra*):
 (defun Remote>>Agl:MaterialEndsDefault-p (row)
   (and (= "SQUARE" (strcase (nth 51 row))) (= "" (nth 52 row)) (equal 45.0 (distof (nth 53 row) 2) 1e-9))
 )
 
-;;  T when the corners of the bands of the row are the defaults (Mitered, miter limit 4, the
-;;  first segment through a lap, joints drawn):
+;;;  T when the corners of the bands of the row are the defaults (Mitered, miter limit 4, the
+;;;  first segment through a lap, joints drawn):
 (defun Remote>>Agl:MaterialCornersDefault-p (row)
   (and (= "MITERED" (strcase (nth 54 row)))
        (equal 4.0 (distof (nth 55 row) 2) 1e-9)
@@ -691,12 +691,12 @@
   )
 )
 
-;;  Values of a row of the materials file: group as in the groups (any case), pattern,
-;;  layer keys and linetype in upper case, the on/off columns "1" or "0", scale-ref "1", an
-;;  empty optional value its default. A row of an older file (without the last columns, or
-;;  with a scale source in place of scale-ref) gets them. A row set for another drawing scale
-;;  (scale-ref 1:10) that follows the drawing scale gets its scales divided by it, to draw at
-;;  the same size with the scales set for 1:1:
+;;;  Values of a row of the materials file: group as in the groups (any case), pattern,
+;;;  layer keys and linetype in upper case, the on/off columns "1" or "0", scale-ref "1", an
+;;;  empty optional value its default. A row of an older file (without the last columns, or
+;;;  with a scale source in place of scale-ref) gets them. A row set for another drawing scale
+;;;  (scale-ref 1:10) that follows the drawing scale gets its scales divided by it, to draw at
+;;;  the same size with the scales set for 1:1:
 (defun Remote>>Agl:MaterialFix (row / v)
   (while (< (length row) 12) (setq row (append row (list ""))))
   (while (< (length row) 64) (setq row (append row (list (nth (- (length row) 12) *mt:extra*)))))
@@ -795,7 +795,7 @@
 
 ;;-------------------------=={ Optional settings }==------------------------;;
 
-;;  Color of a text: (n) for an AutoCAD color 1-255, (r g b) for "r,g,b", nil when it is not one:
+;;;  Color of a text: (n) for an AutoCAD color 1-255, (r g b) for "r,g,b", nil when it is not one:
 (defun Remote>>Agl:MaterialColorParse (s / l n)
   (setq s (vl-string-trim " " (cond (s) (""))))
   (cond
@@ -808,8 +808,8 @@
   )
 )
 
-;;  T while the new objects go to the existing phase: auto-phase on (with the DynALisp
-;;  reactors) and the active phase of the drawing E (see Remote\Agl-LayerPhase.lsp):
+;;;  T while the new objects go to the existing phase: auto-phase on (with the DynALisp
+;;;  reactors) and the active phase of the drawing E (see Remote\Agl-LayerPhase.lsp):
 (defun Remote>>Agl:MaterialExisting-p ()
   (and Remote>>Agl:PhaseAutoOn-p
        Remote>>Agl:PhaseGet
@@ -818,8 +818,8 @@
   )
 )
 
-;;  Background color of the hatch of the material mat (see Remote>>Agl:MaterialColorParse),
-;;  nil for none: the existing phase background while it applies, else the background color:
+;;;  Background color of the hatch of the material mat (see Remote>>Agl:MaterialColorParse),
+;;;  nil for none: the existing phase background while it applies, else the background color:
 (defun Remote>>Agl:MaterialBackground (mat)
   ;;  The color itself is returned (and would return T):
   (cond
@@ -832,7 +832,7 @@
   )
 )
 
-;;  Give the color c (see above) to the object o:
+;;;  Give the color c (see above) to the object o:
 (defun Remote>>Agl:MaterialColorPut (o c / tc)
   (if (= 1 (length c))
     (vla-put-Color o (car c))
@@ -844,8 +844,8 @@
   )
 )
 
-;;  T when the linetype name can be used: ByLayer, ByBlock, in the drawing, or loaded from
-;;  acad.lin / acadiso.lin (MEASUREMENT):
+;;;  T when the linetype name can be used: ByLayer, ByBlock, in the drawing, or loaded from
+;;;  acad.lin / acadiso.lin (MEASUREMENT):
 (defun Remote>>Agl:MaterialLinetype (name)
   (or (member (strcase name) '("BYLAYER" "BYBLOCK"))
       (tblsearch "LTYPE" name)
@@ -861,9 +861,9 @@
   )
 )
 
-;;  Set the optional settings of the material mat that are on to the entity e: those of the
-;;  border (kind 'border) or of the hatch ('hatch, its background is set when it is made).
-;;  A setting that cannot be set (linetype not found...) is skipped:
+;;;  Set the optional settings of the material mat that are on to the entity e: those of the
+;;;  border (kind 'border) or of the hatch ('hatch, its background is set when it is made).
+;;;  A setting that cannot be set (linetype not found...) is skipped:
 (defun Remote>>Agl:MaterialProps (e mat kind / o v)
   (setq o (vlax-ename->vla-object e))
   (foreach x (if (= kind 'border)
@@ -908,9 +908,9 @@
 ;;  Remote>>Agl:MaterialHatchAt):
 (setq *mt:nohatch* 64)
 
-;;  The material mat with the hatch h of a preset or of a layer (its 11 values, see
-;;  *mt:hatchtiles*): its layer key in place of the hatch layer key of mat when it has one, each
-;;  property it overrides in place of that of mat (the others: those of the material):
+;;;  The material mat with the hatch h of a preset or of a layer (its 11 values, see
+;;;  *mt:hatchtiles*): its layer key in place of the hatch layer key of mat when it has one, each
+;;;  property it overrides in place of that of mat (the others: those of the material):
 (defun Remote>>Agl:MaterialHatchOver (mat h / i)
   (if (and h (/= "" (car h))) (setq mat (Remote>>Agl:ListSubst mat 8 (car h))))
   (setq i 1)
@@ -927,18 +927,18 @@
   mat
 )
 
-;;  The material mat with No hatch (on T) or with its hatch (see *mt:nohatch*):
+;;;  The material mat with No hatch (on T) or with its hatch (see *mt:nohatch*):
 (defun Remote>>Agl:MaterialNoHatch (mat on)
   (while (< (length mat) *mt:nohatch*) (setq mat (append mat (list ""))))
   (append (Agl:LM:sublst mat 0 *mt:nohatch*) (list (if on "1" "0")))
 )
 
-;;  The drawing scale of the current drawing: the annotation scale (CANNOSCALE, set by
-;;  Dyl-SwitchDrawingScale) as a number, 1:50 -> 50.0. 1.0 when it cannot be read.
-;;  *mt:drawscaleat*, bound only while the previews of the Quick Draw Gallery are made
-;;  (Agl:QuickDrawGallerySpecs), stands in for it: a scale other than 1, so the window tells
-;;  the hatches that follow the drawing scale from those that keep their size on paper, and
-;;  shows them at the scale picked in its list:
+;;;  The drawing scale of the current drawing: the annotation scale (CANNOSCALE, set by
+;;;  Dyl-SwitchDrawingScale) as a number, 1:50 -> 50.0. 1.0 when it cannot be read.
+;;;  *mt:drawscaleat*, bound only while the previews of the Quick Draw Gallery are made
+;;;  (Agl:QuickDrawGallerySpecs), stands in for it: a scale other than 1, so the window tells
+;;;  the hatches that follow the drawing scale from those that keep their size on paper, and
+;;;  shows them at the scale picked in its list:
 (defun Remote>>Agl:MaterialDrawScale (/ v)
   (cond
     (*mt:drawscaleat*)
@@ -947,39 +947,39 @@
   )
 )
 
-;;  Number as text without its trailing zeros (50.0 -> "50", 2.5 -> "2.5"):
+;;;  Number as text without its trailing zeros (50.0 -> "50", 2.5 -> "2.5"):
 (defun Remote>>Agl:MaterialNum (v)
   (Remote>>Agl:MaterialNumP v 4)
 )
 
-;;  Same, with n decimals at most:
+;;;  Same, with n decimals at most:
 (defun Remote>>Agl:MaterialNumP (v n / s)
   (setq s (rtos v 2 n))
   (if (vl-string-search "." s) (vl-string-right-trim "." (vl-string-right-trim "0" s)) s)
 )
 
-;;  Factor of the hatch scale of a material set for the drawing scale 1:ref (ref: text, always
-;;  "1" now, see Remote>>Agl:MaterialFix) in the current drawing: the drawing scale divided by
-;;  ref, drawn at 1:50 -> 50.0:
+;;;  Factor of the hatch scale of a material set for the drawing scale 1:ref (ref: text, always
+;;;  "1" now, see Remote>>Agl:MaterialFix) in the current drawing: the drawing scale divided by
+;;;  ref, drawn at 1:50 -> 50.0:
 (defun Remote>>Agl:MaterialFactor (ref)
   (/ (Remote>>Agl:MaterialDrawScale) (if (Remote>>Agl:MaterialScale-p ref) (distof ref 2) 1.0))
 )
 
-;;  T when the hatch of the material mat follows the drawing scale (not annotative, not SOLID):
+;;;  T when the hatch of the material mat follows the drawing scale (not annotative, not SOLID):
 (defun Remote>>Agl:MaterialScaled-p (mat)
   (and (= "1" (nth 10 mat)) (/= "1" (nth 9 mat)) (/= "SOLID" (nth 3 mat)))
 )
 
-;;  Units of the pattern nam as AutoCAD loads it in the current drawing: ("Imperial" or
-;;  "Metric" . full path of the .pat file defining it), nil when no file defines it. AutoCAD looks
-;;  for it in acadiso.pat in a metric drawing (MEASUREMENT 1), in acad.pat in an imperial one,
-;;  then in its own file nam.pat on the support path. acad.pat is imperial, acadiso.pat
-;;  metric. A file of its own is metric when it says so (a comment line ;%UNITS=MM, as
-;;  Agl-RebuildPat writes it; ;%UNITS=INCH: imperial), else when the name of the file or of
-;;  its folder has ISO or METRIC in it, or when it is a pattern of AutoCAD Architecture (in
-;;  a folder of ACA <year>); else imperial, like the patterns of AutoCAD and its other
-;;  toolsets. Kept in *mt:patunits* (emptied each time the Hatch Presets window opens, see
-;;  Remote>>Agl:MaterialTabPats):
+;;;  Units of the pattern nam as AutoCAD loads it in the current drawing: ("Imperial" or
+;;;  "Metric" . full path of the .pat file defining it), nil when no file defines it. AutoCAD looks
+;;;  for it in acadiso.pat in a metric drawing (MEASUREMENT 1), in acad.pat in an imperial one,
+;;;  then in its own file nam.pat on the support path. acad.pat is imperial, acadiso.pat
+;;;  metric. A file of its own is metric when it says so (a comment line ;%UNITS=MM, as
+;;;  Agl-RebuildPat writes it; ;%UNITS=INCH: imperial), else when the name of the file or of
+;;;  its folder has ISO or METRIC in it, or when it is a pattern of AutoCAD Architecture (in
+;;;  a folder of ACA <year>); else imperial, like the patterns of AutoCAD and its other
+;;;  toolsets. Kept in *mt:patunits* (emptied each time the Hatch Presets window opens, see
+;;;  Remote>>Agl:MaterialTabPats):
 (defun Remote>>Agl:MaterialPatUnits (nam / key std fle res)
   (setq key (strcat (strcase nam) "|" (itoa (getvar "MEASUREMENT"))))
   (if (assoc key *mt:patunits*)
@@ -1001,7 +1001,7 @@
   )
 )
 
-;;  T when the .pat file fle defines the pattern nam (a line *nam, or *nam, description):
+;;;  T when the .pat file fle defines the pattern nam (a line *nam, or *nam, description):
 (defun Remote>>Agl:MaterialPatIn (nam fle / des str pos res)
   (setq nam (strcase nam))
   (if (setq des (open fle "r"))
@@ -1021,8 +1021,8 @@
   res
 )
 
-;;  "Metric" or "Imperial": the units of fle, the .pat file of its own of a pattern (see
-;;  Remote>>Agl:MaterialPatUnits):
+;;;  "Metric" or "Imperial": the units of fle, the .pat file of its own of a pattern (see
+;;;  Remote>>Agl:MaterialPatUnits):
 (defun Remote>>Agl:MaterialPatFileUnits (fle / des str res)
   (if (setq des (open fle "r"))
     (progn
@@ -1052,10 +1052,10 @@
   )
 )
 
-;;  Factor of the scale of the material mat for the units of its pattern in the current
-;;  drawing (see Remote>>Agl:MaterialPatUnits): 25.4 for an imperial pattern in a metric
-;;  drawing (MEASUREMENT 1), 1 / 25.4 for a metric pattern in an imperial drawing, else 1.0
-;;  (also for SOLID and for a pattern no file defines):
+;;;  Factor of the scale of the material mat for the units of its pattern in the current
+;;;  drawing (see Remote>>Agl:MaterialPatUnits): 25.4 for an imperial pattern in a metric
+;;;  drawing (MEASUREMENT 1), 1 / 25.4 for a metric pattern in an imperial drawing, else 1.0
+;;;  (also for SOLID and for a pattern no file defines):
 (defun Remote>>Agl:MaterialUnitFactor (mat / u m)
   (setq u (if (/= "SOLID" (nth 3 mat)) (car (Remote>>Agl:MaterialPatUnits (nth 3 mat))))
         m (= 1 (getvar "MEASUREMENT"))
@@ -1067,19 +1067,19 @@
   )
 )
 
-;;  The open button of the pattern of the Hatch Presets window (*hp:patcode*): the .pat file
-;;  defining the pattern nam (see Remote>>Agl:MaterialPatUnits) opened in Notepad to inspect
-;;  it, the window left open (a .pat file has no Windows association):
+;;;  The open button of the pattern of the Hatch Presets window (*hp:patcode*): the .pat file
+;;;  defining the pattern nam (see Remote>>Agl:MaterialPatUnits) opened in Notepad to inspect
+;;;  it, the window left open (a .pat file has no Windows association):
 (defun Remote>>Agl:MaterialPatOpen (nam / fle)
   (if (setq fle (cdr (Remote>>Agl:MaterialPatUnits nam)))
     (startapp "notepad" (strcat "\"" fle "\""))
   )
 )
 
-;;  Hatch scale of the material mat in the current drawing: its scale (set for 1:1, in the
-;;  units of its pattern), multiplied by the factor of the units of its pattern (see
-;;  Remote>>Agl:MaterialUnitFactor) and by the drawing scale when it follows the drawing
-;;  scale (see Remote>>Agl:MaterialFactor):
+;;;  Hatch scale of the material mat in the current drawing: its scale (set for 1:1, in the
+;;;  units of its pattern), multiplied by the factor of the units of its pattern (see
+;;;  Remote>>Agl:MaterialUnitFactor) and by the drawing scale when it follows the drawing
+;;;  scale (see Remote>>Agl:MaterialFactor):
 (defun Remote>>Agl:MaterialScale (mat / s)
   (setq s (distof (nth 4 mat) 2))
   (if (not s) (setq s 1.0))
@@ -1087,10 +1087,10 @@
   (if (Remote>>Agl:MaterialScaled-p mat) (* s (Remote>>Agl:MaterialFactor (nth 11 mat))) s)
 )
 
-;;  The default rows of the tool key: the rows of its default file (under Contents, never its
-;;  user copy), each one through fix, so the status of a row (default / modified), Reset
-;;  Selected and Reset All follow that file. Read again when it changes: the symbol cache holds
-;;  (stamp . rows). lst when the file cannot be read:
+;;;  The default rows of the tool key: the rows of its default file (under Contents, never its
+;;;  user copy), each one through fix, so the status of a row (default / modified), Reset
+;;;  Selected and Reset All follow that file. Read again when it changes: the symbol cache holds
+;;;  (stamp . rows). lst when the file cannot be read:
 (defun Remote>>Agl:MaterialDefsOf (key fix cache lst / fle stm rows)
   (setq fle (Remote>>Agl:PresetDefault key)
         stm (if (findfile fle) (vl-file-systime fle))
@@ -1111,7 +1111,7 @@
   )
 )
 
-;;  The default hatch presets (Res\HatchPresets.csv; *hp:defaults* when it cannot be read):
+;;;  The default hatch presets (Res\HatchPresets.csv; *hp:defaults* when it cannot be read):
 (defun Remote>>Agl:HatchPresetDefs ()
   (cond
     ;;  (read by AggioCad.Core when it is loaded, see Installer\Core\Data\Materials.cs; nil
@@ -1121,8 +1121,8 @@
   )
 )
 
-;;  The default materials, their rows of Res\Materials.csv (*mt:defaults* when it cannot be
-;;  read):
+;;;  The default materials, their rows of Res\Materials.csv (*mt:defaults* when it cannot be
+;;;  read):
 (defun Remote>>Agl:MaterialRowDefs ()
   (cond
     ((if Agl:MatDefs (Agl:MatDefs *agl:contents)))
@@ -1130,15 +1130,15 @@
   )
 )
 
-;;  The default materials joined to the default hatch presets (see Remote>>Agl:MaterialJoin):
+;;;  The default materials joined to the default hatch presets (see Remote>>Agl:MaterialJoin):
 (defun Remote>>Agl:MaterialDefs (/ hps)
   (setq hps (Remote>>Agl:HatchPresetDefs))
   (mapcar '(lambda (m) (Remote>>Agl:MaterialJoin m hps)) (Remote>>Agl:MaterialRowDefs))
 )
 
-;;  Values of a row of the materials file: 10 columns, the group as in the groups (any case),
-;;  each value of its data a number greater than 0 (a decimal comma read as a point), else ""
-;;  (not known):
+;;;  Values of a row of the materials file: 10 columns, the group as in the groups (any case),
+;;;  each value of its data a number greater than 0 (a decimal comma read as a point), else ""
+;;;  (not known):
 (defun Remote>>Agl:MaterialRowFix (row / v d)
   (while (< (length row) 10) (setq row (append row (list ""))))
   ;;  A default material of an older file in the group of the presets it had (Section,
@@ -1157,15 +1157,15 @@
   row
 )
 
-;;  The hatch preset of the material row m (its Cut, the hatch of its section) in the hatch
-;;  presets hps, nil when it has none or it no longer exists:
+;;;  The hatch preset of the material row m (its Cut, the hatch of its section) in the hatch
+;;;  presets hps, nil when it has none or it no longer exists:
 (defun Remote>>Agl:MaterialHatchPreset (m hps)
   (if (/= "" (nth 3 m)) (assoc (nth 3 m) hps))
 )
 
-;;  The hatch preset of the material row m in hps for the view v of a preset ("Surface": its
-;;  Surface, the hatch of its elevation; any other: its Cut). A Surface left empty is the same
-;;  as Cut; nil when it has none or it no longer exists:
+;;;  The hatch preset of the material row m in hps for the view v of a preset ("Surface": its
+;;;  Surface, the hatch of its elevation; any other: its Cut). A Surface left empty is the same
+;;;  as Cut; nil when it has none or it no longer exists:
 (defun Remote>>Agl:MaterialHatchPresetAs (m hps v)
   (if (and (= "SURFACE" (strcase (cond (v) (""))))
            (/= "" (cond ((nth 4 m)) ("")))
@@ -1175,24 +1175,24 @@
   )
 )
 
-;;  The material row m joined to its hatch preset in hps for the view v ("Cut" or "Surface",
-;;  see Remote>>Agl:MaterialHatchPresetAs): the row of 64 columns every tool draws with (its
-;;  id, group and name, then the columns of its hatch preset, see the header of the
-;;  HatchPreset spec above); without a hatch preset, a material without hatch (*hp:none*):
+;;;  The material row m joined to its hatch preset in hps for the view v ("Cut" or "Surface",
+;;;  see Remote>>Agl:MaterialHatchPresetAs): the row of 64 columns every tool draws with (its
+;;;  id, group and name, then the columns of its hatch preset, see the header of the
+;;;  HatchPreset spec above); without a hatch preset, a material without hatch (*hp:none*):
 (defun Remote>>Agl:MaterialJoinAs (m hps v)
   (append (list (car m) (cadr m) (caddr m))
           (cdddr (cond ((Remote>>Agl:MaterialHatchPresetAs m hps v)) (*hp:none*)))
   )
 )
 
-;;  The material row m joined to its Cut hatch preset (see Remote>>Agl:MaterialJoinAs):
+;;;  The material row m joined to its Cut hatch preset (see Remote>>Agl:MaterialJoinAs):
 (defun Remote>>Agl:MaterialJoin (m hps)
   (Remote>>Agl:MaterialJoinAs m hps "Cut")
 )
 
-;;  T when the user copy of the materials file is a file of DynALisp 1.1 and older (a hatch in
-;;  each row: Pattern in column 3 of its header). Its header is read again only when the file
-;;  changes (*mt:oldstamp*: ((file . stamp) . T or nil)):
+;;;  T when the user copy of the materials file is a file of DynALisp 1.1 and older (a hatch in
+;;;  each row: Pattern in column 3 of its header). Its header is read again only when the file
+;;;  changes (*mt:oldstamp*: ((file . stamp) . T or nil)):
 (defun Remote>>Agl:MaterialOld-p (/ def fle stm)
   (setq def (Remote>>Agl:PresetDefault "Material")
         fle (Agl:UserFile def)
@@ -1210,13 +1210,13 @@
   )
 )
 
-;;  A materials file of DynALisp 1.1 and older (its user copy, read in place of the default) is
-;;  split: each material gets a hatch preset of its hatch (all its columns after its name), the
-;;  hatch preset of its default material when it is one (mt-Brick: hp-Brick, given the hatch of
-;;  the file), else a new one named after it (cu-...); materials of the same hatch share one.
-;;  The material keeps its id, group and name, with no data. Both files are written (the hatch
-;;  presets first); when one cannot be (open in Excel), the split is made again at the next
-;;  read. Returns (hatch-presets materials), nil when the file is not of that kind:
+;;;  A materials file of DynALisp 1.1 and older (its user copy, read in place of the default) is
+;;;  split: each material gets a hatch preset of its hatch (all its columns after its name), the
+;;;  hatch preset of its default material when it is one (mt-Brick: hp-Brick, given the hatch of
+;;;  the file), else a new one named after it (cu-...); materials of the same hatch share one.
+;;;  The material keeps its id, group and name, with no data. Both files are written (the hatch
+;;;  presets first); when one cannot be (open in Excel), the split is made again at the next
+;;;  read. Returns (hatch-presets materials), nil when the file is not of that kind:
 (defun Remote>>Agl:MaterialMigrate (/ fle hps defs mats done look d id ok)
   (if (Remote>>Agl:MaterialOld-p)
     (progn
@@ -1284,9 +1284,9 @@
   )
 )
 
-;;  The hatch presets and the material rows, read (with the defaults missing from the files,
-;;  see Remote>>Agl:PresetRead), split first from a file of DynALisp 1.1 and older:
-;;  (hatch-presets materials)
+;;;  The hatch presets and the material rows, read (with the defaults missing from the files,
+;;;  see Remote>>Agl:PresetRead), split first from a file of DynALisp 1.1 and older:
+;;;  (hatch-presets materials)
 (defun Remote>>Agl:MaterialBoth ()
   (cond
     ((Remote>>Agl:MaterialMigrate))
@@ -1300,21 +1300,21 @@
   )
 )
 
-;;  Read the materials file, each material joined to its hatch preset for the view v ("Cut" or
-;;  "Surface", see Remote>>Agl:MaterialJoinAs). Default materials missing from the file are
-;;  added with their default values:
+;;;  Read the materials file, each material joined to its hatch preset for the view v ("Cut" or
+;;;  "Surface", see Remote>>Agl:MaterialJoinAs). Default materials missing from the file are
+;;;  added with their default values:
 (defun Remote>>Agl:MaterialReadAs (v / b)
   (setq b (Remote>>Agl:MaterialBoth))
   (mapcar '(lambda (m) (Remote>>Agl:MaterialJoinAs m (car b) v)) (cadr b))
 )
 
-;;  The same, joined to their Cut hatch preset:
+;;;  The same, joined to their Cut hatch preset:
 (defun Remote>>Agl:MaterialRead ()
   (Remote>>Agl:MaterialReadAs "Cut")
 )
 
-;;  The materials joined to their Cut and to their Surface hatch presets, the files read once:
-;;  (cut surface), the same materials in the same order:
+;;;  The materials joined to their Cut and to their Surface hatch presets, the files read once:
+;;;  (cut surface), the same materials in the same order:
 (defun Remote>>Agl:MaterialReadViews (/ b)
   (setq b (Remote>>Agl:MaterialBoth))
   (list (mapcar '(lambda (m) (Remote>>Agl:MaterialJoinAs m (car b) "Cut")) (cadr b))
@@ -1322,8 +1322,8 @@
   )
 )
 
-;;  Return the material id joined to its hatch preset for the view v ("Cut" or "Surface"), with
-;;  the values edited by the user (nil when it no longer exists):
+;;;  Return the material id joined to its hatch preset for the view v ("Cut" or "Surface"), with
+;;;  the values edited by the user (nil when it no longer exists):
 (defun Remote>>Agl:MaterialGetAs (id v / b m)
   (setq b (Remote>>Agl:MaterialBoth))
   (if (setq m (cond ((assoc id (cadr b))) ((assoc id (Remote>>Agl:MaterialRowDefs)))))
@@ -1331,14 +1331,14 @@
   )
 )
 
-;;  The same, joined to its Cut hatch preset:
+;;;  The same, joined to its Cut hatch preset:
 (defun Remote>>Agl:MaterialGet (id)
   (Remote>>Agl:MaterialGetAs id "Cut")
 )
 
-;;  The view of a preset, the hatch preset of its material it is drawn with: "Cut" (in
-;;  section) or "Surface" (in elevation), the value v of its column (any case); a preset of
-;;  an older file, without it (""), "Surface" when its group grp is Elevation, else "Cut":
+;;;  The view of a preset, the hatch preset of its material it is drawn with: "Cut" (in
+;;;  section) or "Surface" (in elevation), the value v of its column (any case); a preset of
+;;;  an older file, without it (""), "Surface" when its group grp is Elevation, else "Cut":
 (defun Remote>>Agl:MaterialView (v grp)
   (setq v (strcase (vl-string-trim " " (cond (v) ("")))))
   (cond
@@ -1354,8 +1354,8 @@
 ;;  the Modular Brick material of DynALisp 1.1 is the Surface of Brick:
 (setq *mt:moved* '(("cu-ModularBrick" "mt-Brick" "Surface")))
 
-;;  The material and the view of a preset (its material id and its view v) after
-;;  *mt:moved*: (id view), the same when its material still exists:
+;;;  The material and the view of a preset (its material id and its view v) after
+;;;  *mt:moved*: (id view), the same when its material still exists:
 (defun Remote>>Agl:MaterialMoved (id v / x)
   (if (and (setq x (assoc id *mt:moved*)) (not (Remote>>Agl:MaterialGet id)))
     (cdr x)
@@ -1363,7 +1363,7 @@
   )
 )
 
-;;  T when the entity e is a closed curve that can be hatched:
+;;;  T when the entity e is a closed curve that can be hatched:
 (defun Remote>>Agl:MaterialClosed-p (e)
   (and (wcmatch (cdr (assoc 0 (entget e))) "LWPOLYLINE,POLYLINE,CIRCLE,ELLIPSE,SPLINE")
        (vlax-curve-isClosed e)
@@ -1407,7 +1407,7 @@
 ;;  Remote>>Agl:MaterialClosed-p):
 (setq *mt:tagtypes* "HATCH,LWPOLYLINE,POLYLINE,CIRCLE,ELLIPSE,SPLINE")
 
-;;  T when the entity e can carry a material: a hatch, or a closed curve:
+;;;  T when the entity e can carry a material: a hatch, or a closed curve:
 (defun Remote>>Agl:MaterialTaggable-p (e)
   (and e
        (entget e)
@@ -1415,8 +1415,8 @@
   )
 )
 
-;;  The AggioCad data of the entity e: (("Key" . "value") ...), its extended data of the
-;;  application *mt:app* (else of *mt:appwas*), nil when it has none:
+;;;  The AggioCad data of the entity e: (("Key" . "value") ...), its extended data of the
+;;;  application *mt:app* (else of *mt:appwas*), nil when it has none:
 (defun Remote>>Agl:MaterialTags (e / ed i res)
   (if (and e (setq ed (cdr (assoc -3 (entget e (list *mt:app* *mt:appwas*))))))
     (foreach x (cdr (cond ((assoc *mt:app* ed)) ((assoc *mt:appwas* ed))))
@@ -1428,20 +1428,20 @@
   (reverse res)
 )
 
-;;  The value of the key k (any case) of the AggioCad data of e, nil when it has none:
+;;;  The value of the key k (any case) of the AggioCad data of e, nil when it has none:
 (defun Remote>>Agl:MaterialTag (e k)
   (cdr (assoc (strcase k) (mapcar '(lambda (x) (cons (strcase (car x)) (cdr x))) (Remote>>Agl:MaterialTags e))))
 )
 
-;;  The id of the material of the entity e, nil when it has none:
+;;;  The id of the material of the entity e, nil when it has none:
 (defun Remote>>Agl:MaterialOf (e)
   (Remote>>Agl:MaterialTag e "Material")
 )
 
-;;  Put the keys of pairs (((key . value) ...)) in the AggioCad data of the entity e, those it
-;;  has already replaced, the others kept; a key with nil or "" is removed, and so are the data
-;;  once no key is left. Written with SetXData (never entmod, which would rewrite a hatch whole).
-;;  Returns T, nil when it could not be written (a locked layer):
+;;;  Put the keys of pairs (((key . value) ...)) in the AggioCad data of the entity e, those it
+;;;  has already replaced, the others kept; a key with nil or "" is removed, and so are the data
+;;;  once no key is left. Written with SetXData (never entmod, which would rewrite a hatch whole).
+;;;  Returns T, nil when it could not be written (a locked layer):
 (defun Remote>>Agl:MaterialTagPut (e pairs / lst o typ val res)
   (setq lst (vl-remove-if '(lambda (x) (= "FORMAT" (strcase (car x)))) (Remote>>Agl:MaterialTags e)))
   (foreach p pairs
@@ -1474,8 +1474,8 @@
   (not (vl-catch-all-error-p res))
 )
 
-;;  The AggioCad data of an object made with the material mat: its id, the keys of mt:tag
-;;  (the caller's), Role Legend for a box of a legend (mt:legend):
+;;;  The AggioCad data of an object made with the material mat: its id, the keys of mt:tag
+;;;  (the caller's), Role Legend for a box of a legend (mt:legend):
 (defun Remote>>Agl:MaterialTagsOf (mat)
   (append (list (cons "Material" (car mat)))
           mt:tag
@@ -1483,8 +1483,8 @@
   )
 )
 
-;;  Write the material mat on the entity e (see Remote>>Agl:MaterialTagsOf), the keys of
-;;  another tool kept; the keys of the tool that drew it before are dropped:
+;;;  Write the material mat on the entity e (see Remote>>Agl:MaterialTagsOf), the keys of
+;;;  another tool kept; the keys of the tool that drew it before are dropped:
 (defun Remote>>Agl:MaterialTagSet (e mat)
   (if (and (car mat) (/= "" (car mat)))
     (Remote>>Agl:MaterialTagPut
@@ -1494,21 +1494,21 @@
   )
 )
 
-;;  Put the entities outs on the layer of the outline layer key of the material mat and hatch
-;;  their closed curves with one associative hatch (an outline inside another one stays open:
-;;  island), using the pattern, scale (for the units of the pattern, multiplied by the
-;;  drawing scale when the material follows it, see Remote>>Agl:MaterialScale), angle and
-;;  annotative of mat, on the layer of its hatch layer key. Layers are created if missing
-;;  (see Agl-LayerKeys):
+;;;  Put the entities outs on the layer of the outline layer key of the material mat and hatch
+;;;  their closed curves with one associative hatch (an outline inside another one stays open:
+;;;  island), using the pattern, scale (for the units of the pattern, multiplied by the
+;;;  drawing scale when the material follows it, see Remote>>Agl:MaterialScale), angle and
+;;;  annotative of mat, on the layer of its hatch layer key. Layers are created if missing
+;;;  (see Agl-LayerKeys):
 (defun Remote>>Agl:MaterialHatch (mat outs)
   (Remote>>Agl:MaterialHatchAt mat outs 0.0)
 )
 
-;;  Same as Remote>>Agl:MaterialHatch, the hatch turned by ang degrees more than the angle of
-;;  the material (e.g. the angle of the line of a Quick Draw Linear band):
-;;  Give the background color c (see Remote>>Agl:MaterialColorParse) to the hatch e: a new
-;;  AcCmColor of this release set to c (the one of a hatch without background is "none" and
-;;  may not take a color), else the one of the hatch. A message when it cannot be set:
+;;;  Same as Remote>>Agl:MaterialHatch, the hatch turned by ang degrees more than the angle of
+;;;  the material (e.g. the angle of the line of a Quick Draw Linear band):
+;;;  Give the background color c (see Remote>>Agl:MaterialColorParse) to the hatch e: a new
+;;;  AcCmColor of this release set to c (the one of a hatch without background is "none" and
+;;;  may not take a color), else the one of the hatch. A message when it cannot be set:
 (defun Remote>>Agl:MaterialBackgroundPut (e c / o res mt:bgset)
   (setq o (vlax-ename->vla-object e))
   (defun mt:bgset (bc)
@@ -1536,14 +1536,14 @@
   )
 )
 
-;;  The point p (WCS) in the current UCS, without its Z (a HPORIGIN value):
+;;;  The point p (WCS) in the current UCS, without its Z (a HPORIGIN value):
 (defun Remote>>Agl:MaterialUcs2d (p / u)
   (setq u (trans p 0 1))
   (list (car u) (cadr u))
 )
 
-;;  A message when the pattern origin of the hatch e is not the point p (WCS) it was made
-;;  with (its Origin, in the coordinates of its plane):
+;;;  A message when the pattern origin of the hatch e is not the point p (WCS) it was made
+;;;  with (its Origin, in the coordinates of its plane):
 (defun Remote>>Agl:MaterialOriginCheck (e p / o q)
   (setq o (vl-catch-all-apply
             '(lambda () (vlax-safearray->list (vlax-variant-value (vla-get-Origin (vlax-ename->vla-object e)))))
@@ -1559,20 +1559,20 @@
   )
 )
 
-;;  The optional settings of the material (see Remote>>Agl:MaterialProps) are given to the
-;;  outlines and to the hatch: its draw order (always behind its border) set while it is made
-;;  (HPDRAWORDER, restored after; HPLAYER set to the current layer meanwhile, so a frozen
-;;  HPLAYER layer never stops -HATCH), its background color once it is made (its BackgroundColor,
-;;  see Remote>>Agl:MaterialBackgroundPut). With No border, the
-;;  hatch is not associative and the outlines are erased once it is made, but those the user
-;;  selected (mt:keepouts T, set by the caller, e.g. Quick Draw Select closed objects), left on
-;;  their layer as they are. The
-;;  boxes of a legend (mt:legend T, see Remote>>Agl:MaterialLegend) are kept as drawn: no
-;;  layer key, no border settings. With No hatch (see *mt:nohatch*), the outlines are only
-;;  put on their layer key with their border settings, and no hatch is made. Each hatch made
-;;  carries its material (see Remote>>Agl:MaterialTagSet); without hatch, the closed outlines
-;;  kept carry it, and those made to be hatched only (No border) are kept as the region of the
-;;  material on *mt:regionkey*, not plotted, so the region is still there:
+;;;  The optional settings of the material (see Remote>>Agl:MaterialProps) are given to the
+;;;  outlines and to the hatch: its draw order (always behind its border) set while it is made
+;;;  (HPDRAWORDER, restored after; HPLAYER set to the current layer meanwhile, so a frozen
+;;;  HPLAYER layer never stops -HATCH), its background color once it is made (its BackgroundColor,
+;;;  see Remote>>Agl:MaterialBackgroundPut). With No border, the
+;;;  hatch is not associative and the outlines are erased once it is made, but those the user
+;;;  selected (mt:keepouts T, set by the caller, e.g. Quick Draw Select closed objects), left on
+;;;  their layer as they are. The
+;;;  boxes of a legend (mt:legend T, see Remote>>Agl:MaterialLegend) are kept as drawn: no
+;;;  layer key, no border settings. With No hatch (see *mt:nohatch*), the outlines are only
+;;;  put on their layer key with their border settings, and no hatch is made. Each hatch made
+;;;  carries its material (see Remote>>Agl:MaterialTagSet); without hatch, the closed outlines
+;;;  kept carry it, and those made to be hatched only (No border) are kept as the region of the
+;;;  material on *mt:regionkey*, not plotted, so the region is still there:
 (defun Remote>>Agl:MaterialHatchAt (mat outs ang / ss mark nob asc vars c org pick)
   ;;  outs 'pick (Quick Draw Pick internal points): no outline, the internal points are picked
   ;;  by the user in -HATCH itself, as the HATCH command of AutoCAD finds the area and its
@@ -1703,13 +1703,13 @@
   (princ)
 )
 
-;;  T when the hatch e is annotative (its AcadAnnotative extended data):
+;;;  T when the hatch e is annotative (its AcadAnnotative extended data):
 (defun Remote>>Agl:MaterialAnno-p (e)
   (if (assoc -3 (entget e '("AcadAnnotative"))) t)
 )
 
-;;  Make the hatch e annotative (on T) or not, with the ANnotative option of -HATCHEDIT, when
-;;  it is not already. The command is ended whatever it asks:
+;;;  Make the hatch e annotative (on T) or not, with the ANnotative option of -HATCHEDIT, when
+;;;  it is not already. The command is ended whatever it asks:
 (defun Remote>>Agl:MaterialAnnoPut (e on / n)
   (if (/= on (Remote>>Agl:MaterialAnno-p e))
     (progn
@@ -1720,13 +1720,13 @@
   )
 )
 
-;;  Replace the hatch of the existing hatch e by the one of the material mat (Quick Draw
-;;  Replace, see *mt:methods*): its pattern, scale (see Remote>>Agl:MaterialScale), angle and
-;;  annotative, the layer of the hatch layer key, and the optional hatch settings. Its
-;;  overrides are reset first (ByLayer, no background), so only those of the material are
-;;  left. Its boundary, associativity, origin and draw order are kept; a gradient becomes a
-;;  pattern hatch. It carries the material afterwards. Returns T, nil when it could not be
-;;  changed (on a locked layer, pattern not found...), with a message:
+;;;  Replace the hatch of the existing hatch e by the one of the material mat (Quick Draw
+;;;  Replace, see *mt:methods*): its pattern, scale (see Remote>>Agl:MaterialScale), angle and
+;;;  annotative, the layer of the hatch layer key, and the optional hatch settings. Its
+;;;  overrides are reset first (ByLayer, no background), so only those of the material are
+;;;  left. Its boundary, associativity, origin and draw order are kept; a gradient becomes a
+;;;  pattern hatch. It carries the material afterwards. Returns T, nil when it could not be
+;;;  changed (on a locked layer, pattern not found...), with a message:
 (defun Remote>>Agl:MaterialReplace (mat e / o pat res c)
   (setq o   (vlax-ename->vla-object e)
         pat (nth 3 mat)
@@ -1782,7 +1782,7 @@
   )
 )
 
-;;  One line describing the material mat:
+;;;  One line describing the material mat:
 (defun Remote>>Agl:MaterialSummary (mat)
   (strcat (if (= "" (nth 3 mat)) "No pattern" (nth 3 mat))
           (if (member (nth 3 mat) '("SOLID" ""))
@@ -1818,8 +1818,8 @@
 ;;  Remote>>Agl:MaterialFix):
 (setq *mt:types* '("Drafting" "Model"))
 
-;;  The AutoCAD color dialog on the color str ("n" or "r,g,b"): the color picked, in the same
-;;  form, nil when it is cancelled:
+;;;  The AutoCAD color dialog on the color str ("n" or "r,g,b"): the color picked, in the same
+;;;  form, nil when it is cancelled:
 (defun Remote>>Agl:MaterialColorPick (str / c r tc)
   (setq c (Remote>>Agl:MaterialColorParse str)
         r (acad_truecolordlg
@@ -1838,7 +1838,7 @@
   )
 )
 
-;;  Error message of an invalid value, nil when it is valid:
+;;;  Error message of an invalid value, nil when it is valid:
 (defun Remote>>Agl:MaterialDlgCheck (key val)
   (cond
     ((and (= "" val) (member key '("out" "hat"))) "The layer key cannot be empty.")
@@ -1878,11 +1878,11 @@
   )
 )
 
-;;  Fill the layer key popups tiles (the border key of the Border settings box of Quick Draw
-;;  and Quick Shape) and mt:keys: keys of LayerKeys.csv and the keys of used (those of
-;;  the materials or presets) that are not defined (drawn on a layer of the same name, marked
-;;  "(not defined)"), sorted by key. The keys only, without their layer: a clean list. The
-;;  keys kept for compatibility only are left out (see Remote>>Agl:LayerKeyMaterial-p):
+;;;  Fill the layer key popups tiles (the border key of the Border settings box of Quick Draw
+;;;  and Quick Shape) and mt:keys: keys of LayerKeys.csv and the keys of used (those of
+;;;  the materials or presets) that are not defined (drawn on a layer of the same name, marked
+;;;  "(not defined)"), sorted by key. The keys only, without their layer: a clean list. The
+;;;  keys kept for compatibility only are left out (see Remote>>Agl:LayerKeyMaterial-p):
 (defun Remote>>Agl:MaterialDlgKeys (tiles used / lks)
   (setq lks     (Remote>>Agl:LayerKeyRead)
         mt:keys (vl-remove-if-not 'Remote>>Agl:LayerKeyMaterial-p (mapcar 'car lks))
@@ -1923,15 +1923,15 @@
 ;;  the Layer Keys window, then its window again):
 (setq *mt:borderkeypick* 6)
 
-;;  Tiles of the box with the index of their value in a preset whose border columns start at
-;;  start (the layer key, then the optional settings, in the order of *mt:bordertiles*):
+;;;  Tiles of the box with the index of their value in a preset whose border columns start at
+;;;  start (the layer key, then the optional settings, in the order of *mt:bordertiles*):
 (defun Remote>>Agl:MaterialBorderTiles (start / i)
   (setq i (1- start))
   (mapcar '(lambda (x) (cons (car x) (setq i (1+ i)))) *mt:bordertiles*)
 )
 
-;;  The material mat with the border of the preset r (its border columns from start, its No
-;;  border at index nob; nob nil: always a border) in its border columns:
+;;;  The material mat with the border of the preset r (its border columns from start, its No
+;;;  border at index nob; nob nil: always a border) in its border columns:
 (defun Remote>>Agl:MaterialBorderPut (mat r start nob / i)
   (setq i (1- start))
   (foreach x *mt:bordertiles*
@@ -1940,7 +1940,7 @@
   (Remote>>Agl:ListSubst mat 31 (if nob (nth nob r) "0"))
 )
 
-;;  The preset r with the border of the material mat (see Remote>>Agl:MaterialBorderPut):
+;;;  The preset r with the border of the material mat (see Remote>>Agl:MaterialBorderPut):
 (defun Remote>>Agl:MaterialBorderOf (r mat start nob / i)
   (setq i (1- start))
   (foreach x *mt:bordertiles*
@@ -2024,9 +2024,9 @@
   )
 )
 
-;;  Repeat of the pattern of the hatch e, in drawing units (its scale and angle applied): the
-;;  largest one of its pattern lines, the offset between two lines plus the length of the
-;;  dashes along them; 0.0 for a hatch without pattern lines (SOLID):
+;;;  Repeat of the pattern of the hatch e, in drawing units (its scale and angle applied): the
+;;;  largest one of its pattern lines, the offset between two lines plus the length of the
+;;;  dashes along them; 0.0 for a hatch without pattern lines (SOLID):
 (defun Remote>>Agl:MaterialRepeat (e / res o p)
   (setq res 0.0)
   (foreach g (append (member (assoc 53 (entget e)) (entget e)) '((53 . 0.0)))
@@ -2045,18 +2045,18 @@
   res
 )
 
-;;  Line from a to b (UCS) of the color col, on the current layer:
+;;;  Line from a to b (UCS) of the color col, on the current layer:
 (defun Remote>>Agl:MaterialLine (a b col)
   (entmakex (list '(0 . "LINE") (cons 8 (getvar "CLAYER")) (cons 62 col) (cons 10 (trans a 1 0)) (cons 11 (trans b 1 0))))
 )
 
-;;  Sample band of Remote>>Agl:MaterialOriginPick: the material mat hatched (as Quick Draw
-;;  does, see Agl:QuickDraw) in a band from s to e (the line, UCS, at the elevation z) and
-;;  from hi to lo across it, from the origin of the line (moved by aln along it, sgn x off
-;;  across it). The line and its start (a circle of the width w / 8) in red; rb, the borders
-;;  of the real band (hi lo) when the sample is wider, in green; the current origin of the
-;;  hatch, a magenta cross (a width / 2 wide). Uses mt:scale and mt:keepouts of the caller.
-;;  Returns the entities made:
+;;;  Sample band of Remote>>Agl:MaterialOriginPick: the material mat hatched (as Quick Draw
+;;;  does, see Agl:QuickDraw) in a band from s to e (the line, UCS, at the elevation z) and
+;;;  from hi to lo across it, from the origin of the line (moved by aln along it, sgn x off
+;;;  across it). The line and its start (a circle of the width w / 8) in red; rb, the borders
+;;;  of the real band (hi lo) when the sample is wider, in green; the current origin of the
+;;;  hatch, a magenta cross (a width / 2 wide). Uses mt:scale and mt:keepouts of the caller.
+;;;  Returns the entities made:
 (defun Remote>>Agl:MaterialSample (mat s e hi lo rb w sgn off aln z / mt:origin mark ents o k)
   (setq mark      (entlast)
         o         (list (+ (car s) aln) (+ (cadr s) (* sgn off)) z)
@@ -2086,20 +2086,20 @@
   ents
 )
 
-;;  Pick... of the Band Settings window (closed with *mt:originpick*): a sample Linear band of
-;;  the material mat (the values being edited) is drawn in the middle of the view along the X
-;;  axis of the UCS, from its start (the red circle on the red line), with the width (the
-;;  first one; none: the last one used, else asked) and the justify of mat, hatched from its
-;;  current origin, and zoomed to. The sample is at least 8 widths long, and long and wide
-;;  enough to show the whole pattern 2.5 times (see Remote>>Agl:MaterialRepeat): wider than
-;;  the band, its real borders are shown in green. The point picked is a point of the pattern
-;;  as drawn (e.g. the edge of an insulation), to put on the line (the chosen border or the
-;;  center line) at its start: the origin is moved by the start of the line minus that point.
-;;  Its new offsets from the start of the line, X along it and Y across it (positive into
-;;  the band; with Hatch scale = width x, in pattern units: divided by the hatch scale of the
-;;  sample, see Agl:QuickDrawLinear) are returned with Origin on line checked: (("mor" . "1")
-;;  ("moa" . x) ("mof" . y)), nil when nothing was picked. The sample is erased and the view
-;;  restored after, Esc included:
+;;;  Pick... of the Band Settings window (closed with *mt:originpick*): a sample Linear band of
+;;;  the material mat (the values being edited) is drawn in the middle of the view along the X
+;;;  axis of the UCS, from its start (the red circle on the red line), with the width (the
+;;;  first one; none: the last one used, else asked) and the justify of mat, hatched from its
+;;;  current origin, and zoomed to. The sample is at least 8 widths long, and long and wide
+;;;  enough to show the whole pattern 2.5 times (see Remote>>Agl:MaterialRepeat): wider than
+;;;  the band, its real borders are shown in green. The point picked is a point of the pattern
+;;;  as drawn (e.g. the edge of an insulation), to put on the line (the chosen border or the
+;;;  center line) at its start: the origin is moved by the start of the line minus that point.
+;;;  Its new offsets from the start of the line, X along it and Y across it (positive into
+;;;  the band; with Hatch scale = width x, in pattern units: divided by the hatch scale of the
+;;;  sample, see Agl:QuickDrawLinear) are returned with Origin on line checked: (("mor" . "1")
+;;;  ("moa" . x) ("mof" . y)), nil when nothing was picked. The sample is erased and the view
+;;;  restored after, Esc included:
 (defun Remote>>Agl:MaterialOriginPick (mat / res mt:scale mt:keepouts doc w jus sd sgn off aln c z
                                        len hi lo shi slo rep m s e ents p r x y cmd u)
   (setq w (car (Remote>>Agl:MaterialWidths (nth 34 mat))))
@@ -2210,12 +2210,12 @@
 ;;  legend plots at the same size at every drawing scale:
 (setq *mt:legendsizes* '((20.0 10.0 5.0 4.0 2.5) (0.75 0.375 0.1875 0.15 0.09375)))
 
-;;  Draw the legend of the materials mats from a point picked (the top left corner of the first
-;;  box): one box under the other, each one hatched with its material (as Quick Draw does, see
-;;  Remote>>Agl:MaterialHatch), its name beside it. The boxes and the texts are on the current
-;;  layer, in the current text style, along the X axis of the UCS; the hatches on the layer of
-;;  their hatch layer key, behind their box (their border, mt:legend: kept as drawn). Returns
-;;  the number of boxes drawn (nil: no point picked):
+;;;  Draw the legend of the materials mats from a point picked (the top left corner of the first
+;;;  box): one box under the other, each one hatched with its material (as Quick Draw does, see
+;;;  Remote>>Agl:MaterialHatch), its name beside it. The boxes and the texts are on the current
+;;;  layer, in the current text style, along the X axis of the UCS; the hatches on the layer of
+;;;  their hatch layer key, behind their box (their border, mt:legend: kept as drawn). Returns
+;;;  the number of boxes drawn (nil: no point picked):
 (defun Remote>>Agl:MaterialLegend (mats / mt:legend mt:keepouts mt:scale mt:origin doc p sz s bw bh gap tg th
                                    ang lay cmd x y z n e u)
   (setq p (vl-catch-all-apply 'getpoint '("\nTop left corner of the legend <cancel>: ")))
@@ -2282,8 +2282,8 @@
 ;;  Remote>>Agl:MaterialTabCode; 8 and 9 are the codes of the preset engine):
 (setq *mt:hatchpickcode* 10)
 
-;;  The color of the hatch o as a color of a material ("n" or "r,g,b"), nil when it is
-;;  ByLayer, ByBlock or none. bg T: its background color:
+;;;  The color of the hatch o as a color of a material ("n" or "r,g,b"), nil when it is
+;;;  ByLayer, ByBlock or none. bg T: its background color:
 (defun Remote>>Agl:MaterialColorOf (o bg / c m)
   (setq c (vl-catch-all-apply (if bg 'vla-get-BackgroundColor 'vla-get-TrueColor) (list o)))
   (if (not (vl-catch-all-error-p c))
@@ -2296,14 +2296,14 @@
   )
 )
 
-;;  The material r with the hatch settings of the hatch e: its pattern, scale (in the units of
-;;  the pattern, at 1:1 when the material follows the drawing scale: the inverse of
-;;  Remote>>Agl:MaterialScale), angle, annotative and associative, the layer key whose layer
-;;  is its layer (in any phase; kept when there is none, with a message), the layer key
-;;  overrides and the background color it has (off when it has none). The other values of r
-;;  (name, group, adaptive scaling, existing phase background) are kept. Returns
-;;  ((index . value) ...), the values to give to the materials selected, nil (with a
-;;  message) when e cannot be a material (a gradient, a user-defined pattern):
+;;;  The material r with the hatch settings of the hatch e: its pattern, scale (in the units of
+;;;  the pattern, at 1:1 when the material follows the drawing scale: the inverse of
+;;;  Remote>>Agl:MaterialScale), angle, annotative and associative, the layer key whose layer
+;;;  is its layer (in any phase; kept when there is none, with a message), the layer key
+;;;  overrides and the background color it has (off when it has none). The other values of r
+;;;  (name, group, adaptive scaling, existing phase background) are kept. Returns
+;;;  ((index . value) ...), the values to give to the materials selected, nil (with a
+;;;  message) when e cannot be a material (a gradient, a user-defined pattern):
 (defun Remote>>Agl:MaterialFromHatch (e r / o ed pat res put s v lay rec lw tr)
   (setq o   (vlax-ename->vla-object e)
         ed  (entget e)
@@ -2372,11 +2372,11 @@
 ;;  rebuilds the pattern of a hatch picked that no .pat file has:
 (setq *mt:rebuildpat* "AggioCad\\Apps\\Utilities\\Agl-RebuildPat.lsp")
 
-;;  Pick hatch...: the pattern pat of the hatch e is in no .pat file of the support path, so a
-;;  material could not draw it. Asked whether to rebuild it from the hatch (see
-;;  Agl-RebuildPat); when Agl-RebuildPat is turned off in the Startup Suite, asked to turn it
-;;  on (and it is loaded: an App turned on is only autoloaded, see Agl:SuiteFileLoad). The
-;;  pattern rebuilt is read again (its units, its preview). Returns T when it was rebuilt:
+;;;  Pick hatch...: the pattern pat of the hatch e is in no .pat file of the support path, so a
+;;;  material could not draw it. Asked whether to rebuild it from the hatch (see
+;;;  Agl-RebuildPat); when Agl-RebuildPat is turned off in the Startup Suite, asked to turn it
+;;;  on (and it is loaded: an App turned on is only autoloaded, see Agl:SuiteFileLoad). The
+;;;  pattern rebuilt is read again (its units, its preview). Returns T when it was rebuilt:
 (defun Remote>>Agl:MaterialPatRebuild (e pat / key)
   (cond
     ((not (Agl:Ask (list (strcat "Pattern " pat " is missing: no .pat file of the support path has it.")
@@ -2419,11 +2419,11 @@
   )
 )
 
-;;  Pick hatch...: a hatch picked in the drawing gives its hatch settings to the hatch presets
-;;  selected (see Remote>>Agl:MaterialFromHatch), r the one shown. A pattern that no .pat file
-;;  has can be rebuilt first (see Remote>>Agl:MaterialPatRebuild), so its scale is read in the
-;;  units of the file rebuilt. Returns the settings ((column . value) ...), nil when none was
-;;  copied:
+;;;  Pick hatch...: a hatch picked in the drawing gives its hatch settings to the hatch presets
+;;;  selected (see Remote>>Agl:MaterialFromHatch), r the one shown. A pattern that no .pat file
+;;;  has can be rebuilt first (see Remote>>Agl:MaterialPatRebuild), so its scale is read in the
+;;;  units of the file rebuilt. Returns the settings ((column . value) ...), nil when none was
+;;;  copied:
 (defun Remote>>Agl:MaterialPickHatch (r / e o pat vals)
   (while (and (not e) (progn (setvar "ERRNO" 0) (or (setq e (entsel "\nSelect a hatch to copy <cancel>: ")) (= 7 (getvar "ERRNO")))))
     (cond
@@ -2467,9 +2467,9 @@
 ;;  The code the open button of the .pat file of the pattern closes the window with:
 (setq *hp:patcode* 14)
 
-;;  Show the Hatch Presets window, on the hatch preset id (nil: the last one), in .NET (see
-;;  Remote>>Agl:MaterialTab). OK and Save write the hatch presets file. Returns the hatch
-;;  preset selected on OK and Save, or nil on Cancel:
+;;;  Show the Hatch Presets window, on the hatch preset id (nil: the last one), in .NET (see
+;;;  Remote>>Agl:MaterialTab). OK and Save write the hatch presets file. Returns the hatch
+;;;  preset selected on OK and Save, or nil on Cancel:
 (defun Remote>>Agl:HatchPresetDialog (id)
   (Remote>>Agl:MaterialTab "HatchPreset" id)
 )
@@ -2480,14 +2480,14 @@
 ;;  here the preview of a hatch preset, which Quick Shape shows too, and the data of a
 ;;  material in the units of the drawing.
 
-;;  A band of the preview of a tile (see Installer\Windows\Engine\Hatch.cs), w wide: kind
-;;  "P" the hatch of the material mat (nil: missing, crossed out), "S" a space, "L" a line.
-;;  A hatch: "P?w?pattern?file?ppu?angle?scale?type", ppu the inches on paper of one unit of
-;;  its pattern: its scale in inches (a metric pattern: in mm), divided by the drawing scale
-;;  unless it keeps its size on paper (annotative or adaptive scaling: a Drafting hatch
-;;  preset; a Model one never does), as it plots; type its type (*mt:types*): a Drafting
-;;  hatch is previewed 1:1, never zoomed, so every Drafting hatch is seen at the same scale,
-;;  a Model one zoomed out to show its pattern:
+;;;  A band of the preview of a tile (see Installer\Windows\Engine\Hatch.cs), w wide: kind
+;;;  "P" the hatch of the material mat (nil: missing, crossed out), "S" a space, "L" a line.
+;;;  A hatch: "P?w?pattern?file?ppu?angle?scale?type", ppu the inches on paper of one unit of
+;;;  its pattern: its scale in inches (a metric pattern: in mm), divided by the drawing scale
+;;;  unless it keeps its size on paper (annotative or adaptive scaling: a Drafting hatch
+;;;  preset; a Model one never does), as it plots; type its type (*mt:types*): a Drafting
+;;;  hatch is previewed 1:1, never zoomed, so every Drafting hatch is seen at the same scale,
+;;;  a Model one zoomed out to show its pattern:
 (defun Remote>>Agl:MaterialBand (kind mat w / pat u s ds)
   (setq w (Remote>>Agl:MaterialNumP w 6))
   (cond
@@ -2520,12 +2520,12 @@
 ;;  57.2135 ng/(Pa.s.m2)), the US inch-pound perm of ASTM E96:
 (setq *mt:data* '((5 6.933471) (6 0.06242796) (7 5.678263) (8 0.688127) (9 0.0174784)))
 
-;;  T when the data are shown in imperial units (an imperial drawing, MEASUREMENT 0):
+;;;  T when the data are shown in imperial units (an imperial drawing, MEASUREMENT 0):
 (defun Remote>>Agl:MaterialImperial-p ()
   (= 0 (getvar "MEASUREMENT"))
 )
 
-;;  The number v as text, 4 significant digits at most (0.23574 -> "0.2357", 1234.5 -> "1235"):
+;;;  The number v as text, 4 significant digits at most (0.23574 -> "0.2357", 1234.5 -> "1235"):
 (defun Remote>>Agl:MaterialSig (v / e)
   (if (< 0 v)
     (progn
@@ -2538,28 +2538,28 @@
   )
 )
 
-;;  Show the Materials window, on the material id (nil: the last one), in .NET (see
-;;  Remote>>Agl:MaterialTab). OK and Save write the materials file. Returns the material
-;;  selected on OK and Save (its row of the file), or nil on Cancel:
+;;;  Show the Materials window, on the material id (nil: the last one), in .NET (see
+;;;  Remote>>Agl:MaterialTab). OK and Save write the materials file. Returns the material
+;;;  selected on OK and Save (its row of the file), or nil on Cancel:
 (defun Remote>>Agl:MaterialDialog (id)
   (Remote>>Agl:MaterialTab "Material" id)
 )
 
 ;;-------------------------=={ Hatch Presets and Materials in .NET }==------------------------;;
 
-;;  The Hatch Presets window (key "HatchPreset") or the Materials window ("Material"), opened
-;;  on the preset id (nil: the one shown last). Shown by AggioCad.Windows.dll, its presets made
-;;  into rows, read back, checked and saved by AggioCad.Core.dll with no Lisp in between
-;;  (Agl:HatchWindow, Agl:MatWindow: Installer\Windows\PresetTabs.cs, Installer\Core\Data
-;;  HatchTab.cs and MatTab.cs, the same values as the preset engine gave, checked by the
-;;  witness files of Installer\Core\Tests\Witness\Kept, hptab and mattab). The
-;;  Lisp gives it what only the Lisp has (Remote>>Agl:MaterialTabCtx): the layer keys, the
-;;  patterns of the support path and their units (status -3: asked once, when the window
-;;  opens, so a click of the Manager is answered at once), and runs the buttons that need it
-;;  (Remote>>Agl:MaterialTabCode), the window then shown again on the presets being edited.
-;;  A materials file of DynALisp 1.1 is split first (the Core reads the files written). mt:found
-;;  (the patterns found on the support path) is the one Remote>>Agl:MaterialPatRebuild adds a
-;;  pattern rebuilt to. Returns the preset selected on OK and Save (its row), nil on Cancel:
+;;;  The Hatch Presets window (key "HatchPreset") or the Materials window ("Material"), opened
+;;;  on the preset id (nil: the one shown last). Shown by AggioCad.Windows.dll, its presets made
+;;;  into rows, read back, checked and saved by AggioCad.Core.dll with no Lisp in between
+;;;  (Agl:HatchWindow, Agl:MatWindow: Installer\Windows\PresetTabs.cs, Installer\Core\Data
+;;;  HatchTab.cs and MatTab.cs, the same values as the preset engine gave, checked by the
+;;;  witness files of Installer\Core\Tests\Witness\Kept, hptab and mattab). The
+;;;  Lisp gives it what only the Lisp has (Remote>>Agl:MaterialTabCtx): the layer keys, the
+;;;  patterns of the support path and their units (status -3: asked once, when the window
+;;;  opens, so a click of the Manager is answered at once), and runs the buttons that need it
+;;;  (Remote>>Agl:MaterialTabCode), the window then shown again on the presets being edited.
+;;;  A materials file of DynALisp 1.1 is split first (the Core reads the files written). mt:found
+;;;  (the patterns found on the support path) is the one Remote>>Agl:MaterialPatRebuild adds a
+;;;  pattern rebuilt to. Returns the preset selected on OK and Save (its row), nil on Cancel:
 (defun Remote>>Agl:MaterialTab (key id / hatch file fn path tabs more res sta pats add mt:found)
   (setq hatch (= "HatchPreset" key)
         file  (if hatch "Agl-HatchPresets.xaml" "Agl-Materials.xaml")
@@ -2610,11 +2610,11 @@
   )
 )
 
-;;  What the window of Remote>>Agl:MaterialTab gets from the Lisp (see
-;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
-;;  (tabs T), and more (the patterns and their units, what a button gives the window shown
-;;  again): the system variables, the default Show group, the layer keys, the preset to show,
-;;  the tabs and the Open Docs buttons:
+;;;  What the window of Remote>>Agl:MaterialTab gets from the Lisp (see
+;;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
+;;;  (tabs T), and more (the patterns and their units, what a button gives the window shown
+;;;  again): the system variables, the default Show group, the layer keys, the preset to show,
+;;;  the tabs and the Open Docs buttons:
 (defun Remote>>Agl:MaterialTabCtx (key id path tabs more)
   (append
     (list (cons "contents" *agl:contents)
@@ -2640,17 +2640,17 @@
   )
 )
 
-;;  The units of the pattern p as the window gets them: (p units file), "" when no file has it
-;;  (see Remote>>Agl:MaterialPatUnits):
+;;;  The units of the pattern p as the window gets them: (p units file), "" when no file has it
+;;;  (see Remote>>Agl:MaterialPatUnits):
 (defun Remote>>Agl:MaterialTabUnits (p / u)
   (setq u (Remote>>Agl:MaterialPatUnits p))
   (list p (cond ((car u)) ("")) (cond ((cdr u)) ("")))
 )
 
-;;  The patterns and their units the window asks for (status -3): the Hatch Presets, those of
-;;  the .pat files of the support path (mt:found, read once each time the window opens, their
-;;  units read again: a .pat file added or changed), and the units of the patterns of its
-;;  Pattern list; the Materials, those of the patterns of the hatch presets (their previews):
+;;;  The patterns and their units the window asks for (status -3): the Hatch Presets, those of
+;;;  the .pat files of the support path (mt:found, read once each time the window opens, their
+;;;  units read again: a .pat file added or changed), and the units of the patterns of its
+;;;  Pattern list; the Materials, those of the patterns of the hatch presets (their previews):
 (defun Remote>>Agl:MaterialTabPats (key)
   (if (= "HatchPreset" key)
     (setq mt:found       (Remote>>Agl:SupportDefs "pat")
@@ -2668,18 +2668,18 @@
   )
 )
 
-;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
-;;  r, those selected), run here; what the window shown again is given ((key . value) ...: the
-;;  groups renamed, the values given to the presets selected, a pattern added):
-;;  The Hatch Presets: 5 the Layer Keys window on the hatch layer key (the key double-clicked
-;;  there given to column 8), *mt:legendcode* Draw legend... (the hatch presets selected, as
-;;  they are being edited), 8 the Preset Groups window, *mt:hatchpickcode* Pick hatch... (a
-;;  hatch picked in the drawing gives its settings, its pattern added to the Pattern list), the
-;;  codes of *hp:colorcodes* the color window of AutoCAD (the color picked given, its checkbox
-;;  checked), *hp:patcode* the .pat file of the pattern in Notepad.
-;;  The Materials: 8 the Preset Groups window on the groups of the materials, 9 the Hatch
-;;  Presets window on the Cut hatch preset, 10 on the Surface one (the Cut one when Same as
-;;  Cut), the hatch preset selected on OK given to column 3 or 4:
+;;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
+;;;  r, those selected), run here; what the window shown again is given ((key . value) ...: the
+;;;  groups renamed, the values given to the presets selected, a pattern added):
+;;;  The Hatch Presets: 5 the Layer Keys window on the hatch layer key (the key double-clicked
+;;;  there given to column 8), *mt:legendcode* Draw legend... (the hatch presets selected, as
+;;;  they are being edited), 8 the Preset Groups window, *mt:hatchpickcode* Pick hatch... (a
+;;;  hatch picked in the drawing gives its settings, its pattern added to the Pattern list), the
+;;;  codes of *hp:colorcodes* the color window of AutoCAD (the color picked given, its checkbox
+;;;  checked), *hp:patcode* the .pat file of the pattern in Notepad.
+;;;  The Materials: 8 the Preset Groups window on the groups of the materials, 9 the Hatch
+;;;  Presets window on the Cut hatch preset, 10 on the Surface one (the Cut one when Same as
+;;;  Cut), the hatch preset selected on OK given to column 3 or 4:
 (defun Remote>>Agl:MaterialTabCode (key sta res / r k c h ren vals f0)
   (setq r (cdr (assoc "shown" (cdr res))))
   (cond
@@ -2731,7 +2731,7 @@
 ;;  -> R h.ft2.F/Btu), mass per area (kg/m2 -> lb/ft2):
 (setq *mt:asmdata* '(5.678263 0.2048161))
 
-;;  The metres of a drawing unit (INSUNITS, else MEASUREMENT: millimetres or inches):
+;;;  The metres of a drawing unit (INSUNITS, else MEASUREMENT: millimetres or inches):
 (defun Remote>>Agl:MaterialUnitMetres (/ u)
   (setq u (getvar "INSUNITS"))
   (cond
@@ -2745,10 +2745,10 @@
   )
 )
 
-;;  The data of a layer of the material row m (Materials.csv: its data in SI) per drawing unit
-;;  of its thickness, in the units of the drawing (see *mt:asmdata*): (r-per-unit r-fixed
-;;  mass-per-unit), each nil when it is not known (no conductivity nor fixed resistance: no
-;;  resistance; no density: no mass):
+;;;  The data of a layer of the material row m (Materials.csv: its data in SI) per drawing unit
+;;;  of its thickness, in the units of the drawing (see *mt:asmdata*): (r-per-unit r-fixed
+;;;  mass-per-unit), each nil when it is not known (no conductivity nor fixed resistance: no
+;;;  resistance; no density: no mass):
 (defun Remote>>Agl:MaterialLayerData (m / u k r d fr fm)
   (setq u  (Remote>>Agl:MaterialUnitMetres)
         k  (distof (cond ((nth 5 m)) ("")) 2)
@@ -2763,12 +2763,12 @@
   )
 )
 
-;;  The thermal resistance and the mass per area of the layer l (see
-;;  Remote>>Agl:MaterialLayers), its materials among the material rows mats, in the units of
-;;  the drawing: (resistance mass), each nil when it is not known. A discontinuous layer (its
-;;  framing, a share f of its area) is the parallel path of the isothermal planes method of the
-;;  building code (NBC 9.36.2.4): its resistance 1 / (f / framing + (1 - f) / cavity), its mass
-;;  f x framing + (1 - f) x cavity, nil when either material has no such value:
+;;;  The thermal resistance and the mass per area of the layer l (see
+;;;  Remote>>Agl:MaterialLayers), its materials among the material rows mats, in the units of
+;;;  the drawing: (resistance mass), each nil when it is not known. A discontinuous layer (its
+;;;  framing, a share f of its area) is the parallel path of the isothermal planes method of the
+;;;  building code (NBC 9.36.2.4): its resistance 1 / (f / framing + (1 - f) / cavity), its mass
+;;;  f x framing + (1 - f) x cavity, nil when either material has no such value:
 (defun Remote>>Agl:MaterialLayerValues (l mats / th c fr f r m)
   (setq th (cond ((distof (cond ((caddr l)) ("")) 2)) (0.0))
         c  (Remote>>Agl:MaterialLayerOf (cadr l) th mats)
@@ -2788,9 +2788,9 @@
   )
 )
 
-;;  The resistance and the mass per area of a thickness th of the material id among the
-;;  material rows mats (see Remote>>Agl:MaterialLayerData): (resistance mass), each nil when
-;;  it is not known:
+;;;  The resistance and the mass per area of a thickness th of the material id among the
+;;;  material rows mats (see Remote>>Agl:MaterialLayerData): (resistance mass), each nil when
+;;;  it is not known:
 (defun Remote>>Agl:MaterialLayerOf (id th mats / m d)
   (setq m (vl-some '(lambda (x) (if (= (strcase id) (strcase (car x))) x)) mats)
         d (if m (Remote>>Agl:MaterialLayerData m) '(nil nil nil))
@@ -2798,16 +2798,16 @@
   (list (if (car d) (+ (* th (car d)) (cadr d))) (if (caddr d) (* th (caddr d))))
 )
 
-;;  The data of the layers ls of an assembly (see Remote>>Agl:MaterialLayers: their material
-;;  and their thickness, in drawing units; a discontinuous layer with its framing, see
-;;  Remote>>Agl:MaterialLayerValues), their materials among the material rows mats (nil:
-;;  read), its exterior side ext (its Exterior column: "Last", the last layer; else the first
-;;  one): (resistance mass n-resistance n-mass continuous n-continuous ratio), in the units of
-;;  the drawing, the totals of the layers whose value is known, then how many layers it is not
-;;  known for; the thermal resistance of its continuous layers (those without a framing, over
-;;  the thermal bridges of the framing; nil when no layer has a framing) and how many of them
-;;  it is not known for; the low permeance ratio (see Remote>>Agl:MaterialPermRatio: nil without
-;;  a layer of low permeance, -1 when a layer has no thermal resistance):
+;;;  The data of the layers ls of an assembly (see Remote>>Agl:MaterialLayers: their material
+;;;  and their thickness, in drawing units; a discontinuous layer with its framing, see
+;;;  Remote>>Agl:MaterialLayerValues), their materials among the material rows mats (nil:
+;;;  read), its exterior side ext (its Exterior column: "Last", the last layer; else the first
+;;;  one): (resistance mass n-resistance n-mass continuous n-continuous ratio), in the units of
+;;;  the drawing, the totals of the layers whose value is known, then how many layers it is not
+;;;  known for; the thermal resistance of its continuous layers (those without a framing, over
+;;;  the thermal bridges of the framing; nil when no layer has a framing) and how many of them
+;;;  it is not known for; the low permeance ratio (see Remote>>Agl:MaterialPermRatio: nil without
+;;;  a layer of low permeance, -1 when a layer has no thermal resistance):
 (defun Remote>>Agl:MaterialAssemblyData (ls mats ext / rs ms nr nm cs cn d)
   (if (not mats) (setq mats (cadr (Remote>>Agl:MaterialBoth))))
   (setq rs 0.0 ms 0.0 nr 0 nm 0 cn 0)
@@ -2824,12 +2824,12 @@
   (list rs ms nr nm cs cn (Remote>>Agl:MaterialPermRatio ls mats ext))
 )
 
-;;  The low permeance ratio of the layers ls (NBC 9.25.5.2, Position of Low Permeance
-;;  Materials): the thermal resistance of the layers outboard of the inner surface of the layer
-;;  checked Low permeance (that layer and those on the exterior side ext of it, see
-;;  Remote>>Agl:MaterialAssemblyData) divided by that of the layers inboard of it (the air films
-;;  not counted, as everywhere); nil without such a layer, -1 when a layer has no thermal
-;;  resistance or nothing is inboard:
+;;;  The low permeance ratio of the layers ls (NBC 9.25.5.2, Position of Low Permeance
+;;;  Materials): the thermal resistance of the layers outboard of the inner surface of the layer
+;;;  checked Low permeance (that layer and those on the exterior side ext of it, see
+;;;  Remote>>Agl:MaterialAssemblyData) divided by that of the layers inboard of it (the air films
+;;;  not counted, as everywhere); nil without such a layer, -1 when a layer has no thermal
+;;;  resistance or nothing is inboard:
 (defun Remote>>Agl:MaterialPermRatio (ls mats ext / out in d past bad)
   (if (= "LAST" (strcase (cond (ext) ("")))) (setq ls (reverse ls)))
   (if (vl-some '(lambda (l) (= "1" (nth 10 l))) ls)
@@ -2850,10 +2850,10 @@
   )
 )
 
-;;  The data d of an assembly (see Remote>>Agl:MaterialAssemblyData) as lines of text, in the
-;;  units of the drawing: "Thermal resistance RSI 3.52" (R in an imperial drawing) and "Mass
-;;  182 kg/m2", each with the number of layers it does not count; then, when it has them, the
-;;  thermal resistance of its continuous layers and its low permeance ratio:
+;;;  The data d of an assembly (see Remote>>Agl:MaterialAssemblyData) as lines of text, in the
+;;;  units of the drawing: "Thermal resistance RSI 3.52" (R in an imperial drawing) and "Mass
+;;;  182 kg/m2", each with the number of layers it does not count; then, when it has them, the
+;;;  thermal resistance of its continuous layers and its low permeance ratio:
 (defun Remote>>Agl:MaterialAssemblyText (d / imp)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (strcat "Thermal resistance  " (if imp "R " "RSI ") (Remote>>Agl:MaterialSig (car d))
@@ -2874,7 +2874,7 @@
   )
 )
 
-;;  The layers n a value of an assembly does not count, as text ("" for none):
+;;;  The layers n a value of an assembly does not count, as text ("" for none):
 (defun Remote>>Agl:MaterialAssemblyMiss (n)
   (cond
     ((= 0 n) "")

@@ -23,36 +23,31 @@
 ;;  Resources\Remote\Agl-DrawingSetup.lsp, where the default grid of the imperial
 ;;  and metric drawings (chosen in Agl-Settings) is checked when each drawing opens.
 
-;; Standard Grid
-;; Lists the grid settings with their aliases and applies the one picked.
-
+;;; Standard Grid
+;;; Lists the grid settings with their aliases and applies the one picked.
 (defun c:Agl-StandardGrid ()
   (Agl:ChildPicker "Agl-StandardGrid.lsp" "Standard Grid" "Double-click a grid (or OK) to apply it." '*sg:last*)
 )
 
-;;  Apply the grid preset key and confirm it:
+;;;  Apply the grid preset key and confirm it:
 (defun sg:apply (key)
   (Remote>>Agl:GridApply key)
   (princ (strcat "\nGrid set to " (Remote>>Agl:GridName key) "."))
   (princ)
 )
 
-;; Grid Inch
-;; Sets a 1/4 in grid with a 1 in major grid and a 1/8 in snap, converted in metric drawings.
-
+;;; Grid Inch
+;;; Sets a 1/4 in grid with a 1 in major grid and a 1/8 in snap, converted in metric drawings.
 (defun c:Pst-GridInch () (sg:apply "Inch"))
 
-;; Grid Foot
-;; Sets a 1 in grid with a 1 ft major grid and a 1/8 in snap, converted in metric drawings.
-
+;;; Grid Foot
+;;; Sets a 1 in grid with a 1 ft major grid and a 1/8 in snap, converted in metric drawings.
 (defun c:Pst-GridFoot () (sg:apply "Foot"))
 
-;; Grid Centimeter
-;; Sets a 2 mm grid with a 1 cm major grid and a 1 mm snap, converted in imperial drawings.
-
+;;; Grid Centimeter
+;;; Sets a 2 mm grid with a 1 cm major grid and a 1 mm snap, converted in imperial drawings.
 (defun c:Pst-GridCentimeter () (sg:apply "Centimeter"))
 
-;; Grid Meter
-;; Sets a 100 mm grid with a 1 m major grid and a 25 mm snap, converted in imperial drawings.
-
+;;; Grid Meter
+;;; Sets a 100 mm grid with a 1 m major grid and a 25 mm snap, converted in imperial drawings.
 (defun c:Pst-GridMeter () (sg:apply "Meter"))

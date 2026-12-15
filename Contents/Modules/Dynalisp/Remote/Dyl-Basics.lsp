@@ -16,15 +16,14 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The functions of Lee Mac (http://www.lee-mac.com, who keeps all the credit for them)
-;;  that the Dynalisp module uses, copied as they are from Modules\LeeMac\Remote\LM-Sub.lsp:
-;;  the lists and texts, a line of a CSV file. The library modules (LeeMac, gileCAD) are
-;;  loaded only once an App of another module needs them (Agl:LibsLoad in AggioCad.mnl), so
-;;  the Dynalisp module never relies on them. LM-Sub.lsp, loaded then, defines the same
-;;  functions again, the same code. A function changed here is changed in LM-Sub.lsp too.
-;;  The host has its own copy, under Agl:LM: (Remote\Agl-Basics.lsp, until it leaves the
-;;  module): a module function is never called by the host.
-
+;;;  The functions of Lee Mac (http://www.lee-mac.com, who keeps all the credit for them)
+;;;  that the Dynalisp module uses, copied as they are from Modules\LeeMac\Remote\LM-Sub.lsp:
+;;;  the lists and texts, a line of a CSV file. The library modules (LeeMac, gileCAD) are
+;;;  loaded only once an App of another module needs them (Agl:LibsLoad in AggioCad.mnl), so
+;;;  the Dynalisp module never relies on them. LM-Sub.lsp, loaded then, defines the same
+;;;  functions again, the same code. A function changed here is changed in LM-Sub.lsp too.
+;;;  The host has its own copy, under Agl:LM: (Remote\Agl-Basics.lsp, until it leaves the
+;;;  module): a module function is never called by the host.
 (defun Remote>>LM:lst->str (lst del)
   (if (cdr lst)
     (strcat (car lst) del (Remote>>LM:lst->str (cdr lst) del))

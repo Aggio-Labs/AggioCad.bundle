@@ -23,9 +23,8 @@
 ;;; Output: one compact line per unique group + count
 ;;; ===========================================================
 
-;; Multileader and Block List
-;; Lists the selected multileaders and blocks grouped by attribute values with a count per group.
-
+;;; Multileader and Block List
+;;; Lists the selected multileaders and blocks grouped by attribute values with a count per group.
 (defun c:Dyl-MultileaderList (/ ss i ent obj doc blocks blkname blkdef tag val key disp entry tally total count atts)
   (vl-load-com)
   (setq ss (ssget "_I" '((-4 . "<OR") (0 . "MULTILEADER") (0 . "INSERT") (-4 . "OR>"))))

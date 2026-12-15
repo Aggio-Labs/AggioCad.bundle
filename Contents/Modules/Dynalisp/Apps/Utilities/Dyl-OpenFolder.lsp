@@ -16,13 +16,12 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;; Open Folder
-;; Opens the repository, current drawing, template, sheet set or AutoCAD support folder in Windows Explorer.
-;; The sheet set folder is the nearest folder containing a .dst file, searching
-;; from the current drawing folder up through its parents. The support folder is the user
-;; Support folder of AutoCAD (ROAMABLEROOTPREFIX + Support: acad.cuix, the partial CUIx
-;; files AutoCAD saves there, the user's .pat and .lin files).
-
+;;; Open Folder
+;;; Opens the repository, current drawing, template, sheet set or AutoCAD support folder in Windows Explorer.
+;;; The sheet set folder is the nearest folder containing a .dst file, searching
+;;; from the current drawing folder up through its parents. The support folder is the user
+;;; Support folder of AutoCAD (ROAMABLEROOTPREFIX + Support: acad.cuix, the partial CUIx
+;;; files AutoCAD saves there, the user's .pat and .lin files).
 (defun Local>>Dyl:Explore (*dir)
   ;; *dir = [str] folder to open (quoted, trailing backslash removed for explorer)
   (if (and *dir (vl-file-directory-p *dir))
@@ -45,9 +44,8 @@
   )
 )
 
-;; Open Folder
-;; Opens the repository, current drawing, template, sheet set or AutoCAD support folder in Windows Explorer.
-
+;;; Open Folder
+;;; Opens the repository, current drawing, template, sheet set or AutoCAD support folder in Windows Explorer.
 (defun c:Dyl-OpenFolder (/ *opt *dir)
   (initget
     "Repository CurrentDrawing Template SheetSet sUpport _R C T S U"

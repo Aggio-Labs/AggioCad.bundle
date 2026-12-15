@@ -32,7 +32,7 @@
 ;; Lineweights (1/100 mm) of the last digits 0 to 9:
 (setq LCW:weights '(13 18 25 35 50 70 100 140 200 13))
 
-;; Lineweight (1/100 mm) of the ACI color aci:
+;;; Lineweight (1/100 mm) of the ACI color aci:
 (defun LCW:WeightOf (aci)
   (cond
     ((<= 1 aci 7) (nth aci LCW:weights))
@@ -41,8 +41,8 @@
   )
 )
 
-;; Last digit (0 to 8) of the standard lineweight nearest to lw (1/100 mm), nil for
-;; Default, ByLayer and ByBlock:
+;;; Last digit (0 to 8) of the standard lineweight nearest to lw (1/100 mm), nil for
+;;; Default, ByLayer and ByBlock:
 (defun LCW:Digit (lw / d i)
   (if (<= 0 lw)
     (progn
@@ -58,8 +58,8 @@
   )
 )
 
-;; ACI color of the lineweight lw (1/100 mm) keeping the hue of the color aci: aci when it
-;; already matches, nil when there is none (Default lineweight, 0.13 or 2.00 on a pen or grey):
+;;; ACI color of the lineweight lw (1/100 mm) keeping the hue of the color aci: aci when it
+;;; already matches, nil when there is none (Default lineweight, 0.13 or 2.00 on a pen or grey):
 (defun LCW:ColorOf (aci lw / d)
   (cond
     ((not (setq d (LCW:Digit lw))) nil)
@@ -70,7 +70,7 @@
   )
 )
 
-;; Layer names (upper case) of the objects selected, nil when nothing is selected:
+;;; Layer names (upper case) of the objects selected, nil when nothing is selected:
 (defun LCW:SelLayers (/ ss i lay lst)
   (if (setq ss (ssget))
     (repeat (setq i (sslength ss))
@@ -81,8 +81,8 @@
   lst
 )
 
-;; Match the lineweight of the layers with their color (tocolor nil), or their color with
-;; their lineweight (tocolor T), on every layer or on the layers of the selected objects:
+;;; Match the lineweight of the layers with their color (tocolor nil), or their color with
+;;; their lineweight (tocolor T), on every layer or on the layers of the selected objects:
 (defun LCW:Run (tocolor / *error* doc scp sel ed nam aci lw new n ok bad)
   (defun *error* (msg)
     (if doc (vla-EndUndoMark doc))
@@ -148,9 +148,8 @@
   (princ)
 )
 
-;; Layer Color Weight
-;; Matches the lineweight of the layers with their color, or their color with their lineweight (Agl Standard).
-
+;;; Layer Color Weight
+;;; Matches the lineweight of the layers with their color, or their color with their lineweight (Agl Standard).
 (defun c:Dyl-LayerColorWeight (/ mode)
   (initget "Lineweight Color")
   (setq mode (cond ((getkword "\nMatch the layer [Lineweight/Color] to the other <Lineweight>: ")) ("Lineweight")))
@@ -158,13 +157,11 @@
 )
 
 
-;; Layer Lineweight By Color
-;; Sets the lineweight of the layers from their color (Agl Standard: color ##0 = 0.13, ##1 = 0.18...).
-
+;;; Layer Lineweight By Color
+;;; Sets the lineweight of the layers from their color (Agl Standard: color ##0 = 0.13, ##1 = 0.18...).
 (defun c:Pst-LayerWeightByColor () (LCW:Run nil))
 
 
-;; Layer Color By Lineweight
-;; Sets the last digit of the layer colors from their lineweight, keeping their hue (Agl Standard).
-
+;;; Layer Color By Lineweight
+;;; Sets the last digit of the layer colors from their lineweight, keeping their hue (Agl Standard).
 (defun c:Pst-LayerColorByWeight () (LCW:Run T))

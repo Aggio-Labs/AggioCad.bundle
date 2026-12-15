@@ -72,10 +72,10 @@
 ;;  The tab shown last during the session:
 (if (not *agl:mgrlast*) (setq *agl:mgrlast* "QuickDraw"))
 
-;;  The tabs of the Manager opened on the tab key: those of the Apps turned on, and key.
-;;  The index of the Startup Suite read once for all the tabs, as the startup of the drawing
-;;  checked it (Agl:SuiteFileOn-p for each tab listed the Apps files and checked the index
-;;  each time: 170 ms at each opening):
+;;;  The tabs of the Manager opened on the tab key: those of the Apps turned on, and key.
+;;;  The index of the Startup Suite read once for all the tabs, as the startup of the drawing
+;;;  checked it (Agl:SuiteFileOn-p for each tab listed the Apps files and checked the index
+;;;  each time: 170 ms at each opening):
 (defun Remote>>Agl:ManagerTabs (key / on)
   (foreach r (cdr (Agl:SuiteRead))
     (if (= "1" (car r)) (setq on (cons (strcase (nth 3 r)) on)))
@@ -83,12 +83,12 @@
   (vl-remove-if-not '(lambda (tab) (or (= key (car tab)) (member (strcase (nth 3 tab)) on))) *agl:mgrtabs*)
 )
 
-;;  The time of each step of the last opening of the Manager in this drawing (a tab shown,
-;;  another tab picked, Save...), for Agl-Diagnostics: *agl:mgrtimes* ((step . ms) ...), each
-;;  step its own time, without the steps timed inside it; *agl:mgrtotal* (tab ms), the whole
-;;  of it. Remote>>Agl:ManagerTimed applies f to args and adds its time to the step name,
-;;  while the Manager runs (*agl:mgrtiming*); out of it, it only applies f. A step is timed
-;;  where it is called, so the window of a tool shown out of the Manager times nothing:
+;;;  The time of each step of the last opening of the Manager in this drawing (a tab shown,
+;;;  another tab picked, Save...), for Agl-Diagnostics: *agl:mgrtimes* ((step . ms) ...), each
+;;;  step its own time, without the steps timed inside it; *agl:mgrtotal* (tab ms), the whole
+;;;  of it. Remote>>Agl:ManagerTimed applies f to args and adds its time to the step name,
+;;;  while the Manager runs (*agl:mgrtiming*); out of it, it only applies f. A step is timed
+;;;  where it is called, so the window of a tool shown out of the Manager times nothing:
 (defun Remote>>Agl:ManagerTimed (name f args / in t0 dt r p)
   (if (not *agl:mgrtiming*)
     (apply f args)
@@ -110,8 +110,8 @@
   )
 )
 
-;;  The window of the tool of tab (its App loaded first, once). Returns what to draw, nil
-;;  when the window was closed otherwise, or could not be shown:
+;;;  The window of the tool of tab (its App loaded first, once). Returns what to draw, nil
+;;;  when the window was closed otherwise, or could not be shown:
 (defun Remote>>Agl:ManagerShow (tab / f)
   (setq f (nth 4 tab))
   (if (not (eval f)) (Remote>>Agl:ManagerTimed (strcat (nth 1 tab) ": its App loaded") 'Agl:SuiteFileLoad (list (nth 3 tab))))
@@ -121,11 +121,11 @@
   )
 )
 
-;;  The Manager on the tab key (nil: the tab shown last), then the window of each tab picked
-;;  until one is closed (OK, Cancel, Draw). What was drawn is drawn once it is closed.
-;;  The window is modeless (see the top of this file): this call shows it and returns nil,
-;;  and each button that needs the Lisp runs Remote>>Agl:ManagerEvent, which runs it again
-;;  on the tab of the window (*agl:mgrevent*):
+;;;  The Manager on the tab key (nil: the tab shown last), then the window of each tab picked
+;;;  until one is closed (OK, Cancel, Draw). What was drawn is drawn once it is closed.
+;;;  The window is modeless (see the top of this file): this call shows it and returns nil,
+;;;  and each button that needs the Lisp runs Remote>>Agl:ManagerEvent, which runs it again
+;;;  on the tab of the window (*agl:mgrevent*):
 (defun Remote>>Agl:Manager (key / *agl:wintabs* *agl:wintab* *agl:mgrtiming* tabs i tab res r t0)
   (setq *agl:mgrtiming* T
         *agl:mgrtimes*  nil
@@ -168,10 +168,10 @@
   res
 )
 
-;;  A button of the Manager that needs the Lisp, run at the command line (key: the tab the
-;;  Manager was opened on, tab: the tab of the window): the tool of the tab runs again and
-;;  gets the button from its window, as from a modal window. The window is closed when the
-;;  Lisp did not show it again (OK, Cancel, an error):
+;;;  A button of the Manager that needs the Lisp, run at the command line (key: the tab the
+;;;  Manager was opened on, tab: the tab of the window): the tool of the tab runs again and
+;;;  gets the button from its window, as from a modal window. The window is closed when the
+;;;  Lisp did not show it again (OK, Cancel, an error):
 (defun Remote>>Agl:ManagerEvent (key tab / *agl:mgrevent* r)
   (setq *agl:mgrevent* tab
         r              (vl-catch-all-apply 'Remote>>Agl:Manager (list key))
@@ -183,23 +183,23 @@
   (princ)
 )
 
-;;  The Manager on the tab key showing the preset id: the tab gets it once, as it is first
-;;  shown (*agl:mgrselect*, (key . id), see Remote>>Agl:ManagerSelect); shown again (a button,
-;;  another tab), it shows the preset it was on:
+;;;  The Manager on the tab key showing the preset id: the tab gets it once, as it is first
+;;;  shown (*agl:mgrselect*, (key . id), see Remote>>Agl:ManagerSelect); shown again (a button,
+;;;  another tab), it shows the preset it was on:
 (defun Remote>>Agl:ManagerOn (key id)
   (setq *agl:mgrselect* (cons key id))
   (Remote>>Agl:Manager key)
 )
 
-;;  The preset the tab key is asked to show (see Remote>>Agl:ManagerOn), nil: the one shown
-;;  last. Asked once:
+;;;  The preset the tab key is asked to show (see Remote>>Agl:ManagerOn), nil: the one shown
+;;;  last. Asked once:
 (defun Remote>>Agl:ManagerSelect (key / id)
   (if (= key (car *agl:mgrselect*)) (setq id (cdr *agl:mgrselect*)))
   (setq *agl:mgrselect* nil)
   id
 )
 
-;;  The tabs of the tools whose windows are in Remote (no App to load):
+;;;  The tabs of the tools whose windows are in Remote (no App to load):
 (defun Remote>>Agl:ManagerMaterials () (Remote>>Agl:MaterialDialog (Remote>>Agl:ManagerSelect "Materials")) nil)
 (defun Remote>>Agl:ManagerHatchPresets () (Remote>>Agl:HatchPresetDialog (Remote>>Agl:ManagerSelect "HatchPresets")) nil)
 

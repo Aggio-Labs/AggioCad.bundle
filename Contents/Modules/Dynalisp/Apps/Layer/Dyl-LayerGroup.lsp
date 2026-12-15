@@ -878,9 +878,8 @@
 )
 
 
-;; Layer Groups
-;; Creates the standard Dynalisp layer group filters in the Layer Properties Manager.
-
+;;; Layer Groups
+;;; Creates the standard Dynalisp layer group filters in the Layer Properties Manager.
 (defun c:Dyl-LayerGroup ()
   (Dyl:LayGroup)
 )

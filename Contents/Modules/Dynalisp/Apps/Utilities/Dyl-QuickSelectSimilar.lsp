@@ -766,13 +766,12 @@
 ;;;   Main command: reference -> window loop -> selection -> grips.
 ;;; --------------------------------------------------------------------------
 
-;; Quick Select Similar
-;; Selects the visible objects matching the types and properties chosen in a window.
-
+;;; Quick Select Similar
+;;; Selects the visible objects matching the types and properties chosen in a window.
 (defun c:Dyl-QuickSelectSimilar (/ *error* old-cmdecho space pre-ss type-counts res status excluded result)
 
   ;; ------------------------------------------------------------------------
-  ;; Error handler: restores system variables.
+  ;;; Error handler: restores system variables.
   ;; ------------------------------------------------------------------------
   (defun *error* (msg)
     (if old-cmdecho (setvar "CMDECHO" old-cmdecho))

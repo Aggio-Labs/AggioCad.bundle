@@ -411,9 +411,8 @@
   )
 )
 
-;; Import Layer Filters
-;; Imports the layer filters of another drawing into the current drawing.
-
+;;; Import Layer Filters
+;;; Imports the layer filters of another drawing into the current drawing.
 (defun c:Dyl-LayerImportFiltersFromDwg (/ *error* doc cur path res srcdoc release srclay nodes legacy
                   pat sel conflicts i undo oldcmd lpm
                   lfi:*layers* lfi:*index* lfi:*names* lfi:*created* lfi:*mode*
@@ -565,9 +564,8 @@
   (princ)
 )
 
-;; List Layer Filters
-;; Lists the layer filter tree of the current drawing at the command line.
-
+;;; List Layer Filters
+;;; Lists the layer filter tree of the current drawing at the command line.
 (defun c:Pst-ListLayerFilters (/ nodes)
   (setq nodes (lfi:read-tree
                 (lfi:get-filter-dict

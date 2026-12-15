@@ -101,9 +101,8 @@
   n
 )
 
-;; Reset Linetype Scale
-;; Resets the linetype scale of every object in model space and all layouts to 1.0.
-
+;;; Reset Linetype Scale
+;;; Resets the linetype scale of every object in model space and all layouts to 1.0.
 (defun c:Dyl-ResetLinetypeScale (/ *error* doc total spaces oldcmd)
 
   (defun *error* (msg)

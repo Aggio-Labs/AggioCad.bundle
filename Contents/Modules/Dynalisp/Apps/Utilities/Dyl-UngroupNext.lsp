@@ -53,9 +53,8 @@
 ;;;      ungrouped at every level.
 ;;;-----------------------------------------------------------------------
 
-;; Ungroup Nested
-;; Removes every group, at every nesting level, that contains the selected objects.
-
+;;; Ungroup Nested
+;;; Removes every group, at every nesting level, that contains the selected objects.
 (defun c:Dyl-UngroupNext (/ doc ss n i selentities anydeleted groups grouplist grp gname count j memberobj matched)
 
   (vl-load-com)

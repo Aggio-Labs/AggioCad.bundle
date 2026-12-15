@@ -2,9 +2,8 @@
 ; Changes all block entities to layer "0" with color, linetype & lineweight ByBlock
 (vl-load-com)
 
-;; Fix Blocks ByBlock
-;; Moves the entities of the selected block definitions to layer 0 with ByBlock color, linetype and lineweight.
-
+;;; Fix Blocks ByBlock
+;;; Moves the entities of the selected block definitions to layer 0 with ByBlock color, linetype and lineweight.
 (defun c:Dyl-SetByBlock (/ SSET intCount ENAM ELST BNAM FLST FIX1)
   (defun FIX1 (BNAM / BENAM BONAM)
     (if (not (member BNAM FLST))
@@ -44,9 +43,8 @@
   (princ)
 )
 
-;; Select All Blocks
-;; Selects every block reference in the drawing.
-
+;;; Select All Blocks
+;;; Selects every block reference in the drawing.
 (defun c:Pst-SelectAllBlocks (/ ss)
   (setq ss (ssget "_X" '((0 . "INSERT"))))
   (command "_.PSELECT" ss "")

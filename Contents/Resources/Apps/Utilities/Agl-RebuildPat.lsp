@@ -788,15 +788,14 @@
 ;;;   target folder is in the support file search path.
 ;;; --------------------------------------------------------------------------
 
-;; Rebuild Patterns
-;; Rebuilds the .pat files of the hatch patterns missing from the support path.
-
+;;; Rebuild Patterns
+;;; Rebuilds the .pat files of the hatch patterns missing from the support path.
 (defun c:Agl-RebuildPat (/ *error* old-dimzin doc folder hatches scope selected-p seen ed name key existing-pat action
                          new-name rebuilt replaced renamed available cancelled failed path-added
                         )
 
   ;; ------------------------------------------------------------------------
-  ;; Error handler: restores system variables and reports real errors only
+  ;;; Error handler: restores system variables and reports real errors only
   ;; ------------------------------------------------------------------------
   (defun *error* (msg)
     (if old-dimzin (setvar "DIMZIN" old-dimzin))
@@ -951,9 +950,8 @@
 ;;;   created if it does not exist yet.
 ;;; --------------------------------------------------------------------------
 
-;; Open Patterns Folder
-;; Opens the pattern folder used by Agl-RebuildPat in Windows Explorer.
-
+;;; Open Patterns Folder
+;;; Opens the pattern folder used by Agl-RebuildPat in Windows Explorer.
 (defun c:Pst-OpenPats (/ folder shell opened)
 
   ;; ------------------------------------------------------------------------
