@@ -1,6 +1,6 @@
-# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host (Contents\Resources\AggioCad.cuix),
-# its AggioDevs tab (Contents\Resources\AggioDevs.cuix) and the tab of each module that has one
-# (Modules\Dynalisp\DynALispModule.cuix)
+# BuildRibbon.py - build the ribbon tabs of AggioCad: the tab of the host
+# (Contents\Resources\AggioCad.cuix), its AggioDevs tab (Contents\Resources\AggioDevs.cuix) and
+# the tab of each module that has one (Modules\Dynalisp\DynALispModule.cuix)
 # Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
 #
 #   python Installer\Ribbon\BuildRibbon.py [--sheet <icons.png>] [--pictures]
@@ -362,8 +362,8 @@ class Builder:
             )
         return '\n'.join(
             [
-                sp
-                + f'<RibbonCommandButton UID="{uid}" Id="AcRibbonCommandButton" Text="{attr(text)}" ButtonStyle="{style}" '
+                sp + f'<RibbonCommandButton UID="{uid}" Id="AcRibbonCommandButton" '
+                f'Text="{attr(text)}" ButtonStyle="{style}" '
                 f'MenuMacroID="{self.macro_ids[cmd]}" KeyTip="">',
                 sp
                 + '  <TooltipTitle xlate="true" UID="{}">{}</TooltipTitle>'.format(
@@ -379,8 +379,8 @@ class Builder:
         sp = ' ' * ind
         return '\n'.join(
             [
-                sp
-                + f'<RibbonSeparator UID="{self.uid()}" Id="AcRibbonSeparator" SeparatorStyle="Line">',
+                sp + f'<RibbonSeparator UID="{self.uid()}" Id="AcRibbonSeparator" '
+                f'SeparatorStyle="Line">',
                 sp + '  ' + REV,
                 sp + '</RibbonSeparator>',
             ]
@@ -410,8 +410,8 @@ class Builder:
             self.tr.setdefault(lang, []).append((split, '', text, label, '', ''))
         out = [
             sp
-            + '<RibbonSplitButton UID="{}" Id="AcRibbonSplitButton" Text="{}" KeyTip="" SmallImage="" '
-            'LargeImage="" Behavior="{}" ListStyle="IconText" ButtonStyle="{}" '
+            + '<RibbonSplitButton UID="{}" Id="AcRibbonSplitButton" Text="{}" KeyTip="" '
+            'SmallImage="" LargeImage="" Behavior="{}" ListStyle="IconText" ButtonStyle="{}" '
             'Grouping="false">'.format(
                 split, attr(text), 'SplitFollowStaticText' if static else 'SplitFollow', style
             ),
@@ -685,7 +685,8 @@ def build():
     ]
     pre = f'RBN_{T.tag}_PANEL_'
     refs = [
-        f'      <RibbonPanelSourceReference UID="RBN_{T.tag}_REF_{uid[len(pre) :]}" PanelId="{uid}" ResizeStyle="Default">\n'
+        f'      <RibbonPanelSourceReference UID="RBN_{T.tag}_REF_{uid[len(pre) :]}" '
+        f'PanelId="{uid}" ResizeStyle="Default">\n'
         f'        {REV}\n      </RibbonPanelSourceReference>'
         for uid, _ in srcs
     ]
@@ -701,7 +702,8 @@ def build():
             '  <RibbonTabSourceCollection>',
             # WorkspaceBehavior: the tab of a partial CUIx is added to the workspaces of the
             # main CUIx (without it, it is never shown nor offered in Show Tabs):
-            f'    <RibbonTabSource Text="{TAB}" UID="RBN_{T.tag}_TAB" KeyTip="{T.keytip}" WorkspaceBehavior="MergeOrAddTab">',
+            f'    <RibbonTabSource Text="{TAB}" UID="RBN_{T.tag}_TAB" KeyTip="{T.keytip}" '
+            f'WorkspaceBehavior="MergeOrAddTab">',
             '      ' + REV,
             f'      <Name xlate="true" UID="XLS_{T.tag}_TAB">{TAB}</Name>',
         ]
@@ -711,7 +713,8 @@ def build():
     popmenus = context_menus(b, cmds)
     menugroup = '\n'.join(
         [
-            '<MenuGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
+            '<MenuGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" '
+            'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
             f'Name="{MENUGROUP}" DisplayName="{MENUGROUP}">',
             '  <MacroGroup Name="%s">' % ('DynALisp' if not T.key else TAB),
         ]
@@ -805,11 +808,13 @@ def write_cuix(menugroup, ribbon, popmenus, images):
     imgs = sorted(images.items())
     bom = '﻿'
     ctypes = (
-        bom
-        + '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/'
-        'content-types"><Default Extension="cui" ContentType="text/xml" /><Default Extension="rels" ContentType='
-        '"application/vnd.openxmlformats-package.relationships+xml" /><Default Extension="png" ContentType='
-        '"image/png" /><Default Extension="xml" ContentType="text/xml" /></Types>'
+        bom + '<?xml version="1.0" encoding="utf-8"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="cui" ContentType="text/xml" />'
+        '<Default Extension="rels" '
+        'ContentType="application/vnd.openxmlformats-package.relationships+xml" />'
+        '<Default Extension="png" ContentType="image/png" />'
+        '<Default Extension="xml" ContentType="text/xml" /></Types>'
     )
     rels = [
         bom

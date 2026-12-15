@@ -41,8 +41,8 @@ column (a picture wider than the column is scaled down to fit). A window is draw
 shown in dark mode, and in the light theme (<Page>-window-light.png), shown in light mode.
 
 Every page has the same frame (docs.css): the header (the logo, which leads to the home of
-its set, the language switch and What's New), the navigation column (the link to the other set, first,
-then every page of its module index by group, the windows of a program under it, the page
+its set, the language switch and What's New), the navigation column (the link to the other set,
+first, then every page of its module index by group, the windows of a program under it, the page
 shown picked; the other modules,
 the conventions in the Developer docs and the Licence under it), the path of the page above its
 title (module / group / program of a window) and the same footer, which links the Licence (the
@@ -157,8 +157,8 @@ TEXTS = {
         'conventions': 'Conventions',
         'to_dev': 'Developer docs',
         'to_guide': 'Back to the User Guide',
-        'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, see the '
-        '<a href="{licence}">Licence</a>',
+        'footer': 'Author: Samuel Martineau, Copyright &copy; {year} &ndash; free software, '
+        'see the <a href="{licence}">Licence</a>',
         'search': 'Search the tools',
         'hint': 'Name, command, alias or keyword',
         'tool': 'Tool',
@@ -181,8 +181,8 @@ TEXTS = {
         'conventions': 'Conventions',
         'to_dev': 'Docs d&eacute;veloppeur',
         'to_guide': "Retour au guide d'utilisation",
-        'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, voir la '
-        '<a href="{licence}">Licence</a>',
+        'footer': 'Auteur : Samuel Martineau, Copyright &copy; {year} &ndash; logiciel libre, '
+        'voir la <a href="{licence}">Licence</a>',
         'search': 'Rechercher un outil',
         'hint': 'Nom, commande, alias ou mot-clé',
         'tool': 'Outil',
@@ -196,7 +196,8 @@ TEXTS = {
 }
 # The texts of the Developer home (in English only, as the Developer docs):
 DEV = {'source': 'Source on GitHub', 'readme': 'Read me', 'search': 'Search the developer docs'}
-# The What's New of the Developer docs: every change merged, from Installer\Docs\CHANGELOG.dev.md (dev_news):
+# The What's New of the Developer docs: every change merged, from
+# Installer\Docs\CHANGELOG.dev.md (dev_news):
 DEV_NEWS = 'dev/whats-new.html'
 # The short name of a module in the column and on the home (its index title for another one):
 LABELS = {
@@ -570,7 +571,10 @@ def footer(code, dst, year='2026'):
 def header_home(dst, code, kind):
     """Return the logo of the header (a link to the home of the set) and the menu link."""
     home = home_file(code) if kind == 'guide' else 'dev/index.html'
-    return '<a id="home" href="{}" title="{}">{}AggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">{}</a>'.format(
+    return (
+        '<a id="home" href="{}" title="{}">{}AggioCad <span>Docs</span></a>\n'
+        '        <a class="menu" href="#nav">{}</a>'
+    ).format(
         relative(home, dst),
         text(code, 'home'),
         mark(dst),
@@ -697,7 +701,10 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
                 + ''.join(
                     f'<span class="on" title="{name}">{label_}</span>'
                     if c == code
-                    else f'<a href="{home_file(c)}" hreflang="{c}" lang="{c}" title="{name}">{label_}</a>'
+                    else (
+                        f'<a href="{home_file(c)}" hreflang="{c}" lang="{c}" '
+                        f'title="{name}">{label_}</a>'
+                    )
                     for c, _, label_, name, _ in BuildDocs.LANGS
                 )
                 + '</nav>'
@@ -708,7 +715,10 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
                 + ''.join(
                     f'<span class="on" title="{name}">{label_}</span>'
                     if c == 'en'
-                    else f'<span class="off" title="The developer docs are in English only">{label_}</span>'
+                    else (
+                        '<span class="off" title="The developer docs are in English only">'
+                        f'{label_}</span>'
+                    )
                     for c, _, label_, name, _ in BuildDocs.LANGS
                 )
                 + '</nav>'
@@ -863,7 +873,8 @@ SEARCH_JS = """(function () {
       return [all(t.name) ? 0 : all(t.cmds) ? 1 : 2, t];
     }).sort(function (a, b) { return a[0] - b[0] || a[1][0].localeCompare(b[1][0]); });
     hits.forEach(function (h) {
-      var t = h[1], tr = document.createElement('tr'), td = cell(tr), a = document.createElement('a');
+      var t = h[1], tr = document.createElement('tr'), td = cell(tr);
+      var a = document.createElement('a');
       a.href = t[1]; a.textContent = t[0]; td.appendChild(a);
       var where = document.createElement('span');
       where.className = 'where'; where.textContent = t[2] + (t[3] ? ' \\u00b7 ' + t[3] : '');
@@ -891,7 +902,8 @@ SEARCH_JS = """(function () {
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && document.activeElement !== q && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+    var el = document.activeElement;
+    if (e.key === '/' && el !== q && !/INPUT|TEXTAREA/.test(el.tagName)) {
       e.preventDefault(); q.focus();
     }
   });
@@ -915,9 +927,11 @@ def search_box(data, code, label=None):
     return (
         '<div class="search" id="search" data-found="{}" hidden>\n'
         '<label for="q">{}</label>\n'
-        '<input type="search" id="q" placeholder="{}" autocomplete="off" spellcheck="false" aria-describedby="found">\n'
+        '<input type="search" id="q" placeholder="{}" autocomplete="off" spellcheck="false" '
+        'aria-describedby="found">\n'
         '<p class="found" id="found" aria-live="polite"></p>\n</div>\n'
-        '<div class="programs commands wide" id="results" hidden>\n<table>\n<thead><tr><th>{}</th><th>{}</th></tr></thead>\n'
+        '<div class="programs commands wide" id="results" hidden>\n'
+        '<table>\n<thead><tr><th>{}</th><th>{}</th></tr></thead>\n'
         '<tbody></tbody>\n</table>\n</div>\n'.format(
             found,
             label or text(code, 'search'),
@@ -925,7 +939,8 @@ def search_box(data, code, label=None):
             text(code, 'tool'),
             text(code, 'desc'),
         ),
-        f'\n<script type="application/json" id="tools">{data}</script>\n<script>\n{SEARCH_JS}\n</script>',
+        f'\n<script type="application/json" id="tools">{data}</script>\n'
+        f'<script>\n{SEARCH_JS}\n</script>',
     )
 
 
@@ -1084,9 +1099,11 @@ def dev_news():
         body,
     )
     body = (
-        "<h1>What's New for Developers</h1>\n<p>Every change merged, newest first: each pull request "
-        f'and what it changed. What the users see of them is in the <a href="{relative(NEWS, DEV_NEWS)}">What\'s New</a> of the '
-        f'User Guide.</p>\n<div class="devnews">\n{body}\n</div>'
+        "<h1>What's New for Developers</h1>\n"
+        '<p>Every change merged, newest first: each pull request and what it changed. '
+        f'What the users see of them is in the <a href="{relative(NEWS, DEV_NEWS)}">'
+        "What's New</a> of the User Guide.</p>\n"
+        f'<div class="devnews">\n{body}\n</div>'
     )
     return template(DEV_NEWS, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
 
@@ -1155,8 +1172,9 @@ and of each module, or `BuildSite.py`), following its `AGENTS.md`, its
 conventions (`Conventions/README.md`) and those of Aggio Labs
 (<https://github.com/Aggio-Labs/.github/tree/main/conventions>).
 """
-# The line that ends the part of Aggio Labs of .editorconfig and .gitattributes (conventions/Files.md
-# of Aggio-Labs/.github); the website takes that part of the copies of this repository, then:
+# The line that ends the part of Aggio Labs of .editorconfig and .gitattributes
+# (conventions/Files.md of Aggio-Labs/.github); the website takes that part of the copies of this
+# repository, then:
 SHARED_END = '# --- This repository ---'
 SHARED_OWN = """
 # Every file of this repository is written by Installer/Docs/BuildSite.py of

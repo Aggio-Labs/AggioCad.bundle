@@ -264,7 +264,10 @@ def wall(r):
             layer(VOID, '25'),
             layer(ABS if ab in ('both', 'rwboth') else VOID, '89', True, f'{WOOD}~23'),
         ]
-        desc = 'Two rows of 38x89 wood studs at 400 or 600 mm o.c. on separate 38x89 plates 25 mm apart.'
+        desc = (
+            'Two rows of 38x89 wood studs at 400 or 600 mm o.c. on separate 38x89 plates 25 mm '
+            'apart.'
+        )
     elif kind in ('EW', 'EW140'):
         d = '140' if kind == 'EW140' else '89'
         core = [layer(ABS, d, True, f'{WOOD}~{PCT[studs]}')]
@@ -328,20 +331,35 @@ def wall(r):
             )
         elif studs == 'strap2':
             pre = post = [layer(ABS, '38')]
-            desc += ' 38x38 wood strapping at 600 mm o.c. on each side, absorptive material filling the space.'
+            desc += (
+                ' 38x38 wood strapping at 600 mm o.c. on each side, absorptive material '
+                'filling the space.'
+            )
         elif studs == 'steel65':
             pre = post = [layer(ABS, '65')]
-            desc += ' 65 mm steel studs at 600 mm o.c. on each side, absorptive material filling the space.'
+            desc += (
+                ' 65 mm steel studs at 600 mm o.c. on each side, absorptive material filling '
+                'the space.'
+            )
         elif studs == 'wood64':
             pre = post = [layer(ABS, '64', False, f'{WOOD}~20')]
-            desc += ' 38x64 wood studs at 600 mm o.c. on each side, absorptive material filling the space.'
+            desc += (
+                ' 38x64 wood studs at 600 mm o.c. on each side, absorptive material filling '
+                'the space.'
+            )
         elif studs == 'zbar':
             pre = post = [layer(ABS, '50')]
-            desc += ' 50 mm metal Z-bars at 600 mm o.c. on each side, absorptive material filling the space.'
+            desc += (
+                ' 50 mm metal Z-bars at 600 mm o.c. on each side, absorptive material filling '
+                'the space.'
+            )
         if rcs:
             if rcs.startswith('2@'):
                 pre = post = [rc_layer()]
-                desc += f' Resilient metal channels at {spacing_text(rcs[2:])} o.c. on each side, absorptive material optional.'
+                desc += (
+                    f' Resilient metal channels at {spacing_text(rcs[2:])} o.c. on each side, '
+                    f'absorptive material optional.'
+                )
             else:
                 pre = [rc_layer(fill)]
                 desc += f' Resilient metal channels at {spacing_text(rcs)} o.c. on one side' + (
@@ -356,7 +374,10 @@ def wall(r):
     inside = board_text(s1)[0].upper() + board_text(s1)[1:] + ' on the inside'
     if s2 == 'sheathing':
         side2 = [layer('mt-OSB', '11')]
-        desc += f' {inside}, exterior OSB or plywood sheathing (note 17) or exterior gypsum sheathing (note 18) and cladding (note 19).'
+        desc += (
+            f' {inside}, exterior OSB or plywood sheathing (note 17) or exterior gypsum '
+            f'sheathing (note 18) and cladding (note 19).'
+        )
     elif s2 == 'osb':
         side2 = [layer('mt-OSB', '11')]
         desc += f' {inside}, exterior OSB or plywood sheathing (note 17) and cladding (note 19).'
@@ -365,10 +386,16 @@ def wall(r):
         desc += f' {inside}, exterior gypsum sheathing (note 18) and cladding (note 19).'
     elif s2 == 'veneer':
         side2 = [layer('mt-OSB', '11'), layer('mt-AirWall20', '25'), layer('mt-Brick', '90')]
-        desc += f' {inside}, exterior wood, gypsum or insulated sheathing (note 20) and a masonry veneer 89 mm thick at least.'
+        desc += (
+            f' {inside}, exterior wood, gypsum or insulated sheathing (note 20) and a masonry '
+            f'veneer 89 mm thick at least.'
+        )
     elif s2.endswith('+osb'):
         side2 = [layer('mt-OSB', '12.7')] + boards(s2[:-4])
-        desc += f' {board_text(s1)} on the channel side, 12.7 mm OSB and {board_text(s2[:-4])} on the other.'
+        desc += (
+            f' {board_text(s1)} on the channel side, 12.7 mm OSB and {board_text(s2[:-4])} on '
+            f'the other.'
+        )
         desc = desc.replace('. 2 layers', '. 2 layers')
     else:
         side2 = boards(s2) if s2 != '-' else []
@@ -449,10 +476,16 @@ def floor(r):
         )
     elif kind == 'OWSJ50':
         ls = [layer('mt-Concrete', '50'), layer(VOID, '300', True)]
-        desc = 'Open web steel joists at 400 mm o.c. with a 50 mm concrete deck; the depth of the joists is not set by the table (300 here).'
+        desc = (
+            'Open web steel joists at 400 mm o.c. with a 50 mm concrete deck; the depth of the '
+            'joists is not set by the table (300 here).'
+        )
     elif kind == 'CSJ65':
         ls = [layer('mt-Concrete', '65'), layer(VOID, '300', True)]
-        desc = 'Composite steel joists at 1250 mm o.c. with 65 mm of concrete (155 kg/m2 at least); the depth of the joists is not set by the table (300 here).'
+        desc = (
+            'Composite steel joists at 1250 mm o.c. with 65 mm of concrete (155 kg/m2 at '
+            'least); the depth of the joists is not set by the table (300 here).'
+        )
     elif kind in JOISTS:
         d, what = JOISTS[kind]
         if top == 'GC25':
@@ -470,10 +503,16 @@ def floor(r):
             desc += '15.5 mm plywood, OSB or waferboard (or 17 mm T&G lumber) subfloor. '
         elif sub == '11+15.5':
             ls += [layer('mt-Plywood', '11'), layer('mt-Plywood', '15.5')]
-            desc += 'Subfloor of 11 mm sanded plywood, OSB or waferboard under 15.5 mm plywood, OSB or waferboard (or 17 mm T&G lumber). '
+            desc += (
+                'Subfloor of 11 mm sanded plywood, OSB or waferboard under 15.5 mm plywood, '
+                'OSB or waferboard (or 17 mm T&G lumber). '
+            )
         elif sub == '15.5+15.5':
             ls += [layer('mt-Plywood', '15.5'), layer('mt-Plywood', '15.5')]
-            desc += 'Subfloor of 2 layers of 15.5 mm plywood, OSB or waferboard (or 17 mm T&G lumber on top). '
+            desc += (
+                'Subfloor of 2 layers of 15.5 mm plywood, OSB or waferboard (or 17 mm T&G '
+                'lumber on top). '
+            )
         ls.append(layer(ABS if ab == 'abs' else VOID, d, True))
         at = f'not more than {sp[:-3]} mm o.c.' if sp.endswith('max') else f'{sp} mm o.c.'
         desc += f'{what} at {at} (depth not set by the table: {d} here)'
@@ -495,7 +534,10 @@ def floor(r):
     if sup == 'DRC':
         a, b = ceil.split('+')
         ls += boards(a) + [rc_layer()] + boards(b)
-        desc += f' {board_text(a)[0].upper() + board_text(a)[1:]} fixed to the framing, resilient metal channels at 400 or 600 mm o.c. through it, {board_text(b)} on the channels.'
+        desc += (
+            f' {board_text(a)[0].upper() + board_text(a)[1:]} fixed to the framing, resilient '
+            f'metal channels at 400 or 600 mm o.c. through it, {board_text(b)} on the channels.'
+        )
     elif ceil != '-':
         ls += boards(ceil)
         desc += f' Ceiling of {board_text(ceil)}.'

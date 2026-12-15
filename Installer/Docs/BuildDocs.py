@@ -46,8 +46,9 @@ The commands of a program are the first rows of its program table, written here 
 Startup Suite and the aliases of DynALisp (StartupSuite.csv, Aliases.csv, the defaults, never
 the copies of the user): Command, its main command then its child commands as their Lisp file
 spells them (the main one and "and N others" past three), and Default aliases, the short names
-of all of them, outlined apart from the commands (six and "and N others" past eight, "None" when it has none), each "see the
-commands" leading to its table of command names and aliases (#aliases) when it has one. A page
+of all of them, outlined apart from the commands (six and "and N others" past eight, "None" when
+it has none), each "see the commands" leading to its table of command names and aliases
+(#aliases) when it has one. A page
 whose Lisp file the Startup Suite does not index (a window, the core) keeps the rows written
 by hand.
 
@@ -187,7 +188,8 @@ def nav(path, eol, indent):
             out.append(f'<span class="on" title="{name}">{label}</span>')
         elif os.path.exists(target):
             out.append(
-                f'<a href="{os.path.basename(target)}" hreflang="{c}" lang="{c}" title="{name}">{label}</a>'
+                f'<a href="{os.path.basename(target)}" hreflang="{c}" lang="{c}" '
+                f'title="{name}">{label}</a>'
             )
         else:
             out.append(f'<span class="off" title="{off}">{label}</span>')
@@ -688,7 +690,8 @@ def release_notes(version):
                     out.append('')
                     w = min(true_width(pic) or NOTES_WIDTH, NOTES_WIDTH)
                     out.append(
-                        f'  <img src="{site_url(pic)}" alt="{html.escape(title.rstrip("."))}" width="{w}">'
+                        f'  <img src="{site_url(pic)}" alt="{html.escape(title.rstrip("."))}" '
+                        f'width="{w}">'
                     )
                     out.append('')
         return (
@@ -802,7 +805,8 @@ def site_path(page):
 def write_pages(pages, write=True):
     """Write DocsPages.txt (only when it changed). Returns True when it changed."""
     lines = [
-        '# DocsPages.txt - the pages of the DynALisp docs website, written by Installer/Docs/BuildDocs.py',
+        '# DocsPages.txt - the pages of the DynALisp docs website, written by '
+        'Installer/Docs/BuildDocs.py',
         '# <Module>/<path> of each page; a module index: its title and first sentence after tabs',
     ]
     for p in sorted(pages, key=site_path):  # the same order on every system
@@ -939,7 +943,8 @@ def main():
                         print('   ' + shown(p))
         if mod == 'LeeMac':
             print(
-                f"{mod}: {len(dev)} dev pages (the guide pages are Lee Mac's own: no dev page each)."
+                f"{mod}: {len(dev)} dev pages (the guide pages are Lee Mac's own: no dev page "
+                f'each).'
             )
             continue
         withdev = [p for p in base if os.path.exists(twin(p))]

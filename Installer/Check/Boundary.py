@@ -287,7 +287,8 @@ def main():
         with open(BASELINE, 'w', encoding='utf-8', newline='\n') as f:
             f.write(
                 '# The crossings between the AggioCad host and its modules still to take away\n'
-                '# (written by Installer\\Check\\Boundary.py --write; see Conventions\\Modules.md).\n'
+                '# (written by Installer\\Check\\Boundary.py --write; see '
+                'Conventions\\Modules.md).\n'
                 '# <kind>\t<file of the caller>\t<name>\n'
             )
             for c in sorted(found):

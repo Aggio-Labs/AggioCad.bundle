@@ -312,7 +312,8 @@ write(
     loc_out,
     [
         '// Dynalisp snippets: local copies of the Lee Mac subfunctions (LM-Sub.lsp)',
-        '// Generated from Contents/Modules/LeeMac/Remote/LM-Sub.lsp; the Remote>> prefix is renamed Local>>.',
+        '// Generated from Contents/Modules/LeeMac/Remote/LM-Sub.lsp; the Remote>> prefix is '
+        'renamed Local>>.',
         '// "Requires" in the description lists the other Local>> functions to insert with it.',
     ],
     loc,
@@ -321,7 +322,8 @@ write(
     rem_out,
     [
         '// Dynalisp snippets: calls to the built-in Remote Lee Mac subfunctions (LM-Sub.lsp)',
-        '// Generated from Contents/Modules/LeeMac/Remote/LM-Sub.lsp; <prefix>/a is the apply form.',
+        '// Generated from Contents/Modules/LeeMac/Remote/LM-Sub.lsp; <prefix>/a is the apply '
+        'form.',
     ],
     rem,
 )

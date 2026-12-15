@@ -236,7 +236,8 @@ def mark(ring, colors=(ORANGE, TEAL)):
 def logo(ring, colors=(ORANGE, TEAL)):
     """Return the SVG file of the logo, its ring in the colour ring."""
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="100" height="100">'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="100" '
+        'height="100">'
         f'<title>DynALisp</title>{mark(ring, colors)}</svg>\n'
     )
 
