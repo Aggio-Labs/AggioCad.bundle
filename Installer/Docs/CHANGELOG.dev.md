@@ -32,11 +32,14 @@ commits.
 - Shots: a section of a window of pages is drawn on its page (`ShowOf`)
 - Everything set from Settings: `SettingsMore.cs` reads and writes the
   settings read where they are used (reactor commands, preferred draw order
-  preset, group shown first, measure shown, ribbon parts off, texts redrawn by
+  preset, measure shown, ribbon parts off, texts redrawn by
   Display colors); open buttons 9 to 11 (User Files, Startup Suite, Layer
   Keys) and 20 (window places reset in .NET)
 - The window opens on All settings, its search box focused, and comes back to
   the page shown after a command
+- Preset windows: Set default removed; one setting, Group shown at opening
+  (`DynalispPresetShowLast`): All each time, or the group shown last, kept in
+  `DynalispPresetShow<tool>` by `PresetTabs.cs` as the window closes
 
 ### #113 Fix the lineweights of multileader blocks and during a plot
 

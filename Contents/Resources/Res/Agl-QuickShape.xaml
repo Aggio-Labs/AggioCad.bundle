@@ -69,7 +69,6 @@
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Show"/>
             <ComboBox x:Name="shg" DockPanel.Dock="Left" Width="150"/>
-            <Button x:Name="shd" DockPanel.Dock="Left" Content="Set default"/>
             <TextBlock x:Name="pcn" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Dyl.Muted}"/>
           </DockPanel>
           <!-- The titles of the columns of the list (the same widths as its items): -->

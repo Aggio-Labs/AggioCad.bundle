@@ -25,7 +25,8 @@
 //   dop  DynalispDrawOrderPreset        the preferred draw order preset (the Draw Order window)
 //   dct  DynalispDisplayColorsTexts     the texts Display colors draws as a copy ("dcl" given to
 //                                       the Lisp when it changes, which tells the plugin)
-//   ps?  DynalispPresetShow<tool>       the group each preset window shows first
+//   psl  DynalispPresetShowLast         "1": each preset window opens on the group it showed
+//                                       last (PresetTabs.cs), else on All
 //   sam  DynalispStartActivityMeasure   the measure of the active time on the Start page
 //   rbo  DynalispRibbonOff              the parts of AggioCad.Ribbon.dll turned off for a test
 //                                       (read when AutoCAD starts)
@@ -59,12 +60,6 @@ namespace AggioCad.Windows
             public List<(string Key, string Label)> Items;
         }
 
-        static readonly (string Tile, string Tool, string Kind)[] Shows =
-        {
-            ("psq", "QuickDraw", null), ("psa", "QuickDrawAssembly", null), ("psh", "HatchPreset", null),
-            ("pss", "QuickShape", null), ("psm", "Material", "Material"),
-        };
-
         static List<Choice> Choices(Bundle b)
         {
             var res = new List<Choice>();
@@ -80,12 +75,11 @@ namespace AggioCad.Windows
                 Tile = "dct", Env = "DynalispDisplayColorsTexts", Default = "1", Slot = "dcl",
                 Items = new List<(string, string)> { ("0", "Mtext with color codes"), ("1", "Every Mtext"), ("2", "Mtext, texts and attributes") },
             });
-            foreach (var (tile, tool, kind) in Shows)
+            res.Add(new Choice
             {
-                var items = new List<(string, string)> { ("", "All") };
-                items.AddRange(Safe(() => Groups.Of(b, kind)).Select(g => (g, g)));
-                res.Add(new Choice { Tile = tile, Env = "DynalispPresetShow" + tool, Default = "", Items = items });
-            }
+                Tile = "psl", Env = "DynalispPresetShowLast", Default = "",
+                Items = new List<(string, string)> { ("", "All groups"), ("1", "The group shown last") },
+            });
             res.Add(new Choice
             {
                 Tile = "sam", Env = "DynalispStartActivityMeasure", Default = "Working",

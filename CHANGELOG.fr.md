@@ -43,8 +43,10 @@ avaient leur propre fenêtre sont des sections de ces pages, chacune activée pa
 l'interrupteur à côté de son titre.
 Tout se règle maintenant à partir de là : vos fichiers, la taille des
 fenêtres, les commandes et alias, les clés de calque, le préréglage d'ordre
-d'affichage, le groupe que chaque fenêtre de préréglages montre d'abord. La
-fenêtre s'ouvre sur tous les réglages, prête pour une recherche.
+d'affichage. La fenêtre s'ouvre sur tous les réglages, prête pour une
+recherche. Les fenêtres de préréglages s'ouvrent sur tous les groupes, ou sur
+le dernier groupe montré si vous préférez : un seul choix dans Settings pour
+toutes.
 
 ![La fenêtre des paramètres et sa barre latérale](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
 

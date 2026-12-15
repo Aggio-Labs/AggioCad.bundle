@@ -362,7 +362,7 @@ changing the simulation, its zones, its climates or what it shows.
   aliases), **Overrides** (Drawing Settings, File Preferences, Converted units,
   System variables, Commands, Revisions), **Layer keys**, **Reactors** (the
   master switch, then one toggle per reactor, the commands they leave alone),
-  **Presets** (the group each preset window shows first) and **Developer**
+  **Presets** (the group the preset windows open on) and **Developer**
   (Developer mode), at the foot of the side bar. A section whose settings turn
   on with one switch has it at the right of its title, its settings under it,
   greyed out while it is off; every other on/off setting is a small check box
@@ -376,8 +376,8 @@ changing the simulation, its zones, its climates or what it shows.
   window (Samuel, 2026-12-14: a window that stays light). The search reads the
   hints too and shows each section found whole, the words found marked.
 - **Everything is set from there** (Samuel, 2026-12-14): a setting also chosen
-  in a tool of its own (the preferred draw order preset, the group a preset
-  window shows first, the measure of the active time) is in the window too. A
+  in a tool of its own (the preferred draw order preset, the measure of the
+  active time) is in the window too. A
   setting its tool reads each time it needs it, with nothing to apply, is read
   and written by `Installer\Windows\SettingsMore.cs`, never a slot of
   `Settings.cs`.

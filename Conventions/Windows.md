@@ -341,10 +341,11 @@ agreed, add it here, with the reason for it.
     - The list heights and the docs follow.
 - The **view choices** of a window (the sort of its list, the group it shows)
   are not settings: they stay in the window, never in the Settings window. They
-  are kept for the session, or, with a **Set default** button beside them, saved
-  as the one the window opens on: a `Dynalisp*` user setting of the tool
-  (`DynalispPresetShow<tool>` for the Show group of the preset windows), off
-  (All) until the user sets it.
+  are kept for the session. The Show group of the preset windows is the
+  exception: one setting for all of them (*Group shown at opening* of
+  Agl-Settings, `DynalispPresetShowLast`), each window opening on All, or on
+  the group it showed last (kept in `DynalispPresetShow<tool>` as it closes),
+  never a Set default button in the window (Samuel, 2026-12-15).
 - A window that lists items and edits the selected one (presets, materials,
   layer keys, rules...) lets **several items be selected** in its list
   (`multiple_select = true`, `SelectionMode="Extended"` in WPF; Ctrl / Shift

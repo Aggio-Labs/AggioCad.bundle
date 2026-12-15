@@ -110,7 +110,6 @@
         </DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
           <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Show"/>
-          <Button x:Name="shd" DockPanel.Dock="Right" Content="Set default"/>
           <ComboBox x:Name="shg"/>
         </DockPanel>
         <Grid DockPanel.Dock="Top" Margin="6,0,10,4">

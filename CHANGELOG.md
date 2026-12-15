@@ -59,9 +59,10 @@ picked in a side bar, and a search finds any setting by its name or by what it
 does. The settings that had their own window are
 sections of these pages, each turned on by the switch next to its title.
 Everything is set from there now: your files, the window sizes, the
-commands and aliases, the layer keys, the draw order preset, the group each
-preset window shows first. The window opens on all the settings, ready for a
-search.
+commands and aliases, the layer keys, the draw order preset. The window opens
+on all the settings, ready for a search. The preset windows open on every
+group, or on the group shown last if you prefer: one choice in Settings for
+all of them.
 
 ![The Settings window and its side bar](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
 

@@ -446,31 +446,14 @@
           </GroupBox>
 
           <!-- ===== Presets ===== -->
-          <!-- The group each preset window shows first (DynalispPresetShow<tool>, SettingsMore.cs), All
-               or one of the groups of the presets (Groups.csv) or of the materials (MaterialGroups.csv): -->
-          <GroupBox ToolTip="The group of presets each window shows when it opens, so the list starts on the ones you use. The Show list of the window changes it too." Header="Group shown first" agl:Win.Page="presets">
-            <StackPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="The group of Quick Draw presets shown when Quick Draw opens.">
-                <ComboBox x:Name="psq" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Quick Draw"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="The group of assemblies shown when Assembly Presets opens.">
-                <ComboBox x:Name="psa" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Assemblies"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="The group of hatch presets shown when Hatch Presets opens.">
-                <ComboBox x:Name="psh" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Hatch presets"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="The group of shapes shown when Quick Shape opens.">
-                <ComboBox x:Name="pss" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Quick Shape"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,0" ToolTip="The group of materials shown when Materials opens.">
-                <ComboBox x:Name="psm" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Materials"/>
-              </DockPanel>
-            </StackPanel>
+          <!-- The group the preset windows of the Manager open on (DynalispPresetShowLast,
+               SettingsMore.cs): All each time, or the group shown last (kept in
+               DynalispPresetShow<tool> by PresetTabs.cs): -->
+          <GroupBox ToolTip="What the list of each preset window shows when it opens: Quick Draw, Assembly Presets, Hatch Presets, Quick Shape and Materials." Header="Preset windows" agl:Win.Page="presets">
+            <DockPanel ToolTip="All groups: the Show list starts on every preset each time a window opens. The group shown last: each window opens on the group it showed when it was closed.">
+              <ComboBox x:Name="psl" DockPanel.Dock="Right" Width="260"/>
+              <TextBlock Style="{DynamicResource Dyl.Label}" Text="Group shown at opening"/>
+            </DockPanel>
           </GroupBox>
 
           <!-- ===== Developer ===== -->
