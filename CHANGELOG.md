@@ -49,9 +49,10 @@ it on in Agl-Settings > Display > Display colors.
 
 ### New: See why a line looks the way it does
 
-Hover an object to see its layer, color, linetype and lineweight as set and as
-they resolve, its pen and the width and color it is shown in. Type LWM, or click
-Lineweight Monitor in the Troubleshooting panel; type it again to turn it off.
+Move the cursor over the drawing: a small box follows it and shows the layer,
+color, linetype and lineweight of each object as set and as they resolve, its
+pen and the width and color it is shown in. Type LWM, or click Lineweight
+Monitor in the Troubleshooting panel; press Escape to turn it off.
 
 ### New: Two softer model space backgrounds
 

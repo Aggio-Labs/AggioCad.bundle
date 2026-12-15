@@ -24,9 +24,11 @@ commits.
 
 - New host App `Agl-LineweightMonitor` (alias `LWM`, Troubleshooting): toggles
   `(Agl:LineweightMonitor)` of `AggioCad.Lineweights.dll` for the session
-- `Monitor.cs`: a `PointMonitor` tooltip, each property as set then resolved
-  along the block path, pen and width as `Wide.cs` draws them
-- `AggioCad.DisplayColors.dll`: `Explain.Shown(ObjectId[])`, the colour shown,
+- `Monitor.cs`: at each move of the `PointMonitor`, each property as set then
+  resolved along the block path, pen and width as `Wide.cs` draws them
+- `Box.cs`: a see-through WPF box beside the cursor (swatch and rows), the mouse
+  goes through it; Escape (`PreTranslateMessage`) turns the monitor off
+- `AggioCad.DisplayColors.dll`: `Explain.Shown(ObjectId[], out int)`, the colour,
   called by reflection (no reference between the two plugins)
 - Ribbon button and icon, docs EN/FR and DevDocs page
 

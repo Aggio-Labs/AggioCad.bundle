@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// Shown(path): what Display colors shows an object in, for the Lineweight monitor of
-// AggioCad.Lineweights (Monitor.cs), which calls it by reflection so that neither plugin needs
+// Shown(path, out rgb): what Display colors shows an object in, for the Lineweight monitor of
+// AggioCad.Lineweights (Monitor.cs, its box), which calls it by reflection so that neither plugin needs
 // the other. The path is the one AutoCAD gives for the object under the cursor: the block
 // references it is in, from the outermost, then the object; each resolved as a draw resolves
 // it (Paints.Resolve: layer 0 and ByBlock take what the reference is shown with). Main thread
@@ -32,8 +32,10 @@ namespace AggioCad.DisplayColors
     public static class Explain
     {
         // The colour the object at the end of the path is shown in, and why; null while off.
-        public static string Shown(ObjectId[] path)
+        // rgb: that colour as 0xRRGGBB, -1 when it keeps its own.
+        public static string Shown(ObjectId[] path, out int rgb)
         {
+            rgb = -1;
             var mode = Settings.Mode;
             if (mode == Mode.ByLayer || path == null || path.Length == 0) return null;
             string by = " (Display colors: " + Name(mode) + ")";
@@ -51,7 +53,12 @@ namespace AggioCad.DisplayColors
                         if (i < path.Length - 1) { outer = f; continue; }
                         if (Settings.KeepNoPlot && f.NoPlot) return "its own, its layer does not plot" + by;
                         var p = Paints.PaintOf(f, s, s.TableOf(e.BlockId), mode);
-                        if (p != null) return Text(p) + by;
+                        if (p != null)
+                        {
+                            rgb = p.True ? (p.R << 16) | (p.G << 8) | p.B
+                                 : p.Aci > 0 && p.Aci < 256 ? Autodesk.AutoCAD.Colors.EntityColor.LookUpRgb((byte)p.Aci) & 0xFFFFFF : -1;
+                            return Text(p) + by;
+                        }
                         return (mode == Mode.PlotStyle ? "its own true color" : "its own, no color for its layer") + by;
                     }
                 }

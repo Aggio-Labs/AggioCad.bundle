@@ -42,9 +42,9 @@
 //   - (Agl:ScaledLineweights "Explain" handle) says why an object is as wide as it is
 //     (Explain.cs), for the Assistant.
 //   - The Lineweight monitor (Agl-LineweightMonitor, (Agl:LineweightMonitor "Toggle"), for the
-//     session): a tooltip on the object under the cursor with its properties as set and as
-//     resolved, its pen and the width it is shown at (Monitor.cs), on or off whatever the
-//     setting says.
+//     session, Escape turns it off): a box beside the cursor with the properties of the
+//     object under it as set and as resolved, its pen and the width it is shown at
+//     (Monitor.cs, Box.cs), on or off whatever the setting says.
 //   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
 //     settings again and regenerates the drawings (the current one now, the others when they
 //     become current). The plugin reads its settings itself when it loads.
@@ -125,7 +125,7 @@ namespace AggioCad.Lineweights
             return Status();
         }
 
-        // (Agl:LineweightMonitor): "on" or "off". "Toggle", "On" or "Off" turns the tooltip of
+        // (Agl:LineweightMonitor): "on" or "off". "Toggle", "On" or "Off" turns the box of
         // the object under the cursor on or off first (Monitor.cs).
         [LispFunction("Agl:LineweightMonitor")]
         public static object LineweightMonitor(ResultBuffer args)
@@ -142,7 +142,7 @@ namespace AggioCad.Lineweights
         static string Status()
         {
             if (_error != null) return "not added: " + _error;
-            string monitor = Monitor.On ? "; Lineweight monitor on, " + Monitor.Shown + " tooltips"
+            string monitor = Monitor.On ? "; Lineweight monitor on, " + Monitor.Shown + " objects read"
                 + (Monitor.LastError != null ? ", last error: " + Monitor.LastError : "") : "";
             if (!Settings.On) return "off" + monitor;
             double s = (double)Wide.Ticks / Stopwatch.Frequency;

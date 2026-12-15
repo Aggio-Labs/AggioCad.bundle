@@ -30,20 +30,21 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>A line looks too thick, too thin or in the wrong color? Hover over it: a tooltip shows how it is set and what it is shown with, so you see at once where its width and its color come from.</p>
+<p>A line looks too thick, too thin or in the wrong color? Move the cursor over it: a small box follows the cursor and shows how it is set and what it is shown with, so you see at once where its width and its color come from.</p>
 <!-- picture: images/Agl-LineweightMonitor-use.gif -->
 <h2>How To Use</h2>
 <div class="spacedbullets">
 <ol>
 <li>Type <span class="fixw">LWM</span>, or click <em>Lineweight Monitor</em> in the Troubleshooting panel of the ribbon.</li>
-<li>Rest the cursor on an object, without a command running: its tooltip opens.</li>
+<li>Move the cursor over the objects, without a command running: the box shows the object under the cursor at once.</li>
 <li>Read each property as it is set on the object, then, after <span class="fixw">&gt;</span>, the value it takes (ByLayer, ByBlock, layer 0 of a block).</li>
-<li>Type <span class="fixw">LWM</span> again to turn it off.</li>
+<li>Press Escape, or type <span class="fixw">LWM</span> again, to turn it off.</li>
 </ol>
 </div>
-<h2>The Tooltip</h2>
+<h2>The Box</h2>
 <div class="spacedbullets">
 <ul>
+<li><strong>Swatch</strong> &ndash; the color the object is shown in.</li>
 <li><strong>First line</strong> &ndash; the kind of object, and the blocks or xrefs it is in.</li>
 <li><strong>Layer</strong> &ndash; its layer; in a block, an object on layer 0 shows the layer of the block it takes.</li>
 <li><strong>Color, Linetype, Lineweight, Transparency</strong> &ndash; as set, then as resolved. <strong>Plot style</strong> too in a drawing of named plot styles.</li>
@@ -63,7 +64,7 @@
 <h2>Good To Know</h2>
 <div class="spacedbullets">
 <ul>
-<li>It stays on until you turn it off or close AutoCAD, in every drawing.</li>
+<li>It stays on until you press Escape, turn it off or close AutoCAD, in every drawing.</li>
 <li>It works without Scaled lineweights or Display colors: the properties are always shown.</li>
 <li>Nothing is changed in the drawing.</li>
 </ul>
@@ -72,7 +73,7 @@
 <div class="spacedbullets">
 <ul>
 <li>A dimension or a multileader is shown as one object: the lines inside it keep their own lineweights.</li>
-<li>No tooltip while a command runs.</li>
+<li>No box while a command runs.</li>
 </ul>
 </div>
 <p><a href="../index.htm">&larr; AggioCad docs index</a></p>

@@ -30,10 +30,11 @@ tracés. Activez-le dans Agl-Settings > Display > Display colors.
 
 ### Nouveau : Voir pourquoi une ligne s'affiche ainsi
 
-Survolez un objet pour voir son calque, sa couleur, son type de ligne et son
-épaisseur tels que réglés et tels que résolus, sa plume, et la largeur et la
-couleur dans lesquelles il est affiché. Tapez LWM, ou cliquez sur Moniteur
-d'épaisseurs dans le groupe Dépannage ; tapez-le de nouveau pour l'éteindre.
+Passez le curseur sur le dessin : une petite boîte le suit et montre le calque,
+la couleur, le type de ligne et l'épaisseur de chaque objet tels que réglés et
+tels que résolus, sa plume, et la largeur et la couleur dans lesquelles il est
+affiché. Tapez LWM, ou cliquez sur Moniteur d'épaisseurs dans le groupe
+Dépannage ; appuyez sur Échap pour l'éteindre.
 
 ### Nouveau : Deux fonds plus doux pour l'espace objet
 

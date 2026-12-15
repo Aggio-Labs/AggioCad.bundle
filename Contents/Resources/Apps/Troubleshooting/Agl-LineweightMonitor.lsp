@@ -16,17 +16,18 @@
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-;;  The tooltip is shown by AggioCad.Lineweights.dll (Monitor.cs of Installer\Lineweights),
+;;  The box beside the cursor is shown by AggioCad.Lineweights.dll (Monitor.cs and Box.cs of
+;;  Installer\Lineweights),
 ;;  which reads, for the object under the cursor (in a block too), its layer, colour,
 ;;  linetype, lineweight, transparency and plot style as set and as resolved, the pen of the
 ;;  plot style table and the width Scaled lineweights shows it at, and asks
-;;  AggioCad.DisplayColors.dll the colour it is shown in. It stays on for the session.
+;;  AggioCad.DisplayColors.dll the colour it is shown in. It stays on for the session, until
+;;  Escape or the command again.
 
 ;;-------------------------=={ Commands }==------------------------;;
 
 ;; Lineweight Monitor
-;; Turns on or off the tooltip of the object under the cursor: its properties as set and as
-;; shown, its pen and the width it is shown at.
+;; Turns on or off a box beside the cursor with the object under it: its layer, color, linetype and lineweight as set and as shown, its pen and the width it is shown at.
 
 (defun c:Agl-LineweightMonitor (/ r)
   (if Agl:LineweightMonitor
@@ -37,7 +38,7 @@
           ((vl-catch-all-error-p r)
            (strcat "\nLineweight monitor: " (vl-catch-all-error-message r)))
           ((= r "on")
-           "\nLineweight monitor on: hover an object to see its properties, its pen and the width it is shown at. Run again to turn it off.")
+           "\nLineweight monitor on: move the cursor over the objects to see their properties, their pen and the width they are shown at. Press Escape or run it again to turn it off.")
           ("\nLineweight monitor off.")
         )
       )
