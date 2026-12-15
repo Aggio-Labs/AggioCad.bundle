@@ -146,7 +146,7 @@ namespace AggioCad.Ribbon
         // and a few items not found (their id | label | macro).
         public static object RibbonLangInfo(ResultBuffer args)
         {
-            return string.Format(CultureInfo.InvariantCulture, 
+            return string.Format(CultureInfo.InvariantCulture,
                 "Language: {0} (at startup: {13}, given by Lisp: {1}); texts: {2} ({3}); AggioCad tab: {4}; panels: {5} of {6}; " +
                 "items: {7} of {8} (by id {9}, by macro {10}, by label {11}); applied: {14}; not found: {12}",
                 Lang, _asked ? "yes" : "no", _entries?.Count ?? 0, _file ?? "none",
