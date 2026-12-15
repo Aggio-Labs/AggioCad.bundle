@@ -41,6 +41,10 @@
 //     and a layout changes none, and is not followed by a regeneration.
 //   - (Agl:ScaledLineweights "Explain" handle) says why an object is as wide as it is
 //     (Explain.cs), for the Assistant.
+//   - The Lineweight monitor (Agl-LineweightMonitor, (Agl:LineweightMonitor "Toggle"), for the
+//     session): a tooltip on the object under the cursor with its properties as set and as
+//     resolved, its pen and the width it is shown at (Monitor.cs), on or off whatever the
+//     setting says.
 //   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
 //     settings again and regenerates the drawings (the current one now, the others when they
 //     become current). The plugin reads its settings itself when it loads.
@@ -83,9 +87,10 @@ namespace AggioCad.Lineweights
             {
                 AcApp.SystemVariableChanged += OnSysVar;
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
-                AcApp.DocumentManager.DocumentCreated += (s, e) => Watch(e.Document);
+                AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Monitor.Watch(e.Document); };
                 AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
                 {
+                    Monitor.Forget(e.Document);
                     lock (Stale) Stale.Remove(e.Document);
                     lock (Checks) Checks.Remove(e.Document.Database);
                 };
@@ -120,17 +125,33 @@ namespace AggioCad.Lineweights
             return Status();
         }
 
+        // (Agl:LineweightMonitor): "on" or "off". "Toggle", "On" or "Off" turns the tooltip of
+        // the object under the cursor on or off first (Monitor.cs).
+        [LispFunction("Agl:LineweightMonitor")]
+        public static object LineweightMonitor(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Toggle", StringComparison.OrdinalIgnoreCase)) Monitor.Set(!Monitor.On);
+            else if (string.Equals(what, "On", StringComparison.OrdinalIgnoreCase)) Monitor.Set(true);
+            else if (string.Equals(what, "Off", StringComparison.OrdinalIgnoreCase)) Monitor.Set(false);
+            return Monitor.On ? "on" : "off";
+        }
+
         static string Status()
         {
             if (_error != null) return "not added: " + _error;
-            if (!Settings.On) return "off";
+            string monitor = Monitor.On ? "; Lineweight monitor on, " + Monitor.Shown + " tooltips"
+                + (Monitor.LastError != null ? ", last error: " + Monitor.LastError : "") : "";
+            if (!Settings.On) return "off" + monitor;
             double s = (double)Wide.Ticks / Stopwatch.Frequency;
             return "on: " + (Settings.PlotStyle ? "plot style" : "object") + " lineweights, "
                 + Wide.Drawn + " curves drawn wide in " + s.ToString("0.00", CultureInfo.InvariantCulture) + " s, "
                 + Wide.Native + " left to AutoCAD (" + Wide.Unknown + " in a block drawn apart from its references), "
                 + _regens + " regenerations asked" + (_lastRegen != null ? " (last: " + _lastRegen + ")" : "")
                 + ", " + _checked + " changes that needed none"
-                + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
+                + (Wide.LastError != null ? ", last error: " + Wide.LastError : "") + monitor;
         }
 
         // Adds or removes the overrule as the setting says, and regenerates every drawing when
@@ -168,6 +189,7 @@ namespace AggioCad.Lineweights
             }
             catch (System.Exception ex) { _error = ex.Message; }
             State.DropAll();
+            Monitor.Changed();
             var now = (Settings.On, Settings.PlotStyle);
             bool changed = _applied == null ? Settings.On : !_applied.Value.Equals(now) && (Settings.On || _applied.Value.On);
             _applied = now;
@@ -186,8 +208,18 @@ namespace AggioCad.Lineweights
 
         static void OnModified(object sender, ObjectEventArgs e)
         {
-            if (!_added) return;
             var o = e.DBObject;
+            if (!_added)
+            {
+                // Read again by the Lineweight monitor only, which needs no regeneration:
+                if (Monitor.On && (o is LayerTableRecord || o is Layout || o is Viewport) && sender is Database d)
+                {
+                    State.Drop(d);
+                    Monitor.Changed();
+                }
+                return;
+            }
+            if (Monitor.On && o is LayerTableRecord) Monitor.Changed();
             if (o is LayerTableRecord l && State.LayerChanged(l)) Check(sender as Database, "a layer");
             else if (o is Layout lay && State.SheetChanged(lay)) Check(sender as Database, "a layout");
             else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
@@ -195,8 +227,17 @@ namespace AggioCad.Lineweights
 
         static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
         {
-            if (!_added) return;
             string n = e.Name?.ToUpperInvariant();
+            if (!_added)
+            {
+                if (Monitor.On && (n == "CANNOSCALE" || n == "LWDEFAULT" || n == "MEASUREMENT" || n == "PSTYLEMODE"))
+                {
+                    var d = AcApp.DocumentManager.MdiActiveDocument;
+                    if (d != null) State.Drop(d.Database);
+                    Monitor.Changed();
+                }
+                return;
+            }
             if (n == "CANNOSCALE" || n == "LWDEFAULT" || n == "MEASUREMENT" || n == "PSTYLEMODE")
             {
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -254,6 +295,7 @@ namespace AggioCad.Lineweights
             try
             {
                 bool changed = _added && State.Refresh(doc.Database);
+                Monitor.Changed();
                 if (!forced)
                 {
                     if (!changed) { _checked++; return; }

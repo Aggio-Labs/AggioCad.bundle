@@ -225,7 +225,7 @@ namespace AggioCad.DisplayColors
         }
 
         // The colour of the mode of what an object is shown with, null: its own.
-        static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
+        internal static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
         {
             if (Settings.KeepNoPlot && f.NoPlot) return null;
             if (mode != Mode.PlotStyle) return f.LayerPaint;
