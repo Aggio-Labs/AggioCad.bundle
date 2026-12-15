@@ -210,6 +210,19 @@ charset = unset
 insert_final_newline = unset
 trim_trailing_whitespace = unset
 
+# The files AutoCAD reads in a format of its own: the plot styles (.ctb, .stb) and the
+# compiled menus (.mnr) are binary, the dictionary (.cus) is UTF-16 with CRLF.
+[*.{ctb,stb,mnr,cus}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# The snippets of the Lee Mac functions, written by .vscode/lmsnippets.py from their code:
+# its tabs are kept, as in the code of Lee Mac.
+[.vscode/LM-*.code-snippets]
+indent_style = unset
+
 # The rules of Installer/Analyzers.globalconfig stay errors: this file is read after it and
 # would make them warnings.
 [Installer/**.cs]

@@ -1,0 +1,6 @@
+# The pages html-validate leaves out (the syntax of .gitignore), read by the check run by hand
+# and by the workflow (.github/workflows/checks.yml).
+# The pages of the Lee Mac functions, taken from his website: not clean yet.
+Contents/Modules/LeeMac/Docs/General/
+# The pages of the project templates, written by AutoCAD: kept as AutoCAD wrote them.
+Contents/Resources/Res/Templates/
