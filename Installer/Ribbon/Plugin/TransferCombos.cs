@@ -96,7 +96,7 @@ namespace AggioCad.Ribbon
         // The fields of an NCS layer name: discipline designator (1 or 2 letters), major group
         // (4 characters), minor groups (4 characters each, none or more), status (1 character,
         // optional). False for any other name, and for the layers of the xrefs. Same rule as
-        // Dyl-LayTransfer-Ncs of Agl-LayerTransfer.lsp.
+        // Agl:LayTransferNcs of Agl-LayerTransfer.lsp.
         public static bool NcsName(string lay, out string disc, out string major, out List<string> minors, out string status)
         {
             disc = major = status = null;

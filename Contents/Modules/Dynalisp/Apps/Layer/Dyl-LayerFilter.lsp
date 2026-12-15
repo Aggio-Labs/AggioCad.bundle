@@ -19,7 +19,7 @@
 ;;; Show, hide and screen the layers of the drawing (and of the viewports selected in a
 ;;; layout) by name patterns, the groups of layers expanded, for the filter commands below
 ;;; (each argument described inside). Asks for the viewports in a layout.
-(defun Dyl-LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg / *error* *cme *xrl *blk *nam *rst *dir *fll
+(defun Dyl:LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg / *error* *cme *xrl *blk *nam *rst *dir *fll
                         *inp *ctr *out *lst *ss *vps *vpa *dyl-marked *dyl-in-error)
 
   ;;  Arguments:
@@ -462,6 +462,7 @@
   (setvar 'cmdecho *cme)
   (princ)
 )
+(setq Dyl-LayerFilter Dyl:LayerFilter)  ; former name, for a module of the user written before 2.4 (MyTools)
 
 
 ;;; List to String  -  Lee Mac
@@ -501,7 +502,7 @@
         *lck "No"
         *msg "Architectural floor plan"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 
@@ -521,7 +522,7 @@
         *lck "No"
         *msg "Show All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Show Non-Plotting Layers
@@ -536,7 +537,7 @@
         *lck "No"
         *msg "Show Non-Plotting Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Show New Work Layers
@@ -551,7 +552,7 @@
         *lck "No"
         *msg "Show Existing to remain + New"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Show Demolition Layers
@@ -566,7 +567,7 @@
         *lck "No"
         *msg "Show Existing to remain + Demo"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Show Existing Layers
@@ -581,7 +582,7 @@
         *lck "No"
         *msg "Show Existing to remain Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Show Key Plan Layers
@@ -596,7 +597,7 @@
         *lck "No"
         *msg "Show Key Plan Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 ;#endregion
 
@@ -615,7 +616,7 @@
         *lck "No"
         *msg "Hide All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide Annotation Layers
@@ -630,7 +631,7 @@
         *lck "No"
         *msg "Hide All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide Membrane Layers
@@ -645,7 +646,7 @@
         *lck "No"
         *msg "Hide All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Screen Existing Layers
@@ -660,7 +661,7 @@
         *lck "No"
         *msg "Existing layer screening applied"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide Non-Plotting Layers
@@ -675,7 +676,7 @@
         *lck "No"
         *msg "Hide Non-Plotting Layers Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide New Work Layers
@@ -690,7 +691,7 @@
         *lck "No"
         *msg "Hide New Work Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide Demolition Layers
@@ -705,7 +706,7 @@
         *lck "No"
         *msg "Hide Existing to demolish Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide Existing Layers
@@ -720,7 +721,7 @@
         *lck "No"
         *msg "Hide Existing to remain Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Hide Key Plan Layers
@@ -735,7 +736,7 @@
         *lck "No"
         *msg "Hide Key Plan Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 ;#endregion
 
@@ -754,7 +755,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0001"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0002
@@ -769,7 +770,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0002"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0003
@@ -784,7 +785,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0003"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0004
@@ -799,7 +800,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0004"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0005
@@ -814,7 +815,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0005"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0006
@@ -829,7 +830,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0006"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0007
@@ -844,7 +845,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0007"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0008
@@ -861,7 +862,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0008"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Existing View Stack 0009
@@ -878,7 +879,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0009"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Architecture
@@ -893,7 +894,7 @@
         *lck "No"
         *msg "Existing to remain + Demo - Architecture"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 
@@ -909,7 +910,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0001"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0002
@@ -924,7 +925,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0002"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0003
@@ -939,7 +940,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0003"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0004
@@ -954,7 +955,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0004"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0005
@@ -969,7 +970,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0005"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0006
@@ -984,7 +985,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0006"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0007
@@ -999,7 +1000,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0007"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0008
@@ -1016,7 +1017,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0008"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; Demolition View Stack 0009
@@ -1033,7 +1034,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0009"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Architecture
@@ -1048,7 +1049,7 @@
         *lck "No"
         *msg "Existing to remain + New - Architecture"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Structure
@@ -1063,7 +1064,7 @@
         *lck "No"
         *msg "Existing to remain + New - Architecture"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 
@@ -1080,7 +1081,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0001"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0002
@@ -1095,7 +1096,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0002"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0003
@@ -1110,7 +1111,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0003"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0004
@@ -1125,7 +1126,7 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0004"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0005
@@ -1140,7 +1141,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0005"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0006
@@ -1155,7 +1156,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0006"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0007
@@ -1170,7 +1171,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0007"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0008
@@ -1187,7 +1188,7 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0008"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 ;;; New Work View Stack 0009
@@ -1204,6 +1205,6 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0009"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 ;#endregion

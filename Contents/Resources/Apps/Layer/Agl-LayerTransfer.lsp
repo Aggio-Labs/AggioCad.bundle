@@ -17,10 +17,10 @@
 ;;-------------------------=={ End of Licence }==------------------------;;
 
 ;;; returns T if layer name lay is a candidate for transfer (same rule as the ssget layer filter)
-;;; Field: the layers with an NCS name (Dyl-LayTransfer-Ncs)
-(defun Dyl-LayTransfer-Match (lay)
+;;; Field: the layers with an NCS name (Agl:LayTransferNcs)
+(defun Agl:LayTransferMatch (lay)
   (if (= "Field" *typ)
-    (and (Dyl-LayTransfer-Ncs lay) T)
+    (and (Agl:LayTransferNcs lay) T)
     (wcmatch (strcase lay)
              (strcase
                (if (= *typ "Phase")
@@ -35,7 +35,7 @@
 ;;-------------------------=={ NCS names }==------------------------;;
 
 ;;; the parts of str divided by "-" ("A-Wall-Full-E" -> ("A" "Wall" "Full" "E"))
-(defun Dyl-LayTransfer-Split (str / pos lst)
+(defun Agl:LayTransferSplit (str / pos lst)
   (while (setq pos (vl-string-search "-" str))
     (setq lst (cons (substr str 1 pos) lst)
           str (substr str (+ pos 2))
@@ -51,10 +51,10 @@
 ;;; characters each (none or more), status: 1 character (optional). nil for any other name
 ;;; and for the layers of the xrefs. Same rule as NcsName of the ribbon drop-downs
 ;;; (Installer\Ribbon\Plugin\TransferCombos.cs).
-(defun Dyl-LayTransfer-Ncs (lay / lst st)
+(defun Agl:LayTransferNcs (lay / lst st)
   (if (not (wcmatch lay "*|*"))
     (progn
-      (setq lst (Dyl-LayTransfer-Split lay))
+      (setq lst (Agl:LayTransferSplit lay))
       (if (and (< 2 (length lst)) (= 1 (strlen (last lst))))
         (setq st  (last lst)
               lst (reverse (cdr (reverse lst)))
@@ -71,12 +71,12 @@
 )
 
 ;;; T when the value val of a field is the From value src (nil: any value)
-(defun Dyl-LayTransfer-Is (val src)
+(defun Agl:LayTransferIs (val src)
   (or (null src) (= (strcase val) (strcase src)))
 )
 
 ;;; A copy of the list lst with its item at index i replaced by val:
-(defun Dyl-LayTransfer-Subst (lst i val / n)
+(defun Agl:LayTransferSubst (lst i val / n)
   (setq n -1)
   (mapcar '(lambda (x) (if (= i (setq n (1+ n))) val x)) lst)
 )
@@ -86,8 +86,8 @@
 ;;; none), the other fields kept. Minor group: the one of value *lt:src, the first one for
 ;;; any (added after the major group when the name has none). lay itself when it does not
 ;;; match:
-(defun Dyl-LayTransfer-FieldTarget (lay / n d mj mn st i)
-  (if (setq n (Dyl-LayTransfer-Ncs lay))
+(defun Agl:LayTransferFieldTarget (lay / n d mj mn st i)
+  (if (setq n (Agl:LayTransferNcs lay))
     (progn
       (setq d  (nth 0 n)
             mj (nth 1 n)
@@ -95,15 +95,15 @@
             st (cond ((nth 3 n)) (""))
       )
       (cond
-        ((= "Discipline" *lt:fld) (if (Dyl-LayTransfer-Is d *lt:src) (setq d *lt:dst)))
-        ((= "Major" *lt:fld) (if (Dyl-LayTransfer-Is mj *lt:src) (setq mj *lt:dst)))
-        ((= "Status" *lt:fld) (if (Dyl-LayTransfer-Is st *lt:src) (setq st *lt:dst)))
+        ((= "Discipline" *lt:fld) (if (Agl:LayTransferIs d *lt:src) (setq d *lt:dst)))
+        ((= "Major" *lt:fld) (if (Agl:LayTransferIs mj *lt:src) (setq mj *lt:dst)))
+        ((= "Status" *lt:fld) (if (Agl:LayTransferIs st *lt:src) (setq st *lt:dst)))
         ((= "Minor" *lt:fld)
          (cond
            ((null *lt:src) (setq mn (cons *lt:dst (cdr mn))))
            ((= "" *lt:src) (if (not mn) (setq mn (list *lt:dst))))
            ((setq i (vl-position (strcase *lt:src) (mapcar 'strcase mn)))
-            (setq mn (Dyl-LayTransfer-Subst mn i *lt:dst))
+            (setq mn (Agl:LayTransferSubst mn i *lt:dst))
            )
          )
         )
@@ -122,10 +122,10 @@
 ;;; returns the target layer name for source layer name lay:
 ;;;   - Phase + ends with -???? and not already *pat → append *new
 ;;;   - all other cases                              → substitute *pat with *new
-;;;   - Field: the field *lt:fld given its new value (Dyl-LayTransfer-FieldTarget)
-(defun Dyl-LayTransfer-Target (lay / len)
+;;;   - Field: the field *lt:fld given its new value (Agl:LayTransferFieldTarget)
+(defun Agl:LayTransferTarget (lay / len)
   (cond
-   ((= "Field" *typ) (Dyl-LayTransfer-FieldTarget lay))
+   ((= "Field" *typ) (Agl:LayTransferFieldTarget lay))
    ((and (= "Phase" *typ)
          (wcmatch lay "*-????")
          (not (wcmatch lay (strcat "*" *pat)))
@@ -147,7 +147,7 @@
 
 ;;; returns the layer name lay without its new phase suffix *new: the layer of its layer key
 ;;;   ex. -E -> -D : "G-Detl-Exst-D" -> "G-Detl-Exst"; unphased (*new ""): lay itself
-(defun Dyl-LayTransfer-Base (lay)
+(defun Agl:LayTransferBase (lay)
   (if (and (/= "" *new) (wcmatch (strcase lay) (strcat "*" (strcase *new))))
     (substr lay 1 (- (strlen lay) (strlen *new)))
     lay
@@ -155,23 +155,23 @@
 )
 
 ;;; the phase code of the transfer ("-D" -> "D"), nil to unphased
-(defun Dyl-LayTransfer-Code ()
+(defun Agl:LayTransferCode ()
   (if (wcmatch *new "-?*") (substr *new 2))
 )
 
 ;;; the target layer tgt of a phase transfer as its layer key says it should be (see
 ;;; Agl:LayerKeyExpected): the key with the name tgt and the color of the phase (the
 ;;; color of the key when it keeps it in every phase); nil when tgt is not the layer of a key
-(defun Dyl-LayTransfer-Key (tgt)
+(defun Agl:LayTransferKey (tgt)
   (if (and (or (= "Phase" *typ) (and (= "Field" *typ) (= "Status" *lt:fld))) Agl:LayerKeyExpected)
-    (Agl:LayerKeyExpected tgt (Dyl-LayTransfer-Base tgt) (Dyl-LayTransfer-Code))
+    (Agl:LayerKeyExpected tgt (Agl:LayTransferBase tgt) (Agl:LayTransferCode))
   )
 )
 
 ;;; returns T if layer name lay matches and its target is a different layer
-(defun Dyl-LayTransfer-Changes (lay)
-  (and (Dyl-LayTransfer-Match lay)
-       (/= (strcase lay) (strcase (Dyl-LayTransfer-Target lay)))
+(defun Agl:LayTransferChanges (lay)
+  (and (Agl:LayTransferMatch lay)
+       (/= (strcase lay) (strcase (Agl:LayTransferTarget lay)))
   )
 )
 
@@ -179,7 +179,7 @@
 ;;;   an existing *pat suffix is replaced by *new, otherwise *new is appended ("-" added if missing)
 ;;;   ex. E-N : "2X6" -> "2X6-N", "2X6-E" -> "2X6-N"
 ;;;   ex. N-U : "2X6-N" -> "2X6", "2X6" -> "2X6" (unphased: *new is "", nothing appended)
-(defun Dyl-LayTransfer-BlockName (nam / old new)
+(defun Agl:LayTransferBlockName (nam / old new)
   (setq old (if (= "-" (substr *pat 1 1)) *pat (strcat "-" *pat))
         new (if (or (= "" *new) (= "-" (substr *new 1 1))) *new (strcat "-" *new))
   )
@@ -197,8 +197,8 @@
 
 ;;; returns T if obj has to be transferred: its layer, its attributes or its block definition
 ;;; layers to transfer are added to *lst
-(defun Dyl-LayTransfer-Check (obj / flg)
-  (if (Dyl-LayTransfer-Changes (vla-get-layer obj))
+(defun Agl:LayTransferCheck (obj / flg)
+  (if (Agl:LayTransferChanges (vla-get-layer obj))
     (progn
       (if (not (member (vla-get-layer obj) *lst))
         (setq *lst (cons (vla-get-layer obj) *lst))
@@ -210,10 +210,10 @@
     (progn
       (if (= :vlax-true (vla-get-hasattributes obj))
         (foreach att (vlax-invoke obj 'GetAttributes)
-          (if (Dyl-LayTransfer-Check att) (setq flg T))
+          (if (Agl:LayTransferCheck att) (setq flg T))
         )
       )
-      (if (Dyl-LayTransfer-Scan (vla-get-effectivename obj)) (setq flg T))
+      (if (Agl:LayTransferScan (vla-get-effectivename obj)) (setq flg T))
     )
   )
   flg
@@ -221,7 +221,7 @@
 
 ;;; returns T if block definition nam holds entities to transfer (nested blocks included)
 ;;; each definition is scanned once (*blks cache), xrefs and layouts are skipped
-(defun Dyl-LayTransfer-Scan (nam / key blk flg)
+(defun Agl:LayTransferScan (nam / key blk flg)
   (setq key (strcase nam))
   (if (assoc key *blks)
     (cdr (assoc key *blks))
@@ -232,7 +232,7 @@
              (= :vlax-false (vla-get-islayout blk))
         )
         (vlax-for sub blk
-          (if (Dyl-LayTransfer-Check sub) (setq flg T))
+          (if (Agl:LayTransferCheck sub) (setq flg T))
         )
       )
       (setq *blks (cons (cons key flg) *blks))
@@ -243,7 +243,7 @@
 
 ;;; copies block definition nam under the name new and returns the copy
 ;;; the definition goes through an ObjectDBX document to be renamed (keeps dynamic block data)
-(defun Dyl-LayTransfer-CopyDef (nam new / dbx)
+(defun Agl:LayTransferCopyDef (nam new / dbx)
   (setq dbx (vla-getinterfaceobject
               (vlax-get-acad-object)
               (strcat "ObjectDBX.AxDbDocument." (itoa (atoi (getvar "ACADVER"))))
@@ -261,26 +261,26 @@
 ;;;   a definition already named that way (previous run) is reused as is
 ;;;   anonymous definitions (*U###) can't be named, they are transferred in place
 ;;;   so are definitions whose new name is their own (unphased transfer of a name without suffix)
-(defun Dyl-LayTransfer-Convert (nam / key new blk)
+(defun Agl:LayTransferConvert (nam / key new blk)
   (setq key (strcase nam))
   (cond
     ((cdr (assoc key *map)))
     (T
      (cond
        ((or (wcmatch nam "`**")
-            (= key (strcase (setq new (Dyl-LayTransfer-BlockName nam))))
+            (= key (strcase (setq new (Agl:LayTransferBlockName nam))))
         )
         (setq new nam
               blk (vla-item *blocks nam)
         )
        )
        ((tblsearch "BLOCK" new))
-       (T (setq blk (Dyl-LayTransfer-CopyDef nam new)))
+       (T (setq blk (Agl:LayTransferCopyDef nam new)))
      )
      (setq *map (cons (cons key new) *map))
      (if blk
        (vlax-for sub blk
-         (Dyl-LayTransfer-Apply sub)
+         (Agl:LayTransferApply sub)
        )
      )
      new
@@ -290,7 +290,7 @@
 
 ;;; points block reference ref to definition nam
 ;;; dynamic blocks: the dynamic property values are restored on the new definition
-(defun Dyl-LayTransfer-Swap (ref nam / dyn val)
+(defun Agl:LayTransferSwap (ref nam / dyn val)
   (if (/= (strcase nam) (strcase (vla-get-name ref)))
     (progn
       (if (= :vlax-true (vla-get-isdynamicblock ref))
@@ -316,18 +316,18 @@
 )
 
 ;;; transfers obj: its layer, its attributes, and points block references to their converted definition
-(defun Dyl-LayTransfer-Apply (obj)
-  (if (Dyl-LayTransfer-Changes (vla-get-layer obj))
-    (vla-put-layer obj (Dyl-LayTransfer-Target (vla-get-layer obj)))
+(defun Agl:LayTransferApply (obj)
+  (if (Agl:LayTransferChanges (vla-get-layer obj))
+    (vla-put-layer obj (Agl:LayTransferTarget (vla-get-layer obj)))
   )
   (if (wcmatch (vla-get-objectname obj) "AcDbBlockReference,AcDbMInsertBlock")
     (progn
-      (if (Dyl-LayTransfer-Scan (vla-get-effectivename obj))
-        (Dyl-LayTransfer-Swap obj (Dyl-LayTransfer-Convert (vla-get-effectivename obj)))
+      (if (Agl:LayTransferScan (vla-get-effectivename obj))
+        (Agl:LayTransferSwap obj (Agl:LayTransferConvert (vla-get-effectivename obj)))
       )
       (if (= :vlax-true (vla-get-hasattributes obj))
         (foreach att (vlax-invoke obj 'GetAttributes)
-          (Dyl-LayTransfer-Apply att)
+          (Agl:LayTransferApply att)
         )
       )
     )
@@ -336,11 +336,11 @@
 
 ;;;  Transfer the selected objects (their own layer, their attributes and the content of their
 ;;;  blocks) from the layers that match *pat to their target layers (see
-;;;  Dyl-LayTransfer-Target), the target layers made from the source ones when missing, and
-;;;  the blocks copied under their converted names (see Dyl-LayTransfer-Block). Called by the
+;;;  Agl:LayTransferTarget), the target layers made from the source ones when missing, and
+;;;  the blocks copied under their converted names (see Agl:LayTransferBlockName). Called by the
 ;;;  transfer commands, which set *typ (and *lt:fld, *lt:src, *lt:dst for a Field transfer) and
 ;;;  *msg.
-(defun Dyl-LayTransfer (*pat *new / olderr *doc *layers *blocks *ss *objs *blks *map *lst *lck *tgt *src-obj *tgt-obj
+(defun Agl:LayTransfer (*pat *new / olderr *doc *layers *blocks *ss *objs *blks *map *lst *lck *tgt *src-obj *tgt-obj
                         *src-clr *key
                        )
   ;; *pat     - pattern string to match/replace in layer names (argument)
@@ -359,7 +359,7 @@
   ;; *src-obj - VLA layer object for the source layer (used when auto-creating target)
   ;; *tgt-obj - VLA layer object for the newly created target layer
   ;; *src-clr - ACI color number of the source layer, used to derive target layer color
-  ;; *key     - the target as its layer key says it should be (Dyl-LayTransfer-Key), nil: not a key layer
+  ;; *key     - the target as its layer key says it should be (Agl:LayTransferKey), nil: not a key layer
 
   (setq olderr *error*)
 
@@ -367,7 +367,7 @@
   ;;;  given back.
   (defun *error* (*erm)
     (princ
-      (strcat "\n--> Error in Dyl-LayTransfer application : "
+      (strcat "\n--> Error in Agl:LayTransfer application : "
               *erm
               "\n"
       )
@@ -409,7 +409,7 @@
             *lst  (list)
       )
       (vlax-for obj *ss
-        (if (Dyl-LayTransfer-Check obj)
+        (if (Agl:LayTransferCheck obj)
           (setq *objs (cons obj *objs))
         )
       )
@@ -418,8 +418,8 @@
       ;; target of a layer key that differs from it: asked whether to update it to its key
       ;; (the window of the layer keys, see Agl:LayerKeyCheck)
       (foreach x *lst
-        (setq *tgt (Dyl-LayTransfer-Target x)
-              *key (Dyl-LayTransfer-Key *tgt)
+        (setq *tgt (Agl:LayTransferTarget x)
+              *key (Agl:LayTransferKey *tgt)
         )
         (if (and (tblsearch "LAYER" *tgt) *key) (Agl:LayerKeyCheck *key))
         (if (not (tblsearch "LAYER" *tgt))
@@ -476,7 +476,7 @@
          ;; blocks are not edited: their definition is copied under a new name (ex. "2X6" -> "2X6-N"),
          ;; the copy is transferred and only the selected references are switched to it
          (foreach obj *objs
-           (Dyl-LayTransfer-Apply obj)
+           (Agl:LayTransferApply obj)
          )
          (vla-endundomark *doc)
          ;; refresh block references so converted definitions display their new layers
@@ -492,6 +492,7 @@
   )
   (princ)
 )
+(setq Dyl-LayTransfer Agl:LayTransfer)  ; former name, for a module of the user written before 2.4 (MyTools)
 
 
 
@@ -517,7 +518,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Existing to demolish"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To New Work
@@ -528,7 +529,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... New Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Refurbished
@@ -539,7 +540,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Being Refurbished"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Moved
@@ -550,7 +551,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Being Moved"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Saved
@@ -561,7 +562,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... To be Saved"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Abandoned
@@ -572,7 +573,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Abandoned"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Future
@@ -583,7 +584,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Future Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Temporary
@@ -594,7 +595,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Temporary Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Not In Contract
@@ -605,7 +606,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Not in Contract"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 
@@ -621,7 +622,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Existing to remain"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To New Work
@@ -632,7 +633,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... New Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Refurbished
@@ -643,7 +644,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Being Refurbished"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Moved
@@ -654,7 +655,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Being Moved"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Saved
@@ -665,7 +666,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... To be Saved"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Abandoned
@@ -676,7 +677,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Abandoned"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Future
@@ -687,7 +688,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Future Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Temporary
@@ -698,7 +699,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Temporary Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Not In Contract
@@ -709,7 +710,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Not in Contract"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 
@@ -724,7 +725,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Existing to demolish"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Existing
@@ -735,7 +736,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Existing to remain"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Refurbished
@@ -746,7 +747,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Being Refurbished"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Moved
@@ -757,7 +758,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Being Moved"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Saved
@@ -768,7 +769,7 @@
         *typ "Phase"
         *msg "New Work transfer to... To be Saved"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Abandoned
@@ -779,7 +780,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Abandoned"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Future
@@ -790,7 +791,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Future Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Temporary
@@ -801,7 +802,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Temporary Work"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer New Work To Not In Contract
@@ -812,7 +813,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Not in Contract"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 
@@ -827,7 +828,7 @@
         *typ "Phase"
         *msg "New Work transfer to... Unphased"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Demolition To Unphased
@@ -838,7 +839,7 @@
         *typ "Phase"
         *msg "Existing to demolish transfer to... Unphased"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Existing To Unphased
@@ -849,7 +850,7 @@
         *typ "Phase"
         *msg "Existing to remain transfer to... Unphased"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 
@@ -865,7 +866,7 @@
         *new "A"
         *typ "Designator"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer General To Structural
@@ -875,7 +876,7 @@
         *new "S"
         *typ "Designator"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Structural To Architectural
@@ -885,7 +886,7 @@
         *new "A"
         *typ "Designator"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Architectural To Structural
@@ -895,7 +896,7 @@
         *new "S"
         *typ "Designator"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 
@@ -909,7 +910,7 @@
         *new "Hidd"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Hidden To Line
@@ -919,7 +920,7 @@
         *new "Line"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0001 To 0002
@@ -929,7 +930,7 @@
         *new "0002"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0001 To 0003
@@ -939,7 +940,7 @@
         *new "0003"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0001 To 0004
@@ -949,7 +950,7 @@
         *new "0004"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0001 To 0005
@@ -959,7 +960,7 @@
         *new "0005"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0002 To 0001
@@ -969,7 +970,7 @@
         *new "0001"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0002 To 0003
@@ -979,7 +980,7 @@
         *new "0003"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0002 To 0004
@@ -989,7 +990,7 @@
         *new "0004"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0002 To 0005
@@ -999,7 +1000,7 @@
         *new "0005"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0003 To 0001
@@ -1009,7 +1010,7 @@
         *new "0001"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0003 To 0002
@@ -1019,7 +1020,7 @@
         *new "0002"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0003 To 0004
@@ -1029,7 +1030,7 @@
         *new "0004"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0003 To 0005
@@ -1039,7 +1040,7 @@
         *new "0005"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0004 To 0001
@@ -1049,7 +1050,7 @@
         *new "0001"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0004 To 0002
@@ -1059,7 +1060,7 @@
         *new "0002"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0004 To 0003
@@ -1069,7 +1070,7 @@
         *new "0003"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0004 To 0005
@@ -1079,7 +1080,7 @@
         *new "0005"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0005 To 0001
@@ -1089,7 +1090,7 @@
         *new "0001"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0005 To 0002
@@ -1099,7 +1100,7 @@
         *new "0002"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0005 To 0003
@@ -1109,7 +1110,7 @@
         *new "0003"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Stack 0005 To 0004
@@ -1119,7 +1120,7 @@
         *new "0004"
         *typ "Minor"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Detail To Section
@@ -1129,7 +1130,7 @@
         *new "Sect"
         *typ "Major"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;;; Transfer Section To Detail
@@ -1139,7 +1140,7 @@
         *new "Detl"
         *typ "Major"
   )
-  (Dyl-LayTransfer *pat *new)
+  (Agl:LayTransfer *pat *new)
 )
 
 ;; Transfer Field
@@ -1199,7 +1200,7 @@
               *new *lt:dst
         )
       )
-      (Dyl-LayTransfer *pat *new)
+      (Agl:LayTransfer *pat *new)
     )
     (princ (strcat "\n" (if (= "" *lt:dst) "None" *lt:dst) " is not a value of the "
                    (cond ((= "Discipline" *lt:fld) "discipline designator (1 or 2 letters)")

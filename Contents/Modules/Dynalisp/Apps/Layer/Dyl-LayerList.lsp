@@ -25,7 +25,7 @@
   (setq rsp (getkword "\nSpecify option [Select / All] <All>:"))
   (cond
     ((= rsp "Select")
-     (mapcar '(lambda (x) (setq pt (lnd-list pt x)))
+     (mapcar '(lambda (x) (setq pt (Dyl:LayerListRow pt x)))
              (progn
                (acad_strlsort
                  (mapcar '(lambda (x) (and (null (member x lst)) (setq lst (cons x lst))))
@@ -38,7 +38,7 @@
              )
      )
     )
-    (t (while (setq dat (tblnext "layer" (null dat))) (setq pt (lnd-list pt (cdr (assoc 2 dat))))))
+    (t (while (setq dat (tblnext "layer" (null dat))) (setq pt (Dyl:LayerListRow pt (cdr (assoc 2 dat))))))
   )
   (princ)
 )
@@ -46,7 +46,7 @@
 
 ;;;  Draw at pt, on the layer ln, a line and the name of the layer, with its description when it
 ;;;  has one. Returns the point of the next layer, below.
-(defun lnd-list (pt ln / desln)
+(defun Dyl:LayerListRow (pt ln / desln)
   (entmake (list '(0 . "line") (cons 10 pt) (cons 11 (mapcar '+ pt '(200 0))) (cons 8 ln)))
   (entmake (list '(0 . "text") (cons 10 (mapcar '+ pt '(0 1))) '(40 . 2.25) (cons 1 ln) (cons 8 ln)))
   (if (zerop (strlen (setq desln (getpropertyvalue (tblobjname "layer" ln) "Description"))))

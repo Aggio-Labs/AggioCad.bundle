@@ -19,7 +19,7 @@
 ;;; Make the layers of the layer lists *lst (or of the names given), asking the placeholders
 ;;; of their names (*typ, *dir and *lst described inside); *cop: the field that gives the
 ;;; colors (DesignatorColor, MajorColor, MinorColor, StackColor or PhaseColor).
-(Defun Dyl-LayerMake (*typ *dir *lst *cop / *error* *cme *doc *lys *lin *pha *data *lyl *nwl *lyr *dsc *sel *nbr
+(Defun Dyl:LayerMake (*typ *dir *lst *cop / *error* *cme *doc *lys *lin *pha *data *lyl *nwl *lyr *dsc *sel *nbr
                      *ddr *maj *mjd *trd *row *fld *str *col *truecolor *id *exp *lw *lt *plt *obj *new *upd *res)
   ;; *typ = "Csv" for layer lists or "Lyr" for a list of (name . description)
   ;; *dir = the folder of the files, under *dyl:layerlist (nil: *lst holds paths relative to it)
@@ -485,6 +485,7 @@
   (setvar 'cmdecho *cme)
   (princ)
 )
+(setq Dyl-LayerMake Dyl:LayerMake)  ; former name, for a module of the user written before 2.4 (MyTools)
 
 ;;; The first n items of a list (nil past its end).
 (defun Local>>FirstN (n lst / res)
@@ -664,7 +665,7 @@
         *dir nil
         *lst '("Dyl\\Drawing\\Basic.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Elevation Layers
@@ -674,7 +675,7 @@
         *dir nil
         *lst '("Architecture\\A-Elevation.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Section Layers
@@ -684,7 +685,7 @@
         *dir nil
         *lst '("Architecture\\A-Elevation.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Detail Layers
@@ -694,7 +695,7 @@
         *dir nil
         *lst '("Architecture\\A-Detail.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Floor Plan Layers
@@ -704,7 +705,7 @@
         *dir nil
         *lst '("Dyl\\Model\\Floor.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Roof Plan Layers
@@ -714,7 +715,7 @@
         *dir nil
         *lst '("Architecture\\A-Roof.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Ceiling Plan Layers
@@ -724,7 +725,7 @@
         *dir nil
         *lst '("Architecture\\A-Ceiling.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make Architectural Furniture Plan Layers
@@ -734,7 +735,7 @@
         *dir nil
         *lst '("Dyl\\Model\\Furniture.csv" "Dyl\\Model\\Floor.csv" "Architecture\\A-Anno.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make NCS Level 1 Layers
@@ -744,7 +745,7 @@
         *dir nil
         *lst '("NCSv5\\1\\Architectural.csv" "NCSv5\\1\\Civil.csv" "NCSv5\\1\\Interior.csv" "NCSv5\\1\\Landscape.csv" "NCSv5\\1\\Structural.csv" "NCSv5\\1\\Plumbing.csv" "NCSv5\\1\\Electrical.csv" "NCSv5\\1\\Mechanical.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make NCS Level 2 Layers
@@ -754,7 +755,7 @@
         *dir nil
         *lst '("NCSv5\\2\\Architectural.csv" "NCSv5\\2\\Civil.csv" "NCSv5\\2\\Interior.csv" "NCSv5\\2\\Landscape.csv" "NCSv5\\2\\Structural.csv" "NCSv5\\2\\Plumbing.csv" "NCSv5\\2\\Electrical.csv" "NCSv5\\2\\Mechanical.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
 
 ;;; Make NCS Level 3 Layers
@@ -764,6 +765,6 @@
         *dir nil
         *lst '("NCSv5\\3\\Architectural.csv" "NCSv5\\3\\Civil.csv" "NCSv5\\2\\Interior.csv" "NCSv5\\3\\Landscape.csv" "NCSv5\\3\\Structural.csv" "NCSv5\\2\\Plumbing.csv" "NCSv5\\3\\Electrical.csv" "NCSv5\\3\\Mechanical.csv")
   )
-  (Dyl-LayerMake *typ *dir *lst *cop)
+  (Dyl:LayerMake *typ *dir *lst *cop)
 )
   ;#endregion

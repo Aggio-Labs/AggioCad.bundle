@@ -17,7 +17,7 @@
 ;;-------------------------=={ Functions }==------------------------;;
 
 ;;; Parses "N'", "N'-M\"", "A\"", "A/B\"", or "A B/C\"" to decimal inches.
-(defun Dyl-ParseFtInches (s / nFtPos nFt sRem nSlashPos nSpacePos)
+(defun Dyl:ParseFtInches (s / nFtPos nFt sRem nSlashPos nSpacePos)
   (setq s (vl-string-trim " " s))
   (cond
     ((setq nFtPos (vl-string-search "'" s))
@@ -65,7 +65,7 @@
 )
 
 ;;; Adds a "N:M" or imperial "paper = draw" annotation scale via -SCALELISTEDIT.
-(defun Dyl-EnsureAnnoScale (sName / nPos nEqPos nPaper nDraw n1 n2 a b r g)
+(defun Dyl:EnsureAnnoScale (sName / nPos nEqPos nPaper nDraw n1 n2 a b r g)
   (setq nPos   (vl-string-search ":" sName)
         nEqPos (vl-string-search " = " sName)
   )
@@ -76,8 +76,8 @@
      )
     )
     (nEqPos
-     (setq nPaper (Dyl-ParseFtInches (substr sName 1 nEqPos))
-           nDraw  (Dyl-ParseFtInches (substr sName (+ nEqPos 4)))
+     (setq nPaper (Dyl:ParseFtInches (substr sName 1 nEqPos))
+           nDraw  (Dyl:ParseFtInches (substr sName (+ nEqPos 4)))
      )
     )
   )
@@ -112,7 +112,7 @@
 )
 
 ;;; Regenerates the active viewport via ActiveX, with NOMUTT on to suppress "Regenerating model."
-(defun Dyl-QuietRegen (/ nMutt)
+(defun Dyl:QuietRegen (/ nMutt)
   (vl-load-com)
   (setq nMutt (getvar "nomutt"))
   (setvar "nomutt" 1)
@@ -125,35 +125,36 @@
 
 ;;; Sets the drawing scale of its caller, a Pst-DrawingScale1-* command: met in a metric
 ;;; drawing, fti in an imperial one (meq, the imperial ratio, is not read), its locals.
-(defun Dyl-SetDrawingScale (/ scale)
+(defun Dyl:SetDrawingScale (/ scale)
   (vl-load-com)
   (setq scale (if (= 1 (getvar "measurement")) met fti))
   (if (vl-catch-all-error-p (vl-catch-all-apply 'setvar (list "cannoscale" scale)))
     (progn
       ;; Scale missing from list: add it, then apply.
-      (Dyl-EnsureAnnoScale scale)
+      (Dyl:EnsureAnnoScale scale)
       (if (vl-catch-all-error-p (vl-catch-all-apply 'setvar (list "cannoscale" scale)))
         (princ (strcat "\nCould not apply scale \"" scale "\" — reload the drawing and try again."))
         (progn
           (princ (strcat "\nScale \"" scale "\" added and applied."))
-          (Dyl-QuietRegen)
+          (Dyl:QuietRegen)
         )
       )
     )
     (progn
       ;; Scale already in list: just applied, regen.
       (princ (strcat "\nDrawing scale set to " scale))
-      (Dyl-QuietRegen)
+      (Dyl:QuietRegen)
     )
   )
   (princ)
 )
+(setq Dyl-SetDrawingScale Dyl:SetDrawingScale)  ; former name, for a module of the user written before 2.4 (MyTools)
 
 ;;  The scale presets are the child commands Pst-DrawingScale1-<ratio> below,
 ;;  run by their aliases (1-100...) or through Dyl-SwitchDrawingScale.
 
 ;;; Ratios of the scale presets defined, sorted: (1 2 5 ...)
-(defun Dyl-DrawingScaleList (/ lst)
+(defun Dyl:DrawingScaleList (/ lst)
   (foreach s (atoms-family 1)
     (if (and (wcmatch (strcase s) "C:PST-DRAWINGSCALE1-#*") (eval (read s)))
       (setq lst (cons (atoi (substr s 21)) lst))
@@ -163,13 +164,13 @@
 )
 
 ;;; Join a list of integers with a separator:
-(defun Dyl-DrawingScaleJoin (lst sep / str)
+(defun Dyl:DrawingScaleJoin (lst sep / str)
   (foreach n lst (setq str (if str (strcat str sep (itoa n)) (itoa n))))
   (cond (str) (""))
 )
 
 ;;; Command symbol of the preset typed as "100", "1:100", "1-100" or "1/100" (nil if none):
-(defun Dyl-DrawingScaleCmd (str / sym)
+(defun Dyl:DrawingScaleCmd (str / sym)
   (if (wcmatch str "1[:/`-]#*") (setq str (substr str 3)))
   (if
     (and (wcmatch str "#*")
@@ -186,16 +187,16 @@
 ;;; Switch Drawing Scale
 ;;; Asks for a drawing scale (e.g. 100 or 1:100) and sets it, as its preset commands 1-100, 1-48... do.
 (defun c:Dyl-SwitchDrawingScale (/ lst str sym)
-  (setq lst (Dyl-DrawingScaleList))
+  (setq lst (Dyl:DrawingScaleList))
   (princ (strcat "\nCurrent annotation scale: " (getvar "cannoscale")))
   (while
     (= "?" (setq str (vl-string-trim " " (getstring "\nDrawing scale 1:<ratio>, e.g. 100 or 1:100 [?] <keep>: "))))
-    (princ (strcat "\nDrawing scales: 1:" (Dyl-DrawingScaleJoin lst ", 1:")))
+    (princ (strcat "\nDrawing scales: 1:" (Dyl:DrawingScaleJoin lst ", 1:")))
     (princ "\nIn an imperial drawing, the ratio picks the imperial scale (48 = 1/4\" = 1'-0\").")
   )
   (cond
     ((= "" str) (princ "\nDrawing scale unchanged."))
-    ((setq sym (Dyl-DrawingScaleCmd str)) (eval (list sym)))
+    ((setq sym (Dyl:DrawingScaleCmd str)) (eval (list sym)))
     ((princ (strcat "\nNo drawing scale \"" str "\". Type ? to list them.")))
   )
   (princ)
@@ -211,7 +212,7 @@
         meq "1:1"
         met "1:1"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:2
@@ -221,7 +222,7 @@
         meq "1:2"
         met "1:2"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:5
@@ -231,7 +232,7 @@
         meq "1:4"
         met "1:5"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:10
@@ -241,7 +242,7 @@
         meq "1:8"
         met "1:10"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:20
@@ -251,7 +252,7 @@
         meq "1:16"
         met "1:20"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:25
@@ -261,7 +262,7 @@
         meq "1:24"
         met "1:25"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:40
@@ -271,7 +272,7 @@
         meq "1:32"
         met "1:40"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:50
@@ -281,7 +282,7 @@
         meq "1:48"
         met "1:50"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:75
@@ -291,7 +292,7 @@
         meq "1:64"
         met "1:75"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:100
@@ -301,7 +302,7 @@
         meq "1:96"
         met "1:100"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:125
@@ -311,7 +312,7 @@
         meq "1:128"
         met "1:125"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:150
@@ -321,7 +322,7 @@
         meq "1:153.6"
         met "1:150"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:200
@@ -331,7 +332,7 @@
         meq "1:192"
         met "1:200"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:250
@@ -341,7 +342,7 @@
         meq "1:256"
         met "1:250"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:500
@@ -351,7 +352,7 @@
         meq "1:384"
         met "1:500"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:750
@@ -361,7 +362,7 @@
         meq "1:768"
         met "1:750"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:1000
@@ -371,7 +372,7 @@
         meq "1:960"
         met "1:1000"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:1250
@@ -381,7 +382,7 @@
         meq "1:1200"
         met "1:1250"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:2000
@@ -391,7 +392,7 @@
         meq "1:1920"
         met "1:2000"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:2500
@@ -401,7 +402,7 @@
         meq "1:2400"
         met "1:2500"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1:5000
@@ -411,7 +412,7 @@
         meq "1:4800"
         met "1:5000"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 ;#endregion
 
@@ -424,7 +425,7 @@
         meq "1:4"
         met "1:5"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 1/2 in = 1 ft
@@ -434,7 +435,7 @@
         meq "1:8"
         met "1:10"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 in = 1 ft
@@ -444,7 +445,7 @@
         meq "1:12"
         met "1:10"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 3/4 in = 1 ft
@@ -454,7 +455,7 @@
         meq "1:16"
         met "1:20"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1/2 in = 1 ft
@@ -464,7 +465,7 @@
         meq "1:24"
         met "1:25"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 3/8 in = 1 ft
@@ -474,7 +475,7 @@
         meq "1:32"
         met "1:40"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1/4 in = 1 ft
@@ -484,7 +485,7 @@
         meq "1:48"
         met "1:50"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 3/16 in = 1 ft
@@ -494,7 +495,7 @@
         meq "1:64"
         met "1:75"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1/8 in = 1 ft
@@ -504,7 +505,7 @@
         meq "1:96"
         met "1:100"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 3/32 in = 1 ft
@@ -514,7 +515,7 @@
         meq "1:128"
         met "1:125"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1/16 in = 1 ft
@@ -524,7 +525,7 @@
         meq "1:192"
         met "1:200"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1/32 in = 1 ft
@@ -534,7 +535,7 @@
         meq "1:384"
         met "1:500"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1/64 in = 1 ft
@@ -544,7 +545,7 @@
         meq "1:768"
         met "1:750"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 in = 80 ft
@@ -554,7 +555,7 @@
         meq "1:960"
         met "1:1000"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 in = 100 ft
@@ -564,7 +565,7 @@
         meq "1:1200"
         met "1:1250"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 in = 160 ft
@@ -574,7 +575,7 @@
         meq "1:1920"
         met "1:2000"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 in = 200 ft
@@ -584,7 +585,7 @@
         meq "1:2400"
         met "1:2500"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 
 ;;; Drawing Scale 1 in = 400 ft
@@ -594,6 +595,6 @@
         meq "1:4800"
         met "1:5000"
   )
-  (Dyl-SetDrawingScale)
+  (Dyl:SetDrawingScale)
 )
 ;#endregion

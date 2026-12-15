@@ -9,9 +9,9 @@ Contents/Resources/AggioCad.mnl	Agl:SuiteFlush	nam
 Contents/Resources/AggioCad.mnl	Agl:SuiteFlush	par
 Contents/Resources/AggioCad.mnl	Agl:SuiteFlush	tok
 Contents/Resources/AggioCad.mnl	Agl:SuiteWinRow	docs
-Contents/Resources/Apps/Layer/Agl-LayerTransfer.lsp	Dyl-LayTransfer-Check	*lst
-Contents/Resources/Apps/Layer/Agl-LayerTransfer.lsp	Dyl-LayTransfer-Convert	*map
-Contents/Resources/Apps/Layer/Agl-LayerTransfer.lsp	Dyl-LayTransfer-Scan	*blks
+Contents/Resources/Apps/Layer/Agl-LayerTransfer.lsp	Agl:LayTransferCheck	*lst
+Contents/Resources/Apps/Layer/Agl-LayerTransfer.lsp	Agl:LayTransferConvert	*map
+Contents/Resources/Apps/Layer/Agl-LayerTransfer.lsp	Agl:LayTransferScan	*blks
 Contents/Resources/CommandIndex.lsp	cmdx:flush-token	expect-name
 Contents/Resources/CommandIndex.lsp	cmdx:flush-token	found
 Contents/Resources/CommandIndex.lsp	cmdx:flush-token	prev-paren

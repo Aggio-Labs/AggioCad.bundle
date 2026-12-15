@@ -159,7 +159,7 @@ topic is agreed, add it here, with the reason for it.
       shown again, once a second at most (`Later(1000)`), never in a loop.
     - The plugin reads the names of the drawing with the same rule as the Lisp
       that acts on them (`NcsName` of `TransferCombos.cs`,
-      `Dyl-LayTransfer-Ncs`): change both together.
+      `Agl:LayTransferNcs`): change both together.
     - The **colours of the interface** of AutoCAD (Interface of the Display
       window of Agl-Settings, `Skin.cs`: the ribbon, the palettes, the native
       palettes, the web pages, the WPF parts with a theme of their own,
