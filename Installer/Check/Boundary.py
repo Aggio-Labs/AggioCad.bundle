@@ -276,11 +276,11 @@ def main():
             items = sorted(c for c in found if c[0] == kind)
             print('%s: %d' % (kind, len(items)))
             for c in items:
-                print('  %s  %s' % (c[1], c[2]))
+                print('  {}  {}'.format(c[1], c[2]))
     for c in new:
-        print('New crossing: %s  %s  %s' % c)
+        print('New crossing: {}  {}  {}'.format(*c))
     for c in gone:
-        print('Gone (run with --write): %s  %s  %s' % c)
+        print('Gone (run with --write): {}  {}  {}'.format(*c))
     print('%d crossings, %d new, %d gone' % (len(found), len(new), len(gone)))
     return 1 if new else 0
 

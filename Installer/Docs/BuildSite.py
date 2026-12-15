@@ -115,7 +115,7 @@ for _name in sorted(os.listdir(CONVENTIONS)) if os.path.isdir(CONVENTIONS) else 
         MARKDOWN.append(
             (
                 os.path.join('Conventions', _name),
-                'dev/conventions/%s.html' % _name[:-3],
+                'dev/conventions/{}.html'.format(_name[:-3]),
                 '%s Conventions' % (_h1.group(1).strip() if _h1 else _name[:-3]),
             )
         )
@@ -219,7 +219,7 @@ def home_file(code):
     """The User Guide home of a language: index.html in English, index.<code>.html otherwise
     (the name Agl:DocsAll opens).
     """
-    return 'index.html' if code == 'en' else 'index.%s.html' % code
+    return 'index.html' if code == 'en' else 'index.{}.html'.format(code)
 
 
 def norm(path):
@@ -300,11 +300,11 @@ def space_link(dst, code, kind, twin):
     None), else to the home of that set.
     """
     if kind == 'guide':
-        return '<a class="space" href="%s">%s &rarr;</a>' % (
+        return '<a class="space" href="{}">{} &rarr;</a>'.format(
             relative(twin or 'dev/index.html', dst),
             text(code, 'to_dev'),
         )
-    return '<a class="space" href="%s">&larr; %s</a>' % (
+    return '<a class="space" href="{}">&larr; {}</a>'.format(
         relative(twin or home_file(code), dst),
         text(code, 'to_guide'),
     )
@@ -344,8 +344,8 @@ def mark(dst):
     """
     logo = relative('images/aggiocad-logo.svg', dst)
     return (
-        '<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="%s">'
-        '<img src="%s" width="26" height="24" alt=""></picture>' % (logo[:-4] + '-dark.svg', logo)
+        '<picture class="mark"><source media="(prefers-color-scheme: dark)" srcset="{}">'
+        '<img src="{}" width="26" height="24" alt=""></picture>'.format(logo[:-4] + '-dark.svg', logo)
     )
 
 
@@ -405,7 +405,7 @@ def label(mod, kind, code, src):
 
 def mod_link(dst, place, name, cur=False):
     on = ' on' if cur else ''
-    return '<a class="mod%s" href="%s"%s>%s</a>' % (
+    return '<a class="mod{}" href="{}"{}>{}</a>'.format(
         on,
         relative(place, dst),
         ' aria-current="page"' if cur else '',
@@ -420,7 +420,7 @@ def nav_column(dst, code, kind, mod, twin=None):
     Licence at its foot.
     """
     out = [
-        '<nav id="nav" aria-label="%s">' % text(code, 'menu' if kind == 'guide' else 'pages'),
+        '<nav id="nav" aria-label="{}">'.format(text(code, 'menu' if kind == 'guide' else 'pages')),
         space_link(dst, code, kind, twin),
     ]
     if kind == 'dev':
@@ -429,8 +429,7 @@ def nav_column(dst, code, kind, mod, twin=None):
         conv = [(t, d) for s_, d, t in MARKDOWN if d.startswith('dev/conventions')]
         here = any(d == dst for _, d in conv)
         out.append(
-            '<details class="top"%s><summary>%s</summary><ul>'
-            % (' open' if here else '', text(code, 'conventions'))
+            '<details class="top"{}><summary>{}</summary><ul>'.format(' open' if here else '', text(code, 'conventions'))
         )
         for t, d in conv:
             name = (
@@ -439,8 +438,7 @@ def nav_column(dst, code, kind, mod, twin=None):
                 else html.escape(re.sub(r' Conventions$', '', t))
             )
             out.append(
-                '<li%s><a href="%s"%s>%s</a></li>'
-                % (
+                '<li{}><a href="{}"{}>{}</a></li>'.format(
                     ' class="on"' if d == dst else '',
                     relative(d, dst),
                     ' aria-current="page"' if d == dst else '',
@@ -454,7 +452,7 @@ def nav_column(dst, code, kind, mod, twin=None):
             continue
         # (two levels: AggioCad, then the heading Modules and its modules)
         if m.upper() != BuildDocs.HOST.upper() and '<p class="sec mods">' not in ''.join(out):
-            out.append('<p class="sec mods">%s</p>' % text(code, 'modules'))
+            out.append('<p class="sec mods">{}</p>'.format(text(code, 'modules')))
         place = site_of(src)
         link = mod_link(dst, place, label(m, kind, code, src), place == dst)
         out.append(
@@ -468,18 +466,17 @@ def nav_column(dst, code, kind, mod, twin=None):
         for sec, labelled, groups in tree(src):
             if labelled and sec:
                 name = text(code, 'basics') if plain(sec) == 'AggioCad' else short(sec)
-                out.append('<p class="sec">%s</p>' % name)
+                out.append('<p class="sec">{}</p>'.format(name))
             for g, _, items in groups:
                 here = any(p == dst for _, p, *_ in items)
                 out.append(
-                    '<details%s><summary>%s</summary><ul>' % (' open' if here else '', short(g))
+                    '<details{}><summary>{}</summary><ul>'.format(' open' if here else '', short(g))
                 )
                 for n, p, w, _ in items:
                     cls = ' '.join((['window'] if w else []) + (['on'] if p == dst else []))
                     out.append(
-                        '<li%s><a href="%s"%s>%s</a></li>'
-                        % (
-                            ' class="%s"' % cls if cls else '',
+                        '<li{}><a href="{}"{}>{}</a></li>'.format(
+                            ' class="{}"'.format(cls) if cls else '',
                             relative(p, dst),
                             ' aria-current="page"' if p == dst else '',
                             n,
@@ -537,7 +534,7 @@ def crumbs(dst, code, kind, mod):
             break
     return (
         '<p class="crumbs">'
-        + '<span>/</span>'.join('<a href="%s">%s</a>' % (relative(p, dst), n) for p, n in parts)
+        + '<span>/</span>'.join('<a href="{}">{}</a>'.format(relative(p, dst), n) for p, n in parts)
         + '</p>\n'
     )
 
@@ -550,8 +547,7 @@ def header_home(dst, code, kind):
     """The logo of the header, a link to the home of the set, and the link to the column on a phone."""
     home = home_file(code) if kind == 'guide' else 'dev/index.html'
     return (
-        '<a id="home" href="%s" title="%s">%sAggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">%s</a>'
-        % (
+        '<a id="home" href="{}" title="{}">{}AggioCad <span>Docs</span></a>\n        <a class="menu" href="#nav">{}</a>'.format(
             relative(home, dst),
             text(code, 'home'),
             mark(dst),
@@ -573,7 +569,7 @@ def frame(text_, dst, code, kind, mod, twin=None):
         text_ = re.sub(
             r'<h([23])>(.*?)</h\1>',
             lambda m: (
-                '<h%s id="%s">%s</h%s>' % (m.group(1), slug(m.group(2)), m.group(2), m.group(1))
+                '<h{} id="{}">{}</h{}>'.format(m.group(1), slug(m.group(2)), m.group(2), m.group(1))
             ),
             text_,
         )
@@ -585,9 +581,9 @@ def frame(text_, dst, code, kind, mod, twin=None):
         if 'Samuel Martineau' not in m.group(1):
             return m.group(0)
         year = re.search(r'&copy; (\d{4})', m.group(1))
-        return '<div id="footer">\n        <p>%s</p>\n    </div>' % footer(
+        return '<div id="footer">\n        <p>{}</p>\n    </div>'.format(footer(
             code, dst, year.group(1) if year else '2026'
-        )
+        ))
 
     text_ = re.sub(r'<div id="footer">(.*?)</div>', foot, text_, count=1, flags=re.S)
     i = text_.rfind('<div id="footer">')
@@ -634,8 +630,8 @@ def show_pictures(text_, src):
         what = 'sample use' if name.lower().endswith('.gif') else 'window'
         size = true_size(os.path.join(os.path.dirname(src), *name.split('/')))
         wh = ' width="%d" height="%d"' % size if size else ''
-        alt = html.escape('%s: %s' % (title, what))
-        img = '<img src="%s"%s alt="%s">' % (html.escape(name), wh, alt)
+        alt = html.escape('{}: {}'.format(title, what))
+        img = '<img src="{}"{} alt="{}">'.format(html.escape(name), wh, alt)
         # a window drawn in the light theme too (<Page>-window-light.png, by Shots): that one in
         # light mode, the one of AggioCad Dark in dark mode (docs.css)
         light = re.sub(r'(\.png)$', r'-light\1', name, flags=re.I)
@@ -643,12 +639,12 @@ def show_pictures(text_, src):
         if light != name and os.path.exists(lpath):
             lsize = true_size(lpath)
             lwh = ' width="%d" height="%d"' % lsize if lsize else ''
-            img = '<img class="light" src="%s"%s alt="%s" loading="lazy">' % (
+            img = '<img class="light" src="{}"{} alt="{}" loading="lazy">'.format(
                 html.escape(light),
                 lwh,
                 alt,
             ) + img.replace('<img ', '<img class="dark" ', 1).replace('>', ' loading="lazy">', 1)
-        return '<figure class="shot">%s</figure>' % img
+        return '<figure class="shot">{}</figure>'.format(img)
 
     return BuildDocs.PICTURE.sub(sub, text_)
 
@@ -676,10 +672,9 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
             nav = (
                 '\n        <nav class="lang" aria-label="Language">'
                 + ''.join(
-                    '<span class="on" title="%s">%s</span>' % (name, label_)
+                    '<span class="on" title="{}">{}</span>'.format(name, label_)
                     if c == code
-                    else '<a href="%s" hreflang="%s" lang="%s" title="%s">%s</a>'
-                    % (home_file(c), c, c, name, label_)
+                    else '<a href="{}" hreflang="{}" lang="{}" title="{}">{}</a>'.format(home_file(c), c, c, name, label_)
                     for c, _, label_, name, _ in BuildDocs.LANGS
                 )
                 + '</nav>'
@@ -688,21 +683,19 @@ def template(dst, code, kind, title, body, twin=None, langs=True, mod=None, home
             nav = (
                 '\n        <nav class="lang" aria-label="Language">'
                 + ''.join(
-                    '<span class="on" title="%s">%s</span>' % (name, label_)
+                    '<span class="on" title="{}">{}</span>'.format(name, label_)
                     if c == 'en'
-                    else '<span class="off" title="The developer docs are in English only">%s</span>'
-                    % label_
+                    else '<span class="off" title="The developer docs are in English only">{}</span>'.format(label_)
                     for c, _, label_, name, _ in BuildDocs.LANGS
                 )
                 + '</nav>'
             )
     page_ = (
-        '<!DOCTYPE html>\n<html lang="%s">\n<head>\n    <meta charset="utf-8">\n    %s\n'
-        '    <title>%s</title>\n    <link rel="stylesheet" href="%s">\n</head>\n<body%s>\n'
-        '    <div id="header">\n        %s%s\n    </div>\n'
-        '    <div id="content"%s>\n%s\n    </div>\n'
-        '    <div id="footer">\n        <p>%s</p>\n    </div>\n</body>\n</html>\n'
-        % (
+        '<!DOCTYPE html>\n<html lang="{}">\n<head>\n    <meta charset="utf-8">\n    {}\n'
+        '    <title>{}</title>\n    <link rel="stylesheet" href="{}">\n</head>\n<body{}>\n'
+        '    <div id="header">\n        {}{}\n    </div>\n'
+        '    <div id="content"{}>\n{}\n    </div>\n'
+        '    <div id="footer">\n        <p>{}</p>\n    </div>\n</body>\n</html>\n'.format(
             code,
             VIEWPORT,
             html.escape(title),
@@ -728,7 +721,7 @@ def module_indexes(pages, code):
         mod, _, rest = path.partition('/')
         if rest == 'index.htm':
             idx.setdefault(mod, (path, t, s))
-        elif suf and rest == 'index%s.htm' % suf:
+        elif suf and rest == 'index{}.htm'.format(suf):
             idx[mod] = (path, t, s)
     return idx
 
@@ -789,7 +782,7 @@ def tools(pages, code):
             h1 = re.search(r'<h1>(.*?)</h1>', text_, re.S)
             title = plain(h1.group(1)) if h1 else plain(m.group(2))
             labels = '|'.join(re.escape(l) for l in BuildDocs.command_labels())
-            syntax = ' '.join(re.findall(r'<td>(?:%s)</td>\s*<td>(.*?)</td>' % labels, text_, re.S))
+            syntax = ' '.join(re.findall(r'<td>(?:{})</td>\s*<td>(.*?)</td>'.format(labels), text_, re.S))
             block = re.search(r'<!-- dyl:aliases -->(.*?)<!-- /dyl:aliases -->', text_, re.S)
             rows = (
                 re.findall(
@@ -892,21 +885,19 @@ def search_box(data, code, label=None):
     data = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     found = html.escape(json.dumps(text(code, 'found'), ensure_ascii=False), quote=True)
     return (
-        '<div class="search" id="search" data-found="%s" hidden>\n'
-        '<label for="q">%s</label>\n'
-        '<input type="search" id="q" placeholder="%s" autocomplete="off" spellcheck="false" aria-describedby="found">\n'
+        '<div class="search" id="search" data-found="{}" hidden>\n'
+        '<label for="q">{}</label>\n'
+        '<input type="search" id="q" placeholder="{}" autocomplete="off" spellcheck="false" aria-describedby="found">\n'
         '<p class="found" id="found" aria-live="polite"></p>\n</div>\n'
-        '<div class="programs commands wide" id="results" hidden>\n<table>\n<thead><tr><th>%s</th><th>%s</th></tr></thead>\n'
-        '<tbody></tbody>\n</table>\n</div>\n'
-        % (
+        '<div class="programs commands wide" id="results" hidden>\n<table>\n<thead><tr><th>{}</th><th>{}</th></tr></thead>\n'
+        '<tbody></tbody>\n</table>\n</div>\n'.format(
             found,
             label or text(code, 'search'),
             html.escape(text(code, 'hint')),
             text(code, 'tool'),
             text(code, 'desc'),
         ),
-        '\n<script type="application/json" id="tools">%s</script>\n<script>\n%s\n</script>'
-        % (data, SEARCH_JS),
+        '\n<script type="application/json" id="tools">{}</script>\n<script>\n{}\n</script>'.format(data, SEARCH_JS),
     )
 
 
@@ -917,7 +908,7 @@ def banner(code, dst=None):
     """
     ext = '.fr' if code == 'fr' else ''
     with open(
-        os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner%s.svg' % ext),
+        os.path.join(REPO, 'Contents', 'Resources', 'Icons', 'aggiocad-banner{}.svg'.format(ext)),
         encoding='utf-8',
     ) as f:
         w, h = (
@@ -940,8 +931,7 @@ def guide_home(pages, code):
     idx = module_indexes(pages, code)
     mods = sorted(idx, key=order)
     cards = {
-        m: '<a href="%s"><strong>%s</strong><span>%s</span></a>\n'
-        % (
+        m: '<a href="{}"><strong>{}</strong><span>{}</span></a>\n'.format(
             html.escape(idx[m][0]),
             LABELS[m].get(code, LABELS[m]['en']) if m in LABELS else idx[m][1] or m,
             idx[m][2],
@@ -971,22 +961,21 @@ def home_body(code, dst, found, label, buttons, cards, needs=None):
     host = cards.pop(BuildDocs.HOST, '')
     cards = ''.join(cards.values())
     if host:
-        cards = '%s</div>\n<h2>%s</h2>\n<div class="modcards">\n%s' % (
+        cards = '{}</div>\n<h2>{}</h2>\n<div class="modcards">\n{}'.format(
             host,
             text(code, 'modules'),
             cards,
         )
     links = ''.join(
-        '<a%s href="%s">%s</a>' % (' class="primary"' if i == 0 else '', html.escape(h), t)
+        '<a{} href="{}">{}</a>'.format(' class="primary"' if i == 0 else '', html.escape(h), t)
         for i, (h, t) in enumerate(buttons)
     )
     return (
         banner(code, dst)
-        + '<p class="cta">%s</p>\n' % links
-        + ('<p class="needs">%s</p>\n' % needs if needs else '')
+        + '<p class="cta">{}</p>\n'.format(links)
+        + ('<p class="needs">{}</p>\n'.format(needs) if needs else '')
         + box
-        + '<div id="modules">\n<h2>%s</h2>\n<div class="modcards">\n%s</div>\n</div>%s'
-        % ('AggioCad' if host else text(code, 'modules'), cards, script)
+        + '<div id="modules">\n<h2>{}</h2>\n<div class="modcards">\n{}</div>\n</div>{}'.format('AggioCad' if host else text(code, 'modules'), cards, script)
     )
 
 
@@ -1009,7 +998,7 @@ def dev_home(pages):
         with open(src, encoding='utf-8') as f:
             first = re.search(r'</h1>\s*<p>(.*?)</p>', f.read(), re.S)
         sentence = re.split(r'(?<=[.:])\s', plain(first.group(1)))[0].rstrip(':') if first else ''
-        cards[m] = '<a href="%s"><strong>%s</strong><span>%s</span></a>\n' % (
+        cards[m] = '<a href="{}"><strong>{}</strong><span>{}</span></a>\n'.format(
             relative(site_of(src), dst),
             label(m, 'dev', 'en', src),
             html.escape(sentence),
@@ -1041,11 +1030,10 @@ def dev_news():
         r'<h2>(\d+(?:\.\d+)+)(?:\s*-\s*)?(.*?)</h2>',
         lambda m: (
             '<h2><a href="https://github.com/Aggio-Labs/AggioCad/'
-            'releases/tag/v%s">%s</a>%s</h2>'
-            % (
+            'releases/tag/v{}">{}</a>{}</h2>'.format(
                 m.group(1),
                 m.group(1),
-                ' <span class="date">%s</span>' % m.group(2) if m.group(2) else '',
+                ' <span class="date">{}</span>'.format(m.group(2)) if m.group(2) else '',
             )
         ),
         body,
@@ -1053,14 +1041,14 @@ def dev_news():
     body = re.sub(
         r'<h3>#(\d+) ',
         lambda m: (
-            '<h3><a class="num" href="%s/pull/%s">#%s</a> ' % (SOURCE, m.group(1), m.group(1))
+            '<h3><a class="num" href="{}/pull/{}">#{}</a> '.format(SOURCE, m.group(1), m.group(1))
         ),
         body,
     )
     body = (
         "<h1>What's New for Developers</h1>\n<p>Every change merged, newest first: each pull request "
-        'and what it changed. What the users see of them is in the <a href="%s">What\'s New</a> of the '
-        'User Guide.</p>\n<div class="devnews">\n%s\n</div>' % (relative(NEWS, DEV_NEWS), body)
+        'and what it changed. What the users see of them is in the <a href="{}">What\'s New</a> of the '
+        'User Guide.</p>\n<div class="devnews">\n{}\n</div>'.format(relative(NEWS, DEV_NEWS), body)
     )
     return template(DEV_NEWS, 'en', 'dev', "What's New for Developers", body, twin=NEWS)
 
@@ -1089,7 +1077,7 @@ def render_md(src, dst, title, missing):
     # A link to nothing on the website keeps its text only:
     body = re.sub(r'<a href="#">(.*?)</a>', r'\1', body)
     if not body.lstrip().startswith('<h1'):
-        body = '<h1>%s</h1>\n%s' % (html.escape(title), body)
+        body = '<h1>{}</h1>\n{}'.format(html.escape(title), body)
     return template(dst, 'en', 'dev', title, body)
 
 
@@ -1232,7 +1220,7 @@ def main():
         os.remove(os.path.join(out, 'CLAUDE.md'))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     for dst, file in missing:
-        print('Not on the website: %s links to %s' % (dst, file))
+        print('Not on the website: {} links to {}'.format(dst, file))
     print(
         'Docs website built in %s: %d guide pages, %d dev pages written, the pages already there kept.'
         % (out, count['guide'], count['dev'])

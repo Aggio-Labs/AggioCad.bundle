@@ -142,7 +142,7 @@ def combo_width():
     texts = ['Auto-phase On (reactors off)', 'Auto-phase Off', 'None']
     try:
         with open(PHASES, encoding='utf-8-sig', newline='') as f:
-            texts += ['%s - %s' % (r['Abbreviation'], r['Description']) for r in csv.DictReader(f)]
+            texts += ['{} - {}'.format(r['Abbreviation'], r['Description']) for r in csv.DictReader(f)]
     except (OSError, KeyError):
         pass
     return max([160] + [tw(t) + 44 for t in texts])
@@ -426,7 +426,7 @@ def localized(link, lang):
 def tool(it, cmds, lang):
     name = html.escape(it['name'])
     link = localized(doc_link(it['cmd'], cmds), lang)
-    s = '<a href="%s">%s</a>' % (link, name) if link else name
+    s = '<a href="{}">{}</a>'.format(link, name) if link else name
     if it['cmd'] in PLUGIN:
         s += TEXT[lang]['drops'] % PLUGIN[it['cmd']][0][lang]
     return s
@@ -465,7 +465,7 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
     tab = 'Tab' + ('' if lang == 'en' else '-' + lang)
     out = [
         begin(),
-        '<p>%s</p>' % html.escape(w['intro'], quote=False),
+        '<p>{}</p>'.format(html.escape(w['intro'], quote=False)),
         picture(tab, sizes[tab], w['tab'] % TAB),
     ]
     for (name, _), (title, items, base) in zip(panels, localized_panels(panels, lang, panel_tr)):
@@ -480,8 +480,7 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
             if not it.get('sep') and it['stack'].startswith('>')
         ]
         out.append(
-            '<h3 id="panel-%s%s">%s</h3>'
-            % (KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title))
+            '<h3 id="panel-{}{}">{}</h3>'.format(KEY.lower() + '-' if KEY else '', slug(name).lower(), html.escape(title))
         )
         out.append(picture(base, sizes[base], w['panel'] % title))
         p = ', '.join(main) + '.'
@@ -493,11 +492,11 @@ def section(panels, sizes, cmds, lang, panel_tr=None):
 
 
 def begin():
-    return BEGIN if not KEY else BEGIN.replace(' -->', ' %s -->' % KEY)
+    return BEGIN if not KEY else BEGIN.replace(' -->', ' {} -->'.format(KEY))
 
 
 def end():
-    return END if not KEY else END.replace(' -->', ' %s -->' % KEY)
+    return END if not KEY else END.replace(' -->', ' {} -->'.format(KEY))
 
 
 def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
@@ -530,7 +529,7 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
             for base, draw in jobs:
                 im = draw()
                 sizes[base] = im.width // S
-                f = '%s%s.png' % (base, suffix)
+                f = '{}{}.png'.format(base, suffix)
                 keep.add(f.lower())
                 if save(im, os.path.join(out_dir, f)):
                     written.append(f)
@@ -547,8 +546,7 @@ def write(panels, cmds, panel_tr=None, key='', tab='AggioCad'):
         i, j = page.find(begin()), page.find(end())
         if i < 0 or j < 0:
             written.append(
-                '(no %s in %s: its Panels section is not written)'
-                % (begin(), os.path.basename(path))
+                '(no {} in {}: its Panels section is not written)'.format(begin(), os.path.basename(path))
             )
             continue
         eol = '\r\n' if '\r\n' in page else '\n'
