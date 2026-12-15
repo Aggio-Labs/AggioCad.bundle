@@ -20,7 +20,7 @@ commits.
 
 ## Next
 
-### #<n> Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
+### #123 Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
 
 - `Installer/Ribbon/Plugin/Steps.cs`, linked in DisplayColors, Lineweights and
   Windows: steps named and timed only while a recording runs
