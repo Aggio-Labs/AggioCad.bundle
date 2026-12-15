@@ -20,6 +20,14 @@ commits.
 
 ## Next
 
+### #120 Follow the C# convention with StyleCop and XML comments
+
+- StyleCop.Analyzers and the XML documentation on in every project
+  (`Installer/Directory.Build.props`); members ordered, spaced and written as
+  StyleCop asks, accessibility always written
+- The `//` comment above a type or member is now its `/// <summary>`; about
+  3,400 members still have none (warnings SA1600, CS1591)
+
 ### #119 Bring the style sheet, the pages and Build.ps1 to their conventions
 
 - CSS: `docs.css` passes Stylelint, one declaration a line, its colours all
