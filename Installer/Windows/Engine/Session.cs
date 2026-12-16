@@ -479,6 +479,8 @@ namespace AggioCad.Windows
                     break;
                 case TextBox x when Named(x):
                     x.TextChanged += (a, b) => { Filter(x); Changed(x.Name, x.Text, x); };
+                    // a box that catches a shortcut (Win.Shortcut, Shortcut.cs):
+                    if (Win.GetShortcut(x) == "1") ShortcutBox.Wire(x, m => Error(m ?? ""));
                     break;
                 case Button b:
                     b.Click += (a, e) => Click(b);

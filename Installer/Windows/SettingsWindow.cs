@@ -326,6 +326,8 @@ namespace AggioCad.Windows
                 if (value == null) Unset(name); else SetEnv(name, value);
             // (the measure of the active time: the Start page shown again on it)
             if (more.Any(m => m.Name == "DynalispStartActivityMeasure")) StartPage.Apply();
+            // (the Display wheel: its shortcut read again)
+            if (more.Any(m => m.Name.StartsWith("DynalispDisplayWheel", StringComparison.Ordinal))) Wheel.Reload();
             if (changed.Count == 0 && !colors && moreSlots.Count == 0) return;
             foreach (var (name, value) in Settings.Writes(_cur, changed, Env)) SetEnv(name, value);
             if (changed.Contains("cfg"))

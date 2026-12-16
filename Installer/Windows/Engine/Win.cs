@@ -58,6 +58,9 @@
 //   agl:Win.Selects="lst:*"                 on a button: selects every item of the list lst;
 //                                           "lst:" none, "lst:@ref/sel" the items whose
 //                                           indexes are the value of ref/sel ("0 3")
+//   agl:Win.Shortcut="1"                    on a text box: not typed in, it writes the key or
+//                                           the button of the mouse pressed in it, with its
+//                                           modifiers ("Ctrl+Shift+W", "Mouse Back"; Shortcut.cs)
 //   agl:Win.Check="positive"                on a text box: checked before the window closes
 //                                           (number, positive, integer)
 //   agl:Win.CheckMessage="..."              what is shown when it fails, in the text named
@@ -257,6 +260,10 @@ namespace AggioCad.Windows
         public static readonly DependencyProperty PageTitleProperty = Prop("PageTitle");
         public static string GetPageTitle(DependencyObject o) => (string)o.GetValue(PageTitleProperty);
         public static void SetPageTitle(DependencyObject o, string v) => o.SetValue(PageTitleProperty, v);
+
+        public static readonly DependencyProperty ShortcutProperty = Prop("Shortcut");
+        public static string GetShortcut(DependencyObject o) => (string)o.GetValue(ShortcutProperty);
+        public static void SetShortcut(DependencyObject o, string v) => o.SetValue(ShortcutProperty, v);
 
         public static readonly DependencyProperty SummaryEmptyProperty = Prop("SummaryEmpty");
         public static string GetSummaryEmpty(DependencyObject o) => (string)o.GetValue(SummaryEmptyProperty);
