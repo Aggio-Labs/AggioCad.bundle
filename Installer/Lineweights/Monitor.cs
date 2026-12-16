@@ -33,7 +33,8 @@
 //     is not loaded).
 // Read on the main thread, only while no command runs, with the objects opened for read; the
 // reading of the last path is kept until the cursor moves to another object or the view, the
-// settings or a layer change.
+// settings or a layer change. AutoCAD's rollover tooltips (ROLLOVERTIPS) are off while it is
+// on, since they would cover the box, and set back after (Tips, Restore).
 
 using System;
 using System.Collections.Generic;
@@ -77,6 +78,63 @@ namespace AggioCad.Lineweights
                 if (on) Box.Start(); else Box.Stop();
             }
             catch (System.Exception ex) { LastError = ex.Message; }
+            Tips(on);
+        }
+
+        // AutoCAD's own rollover tooltip (ROLLOVERTIPS, kept in the registry) shows a second
+        // later over the box: it is off while the monitor is on, then set back as it was. The
+        // value it had waits in DynalispLineweightMonitorTips meanwhile, so a session that ends
+        // with the monitor on (closed, crashed) gives it back at the next start (Restore).
+        const string TipsKey = "DynalispLineweightMonitorTips";
+
+        static void Tips(bool hide)
+        {
+            try
+            {
+                if (hide)
+                {
+                    if (Saved() != null) return;
+                    short was = Convert.ToInt16(AcApp.GetSystemVariable("ROLLOVERTIPS"), Inv);
+                    if (was == 0) return;
+                    Save(was.ToString(Inv));
+                    AcApp.SetSystemVariable("ROLLOVERTIPS", (short)0);
+                }
+                else Restore();
+            }
+            catch (System.Exception ex) { LastError = ex.Message; }
+        }
+
+        // Gives ROLLOVERTIPS back the value it had before the monitor, if it holds one.
+        public static void Restore()
+        {
+            try
+            {
+                string was = Saved();
+                if (was == null) return;
+                if (short.TryParse(was, NumberStyles.Integer, Inv, out short v))
+                    AcApp.SetSystemVariable("ROLLOVERTIPS", v);
+                Save(null);
+            }
+            catch (System.Exception ex) { LastError = ex.Message; }
+        }
+
+        static Microsoft.Win32.RegistryKey Profile(bool write) =>
+            Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General", write);
+
+        static string Saved()
+        {
+            using (var key = Profile(false)) return key?.GetValue(TipsKey) as string;
+        }
+
+        static void Save(string value)
+        {
+            using (var key = Profile(true))
+            {
+                if (key == null) return;
+                if (value == null) key.DeleteValue(TipsKey, false);
+                else key.SetValue(TipsKey, value);
+            }
         }
 
         // Called for each drawing open and each drawing opened: adds or removes the box.

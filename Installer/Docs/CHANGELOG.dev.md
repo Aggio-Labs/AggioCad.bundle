@@ -28,6 +28,9 @@ commits.
   resolved along the block path, pen and width as `Wide.cs` draws them
 - `Box.cs`: a see-through WPF box beside the cursor (swatch and rows), the mouse
   goes through it; Escape (`PreTranslateMessage`) turns the monitor off
+- `ROLLOVERTIPS` is 0 while the monitor is on (it covered the box), its value
+  kept in `DynalispLineweightMonitorTips` and given back off, at quit or at the
+  next start
 - `AggioCad.DisplayColors.dll`: `Explain.Shown(ObjectId[], out int)`, the colour,
   called by reflection (no reference between the two plugins)
 - Ribbon button and icon, docs EN/FR and DevDocs page

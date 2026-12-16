@@ -85,6 +85,8 @@ namespace AggioCad.Lineweights
         {
             try
             {
+                Monitor.Restore();
+                AcApp.BeginQuit += (s, e) => Monitor.Restore();
                 AcApp.SystemVariableChanged += OnSysVar;
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
                 AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Monitor.Watch(e.Document); };
@@ -103,7 +105,7 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { _error = ex.Message; }
         }
 
-        public void Terminate() { }
+        public void Terminate() => Monitor.Restore();
 
         // (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
         // settings were just changed, read them again and regenerate the drawings.
