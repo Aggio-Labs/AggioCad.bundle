@@ -43,6 +43,22 @@ commits.
   (`DynalispPresetShowLast`): All each time, or the group shown last, kept in
   `DynalispPresetShow<tool>` by `PresetTabs.cs` as the window closes
 
+### #124 Add the Display wheel, display choices in a ring at the cursor
+
+- `Installer/Windows/Wheel.cs`: a see-through ring at the cursor (WPF,
+  `WS_EX_NOACTIVATE`, `Theme.Brushes`), its segments from
+  `DynalispDisplayWheelSlot1` to `8` (`WheelItems`: menus `slw`, `dcl`, `phs`,
+  their values, `aph`, `lwm`), 4 or 8 of them
+- Its shortcut (`DynalispDisplayWheelKey`: a key or a side button of the mouse)
+  caught in `Application.PreTranslateMessage`, only in the main window of
+  AutoCAD with no dialog open; held and released over a segment, it picks it
+- A choice sends `(Agl:WheelDo what value)` (`AggioCad.mnl`) when the drawing
+  is quiescent, else at idle once the command ends
+- New host App `Agl-DisplayWheel` (alias `DW`, Drawing Behaviors), its icon,
+  docs EN/FR and DevDocs; `(Agl:DisplayWheel "Status")` in Agl-Diagnostics
+- Agl-Settings > Display > Display wheel (`SettingsMore.cs`), its shortcut box
+  `agl:Win.Shortcut` (`Engine/Shortcut.cs`)
+
 ### #123 Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
 
 - `Installer/Ribbon/Plugin/Steps.cs`, linked in DisplayColors, Lineweights and
