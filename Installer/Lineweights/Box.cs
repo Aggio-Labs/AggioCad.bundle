@@ -94,8 +94,20 @@ namespace AggioCad.Lineweights
                 _shown = r;
                 _w.UpdateLayout();
             }
+            // WPF shows a window at its Left and Top (top left of the screen when not set), not
+            // where SetWindowPos put the hidden window: they are set to the place of the cursor
+            // first, then the window is placed again once shown, at its real size.
+            if (!_w.IsVisible)
+            {
+                var (x, y) = Where();
+                double scale = 1;
+                try { scale = VisualTreeHelper.GetDpi(_w).DpiScaleX; } catch { }
+                if (scale <= 0) scale = 1;
+                _w.Left = x / scale;
+                _w.Top = y / scale;
+                _w.Show();
+            }
             Place();
-            if (!_w.IsVisible) _w.Show();
         }
 
         // Every 150 ms while the monitor is on.
@@ -150,7 +162,7 @@ namespace AggioCad.Lineweights
                 ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false, Focusable = false,
                 IsHitTestVisible = false, SizeToContent = SizeToContent.WidthAndHeight, Topmost = false,
                 FontFamily = new FontFamily("Segoe UI"), FontSize = 12, Content = grid,
-                UseLayoutRounding = true, SnapsToDevicePixels = true,
+                UseLayoutRounding = true, SnapsToDevicePixels = true, WindowStartupLocation = WindowStartupLocation.Manual,
             };
             TextOptions.SetTextFormattingMode(_w, TextFormattingMode.Display);
             var helper = new WindowInteropHelper(_w);
@@ -205,6 +217,15 @@ namespace AggioCad.Lineweights
         static void Place()
         {
             if (_hwnd == IntPtr.Zero) return;
+            var (x, y) = Where();
+            const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+            SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+
+        // Where the box goes, in screen pixels: beside the cursor, on the other side near an
+        // edge of the screen.
+        static (int X, int Y) Where()
+        {
             GetCursorPos(out var p);
             GetWindowRect(_hwnd, out var r);
             int w = r.Right - r.Left, h = r.Bottom - r.Top;
@@ -218,8 +239,7 @@ namespace AggioCad.Lineweights
                 x = Math.Max(mi.rcWork.Left, x);
                 y = Math.Max(mi.rcWork.Top, y);
             }
-            const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
-            SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            return (x, y);
         }
 
         [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
