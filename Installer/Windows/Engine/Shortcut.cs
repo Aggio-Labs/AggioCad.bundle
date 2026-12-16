@@ -22,7 +22,7 @@
 //   a button of the mouse       "Mouse Back", "Mouse Forward" (the side buttons), "Ctrl+Mouse
 //                               Middle"
 //
-// Backspace or Delete alone empties it (no shortcut); Tab, Enter and Escape keep their use in
+// Backspace or Delete alone writes "None" (no shortcut); Tab, Enter and Escape keep their use in
 // the window. A key that types a character (a letter, a digit, Space...) needs Ctrl or Alt, and
 // the middle button a modifier: alone, they would be caught in every drawing, in place of
 // typing a command or panning (the box says so, in the text of the error).
@@ -48,7 +48,7 @@ namespace AggioCad.Windows
                 if (mods == ModifierKeys.Shift && key == Key.Tab) return;
                 e.Handled = true;
                 if (IsModifier(key)) return;
-                if (mods == ModifierKeys.None && (key == Key.Back || key == Key.Delete)) { Set(x, "", error); return; }
+                if (mods == ModifierKeys.None && (key == Key.Back || key == Key.Delete)) { Set(x, "None", error); return; }
                 if (Types(key) && (mods & (ModifierKeys.Control | ModifierKeys.Alt)) == 0)
                 {
                     error("A key that types needs Ctrl or Alt: " + Text(mods, Name(key)) + " would be caught in place of typing.");

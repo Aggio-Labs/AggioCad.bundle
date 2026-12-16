@@ -33,8 +33,8 @@ tracés. Activez-le dans Agl-Settings > Display > Display colors.
 Une roue de choix s'ouvre autour du curseur, comme le menu radial d'une souris
 3D : un clic change les couleurs d'affichage ou les épaisseurs à leur largeur
 imprimée, rend une autre phase active ou active l'Auto-phase, sans ouvrir les
-Paramètres. Ouvrez-la avec un bouton latéral de votre souris ou une touche de
-votre choix, réglés avec ce que fait chaque segment dans
+Paramètres. Ouvrez-la avec Ctrl+W, ou un bouton latéral de votre souris ou une
+touche de votre choix, réglés avec ce que fait chaque segment dans
 Agl-Settings > Display > Display wheel, ou tapez DW.
 
 ### Nouveau : Deux fonds plus doux pour l'espace objet

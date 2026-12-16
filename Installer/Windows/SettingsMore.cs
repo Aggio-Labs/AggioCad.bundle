@@ -31,7 +31,7 @@
 //   rbo  DynalispRibbonOff              the parts of AggioCad.Ribbon.dll turned off for a test
 //                                       (read when AutoCAD starts)
 //   whk  DynalispDisplayWheelKey        the shortcut of the Display wheel ("Ctrl+Shift+W", "Mouse
-//                                       Back", none while empty; Wheel.cs reads it again when the
+//                                       Back", Ctrl+W while empty, "None": none; Wheel.cs reads it again when the
 //                                       window is saved), the box that catches it: Win.Shortcut
 //   whn  DynalispDisplayWheelSegments   "4" or "8" segments
 //   wh1  DynalispDisplayWheelSlot1      what each segment holds, clockwise from the top
@@ -57,7 +57,7 @@ namespace AggioCad.Windows
             ("dsk", "DynalispDrawOrderSkip", DrawOrder.Skip),
             ("drf", "DynalispDrawOrderRefresh", DrawOrder.Refresh),
             ("rbo", "DynalispRibbonOff", ""),
-            ("whk", WheelItems.Key, ""),
+            ("whk", WheelItems.Key, WheelItems.DefaultKey),
             ("whp", WheelItems.PhasesEnv, WheelItems.DefaultPhases),
         };
 

@@ -49,7 +49,8 @@ commits.
   `WS_EX_NOACTIVATE`, `Theme.Brushes`), its segments from
   `DynalispDisplayWheelSlot1` to `8` (`WheelItems`: menus `slw`, `dcl`, `phs`,
   their values, `aph`, `lwm`), 4 or 8 of them
-- Its shortcut (`DynalispDisplayWheelKey`: a key or a side button of the mouse)
+- Its shortcut (`DynalispDisplayWheelKey`: a key or a side button of the mouse,
+  `Ctrl+W` while not set, `None`: none)
   caught in `Application.PreTranslateMessage`, only in the main window of
   AutoCAD with no dialog open; held and released over a segment, it picks it
 - A choice sends `(Agl:WheelDo what value)` (`AggioCad.mnl`) when the drawing

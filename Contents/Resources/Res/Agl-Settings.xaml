@@ -164,14 +164,14 @@
           </GroupBox>
 
           <!-- The Display wheel (Wheel.cs of AggioCad.Windows.dll, Agl-DisplayWheel), read and written
-               by SettingsMore.cs: its shortcut, none while empty, caught by the box (agl:Win.Shortcut,
+               by SettingsMore.cs: its shortcut, Ctrl+W while not set, "None": none, caught by the box (agl:Win.Shortcut,
                DynalispDisplayWheelKey); 4 or 8 segments (whn), what each
                holds clockwise from the top (wh1 to wh8, the diagonals only with 8); the phases of its
                menu of the phases (whp): -->
           <GroupBox ToolTip="A ring of display choices around the cursor, as the radial menu of a 3D mouse: open it with your shortcut or with Agl-DisplayWheel, then click a segment." Header="Display wheel" agl:Win.Page="display">
             <StackPanel>
               <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Quick display choices at the cursor."/>
-              <DockPanel Margin="0,0,0,6" ToolTip="Click the box, then press the keys or the mouse button that opens the wheel: a side button of the mouse, or a key with Ctrl or Alt. It wins over a shortcut of AutoCAD with the same keys. Backspace clears it. Held down, released over a segment, it picks that segment. Empty: no shortcut.">
+              <DockPanel Margin="0,0,0,6" ToolTip="Click the box, then press the keys or the mouse button that opens the wheel: a side button of the mouse, or a key with Ctrl or Alt. It wins over a shortcut of AutoCAD with the same keys. Backspace sets None: no shortcut. Held down, released over a segment, it picks that segment. Ctrl+W when not set.">
                 <TextBox x:Name="whk" DockPanel.Dock="Right" Width="260" agl:Win.Shortcut="1"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Shortcut"/>
               </DockPanel>

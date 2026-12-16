@@ -52,9 +52,9 @@ it on in Agl-Settings > Display > Display colors.
 A ring of choices opens around the cursor, as the radial menu of a 3D mouse:
 one click switches the display colors or the lineweights at their printed
 width, makes another phase active or turns Auto-phase on, without opening the
-Settings. Open it with a side button of your mouse or a key of your choice, set
-with what each segment does in Agl-Settings > Display > Display wheel, or type
-DW.
+Settings. Open it with Ctrl+W, or a side button of your mouse or a key of your
+choice, set with what each segment does in Agl-Settings > Display > Display
+wheel, or type DW.
 
 ### New: Two softer model space backgrounds
 

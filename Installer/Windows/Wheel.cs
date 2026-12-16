@@ -36,7 +36,7 @@
 // else). Scaled lineweights and Display colors are greyed out while Display is off.
 //
 // Opened by Agl-DisplayWheel ((Agl:DisplayWheel)) and by its shortcut, when one is set
-// (DynalispDisplayWheelKey, none on a new installation): a key with its modifiers
+// (DynalispDisplayWheelKey, Ctrl+W while not set, "None": no shortcut): a key with its modifiers
 // ("Ctrl+Shift+W", "F9") or a button of the mouse ("Mouse Back", "Mouse Forward",
 // "Ctrl+Mouse Middle"), as the box of the Settings window writes it (Win.Shortcut). It is
 // caught in the message loop of AutoCAD (Application.PreTranslateMessage) before AutoCAD sees
@@ -82,6 +82,18 @@ namespace AggioCad.Windows
         public const string PhasesEnv = "DynalispDisplayWheelPhases";
         public const string Empty = "-";
         public const string DefaultPhases = "E,D,N,T,F";
+
+        // The shortcut while the user has not set one (Samuel, 2026-12-16; it wins over Ctrl+W of
+        // AutoCAD, Selection cycling), and the value written when the user clears it:
+        public const string DefaultKey = "Ctrl+W";
+        public const string NoKey = "None";
+
+        // The shortcut set ("None": none):
+        public static string KeyText()
+        {
+            string t = StartPage.Env(Key);
+            return string.IsNullOrWhiteSpace(t) ? DefaultKey : t.Trim();
+        }
 
         // The places of the 8 segments, clockwise from the top (4 segments: 0, 2, 4, 6):
         public static readonly string[] Places = { "Top", "Top right", "Right", "Bottom right", "Bottom", "Bottom left", "Left", "Top left" };
@@ -196,15 +208,15 @@ namespace AggioCad.Windows
         // The settings read again (the Settings window saved them):
         public static void Reload()
         {
-            _key = Parse(StartPage.Env(WheelItems.Key));
+            _key = Parse(WheelItems.KeyText());
             Hook();
         }
 
         // What the shortcut is (Agl-Diagnostics):
         public static string Status()
         {
-            string text = StartPage.Env(WheelItems.Key);
-            if (string.IsNullOrWhiteSpace(text)) return "no shortcut (Agl-DisplayWheel only)";
+            string text = WheelItems.KeyText();
+            if (text.Equals(WheelItems.NoKey, StringComparison.OrdinalIgnoreCase)) return "no shortcut (Agl-DisplayWheel only)";
             if (_key == null) return "shortcut \"" + text + "\" not understood: set it again in Agl-Settings > Display";
             return "shortcut " + text + (_hooked ? ", caught" : ", NOT caught: " + (_hookError ?? "unknown"));
         }
@@ -230,7 +242,7 @@ namespace AggioCad.Windows
         // window) as a shortcut, null when it is not one:
         static Shortcut Parse(string text)
         {
-            if (string.IsNullOrWhiteSpace(text)) return null;
+            if (string.IsNullOrWhiteSpace(text) || text.Trim().Equals(WheelItems.NoKey, StringComparison.OrdinalIgnoreCase)) return null;
             var k = new Shortcut();
             foreach (var part in text.Split('+').Select(p => p.Trim()))
             {
