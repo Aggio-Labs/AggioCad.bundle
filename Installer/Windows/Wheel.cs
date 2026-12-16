@@ -1,0 +1,787 @@
+// Wheel.cs - AggioCad.Windows: the Display wheel, quick display choices in a ring at the cursor
+// Copyright (C) 2026  Samuel Martineau
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// A ring of segments shown around the cursor, as the radial menu of a 3D mouse (Samuel,
+// 2026-12-16): each segment is a choice set in Agl-Settings > Display > Display wheel, 8 of them
+// clockwise from the top, or the 4 of the top, right, bottom and left
+// (DynalispDisplayWheelSegments "4" or "8"; DynalispDisplayWheelSlot1 to 8, see WheelItems):
+//
+//   slw, dcl, phs     a menu: Scaled lineweights, Display colors, the active phase; picked, its
+//                     values fill the ring, the current one marked, and the middle goes back
+//   slw:Key, dcl:Key  a value of Scaled lineweights or of Display colors ("" not set)
+//   phs:Code          a phase made active ("" none)
+//   aph, lwm          Auto-phase, the Lineweight monitor, turned on or off
+//   -                 nothing
+//
+// The menu of the phases lists None and the phases of DynalispDisplayWheelPhases (codes divided
+// by commas, E,D,N,T,F by default), and the active phase when it is not one of them.
+//
+// A segment clicked is applied at the command line of the drawing ((Agl:WheelDo what value) of
+// AggioCad.mnl: the setters of the Settings window and of Layer Phase), at once when AutoCAD
+// waits for a command, else once the command ends (AutoCAD idle). The middle closes the ring (in
+// a menu: back to the ring), as Escape does, or a click outside it (that click does nothing
+// else). Scaled lineweights and Display colors are greyed out while Display is off.
+//
+// Opened by Agl-DisplayWheel ((Agl:DisplayWheel)) and by its shortcut, when one is set
+// (DynalispDisplayWheelKey, none on a new installation): a key with its modifiers
+// ("Ctrl+Shift+W", "F9") or a button of the mouse ("Mouse Back", "Mouse Forward",
+// "Ctrl+Mouse Middle"), as the box of the Settings window writes it (Win.Shortcut). It is
+// caught in the message loop of AutoCAD (Application.PreTranslateMessage) before AutoCAD sees
+// it, so it wins over a shortcut of AutoCAD with the same keys; only in the main window of
+// AutoCAD (the drawing, the command line, the ribbon) while no dialog is open, never in a
+// palette floating or a window of its own. Held down and released over a segment after
+// 300 ms, it picks that segment (as a marking menu); released sooner, the ring stays open for
+// a click. Pressed again, it closes the ring.
+//
+// Drawn as the box of the Lineweight monitor (Box.cs of AggioCad.Lineweights): a window without
+// title bar, see through, in the Dyl.* brushes of the windows (Theme.Brushes: COLORTHEME and the
+// look of the Interface), that never takes the focus (WS_EX_NOACTIVATE), so the keyboard stays
+// with AutoCAD; its corners outside the ring let the clicks through.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Autodesk.AutoCAD.ApplicationServices;
+using HostApplicationServices = Autodesk.AutoCAD.DatabaseServices.HostApplicationServices;
+using ResultBuffer = Autodesk.AutoCAD.DatabaseServices.ResultBuffer;
+using Autodesk.AutoCAD.Runtime;
+using AggioCad.Core.Data;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
+
+[assembly: CommandClass(typeof(AggioCad.Windows.WheelLisp))]
+
+namespace AggioCad.Windows
+{
+    // The choices of the segments, shared by the wheel and the Settings window (SettingsMore.cs):
+    public static class WheelItems
+    {
+        public const string Key = "DynalispDisplayWheelKey";
+        public const string Segments = "DynalispDisplayWheelSegments";
+        public const string PhasesEnv = "DynalispDisplayWheelPhases";
+        public const string Empty = "-";
+        public const string DefaultPhases = "E,D,N,T,F";
+
+        // The places of the 8 segments, clockwise from the top (4 segments: 0, 2, 4, 6):
+        public static readonly string[] Places = { "Top", "Top right", "Right", "Bottom right", "Bottom", "Bottom left", "Left", "Top left" };
+
+        // What each one holds when it is not set: the four menus at the top, right, bottom and
+        // left, values used often between them:
+        public static readonly string[] Defaults = { "dcl", "dcl:PlotStyle", "slw", "slw:PlotStyle", "phs", "dcl:Phase", "aph", "lwm" };
+
+        public static string SlotEnv(int i) => "DynalispDisplayWheelSlot" + (i + 1).ToString(CultureInfo.InvariantCulture);
+
+        // The values of Scaled lineweights and Display colors ("" not set), as their lists of the
+        // Display section:
+        public static List<(string Key, string Label)> Lineweights =>
+            new[] { ("", "Not set") }.Concat(Settings.Lineweights).ToList();
+
+        public static List<(string Key, string Label)> Colors =>
+            new[] { ("", "Not set") }.Concat(Settings.DisplayColors).ToList();
+
+        // Every choice of a segment (key, label), for the lists of the Settings window; phases:
+        // (code description) of Phase.csv:
+        public static List<(string Key, string Label)> Catalog(List<string[]> phases)
+        {
+            var res = new List<(string, string)> { (Empty, "(Empty)"), ("slw", "Scaled lineweights (menu)") };
+            res.AddRange(Lineweights.Select(v => ("slw:" + v.Key, "Scaled lineweights: " + v.Label)));
+            res.Add(("dcl", "Display colors (menu)"));
+            res.AddRange(Colors.Select(v => ("dcl:" + v.Key, "Display colors: " + v.Label)));
+            res.Add(("phs", "Active phase (menu)"));
+            res.Add(("phs:", "Active phase: None"));
+            res.AddRange(phases.Select(p => ("phs:" + p[0], "Active phase: " + p[0] + " - " + p[1])));
+            res.Add(("aph", "Auto-phase on or off"));
+            res.Add(("lwm", "Lineweight monitor on or off"));
+            return res;
+        }
+
+        // The codes of DynalispDisplayWheelPhases (capitals, each once):
+        public static List<string> PhaseCodes(string text) =>
+            (string.IsNullOrWhiteSpace(text) ? DefaultPhases : text)
+                .Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(c => c.Trim().ToUpperInvariant()).Where(c => c.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    // The Lisp function, its types those of this assembly only:
+    public class WheelLisp
+    {
+        // (Agl:DisplayWheel): the ring shown at the cursor (Agl-DisplayWheel). T when shown.
+        // (Agl:DisplayWheel "Status"): what the shortcut is, for Agl-Diagnostics.
+        [LispFunction("Agl:DisplayWheel")]
+        public object Open(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null) foreach (var tv in args.AsArray()) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Status", StringComparison.OrdinalIgnoreCase)) return Wheel.Status();
+            try { return Wheel.Open(false) ? (object)true : null; }
+            catch (System.Exception e)
+            {
+                try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n--> Unable to show the Display wheel: " + Bridge.Message(e)); } catch { }
+                return null;
+            }
+        }
+    }
+
+    static class Wheel
+    {
+        // The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
+        // around it:
+        const double Outer = 150, Inner = 46, Margin = 4, Size = 2 * (Outer + Margin), C = Outer + Margin;
+        const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
+
+        // A segment shown: its glyph, its title, the line under it, what it does, greyed out or
+        // not, marked (the current value, a choice that is on):
+        sealed class Seg
+        {
+            public string Glyph, Title, Sub, Action;
+            public bool Enabled = true, Current;
+        }
+
+        // The shortcut read from the settings (DynalispDisplayWheelKey), null: none:
+        sealed class Shortcut
+        {
+            public int Vk;          // a key (virtual key code), or
+            public int Button;      // 1 Back (XBUTTON1), 2 Forward (XBUTTON2), 3 Middle
+            public bool Ctrl, Shift, Alt;
+        }
+
+        static Shortcut _key;
+        static bool _hooked;
+
+        static Window _w;
+        static Canvas _canvas;
+        static IntPtr _hwnd;
+        static ResourceDictionary _brushes;
+        static string _menu;            // the menu shown (slw, dcl, phs), null: the ring
+        static Seg _hover;
+        static bool _held;              // opened by the shortcut, still held down
+        static DateTime _openedAt;
+        static int _eatUp;              // the button up to swallow after a click outside
+        static bool _ownUp;             // the shortcut was swallowed down: swallow it up too
+        static Document _doc;           // the drawing the ring was opened in
+
+        static string _queued;          // a choice waiting for the command to end
+        static Document _queuedDoc;
+
+        // ===== Starting, the shortcut =====
+
+        // At the start of the plugin: the shortcut read, followed while it is on.
+        public static void Init()
+        {
+            Reload();
+            try { AcApp.DocumentManager.DocumentToBeDeactivated += (s, e) => Close(); } catch { }
+        }
+
+        // The settings read again (the Settings window saved them):
+        public static void Reload()
+        {
+            _key = Parse(StartPage.Env(WheelItems.Key));
+            Hook();
+        }
+
+        // What the shortcut is (Agl-Diagnostics):
+        public static string Status()
+        {
+            string text = StartPage.Env(WheelItems.Key);
+            if (string.IsNullOrWhiteSpace(text)) return "no shortcut (Agl-DisplayWheel only)";
+            if (_key == null) return "shortcut \"" + text + "\" not understood: set it again in Agl-Settings > Display";
+            return "shortcut " + text + (_hooked ? ", caught" : ", NOT caught: " + (_hookError ?? "unknown"));
+        }
+
+        static string _hookError;
+
+        // PreTranslateMessage followed while a shortcut is set or the ring is open:
+        static void Hook()
+        {
+            bool need = _key != null || (_w != null && _w.IsVisible);
+            if (need == _hooked) return;
+            try
+            {
+                if (need) AcApp.PreTranslateMessage += OnMessage;
+                else AcApp.PreTranslateMessage -= OnMessage;
+                _hooked = need;
+                _hookError = null;
+            }
+            catch (System.Exception e) { _hookError = e.Message; }
+        }
+
+        // "Ctrl+Shift+W", "F9", "Mouse Back", "Ctrl+Mouse Middle" (Win.Shortcut of the Settings
+        // window) as a shortcut, null when it is not one:
+        static Shortcut Parse(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            var k = new Shortcut();
+            foreach (var part in text.Split('+').Select(p => p.Trim()))
+            {
+                if (part.Equals("Ctrl", StringComparison.OrdinalIgnoreCase)) k.Ctrl = true;
+                else if (part.Equals("Shift", StringComparison.OrdinalIgnoreCase)) k.Shift = true;
+                else if (part.Equals("Alt", StringComparison.OrdinalIgnoreCase)) k.Alt = true;
+                else if (part.Equals("Mouse Back", StringComparison.OrdinalIgnoreCase)) k.Button = 1;
+                else if (part.Equals("Mouse Forward", StringComparison.OrdinalIgnoreCase)) k.Button = 2;
+                else if (part.Equals("Mouse Middle", StringComparison.OrdinalIgnoreCase)) k.Button = 3;
+                else
+                {
+                    string name = part.Length == 1 && char.IsDigit(part[0]) ? "D" + part : part;
+                    if (!Enum.TryParse(name, true, out Key key) || key == System.Windows.Input.Key.None) return null;
+                    k.Vk = KeyInterop.VirtualKeyFromKey(key);
+                }
+            }
+            return k.Vk != 0 || k.Button != 0 ? k : null;
+        }
+
+        // The modifiers held now match those of the shortcut:
+        static bool Mods(Shortcut k)
+        {
+            bool Down(int vk) => (GetKeyState(vk) & 0x8000) != 0;
+            return Down(0x11) == k.Ctrl && Down(0x10) == k.Shift && Down(0x12) == k.Alt;
+        }
+
+        // A message of the main window of AutoCAD (or of a window inside it), with no dialog open:
+        static bool InAutoCad(IntPtr hwnd)
+        {
+            var main = Bridge.MainWindow();
+            if (main == IntPtr.Zero || !IsWindowEnabled(main)) return false;
+            return hwnd == main || GetAncestor(hwnd, 2) == main;
+        }
+
+        const int WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105;
+        const int WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205;
+        const int WM_MBUTTONDOWN = 0x207, WM_MBUTTONUP = 0x208, WM_MBUTTONDBLCLK = 0x209;
+        const int WM_XBUTTONDOWN = 0x20B, WM_XBUTTONUP = 0x20C, WM_XBUTTONDBLCLK = 0x20D;
+        const int WM_NCLBUTTONDOWN = 0xA1, WM_NCRBUTTONDOWN = 0xA4;
+
+        static void OnMessage(object sender, PreTranslateMessageEventArgs e)
+        {
+            try
+            {
+                int msg = (int)e.Message.message;
+                long wp = e.Message.wParam.ToInt64();
+                bool open = _w != null && _w.IsVisible;
+                bool ours = open && (e.Message.hwnd == _hwnd || GetAncestor(e.Message.hwnd, 2) == _hwnd);
+
+                // the button up of a click outside the ring, swallowed with its button down:
+                if (_eatUp != 0 && msg == _eatUp) { _eatUp = 0; e.Handled = true; return; }
+
+                // the shortcut, down:
+                var k = _key;
+                bool keyDown = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
+                bool hot = k != null && (
+                    (keyDown && k.Vk != 0 && (int)wp == k.Vk) ||
+                    ((msg == WM_XBUTTONDOWN || msg == WM_XBUTTONDBLCLK) && k.Button == (int)((wp >> 16) & 0xFFFF)) ||
+                    ((msg == WM_MBUTTONDOWN || msg == WM_MBUTTONDBLCLK) && k.Button == 3));
+                if (hot && Mods(k) && (open || InAutoCad(e.Message.hwnd)))
+                {
+                    e.Handled = true;
+                    _ownUp = true;
+                    bool repeat = keyDown && (e.Message.lParam.ToInt64() & 0x40000000) != 0;
+                    if (repeat) return;
+                    if (open) Close();
+                    else if (Open(true)) _held = true;
+                    return;
+                }
+
+                // the shortcut, up: swallowed; held long enough over a segment, it picks it:
+                bool up = (msg == WM_KEYUP || msg == WM_SYSKEYUP) && k != null && k.Vk != 0 && (int)wp == k.Vk
+                          || msg == WM_XBUTTONUP && k != null && k.Button == (int)((wp >> 16) & 0xFFFF)
+                          || msg == WM_MBUTTONUP && k != null && k.Button == 3;
+                if (up && (_ownUp || _held || open))
+                {
+                    e.Handled = true;
+                    _ownUp = false;
+                    Released();
+                    return;
+                }
+                if (!open) return;
+
+                // Escape: back from a menu, or closed:
+                if (keyDown && wp == 0x1B)
+                {
+                    e.Handled = true;
+                    Back();
+                    return;
+                }
+                // another key: the ring closed, the key goes to AutoCAD:
+                if (keyDown) { Close(); return; }
+                // a click outside the ring closes it, and does nothing else:
+                if (!ours && (msg == WM_LBUTTONDOWN || msg == WM_RBUTTONDOWN || msg == WM_NCLBUTTONDOWN || msg == WM_NCRBUTTONDOWN))
+                {
+                    Close();
+                    if (msg == WM_LBUTTONDOWN || msg == WM_RBUTTONDOWN)
+                    {
+                        e.Handled = true;
+                        _eatUp = msg == WM_LBUTTONDOWN ? WM_LBUTTONUP : WM_RBUTTONUP;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        // The shortcut released: held 300 ms or more over a segment, that segment picked.
+        static void Released()
+        {
+            bool held = _held;
+            _held = false;
+            if (!held || _w == null || !_w.IsVisible) return;
+            if ((DateTime.UtcNow - _openedAt).TotalMilliseconds < 300) return;
+            if (_hover != null) Pick(_hover);
+        }
+
+        // ===== The ring =====
+
+        // Shown at the cursor (byKey: opened by the shortcut). False with no drawing.
+        public static bool Open(bool byKey)
+        {
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return false;
+            _doc = doc;
+            _phases = null;
+            _menu = null;
+            _held = false;
+            _hover = null;
+            Make();
+            Fill();
+            GetCursorPos(out var p);
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+            double scale = 1;
+            try { scale = VisualTreeHelper.GetDpi(_w).DpiScaleX; } catch { }
+            if (scale <= 0) scale = 1;
+            int px = (int)Math.Round(Size * scale);
+            int x = p.X - px / 2, y = p.Y - px / 2;
+            if (GetMonitorInfo(MonitorFromPoint(p, 2), ref mi))
+            {
+                x = Math.Max(mi.rcWork.Left, Math.Min(x, mi.rcWork.Right - px));
+                y = Math.Max(mi.rcWork.Top, Math.Min(y, mi.rcWork.Bottom - px));
+            }
+            // (WPF shows a window at its Left and Top: set first, then placed again in pixels)
+            _w.Left = x / scale;
+            _w.Top = y / scale;
+            _w.Show();
+            const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+            SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            _openedAt = DateTime.UtcNow;
+            Hook();
+            return true;
+        }
+
+        public static void Close()
+        {
+            _held = false;
+            _hover = null;
+            _menu = null;
+            if (_w != null && _w.IsVisible) _w.Hide();
+            Hook();
+        }
+
+        // The middle, Escape, a right click: back to the ring from a menu, else closed.
+        static void Back()
+        {
+            if (_menu == null) { Close(); return; }
+            _menu = null;
+            _hover = null;
+            Fill();
+        }
+
+        // The window, made once, its brushes those of the theme of AutoCAD when it opens.
+        static void Make()
+        {
+            bool dark = Bridge.DarkTheme();
+            _brushes = Theme.Brushes(dark);
+            if (_w != null) return;
+            _canvas = new Canvas { Width = Size, Height = Size, Background = Brushes.Transparent };
+            _w = new Window
+            {
+                WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,
+                ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false, Focusable = false,
+                SizeToContent = SizeToContent.WidthAndHeight, Topmost = false, Content = _canvas,
+                FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
+                UseLayoutRounding = true, SnapsToDevicePixels = true, WindowStartupLocation = WindowStartupLocation.Manual,
+            };
+            TextOptions.SetTextFormattingMode(_w, TextFormattingMode.Display);
+            // the shortcut released over the ring (the messages of this window, when AutoCAD does
+            // not pass them), a right click (back):
+            _w.PreviewMouseUp += (s, e) =>
+            {
+                if (_key != null && (e.ChangedButton == MouseButton.XButton1 && _key.Button == 1
+                                     || e.ChangedButton == MouseButton.XButton2 && _key.Button == 2
+                                     || e.ChangedButton == MouseButton.Middle && _key.Button == 3))
+                {
+                    e.Handled = true;
+                    Released();
+                }
+                else if (e.ChangedButton == MouseButton.Right) { e.Handled = true; Back(); }
+            };
+            var helper = new WindowInteropHelper(_w);
+            try { helper.Owner = Bridge.MainWindow(); } catch { }
+            _hwnd = helper.EnsureHandle();
+            const int GWL_EXSTYLE = -20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
+            SetWindowLong(_hwnd, GWL_EXSTYLE, GetWindowLong(_hwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
+        }
+
+        static Brush B(string key) => _brushes != null && _brushes.Contains("Dyl." + key) ? (Brush)_brushes["Dyl." + key] : Brushes.Gray;
+
+        // The segments of the ring, or of the menu shown, drawn again.
+        static void Fill()
+        {
+            var segs = _menu == null ? Ring() : Menu(_menu);
+            _canvas.Children.Clear();
+            int n = Math.Max(1, segs.Count);
+            double step = 360.0 / n;
+            for (int i = 0; i < segs.Count; i++) Draw(segs[i], i * step - step / 2, i * step + step / 2, step);
+            DrawMiddle();
+        }
+
+        // One segment, from angle a0 to a1 (degrees, clockwise from the top):
+        static void Draw(Seg s, double a0, double a1, double step)
+        {
+            var path = new Path
+            {
+                Data = Sector(Inner, Outer, a0, a1), Fill = B("Back"), Stroke = B("BorderStrong"), StrokeThickness = 1,
+                Opacity = 0.92, Cursor = s.Enabled && s.Action != null ? Cursors.Hand : Cursors.Arrow,
+            };
+            _canvas.Children.Add(path);
+            if (s.Current)
+                _canvas.Children.Add(new Path
+                {
+                    Data = Arc(Outer - 4, a0 + 2.5, a1 - 2.5), Stroke = B("Accent"), StrokeThickness = 4,
+                    StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false,
+                });
+            if (s.Action != null)
+            {
+                var label = Label(s, step);
+                double mid = (a0 + a1) / 2, r = (Inner + Outer) / 2 + 4;
+                var at = At(r, mid);
+                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Canvas.SetLeft(label, at.X - label.DesiredSize.Width / 2);
+                Canvas.SetTop(label, at.Y - label.DesiredSize.Height / 2);
+                _canvas.Children.Add(label);
+            }
+            if (!s.Enabled || s.Action == null) return;
+            path.MouseEnter += (o, e) => { path.Fill = B("Hover"); _hover = s; };
+            path.MouseLeave += (o, e) => { path.Fill = B("Back"); if (ReferenceEquals(_hover, s)) _hover = null; };
+            path.MouseLeftButtonUp += (o, e) => { e.Handled = true; Pick(s); };
+        }
+
+        // Its glyph, title and line under it, as wide as the segment allows:
+        static FrameworkElement Label(Seg s, double step)
+        {
+            double width = Math.Min(104, 2 * ((Inner + Outer) / 2) * Math.Sin(Math.PI * step / 360) - 6);
+            var text = s.Enabled ? B("Text") : B("Disabled");
+            var panel = new StackPanel { Width = width, IsHitTestVisible = false };
+            if (!string.IsNullOrEmpty(s.Glyph))
+                panel.Children.Add(new TextBlock
+                {
+                    Text = s.Glyph, FontFamily = new FontFamily(IconFont), FontSize = 17, Foreground = s.Current ? B("Accent") : text,
+                    HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 3),
+                });
+            panel.Children.Add(new TextBlock
+            {
+                Text = s.Title, FontWeight = FontWeights.SemiBold, Foreground = text, TextAlignment = TextAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = width,
+            });
+            if (!string.IsNullOrEmpty(s.Sub))
+                panel.Children.Add(new TextBlock
+                {
+                    Text = s.Sub, FontSize = 11, Foreground = s.Enabled ? B("Muted") : B("Disabled"), TextAlignment = TextAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = width,
+                });
+            return panel;
+        }
+
+        // The middle: closes the ring, or goes back from a menu (its name under the arrow).
+        static void DrawMiddle()
+        {
+            var circle = new Ellipse
+            {
+                Width = 2 * (Inner - 5), Height = 2 * (Inner - 5), Fill = B("Surface"), Stroke = B("BorderStrong"),
+                StrokeThickness = 1, Opacity = 0.95, Cursor = Cursors.Hand,
+            };
+            Canvas.SetLeft(circle, C - (Inner - 5));
+            Canvas.SetTop(circle, C - (Inner - 5));
+            circle.MouseEnter += (o, e) => circle.Fill = B("Hover");
+            circle.MouseLeave += (o, e) => circle.Fill = B("Surface");
+            circle.MouseLeftButtonUp += (o, e) => { e.Handled = true; Back(); };
+            _canvas.Children.Add(circle);
+            var panel = new StackPanel { IsHitTestVisible = false };
+            panel.Children.Add(new TextBlock
+            {
+                Text = _menu == null ? "" : "", FontFamily = new FontFamily(IconFont), FontSize = 16,
+                Foreground = B("Text"), HorizontalAlignment = HorizontalAlignment.Center,
+            });
+            if (_menu != null)
+                panel.Children.Add(new TextBlock
+                {
+                    Text = MenuTitle(_menu), FontSize = 10, Foreground = B("Muted"), HorizontalAlignment = HorizontalAlignment.Center,
+                    MaxWidth = 2 * Inner - 16, TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+            panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(panel, C - panel.DesiredSize.Width / 2);
+            Canvas.SetTop(panel, C - panel.DesiredSize.Height / 2);
+            _canvas.Children.Add(panel);
+        }
+
+        // ===== What the segments show =====
+
+        static string Env(string name) => StartPage.Env(name);
+        static bool DisplayOn => Env("DynalispDisplayOn") == "1";
+
+        // The segments of the ring: those of the settings, 4 or 8 of them.
+        static List<Seg> Ring()
+        {
+            bool four = Env(WheelItems.Segments) == "4";
+            var res = new List<Seg>();
+            for (int i = 0; i < 8; i += four ? 2 : 1)
+            {
+                string a = Env(WheelItems.SlotEnv(i));
+                if (string.IsNullOrEmpty(a)) a = WheelItems.Defaults[i];
+                res.Add(SegOf(a));
+            }
+            return res;
+        }
+
+        static string Lineweights() => Settings.LineweightsRead(Env) ?? "";
+        static string Colors() => Settings.DisplayColorsRead(Env) ?? "";
+        static string LabelOf(List<(string Key, string Label)> lst, string key) => lst.FirstOrDefault(v => v.Key == key).Label ?? key;
+
+        // The active phase of the drawing ("" none), null when it is not known yet:
+        static string Phase()
+        {
+            var doc = _doc ?? AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return null;
+            if (doc.UserData["AggioCad.Phase"] is string p) return p;
+            return Reactors.PhaseOf(doc.Database);
+        }
+
+        static List<string[]> _phases;
+
+        static List<string[]> PhaseList()
+        {
+            if (_phases != null) return _phases;
+            try
+            {
+                var b = AggioCad.Core.Plugin.BundleOf(System.IO.Path.Combine(StartPage.Root(), "Contents"));
+                _phases = Phases.List(b, Settings.LangAcad(HostApplicationServices.Current.UserRegistryProductRootKey));
+            }
+            catch { _phases = Phases.Defaults.ToList(); }
+            return _phases;
+        }
+
+        static string PhaseLabel(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return "None";
+            var p = PhaseList().FirstOrDefault(x => string.Equals(x[0], code, StringComparison.OrdinalIgnoreCase));
+            return p != null ? p[0] + " - " + p[1] : code;
+        }
+
+        static bool AutoPhase => Env("DynalispPhaseAuto") == "1";
+
+        // The Lineweight monitor is on (Monitor.On of AggioCad.Lineweights.dll, by reflection: no
+        // reference between the plugins), null when that plugin has none:
+        static bool? Monitor()
+        {
+            try
+            {
+                var a = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == "AggioCad.Lineweights");
+                var t = a?.GetType("AggioCad.Lineweights.Monitor");
+                if (t == null) return null;
+                var p = t.GetProperty("On", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                if (p != null) return p.GetValue(null) as bool?;
+                return t.GetField("On", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as bool?;
+            }
+            catch { return null; }
+        }
+
+        const string GlyphLineweights = "", GlyphColors = "", GlyphPhase = "", GlyphAuto = "", GlyphMonitor = "";
+
+        static string MenuTitle(string menu) => menu == "slw" ? "Lineweights" : menu == "dcl" ? "Colors" : "Phase";
+
+        // The segment of a choice of the settings:
+        static Seg SegOf(string a)
+        {
+            string what = a, val = null;
+            int c = a.IndexOf(':', StringComparison.Ordinal);
+            if (c > 0) { what = a.Substring(0, c); val = a.Substring(c + 1); }
+            switch (what)
+            {
+                case "slw":
+                    if (val == null) return new Seg { Glyph = GlyphLineweights, Title = "Lineweights", Sub = DisplayOn ? LabelOf(WheelItems.Lineweights, Lineweights()) : "Display off", Action = a, Enabled = DisplayOn };
+                    return new Seg { Glyph = GlyphLineweights, Title = LabelOf(WheelItems.Lineweights, val), Sub = "Lineweights", Action = a, Enabled = DisplayOn, Current = DisplayOn && Lineweights() == val };
+                case "dcl":
+                    if (val == null) return new Seg { Glyph = GlyphColors, Title = "Colors", Sub = DisplayOn ? LabelOf(WheelItems.Colors, Colors()) : "Display off", Action = a, Enabled = DisplayOn };
+                    return new Seg { Glyph = GlyphColors, Title = LabelOf(WheelItems.Colors, val), Sub = "Colors", Action = a, Enabled = DisplayOn, Current = DisplayOn && Colors() == val };
+                case "phs":
+                    string cur = Phase();
+                    if (val == null) return new Seg { Glyph = GlyphPhase, Title = "Phase", Sub = cur == null ? "" : PhaseLabel(cur), Action = a };
+                    return new Seg { Glyph = GlyphPhase, Title = PhaseLabel(val), Sub = "Active phase", Action = a, Current = cur != null && string.Equals(cur, val, StringComparison.OrdinalIgnoreCase) };
+                case "aph":
+                    bool reactors = Env("DynalispReactors") == "1";
+                    return new Seg { Glyph = GlyphAuto, Title = "Auto-phase", Sub = !AutoPhase ? "Off" : reactors ? "On" : "On, reactors off", Action = a, Current = AutoPhase };
+                case "lwm":
+                    var on = Monitor();
+                    return new Seg { Glyph = GlyphMonitor, Title = "Monitor", Sub = on == null ? "Not loaded" : on.Value ? "On" : "Off", Action = a, Enabled = on != null, Current = on == true };
+                default:
+                    return new Seg();
+            }
+        }
+
+        // The values of a menu, the current one marked:
+        static List<Seg> Menu(string menu)
+        {
+            var res = new List<Seg>();
+            switch (menu)
+            {
+                case "slw":
+                    foreach (var v in WheelItems.Lineweights)
+                        res.Add(new Seg { Title = v.Label, Action = "slw:" + v.Key, Current = Lineweights() == v.Key });
+                    break;
+                case "dcl":
+                    foreach (var v in WheelItems.Colors)
+                        res.Add(new Seg { Title = v.Label, Action = "dcl:" + v.Key, Current = Colors() == v.Key });
+                    break;
+                case "phs":
+                    string cur = Phase() ?? "";
+                    var codes = WheelItems.PhaseCodes(Env(WheelItems.PhasesEnv));
+                    if (cur != "" && !codes.Contains(cur.ToUpperInvariant())) codes.Add(cur.ToUpperInvariant());
+                    res.Add(new Seg { Title = "None", Action = "phs:", Current = cur == "" });
+                    foreach (var code in codes.Take(11))
+                    {
+                        var p = PhaseList().FirstOrDefault(x => string.Equals(x[0], code, StringComparison.OrdinalIgnoreCase));
+                        res.Add(new Seg { Glyph = null, Title = code, Sub = p?[1] ?? "", Action = "phs:" + code, Current = string.Equals(cur, code, StringComparison.OrdinalIgnoreCase) });
+                    }
+                    break;
+            }
+            return res;
+        }
+
+        // ===== A choice picked =====
+
+        static void Pick(Seg s)
+        {
+            string a = s?.Action;
+            if (a == null || !s.Enabled) return;
+            if (a == "slw" || a == "dcl" || a == "phs")
+            {
+                _menu = a;
+                _hover = null;
+                Fill();
+                return;
+            }
+            Close();
+            string what = a, val = "";
+            int c = a.IndexOf(':', StringComparison.Ordinal);
+            if (c > 0) { what = a.Substring(0, c); val = a.Substring(c + 1); }
+            if (val.IndexOf('"', StringComparison.Ordinal) >= 0 || val.IndexOf('\\', StringComparison.Ordinal) >= 0) return;
+            Run("(if Agl:WheelDo (Agl:WheelDo \"" + what + "\" \"" + val + "\"))");
+        }
+
+        // The Lisp sent to the drawing: at once when AutoCAD waits for a command, else when the
+        // command running ends.
+        static void Run(string expr)
+        {
+            var doc = _doc ?? AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            if (Quiet(doc)) { doc.SendStringToExecute(expr + "\n", true, false, false); return; }
+            bool had = _queued != null;
+            _queued = expr;
+            _queuedDoc = doc;
+            if (!had) AcApp.Idle += OnIdle;
+        }
+
+        static bool Quiet(Document doc)
+        {
+            try
+            {
+                return doc == AcApp.DocumentManager.MdiActiveDocument && doc.Editor.IsQuiescent
+                       && Convert.ToInt32(AcApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture) == 0;
+            }
+            catch { return false; }
+        }
+
+        static void OnIdle(object sender, EventArgs e)
+        {
+            var doc = _queuedDoc;
+            if (doc != null && doc != AcApp.DocumentManager.MdiActiveDocument)
+            {
+                // (the drawing left: the choice dropped)
+                AcApp.Idle -= OnIdle;
+                _queued = null;
+                _queuedDoc = null;
+                return;
+            }
+            if (doc == null || !Quiet(doc)) return;
+            AcApp.Idle -= OnIdle;
+            string expr = _queued;
+            _queued = null;
+            _queuedDoc = null;
+            if (expr != null) doc.SendStringToExecute(expr + "\n", true, false, false);
+        }
+
+        // ===== Geometry =====
+
+        static Point At(double r, double deg)
+        {
+            double a = deg * Math.PI / 180;
+            return new Point(C + r * Math.Sin(a), C - r * Math.Cos(a));
+        }
+
+        // A ring segment between two radii and two angles:
+        static Geometry Sector(double r0, double r1, double a0, double a1)
+        {
+            if (a1 - a0 >= 359.9)
+                return new CombinedGeometry(GeometryCombineMode.Exclude, new EllipseGeometry(new Point(C, C), r1, r1), new EllipseGeometry(new Point(C, C), r0, r0));
+            bool large = a1 - a0 > 180;
+            var f = new PathFigure { StartPoint = At(r1, a0), IsClosed = true };
+            f.Segments.Add(new ArcSegment(At(r1, a1), new Size(r1, r1), 0, large, SweepDirection.Clockwise, true));
+            f.Segments.Add(new LineSegment(At(r0, a1), true));
+            f.Segments.Add(new ArcSegment(At(r0, a0), new Size(r0, r0), 0, large, SweepDirection.Counterclockwise, true));
+            var g = new PathGeometry();
+            g.Figures.Add(f);
+            return g;
+        }
+
+        // An arc of a circle (the mark of the current value):
+        static Geometry Arc(double r, double a0, double a1)
+        {
+            if (a1 - a0 >= 359) a1 = a0 + 359;
+            var f = new PathFigure { StartPoint = At(r, a0), IsClosed = false };
+            f.Segments.Add(new ArcSegment(At(r, a1), new Size(r, r), 0, a1 - a0 > 180, SweepDirection.Clockwise, true));
+            var g = new PathGeometry();
+            g.Figures.Add(f);
+            return g;
+        }
+
+        [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
+
+        [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+        [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT p, uint flags);
+        [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO mi);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll")] static extern short GetKeyState(int vk);
+        [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+        [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr hwnd);
+    }
+}

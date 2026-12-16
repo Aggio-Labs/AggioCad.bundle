@@ -28,6 +28,15 @@ Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style),
 dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
 tracés. Activez-le dans Agl-Settings > Display > Display colors.
 
+### Nouveau : Une roue d'affichage au curseur
+
+Une roue de choix s'ouvre autour du curseur, comme le menu radial d'une souris
+3D : un clic change les couleurs d'affichage ou les épaisseurs à leur largeur
+imprimée, rend une autre phase active ou active l'Auto-phase, sans ouvrir les
+Paramètres. Ouvrez-la avec un bouton latéral de votre souris ou une touche de
+votre choix, réglés avec ce que fait chaque segment dans
+Agl-Settings > Display > Display wheel, ou tapez DW.
+
 ### Nouveau : Deux fonds plus doux pour l'espace objet
 
 Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le

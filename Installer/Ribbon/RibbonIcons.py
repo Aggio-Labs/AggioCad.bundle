@@ -741,6 +741,22 @@ def i_layerphase(c):
     layers(c, 3, 24, 26, 12, 6, (GRAY_L, (245, 160, 150, 255), TEAL_L), 3, dashed=(1,))
 
 
+def i_displaywheel(c):
+    # the Display wheel: a ring of eight segments around the cursor, the top one picked
+    cx, cy, r, ri = 16, 16, 14, 6
+    box = c.p(cx - r, cy - r) + c.p(cx + r, cy + r)
+    for i in range(8):
+        a0 = -112.5 + 45 * i
+        col = TEAL_L if i == 0 else (ORANGE_L if i == 2 else PAPER)
+        c.d.pieslice(box, a0, a0 + 45, fill=col)
+    for i in range(8):
+        a = math.radians(-112.5 + 45 * i)
+        c.line([(cx + ri * math.cos(a), cy + ri * math.sin(a)), (cx + r * math.cos(a), cy + r * math.sin(a))],
+               INK, 1.0 if not c.small else 0.8, caps=False)
+    c.circle(cx, cy, r, None, INK)
+    c.circle(cx, cy, ri, GRAY_L, INK)
+
+
 def i_layertransfer(c):
     plate(c, 1, 9, 18, 9, GRAY_L)
     plate(c, 13, 24, 18, 9, TEAL_L)
@@ -1302,6 +1318,7 @@ ICONS = {
     'AGL-LAYERKEYS': i_layerkeys,
     'AGL-OBJECTLAYERKEYS': i_objectlayerkeys,
     'AGL-LAYERPHASE': i_layerphase,
+    'AGL-DISPLAYWHEEL': i_displaywheel,
     'PST-TRANSFERFIELD': i_layertransfer,
     'AGL-LAYERTRANSFER': i_layertransfermanager,
     'DYL-LAYERMAKE': i_layermake,

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Display Wheel &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Display Wheel</h1>
+
+<p class="note">The developer docs of Display Wheel: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Layer/Agl-DisplayWheel.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Installer\Windows\Wheel.cs</span> (the ring, its shortcut, <span class="fixw">WheelItems</span>: the choices), <span class="fixw">Installer\Windows\Engine\Shortcut.cs</span> (the box of the shortcut in Settings, <span class="fixw">agl:Win.Shortcut</span>), <span class="fixw">Installer\Windows\SettingsMore.cs</span> (its settings in the Settings window), <span class="fixw">Agl:WheelDo</span> in the Settings region of <span class="fixw">AggioCad.mnl</span> (a choice applied), <span class="fixw">Resources\Apps\Layer\Agl-DisplayWheel.lsp</span> (the command).</td></tr>
+<tr><td>Data</td><td>The user settings <span class="fixw">DynalispDisplayWheelKey</span> (the shortcut, none while empty), <span class="fixw">DynalispDisplayWheelSegments</span> (<span class="fixw">4</span> or <span class="fixw">8</span>, 8 when not set), <span class="fixw">DynalispDisplayWheelSlot1</span> to <span class="fixw">8</span> (what each segment holds, clockwise from the top, its default when not set), <span class="fixw">DynalispDisplayWheelPhases</span> (the phases of its menu, <span class="fixw">E,D,N,T,F</span> when not set). Nothing is kept in the drawing.</td></tr>
+</table>
+</div>
+
+<h2>The Segments</h2>
+<p>Each <span class="fixw">DynalispDisplayWheelSlot&lt;n&gt;</span> holds one choice (<span class="fixw">WheelItems.Catalog</span>, also the items of its list in Settings):</p>
+<div class="programs commands wide">
+<table>
+<tr><th>Value</th><th>Segment</th></tr>
+<tr><td><span class="fixw">slw</span>, <span class="fixw">dcl</span>, <span class="fixw">phs</span></td><td>A menu: Scaled lineweights, Display colors, the active phase. Picked, its values fill the ring, the current one marked; the middle goes back.</td></tr>
+<tr><td><span class="fixw">slw:&lt;key&gt;</span>, <span class="fixw">dcl:&lt;key&gt;</span></td><td>A value of Scaled lineweights or Display colors (the keys of <span class="fixw">*agl:lineweights*</span> and <span class="fixw">*agl:displaycolors*</span>, empty: not set). Greyed out while <span class="fixw">DynalispDisplayOn</span> is not <span class="fixw">1</span>.</td></tr>
+<tr><td><span class="fixw">phs:&lt;code&gt;</span></td><td>A phase made active (empty: none).</td></tr>
+<tr><td><span class="fixw">aph</span>, <span class="fixw">lwm</span></td><td>Auto-phase, the Lineweight monitor (<span class="fixw">Monitor.On</span> of <span class="fixw">AggioCad.Lineweights.dll</span>, read by reflection), turned on or off.</td></tr>
+<tr><td><span class="fixw">-</span></td><td>Nothing.</td></tr>
+</table>
+</div>
+<p>The default ring (<span class="fixw">WheelItems.Defaults</span>) puts the four menus at the top, right, bottom and left (Display colors, Scaled lineweights, the phases, Auto-phase), so that 4 segments keep them, and between them Plot style of each, Phases of Display colors and the Lineweight monitor. The current values are read when the ring opens: the user settings, and the active phase as the Lisp last gave it (<span class="fixw">Document.UserData["AggioCad.Phase"]</span> of the ribbon, else <span class="fixw">Reactors.PhaseOf</span>).</p>
+
+<h2>How It Works</h2>
+<div class="spacedbullets">
+<ol>
+<li><span class="fixw">Wheel.Init</span> (at the start of <span class="fixw">AggioCad.Windows.dll</span>) reads the shortcut; <span class="fixw">Wheel.Reload</span> again when the Settings window saves a <span class="fixw">DynalispDisplayWheel*</span> setting. While one is set, or the ring is open, <span class="fixw">Application.PreTranslateMessage</span> is followed.</li>
+<li>The shortcut down (<span class="fixw">WM_KEYDOWN</span> / <span class="fixw">WM_SYSKEYDOWN</span> of its key, <span class="fixw">WM_XBUTTONDOWN</span> of its side button, <span class="fixw">WM_MBUTTONDOWN</span>), with exactly its modifiers (<span class="fixw">GetKeyState</span>), in the main window of AutoCAD or a window inside it while it is enabled (no dialog open), is swallowed and opens the ring (<span class="fixw">Wheel.Open</span>); pressed again, it closes it. Its key up is swallowed too: held 300 ms or more, the segment under the cursor is picked.</li>
+<li>The ring is a WPF window without title bar, see through (<span class="fixw">AllowsTransparency</span>), owned by AutoCAD, <span class="fixw">WS_EX_NOACTIVATE</span> so the keyboard stays with AutoCAD, centred on the cursor and kept on its screen, in <span class="fixw">Theme.Brushes</span> of <span class="fixw">COLORTHEME</span> and the look of the Interface. Its segments are paths (outer radius 150, inner 46), their glyphs those of Segoe Fluent Icons.</li>
+<li>While it is open, Escape and a right click go back or close it, another key closes it and goes to AutoCAD, a click outside closes it and is swallowed with its button up.</li>
+<li>A value picked sends <span class="fixw">(Agl:WheelDo what value)</span> to the command line of the drawing (<span class="fixw">SendStringToExecute</span>) when it is quiescent with no command running, else when AutoCAD is idle once the command ended (dropped when another drawing became current). <span class="fixw">Agl:WheelDo</span> calls the setters of the Settings window (<span class="fixw">Agl:ScaledLineweightsSet</span>, <span class="fixw">Agl:DisplayColorsSet</span>) and of the phases (<span class="fixw">Remote&gt;&gt;Agl:PhaseSet</span>, <span class="fixw">Remote&gt;&gt;Agl:PhaseAutoSet</span>), or <span class="fixw">(Agl:LineweightMonitor "Toggle")</span>.</li>
+</ol>
+</div>
+
+<h2>The Box Of The Shortcut</h2>
+<p><span class="fixw">agl:Win.Shortcut="1"</span> on a text box (<span class="fixw">ShortcutBox</span>) makes it read only and writes what is pressed in it: <span class="fixw">Ctrl+Shift+W</span>, <span class="fixw">F9</span> (the <span class="fixw">Key</span> names of WPF, the digits as <span class="fixw">0</span> to <span class="fixw">9</span>), <span class="fixw">Mouse Back</span>, <span class="fixw">Mouse Forward</span>, <span class="fixw">Ctrl+Mouse Middle</span>. Backspace or Delete alone empties it; Tab, Enter and Escape keep their use. A key that types (a letter, a digit, Space...) without Ctrl or Alt, or the middle button alone, is refused with a message in the error text of the window.</p>
+
+<h2>Technical Limits</h2>
+<div class="spacedbullets">
+<ul>
+<li>The shortcut is seen only by the message loop of AutoCAD: not in a floating palette, a window of its own, or while a dialog is open (the main window disabled).</li>
+<li>A shortcut with Alt may still show the key tips of the ribbon when Alt is released.</li>
+<li>A mouse whose software maps the side buttons to <span class="fixw">WM_APPCOMMAND</span> or to keys sends those: the box then catches the key it sends.</li>
+<li>The current values are those when the ring opened; a menu is not refreshed while it is open.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

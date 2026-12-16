@@ -5347,6 +5347,41 @@
     )
   )
 
+  ;;; The Display wheel (Wheel.cs of AggioCad.Windows.dll, Agl-DisplayWheel and its shortcut):
+  ;;; a segment picked, sent to the command line of the drawing as (Agl:WheelDo what value):
+  ;;; "slw" or "dcl" and a key of *agl:lineweights* or *agl:displaycolors* ("" not set), set
+  ;;; as the Settings window sets them; "phs" and a phase code ("" none), "aph" (Auto-phase on
+  ;;; or off), "lwm" (the Lineweight monitor on or off). Its other settings are read by the
+  ;;; plugin itself (SettingsMore.cs).
+  (defun Agl:WheelDo (what val / on r)
+    (setq on (= "1" (getenv "DynalispDisplayOn"))
+          val (if (/= val "") val)
+    )
+    (cond
+      ((= what "slw") (Agl:ScaledLineweightsSet (if (assoc val *agl:lineweights*) val) on))
+      ((= what "dcl") (Agl:DisplayColorsSet (if (assoc val *agl:displaycolors*) val) on (Agl:DisplayColorsNoPlot-p)))
+      ((not (member what '("phs" "aph"))))
+      ((not Remote>>Agl:PhaseSet) (princ "\nPhases: Agl-LayerPhase.lsp is not loaded, run Agl-Diagnostics."))
+      ((= what "phs") (Remote>>Agl:PhaseSet val))
+      ((Remote>>Agl:PhaseAutoSet (not (Remote>>Agl:PhaseAuto-p))))
+    )
+    (if (= what "lwm")
+      (if Agl:LineweightMonitor
+        (progn
+          (setq r (vl-catch-all-apply 'Agl:LineweightMonitor '("Toggle")))
+          (princ (cond
+                   ((vl-catch-all-error-p r) (strcat "\nLineweight monitor: " (vl-catch-all-error-message r)))
+                   ((= r "on") "\nLineweight monitor on. Press Escape to turn it off.")
+                   ("\nLineweight monitor off.")
+                 )
+          )
+        )
+        (princ "\nLineweight monitor: AggioCad.Lineweights.dll is not loaded, run Agl-Diagnostics.")
+      )
+    )
+    (princ)
+  )
+
   ;;; Shrinkwrap gap steps of the imperial and metric drawings (texts, see
   ;;; Remote>>Agl:ShrinkwrapStep):
   (defun Agl:SetGapsRead ()
