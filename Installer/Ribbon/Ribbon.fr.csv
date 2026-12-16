@@ -55,6 +55,7 @@ PST-SIMULATIONKEEP;Simulation Garder;Ajoute le résultat de la dernière simulat
 PST-SIMULATIONREPORT;Simulation Rapport;Écrit un rapport texte de la dernière simulation : la zone, les climats, les matériaux et leurs données, les résultats et les méthodes.
 PST-SIMULATIONCLEAR;Simulation Effacer;Efface ce que la simulation montre sur le dessin.
 AGL-DIAGNOSTICS;Diagnostics;Écrit un rapport complet d'AggioCad, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
+AGL-LINEWEIGHTMONITOR;Moniteur d'épaisseurs;Allume ou éteint une boîte près du curseur qui montre l'objet survolé : ses calque, couleur, type de ligne et épaisseur tels que réglés et tels qu'affichés, sa plume et la largeur à laquelle il est montré.
 PST-DIAGNOSTICSAGGIOCAD;Diagnostics AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
 PST-DIAGNOSTICSAUTOCAD;Diagnostics AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
 PST-DIAGNOSTICSCONFLICTS;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.

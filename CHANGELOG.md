@@ -47,6 +47,13 @@ Show every object on the screen in the color it prints in (Plot style), or in
 the color of its discipline, major group or phase, without changing plots. Turn
 it on in Agl-Settings > Display > Display colors.
 
+### New: See why a line looks the way it does
+
+Move the cursor over the drawing: a small box follows it and shows the layer,
+color, linetype and lineweight of each object as set and as they resolve, its
+pen and the width and color it is shown in. Type LWM, or click Lineweight
+Monitor in the Troubleshooting panel; press Escape to turn it off.
+
 ### New: Two softer model space backgrounds
 
 Dark gray and Dark blue, the navy of old blueprints, are softer than black under
