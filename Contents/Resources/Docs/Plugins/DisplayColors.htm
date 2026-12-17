@@ -60,15 +60,16 @@
 <li><strong>Mode</strong>, <strong>Code</strong> &ndash; the mode of the row and the code of the layer names it colors.</li>
 <li><strong>Color</strong> &ndash; a color number (1 to 255) or a true color (red,green,blue); the swatch opens the color window of AutoCAD. Empty: the objects keep their own color.</li>
 <li><strong>Add</strong>, <strong>Remove</strong> &ndash; a row for another code, or the rows selected taken away. <strong>Reset</strong> puts back the colors of AggioCad.</li>
-<li><strong>Keep non-plotting layers</strong> &ndash; the objects on a layer that does not print keep their own color, in every mode.</li>
+<li><strong>Layer 0</strong>, <strong>Non-plotting layers</strong> &ndash; in every mode, the color of the objects on layer 0 and on a layer that does not print (Plot off, and Defpoints): <em>Color of the mode</em>, <em>Own color</em>, or <em>Color chosen</em> and the color at the right, such as a gray for Defpoints.</li>
 </ul>
 </div>
 <h2>Works With</h2>
 <div class="spacedbullets">
 <ul>
-<li><a href="../Core/Agl-Settings.htm#display">Settings</a> &ndash; where it is turned on, in the Display window.</li>
+<li><a href="../Core/Agl-Settings.htm#display">Settings</a> &ndash; where it is turned on, on the Display page.</li>
 <li><a href="../Conventions/LayerNaming.htm">Layer Naming</a> &ndash; the fields of the layer names the modes read.</li>
 <li><a href="ScaledLineweights.htm">Scaled Lineweights</a> &ndash; the wide lines take the color of the mode too.</li>
+<li><a href="../Troubleshooting/Agl-LineweightMonitor.htm">Lineweight Monitor</a> &ndash; move the cursor over an object to see its color as set and the color it is shown in.</li>
 </ul>
 </div>
 <h2>Good To Know</h2>
@@ -78,6 +79,7 @@
 <li>In a block, an object on layer 0 takes the color of the block reference, as with ByLayer.</li>
 <li>The layers of an xref are read without the name of the xref: <em>Plan|A-Wall</em> is <em>A-Wall</em>.</li>
 <li>A layer renamed to another code changes color at once.</li>
+<li>In <em>Plot style</em>, a tab with no plot style table (Page Setup: None), or with a table not found in the plot style folders (Options &gt; Files), is shown as <em>Not set</em>, your setting kept; AggioCad says so at the command line when you open the drawing or switch to that tab.</li>
 </ul>
 </div>
 <h2>Known Limitations</h2>
