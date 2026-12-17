@@ -129,7 +129,10 @@ namespace AggioCad.Windows
             var (glyph, title, sub) = Parts(label);
             double mid = (a0 + a1) / 2 * Math.PI / 180, r = (Inner + Outer) / 2;
             double x = c + r * Math.Sin(mid), y = c - r * Math.Cos(mid);
-            double width = Math.Min(96, 2 * r * Math.Sin((a1 - a0) / 2 * Math.PI / 180) - 8);
+            // the room across the segment: its chord, or the depth of the ring for a segment at
+            // the left or the right, whose text runs along its radius:
+            double chord = 2 * r * Math.Sin((a1 - a0) / 2 * Math.PI / 180) - 8;
+            double width = Math.Min(96, Math.Max(chord, Math.Abs(Math.Sin(mid)) * (Outer - Inner - 6)));
             var stack = new StackPanel { IsHitTestVisible = false, Width = width };
             if (glyph != null) stack.Children.Add(Text(glyph, 15, title == "Empty" ? "Dyl.Muted" : "Dyl.Text", Font));
             stack.Children.Add(Text(title, 12, title == "Empty" ? "Dyl.Muted" : "Dyl.Text", null, true));
