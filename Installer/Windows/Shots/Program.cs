@@ -267,6 +267,15 @@ namespace AggioCad.Windows
             : null;
 
         // Every element of a type below root, in the visual tree:
+        static IEnumerable<T> Logical<T>(DependencyObject root) where T : DependencyObject
+        {
+            foreach (var c in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            {
+                if (c is T t) yield return t;
+                foreach (var d in Logical<T>(c)) yield return d;
+            }
+        }
+
         static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -294,6 +303,11 @@ namespace AggioCad.Windows
             // a section of a window of pages (Pages.cs) drawn on its page:
             if (section != "" && view.Pages != null && Part(w, section.Split('+')[0].Trim()) is FrameworkElement onPage)
                 view.Pages.ShowOf(onPage);
+            // a section of a window of pages drawn whole: the page that scrolls (agl:Win.Grow) as high as what it holds,
+            // so a section lower than the height of the window is not cut:
+            if (section != "" && view.Pages != null)
+                foreach (var sv in Logical<ScrollViewer>(w).Where(v => Win.GetGrow(v) == "1"))
+                    sv.Height = double.NaN;
 
             // The content of the window, without its title bar nor a frame, with the resources and
             // the text settings of the window (its styles, its theme):
