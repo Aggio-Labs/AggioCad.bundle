@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #126 Add the tool catalogs to the Core
+
+- Core: `Catalog.cs` reads the tool catalogs (palettes, tools, components,
+  sizes) from CSV folders by column name, layered AggioCad, office, user
+- A component is a Quick Shape or Quick Draw preset with a table of sizes;
+  `Catalog.Apply` puts a size over the preset row
+- `Res/Catalogs/AggioCad`: the first catalog, built from the presets shipped;
+  `Conventions/Catalogs.md`
+
 ### #114 Settings in pages with a side bar and a search
 
 - Windows engine: windows of pages, `Engine/Pages.cs`, `Win.Page` (`"*"` the
