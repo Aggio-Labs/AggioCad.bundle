@@ -53,21 +53,33 @@ namespace AggioCad.Windows
         {
             Width = Size;
             Height = Size;
-            Loaded += (s, e) => { Wire(); Draw(); };
+            Loaded += (s, e) => { if (Wire()) Draw(); };
         }
 
-        // The lists found in the window, followed:
-        void Wire()
+        // Drawn at its first layout too: the pictures of the docs (Shots) lay the content of a
+        // window out without showing it, so it is never Loaded.
+        protected override Size MeasureOverride(Size constraint)
         {
-            if (_wired) return;
-            var root = Window.GetWindow(this) as DependencyObject ?? this;
+            if (!_wired && Wire()) Draw();
+            return base.MeasureOverride(constraint);
+        }
+
+        // The lists found in the window (the top of the logical tree), followed; false when
+        // they are not there yet:
+        bool Wire()
+        {
+            if (_wired) return true;
+            DependencyObject root = this;
+            for (var up = LogicalTreeHelper.GetParent(root); up != null; up = LogicalTreeHelper.GetParent(up)) root = up;
             var all = Named(root).ToList();
+            if (!all.Any(c => c.Name == (Count ?? "").Trim())) return false;
             foreach (var n in (Slots ?? "").Split(',').Select(x => x.Trim()))
                 _lists.Add(all.FirstOrDefault(c => c.Name == n));
             _count = all.FirstOrDefault(c => c.Name == (Count ?? "").Trim());
             foreach (var c in _lists.Concat(new[] { _count }).Where(c => c != null))
                 c.SelectionChanged += (s, e) => Draw();
             _wired = true;
+            return true;
         }
 
         static IEnumerable<ComboBox> Named(DependencyObject o)
