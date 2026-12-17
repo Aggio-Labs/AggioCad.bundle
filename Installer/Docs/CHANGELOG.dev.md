@@ -20,6 +20,21 @@ commits.
 
 ## Next
 
+### #125 Choose the display of layer 0 and of the non-plotting layers
+
+- Display colors: `Rule` (Core `Modes.cs`: the colour of the mode, own, or a
+  colour chosen) for layer 0 and the layers that do not plot (Plot off, and
+  Defpoints: `Modes.NeverPlots`), in every mode; `Frame.Zero`, layer 0 first
+- Settings `DynalispDisplayColorsLayer0`, `...Layer0Color`, `...NoPlot` ("1"
+  own, as Keep non-plotting layers wrote it), `...NoPlotColor`: rows of the
+  Display colors window (`dz0`, `dzc`, `dnp`, `dnc`) in place of the `dcn`
+  check box; the `dcn` slot of the Lisp and the witness unchanged
+- Scaled lineweights: `DynalispScaledLineweightsLayer0`, `...NoPlot`
+  (hundredths of mm, `Widths.Chosen`), `Wide.Chosen` before the pen; new
+  window `Agl-Settings-Lineweights.xaml` (`lw0`, `lwn`), open button `slm`
+- Both read and written by `SettingsMore.cs` (`Rules`, slots `dcl` and `slw`
+  given to the Lisp); listed by DIAG-INTERFACE
+
 ### #114 Settings in pages with a side bar and a search
 
 - Windows engine: windows of pages, `Engine/Pages.cs`, `Win.Page` (`"*"` the
