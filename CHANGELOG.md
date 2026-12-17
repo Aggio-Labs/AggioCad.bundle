@@ -39,18 +39,66 @@ the lineweight of each object, or the pen of the plot style of the layout, so a
 heavy pen shows heavy before you print. In the Model tab the annotation scale
 sets the width; in a layout each viewport shows its own scale. Turn it on in
 Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line
-looks too thick.
+looks too thick. Its open button gives layer 0 and the layers that do not print,
+such as Defpoints, a lineweight of their own.
 
 ### New: Your drawing in the colors it prints in, or of its disciplines
 
 Show every object on the screen in the color it prints in (Plot style), or in
 the color of its discipline, major group or phase, without changing plots. Turn
-it on in Agl-Settings > Display > Display colors.
+it on in Agl-Settings > Display > Display colors. In Plot style, for the colors
+and the lineweights, a tab without its plot style table is shown as not set,
+and AggioCad tells you why. Its open button sets the colors, also the color of
+layer 0 and of the layers that do not print, such as a gray for Defpoints.
+
+### New: A display wheel at the cursor
+
+A ring of choices opens around the cursor, as the radial menu of a 3D mouse:
+one click switches the display colors or the lineweights at their printed
+width, makes another phase active or turns Auto-phase on, without opening the
+Settings. Open it with Ctrl+W, or a side button of your mouse or a key of your
+choice, set with what each segment does in Agl-Settings > Display > Display
+wheel, or type DW.
+
+### New: See why a line looks the way it does
+
+Move the cursor over the drawing: a small box follows it and shows the layer,
+color, linetype and lineweight of each object as set and as they resolve, its
+pen and the width and color it is shown in. Type LWM, or click Lineweight
+Monitor in the Troubleshooting panel; press Escape to turn it off.
 
 ### New: Two softer model space backgrounds
 
 Dark gray and Dark blue, the navy of old blueprints, are softer than black under
 white lines. Pick one in Agl-Settings > Display > Model space.
+
+### Change: Settings in pages, with a side bar and a search
+
+Agl-Settings now shows all its settings one page under the other, or one page
+picked in a side bar, and a search finds any setting by its name or by what it
+does. The settings that had their own window are
+sections of these pages, each turned on by the switch next to its title.
+Everything is set from there now: your files, the window sizes, the
+commands and aliases, the layer keys, the draw order preset. The window opens
+on all the settings, ready for a search. The preset windows open on every
+group, or on the group shown last if you prefer: one choice in Settings for
+all of them.
+
+![The Settings window and its side bar](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
+
+### Change: Open Docs is a small link
+
+In every window, Open Docs is now a small link at the bottom left, away from
+the buttons that close the window.
+
+### Fix: System Variables opens with an empty profile
+
+Agl-SysVars stopped with an error when its profile had no variable yet.
+
+### Fix: The recording times all of AggioCad
+
+DIAG-RECORD now also times Display colors, Scaled lineweights and the reactors,
+so a slow moment names the part of AggioCad that ran in it.
 
 ## 2.3 - 2026-12-14
 

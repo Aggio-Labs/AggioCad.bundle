@@ -16,6 +16,7 @@ Drawing Behaviors;;AGL-LAYERPHASE;;;
 Drawing Behaviors;1;AGL-LAYERKEYS;;;
 Drawing Behaviors;1;AGL-OBJECTLAYERKEYS;;;
 Drawing Behaviors;1;AGL-DRAWORDER;*;;
+Drawing Behaviors;2;AGL-DISPLAYWHEEL;;;
 Layer Transfer;;PST-TRANSFERFIELD;;Transfer;Transfers the objects selected from the From value to the To value of the Level chosen in the drop-downs.;1
 Layer Transfer;;AGL-LAYERTRANSFER;;Manager;
 Output;;AGL-PREPDRAWING;;;
@@ -27,3 +28,4 @@ Setup;1;AGL-SYSVARS;;;
 Setup;>1;AGL-SETFILEPREFS;;;
 Analysis;;AGL-SIMULATION;*;;
 Troubleshooting;;AGL-DIAGNOSTICS;*;;
+Troubleshooting;;AGL-LINEWEIGHTMONITOR;;;

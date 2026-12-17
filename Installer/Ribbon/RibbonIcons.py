@@ -942,6 +942,29 @@ def i_layerphase(c):
     layers(c, 3, 24, 26, 12, 6, (GRAY_L, (245, 160, 150, 255), TEAL_L), 3, dashed=(1,))
 
 
+def i_displaywheel(c):
+    """Draw the icon of the Display wheel: eight segments around the cursor, the top one picked."""
+    cx, cy, r, ri = 16, 16, 14, 6
+    box = c.p(cx - r, cy - r) + c.p(cx + r, cy + r)
+    for i in range(8):
+        a0 = -112.5 + 45 * i
+        col = TEAL_L if i == 0 else (ORANGE_L if i == 2 else PAPER)
+        c.d.pieslice(box, a0, a0 + 45, fill=col)
+    for i in range(8):
+        a = math.radians(-112.5 + 45 * i)
+        c.line(
+            [
+                (cx + ri * math.cos(a), cy + ri * math.sin(a)),
+                (cx + r * math.cos(a), cy + r * math.sin(a)),
+            ],
+            INK,
+            1.0 if not c.small else 0.8,
+            caps=False,
+        )
+    c.circle(cx, cy, r, None, INK)
+    c.circle(cx, cy, ri, GRAY_L, INK)
+
+
 def i_layertransfer(c):
     """Draw the icon of PST-TRANSFERFIELD."""
     plate(c, 1, 9, 18, 9, GRAY_L)
@@ -1457,6 +1480,21 @@ def i_diagnostics(c):
     )
 
 
+def i_lineweightmonitor(c):
+    """Three lines of three lineweights, the cursor on the widest one and its tooltip above."""
+    for y, w in ((24, 1.2), (19, 2.4), (13, 4)):
+        c.line([(2, y), (17, y)], INK, w if not c.small else max(1, w * 0.75), caps=False)
+    c.rect(14, 2, 30, 11, PAPER, TEAL, 1 if c.small else 1.3, r=1.5)
+    if not c.small:
+        text_lines(c, 17, 5, 27, 2, 3)
+    c.poly(
+        [(17, 13), (17, 28), (20.5, 24.5), (23, 30), (25.5, 29), (23, 23.5), (28, 23.5)],
+        PAPER,
+        INK,
+        1 if c.small else 1.2,
+    )
+
+
 def i_simulation(c):
     """Draw the icon of AGL-SIMULATION.
 
@@ -1628,6 +1666,7 @@ ICONS = {
     'AGL-LAYERKEYS': i_layerkeys,
     'AGL-OBJECTLAYERKEYS': i_objectlayerkeys,
     'AGL-LAYERPHASE': i_layerphase,
+    'AGL-DISPLAYWHEEL': i_displaywheel,
     'PST-TRANSFERFIELD': i_layertransfer,
     'AGL-LAYERTRANSFER': i_layertransfermanager,
     'DYL-LAYERMAKE': i_layermake,
@@ -1674,6 +1713,7 @@ ICONS = {
     'AGL-SIMULATION': i_simulation,
     # troubleshooting, and the AggioDevs tab
     'AGL-DIAGNOSTICS': i_diagnostics,
+    'AGL-LINEWEIGHTMONITOR': i_lineweightmonitor,
     'PST-DIAGNOSTICSAGGIOCAD': i_diag_aggiocad,
     'PST-DIAGNOSTICSAUTOCAD': i_diag_autocad,
     'PST-DIAGNOSTICSCONFLICTS': i_diag_conflicts,

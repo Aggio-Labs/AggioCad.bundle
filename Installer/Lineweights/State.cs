@@ -32,7 +32,7 @@ namespace AggioCad.Lineweights
 {
     public sealed class State
     {
-        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; }
+        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; public bool NoPlot; }
         public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
 
         public bool Metric;
@@ -103,7 +103,8 @@ namespace AggioCad.Lineweights
             foreach (var kv in a.Layers)
             {
                 if (!b.Layers.TryGetValue(kv.Key, out var l)) return false;
-                if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle) return false;
+                if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle
+                    || Settings.NoPlot != null && l.NoPlot != kv.Value.NoPlot) return false;
             }
             // Each viewport as it is drawn (an unknown one is drawn as the Model tab):
             foreach (var id in a.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
@@ -129,7 +130,8 @@ namespace AggioCad.Lineweights
         }
 
         // Whether a layer modified has another lineweight, colour or plot style than the one
-        // kept (a layer frozen or turned off is not worth a regeneration).
+        // kept, or plots no more (or again) while the layers that do not plot have a lineweight
+        // of their own (a layer frozen or turned off is not worth a regeneration).
         public static bool LayerChanged(LayerTableRecord l)
         {
             lock (Kept)
@@ -137,7 +139,8 @@ namespace AggioCad.Lineweights
                 if (!Kept.TryGetValue(l.Database, out var s)) return false;
                 if (!s.Layers.TryGetValue(l.ObjectId, out var k)) return true;
                 return k.Lineweight != (int)l.LineWeight || k.Aci != (l.Color.IsByAci ? l.Color.ColorIndex : -1)
-                    || k.PlotStyle != Safe(() => l.PlotStyleName);
+                    || k.PlotStyle != Safe(() => l.PlotStyleName)
+                    || Settings.NoPlot != null && k.NoPlot != NoPlotOf(l);
             }
         }
 
@@ -178,6 +181,7 @@ namespace AggioCad.Lineweights
                         Lineweight = (int)l.LineWeight,
                         Aci = l.Color.IsByAci ? l.Color.ColorIndex : -1,
                         PlotStyle = Safe(() => l.PlotStyleName),
+                        NoPlot = NoPlotOf(l),
                     };
                 }
 
@@ -210,6 +214,9 @@ namespace AggioCad.Lineweights
         }
 
         static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
+
+        // Its Plot off, or Defpoints (never plotted).
+        static bool NoPlotOf(LayerTableRecord l) => !l.IsPlottable || Widths.NeverPlots(l.Name);
 
         // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
         // again only when its file changed; null when it is not found or not read.
