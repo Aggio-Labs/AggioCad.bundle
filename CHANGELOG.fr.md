@@ -26,7 +26,18 @@ ligne paraît trop épaisse.
 
 Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style), ou
 dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
-tracés. Activez-le dans Agl-Settings > Display > Display colors.
+tracés. Activez-le dans Agl-Settings > Display > Display colors. En Plot style,
+pour les couleurs et les épaisseurs, un onglet sans sa table de styles de tracé
+s'affiche comme non réglé, et AggioCad vous dit pourquoi.
+
+### Nouveau : Une roue d'affichage au curseur
+
+Une roue de choix s'ouvre autour du curseur, comme le menu radial d'une souris
+3D : un clic change les couleurs d'affichage ou les épaisseurs à leur largeur
+imprimée, rend une autre phase active ou active l'Auto-phase, sans ouvrir les
+Paramètres. Ouvrez-la avec Ctrl+W, ou un bouton latéral de votre souris ou une
+touche de votre choix, réglés avec ce que fait chaque segment dans
+Agl-Settings > Display > Display wheel, ou tapez DW.
 
 ### Nouveau : Voir pourquoi une ligne s'affiche ainsi
 

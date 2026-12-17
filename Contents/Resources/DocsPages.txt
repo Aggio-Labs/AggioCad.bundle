@@ -44,6 +44,8 @@ AggioCad/Draw/Agl-QuickShape.fr.htm
 AggioCad/Draw/Agl-QuickShape.htm
 AggioCad/Draw/Agl-Shrinkwrap.fr.htm
 AggioCad/Draw/Agl-Shrinkwrap.htm
+AggioCad/Layer/Agl-DisplayWheel.fr.htm
+AggioCad/Layer/Agl-DisplayWheel.htm
 AggioCad/Layer/Agl-DrawOrder.fr.htm
 AggioCad/Layer/Agl-DrawOrder.htm
 AggioCad/Layer/Agl-LayerKeys.fr.htm

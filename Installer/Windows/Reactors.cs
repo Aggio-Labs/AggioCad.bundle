@@ -905,6 +905,9 @@ namespace AggioCad.Windows
         // The active phase of the drawing of db (null: none):
         static string Phase(Database db) => db != null && _phase.TryGetValue(db, out var p) ? p : null;
 
+        // The active phase of a drawing as the Lisp last gave it (the Display wheel, Wheel.cs):
+        internal static string PhaseOf(Database db) => Phase(db);
+
         // (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
         // none), given by Remote>>Agl:PhaseStatus each time it shows it:
         [LispFunction("Agl:ReactorsPhase")]

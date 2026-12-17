@@ -87,6 +87,9 @@ namespace AggioCad.Lineweights
             var vid = vd.ViewportObjectId;
             var host = !vid.IsNull && vid.Database != null && vid.Database != e.Database ? State.Of(vid.Database) : s;
             var view = host.ViewOf(vid);
+            // Plot style, but the tab has no plot style table, or it is not found: shown as Not
+            // set, by AutoCAD (Samuel, 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so):
+            if (Settings.PlotStyle && view.Table == null) return 0;
             if (!Resolve(e, s, Context.Top, out var p)) return 0;
             style = Style(p, s, view.Table);
             double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t

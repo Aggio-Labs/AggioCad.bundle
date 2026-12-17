@@ -357,7 +357,8 @@ changing the simulation, its zones, its climates or what it shows.
   [Windows](Windows.md)): a side bar picks the page shown, a search box finds a
   setting in every page, the page scrolls. It opens on **All settings**, its
   first item, every page one under the other, the search box focused. Then its
-  pages: **General** (Language, Updates, Files and windows), **Display**,
+  pages: **General** (Language, Updates, Files and windows), **Display**
+  (Display, Display wheel),
   **Startup** (Clean startup, Reopen sheet sets, Start page, Commands and
   aliases), **Overrides** (Drawing Settings, File Preferences, Converted units,
   System variables, Commands, Revisions), **Layer keys**, **Reactors** (the
