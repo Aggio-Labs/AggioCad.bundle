@@ -1,0 +1,6 @@
+Id;Group;Name;Method;Preset;Material;MasterFormat;Keywords;Description
+cp-WoodStud;Wood;Wood Stud;QuickShape;qs-Stud2x4;;06 11 00;stud,framing,lumber,2x4,2x6,2x8;Dimension lumber stud in section.
+cp-BrickModular;Masonry;Modular Brick;QuickShape;qs-BrickModular;;04 21 13;brick,veneer,masonry;Modular brick in section.
+cp-ConcreteBlock;Masonry;Concrete Block;QuickShape;qs-CMU8;;04 22 00;cmu,block,masonry;Concrete masonry unit in section.
+cp-HSS;Metal;Hollow Structural Section;QuickShape;qs-HSS4x4;;05 12 00;hss,tube,steel;Square steel tube in section.
+cp-RigidInsulation;Insulation;Rigid Insulation;QuickDraw;qd-RigidInsulation;;07 21 13;board,xps,eps,polyiso,insulation;Board insulation drawn along a line.
