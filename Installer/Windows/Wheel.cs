@@ -654,10 +654,17 @@ namespace AggioCad.Windows
             {
                 case "slw":
                     if (val == null) return new Seg { Glyph = GlyphLineweights, Title = "Lineweights", Sub = DisplayOn ? LabelOf(WheelItems.Lineweights, Lineweights()) : "Display off", Action = a, Enabled = DisplayOn };
-                    return new Seg { Glyph = GlyphLineweights, Title = LabelOf(WheelItems.Lineweights, val), Sub = val == "PlotStyle" ? NoTable() ?? "Lineweights" : "Lineweights", Action = a, Enabled = DisplayOn, Current = DisplayOn && Lineweights() == val };
+                    {
+                        // a value: a switch, on while it is the one in use (clicked: turned off):
+                        bool inUse = DisplayOn && Lineweights() == val;
+                        return new Seg { Glyph = GlyphLineweights, Title = LabelOf(WheelItems.Lineweights, val), Sub = (val == "PlotStyle" ? NoTable() : null) ?? (inUse ? "Lineweights: on" : "Lineweights: off"), Action = a, Enabled = DisplayOn, Current = inUse };
+                    }
                 case "dcl":
                     if (val == null) return new Seg { Glyph = GlyphColors, Title = "Colors", Sub = DisplayOn ? LabelOf(WheelItems.Colors, Colors()) : "Display off", Action = a, Enabled = DisplayOn };
-                    return new Seg { Glyph = GlyphColors, Title = LabelOf(WheelItems.Colors, val), Sub = val == "PlotStyle" ? NoTable() ?? "Colors" : "Colors", Action = a, Enabled = DisplayOn, Current = DisplayOn && Colors() == val };
+                    {
+                        bool inUse = DisplayOn && Colors() == val;
+                        return new Seg { Glyph = GlyphColors, Title = LabelOf(WheelItems.Colors, val), Sub = (val == "PlotStyle" ? NoTable() : null) ?? (inUse ? "Colors: on" : "Colors: off"), Action = a, Enabled = DisplayOn, Current = inUse };
+                    }
                 case "phs":
                     string cur = Phase();
                     if (val == null) return new Seg { Glyph = GlyphPhase, Title = "Phase", Sub = cur == null ? "" : PhaseLabel(cur), Action = a };
