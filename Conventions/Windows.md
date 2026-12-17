@@ -70,7 +70,15 @@ agreed, add it here, with the reason for it.
       the value stored for its item (`key/vals`), never its index. A rule greys
       out a whole row (its `DockPanel`), so its label greys out with its box. A
       text box is checked by `agl:Win.Check` (`empty;integer;min=3`, `positive`,
-      `widths`, `color`...), its message in `agl:Win.CheckMessage`.
+      `widths`, `color`...), its message in `agl:Win.CheckMessage`. A shortcut
+      the user chooses is a text box with `agl:Win.Shortcut="1"`
+      (`Engine\Shortcut.cs`): never typed in, it writes the key or the button
+      of the mouse pressed in it (`Ctrl+Shift+W`, `Mouse Back`), and refuses a
+      key that types without Ctrl or Alt, or the middle button alone, which
+      would be caught in place of typing a command or panning. Places on a
+      shape (the segments of the Display wheel) are chosen on a drawing of it
+      (`agl:WheelPreview`, `Engine\WheelPreview.cs`), never by a list per
+      place: its lists stay, hidden, as the values saved.
     - A plain list (`ListBox`, `key/list`) shows the columns of its items,
       divided by a tab as in a DCL `list_box`, in a template with
       `agl:Cell.Converter` (`ConverterParameter` the column), never in one text;

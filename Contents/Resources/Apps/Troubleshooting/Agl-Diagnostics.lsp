@@ -1656,7 +1656,7 @@
 ;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
   (dg:sub "Settings")
-  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispScaledLineweights" "DynalispDisplayColors" "DynalispDisplayColorsNoPlot" "DynalispDisplayColorsNoPlotColor" "DynalispDisplayColorsLayer0" "DynalispDisplayColorsLayer0Color" "DynalispScaledLineweightsLayer0" "DynalispScaledLineweightsNoPlot" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
+  (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispScaledLineweights" "DynalispDisplayColors" "DynalispDisplayColorsNoPlot" "DynalispDisplayColorsNoPlotColor" "DynalispDisplayColorsLayer0" "DynalispDisplayColorsLayer0Color" "DynalispScaledLineweightsLayer0" "DynalispScaledLineweightsNoPlot" "DynalispDisplayWheelKey" "DynalispDisplayWheelSegments" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
     (dg:kv k (getenv k))
   )
   (dg:kv "COLORTHEME" (getvar "COLORTHEME"))
@@ -1664,6 +1664,12 @@
   (dg:startpage)
   (dg:agl-lineweights)
   (dg:agl-displaycolors)
+  ;; The Display wheel (Wheel.cs of AggioCad.Windows.dll): its shortcut caught or not:
+  (cond
+    ((not Agl:DisplayWheel) (dg:note "Display wheel: AggioCad.Windows.dll is not loaded"))
+    ((wcmatch (setq prt (Agl:DisplayWheel "Status")) "*not understood*,*NOT caught*") (dg:bad (strcat "Display wheel: " prt)))
+    ((dg:kv "Display wheel" prt))
+  )
   (if (not Agl:RibbonSkin)
     (dg:note "AggioCad.Ribbon.dll is not loaded: the interface keeps the colors of AutoCAD")
     (progn

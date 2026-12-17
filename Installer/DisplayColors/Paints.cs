@@ -240,16 +240,16 @@ namespace AggioCad.DisplayColors
         // on a layer that does not plot, as its rule says.
         internal static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
         {
+            // No plot style table for the tab, or not found: its own colour, as Not set (Samuel,
+            // 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so), layer 0 and the
+            // layers that do not plot too:
+            if (mode == Mode.PlotStyle && table == null) return null;
             var rule = f.Zero && Settings.Layer0.Kind != RuleKind.Mode ? Settings.Layer0
                      : f.NoPlot ? Settings.NoPlot : Rule.ByMode;
             if (rule.Kind != RuleKind.Mode) return rule.Of(null);
             if (mode != Mode.PlotStyle) return f.LayerPaint;
             if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
-            PlotStyle style = null;
-            if (table != null)
-                style = table.ColorDependent
-                    ? table.OfColor(f.Aci)
-                    : table.OfName(f.PlotStyle);
+            PlotStyle style = table.ColorDependent ? table.OfColor(f.Aci) : table.OfName(f.PlotStyle);
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
 

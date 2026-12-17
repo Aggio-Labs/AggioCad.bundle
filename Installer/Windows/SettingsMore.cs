@@ -37,6 +37,13 @@
 //   dnp  DynalispDisplayColorsNoPlot    do not plot in (Rules): the colour of the mode, their
 //                                       own ("1"), or a colour chosen (dzc, dnc:
 //                                       ...Layer0Color, ...NoPlotColor); "dcl" given to the Lisp
+//   whk  DynalispDisplayWheelKey        the shortcut of the Display wheel ("Ctrl+Shift+W", "Mouse
+//                                       Back", Ctrl+W while empty, "None": none; Wheel.cs reads it again when the
+//                                       window is saved), the box that catches it: Win.Shortcut
+//   whn  DynalispDisplayWheelSegments   "4" or "8" segments
+//   wh1  DynalispDisplayWheelSlot1      what each segment holds, clockwise from the top
+//   ...  to Slot8                       (WheelItems.Catalog)
+//   whp  DynalispDisplayWheelPhases     the phases of its menu of the phases (codes)
 //
 // A list of commands left empty, or given back as its default, is the default: the setting is
 // removed, so a default changed in a new version applies.
@@ -58,7 +65,10 @@ namespace AggioCad.Windows
             ("dsk", "DynalispDrawOrderSkip", DrawOrder.Skip),
             ("drf", "DynalispDrawOrderRefresh", DrawOrder.Refresh),
             ("rbo", "DynalispRibbonOff", ""),
+            ("whk", WheelItems.Key, WheelItems.DefaultKey),
+            ("whp", WheelItems.PhasesEnv, WheelItems.DefaultPhases),
         };
+
 
         // A list: its choices (the key written, the label shown), the key shown when the setting
         // is not one of them, the slot given to the Lisp when it changes (null: none):
@@ -101,6 +111,14 @@ namespace AggioCad.Windows
                 Tile = "sam", Env = "DynalispStartActivityMeasure", Default = "Working",
                 Items = ActivityGraph.Measures.Select(m => (m, m)).ToList(),
             });
+            res.Add(new Choice
+            {
+                Tile = "whn", Env = WheelItems.Segments, Default = "8",
+                Items = new List<(string, string)> { ("4", "4: top, right, bottom, left"), ("8", "8") },
+            });
+            var wheel = WheelItems.Catalog(Safe(() => Phases.List(b, Settings.LangAcad(Autodesk.AutoCAD.DatabaseServices.HostApplicationServices.Current.UserRegistryProductRootKey))));
+            for (int i = 0; i < WheelItems.Places.Length; i++)
+                res.Add(new Choice { Tile = "wh" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Env = WheelItems.SlotEnv(i), Default = WheelItems.Defaults[i], Items = wheel });
             return res;
         }
 
@@ -121,10 +139,10 @@ namespace AggioCad.Windows
         static readonly List<string> RuleItems = new List<string> { "Color of the mode", "Own color", "Color chosen" };
         const string ModeRule = "0", OwnRule = "1", ColorRule = "2";
 
-        static List<string> Safe(Func<List<string>> f)
+        static List<T> Safe<T>(Func<List<T>> f)
         {
-            try { return f() ?? new List<string>(); }
-            catch { return new List<string>(); }
+            try { return f() ?? new List<T>(); }
+            catch { return new List<T>(); }
         }
 
         // The values (tile: text, or key of the list) read from the user settings:

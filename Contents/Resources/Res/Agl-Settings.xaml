@@ -164,6 +164,69 @@
             </StackPanel>
           </GroupBox>
 
+          <!-- The Display wheel (Wheel.cs of AggioCad.Windows.dll, Agl-DisplayWheel), read and written
+               by SettingsMore.cs: its shortcut, Ctrl+W while not set, "None": none, caught by the box (agl:Win.Shortcut,
+               DynalispDisplayWheelKey); 4 or 8 segments (whn), what each
+               holds clockwise from the top (wh1 to wh8, the diagonals only with 8); the phases of its
+               menu of the phases (whp): -->
+          <GroupBox ToolTip="A ring of display choices around the cursor, as the radial menu of a 3D mouse: open it with your shortcut or with Agl-DisplayWheel, then click a segment." Header="Display wheel" agl:Win.Page="display">
+            <StackPanel>
+              <TextBlock Style="{DynamicResource Dyl.Desc}" Text="Quick display choices at the cursor."/>
+              <DockPanel Margin="0,0,0,6" ToolTip="Click the box, then press the keys or the mouse button that opens the wheel: a side button of the mouse, or a key with Ctrl or Alt. It wins over a shortcut of AutoCAD with the same keys. Backspace sets None: no shortcut. Held down, released over a segment, it picks that segment. Ctrl+W when not set.">
+                <TextBox x:Name="whk" DockPanel.Dock="Right" Width="260" agl:Win.Shortcut="1"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Shortcut"/>
+              </DockPanel>
+              <!-- A shortcut that AutoCAD has too (Shortcut.cs, AcadShortcuts.cs): -->
+              <TextBlock x:Name="whkNote" Style="{DynamicResource Dyl.Error}" Visibility="Collapsed" Margin="0,-2,0,6"/>
+              <DockPanel Margin="0,0,0,6" ToolTip="The number of segments of the wheel: 8, or the 4 of the top, the right, the bottom and the left.">
+                <ComboBox x:Name="whn" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Segments"/>
+              </DockPanel>
+              <!-- The wheel drawn (Engine\WheelPreview.cs): a segment clicked opens the items of its
+                   list below, hidden; those lists hold the values saved (wh1 to wh8, SettingsMore.cs): -->
+              <agl:WheelPreview Slots="wh1,wh2,wh3,wh4,wh5,wh6,wh7,wh8" Count="whn" HorizontalAlignment="Center" Margin="0,4,0,10"
+                                ToolTip="Click a segment to choose what it does: a menu fills the wheel with its values, a value sets it at once (a second click turns it off)."/>
+              <StackPanel Visibility="Collapsed">
+                <DockPanel Margin="0,0,0,6" ToolTip="What the top segment does. A menu fills the wheel with its values; a value sets it at once.">
+                  <ComboBox x:Name="wh1" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the top right segment does.">
+                  <ComboBox x:Name="wh2" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top right"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the right segment does.">
+                  <ComboBox x:Name="wh3" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Right"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the bottom right segment does.">
+                  <ComboBox x:Name="wh4" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom right"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the bottom segment does.">
+                  <ComboBox x:Name="wh5" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the bottom left segment does.">
+                  <ComboBox x:Name="wh6" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom left"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the left segment does.">
+                  <ComboBox x:Name="wh7" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Left"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the top left segment does.">
+                  <ComboBox x:Name="wh8" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top left"/>
+                </DockPanel>
+              </StackPanel>
+              <DockPanel ToolTip="The phases the Active phase menu of the wheel offers, by their letter, divided by commas (E,D,N,T,F). None is always there, and so is the active phase of the drawing.">
+                <TextBox x:Name="whp" DockPanel.Dock="Right" Width="260"/>
+                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Phases of the menu"/>
+              </DockPanel>
+            </StackPanel>
+          </GroupBox>
+
           <!-- ===== Startup ===== -->
           <GroupBox ToolTip="What AggioCad does each time AutoCAD starts." Header="Startup" agl:Win.Page="startup">
             <StackPanel>

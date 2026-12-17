@@ -46,9 +46,19 @@ such as Defpoints, a lineweight of their own.
 
 Show every object on the screen in the color it prints in (Plot style), or in
 the color of its discipline, major group or phase, without changing plots. Turn
-it on in Agl-Settings > Display > Display colors. Its open button sets the
-colors, also the color of layer 0 and of the layers that do not print, such as a
-gray for Defpoints.
+it on in Agl-Settings > Display > Display colors. In Plot style, for the colors
+and the lineweights, a tab without its plot style table is shown as not set,
+and AggioCad tells you why. Its open button sets the colors, also the color of
+layer 0 and of the layers that do not print, such as a gray for Defpoints.
+
+### New: A display wheel at the cursor
+
+A ring of choices opens around the cursor, as the radial menu of a 3D mouse:
+one click switches the display colors or the lineweights at their printed
+width, makes another phase active or turns Auto-phase on, without opening the
+Settings. Open it with Ctrl+W, or a side button of your mouse or a key of your
+choice, set with what each segment does in Agl-Settings > Display > Display
+wheel, or type DW.
 
 ### New: See why a line looks the way it does
 

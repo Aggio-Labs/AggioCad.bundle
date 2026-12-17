@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Roue d'affichage</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-DisplayWheel.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Roue d'affichage</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commande</td>
+<td><span class="fixw">Agl-DisplayWheel</span></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td><span class="fixw alias">DW</span></td>
+</tr>
+</table>
+</div>
+<h2>Description du programme</h2>
+<p>Vos réglages d'affichage du bout des doigts : une roue de choix s'ouvre autour du curseur, comme le menu radial d'une souris 3D. Un clic montre les lignes à leur épaisseur tracée, les objets aux couleurs de leur phase, ou change la phase active, sans ouvrir les Paramètres.</p>
+<!-- picture: images/Agl-DisplayWheel-window.png -->
+<!-- picture: images/Agl-DisplayWheel-use.gif -->
+<h2>Mode d'emploi</h2>
+<div class="spacedbullets">
+<ol>
+<li>Le raccourci est <span class="fixw">Ctrl+W</span>. Pour le changer, dans les <a href="../Core/Agl-Settings.fr.htm#displaywheel">Paramètres</a>, page Display, cliquez la case <strong>Shortcut</strong> de <em>Display wheel</em> et appuyez sur un bouton latéral de votre souris, ou sur d'autres touches comme <span class="fixw">Ctrl+Shift+W</span>.</li>
+<li>Dans un dessin, appuyez sur votre raccourci (ou tapez <span class="fixw">DW</span>) : la roue s'ouvre autour du curseur.</li>
+<li>Cliquez un segment. Un menu (<em>Colors</em>, <em>Lineweights</em>, <em>Phase</em>) remplit la roue de ses choix, celui en cours marqué ; cliquez-en un. Cliquer les couleurs ou les épaisseurs déjà en cours les éteint (<em>Not set</em>).</li>
+<li>Ou gardez le raccourci enfoncé, glissez sur un segment et relâchez.</li>
+</ol>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Core/Agl-Settings.fr.htm#displaywheel">Paramètres</a> &ndash; le raccourci et ce que fait chaque segment</li>
+<li><a href="../Plugins/ScaledLineweights.fr.htm">Épaisseurs à l'échelle</a> &ndash; les lignes à leur épaisseur tracée</li>
+<li><a href="../Plugins/DisplayColors.fr.htm">Couleurs d'affichage</a> &ndash; les objets à la couleur d'un mode</li>
+<li><a href="Agl-LayerPhase.fr.htm">Phase des calques</a> &ndash; la phase active et l'Auto-phase</li>
+</ul>
+</div>
+<h2>La roue</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>Segments</strong> &ndash; 8, ou 4 (haut, droite, bas, gauche). Chacun montre ce qu'il fait et, dessous, la valeur en cours ; un arc bleu marque la valeur utilisée ou un choix activé.</li>
+<li><strong>Un menu</strong> &ndash; <em>Colors</em>, <em>Lineweights</em> et <em>Phase</em> ouvrent leurs choix dans la roue.</li>
+<li><strong>Une valeur</strong> &ndash; comme <em>Plot style</em> des couleurs : appliquée tout de suite.</li>
+<li><strong>Auto-phase</strong> et <strong>Monitor</strong> &ndash; activés ou désactivés.</li>
+<li><strong>Le centre</strong> &ndash; ferme la roue, ou revient d'un menu. Échap, un clic droit ou un clic hors de la roue font de même.</li>
+</ul>
+</div>
+<h2>Bon à savoir</h2>
+<div class="spacedbullets">
+<ul>
+<li>Colors et Lineweights sont grisés tant que Display est désactivé dans les Paramètres.</li>
+<li>Votre raccourci l'emporte sur un raccourci d'AutoCAD fait des mêmes touches : avec <span class="fixw">Ctrl+W</span>, le cycle de sélection d'AutoCAD s'active alors par son bouton de la barre d'état. Dans les Paramètres, une ligne sous la case <strong>Shortcut</strong> nomme la commande d'AutoCAD (de chaque fichier CUIx chargé, aussi ceux d'AutoCAD Architecture) qui a les mêmes touches.</li>
+<li>Un segment qui choisit <em>Plot style</em> indique <em>No plot style table</em> ou <em>Table not found</em> quand l'onglet affiché n'en a pas : Plot style affiche alors cet onglet comme <em>Not set</em>.</li>
+<li>Choisi pendant une commande, un choix s'applique dès qu'elle se termine.</li>
+</ul>
+</div>
+<h2>Limites connues</h2>
+<div class="spacedbullets">
+<ul>
+<li>Le raccourci fonctionne dans le dessin, la ligne de commande et le ruban, pas dans une palette flottante ni quand une boîte de dialogue est ouverte.</li>
+<li>Une souris dont le logiciel donne un autre usage à ses boutons latéraux (Précédent et Suivant d'un navigateur, une touche) envoie cet usage : réglez le raccourci logiciel en marche, ou donnez-y une touche aux boutons.</li>
+</ul>
+</div>
+<!-- dyl:aliases -->
+<!-- /dyl:aliases -->
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>
