@@ -618,8 +618,36 @@ namespace AggioCad.Windows
         static string PhaseLabel(string code)
         {
             if (string.IsNullOrEmpty(code)) return "None";
+            return ShortPhase(code) ?? code;
+        }
+
+        // The name of a phase in a word or two, to fit in a segment ("New Work" -> "New"): the
+        // phases of Phase.csv by their code, in the language of its descriptions; another phase
+        // (added by the user): its description without Work / Travaux, else its first word.
+        static readonly Dictionary<string, (string En, string Fr)> Shorts = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["E"] = ("Existing", "Existant"), ["D"] = ("Demolish", "Démolir"), ["N"] = ("New", "Neuf"),
+            ["T"] = ("Temporary", "Temporaire"), ["M"] = ("To move", "À déplacer"), ["S"] = ("To save", "À récupérer"),
+            ["R"] = ("Refurbish", "À rénover"), ["A"] = ("Abandoned", "Abandonné"), ["F"] = ("Future", "Futur"),
+            ["X"] = ("Not in contract", "Hors contrat"), ["P"] = ("Proposed", "Proposé"),
+        };
+
+        static string ShortPhase(string code)
+        {
             var p = PhaseList().FirstOrDefault(x => string.Equals(x[0], code, StringComparison.OrdinalIgnoreCase));
-            return p != null ? p[0] + " - " + p[1] : code;
+            string desc = p != null && p.Length > 1 ? p[1] ?? "" : "";
+            if (Shorts.TryGetValue(code, out var sh))
+            {
+                bool fr = desc.IndexOf("Travaux", StringComparison.OrdinalIgnoreCase) >= 0
+                          || desc.StartsWith("Existant", StringComparison.OrdinalIgnoreCase)
+                          || desc.StartsWith("Élément", StringComparison.OrdinalIgnoreCase)
+                          || desc.StartsWith("Hors", StringComparison.OrdinalIgnoreCase);
+                return fr ? sh.Fr : sh.En;
+            }
+            if (desc.Length == 0) return null;
+            var words = desc.Split(' ').Where(w => w.Length > 0 && !w.Equals("Work", StringComparison.OrdinalIgnoreCase)
+                && !w.Equals("Works", StringComparison.OrdinalIgnoreCase) && !w.Equals("Travaux", StringComparison.OrdinalIgnoreCase)).ToList();
+            return words.Count == 0 ? desc : words.Count <= 2 && string.Join(" ", words).Length <= 14 ? string.Join(" ", words) : words[0];
         }
 
         static bool AutoPhase => Env("DynalispPhaseAuto") == "1";
@@ -702,7 +730,7 @@ namespace AggioCad.Windows
                     foreach (var code in codes.Take(11))
                     {
                         var p = PhaseList().FirstOrDefault(x => string.Equals(x[0], code, StringComparison.OrdinalIgnoreCase));
-                        res.Add(new Seg { Glyph = null, Title = code, Sub = p?[1] ?? "", Action = "phs:" + code, Current = string.Equals(cur, code, StringComparison.OrdinalIgnoreCase) });
+                        res.Add(new Seg { Glyph = null, Title = code, Sub = p == null ? "" : ShortPhase(code) ?? "", Action = "phs:" + code, Current = string.Equals(cur, code, StringComparison.OrdinalIgnoreCase) });
                     }
                     break;
             }
