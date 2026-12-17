@@ -26,8 +26,9 @@
 //     its block reference is shown with (Context, a stack of the references drawn): AutoCAD
 //     would give it the colour of the reference in the drawing; a block drawn apart from its
 //     references (not known) leaves it ByBlock;
-//   - with Keep non-plotting layers (Settings.KeepNoPlot), an object on a layer that does not
-//     plot keeps its own colour.
+//   - an object on layer 0 (top level, or in a block reference on layer 0), or on a layer that
+//     does not plot (Plot off, or Defpoints), is shown as its rule says (Settings.Layer0,
+//     Settings.NoPlot): the colour of the mode, its own, or a colour chosen; layer 0 first.
 // A text (an Mtext, a text, an attribute) sets its own colour when it draws, after
 // SetAttributes, and a multileader, a leader and a table the colours of their parts (a leader
 // draws its lines ByBlock, which AutoCAD resolves with its colour in the drawing): WorldDraw (Parts)
@@ -40,6 +41,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
+using AggioCad.Diagnostics;
 using AggioCad.DisplayColors.Core;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.Colors;
@@ -54,19 +56,22 @@ namespace AggioCad.DisplayColors
     public class Paints : DrawableOverrule
     {
         public static volatile bool Plotting;
-        public static long Painted;
-        public static long Parted;
+        public static long Painted, Parted;
         public static volatile string LastError;
 
-        /// <summary>
-        /// The colour codes of an Mtext: \C&lt;index&gt;; and \c&lt;true colour&gt;; (not after a \\).
-        /// </summary>
+        // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
         internal static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
+
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Given = Steps.Name("display colors: colours given"),
+            Redrawn = Steps.Name("display colors: texts drawn in parts"),
+            Read = Steps.Name("display colors: blocks and dimensions read");
 
         public override int SetAttributes(Drawable d, DrawableTraits traits)
         {
             int flags = base.SetAttributes(d, traits);
             if (Plotting) return flags;
+            long t0 = Steps.Begin();
             try
             {
                 if (!(d is Entity e) || e.Database == null) return flags;
@@ -80,26 +85,18 @@ namespace AggioCad.DisplayColors
                     traits.Color = 0;
                     traits.TrueColor = new EntityColor(ColorMethod.ByBlock, 0);
                 }
-                else if (p != null)
-                {
-                    Set(traits, p);
-                }
-                else
-                {
-                    return flags;
-                }
-
+                else if (p != null) Set(traits, p);
+                else return flags;
                 Interlocked.Increment(ref Painted);
             }
             catch (System.Exception ex) { LastError = ex.Message; }
+            finally { Steps.End(Given, t0); }
             return flags;
         }
 
-        /// <summary>
-        /// An object drawn in parts, each in the colour of the mode; false when it is left to
-        /// AutoCAD (its colour taken from a block reference not known, or its own). A text is
-        /// drawn as a copy in that colour (TextOf; an Mtext without its colour codes).
-        /// </summary>
+        // An object drawn in parts, each in the colour of the mode; false when it is left to
+        // AutoCAD (its colour taken from a block reference not known, or its own). A text is
+        // drawn as a copy in that colour (TextOf; an Mtext without its colour codes).
         internal static bool DrawParts(Entity e, WorldDraw wd)
         {
             var mode = Settings.Mode;
@@ -116,10 +113,8 @@ namespace AggioCad.DisplayColors
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
-
                 return true;
             }
-
             if (e is DBText t)
             {
                 using (var c = TextOf(t))
@@ -129,10 +124,8 @@ namespace AggioCad.DisplayColors
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
-
                 return true;
             }
-
             // A multileader, a leader or a table in a block or an xref is left to AutoCAD: its parts
             // were drawn out of place through a viewport.
             if (!s.InLayout(e.BlockId)) return false;
@@ -155,82 +148,11 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        /// <summary>
-        /// False when the object depends on a block reference that is not known (AutoCAD drew
-        /// the block apart from its references).
-        /// </summary>
-        internal static bool Resolve(Entity e, State s, Frame? outer, out Frame f)
-        {
-            f = default;
-            bool nested = !s.InLayout(e.BlockId);
-            bool floating = nested && e.LayerId == s.Layer0;
-            var col = e.EntityColor;
-            if (nested && outer == null && (floating || col.IsByBlock)) return false;
-            if (floating)
-            {
-                var o = outer.Value;
-                f.LayerPaint = o.LayerPaint;
-                f.LayerAci = o.LayerAci;
-                f.LayerRgb = o.LayerRgb;
-                f.LayerPlotStyle = o.LayerPlotStyle;
-                f.NoPlot = o.NoPlot;
-            }
-            else
-            {
-                var l = s.LayerOf(e.LayerId);
-                f.LayerPaint = l?.Paint;
-                f.LayerAci = l?.Aci ?? 7;
-                f.LayerRgb = l?.Rgb ?? 0xFFFFFF;
-                f.LayerPlotStyle = l?.PlotStyle;
-                f.NoPlot = l?.NoPlot ?? false;
-            }
-
-            if (col.IsByLayer) { f.Aci = f.LayerAci; f.Rgb = f.LayerRgb; }
-            else if (col.IsByBlock) { f.Aci = outer?.Aci ?? 7; f.Rgb = outer?.Rgb ?? 0xFFFFFF; }
-            else if (col.IsByAci) { f.Aci = col.ColorIndex; f.Rgb = Rgb(col.ColorIndex); }
-            else { f.Aci = -1; f.Rgb = (col.Red << 16) | (col.Green << 8) | col.Blue; }
-            string ps = null;      // read for Plot style only (a .stb)
-            if (Settings.Mode == Mode.PlotStyle)
-                try { ps = e.PlotStyleName; } catch { ps = null; }
-            f.PlotStyle = string.Equals(ps, "ByLayer", StringComparison.OrdinalIgnoreCase) ? f.LayerPlotStyle
-                        : string.Equals(ps, "ByBlock", StringComparison.OrdinalIgnoreCase) ? outer?.PlotStyle ?? "Normal"
-                        : ps;
-            return true;
-        }
-
-        /// <summary>
-        /// The colour an object is shown in, null: its own; byBlock: its block reference is not
-        /// known, it takes the colour AutoCAD gives it.
-        /// </summary>
-        internal static Paint Target(Entity e, State s, Mode mode, out bool byBlock)
-        {
-            byBlock = false;
-            if (!Resolve(e, s, Context.Top, out var f))
-            {
-                byBlock = true;
-                return null;
-            }
-
-            return PaintOf(f, s, s.TableOf(e.BlockId), mode);
-        }
-
-        /// <summary>
-        /// An annotative object is drawn at the annotation scale of each viewport: a copy or its
-        /// parts (of no drawing, or at the scale of its own drawing) would be drawn out of place
-        /// and at another size, in an xref above all: it is left to AutoCAD.
-        /// </summary>
-        internal static bool Annotative(Entity e)
-        {
-            try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
-        }
-
-        /// <summary>
-        /// A copy of a text, of no drawing, to draw in another colour: a text as a clone; an
-        /// attribute as a new text of the same properties (a clone of an attribute stays tied to
-        /// its block reference), its Mtext for a multiline one; null for an attribute not shown
-        /// and for an attribute definition (left to AutoCAD).
-        /// </summary>
-        private static Entity TextOf(DBText t)
+        // A copy of a text, of no drawing, to draw in another colour: a text as a clone; an
+        // attribute as a new text of the same properties (a clone of an attribute stays tied to
+        // its block reference), its Mtext for a multiline one; null for an attribute not shown
+        // and for an attribute definition (left to AutoCAD).
+        static Entity TextOf(DBText t)
         {
             if (t is AttributeDefinition) return null;
             if (!(t is AttributeReference a)) return t.GetType() == typeof(DBText) ? (Entity)t.Clone() : null;
@@ -257,66 +179,120 @@ namespace AggioCad.DisplayColors
             return c;
         }
 
-        /// <summary>
-        /// The colour of the mode of what an object is shown with, null: its own.
-        /// </summary>
-        private static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
+        // What an object is shown with, as AutoCAD resolves it: an object on layer 0 in a block
+        // takes the layer of its block reference, ByBlock its colour (the block reference
+        // resolved the same way in the block that holds it, Context.Top). Top level, ByBlock is
+        // white and the Normal plot style.
+        public struct Frame
         {
-            if (Settings.KeepNoPlot && f.NoPlot) return null;
+            public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
+            public int LayerAci, LayerRgb;
+            public string LayerPlotStyle;
+            public bool NoPlot;        // its layer does not plot
+            public bool Zero;          // its layer is layer 0 (in a block: the one it takes)
+            public int Aci, Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
+            public string PlotStyle;
+        }
+
+        // False when the object depends on a block reference that is not known (AutoCAD drew
+        // the block apart from its references).
+        internal static bool Resolve(Entity e, State s, Frame? outer, out Frame f)
+        {
+            f = default;
+            bool nested = !s.InLayout(e.BlockId);
+            bool floating = nested && e.LayerId == s.Layer0;
+            var col = e.EntityColor;
+            if (nested && outer == null && (floating || col.IsByBlock)) return false;
+            if (floating)
+            {
+                var o = outer.Value;
+                f.LayerPaint = o.LayerPaint;
+                f.LayerAci = o.LayerAci;
+                f.LayerRgb = o.LayerRgb;
+                f.LayerPlotStyle = o.LayerPlotStyle;
+                f.NoPlot = o.NoPlot;
+                f.Zero = o.Zero;
+            }
+            else
+            {
+                var l = s.LayerOf(e.LayerId);
+                f.LayerPaint = l?.Paint;
+                f.LayerAci = l?.Aci ?? 7;
+                f.LayerRgb = l?.Rgb ?? 0xFFFFFF;
+                f.LayerPlotStyle = l?.PlotStyle;
+                f.NoPlot = l?.NoPlot ?? false;
+                f.Zero = e.LayerId == s.Layer0;
+            }
+            if (col.IsByLayer) { f.Aci = f.LayerAci; f.Rgb = f.LayerRgb; }
+            else if (col.IsByBlock) { f.Aci = outer?.Aci ?? 7; f.Rgb = outer?.Rgb ?? 0xFFFFFF; }
+            else if (col.IsByAci) { f.Aci = col.ColorIndex; f.Rgb = Rgb(col.ColorIndex); }
+            else { f.Aci = -1; f.Rgb = (col.Red << 16) | (col.Green << 8) | col.Blue; }
+            string ps = null;      // read for Plot style only (a .stb)
+            if (Settings.Mode == Mode.PlotStyle)
+                try { ps = e.PlotStyleName; } catch { ps = null; }
+            f.PlotStyle = string.Equals(ps, "ByLayer", StringComparison.OrdinalIgnoreCase) ? f.LayerPlotStyle
+                        : string.Equals(ps, "ByBlock", StringComparison.OrdinalIgnoreCase) ? outer?.PlotStyle ?? "Normal"
+                        : ps;
+            return true;
+        }
+
+        // The colour of the mode of what an object is shown with, null: its own; on layer 0 or
+        // on a layer that does not plot, as its rule says.
+        internal static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
+        {
+            // No plot style table for the tab, or not found: its own colour, as Not set (Samuel,
+            // 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so), layer 0 and the
+            // layers that do not plot too:
+            if (mode == Mode.PlotStyle && table == null) return null;
+            var rule = f.Zero && Settings.Layer0.Kind != RuleKind.Mode ? Settings.Layer0
+                     : f.NoPlot ? Settings.NoPlot : Rule.ByMode;
+            if (rule.Kind != RuleKind.Mode) return rule.Of(null);
             if (mode != Mode.PlotStyle) return f.LayerPaint;
             if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
-            PlotStyle style = null;
-            if (table != null)
-            {
-                style = table.ColorDependent
-                    ? table.OfColor(f.Aci)
-                    : table.OfName(f.PlotStyle);
-            }
-
+            PlotStyle style = table.ColorDependent ? table.OfColor(f.Aci) : table.OfName(f.PlotStyle);
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
 
-        private static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
+        // The colour an object is shown in, null: its own; byBlock: its block reference is not
+        // known, it takes the colour AutoCAD gives it.
+        internal static Paint Target(Entity e, State s, Mode mode, out bool byBlock)
+        {
+            byBlock = false;
+            if (!Resolve(e, s, Context.Top, out var f))
+            {
+                byBlock = true;
+                return null;
+            }
+            return PaintOf(f, s, s.TableOf(e.BlockId), mode);
+        }
 
-        private static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
+        // An annotative object is drawn at the annotation scale of each viewport: a copy or its
+        // parts (of no drawing, or at the scale of its own drawing) would be drawn out of place
+        // and at another size, in an xref above all: it is left to AutoCAD.
+        internal static bool Annotative(Entity e)
+        {
+            try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
+        }
 
-        private static void Set(DrawableTraits traits, Paint p)
+        static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
+
+        static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
+
+        static void Set(DrawableTraits traits, Paint p)
         {
             if (p.True)
-            {
                 traits.TrueColor = new EntityColor(p.R, p.G, p.B);
-            }
             else
             {
                 traits.Color = (short)p.Aci;
                 traits.TrueColor = new EntityColor(ColorMethod.ByAci, (short)p.Aci);
             }
         }
-
-        /// <summary>
-        /// What an object is shown with, as AutoCAD resolves it: an object on layer 0 in a block
-        /// takes the layer of its block reference, ByBlock its colour (the block reference
-        /// resolved the same way in the block that holds it, Context.Top). Top level, ByBlock is
-        /// white and the Normal plot style.
-        /// </summary>
-        public struct Frame
-        {
-            public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
-            public int LayerAci;
-            public int LayerRgb;
-            public string LayerPlotStyle;
-            public bool NoPlot;        // its layer does not plot
-            public int Aci;
-            public int Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
-            public string PlotStyle;
-        }
     }
 
-    /// <summary>
-    /// The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
-    /// multileader, a leader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on
-    /// their classes only, so that no other object goes through a WorldDraw of the plugin.
-    /// </summary>
+    // The objects that set their own colours when they draw (a text, an Mtext, an attribute, a
+    // multileader, a leader, a table): drawn as a copy or in parts (Paints.DrawParts). Added on
+    // their classes only, so that no other object goes through a WorldDraw of the plugin.
     public class Parts : DrawableOverrule
     {
         public override bool WorldDraw(Drawable d, WorldDraw wd)
@@ -324,27 +300,26 @@ namespace AggioCad.DisplayColors
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
                 || !(d is Entity e) || e.Database == null || Paints.Annotative(e)
                 || !(e is MLeader || e is Leader || e is Table
-                     || (e is DBText && Settings.Texts == 2)
-                     || (e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? "")))))
+                     || e is DBText && Settings.Texts == 2
+                     || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
                 return base.WorldDraw(d, wd);
+            long t0 = Steps.Begin();
             try
             {
                 if (Paints.DrawParts(e, wd)) { Interlocked.Increment(ref Paints.Parted); return true; }
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Paints.Redrawn, t0); }
             return base.WorldDraw(d, wd);
         }
     }
 
-    /// <summary>
-    /// A block reference or a dimension drawn: what it is shown with is noted while its objects
-    /// draw (a stack, by thread), so that an object on layer 0 or ByBlock in it takes its colour
-    /// of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
-    /// </summary>
+    // A block reference or a dimension drawn: what it is shown with is noted while its objects
+    // draw (a stack, by thread), so that an object on layer 0 or ByBlock in it takes its colour
+    // of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
     public class Context : DrawableOverrule
     {
-        [ThreadStatic]
-        private static List<Paints.Frame?> _stack;
+        [ThreadStatic] static List<Paints.Frame?> _stack;
 
         public static Paints.Frame? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 
@@ -362,20 +337,22 @@ namespace AggioCad.DisplayColors
             finally { Pop(); }
         }
 
-        private static void Push(Entity e)
+        static void Push(Entity e)
         {
             _stack ??= new List<Paints.Frame?>();
             Paints.Frame? f = null;
+            long t0 = Steps.Begin();
             try
             {
                 var s = e?.Database != null && !Paints.Plotting ? State.ForDraw(e.Database) : null;
                 if (s != null && Paints.Resolve(e, s, Top, out var r)) f = r;
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Paints.Read, t0); }
             _stack.Add(f);
         }
 
-        private static void Pop()
+        static void Pop()
         {
             if (_stack != null && _stack.Count > 0) _stack.RemoveAt(_stack.Count - 1);
         }

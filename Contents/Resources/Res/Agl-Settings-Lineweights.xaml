@@ -1,0 +1,55 @@
+<!--
+  Agl-Settings-Lineweights.xaml - the Scaled lineweights window of Agl-Settings
+  Copyright (C) 2026  Samuel Martineau
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Opened over the Settings window by the open button of Scaled lineweights (agl:Win.Open of
+  Agl-Settings.xaml), on its values: OK keeps them, saved with the other settings by Save.
+  The lineweight AggioCad.Lineweights.dll shows layer 0 (lw0, DynalispScaledLineweightsLayer0)
+  and the layers that do not plot, Defpoints too (lwn, DynalispScaledLineweightsNoPlot) at,
+  whatever their own lineweight or their pen: Own lineweight (not set) or a lineweight of
+  AutoCAD, in hundredths of mm (SettingsMore.cs).
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:agl="clr-namespace:AggioCad.Windows"
+        Title="AggioCad - Scaled lineweights" agl:Win.Docs="Core\Agl-Settings.htm">
+  <DockPanel Margin="16,16,16,14" Width="460">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="OK" IsDefault="True"/>
+        <Button Content="_Cancel" IsCancel="True"/>
+      </StackPanel>
+      <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,0,0,0" VerticalAlignment="Center" Text="Saved when Settings is saved."/>
+    </DockPanel>
+
+    <!-- Layer 0 (lw0) and the layers that do not plot (lwn): -->
+    <GroupBox Header="Every mode" Margin="0">
+      <StackPanel>
+        <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="0,0,0,8" TextWrapping="Wrap"
+                   Text="Shown at this lineweight, whatever their own lineweight or their pen."/>
+        <DockPanel Margin="0,0,0,6" ToolTip="The lineweight of the objects on layer 0, and of the objects on layer 0 of a block inserted on layer 0. Own lineweight: as any other object.">
+          <ComboBox x:Name="lw0" DockPanel.Dock="Right" Width="200"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Layer 0"/>
+        </DockPanel>
+        <DockPanel ToolTip="The lineweight of the objects on a layer that does not plot: Plot off in the Layer Properties, and Defpoints, which never plots. Layer 0 follows its own row, even when it does not plot. Own lineweight: as any other object.">
+          <ComboBox x:Name="lwn" DockPanel.Dock="Right" Width="200"/>
+          <TextBlock Style="{DynamicResource Dyl.Label}" Text="Non-plotting layers"/>
+        </DockPanel>
+      </StackPanel>
+    </GroupBox>
+  </DockPanel>
+</Window>

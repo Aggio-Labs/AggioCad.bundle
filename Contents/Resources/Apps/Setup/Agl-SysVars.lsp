@@ -133,7 +133,8 @@
 (defun sv:boxval (key r n)
   (cond
     ((assoc key sv:box) (cdr (assoc key sv:box)))
-    ((nth n r))
+    ;;  (nth on nil fails in AutoCAD: an empty profile has no row)
+    ((and r (nth n r)))
     ("")
   )
 )
@@ -153,8 +154,8 @@
 ;;;  lists (sv:msg, else how many variables differ):
 (defun sv:vals (/ rows n)
   (setq rows    (sv:rows)
-        sv:sel  (vl-remove-if-not '(lambda (i) (nth i rows)) sv:sel)
-        sv:ksel (vl-remove-if-not '(lambda (i) (nth i sv:keep)) sv:ksel)
+        sv:sel  (if rows (vl-remove-if-not '(lambda (i) (nth i rows)) sv:sel))
+        sv:ksel (if sv:keep (vl-remove-if-not '(lambda (i) (nth i sv:keep)) sv:ksel))
   )
   (if (and rows (not sv:sel)) (setq sv:sel (list (max 0 (min sv:idx (1- (length rows)))))))
   (if (and sv:keep (not sv:ksel)) (setq sv:ksel (list (max 0 (min sv:kidx (1- (length sv:keep)))))))

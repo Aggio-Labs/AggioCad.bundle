@@ -124,4 +124,25 @@ public class PlotStylesTests
         Assert.Null(Widths.Millimetres(-1));
         Assert.Null(Widths.Millimetres(-3));
     }
+
+    // The lineweight chosen for layer 0 or for the layers that do not plot (hundredths of mm),
+    // null when not set: their own.
+    [Theory]
+    [InlineData("13", 13)]
+    [InlineData(" 0 ", 0)]
+    [InlineData("211", 211)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    [InlineData("212", null)]
+    [InlineData("-1", null)]
+    [InlineData("0.13", null)]
+    public void ReadsTheLineweightChosen(string setting, int? expected) => Assert.Equal(expected, Widths.Chosen(setting));
+
+    [Theory]
+    [InlineData("Defpoints", true)]
+    [InlineData("defpoints", true)]
+    [InlineData("Plan|Defpoints", true)]
+    [InlineData("0", false)]
+    [InlineData("A-Anno-Defpoints", false)]
+    public void KnowsDefpointsNeverPlots(string layer, bool never) => Assert.Equal(never, Widths.NeverPlots(layer));
 }

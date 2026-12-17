@@ -32,25 +32,26 @@ namespace AggioCad.Lineweights
 {
     public sealed class State
     {
-        /// <summary>
-        /// The folders of the plot styles (Options &gt; Files), read on the main thread by the
-        /// plugin: the COM of AutoCAD is not read from a draw.
-        /// </summary>
-        public static string[] Dirs = Array.Empty<string>();
+        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; public bool NoPlot; }
+        public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
 
-        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
-        public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
-        public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
-        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
         public bool Metric;
-
         public ObjectId LayerZero;
+        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
         public bool ColorDependent;
         public int LwDefault = 25;
+        public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
+        public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
         public View Model = new View { Scale = 1 };
-        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
 
-        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
+        static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+        static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
+
+        // The folders of the plot styles (Options > Files), read on the main thread by the
+        // plugin: the COM of AutoCAD is not read from a draw.
+        public static string[] Dirs = Array.Empty<string>();
+
         public static void ReadDirs()
         {
             try
@@ -75,19 +76,16 @@ namespace AggioCad.Lineweights
 
         public static void Drop(Database db) { lock (Kept) Kept.Remove(db); }
 
-        /// <summary>
-        /// Reads the drawing again and keeps what it read; true when a curve would be drawn
-        /// otherwise than with what was kept (a regeneration is needed), false when nothing
-        /// that changes a width changed (a layout made current, a viewport panned, the Model
-        /// tab given back its annotation scale) or the drawing was not kept yet.
-        /// </summary>
+        // Reads the drawing again and keeps what it read; true when a curve would be drawn
+        // otherwise than with what was kept (a regeneration is needed), false when nothing
+        // that changes a width changed (a layout made current, a viewport panned, the Model
+        // tab given back its annotation scale) or the drawing was not kept yet.
         public static bool Refresh(Database db)
         {
             var now = Read(db);
             lock (Kept)
             {
                 bool had = Kept.TryGetValue(db, out var was);
-
                 // In a layout CANNOSCALE is the one of the viewport made current, not the one of
                 // the Model tab: the scale of the Model tab read there is kept.
                 if (had && !db.TileMode) now.Model.Scale = was.Model.Scale;
@@ -96,28 +94,44 @@ namespace AggioCad.Lineweights
             }
         }
 
+        static bool SameWidths(State a, State b)
+        {
+            if (a.Metric != b.Metric || a.ColorDependent != b.ColorDependent || a.LwDefault != b.LwDefault
+                || a.LayerZero != b.LayerZero || !a.Spaces.SetEquals(b.Spaces) || !Same(a.Model, b.Model))
+                return false;
+            if (a.Layers.Count != b.Layers.Count) return false;
+            foreach (var kv in a.Layers)
+            {
+                if (!b.Layers.TryGetValue(kv.Key, out var l)) return false;
+                if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle
+                    || Settings.NoPlot != null && l.NoPlot != kv.Value.NoPlot) return false;
+            }
+            // Each viewport as it is drawn (an unknown one is drawn as the Model tab):
+            foreach (var id in a.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
+            foreach (var id in b.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
+            return true;
+        }
+
+        static bool Same(View a, View b) =>
+            ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
-        /// <summary>
-        /// Whether a viewport modified has another scale than the one kept (a pan in it is not
-        /// worth a regeneration).
-        /// </summary>
+        // Whether a viewport modified has another scale than the one kept (a pan in it is not
+        // worth a regeneration).
         public static bool ScaleChanged(Viewport vp)
         {
             lock (Kept)
             {
                 if (!Kept.TryGetValue(vp.Database, out var s)) return false;
                 if (!s.Views.TryGetValue(vp.ObjectId, out var v)) return true;
-
                 // Paper space itself is always drawn at 1:1, whatever its CustomScale says:
                 return !v.Paper && Math.Abs(v.Scale - ScaleOf(vp)) > 1e-12 * Math.Max(1, v.Scale);
             }
         }
 
-        /// <summary>
-        /// Whether a layer modified has another lineweight, colour or plot style than the one
-        /// kept (a layer frozen or turned off is not worth a regeneration).
-        /// </summary>
+        // Whether a layer modified has another lineweight, colour or plot style than the one
+        // kept, or plots no more (or again) while the layers that do not plot have a lineweight
+        // of their own (a layer frozen or turned off is not worth a regeneration).
         public static bool LayerChanged(LayerTableRecord l)
         {
             lock (Kept)
@@ -125,13 +139,12 @@ namespace AggioCad.Lineweights
                 if (!Kept.TryGetValue(l.Database, out var s)) return false;
                 if (!s.Layers.TryGetValue(l.ObjectId, out var k)) return true;
                 return k.Lineweight != (int)l.LineWeight || k.Aci != (l.Color.IsByAci ? l.Color.ColorIndex : -1)
-                    || k.PlotStyle != Safe(() => l.PlotStyleName);
+                    || k.PlotStyle != Safe(() => l.PlotStyleName)
+                    || Settings.NoPlot != null && k.NoPlot != NoPlotOf(l);
             }
         }
 
-        /// <summary>
-        /// Whether a layout modified has another plot style table than the one kept.
-        /// </summary>
+        // Whether a layout modified has another plot style table than the one kept.
         public static bool SheetChanged(Layout lay)
         {
             lock (Kept)
@@ -142,36 +155,13 @@ namespace AggioCad.Lineweights
             }
         }
 
-        /// <summary>
-        /// The view a draw is made in: a viewport of a layout, else the Model tab.
-        /// </summary>
+        // The view a draw is made in: a viewport of a layout, else the Model tab.
         public View ViewOf(ObjectId viewport) =>
             !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
 
-        private static bool SameWidths(State a, State b)
-        {
-            if (a.Metric != b.Metric || a.ColorDependent != b.ColorDependent || a.LwDefault != b.LwDefault
-                || a.LayerZero != b.LayerZero || !a.Spaces.SetEquals(b.Spaces) || !Same(a.Model, b.Model))
-                return false;
-            if (a.Layers.Count != b.Layers.Count) return false;
-            foreach (var kv in a.Layers)
-            {
-                if (!b.Layers.TryGetValue(kv.Key, out var l)) return false;
-                if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle) return false;
-            }
+        static double ScaleOf(Viewport vp) => vp.CustomScale > 0 ? 1 / vp.CustomScale : 1;
 
-            // Each viewport as it is drawn (an unknown one is drawn as the Model tab):
-            foreach (var id in a.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
-            foreach (var id in b.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
-            return true;
-        }
-
-        private static bool Same(View a, View b) =>
-            ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
-
-        private static double ScaleOf(Viewport vp) => vp.CustomScale > 0 ? 1 / vp.CustomScale : 1;
-
-        private static State Read(Database db)
+        static State Read(Database db)
         {
             var s = new State
             {
@@ -191,6 +181,7 @@ namespace AggioCad.Lineweights
                         Lineweight = (int)l.LineWeight,
                         Aci = l.Color.IsByAci ? l.Color.ColorIndex : -1,
                         PlotStyle = Safe(() => l.PlotStyleName),
+                        NoPlot = NoPlotOf(l),
                     };
                 }
 
@@ -211,27 +202,25 @@ namespace AggioCad.Lineweights
                     {
                         if (!id.ObjectClass.IsDerivedFrom(RXObject.GetClass(typeof(Viewport)))) continue;
                         var vp = (Viewport)tr.GetObject(id, OpenMode.ForRead);
-
                         // The first viewport of a layout is paper space itself, at 1:1.
                         bool paper = first || vp.Number == 1;
                         first = false;
                         s.Views[id] = new View { Scale = paper ? 1 : ScaleOf(vp), Table = table, Paper = paper };
                     }
                 }
-
                 tr.Commit();
             }
-
             return s;
         }
 
-        private static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
+        static string Safe(Func<string> f) { try { return f(); } catch { return null; } }
 
-        /// <summary>
-        /// The plot style table of a name (a .ctb or .stb of the plot styles folders), read
-        /// again only when its file changed; null when it is not found or not read.
-        /// </summary>
-        private static PlotStyleTable Table(string name)
+        // Its Plot off, or Defpoints (never plotted).
+        static bool NoPlotOf(LayerTableRecord l) => !l.IsPlottable || Widths.NeverPlots(l.Name);
+
+        // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
+        // again only when its file changed; null when it is not found or not read.
+        static PlotStyleTable Table(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
             string path = null;
@@ -239,14 +228,11 @@ namespace AggioCad.Lineweights
             {
                 if (Path.IsPathRooted(name) && File.Exists(name)) path = name;
                 else
-                {
                     foreach (string d in Dirs)
                     {
                         string p = Path.Combine(d.Trim(), name);
                         if (File.Exists(p)) { path = p; break; }
                     }
-                }
-
                 if (path == null) return null;
                 var time = File.GetLastWriteTimeUtc(path);
                 lock (Tables)
@@ -259,9 +245,5 @@ namespace AggioCad.Lineweights
             }
             catch (System.Exception ex) { Wide.LastError = name + ": " + ex.Message; return null; }
         }
-
-        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; }
-
-        public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
     }
 }
