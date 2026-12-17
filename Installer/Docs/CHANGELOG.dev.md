@@ -59,7 +59,9 @@ commits.
 - New host App `Agl-DisplayWheel` (alias `DW`, Drawing Behaviors), its icon,
   docs EN/FR and DevDocs; `(Agl:DisplayWheel "Status")` in Agl-Diagnostics
 - Agl-Settings > Display > Display wheel (`SettingsMore.cs`), its shortcut box
-  `agl:Win.Shortcut` (`Engine/Shortcut.cs`)
+  `agl:Win.Shortcut` (`Engine/Shortcut.cs`); the segments are chosen on the
+  wheel drawn (`agl:WheelPreview`, `Engine/WheelPreview.cs`), their lists
+  `wh1` to `wh8` hidden
 - `AcadShortcuts.cs`: the Shortcut keys of every CUIx loaded (menu groups, read
   off the main thread as zips) and the keys AutoCAD keeps; a clash is named
   under the box (`whkNote`, `ShortcutBox.Clash`) and in the wheel status

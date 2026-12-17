@@ -181,38 +181,44 @@
                 <ComboBox x:Name="whn" DockPanel.Dock="Right" Width="260"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Segments"/>
               </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="What the top segment does. A menu fills the wheel with its values; a value sets it at once.">
-                <ComboBox x:Name="wh1" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" agl:Win.VisibleBy="whn=1" ToolTip="What the top right segment does.">
-                <ComboBox x:Name="wh2" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top right"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="What the right segment does.">
-                <ComboBox x:Name="wh3" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Right"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" agl:Win.VisibleBy="whn=1" ToolTip="What the bottom right segment does.">
-                <ComboBox x:Name="wh4" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom right"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="What the bottom segment does.">
-                <ComboBox x:Name="wh5" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" agl:Win.VisibleBy="whn=1" ToolTip="What the bottom left segment does.">
-                <ComboBox x:Name="wh6" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom left"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" ToolTip="What the left segment does.">
-                <ComboBox x:Name="wh7" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Left"/>
-              </DockPanel>
-              <DockPanel Margin="0,0,0,6" agl:Win.VisibleBy="whn=1" ToolTip="What the top left segment does.">
-                <ComboBox x:Name="wh8" DockPanel.Dock="Right" Width="260"/>
-                <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top left"/>
-              </DockPanel>
+              <!-- The wheel drawn (Engine\WheelPreview.cs): a segment clicked opens the items of its
+                   list below, hidden; those lists hold the values saved (wh1 to wh8, SettingsMore.cs): -->
+              <agl:WheelPreview Slots="wh1,wh2,wh3,wh4,wh5,wh6,wh7,wh8" Count="whn" HorizontalAlignment="Center" Margin="0,4,0,10"
+                                ToolTip="Click a segment to choose what it does: a menu fills the wheel with its values, a value sets it at once (a second click turns it off)."/>
+              <StackPanel Visibility="Collapsed">
+                <DockPanel Margin="0,0,0,6" ToolTip="What the top segment does. A menu fills the wheel with its values; a value sets it at once.">
+                  <ComboBox x:Name="wh1" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the top right segment does.">
+                  <ComboBox x:Name="wh2" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top right"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the right segment does.">
+                  <ComboBox x:Name="wh3" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Right"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the bottom right segment does.">
+                  <ComboBox x:Name="wh4" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom right"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the bottom segment does.">
+                  <ComboBox x:Name="wh5" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the bottom left segment does.">
+                  <ComboBox x:Name="wh6" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Bottom left"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the left segment does.">
+                  <ComboBox x:Name="wh7" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Left"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" ToolTip="What the top left segment does.">
+                  <ComboBox x:Name="wh8" DockPanel.Dock="Right" Width="260"/>
+                  <TextBlock Style="{DynamicResource Dyl.Label}" Text="Top left"/>
+                </DockPanel>
+              </StackPanel>
               <DockPanel ToolTip="The phases the Active phase menu of the wheel offers, by their letter, divided by commas (E,D,N,T,F). None is always there, and so is the active phase of the drawing.">
                 <TextBox x:Name="whp" DockPanel.Dock="Right" Width="260"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Phases of the menu"/>
