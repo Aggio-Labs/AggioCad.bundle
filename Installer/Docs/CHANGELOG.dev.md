@@ -54,7 +54,8 @@ commits.
   caught in `Application.PreTranslateMessage`, only in the main window of
   AutoCAD with no dialog open; held and released over a segment, it picks it
 - A choice sends `(Agl:WheelDo what value)` (`AggioCad.mnl`) when the drawing
-  is quiescent, else at idle once the command ends
+  is quiescent, else at idle once the command ends; the colors or lineweights
+  in use, clicked again, send an empty value (turned off)
 - New host App `Agl-DisplayWheel` (alias `DW`, Drawing Behaviors), its icon,
   docs EN/FR and DevDocs; `(Agl:DisplayWheel "Status")` in Agl-Diagnostics
 - Agl-Settings > Display > Display wheel (`SettingsMore.cs`), its shortcut box

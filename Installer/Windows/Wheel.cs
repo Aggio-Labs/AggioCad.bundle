@@ -719,6 +719,9 @@ namespace AggioCad.Windows
             string what = a, val = "";
             int c = a.IndexOf(':', StringComparison.Ordinal);
             if (c > 0) { what = a.Substring(0, c); val = a.Substring(c + 1); }
+            // The value of Scaled lineweights or Display colors in use, clicked again: turned
+            // off, Not set (Samuel, 2026-12-17):
+            if (s.Current && (what == "slw" || what == "dcl")) val = "";
             if (val.IndexOf('"', StringComparison.Ordinal) >= 0 || val.IndexOf('\\', StringComparison.Ordinal) >= 0) return;
             Run("(if Agl:WheelDo (Agl:WheelDo \"" + what + "\" \"" + val + "\"))");
         }
