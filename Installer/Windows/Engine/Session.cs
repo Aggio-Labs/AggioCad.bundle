@@ -144,6 +144,11 @@ namespace AggioCad.Windows
         // picked (null: none, Cancel). Null without AutoCAD (Shots): the button does nothing.
         public static Func<string, Window, string> ColorPicker;
 
+        // A word to the user on a value picked (the key and the value of the control), shown in
+        // the error text: "" clears it, null: nothing to say on that control (the plot style
+        // table of Plot style, SettingsWindow.cs):
+        public Func<string, string, string> Note;
+
         // A window file: its root is a Window. The agl: prefix (clr-namespace:AggioCad.Windows,
         // no assembly) is this assembly, wherever AutoCAD loaded it from. A window of a module
         // of the user written before AggioCad names it clr-namespace:DynALisp.Windows, the
@@ -315,6 +320,11 @@ namespace AggioCad.Windows
             var ink = (Color)ColorConverter.ConvertFromString(colors["Muted"]);
             d["Dyl.HatchA"] = Hatch(ink, 45);
             d["Dyl.HatchB"] = Hatch(ink, -45);
+            // The words a search found (Pages.cs), in the blue of what is picked, see through:
+            var accent = (Color)ColorConverter.ConvertFromString(colors["Accent"]);
+            var mark = new SolidColorBrush(Color.FromArgb(dark ? (byte)0x66 : (byte)0x40, accent.R, accent.G, accent.B));
+            mark.Freeze();
+            d["Dyl.Mark"] = mark;
             return d;
         }
 
@@ -377,6 +387,7 @@ namespace AggioCad.Windows
         readonly Session _s;
         readonly string _dir;
         readonly List<FrameworkElement> _all = new List<FrameworkElement>();
+        bool _noted;            // the error text shows a Note
         bool _filling, _closed;
 
         public readonly Window Window;
@@ -388,6 +399,8 @@ namespace AggioCad.Windows
         internal RowsEditor Rows;
         // The list of the Startup Suite window (its list named "lst", the rows ste/rows, Suite.cs):
         internal SuiteEditor Suite;
+        // The pages of a window of pages, its side bar and its search (Pages.cs):
+        internal PagesView Pages;
         internal Session Session => _s;
 
         internal View(Session s, Window w, string dir)
@@ -472,6 +485,8 @@ namespace AggioCad.Windows
                     break;
                 case TextBox x when Named(x):
                     x.TextChanged += (a, b) => { Filter(x); Changed(x.Name, x.Text, x); };
+                    // a box that catches a shortcut (Win.Shortcut, Shortcut.cs):
+                    if (Win.GetShortcut(x) == "1") ShortcutBox.Wire(x, m => Error(m ?? ""), () => Find(x.Name + "Note") as TextBlock);
                     break;
                 case Button b:
                     b.Click += (a, e) => Click(b);
@@ -697,6 +712,12 @@ namespace AggioCad.Windows
                 foreach (var x in _all.OfType<TextBox>().Where(t => (Win.GetFilter(t) ?? "").Contains(";" + key + ":", StringComparison.Ordinal))) Filter(x);
             Presets?.Changed(key);
             Rows?.Changed(key);
+            if (_s.Note != null)
+            {
+                string n = null;
+                try { n = _s.Note(key, value); } catch { }
+                if (n != null && (n != "" || _noted)) { Error(n); _noted = n != ""; }
+            }
             Suite?.Changed(key);
             // A checkbox turned on turns off the ones it excludes (one answer at most):
             string ex = Win.GetExcludes(from);
@@ -743,6 +764,7 @@ namespace AggioCad.Windows
                 Rows = new RowsEditor(this, rl, _all);
             if (Suite == null && _s.Rows.ContainsKey(SuiteEditor.RowsKey) && Find("lst") is ListBox)
                 Suite = new SuiteEditor(this);
+            if (Pages == null) Pages = PagesView.Of(this, _all);
             _filling = true;
             try
             {
@@ -895,6 +917,7 @@ namespace AggioCad.Windows
             Presets?.Refresh();
             Rows?.Refresh();
             Suite?.Refresh();
+            Pages?.Apply();
         }
 
         // A rule of the values (Win.EnabledBy, Win.VisibleBy):

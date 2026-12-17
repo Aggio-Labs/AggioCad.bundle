@@ -56,10 +56,12 @@
         <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="0" Text="The aliases are edited in Agl-Suite."/>
       </StackPanel>
     </GroupBox>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button Content="OK" IsDefault="True" agl:Win.EnabledBy="lst!=-1"/>
-      <Button Content="Cancel" IsCancel="True"/>
-      <Button x:Name="docs" Content="Open Docs"/>
-    </StackPanel>
+    <DockPanel Margin="0,12,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="OK" IsDefault="True" agl:Win.EnabledBy="lst!=-1"/>
+        <Button Content="Cancel" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
   </StackPanel>
 </Window>

@@ -15,6 +15,7 @@ AGL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent l
 AGL-SHRINKWRAP;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
 AGL-LAYERPHASE;Phase des calques;Liste les phases du dessin pour choisir la phase active et les afficher ou les masquer.
 AGL-OBJECTLAYERKEYS;Clés de calque des objets;Ouvre une fenêtre pour attribuer une clé de calque aux nouvelles cotes, lignes de repère, textes et autres objets courants.
+AGL-DISPLAYWHEEL;Roue d'affichage;Affiche une roue de choix d'affichage au curseur : épaisseurs à l'échelle, couleurs d'affichage, phase active et Auto-phase, choisis d'un clic.
 AGL-DRAWORDER;Ordre de tracé;Modifie les niveaux d'ordre de tracé des calques Dynalisp (annotation dessus, hachures dessous), choisit les préréglages préféré et du dessin et réempile le dessin.
 PST-DRAWORDERAPPLY;Ordre de tracé Appliquer;Réempile l'espace objet, chaque présentation et chaque définition de bloc par niveau selon le préréglage actif : annotation dessus, hachures et arrière-plans dessous.
 PST-DRAWORDERAUTOTOGGLE;Ordre de tracé Auto activer/désactiver;Active ou désactive l'ordre de tracé automatique : les objets créés par une commande sont placés à leur niveau à la fin de celle-ci.
@@ -55,6 +56,7 @@ PST-SIMULATIONKEEP;Simulation Garder;Ajoute le résultat de la dernière simulat
 PST-SIMULATIONREPORT;Simulation Rapport;Écrit un rapport texte de la dernière simulation : la zone, les climats, les matériaux et leurs données, les résultats et les méthodes.
 PST-SIMULATIONCLEAR;Simulation Effacer;Efface ce que la simulation montre sur le dessin.
 AGL-DIAGNOSTICS;Diagnostics;Écrit un rapport complet d'AggioCad, d'AutoCAD et du dessin avec vos paramètres et fichiers, puis offre de l'envoyer dans un ticket GitHub.
+AGL-LINEWEIGHTMONITOR;Moniteur d'épaisseurs;Allume ou éteint une boîte près du curseur qui montre l'objet survolé : ses calque, couleur, type de ligne et épaisseur tels que réglés et tels qu'affichés, sa plume et la largeur à laquelle il est montré.
 PST-DIAGNOSTICSAGGIOCAD;Diagnostics AggioCad;Rapporte la version et l'installation d'AggioCad, son démarrage, ses erreurs de chargement et ses modules.
 PST-DIAGNOSTICSAUTOCAD;Diagnostics AutoCAD;Rapporte le produit AutoCAD, Windows, le profil, les variables système, les chemins, les applications et les paquets chargés.
 PST-DIAGNOSTICSCONFLICTS;Diagnostics Conflits;Cherche les autres programmes qui redéfinissent les commandes, alias ou le démarrage d'AggioCad, et leurs réacteurs.
