@@ -110,7 +110,6 @@
         </DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
           <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Dyl.Label}" Text="Show"/>
-          <Button x:Name="shd" DockPanel.Dock="Right" Content="Set default"/>
           <ComboBox x:Name="shg"/>
         </DockPanel>
         <Grid DockPanel.Dock="Top" Margin="6,0,10,4">
@@ -465,10 +464,10 @@
     <DockPanel Grid.Row="3" Grid.ColumnSpan="5" Margin="0,12,0,0">
       <Button x:Name="rst" DockPanel.Dock="Left" Margin="0" Content="Reset Selected"/>
       <Button x:Name="all" DockPanel.Dock="Left" Content="Reset All"/>
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Margin="14,0,16,0" Content="Open Docs"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Content="OK" IsDefault="True"/>
         <Button Content="_Cancel" IsCancel="True"/>
-        <Button x:Name="docs" Content="Open Docs"/>
       </StackPanel>
     </DockPanel>
   </Grid>

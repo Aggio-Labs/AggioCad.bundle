@@ -41,10 +41,10 @@
     <DockPanel Margin="0,12,0,0">
       <Button x:Name="wgt" DockPanel.Dock="Left" Margin="0" Content="Install (winget)" agl:Win.Close="2"/>
       <Button x:Name="web" DockPanel.Dock="Left" Content="Download page" agl:Win.Close="3"/>
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Margin="14,0,16,0" Content="Open Docs"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,0,0,0">
         <Button Content="_Open AggioCad" IsDefault="True"/>
         <Button Content="Close" IsCancel="True"/>
-        <Button x:Name="docs" Content="Open Docs"/>
       </StackPanel>
     </DockPanel>
   </StackPanel>

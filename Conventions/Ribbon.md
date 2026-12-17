@@ -181,7 +181,7 @@ topic is agreed, add it here, with the reason for it.
       with their notifications suspended (`SuspendModifiedNotifications`), and
       what is applied often is applied at once when the plugin loads, so nothing
       flickers or shows the colours of AutoCAD first.
-    - The **band of colour of the file tabs** (File tabs of the Display window,
+    - The **band of colour of the file tabs** (File tabs of the Display page,
       `FileTabs.cs`) is an experiment of the same kind: the file tabs have no
       API, so the plugin finds their WPF control (`DocumentSwitchControl` of
       `AcWindows.dll`) by the name of its type and adds an element of its own

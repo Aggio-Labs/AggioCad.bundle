@@ -32,6 +32,9 @@
 //     says (0, Defpoints, Walls), the code - the layers without a status (Phase only);
 //   - a Color is an index of AutoCAD (1 to 255) or a true colour (r,g,b as the windows write it,
 //     or #RRGGBB); empty, the object keeps its own colour.
+// In every mode, Plot style too, layer 0 and the layers that do not plot (Plot off, and
+// Defpoints, which never plots) may be shown otherwise than the mode says (Rule): in the colour
+// of the mode, in their own colour, or in a colour chosen (Samuel, 2026-12-17).
 
 using System;
 using System.Collections.Generic;
@@ -78,8 +81,47 @@ namespace AggioCad.DisplayColors.Core
             True ? R + "," + G + "," + B : Aci.ToString(CultureInfo.InvariantCulture);
     }
 
+    // What layer 0 or the layers that do not plot are shown in, whatever the mode: the colour
+    // of the mode (Mode, the default), their own (Own) or a colour chosen (Paint).
+    public enum RuleKind { Mode, Own, Paint }
+
+    public sealed class Rule
+    {
+        public RuleKind Kind;
+        public Paint Paint;        // the colour chosen (Kind Paint)
+
+        public static readonly Rule ByMode = new Rule();
+
+        // The rule of two settings: own "1", their own colour (as Keep non-plotting layers
+        // wrote it); else color, a colour chosen; else (empty or not a colour) the colour of
+        // the mode.
+        public static Rule Parse(string own, string color)
+        {
+            if ((own ?? "").Trim() == "1") return new Rule { Kind = RuleKind.Own };
+            var p = Paint.Parse(color);
+            return p == null ? ByMode : new Rule { Kind = RuleKind.Paint, Paint = p };
+        }
+
+        // The colour an object of such a layer is shown in, given the colour of the mode
+        // (null: its own).
+        public Paint Of(Paint byMode) =>
+            Kind == RuleKind.Own ? null : Kind == RuleKind.Paint ? Paint : byMode;
+
+        public override string ToString() =>
+            Kind == RuleKind.Own ? "own" : Kind == RuleKind.Paint ? Paint.ToString() : "mode";
+    }
+
     public static class Modes
     {
+        // A layer that never plots: Defpoints (whatever its Plot says), the layer AutoCAD
+        // puts the definition points of dimensions on.
+        public static bool NeverPlots(string layer)
+        {
+            if (string.IsNullOrEmpty(layer)) return false;
+            int bar = layer.LastIndexOf('|');
+            return string.Equals(bar >= 0 ? layer.Substring(bar + 1) : layer, "Defpoints", StringComparison.OrdinalIgnoreCase);
+        }
+
         public const string Other = "*", Unphased = "-";
 
         // The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.

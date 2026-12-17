@@ -44,6 +44,8 @@ AggioCad/Draw/Agl-QuickShape.fr.htm
 AggioCad/Draw/Agl-QuickShape.htm
 AggioCad/Draw/Agl-Shrinkwrap.fr.htm
 AggioCad/Draw/Agl-Shrinkwrap.htm
+AggioCad/Layer/Agl-DisplayWheel.fr.htm
+AggioCad/Layer/Agl-DisplayWheel.htm
 AggioCad/Layer/Agl-DrawOrder.fr.htm
 AggioCad/Layer/Agl-DrawOrder.htm
 AggioCad/Layer/Agl-LayerKeys.fr.htm
@@ -90,6 +92,8 @@ AggioCad/Setup/Agl-SysVars.fr.htm
 AggioCad/Setup/Agl-SysVars.htm
 AggioCad/Troubleshooting/Agl-Diagnostics.fr.htm
 AggioCad/Troubleshooting/Agl-Diagnostics.htm
+AggioCad/Troubleshooting/Agl-LineweightMonitor.fr.htm
+AggioCad/Troubleshooting/Agl-LineweightMonitor.htm
 AggioCad/Utilities/Agl-RebuildPat.fr.htm
 AggioCad/Utilities/Agl-RebuildPat.htm
 AggioCad/index.fr.htm	AggioCad	Le cadre d'AggioCad et ses outils : Quick Draw et les matériaux, la simulation, les calques et les phases, la configuration, la sortie et les diagnostics.

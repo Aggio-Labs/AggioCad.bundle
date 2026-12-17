@@ -36,10 +36,12 @@
         <TextBlock x:Name="cnt" Style="{DynamicResource Dyl.Desc}" Margin="0,4,0,0"/>
       </StackPanel>
     </GroupBox>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-      <Button Content="OK" IsDefault="True"/>
-      <Button Content="_Cancel" IsCancel="True"/>
-      <Button x:Name="docs" Content="Open Docs"/>
-    </StackPanel>
+    <DockPanel Margin="0,14,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="OK" IsDefault="True"/>
+        <Button Content="_Cancel" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
   </StackPanel>
 </Window>
