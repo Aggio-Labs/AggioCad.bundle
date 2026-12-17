@@ -42,6 +42,11 @@ Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
 noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
 Model space.
 
+### Correctif : L'enregistrement chronomètre tout AggioCad
+
+DIAG-RECORD chronomètre aussi Display colors, Scaled lineweights et les
+réacteurs : un moment lent nomme la partie d'AggioCad qui tournait.
+
 ## 2.3 - 2026-12-14
 
 ### Nouveau : Le mode développeur et son onglet AggioDevs

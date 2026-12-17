@@ -20,6 +20,17 @@ commits.
 
 ## Next
 
+### #123 Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
+
+- `Installer/Ribbon/Plugin/Steps.cs`, linked in DisplayColors, Lineweights and
+  Windows: steps named and timed only while a recording runs
+- Each plugin publishes a `Func<bool, object>` in the AppDomain data
+  (`AggioCad.Work.<source>`); `Recorder.Collect` takes its steps each second
+- Bursts of 5 ms or more named in the stalls; summaries give the time of each
+  plugin (ribbon, display colors, scaled lineweights, reactors)
+- Recorder: the commands of the minute by name in its summary and in a Bug
+  now; the restack of Auto draw order after a layer command is its own step
+
 ### #122 Show the lineweight and the properties of the object under the cursor
 
 - New host App `Agl-LineweightMonitor` (alias `LWM`, Troubleshooting): toggles

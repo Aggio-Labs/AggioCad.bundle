@@ -61,4 +61,10 @@
     <Message Importance="high" Text="Copied $(TargetFileName) ($(TargetFramework)) to $(ResourcesDir)" />
   </Target>
 
+  <!-- The steps timed for the recording of AggioCad.Ribbon (DIAG-RECORD), shared by the plugins
+       it times: -->
+  <ItemGroup>
+    <Compile Include="..\Ribbon\Plugin\Steps.cs" Link="Steps.cs" />
+  </ItemGroup>
+
 </Project>

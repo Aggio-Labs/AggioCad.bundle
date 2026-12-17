@@ -55,6 +55,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using AggioCad.Diagnostics;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.PlottingServices;
@@ -80,9 +81,12 @@ namespace AggioCad.Lineweights
         static volatile bool _plotting;
         static bool _idle;
         static (bool On, bool PlotStyle)? _applied;
+        static readonly int Regenerated = Steps.Name("scaled lineweights: idle check and regeneration"),
+            Changed = Steps.Name("scaled lineweights: layers, layouts and viewports changed");
 
         public void Initialize()
         {
+            Steps.Publish("scaled lineweights");
             try
             {
                 Monitor.Restore();
@@ -221,10 +225,16 @@ namespace AggioCad.Lineweights
                 }
                 return;
             }
-            if (Monitor.On && o is LayerTableRecord) Monitor.Changed();
-            if (o is LayerTableRecord l && State.LayerChanged(l)) Check(sender as Database, "a layer");
-            else if (o is Layout lay && State.SheetChanged(lay)) Check(sender as Database, "a layout");
-            else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
+            if (!(o is LayerTableRecord || o is Layout || o is Viewport)) return;
+            long t0 = Steps.Begin();
+            try
+            {
+                if (Monitor.On && o is LayerTableRecord) Monitor.Changed();
+                if (o is LayerTableRecord l && State.LayerChanged(l)) Check(sender as Database, "a layer");
+                else if (o is Layout lay && State.SheetChanged(lay)) Check(sender as Database, "a layout");
+                else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
+            }
+            finally { Steps.End(Changed, t0); }
         }
 
         static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
@@ -294,6 +304,7 @@ namespace AggioCad.Lineweights
             lock (Stale) forced = Stale.Remove(doc);
             lock (Checks) { check = Checks.TryGetValue(doc.Database, out why); Checks.Remove(doc.Database); }
             if (!forced && !check) return;
+            long t0 = Steps.Begin();
             try
             {
                 bool changed = _added && State.Refresh(doc.Database);
@@ -308,6 +319,7 @@ namespace AggioCad.Lineweights
                 acad.Regen(1);     // acAllViewports
             }
             catch (System.Exception ex) { Wide.LastError = ex.Message; }
+            finally { Steps.End(Regenerated, t0); }
         }
     }
 
