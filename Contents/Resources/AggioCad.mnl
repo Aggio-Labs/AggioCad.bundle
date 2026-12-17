@@ -5312,6 +5312,20 @@
                    )
            )
     )
+    (Agl:PlotStyleWarn key on)
+  )
+
+  ;;; Plot style chosen for Scaled lineweights or Display colors while the tab shown has no plot
+  ;;; style table, or one not found in the plot style folders: said, that tab being shown as
+  ;;; Not set ((Agl:PlotStyleTable) of AggioCad.Windows.dll, PlotStyleCheck.cs):
+  (defun Agl:PlotStyleWarn (key on / w)
+    (if (and on (= key "PlotStyle") Agl:PlotStyleTable
+             (setq w (vl-catch-all-apply 'Agl:PlotStyleTable nil))
+             (= (type w) 'STR)
+        )
+      (princ (strcat "\n--> Plot style: " w))
+    )
+    (princ)
   )
 
   ;;; Display colors, a popup of the display window (DynalispDisplayColors: PlotStyle,
@@ -5345,6 +5359,7 @@
                    )
            )
     )
+    (Agl:PlotStyleWarn key on)
   )
 
   ;;; The Display wheel (Wheel.cs of AggioCad.Windows.dll, Agl-DisplayWheel and its shortcut):

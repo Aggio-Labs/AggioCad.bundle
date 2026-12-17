@@ -26,7 +26,14 @@
 // the window. A key that types a character (a letter, a digit, Space...) needs Ctrl or Alt, and
 // the middle button a modifier: alone, they would be caught in every drawing, in place of
 // typing a command or panning (the box says so, in the text of the error).
+//
+// A shortcut that AutoCAD has too (Clash: AcadShortcuts.Of in AutoCAD, none in the pictures of
+// the docs) is said in the text named as the box with "Note" ("whkNote"), under it: the
+// shortcut is still taken, the wheel getting it before AutoCAD.
 
+using System;
+using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -34,9 +41,18 @@ namespace AggioCad.Windows
 {
     static class ShortcutBox
     {
-        // The box wired; error shows why a shortcut is refused (null: it is taken):
-        public static void Wire(TextBox x, System.Action<string> error)
+        // The use AutoCAD has for a shortcut, null: none (set by the plugin, AcadShortcuts.Of):
+        public static Func<string, Task<string>> Clash;
+
+        // The box wired; error shows why a shortcut is refused (null: it is taken); note: the
+        // text that says a clash with AutoCAD, null when the window has none:
+        public static void Wire(TextBox x, Action<string> error, Func<TextBlock> note = null)
         {
+            if (note != null)
+            {
+                x.TextChanged += (s, e) => Check(x, note());
+                x.Loaded += (s, e) => Check(x, note());
+            }
             x.IsReadOnly = true;
             x.IsReadOnlyCaretVisible = false;
             x.Cursor = Cursors.Hand;
@@ -74,7 +90,33 @@ namespace AggioCad.Windows
             };
         }
 
-        static void Set(TextBox x, string text, System.Action<string> error)
+        // The note under the box: the use AutoCAD has for its shortcut, once it is known:
+        static void Check(TextBox x, TextBlock note)
+        {
+            if (note == null) return;
+            Show(note, null);
+            if (Clash == null) return;
+            string text = x.Text;
+            Task<string> t;
+            try { t = Clash(text); }
+            catch { return; }
+            t.ContinueWith(r =>
+            {
+                if (r.Status != TaskStatus.RanToCompletion || r.Result == null) return;
+                x.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (x.Text == text) Show(note, "Also a shortcut of AutoCAD: " + r.Result + ". The wheel gets it first, so AutoCAD no longer does.");
+                }));
+            }, TaskScheduler.Default);
+        }
+
+        static void Show(TextBlock note, string text)
+        {
+            note.Text = text ?? "";
+            note.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        static void Set(TextBox x, string text, Action<string> error)
         {
             error(null);
             x.Text = text;

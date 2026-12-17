@@ -238,11 +238,10 @@ namespace AggioCad.DisplayColors
             if (Settings.KeepNoPlot && f.NoPlot) return null;
             if (mode != Mode.PlotStyle) return f.LayerPaint;
             if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
-            PlotStyle style = null;
-            if (table != null)
-                style = table.ColorDependent
-                    ? table.OfColor(f.Aci)
-                    : table.OfName(f.PlotStyle);
+            // No plot style table for the tab, or not found: its own colour, as Not set (Samuel,
+            // 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so):
+            if (table == null) return null;
+            PlotStyle style = table.ColorDependent ? table.OfColor(f.Aci) : table.OfName(f.PlotStyle);
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
 

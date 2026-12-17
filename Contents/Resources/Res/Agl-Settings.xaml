@@ -175,6 +175,8 @@
                 <TextBox x:Name="whk" DockPanel.Dock="Right" Width="260" agl:Win.Shortcut="1"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Shortcut"/>
               </DockPanel>
+              <!-- A shortcut that AutoCAD has too (Shortcut.cs, AcadShortcuts.cs): -->
+              <TextBlock x:Name="whkNote" Style="{DynamicResource Dyl.Error}" Visibility="Collapsed" Margin="0,-2,0,6"/>
               <DockPanel Margin="0,0,0,6" ToolTip="The number of segments of the wheel: 8, or the 4 of the top, the right, the bottom and the left.">
                 <ComboBox x:Name="whn" DockPanel.Dock="Right" Width="260"/>
                 <TextBlock Style="{DynamicResource Dyl.Label}" Text="Segments"/>

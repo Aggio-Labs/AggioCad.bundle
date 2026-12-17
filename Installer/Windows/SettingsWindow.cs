@@ -279,6 +279,15 @@ namespace AggioCad.Windows
             SettingsColors.Give(s, Bundle, Res, _colorsCur, _cur.Dcl, LangCode());
             SettingsMore.Give(s, _moreCur, Bundle);
             if (_page != null) s.Values["win/page"] = _page;
+            // Plot style picked while the tab shown has no plot style table (PlotStyleCheck.cs):
+            s.Note = (k, v) =>
+            {
+                if (k != "slw" && k != "dcl") return null;
+                var keys = k == "slw" ? Settings.Lineweights.Select(l => l.Key) : Settings.DisplayColors.Select(l => l.Key);
+                string ps = (keys.ToList().IndexOf("PlotStyle") + 1).ToString(CultureInfo.InvariantCulture);
+                string m = drawing && v == ps ? PlotStyleCheck.Missing(AcApp.DocumentManager.MdiActiveDocument, out _) : null;
+                return m == null ? "" : "Plot style: " + m;
+            };
             int status = s.Show(Path.Combine(Res, File));
             _page = s.Values.TryGetValue("win/page", out var shown) ? shown : null;
             if (status == 0) return 0;

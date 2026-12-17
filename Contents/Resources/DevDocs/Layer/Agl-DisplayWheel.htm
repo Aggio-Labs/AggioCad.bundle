@@ -53,6 +53,8 @@
 <h2>The Box Of The Shortcut</h2>
 <p><span class="fixw">agl:Win.Shortcut="1"</span> on a text box (<span class="fixw">ShortcutBox</span>) makes it read only and writes what is pressed in it: <span class="fixw">Ctrl+Shift+W</span>, <span class="fixw">F9</span> (the <span class="fixw">Key</span> names of WPF, the digits as <span class="fixw">0</span> to <span class="fixw">9</span>), <span class="fixw">Mouse Back</span>, <span class="fixw">Mouse Forward</span>, <span class="fixw">Ctrl+Mouse Middle</span>. Backspace or Delete alone writes <span class="fixw">None</span> (no shortcut; empty would be the default again); Tab, Enter and Escape keep their use. A key that types (a letter, a digit, Space...) without Ctrl or Alt, or the middle button alone, is refused with a message in the error text of the window.</p>
 
+<p>A shortcut that AutoCAD has too is named under the box (the text <span class="fixw">whkNote</span>, <span class="fixw">ShortcutBox.Clash</span>), and in the status of <span class="fixw">(Agl:DisplayWheel "Status")</span>: <span class="fixw">AcadShortcuts.cs</span> reads the Shortcut keys (<span class="fixw">AcceleratorRoot.cui</span>, named by the macros of <span class="fixw">MenuGroup.cui</span>) of every CUIx of the menu groups loaded (<span class="fixw">MenuGroups</span> of COM, and <span class="fixw">MENUNAME</span>), once a session and off the thread of AutoCAD, and adds the keys AutoCAD keeps outside them (F1 to F12, Ctrl+B, Ctrl+W, Ctrl+Tab...).</p>
+
 <h2>Technical Limits</h2>
 <div class="spacedbullets">
 <ul>

@@ -201,6 +201,7 @@ namespace AggioCad.Windows
         // At the start of the plugin: the shortcut read, followed while it is on.
         public static void Init()
         {
+            ShortcutBox.Clash = AcadShortcuts.Of;
             Reload();
             try { AcApp.DocumentManager.DocumentToBeDeactivated += (s, e) => Close(); } catch { }
         }
@@ -218,7 +219,15 @@ namespace AggioCad.Windows
             string text = WheelItems.KeyText();
             if (text.Equals(WheelItems.NoKey, StringComparison.OrdinalIgnoreCase)) return "no shortcut (Agl-DisplayWheel only)";
             if (_key == null) return "shortcut \"" + text + "\" not understood: set it again in Agl-Settings > Display";
-            return "shortcut " + text + (_hooked ? ", caught" : ", NOT caught: " + (_hookError ?? "unknown"));
+            string clash = null;
+            try
+            {
+                var t = AcadShortcuts.Of(text);
+                if (t.Wait(3000)) clash = t.Result;
+            }
+            catch { }
+            return "shortcut " + text + (_hooked ? ", caught" : ", NOT caught: " + (_hookError ?? "unknown"))
+                + (clash == null ? "" : "; also AutoCAD's " + clash + ", which no longer gets it");
         }
 
         static string _hookError;
@@ -555,6 +564,14 @@ namespace AggioCad.Windows
         // ===== What the segments show =====
 
         static string Env(string name) => StartPage.Env(name);
+
+        // In a few words, why the tab shown has no plot style table (it is shown as Not set in
+        // Plot style), null: it has one (PlotStyleCheck.cs):
+        static string NoTable()
+        {
+            PlotStyleCheck.Missing(_doc ?? AcApp.DocumentManager.MdiActiveDocument, out var brief);
+            return brief;
+        }
         static bool DisplayOn => Env("DynalispDisplayOn") == "1";
 
         // The segments of the ring: those of the settings, 4 or 8 of them.
@@ -637,10 +654,10 @@ namespace AggioCad.Windows
             {
                 case "slw":
                     if (val == null) return new Seg { Glyph = GlyphLineweights, Title = "Lineweights", Sub = DisplayOn ? LabelOf(WheelItems.Lineweights, Lineweights()) : "Display off", Action = a, Enabled = DisplayOn };
-                    return new Seg { Glyph = GlyphLineweights, Title = LabelOf(WheelItems.Lineweights, val), Sub = "Lineweights", Action = a, Enabled = DisplayOn, Current = DisplayOn && Lineweights() == val };
+                    return new Seg { Glyph = GlyphLineweights, Title = LabelOf(WheelItems.Lineweights, val), Sub = val == "PlotStyle" ? NoTable() ?? "Lineweights" : "Lineweights", Action = a, Enabled = DisplayOn, Current = DisplayOn && Lineweights() == val };
                 case "dcl":
                     if (val == null) return new Seg { Glyph = GlyphColors, Title = "Colors", Sub = DisplayOn ? LabelOf(WheelItems.Colors, Colors()) : "Display off", Action = a, Enabled = DisplayOn };
-                    return new Seg { Glyph = GlyphColors, Title = LabelOf(WheelItems.Colors, val), Sub = "Colors", Action = a, Enabled = DisplayOn, Current = DisplayOn && Colors() == val };
+                    return new Seg { Glyph = GlyphColors, Title = LabelOf(WheelItems.Colors, val), Sub = val == "PlotStyle" ? NoTable() ?? "Colors" : "Colors", Action = a, Enabled = DisplayOn, Current = DisplayOn && Colors() == val };
                 case "phs":
                     string cur = Phase();
                     if (val == null) return new Seg { Glyph = GlyphPhase, Title = "Phase", Sub = cur == null ? "" : PhaseLabel(cur), Action = a };
@@ -664,11 +681,11 @@ namespace AggioCad.Windows
             {
                 case "slw":
                     foreach (var v in WheelItems.Lineweights)
-                        res.Add(new Seg { Title = v.Label, Action = "slw:" + v.Key, Current = Lineweights() == v.Key });
+                        res.Add(new Seg { Title = v.Label, Sub = v.Key == "PlotStyle" ? NoTable() : null, Action = "slw:" + v.Key, Current = Lineweights() == v.Key });
                     break;
                 case "dcl":
                     foreach (var v in WheelItems.Colors)
-                        res.Add(new Seg { Title = v.Label, Action = "dcl:" + v.Key, Current = Colors() == v.Key });
+                        res.Add(new Seg { Title = v.Label, Sub = v.Key == "PlotStyle" ? NoTable() : null, Action = "dcl:" + v.Key, Current = Colors() == v.Key });
                     break;
                 case "phs":
                     string cur = Phase() ?? "";

@@ -57,7 +57,7 @@ namespace AggioCad.Lineweights
                 : view == s.Model ? "the Model tab" : view.Scale == 1 && s.Views.TryGetValue(vid, out _) ? "paper space (1:1)" : "a viewport of a layout";
             sb.AppendLine("Current view: " + where + ", 1 paper " + (s.Metric ? "mm" : "inch") + " = "
                 + N(view.Scale) + " drawing units, so 1 mm of lineweight = " + N(Widths.Of(1, view.Scale, s.Metric)) + " drawing units.");
-            sb.AppendLine("Plot style table: " + (view.Table == null ? "none found (the object lineweights are used)"
+            sb.AppendLine("Plot style table: " + (view.Table == null ? "none found: in Plot style, AutoCAD shows the lineweights there, as Not set"
                 : (view.Table.ColorDependent ? "colour-dependent (.ctb), the pen of each colour" : "named (.stb), the style of each object")) + ".");
 
             long h;

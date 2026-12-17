@@ -45,7 +45,9 @@ looks too thick.
 
 Show every object on the screen in the color it prints in (Plot style), or in
 the color of its discipline, major group or phase, without changing plots. Turn
-it on in Agl-Settings > Display > Display colors.
+it on in Agl-Settings > Display > Display colors. In Plot style, for the colors
+and the lineweights, a tab without its plot style table is shown as not set,
+and AggioCad tells you why.
 
 ### New: A display wheel at the cursor
 

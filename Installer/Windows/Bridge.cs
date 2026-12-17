@@ -88,6 +88,7 @@ namespace AggioCad.Windows
             Reactors.Init();
             // The Display wheel and its shortcut, while it is on (Wheel.cs):
             Wheel.Init();
+            PlotStyleCheck.Init();
         }
 
         // The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of

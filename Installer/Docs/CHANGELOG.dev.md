@@ -59,6 +59,14 @@ commits.
   docs EN/FR and DevDocs; `(Agl:DisplayWheel "Status")` in Agl-Diagnostics
 - Agl-Settings > Display > Display wheel (`SettingsMore.cs`), its shortcut box
   `agl:Win.Shortcut` (`Engine/Shortcut.cs`)
+- `AcadShortcuts.cs`: the Shortcut keys of every CUIx loaded (menu groups, read
+  off the main thread as zips) and the keys AutoCAD keeps; a clash is named
+  under the box (`whkNote`, `ShortcutBox.Clash`) and in the wheel status
+- `PlotStyleCheck.cs`: in Plot style, a tab with no plot style table (or one
+  not found in the plot style folders) is shown as Not set by
+  `Wide.Width` and `Paints.PaintOf`, the setting kept; said at the command
+  line (once per drawing, tab and table), by `(Agl:PlotStyleTable)` after the
+  setters, in the Settings window (`Session.Note`) and on the wheel segments
 
 ### #123 Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
 

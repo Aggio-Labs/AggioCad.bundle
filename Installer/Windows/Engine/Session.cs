@@ -144,6 +144,11 @@ namespace AggioCad.Windows
         // picked (null: none, Cancel). Null without AutoCAD (Shots): the button does nothing.
         public static Func<string, Window, string> ColorPicker;
 
+        // A word to the user on a value picked (the key and the value of the control), shown in
+        // the error text: "" clears it, null: nothing to say on that control (the plot style
+        // table of Plot style, SettingsWindow.cs):
+        public Func<string, string, string> Note;
+
         // A window file: its root is a Window. The agl: prefix (clr-namespace:AggioCad.Windows,
         // no assembly) is this assembly, wherever AutoCAD loaded it from. A window of a module
         // of the user written before AggioCad names it clr-namespace:DynALisp.Windows, the
@@ -382,6 +387,7 @@ namespace AggioCad.Windows
         readonly Session _s;
         readonly string _dir;
         readonly List<FrameworkElement> _all = new List<FrameworkElement>();
+        bool _noted;            // the error text shows a Note
         bool _filling, _closed;
 
         public readonly Window Window;
@@ -480,7 +486,7 @@ namespace AggioCad.Windows
                 case TextBox x when Named(x):
                     x.TextChanged += (a, b) => { Filter(x); Changed(x.Name, x.Text, x); };
                     // a box that catches a shortcut (Win.Shortcut, Shortcut.cs):
-                    if (Win.GetShortcut(x) == "1") ShortcutBox.Wire(x, m => Error(m ?? ""));
+                    if (Win.GetShortcut(x) == "1") ShortcutBox.Wire(x, m => Error(m ?? ""), () => Find(x.Name + "Note") as TextBlock);
                     break;
                 case Button b:
                     b.Click += (a, e) => Click(b);
@@ -706,6 +712,12 @@ namespace AggioCad.Windows
                 foreach (var x in _all.OfType<TextBox>().Where(t => (Win.GetFilter(t) ?? "").Contains(";" + key + ":", StringComparison.Ordinal))) Filter(x);
             Presets?.Changed(key);
             Rows?.Changed(key);
+            if (_s.Note != null)
+            {
+                string n = null;
+                try { n = _s.Note(key, value); } catch { }
+                if (n != null && (n != "" || _noted)) { Error(n); _noted = n != ""; }
+            }
             Suite?.Changed(key);
             // A checkbox turned on turns off the ones it excludes (one answer at most):
             string ex = Win.GetExcludes(from);
