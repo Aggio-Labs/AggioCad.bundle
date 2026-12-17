@@ -943,7 +943,7 @@ def i_layerphase(c):
 
 
 def i_displaywheel(c):
-    # the Display wheel: a ring of eight segments around the cursor, the top one picked
+    """Draw the icon of the Display wheel: eight segments around the cursor, the top one picked."""
     cx, cy, r, ri = 16, 16, 14, 6
     box = c.p(cx - r, cy - r) + c.p(cx + r, cy + r)
     for i in range(8):
@@ -952,8 +952,15 @@ def i_displaywheel(c):
         c.d.pieslice(box, a0, a0 + 45, fill=col)
     for i in range(8):
         a = math.radians(-112.5 + 45 * i)
-        c.line([(cx + ri * math.cos(a), cy + ri * math.sin(a)), (cx + r * math.cos(a), cy + r * math.sin(a))],
-               INK, 1.0 if not c.small else 0.8, caps=False)
+        c.line(
+            [
+                (cx + ri * math.cos(a), cy + ri * math.sin(a)),
+                (cx + r * math.cos(a), cy + r * math.sin(a)),
+            ],
+            INK,
+            1.0 if not c.small else 0.8,
+            caps=False,
+        )
     c.circle(cx, cy, r, None, INK)
     c.circle(cx, cy, ri, GRAY_L, INK)
 
@@ -1480,8 +1487,12 @@ def i_lineweightmonitor(c):
     c.rect(14, 2, 30, 11, PAPER, TEAL, 1 if c.small else 1.3, r=1.5)
     if not c.small:
         text_lines(c, 17, 5, 27, 2, 3)
-    c.poly([(17, 13), (17, 28), (20.5, 24.5), (23, 30), (25.5, 29), (23, 23.5), (28, 23.5)], PAPER, INK,
-           1 if c.small else 1.2)
+    c.poly(
+        [(17, 13), (17, 28), (20.5, 24.5), (23, 30), (25.5, 29), (23, 23.5), (28, 23.5)],
+        PAPER,
+        INK,
+        1 if c.small else 1.2,
+    )
 
 
 def i_simulation(c):
