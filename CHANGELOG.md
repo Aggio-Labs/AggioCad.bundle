@@ -39,7 +39,8 @@ the lineweight of each object, or the pen of the plot style of the layout, so a
 heavy pen shows heavy before you print. In the Model tab the annotation scale
 sets the width; in a layout each viewport shows its own scale. Turn it on in
 Agl-Settings > Display > Scaled lineweights; the Assistant can tell why a line
-looks too thick.
+looks too thick. Its open button gives layer 0 and the layers that do not print,
+such as Defpoints, a lineweight of their own.
 
 ### New: Your drawing in the colors it prints in, or of its disciplines
 
@@ -47,7 +48,8 @@ Show every object on the screen in the color it prints in (Plot style), or in
 the color of its discipline, major group or phase, without changing plots. Turn
 it on in Agl-Settings > Display > Display colors. In Plot style, for the colors
 and the lineweights, a tab without its plot style table is shown as not set,
-and AggioCad tells you why.
+and AggioCad tells you why. Its open button sets the colors, also the color of
+layer 0 and of the layers that do not print, such as a gray for Defpoints.
 
 ### New: A display wheel at the cursor
 

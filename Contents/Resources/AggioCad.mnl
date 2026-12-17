@@ -5330,8 +5330,9 @@
 
   ;;; Display colors, a popup of the display window (DynalispDisplayColors: PlotStyle,
   ;;; Designator, MajorGroup or Phase; not set: the objects keep their own colours; BlackWhite,
-  ;;; its first mode, read as PlotStyle), with Keep non-plotting layers of its window
-  ;;; (DynalispDisplayColorsNoPlot, on/off), applied
+  ;;; its first mode, read as PlotStyle), with Keep non-plotting layers
+  ;;; (DynalispDisplayColorsNoPlot "1": Own color of Non-plotting layers in its window, which
+  ;;; also writes their colour and layer 0's, SettingsMore.cs), applied
   ;;; while Display is on: the objects shown in the colour of the mode, on the screen only, by
   ;;; Resources\AggioCad.DisplayColors.dll, which reads its setting and the colours of each mode
   ;;; (Res\DisplayColors.csv, edited in the Display colors window) itself and is told they

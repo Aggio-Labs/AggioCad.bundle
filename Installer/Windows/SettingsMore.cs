@@ -30,6 +30,13 @@
 //   sam  DynalispStartActivityMeasure   the measure of the active time on the Start page
 //   rbo  DynalispRibbonOff              the parts of AggioCad.Ribbon.dll turned off for a test
 //                                       (read when AutoCAD starts)
+//   lw0  DynalispScaledLineweightsLayer0  the lineweight Scaled lineweights shows layer 0 at,
+//   lwn  DynalispScaledLineweightsNoPlot  and the layers that do not plot (hundredths of mm,
+//                                       not set: their own; "slw" given to the Lisp)
+//   dz0  DynalispDisplayColorsLayer0    what Display colors shows layer 0 and the layers that
+//   dnp  DynalispDisplayColorsNoPlot    do not plot in (Rules): the colour of the mode, their
+//                                       own ("1"), or a colour chosen (dzc, dnc:
+//                                       ...Layer0Color, ...NoPlotColor); "dcl" given to the Lisp
 //   whk  DynalispDisplayWheelKey        the shortcut of the Display wheel ("Ctrl+Shift+W", "Mouse
 //                                       Back", Ctrl+W while empty, "None": none; Wheel.cs reads it again when the
 //                                       window is saved), the box that catches it: Win.Shortcut
@@ -43,6 +50,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using AggioCad.Core.Data;
 
@@ -85,6 +93,14 @@ namespace AggioCad.Windows
                 Tile = "dct", Env = "DynalispDisplayColorsTexts", Default = "1", Slot = "dcl",
                 Items = new List<(string, string)> { ("0", "Mtext with color codes"), ("1", "Every Mtext"), ("2", "Mtext, texts and attributes") },
             });
+            foreach (var (tile, env) in new[] { ("lw0", "DynalispScaledLineweightsLayer0"), ("lwn", "DynalispScaledLineweightsNoPlot") })
+                res.Add(new Choice
+                {
+                    Tile = tile, Env = env, Default = "", Slot = "slw",
+                    Items = new[] { ("", "Own lineweight") }.Concat(Lineweights.Select(lw => (
+                        lw.ToString(CultureInfo.InvariantCulture),
+                        (lw / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm" + (lw == 0 ? " (thinnest)" : "")))).ToList(),
+                });
             res.Add(new Choice
             {
                 Tile = "psl", Env = "DynalispPresetShowLast", Default = "",
@@ -106,6 +122,23 @@ namespace AggioCad.Windows
             return res;
         }
 
+        // The lineweights of AutoCAD (hundredths of mm), as its Lineweight list shows them:
+        static readonly int[] Lineweights =
+            { 0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211 };
+
+        // What Display colors shows layer 0 and the layers that do not plot in (Rule of
+        // Installer\DisplayColors\Core\Modes.cs): the list (Items: the colour of the mode,
+        // their own, a colour chosen), the box of the colour chosen, the setting of their own
+        // colour ("1"; DynalispDisplayColorsNoPlot is also Keep non-plotting layers of the Lisp,
+        // st:dcn) and the setting of the colour, the colour the box shows while none is chosen:
+        static readonly (string Tile, string ColorTile, string Own, string Color, string Default)[] Rules =
+        {
+            ("dz0", "dzc", "DynalispDisplayColorsLayer0", "DynalispDisplayColorsLayer0Color", "7"),
+            ("dnp", "dnc", "DynalispDisplayColorsNoPlot", "DynalispDisplayColorsNoPlotColor", "8"),
+        };
+        static readonly List<string> RuleItems = new List<string> { "Color of the mode", "Own color", "Color chosen" };
+        const string ModeRule = "0", OwnRule = "1", ColorRule = "2";
+
         static List<T> Safe<T>(Func<List<T>> f)
         {
             try { return f() ?? new List<T>(); }
@@ -124,6 +157,12 @@ namespace AggioCad.Windows
                 var hit = c.Items.FirstOrDefault(i => string.Equals(i.Key, k, StringComparison.OrdinalIgnoreCase));
                 v[c.Tile] = hit.Label != null ? hit.Key : c.Default;
             }
+            foreach (var (tile, color, ownKey, colorKey, def) in Rules)
+            {
+                string c = (env(colorKey) ?? "").Trim();
+                v[tile] = (env(ownKey) ?? "").Trim() == "1" ? OwnRule : c.Length > 0 ? ColorRule : ModeRule;
+                v[color] = c.Length > 0 ? c : def;
+            }
             return v;
         }
 
@@ -138,6 +177,12 @@ namespace AggioCad.Windows
                 s.Values[c.Tile] = Math.Max(0, i).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 if (c.Items.Count == 0) s.Off.Add(c.Tile);
             }
+            foreach (var (tile, color, _, _, _) in Rules)
+            {
+                s.Lists[tile] = RuleItems;
+                s.Values[tile] = cur[tile];
+                s.Values[color] = cur[color];
+            }
         }
 
         // The values got back from the window (a list of commands left empty: its default):
@@ -150,6 +195,11 @@ namespace AggioCad.Windows
             foreach (var c in Choices(b))
                 if (s.Values.TryGetValue(c.Tile, out var t) && int.TryParse(t, out int i) && i >= 0 && i < c.Items.Count)
                     v[c.Tile] = c.Items[i].Key;
+            foreach (var (tile, color, _, _, def) in Rules)
+            {
+                if (s.Values.TryGetValue(tile, out var t) && (t == ModeRule || t == OwnRule || t == ColorRule)) v[tile] = t;
+                if (s.Values.TryGetValue(color, out var c)) v[color] = string.IsNullOrWhiteSpace(c) ? def : c.Trim();
+            }
             return v;
         }
 
@@ -167,7 +217,16 @@ namespace AggioCad.Windows
                 w.Add((c.Env, cur[c.Tile] == "" ? null : cur[c.Tile]));
                 if (c.Slot != null) slots.Add(c.Slot);
             }
-            return (w, slots);
+            // A rule: its own colour ("1"; the colour kept for later), else its colour chosen,
+            // else neither:
+            foreach (var (tile, color, ownKey, colorKey, _) in Rules)
+            {
+                if (old[tile] == cur[tile] && (cur[tile] != ColorRule || old[color] == cur[color])) continue;
+                w.Add((ownKey, cur[tile] == OwnRule ? "1" : null));
+                if (cur[tile] != OwnRule) w.Add((colorKey, cur[tile] == ColorRule ? cur[color] : null));
+                slots.Add("dcl");
+            }
+            return (w, slots.Distinct().ToList());
         }
     }
 }

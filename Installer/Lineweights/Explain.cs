@@ -158,10 +158,17 @@ namespace AggioCad.Lineweights
             sb.Append(", lineweight " + Lw(p.Lineweight, s)
                 + (lw == (int)LineWeight.ByLayer ? " (ByLayer, of layer " + layerName + ")" : lw == (int)LineWeight.ByBlock ? " (ByBlock, of the block reference)" : lw == (int)LineWeight.ByLineWeightDefault ? " (Default: LWDEFAULT)" : ""));
 
+            if (Settings.PlotStyle && view.Table == null)
+                return sb.Append("; this tab has no plot style table, or it is not found: shown by AutoCAD, as Not set.").ToString();
             var style = Wide.Style(p, s, view.Table);
             double? pen = view.Table?.Millimetres(style);
             double mm;
-            if (pen is double t)
+            if (Wide.Chosen(p, s) is double chosen)
+            {
+                mm = chosen;
+                sb.Append("; " + (p.Layer == s.LayerZero ? "layer 0" : "a layer that does not plot") + ", shown at the lineweight chosen for it: " + N(mm) + " mm");
+            }
+            else if (pen is double t)
             {
                 mm = t;
                 sb.Append("; plotted with the pen " + style.Name + " of the plot style table: " + N(t) + " mm");
