@@ -316,9 +316,19 @@ namespace AggioCad.Lineweights
                 r.Add("Shown", "by AutoCAD (its block reference is not known)");
                 return;
             }
+            if (Settings.PlotStyle && view.Table == null)
+            {
+                r.Add("Shown", "in pixels by AutoCAD: this tab has no plot style table, or it is not found (Plot style shows it as Not set)");
+                return;
+            }
             var style = Wide.Style(p, s, view.Table);
             double mm;
-            if (view.Table?.Millimetres(style) is double pen)
+            if (Wide.Chosen(p, s) is double chosen)
+            {
+                mm = chosen;
+                r.Add("Pen", N(mm) + " mm (chosen for " + (p.Layer == s.LayerZero ? "layer 0" : "the layers that do not plot") + ")");
+            }
+            else if (view.Table?.Millimetres(style) is double pen)
             {
                 mm = pen;
                 r.Add("Pen", N(pen) + " mm (" + style.Name + ")");
@@ -327,8 +337,7 @@ namespace AggioCad.Lineweights
             {
                 mm = Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
                 if (Settings.PlotStyle)
-                    r.Add("Pen", (view.Table == null ? "no plot style table found, its lineweight"
-                        : style != null ? style.Name + " says Use object lineweight" : "none in the table for it, its lineweight")
+                    r.Add("Pen", (style != null ? style.Name + " says Use object lineweight" : "none in the table for it, its lineweight")
                         + " (" + N(mm) + " mm)");
             }
             double w = Widths.Of(mm, view.Scale, host.Metric);

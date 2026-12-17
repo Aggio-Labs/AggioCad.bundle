@@ -20,13 +20,27 @@ style de tracé de la présentation : une plume épaisse paraît épaisse avant
 d'imprimer. Dans l'onglet Objet, l'échelle d'annotation donne la largeur ; dans
 une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
 Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
-ligne paraît trop épaisse.
+ligne paraît trop épaisse. Son bouton d'ouverture donne au calque 0 et aux
+calques qui ne s'impriment pas, comme Defpoints, une épaisseur à eux.
 
 ### Nouveau : Le dessin dans les couleurs où il s'imprime, ou de ses disciplines
 
 Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style), ou
 dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
-tracés. Activez-le dans Agl-Settings > Display > Display colors.
+tracés. Activez-le dans Agl-Settings > Display > Display colors. En Plot style,
+pour les couleurs et les épaisseurs, un onglet sans sa table de styles de tracé
+s'affiche comme non réglé, et AggioCad vous dit pourquoi. Son bouton
+d'ouverture règle les couleurs, aussi celle du calque 0 et des calques qui ne
+s'impriment pas, par exemple un gris pour Defpoints.
+
+### Nouveau : Une roue d'affichage au curseur
+
+Une roue de choix s'ouvre autour du curseur, comme le menu radial d'une souris
+3D : un clic change les couleurs d'affichage ou les épaisseurs à leur largeur
+imprimée, rend une autre phase active ou active l'Auto-phase, sans ouvrir les
+Paramètres. Ouvrez-la avec Ctrl+W, ou un bouton latéral de votre souris ou une
+touche de votre choix, réglés avec ce que fait chaque segment dans
+Agl-Settings > Display > Display wheel, ou tapez DW.
 
 ### Nouveau : Voir pourquoi une ligne s'affiche ainsi
 

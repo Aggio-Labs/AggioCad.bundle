@@ -29,6 +29,9 @@
 //     style says "Use object lineweight" (Core\PlotStyles.cs).
 //     In a block, an object on layer 0 takes the layer of the block reference and ByBlock
 //     its colour, lineweight and plot style, as when plotting (Context.cs).
+//   - An object on layer 0 (DynalispScaledLineweightsLayer0) or on a layer that does not plot,
+//     Defpoints too (DynalispScaledLineweightsNoPlot), may be shown at a lineweight chosen,
+//     whatever its own or its pen (hundredths of mm; not set: as any other object).
 //   - A DrawableOverrule of the curves (Wide.cs) does it; what it cannot draw (a curve out of
 //     its plane, a polyline that has a width of its own, a lineweight of 0.00 mm) is drawn
 //     by AutoCAD as before. It never acts while plotting (the plot style does the plot) nor
@@ -56,6 +59,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using AggioCad.Diagnostics;
+using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.PlottingServices;
@@ -80,7 +84,7 @@ namespace AggioCad.Lineweights
         static PlotReactorManager _plots;
         static volatile bool _plotting;
         static bool _idle;
-        static (bool On, bool PlotStyle)? _applied;
+        static (bool On, bool PlotStyle, int? Layer0, int? NoPlot)? _applied;
         static readonly int Regenerated = Steps.Name("scaled lineweights: idle check and regeneration"),
             Changed = Steps.Name("scaled lineweights: layers, layouts and viewports changed");
 
@@ -153,6 +157,8 @@ namespace AggioCad.Lineweights
             if (!Settings.On) return "off" + monitor;
             double s = (double)Wide.Ticks / Stopwatch.Frequency;
             return "on: " + (Settings.PlotStyle ? "plot style" : "object") + " lineweights, "
+                + (Settings.Layer0 is int z ? "layer 0 at " + (z / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm, " : "")
+                + (Settings.NoPlot is int n ? "non-plotting layers at " + (n / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm, " : "")
                 + Wide.Drawn + " curves drawn wide in " + s.ToString("0.00", CultureInfo.InvariantCulture) + " s, "
                 + Wide.Native + " left to AutoCAD (" + Wide.Unknown + " in a block drawn apart from its references), "
                 + _regens + " regenerations asked" + (_lastRegen != null ? " (last: " + _lastRegen + ")" : "")
@@ -196,7 +202,7 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { _error = ex.Message; }
             State.DropAll();
             Monitor.Changed();
-            var now = (Settings.On, Settings.PlotStyle);
+            var now = (Settings.On, Settings.PlotStyle, Settings.Layer0, Settings.NoPlot);
             bool changed = _applied == null ? Settings.On : !_applied.Value.Equals(now) && (Settings.On || _applied.Value.On);
             _applied = now;
             if (!changed) return;
@@ -329,6 +335,10 @@ namespace AggioCad.Lineweights
     {
         public static bool On { get; private set; }
         public static bool PlotStyle { get; private set; }   // else the lineweight of the object
+        // The lineweight (hundredths of mm) of the objects on layer 0 and on the layers that do
+        // not plot, whatever their own or their pen; null: as any other object.
+        public static int? Layer0 { get; private set; }
+        public static int? NoPlot { get; private set; }
 
         public static void Read()
         {
@@ -341,6 +351,8 @@ namespace AggioCad.Lineweights
                     string k = key?.GetValue("DynalispScaledLineweights") as string;
                     On = (k == "Object" || k == "PlotStyle") && (key?.GetValue("DynalispDisplayOn") as string) == "1";
                     PlotStyle = k == "PlotStyle";
+                    Layer0 = Widths.Chosen(key?.GetValue("DynalispScaledLineweightsLayer0") as string);
+                    NoPlot = Widths.Chosen(key?.GetValue("DynalispScaledLineweightsNoPlot") as string);
                 }
             }
             catch { On = false; }

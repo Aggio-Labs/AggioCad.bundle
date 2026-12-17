@@ -57,7 +57,7 @@ namespace AggioCad.Lineweights
                 : view == s.Model ? "the Model tab" : view.Scale == 1 && s.Views.TryGetValue(vid, out _) ? "paper space (1:1)" : "a viewport of a layout";
             sb.AppendLine("Current view: " + where + ", 1 paper " + (s.Metric ? "mm" : "inch") + " = "
                 + N(view.Scale) + " drawing units, so 1 mm of lineweight = " + N(Widths.Of(1, view.Scale, s.Metric)) + " drawing units.");
-            sb.AppendLine("Plot style table: " + (view.Table == null ? "none found (the object lineweights are used)"
+            sb.AppendLine("Plot style table: " + (view.Table == null ? "none found: in Plot style, AutoCAD shows the lineweights there, as Not set"
                 : (view.Table.ColorDependent ? "colour-dependent (.ctb), the pen of each colour" : "named (.stb), the style of each object")) + ".");
 
             long h;
@@ -158,10 +158,17 @@ namespace AggioCad.Lineweights
             sb.Append(", lineweight " + Lw(p.Lineweight, s)
                 + (lw == (int)LineWeight.ByLayer ? " (ByLayer, of layer " + layerName + ")" : lw == (int)LineWeight.ByBlock ? " (ByBlock, of the block reference)" : lw == (int)LineWeight.ByLineWeightDefault ? " (Default: LWDEFAULT)" : ""));
 
+            if (Settings.PlotStyle && view.Table == null)
+                return sb.Append("; this tab has no plot style table, or it is not found: shown by AutoCAD, as Not set.").ToString();
             var style = Wide.Style(p, s, view.Table);
             double? pen = view.Table?.Millimetres(style);
             double mm;
-            if (pen is double t)
+            if (Wide.Chosen(p, s) is double chosen)
+            {
+                mm = chosen;
+                sb.Append("; " + (p.Layer == s.LayerZero ? "layer 0" : "a layer that does not plot") + ", shown at the lineweight chosen for it: " + N(mm) + " mm");
+            }
+            else if (pen is double t)
             {
                 mm = t;
                 sb.Append("; plotted with the pen " + style.Name + " of the plot style table: " + N(t) + " mm");

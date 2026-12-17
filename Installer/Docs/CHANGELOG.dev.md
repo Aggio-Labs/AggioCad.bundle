@@ -29,6 +29,21 @@ commits.
 - `Res/Catalogs/AggioCad`: the first catalog, built from the presets shipped;
   `Conventions/Catalogs.md`
 
+### #125 Choose the display of layer 0 and of the non-plotting layers
+
+- Display colors: `Rule` (Core `Modes.cs`: the colour of the mode, own, or a
+  colour chosen) for layer 0 and the layers that do not plot (Plot off, and
+  Defpoints: `Modes.NeverPlots`), in every mode; `Frame.Zero`, layer 0 first
+- Settings `DynalispDisplayColorsLayer0`, `...Layer0Color`, `...NoPlot` ("1"
+  own, as Keep non-plotting layers wrote it), `...NoPlotColor`: rows of the
+  Display colors window (`dz0`, `dzc`, `dnp`, `dnc`) in place of the `dcn`
+  check box; the `dcn` slot of the Lisp and the witness unchanged
+- Scaled lineweights: `DynalispScaledLineweightsLayer0`, `...NoPlot`
+  (hundredths of mm, `Widths.Chosen`), `Wide.Chosen` before the pen; new
+  window `Agl-Settings-Lineweights.xaml` (`lw0`, `lwn`), open button `slm`
+- Both read and written by `SettingsMore.cs` (`Rules`, slots `dcl` and `slw`
+  given to the Lisp); listed by DIAG-INTERFACE
+
 ### #114 Settings in pages with a side bar and a search
 
 - Windows engine: windows of pages, `Engine/Pages.cs`, `Win.Page` (`"*"` the
@@ -51,6 +66,34 @@ commits.
 - Preset windows: Set default removed; one setting, Group shown at opening
   (`DynalispPresetShowLast`): All each time, or the group shown last, kept in
   `DynalispPresetShow<tool>` by `PresetTabs.cs` as the window closes
+
+### #124 Add the Display wheel, display choices in a ring at the cursor
+
+- `Installer/Windows/Wheel.cs`: a see-through ring at the cursor (WPF,
+  `WS_EX_NOACTIVATE`, `Theme.Brushes`), its segments from
+  `DynalispDisplayWheelSlot1` to `8` (`WheelItems`: menus `slw`, `dcl`, `phs`,
+  their values, `aph`, `lwm`), 4 or 8 of them
+- Its shortcut (`DynalispDisplayWheelKey`: a key or a side button of the mouse,
+  `Ctrl+W` while not set, `None`: none)
+  caught in `Application.PreTranslateMessage`, only in the main window of
+  AutoCAD with no dialog open; held and released over a segment, it picks it
+- A choice sends `(Agl:WheelDo what value)` (`AggioCad.mnl`) when the drawing
+  is quiescent, else at idle once the command ends; the colors or lineweights
+  in use, clicked again, send an empty value (turned off)
+- New host App `Agl-DisplayWheel` (alias `DW`, Drawing Behaviors), its icon,
+  docs EN/FR and DevDocs; `(Agl:DisplayWheel "Status")` in Agl-Diagnostics
+- Agl-Settings > Display > Display wheel (`SettingsMore.cs`), its shortcut box
+  `agl:Win.Shortcut` (`Engine/Shortcut.cs`); the segments are chosen on the
+  wheel drawn (`agl:WheelPreview`, `Engine/WheelPreview.cs`), their lists
+  `wh1` to `wh8` hidden
+- `AcadShortcuts.cs`: the Shortcut keys of every CUIx loaded (menu groups, read
+  off the main thread as zips) and the keys AutoCAD keeps; a clash is named
+  under the box (`whkNote`, `ShortcutBox.Clash`) and in the wheel status
+- `PlotStyleCheck.cs`: in Plot style, a tab with no plot style table (or one
+  not found in the plot style folders) is shown as Not set by
+  `Wide.Width` and `Paints.PaintOf`, the setting kept; said at the command
+  line (once per drawing, tab and table), by `(Agl:PlotStyleTable)` after the
+  setters, in the Settings window (`Session.Note`) and on the wheel segments
 
 ### #123 Time Display colors, Scaled lineweights and the reactors in DIAG-RECORD
 
