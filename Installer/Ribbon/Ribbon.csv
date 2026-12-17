@@ -28,3 +28,4 @@ Setup;1;AGL-SYSVARS;;;
 Setup;>1;AGL-SETFILEPREFS;;;
 Analysis;;AGL-SIMULATION;*;;
 Troubleshooting;;AGL-DIAGNOSTICS;*;;
+Troubleshooting;;AGL-LINEWEIGHTMONITOR;;;

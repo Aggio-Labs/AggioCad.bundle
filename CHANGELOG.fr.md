@@ -37,6 +37,14 @@ Paramètres. Ouvrez-la avec Ctrl+W, ou un bouton latéral de votre souris ou une
 touche de votre choix, réglés avec ce que fait chaque segment dans
 Agl-Settings > Display > Display wheel, ou tapez DW.
 
+### Nouveau : Voir pourquoi une ligne s'affiche ainsi
+
+Passez le curseur sur le dessin : une petite boîte le suit et montre le calque,
+la couleur, le type de ligne et l'épaisseur de chaque objet tels que réglés et
+tels que résolus, sa plume, et la largeur et la couleur dans lesquelles il est
+affiché. Tapez LWM, ou cliquez sur Moniteur d'épaisseurs dans le groupe
+Dépannage ; appuyez sur Échap pour l'éteindre.
+
 ### Nouveau : Deux fonds plus doux pour l'espace objet
 
 Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le

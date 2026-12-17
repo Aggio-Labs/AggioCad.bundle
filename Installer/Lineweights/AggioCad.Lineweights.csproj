@@ -32,6 +32,8 @@
     <Copyright>Copyright (C) 2026 Samuel Martineau, GNU General Public License v3</Copyright>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- WPF: the box of the Lineweight monitor (Box.cs) -->
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <!-- The library and its tests are projects of their own; only the code of the library is
