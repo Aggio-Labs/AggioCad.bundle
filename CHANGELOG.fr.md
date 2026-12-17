@@ -20,13 +20,16 @@ style de tracé de la présentation : une plume épaisse paraît épaisse avant
 d'imprimer. Dans l'onglet Objet, l'échelle d'annotation donne la largeur ; dans
 une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
 Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
-ligne paraît trop épaisse.
+ligne paraît trop épaisse. Son bouton d'ouverture donne au calque 0 et aux
+calques qui ne s'impriment pas, comme Defpoints, une épaisseur à eux.
 
 ### Nouveau : Le dessin dans les couleurs où il s'imprime, ou de ses disciplines
 
 Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style), ou
 dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
-tracés. Activez-le dans Agl-Settings > Display > Display colors.
+tracés. Activez-le dans Agl-Settings > Display > Display colors. Son bouton
+d'ouverture règle les couleurs, aussi celle du calque 0 et des calques qui ne
+s'impriment pas, par exemple un gris pour Defpoints.
 
 ### Nouveau : Voir pourquoi une ligne s'affiche ainsi
 

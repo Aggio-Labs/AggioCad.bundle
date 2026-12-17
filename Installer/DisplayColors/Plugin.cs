@@ -24,9 +24,11 @@
 //     it plots in with the plot style table of the layout (the pen, grey, screened; black in
 //     colour 7, black on a light background and white on a dark one). Designator, MajorGroup
 //     and Phase read the name of the layer (A-Wall-Full-N) and take the colour of its code in
-//     Res\DisplayColors.csv (its user copy when there is one). With DynalispDisplayColorsNoPlot
-//     (Keep non-plotting layers of the Display colors window), an object on a layer that does
-//     not plot keeps its own colour.
+//     Res\DisplayColors.csv (its user copy when there is one). In every mode, an object on
+//     layer 0 (DynalispDisplayColorsLayer0) or on a layer that does not plot, Defpoints too
+//     (DynalispDisplayColorsNoPlot), may be shown in the colour of the mode (the default), in
+//     its own ("1") or in a colour chosen (...Layer0Color, ...NoPlotColor, when not "1"): the
+//     Display colors window.
 //   - A DrawableOverrule of every entity (Paints.cs) sets the colour after the entity set its
 //     own (SetAttributes). It stands aside while a plot is made (BeginPlot to EndPlot).
 //   - The colour of each layer and the plot style table of each layout are read once by
@@ -72,7 +74,7 @@ namespace AggioCad.DisplayColors
         static int _regens;
         static bool _idle;
         static bool _waiting;      // a check waits for the end of a command or a plot
-        static (Mode Mode, DateTime Colors, bool NoPlot, int Texts)? _applied;
+        static (Mode Mode, DateTime Colors, string Layer0, string NoPlot, int Texts)? _applied;
         static readonly int Regenerated = Steps.Name("display colors: idle check and regeneration"),
             Changed = Steps.Name("display colors: layers and layouts changed"),
             Switched = Steps.Name("display colors: drawing switched");
@@ -124,7 +126,8 @@ namespace AggioCad.DisplayColors
                 + (Settings.Mode == Mode.PlotStyle
                     ? (State.Missing != null ? ", plot style table not found: " + State.Missing : "")
                     : ", colours of " + (Settings.ColorsFile ?? "(none)"))
-                + (Settings.KeepNoPlot ? ", non-plotting layers kept" : "")
+                + (Settings.Layer0.Kind != RuleKind.Mode ? ", layer 0 " + Settings.Layer0 : "")
+                + (Settings.NoPlot.Kind != RuleKind.Mode ? ", non-plotting layers " + Settings.NoPlot : "")
                 + (Settings.Texts == 1 ? "" : Settings.Texts == 0 ? ", texts left to AutoCAD" : ", texts and attributes copied")
                 + ", " + Paints.Painted + " objects painted, " + Paints.Parted + " drawn in parts"
                 + (Paints.LastError != null ? ", last error: " + Paints.LastError : "")
@@ -192,7 +195,7 @@ namespace AggioCad.DisplayColors
                 foreach (Document doc in AcApp.DocumentManager) State.Of(doc.Database);
                 SetActive();
             }
-            var now = (Settings.Mode, Settings.ColorsTime, Settings.KeepNoPlot, Settings.Texts);
+            var now = (Settings.Mode, Settings.ColorsTime, Settings.Layer0.ToString(), Settings.NoPlot.ToString(), Settings.Texts);
             bool changed = _applied == null ? Settings.Mode != Mode.ByLayer : !_applied.Value.Equals(now);
             _applied = now;
             if (!changed) return;
@@ -347,7 +350,9 @@ namespace AggioCad.DisplayColors
         public static ColorTable Colors { get; private set; } = new ColorTable();
         public static string ColorsFile { get; private set; }
         public static DateTime ColorsTime { get; private set; }
-        public static bool KeepNoPlot { get; private set; }
+        // Layer 0 and the layers that do not plot, in every mode (Rule, Core\Modes.cs):
+        public static Rule Layer0 { get; private set; } = Rule.ByMode;
+        public static Rule NoPlot { get; private set; } = Rule.ByMode;
         public static int Texts { get; private set; } = 1;
 
         public static void Read()
@@ -360,7 +365,12 @@ namespace AggioCad.DisplayColors
                 {
                     Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
                         ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
-                    KeepNoPlot = (key?.GetValue("DynalispDisplayColorsNoPlot") as string) == "1";
+                    // "1" their own colour (Keep non-plotting layers), else the colour of ...Color,
+                    // else the colour of the mode (the Display colors window):
+                    Layer0 = Rule.Parse(key?.GetValue("DynalispDisplayColorsLayer0") as string,
+                        key?.GetValue("DynalispDisplayColorsLayer0Color") as string);
+                    NoPlot = Rule.Parse(key?.GetValue("DynalispDisplayColorsNoPlot") as string,
+                        key?.GetValue("DynalispDisplayColorsNoPlotColor") as string);
                     // What texts are drawn as a copy, not in Agl-Settings (DynalispDisplayColorsTexts):
                     // "0" only an Mtext with colour codes, (default) every Mtext, "2" also texts
                     // and attributes (a copy of them crashed AutoCAD opening a drawing, 2026-12-14).

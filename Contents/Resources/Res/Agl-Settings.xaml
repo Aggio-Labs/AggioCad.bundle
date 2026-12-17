@@ -150,11 +150,12 @@
                   <ComboBox x:Name="ftb" DockPanel.Dock="Right" Width="260"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="File tabs"/>
                 </DockPanel>
-                <DockPanel Margin="0,0,0,6" ToolTip="Shows the lines on the screen as wide as they print, at the scale of the drawing or of each viewport: by the lineweight of each object, or by the pen of the plot style of the layout.">
+                <DockPanel Margin="0,0,0,6" ToolTip="Shows the lines on the screen as wide as they print, at the scale of the drawing or of each viewport: by the lineweight of each object, or by the pen of the plot style of the layout. The square button chooses the lineweight of layer 0 and of the non-plotting layers, such as Defpoints.">
                   <ComboBox x:Name="slw" DockPanel.Dock="Right" Width="260"/>
+                  <agl:OpenButton x:Name="slm" DockPanel.Dock="Right" Margin="0,0,6,0" agl:Win.Open="Agl-Settings-Lineweights.xaml"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Scaled lineweights"/>
                 </DockPanel>
-                <DockPanel ToolTip="Shows each object in the color it prints in (Plot style), or in the color of its discipline, major group or phase. Only the screen changes: plots stay as they are. The square button edits the colors of each mode.">
+                <DockPanel ToolTip="Shows each object in the color it prints in (Plot style), or in the color of its discipline, major group or phase. Only the screen changes: plots stay as they are. The square button edits the colors of each mode, and the color of layer 0 and of the non-plotting layers, such as Defpoints.">
                   <ComboBox x:Name="dcl" DockPanel.Dock="Right" Width="260"/>
                   <agl:OpenButton x:Name="dcm" DockPanel.Dock="Right" Margin="0,0,6,0" agl:Win.Open="Agl-Settings-DisplayColors.xaml"/>
                   <TextBlock Style="{DynamicResource Dyl.Label}" Text="Display colors"/>

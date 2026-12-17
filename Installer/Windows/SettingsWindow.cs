@@ -269,6 +269,8 @@ namespace AggioCad.Windows
             // (the open buttons of Layer keys run the commands of the reactors' cards:)
             if (s.Off.Contains("lph")) s.Off.Add("lkp");
             if (s.Off.Contains("lol")) s.Off.Add("lko");
+            // (the open button of Scaled lineweights, its layer 0 and non-plotting layers:)
+            if (s.Off.Contains("slw")) s.Off.Add("slm");
             if (!drawing)
                 foreach (var k in Commands)
                 {

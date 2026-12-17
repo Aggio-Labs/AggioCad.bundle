@@ -26,8 +26,9 @@
 //     its block reference is shown with (Context, a stack of the references drawn): AutoCAD
 //     would give it the colour of the reference in the drawing; a block drawn apart from its
 //     references (not known) leaves it ByBlock;
-//   - with Keep non-plotting layers (Settings.KeepNoPlot), an object on a layer that does not
-//     plot keeps its own colour.
+//   - an object on layer 0 (top level, or in a block reference on layer 0), or on a layer that
+//     does not plot (Plot off, or Defpoints), is shown as its rule says (Settings.Layer0,
+//     Settings.NoPlot): the colour of the mode, its own, or a colour chosen; layer 0 first.
 // A text (an Mtext, a text, an attribute) sets its own colour when it draws, after
 // SetAttributes, and a multileader, a leader and a table the colours of their parts (a leader
 // draws its lines ByBlock, which AutoCAD resolves with its colour in the drawing): WorldDraw (Parts)
@@ -188,6 +189,7 @@ namespace AggioCad.DisplayColors
             public int LayerAci, LayerRgb;
             public string LayerPlotStyle;
             public bool NoPlot;        // its layer does not plot
+            public bool Zero;          // its layer is layer 0 (in a block: the one it takes)
             public int Aci, Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
             public string PlotStyle;
         }
@@ -209,6 +211,7 @@ namespace AggioCad.DisplayColors
                 f.LayerRgb = o.LayerRgb;
                 f.LayerPlotStyle = o.LayerPlotStyle;
                 f.NoPlot = o.NoPlot;
+                f.Zero = o.Zero;
             }
             else
             {
@@ -218,6 +221,7 @@ namespace AggioCad.DisplayColors
                 f.LayerRgb = l?.Rgb ?? 0xFFFFFF;
                 f.LayerPlotStyle = l?.PlotStyle;
                 f.NoPlot = l?.NoPlot ?? false;
+                f.Zero = e.LayerId == s.Layer0;
             }
             if (col.IsByLayer) { f.Aci = f.LayerAci; f.Rgb = f.LayerRgb; }
             else if (col.IsByBlock) { f.Aci = outer?.Aci ?? 7; f.Rgb = outer?.Rgb ?? 0xFFFFFF; }
@@ -232,10 +236,13 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        // The colour of the mode of what an object is shown with, null: its own.
+        // The colour of the mode of what an object is shown with, null: its own; on layer 0 or
+        // on a layer that does not plot, as its rule says.
         internal static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
         {
-            if (Settings.KeepNoPlot && f.NoPlot) return null;
+            var rule = f.Zero && Settings.Layer0.Kind != RuleKind.Mode ? Settings.Layer0
+                     : f.NoPlot ? Settings.NoPlot : Rule.ByMode;
+            if (rule.Kind != RuleKind.Mode) return rule.Of(null);
             if (mode != Mode.PlotStyle) return f.LayerPaint;
             if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
             PlotStyle style = null;

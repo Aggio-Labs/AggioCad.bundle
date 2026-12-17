@@ -161,7 +161,12 @@ namespace AggioCad.Lineweights
             var style = Wide.Style(p, s, view.Table);
             double? pen = view.Table?.Millimetres(style);
             double mm;
-            if (pen is double t)
+            if (Wide.Chosen(p, s) is double chosen)
+            {
+                mm = chosen;
+                sb.Append("; " + (p.Layer == s.LayerZero ? "layer 0" : "a layer that does not plot") + ", shown at the lineweight chosen for it: " + N(mm) + " mm");
+            }
+            else if (pen is double t)
             {
                 mm = t;
                 sb.Append("; plotted with the pen " + style.Name + " of the plot style table: " + N(t) + " mm");

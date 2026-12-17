@@ -51,13 +51,16 @@ namespace AggioCad.DisplayColors
                         if (s == null) return "its own, the drawing is not read yet" + by;
                         if (!Paints.Resolve(e, s, outer, out var f)) return "its own, its block is not known" + by;
                         if (i < path.Length - 1) { outer = f; continue; }
-                        if (Settings.KeepNoPlot && f.NoPlot) return "its own, its layer does not plot" + by;
+                        string rule = f.Zero && Settings.Layer0.Kind != RuleKind.Mode ? "layer 0"
+                                    : f.NoPlot && Settings.NoPlot.Kind != RuleKind.Mode ? "its layer does not plot" : null;
+                        if (rule != null && (rule == "layer 0" ? Settings.Layer0 : Settings.NoPlot).Kind == RuleKind.Own)
+                            return "its own, " + rule + by;
                         var p = Paints.PaintOf(f, s, s.TableOf(e.BlockId), mode);
                         if (p != null)
                         {
                             rgb = p.True ? (p.R << 16) | (p.G << 8) | p.B
                                  : p.Aci > 0 && p.Aci < 256 ? Autodesk.AutoCAD.Colors.EntityColor.LookUpRgb((byte)p.Aci) & 0xFFFFFF : -1;
-                            return Text(p) + by;
+                            return Text(p) + (rule != null ? ", " + rule : "") + by;
                         }
                         return (mode == Mode.PlotStyle ? "its own true color" : "its own, no color for its layer") + by;
                     }
