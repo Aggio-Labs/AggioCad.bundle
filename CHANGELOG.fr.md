@@ -28,6 +28,14 @@ Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style),
 dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
 tracés. Activez-le dans Agl-Settings > Display > Display colors.
 
+### Nouveau : Voir pourquoi une ligne s'affiche ainsi
+
+Passez le curseur sur le dessin : une petite boîte le suit et montre le calque,
+la couleur, le type de ligne et l'épaisseur de chaque objet tels que réglés et
+tels que résolus, sa plume, et la largeur et la couleur dans lesquelles il est
+affiché. Tapez LWM, ou cliquez sur Moniteur d'épaisseurs dans le groupe
+Dépannage ; appuyez sur Échap pour l'éteindre.
+
 ### Nouveau : Deux fonds plus doux pour l'espace objet
 
 Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le

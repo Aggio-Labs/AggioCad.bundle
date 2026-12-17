@@ -54,6 +54,21 @@ commits.
 - Recorder: the commands of the minute by name in its summary and in a Bug
   now; the restack of Auto draw order after a layer command is its own step
 
+### #122 Show the lineweight and the properties of the object under the cursor
+
+- New host App `Agl-LineweightMonitor` (alias `LWM`, Troubleshooting): toggles
+  `(Agl:LineweightMonitor)` of `AggioCad.Lineweights.dll` for the session
+- `Monitor.cs`: at each move of the `PointMonitor`, each property as set then
+  resolved along the block path, pen and width as `Wide.cs` draws them
+- `Box.cs`: a see-through WPF box beside the cursor (swatch and rows), the mouse
+  goes through it; Escape (`PreTranslateMessage`) turns the monitor off
+- `ROLLOVERTIPS` is 0 while the monitor is on (it covered the box), its value
+  kept in `DynalispLineweightMonitorTips` and given back off, at quit or at the
+  next start
+- `AggioCad.DisplayColors.dll`: `Explain.Shown(ObjectId[], out int)`, the colour,
+  called by reflection (no reference between the two plugins)
+- Ribbon button and icon, docs EN/FR and DevDocs page
+
 ### #113 Fix the lineweights of multileader blocks and during a plot
 
 - Scaled lineweights: the idle check waits during a plot or its preview
