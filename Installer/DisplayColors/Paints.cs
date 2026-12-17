@@ -26,8 +26,9 @@
 //     its block reference is shown with (Context, a stack of the references drawn): AutoCAD
 //     would give it the colour of the reference in the drawing; a block drawn apart from its
 //     references (not known) leaves it ByBlock;
-//   - with Keep non-plotting layers (Settings.KeepNoPlot), an object on a layer that does not
-//     plot keeps its own colour.
+//   - an object on layer 0 (top level, or in a block reference on layer 0), or on a layer that
+//     does not plot (Plot off, or Defpoints), is shown as its rule says (Settings.Layer0,
+//     Settings.NoPlot): the colour of the mode, its own, or a colour chosen; layer 0 first.
 // A text (an Mtext, a text, an attribute) sets its own colour when it draws, after
 // SetAttributes, and a multileader, a leader and a table the colours of their parts (a leader
 // draws its lines ByBlock, which AutoCAD resolves with its colour in the drawing): WorldDraw (Parts)
@@ -40,6 +41,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
+using AggioCad.Diagnostics;
 using AggioCad.DisplayColors.Core;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.Colors;
@@ -60,10 +62,16 @@ namespace AggioCad.DisplayColors
         // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
         internal static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
 
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Given = Steps.Name("display colors: colours given"),
+            Redrawn = Steps.Name("display colors: texts drawn in parts"),
+            Read = Steps.Name("display colors: blocks and dimensions read");
+
         public override int SetAttributes(Drawable d, DrawableTraits traits)
         {
             int flags = base.SetAttributes(d, traits);
             if (Plotting) return flags;
+            long t0 = Steps.Begin();
             try
             {
                 if (!(d is Entity e) || e.Database == null) return flags;
@@ -82,6 +90,7 @@ namespace AggioCad.DisplayColors
                 Interlocked.Increment(ref Painted);
             }
             catch (System.Exception ex) { LastError = ex.Message; }
+            finally { Steps.End(Given, t0); }
             return flags;
         }
 
@@ -180,6 +189,7 @@ namespace AggioCad.DisplayColors
             public int LayerAci, LayerRgb;
             public string LayerPlotStyle;
             public bool NoPlot;        // its layer does not plot
+            public bool Zero;          // its layer is layer 0 (in a block: the one it takes)
             public int Aci, Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
             public string PlotStyle;
         }
@@ -201,6 +211,7 @@ namespace AggioCad.DisplayColors
                 f.LayerRgb = o.LayerRgb;
                 f.LayerPlotStyle = o.LayerPlotStyle;
                 f.NoPlot = o.NoPlot;
+                f.Zero = o.Zero;
             }
             else
             {
@@ -210,6 +221,7 @@ namespace AggioCad.DisplayColors
                 f.LayerRgb = l?.Rgb ?? 0xFFFFFF;
                 f.LayerPlotStyle = l?.PlotStyle;
                 f.NoPlot = l?.NoPlot ?? false;
+                f.Zero = e.LayerId == s.Layer0;
             }
             if (col.IsByLayer) { f.Aci = f.LayerAci; f.Rgb = f.LayerRgb; }
             else if (col.IsByBlock) { f.Aci = outer?.Aci ?? 7; f.Rgb = outer?.Rgb ?? 0xFFFFFF; }
@@ -224,17 +236,20 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        // The colour of the mode of what an object is shown with, null: its own.
-        static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
+        // The colour of the mode of what an object is shown with, null: its own; on layer 0 or
+        // on a layer that does not plot, as its rule says.
+        internal static Paint PaintOf(Frame f, State s, PlotStyleTable table, Mode mode)
         {
-            if (Settings.KeepNoPlot && f.NoPlot) return null;
+            // No plot style table for the tab, or not found: its own colour, as Not set (Samuel,
+            // 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so), layer 0 and the
+            // layers that do not plot too:
+            if (mode == Mode.PlotStyle && table == null) return null;
+            var rule = f.Zero && Settings.Layer0.Kind != RuleKind.Mode ? Settings.Layer0
+                     : f.NoPlot ? Settings.NoPlot : Rule.ByMode;
+            if (rule.Kind != RuleKind.Mode) return rule.Of(null);
             if (mode != Mode.PlotStyle) return f.LayerPaint;
             if (f.Aci <= 0) return null;   // a true colour (its own or its layer's) is kept
-            PlotStyle style = null;
-            if (table != null)
-                style = table.ColorDependent
-                    ? table.OfColor(f.Aci)
-                    : table.OfName(f.PlotStyle);
+            PlotStyle style = table.ColorDependent ? table.OfColor(f.Aci) : table.OfName(f.PlotStyle);
             return Modes.Plotted(style?.Rgb, f.Rgb, f.Aci == 7, style?.Grayscale ?? false, style?.Screen ?? 100);
         }
 
@@ -288,11 +303,13 @@ namespace AggioCad.DisplayColors
                      || e is DBText && Settings.Texts == 2
                      || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
                 return base.WorldDraw(d, wd);
+            long t0 = Steps.Begin();
             try
             {
                 if (Paints.DrawParts(e, wd)) { Interlocked.Increment(ref Paints.Parted); return true; }
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Paints.Redrawn, t0); }
             return base.WorldDraw(d, wd);
         }
     }
@@ -324,12 +341,14 @@ namespace AggioCad.DisplayColors
         {
             _stack ??= new List<Paints.Frame?>();
             Paints.Frame? f = null;
+            long t0 = Steps.Begin();
             try
             {
                 var s = e?.Database != null && !Paints.Plotting ? State.ForDraw(e.Database) : null;
                 if (s != null && Paints.Resolve(e, s, Top, out var r)) f = r;
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
+            finally { Steps.End(Paints.Read, t0); }
             _stack.Add(f);
         }
 

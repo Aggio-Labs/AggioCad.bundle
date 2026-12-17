@@ -174,10 +174,10 @@
 
     <DockPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,12,0,0">
       <Button x:Name="vsc" DockPanel.Dock="Left" Margin="0" Content="Open in VS Code" agl:Win.Close="3"/>
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Margin="14,0,16,0" Content="Open Docs"/>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <Button Content="_Save" IsDefault="True"/>
         <Button Content="_Cancel" IsCancel="True"/>
-        <Button x:Name="docs" Content="Open Docs"/>
       </StackPanel>
       <!-- An alias refused once saved (an AutoCAD command: Agl:SuiteWinBad): -->
       <TextBlock x:Name="error" Style="{DynamicResource Dyl.Error}" Margin="16,0,8,0" VerticalAlignment="Center"/>

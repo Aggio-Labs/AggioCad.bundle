@@ -105,10 +105,12 @@
     </GroupBox>
     <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,10,0,0" agl:Win.VisibleBy="prp" Text="Commands on: the commands run the steps checked, then the native command."/>
     <TextBlock Style="{DynamicResource Dyl.Desc}" Margin="2,10,0,0" agl:Win.VisibleBy="!prp" Text="Commands off: the steps run once Commands is on (Agl-Settings, Overrides)."/>
-    <StackPanel Margin="0,10,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="OK" IsDefault="True"/>
-      <Button Content="_Cancel" IsCancel="True"/>
-      <Button x:Name="docs" Content="Open Docs"/>
-    </StackPanel>
+    <DockPanel Margin="0,10,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="OK" IsDefault="True"/>
+        <Button Content="_Cancel" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
   </StackPanel>
 </Window>

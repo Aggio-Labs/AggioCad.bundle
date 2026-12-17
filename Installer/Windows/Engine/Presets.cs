@@ -89,13 +89,13 @@
 // column n of the preset shown (the layers of an assembly preset); pst.many is "1" while
 // several presets are selected (a rule greys it out then: it is for one preset only).
 //
-// It gives back pst/rows and pst/als as edited, pst.idx, pst.sel, pst.shw, pst.shd ("1":
-// Set default was clicked, the group shown is the one the window opens on), and the values
+// It gives back pst/rows and pst/als as edited, pst.idx, pst.sel, pst.shw (the group shown,
+// the one the window opens on next time when Group shown of Agl-Settings says so), and the values
 // of the window (flt, srt...). The controls the editor keeps up to date, by their key:
 //
 //   lst  the list (its items: PresetItem, shown by its ItemTemplate: Spec, Group, Name,
-//        Aliases), flt the filter, srt the sort (Name, Group), shg the Show group, shd Set
-//        default, pcn how many are listed, mpv the preview of the preset shown, prm its
+//        Aliases), flt the filter, srt the sort (Name, Group), shg the Show group, pcn how
+//        many are listed, mpv the preview of the preset shown, prm its
 //        status, src its command, mat the material, mgr the group of the materials it
 //        lists (with mgr/list), new cpy del rst all the buttons,
 //        als aln aad aren adel ams the aliases panel, error the messages.
@@ -1145,7 +1145,6 @@ namespace AggioCad.Windows
                 case "del": if (Check()) Delete(); return true;
                 case "rst": Reset(); return true;
                 case "all": ResetAll(); return true;
-                case "shd": ShowDefault(); return true;
                 case "vnw" when Fam: if (Check()) VariantAdd(); return true;
                 case "vdl" when Fam: if (Check()) VariantDelete(); return true;
                 case "aad": AliasAdd(); return true;
@@ -1292,13 +1291,6 @@ namespace AggioCad.Windows
                 if (Def(_rows[i]) is string[] d) _rows[i] = (string[])d.Clone();
             Rename(-1);
             Show();
-        }
-
-        // Set default: the group shown is the one the window opens on (the Lisp saves it):
-        void ShowDefault()
-        {
-            _s.Values["pst.shd"] = "1";
-            _v.Error(_title + " now opens on " + (_shw.Length == 0 ? "every group." : "the group " + _shw + "."));
         }
 
         // A question, OK / Cancel, in the look of the window:

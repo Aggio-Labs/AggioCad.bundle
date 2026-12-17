@@ -20,19 +20,72 @@ style de tracé de la présentation : une plume épaisse paraît épaisse avant
 d'imprimer. Dans l'onglet Objet, l'échelle d'annotation donne la largeur ; dans
 une présentation, chaque fenêtre montre sa propre échelle. Activez-le dans
 Agl-Settings > Display > Scaled lineweights ; l'Assistant peut dire pourquoi une
-ligne paraît trop épaisse.
+ligne paraît trop épaisse. Son bouton d'ouverture donne au calque 0 et aux
+calques qui ne s'impriment pas, comme Defpoints, une épaisseur à eux.
 
 ### Nouveau : Le dessin dans les couleurs où il s'imprime, ou de ses disciplines
 
 Affichez chaque objet à l'écran dans la couleur où il s'imprime (Plot style), ou
 dans la couleur de sa discipline, de son groupe ou de sa phase, sans changer les
-tracés. Activez-le dans Agl-Settings > Display > Display colors.
+tracés. Activez-le dans Agl-Settings > Display > Display colors. En Plot style,
+pour les couleurs et les épaisseurs, un onglet sans sa table de styles de tracé
+s'affiche comme non réglé, et AggioCad vous dit pourquoi. Son bouton
+d'ouverture règle les couleurs, aussi celle du calque 0 et des calques qui ne
+s'impriment pas, par exemple un gris pour Defpoints.
+
+### Nouveau : Une roue d'affichage au curseur
+
+Une roue de choix s'ouvre autour du curseur, comme le menu radial d'une souris
+3D : un clic change les couleurs d'affichage ou les épaisseurs à leur largeur
+imprimée, rend une autre phase active ou active l'Auto-phase, sans ouvrir les
+Paramètres. Ouvrez-la avec Ctrl+W, ou un bouton latéral de votre souris ou une
+touche de votre choix, réglés avec ce que fait chaque segment dans
+Agl-Settings > Display > Display wheel, ou tapez DW.
+
+### Nouveau : Voir pourquoi une ligne s'affiche ainsi
+
+Passez le curseur sur le dessin : une petite boîte le suit et montre le calque,
+la couleur, le type de ligne et l'épaisseur de chaque objet tels que réglés et
+tels que résolus, sa plume, et la largeur et la couleur dans lesquelles il est
+affiché. Tapez LWM, ou cliquez sur Moniteur d'épaisseurs dans le groupe
+Dépannage ; appuyez sur Échap pour l'éteindre.
 
 ### Nouveau : Deux fonds plus doux pour l'espace objet
 
 Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
 noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
 Model space.
+
+### Modification : Les paramètres en pages, avec une barre latérale et une recherche
+
+Agl-Settings montre maintenant tous ses réglages, page après page, ou une seule
+page choisie dans une barre latérale, et une recherche trouve tout réglage par
+son nom ou par ce qu'il fait. Les réglages qui
+avaient leur propre fenêtre sont des sections de ces pages, chacune activée par
+l'interrupteur à côté de son titre.
+Tout se règle maintenant à partir de là : vos fichiers, la taille des
+fenêtres, les commandes et alias, les clés de calque, le préréglage d'ordre
+d'affichage. La fenêtre s'ouvre sur tous les réglages, prête pour une
+recherche. Les fenêtres de préréglages s'ouvrent sur tous les groupes, ou sur
+le dernier groupe montré si vous préférez : un seul choix dans Settings pour
+toutes.
+
+![La fenêtre des paramètres et sa barre latérale](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
+
+### Modification : Open Docs devient un petit lien
+
+Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
+loin des boutons qui ferment la fenêtre.
+
+### Correction : System Variables s'ouvre sur un profil vide
+
+Agl-SysVars s'arrêtait sur une erreur quand son profil n'avait encore aucune
+variable.
+
+### Correctif : L'enregistrement chronomètre tout AggioCad
+
+DIAG-RECORD chronomètre aussi Display colors, Scaled lineweights et les
+réacteurs : un moment lent nomme la partie d'AggioCad qui tournait.
 
 ## 2.3 - 2026-12-14
 

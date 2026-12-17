@@ -42,7 +42,7 @@ namespace AggioCad.DisplayColors
             public int Aci;            // its colour: 1 to 255, or -1 for a true colour
             public int Rgb;            // its colour as 0xRRGGBB
             public string PlotStyle;
-            public bool NoPlot;
+            public bool NoPlot;        // its Plot off, or Defpoints (never plotted)
         }
 
         readonly ConcurrentDictionary<ObjectId, Layer> _layers = new ConcurrentDictionary<ObjectId, Layer>();
@@ -122,7 +122,7 @@ namespace AggioCad.DisplayColors
         // A layer added or modified: worked out again. What changed in a layer that was known
         // and that changes what its objects are shown in (they must be regenerated), null when
         // nothing did: with a mode of layers only its colour of the mode, with Plot style its
-        // colour and plot style; with Keep non-plotting layers its Plot.
+        // colour and plot style; with a rule for the layers that do not plot, its Plot.
         public static string LayerChanged(LayerTableRecord l)
         {
             var s = Find(l.Database);
@@ -138,7 +138,7 @@ namespace AggioCad.DisplayColors
             if (what == null && !Same(k.Paint, n.Paint)) what = "colour of the mode";
             if (what == null && plotStyle && (k.Aci != n.Aci || k.Rgb != n.Rgb)) what = "colour";
             if (what == null && plotStyle && !string.Equals(k.PlotStyle, n.PlotStyle, StringComparison.OrdinalIgnoreCase)) what = "plot style";
-            if (what == null && Settings.KeepNoPlot && k.NoPlot != n.NoPlot) what = "plot";
+            if (what == null && Settings.NoPlot.Kind != RuleKind.Mode && k.NoPlot != n.NoPlot) what = "plot";
             return what == null ? null : "layer " + n.Name + " " + what;
         }
 
@@ -191,7 +191,7 @@ namespace AggioCad.DisplayColors
                 Aci = c.IsByAci ? c.ColorIndex : -1,
                 Rgb = (c.ColorValue.R << 16) | (c.ColorValue.G << 8) | c.ColorValue.B,
                 PlotStyle = ps,
-                NoPlot = !l.IsPlottable,
+                NoPlot = !l.IsPlottable || Modes.NeverPlots(l.Name),
             };
         }
 
