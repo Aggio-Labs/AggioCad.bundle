@@ -59,6 +59,29 @@ Monitor in the Troubleshooting panel; press Escape to turn it off.
 Dark gray and Dark blue, the navy of old blueprints, are softer than black under
 white lines. Pick one in Agl-Settings > Display > Model space.
 
+### Change: Settings in pages, with a side bar and a search
+
+Agl-Settings now shows all its settings one page under the other, or one page
+picked in a side bar, and a search finds any setting by its name or by what it
+does. The settings that had their own window are
+sections of these pages, each turned on by the switch next to its title.
+Everything is set from there now: your files, the window sizes, the
+commands and aliases, the layer keys, the draw order preset. The window opens
+on all the settings, ready for a search. The preset windows open on every
+group, or on the group shown last if you prefer: one choice in Settings for
+all of them.
+
+![The Settings window and its side bar](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
+
+### Change: Open Docs is a small link
+
+In every window, Open Docs is now a small link at the bottom left, away from
+the buttons that close the window.
+
+### Fix: System Variables opens with an empty profile
+
+Agl-SysVars stopped with an error when its profile had no variable yet.
+
 ### Fix: The recording times all of AggioCad
 
 DIAG-RECORD now also times Display colors, Scaled lineweights and the reactors,

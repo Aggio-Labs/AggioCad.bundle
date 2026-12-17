@@ -6,11 +6,11 @@
 # root of the repository. A window added or changed gets its row in the same change.
 # Window;Sample;Picture[;Section[;Rows]]
 Contents/Resources/Res/Agl-Settings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-window.png
-Contents/Resources/Res/Agl-Settings-DrawingSettings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-DrawingSettings.png
-Contents/Resources/Res/Agl-Settings-Display.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-Display.png
+Contents/Resources/Res/Agl-Settings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-DrawingSettings.png;GroupBox:dso
+Contents/Resources/Res/Agl-Settings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-Display.png;GroupBox:dpo
 Contents/Resources/Res/Agl-Settings-DisplayColors.xaml;Agl-Settings.txt;Contents/Resources/Docs/Core/images/Agl-Settings-DisplayColors.png
-Contents/Resources/Res/Agl-Settings-ConvertedUnits.xaml;Agl-Settings.txt;Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png
-Contents/Resources/Res/Agl-Settings-FilePreferences.xaml;Agl-Settings.txt;Contents/Resources/Docs/Setup/images/Agl-SetFilePrefs-window.png
+Contents/Resources/Res/Agl-Settings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Plugins/images/ConvertedUnits-window.png;GroupBox:cvo
+Contents/Resources/Res/Agl-Settings.xaml;Agl-Settings.txt;Contents/Resources/Docs/Setup/images/Agl-SetFilePrefs-window.png;GroupBox:pfo
 Contents/Resources/Res/Agl-Settings-OutputPrep.xaml;Agl-Settings.txt;Contents/Resources/Docs/Output/images/Agl-CmdOptimizer-window.png
 Contents/Resources/Res/Agl-Gallery.xaml;Agl-Gallery.txt;Contents/Resources/Docs/Draw/images/Agl-Gallery-window.png
 Contents/Resources/Res/Agl-Gallery.xaml;Agl-Gallery-Shapes.txt;Contents/Resources/Docs/Draw/images/Agl-Gallery-shapes.png

@@ -29,11 +29,13 @@
         xmlns:agl="clr-namespace:AggioCad.Windows"
         Title="AggioCad - Object Layer Keys" agl:Win.Docs="Layer\Agl-ObjectLayerKeys.htm">
   <DockPanel Margin="14" Width="720">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button Content="OK" IsDefault="True"/>
-      <Button Content="_Cancel" IsCancel="True"/>
-      <Button x:Name="docs" Content="Open Docs"/>
-    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Content="Open Docs"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="OK" IsDefault="True"/>
+        <Button Content="_Cancel" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
     <TextBlock x:Name="ons" DockPanel.Dock="Bottom" Style="{DynamicResource Dyl.Desc}" Margin="2,10,0,0" TextWrapping="Wrap"/>
 
     <!-- The kind selected (several: the key given to all of them): -->

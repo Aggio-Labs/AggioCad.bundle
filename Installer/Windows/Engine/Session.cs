@@ -315,6 +315,11 @@ namespace AggioCad.Windows
             var ink = (Color)ColorConverter.ConvertFromString(colors["Muted"]);
             d["Dyl.HatchA"] = Hatch(ink, 45);
             d["Dyl.HatchB"] = Hatch(ink, -45);
+            // The words a search found (Pages.cs), in the blue of what is picked, see through:
+            var accent = (Color)ColorConverter.ConvertFromString(colors["Accent"]);
+            var mark = new SolidColorBrush(Color.FromArgb(dark ? (byte)0x66 : (byte)0x40, accent.R, accent.G, accent.B));
+            mark.Freeze();
+            d["Dyl.Mark"] = mark;
             return d;
         }
 
@@ -388,6 +393,8 @@ namespace AggioCad.Windows
         internal RowsEditor Rows;
         // The list of the Startup Suite window (its list named "lst", the rows ste/rows, Suite.cs):
         internal SuiteEditor Suite;
+        // The pages of a window of pages, its side bar and its search (Pages.cs):
+        internal PagesView Pages;
         internal Session Session => _s;
 
         internal View(Session s, Window w, string dir)
@@ -743,6 +750,7 @@ namespace AggioCad.Windows
                 Rows = new RowsEditor(this, rl, _all);
             if (Suite == null && _s.Rows.ContainsKey(SuiteEditor.RowsKey) && Find("lst") is ListBox)
                 Suite = new SuiteEditor(this);
+            if (Pages == null) Pages = PagesView.Of(this, _all);
             _filling = true;
             try
             {
@@ -895,6 +903,7 @@ namespace AggioCad.Windows
             Presets?.Refresh();
             Rows?.Refresh();
             Suite?.Refresh();
+            Pages?.Apply();
         }
 
         // A rule of the values (Win.EnabledBy, Win.VisibleBy):

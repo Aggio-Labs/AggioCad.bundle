@@ -42,6 +42,32 @@ Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
 noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
 Model space.
 
+### Modification : Les paramètres en pages, avec une barre latérale et une recherche
+
+Agl-Settings montre maintenant tous ses réglages, page après page, ou une seule
+page choisie dans une barre latérale, et une recherche trouve tout réglage par
+son nom ou par ce qu'il fait. Les réglages qui
+avaient leur propre fenêtre sont des sections de ces pages, chacune activée par
+l'interrupteur à côté de son titre.
+Tout se règle maintenant à partir de là : vos fichiers, la taille des
+fenêtres, les commandes et alias, les clés de calque, le préréglage d'ordre
+d'affichage. La fenêtre s'ouvre sur tous les réglages, prête pour une
+recherche. Les fenêtres de préréglages s'ouvrent sur tous les groupes, ou sur
+le dernier groupe montré si vous préférez : un seul choix dans Settings pour
+toutes.
+
+![La fenêtre des paramètres et sa barre latérale](Contents/Resources/Docs/Core/images/Agl-Settings-window.png)
+
+### Modification : Open Docs devient un petit lien
+
+Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
+loin des boutons qui ferment la fenêtre.
+
+### Correction : System Variables s'ouvre sur un profil vide
+
+Agl-SysVars s'arrêtait sur une erreur quand son profil n'avait encore aucune
+variable.
+
 ### Correctif : L'enregistrement chronomètre tout AggioCad
 
 DIAG-RECORD chronomètre aussi Display colors, Scaled lineweights et les
