@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Moniteur d'épaisseurs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-LineweightMonitor.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Moniteur d'épaisseurs (Lineweight Monitor)</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commande</td>
+<td><span class="fixw">Agl-LineweightMonitor</span></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td><span class="fixw alias">LWM</span></td>
+</tr>
+</table>
+</div>
+<h2>Description du programme</h2>
+<p>Une ligne paraît trop épaisse, trop fine ou de la mauvaise couleur ? Passez le curseur dessus : une petite boîte suit le curseur et montre comment elle est réglée et ce avec quoi elle est affichée, pour voir tout de suite d'où viennent sa largeur et sa couleur.</p>
+<!-- picture: images/Agl-LineweightMonitor-use.gif -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">LWM</span>, ou cliquez sur <em>Moniteur d'épaisseurs</em> dans le groupe de fonctions Dépannage du ruban.</li>
+<li>Passez le curseur sur les objets, sans commande en cours : la boîte montre aussitôt l'objet sous le curseur.</li>
+<li>Lisez chaque propriété telle qu'elle est réglée sur l'objet, puis, après <span class="fixw">&gt;</span>, la valeur qu'elle prend (DuCalque, DuBloc, calque 0 d'un bloc).</li>
+<li>Appuyez sur Échap, ou tapez <span class="fixw">LWM</span> de nouveau, pour l'éteindre.</li>
+</ol>
+</div>
+<h2>La boîte</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>Pastille</strong> &ndash; la couleur dans laquelle l'objet est affiché.</li>
+<li><strong>Première ligne</strong> &ndash; le type d'objet, et les blocs ou xréfs où il se trouve.</li>
+<li><strong>Layer</strong> &ndash; son calque ; dans un bloc, un objet sur le calque 0 montre le calque du bloc qu'il prend.</li>
+<li><strong>Color, Linetype, Lineweight, Transparency</strong> &ndash; tels que réglés, puis tels que résolus. <strong>Plot style</strong> aussi dans un dessin à styles de tracé nommés.</li>
+<li><strong>Pen</strong> &ndash; avec Scaled lineweights sur Plot style : l'épaisseur de la plume de la table de styles de tracé, ou le fait que la plume prend l'épaisseur de l'objet.</li>
+<li><strong>Shown</strong> &ndash; la largeur à laquelle il est dessiné à l'écran, en unités du dessin, et l'échelle ; ou pourquoi AutoCAD l'affiche lui-même (un remplissage, une polyligne qui a sa propre largeur, Scaled lineweights éteint).</li>
+<li><strong>Shown in</strong> &ndash; avec Display colors actif : la couleur dans laquelle il est affiché, et le mode.</li>
+</ul>
+</div>
+<h2>Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="../Plugins/ScaledLineweights.fr.htm">Épaisseurs à l'échelle</a> &ndash; la plume et la largeur affichée.</li>
+<li><a href="../Plugins/DisplayColors.fr.htm">Couleurs d'affichage</a> &ndash; la couleur affichée.</li>
+<li><a href="../Core/Agl-Settings.fr.htm#display">Paramètres</a> &ndash; où les deux se choisissent, dans la fenêtre Display.</li>
+</ul>
+</div>
+<h2>Bon à savoir</h2>
+<div class="spacedbullets">
+<ul>
+<li>Il reste allumé jusqu'à ce que vous appuyiez sur Échap, l'éteigniez ou fermiez AutoCAD, dans tous les dessins.</li>
+<li>Pendant qu'il est allumé, l'info-bulle d'AutoCAD qui apparaît environ une seconde après le survol d'un objet (info-bulle de survol) est éteinte, pour ne pas cacher la boîte. Elle revient comme avant quand le moniteur s'éteint.</li>
+<li>Il fonctionne sans Scaled lineweights ni Display colors : les propriétés sont toujours montrées.</li>
+<li>Rien n'est changé dans le dessin.</li>
+</ul>
+</div>
+<h2>Limitations connues</h2>
+<div class="spacedbullets">
+<ul>
+<li>Une cote ou un multirepère est montré comme un seul objet : les lignes qu'il contient gardent leurs propres épaisseurs.</li>
+<li>Pas de boîte pendant qu'une commande est en cours.</li>
+</ul>
+</div>
+<p><a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>
