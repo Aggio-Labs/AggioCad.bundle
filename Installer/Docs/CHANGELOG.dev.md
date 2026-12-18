@@ -20,6 +20,12 @@ commits.
 
 ## Next
 
+### #131 Fix the startup when the aliases have a user copy
+
+- `Agl:AliasRead` called `rassoc`, not in AutoLISP: with a user copy of
+  `Aliases.csv` the startup stopped there; now `member` on the commands
+- Bench test: `Agl:AliasRead` with a user copy of the aliases
+
 ### Component layouts: Row, Ends, Surface
 
 - Core: `Layout` of a component (`Catalog.Layouts`, `LayoutOf`,

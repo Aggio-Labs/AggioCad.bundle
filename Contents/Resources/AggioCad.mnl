@@ -1556,7 +1556,7 @@
         (if (and (/= "" (cdr d))
                  (not (assoc (car d) rows))
                  (not (assoc (car d) lst))
-                 (not (rassoc (cdr d) own))
+                 (not (member (cdr d) (mapcar 'cdr own)))  ; (no rassoc in AutoLISP)
             )
           (setq lst (append lst (list d)))
         )
