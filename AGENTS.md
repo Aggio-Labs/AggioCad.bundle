@@ -38,8 +38,12 @@ expected, see *AggioCad And DynALisp* in the conventions.
 ## Checks to run
 
 AutoCAD does not run here: a change is tried in AutoCAD by a person. Run what
-applies before each commit:
+applies before each commit; `.github/workflows/checks.yml` runs them all but
+the C# (built by the workflow of each plugin) on each push:
 
+- `npx editorconfig-checker@latest -disable-max-line-length
+  -disable-indent-size` (Node 24): the encoding, line ends, tabs, final line
+  end and trailing spaces of every file, by `.editorconfig`.
 - `python Installer/Check/Boundary.py`: the crossings between the host and the
   modules (`--write` when one is taken away).
 - `python Installer/Check/Lisp.py` after changing AutoLISP code: the header of
@@ -57,12 +61,13 @@ applies before each commit:
 - `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (the
   Markdown convention of Aggio Labs, `conventions/Markdown.md` of
   `Aggio-Labs/.github`, and *Markdown* in the conventions).
-- `npx -p stylelint@latest -p stylelint-config-standard@latest stylelint
-  --config .github/linters/.stylelintrc.json "**/*.css"` after changing
-  `docs.css`.
+- `stylelint --config .github/linters/.stylelintrc.json --config-basedir
+  "$(npm root -g)" "**/*.css"` after changing `docs.css` (`npm install
+  --global stylelint stylelint-config-standard` once).
 - `npx html-validate@latest --config .github/linters/.htmlvalidate.json --ext
-  htm,html` on the pages changed (the pages of the LeeMac module are not
-  clean yet).
+  htm,html Contents` after changing a page (`.htmlvalidateignore` leaves out
+  the pages of Lee Mac's functions, not clean yet, and those of AutoCAD's
+  templates).
 - `Invoke-ScriptAnalyzer -Path Installer -Recurse -Settings
   .github/linters/PSScriptAnalyzerSettings.psd1` after changing `Build.ps1`;
   `Get-Help Installer\Build.ps1` shows its use.
