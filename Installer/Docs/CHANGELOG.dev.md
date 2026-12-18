@@ -20,7 +20,7 @@ commits.
 
 ## Next
 
-### #132 Name Agl-Settings in the startup message
+### #133 Name Agl-Settings in the startup message
 
 - The startup line said `Dyl-Settings`, the former name of `Agl-Settings`
 
