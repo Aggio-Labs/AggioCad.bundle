@@ -12,7 +12,7 @@
 
 ;;; Run the command name once, in a drawing where AggioCad has just started, and write its
 ;;; result: PASS when it ran to its end, ERROR with its message, SKIP when it needs ActiveX
-;;; (missing in the Core Console); ERROR too when the bench, the startup or the command
+;;; or a dialog box of the AutoCAD window (missing in the Core Console); ERROR too when the bench, the startup or the command
 ;;; itself is missing. Called by the script of Commands.ps1.
 ;;; name - the command, without its C: ("AGL-SETTINGS")
 ;;; Returns nothing (princ). Effects: those of the command, the file *bench:out*.
@@ -39,6 +39,9 @@
        ((not (vl-catch-all-error-p res)) (setq status "PASS" msg ""))
        ((and (not *bench:com*) (Bench:ComError-p (setq msg (vl-catch-all-error-message res))))
         (setq status "SKIP" msg (strcat "needs ActiveX, missing in the Core Console (" msg ")"))
+       )
+       ((Bench:WindowError-p msg)
+        (setq status "SKIP" msg (strcat "needs the AutoCAD window, missing in the Core Console (" msg ")"))
        )
        ((setq status "ERROR" msg (vl-catch-all-error-message res)))
      )

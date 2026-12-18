@@ -259,6 +259,16 @@
   (wcmatch (strcase msg) "*VLA-*,*VLAX-*,*VLR-*,*ACTIVEX*,*AUTOMATION ERROR*")
 )
 
+;;; True when the error message msg says that a function of the AutoCAD window is missing:
+;;; the Core Console has no dialog box (INITDIA, ACAD_COLORDLG...) nor STARTAPP.
+;;; msg - the message of the error
+;;; Returns T or nil.
+(defun Bench:WindowError-p (msg)
+  (wcmatch (strcase msg)
+           "*INITDIA*,*STARTAPP*,*ACAD_COLORDLG*,*ACAD_TRUECOLORDLG*,*ACAD_HELPDLG*"
+  )
+)
+
 ;;; Run one test and write its result line.
 ;;; tst - the test, (group name function)
 ;;; Returns its status, "PASS", "FAIL", "ERROR" or "SKIP". Effects: those of the test, the

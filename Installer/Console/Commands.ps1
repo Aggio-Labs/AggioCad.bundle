@@ -19,7 +19,8 @@ the bundle. Each console starts AggioCad, then runs the command (Bench:CmdRun of
 Commands.lsp). A command ends as:
   PASS   it ran to its end without asking anything;
   ASKS   it asked a question (the bench answers BENCHINPUT; the prompt is shown);
-  SKIP   it needs ActiveX, which the Core Console does not have;
+  SKIP   it needs ActiveX or a dialog box of the AutoCAD window, which the Core Console
+         does not have;
   CRASH  the Core Console stopped on a fatal error of AutoCAD;
   ERROR  it stopped on an error, or the bench or the startup did;
   STUCK  the console was still running at the time limit, or quit, without a question seen.
@@ -180,6 +181,7 @@ function Get-CommandResult {
     }
     $ran = [bool]($rows | Where-Object { $_.Status -eq 'RUN' })
     $fatal = $lines | Where-Object { $_ -match 'FATAL ERROR|Unhandled .*Exception' } | Select-Object -First 1
+    $windowOnly = 'INITDIA|STARTAPP|ACAD_COLORDLG|ACAD_TRUECOLORDLG|ACAD_HELPDLG'
     $status, $message = if ($fatal -and -not $result) {
         'CRASH', $fatal
     } elseif ($asked -and $start -lt $last) {
@@ -188,6 +190,7 @@ function Get-CommandResult {
         $result.Status, $result.Message
     } elseif ($start -ge 0 -and ($errorLine = $lines[$start..($lines.Count - 1)] | Where-Object { $_ -match 'error' } | Select-Object -First 1)) {
         if ($errorLine -match 'VLA-OBJECT|VLAX-') { 'SKIP', "needs ActiveX, missing in the Core Console ($errorLine)" }
+        elseif ($errorLine -match $windowOnly) { 'SKIP', "needs the AutoCAD window, missing in the Core Console ($errorLine)" }
         else { 'ERROR', $errorLine }
     } elseif ($Run.TimedOut) {
         'STUCK', ("still running after {0} s; last output: {1}" -f $TimeoutSec, ($lines | Select-Object -Last 1))
@@ -349,7 +352,7 @@ foreach ($row in $list | Where-Object { $_.Status -in 'CRASH', 'ERROR', 'STUCK' 
 $skips = @($list | Where-Object { $_.Status -eq 'SKIP' })
 if ($skips) {
     Write-Host ''
-    Write-Host ("SKIP  {0} command(s) need ActiveX: {1}" -f $skips.Count, (($skips | ForEach-Object { $_.Name }) -join ', ')) -ForegroundColor Yellow
+    Write-Host ("SKIP  {0} command(s) need ActiveX or the AutoCAD window: {1}" -f $skips.Count, (($skips | ForEach-Object { $_.Name }) -join ', ')) -ForegroundColor Yellow
 }
 $count = @{}
 foreach ($status in 'PASS', 'ASKS', 'SKIP', 'CRASH', 'ERROR', 'STUCK') { $count[$status] = @($list | Where-Object { $_.Status -eq $status }).Count }

@@ -869,8 +869,8 @@ seeing it first.*
   a time (`-Jobs` up to 4), AggioCad started first, the run stopped after five
   crashes; the line `BENCHINPUT` answers its first question. It lists each
   command as PASS (ran to its end), ASKS (asked a question, its prompt shown),
-  SKIP (needs ActiveX), CRASH (a fatal error of AutoCAD: it closes the error
-  report), ERROR or STUCK (still running at the time limit) in
+  SKIP (needs ActiveX or a dialog box), CRASH (a fatal error of AutoCAD: it
+  closes the error report), ERROR or STUCK (still running at the time limit) in
   `%TEMP%\AggioCad\Commands\commands.txt` (`-Command "AGL-*"` for some of them).
   The commands that print, publish or write the registry of the user's AutoCAD
   are left out (`-Exclude`). Run it after a change that many commands share (the

@@ -37,6 +37,12 @@ commits.
   per command (PASS, ASKS, SKIP, CRASH, ERROR, STUCK); `60-Commands.lsp`
   checks that every command, alias and ribbon button exists; `Common.ps1`
   holds what both scripts share
+- A command that needs a dialog box or `STARTAPP` (missing in the Core
+  Console) is SKIP, not ERROR
+- Fixes found by the first run of every command: `Agl-DrawOrder` (its local
+  `ldo:scan` hid the function, now `ldo:found`); `Dyl:LayerMake` takes `Majr`
+  as the major group only in the Major column (`C-TOPO-MAJR`);
+  `Dyl-LayerImportFromCsv` finds its presets in the `Res` folder of the module
 - Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
 
 ### #121 Check the code on each push with the shared workflows

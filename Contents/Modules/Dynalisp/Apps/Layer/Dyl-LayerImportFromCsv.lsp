@@ -45,14 +45,11 @@
 ;; ==================================================================
 ;; CAPTURE LSP FOLDER AT LOAD TIME
 ;; ==================================================================
+;;  The preset CSV files are in the Res folder of the module (*dyl:dylres, Dyl-Paths.lsp);
+;;  the folder of the drawing when it is missing.
 (setq *il-lsp-folder* (cond
-                        ((findfile "import_layers_from_csv.lsp")
-                         (strcat
-                           (vl-filename-directory
-                             (findfile "import_layers_from_csv.lsp")
-                           )
-                           "\\"
-                         )
+                        ((and *dyl:dylres (vl-file-directory-p *dyl:dylres))
+                         (strcat *dyl:dylres "\\")
                         )
                         (T (getvar "DWGPREFIX"))
                       )
