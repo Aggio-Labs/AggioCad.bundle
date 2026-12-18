@@ -24,18 +24,12 @@ namespace AggioCad.Core.Tests
 {
     public class StoreTests : IDisposable
     {
-        readonly string dir = Path.Combine(Path.GetTempPath(), "AggioCad.Core.Tests." + Guid.NewGuid().ToString("N"));
-        readonly Store store = new Store(Encoding.Latin1);
+        private readonly string dir = Path.Combine(Path.GetTempPath(), "AggioCad.Core.Tests." + Guid.NewGuid().ToString("N"));
+        private readonly Store store = new Store(Encoding.Latin1);
 
         public StoreTests() { Directory.CreateDirectory(dir); }
-        public void Dispose() { try { Directory.Delete(dir, true); } catch (Exception) { } }
 
-        string Write(string name, string text)
-        {
-            var p = Path.Combine(dir, name);
-            File.WriteAllText(p, text, Encoding.Latin1);
-            return p;
-        }
+        public void Dispose() { try { Directory.Delete(dir, true); } catch (Exception) { } }
 
         [Fact]
         public void AFileIsReadOnceWhileItDoesNotChange()
@@ -56,11 +50,19 @@ namespace AggioCad.Core.Tests
             Assert.Single(store.Get(p).Rows);
             Write("A.csv", "Id,Name\na,A\nb,B\n");
             Assert.Equal(2, store.Get(p).Rows.Count);
+
             // The same size, another date:
             Write("A.csv", "Id,Name\na,X\nb,B\n");
             File.SetLastWriteTimeUtc(p, DateTime.UtcNow.AddSeconds(5));
             Assert.Equal("X", store.Get(p).Rows[0][1]);
             Assert.Equal(3, store.Reads);
+        }
+
+        private string Write(string name, string text)
+        {
+            var p = Path.Combine(dir, name);
+            File.WriteAllText(p, text, Encoding.Latin1);
+            return p;
         }
 
         [Fact]

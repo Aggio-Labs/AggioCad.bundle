@@ -24,37 +24,11 @@ namespace AggioCad.Simulation.Tests
 {
     public class VapourTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
-            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
+        private const double Ti = 20;
 
-        static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
-        static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
-
-        static double[] By(Detail d, Dictionary<string, double> v) =>
-            d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
-
-        const double Ti = 20, Te = -10, RhI = 50, RhE = 80;
-
-        // A wall of two layers, 100 mm each, between an interior at 20 C and 50 % (Rsi 0.13) and
-        // an exterior at -10 C and 80 % (Rse 0.04), 200 mm high, in millimetres: the interior layer
-        // of lambda li and delta di, the exterior one of lambda le and delta de:
-        static (Detail, Thermal, double[] delta, double[] rh, double[] temp) Wall(double h, double li, double di, double le, double de)
-        {
-            var regs = new List<Region>
-            {
-                Clim(Rect(0, 0, 50, 200), "cl-In"),
-                Mat(Rect(50, 0, 150, 200), "mt-A"),
-                Mat(Rect(150, 0, 250, 200), "mt-B"),
-                Clim(Rect(250, 0, 300, 200), "cl-Out"),
-            };
-            var d = Detail.Read(Rect(0, 0, 300, 200), regs, h);
-            var lambda = By(d, new Dictionary<string, double> { ["mt-A"] = li, ["mt-B"] = le });
-            var temp = By(d, new Dictionary<string, double> { ["cl-In"] = Ti, ["cl-Out"] = Te });
-            var rs = By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 });
-            var delta = By(d, new Dictionary<string, double> { ["mt-A"] = di, ["mt-B"] = de });
-            var rh = By(d, new Dictionary<string, double> { ["cl-In"] = RhI, ["cl-Out"] = RhE });
-            return (d, Thermal.Solve(d, lambda, temp, rs, 0.001), delta, rh, temp);
-        }
+        private const double Te = -10;
+        private const double RhI = 50;
+        private const double RhE = 80;
 
         [Fact]
         public void AVapourBarrierOnTheWarmSideKeepsTheWallDry()
@@ -75,10 +49,11 @@ namespace AggioCad.Simulation.Tests
                 int c = d.Cell(i, 10);
                 if (double.IsNaN(v.Pv[c])) continue;
                 double x = g.Cx(i) / 1000;
-                double z = x < 0.15 ? (x - 0.05) / 2 : za + (x - 0.15) / 150;
-                Assert.Equal(pi - (pi - pe) * z / zt, v.Pv[c], 4);
+                double z = x < 0.15 ? (x - 0.05) / 2 : za + ((x - 0.15) / 150);
+                Assert.Equal(pi - ((pi - pe) * z / zt), v.Pv[c], 4);
                 Assert.True(v.Rh(c) < 1);
             }
+
             var s = Summary.Of(th, th, temp, rh);
             s.Add(v, 0.001);
             Assert.True(s.MaxRh < 100);
@@ -118,9 +93,9 @@ namespace AggioCad.Simulation.Tests
             // exterior (Glaser, the flows between the columns held cancelled):
             double pi = Psychro.Saturation(Ti) * RhI / 100, pe = Psychro.Saturation(Te) * RhE / 100;
             double p0 = Psychro.Saturation(th.T[d.Cell(first, 0)]), p1 = Psychro.Saturation(th.T[d.Cell(last, 0)]);
-            double Z(double x) => x < 0.15 ? (x - 0.05) / 150 : 0.1 / 150 + (x - 0.15) / 2;
-            double z1 = Z(x0), z2 = 0.1 / 150 + 0.1 / 2 - Z(x1);
-            double rate = ((pi - p0) / z1 - (p1 - pe) / z2) * 0.2;   // ng/(s.m) for 200 mm
+            double Z(double x) => x < 0.15 ? (x - 0.05) / 150 : (0.1 / 150) + ((x - 0.15) / 2);
+            double z1 = Z(x0), z2 = (0.1 / 150) + (0.1 / 2) - Z(x1);
+            double rate = (((pi - p0) / z1) - ((p1 - pe) / z2)) * 0.2;   // ng/(s.m) for 200 mm
             Assert.Equal(1, v.Total() / rate, 6);
 
             var s = Summary.Of(th, th, temp, rh);
@@ -166,6 +141,39 @@ namespace AggioCad.Simulation.Tests
             // 0.15 mm of 3 ng/(Pa.s.m2): 0.00045 ng/(Pa.s.m):
             Assert.Equal(0.00045, Vapour.Equivalent(Rect(0, 0, 0.15, 500), 3, 0.001), 12);
             Assert.True(double.IsNaN(Vapour.Equivalent(Rect(0, 0, 1, 1), 0, 0.001)));
+        }
+
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
+            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
+
+        private static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
+
+        private static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
+
+        private static double[] By(Detail d, Dictionary<string, double> v) =>
+            d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
+
+        /// <summary>
+        /// A wall of two layers, 100 mm each, between an interior at 20 C and 50 % (Rsi 0.13) and
+        /// an exterior at -10 C and 80 % (Rse 0.04), 200 mm high, in millimetres: the interior layer
+        /// of lambda li and delta di, the exterior one of lambda le and delta de:
+        /// </summary>
+        private static (Detail, Thermal, double[] delta, double[] rh, double[] temp) Wall(double h, double li, double di, double le, double de)
+        {
+            var regs = new List<Region>
+            {
+                Clim(Rect(0, 0, 50, 200), "cl-In"),
+                Mat(Rect(50, 0, 150, 200), "mt-A"),
+                Mat(Rect(150, 0, 250, 200), "mt-B"),
+                Clim(Rect(250, 0, 300, 200), "cl-Out"),
+            };
+            var d = Detail.Read(Rect(0, 0, 300, 200), regs, h);
+            var lambda = By(d, new Dictionary<string, double> { ["mt-A"] = li, ["mt-B"] = le });
+            var temp = By(d, new Dictionary<string, double> { ["cl-In"] = Ti, ["cl-Out"] = Te });
+            var rs = By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 });
+            var delta = By(d, new Dictionary<string, double> { ["mt-A"] = di, ["mt-B"] = de });
+            var rh = By(d, new Dictionary<string, double> { ["cl-In"] = RhI, ["cl-Out"] = RhE });
+            return (d, Thermal.Solve(d, lambda, temp, rs, 0.001), delta, rh, temp);
         }
     }
 }

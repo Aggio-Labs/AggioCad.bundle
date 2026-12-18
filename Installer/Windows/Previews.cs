@@ -54,31 +54,28 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    static class Previews
+    internal static class Previews
     {
-        const int MaxSide = 960;
-        static readonly Encoding Utf8 = new UTF8Encoding(false);
-        const string Head = "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing";
+        private const int MaxSide = 960;
+        private const string Head = "Picture;Layout;Space;X1;Y1;X2;Y2;Drawing";
+        private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
-        internal sealed class Row
-        {
-            public string Picture = "", Layout = "", Space = "", Drawing = "";
-            public double X1, Y1, X2, Y2;
-            public bool HasArea => Layout.Length > 0;
-        }
+        private static readonly object Gate = new object();
+        private static DateTime _readTime;
+        private static long _readSize = -1;
+        private static Dictionary<string, Row> _rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
+        private static string _fail;
+        private static string _lastMade;
 
-        static string Dir => Path.Combine(Activity.Folder, "Previews");
-        static string Index => Path.Combine(Activity.Folder, "Previews.csv");
-        static readonly object Gate = new object();
-        static DateTime _readTime;
-        static long _readSize = -1;
-        static Dictionary<string, Row> _rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
-        static string _fail, _lastMade;
+        private static string Dir => Path.Combine(Activity.Folder, "Previews");
+        private static string Index => Path.Combine(Activity.Folder, "Previews.csv");
 
         // ---- the index ----
 
-        // The rows, read again when the file changed (read on the thread of the page too):
-        static Dictionary<string, Row> Rows()
+        /// <summary>
+        /// The rows, read again when the file changed (read on the thread of the page too):
+        /// </summary>
+        private static Dictionary<string, Row> Rows()
         {
             lock (Gate)
             {
@@ -88,6 +85,7 @@ namespace AggioCad.Windows
                 if (t == _readTime && size == _readSize) return _rows;
                 var rows = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
                 if (size >= 0)
+                {
                     try
                     {
                         using (var fs = new FileStream(Index, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
@@ -95,6 +93,8 @@ namespace AggioCad.Windows
                             foreach (var r in Parse(sr.ReadToEnd())) rows[r.Drawing] = r;
                     }
                     catch (System.Exception e) { _fail = "reading: " + e.Message; }
+                }
+
                 _rows = rows;
                 _readTime = t;
                 _readSize = size;
@@ -102,7 +102,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static List<Row> Parse(string text)
+        private static List<Row> Parse(string text)
         {
             var rows = new List<Row>();
             foreach (var line in text.Split('\n'))
@@ -116,14 +116,17 @@ namespace AggioCad.Windows
                 double.TryParse(f[6], NumberStyles.Float, CultureInfo.InvariantCulture, out r.Y2);
                 rows.Add(r);
             }
+
             return rows;
         }
 
-        static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+        private static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
 
-        // The index changed under its lock (read again first: another AutoCAD may have written
-        // it), the pictures no row names any more deleted:
-        static void Change(Action<Dictionary<string, Row>> change)
+        /// <summary>
+        /// The index changed under its lock (read again first: another AutoCAD may have written
+        /// it), the pictures no row names any more deleted:
+        /// </summary>
+        private static void Change(Action<Dictionary<string, Row>> change)
         {
             lock (Gate)
             {
@@ -137,9 +140,12 @@ namespace AggioCad.Windows
                     change(rows);
                     var sb = new StringBuilder(Head + "\r\n");
                     foreach (var r in rows.Values.OrderBy(r => r.Drawing, StringComparer.OrdinalIgnoreCase))
+                    {
                         sb.Append(r.Picture).Append(';').Append(r.Layout).Append(';').Append(r.Space).Append(';')
                           .Append(N(r.X1)).Append(';').Append(N(r.Y1)).Append(';').Append(N(r.X2)).Append(';').Append(N(r.Y2)).Append(';')
                           .Append(r.Drawing).Append("\r\n");
+                    }
+
                     var bytes = Utf8.GetBytes(sb.ToString());
                     fs.Position = 0;
                     fs.SetLength(0);
@@ -152,11 +158,26 @@ namespace AggioCad.Windows
                     }
                     catch { }
                 }
+
                 _readSize = -1;
             }
         }
 
-        static string Key(string path)
+        internal sealed class Row
+        {
+            public string Picture = "";
+            public string Layout = "";
+            public string Space = "";
+            public string Drawing = "";
+            public double X1;
+            public double Y1;
+            public double X2;
+            public double Y2;
+
+            public bool HasArea => Layout.Length > 0;
+        }
+
+        private static string Key(string path)
         {
 #pragma warning disable CA5350 // SHA1 only names a file of this computer, never a secret; another hash would lose the files named before
             using (var sha = System.Security.Cryptography.SHA1.Create())
@@ -164,14 +185,16 @@ namespace AggioCad.Windows
 #pragma warning restore CA5350
         }
 
-        static string Full(string path)
+        private static string Full(string path)
         {
             try { return Path.GetFullPath(path); } catch { return path; }
         }
 
         // ---- for the Start page ----
 
-        // The picture chosen for a drawing (a sheet set, a project), null when it has none:
+        /// <summary>
+        /// The picture chosen for a drawing (a sheet set, a project), null when it has none:
+        /// </summary>
         internal static string Of(string path)
         {
             if (!Rows().TryGetValue(Full(path), out var r) || r.Picture.Length == 0) return null;
@@ -181,9 +204,11 @@ namespace AggioCad.Windows
 
         internal static bool Has(string path) => Of(path) != null || Rows().ContainsKey(Full(path));
 
-        // An image file made the picture of a drawing: the part kept (crop, "x y width height"
-        // in its pixels, given by the frame of Agl-StartPagePreview.xaml; null: all of it, of
-        // the shape of the page already), made a PNG of at most MaxSide:
+        /// <summary>
+        /// An image file made the picture of a drawing: the part kept (crop, "x y width height"
+        /// in its pixels, given by the frame of Agl-StartPagePreview.xaml; null: all of it, of
+        /// the shape of the page already), made a PNG of at most MaxSide:
+        /// </summary>
         internal static void Choose(string path, string image, string crop)
         {
             BitmapSource src = StartUi.Picture(image) ?? throw new InvalidDataException("Not a picture: " + Path.GetFileName(image));
@@ -195,6 +220,7 @@ namespace AggioCad.Windows
                 src = new CroppedBitmap(src, new System.Windows.Int32Rect(x0, y0,
                     Math.Max(1, Math.Min(src.PixelWidth - x0, r[2])), Math.Max(1, Math.Min(src.PixelHeight - y0, r[3]))));
             }
+
             double scale = Math.Min(1.0, MaxSide / (double)Math.Max(src.PixelWidth, src.PixelHeight));
             if (scale < 1) src = new TransformedBitmap(src, new System.Windows.Media.ScaleTransform(scale, scale));
             var enc = new PngBitmapEncoder();
@@ -204,24 +230,9 @@ namespace AggioCad.Windows
             Save(Full(path), bytes, null);
         }
 
-        // The picture of a drawing written, with its area (null: a picture chosen, no area):
-        static void Save(string path, byte[] png, Row area)
-        {
-            KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
-            string name = Key(path) + "-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + ".png";
-            Directory.CreateDirectory(Dir);
-            File.WriteAllBytes(Path.Combine(Dir, name), png);
-            Change(rows =>
-            {
-                var r = area ?? new Row();
-                r.Drawing = path;
-                r.Picture = name;
-                rows[path] = r;
-            });
-            _lastMade = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        }
-
-        // Its own preview again:
+        /// <summary>
+        /// Its own preview again:
+        /// </summary>
         internal static void Forget(string path)
         {
             string p = Full(path);
@@ -230,8 +241,10 @@ namespace AggioCad.Windows
 
         // ---- the area, in AutoCAD ----
 
-        // After each save of a drawing with an area, its picture made again (once AutoCAD is
-        // idle: the save over, its view free to change), while the Start page is on:
+        /// <summary>
+        /// After each save of a drawing with an area, its picture made again (once AutoCAD is
+        /// idle: the save over, its view free to change), while the Start page is on:
+        /// </summary>
         internal static void Init()
         {
             try
@@ -243,48 +256,12 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = e.Message; }
         }
 
-        static void Watch(Document doc)
-        {
-            if (doc == null) return;
-            doc.CommandEnded += (s, e) =>
-            {
-                string cmd = (e.GlobalCommandName ?? "").ToUpperInvariant();
-                if (cmd != "QSAVE" && cmd != "SAVE" && cmd != "SAVEAS") return;
-                if (StartPage.Env("DynalispStartPage") != "1") return;
-                string name = null;
-                try { name = doc.Name; } catch { }
-                if (string.IsNullOrEmpty(name) || !Path.IsPathRooted(name)) return;
-                if (!Rows().TryGetValue(Full(name), out var r) || !r.HasArea) return;
-                EventHandler idle = null;
-                idle = (a, b) =>
-                {
-                    AcApp.Idle -= idle;
-                    try
-                    {
-                        if (!ReferenceEquals(AcApp.DocumentManager.MdiActiveDocument, doc)) return;
-                        using (doc.LockDocument())
-                            if (Make(doc, r, out string why)) StartPage.Reread();
-                            else if (why != null) _fail = why;
-                    }
-                    catch (System.Exception ex) { _fail = "after a save: " + ex.Message; }
-                };
-                AcApp.Idle += idle;
-            };
-        }
-
-        // The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
-        // the paper space of the layout):
-        static string SpaceNow(out string layout)
-        {
-            layout = Convert.ToString(AcApp.GetSystemVariable("CTAB"), CultureInfo.InvariantCulture) ?? "";
-            if (Convert.ToInt32(AcApp.GetSystemVariable("TILEMODE"), CultureInfo.InvariantCulture) == 1) { layout = "Model"; return "Model"; }
-            return Convert.ToInt32(AcApp.GetSystemVariable("CVPORT"), CultureInfo.InvariantCulture) == 1 ? "Paper" : "Viewport";
-        }
-
-        // The picture of the area of a drawing made and kept: its view zoomed to the area, the
-        // picture taken (Capture, the size of the viewport, its area cut
-        // out of it), the view given back. False, with why, when the drawing is not on the
-        // layout and space of the area (made at its next save there).
+        /// <summary>
+        /// The picture of the area of a drawing made and kept: its view zoomed to the area, the
+        /// picture taken (Capture, the size of the viewport, its area cut
+        /// out of it), the view given back. False, with why, when the drawing is not on the
+        /// layout and space of the area (made at its next save there).
+        /// </summary>
         internal static bool Make(Document doc, Row area, out string why)
         {
             why = null;
@@ -305,12 +282,14 @@ namespace AggioCad.Windows
                     var b = new Point3d(area.X2, area.Y2, 0).TransformBy(wcs2dcs);
                     double w = Math.Abs(b.X - a.X), h = Math.Abs(b.Y - a.Y);
                     if (w <= 0 && h <= 0) { why = "the area has no width or height"; return false; }
+
                     // widened about its middle to the shape of the pictures of the page, so its
                     // picture fills them (more of the drawing around it):
                     if (w < h * StartUi.PreviewAspect) w = h * StartUi.PreviewAspect;
                     else h = w / StartUi.PreviewAspect;
                     var screen = (Point2d)AcApp.GetSystemVariable("SCREENSIZE");
                     double aspect = screen.Y > 0 ? screen.X / screen.Y : 1.5;
+
                     // the view as wide as the area or as high (the viewport keeps its shape):
                     double vw = w, vh = h;
                     if (w / h > aspect) vh = w / aspect; else vw = h * aspect;
@@ -323,6 +302,7 @@ namespace AggioCad.Windows
                     int pw = Math.Max(16, (int)Math.Round(screen.X * s)), ph = Math.Max(16, (int)Math.Round(screen.Y * s));
                     byte[] shot = Capture(doc, (uint)pw, (uint)ph);
                     if (shot == null) { why = "AutoCAD gave no picture"; return false; }
+
                     // the area cut out of the middle of the viewport:
                     var full = BitmapDecoder.Create(new MemoryStream(shot), BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames[0];
                     int cw = Math.Max(1, Math.Min(full.PixelWidth, (int)Math.Round(full.PixelWidth * w / vw)));
@@ -343,31 +323,11 @@ namespace AggioCad.Windows
             }
         }
 
-        // The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
-        // gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
-        static byte[] Capture(Document doc, uint width, uint height)
-        {
-            var m = typeof(Document).GetMethod("CapturePreviewImage", new[] { typeof(uint), typeof(uint) });
-            if (m == null) return null;
-            var bmp = m.Invoke(doc, new object[] { width, height }) as IDisposable;
-            if (bmp == null) return null;
-            using (bmp)
-            {
-                var t = bmp.GetType();
-                var fmt = t.Assembly.GetType("System.Drawing.Imaging.ImageFormat")?.GetProperty("Png")?.GetValue(null);
-                var save = fmt == null ? null : t.GetMethod("Save", new[] { typeof(Stream), fmt.GetType() });
-                if (save == null) return null;
-                using (var ms = new MemoryStream())
-                {
-                    save.Invoke(bmp, new[] { ms, fmt });
-                    return ms.ToArray();
-                }
-            }
-        }
-
-        // The area picked in the current drawing (Set preview area... of the Start page, which
-        // opens the drawing and runs (Agl:StartPagePreviewArea)): two corners, kept, and its
-        // picture made at once.
+        /// <summary>
+        /// The area picked in the current drawing (Set preview area... of the Start page, which
+        /// opens the drawing and runs (Agl:StartPagePreviewArea)): two corners, kept, and its
+        /// picture made at once.
+        /// </summary>
         internal static string Pick()
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -393,7 +353,9 @@ namespace AggioCad.Windows
             return "Preview area kept: its picture is shown on the Start page and made again each time the drawing is saved on the " + (layout == "Model" ? "Model tab" : "layout " + layout) + ".";
         }
 
-        // For (Agl:Activity), in Agl-Diagnostics (no path of the user):
+        /// <summary>
+        /// For (Agl:Activity), in Agl-Diagnostics (no path of the user):
+        /// </summary>
         internal static List<string> Report()
         {
             var r = new List<string>();
@@ -409,12 +371,99 @@ namespace AggioCad.Windows
             if (_fail != null) r.Add("previews error: " + _fail);
             return r;
         }
+
+        /// <summary>
+        /// The picture of a drawing written, with its area (null: a picture chosen, no area):
+        /// </summary>
+        private static void Save(string path, byte[] png, Row area)
+        {
+            KeptFile.Ensure(Index, Head);   // no picture left behind for an index of a newer format
+            string name = Key(path) + "-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + ".png";
+            Directory.CreateDirectory(Dir);
+            File.WriteAllBytes(Path.Combine(Dir, name), png);
+            Change(rows =>
+            {
+                var r = area ?? new Row();
+                r.Drawing = path;
+                r.Picture = name;
+                rows[path] = r;
+            });
+            _lastMade = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        private static void Watch(Document doc)
+        {
+            if (doc == null) return;
+            doc.CommandEnded += (s, e) =>
+            {
+                string cmd = (e.GlobalCommandName ?? "").ToUpperInvariant();
+                if (cmd != "QSAVE" && cmd != "SAVE" && cmd != "SAVEAS") return;
+                if (StartPage.Env("DynalispStartPage") != "1") return;
+                string name = null;
+                try { name = doc.Name; } catch { }
+                if (string.IsNullOrEmpty(name) || !Path.IsPathRooted(name)) return;
+                if (!Rows().TryGetValue(Full(name), out var r) || !r.HasArea) return;
+                EventHandler idle = null;
+                idle = (a, b) =>
+                {
+                    AcApp.Idle -= idle;
+                    try
+                    {
+                        if (!ReferenceEquals(AcApp.DocumentManager.MdiActiveDocument, doc)) return;
+                        using (doc.LockDocument())
+                        {
+                            if (Make(doc, r, out string why)) StartPage.Reread();
+                            else if (why != null) _fail = why;
+                        }
+                    }
+                    catch (System.Exception ex) { _fail = "after a save: " + ex.Message; }
+                };
+                AcApp.Idle += idle;
+            };
+        }
+
+        /// <summary>
+        /// The space the user is drawing in: Model; on a layout, Paper or Viewport (CVPORT 1 is
+        /// the paper space of the layout):
+        /// </summary>
+        private static string SpaceNow(out string layout)
+        {
+            layout = Convert.ToString(AcApp.GetSystemVariable("CTAB"), CultureInfo.InvariantCulture) ?? "";
+            if (Convert.ToInt32(AcApp.GetSystemVariable("TILEMODE"), CultureInfo.InvariantCulture) == 1) { layout = "Model"; return "Model"; }
+            return Convert.ToInt32(AcApp.GetSystemVariable("CVPORT"), CultureInfo.InvariantCulture) == 1 ? "Paper" : "Viewport";
+        }
+
+        /// <summary>
+        /// The picture of the current view of a drawing, as a PNG (Document.CapturePreviewImage
+        /// gives a System.Drawing.Bitmap: called by reflection, this DLL has no WinForms):
+        /// </summary>
+        private static byte[] Capture(Document doc, uint width, uint height)
+        {
+            var m = typeof(Document).GetMethod("CapturePreviewImage", new[] { typeof(uint), typeof(uint) });
+            if (m == null) return null;
+            var bmp = m.Invoke(doc, new object[] { width, height }) as IDisposable;
+            if (bmp == null) return null;
+            using (bmp)
+            {
+                var t = bmp.GetType();
+                var fmt = t.Assembly.GetType("System.Drawing.Imaging.ImageFormat")?.GetProperty("Png")?.GetValue(null);
+                var save = fmt == null ? null : t.GetMethod("Save", new[] { typeof(Stream), fmt.GetType() });
+                if (save == null) return null;
+                using (var ms = new MemoryStream())
+                {
+                    save.Invoke(bmp, new[] { ms, fmt });
+                    return ms.ToArray();
+                }
+            }
+        }
     }
 
     public class PreviewsLisp
     {
-        // (Agl:StartPagePreviewArea): the preview area of the current drawing picked (sent by
-        // the Start page once the drawing is open), what was done said on the command line.
+        /// <summary>
+        /// (Agl:StartPagePreviewArea): the preview area of the current drawing picked (sent by
+        /// the Start page once the drawing is open), what was done said on the command line.
+        /// </summary>
         [LispFunction("Agl:StartPagePreviewArea")]
         public object Area(ResultBuffer args)
         {

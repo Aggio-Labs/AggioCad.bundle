@@ -61,25 +61,33 @@ namespace AggioCad.Lineweights.Core
         public int ColorPolicy = 1;
         public int Screen = 100;
 
-        // The red, green and blue it plots in (0xRRGGBB), null for the object's colour.
+        /// <summary>
+        /// The red, green and blue it plots in (0xRRGGBB), null for the object's colour.
+        /// </summary>
         public int? Rgb => Color == -1 || Color == -1006632961 ? (int?)null : (ModeColor ?? Color) & 0xFFFFFF;
 
-        // Whether it plots its colour in grey.
+        /// <summary>
+        /// Whether it plots its colour in grey.
+        /// </summary>
         public bool Grayscale => (ColorPolicy & 2) != 0;
     }
 
     public sealed class PlotStyleTable
     {
-        public bool ColorDependent;                       // .ctb
         public readonly List<PlotStyle> Styles = new List<PlotStyle>();
         public readonly Dictionary<int, double> Lineweights = new Dictionary<int, double>();
-        readonly Dictionary<string, PlotStyle> _byName = new Dictionary<string, PlotStyle>(StringComparer.OrdinalIgnoreCase);
-        readonly Dictionary<int, PlotStyle> _byIndex = new Dictionary<int, PlotStyle>();
+        public bool ColorDependent;                       // .ctb
+        private readonly Dictionary<string, PlotStyle> _byName = new Dictionary<string, PlotStyle>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<int, PlotStyle> _byIndex = new Dictionary<int, PlotStyle>();
 
-        // The table of a file, or an exception when it is not one.
+        /// <summary>
+        /// The table of a file, or an exception when it is not one.
+        /// </summary>
         public static PlotStyleTable Read(string path) => Parse(Text(File.ReadAllBytes(path)));
 
-        // The text of the bytes of a file: what follows the header, uncompressed.
+        /// <summary>
+        /// The text of the bytes of a file: what follows the header, uncompressed.
+        /// </summary>
         public static string Text(byte[] bytes)
         {
             const int Header = 60;
@@ -90,6 +98,7 @@ namespace AggioCad.Lineweights.Core
             using (var output = new MemoryStream())
             {
                 z.CopyTo(output);
+
                 // Latin-1: the names are written in the code page of Windows.
                 return Encoding.Latin1.GetString(output.ToArray()).TrimEnd('\0');
             }
@@ -110,6 +119,7 @@ namespace AggioCad.Lineweights.Core
                     if (style != null && path.Count == 1) { t.Add(style); style = null; }
                     continue;
                 }
+
                 if (line.EndsWith("{", StringComparison.Ordinal))
                 {
                     string name = line.Substring(0, line.Length - 1).Trim();
@@ -118,6 +128,7 @@ namespace AggioCad.Lineweights.Core
                         style = new PlotStyle { Index = idx };
                     continue;
                 }
+
                 int eq = line.IndexOf('=', StringComparison.Ordinal);
                 if (eq <= 0) continue;
                 string key = line.Substring(0, eq).Trim();
@@ -150,25 +161,32 @@ namespace AggioCad.Lineweights.Core
                     }
                 }
             }
+
             return t;
         }
 
-        void Add(PlotStyle s)
+        /// <summary>
+        /// The style of a colour (1 to 255) of a .ctb, or null.
+        /// </summary>
+        public PlotStyle OfColor(int aci) => ColorDependent && _byIndex.TryGetValue(aci - 1, out var s) ? s : null;
+
+        /// <summary>
+        /// The style of a name of a .stb, or null.
+        /// </summary>
+        public PlotStyle OfName(string name) => name != null && _byName.TryGetValue(name, out var s) ? s : null;
+
+        /// <summary>
+        /// The lineweight of a style in millimetres, or null for "Use object lineweight" (an
+        /// index that is not in the table, 255) or no style.
+        /// </summary>
+        public double? Millimetres(PlotStyle s) =>
+            s != null && Lineweights.TryGetValue(s.Lineweight, out double mm) ? mm : (double?)null;
+
+        private void Add(PlotStyle s)
         {
             Styles.Add(s);
             _byIndex[s.Index] = s;
             if (!string.IsNullOrEmpty(s.Name) && !_byName.ContainsKey(s.Name)) _byName[s.Name] = s;
         }
-
-        // The style of a colour (1 to 255) of a .ctb, or null.
-        public PlotStyle OfColor(int aci) => ColorDependent && _byIndex.TryGetValue(aci - 1, out var s) ? s : null;
-
-        // The style of a name of a .stb, or null.
-        public PlotStyle OfName(string name) => name != null && _byName.TryGetValue(name, out var s) ? s : null;
-
-        // The lineweight of a style in millimetres, or null for "Use object lineweight" (an
-        // index that is not in the table, 255) or no style.
-        public double? Millimetres(PlotStyle s) =>
-            s != null && Lineweights.TryGetValue(s.Lineweight, out double mm) ? mm : (double?)null;
     }
 }

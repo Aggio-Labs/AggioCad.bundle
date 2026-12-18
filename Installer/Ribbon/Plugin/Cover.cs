@@ -35,27 +35,26 @@ namespace AggioCad.Ribbon
 {
     public static class Cover
     {
-        static Window _w;
-        static int _until;
-        const int Longest = 6000;
+        private const int Longest = 6000;
+        private const uint SWP_NOACTIVATE = 0x10;
+
+        private const uint SWP_SHOWWINDOW = 0x40;
+        private static Window _w;
+        private static int _until;
 
         public static bool Shown => _w != null;
 
-        [StructLayout(LayoutKind.Sequential)] struct Rect { public int Left, Top, Right, Bottom; }
-        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Rect r);
-        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-        const uint SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
-
-        // Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
-        // AggioCad Dark):
+        /// <summary>
+        /// Shown over the main window, in the dark of the look (its title bar, #1A1A1A under
+        /// AggioCad Dark):
+        /// </summary>
         public static void Show(Look look)
         {
             if (_w != null) return;
             try
             {
-                IntPtr main = AcApp.MainWindow.Handle;
-                if (main == IntPtr.Zero || IsIconic(main) || !GetWindowRect(main, out var r)) return;
+                nint main = AcApp.MainWindow.Handle;
+                if (main == nint.Zero || IsIconic(main) || !GetWindowRect(main, out var r)) return;
                 var back = Skin.Map(Color.FromRgb(0x22, 0x29, 0x33), look);
                 var w = new Window
                 {
@@ -69,9 +68,10 @@ namespace AggioCad.Ribbon
                     Title = "AggioCad",
                 };
                 var h = new WindowInteropHelper(w) { Owner = main };
-                IntPtr hwnd = h.EnsureHandle();
+                nint hwnd = h.EnsureHandle();
+
                 // In the pixels of the screen (the main window may be on a screen of another scale):
-                SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                SetWindowPos(hwnd, nint.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOACTIVATE | SWP_SHOWWINDOW);
                 _w = w;
                 _until = Environment.TickCount + Longest;
                 Skin.Mark("cover shown");
@@ -79,7 +79,9 @@ namespace AggioCad.Ribbon
             catch (System.Exception ex) { Skin.Mark("cover: " + ex.Message); _w = null; }
         }
 
-        // Taken away when done, or after Longest:
+        /// <summary>
+        /// Taken away when done, or after Longest:
+        /// </summary>
         public static void Check(bool done)
         {
             if (_w == null) return;
@@ -94,6 +96,24 @@ namespace AggioCad.Ribbon
                 w.BeginAnimation(UIElement.OpacityProperty, fade);
             }
             catch { try { w.Close(); } catch { } }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out Rect r);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(nint hwnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Rect
+        {
+            public int Left;
+public int Top;
+public int Right;
+public int Bottom;
         }
     }
 }

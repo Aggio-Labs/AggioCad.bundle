@@ -32,8 +32,6 @@ namespace AggioCad.Core.Tests
 {
     public class PresetsTests
     {
-        static string[] R(params string[] cells) => cells;
-
         [Fact]
         public void CamelKeepsTheLettersAndDigits()
         {
@@ -55,6 +53,8 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "CU-TEST", "cu-Test2", "cu-Test3", "cu-Preset", "qd-A" }, res.Select(r => r[0]));
         }
 
+        private static string[] R(params string[] cells) => cells;
+
         [Fact]
         public void CleanKeepsDefaultsAndCustomIdsOnce()
         {
@@ -72,10 +72,12 @@ namespace AggioCad.Core.Tests
             };
             var res = Presets.Clean(s, rows, null);
             Assert.Equal(new[] { "qs-Brick", "cu-Mine", "cu-MineAgain", "cu-Odd", "cu-Short" }, res.Select(r => r[0]));
+
             // With the defaults of the tool, only they are default ids:
             var defs = new List<string[]> { R("qs-Brick", "Wall", "Brick", "mt-Brick") };
             res = Presets.Clean(s, new List<string[]> { R("qs-Other", "Wall", "Other", "m") }, defs);
             Assert.Equal("cu-Other", res[0][0]);
+
             // A tool whose column 3 may be empty keeps it:
             res = Presets.Clean(Presets.HatchPreset, new List<string[]> { R("hp-Void", "G", "Void", "") }, null);
             Assert.Single(res);
@@ -177,15 +179,20 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "QD-A" }, Aliases.Of("PST-QUICKDRAWA", als));
         }
 
-        // The specs of the C# are those of *agl:presetspecs* in the Lisp files:
+        /// <summary>
+        /// The specs of the C# are those of *agl:presetspecs* in the Lisp files:
+        /// </summary>
         [Fact]
         public void TheSpecsAreThoseOfTheLisp()
         {
             var remote = Path.Combine(Repo.Root, "Contents", "Resources", "Remote");
             var specs = new Dictionary<string, Dictionary<string, object>>();
             foreach (var f in new[] { "Agl-Materials.lsp", "Agl-QuickDrawPresets.lsp", "Agl-QuickShapePresets.lsp" })
+            {
                 foreach (var form in Sexp.ReadAll(File.ReadAllText(Path.Combine(remote, f))))
                     Sexp.FindSpecs(form, specs);
+            }
+
             Assert.Equal(Presets.All.Select(s => s.Key).OrderBy(k => k), specs.Keys.OrderBy(k => k));
             foreach (var s in Presets.All)
             {
@@ -202,22 +209,29 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        // The groups when their file cannot be read are those of the Lisp:
+        /// <summary>
+        /// The groups when their file cannot be read are those of the Lisp:
+        /// </summary>
         [Fact]
         public void TheDefaultGroupsAreThoseOfTheLisp()
         {
             var text = File.ReadAllText(Path.Combine(Repo.Root, "Contents", "Resources", "Remote", "Agl-Groups.lsp"));
             var vals = new Dictionary<string, List<object>>();
             foreach (var form in Sexp.ReadAll(text))
+            {
                 if (form is List<object> l && l.Count == 3 && Equals(l[0], "#setq") && l[2] is List<object> q && Equals(q[0], "#quote"))
                     vals[(string)l[1]] = q[1] as List<object>;
+            }
+
             Assert.Equal(vals["#*grp:defaults*"], Groups.Kinds[0].Defaults.Cast<object>().ToList());
             Assert.Equal(vals["#*grp:matdefaults*"], Groups.Kinds[1].Defaults.Cast<object>().ToList());
         }
     }
 
-    // The folder of the repository (the tests run from Installer\Core\Tests\bin\...):
-    static class Repo
+    /// <summary>
+    /// The folder of the repository (the tests run from Installer\Core\Tests\bin\...):
+    /// </summary>
+    internal static class Repo
     {
         public static string Root
         {
@@ -230,41 +244,12 @@ namespace AggioCad.Core.Tests
         }
     }
 
-    // A bundle of its own in a temporary folder (Contents and User), its files written in UTF-8:
-    sealed class TempBundle : IDisposable
-    {
-        public readonly string Root;
-        public readonly Bundle Bundle;
-
-        public TempBundle(string sep = ",")
-        {
-            Root = Path.Combine(Path.GetTempPath(), "dyl-test-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(Path.Combine(Root, "Contents", "Resources", "Res"));
-            Directory.CreateDirectory(Path.Combine(Root, "Contents", "Resources"));
-            Bundle = new Bundle(Path.Combine(Root, "Contents"), sep, new UTF8Encoding(false), null);
-        }
-
-        void Put(string path, string text)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, text);
-            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(new Random().Next(1, 1000)));
-        }
-
-        public void Default(string file, string text) => Put(Path.Combine(Bundle.Res, file), text);
-        public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Resources", "Res", file), text);
-        public void Resource(string file, string text) => Put(Path.Combine(Bundle.Resources, file), text);
-
-        public void Dispose()
-        {
-            try { Directory.Delete(Root, true); } catch (Exception) { }
-        }
-    }
-
-    // A reader of the Lisp files, enough for their data: lists, strings, numbers, symbols
-    // ("#name", in lower case), 'x as (#quote x), a dotted pair (a . b) as [a, b] with the
-    // pair flagged by "#." between them; comments left out:
-    static class Sexp
+    /// <summary>
+    /// A reader of the Lisp files, enough for their data: lists, strings, numbers, symbols
+    /// ("#name", in lower case), 'x as (#quote x), a dotted pair (a . b) as [a, b] with the
+    /// pair flagged by "#." between them; comments left out:
+    /// </summary>
+    internal static class Sexp
     {
         public static List<object> ReadAll(string text)
         {
@@ -278,17 +263,47 @@ namespace AggioCad.Core.Tests
             }
         }
 
-        static void Skip(string t, ref int i)
+        /// <summary>
+        /// Each '("Key" (prop . value) (header ...) ...) of a form: its properties:
+        /// </summary>
+        public static void FindSpecs(object form, Dictionary<string, Dictionary<string, object>> specs)
+        {
+            if (!(form is List<object> l)) return;
+            if (l.Count == 2 && Equals(l[0], "#quote") && l[1] is List<object> q && q.Count > 1 && q[0] is string key && !key.StartsWith("#", StringComparison.Ordinal)
+                && q.Skip(1).All(x => x is List<object> p && p.Count > 0 && p[0] is string ps && ps.StartsWith("#", StringComparison.Ordinal)))
+            {
+                var props = new Dictionary<string, object>();
+                foreach (List<object> p in q.Skip(1))
+                {
+                    string name = ((string)p[0]).Substring(1);
+                    if (p.Count == 3 && Equals(p[1], "#.")) props[name] = p[2] is string sv && sv.StartsWith("#", StringComparison.Ordinal) ? sv.Substring(1) : p[2];
+                    else props[name] = p.Skip(1).ToList();
+                }
+
+                specs[key] = props;
+                return;
+            }
+
+            foreach (var x in l) FindSpecs(x, specs);
+        }
+
+        private static void Skip(string t, ref int i)
         {
             while (i < t.Length)
             {
-                if (char.IsWhiteSpace(t[i])) i++;
+                if (char.IsWhiteSpace(t[i]))
+                {
+                    i++;
+                }
                 else if (t[i] == ';') { while (i < t.Length && t[i] != '\n') i++; }
-                else return;
+                else
+                {
+                    return;
+                }
             }
         }
 
-        static object Read(string t, ref int i)
+        private static object Read(string t, ref int i)
         {
             Skip(t, ref i);
             char c = t[i];
@@ -304,6 +319,7 @@ namespace AggioCad.Core.Tests
                     l.Add(Read(t, ref i));
                 }
             }
+
             if (c == '"')
             {
                 var sb = new StringBuilder();
@@ -311,37 +327,58 @@ namespace AggioCad.Core.Tests
                 while (t[i] != '"')
                 {
                     if (t[i] == '\\') { i++; sb.Append(t[i] == 'n' ? '\n' : t[i] == 't' ? '\t' : t[i]); }
-                    else sb.Append(t[i]);
+                    else
+                    {
+                        sb.Append(t[i]);
+                    }
+
                     i++;
                 }
+
                 i++;
                 return sb.ToString();
             }
+
             int s = i;
             while (i < t.Length && !char.IsWhiteSpace(t[i]) && t[i] != '(' && t[i] != ')') i++;
             string atom = t.Substring(s, i - s);
             if (int.TryParse(atom, out int n)) return n;
             return "#" + atom.ToLowerInvariant();
         }
+    }
 
-        // Each '("Key" (prop . value) (header ...) ...) of a form: its properties:
-        public static void FindSpecs(object form, Dictionary<string, Dictionary<string, object>> specs)
+    /// <summary>
+    /// A bundle of its own in a temporary folder (Contents and User), its files written in UTF-8:
+    /// </summary>
+    internal sealed class TempBundle : IDisposable
+    {
+        public readonly string Root;
+        public readonly Bundle Bundle;
+
+        public TempBundle(string sep = ",")
         {
-            if (!(form is List<object> l)) return;
-            if (l.Count == 2 && Equals(l[0], "#quote") && l[1] is List<object> q && q.Count > 1 && q[0] is string key && !key.StartsWith("#", StringComparison.Ordinal)
-                && q.Skip(1).All(x => x is List<object> p && p.Count > 0 && p[0] is string ps && ps.StartsWith("#", StringComparison.Ordinal)))
-            {
-                var props = new Dictionary<string, object>();
-                foreach (List<object> p in q.Skip(1))
-                {
-                    string name = ((string)p[0]).Substring(1);
-                    if (p.Count == 3 && Equals(p[1], "#.")) props[name] = p[2] is string sv && sv.StartsWith("#", StringComparison.Ordinal) ? sv.Substring(1) : p[2];
-                    else props[name] = p.Skip(1).ToList();
-                }
-                specs[key] = props;
-                return;
-            }
-            foreach (var x in l) FindSpecs(x, specs);
+            Root = Path.Combine(Path.GetTempPath(), "dyl-test-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(Root, "Contents", "Resources", "Res"));
+            Directory.CreateDirectory(Path.Combine(Root, "Contents", "Resources"));
+            Bundle = new Bundle(Path.Combine(Root, "Contents"), sep, new UTF8Encoding(false), null);
+        }
+
+        public void Default(string file, string text) => Put(Path.Combine(Bundle.Res, file), text);
+
+        public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Resources", "Res", file), text);
+
+        private void Put(string path, string text)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, text);
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(new Random().Next(1, 1000)));
+        }
+
+        public void Resource(string file, string text) => Put(Path.Combine(Bundle.Resources, file), text);
+
+        public void Dispose()
+        {
+            try { Directory.Delete(Root, true); } catch (Exception) { }
         }
     }
 }

@@ -41,54 +41,75 @@ namespace AggioCad.Core.Data
 {
     public sealed class HatchTab : PresetTab
     {
-        public static PresetSpec Spec => Presets.HatchPreset;
-        public override PresetSpec Tool => Spec;
-        protected override string Title => "Hatch Presets";
-        protected override string Noun => "hatch presets";
-        public override string[] NewRow => New;
-        protected override string TilesText => Tiles;
-
-        // *hp:new*: a new hatch preset, ANSI31 on the layer key HATCH, with Adaptive scaling, never
-        // annotative (as every default hatch preset):
-        public static readonly string[] New =
-            new[] { "", "", "New hatch preset", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "0", "1", "1" }.Concat(Materials.Extra).ToArray();
-
-        // *mt:tiles* and their column, the name and the group first (Remote>>Dyl:PresetWinTiles),
-        // the pattern, the layer key and the linetype in upper case:
+        /// <summary>
+        /// *mt:tiles* and their column, the name and the group first (Remote&gt;&gt;Dyl:PresetWinTiles),
+        /// the pattern, the layer key and the linetype in upper case:
+        /// </summary>
         public const string Tiles = "nam:2,grp:1,pat:3:up,typ:63,simp:4,ang:6,hat:8:up,ano:9,sdw:10,hco:22,hcl:23,hbo:24,hbg:25,"
                                   + "hwo:26,hwt:27,hto:28,htr:29,asc:30,hxo:41,hxb:42,hlo:47,hlt:48:up,hso:49,hsc:50";
 
-        static readonly (string, int)[] TileCols =
+        /// <summary>
+        /// *hp:new*: a new hatch preset, ANSI31 on the layer key HATCH, with Adaptive scaling, never
+        /// annotative (as every default hatch preset):
+        /// </summary>
+        public static readonly string[] New =
+            new[] { "", "", "New hatch preset", "ANSI31", "1.0", "1.0", "0", "THIN", "HATCH", "0", "1", "1" }.Concat(Materials.Extra).ToArray();
+
+        /// <summary>
+        /// *mt:types*:
+        /// </summary>
+        public static readonly string[] Types = { "Drafting", "Model" };
+
+        public readonly Shows.PatUnits Pats;
+
+        /// <summary>
+        /// The patterns found on the support path (mt:found: the names of the .pat files, upper
+        /// case, sorted), the units of a pattern (Remote&gt;&gt;Agl:MaterialPatUnits):
+        /// </summary>
+        public List<string> Found;
+
+        /// <summary>
+        /// What Prep makes besides the groups: the patterns of the Pattern list (mt:pats, made
+        /// once for the window), the layer keys (mt:keys):
+        /// </summary>
+        public List<string> PatList;
+
+        /// <summary>
+        /// What Prep makes besides the groups: the patterns of the Pattern list (mt:pats, made
+        /// once for the window), the layer keys (mt:keys):
+        /// </summary>
+        public List<string> Keys;
+
+        private static readonly (string, int)[] TileCols =
         {
             ("pat", 3), ("typ", 63), ("simp", 4), ("ang", 6), ("hat", 8), ("ano", 9), ("sdw", 10), ("hco", 22), ("hcl", 23),
             ("hbo", 24), ("hbg", 25), ("hwo", 26), ("hwt", 27), ("hto", 28), ("htr", 29), ("asc", 30), ("hxo", 41), ("hxb", 42),
             ("hlo", 47), ("hlt", 48), ("hso", 49), ("hsc", 50),
         };
 
-        // *mt:types*:
-        public static readonly string[] Types = { "Drafting", "Model" };
-
-        // The patterns found on the support path (mt:found: the names of the .pat files, upper
-        // case, sorted), the units of a pattern (Remote>>Agl:MaterialPatUnits):
-        public List<string> Found;
-        public readonly Shows.PatUnits Pats;
-
-        // What Prep makes besides the groups: the patterns of the Pattern list (mt:pats, made
-        // once for the window), the layer keys (mt:keys):
-        public List<string> PatList, Keys;
-
-        HatchTab(Bundle b, Units u, List<string> defined, IEnumerable<string> found, Shows.PatUnits pats) : base(b, u, defined)
+        private HatchTab(Bundle b, Units u, List<string> defined, IEnumerable<string> found, Shows.PatUnits pats) : base(b, u, defined)
         {
             Found = (found ?? Enumerable.Empty<string>()).ToList();
             Pats = pats ?? (p => null);
         }
 
-        // (Remote>>Dyl:PresetDialog "HatchPreset" (Remote>>Dyl:HatchPresetDlg id)) up to the
-        // window: the hatch presets read (Remote>>Dyl:HatchPresetRead), the one shown that of id
-        // select (else the one shown last, last, else the first), the Show group shw (the
-        // DynalispPresetShowHatchPreset setting), the sort srt of the session; the layer keys
-        // defined and the patterns found on the support path. null when the Lisp reads the
-        // hatch presets (a materials file of DynALisp 1.1, a default file missing):
+        public static PresetSpec Spec => Presets.HatchPreset;
+        public override PresetSpec Tool => Spec;
+        public override string[] NewRow => New;
+        protected override string Title => "Hatch Presets";
+        protected override string Noun => "hatch presets";
+        protected override string TilesText => Tiles;
+
+        protected override (string Key, int Col)[] Checks => TileCols;
+
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetDialog "HatchPreset" (Remote&gt;&gt;Dyl:HatchPresetDlg id)) up to the
+        /// window: the hatch presets read (Remote&gt;&gt;Dyl:HatchPresetRead), the one shown that of id
+        /// select (else the one shown last, last, else the first), the Show group shw (the
+        /// DynalispPresetShowHatchPreset setting), the sort srt of the session; the layer keys
+        /// defined and the patterns found on the support path. null when the Lisp reads the
+        /// hatch presets (a materials file of DynALisp 1.1, a default file missing):
+        /// </summary>
         public static HatchTab Open(Bundle b, Units u, string select, int? last, string shw, string srt,
                                     List<string> defined, IEnumerable<string> found, Shows.PatUnits pats)
         {
@@ -99,9 +120,11 @@ namespace AggioCad.Core.Data
             return t;
         }
 
-        // (Remote>>Dyl:HatchPresetPats): the patterns found, then those of the defaults and of
-        // the hatch presets that no .pat file has (each one in front of the list when it is not
-        // in it), SOLID and ANSI31 always; sorted as acad_strlsort sorts them, None ("") first:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:HatchPresetPats): the patterns found, then those of the defaults and of
+        /// the hatch presets that no .pat file has (each one in front of the list when it is not
+        /// in it), SOLID and ANSI31 always; sorted as acad_strlsort sorts them, None ("") first:
+        /// </summary>
         public static List<string> PatListOf(IEnumerable<string> found, IEnumerable<string[]> defs, IEnumerable<string[]> lst)
         {
             var pats = found.ToList();
@@ -110,9 +133,11 @@ namespace AggioCad.Core.Data
             return new[] { "" }.Concat(pats.Where(p => p != "").OrderBy(p => p, Aliases.Order)).ToList();
         }
 
-        // The patterns whose units the window needs (those of the Pattern list, SOLID and none
-        // left out), found by the Lisp (Remote>>Agl:MaterialPatUnits) on the patterns found on
-        // its support path; null when the Lisp reads the hatch presets:
+        /// <summary>
+        /// The patterns whose units the window needs (those of the Pattern list, SOLID and none
+        /// left out), found by the Lisp (Remote&gt;&gt;Agl:MaterialPatUnits) on the patterns found on
+        /// its support path; null when the Lisp reads the hatch presets:
+        /// </summary>
         public static List<string> Patterns(Bundle b, int dimzin, IEnumerable<string> found)
         {
             var both = Materials.Both(b, dimzin);
@@ -121,9 +146,11 @@ namespace AggioCad.Core.Data
                    .Where(p => p != "" && p != "SOLID").ToList();
         }
 
-        // A pattern added to the Pattern list (a hatch picked in the drawing,
-        // Remote>>Agl:MaterialPickHatch), and one found once it was rebuilt
-        // (Remote>>Agl:MaterialPatRebuild):
+        /// <summary>
+        /// A pattern added to the Pattern list (a hatch picked in the drawing,
+        /// Remote&gt;&gt;Agl:MaterialPickHatch), and one found once it was rebuilt
+        /// (Remote&gt;&gt;Agl:MaterialPatRebuild):
+        /// </summary>
         public void AddPat(string p)
         {
             if (string.IsNullOrEmpty(p) || PatList == null || PatList.Contains(p)) return;
@@ -135,9 +162,11 @@ namespace AggioCad.Core.Data
             if (!string.IsNullOrEmpty(p) && !Found.Contains(p)) Found.Insert(0, p);
         }
 
-        // (Remote>>Dyl:PresetWinPrep) with (Remote>>Dyl:HatchPresetWinPrep): the groups of the
-        // Group list, the patterns (once), the layer keys (those defined, then those of the
-        // defaults and of the hatch presets that are not):
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:PresetWinPrep) with (Remote&gt;&gt;Dyl:HatchPresetWinPrep): the groups of the
+        /// Group list, the patterns (once), the layer keys (those defined, then those of the
+        /// defaults and of the hatch presets that are not):
+        /// </summary>
         public override void Prep()
         {
             PrepGroups();
@@ -145,23 +174,10 @@ namespace AggioCad.Core.Data
             Keys = KeysOf(Defs.Concat(Lst).Select(r => Lisp.Nth(r, 8)));
         }
 
-        // (Remote>>Dyl:MaterialUnitText (list "" "" "" nam)): the line under the scale:
-        string UnitText(string nam)
-        {
-            string u = Pats(nam)?.Units;
-            bool m = U.Measurement == 1;
-            string pu = nam != "SOLID" ? u : null;
-            double f = m && pu == "Imperial" ? 25.4 : !m && pu == "Metric" ? 1.0 / 25.4 : 1.0;
-            if (u == null) return "Pattern file not found: scale as is.";
-            if (f > 1.0) return u + " pattern: x25.4 here (metric).";
-            if (f < 1.0) return u + " pattern: /25.4 here (imperial).";
-            return u + " pattern, like this drawing.";
-        }
-
-        static bool NoPat(string n) => n == "" || n == "SOLID";
-
-        // The values of Remote>>Dyl:HatchPresetWinVals (wvals), after those of every preset
-        // window:
+        /// <summary>
+        /// The values of Remote&gt;&gt;Dyl:HatchPresetWinVals (wvals), after those of every preset
+        /// window:
+        /// </summary>
         protected override void More(List<WinVal> res)
         {
             res.Add(WinVal.L("pat/list", PatList.Select(n => n == "" ? "None" : Found.Contains(n) ? n : n + "   (not found on the support path)")));
@@ -185,14 +201,16 @@ namespace AggioCad.Core.Data
                                      + Lisp.NumP(U.DrawScale, 4, U.Dimzin) + "."));
         }
 
-        // (Remote>>Dyl:HatchPresetWinGet r): a Model hatch is never annotative nor adaptive,
-        // whatever its checkboxes, greyed out, still hold:
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:HatchPresetWinGet r): a Model hatch is never annotative nor adaptive,
+        /// whatever its checkboxes, greyed out, still hold:
+        /// </summary>
         protected override string[] WinGet(string[] r) =>
             Lisp.Nth(r, 63) == "Model" ? Lisp.Subst(Lisp.Subst(r, 9, "0"), 10, "0") : r;
 
-        protected override (string Key, int Col)[] Checks => TileCols;
-
-        // (Remote>>Agl:MaterialDlgCheck key val) for the values of the window:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialDlgCheck key val) for the values of the window:
+        /// </summary>
         protected override string ValueCheck(string key, string val)
         {
             switch (key)
@@ -210,7 +228,25 @@ namespace AggioCad.Core.Data
                     return !(IsDigits(val, 1, 2) && int.Parse(val, CultureInfo.InvariantCulture) <= 90) ? "The transparency must be a whole number from 0 to 90." : null;
                 case "ang": return Lisp.Distof(val) == null ? "The angle must be a number." : null;
             }
+
             return null;
+        }
+
+        private static bool NoPat(string n) => n == "" || n == "SOLID";
+
+        /// <summary>
+        /// (Remote&gt;&gt;Dyl:MaterialUnitText (list "" "" "" nam)): the line under the scale:
+        /// </summary>
+        private string UnitText(string nam)
+        {
+            string u = Pats(nam)?.Units;
+            bool m = U.Measurement == 1;
+            string pu = nam != "SOLID" ? u : null;
+            double f = m && pu == "Imperial" ? 25.4 : !m && pu == "Metric" ? 1.0 / 25.4 : 1.0;
+            if (u == null) return "Pattern file not found: scale as is.";
+            if (f > 1.0) return u + " pattern: x25.4 here (metric).";
+            if (f < 1.0) return u + " pattern: /25.4 here (imperial).";
+            return u + " pattern, like this drawing.";
         }
     }
 }

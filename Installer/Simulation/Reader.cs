@@ -27,32 +27,29 @@
 
 using System;
 using System.Collections.Generic;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
 using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 namespace AggioCad.Simulation
 {
-    // An object read: its region and what it is.
-    class Source
-    {
-        public ObjectId Id;
-        public Region Region;
-        public bool Tagged;     // it carries a Material (or a Climate) key
-    }
-
-    static class Reader
+    internal static class Reader
     {
         public const string App = "AGGIOCAD";
-        // Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
-        public const string FormerApp = "DYNALISP";
-        const double ArcStep = Math.PI / 18;   // 10 degrees
-        const int CurveSamples = 96;
 
-        // The Key=value strings of the AGGIOCAD data of an object, else of its DYNALISP data
-        // (empty when it has none):
+        /// <summary>
+        /// Its name before AggioCad, read when an object has no AGGIOCAD data (*mt:appwas*):
+        /// </summary>
+        public const string FormerApp = "DYNALISP";
+        private const double ArcStep = Math.PI / 18;   // 10 degrees
+        private const int CurveSamples = 96;
+
+        /// <summary>
+        /// The Key=value strings of the AGGIOCAD data of an object, else of its DYNALISP data
+        /// (empty when it has none):
+        /// </summary>
         public static Dictionary<string, string> Tags(DBObject o)
         {
             var res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -67,13 +64,16 @@ namespace AggioCad.Simulation
                     if (k > 0) res[s.Substring(0, k)] = s.Substring(k + 1);
                 }
             }
+
             return res;
         }
 
         public static string Tag(Dictionary<string, string> tags, string key) =>
             tags.TryGetValue(key, out var v) ? v ?? "" : "";
 
-        // The shape of a closed curve (nil when it is not closed or not a curve read here):
+        /// <summary>
+        /// The shape of a closed curve (nil when it is not closed or not a curve read here):
+        /// </summary>
         public static Shape CurveShape(Entity e)
         {
             var pts = new List<P>();
@@ -89,11 +89,12 @@ namespace AggioCad.Simulation
                             n = Math.Max(2, (int)Math.Ceiling(Math.Abs(4 * Math.Atan(b)) / ArcStep));
                         for (int s = 0; s < n; s++)
                         {
-                            double prm = i + (double)s / n;
+                            double prm = i + ((double)s / n);
                             if (prm > pl.EndParam) break;
                             Add(pts, pl.GetPointAtParameter(prm));
                         }
                     }
+
                     break;
                 case Circle c:
                     for (int s = 0; s < 36; s++) Add(pts, c.Center + new Vector3d(c.Radius * Math.Cos(s * ArcStep), c.Radius * Math.Sin(s * ArcStep), 0));
@@ -105,19 +106,20 @@ namespace AggioCad.Simulation
                 case Curve cv when cv is Ellipse || cv is Spline:
                     if (!cv.Closed) return null;
                     for (int s = 0; s < CurveSamples; s++)
-                        Add(pts, cv.GetPointAtParameter(cv.StartParam + (cv.EndParam - cv.StartParam) * s / CurveSamples));
+                        Add(pts, cv.GetPointAtParameter(cv.StartParam + ((cv.EndParam - cv.StartParam) * s / CurveSamples)));
                     break;
                 default:
                     return null;
             }
+
             var sh = new Shape();
             sh.AddLoop(pts);
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
-
-        // The shape of a hatch: each of its loops, in the coordinates of the drawing:
+        /// <summary>
+        /// The shape of a hatch: each of its loops, in the coordinates of the drawing:
+        /// </summary>
         public static Shape HatchShape(Hatch h)
         {
             var sh = new Shape();
@@ -144,13 +146,18 @@ namespace AggioCad.Simulation
                     foreach (Curve2d c in loop.Curves)
                     {
                         Point2d[] seg;
-                        if (c is LineSegment2d ls) seg = new[] { ls.StartPoint, ls.EndPoint };
+                        if (c is LineSegment2d ls)
+                        {
+                            seg = new[] { ls.StartPoint, ls.EndPoint };
+                        }
                         else
                         {
                             int n = c is NurbCurve2d || c is EllipticalArc2d ? CurveSamples : 36;
                             seg = c.GetSamplePoints(n);
                         }
+
                         if (seg.Length == 0) continue;
+
                         // The curves of a loop follow each other; one given the other way is turned:
                         if (last.HasValue && seg.Length > 1 &&
                             seg[seg.Length - 1].GetDistanceTo(last.Value) < seg[0].GetDistanceTo(last.Value))
@@ -159,39 +166,23 @@ namespace AggioCad.Simulation
                         last = seg[seg.Length - 1];
                     }
                 }
+
                 var wl = new List<P>();
                 foreach (var p in pts)
                 {
                     var w = new Point3d(p.X, p.Y, 0).TransformBy(m);
                     wl.Add(new P(w.X, w.Y));
                 }
+
                 sh.AddLoop(wl);
             }
+
             return sh.Loops.Count > 0 ? sh : null;
         }
 
-        // The points inside the arc from a to b of bulge bu (a and b left out):
-        static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
-        {
-            double th = 4 * Math.Atan(bu);
-            int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(th) / ArcStep));
-            double d = a.GetDistanceTo(b);
-            if (d < 1e-12) return;
-            double r = d / (2 * Math.Sin(Math.Abs(th) / 2));
-            var mid = new Point2d((a.X + b.X) / 2, (a.Y + b.Y) / 2);
-            var u = (b - a) / d;
-            var nrm = new Vector2d(-u.Y, u.X);
-            double off = r * Math.Cos(th / 2) * Math.Sign(bu);   // from the chord to the center
-            var c = mid + nrm * off;
-            double a0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
-            for (int s = 1; s < n; s++)
-            {
-                double t = a0 + th * s / n;
-                pts.Add(new Point2d(c.X + r * Math.Cos(t), c.Y + r * Math.Sin(t)));
-            }
-        }
-
-        // The objects of the space of the zone that make the detail of zone box zb:
+        /// <summary>
+        /// The objects of the space of the zone that make the detail of zone box zb:
+        /// </summary>
         public static List<Source> Read(Transaction tr, BlockTableRecord space, ObjectId zoneId, Box zb)
         {
             var order = new Dictionary<ObjectId, int>();
@@ -235,13 +226,53 @@ namespace AggioCad.Simulation
                     src.Region = new Region { Shape = sh, Material = mat.Length > 0 ? mat : "", Climate = mat.Length > 0 ? "" : clim };
                     src.Tagged = true;
                 }
-                else continue;
+                else
+                {
+                    continue;
+                }
+
                 if (src.Region.Shape == null) continue;
                 src.Region.Order = order.TryGetValue(id, out var o) ? o : 0;
                 src.Region.Source = res.Count;
                 res.Add(src);
             }
+
             return res;
         }
+
+        private static void Add(List<P> pts, Point3d p) => pts.Add(new P(p.X, p.Y));
+
+        /// <summary>
+        /// The points inside the arc from a to b of bulge bu (a and b left out):
+        /// </summary>
+        private static void ArcPoints(Point2d a, Point2d b, double bu, List<Point2d> pts)
+        {
+            double th = 4 * Math.Atan(bu);
+            int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(th) / ArcStep));
+            double d = a.GetDistanceTo(b);
+            if (d < 1e-12) return;
+            double r = d / (2 * Math.Sin(Math.Abs(th) / 2));
+            var mid = new Point2d((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+            var u = (b - a) / d;
+            var nrm = new Vector2d(-u.Y, u.X);
+            double off = r * Math.Cos(th / 2) * Math.Sign(bu);   // from the chord to the center
+            var c = mid + (nrm * off);
+            double a0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
+            for (int s = 1; s < n; s++)
+            {
+                double t = a0 + (th * s / n);
+                pts.Add(new Point2d(c.X + (r * Math.Cos(t)), c.Y + (r * Math.Sin(t))));
+            }
+        }
+    }
+
+    /// <summary>
+    /// An object read: its region and what it is.
+    /// </summary>
+    internal class Source
+    {
+        public ObjectId Id;
+        public Region Region;
+        public bool Tagged;     // it carries a Material (or a Climate) key
     }
 }

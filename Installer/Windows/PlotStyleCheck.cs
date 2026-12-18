@@ -30,24 +30,26 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using AggioCad.Core.Data;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Core.Data;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
     public class PlotStyleLisp
     {
-        // (Agl:PlotStyleTable): why the tab shown has no plot style table, nil when it has one.
+        /// <summary>
+        /// (Agl:PlotStyleTable): why the tab shown has no plot style table, nil when it has one.
+        /// </summary>
         [LispFunction("Agl:PlotStyleTable")]
         public object Missing(ResultBuffer args) => PlotStyleCheck.Missing(AcApp.DocumentManager.MdiActiveDocument, out _);
     }
 
-    static class PlotStyleCheck
+    internal static class PlotStyleCheck
     {
-        static readonly HashSet<string> Told = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> Told = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public static void Init()
         {
@@ -59,7 +61,9 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // Whether Scaled lineweights or Display colors shows the plot styles now:
+        /// <summary>
+        /// Whether Scaled lineweights or Display colors shows the plot styles now:
+        /// </summary>
         public static bool InUse()
         {
             Func<string, string> env = StartPage.Env;
@@ -93,12 +97,13 @@ namespace AggioCad.Windows
                 brief = "No plot style table";
                 return "the " + tab + " tab has no plot style table (Page Setup: None), so Plot style shows it as Not set.";
             }
+
             if (Found(name)) return null;
             brief = "Table not found";
             return "the plot style table " + name + " of the " + tab + " tab is not in the plot style folders (Options > Files), so Plot style shows it as Not set.";
         }
 
-        static bool Found(string name)
+        private static bool Found(string name)
         {
             try
             {
@@ -112,8 +117,10 @@ namespace AggioCad.Windows
             catch { return true; }
         }
 
-        // Said once at the command line for a drawing, its tab and its table:
-        static void Tell(Document doc)
+        /// <summary>
+        /// Said once at the command line for a drawing, its tab and its table:
+        /// </summary>
+        private static void Tell(Document doc)
         {
             try
             {

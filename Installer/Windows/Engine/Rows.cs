@@ -121,11 +121,13 @@ using System.Windows.Data;
 
 namespace AggioCad.Windows
 {
-    // A row of the list, shown by the ItemTemplate of the list:
+    /// <summary>
+    /// A row of the list, shown by the ItemTemplate of the list:
+    /// </summary>
     public sealed class RowItem : INotifyPropertyChanged
     {
-        readonly RowsEditor _ed;
-        string[] _v;
+        private readonly RowsEditor _ed;
+        private string[] _v;
 
         internal RowItem(RowsEditor ed, string[] v)
         {
@@ -133,10 +135,18 @@ namespace AggioCad.Windows
             _v = v;
         }
 
-        // The values of the row (a new array each time it changes):
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        /// <summary>
+        /// The values of the row (a new array each time it changes):
+        /// </summary>
         public string[] V
         {
-            get => _v;
+            get
+            {
+                return _v;
+            }
+
             internal set
             {
                 _v = value;
@@ -146,82 +156,83 @@ namespace AggioCad.Windows
             }
         }
 
-        // The value of the item each row picks, for this row ({Binding P[m:w:list|text]}, see
-        // the {per} of agl:Win.Summary):
+        /// <summary>
+        /// The value of the item each row picks, for this row ({Binding P[m:w:list|text]}, see
+        /// the {per} of agl:Win.Summary):
+        /// </summary>
         public PerOfRow P => new PerOfRow(this);
 
-        internal string Per(string spec) => _ed.PerText(_v, spec);
+        /// <summary>
+        /// Whether column n can be checked in this row ({Binding Free[n]}): it is on in this row,
+        /// or in no other (Win.Exclusive="lock"):
+        /// </summary>
+        public FreeOfRow Free => new FreeOfRow(this);
 
-        // The text of column col, as the list shows it:
+        /// <summary>
+        /// The text of column col, as the list shows it:
+        /// </summary>
         public string this[int col] => _ed.Text(_v, col);
 
-        // Whether column n can be checked in this row ({Binding Free[n]}): it is on in this row,
-        // or in no other (Win.Exclusive="lock"):
-        public FreeOfRow Free => new FreeOfRow(this);
+        internal string Per(string spec) => _ed.PerText(_v, spec);
 
         internal bool FreeAt(int col) => _ed.Free(_v, col);
 
         internal void FreeChanged() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Free"));
-
-        public event PropertyChangedEventHandler PropertyChanged;
     }
 
-    // Whether a column of one row can be checked (see RowItem.Free):
+    /// <summary>
+    /// Whether a column of one row can be checked (see RowItem.Free):
+    /// </summary>
     public sealed class FreeOfRow
     {
-        readonly RowItem _r;
+        private readonly RowItem _r;
+
         internal FreeOfRow(RowItem r) { _r = r; }
+
         public bool this[int col] => _r.FreeAt(col);
     }
 
-    // The values of one row by their spec (see RowItem.P):
+    /// <summary>
+    /// The values of one row by their spec (see RowItem.P):
+    /// </summary>
     public sealed class PerOfRow
     {
-        readonly RowItem _r;
+        private readonly RowItem _r;
+
         internal PerOfRow(RowItem r) { _r = r; }
+
         public string this[string spec] => _r.Per(spec);
     }
 
-    sealed class RowsEditor
+    internal sealed class RowsEditor
     {
-        sealed class Field
-        {
-            public string Key, Unique, Follows, ListBy;
-            public bool Exclusive, Lock;
-            public int Col;
-            public FrameworkElement El;
-            public List<string> Vals, All, By;   // All: its labels, By: the group of each (ListBy)
-            public List<int> Shown;              // the items listed (ListBy), null: all
-            public List<string> Rules = new List<string>();
-        }
+        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
 
-        static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
-        static readonly Regex Token = new Regex(@"\{(count|sum|sel|per|miss|over|ratio)([^}]*)\}");
+        private static readonly Regex Token = new Regex(@"\{(count|sum|sel|per|miss|over|ratio)([^}]*)\}");
+        private readonly View _v;
 
-        readonly View _v;
-        readonly Session _s;
-        readonly ListBox _list;
-        readonly string _k;
-        readonly List<string[]> _rows;
-        readonly string[] _new;
-        readonly List<string[]> _defs;
-        readonly List<Field> _fields = new List<Field>();
-        readonly List<FrameworkElement> _summaries, _buttons;
-        readonly List<Button> _subs;
-        readonly List<AssemblyTile> _tiles;
-        readonly ObservableCollection<RowItem> _items = new ObservableCollection<RowItem>();
-        readonly int _ncols;
-        readonly int _in = -1;             // the column of the preset shown holding the rows (RowsIn)
-        string _bad;                       // the key of a value not valid (not stored), null else
-
-        // A list of rows of a window: a ListBox with Win.Rows:
-        public static bool Is(FrameworkElement fe) => fe is ListBox && !string.IsNullOrEmpty(fe.Name) && Win.GetRows(fe) == "1";
+        private readonly Session _s;
+        private readonly ListBox _list;
+        private readonly string _k;
+        private readonly List<string[]> _rows;
+        private readonly string[] _new;
+        private readonly List<string[]> _defs;
+        private readonly List<Field> _fields = new List<Field>();
+        private readonly List<FrameworkElement> _summaries;
+        private readonly List<FrameworkElement> _buttons;
+        private readonly List<Button> _subs;
+        private readonly List<AssemblyTile> _tiles;
+        private readonly ObservableCollection<RowItem> _items = new ObservableCollection<RowItem>();
+        private readonly int _ncols;
+        private readonly int _in = -1;             // the column of the preset shown holding the rows (RowsIn)
+        private string _bad;                       // the key of a value not valid (not stored), null else
 
         public RowsEditor(View v, ListBox list, IList<FrameworkElement> all)
         {
             _v = v;
             _s = v.Session;
             _list = list;
+
             // (set at once: the preset window may load its rows before Fill)
             _list.SelectionMode = SelectionMode.Extended;
             _k = list.Name;
@@ -233,16 +244,21 @@ namespace AggioCad.Windows
                 string c = Win.GetColumn(fe);
                 if (c == null || string.IsNullOrEmpty(fe.Name)) continue;
                 if (!int.TryParse(c, NumberStyles.Integer, CultureInfo.InvariantCulture, out int col) || col < 0) continue;
-                var f = new Field { Key = fe.Name, Col = col, El = fe, Unique = Win.GetUnique(fe), Follows = Win.GetFollows(fe),
-                                    Exclusive = fe is ToggleButton && (Win.GetExclusive(fe) == "1" || Win.GetExclusive(fe) == "lock"),
-                                    Lock = fe is ToggleButton && Win.GetExclusive(fe) == "lock", ListBy = Win.GetListBy(fe) };
+                var f = new Field
+                {
+                    Key = fe.Name, Col = col, El = fe, Unique = Win.GetUnique(fe), Follows = Win.GetFollows(fe),
+                    Exclusive = fe is ToggleButton && (Win.GetExclusive(fe) == "1" || Win.GetExclusive(fe) == "lock"),
+                    Lock = fe is ToggleButton && Win.GetExclusive(fe) == "lock", ListBy = Win.GetListBy(fe)
+                };
                 f.Vals = _s.Lists.TryGetValue(fe.Name + "/vals", out var vals) ? vals : null;
                 if (f.ListBy != null && !_s.Lists.TryGetValue(fe.Name + "/by", out f.By)) f.ListBy = null;
+
                 // Its rules and those of the panels holding it, up to the window:
                 for (DependencyObject o = fe; o != null && !(o is Window); o = LogicalTreeHelper.GetParent(o))
                     if (Win.GetEnabledBy(o) is string rule && rule.Trim().Length > 0) f.Rules.Add(rule);
                 _fields.Add(f);
             }
+
             _summaries = all.Where(e => Win.GetSummary(e) != null).ToList();
             _buttons = all.Where(e => e is Button && Win.GetDo(e) != null).ToList();
             _subs = all.OfType<Button>().Where(b => Win.GetOpen(b) != null && Win.GetColumns(b) != null).ToList();
@@ -252,228 +268,68 @@ namespace AggioCad.Windows
                 .Concat(_rows.Select(x => x.Length)).Concat((_defs ?? new List<string[]>()).Select(x => x.Length)).Max();
             for (int i = 0; i < _rows.Count; i++) _rows[i] = Pad(_rows[i]);
             if (_defs != null) for (int i = 0; i < _defs.Count; i++) _defs[i] = Pad(_defs[i]);
+
             // a checkbox of the template of the rows (Win.Toggle) sets its column in its row:
             _list.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(Toggled));
+
             // given back to the Lisp as they are edited:
             _s.Rows[_k + "/rows"] = _rows;
             _s.OutRows.Add(_k + "/rows");
         }
 
-        // The keys the editor fills itself (not the view):
+        /// <summary>
+        /// A list of rows of a window: a ListBox with Win.Rows:
+        /// </summary>
+        public static bool Is(FrameworkElement fe) => fe is ListBox && !string.IsNullOrEmpty(fe.Name) && Win.GetRows(fe) == "1";
+
+        /// <summary>
+        /// The keys the editor fills itself (not the view):
+        /// </summary>
         public bool Owns(string key) => key == _k || _fields.Any(f => f.Key == key);
 
-        // A button that opens a window on the rows (Win.Open with Win.Columns):
-        internal bool HasSub(Button b) => _subs.Contains(b);
-
-        string[] Pad(string[] r)
-        {
-            if (r.Length >= _ncols) return r;
-            var p = new string[_ncols];
-            for (int i = 0; i < _ncols; i++) p[i] = i < r.Length ? r[i] ?? "" : "";
-            return p;
-        }
-
-        static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
-
-        string[] Put(string[] r, int col, string val)
-        {
-            var c = Pad((string[])r.Clone());
-            if (col < c.Length) c[col] = val;
-            return c;
-        }
-
-        // The labels of the list of a field, the index of a value in it:
-        static List<string> Labels(Field f) => f.All ?? (f.El as ComboBox)?.ItemsSource as List<string>;
-
-        // The items of the list field f for the row r (ListBy: those of the group of the row):
-        List<int> ItemsOf(Field f, string[] r)
-        {
-            var labels = Labels(f);
-            int n = labels?.Count ?? 0;
-            var g = _fields.FirstOrDefault(x => x.Key == f.ListBy);
-            string grp = g != null ? Cell(r, g.Col) : "";
-            return Enumerable.Range(0, n).Where(i => grp.Length == 0 || (i < f.By.Count && Ic.Equals(f.By[i], grp))).ToList();
-        }
-
-        // The value of the first item of f for the row r (ListBy), "" when it has none:
-        string FirstOf(Field f, string[] r)
-        {
-            var items = ItemsOf(f, r);
-            if (items.Count == 0) return "";
-            return f.Vals != null ? (items[0] < f.Vals.Count ? f.Vals[items[0]] : "") : Labels(f)[items[0]];
-        }
-
-        static int IndexOf(Field f, string val)
-        {
-            if (f.Vals != null) return f.Vals.IndexOf(val);
-            return Labels(f)?.IndexOf(val) ?? -1;
-        }
-
-        // The text of column col of the row v, as the list shows it:
-        internal string Text(string[] v, int col)
-        {
-            string cell = Cell(v, col);
-            var f = _fields.FirstOrDefault(x => x.Col == col && x.El is ComboBox);
-            if (f == null) return cell;
-            int i = IndexOf(f, cell);
-            var labels = Labels(f);
-            return labels != null && i >= 0 && i < labels.Count ? labels[i] : cell;
-        }
-
-        // ---- The list ----
-
+        /// <summary>
+        /// ---- The list ----
+        /// </summary>
         public void Fill()
         {
             foreach (var f in _fields)
+            {
                 if (f.El is ComboBox c && _s.Lists.TryGetValue(f.Key, out var items))
                 {
                     // (a list by group: its items set for each row shown)
                     if (f.ListBy != null) f.All = items; else c.ItemsSource = items;
                 }
+            }
+
             _list.ItemsSource = _items;
+
             // (the rows of the preset shown: k.sel the ones selected when the window opens)
             if (_in >= 0) Load(); else Rebuild();
             var sel = new List<int>();
             if (_s.Values.TryGetValue(_k + ".sel", out string s))
+            {
                 foreach (var x in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
                     if (int.TryParse(x, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && i >= 0 && i < _rows.Count) sel.Add(i);
+            }
+
             Select(sel);
+
             // none selected: the fields show the new row (what Add adds):
             if (sel.Count == 0) Show(_new ?? (_rows.Count > 0 ? _rows[0] : new string[_ncols]));
         }
 
-        // The rows of the preset shown (RowsIn), none selected:
-        internal void Load()
-        {
-            if (_in < 0 || _v.Presets == null) return;
-            _rows.Clear();
-            _rows.AddRange(Decode(_v.Presets.ShownCell(_in)).Select(Pad));
-            _bad = null;
-            Rebuild();
-            Select(new List<int>());
-            Show(_new ?? new string[_ncols]);
-            Summary();
-        }
-
-        // The rows of a column (RowsIn): a row on each line, its columns divided by tabs:
-        static IEnumerable<string[]> Decode(string cell) =>
-            (cell ?? "").Split('\n').Where(l => l.Trim().Length > 0).Select(l => l.TrimEnd('\r').Split('\t'));
-
-        string Encode() => string.Join("\n", _rows.Select(r => string.Join("\t", r.Select(c => (c ?? "").Replace("\t", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal)))));
-
-        // A change given back to the preset shown (RowsIn):
-        void Store()
-        {
-            if (_in >= 0) _v.Presets?.PutShown(_in, Encode());
-        }
-
-        void Rebuild()
-        {
-            _v.Quiet(() =>
-            {
-                _items.Clear();
-                foreach (var r in _rows) _items.Add(new RowItem(this, r));
-            });
-        }
-
-        // The rows selected, the one shown first (the one clicked first):
-        List<int> Selected() => _list.SelectedItems.Cast<RowItem>().Select(i => _items.IndexOf(i)).Where(i => i >= 0).ToList();
-
-        void Select(List<int> sel)
-        {
-            _v.Quiet(() =>
-            {
-                _list.SelectedItems.Clear();
-                foreach (int i in sel) if (i >= 0 && i < _items.Count) _list.SelectedItems.Add(_items[i]);
-                if (sel.Count > 0 && sel[0] < _items.Count) _list.ScrollIntoView(_items[sel[0]]);
-            });
-            if (sel.Count > 0) Show(_rows[sel[0]]);
-            Out();
-        }
-
-        // The fields show the row r:
-        void Show(string[] r)
-        {
-            // its columns for the rules (k#n):
-            for (int c = 0; c < _ncols; c++) _s.Values[_k + "#" + c.ToString(CultureInfo.InvariantCulture)] = Cell(r, c);
-            _v.Quiet(() =>
-            {
-                foreach (var f in _fields) ShowField(f, r);
-            });
-        }
-
-        void ShowField(Field f, string[] r)
-        {
-            string cell = Cell(r, f.Col);
-            switch (f.El)
-            {
-                case ComboBox c:
-                    int i = IndexOf(f, cell);
-                    if (f.ListBy != null)
-                    {
-                        f.Shown = ItemsOf(f, r);
-                        c.ItemsSource = f.Shown.Select(j => f.All[j]).ToList();
-                        int at = f.Shown.IndexOf(i);
-                        c.SelectedIndex = at;
-                        // (its value: the index in its whole list, as key/vals and the rules read it)
-                        _s.Values[f.Key] = (at >= 0 ? i : -1).ToString(CultureInfo.InvariantCulture);
-                        break;
-                    }
-                    c.SelectedIndex = i >= 0 && i < c.Items.Count ? i : -1;
-                    _s.Values[f.Key] = c.SelectedIndex.ToString(CultureInfo.InvariantCulture);
-                    break;
-                case TextBox x:
-                    x.Text = cell;
-                    _s.Values[f.Key] = cell;
-                    break;
-                case ToggleButton t:
-                    t.IsChecked = cell == "1";
-                    _s.Values[f.Key] = cell == "1" ? "1" : "0";
-                    break;
-            }
-        }
-
-        // The value of the field f, as a row keeps it:
-        static string Read(Field f)
-        {
-            switch (f.El)
-            {
-                case ComboBox c:
-                    int i = c.SelectedIndex;
-                    if (f.Shown != null) i = i >= 0 && i < f.Shown.Count ? f.Shown[i] : -1;
-                    if (f.Vals != null) return i >= 0 && i < f.Vals.Count ? f.Vals[i] : "";
-                    var labels = Labels(f);
-                    return labels != null && i >= 0 && i < labels.Count ? labels[i] : "";
-                case TextBox x: return x.Text.Trim();
-                case ToggleButton t: return t.IsChecked == true ? "1" : "0";
-            }
-            return "";
-        }
-
-        // The value of key for the row r, as a rule reads it (the value of the window for a key
-        // that is not a field):
-        string RowGet(string[] r, string key)
-        {
-            if (key.StartsWith(_k + "#", StringComparison.Ordinal)
-                && int.TryParse(key.Substring(_k.Length + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int col))
-                return Cell(r, col);
-            var f = _fields.FirstOrDefault(x => x.Key == key);
-            return f != null ? Cell(r, f.Col) : _v.Stored(key);
-        }
-
-        bool Applies(Field f, string[] r) => f.Rules.All(rule => View.Holds(rule, k => RowGet(r, k)));
-
-        void Out() => _s.Values[_k + ".sel"] = string.Join(" ", Selected().Select(i => i.ToString(CultureInfo.InvariantCulture)));
-
         // ---- Changes ----
 
-        // A control changed by the user (its value already in the values):
+        /// <summary>
+        /// A control changed by the user (its value already in the values):
+        /// </summary>
         public void Changed(string key)
         {
             if (key == _k) { Picked(); return; }
             var f = _fields.FirstOrDefault(x => x.Key == key);
             if (f == null) { if (_tiles.Any(t => t.Line == key || t.BorderLines == key || t.DividingLines == key)) Tiles(); return; }
             string val = Read(f);
+
             // a list by group: its value the index in its whole list, not in the items listed:
             if (f.Shown != null) _s.Values[f.Key] = IndexOf(f, val).ToString(CultureInfo.InvariantCulture);
             var sel = Selected();
@@ -484,25 +340,30 @@ namespace AggioCad.Windows
                 _v.Error(msg);
                 return;
             }
+
             if (_bad == f.Key) { _bad = null; _v.Error(""); }
             int kept = -1;
             foreach (int i in sel)
             {
                 var r = _rows[i];
                 if (!Applies(f, r)) continue;
+
                 // on in one row at most: the first one selected it applies to:
                 if (f.Exclusive && val == "1") { if (kept >= 0) continue; kept = i; }
                 var nr = Put(r, f.Col, val);
+
                 // a list by group: the row takes the group of its new item (the other rows
                 // selected may be of another group):
                 if (f.ListBy != null) nr = GroupTo(f, val, nr);
                 foreach (var g in _fields.Where(g => g.Follows != null && g.Follows.Split('/')[0] == f.Key))
                     nr = Follow(g, f, Cell(r, f.Col), val, nr);
+
                 // the lists by this field (ListBy): their first item when theirs is no longer listed:
                 foreach (var g in _fields.Where(g => g.ListBy == f.Key))
                     if (!ItemsOf(g, nr).Contains(IndexOf(g, Cell(nr, g.Col)))) nr = Put(nr, g.Col, FirstOf(g, nr));
                 Set(i, nr);
             }
+
             // an exclusive checkbox checked: cleared in the other rows (the row shown too, when
             // another one kept it):
             if (kept >= 0)
@@ -511,7 +372,9 @@ namespace AggioCad.Windows
                     if (i != kept && Cell(_rows[i], f.Col) == "1") Set(i, Put(_rows[i], f.Col, "0"));
                 if (sel.Count > 0 && sel[0] != kept) _v.Quiet(() => ShowField(f, _rows[sel[0]]));
             }
+
             if (sel.Count > 0) Store();
+
             // none selected (the fields of the row Add adds): the lists by this field follow it:
             if (sel.Count == 0 && _fields.Any(g => g.ListBy == f.Key))
             {
@@ -524,88 +387,16 @@ namespace AggioCad.Windows
                     _v.Quiet(() => ShowField(g, row));
                 }
             }
+
             // the fields that followed it, in the row shown:
             if (sel.Count > 0)
                 _v.Quiet(() => { foreach (var g in _fields.Where(g => (g.Follows != null && g.Follows.Split('/')[0] == f.Key) || g.ListBy == f.Key)) ShowField(g, _rows[sel[0]]); });
             Summary();
         }
 
-        // The row r with the group field of the list by group f set to the group of its item val:
-        string[] GroupTo(Field f, string val, string[] r)
-        {
-            int i = IndexOf(f, val);
-            var g = _fields.FirstOrDefault(x => x.Key == f.ListBy);
-            if (g == null || i < 0 || i >= f.By.Count || Ic.Equals(Cell(r, g.Col), f.By[i])) return r;
-            // as the group list keeps it (its value, else its label):
-            var list = g.Vals ?? Labels(g);
-            string grp = list?.FirstOrDefault(v => Ic.Equals(v, f.By[i])) ?? f.By[i];
-            return Put(r, g.Col, grp);
-        }
-
-        // The field g takes the item of its list (Follows) for the new value of f, when it was
-        // empty or the item of its former value:
-        string[] Follow(Field g, Field f, string was, string now, string[] r)
-        {
-            if (!_s.Lists.TryGetValue(g.Follows, out var list)) return r;
-            int a = IndexOf(f, was), b = IndexOf(f, now);
-            string before = a >= 0 && a < list.Count ? list[a] : "", after = b >= 0 && b < list.Count ? list[b] : "";
-            string cur = Cell(r, g.Col);
-            if (after.Length == 0 || (cur.Length > 0 && cur != before)) return r;
-            return Put(r, g.Col, after);
-        }
-
-        // A checkbox of a row clicked (Win.Toggle="col"): its column set in its row only, the
-        // fields of the row shown following it:
-        void Toggled(object sender, RoutedEventArgs e)
-        {
-            if (!(e.OriginalSource is CheckBox cb) || !(cb.DataContext is RowItem item)) return;
-            if (!int.TryParse(Win.GetToggle(cb) ?? "", NumberStyles.Integer, CultureInfo.InvariantCulture, out int col) || col < 0) return;
-            int i = _items.IndexOf(item);
-            if (i < 0) return;
-            e.Handled = true;
-            string val = cb.IsChecked == true ? "1" : "0";
-            Set(i, Put(_rows[i], col, val));
-            // on in one row at most when its field is (Win.Exclusive): cleared in the others:
-            if (val == "1" && _fields.Any(f => f.Col == col && f.Exclusive))
-                for (int j = 0; j < _rows.Count; j++)
-                    if (j != i && Cell(_rows[j], col) == "1") Set(j, Put(_rows[j], col, "0"));
-            Store();
-            var sel = Selected();
-            if (sel.Count > 0)
-                _v.Quiet(() => { foreach (var f in _fields.Where(f => f.Col == col)) ShowField(f, _rows[sel[0]]); });
-            _v.Refresh();
-            Summary();
-        }
-
-        void Set(int i, string[] r)
-        {
-            _rows[i] = r;
-            _items[i].V = r;
-        }
-
-        // Why the value val of f is not valid, null when it is (row: the row edited, -1 when
-        // none or several):
-        string Problem(Field f, string val, int row)
-        {
-            if (f.El is TextBox && Win.GetCheck(f.El) is string kind && !View.Valid(kind, val))
-                return Win.GetCheckMessage(f.El) ?? "This value is not valid.";
-            if (f.Unique != null && _rows.Where((r, i) => i != row).Any(r => Ic.Equals(Cell(r, f.Col), val)))
-                return f.Unique;
-            return null;
-        }
-
-        // Rows picked in the list: the first one in the fields (a value not valid is dropped):
-        void Picked()
-        {
-            if (_bad != null) { _bad = null; _v.Error(""); }
-            var sel = Selected();
-            if (sel.Count > 0) Show(_rows[sel[0]]);
-            Out();
-            Summary();
-        }
-
-        // ---- Buttons ----
-
+        /// <summary>
+        /// ---- Buttons ----
+        /// </summary>
         public bool Click(Button b)
         {
             if (_subs.Contains(b)) { Sub(b); return true; }
@@ -625,6 +416,7 @@ namespace AggioCad.Windows
                 case "copy":
                 case "add":
                     if (act == "copy" && sel.Count != 1) return true;
+
                     // a new row (k/new, else the row shown) with the values of the fields:
                     var from = _new ?? (sel.Count > 0 ? _rows[sel[0]] : new string[_ncols]);
                     var nr = Pad((string[])from.Clone());
@@ -636,8 +428,10 @@ namespace AggioCad.Windows
                             Problem(f);
                             return true;
                         }
+
                         nr = Put(nr, f.Col, val);
                     }
+
                     foreach (var f in _fields.Where(x => x.Unique != null)) nr = Put(nr, f.Col, UniqueText(f, Cell(nr, f.Col)));
                     int at = sel.Count > 0 ? sel.Max() + 1 : _rows.Count;
                     _rows.Insert(at, nr);
@@ -674,107 +468,37 @@ namespace AggioCad.Windows
                         var d = DefOf(_rows[i]);
                         if (d != null) _rows[i] = Pad((string[])d.Clone());
                     }
+
                     keep.AddRange(sel);
                     break;
                 default:
                     return false;
             }
+
             _bad = null;
             _v.Error("");
             Rebuild();
             Select(keep);
             Store();
             Summary();
+
             // a row added: its unique field (its key) ready to be typed:
             if (act == "new" || act == "copy" || act == "add")
+            {
                 _list.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (_fields.FirstOrDefault(x => x.Unique != null)?.El is TextBox x && x.IsEnabled) { x.Focus(); x.SelectAll(); }
                 }), System.Windows.Threading.DispatcherPriority.Input);
+            }
+
             return true;
-        }
-
-        // The row of k/defs of the row r (the same column 0), null when it has none:
-        string[] DefOf(string[] r) => _defs?.FirstOrDefault(x => Cell(x, 0) == Cell(r, 0));
-
-        // The row r differs from its row of k/defs:
-        bool Modified(string[] r)
-        {
-            var d = DefOf(r);
-            if (d == null) return false;
-            for (int c = 0; c < _ncols; c++) if (Cell(r, c) != Cell(d, c)) return true;
-            return false;
-        }
-
-        // The columns a button opens a window on (Win.Columns): (key, column) ...:
-        static List<KeyValuePair<string, int>> ColumnsOf(Button b)
-        {
-            var res = new List<KeyValuePair<string, int>>();
-            foreach (var x in (Win.GetColumns(b) ?? "").Split(','))
-            {
-                var p = x.Split(':');
-                if (p.Length == 2 && p[0].Trim().Length > 0 && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int c) && c >= 0)
-                    res.Add(new KeyValuePair<string, int>(p[0].Trim(), c));
-            }
-            return res;
-        }
-
-        // The window of the button b on the row shown; its OK gives its values to the rows
-        // selected its rules hold for:
-        void Sub(Button b)
-        {
-            var sel = Selected();
-            var map = ColumnsOf(b);
-            if (sel.Count == 0 || map.Count == 0) return;
-            var shown = _rows[sel[0]];
-            foreach (var m in map)
-            {
-                string cell = Cell(shown, m.Value);
-                if (_s.Lists.TryGetValue(m.Key + "/vals", out var vals))
-                    _s.Values[m.Key] = Math.Max(0, vals.FindIndex(v => Ic.Equals(v, cell))).ToString(CultureInfo.InvariantCulture);
-                else _s.Values[m.Key] = cell;
-            }
-            if (_v.OpenSub(Win.GetOpen(b)) != 1) return;
-            var rules = new List<string>();
-            for (DependencyObject o = b; o != null && !(o is Window); o = LogicalTreeHelper.GetParent(o))
-                if (Win.GetEnabledBy(o) is string rule && rule.Trim().Length > 0) rules.Add(rule);
-            foreach (int i in sel)
-            {
-                var r = _rows[i];
-                if (!rules.All(rule => View.Holds(rule, k => RowGet(r, k)))) continue;
-                foreach (var m in map)
-                {
-                    _s.Values.TryGetValue(m.Key, out string v);
-                    if (_s.Lists.TryGetValue(m.Key + "/vals", out var vals))
-                        v = int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int j) && j >= 0 && j < vals.Count ? vals[j] : Cell(r, m.Value);
-                    r = Put(r, m.Value, (v ?? "").Trim());
-                }
-                Set(i, r);
-            }
-            Show(_rows[sel[0]]);
-            Store();
-            Summary();
-        }
-
-        // The message of a field not valid, its text selected:
-        void Problem(Field f)
-        {
-            _v.Error(Win.GetCheckMessage(f.El) ?? "This value is not valid.");
-            f.El.Focus();
-            if (f.El is TextBox x) x.SelectAll();
-        }
-
-        // The text t, followed by " (2)", " (3)"... when another row has it in the column of f:
-        string UniqueText(Field f, string t)
-        {
-            string u = t, suffix = Win.GetSuffix(f.El) ?? " (#)";
-            for (int n = 2; _rows.Any(r => Ic.Equals(Cell(r, f.Col), u)); n++) u = t + suffix.Replace("#", n.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-            return u;
         }
 
         // ---- State ----
 
-        // The buttons and the fields of one row only, after the rules of the view:
+        /// <summary>
+        /// The buttons and the fields of one row only, after the rules of the view:
+        /// </summary>
         public void Refresh()
         {
             var sel = Selected();
@@ -795,17 +519,21 @@ namespace AggioCad.Windows
                     case "resetsel": on = _defs != null && sel.Any(i => Modified(_rows[i])); break;
                     default: on = true; break;
                 }
+
                 b.IsEnabled = on && !_s.Off.Contains(b.Name ?? "");
             }
+
             // a window on the rows selected: greyed out while none is (and by its rules):
             foreach (var b in _subs)
                 b.IsEnabled = sel.Count > 0 && _v.Holds(Win.GetEnabledBy(b)) && !_s.Off.Contains(b.Name ?? "");
+
             // a field unique to each row is for one row only (its own rule, if any, set by the view):
             foreach (var f in _fields.Where(x => x.Unique != null))
             {
                 if (sel.Count > 1) f.El.IsEnabled = false;
                 else if (Win.GetEnabledBy(f.El) == null && !_s.Off.Contains(f.Key)) f.El.IsEnabled = true;
             }
+
             // a checkbox on in one row at most, locked: greyed out while another row has it (the
             // row shown, or the row Add adds while none is selected):
             foreach (var f in _fields.Where(x => x.Lock && Win.GetEnabledBy(x.El) == null && !_s.Off.Contains(x.Key)))
@@ -813,10 +541,474 @@ namespace AggioCad.Windows
             Summary();
         }
 
-        // Column col can be checked in the row v: on in it, or in no other row:
+        /// <summary>
+        /// Before the window closes: a value not valid is shown (false), every row is checked
+        /// (the first one not valid selected), at least one row when the list says so:
+        /// </summary>
+        public bool Check()
+        {
+            if (_bad != null)
+            {
+                var b = _fields.FirstOrDefault(x => x.Key == _bad);
+                if (b != null && b.El.IsEnabled && b.El.IsVisible)
+                {
+                    Problem(b);
+                    return false;
+                }
+
+                _bad = null;
+            }
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                foreach (var f in _fields)
+                {
+                    if (!Applies(f, _rows[i])) continue;
+                    string val = Cell(_rows[i], f.Col);
+                    string msg = f.El is TextBox && Win.GetCheck(f.El) is string kind && !View.Valid(kind, val)
+                        ? Win.GetCheckMessage(f.El) ?? "This value is not valid."
+                        : f.Unique != null && _rows.Where((r, j) => j != i).Any(r => Ic.Equals(Cell(r, f.Col), val)) ? f.Unique : null;
+                    if (msg == null) continue;
+                    Select(new List<int> { i });
+                    _v.Refresh();
+                    _v.Error(msg);
+                    f.El.Focus();
+                    if (f.El is TextBox x) x.SelectAll();
+                    return false;
+                }
+            }
+
+            if (_rows.Count == 0 && Win.GetCheck(_list) == "rows")
+            {
+                _v.Error(Win.GetCheckMessage(_list) ?? "Add a row first.");
+                return false;
+            }
+
+            _v.Error("");
+            return true;
+        }
+
+        /// <summary>
+        /// A button that opens a window on the rows (Win.Open with Win.Columns):
+        /// </summary>
+        internal bool HasSub(Button b) => _subs.Contains(b);
+
+        /// <summary>
+        /// The text of column col of the row v, as the list shows it:
+        /// </summary>
+        internal string Text(string[] v, int col)
+        {
+            string cell = Cell(v, col);
+            var f = _fields.FirstOrDefault(x => x.Col == col && x.El is ComboBox);
+            if (f == null) return cell;
+            int i = IndexOf(f, cell);
+            var labels = Labels(f);
+            return labels != null && i >= 0 && i < labels.Count ? labels[i] : cell;
+        }
+
+        /// <summary>
+        /// The rows of the preset shown (RowsIn), none selected:
+        /// </summary>
+        internal void Load()
+        {
+            if (_in < 0 || _v.Presets == null) return;
+            _rows.Clear();
+            _rows.AddRange(Decode(_v.Presets.ShownCell(_in)).Select(Pad));
+            _bad = null;
+            Rebuild();
+            Select(new List<int>());
+            Show(_new ?? new string[_ncols]);
+            Summary();
+        }
+
+        /// <summary>
+        /// Column col can be checked in the row v: on in it, or in no other row:
+        /// </summary>
         internal bool Free(string[] v, int col) => Cell(v, col) == "1" || !_rows.Any(r => !ReferenceEquals(r, v) && Cell(r, col) == "1");
 
-        void Summary()
+        /// <summary>
+        /// The value of one row r by its spec "m:w:list[:fm:fp:flist:p|a]|text" (see {per}): 4
+        /// significant digits, text (else "") when its item has none:
+        /// </summary>
+        internal string PerText(string[] r, string spec)
+        {
+            var a = (spec ?? "").Split(new[] { '|' }, 2);
+            string none = a.Length > 1 ? a[1] : "";
+            var sp = PerSpec(a[0], true);
+            return sp != null && PerOf(r, sp, out double x) ? Sig(x) : none;
+        }
+
+        private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
+
+        /// <summary>
+        /// The labels of the list of a field, the index of a value in it:
+        /// </summary>
+        private static List<string> Labels(Field f) => f.All ?? (f.El as ComboBox)?.ItemsSource as List<string>;
+
+        private static int IndexOf(Field f, string val)
+        {
+            if (f.Vals != null) return f.Vals.IndexOf(val);
+            return Labels(f)?.IndexOf(val) ?? -1;
+        }
+
+        /// <summary>
+        /// The rows of a column (RowsIn): a row on each line, its columns divided by tabs:
+        /// </summary>
+        private static IEnumerable<string[]> Decode(string cell) =>
+            (cell ?? "").Split('\n').Where(l => l.Trim().Length > 0).Select(l => l.TrimEnd('\r').Split('\t'));
+
+        /// <summary>
+        /// The value of the field f, as a row keeps it:
+        /// </summary>
+        private static string Read(Field f)
+        {
+            switch (f.El)
+            {
+                case ComboBox c:
+                    int i = c.SelectedIndex;
+                    if (f.Shown != null) i = i >= 0 && i < f.Shown.Count ? f.Shown[i] : -1;
+                    if (f.Vals != null) return i >= 0 && i < f.Vals.Count ? f.Vals[i] : "";
+                    var labels = Labels(f);
+                    return labels != null && i >= 0 && i < labels.Count ? labels[i] : "";
+                case TextBox x: return x.Text.Trim();
+                case ToggleButton t: return t.IsChecked == true ? "1" : "0";
+            }
+
+            return "";
+        }
+
+        /// <summary>
+        /// The columns a button opens a window on (Win.Columns): (key, column) ...:
+        /// </summary>
+        private static List<KeyValuePair<string, int>> ColumnsOf(Button b)
+        {
+            var res = new List<KeyValuePair<string, int>>();
+            foreach (var x in (Win.GetColumns(b) ?? "").Split(','))
+            {
+                var p = x.Split(':');
+                if (p.Length == 2 && p[0].Trim().Length > 0 && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int c) && c >= 0)
+                    res.Add(new KeyValuePair<string, int>(p[0].Trim(), c));
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// The number v with 4 significant digits at most (as Remote&gt;&gt;Agl:MaterialSig):
+        /// </summary>
+        private static string Sig(double v)
+        {
+            if (v <= 0 || double.IsNaN(v) || double.IsInfinity(v)) return "0";
+            int e = (int)Math.Floor(Math.Log10(v));
+            int d = Math.Max(0, Math.Min(8, 3 - e));
+            string s = v.ToString("F" + d.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            return s.Contains(".", StringComparison.Ordinal) ? s.TrimEnd('0').TrimEnd('.') : s;
+        }
+
+        private string[] Pad(string[] r)
+        {
+            if (r.Length >= _ncols) return r;
+            var p = new string[_ncols];
+            for (int i = 0; i < _ncols; i++) p[i] = i < r.Length ? r[i] ?? "" : "";
+            return p;
+        }
+
+        private string[] Put(string[] r, int col, string val)
+        {
+            var c = Pad((string[])r.Clone());
+            if (col < c.Length) c[col] = val;
+            return c;
+        }
+
+        /// <summary>
+        /// The items of the list field f for the row r (ListBy: those of the group of the row):
+        /// </summary>
+        private List<int> ItemsOf(Field f, string[] r)
+        {
+            var labels = Labels(f);
+            int n = labels?.Count ?? 0;
+            var g = _fields.FirstOrDefault(x => x.Key == f.ListBy);
+            string grp = g != null ? Cell(r, g.Col) : "";
+            return Enumerable.Range(0, n).Where(i => grp.Length == 0 || (i < f.By.Count && Ic.Equals(f.By[i], grp))).ToList();
+        }
+
+        /// <summary>
+        /// The value of the first item of f for the row r (ListBy), "" when it has none:
+        /// </summary>
+        private string FirstOf(Field f, string[] r)
+        {
+            var items = ItemsOf(f, r);
+            if (items.Count == 0) return "";
+            return f.Vals != null ? (items[0] < f.Vals.Count ? f.Vals[items[0]] : "") : Labels(f)[items[0]];
+        }
+
+        private string Encode() => string.Join("\n", _rows.Select(r => string.Join("\t", r.Select(c => (c ?? "").Replace("\t", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal)))));
+
+        /// <summary>
+        /// A change given back to the preset shown (RowsIn):
+        /// </summary>
+        private void Store()
+        {
+            if (_in >= 0) _v.Presets?.PutShown(_in, Encode());
+        }
+
+        private void Rebuild()
+        {
+            _v.Quiet(() =>
+            {
+                _items.Clear();
+                foreach (var r in _rows) _items.Add(new RowItem(this, r));
+            });
+        }
+
+        /// <summary>
+        /// The rows selected, the one shown first (the one clicked first):
+        /// </summary>
+        private List<int> Selected() => _list.SelectedItems.Cast<RowItem>().Select(i => _items.IndexOf(i)).Where(i => i >= 0).ToList();
+
+        private void Select(List<int> sel)
+        {
+            _v.Quiet(() =>
+            {
+                _list.SelectedItems.Clear();
+                foreach (int i in sel) if (i >= 0 && i < _items.Count) _list.SelectedItems.Add(_items[i]);
+                if (sel.Count > 0 && sel[0] < _items.Count) _list.ScrollIntoView(_items[sel[0]]);
+            });
+            if (sel.Count > 0) Show(_rows[sel[0]]);
+            Out();
+        }
+
+        /// <summary>
+        /// The fields show the row r:
+        /// </summary>
+        private void Show(string[] r)
+        {
+            // its columns for the rules (k#n):
+            for (int c = 0; c < _ncols; c++) _s.Values[_k + "#" + c.ToString(CultureInfo.InvariantCulture)] = Cell(r, c);
+            _v.Quiet(() =>
+            {
+                foreach (var f in _fields) ShowField(f, r);
+            });
+        }
+
+        private void ShowField(Field f, string[] r)
+        {
+            string cell = Cell(r, f.Col);
+            switch (f.El)
+            {
+                case ComboBox c:
+                    int i = IndexOf(f, cell);
+                    if (f.ListBy != null)
+                    {
+                        f.Shown = ItemsOf(f, r);
+                        c.ItemsSource = f.Shown.Select(j => f.All[j]).ToList();
+                        int at = f.Shown.IndexOf(i);
+                        c.SelectedIndex = at;
+
+                        // (its value: the index in its whole list, as key/vals and the rules read it)
+                        _s.Values[f.Key] = (at >= 0 ? i : -1).ToString(CultureInfo.InvariantCulture);
+                        break;
+                    }
+
+                    c.SelectedIndex = i >= 0 && i < c.Items.Count ? i : -1;
+                    _s.Values[f.Key] = c.SelectedIndex.ToString(CultureInfo.InvariantCulture);
+                    break;
+                case TextBox x:
+                    x.Text = cell;
+                    _s.Values[f.Key] = cell;
+                    break;
+                case ToggleButton t:
+                    t.IsChecked = cell == "1";
+                    _s.Values[f.Key] = cell == "1" ? "1" : "0";
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// The value of key for the row r, as a rule reads it (the value of the window for a key
+        /// that is not a field):
+        /// </summary>
+        private string RowGet(string[] r, string key)
+        {
+            if (key.StartsWith(_k + "#", StringComparison.Ordinal)
+                && int.TryParse(key.Substring(_k.Length + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int col))
+                return Cell(r, col);
+            var f = _fields.FirstOrDefault(x => x.Key == key);
+            return f != null ? Cell(r, f.Col) : _v.Stored(key);
+        }
+
+        private bool Applies(Field f, string[] r) => f.Rules.All(rule => View.Holds(rule, k => RowGet(r, k)));
+
+        private void Out() => _s.Values[_k + ".sel"] = string.Join(" ", Selected().Select(i => i.ToString(CultureInfo.InvariantCulture)));
+
+        /// <summary>
+        /// The row r with the group field of the list by group f set to the group of its item val:
+        /// </summary>
+        private string[] GroupTo(Field f, string val, string[] r)
+        {
+            int i = IndexOf(f, val);
+            var g = _fields.FirstOrDefault(x => x.Key == f.ListBy);
+            if (g == null || i < 0 || i >= f.By.Count || Ic.Equals(Cell(r, g.Col), f.By[i])) return r;
+
+            // as the group list keeps it (its value, else its label):
+            var list = g.Vals ?? Labels(g);
+            string grp = list?.FirstOrDefault(v => Ic.Equals(v, f.By[i])) ?? f.By[i];
+            return Put(r, g.Col, grp);
+        }
+
+        /// <summary>
+        /// The field g takes the item of its list (Follows) for the new value of f, when it was
+        /// empty or the item of its former value:
+        /// </summary>
+        private string[] Follow(Field g, Field f, string was, string now, string[] r)
+        {
+            if (!_s.Lists.TryGetValue(g.Follows, out var list)) return r;
+            int a = IndexOf(f, was), b = IndexOf(f, now);
+            string before = a >= 0 && a < list.Count ? list[a] : "", after = b >= 0 && b < list.Count ? list[b] : "";
+            string cur = Cell(r, g.Col);
+            if (after.Length == 0 || (cur.Length > 0 && cur != before)) return r;
+            return Put(r, g.Col, after);
+        }
+
+        /// <summary>
+        /// A checkbox of a row clicked (Win.Toggle="col"): its column set in its row only, the
+        /// fields of the row shown following it:
+        /// </summary>
+        private void Toggled(object sender, RoutedEventArgs e)
+        {
+            if (!(e.OriginalSource is CheckBox cb) || !(cb.DataContext is RowItem item)) return;
+            if (!int.TryParse(Win.GetToggle(cb) ?? "", NumberStyles.Integer, CultureInfo.InvariantCulture, out int col) || col < 0) return;
+            int i = _items.IndexOf(item);
+            if (i < 0) return;
+            e.Handled = true;
+            string val = cb.IsChecked == true ? "1" : "0";
+            Set(i, Put(_rows[i], col, val));
+
+            // on in one row at most when its field is (Win.Exclusive): cleared in the others:
+            if (val == "1" && _fields.Any(f => f.Col == col && f.Exclusive))
+            {
+                for (int j = 0; j < _rows.Count; j++)
+                    if (j != i && Cell(_rows[j], col) == "1") Set(j, Put(_rows[j], col, "0"));
+            }
+
+            Store();
+            var sel = Selected();
+            if (sel.Count > 0)
+                _v.Quiet(() => { foreach (var f in _fields.Where(f => f.Col == col)) ShowField(f, _rows[sel[0]]); });
+            _v.Refresh();
+            Summary();
+        }
+
+        private void Set(int i, string[] r)
+        {
+            _rows[i] = r;
+            _items[i].V = r;
+        }
+
+        /// <summary>
+        /// Why the value val of f is not valid, null when it is (row: the row edited, -1 when
+        /// none or several):
+        /// </summary>
+        private string Problem(Field f, string val, int row)
+        {
+            if (f.El is TextBox && Win.GetCheck(f.El) is string kind && !View.Valid(kind, val))
+                return Win.GetCheckMessage(f.El) ?? "This value is not valid.";
+            if (f.Unique != null && _rows.Where((r, i) => i != row).Any(r => Ic.Equals(Cell(r, f.Col), val)))
+                return f.Unique;
+            return null;
+        }
+
+        /// <summary>
+        /// Rows picked in the list: the first one in the fields (a value not valid is dropped):
+        /// </summary>
+        private void Picked()
+        {
+            if (_bad != null) { _bad = null; _v.Error(""); }
+            var sel = Selected();
+            if (sel.Count > 0) Show(_rows[sel[0]]);
+            Out();
+            Summary();
+        }
+
+        /// <summary>
+        /// The row of k/defs of the row r (the same column 0), null when it has none:
+        /// </summary>
+        private string[] DefOf(string[] r) => _defs?.FirstOrDefault(x => Cell(x, 0) == Cell(r, 0));
+
+        /// <summary>
+        /// The row r differs from its row of k/defs:
+        /// </summary>
+        private bool Modified(string[] r)
+        {
+            var d = DefOf(r);
+            if (d == null) return false;
+            for (int c = 0; c < _ncols; c++) if (Cell(r, c) != Cell(d, c)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The window of the button b on the row shown; its OK gives its values to the rows
+        /// selected its rules hold for:
+        /// </summary>
+        private void Sub(Button b)
+        {
+            var sel = Selected();
+            var map = ColumnsOf(b);
+            if (sel.Count == 0 || map.Count == 0) return;
+            var shown = _rows[sel[0]];
+            foreach (var m in map)
+            {
+                string cell = Cell(shown, m.Value);
+                if (_s.Lists.TryGetValue(m.Key + "/vals", out var vals))
+                    _s.Values[m.Key] = Math.Max(0, vals.FindIndex(v => Ic.Equals(v, cell))).ToString(CultureInfo.InvariantCulture);
+                else _s.Values[m.Key] = cell;
+            }
+
+            if (_v.OpenSub(Win.GetOpen(b)) != 1) return;
+            var rules = new List<string>();
+            for (DependencyObject o = b; o != null && !(o is Window); o = LogicalTreeHelper.GetParent(o))
+                if (Win.GetEnabledBy(o) is string rule && rule.Trim().Length > 0) rules.Add(rule);
+            foreach (int i in sel)
+            {
+                var r = _rows[i];
+                if (!rules.All(rule => View.Holds(rule, k => RowGet(r, k)))) continue;
+                foreach (var m in map)
+                {
+                    _s.Values.TryGetValue(m.Key, out string v);
+                    if (_s.Lists.TryGetValue(m.Key + "/vals", out var vals))
+                        v = int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int j) && j >= 0 && j < vals.Count ? vals[j] : Cell(r, m.Value);
+                    r = Put(r, m.Value, (v ?? "").Trim());
+                }
+
+                Set(i, r);
+            }
+
+            Show(_rows[sel[0]]);
+            Store();
+            Summary();
+        }
+
+        /// <summary>
+        /// The message of a field not valid, its text selected:
+        /// </summary>
+        private void Problem(Field f)
+        {
+            _v.Error(Win.GetCheckMessage(f.El) ?? "This value is not valid.");
+            f.El.Focus();
+            if (f.El is TextBox x) x.SelectAll();
+        }
+
+        /// <summary>
+        /// The text t, followed by " (2)", " (3)"... when another row has it in the column of f:
+        /// </summary>
+        private string UniqueText(Field f, string t)
+        {
+            string u = t, suffix = Win.GetSuffix(f.El) ?? " (#)";
+            for (int n = 2; _rows.Any(r => Ic.Equals(Cell(r, f.Col), u)); n++) u = t + suffix.Replace("#", n.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            return u;
+        }
+
+        private void Summary()
         {
             Tiles();
             foreach (var it in _items) it.FreeChanged();
@@ -829,12 +1021,17 @@ namespace AggioCad.Windows
                     tb.Text = text;
                     if (text == "") tb.Height = 0; else tb.ClearValue(FrameworkElement.HeightProperty);
                 }
-                else if (e is HeaderedContentControl h) h.Header = text;
+                else if (e is HeaderedContentControl h)
+                {
+                    h.Header = text;
+                }
             }
         }
 
-        // The Spec of the tiles of the rows (see Assembly.cs):
-        void Tiles()
+        /// <summary>
+        /// The Spec of the tiles of the rows (see Assembly.cs):
+        /// </summary>
+        private void Tiles()
         {
             if (_tiles.Count == 0) return;
             var sel = new HashSet<int>(Selected());
@@ -853,6 +1050,7 @@ namespace AggioCad.Windows
                     t.Unit = u;
                     t.PaperScale = ds;
                 }
+
                 string End(int i) => ends != null && i < ends.Count ? ends[i] : "";
                 t.Justify = t.Line != null ? _v.Stored(t.Line) ?? "" : "";
                 t.BorderOn = t.BorderLines == null || _v.Stored(t.BorderLines) == "1";
@@ -863,20 +1061,34 @@ namespace AggioCad.Windows
                 {
                     var r = _rows[i];
                     string kind = Cell(r, c[0]).ToUpperInvariant(), w = Cell(r, c[2]), band;
-                    if (kind == "L") band = "L?0";
-                    else if (kind == "S") band = "S?" + w;
+                    if (kind == "L")
+                    {
+                        band = "L?0";
+                    }
+                    else if (kind == "S")
+                    {
+                        band = "S?" + w;
+                    }
+
                     // a Hatch layer without hatch (Has a hatch off): a space, its border kept:
-                    else if (c.Length > 10 && Cell(r, c[10]) == "0") band = "S?" + w;
+                    else if (c.Length > 10 && Cell(r, c[10]) == "0")
+                    {
+                        band = "S?" + w;
+                    }
                     else
                     {
                         int j = pf != null ? IndexOf(pf, Cell(r, c[1])) : -1;
                         var f = (specs != null && j >= 0 && j < specs.Count ? specs[j] : "X?1").Split('?');
                         if (f.Length > 1) f[1] = w;
+
                         // a hatch scale from the thickness: "w" and the ppu of a unit of it:
                         if (f.Length > 4 && f[4].StartsWith("w", StringComparison.Ordinal)
                             && double.TryParse(f[4].Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture, out double pw)
                             && double.TryParse(w, NumberStyles.Float, CultureInfo.InvariantCulture, out double th))
+                        {
                             f[4] = (pw * th).ToString("R", CultureInfo.InvariantCulture);
+                        }
+
                         // or by the band settings of the row (Scale by width, its width factor:
                         // the thickness x the factor drawing units, at the drawing scale):
                         else if (f.Length >= 7 && f[0] == "P" && c.Length > 12 && Cell(r, c[3]) == "1" && Cell(r, c[11]) == "1" && t.Unit > 0
@@ -887,8 +1099,10 @@ namespace AggioCad.Windows
                             f[4] = (fc * t.Unit * tw / dsc).ToString("R", CultureInfo.InvariantCulture);
                             f[6] = dsc.ToString("R", CultureInfo.InvariantCulture);
                         }
+
                         band = string.Join("?", f);
                     }
+
                     bool own = kind == "P" && Cell(r, c[3]) == "1";
                     parts.Add(string.Join("~", band,
                         own ? Cell(r, c[4]) : End(0), own ? Cell(r, c[5]) : End(1), own ? Cell(r, c[6]) : End(2),
@@ -896,11 +1110,12 @@ namespace AggioCad.Windows
                         own && c.Length > 8 ? Cell(r, c[8]) : "",
                         kind == "P" && c.Length > 9 && Cell(r, c[9]) == "1" ? "1" : "0"));
                 }
+
                 t.Spec = string.Join("*", parts);
             }
         }
 
-        string Summary(string template)
+        private string Summary(string template)
         {
             int nsel = Selected().Count;
             return Token.Replace(template, m =>
@@ -923,6 +1138,7 @@ namespace AggioCad.Windows
                             if (!PerOf(r, sp, out double x)) nmiss++;
                             else tot += x;
                         }
+
                         if (per) return Sig(tot);
                         if (nmiss == 0) return "";
                         return (nmiss == 1 || a.Length < 3 ? (a.Length > 1 ? a[1] : "") : a[2]).Replace("#", nmiss.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
@@ -947,17 +1163,19 @@ namespace AggioCad.Windows
             });
         }
 
-        // {over:spec@rule[@when]|text|unknown}: the total by spec ("m:w:list[...]", as {per}) of
-        // the rows the rule holds for, # in text; unknown when one of them has no data; "" when
-        // the rule holds for none, or the rule when for no row (the continuous layers, those
-        // without a framing, shown once a layer has one: @lfm=@lfm!=). {ratio:first|last:spec@rule|text|unknown}: the first row the rule
-        // holds for parts the rows in two, from the end named (first or last) to that row
-        // included, and the rest: the total of the first part divided by that of the rest (2
-        // decimals, # in text; the low permeance ratio of the building code: the thermal
-        // resistance outboard of the inner surface of the low permeance layer over the one
-        // inboard), unknown when a row has no data or the rest none; "" when the rule holds for
-        // no row:
-        string Over(string rest, bool ratio)
+        /// <summary>
+        /// {over:spec@rule[@when]|text|unknown}: the total by spec ("m:w:list[...]", as {per}) of
+        /// the rows the rule holds for, # in text; unknown when one of them has no data; "" when
+        /// the rule holds for none, or the rule when for no row (the continuous layers, those
+        /// without a framing, shown once a layer has one: @lfm=@lfm!=). {ratio:first|last:spec@rule|text|unknown}: the first row the rule
+        /// holds for parts the rows in two, from the end named (first or last) to that row
+        /// included, and the rest: the total of the first part divided by that of the rest (2
+        /// decimals, # in text; the low permeance ratio of the building code: the thermal
+        /// resistance outboard of the inner surface of the low permeance layer over the one
+        /// inboard), unknown when a row has no data or the rest none; "" when the rule holds for
+        /// no row:
+        /// </summary>
+        private string Over(string rest, bool ratio)
         {
             var a = rest.Split('|');
             string spec = a[0];
@@ -969,6 +1187,7 @@ namespace AggioCad.Windows
                 last = d[0] == "last";
                 spec = d[1];
             }
+
             var parts = spec.Split('@');
             if (parts.Length < 2) return "";
             string rule = parts[1];
@@ -987,27 +1206,16 @@ namespace AggioCad.Windows
                 if (!PerOf(rows[i], sp, out double x)) return unknown;
                 if (ratio && i > first) inb += x; else tot += x;
             }
+
             if (!ratio) return text.Replace("#", Sig(tot), StringComparison.Ordinal);
             if (inb <= 0) return unknown;
             return text.Replace("#", (tot / inb).ToString("0.00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
         }
 
-        // What a {per} or {miss} adds up: the field of column M (its items' data in the list
-        // Data, "a b": a per unit of column W, plus b), and, for a part of the row made of
-        // another item (a framing with its cavity), the field of column FM, its share in
-        // percent in column FP and the data of its items FData, put together in parallel
-        // (Parallel: 100 / (share / framing + rest / cavity), a thermal resistance) or by
-        // their areas (share x framing + rest x cavity, a mass):
-        sealed class Per
-        {
-            public int M, W = -1, FM = -1, FP = -1;
-            public bool Parallel;
-            public Field MF, FF;
-            public List<string> Data, FData;
-        }
-
-        // The spec "m:w:list[:fm:fp:flist:p|a]" ({per}; "m:list[...]" for {miss}, no w):
-        Per PerSpec(string spec, bool withWidth)
+        /// <summary>
+        /// The spec "m:w:list[:fm:fp:flist:p|a]" ({per}; "m:list[...]" for {miss}, no w):
+        /// </summary>
+        private Per PerSpec(string spec, bool withWidth)
         {
             var ps = (spec ?? "").Split(':');
             int n = withWidth ? 3 : 2;
@@ -1023,14 +1231,20 @@ namespace AggioCad.Windows
                 _s.Lists.TryGetValue(ps[n + 2], out sp.FData);
                 sp.Parallel = ps.Length > n + 3 && ps[n + 3] == "p";
             }
-            else sp.FM = -1;
+            else
+            {
+                sp.FM = -1;
+            }
+
             return sp;
         }
 
-        // The value of the item the row r picks in the field f (of column col), from the list
-        // data ("a b": a per unit of column wc, plus b): a x the value of column wc + b (b alone
-        // without wc, -1); false when the item has none:
-        bool ItemOf(string[] r, Field f, int col, int wc, List<string> data, out double v)
+        /// <summary>
+        /// The value of the item the row r picks in the field f (of column col), from the list
+        /// data ("a b": a per unit of column wc, plus b): a x the value of column wc + b (b alone
+        /// without wc, -1); false when the item has none:
+        /// </summary>
+        private bool ItemOf(string[] r, Field f, int col, int wc, List<string> data, out double v)
         {
             v = 0;
             int j = f != null ? IndexOf(f, Cell(r, col)) : -1;
@@ -1039,84 +1253,63 @@ namespace AggioCad.Windows
             double w = 0, fx = 0;
             if (wc >= 0) double.TryParse(Cell(r, wc), NumberStyles.Float, CultureInfo.InvariantCulture, out w);
             if (d.Length > 1) double.TryParse(d[1], NumberStyles.Float, CultureInfo.InvariantCulture, out fx);
-            v = pu * w + fx;
+            v = (pu * w) + fx;
             return true;
         }
 
-        // The value of the row r by the spec sp: its item, or, when it has a framing (its
-        // column FM not "", a share in FP between 0 and 100), its framing and its item put
-        // together (see Per); false when one of them has none:
-        bool PerOf(string[] r, Per sp, out double v)
+        /// <summary>
+        /// The value of the row r by the spec sp: its item, or, when it has a framing (its
+        /// column FM not "", a share in FP between 0 and 100), its framing and its item put
+        /// together (see Per); false when one of them has none:
+        /// </summary>
+        private bool PerOf(string[] r, Per sp, out double v)
         {
             if (!ItemOf(r, sp.MF, sp.M, sp.W, sp.Data, out v)) return false;
             if (sp.FM < 0 || Cell(r, sp.FM) == "") return true;
             if (!double.TryParse(Cell(r, sp.FP), NumberStyles.Float, CultureInfo.InvariantCulture, out double pc) || pc <= 0 || pc >= 100
                 || !ItemOf(r, sp.FF, sp.FM, sp.W, sp.FData, out double vf)) return false;
             double f = pc / 100, c = v;
-            if (!sp.Parallel) v = f * vf + (1 - f) * c;
-            else v = vf > 0 && c > 0 ? 1 / (f / vf + (1 - f) / c) : 0;
+            if (!sp.Parallel) v = (f * vf) + ((1 - f) * c);
+            else v = vf > 0 && c > 0 ? 1 / ((f / vf) + ((1 - f) / c)) : 0;
             return true;
         }
 
-        // The value of one row r by its spec "m:w:list[:fm:fp:flist:p|a]|text" (see {per}): 4
-        // significant digits, text (else "") when its item has none:
-        internal string PerText(string[] r, string spec)
+        private sealed class Field
         {
-            var a = (spec ?? "").Split(new[] { '|' }, 2);
-            string none = a.Length > 1 ? a[1] : "";
-            var sp = PerSpec(a[0], true);
-            return sp != null && PerOf(r, sp, out double x) ? Sig(x) : none;
+            public string Key;
+            public string Unique;
+            public string Follows;
+            public string ListBy;
+            public bool Exclusive;
+            public bool Lock;
+            public int Col;
+            public FrameworkElement El;
+            public List<string> Vals;
+            public List<string> All;
+            public List<string> By;   // All: its labels, By: the group of each (ListBy)
+            public List<int> Shown;              // the items listed (ListBy), null: all
+            public List<string> Rules = new List<string>();
         }
 
-        // The number v with 4 significant digits at most (as Remote>>Agl:MaterialSig):
-        static string Sig(double v)
+        /// <summary>
+        /// What a {per} or {miss} adds up: the field of column M (its items' data in the list
+        /// Data, "a b": a per unit of column W, plus b), and, for a part of the row made of
+        /// another item (a framing with its cavity), the field of column FM, its share in
+        /// percent in column FP and the data of its items FData, put together in parallel
+        /// (Parallel: 100 / (share / framing + rest / cavity), a thermal resistance) or by
+        /// their areas (share x framing + rest x cavity, a mass):
+        /// </summary>
+        private sealed class Per
         {
-            if (v <= 0 || double.IsNaN(v) || double.IsInfinity(v)) return "0";
-            int e = (int)Math.Floor(Math.Log10(v));
-            int d = Math.Max(0, Math.Min(8, 3 - e));
-            string s = v.ToString("F" + d.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            return s.Contains(".", StringComparison.Ordinal) ? s.TrimEnd('0').TrimEnd('.') : s;
-        }
-
-        // Before the window closes: a value not valid is shown (false), every row is checked
-        // (the first one not valid selected), at least one row when the list says so:
-        public bool Check()
-        {
-            if (_bad != null)
-            {
-                var b = _fields.FirstOrDefault(x => x.Key == _bad);
-                if (b != null && b.El.IsEnabled && b.El.IsVisible)
-                {
-                    Problem(b);
-                    return false;
-                }
-                _bad = null;
-            }
-            for (int i = 0; i < _rows.Count; i++)
-            {
-                foreach (var f in _fields)
-                {
-                    if (!Applies(f, _rows[i])) continue;
-                    string val = Cell(_rows[i], f.Col);
-                    string msg = f.El is TextBox && Win.GetCheck(f.El) is string kind && !View.Valid(kind, val)
-                        ? Win.GetCheckMessage(f.El) ?? "This value is not valid."
-                        : f.Unique != null && _rows.Where((r, j) => j != i).Any(r => Ic.Equals(Cell(r, f.Col), val)) ? f.Unique : null;
-                    if (msg == null) continue;
-                    Select(new List<int> { i });
-                    _v.Refresh();
-                    _v.Error(msg);
-                    f.El.Focus();
-                    if (f.El is TextBox x) x.SelectAll();
-                    return false;
-                }
-            }
-            if (_rows.Count == 0 && Win.GetCheck(_list) == "rows")
-            {
-                _v.Error(Win.GetCheckMessage(_list) ?? "Add a row first.");
-                return false;
-            }
-            _v.Error("");
-            return true;
+            public int M;
+            public int W = -1;
+            public int FM = -1;
+            public int FP = -1;
+            public bool Parallel;
+            public Field MF;
+            public Field FF;
+            public List<string> Data;
+            public List<string> FData;
         }
     }
 }

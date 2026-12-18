@@ -28,7 +28,16 @@ namespace AggioCad.Core.Tests
 {
     public class CsvTests
     {
-        static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
+        /// <summary>
+        /// The folder of DynALisp.bundle, above the folder of the tests:
+        /// </summary>
+        public static string Root()
+        {
+            var d = new DirectoryInfo(AppContext.BaseDirectory);
+            while (d != null && !File.Exists(Path.Combine(d.FullName, "PackageContents.xml"))) d = d.Parent;
+            Assert.NotNull(d);
+            return d.FullName;
+        }
 
         [Fact]
         public void PlainCellsAreDividedAtTheSeparator()
@@ -51,14 +60,18 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "a;b", "c" }, Split("\"a;b\";c", ';'));
         }
 
+        private static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
+
         [Fact]
         public void OddCasesAreReadAsLeeMacReadsThem()
         {
             // A quote opened and never closed: the rest of the line is one cell, as it is.
             Assert.Equal(new[] { "\"a,b" }, Split("\"a,b"));
             Assert.Equal(new[] { "x", "\"a,b" }, Split("x,\"a,b"));
+
             // Quotes only, an odd number: the cell goes on to the next separator.
             Assert.Equal(new[] { "\"\"\",x" }, Split("\"\"\",x"));
+
             // A quote inside a cell that does not begin with one stays.
             Assert.Equal(new[] { "ab\"c", "d" }, Split("ab\"c,d"));
         }
@@ -116,8 +129,10 @@ namespace AggioCad.Core.Tests
             Assert.Empty(Csv.Lines(""));
         }
 
-        // Every data file of DynALisp is read, each row with no more cells than its header but
-        // where a cell holds the separator:
+        /// <summary>
+        /// Every data file of DynALisp is read, each row with no more cells than its header but
+        /// where a cell holds the separator:
+        /// </summary>
         [Fact]
         public void EveryDataFileOfDynalispIsRead()
         {
@@ -131,13 +146,16 @@ namespace AggioCad.Core.Tests
                 var lines = Csv.Lines(File.ReadAllText(f, Encoding.Latin1)).Skip(1).Count(l => l.Trim(' ', '\t').Length > 0);
                 Assert.Equal(lines, t.Rows.Count);
             }
+
             var lk = Csv.ReadFile(Path.Combine(res, "LayerKeys.csv"), Encoding.Latin1);
             Assert.Contains("Key", lk.Header, StringComparer.OrdinalIgnoreCase);
             Assert.All(lk.Rows, r => Assert.True(r.Length <= lk.Header.Length + 1, string.Join("|", r)));
         }
 
-        // The files of the Startup Suite (Contents\Resources), read at the startup of each drawing
-        // (Agl:SuiteCsv of AggioCad.mnl): every row with the cells the startup reads.
+        /// <summary>
+        /// The files of the Startup Suite (Contents\Resources), read at the startup of each drawing
+        /// (Agl:SuiteCsv of AggioCad.mnl): every row with the cells the startup reads.
+        /// </summary>
         [Fact]
         public void TheStartupSuiteIsRead()
         {
@@ -151,15 +169,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "Alias", "Command" }, als.Header);
             Assert.True(als.Rows.Count > 300);
             Assert.All(als.Rows, r => Assert.StartsWith("C:", Csv.Fit(r, 2)[1], StringComparison.OrdinalIgnoreCase));
-        }
-
-        // The folder of DynALisp.bundle, above the folder of the tests:
-        public static string Root()
-        {
-            var d = new DirectoryInfo(AppContext.BaseDirectory);
-            while (d != null && !File.Exists(Path.Combine(d.FullName, "PackageContents.xml"))) d = d.Parent;
-            Assert.NotNull(d);
-            return d.FullName;
         }
     }
 }

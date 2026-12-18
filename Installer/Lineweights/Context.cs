@@ -32,7 +32,8 @@ namespace AggioCad.Lineweights
 {
     public class Context : DrawableOverrule
     {
-        [ThreadStatic] static List<Wide.Props?> _stack;
+        [ThreadStatic]
+        private static List<Wide.Props?> _stack;
 
         public static Wide.Props? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 
@@ -53,32 +54,11 @@ namespace AggioCad.Lineweights
             finally { Pop(); }
         }
 
-        static void Push(Entity e, Matrix3d m)
-        {
-            _stack ??= new List<Wide.Props?>();
-            Wide.Props? p = null;
-            long t0 = Steps.Begin();
-            try
-            {
-                var s = State.Of(e.Database);
-                var top = Top;
-                if (Wide.Resolve(e, s, top, out var r))
-                {
-                    double k = Wide.BlockScale(m, Vector3d.ZAxis);
-                    // The scale lacked by what this reference draws, as the objects of its block:
-                    r.Lack = Wide.Lack(top, e.BlockId, k);
-                    if (e is MLeader ml) Content(ml, s, k, ref r);
-                    p = r;
-                }
-            }
-            catch (System.Exception ex) { Wide.LastError = ex.Message; }
-            finally { Steps.End(Wide.Read, t0); }
-            _stack.Add(p);
-        }
-
-        // The block content of a multileader: an object on layer 0 takes the layer of the
-        // multileader, ByBlock its block colour and its lineweight; its block scale and overall
-        // scale are counted when the transform of the draw does not hold them.
+        /// <summary>
+        /// The block content of a multileader: an object on layer 0 takes the layer of the
+        /// multileader, ByBlock its block colour and its lineweight; its block scale and overall
+        /// scale are counted when the transform of the draw does not hold them.
+        /// </summary>
         internal static void Content(MLeader ml, State s, double k, ref Wide.Props r)
         {
             if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
@@ -95,7 +75,31 @@ namespace AggioCad.Lineweights
             }
         }
 
-        static void Pop()
+        private static void Push(Entity e, Matrix3d m)
+        {
+            _stack ??= new List<Wide.Props?>();
+            Wide.Props? p = null;
+            long t0 = Steps.Begin();
+            try
+            {
+                var s = State.Of(e.Database);
+                var top = Top;
+                if (Wide.Resolve(e, s, top, out var r))
+                {
+                    double k = Wide.BlockScale(m, Vector3d.ZAxis);
+
+                    // The scale lacked by what this reference draws, as the objects of its block:
+                    r.Lack = Wide.Lack(top, e.BlockId, k);
+                    if (e is MLeader ml) Content(ml, s, k, ref r);
+                    p = r;
+                }
+            }
+            catch (System.Exception ex) { Wide.LastError = ex.Message; }
+            finally { Steps.End(Wide.Read, t0); }
+            _stack.Add(p);
+        }
+
+        private static void Pop()
         {
             if (_stack != null && _stack.Count > 0) _stack.RemoveAt(_stack.Count - 1);
         }

@@ -32,7 +32,9 @@ namespace AggioCad.Core.Data
     {
         public static readonly string[] Header = { "Key", "Layer", "Color", "Linetype", "Lineweight", "Plot", "Description", "Aec", "KeepColor" };
 
-        // *lk:aec*: the keys of the layer key styles of AutoCAD Architecture (7 cells):
+        /// <summary>
+        /// *lk:aec*: the keys of the layer key styles of AutoCAD Architecture (7 cells):
+        /// </summary>
         public static readonly string[][] Aec =
         {
             new[] { "ANNDTOBJ", "G-Detl-Iden", "31", "CONTINUOUS", "0.25", "1", "Detail marks" },
@@ -137,7 +139,9 @@ namespace AggioCad.Core.Data
             new[] { "ZONENO", "G-Area-Zone-Iden", "31", "CONTINUOUS", "0.25", "1", "Zone tags" },
         };
 
-        // *lk:defaults*: the keys of DynALisp, then those of Aec (aec "1", keepcolor "0"):
+        /// <summary>
+        /// *lk:defaults*: the keys of DynALisp, then those of Aec (aec "1", keepcolor "0"):
+        /// </summary>
         public static readonly string[][] Defaults = new[]
         {
             new[] { "FINE", "A-Detl-Fine", "1", "CONTINUOUS", "0.18", "1", "Detail: Fine Lines", "0", "0" },
@@ -155,21 +159,29 @@ namespace AggioCad.Core.Data
             new[] { "SIMCONDENSATION", "A-Detl-Cond", "6", "CONTINUOUS", "0.18", "1", "Simulation: Condensation", "0", "0" },
         }.Concat(Aec.Select(a => a.Concat(new[] { "1", "0" }).ToArray())).ToArray();
 
-        // *lk:weights*: the lineweights a key can have:
+        /// <summary>
+        /// *lk:weights*: the lineweights a key can have:
+        /// </summary>
         public static readonly string[] Weights =
         {
             "Default", "0.00", "0.05", "0.09", "0.13", "0.15", "0.18", "0.20", "0.25", "0.30", "0.35", "0.40",
             "0.50", "0.53", "0.60", "0.70", "0.80", "0.90", "1.00", "1.06", "1.20", "1.40", "1.58", "2.00", "2.11"
         };
 
-        // *lk:removed*: keys no longer used, dropped when read:
+        /// <summary>
+        /// *lk:removed*: keys no longer used, dropped when read:
+        /// </summary>
         public static readonly string[] Removed = { "G_DS_ANNO_STD_ANNOTATION_SCREEN" };
 
-        // *lk:file*: the default file (read from its user copy when there is one):
+        /// <summary>
+        /// *lk:file*: the default file (read from its user copy when there is one):
+        /// </summary>
         public static string File(Bundle b) => Path.Combine(b.Res, "LayerKeys.csv");
 
-        // (Remote>>Agl:LayerKeyWeight str): the item of Weights of a lineweight cell, "Default"
-        // when it is none:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyWeight str): the item of Weights of a lineweight cell, "Default"
+        /// when it is none:
+        /// </summary>
         public static string Weight(string str)
         {
             var mm = Lisp.Distof(str);
@@ -179,8 +191,10 @@ namespace AggioCad.Core.Data
             return "Default";
         }
 
-        // (Remote>>Agl:LayerKeyFix row): a row of the file cleaned, null when its key or layer
-        // is not a valid name, or its key is no longer used:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyFix row): a row of the file cleaned, null when its key or layer
+        /// is not a valid name, or its key is no longer used:
+        /// </summary>
         public static string[] Fix(string[] row)
         {
             string key = Lisp.Nth(row, 0), lay = Lisp.Nth(row, 1);
@@ -202,8 +216,10 @@ namespace AggioCad.Core.Data
             };
         }
 
-        // The keys of rows (Agl:CsvRead of the file, 9 cells each): each row cleaned,
-        // the first of a key kept, then the default keys missing from them:
+        /// <summary>
+        /// The keys of rows (Agl:CsvRead of the file, 9 cells each): each row cleaned,
+        /// the first of a key kept, then the default keys missing from them:
+        /// </summary>
         public static List<string[]> Of(IEnumerable<string[]> rows)
         {
             var res = new List<string[]>();
@@ -213,25 +229,34 @@ namespace AggioCad.Core.Data
                 var r = Fix(x);
                 if (r != null && seen.Add(r[0])) res.Add(r);
             }
+
             foreach (var d in Defaults)
                 if (seen.Add(d[0])) res.Add(d);
             return res;
         }
 
-        // (Remote>>Agl:LayerKeyRead): the keys of the file of b:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyRead): the keys of the file of b:
+        /// </summary>
         public static List<string[]> Read(Bundle b) => Of(b.Rows(b.UserFile(File(b)), 9));
 
-        // (Remote>>Agl:LayerKeyGet key): the key of that name (any case), null when none:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyGet key): the key of that name (any case), null when none:
+        /// </summary>
         public static string[] Get(List<string[]> keys, string key) =>
             keys.FirstOrDefault(r => r[0] == Lisp.StrCase(key));
 
-        // (Remote>>Agl:LayerKeyLw rec): its lineweight as AutoCAD keeps it, hundredths of a
-        // millimetre, -3 for Default:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyLw rec): its lineweight as AutoCAD keeps it, hundredths of a
+        /// millimetre, -3 for Default:
+        /// </summary>
         public static int Lw(string[] rec) =>
-            rec[4] == "Default" ? -3 : (int)Math.Floor(0.5 + 100 * Lisp.Distof(rec[4]).Value);
+            rec[4] == "Default" ? -3 : (int)Math.Floor(0.5 + (100 * Lisp.Distof(rec[4]).Value));
 
-        // (Remote>>Agl:LayerKeyKeepColor lay): the colour of the key whose layer is lay when it
-        // keeps its colour in every phase, null otherwise:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyKeepColor lay): the colour of the key whose layer is lay when it
+        /// keeps its colour in every phase, null otherwise:
+        /// </summary>
         public static int? KeepColor(List<string[]> keys, string lay)
         {
             foreach (var r in keys)
@@ -239,17 +264,23 @@ namespace AggioCad.Core.Data
             return null;
         }
 
-        // (Remote>>Agl:LayerKeyOfLayer base): the key whose layer is base, null when none:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyOfLayer base): the key whose layer is base, null when none:
+        /// </summary>
         public static string[] OfLayer(List<string[]> keys, string bas) =>
             keys.FirstOrDefault(r => Lisp.SameCase(bas, r[1]));
 
-        // (Remote>>Agl:LayerKeyName rec): its layer, in the phase while auto-phase is on and
-        // the drawing has one (A-Detl-Thin-E):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyName rec): its layer, in the phase while auto-phase is on and
+        /// the drawing has one (A-Detl-Thin-E):
+        /// </summary>
         public static string Name(string[] rec, bool auto, string phase) =>
             auto && phase != null ? rec[1] + "-" + phase : rec[1];
 
-        // (Remote>>Agl:LayerKeyInDrawing rec): the key as its layer is in the drawing, in the
-        // phase with its colour (the colour of the key when it keeps it):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyInDrawing rec): the key as its layer is in the drawing, in the
+        /// phase with its colour (the colour of the key when it keeps it):
+        /// </summary>
         public static string[] InDrawing(string[] rec, bool auto, string phase)
         {
             string lay = Name(rec, auto, phase);
@@ -258,7 +289,9 @@ namespace AggioCad.Core.Data
             return Lisp.Subst(res, 2, rec[8] == "1" ? rec[2] : Phases.Color(Lisp.Atoi(rec[2]), null, phase).ToString(CultureInfo.InvariantCulture));
         }
 
-        // (Remote>>Agl:LayerKeyPhased): the layers of the keys, in capitals:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyPhased): the layers of the keys, in capitals:
+        /// </summary>
         public static List<string> Phased(List<string[]> keys) => keys.Select(r => Lisp.StrCase(r[1])).ToList();
     }
 }

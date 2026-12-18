@@ -29,10 +29,7 @@ namespace AggioCad.Core.Tests
 {
     public class ShowsTests
     {
-        static Bundle Case() =>
-            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
-
-        static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Lunits = 2, Luprec = 4, Dimzin = 0 };
+        private static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Lunits = 2, Luprec = 4, Dimzin = 0 };
 
         [Fact]
         public void SigKeepsFourDigits()
@@ -55,6 +52,7 @@ namespace AggioCad.Core.Tests
             Assert.Equal("3 layers", a[1]);
             Assert.Equal("114.4", a[2]);
             Assert.StartsWith("O*P?12.7?GENERAL_TEXTURE?acad.pat?0.5?0?1?Drafting*L?0*", a[3], StringComparison.Ordinal);
+
             // gypsum 2 x 0.0127 / 0.16; studs at 23 % in parallel with the wool, 0.089 thick;
             // the gypsum alone continuous:
             Assert.Contains("Mineral Wool + Wood Stud 23%  89.0000  (load-bearing)", a[4], StringComparison.Ordinal);
@@ -70,5 +68,8 @@ namespace AggioCad.Core.Tests
             Assert.Null(Shows.Patterns(Case(), u));
             Assert.Null(Shows.All(Case(), u, new System.Collections.Generic.Dictionary<string, (string, string)?>()));
         }
+
+        private static Bundle Case() =>
+            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
     }
 }

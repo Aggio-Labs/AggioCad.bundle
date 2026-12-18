@@ -27,9 +27,11 @@ namespace AggioCad.Lineweights.Core
 {
     public static class Widths
     {
-        // The width in drawing units of a lineweight in millimetres, for a scale given as the
-        // drawing units for one paper unit (DrawingUnits / PaperUnits of an annotation scale,
-        // 1 / CustomScale of a viewport, 1 in paper space).
+        /// <summary>
+        /// The width in drawing units of a lineweight in millimetres, for a scale given as the
+        /// drawing units for one paper unit (DrawingUnits / PaperUnits of an annotation scale,
+        /// 1 / CustomScale of a viewport, 1 in paper space).
+        /// </summary>
         public static double Of(double millimetres, double drawingPerPaper, bool metric)
         {
             if (millimetres <= 0 || drawingPerPaper <= 0 || double.IsNaN(drawingPerPaper) || double.IsInfinity(drawingPerPaper)) return 0;
@@ -37,19 +39,25 @@ namespace AggioCad.Lineweights.Core
             return paper * drawingPerPaper;
         }
 
-        // The millimetres of a lineweight of AutoCAD (LineWeight: hundredths of a millimetre,
-        // 0 to 211), or null for ByLayer (-1), ByBlock (-2), Default (-3) or another value.
+        /// <summary>
+        /// The millimetres of a lineweight of AutoCAD (LineWeight: hundredths of a millimetre,
+        /// 0 to 211), or null for ByLayer (-1), ByBlock (-2), Default (-3) or another value.
+        /// </summary>
         public static double? Millimetres(int lineweight) =>
             lineweight >= 0 && lineweight <= 211 ? lineweight / 100.0 : (double?)null;
 
-        // The lineweight chosen for layer 0 or for the layers that do not plot
-        // (DynalispScaledLineweightsLayer0, ...NoPlot: hundredths of a millimetre, "0" to
-        // "211"); null when not set or not one: their own lineweight.
+        /// <summary>
+        /// The lineweight chosen for layer 0 or for the layers that do not plot
+        /// (DynalispScaledLineweightsLayer0, ...NoPlot: hundredths of a millimetre, "0" to
+        /// "211"); null when not set or not one: their own lineweight.
+        /// </summary>
         public static int? Chosen(string setting) =>
             int.TryParse((setting ?? "").Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int v) && v >= 0 && v <= 211
                 ? v : (int?)null;
 
-        // A layer that never plots, whatever its Plot says: Defpoints (an xref's too).
+        /// <summary>
+        /// A layer that never plots, whatever its Plot says: Defpoints (an xref's too).
+        /// </summary>
         public static bool NeverPlots(string layer)
         {
             if (string.IsNullOrEmpty(layer)) return false;

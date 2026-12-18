@@ -41,26 +41,22 @@ namespace AggioCad.Diagnostics
 {
     internal static class Steps
     {
-        const string Prefix = "AggioCad.Work.";
+        private const string Prefix = "AggioCad.Work.";
+        private const int BurstsMax = 20000;
 
-        sealed class Step
-        {
-            public string Name;
-            public int Count;
-            public long Ticks;
-            public long Start, End, Burst;   // the burst going on
-        }
+        private static readonly List<Step> All = new List<Step>();
+        private static readonly List<long[]> Bursts = new List<long[]>();
+        private static readonly object Lock = new object();
+        private static readonly long Gap = Stopwatch.Frequency * 2 / 1000;
+        private static readonly long Long = Stopwatch.Frequency * 5 / 1000;
+        private static volatile bool _on;
 
-        static readonly List<Step> All = new List<Step>();
-        static readonly List<long[]> Bursts = new List<long[]>();
-        static readonly object Lock = new object();
-        static readonly long Gap = Stopwatch.Frequency * 2 / 1000, Long = Stopwatch.Frequency * 5 / 1000;
-        const int BurstsMax = 20000;
-        static volatile bool _on;
+        [ThreadStatic]
+        private static int _depth;
 
-        [ThreadStatic] static int _depth;
-
-        // A step, its name as the recording shows it ("display colors: colours given"):
+        /// <summary>
+        /// A step, its name as the recording shows it ("display colors: colours given"):
+        /// </summary>
         public static int Name(string name)
         {
             lock (Lock)
@@ -70,7 +66,9 @@ namespace AggioCad.Diagnostics
             }
         }
 
-        // The plugin offers its steps to the recording (once, as it loads):
+        /// <summary>
+        /// The plugin offers its steps to the recording (once, as it loads):
+        /// </summary>
         public static void Publish(string source)
         {
             try
@@ -83,7 +81,9 @@ namespace AggioCad.Diagnostics
             catch { }
         }
 
-        // The start of a step: 0 when nothing is timed, -1 inside another step.
+        /// <summary>
+        /// The start of a step: 0 when nothing is timed, -1 inside another step.
+        /// </summary>
         public static long Begin()
         {
             if (!_on) return 0;
@@ -109,7 +109,9 @@ namespace AggioCad.Diagnostics
             }
         }
 
-        // A step of one time (a regeneration asked, a command ended):
+        /// <summary>
+        /// A step of one time (a regeneration asked, a command ended):
+        /// </summary>
         public static void Time(int step, Action a)
         {
             long t0 = Begin();
@@ -117,19 +119,22 @@ namespace AggioCad.Diagnostics
             finally { End(step, t0); }
         }
 
-        static void Close(int i, Step s)
+        private static void Close(int i, Step s)
         {
             if (s.Burst >= Long && Bursts.Count < BurstsMax) Bursts.Add(new[] { s.Start, s.Burst, i });
             s.Burst = 0;
         }
 
-        // For the recorder: on (true) or off (false), and what was timed since the last call.
-        static object Take(bool on)
+        /// <summary>
+        /// For the recorder: on (true) or off (false), and what was timed since the last call.
+        /// </summary>
+        private static object Take(bool on)
         {
             lock (Lock)
             {
                 if (on && !_on) foreach (var s in All) { s.Count = 0; s.Ticks = 0; s.Burst = 0; }
                 if (on && !_on) Bursts.Clear();
+
                 // A burst going on is closed too (split), so a stall just ended finds it:
                 for (int i = 0; i < All.Count; i++)
                     if (All[i].Burst > 0) Close(i, All[i]);
@@ -147,6 +152,16 @@ namespace AggioCad.Diagnostics
                 _on = on;
                 return res;
             }
+        }
+
+        private sealed class Step
+        {
+            public string Name;
+            public int Count;
+            public long Ticks;
+            public long Start;
+            public long End;
+            public long Burst;   // the burst going on
         }
     }
 }

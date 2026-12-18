@@ -62,11 +62,14 @@ namespace AggioCad.Windows
 {
     public class Plugin : IExtensionApplication
     {
-        // The window files name this assembly by its name only (Win.*, OpenButton): found
-        // here whatever folder AutoCAD loaded it from.
+        /// <summary>
+        /// The window files name this assembly by its name only (Win.*, OpenButton): found
+        /// here whatever folder AutoCAD loaded it from.
+        /// </summary>
         public void Initialize()
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolve;
+
             // The windows with tabs (the Manager) are modeless (Engine\Tabs.cs): shown over
             // AutoCAD without a modal loop, and a button that needs the Lisp runs its event at
             // the command line of the current drawing (the command running cancelled first):
@@ -74,27 +77,41 @@ namespace AggioCad.Windows
             // places every window, a window of tabs the same way for every tab)
             Modeless.ShowWindow = w => AcApp.ShowModelessWindow(Bridge.MainWindow(), w, false);
             Modeless.Run = Run;
+
             // The dark windows in the colours of the Interface of Agl-Settings > Display:
             Theme.LookOf = Bridge.InterfaceLook;
+
             // The swatches of the windows (agl:Win.PickColor) open the color window of AutoCAD:
             Session.ColorPicker = PickColor;
+
             // The Start page of DynALisp in the Start tab, while it is on (StartPage.cs):
             StartPage.Init();
+
             // The active time of each drawing, while it is on (Activity.cs):
             Activity.Init();
+
             // The previews chosen for the drawings of the Start page, made again at a save (Previews.cs):
             Previews.Init();
+
             // The reactors of AggioCad (Auto layer keys, Auto-phase, Auto draw order, Settings sync) (Reactors.cs):
             Reactors.Init();
+
             // The Display wheel and its shortcut, while it is on (Wheel.cs):
             Wheel.Init();
             PlotStyleCheck.Init();
         }
 
-        // The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
-        // Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
-        // r,g,b), the color picked as text, null for Cancel:
-        static string PickColor(string text, System.Windows.Window owner)
+        public void Terminate()
+        {
+            try { Activity.Flush(); } catch { }
+        }
+
+        /// <summary>
+        /// The color window of AutoCAD (ColorDialog of AcMgd, made by its name: it is a dialog of
+        /// Windows Forms, which this plugin does not reference) on the color text (1 to 255 or
+        /// r,g,b), the color picked as text, null for Cancel:
+        /// </summary>
+        private static string PickColor(string text, System.Windows.Window owner)
         {
             var type = typeof(AcApp).Assembly.GetType("Autodesk.AutoCAD.Windows.ColorDialog", true);
             dynamic d = Activator.CreateInstance(type);
@@ -112,7 +129,7 @@ namespace AggioCad.Windows
             return c.Red.ToString(CultureInfo.InvariantCulture) + "," + c.Green.ToString(CultureInfo.InvariantCulture) + "," + c.Blue.ToString(CultureInfo.InvariantCulture);
         }
 
-        static bool Run(string expr)
+        private static bool Run(string expr)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return false;
@@ -122,14 +139,11 @@ namespace AggioCad.Windows
             return true;
         }
 
-        public void Terminate()
-        {
-            try { Activity.Flush(); } catch { }
-        }
-
-        // This assembly by its name; AggioCad.Core (the data of the windows that read it,
-        // PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
-        static Assembly Resolve(object sender, ResolveEventArgs e)
+        /// <summary>
+        /// This assembly by its name; AggioCad.Core (the data of the windows that read it,
+        /// PresetTabs.cs) the one AutoCAD loaded, else the one beside this DLL:
+        /// </summary>
+        private static Assembly Resolve(object sender, ResolveEventArgs e)
         {
             var me = typeof(Plugin).Assembly;
             string name = new AssemblyName(e.Name).Name;
@@ -158,6 +172,7 @@ namespace AggioCad.Windows
                 if (string.IsNullOrEmpty(file)) throw new ArgumentException("(Agl:Window file values): no file given");
                 var s = new Session { ShowRoot = w => AcApp.ShowModalWindow(MainWindow(), w, false), Dark = DarkTheme(), FitToScreen = true, Places = new Places() };
                 if (a.Count > 1 && a[1] is Lisp.List vals) Give(s, vals);
+
                 // A window with tabs and its event: modeless (nil once shown), or the values
                 // of the button that ran its event:
                 if (Modeless.Wants(s))
@@ -165,6 +180,7 @@ namespace AggioCad.Windows
                     var got = Modeless.Request(s, file, out int st);
                     return got == null ? null : Result(got, st);
                 }
+
                 return Result(s, s.Show(file));
             }
             catch (System.Exception e)
@@ -174,15 +190,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // The main window of AutoCAD, the owner of the windows shown:
-        internal static IntPtr MainWindow()
-        {
-            try { return AcApp.MainWindow.Handle; }
-            catch { return IntPtr.Zero; }
-        }
-
-        // (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
-        // (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
+        /// <summary>
+        /// (Agl:WindowDone): the Lisp is done with the button of a modeless window it took
+        /// (Engine\Tabs.cs): the window is closed when the Lisp did not show it again.
+        /// </summary>
         [LispFunction("Agl:WindowDone")]
         public object Done(ResultBuffer args)
         {
@@ -190,40 +201,21 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // (status (key . value) ... (table row ...) ...) of the window of s:
-        static ResultBuffer Result(Session s, int status)
+        /// <summary>
+        /// The main window of AutoCAD, the owner of the windows shown:
+        /// </summary>
+        internal static nint MainWindow()
         {
-            var rb = new ResultBuffer();
-            rb.Add(new TypedValue((int)LispDataType.ListBegin));
-            rb.Add(new TypedValue((int)LispDataType.Int16, (short)status));
-            foreach (var kv in s.Values.Where(kv => kv.Key.IndexOf('/', StringComparison.Ordinal) < 0))
-            {
-                rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                rb.Add(new TypedValue((int)LispDataType.Text, kv.Key));
-                rb.Add(new TypedValue((int)LispDataType.Text, kv.Value ?? ""));
-                rb.Add(new TypedValue((int)LispDataType.DottedPair));
-            }
-            foreach (var key in s.OutRows)
-            {
-                if (!s.Rows.TryGetValue(key, out var rows)) continue;
-                rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                rb.Add(new TypedValue((int)LispDataType.Text, key));
-                foreach (var row in rows)
-                {
-                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                    foreach (var cell in row) rb.Add(new TypedValue((int)LispDataType.Text, cell ?? ""));
-                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
-                }
-                rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            }
-            rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            return rb;
+            try { return AcApp.MainWindow.Handle; }
+            catch { return nint.Zero; }
         }
 
-        // The Interface of Agl-Settings > Display (DynalispInterface, the former
-        // DynalispPaletteColors while it is not set), with Display on, null when it is off or
-        // not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
-        // DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
+        /// <summary>
+        /// The Interface of Agl-Settings &gt; Display (DynalispInterface, the former
+        /// DynalispPaletteColors while it is not set), with Display on, null when it is off or
+        /// not set: the user settings (getenv) of the FixedProfile of AutoCAD. The former names
+        /// DynALisp Dark and DynALisp Neutral are given as AggioCad Dark, DynALisp as Midnight.
+        /// </summary>
         internal static string InterfaceLook()
         {
             try
@@ -242,11 +234,48 @@ namespace AggioCad.Windows
             catch { return null; }
         }
 
-        // The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
+        /// <summary>
+        /// The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
+        /// </summary>
         internal static bool DarkTheme()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
+        }
+
+        /// <summary>
+        /// (status (key . value) ... (table row ...) ...) of the window of s:
+        /// </summary>
+        private static ResultBuffer Result(Session s, int status)
+        {
+            var rb = new ResultBuffer();
+            rb.Add(new TypedValue((int)LispDataType.ListBegin));
+            rb.Add(new TypedValue((int)LispDataType.Int16, (short)status));
+            foreach (var kv in s.Values.Where(kv => kv.Key.IndexOf('/', StringComparison.Ordinal) < 0))
+            {
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                rb.Add(new TypedValue((int)LispDataType.Text, kv.Key));
+                rb.Add(new TypedValue((int)LispDataType.Text, kv.Value ?? ""));
+                rb.Add(new TypedValue((int)LispDataType.DottedPair));
+            }
+
+            foreach (var key in s.OutRows)
+            {
+                if (!s.Rows.TryGetValue(key, out var rows)) continue;
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                rb.Add(new TypedValue((int)LispDataType.Text, key));
+                foreach (var row in rows)
+                {
+                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                    foreach (var cell in row) rb.Add(new TypedValue((int)LispDataType.Text, cell ?? ""));
+                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                }
+
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            }
+
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return rb;
         }
 
         internal static string Message(System.Exception e)
@@ -259,88 +288,54 @@ namespace AggioCad.Windows
             return msg;
         }
 
-        // The values of the Lisp into the session:
+        /// <summary>
+        /// The values of the Lisp into the session:
+        /// </summary>
         internal static void Give(Session s, Lisp.List vals)
         {
             foreach (var item in vals)
             {
                 if (!(item is Lisp.List p) || p.Count == 0 || !(p[0] is string key)) continue;
                 if (key.EndsWith("/list", StringComparison.Ordinal))
+                {
                     s.Lists[key.Substring(0, key.Length - 5)] = p.Skip(1).Select(Lisp.Str).ToList();
+                }
                 else if (key.EndsWith("/vals", StringComparison.Ordinal))
+                {
                     s.Lists[key] = p.Skip(1).Select(Lisp.Str).ToList();
+                }
                 else if (p.Count > 1 && p[1] is Lisp.List)
+                {
                     s.Rows[key] = p.Skip(1).Select(r => r is Lisp.List l ? l.Select(Lisp.Str).ToArray() : new[] { Lisp.Str(r) }).ToList();
+                }
+
                 // a table without rows (no presets yet, no layers): a table all the same
                 else if (p.Count == 1 && (key.EndsWith("/rows", StringComparison.Ordinal) || key.EndsWith("/defs", StringComparison.Ordinal) || key.EndsWith("/als", StringComparison.Ordinal)))
+                {
                     s.Rows[key] = new List<string[]>();
+                }
                 else if (key.EndsWith("/tip", StringComparison.Ordinal))
+                {
                     s.Tips[key.Substring(0, key.Length - 4)] = p.Count > 1 ? Lisp.Str(p[1]) : "";
+                }
                 else if (key.EndsWith("/off", StringComparison.Ordinal))
                 {
                     if (p.Count > 1 && Lisp.True(p[1])) s.Off.Add(key.Substring(0, key.Length - 4));
                 }
                 else
-                    s.Values[key] = p.Count > 1 ? Lisp.Str(p[1]) : "";
-            }
-        }
-    }
-
-    // Where the windows that can be resized were left (Engine\Fit.cs): the user setting
-    // DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
-    // "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
-    // (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
-    // LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
-    sealed class Places : IPlaces
-    {
-        const string Setting = "DynalispWindowPlaces";
-
-        static string KeyPath => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
-
-        static Dictionary<string, string> Read()
-        {
-            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
-                foreach (var item in ((key?.GetValue(Setting) as string) ?? "").Split('|'))
                 {
-                    int c = item.IndexOf(':', StringComparison.Ordinal);
-                    if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
+                    s.Values[key] = p.Count > 1 ? Lisp.Str(p[1]) : "";
                 }
-            return d;
-        }
-
-        public string Get(string name)
-        {
-            // a window of the host left before AggioCad named it Agl-* (Agl-Suite) is kept by
-            // its former name (Dyl-Suite):
-            try
-            {
-                var d = Read();
-                if (d.TryGetValue(name, out string v)) return v;
-                return name.StartsWith("Agl-", StringComparison.Ordinal) && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
             }
-            catch { return null; }
-        }
-
-        public void Set(string name, string value)
-        {
-            try
-            {
-                var d = Read();
-                d[name] = value;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath))
-                    key?.SetValue(Setting, string.Join("|", d.Select(kv => kv.Key + ":" + kv.Value)));
-            }
-            catch { }
         }
     }
 
-    // A Lisp value read from a ResultBuffer: a string, a number, true (T), null (nil) or a
-    // List (Dotted for a dotted pair, (a . b)):
-    static class Lisp
+    /// <summary>
+    /// A Lisp value read from a ResultBuffer: a string, a number, true (T), null (nil) or a
+    /// List (Dotted for a dotted pair, (a . b)):
+    /// </summary>
+    internal static class Lisp
     {
-        public sealed class List : List<object> { public bool Dotted; }
-
         public static List Read(ResultBuffer rb)
         {
             var root = new List();
@@ -375,6 +370,7 @@ namespace AggioCad.Windows
                         break;
                 }
             }
+
             return root;
         }
 
@@ -393,5 +389,61 @@ namespace AggioCad.Windows
 
         public static bool True(object o) =>
             o != null && !(o is bool b && !b) && !(o is string s && (s == "" || s == "0")) && !(o is IList l && l.Count == 0);
+
+        public sealed class List : List<object> { public bool Dotted; }
+    }
+
+    /// <summary>
+    /// Where the windows that can be resized were left (Engine\Fit.cs): the user setting
+    /// DynalispWindowPlaces (getenv / setenv: the FixedProfile\General key of the profile),
+    /// "Agl-Suite:left,top,width,height,maximized|Agl-Info:...". A setting of this computer
+    /// (its screens): never saved with the settings (*agl:setslocal* of AggioCad.mnl,
+    /// LocalSettings of AggioCad.iss), removed by the uninstall as every Dynalisp* setting.
+    /// </summary>
+    internal sealed class Places : IPlaces
+    {
+        private const string Setting = "DynalispWindowPlaces";
+
+        private static string KeyPath => HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General";
+
+        public string Get(string name)
+        {
+            // a window of the host left before AggioCad named it Agl-* (Agl-Suite) is kept by
+            // its former name (Dyl-Suite):
+            try
+            {
+                var d = Read();
+                if (d.TryGetValue(name, out string v)) return v;
+                return name.StartsWith("Agl-", StringComparison.Ordinal) && d.TryGetValue("Dyl-" + name.Substring(4), out v) ? v : null;
+            }
+            catch { return null; }
+        }
+
+        public void Set(string name, string value)
+        {
+            try
+            {
+                var d = Read();
+                d[name] = value;
+                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath))
+                    key?.SetValue(Setting, string.Join("|", d.Select(kv => kv.Key + ":" + kv.Value)));
+            }
+            catch { }
+        }
+
+        private static Dictionary<string, string> Read()
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath))
+            {
+                foreach (var item in ((key?.GetValue(Setting) as string) ?? "").Split('|'))
+                {
+                    int c = item.IndexOf(':', StringComparison.Ordinal);
+                    if (c > 0) d[item.Substring(0, c)] = item.Substring(c + 1);
+                }
+            }
+
+            return d;
+        }
     }
 }

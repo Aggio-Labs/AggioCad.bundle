@@ -34,9 +34,11 @@ namespace AggioCad.Windows
 {
     public static class Reveal
     {
-        // Keeps the window w, not shown yet, hidden until it is drawn and settled; shown (null:
-        // nothing) is run in the moment it is shown, before the next frame (the Manager closes
-        // the window of the tab left there):
+        /// <summary>
+        /// Keeps the window w, not shown yet, hidden until it is drawn and settled; shown (null:
+        /// nothing) is run in the moment it is shown, before the next frame (the Manager closes
+        /// the window of the tab left there):
+        /// </summary>
         public static void Attach(Window w, Action shown = null)
         {
             bool done = false, rendered = false;
@@ -48,12 +50,14 @@ namespace AggioCad.Windows
                 settle.Stop();
                 settle.Start();
             }
+
             void Stop()
             {
                 late.Stop();
                 settle.Stop();
                 w.LayoutUpdated -= Again;
             }
+
             void Show()
             {
                 if (done) return;
@@ -62,6 +66,7 @@ namespace AggioCad.Windows
                 Cloak(w, false);
                 try { shown?.Invoke(); } catch { }
             }
+
             settle.Tick += (a, b) =>
             {
                 settle.Stop();
@@ -74,18 +79,21 @@ namespace AggioCad.Windows
             w.Closed += (a, b) => { done = true; Stop(); };
         }
 
-        // The window w hidden (true) or shown again by Windows; nothing when it cannot be:
+        /// <summary>
+        /// The window w hidden (true) or shown again by Windows; nothing when it cannot be:
+        /// </summary>
         public static void Cloak(Window w, bool on)
         {
             try
             {
                 var h = new WindowInteropHelper(w).Handle;
                 int v = on ? 1 : 0;
-                if (h != IntPtr.Zero) _ = DwmSetWindowAttribute(h, 13, ref v, sizeof(int));  // (an older Windows: shown at once)
+                if (h != nint.Zero) _ = DwmSetWindowAttribute(h, 13, ref v, sizeof(int));  // (an older Windows: shown at once)
             }
             catch { }
         }
 
-        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
     }
 }
