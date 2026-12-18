@@ -88,21 +88,12 @@ namespace AggioCad.Windows
         public const string DefaultKey = "Ctrl+W";
         public const string NoKey = "None";
 
-        // The shortcut set ("None": none):
-        public static string KeyText()
-        {
-            string t = StartPage.Env(Key);
-            return string.IsNullOrWhiteSpace(t) ? DefaultKey : t.Trim();
-        }
-
         // The places of the 8 segments, clockwise from the top (4 segments: 0, 2, 4, 6):
         public static readonly string[] Places = { "Top", "Top right", "Right", "Bottom right", "Bottom", "Bottom left", "Left", "Top left" };
 
         // What each one holds when it is not set: the four menus at the top, right, bottom and
         // left, values used often between them:
         public static readonly string[] Defaults = { "dcl", "dcl:PlotStyle", "slw", "slw:PlotStyle", "phs", "dcl:Phase", "aph", "lwm" };
-
-        public static string SlotEnv(int i) => "DynalispDisplayWheelSlot" + (i + 1).ToString(CultureInfo.InvariantCulture);
 
         // The values of Scaled lineweights and Display colors ("" not set), as their lists of the
         // Display section:
@@ -111,6 +102,15 @@ namespace AggioCad.Windows
 
         public static List<(string Key, string Label)> Colors =>
             new[] { ("", "Not set") }.Concat(Settings.DisplayColors).ToList();
+
+        // The shortcut set ("None": none):
+        public static string KeyText()
+        {
+            string t = StartPage.Env(Key);
+            return string.IsNullOrWhiteSpace(t) ? DefaultKey : t.Trim();
+        }
+
+        public static string SlotEnv(int i) => "DynalispDisplayWheelSlot" + (i + 1).ToString(CultureInfo.InvariantCulture);
 
         // Every choice of a segment (key, label), for the lists of the Settings window; phases:
         // (code description) of Phase.csv:
@@ -178,27 +178,32 @@ namespace AggioCad.Windows
         private const double C = Outer + Margin;
         private const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
 
-        // A segment shown: its glyph, its title, the line under it, what it does, greyed out or
-        // not, marked (the current value, a choice that is on):
-        private sealed class Seg
-        {
-            public string Glyph;
-            public string Title;
-            public string Sub;
-            public string Action;
-            public bool Enabled = true;
-            public bool Current;
-        }
+        private const int WM_KEYDOWN = 0x100;
+        private const int WM_KEYUP = 0x101;
+        private const int WM_SYSKEYDOWN = 0x104;
+        private const int WM_SYSKEYUP = 0x105;
+        private const int WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205;
+        private const int WM_MBUTTONDOWN = 0x207;
+        private const int WM_MBUTTONUP = 0x208, WM_MBUTTONDBLCLK = 0x209;
+        private const int WM_XBUTTONDOWN = 0x20B, WM_XBUTTONUP = 0x20C, WM_XBUTTONDBLCLK = 0x20D;
+        private const int WM_NCLBUTTONDOWN = 0xA1, WM_NCRBUTTONDOWN = 0xA4;
 
-        // The shortcut read from the settings (DynalispDisplayWheelKey), null: none:
-        private sealed class Shortcut
+        private const string GlyphLineweights = "";
+        private const string GlyphColors = "";
+        private const string GlyphPhase = "";
+        private const string GlyphAuto = "";
+        private const string GlyphMonitor = "";
+
+        // The name of a phase in a word or two, to fit in a segment ("New Work" -> "New"): the
+        // phases of Phase.csv by their code, in the language of its descriptions; another phase
+        // (added by the user): its description without Work / Travaux, else its first word.
+        private static readonly Dictionary<string, (string En, string Fr)> Shorts = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
         {
-            public int Vk;          // a key (virtual key code), or
-            public int Button;      // 1 Back (XBUTTON1), 2 Forward (XBUTTON2), 3 Middle
-            public bool Ctrl;
-            public bool Shift;
-            public bool Alt;
-        }
+            ["E"] = ("Existing", "Existant"), ["D"] = ("Demolish", "Démolir"), ["N"] = ("New", "Neuf"),
+            ["T"] = ("Temporary", "Temporaire"), ["M"] = ("To move", "À déplacer"), ["S"] = ("To save", "À récupérer"),
+            ["R"] = ("Refurbish", "À rénover"), ["A"] = ("Abandoned", "Abandonné"), ["F"] = ("Future", "Futur"),
+            ["X"] = ("Not in contract", "Hors contrat"), ["P"] = ("Proposed", "Proposé"),
+        };
 
         private static Shortcut _key;
         private static bool _hooked;
@@ -217,6 +222,14 @@ namespace AggioCad.Windows
 
         private static string _queued;          // a choice waiting for the command to end
         private static Document _queuedDoc;
+
+        private static string _hookError;
+
+        private static List<string[]> _phases;
+
+        private static bool DisplayOn => Env("DynalispDisplayOn") == "1";
+
+        private static bool AutoPhase => Env("DynalispPhaseAuto") == "1";
 
         // ===== Starting, the shortcut =====
 
@@ -252,7 +265,52 @@ namespace AggioCad.Windows
                 + (clash == null ? "" : "; also AutoCAD's " + clash + ", which no longer gets it");
         }
 
-        private static string _hookError;
+        // ===== The ring =====
+
+        // Shown at the cursor (byKey: opened by the shortcut). False with no drawing.
+        public static bool Open(bool byKey)
+        {
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return false;
+            _doc = doc;
+            _phases = null;
+            _menu = null;
+            _held = false;
+            _hover = null;
+            Make();
+            Fill();
+            GetCursorPos(out var p);
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+            double scale = 1;
+            try { scale = VisualTreeHelper.GetDpi(_w).DpiScaleX; } catch { }
+            if (scale <= 0) scale = 1;
+            int px = (int)Math.Round(Size * scale);
+            int x = p.X - (px / 2), y = p.Y - (px / 2);
+            if (GetMonitorInfo(MonitorFromPoint(p, 2), ref mi))
+            {
+                x = Math.Max(mi.rcWork.Left, Math.Min(x, mi.rcWork.Right - px));
+                y = Math.Max(mi.rcWork.Top, Math.Min(y, mi.rcWork.Bottom - px));
+            }
+
+            // (WPF shows a window at its Left and Top: set first, then placed again in pixels)
+            _w.Left = x / scale;
+            _w.Top = y / scale;
+            _w.Show();
+            const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+            SetWindowPos(_hwnd, nint.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            _openedAt = DateTime.UtcNow;
+            Hook();
+            return true;
+        }
+
+        public static void Close()
+        {
+            _held = false;
+            _hover = null;
+            _menu = null;
+            if (_w != null && _w.IsVisible) _w.Hide();
+            Hook();
+        }
 
         // PreTranslateMessage followed while a shortcut is set or the ring is open:
         private static void Hook()
@@ -326,16 +384,6 @@ namespace AggioCad.Windows
             if (main == nint.Zero || !IsWindowEnabled(main)) return false;
             return hwnd == main || GetAncestor(hwnd, 2) == main;
         }
-
-        private const int WM_KEYDOWN = 0x100;
-        private const int WM_KEYUP = 0x101;
-        private const int WM_SYSKEYDOWN = 0x104;
-        private const int WM_SYSKEYUP = 0x105;
-        private const int WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205;
-        private const int WM_MBUTTONDOWN = 0x207;
-        private const int WM_MBUTTONUP = 0x208, WM_MBUTTONDBLCLK = 0x209;
-        private const int WM_XBUTTONDOWN = 0x20B, WM_XBUTTONUP = 0x20C, WM_XBUTTONDBLCLK = 0x20D;
-        private const int WM_NCLBUTTONDOWN = 0xA1, WM_NCRBUTTONDOWN = 0xA4;
 
         private static void OnMessage(object sender, PreTranslateMessageEventArgs e)
         {
@@ -414,53 +462,6 @@ namespace AggioCad.Windows
             if (!held || _w == null || !_w.IsVisible) return;
             if ((DateTime.UtcNow - _openedAt).TotalMilliseconds < 300) return;
             if (_hover != null) Pick(_hover);
-        }
-
-        // ===== The ring =====
-
-        // Shown at the cursor (byKey: opened by the shortcut). False with no drawing.
-        public static bool Open(bool byKey)
-        {
-            var doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (doc == null) return false;
-            _doc = doc;
-            _phases = null;
-            _menu = null;
-            _held = false;
-            _hover = null;
-            Make();
-            Fill();
-            GetCursorPos(out var p);
-            var mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
-            double scale = 1;
-            try { scale = VisualTreeHelper.GetDpi(_w).DpiScaleX; } catch { }
-            if (scale <= 0) scale = 1;
-            int px = (int)Math.Round(Size * scale);
-            int x = p.X - (px / 2), y = p.Y - (px / 2);
-            if (GetMonitorInfo(MonitorFromPoint(p, 2), ref mi))
-            {
-                x = Math.Max(mi.rcWork.Left, Math.Min(x, mi.rcWork.Right - px));
-                y = Math.Max(mi.rcWork.Top, Math.Min(y, mi.rcWork.Bottom - px));
-            }
-
-            // (WPF shows a window at its Left and Top: set first, then placed again in pixels)
-            _w.Left = x / scale;
-            _w.Top = y / scale;
-            _w.Show();
-            const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
-            SetWindowPos(_hwnd, nint.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-            _openedAt = DateTime.UtcNow;
-            Hook();
-            return true;
-        }
-
-        public static void Close()
-        {
-            _held = false;
-            _hover = null;
-            _menu = null;
-            if (_w != null && _w.IsVisible) _w.Hide();
-            Hook();
         }
 
         // The middle, Escape, a right click: back to the ring from a menu, else closed.
@@ -635,8 +636,6 @@ namespace AggioCad.Windows
             return brief;
         }
 
-        private static bool DisplayOn => Env("DynalispDisplayOn") == "1";
-
         // The segments of the ring: those of the settings, 4 or 8 of them.
         private static List<Seg> Ring()
         {
@@ -667,8 +666,6 @@ namespace AggioCad.Windows
             return Reactors.PhaseOf(doc.Database);
         }
 
-        private static List<string[]> _phases;
-
         private static List<string[]> PhaseList()
         {
             if (_phases != null) return _phases;
@@ -686,17 +683,6 @@ namespace AggioCad.Windows
             if (string.IsNullOrEmpty(code)) return "None";
             return ShortPhase(code) ?? code;
         }
-
-        // The name of a phase in a word or two, to fit in a segment ("New Work" -> "New"): the
-        // phases of Phase.csv by their code, in the language of its descriptions; another phase
-        // (added by the user): its description without Work / Travaux, else its first word.
-        private static readonly Dictionary<string, (string En, string Fr)> Shorts = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["E"] = ("Existing", "Existant"), ["D"] = ("Demolish", "Démolir"), ["N"] = ("New", "Neuf"),
-            ["T"] = ("Temporary", "Temporaire"), ["M"] = ("To move", "À déplacer"), ["S"] = ("To save", "À récupérer"),
-            ["R"] = ("Refurbish", "À rénover"), ["A"] = ("Abandoned", "Abandonné"), ["F"] = ("Future", "Futur"),
-            ["X"] = ("Not in contract", "Hors contrat"), ["P"] = ("Proposed", "Proposé"),
-        };
 
         private static string ShortPhase(string code)
         {
@@ -717,8 +703,6 @@ namespace AggioCad.Windows
             return words.Count == 0 ? desc : words.Count <= 2 && string.Join(" ", words).Length <= 14 ? string.Join(" ", words) : words[0];
         }
 
-        private static bool AutoPhase => Env("DynalispPhaseAuto") == "1";
-
         // The Lineweight monitor is on (Monitor.On of AggioCad.Lineweights.dll, by reflection: no
         // reference between the plugins), null when that plugin has none:
         private static bool? Monitor()
@@ -734,12 +718,6 @@ namespace AggioCad.Windows
             }
             catch { return null; }
         }
-
-        private const string GlyphLineweights = "";
-        private const string GlyphColors = "";
-        private const string GlyphPhase = "";
-        private const string GlyphAuto = "";
-        private const string GlyphMonitor = "";
 
         private static string MenuTitle(string menu) => menu == "slw" ? "Lineweights" : menu == "dcl" ? "Colors" : "Phase";
 
@@ -913,20 +891,6 @@ namespace AggioCad.Windows
             return g;
         }
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct POINT { public int X;
-public int Y; }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left;
-public int Top;
-public int Right;
-public int Bottom; }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
-public RECT rcWork; public uint dwFlags; }
-
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out POINT p);
 
@@ -953,5 +917,41 @@ public RECT rcWork; public uint dwFlags; }
 
         [DllImport("user32.dll")]
         private static extern bool IsWindowEnabled(nint hwnd);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT { public int X;
+public int Y; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
+public RECT rcWork; public uint dwFlags; }
+
+        // A segment shown: its glyph, its title, the line under it, what it does, greyed out or
+        // not, marked (the current value, a choice that is on):
+        private sealed class Seg
+        {
+            public string Glyph;
+            public string Title;
+            public string Sub;
+            public string Action;
+            public bool Enabled = true;
+            public bool Current;
+        }
+
+        // The shortcut read from the settings (DynalispDisplayWheelKey), null: none:
+        private sealed class Shortcut
+        {
+            public int Vk;          // a key (virtual key code), or
+            public int Button;      // 1 Back (XBUTTON1), 2 Forward (XBUTTON2), 3 Middle
+            public bool Ctrl;
+            public bool Shift;
+            public bool Alt;
+        }
     }
 }

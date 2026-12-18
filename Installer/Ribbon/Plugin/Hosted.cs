@@ -804,9 +804,9 @@ public int ClrImportant;
         private sealed class Found
         {
             public readonly List<(object Node, PropertyInfo Prop, object Was)> Kept = new();
+            public readonly List<object> Given = new();
             public object Theme;
             public string Where;
-            public readonly List<object> Given = new();
             public int Again;
             public bool Frozen;
         }

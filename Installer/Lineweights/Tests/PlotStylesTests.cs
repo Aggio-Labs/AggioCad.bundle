@@ -27,6 +27,18 @@ public class PlotStylesTests
         Assert.Null(t.OfColor(256));
     }
 
+    [Fact]
+    public void ReadsEveryShippedCtb()
+    {
+        foreach (var f in Directory.GetFiles(Path.GetDirectoryName(Res("x")), "*.ctb", SearchOption.AllDirectories))
+        {
+            var t = PlotStyleTable.Read(f);
+            Assert.True(t.ColorDependent, f);
+            for (int aci = 1; aci <= 255; aci++)
+                Assert.NotNull(t.Millimetres(t.OfColor(aci)));
+        }
+    }
+
     private static string Res(string name)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -52,18 +64,6 @@ public class PlotStylesTests
         head.Write(packed.ToArray());
         Assert.Equal(60 + packed.Length, head.Length);
         return head.ToArray();
-    }
-
-    [Fact]
-    public void ReadsEveryShippedCtb()
-    {
-        foreach (var f in Directory.GetFiles(Path.GetDirectoryName(Res("x")), "*.ctb", SearchOption.AllDirectories))
-        {
-            var t = PlotStyleTable.Read(f);
-            Assert.True(t.ColorDependent, f);
-            for (int aci = 1; aci <= 255; aci++)
-                Assert.NotNull(t.Millimetres(t.OfColor(aci)));
-        }
     }
 
     [Fact]

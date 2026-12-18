@@ -49,8 +49,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "" }, Split(""));
         }
 
-        private static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
-
         [Fact]
         public void QuotedCellsKeepTheirSeparatorsAndLoseTheirQuotes()
         {
@@ -61,6 +59,8 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "a", "\"" }, Split("a,\"\"\"\""));
             Assert.Equal(new[] { "a;b", "c" }, Split("\"a;b\";c", ';'));
         }
+
+        private static string[] Split(string s, char sep = ',') => Csv.Split(s, sep).ToArray();
 
         [Fact]
         public void OddCasesAreReadAsLeeMacReadsThem()

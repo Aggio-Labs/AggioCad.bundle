@@ -32,27 +32,23 @@ namespace AggioCad.Lineweights
 {
     public sealed class State
     {
-        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; public bool NoPlot; }
-
-        public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
-
-        public bool Metric;
-        public ObjectId LayerZero;
-        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
-        public bool ColorDependent;
-        public int LwDefault = 25;
-        public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
-        public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
-        public View Model = new View { Scale = 1 };
-        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
-
-        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
-        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
-
         // The folders of the plot styles (Options > Files), read on the main thread by the
         // plugin: the COM of AutoCAD is not read from a draw.
         public static string[] Dirs = Array.Empty<string>();
 
+        public readonly HashSet<ObjectId> Spaces = new HashSet<ObjectId>();   // the blocks of the layouts (Model, paper spaces)
+        public readonly Dictionary<ObjectId, Layer> Layers = new Dictionary<ObjectId, Layer>();
+        public readonly Dictionary<ObjectId, View> Views = new Dictionary<ObjectId, View>();
+        public readonly Dictionary<ObjectId, string> Sheets = new Dictionary<ObjectId, string>();   // the plot style table of each layout
+        public bool Metric;
+
+        public ObjectId LayerZero;
+        public bool ColorDependent;
+        public int LwDefault = 25;
+        public View Model = new View { Scale = 1 };
+        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+
+        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables = new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
         public static void ReadDirs()
         {
             try
@@ -95,28 +91,6 @@ namespace AggioCad.Lineweights
                 return had && !SameWidths(was, now);
             }
         }
-
-        private static bool SameWidths(State a, State b)
-        {
-            if (a.Metric != b.Metric || a.ColorDependent != b.ColorDependent || a.LwDefault != b.LwDefault
-                || a.LayerZero != b.LayerZero || !a.Spaces.SetEquals(b.Spaces) || !Same(a.Model, b.Model))
-                return false;
-            if (a.Layers.Count != b.Layers.Count) return false;
-            foreach (var kv in a.Layers)
-            {
-                if (!b.Layers.TryGetValue(kv.Key, out var l)) return false;
-                if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle
-                    || (Settings.NoPlot != null && l.NoPlot != kv.Value.NoPlot)) return false;
-            }
-
-            // Each viewport as it is drawn (an unknown one is drawn as the Model tab):
-            foreach (var id in a.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
-            foreach (var id in b.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
-            return true;
-        }
-
-        private static bool Same(View a, View b) =>
-            ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
 
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
@@ -163,6 +137,28 @@ namespace AggioCad.Lineweights
         // The view a draw is made in: a viewport of a layout, else the Model tab.
         public View ViewOf(ObjectId viewport) =>
             !viewport.IsNull && Views.TryGetValue(viewport, out var v) ? v : Model;
+
+        private static bool SameWidths(State a, State b)
+        {
+            if (a.Metric != b.Metric || a.ColorDependent != b.ColorDependent || a.LwDefault != b.LwDefault
+                || a.LayerZero != b.LayerZero || !a.Spaces.SetEquals(b.Spaces) || !Same(a.Model, b.Model))
+                return false;
+            if (a.Layers.Count != b.Layers.Count) return false;
+            foreach (var kv in a.Layers)
+            {
+                if (!b.Layers.TryGetValue(kv.Key, out var l)) return false;
+                if (l.Lineweight != kv.Value.Lineweight || l.Aci != kv.Value.Aci || l.PlotStyle != kv.Value.PlotStyle
+                    || (Settings.NoPlot != null && l.NoPlot != kv.Value.NoPlot)) return false;
+            }
+
+            // Each viewport as it is drawn (an unknown one is drawn as the Model tab):
+            foreach (var id in a.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
+            foreach (var id in b.Views.Keys) if (!Same(a.ViewOf(id), b.ViewOf(id))) return false;
+            return true;
+        }
+
+        private static bool Same(View a, View b) =>
+            ReferenceEquals(a.Table, b.Table) && Math.Abs(a.Scale - b.Scale) <= 1e-12 * Math.Max(1, a.Scale);
 
         private static double ScaleOf(Viewport vp) => vp.CustomScale > 0 ? 1 / vp.CustomScale : 1;
 
@@ -259,5 +255,9 @@ namespace AggioCad.Lineweights
             }
             catch (System.Exception ex) { Wide.LastError = name + ": " + ex.Message; return null; }
         }
+
+        public sealed class Layer { public int Lineweight; public int Aci; public string PlotStyle; public bool NoPlot; }
+
+        public sealed class View { public double Scale; public PlotStyleTable Table; public bool Paper; }
     }
 }

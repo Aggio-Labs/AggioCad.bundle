@@ -59,59 +59,58 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Ribbon
 {
-    // The Lisp function of the recording (see LangCommands: a static class cannot hold it).
-    public class RecordCommands
-    {
-        // (Agl:RibbonRecord "Start"): starts it, returns the file. (Agl:RibbonRecord "Stop"):
-        // ends it, returns the file (nil when none ran). (Agl:RibbonRecord "Mark"): a mark.
-        // (Agl:RibbonRecord): the file while it records, nil when it does not.
-        [LispFunction("Agl:RibbonRecord")]
-        public static object RibbonRecord(ResultBuffer args)
-        {
-            try
-            {
-                string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
-                if (string.Equals(which, "Start", StringComparison.OrdinalIgnoreCase)) return Recorder.Begin();
-                if (string.Equals(which, "Stop", StringComparison.OrdinalIgnoreCase)) return Recorder.Stop(false);
-                if (string.Equals(which, "Mark", StringComparison.OrdinalIgnoreCase)) { Recorder.Mark(); return Recorder.File; }
-                return Recorder.File;
-            }
-            catch (System.Exception ex) { return "error: " + ex.Message; }
-        }
-    }
-
     public static class Recorder
     {
-        public static bool On { get; private set; }
-        public static string File { get; private set; }
-
-        private static readonly Stopwatch Clock = Stopwatch.StartNew();
-
-        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
-
-        private static long Now => Clock.ElapsedTicks;
-
-        private static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
-
         private const int Ping = 50;
+
         private const int Stall = 300;
         private const int SlowCommand = 1000;
         private const int Recent = 15000;
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
-        private static DateTime _began;
-        private static DispatcherTimer _timer;
-        private static int _seconds;
         private static readonly List<string> Pending = new();
-
-        // ---- what the plugin did: each step (Work.Add calls Step while it records) ----
-        private sealed class Agg { public int Count; public long Ticks; }
-
         private static readonly Dictionary<string, Agg> Minute = new(StringComparer.Ordinal);
+
         private static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
         private static readonly Queue<(long At, long Ticks, string Name)> Last = new();
+        // ---- the steps of the other plugins (Steps.cs): taken each second ----
+        private static readonly List<(string Name, Func<bool, object> Take)> Sources = new();
+
+        private static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
+        // ---- the drawings and the commands ----
+        private static readonly HashSet<Document> Watched = new();
+
+        private static readonly Dictionary<string, int> CommandNames = new(StringComparer.Ordinal);   // of the minute
+        private static DateTime _began;
+
+        private static DispatcherTimer _timer;
+        private static int _seconds;
         private static long _lastIdle = -1;
         private static long _noIdleMinute;
         private static int _idlesMinute;
+        private static long _offset;      // Stopwatch.GetTimestamp() - Now: their clock to this one
+        // ---- the stalls and the cursor, watched by threads of their own ----
+        private static Dispatcher _ui;
+
+        private static volatile bool _run;
+        private static Thread _pinger;
+        private static Thread _watcher;
+        private static int _stallsMinute;
+        private static int _cursorMinute;
+        private static int _answers;
+        private static long _stallMaxMinute;
+        private static int _stallsWhole;
+        private static int _cursorWhole;
+        private static int _marks;
+        private static long _stallMaxWhole;
+        private static string _command;
+        private static long _commandAt;
+        private static int _commandsMinute;
+        private static int _commandsWhole;
+        public static bool On { get; private set; }
+        public static string File { get; private set; }
+
+        private static long Now => Clock.ElapsedTicks;
 
         public static void Step(string name, long ticks)
         {
@@ -135,16 +134,136 @@ namespace AggioCad.Ribbon
             }
         }
 
+        public static string Begin()
+        {
+            if (On) return File;
+            _ui = Dispatcher.CurrentDispatcher;
+            string dir = Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics");
+            Directory.CreateDirectory(dir);
+            _began = DateTime.Now;
+            File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
+            Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear(); CommandNames.Clear();
+            while (Stalls.TryDequeue(out _)) { }
+            _lastIdle = -1; _noIdleMinute = 0; _idlesMinute = 0; _seconds = 0;
+            _stallsMinute = _cursorMinute = _answers = 0; _stallMaxMinute = 0;
+            _stallsWhole = _cursorWhole = _marks = _commandsMinute = _commandsWhole = 0; _stallMaxWhole = 0;
+            Connect();
+            var v = AcApp.Version;
+            System.IO.File.WriteAllLines(File, new[]
+            {
+                "AggioCad recording - started " + _began.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+                "AutoCAD " + v.Major + "." + v.Minor + ", " + Docs() + " drawing(s) open, the current one " + NameOf(AcApp.DocumentManager.MdiActiveDocument),
+                "Display " + (Env("DynalispDisplayOn") == "1" ? "on" : "off") + ", Interface " + (Env("DynalispInterface") ?? "-")
+                    + ", File tabs " + (Env("DynalispFileTabColors") ?? "-") + ", parts of the plugin " + Work.PartsOff(),
+                "Steps timed: ribbon" + string.Concat(Sources.Select(x => ", " + x.Name))
+                    + (Sources.Count < 3 ? " (Display colors, Scaled lineweights or the reactors not loaded)" : "")
+                    + "; a regeneration asked counts the objects it draws.",
+                "Each minute: a summary. At once: AutoCAD not answering for " + Stall + " ms or more,",
+                "the commands of " + (SlowCommand / 1000) + " s or more, the drawings opened and closed, and each Bug now you clicked.",
+                "",
+            });
+            On = true;
+            Collect(true);
+            var dm = AcApp.DocumentManager;
+            foreach (Document d in dm) Watch(d);
+            dm.DocumentCreated += OnCreated;
+            dm.DocumentBecameCurrent += OnCurrent;
+            dm.DocumentToBeDestroyed += OnClosing;
+            AcApp.BeginQuit += OnQuit;
+            _run = true;
+            _pinger = new Thread(Pinger) { IsBackground = true, Name = "AggioCad recording" };
+            _pinger.Start();
+            _watcher = new Thread(Watcher) { IsBackground = true, Name = "AggioCad recording cursor" };
+            _watcher.Start();
+            _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+            _timer.Tick += OnSecond;
+            _timer.Start();
+            Badge.Show();
+            return File;
+        }
+
+        // The user felt the bug: a mark, and what the last 15 s were made of.
+        public static void Mark()
+        {
+            if (!On) return;
+            _marks++;
+            Collect(true);
+            Drain();
+            long from = Now - Ticks(Recent);
+            var steps = Last.Where(l => l.At >= from).GroupBy(l => l.Name)
+                            .Select(g => (g.Key, Ms(g.Sum(x => x.Ticks)), g.Count())).OrderByDescending(x => x.Item2).ToList();
+            Line("");
+            Line("*** BUG NOW #" + _marks + " (marked by you) in " + NameOf(AcApp.DocumentManager.MdiActiveDocument) + ", " + Docs() + " drawing(s) open"
+                 + (_command != null ? ", command " + _command : "") + ", parts of the plugin " + Work.PartsOff() + " ***");
+            Line("    the last 15 s: " + _idlesMinute + " Idle this minute, the longest without " + Ms(_noIdleMinute) + " ms, cursor changed "
+                 + _cursorMinute + " x this minute" + (CommandNames.Count > 0 ? ", commands this minute: " + Commands() : "")
+                 + "; steps of AggioCad:");
+            foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + name);
+            if (steps.Count == 0) Line("      none");
+            Line("");
+            Flush();
+            Badge.Marked();
+        }
+
+        // A part of the colours turned off or on from the badge, while the bug shows or not:
+        public static void Switch(string part, bool off, string label)
+        {
+            if (!On) return;
+            string now = Work.Switch(part, off);
+            Line("");
+            Line(">>> you turned " + (off ? "OFF" : "ON") + ": " + part + " (" + label + "); parts of the plugin now " + now
+                 + (_command != null ? ", during " + _command : ""));
+            Line("");
+            Flush();
+        }
+
+        public static string Stop(bool open)
+        {
+            if (!On) return null;
+            On = false;
+            _run = false;
+            try { _timer?.Stop(); } catch { }
+            _timer = null;
+            Collect(false);
+            Drain();
+            Summary();
+            var span = DateTime.Now - _began;
+            long work = Whole.Values.Sum(a => a.Ticks);
+            Line("");
+            Line("Ended after " + span.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) + ": " + _marks + " Bug now, AutoCAD not answering 100 ms+ " + _stallsWhole + " x"
+                 + (_stallsWhole > 0 ? " (the longest " + Ms(_stallMaxWhole) + " ms)" : "") + ", cursor changed " + _cursorWhole + " x, "
+                 + _commandsWhole + " command(s).");
+            Line("AggioCad worked " + Ms(work) + " ms in all" + (work > 0 ? " (" + BySource(Whole) + ")" : "") + "; its steps, the longest first:");
+            foreach (var kv in Whole.OrderByDescending(kv => kv.Value.Ticks).ThenByDescending(kv => kv.Value.Count).Take(25))
+                Line("    " + (Ms(kv.Value.Ticks) + " ms").PadLeft(9) + "  " + kv.Value.Count.ToString(CultureInfo.InvariantCulture).PadLeft(8) + " x  " + kv.Key);
+            Flush();
+            var dm = AcApp.DocumentManager;
+            try
+            {
+                dm.DocumentCreated -= OnCreated;
+                dm.DocumentBecameCurrent -= OnCurrent;
+                dm.DocumentToBeDestroyed -= OnClosing;
+                AcApp.BeginQuit -= OnQuit;
+            }
+            catch { }
+            foreach (var d in Watched.ToList()) Unwatch(d);
+            Badge.Close();
+            string file = File;
+            File = null;
+            if (open) try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); } catch { }
+            return file;
+        }
+
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+
+        private static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
+
         private static void Add(Dictionary<string, Agg> d, string name, int count, long ticks)
         {
             if (!d.TryGetValue(name, out var a)) d[name] = a = new Agg();
             a.Count += count;
             a.Ticks += ticks;
         }
-
-        // ---- the steps of the other plugins (Steps.cs): taken each second ----
-        private static readonly List<(string Name, Func<bool, object> Take)> Sources = new();
-        private static long _offset;      // Stopwatch.GetTimestamp() - Now: their clock to this one
 
         private static void Connect()
         {
@@ -213,21 +332,6 @@ namespace AggioCad.Ribbon
                  + "; steps of AggioCad in it: " + (steps.Count == 0 ? "none" : string.Join(", ", steps));
         }
 
-        // ---- the stalls and the cursor, watched by threads of their own ----
-        private static Dispatcher _ui;
-        private static volatile bool _run;
-        private static Thread _pinger;
-        private static Thread _watcher;
-        private static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
-        private static int _stallsMinute;
-        private static int _cursorMinute;
-        private static int _answers;
-        private static long _stallMaxMinute;
-        private static int _stallsWhole;
-        private static int _cursorWhole;
-        private static int _marks;
-        private static long _stallMaxWhole;
-
         private static void Pinger()
         {
             while (_run)
@@ -243,11 +347,6 @@ namespace AggioCad.Ribbon
                 Thread.Sleep(Ping);
             }
         }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO { public int cbSize;
-public int flags; public nint hCursor; public int x;
-public int y; }
 
         [DllImport("user32.dll")]
         private static extern bool GetCursorInfo(ref CURSORINFO pci);
@@ -270,14 +369,6 @@ public int y; }
                 Thread.Sleep(5);
             }
         }
-
-        // ---- the drawings and the commands ----
-        private static readonly HashSet<Document> Watched = new();
-        private static string _command;
-        private static long _commandAt;
-        private static int _commandsMinute;
-        private static int _commandsWhole;
-        private static readonly Dictionary<string, int> CommandNames = new(StringComparer.Ordinal);   // of the minute
 
         // "LINE 3, QSAVE": the commands of the minute, the most run first.
         private static string Commands() =>
@@ -364,54 +455,6 @@ public int y; }
             catch { return null; }
         }
 
-        public static string Begin()
-        {
-            if (On) return File;
-            _ui = Dispatcher.CurrentDispatcher;
-            string dir = Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics");
-            Directory.CreateDirectory(dir);
-            _began = DateTime.Now;
-            File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
-            Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear(); CommandNames.Clear();
-            while (Stalls.TryDequeue(out _)) { }
-            _lastIdle = -1; _noIdleMinute = 0; _idlesMinute = 0; _seconds = 0;
-            _stallsMinute = _cursorMinute = _answers = 0; _stallMaxMinute = 0;
-            _stallsWhole = _cursorWhole = _marks = _commandsMinute = _commandsWhole = 0; _stallMaxWhole = 0;
-            Connect();
-            var v = AcApp.Version;
-            System.IO.File.WriteAllLines(File, new[]
-            {
-                "AggioCad recording - started " + _began.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-                "AutoCAD " + v.Major + "." + v.Minor + ", " + Docs() + " drawing(s) open, the current one " + NameOf(AcApp.DocumentManager.MdiActiveDocument),
-                "Display " + (Env("DynalispDisplayOn") == "1" ? "on" : "off") + ", Interface " + (Env("DynalispInterface") ?? "-")
-                    + ", File tabs " + (Env("DynalispFileTabColors") ?? "-") + ", parts of the plugin " + Work.PartsOff(),
-                "Steps timed: ribbon" + string.Concat(Sources.Select(x => ", " + x.Name))
-                    + (Sources.Count < 3 ? " (Display colors, Scaled lineweights or the reactors not loaded)" : "")
-                    + "; a regeneration asked counts the objects it draws.",
-                "Each minute: a summary. At once: AutoCAD not answering for " + Stall + " ms or more,",
-                "the commands of " + (SlowCommand / 1000) + " s or more, the drawings opened and closed, and each Bug now you clicked.",
-                "",
-            });
-            On = true;
-            Collect(true);
-            var dm = AcApp.DocumentManager;
-            foreach (Document d in dm) Watch(d);
-            dm.DocumentCreated += OnCreated;
-            dm.DocumentBecameCurrent += OnCurrent;
-            dm.DocumentToBeDestroyed += OnClosing;
-            AcApp.BeginQuit += OnQuit;
-            _run = true;
-            _pinger = new Thread(Pinger) { IsBackground = true, Name = "AggioCad recording" };
-            _pinger.Start();
-            _watcher = new Thread(Watcher) { IsBackground = true, Name = "AggioCad recording cursor" };
-            _watcher.Start();
-            _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
-            _timer.Tick += OnSecond;
-            _timer.Start();
-            Badge.Show();
-            return File;
-        }
-
         // Each second: the stalls come in, the badge shows the time; each minute, a summary.
         private static void OnSecond(object s, EventArgs e)
         {
@@ -459,89 +502,14 @@ public int y; }
             _idlesMinute = 0; _noIdleMinute = 0; _stallsMinute = 0; _stallMaxMinute = 0; _commandsMinute = 0;
         }
 
-        // The user felt the bug: a mark, and what the last 15 s were made of.
-        public static void Mark()
-        {
-            if (!On) return;
-            _marks++;
-            Collect(true);
-            Drain();
-            long from = Now - Ticks(Recent);
-            var steps = Last.Where(l => l.At >= from).GroupBy(l => l.Name)
-                            .Select(g => (g.Key, Ms(g.Sum(x => x.Ticks)), g.Count())).OrderByDescending(x => x.Item2).ToList();
-            Line("");
-            Line("*** BUG NOW #" + _marks + " (marked by you) in " + NameOf(AcApp.DocumentManager.MdiActiveDocument) + ", " + Docs() + " drawing(s) open"
-                 + (_command != null ? ", command " + _command : "") + ", parts of the plugin " + Work.PartsOff() + " ***");
-            Line("    the last 15 s: " + _idlesMinute + " Idle this minute, the longest without " + Ms(_noIdleMinute) + " ms, cursor changed "
-                 + _cursorMinute + " x this minute" + (CommandNames.Count > 0 ? ", commands this minute: " + Commands() : "")
-                 + "; steps of AggioCad:");
-            foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + name);
-            if (steps.Count == 0) Line("      none");
-            Line("");
-            Flush();
-            Badge.Marked();
-        }
-
-        // A part of the colours turned off or on from the badge, while the bug shows or not:
-        public static void Switch(string part, bool off, string label)
-        {
-            if (!On) return;
-            string now = Work.Switch(part, off);
-            Line("");
-            Line(">>> you turned " + (off ? "OFF" : "ON") + ": " + part + " (" + label + "); parts of the plugin now " + now
-                 + (_command != null ? ", during " + _command : ""));
-            Line("");
-            Flush();
-        }
-
-        public static string Stop(bool open)
-        {
-            if (!On) return null;
-            On = false;
-            _run = false;
-            try { _timer?.Stop(); } catch { }
-            _timer = null;
-            Collect(false);
-            Drain();
-            Summary();
-            var span = DateTime.Now - _began;
-            long work = Whole.Values.Sum(a => a.Ticks);
-            Line("");
-            Line("Ended after " + span.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) + ": " + _marks + " Bug now, AutoCAD not answering 100 ms+ " + _stallsWhole + " x"
-                 + (_stallsWhole > 0 ? " (the longest " + Ms(_stallMaxWhole) + " ms)" : "") + ", cursor changed " + _cursorWhole + " x, "
-                 + _commandsWhole + " command(s).");
-            Line("AggioCad worked " + Ms(work) + " ms in all" + (work > 0 ? " (" + BySource(Whole) + ")" : "") + "; its steps, the longest first:");
-            foreach (var kv in Whole.OrderByDescending(kv => kv.Value.Ticks).ThenByDescending(kv => kv.Value.Count).Take(25))
-                Line("    " + (Ms(kv.Value.Ticks) + " ms").PadLeft(9) + "  " + kv.Value.Count.ToString(CultureInfo.InvariantCulture).PadLeft(8) + " x  " + kv.Key);
-            Flush();
-            var dm = AcApp.DocumentManager;
-            try
-            {
-                dm.DocumentCreated -= OnCreated;
-                dm.DocumentBecameCurrent -= OnCurrent;
-                dm.DocumentToBeDestroyed -= OnClosing;
-                AcApp.BeginQuit -= OnQuit;
-            }
-            catch { }
-            foreach (var d in Watched.ToList()) Unwatch(d);
-            Badge.Close();
-            string file = File;
-            File = null;
-            if (open) try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); } catch { }
-            return file;
-        }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct CURSORINFO { public int cbSize;
+public int flags; public nint hCursor; public int x;
+public int y; }
 
         // ---- the badge ----
         private static class Badge
         {
-            private static Window _w;
-            private static TextBlock _time;
-            private static TextBlock _note;
-
-            private static bool French => (Env("DynalispLanguage") ?? (T.Lang == "fr" ? "French" : "English")) == "French";
-
-            private static string S(string en, string fr) => French ? fr : en;
-
             private const string Xaml = @"<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
         Background='#C62828' CornerRadius='15' Padding='12,5,6,5' Cursor='SizeAll'>
@@ -574,21 +542,28 @@ public int y; }
   </StackPanel>
 </Border>";
 
-            [StructLayout(LayoutKind.Sequential)]
-            private struct Rect { public int Left;
-public int Top;
-public int Right;
-public int Bottom; }
-
-            [DllImport("user32.dll")]
-            private static extern bool GetWindowRect(nint hwnd, out Rect r);
-
-            [DllImport("user32.dll")]
-            private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
-
             private const uint SWP_NOSIZE = 0x1;
+
             private const uint SWP_NOZORDER = 0x4;
             private const uint SWP_NOACTIVATE = 0x10;
+            // The parts of the colours, each turned off or on at once (Work.Switch, kept in
+            // DynalispRibbonOff for the next sessions too), each change written in the file:
+            private static readonly (string Part, string En, string Fr)[] Colours =
+            {
+                ("cpp", "Lists, buttons and title bar", "Listes, boutons et barre de titre"),
+                ("hosted", "File and layout tabs", "Onglets de fichiers et de présentations"),
+                ("native", "Properties and native palettes", "Propriétés et palettes natives"),
+                ("themes", "Ribbon and palettes", "Ruban et palettes"),
+                ("web", "Start page", "Page Start"),
+            };
+
+            private static Window _w;
+            private static TextBlock _time;
+            private static TextBlock _note;
+
+            private static DispatcherTimer _clear;
+
+            private static bool French => (Env("DynalispLanguage") ?? (T.Lang == "fr" ? "French" : "English")) == "French";
 
             public static void Show()
             {
@@ -645,16 +620,31 @@ public int Bottom; }
                 catch (System.Exception ex) { Host.Log("recording badge: " + ex.Message); }
             }
 
-            // The parts of the colours, each turned off or on at once (Work.Switch, kept in
-            // DynalispRibbonOff for the next sessions too), each change written in the file:
-            private static readonly (string Part, string En, string Fr)[] Colours =
+            public static void Time(TimeSpan t) { if (_time != null) _time.Text = t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture); }
+
+            public static void Marked()
             {
-                ("cpp", "Lists, buttons and title bar", "Listes, boutons et barre de titre"),
-                ("hosted", "File and layout tabs", "Onglets de fichiers et de présentations"),
-                ("native", "Properties and native palettes", "Propriétés et palettes natives"),
-                ("themes", "Ribbon and palettes", "Ruban et palettes"),
-                ("web", "Start page", "Page Start"),
-            };
+                if (_note == null) return;
+                _note.Text = S("marked", "noté") + " ✓";
+                _clear?.Stop();
+                _clear = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                _clear.Tick += (s, e) => { _clear.Stop(); if (_note != null) _note.Text = ""; };
+                _clear.Start();
+            }
+
+            public static void Close()
+            {
+                try { _w?.Close(); } catch { }
+                _w = null; _time = null; _note = null;
+            }
+
+            private static string S(string en, string fr) => French ? fr : en;
+
+            [DllImport("user32.dll")]
+            private static extern bool GetWindowRect(nint hwnd, out Rect r);
+
+            [DllImport("user32.dll")]
+            private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
 
             private static ContextMenu Menu()
             {
@@ -680,25 +670,35 @@ public int Bottom; }
                 return false;
             }
 
-            public static void Time(TimeSpan t) { if (_time != null) _time.Text = t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture); }
+            [StructLayout(LayoutKind.Sequential)]
+            private struct Rect { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
+        }
 
-            private static DispatcherTimer _clear;
+        // ---- what the plugin did: each step (Work.Add calls Step while it records) ----
+        private sealed class Agg { public int Count; public long Ticks; }
+    }
 
-            public static void Marked()
+    // The Lisp function of the recording (see LangCommands: a static class cannot hold it).
+    public class RecordCommands
+    {
+        // (Agl:RibbonRecord "Start"): starts it, returns the file. (Agl:RibbonRecord "Stop"):
+        // ends it, returns the file (nil when none ran). (Agl:RibbonRecord "Mark"): a mark.
+        // (Agl:RibbonRecord): the file while it records, nil when it does not.
+        [LispFunction("Agl:RibbonRecord")]
+        public static object RibbonRecord(ResultBuffer args)
+        {
+            try
             {
-                if (_note == null) return;
-                _note.Text = S("marked", "noté") + " ✓";
-                _clear?.Stop();
-                _clear = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-                _clear.Tick += (s, e) => { _clear.Stop(); if (_note != null) _note.Text = ""; };
-                _clear.Start();
+                string which = args?.AsArray().Select(v => v.Value as string).FirstOrDefault(v => v != null);
+                if (string.Equals(which, "Start", StringComparison.OrdinalIgnoreCase)) return Recorder.Begin();
+                if (string.Equals(which, "Stop", StringComparison.OrdinalIgnoreCase)) return Recorder.Stop(false);
+                if (string.Equals(which, "Mark", StringComparison.OrdinalIgnoreCase)) { Recorder.Mark(); return Recorder.File; }
+                return Recorder.File;
             }
-
-            public static void Close()
-            {
-                try { _w?.Close(); } catch { }
-                _w = null; _time = null; _note = null;
-            }
+            catch (System.Exception ex) { return "error: " + ex.Message; }
         }
     }
 }

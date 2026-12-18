@@ -193,29 +193,29 @@ namespace AggioCad.Windows
 
         public static readonly DependencyProperty PageProperty = Prop("Page");
 
+        public static readonly DependencyProperty SearchProperty = Prop("Search");
+
+        public static readonly DependencyProperty PageTitleProperty = Prop("PageTitle");
+
+        public static readonly DependencyProperty ShortcutProperty = Prop("Shortcut");
+
+        public static readonly DependencyProperty SummaryEmptyProperty = Prop("SummaryEmpty");
+
         public static string GetPage(DependencyObject o) => (string)o.GetValue(PageProperty);
 
         public static void SetPage(DependencyObject o, string v) => o.SetValue(PageProperty, v);
-
-        public static readonly DependencyProperty SearchProperty = Prop("Search");
 
         public static string GetSearch(DependencyObject o) => (string)o.GetValue(SearchProperty);
 
         public static void SetSearch(DependencyObject o, string v) => o.SetValue(SearchProperty, v);
 
-        public static readonly DependencyProperty PageTitleProperty = Prop("PageTitle");
-
         public static string GetPageTitle(DependencyObject o) => (string)o.GetValue(PageTitleProperty);
 
         public static void SetPageTitle(DependencyObject o, string v) => o.SetValue(PageTitleProperty, v);
 
-        public static readonly DependencyProperty ShortcutProperty = Prop("Shortcut");
-
         public static string GetShortcut(DependencyObject o) => (string)o.GetValue(ShortcutProperty);
 
         public static void SetShortcut(DependencyObject o, string v) => o.SetValue(ShortcutProperty, v);
-
-        public static readonly DependencyProperty SummaryEmptyProperty = Prop("SummaryEmpty");
 
         public static string GetDocs(DependencyObject o) => (string)o.GetValue(DocsProperty);
 

@@ -58,26 +58,104 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.DisplayColors
 {
+    // The setting (setenv / getenv: the FixedProfile\General key of the profile) and the
+    // colours of the modes, read when the plugin loads and when the Lisp says they changed.
+    public static class Settings
+    {
+        public static Mode Mode { get; private set; }
+        public static ColorTable Colors { get; private set; } = new ColorTable();
+        public static string ColorsFile { get; private set; }
+        public static DateTime ColorsTime { get; private set; }
+
+        // Layer 0 and the layers that do not plot, in every mode (Rule, Core\Modes.cs):
+        public static Rule Layer0 { get; private set; } = Rule.ByMode;
+        public static Rule NoPlot { get; private set; } = Rule.ByMode;
+        public static int Texts { get; private set; } = 1;
+
+        public static void Read()
+        {
+            try
+            {
+                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
+
+                // A mode of the Display window of Agl-Settings, applied while Display is on:
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
+                {
+                    Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
+                        ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
+
+                    // "1" their own colour (Keep non-plotting layers), else the colour of ...Color,
+                    // else the colour of the mode (the Display colors window):
+                    Layer0 = Rule.Parse(key?.GetValue("DynalispDisplayColorsLayer0") as string,
+                        key?.GetValue("DynalispDisplayColorsLayer0Color") as string);
+                    NoPlot = Rule.Parse(key?.GetValue("DynalispDisplayColorsNoPlot") as string,
+                        key?.GetValue("DynalispDisplayColorsNoPlotColor") as string);
+
+                    // What texts are drawn as a copy, not in Agl-Settings (DynalispDisplayColorsTexts):
+                    // "0" only an Mtext with colour codes, (default) every Mtext, "2" also texts
+                    // and attributes (a copy of them crashed AutoCAD opening a drawing, 2026-12-14).
+                    string t = key?.GetValue("DynalispDisplayColorsTexts") as string;
+                    Texts = t == "0" ? 0 : t == "2" ? 2 : 1;
+                }
+            }
+            catch { Mode = Mode.ByLayer; }
+            try
+            {
+                ColorsFile = File();
+                ColorsTime = ColorsFile != null ? System.IO.File.GetLastWriteTimeUtc(ColorsFile) : default;
+                Colors = ColorTable.Read(ColorsFile);
+            }
+            catch (System.Exception ex) { Colors = new ColorTable(); Paints.LastError = ex.Message; }
+        }
+
+        // Res\DisplayColors.csv of the host, its user copy when there is one (Agl:UserFile):
+        // the same path under User, beside Contents. The DLL is in Contents\Resources or
+        // Contents\Resources\Net10.
+        private static string File()
+        {
+            var dir = new DirectoryInfo(Path.GetDirectoryName(typeof(Settings).Assembly.Location));
+            while (dir != null && !dir.Name.Equals("Contents", StringComparison.OrdinalIgnoreCase)) dir = dir.Parent;
+            if (dir == null) return null;
+            string rel = Path.Combine("Resources", "Res", "DisplayColors.csv");
+            string usr = Path.Combine(dir.Parent.FullName, "User", rel);
+            if (System.IO.File.Exists(usr)) return usr;
+            string def = Path.Combine(dir.FullName, rel);
+            return System.IO.File.Exists(def) ? def : null;
+        }
+    }
+
     public class Plugin : IExtensionApplication
     {
+        private static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Leader), typeof(Table) };
         private static Paints _overrule;
         private static Parts _parts;
         private static Context _context;
-        private static readonly Type[] PartTypes = { typeof(MText), typeof(DBText), typeof(MLeader), typeof(Leader), typeof(Table) };
         private static readonly Type[] ContextTypes = { typeof(BlockReference), typeof(Dimension) };
+        private static readonly HashSet<Document> Stale = new HashSet<Document>();
         private static bool _added;
         private static string _error;
         private static PlotReactorManager _plots;
-        private static readonly HashSet<Document> Stale = new HashSet<Document>();
         private static readonly HashSet<Database> Layouts = new HashSet<Database>();
         private static readonly Dictionary<string, int> Why = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static readonly int Regenerated = Steps.Name("display colors: idle check and regeneration");
         private static int _regens;
         private static bool _idle;
         private static bool _waiting;      // a check waits for the end of a command or a plot
         private static (Mode Mode, DateTime Colors, string Layer0, string NoPlot, int Texts)? _applied;
-        private static readonly int Regenerated = Steps.Name("display colors: idle check and regeneration");
         private static readonly int Changed = Steps.Name("display colors: layers and layouts changed");
         private static readonly int Switched = Steps.Name("display colors: drawing switched");
+
+        // (Agl:DisplayColors): what the plugin does. (Agl:DisplayColors "Apply"): the setting or
+        // the colours were just changed, read them again and regenerate the drawings.
+        [LispFunction("Agl:DisplayColors")]
+        public static object DisplayColors(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
+            return Status();
+        }
 
         public void Initialize()
         {
@@ -105,18 +183,6 @@ namespace AggioCad.DisplayColors
         }
 
         public void Terminate() { }
-
-        // (Agl:DisplayColors): what the plugin does. (Agl:DisplayColors "Apply"): the setting or
-        // the colours were just changed, read them again and regenerate the drawings.
-        [LispFunction("Agl:DisplayColors")]
-        public static object DisplayColors(ResultBuffer args)
-        {
-            string what = null;
-            if (args != null)
-                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
-            if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
-            return Status();
-        }
 
         private static string Status()
         {
@@ -349,72 +415,6 @@ namespace AggioCad.DisplayColors
             }
             catch (System.Exception ex) { Paints.LastError = ex.Message; }
             finally { Steps.End(Regenerated, t0); }
-        }
-    }
-
-    // The setting (setenv / getenv: the FixedProfile\General key of the profile) and the
-    // colours of the modes, read when the plugin loads and when the Lisp says they changed.
-    public static class Settings
-    {
-        public static Mode Mode { get; private set; }
-        public static ColorTable Colors { get; private set; } = new ColorTable();
-        public static string ColorsFile { get; private set; }
-        public static DateTime ColorsTime { get; private set; }
-
-        // Layer 0 and the layers that do not plot, in every mode (Rule, Core\Modes.cs):
-        public static Rule Layer0 { get; private set; } = Rule.ByMode;
-        public static Rule NoPlot { get; private set; } = Rule.ByMode;
-        public static int Texts { get; private set; } = 1;
-
-        public static void Read()
-        {
-            try
-            {
-                string root = HostApplicationServices.Current.UserRegistryProductRootKey;
-
-                // A mode of the Display window of Agl-Settings, applied while Display is on:
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
-                {
-                    Mode = (key?.GetValue("DynalispDisplayOn") as string) == "1"
-                        ? Modes.Parse(key?.GetValue("DynalispDisplayColors") as string) : Mode.ByLayer;
-
-                    // "1" their own colour (Keep non-plotting layers), else the colour of ...Color,
-                    // else the colour of the mode (the Display colors window):
-                    Layer0 = Rule.Parse(key?.GetValue("DynalispDisplayColorsLayer0") as string,
-                        key?.GetValue("DynalispDisplayColorsLayer0Color") as string);
-                    NoPlot = Rule.Parse(key?.GetValue("DynalispDisplayColorsNoPlot") as string,
-                        key?.GetValue("DynalispDisplayColorsNoPlotColor") as string);
-
-                    // What texts are drawn as a copy, not in Agl-Settings (DynalispDisplayColorsTexts):
-                    // "0" only an Mtext with colour codes, (default) every Mtext, "2" also texts
-                    // and attributes (a copy of them crashed AutoCAD opening a drawing, 2026-12-14).
-                    string t = key?.GetValue("DynalispDisplayColorsTexts") as string;
-                    Texts = t == "0" ? 0 : t == "2" ? 2 : 1;
-                }
-            }
-            catch { Mode = Mode.ByLayer; }
-            try
-            {
-                ColorsFile = File();
-                ColorsTime = ColorsFile != null ? System.IO.File.GetLastWriteTimeUtc(ColorsFile) : default;
-                Colors = ColorTable.Read(ColorsFile);
-            }
-            catch (System.Exception ex) { Colors = new ColorTable(); Paints.LastError = ex.Message; }
-        }
-
-        // Res\DisplayColors.csv of the host, its user copy when there is one (Agl:UserFile):
-        // the same path under User, beside Contents. The DLL is in Contents\Resources or
-        // Contents\Resources\Net10.
-        private static string File()
-        {
-            var dir = new DirectoryInfo(Path.GetDirectoryName(typeof(Settings).Assembly.Location));
-            while (dir != null && !dir.Name.Equals("Contents", StringComparison.OrdinalIgnoreCase)) dir = dir.Parent;
-            if (dir == null) return null;
-            string rel = Path.Combine("Resources", "Res", "DisplayColors.csv");
-            string usr = Path.Combine(dir.Parent.FullName, "User", rel);
-            if (System.IO.File.Exists(usr)) return usr;
-            string def = Path.Combine(dir.FullName, rel);
-            return System.IO.File.Exists(def) ? def : null;
         }
     }
 }

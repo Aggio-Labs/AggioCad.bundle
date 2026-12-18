@@ -43,8 +43,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal("A1b", Presets.Camel("a1b"));
         }
 
-        private static string[] R(params string[] cells) => cells;
-
         [Fact]
         public void IdsAreMadeFromTheNamesUniqueInAnyCase()
         {
@@ -54,6 +52,8 @@ namespace AggioCad.Core.Tests
             });
             Assert.Equal(new[] { "CU-TEST", "cu-Test2", "cu-Test3", "cu-Preset", "qd-A" }, res.Select(r => r[0]));
         }
+
+        private static string[] R(params string[] cells) => cells;
 
         [Fact]
         public void CleanKeepsDefaultsAndCustomIdsOnce()
@@ -365,14 +365,14 @@ namespace AggioCad.Core.Tests
 
         public void Default(string file, string text) => Put(Path.Combine(Bundle.Res, file), text);
 
+        public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Resources", "Res", file), text);
+
         private void Put(string path, string text)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, text);
             File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(new Random().Next(1, 1000)));
         }
-
-        public void User(string file, string text) => Put(Path.Combine(Bundle.User, "Resources", "Res", file), text);
 
         public void Resource(string file, string text) => Put(Path.Combine(Bundle.Resources, file), text);
 

@@ -9,15 +9,6 @@ using Xunit;
 
 public class ModesTests
 {
-    private static string Shipped()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
-            dir = dir.Parent;
-        Assert.NotNull(dir);
-        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
-    }
-
     private const string Sample = "﻿Mode;Code;Color\r\nDesignator;A;7\r\nDesignator;AD;1\r\nDesignator;S;#FF8000\r\n"
         + "Designator;*;\r\nMajorGroup;Wall;3\r\nMajorGroup;*;8\r\nPhase;E;8\r\nPhase;D;1\r\nPhase;-;5\r\n"
         + "Phase;e;2\r\nNone;X;4\r\n";
@@ -197,4 +188,13 @@ public class ModesTests
     [InlineData("0", false)]
     [InlineData("A-Defpoints", false)]
     public void KnowsDefpointsNeverPlots(string layer, bool never) => Assert.Equal(never, Modes.NeverPlots(layer));
+
+    private static string Shipped()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
+    }
 }

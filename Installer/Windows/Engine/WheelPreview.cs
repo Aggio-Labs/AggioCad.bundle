@@ -44,9 +44,6 @@ namespace AggioCad.Windows
         private const double Size = (2 * Outer) + 4;
         private const string Font = "Segoe Fluent Icons, Segoe MDL2 Assets";
 
-        public string Slots { get; set; }
-        public string Count { get; set; }
-
         private readonly List<ComboBox> _lists = new List<ComboBox>();
         private ComboBox _count;
         private bool _wired;
@@ -58,12 +55,91 @@ namespace AggioCad.Windows
             Loaded += (s, e) => { if (Wire()) Draw(); };
         }
 
+        public string Slots { get; set; }
+        public string Count { get; set; }
+
+        private bool Four => _count?.SelectedItem is string t && t.StartsWith("4", StringComparison.Ordinal);
+
+        // An item of the list in the two lines of a segment, and its icon:
+        internal static (string Glyph, string Title, string Sub) Parts(string label)
+        {
+            if (string.IsNullOrEmpty(label) || label.StartsWith("(", StringComparison.Ordinal)) return (null, "Empty", "");
+            string glyph = label.StartsWith("Scaled lineweights", StringComparison.Ordinal) ? "\uE76F"
+                         : label.StartsWith("Display colors", StringComparison.Ordinal) ? "\uE790"
+                         : label.StartsWith("Active phase", StringComparison.Ordinal) ? "\uE823"
+                         : label.StartsWith("Auto-phase", StringComparison.Ordinal) ? "\uE945"
+                         : label.StartsWith("Lineweight monitor", StringComparison.Ordinal) ? "\uE890" : null;
+            if (label.EndsWith(" (menu)", StringComparison.Ordinal)) return (glyph, Short(label.Substring(0, label.Length - 7)), "Menu");
+            if (label.EndsWith(" on or off", StringComparison.Ordinal))
+                return (glyph, label.StartsWith("Lineweight monitor", StringComparison.Ordinal) ? "Monitor" : label.Substring(0, label.Length - 10), "On / off");
+            int c = label.IndexOf(": ", StringComparison.Ordinal);
+            if (c < 0) return (glyph, label, "");
+            string value = label.Substring(c + 2);
+            int dash = value.IndexOf(" - ", StringComparison.Ordinal);
+            if (dash > 0) value = value.Substring(0, dash);
+            return (glyph, value, Short(label.Substring(0, c)));
+        }
+
         // Drawn at its first layout too: the pictures of the docs (Shots) lay the content of a
         // window out without showing it, so it is never Loaded.
         protected override Size MeasureOverride(Size constraint)
         {
             if (!_wired && Wire()) Draw();
             return base.MeasureOverride(constraint);
+        }
+
+        private static IEnumerable<ComboBox> Named(DependencyObject o)
+        {
+            if (o is ComboBox cb && !string.IsNullOrEmpty(cb.Name)) yield return cb;
+            foreach (var child in LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>())
+                foreach (var c in Named(child)) yield return c;
+        }
+
+        // The menu of the items of a list, the one picked set in it:
+        private static void Pick(ComboBox list, FrameworkElement at)
+        {
+            if (list == null || !list.IsEnabled) return;
+            var menu = new ContextMenu { PlacementTarget = at, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+            for (int i = 0; i < list.Items.Count; i++)
+            {
+                int k = i;
+                var item = new MenuItem { Header = Convert.ToString(list.Items[i], CultureInfo.InvariantCulture), IsCheckable = true, IsChecked = list.SelectedIndex == i };
+                item.Click += (s, e) => list.SelectedIndex = k;
+                menu.Items.Add(item);
+            }
+
+            menu.IsOpen = true;
+        }
+
+        private static string Short(string what) =>
+            what == "Scaled lineweights" ? "Lineweights" : what == "Display colors" ? "Colors" : what == "Active phase" ? "Phase" : what;
+
+        private static TextBlock Text(string text, double size, string brush, string font, bool bold = false)
+        {
+            var t = new TextBlock { Text = text, FontSize = size, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center };
+            if (font != null) t.FontFamily = new FontFamily(font);
+            if (bold) t.FontWeight = FontWeights.SemiBold;
+            t.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            return t;
+        }
+
+        // A sector of the ring between two angles (degrees clockwise from the top):
+        private static Geometry Sector(double c, double a0, double a1)
+        {
+            Point P(double r, double a) => new Point(c + (r * Math.Sin(a * Math.PI / 180)), c - (r * Math.Cos(a * Math.PI / 180)));
+            bool large = a1 - a0 > 180;
+            var g = new StreamGeometry();
+            using (var ctx = g.Open())
+            {
+                ctx.BeginFigure(P(Inner, a0), true, true);
+                ctx.LineTo(P(Outer, a0), true, false);
+                ctx.ArcTo(P(Outer, a1), new Size(Outer, Outer), 0, large, SweepDirection.Clockwise, true, false);
+                ctx.LineTo(P(Inner, a1), true, false);
+                ctx.ArcTo(P(Inner, a0), new Size(Inner, Inner), 0, large, SweepDirection.Counterclockwise, true, false);
+            }
+
+            g.Freeze();
+            return g;
         }
 
         // The lists found in the window (the top of the logical tree), followed; false when
@@ -83,15 +159,6 @@ namespace AggioCad.Windows
             _wired = true;
             return true;
         }
-
-        private static IEnumerable<ComboBox> Named(DependencyObject o)
-        {
-            if (o is ComboBox cb && !string.IsNullOrEmpty(cb.Name)) yield return cb;
-            foreach (var child in LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>())
-                foreach (var c in Named(child)) yield return c;
-        }
-
-        private bool Four => _count?.SelectedItem is string t && t.StartsWith("4", StringComparison.Ordinal);
 
         private void Draw()
         {
@@ -144,54 +211,6 @@ namespace AggioCad.Windows
             Place(stack, x, y, width);
         }
 
-        // The menu of the items of a list, the one picked set in it:
-        private static void Pick(ComboBox list, FrameworkElement at)
-        {
-            if (list == null || !list.IsEnabled) return;
-            var menu = new ContextMenu { PlacementTarget = at, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
-            for (int i = 0; i < list.Items.Count; i++)
-            {
-                int k = i;
-                var item = new MenuItem { Header = Convert.ToString(list.Items[i], CultureInfo.InvariantCulture), IsCheckable = true, IsChecked = list.SelectedIndex == i };
-                item.Click += (s, e) => list.SelectedIndex = k;
-                menu.Items.Add(item);
-            }
-
-            menu.IsOpen = true;
-        }
-
-        // An item of the list in the two lines of a segment, and its icon:
-        internal static (string Glyph, string Title, string Sub) Parts(string label)
-        {
-            if (string.IsNullOrEmpty(label) || label.StartsWith("(", StringComparison.Ordinal)) return (null, "Empty", "");
-            string glyph = label.StartsWith("Scaled lineweights", StringComparison.Ordinal) ? "\uE76F"
-                         : label.StartsWith("Display colors", StringComparison.Ordinal) ? "\uE790"
-                         : label.StartsWith("Active phase", StringComparison.Ordinal) ? "\uE823"
-                         : label.StartsWith("Auto-phase", StringComparison.Ordinal) ? "\uE945"
-                         : label.StartsWith("Lineweight monitor", StringComparison.Ordinal) ? "\uE890" : null;
-            if (label.EndsWith(" (menu)", StringComparison.Ordinal)) return (glyph, Short(label.Substring(0, label.Length - 7)), "Menu");
-            if (label.EndsWith(" on or off", StringComparison.Ordinal))
-                return (glyph, label.StartsWith("Lineweight monitor", StringComparison.Ordinal) ? "Monitor" : label.Substring(0, label.Length - 10), "On / off");
-            int c = label.IndexOf(": ", StringComparison.Ordinal);
-            if (c < 0) return (glyph, label, "");
-            string value = label.Substring(c + 2);
-            int dash = value.IndexOf(" - ", StringComparison.Ordinal);
-            if (dash > 0) value = value.Substring(0, dash);
-            return (glyph, value, Short(label.Substring(0, c)));
-        }
-
-        private static string Short(string what) =>
-            what == "Scaled lineweights" ? "Lineweights" : what == "Display colors" ? "Colors" : what == "Active phase" ? "Phase" : what;
-
-        private static TextBlock Text(string text, double size, string brush, string font, bool bold = false)
-        {
-            var t = new TextBlock { Text = text, FontSize = size, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center };
-            if (font != null) t.FontFamily = new FontFamily(font);
-            if (bold) t.FontWeight = FontWeights.SemiBold;
-            t.SetResourceReference(TextBlock.ForegroundProperty, brush);
-            return t;
-        }
-
         private void Place(FrameworkElement e, double x, double y, double width)
         {
             e.Width = width;
@@ -200,25 +219,6 @@ namespace AggioCad.Windows
             SetTop(e, y - (e.DesiredSize.Height / 2));
             e.IsHitTestVisible = false;
             Children.Add(e);
-        }
-
-        // A sector of the ring between two angles (degrees clockwise from the top):
-        private static Geometry Sector(double c, double a0, double a1)
-        {
-            Point P(double r, double a) => new Point(c + (r * Math.Sin(a * Math.PI / 180)), c - (r * Math.Cos(a * Math.PI / 180)));
-            bool large = a1 - a0 > 180;
-            var g = new StreamGeometry();
-            using (var ctx = g.Open())
-            {
-                ctx.BeginFigure(P(Inner, a0), true, true);
-                ctx.LineTo(P(Outer, a0), true, false);
-                ctx.ArcTo(P(Outer, a1), new Size(Outer, Outer), 0, large, SweepDirection.Clockwise, true, false);
-                ctx.LineTo(P(Inner, a1), true, false);
-                ctx.ArcTo(P(Inner, a0), new Size(Inner, Inner), 0, large, SweepDirection.Counterclockwise, true, false);
-            }
-
-            g.Freeze();
-            return g;
         }
     }
 }

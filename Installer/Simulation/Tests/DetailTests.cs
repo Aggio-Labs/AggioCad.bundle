@@ -35,13 +35,6 @@ namespace AggioCad.Simulation.Tests
             for (int k = 1; k < l.Length; k++) Assert.True(l[k] - l[k - 1] <= 10 + 1e-9);
         }
 
-        private static Shape Rect(double x0, double y0, double x1, double y1) =>
-            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
-
-        private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
-
-        private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
-
         [Fact]
         public void LinesAreGradedByAFactorTwoAtMost()
         {
@@ -53,6 +46,13 @@ namespace AggioCad.Simulation.Tests
                 Assert.True(Math.Max(a, b) <= (2 * Math.Min(a, b)) + 1e-9, "intervals " + a + " and " + b);
             }
         }
+
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
+            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
+
+        private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
+
+        private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
 
         [Fact]
         public void LinesCloserThanAQuarterOfTheSizeAreMerged()

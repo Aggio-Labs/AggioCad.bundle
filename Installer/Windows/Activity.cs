@@ -921,14 +921,14 @@ namespace AggioCad.Windows
         /// </summary>
         public readonly List<ObjectId> AddedIn = new List<ObjectId>();
 
-        public int Depth;
-        public bool Skip;
-        public bool Plugin;
-        public bool Changed;
-
         /// <summary>
         /// the layouts (or blocks) of the objects added and erased, told apart at the end:
         /// </summary>
         public readonly List<ObjectId> ErasedIn = new List<ObjectId>();
+
+        public int Depth;
+        public bool Skip;
+        public bool Plugin;
+        public bool Changed;
     }
 }

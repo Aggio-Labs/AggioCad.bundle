@@ -125,6 +125,28 @@ namespace AggioCad.Simulation.Core
             return n;
         }
 
+        /// <summary>
+        /// The rectangles of the cells that pass the test, merged along each row (to draw them):
+        /// </summary>
+        public List<Box> Runs(Func<int, bool> test)
+        {
+            var res = new List<Box>();
+            var g = Grid;
+            for (int j = 0; j < g.Ny; j++)
+            {
+                int i = 0;
+                while (i < g.Nx)
+                {
+                    if (!test(Cell(i, j))) { i++; continue; }
+                    int i0 = i;
+                    while (i < g.Nx && test(Cell(i, j))) i++;
+                    res.Add(new Box(g.X[i0], g.Y[j], g.X[i], g.Y[j + 1]));
+                }
+            }
+
+            return res;
+        }
+
         private static IEnumerable<double> Coords(List<Shape> shapes, bool x)
         {
             foreach (var s in shapes)
@@ -167,28 +189,6 @@ namespace AggioCad.Simulation.Core
         private void Visit(int c, bool[] seen, Stack<int> stack)
         {
             if (Kind[c] == CellKind.Hole && !seen[c]) { seen[c] = true; stack.Push(c); }
-        }
-
-        /// <summary>
-        /// The rectangles of the cells that pass the test, merged along each row (to draw them):
-        /// </summary>
-        public List<Box> Runs(Func<int, bool> test)
-        {
-            var res = new List<Box>();
-            var g = Grid;
-            for (int j = 0; j < g.Ny; j++)
-            {
-                int i = 0;
-                while (i < g.Nx)
-                {
-                    if (!test(Cell(i, j))) { i++; continue; }
-                    int i0 = i;
-                    while (i < g.Nx && test(Cell(i, j))) i++;
-                    res.Add(new Box(g.X[i0], g.Y[j], g.X[i], g.Y[j + 1]));
-                }
-            }
-
-            return res;
         }
     }
 }

@@ -36,6 +36,12 @@ namespace AggioCad.Core.Data
         public const string Never = "0,DEFPOINTS,*|*";
 
         /// <summary>
+        /// *ph:skip*: the commands whose new objects are left on their layer (replaced by the
+        /// DynalispPhaseSkip user setting):
+        /// </summary>
+        public const string Skip = "U,UNDO,REDO,MREDO,OOPS,EXPLODE,XPLODE,BURST,BREAK,BREAKATPOINT,TRIM,EXTEND,FILLET,CHAMFER,JOIN,PEDIT,SPLINEDIT,CONVERTPOLY,OVERKILL,-OVERKILL,HATCHEDIT,-HATCHEDIT,REVCLOUD,PASTE*,COPYTOLAYER,-COPYTOLAYER,LAYMRG,-LAYMRG,XBIND,-XBIND,BIND,REFEDIT,-REFEDIT,REFCLOSE,REFSET,BEDIT,BCLOSE,AUDIT,RECOVER,DXFIN,IMPORT,INSERTOBJ";
+
+        /// <summary>
         /// *ph:defaults*: the phases when Phase.csv is missing ((code description) ...):
         /// </summary>
         public static readonly string[][] Defaults =
@@ -52,12 +58,6 @@ namespace AggioCad.Core.Data
             new[] { "X", "Not In Contract" },
             new[] { "P", "Proposed Work" },
         };
-
-        /// <summary>
-        /// *ph:skip*: the commands whose new objects are left on their layer (replaced by the
-        /// DynalispPhaseSkip user setting):
-        /// </summary>
-        public const string Skip = "U,UNDO,REDO,MREDO,OOPS,EXPLODE,XPLODE,BURST,BREAK,BREAKATPOINT,TRIM,EXTEND,FILLET,CHAMFER,JOIN,PEDIT,SPLINEDIT,CONVERTPOLY,OVERKILL,-OVERKILL,HATCHEDIT,-HATCHEDIT,REVCLOUD,PASTE*,COPYTOLAYER,-COPYTOLAYER,LAYMRG,-LAYMRG,XBIND,-XBIND,BIND,REFEDIT,-REFEDIT,REFCLOSE,REFSET,BEDIT,BCLOSE,AUDIT,RECOVER,DXFIN,IMPORT,INSERTOBJ";
 
         /// <summary>
         /// The file of the phases (read from its user copy when there is one):

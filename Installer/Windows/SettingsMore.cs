@@ -58,6 +58,9 @@ namespace AggioCad.Windows
 {
     internal static class SettingsMore
     {
+        private const string ModeRule = "0";
+        private const string OwnRule = "1";
+        private const string ColorRule = "2";
         // A text: its default when the setting is not set:
         private static readonly (string Tile, string Env, string Default)[] Texts =
         {
@@ -68,61 +71,6 @@ namespace AggioCad.Windows
             ("whk", WheelItems.Key, WheelItems.DefaultKey),
             ("whp", WheelItems.PhasesEnv, WheelItems.DefaultPhases),
         };
-
-        // A list: its choices (the key written, the label shown), the key shown when the setting
-        // is not one of them, the slot given to the Lisp when it changes (null: none):
-        private sealed class Choice
-        {
-            public string Tile;
-            public string Env;
-            public string Default;
-            public string Slot;
-            public List<(string Key, string Label)> Items;
-        }
-
-        private static List<Choice> Choices(Bundle b)
-        {
-            var res = new List<Choice>();
-            var presets = Safe(() => DrawOrder.Presets(b));
-            res.Add(new Choice
-            {
-                Tile = "dop", Env = "DynalispDrawOrderPreset",
-                Default = presets.FirstOrDefault(p => string.Equals(p, "Default", StringComparison.OrdinalIgnoreCase)) ?? presets.FirstOrDefault() ?? "",
-                Items = presets.Select(p => (p, p)).ToList(),
-            });
-            res.Add(new Choice
-            {
-                Tile = "dct", Env = "DynalispDisplayColorsTexts", Default = "1", Slot = "dcl",
-                Items = new List<(string, string)> { ("0", "Mtext with color codes"), ("1", "Every Mtext"), ("2", "Mtext, texts and attributes") },
-            });
-            foreach (var (tile, env) in new[] { ("lw0", "DynalispScaledLineweightsLayer0"), ("lwn", "DynalispScaledLineweightsNoPlot") })
-                res.Add(new Choice
-                {
-                    Tile = tile, Env = env, Default = "", Slot = "slw",
-                    Items = new[] { ("", "Own lineweight") }.Concat(Lineweights.Select(lw => (
-                        lw.ToString(CultureInfo.InvariantCulture),
-                        (lw / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm" + (lw == 0 ? " (thinnest)" : "")))).ToList(),
-                });
-            res.Add(new Choice
-            {
-                Tile = "psl", Env = "DynalispPresetShowLast", Default = "",
-                Items = new List<(string, string)> { ("", "All groups"), ("1", "The group shown last") },
-            });
-            res.Add(new Choice
-            {
-                Tile = "sam", Env = "DynalispStartActivityMeasure", Default = "Working",
-                Items = ActivityGraph.Measures.Select(m => (m, m)).ToList(),
-            });
-            res.Add(new Choice
-            {
-                Tile = "whn", Env = WheelItems.Segments, Default = "8",
-                Items = new List<(string, string)> { ("4", "4: top, right, bottom, left"), ("8", "8") },
-            });
-            var wheel = WheelItems.Catalog(Safe(() => Phases.List(b, Settings.LangAcad(Autodesk.AutoCAD.DatabaseServices.HostApplicationServices.Current.UserRegistryProductRootKey))));
-            for (int i = 0; i < WheelItems.Places.Length; i++)
-                res.Add(new Choice { Tile = "wh" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Env = WheelItems.SlotEnv(i), Default = WheelItems.Defaults[i], Items = wheel });
-            return res;
-        }
 
         // The lineweights of AutoCAD (hundredths of mm), as its Lineweight list shows them:
         private static readonly int[] Lineweights =
@@ -142,15 +90,6 @@ namespace AggioCad.Windows
         };
 
         private static readonly List<string> RuleItems = new List<string> { "Color of the mode", "Own color", "Color chosen" };
-        private const string ModeRule = "0";
-        private const string OwnRule = "1";
-        private const string ColorRule = "2";
-
-        private static List<T> Safe<T>(Func<List<T>> f)
-        {
-            try { return f() ?? new List<T>(); }
-            catch { return new List<T>(); }
-        }
 
         // The values (tile: text, or key of the list) read from the user settings:
         public static Dictionary<string, string> Read(Func<string, string> env, Bundle b)
@@ -243,6 +182,67 @@ namespace AggioCad.Windows
             }
 
             return (w, slots.Distinct().ToList());
+        }
+
+        private static List<Choice> Choices(Bundle b)
+        {
+            var res = new List<Choice>();
+            var presets = Safe(() => DrawOrder.Presets(b));
+            res.Add(new Choice
+            {
+                Tile = "dop", Env = "DynalispDrawOrderPreset",
+                Default = presets.FirstOrDefault(p => string.Equals(p, "Default", StringComparison.OrdinalIgnoreCase)) ?? presets.FirstOrDefault() ?? "",
+                Items = presets.Select(p => (p, p)).ToList(),
+            });
+            res.Add(new Choice
+            {
+                Tile = "dct", Env = "DynalispDisplayColorsTexts", Default = "1", Slot = "dcl",
+                Items = new List<(string, string)> { ("0", "Mtext with color codes"), ("1", "Every Mtext"), ("2", "Mtext, texts and attributes") },
+            });
+            foreach (var (tile, env) in new[] { ("lw0", "DynalispScaledLineweightsLayer0"), ("lwn", "DynalispScaledLineweightsNoPlot") })
+                res.Add(new Choice
+                {
+                    Tile = tile, Env = env, Default = "", Slot = "slw",
+                    Items = new[] { ("", "Own lineweight") }.Concat(Lineweights.Select(lw => (
+                        lw.ToString(CultureInfo.InvariantCulture),
+                        (lw / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm" + (lw == 0 ? " (thinnest)" : "")))).ToList(),
+                });
+            res.Add(new Choice
+            {
+                Tile = "psl", Env = "DynalispPresetShowLast", Default = "",
+                Items = new List<(string, string)> { ("", "All groups"), ("1", "The group shown last") },
+            });
+            res.Add(new Choice
+            {
+                Tile = "sam", Env = "DynalispStartActivityMeasure", Default = "Working",
+                Items = ActivityGraph.Measures.Select(m => (m, m)).ToList(),
+            });
+            res.Add(new Choice
+            {
+                Tile = "whn", Env = WheelItems.Segments, Default = "8",
+                Items = new List<(string, string)> { ("4", "4: top, right, bottom, left"), ("8", "8") },
+            });
+            var wheel = WheelItems.Catalog(Safe(() => Phases.List(b, Settings.LangAcad(Autodesk.AutoCAD.DatabaseServices.HostApplicationServices.Current.UserRegistryProductRootKey))));
+            for (int i = 0; i < WheelItems.Places.Length; i++)
+                res.Add(new Choice { Tile = "wh" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Env = WheelItems.SlotEnv(i), Default = WheelItems.Defaults[i], Items = wheel });
+            return res;
+        }
+
+        private static List<T> Safe<T>(Func<List<T>> f)
+        {
+            try { return f() ?? new List<T>(); }
+            catch { return new List<T>(); }
+        }
+
+        // A list: its choices (the key written, the label shown), the key shown when the setting
+        // is not one of them, the slot given to the Lisp when it changes (null: none):
+        private sealed class Choice
+        {
+            public string Tile;
+            public string Env;
+            public string Default;
+            public string Slot;
+            public List<(string Key, string Label)> Items;
         }
     }
 }

@@ -54,6 +54,25 @@ namespace AggioCad.Lineweights
             finally { Pop(); }
         }
 
+        // The block content of a multileader: an object on layer 0 takes the layer of the
+        // multileader, ByBlock its block colour and its lineweight; its block scale and overall
+        // scale are counted when the transform of the draw does not hold them.
+        internal static void Content(MLeader ml, State s, double k, ref Wide.Props r)
+        {
+            if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
+            r.ContentBlock = ml.BlockContentId;
+            r.Outer = k;
+            var bs = ml.BlockScale;
+            double c = Math.Sqrt(Math.Abs(bs.X * bs.Y)) * (ml.Scale > 0 ? ml.Scale : 1);
+            r.Content = c > 1e-12 ? c : 1;
+            var col = ml.BlockColor;
+            if (col != null && !col.IsByBlock)
+            {
+                s.Layers.TryGetValue(r.Layer, out var layer);
+                r.Aci = col.IsByLayer ? layer?.Aci ?? 7 : col.IsByAci ? col.ColorIndex : -1;
+            }
+        }
+
         private static void Push(Entity e, Matrix3d m)
         {
             _stack ??= new List<Wide.Props?>();
@@ -76,25 +95,6 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { Wide.LastError = ex.Message; }
             finally { Steps.End(Wide.Read, t0); }
             _stack.Add(p);
-        }
-
-        // The block content of a multileader: an object on layer 0 takes the layer of the
-        // multileader, ByBlock its block colour and its lineweight; its block scale and overall
-        // scale are counted when the transform of the draw does not hold them.
-        internal static void Content(MLeader ml, State s, double k, ref Wide.Props r)
-        {
-            if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
-            r.ContentBlock = ml.BlockContentId;
-            r.Outer = k;
-            var bs = ml.BlockScale;
-            double c = Math.Sqrt(Math.Abs(bs.X * bs.Y)) * (ml.Scale > 0 ? ml.Scale : 1);
-            r.Content = c > 1e-12 ? c : 1;
-            var col = ml.BlockColor;
-            if (col != null && !col.IsByBlock)
-            {
-                s.Layers.TryGetValue(r.Layer, out var layer);
-                r.Aci = col.IsByLayer ? layer?.Aci ?? 7 : col.IsByAci ? col.ColorIndex : -1;
-            }
         }
 
         private static void Pop()

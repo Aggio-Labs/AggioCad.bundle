@@ -71,28 +71,6 @@ namespace AggioCad.Windows
 {
     public class Reactors
     {
-        // What is followed of each drawing:
-        private sealed class State
-        {
-            public int Depth;            // commands running (a transparent one nested)
-            public bool Lisp;            // a Lisp command runs
-            public string Cmd = "";      // the outer command (capitals)
-            public bool KeysAuto;
-            public bool PhaseAuto;
-            public bool OrderAuto; // the settings, read as the outer command starts
-            public bool KeysOff;
-            public bool PhaseOff;
-            public bool OrderOff;    // the outer command is one they skip
-            public bool OrderRef;                       // a command that changes layers ran: restack
-            public bool Busy;            // the objects are moved: what is added is not collected
-            public bool Watching;
-            public readonly List<ObjectId> Keys = new List<ObjectId>(), Phase = new List<ObjectId>(), Order = new List<ObjectId>();
-            public readonly HashSet<string> Checked = new HashSet<string>(StringComparer.Ordinal);
-            public string Stamp;         // the settings when the drawing was last in front (Settings sync)
-            public bool Behind;          // made current with settings changed and Settings sync off
-            public bool Pending;         // Agl:SetSync to send once AutoCAD waits
-        }
-
         private static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
 
         // The active phase of each drawing, as the Lisp gave it (null: none):
@@ -100,9 +78,6 @@ namespace AggioCad.Windows
 
         // The draw order preset saved in each drawing, as the Lisp gave it (null: none):
         private static readonly Dictionary<Database, string> _preset = new Dictionary<Database, string>();
-        private static string _fail;
-        private static int _runs;
-        private static int _moved;
 
         // The steps timed for DIAG-RECORD (Steps.cs):
         private static readonly int Started = Steps.Name("reactors: command started");
@@ -122,6 +97,18 @@ namespace AggioCad.Windows
         // The steps timed for DIAG-RECORD (Steps.cs):
         private static readonly int Switched = Steps.Name("reactors: drawing switched (settings sync)");
 
+        private static string _fail;
+        private static int _runs;
+        private static int _moved;
+        // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
+        // what changed is applied: DS:synced, SV:synced, *agl:prepsynced* of AggioCad.mnl):
+        private static bool _idle;
+
+        // ---- the count of Pst-DiagnosticsReactorEvents ----
+        private static Document _evDoc;
+
+        private static Dictionary<string, int> _evCounts;
+        private static DateTime _evT0;
         public static void Init()
         {
             Steps.Publish("reactors");
@@ -136,6 +123,101 @@ namespace AggioCad.Windows
             }
             catch (System.Exception e) { _fail = "starting: " + e.Message; }
         }
+
+        // (Agl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
+        // (Agl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
+        // (Agl:ReactorEvents): T while a count runs in the drawing in front.
+        [LispFunction("Agl:ReactorEvents")]
+        public object ReactorEvents(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null) foreach (var v in args.AsArray()) { what = v.Value as string; break; }
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            switch ((what ?? "").ToUpperInvariant())
+            {
+                case "START":
+                    if (doc == null) return null;
+                    EvStart(doc);
+                    return true;
+                case "STOP":
+                    var r = EvStop();
+                    if (r == null) return null;
+                    var rb = new ResultBuffer(new TypedValue((int)LispDataType.ListBegin),
+                                              new TypedValue((int)LispDataType.Int32, r.Value.Item1));
+                    foreach (var p in r.Value.Item2)
+                    {
+                        rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                        rb.Add(new TypedValue((int)LispDataType.Text, p.Key));
+                        rb.Add(new TypedValue((int)LispDataType.Int32, p.Value));
+                        rb.Add(new TypedValue((int)LispDataType.DottedPair));
+                    }
+
+                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                    return rb;
+                default:
+                    return _evDoc != null && _evDoc == doc ? (object)true : null;
+            }
+        }
+
+        // (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
+        // none), given by Remote>>Agl:PhaseStatus each time it shows it:
+        [LispFunction("Agl:ReactorsPhase")]
+        public object ReactorsPhase(ResultBuffer args)
+        {
+            var db = HostApplicationServices.WorkingDatabase;
+            string code = null;
+            if (args != null) foreach (var v in args.AsArray()) { code = v.Value as string; break; }
+            if (db != null) _phase[db] = string.IsNullOrEmpty(code) ? null : code;
+            return true;
+        }
+
+        // (Agl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
+        // in (nil or "": none), given when a drawing starts and when it changes
+        // (Remote>>Agl:DrawOrderPresetSet):
+        [LispFunction("Agl:ReactorsDrawOrder")]
+        public object ReactorsDrawOrder(ResultBuffer args)
+        {
+            var db = HostApplicationServices.WorkingDatabase;
+            string name = null;
+            if (args != null) foreach (var v in args.AsArray()) { name = v.Value as string; break; }
+            if (db != null) _preset[db] = string.IsNullOrEmpty(name) ? null : name;
+            return true;
+        }
+
+        // (Agl:Reactors): what the observer did, for Agl-Diagnostics: ("drawings" n) ("runs" n)
+        // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
+        // ("error" text):
+        [LispFunction("Agl:Reactors")]
+        public ResultBuffer State_(ResultBuffer args)
+        {
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            State st = null;
+            if (doc != null) _docs.TryGetValue(doc, out st);
+            var rb = new ResultBuffer();
+            void Pair(string k, object v)
+            {
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                rb.Add(new TypedValue((int)LispDataType.Text, k));
+                if (v is int i) rb.Add(new TypedValue((int)LispDataType.Int32, i));
+                else if (v is string s) rb.Add(new TypedValue((int)LispDataType.Text, s));
+                else rb.Add(new TypedValue((int)LispDataType.Nil));
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            }
+
+            Pair("drawings", _docs.Count);
+            Pair("runs", _runs);
+            Pair("moved", _moved);
+            Pair("depth", st?.Depth ?? 0);
+            Pair("collected", (st?.Keys.Count ?? 0) + (st?.Phase.Count ?? 0) + (st?.Order.Count ?? 0));
+            Pair("phase", doc != null ? Phase(doc.Database) : null);
+            Pair("preset", doc != null && _preset.TryGetValue(doc.Database, out var pr) ? pr : null);
+            Pair("sync", st == null ? null : st.Pending ? "pending" : st.Behind ? "behind" : "up to date");
+            Pair("error", _fail);
+            return rb;
+        }
+
+        // The active phase of a drawing as the Lisp last gave it (the Display wheel, Wheel.cs):
+        internal static string PhaseOf(Database db) => Phase(db);
 
         private static string Env(string name) => StartPage.Env(name);
 
@@ -333,17 +415,6 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = "the end of " + st.Cmd + ": " + e.Message; }
             finally { st.Busy = false; Steps.End(step, t0); }
             foreach (var m in msgs) doc.Editor.WriteMessage("\n" + m);
-        }
-
-        private sealed class Ctx
-        {
-            public Database Db;
-            public Transaction Tr;
-            public State St;
-            public List<string[]> Keys;
-            public List<string> Msgs;
-            public bool Auto;
-            public string Code;
         }
 
         // The entity of id, null when erased or not in model space or a layout (a block
@@ -829,10 +900,6 @@ namespace AggioCad.Windows
             st.Stamp = Stamp() ?? st.Stamp;
         }
 
-        // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
-        // what changed is applied: DS:synced, SV:synced, *agl:prepsynced* of AggioCad.mnl):
-        private static bool _idle;
-
         private static void IdleOn(bool on)
         {
             if (on == _idle) return;
@@ -861,11 +928,6 @@ namespace AggioCad.Windows
                 doc.SendStringToExecute("(if Agl:SetSync (Agl:SetSync))\n", false, false, false);
             }));
         }
-
-        // ---- the count of Pst-DiagnosticsReactorEvents ----
-        private static Document _evDoc;
-        private static Dictionary<string, int> _evCounts;
-        private static DateTime _evT0;
 
         private static void EvInc(string key)
         {
@@ -929,104 +991,42 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // (Agl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
-        // (Agl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
-        // (Agl:ReactorEvents): T while a count runs in the drawing in front.
-        [LispFunction("Agl:ReactorEvents")]
-        public object ReactorEvents(ResultBuffer args)
-        {
-            string what = null;
-            if (args != null) foreach (var v in args.AsArray()) { what = v.Value as string; break; }
-            var doc = AcApp.DocumentManager.MdiActiveDocument;
-            switch ((what ?? "").ToUpperInvariant())
-            {
-                case "START":
-                    if (doc == null) return null;
-                    EvStart(doc);
-                    return true;
-                case "STOP":
-                    var r = EvStop();
-                    if (r == null) return null;
-                    var rb = new ResultBuffer(new TypedValue((int)LispDataType.ListBegin),
-                                              new TypedValue((int)LispDataType.Int32, r.Value.Item1));
-                    foreach (var p in r.Value.Item2)
-                    {
-                        rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                        rb.Add(new TypedValue((int)LispDataType.Text, p.Key));
-                        rb.Add(new TypedValue((int)LispDataType.Int32, p.Value));
-                        rb.Add(new TypedValue((int)LispDataType.DottedPair));
-                    }
-
-                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
-                    return rb;
-                default:
-                    return _evDoc != null && _evDoc == doc ? (object)true : null;
-            }
-        }
-
         // ---- the Lisp side ----
 
         // The active phase of the drawing of db (null: none):
         private static string Phase(Database db) => db != null && _phase.TryGetValue(db, out var p) ? p : null;
 
-        // The active phase of a drawing as the Lisp last gave it (the Display wheel, Wheel.cs):
-        internal static string PhaseOf(Database db) => Phase(db);
-
-        // (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
-        // none), given by Remote>>Agl:PhaseStatus each time it shows it:
-        [LispFunction("Agl:ReactorsPhase")]
-        public object ReactorsPhase(ResultBuffer args)
+        // What is followed of each drawing:
+        private sealed class State
         {
-            var db = HostApplicationServices.WorkingDatabase;
-            string code = null;
-            if (args != null) foreach (var v in args.AsArray()) { code = v.Value as string; break; }
-            if (db != null) _phase[db] = string.IsNullOrEmpty(code) ? null : code;
-            return true;
+            public readonly List<ObjectId> Keys = new List<ObjectId>(), Phase = new List<ObjectId>(), Order = new List<ObjectId>();
+            public int Depth;            // commands running (a transparent one nested)
+            public bool Lisp;            // a Lisp command runs
+            public string Cmd = "";      // the outer command (capitals)
+            public bool KeysAuto;
+            public bool PhaseAuto;
+            public bool OrderAuto; // the settings, read as the outer command starts
+            public bool KeysOff;
+            public bool PhaseOff;
+            public bool OrderOff;    // the outer command is one they skip
+            public bool OrderRef;                       // a command that changes layers ran: restack
+            public bool Busy;            // the objects are moved: what is added is not collected
+            public bool Watching;
+            public readonly HashSet<string> Checked = new HashSet<string>(StringComparer.Ordinal);
+            public string Stamp;         // the settings when the drawing was last in front (Settings sync)
+            public bool Behind;          // made current with settings changed and Settings sync off
+            public bool Pending;         // Agl:SetSync to send once AutoCAD waits
         }
 
-        // (Agl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
-        // in (nil or "": none), given when a drawing starts and when it changes
-        // (Remote>>Agl:DrawOrderPresetSet):
-        [LispFunction("Agl:ReactorsDrawOrder")]
-        public object ReactorsDrawOrder(ResultBuffer args)
+        private sealed class Ctx
         {
-            var db = HostApplicationServices.WorkingDatabase;
-            string name = null;
-            if (args != null) foreach (var v in args.AsArray()) { name = v.Value as string; break; }
-            if (db != null) _preset[db] = string.IsNullOrEmpty(name) ? null : name;
-            return true;
-        }
-
-        // (Agl:Reactors): what the observer did, for Agl-Diagnostics: ("drawings" n) ("runs" n)
-        // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
-        // ("error" text):
-        [LispFunction("Agl:Reactors")]
-        public ResultBuffer State_(ResultBuffer args)
-        {
-            var doc = AcApp.DocumentManager.MdiActiveDocument;
-            State st = null;
-            if (doc != null) _docs.TryGetValue(doc, out st);
-            var rb = new ResultBuffer();
-            void Pair(string k, object v)
-            {
-                rb.Add(new TypedValue((int)LispDataType.ListBegin));
-                rb.Add(new TypedValue((int)LispDataType.Text, k));
-                if (v is int i) rb.Add(new TypedValue((int)LispDataType.Int32, i));
-                else if (v is string s) rb.Add(new TypedValue((int)LispDataType.Text, s));
-                else rb.Add(new TypedValue((int)LispDataType.Nil));
-                rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            }
-
-            Pair("drawings", _docs.Count);
-            Pair("runs", _runs);
-            Pair("moved", _moved);
-            Pair("depth", st?.Depth ?? 0);
-            Pair("collected", (st?.Keys.Count ?? 0) + (st?.Phase.Count ?? 0) + (st?.Order.Count ?? 0));
-            Pair("phase", doc != null ? Phase(doc.Database) : null);
-            Pair("preset", doc != null && _preset.TryGetValue(doc.Database, out var pr) ? pr : null);
-            Pair("sync", st == null ? null : st.Pending ? "pending" : st.Behind ? "behind" : "up to date");
-            Pair("error", _fail);
-            return rb;
+            public Database Db;
+            public Transaction Tr;
+            public State St;
+            public List<string[]> Keys;
+            public List<string> Msgs;
+            public bool Auto;
+            public string Code;
         }
     }
 }

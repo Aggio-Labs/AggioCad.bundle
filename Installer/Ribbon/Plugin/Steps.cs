@@ -42,23 +42,13 @@ namespace AggioCad.Diagnostics
     internal static class Steps
     {
         private const string Prefix = "AggioCad.Work.";
-
-        private sealed class Step
-        {
-            public string Name;
-            public int Count;
-            public long Ticks;
-            public long Start;
-            public long End;
-            public long Burst;   // the burst going on
-        }
+        private const int BurstsMax = 20000;
 
         private static readonly List<Step> All = new List<Step>();
         private static readonly List<long[]> Bursts = new List<long[]>();
         private static readonly object Lock = new object();
         private static readonly long Gap = Stopwatch.Frequency * 2 / 1000;
         private static readonly long Long = Stopwatch.Frequency * 5 / 1000;
-        private const int BurstsMax = 20000;
         private static volatile bool _on;
 
         [ThreadStatic]
@@ -152,6 +142,16 @@ namespace AggioCad.Diagnostics
                 _on = on;
                 return res;
             }
+        }
+
+        private sealed class Step
+        {
+            public string Name;
+            public int Count;
+            public long Ticks;
+            public long Start;
+            public long End;
+            public long Burst;   // the burst going on
         }
     }
 }

@@ -47,10 +47,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal(defs, Materials.CodeGroups);
         }
 
-        private static string[] Hp(params string[] cells) => Csv.Fit(cells, 64);
-
-        private static string[] Fix(string[] row, int dimzin = 0) => Materials.Fix(row, dimzin, g => g == "wall" ? "Wall" : g);
-
         [Fact]
         public void AShortRowGetsTheDefaults()
         {
@@ -66,6 +62,10 @@ namespace AggioCad.Core.Tests
             Assert.Equal("0", r[62]);
             Assert.Equal("Center", r[35]);
         }
+
+        private static string[] Hp(params string[] cells) => Csv.Fit(cells, 64);
+
+        private static string[] Fix(string[] row, int dimzin = 0) => Materials.Fix(row, dimzin, g => g == "wall" ? "Wall" : g);
 
         [Fact]
         public void ARowSetForAnotherScaleIsSetForOneToOne()

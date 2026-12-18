@@ -53,14 +53,20 @@ namespace AggioCad.Lineweights
 {
     public static class Monitor
     {
+        public static long Shown;           // the objects read, for (Agl:ScaledLineweights)
+        public static volatile string LastError;
+        // AutoCAD's own rollover tooltip (ROLLOVERTIPS, kept in the registry) shows a second
+        // later over the box: it is off while the monitor is on, then set back as it was. The
+        // value it had waits in DynalispLineweightMonitorTips meanwhile, so a session that ends
+        // with the monitor on (closed, crashed) gives it back at the next start (Restore).
+        private const string TipsKey = "DynalispLineweightMonitorTips";
+
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static readonly HashSet<Editor> Watched = new HashSet<Editor>();
         private static string _key;                 // the path, view and setting of the box shown
         private static Reading _reading;
         private static MethodInfo _shown;           // Explain.Shown of AggioCad.DisplayColors.dll, null when not loaded
         private static bool _looked;
-        public static long Shown;           // the objects read, for (Agl:ScaledLineweights)
-        public static volatile string LastError;
 
         // Whether the box is shown, for the session.
         public static bool On { get; private set; }
@@ -81,32 +87,6 @@ namespace AggioCad.Lineweights
             Tips(on);
         }
 
-        // AutoCAD's own rollover tooltip (ROLLOVERTIPS, kept in the registry) shows a second
-        // later over the box: it is off while the monitor is on, then set back as it was. The
-        // value it had waits in DynalispLineweightMonitorTips meanwhile, so a session that ends
-        // with the monitor on (closed, crashed) gives it back at the next start (Restore).
-        private const string TipsKey = "DynalispLineweightMonitorTips";
-
-        private static void Tips(bool hide)
-        {
-            try
-            {
-                if (hide)
-                {
-                    if (Saved() != null) return;
-                    short was = Convert.ToInt16(AcApp.GetSystemVariable("ROLLOVERTIPS"), Inv);
-                    if (was == 0) return;
-                    Save(was.ToString(Inv));
-                    AcApp.SetSystemVariable("ROLLOVERTIPS", (short)0);
-                }
-                else
-                {
-                    Restore();
-                }
-            }
-            catch (System.Exception ex) { LastError = ex.Message; }
-        }
-
         // Gives ROLLOVERTIPS back the value it had before the monitor, if it holds one.
         public static void Restore()
         {
@@ -119,25 +99,6 @@ namespace AggioCad.Lineweights
                 Save(null);
             }
             catch (System.Exception ex) { LastError = ex.Message; }
-        }
-
-        private static Microsoft.Win32.RegistryKey Profile(bool write) =>
-            Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
-                HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General", write);
-
-        private static string Saved()
-        {
-            using (var key = Profile(false)) return key?.GetValue(TipsKey) as string;
-        }
-
-        private static void Save(string value)
-        {
-            using (var key = Profile(true))
-            {
-                if (key == null) return;
-                if (value == null) key.DeleteValue(TipsKey, false);
-                else key.SetValue(TipsKey, value);
-            }
         }
 
         // Called for each drawing open and each drawing opened: adds or removes the box.
@@ -161,66 +122,6 @@ namespace AggioCad.Lineweights
 
         // What it reads changed (a layer, a layout, a setting): the box is worked out again.
         public static void Changed() => _key = null;
-
-        // Escape, in AutoCAD, turns the monitor off (and still does what it does there).
-        private static void OnKey(object sender, PreTranslateMessageEventArgs e)
-        {
-            const int WM_KEYDOWN = 0x100, VK_ESCAPE = 0x1B;
-            if (e.Message.message != WM_KEYDOWN || e.Message.wParam.ToInt64() != VK_ESCAPE) return;
-            Set(false);
-            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nLineweight monitor off.\n"); } catch { }
-        }
-
-        // The cursor moved: the box of the object under it follows it, at once; none while a
-        // command runs or with no object under the cursor.
-        private static void OnPoint(object sender, PointMonitorEventArgs e)
-        {
-            if (!On || !(sender is Editor ed)) return;
-            try
-            {
-                Box.Moved();
-                if ((e.Context.History & PointHistoryBits.FromKeyboard) != 0) return;
-                var picked = ed.IsQuiescent ? e.Context.GetPickedEntities() : null;
-                var ids = picked != null && picked.Length > 0 ? picked[0].GetObjectIds() : null;
-                if (ids == null || ids.Length == 0) { Box.Hide(); return; }
-                var vid = ed.CurrentViewportObjectId;
-                string key = string.Join("/", ids.Select(Id)) + "|" + Id(vid) + "|" + Settings.On + Settings.PlotStyle;
-                if (key != _key)
-                {
-                    _reading = Of(ed.Document, ids, vid);
-                    _key = key;
-                    Shown++;
-                }
-
-                if (_reading != null) Box.Show(_reading); else Box.Hide();
-            }
-            catch (System.Exception ex) { LastError = ex.Message; _key = null; Box.Hide(); }
-        }
-
-        // What the box shows: a title, rows of a label and its value, and the colour of the
-        // swatch (0xRRGGBB, -1 for none).
-        public sealed class Reading
-        {
-            public string Title = "";
-            public readonly List<KeyValuePair<string, string>> Rows = new List<KeyValuePair<string, string>>();
-            public int Swatch = -1;
-
-            public void Add(string label, string value) => Rows.Add(new KeyValuePair<string, string>(label, value));
-
-            public override string ToString() =>
-                Title + string.Concat(Rows.Select(r => "\n" + r.Key + ": " + r.Value));
-        }
-
-        // What an object resolves to, level by level of the blocks it is in.
-        private struct Level
-        {
-            public ObjectId Layer;
-            public Color Color;
-            public ObjectId Linetype;
-            public LineWeight Lineweight;
-            public Transparency Transparency;
-            public string PlotStyle;
-        }
 
         // What the box shows of the object at the end of the path ids (the block references it
         // is in, from the outermost, then the object), seen in the viewport given.
@@ -266,6 +167,80 @@ namespace AggioCad.Lineweights
             }
 
             return r;
+        }
+
+        private static void Tips(bool hide)
+        {
+            try
+            {
+                if (hide)
+                {
+                    if (Saved() != null) return;
+                    short was = Convert.ToInt16(AcApp.GetSystemVariable("ROLLOVERTIPS"), Inv);
+                    if (was == 0) return;
+                    Save(was.ToString(Inv));
+                    AcApp.SetSystemVariable("ROLLOVERTIPS", (short)0);
+                }
+                else
+                {
+                    Restore();
+                }
+            }
+            catch (System.Exception ex) { LastError = ex.Message; }
+        }
+
+        private static Microsoft.Win32.RegistryKey Profile(bool write) =>
+            Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General", write);
+
+        private static string Saved()
+        {
+            using (var key = Profile(false)) return key?.GetValue(TipsKey) as string;
+        }
+
+        private static void Save(string value)
+        {
+            using (var key = Profile(true))
+            {
+                if (key == null) return;
+                if (value == null) key.DeleteValue(TipsKey, false);
+                else key.SetValue(TipsKey, value);
+            }
+        }
+
+        // Escape, in AutoCAD, turns the monitor off (and still does what it does there).
+        private static void OnKey(object sender, PreTranslateMessageEventArgs e)
+        {
+            const int WM_KEYDOWN = 0x100, VK_ESCAPE = 0x1B;
+            if (e.Message.message != WM_KEYDOWN || e.Message.wParam.ToInt64() != VK_ESCAPE) return;
+            Set(false);
+            try { AcApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\nLineweight monitor off.\n"); } catch { }
+        }
+
+        // The cursor moved: the box of the object under it follows it, at once; none while a
+        // command runs or with no object under the cursor.
+        private static void OnPoint(object sender, PointMonitorEventArgs e)
+        {
+            if (!On || !(sender is Editor ed)) return;
+            try
+            {
+                Box.Moved();
+                if ((e.Context.History & PointHistoryBits.FromKeyboard) != 0) return;
+                var picked = ed.IsQuiescent ? e.Context.GetPickedEntities() : null;
+                var ids = picked != null && picked.Length > 0 ? picked[0].GetObjectIds() : null;
+                if (ids == null || ids.Length == 0) { Box.Hide(); return; }
+                var vid = ed.CurrentViewportObjectId;
+                string key = string.Join("/", ids.Select(Id)) + "|" + Id(vid) + "|" + Settings.On + Settings.PlotStyle;
+                if (key != _key)
+                {
+                    _reading = Of(ed.Document, ids, vid);
+                    _key = key;
+                    Shown++;
+                }
+
+                if (_reading != null) Box.Show(_reading); else Box.Hide();
+            }
+            catch (System.Exception ex) { LastError = ex.Message; _key = null; Box.Hide(); }
         }
 
         // The first line: its kind and the blocks it is in.
@@ -494,5 +469,30 @@ namespace AggioCad.Lineweights
 
         // A property that may throw (a proxy, an object being modified): default then.
         private static T Safe<T>(Func<T> f) { try { return f(); } catch { return default; } }
+
+        // What an object resolves to, level by level of the blocks it is in.
+        private struct Level
+        {
+            public ObjectId Layer;
+            public Color Color;
+            public ObjectId Linetype;
+            public LineWeight Lineweight;
+            public Transparency Transparency;
+            public string PlotStyle;
+        }
+
+        // What the box shows: a title, rows of a label and its value, and the colour of the
+        // swatch (0xRRGGBB, -1 for none).
+        public sealed class Reading
+        {
+            public readonly List<KeyValuePair<string, string>> Rows = new List<KeyValuePair<string, string>>();
+            public string Title = "";
+            public int Swatch = -1;
+
+            public void Add(string label, string value) => Rows.Add(new KeyValuePair<string, string>(label, value));
+
+            public override string ToString() =>
+                Title + string.Concat(Rows.Select(r => "\n" + r.Key + ": " + r.Value));
+        }
     }
 }

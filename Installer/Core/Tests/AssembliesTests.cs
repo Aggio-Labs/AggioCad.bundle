@@ -42,8 +42,6 @@ namespace AggioCad.Core.Tests
             Assert.Null(ls[0].Border);
         }
 
-        private static string[] Row(params string[] cells) => Csv.Fit(cells, 15);
-
         [Fact]
         public void LayersStrWritesOnlyTheFieldsGiven()
         {
@@ -66,6 +64,8 @@ namespace AggioCad.Core.Tests
             Assert.Equal("P:mt-A:10:::1~K~1~1.2.3~0~CONTINUOUS~0~1~0~25~0~50",
                          Assemblies.LayersStr(Assemblies.Layers("P:mt-A:10:::1~k~1~1.2.3~0~continuous~0~1~0~25~0~50")));
         }
+
+        private static string[] Row(params string[] cells) => Csv.Fit(cells, 15);
 
         [Fact]
         public void LinesAreOffWithoutAKey()

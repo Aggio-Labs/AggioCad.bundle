@@ -251,20 +251,6 @@ namespace AggioCad.Lineweights
             return (x, y);
         }
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct POINT { public int X;
-public int Y; }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left;
-public int Top;
-public int Right;
-public int Bottom; }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
-public RECT rcWork; public uint dwFlags; }
-
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out POINT p);
 
@@ -285,5 +271,19 @@ public RECT rcWork; public uint dwFlags; }
 
         [DllImport("user32.dll")]
         private static extern int SetWindowLong(nint hwnd, int index, int value);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT { public int X;
+public int Y; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
+public RECT rcWork; public uint dwFlags; }
     }
 }
