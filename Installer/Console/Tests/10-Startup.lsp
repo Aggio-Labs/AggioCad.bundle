@@ -38,11 +38,18 @@
 )
 
 (Bench:Test "Startup" "Every Remote file loads"
-            '(lambda ()
+            '(lambda (/ errs)
                (if (not Agl:LoadDirs)
                  (Bench:Skip "the startup stopped before Agl:LoadDirs")
                )
-               (Bench:Equal (reverse *agl:loaderrs*) nil "files not loaded (*agl:loaderrs*)")
+               ;;  A file stopped by ActiveX missing is an INFO line (the Load tests skip it):
+               (foreach e (reverse *agl:loaderrs*)
+                 (if (and (not *bench:com*) (Bench:ComError-p e))
+                   (Bench:Info "Not loaded, needs ActiveX" e)
+                   (setq errs (cons e errs))
+                 )
+               )
+               (Bench:Equal (reverse errs) nil "files not loaded (*agl:loaderrs*)")
              )
 )
 
