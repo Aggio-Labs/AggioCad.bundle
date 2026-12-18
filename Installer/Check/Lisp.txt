@@ -162,8 +162,8 @@ Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winload	ldo:sel
 Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winsort	ldo:lst
 Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winsort	ldo:sel
 Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winstore	ldo:sets
+Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winvals	ldo:found
 Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winvals	ldo:lst
-Contents/Resources/Apps/Layer/Agl-DrawOrder.lsp	ldo:winvals	ldo:scan
 Contents/Resources/Apps/Layer/Agl-LayerPhase.lsp	ph:winvals	ph:stat
 Contents/Resources/Apps/Output/Agl-PrepDrawing.lsp	Agl:PrepDrawingForSave	*agl:viewstate
 Contents/Resources/Apps/Output/Agl-PrepDrawing.lsp	Agl:ZoomExtentsAllTabs	tbl:busy

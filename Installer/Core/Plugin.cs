@@ -145,7 +145,8 @@ namespace AggioCad.Core
     {
         /// <summary>
         /// The files read in the encoding of (open file "r") of AutoLISP: the ANSI code page of
-        /// Windows (MBCS), the one the Lisp side reads and writes them in:
+        /// Windows (MBCS), the one the Lisp side reads and writes them in (a file with a byte
+        /// order mark in that of its mark, Csv.ReadFile):
         /// </summary>
         private static readonly Encoding ansi = Ansi();
         private static readonly Store store = new Store(ansi);

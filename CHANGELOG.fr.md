@@ -121,10 +121,17 @@ siens, s'arrêtait sur une erreur avant le premier point.
 Agl-SysVars s'arrêtait sur une erreur quand son profil n'avait encore aucune
 variable.
 
-### Correctif : L'enregistrement chronomètre tout AggioCad
+### Correction : L'enregistrement chronomètre tout AggioCad
 
 DIAG-RECORD chronomètre aussi Display colors, Scaled lineweights et les
 réacteurs : un moment lent nomme la partie d'AggioCad qui tournait.
+
+### Correction : Draw Order, calques NCS et préréglages de calques de plan
+
+Agl-DrawOrder s'ouvre de nouveau, les calques NCS de niveau 2 et 3 du génie
+civil sont créés, et les onze préréglages de calques de plan (A-FLOR, E-FLOR...)
+ont maintenant leur fichier : les calques du plan dans leurs couleurs, les
+autres en gris.
 
 ## 2.3 - 2026-12-14
 

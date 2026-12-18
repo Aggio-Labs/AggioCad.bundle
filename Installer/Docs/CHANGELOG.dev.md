@@ -63,6 +63,37 @@ commits.
 - Core: `Agl:CatalogRun` takes a component id and gives the id of the component
   last; `Agl:CatalogSizes`
 
+### #127 Add the console test bench (accoreconsole)
+
+- New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console
+  (`accoreconsole.exe`), isolated profile, timeout, summary and exit code
+- `Bench.lsp`: `Bench:Test`, `Bench:Equal`, `Bench:True`, `Bench:Skip`; core
+  loaded by `NETLOAD`; ActiveX errors skipped;
+  `results.txt` in `%TEMP%`
+- Tests: startup, each Lisp file loaded alone, CSV functions, core against
+  Lisp for every CSV file of the bundle, data of a drawing
+- `AggioCad.mnl`: the startup goes on without ActiveX (`*acad:obj` nil)
+- `AggioCad.Core.dll` reads a file with a byte order mark in its encoding, as
+  `open` does in AutoCAD 2027 (the French texts of UTF-8 files no longer
+  differ between the core and the Lisp)
+- `Commands.ps1` runs every command of the Startup Suite once, a Core Console
+  per command (PASS, ASKS, SKIP, CRASH, ERROR, STUCK); `60-Commands.lsp`
+  checks that every command, alias and ribbon button exists; `Common.ps1`
+  holds what both scripts share
+- A command that needs a dialog box or `STARTAPP` (missing in the Core
+  Console) is SKIP, not ERROR
+- Fixes found by the first run of every command: `Agl-DrawOrder` (its local
+  `ldo:scan` hid the function, now `ldo:found`); `Dyl:LayerMake` takes `Majr`
+  as the major group only in the Major column (`C-TOPO-MAJR`);
+  `Dyl-LayerImportFromCsv` finds its presets in the `Res` folder of the module
+- The ten missing plan presets (`preset_arch_ceiling.csv` ... `preset_mechanical.csv`)
+  made from `preset_arch_floor.csv`: same layers, those of the plan in color
+  (the floor plan color of the layer, else a color per major group), the others
+  ACI 8
+- Removed: the 212 MyTools rows of `StartupSuite.csv`; the Quick Draw presets
+  `cu-Test` and `cu-ModularBrick` and their aliases
+- Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
+
 ### #126 Add the tool catalogs and the tool palette
 
 - Core: `Catalog.cs` reads the tool catalogs (palettes, tools, components,

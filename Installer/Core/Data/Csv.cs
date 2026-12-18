@@ -47,7 +47,10 @@ namespace AggioCad.Core.Data
         public const string LineEnd = "\r\n";
 
         /// <summary>
-        /// The file at path read in the encoding enc; null when it cannot be opened:
+        /// The file at path read in the encoding enc, or in that of its byte order mark when it
+        /// has one, as (open file "r") of AutoLISP does (a file in UTF-8 with a BOM read as
+        /// UTF-8, the test bench of Installer\Console showed it in AutoCAD 2027); null when it
+        /// cannot be opened:
         /// </summary>
         public static Table ReadFile(string path, Encoding enc)
         {
@@ -56,7 +59,7 @@ namespace AggioCad.Core.Data
             {
                 // Shared as Excel shares a file it has open: the Lisp side reads it too.
                 using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                using (var sr = new StreamReader(fs, enc, false))
+                using (var sr = new StreamReader(fs, enc, true))
                     text = sr.ReadToEnd();
             }
             catch (IOException) { return null; }

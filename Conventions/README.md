@@ -849,6 +849,58 @@ shows in the report the day its tool is added; a file reads, copies and attaches
 better than the command line; and nothing private is published without the user
 seeing it first.*
 
+## Tests
+
+- The code of the .NET plugins is tested by `dotnet test`
+  (`Installer\<Plugin>\Tests`), here and in the workflows. The Lisp, and the
+  plugins inside AutoCAD, by the **console test bench** (`Installer\Console`):
+  `powershell -ExecutionPolicy Bypass -File Installer\Console\Run.ps1` on a
+  computer with AutoCAD 2025 or later runs AggioCad in the **AutoCAD Core
+  Console** (`accoreconsole.exe`, AutoCAD without its window), in a profile of
+  its own, and prints the tests that failed (`-Filter "Csv*"` for some of them,
+  `-AutoCAD 2026` for another version, `Get-Help` for the rest). It is not run
+  in GitHub, which has no AutoCAD.
+- It loads `AggioCad.Core.dll`, runs the startup of `AggioCad.mnl` as a drawing
+  that opens, loads each Lisp file of the bundle alone, then runs the tests of
+  `Installer\Console\Tests`: a Lisp file per topic, loaded in the order of their
+  names (`10-Startup.lsp`, `20-Load.lsp`...), each adding its tests with
+  `Bench:Test` and checking with `Bench:Equal` and `Bench:True`
+  (`Installer\Console\Bench.lsp` says how). A test writes only in the folder of
+  the run (`*bench:work*`, in `%TEMP%\AggioCad\Bench`), never in `User` or the
+  bundle (only the startup writes there, as in AutoCAD: the index of the Startup
+  Suite, `User\Resources\StartupSuite.csv`). The AggioCad installed in
+  `ApplicationPlugins` is left out of the support path (the autoloader adds it
+  to the Core Console too); when its `AGLB.txt` is still found first, no test
+  runs.
+- The Core Console has no window and **no ActiveX** (`vla-`, `vlax-`:
+  `vlax-get-acad-object` gives nil there): a test stopped by ActiveX is
+  skipped there, and the startup sets nothing of ActiveX but goes on
+  (`*acad:obj` nil), each step that needs it stopped by its own error. Code
+  that needs neither (reading the data files, the paths, the settings, the
+  objects through `entget` and `entmake`) is tested there.
+- **Every command** is run once by `Installer\Console\Commands.ps1`: a Core
+  Console per command of the Startup Suite (AggioCad, Dynalisp, LeeMac), one at
+  a time (`-Jobs` up to 4), AggioCad started first, the run stopped after five
+  crashes; the line `BENCHINPUT` answers its first question. It lists each
+  command as PASS (ran to its end), ASKS (asked a question, its prompt shown),
+  SKIP (needs ActiveX or a dialog box), CRASH (a fatal error of AutoCAD: it
+  closes the error report), ERROR or STUCK (still running at the time limit) in
+  `%TEMP%\AggioCad\Commands\commands.txt` (`-Command "AGL-*"` for some of them).
+  The commands that print, publish or write the registry of the user's AutoCAD
+  are left out (`-Exclude`). Run it after a change that many commands share (the
+  startup, a Remote file), in a clone of its own: the commands may change its
+  `User` folder and data files. `60-Commands.lsp` checks that every command of
+  the Startup Suite, alias and ribbon button names a command that exists.
+- A fix of Lisp code that can run in the Core Console adds the test that would
+  have caught it, in the file of its topic; a new data file, a new reader or a new
+  function of the core is tested there too (`40-Core.lsp` compares what the core
+  and the Lisp read of every CSV file of the bundle).
+
+*Why: the Lisp was only tried by hand in AutoCAD, after each change; the Core
+Console starts in seconds, without a window, and shows a file that no longer
+loads, a reader that changed or the core reading a file otherwise than the Lisp
+before anyone opens AutoCAD (Samuel, 2026-12-18).*
+
 ## Spell Dictionaries
 
 - The custom dictionaries are `Res\Dictionaries\<code>.cus` with their
