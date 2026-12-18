@@ -17,7 +17,8 @@
 // The aliases of the Command aliases region of AggioCad.mnl: Aliases.csv (its user copy, else
 // the default), a row (Alias ; Command), both with "C:" as in StartupSuite.csv. An alias is a
 // pair (ALIAS, COMMAND), in capitals without "C:":
-//   Aliases.Read    Agl:AliasRead     the aliases of the file, in its order
+//   Aliases.Rows    Agl:AliasRows     the rows of a file, a removed default alias without command
+//   Aliases.Read    Agl:AliasRead     the aliases of the file, in its order, the new defaults added
 //   Aliases.Write   Agl:AliasWrite    the aliases written, sorted by command then alias
 //   Aliases.Of      Agl:AliasesOf     the aliases of a command, sorted
 //   Aliases.NameOk  Agl:AliasName-p   a name a command can have
@@ -118,13 +119,17 @@ namespace AggioCad.Core.Data
             !string.IsNullOrEmpty(s) && s.All(c => (c > 47 && c < 58) || (c > 64 && c < 91) || c == 45 || c == 95);
 
         /// <summary>
-        /// (Agl:AliasRead): the aliases of the file in its order; an alias that is not a name, of
-        /// no command, of itself, or given again is left out; none without the file or its columns:
+        /// (Agl:AliasRows fle): the rows of the file in its order, COMMAND "" for a default alias
+        /// the user removed; an alias that is not a name, of itself, or given again is left out;
+        /// none without the file or its columns.
         /// </summary>
-        public static List<KeyValuePair<string, string>> Read(Bundle b)
+        /// <param name="b">The bundle.</param>
+        /// <param name="path">The file read.</param>
+        /// <returns>The rows (ALIAS, COMMAND).</returns>
+        public static List<KeyValuePair<string, string>> Rows(Bundle b, string path)
         {
             var res = new List<KeyValuePair<string, string>>();
-            var t = b.Read(b.UserFile(File(b)));
+            var t = b.Read(path);
             if (t?.Header == null) return res;
             var keys = t.Header.Select(Key).ToList();
             int ial = keys.IndexOf("ALIAS"), icm = keys.IndexOf("COMMAND");
@@ -135,7 +140,7 @@ namespace AggioCad.Core.Data
                 var row = Csv.Fit(r, keys.Count);
                 string ali = Cmd(row[ial]), cmd = Cmd(row[icm]);
                 if (Renamed.TryGetValue(cmd, out var now)) cmd = now;
-                if (NameOk(ali) && cmd != "" && ali != cmd && seen.Add(ali))
+                if (NameOk(ali) && ali != cmd && seen.Add(ali))
                     res.Add(new KeyValuePair<string, string>(ali, cmd));
             }
 
@@ -143,14 +148,47 @@ namespace AggioCad.Core.Data
         }
 
         /// <summary>
-        /// (Agl:AliasWrite lst): the aliases written to the user copy of the file, sorted by
-        /// command then by alias (&lt; of AutoLISP: the codes of the characters). True once written:
+        /// (Agl:AliasRead): the aliases of the file in its order (its user copy, else the
+        /// default); a user copy gets the default aliases added since: one whose name the copy
+        /// has neither as an alias nor as a removed one, added when its command has no alias in
+        /// the copy.
         /// </summary>
+        /// <param name="b">The bundle.</param>
+        /// <returns>The aliases (ALIAS, COMMAND).</returns>
+        public static List<KeyValuePair<string, string>> Read(Bundle b)
+        {
+            string def = File(b), usr = b.UserFile(def);
+            var rows = Rows(b, usr);
+            var own = rows.Where(p => p.Value != "").ToList();
+            var res = new List<KeyValuePair<string, string>>(own);
+            if (!string.Equals(usr, def, StringComparison.OrdinalIgnoreCase))
+            {
+                var names = new HashSet<string>(rows.Select(p => p.Key), StringComparer.Ordinal);
+                var cmds = new HashSet<string>(own.Select(p => p.Value), StringComparer.Ordinal);
+                foreach (var d in Rows(b, def))
+                    if (d.Value != "" && names.Add(d.Key) && !cmds.Contains(d.Value)) res.Add(d);
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// (Agl:AliasWrite lst): the aliases written to the user copy of the file, sorted by
+        /// command then by alias (&lt; of AutoLISP: the codes of the characters), then a row
+        /// without command for each default alias the list does not have. True once written.
+        /// </summary>
+        /// <param name="b">The bundle.</param>
+        /// <param name="lst">The aliases.</param>
+        /// <returns>True once written.</returns>
         public static bool Write(Bundle b, IEnumerable<KeyValuePair<string, string>> lst)
         {
+            var all = lst.ToList();
             var rows = new List<IList<string>> { new[] { "Alias", "Command" } };
-            foreach (var p in lst.OrderBy(p => p.Value, StringComparer.Ordinal).ThenBy(p => p.Key, StringComparer.Ordinal))
+            foreach (var p in all.OrderBy(p => p.Value, StringComparer.Ordinal).ThenBy(p => p.Key, StringComparer.Ordinal))
                 rows.Add(new[] { "C:" + p.Key, "C:" + p.Value });
+            var names = new HashSet<string>(all.Select(p => p.Key), StringComparer.Ordinal);
+            foreach (var d in Rows(b, File(b)))
+                if (d.Value != "" && !names.Contains(d.Key)) rows.Add(new[] { "C:" + d.Key, string.Empty });
             return b.Write(rows, b.UserFileW(File(b)));
         }
 

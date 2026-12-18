@@ -94,6 +94,24 @@
 //     Lisp reads the materials (see Data\HatchTab.cs, Data\MatTab.cs, Data\ShapeTab.cs,
 //     Data\QuickDrawTab.cs).
 //
+//   (Agl:CatalogTools contents)
+//     The ids of the tools of the palettes of the tool catalogs (Data\Catalog.cs: AggioCad,
+//     then the user's own layer), each once, in the order of the palettes: the tools whose
+//     previews the Lisp makes for the tool palette (Agl-ToolPalette); nil for none.
+//
+//   (Agl:CatalogRun contents id [size])
+//     How the Lisp draws the tool id of the catalogs (size: the name of a size of its
+//     component, else the size of the tool, else its first):
+//       ("component" method preset ((index value) ...) name size): the preset of Quick Draw or
+//         Quick Shape (method "QuickDraw" or "QuickShape") whose row gets each value at its
+//         index (Catalog.Overrides: the material of the component, the columns of the size);
+//       ("preset" method preset nil name ""): the preset as it is;
+//       ("command" command nil nil name ""), ("block" target ...), ("hatch" target ...).
+//     nil when the catalogs have no such tool, or its component or method is not found.
+//
+//   (Agl:CatalogProblems contents)
+//     What is wrong in the catalogs (Catalog.Problems), for the command line; nil for none.
+//
 //   (Agl:DataInfo)
 //     What the plugin did in this session, for Agl-Diagnostics: (("Files" . n) ("Reads" . n)
 //     ("Hits" . n) ("ReadMs" . ms)), the files kept, the reads of a file, the calls given a
@@ -322,6 +340,103 @@ namespace AggioCad.Core
             }
 
             return Rows(Shows.All(b, u, pats));
+        }
+
+        /// <summary>
+        /// The catalogs of the bundle b: AggioCad, then the user's own layer (the office
+        /// catalogs come with the Library of a later step):
+        /// </summary>
+        public static Catalog CatalogOf(Bundle b) =>
+            b == null ? null : Catalog.Read(b, Catalog.SourcesOf(b, Array.Empty<(string, string)>()));
+
+        [LispFunction("Agl:CatalogTools")]
+        public ResultBuffer CatalogTools(ResultBuffer args)
+        {
+            var a = Args(args);
+            var cat = CatalogOf(BundleOf(a.Count > 0 ? a[0] : null));
+            if (cat == null) return null;
+            var ids = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in cat.Palettes)
+                foreach (var t in cat.ToolsOf(p))
+                    if (seen.Add(t.Id)) ids.Add(t.Id);
+            if (ids.Count == 0) return null;
+            var rb = new List<TypedValue> { new TypedValue((int)LispDataType.ListBegin) };
+            foreach (var id in ids) rb.Add(new TypedValue((int)LispDataType.Text, id));
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return Result(rb);
+        }
+
+        [LispFunction("Agl:CatalogRun")]
+        public ResultBuffer CatalogRun(ResultBuffer args)
+        {
+            var a = Args(args);
+            var cat = CatalogOf(BundleOf(a.Count > 0 ? a[0] : null));
+            if (cat == null || a.Count < 2 || !(a[1] is string id)) return null;
+            var t = cat.ToolOf(id);
+            if (t == null) return null;
+            string kind = t.Kind.ToLowerInvariant(), method = null, preset = null, size = "";
+            List<(int Index, string Value)> over = null;
+            switch (kind)
+            {
+                case "component":
+                    var c = cat.ComponentOf(t.Target);
+                    var spec = c == null ? null : Catalog.SpecOf(c.Method);
+                    if (spec == null) return null;
+                    string want = a.Count > 2 && a[2] is string sz && sz.Length > 0 ? sz : t.Size;
+                    var s = c.SizeOf(want) ?? c.SizeOf("");
+                    method = Catalog.Methods.First(m => string.Equals(m.Method, c.Method, StringComparison.OrdinalIgnoreCase)).Method;
+                    preset = c.Preset;
+                    size = s?.Name ?? "";
+                    over = Catalog.Overrides(spec.Header, c, s);
+                    break;
+                case "preset":
+                    var p = Catalog.PresetOf(t);
+                    if (p == null) return null;
+                    (method, preset) = p.Value;
+                    break;
+                default:
+                    method = t.Target;
+                    break;
+            }
+            var rb = new List<TypedValue> { new TypedValue((int)LispDataType.ListBegin) };
+            void Text(string v)
+            {
+                if (v == null) rb.Add(new TypedValue((int)LispDataType.Nil));
+                else rb.Add(new TypedValue((int)LispDataType.Text, v));
+            }
+            Text(kind);
+            Text(method);
+            Text(preset);
+            if (over == null || over.Count == 0) rb.Add(new TypedValue((int)LispDataType.Nil));
+            else
+            {
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                foreach (var (i, v) in over)
+                {
+                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                    rb.Add(new TypedValue((int)LispDataType.Int32, i));
+                    rb.Add(new TypedValue((int)LispDataType.Text, v));
+                    rb.Add(new TypedValue((int)LispDataType.ListEnd));
+                }
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            }
+            Text(t.Name);
+            Text(size);
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return Result(rb);
+        }
+
+        [LispFunction("Agl:CatalogProblems")]
+        public ResultBuffer CatalogProblems(ResultBuffer args)
+        {
+            var a = Args(args);
+            var cat = CatalogOf(BundleOf(a.Count > 0 ? a[0] : null));
+            if (cat == null || cat.Problems.Count == 0) return null;
+            var rb = new List<TypedValue> { new TypedValue((int)LispDataType.ListBegin) };
+            foreach (var p in cat.Problems) rb.Add(new TypedValue((int)LispDataType.Text, p));
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return Result(rb);
         }
 
         [LispFunction("Agl:DataInfo")]

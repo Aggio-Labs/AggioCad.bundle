@@ -72,6 +72,15 @@ Monitor in the Troubleshooting panel; press Escape to turn it off.
 Dark gray and Dark blue, the navy of old blueprints, are softer than black under
 white lines. Pick one in Agl-Settings > Display > Model space.
 
+### New: A tool palette beside the drawing
+
+A palette that stays docked beside the drawing, with the tools you draw details
+with: wood studs, steel tubes, bricks, blocks, insulation boards and the
+materials of Quick Draw. Each tile shows what it draws and draws it with one
+click; right-click a stud or a board to pick another size. Search a tool by its
+name, or pick a palette with the pills. Click Tool Palette in the Draw panel, or
+type TLP.
+
 ### Change: Settings in pages, with a side bar and a search
 
 Agl-Settings now shows all its settings one page under the other, or one page
@@ -90,6 +99,16 @@ all of them.
 
 In every window, Open Docs is now a small link at the bottom left, away from
 the buttons that close the window.
+
+### Fix: New aliases did not reach your own aliases
+
+Once you had changed an alias, the new aliases of AggioCad, such as TLP, never
+came; they come now, and an alias you removed stays removed.
+
+### Fix: Quick Draw stopped on a preset with its own band settings
+
+Rigid Insulation, and any preset whose ends or corners are its own, stopped with
+an error before the first point.
 
 ### Fix: System Variables opens with an empty profile
 

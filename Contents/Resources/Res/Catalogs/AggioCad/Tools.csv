@@ -1,0 +1,17 @@
+Id;Name;Kind;Target;Size;Layer;Scale;Description
+tl-WoodStud;Wood Stud;component;cp-WoodStud;2x6;;;
+tl-HSS;Steel Tube;component;cp-HSS;;;;
+tl-BrickModular;Modular Brick;component;cp-BrickModular;;;;
+tl-ConcreteBlock;Concrete Block;component;cp-ConcreteBlock;;;;
+tl-RigidInsulation;Rigid Insulation;component;cp-RigidInsulation;50 mm;;;
+tl-Concrete;Concrete;preset;QuickDraw:qd-Concrete;;;;
+tl-Brick;Brick;preset;QuickDraw:qd-Brick;;;;
+tl-CMU;CMU;preset;QuickDraw:qd-CMU;;;;
+tl-WoodFrame;Wood Frame;preset;QuickDraw:qd-WoodFrame;;;;
+tl-Plywood;Plywood;preset;QuickDraw:qd-Plywood;;;;
+tl-Gypsum;Gypsum;preset;QuickDraw:qd-Gypsum;;;;
+tl-LooseInsulation;Loose Insulation;preset;QuickDraw:qd-LooseInsulation;;;;
+tl-SprayInsulation;Spray Insulation;preset;QuickDraw:qd-SprayInsulation;;;;
+tl-CompactedSoil;Compacted Soil;preset;QuickDraw:qd-CompactedSoil;;;;
+tl-Gravel;Gravel;preset;QuickDraw:qd-Gravel;;;;
+tl-MaterialAssign;Assign Material;command;Pst-MaterialAssign;;;;Gives a material to objects already drawn.

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tool Palette &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Tool Palette</h1>
+
+<p class="note">The developer docs of Tool Palette: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Draw/Agl-ToolPalette.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Apps\Draw\Agl-ToolPalette.lsp</span>; the palette set <span class="fixw">Installer\Windows\ToolPalette.cs</span> (the <a href="../Plugins/Windows.htm">Windows</a> plugin, its tiles drawn by <span class="fixw">Engine\Hatch.cs</span>); the catalogs <span class="fixw">Installer\Core\Data\Catalog.cs</span> and their Lisp functions in <span class="fixw">Installer\Core\Plugin.cs</span>; the catalog of AggioCad <span class="fixw">Resources\Res\Catalogs\AggioCad</span></td></tr>
+<tr><td>Command</td><td><span class="fixw">c:Agl-ToolPalette</span>; <span class="fixw">Agl:ToolRun</span>, sent by the palette</td></tr>
+<tr class="alt"><td>Conventions</td><td><a href="../../../../Conventions/Catalogs.md">Catalogs</a></td></tr>
+</table>
+</div>
+<h2>The Palette</h2>
+<div class="spacedbullets">
+<ol>
+<li><span class="fixw">c:Agl-ToolPalette</span> needs <span class="fixw">AggioCad.Windows.dll</span> and <span class="fixw">AggioCad.Core.dll</span>. It loads Quick Draw (<span class="fixw">Agl:ToolPaletteNeeds</span>: turned on in the Startup Suite, asked when it is off, then loaded) and Quick Shape when it is turned on (never asked), whose presets give the previews.</li>
+<li><span class="fixw">Agl:ToolPaletteSpecs</span> makes the preview of each tool of the palettes (<span class="fixw">(Agl:CatalogTools *agl:contents)</span>), as the Gallery makes those of its presets (<span class="fixw">Agl:QuickDrawGallerySpecs</span>, at the scale of the drawing, 2 at 1:1): <span class="fixw">Agl:CatalogRun</span> gives how the tool is drawn, <span class="fixw">Agl:ToolPaletteRec</span> the row of its preset with the values of its size put over it, <span class="fixw">Agl:ToolPaletteSpec</span> its spec (<span class="fixw">Agl:QuickDrawGallerySpec</span>, or for Quick Shape the outlines of its shape hatched and outlined). A tool that draws no preset gets <span class="fixw">""</span>: the palette shows a glyph of its kind.</li>
+<li><span class="fixw">(Agl:ToolPalette contents id spec ...)</span> shows the palette set (<span class="fixw">PaletteSet</span> of AutoCAD, its id fixed so AutoCAD keeps its place and size; docked left or right, or floating), made the first time, filled again each time. It reads the catalogs itself (<span class="fixw">Plugin.CatalogOf</span>: AggioCad, then the user's layer): a search box (<span class="fixw">Catalog.Find</span>, in every palette), a pill for each palette, a tile for each tool of the palette picked. The styles and brushes of the theme are given to its root (<span class="fixw">Theme.ApplyTo</span>), again when <span class="fixw">COLORTHEME</span> changes.</li>
+<li>A tile clicked sends <span class="fixw">(Agl:ToolRun "id" size)</span> to the drawing (<span class="fixw">SendStringToExecute</span>, the command running cancelled first, the focus given to the drawing); a tile of a command sends its command. The right-click menu of a component lists its sizes: the one picked is drawn and kept for the tile for the session. The right-click menu of the palette runs the command again (<em>Read the catalogs again</em>).</li>
+<li><span class="fixw">Agl:ToolRun</span> asks <span class="fixw">Agl:CatalogRun</span> again (the catalogs may have changed), loads the drawing tool of the method, puts the size over the preset read (<span class="fixw">Agl:ToolPaletteRec</span>, <span class="fixw">Remote&gt;&gt;Agl:ListSubst</span> at each index) and draws it with <span class="fixw">Agl:QuickDrawRun</span> or <span class="fixw">Agl:QuickShapeRun</span>; the presets file is not changed. A tool of kind <span class="fixw">block</span> or <span class="fixw">hatch</span> is said not to be drawn yet (a later step).</li>
+<li>The problems of the catalogs (<span class="fixw">Agl:CatalogProblems</span>, <span class="fixw">Catalog.Problems</span>) are written on the command line when the palette is shown.</li>
+</ol>
+</div>
+<h2>The Lisp Functions Of The Catalogs</h2>
+<div class="spacedbullets">
+<ul>
+<li><span class="fixw">(Agl:CatalogTools contents)</span>: the ids of the tools of the palettes, each once, in the order of the palettes.</li>
+<li><span class="fixw">(Agl:CatalogRun contents id [size])</span>: <span class="fixw">("component" method preset ((index value) ...) name size)</span> for a component (the values of <span class="fixw">Catalog.Overrides</span>: the material of the component, then the columns of the size, at their index in the header of the preset), <span class="fixw">("preset" method preset nil name "")</span>, <span class="fixw">("command" command nil nil name "")</span>; nil when the tool, its component or its method is not found.</li>
+<li><span class="fixw">(Agl:CatalogProblems contents)</span>: what is wrong in the catalogs.</li>
+</ul>
+</div>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>

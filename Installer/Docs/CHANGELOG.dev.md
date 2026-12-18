@@ -51,6 +51,27 @@ commits.
   `cu-Test` and `cu-ModularBrick` and their aliases
 - Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
 
+### #126 Add the tool catalogs and the tool palette
+
+- Core: `Catalog.cs` reads the tool catalogs (palettes, tools, components,
+  sizes) from CSV folders by column name, layered AggioCad, office, user
+- A component is a Quick Shape or Quick Draw preset with a table of sizes;
+  `Catalog.Apply` puts a size over the preset row
+- `Res/Catalogs/AggioCad`: the first catalog, built from the presets shipped;
+  `Conventions/Catalogs.md`
+- Tool palette (`Agl-ToolPalette`, alias TLP): a `PaletteSet` of AutoCAD
+  (`Installer/Windows/ToolPalette.cs`, `Theme.ApplyTo`) with search, a pill per
+  palette and a tile per tool, previews made by the Lisp
+  (`Apps/Draw/Agl-ToolPalette.lsp`); a click sends `(Agl:ToolRun id size)`
+- Core: `Agl:CatalogTools`, `Agl:CatalogRun` (`Catalog.Overrides`,
+  `Catalog.PresetOf`), `Agl:CatalogProblems`
+- Quick Draw: `Agl:QuickDrawBandOpts` gave `T` for the end angle, miter limit,
+  lap and joints of a preset with Custom band settings (`(and on value)`), so
+  Linear and Offset stopped with *bad argument type: numberp: T*
+- Aliases: the user copy of `Aliases.csv` gets the new default aliases
+  (`Agl:AliasRows`/`Agl:AliasRead`, `Aliases.Rows`/`Read`); a default alias the
+  user removed is written as a row with an empty command, so it stays removed
+
 ### #128 Import the rulesets with no bypass
 
 - Conventions, *Rules of GitHub*: no bypass of `main.json`, since no workflow

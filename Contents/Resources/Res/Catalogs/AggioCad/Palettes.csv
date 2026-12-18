@@ -1,0 +1,5 @@
+Id;Group;Name;Order;Tools
+pl-Framing;Details;Framing;1;tl-WoodStud|tl-HSS
+pl-Masonry;Details;Masonry;2;tl-BrickModular|tl-ConcreteBlock
+pl-Envelope;Details;Envelope;3;tl-RigidInsulation|tl-LooseInsulation|tl-SprayInsulation
+pl-Materials;Details;Materials;4;tl-Concrete|tl-Brick|tl-CMU|tl-WoodFrame|tl-Plywood|tl-Gypsum|tl-CompactedSoil|tl-Gravel|tl-MaterialAssign

@@ -1514,10 +1514,12 @@
     )
   )
 
-  ;;; Read Aliases.csv: ((ALIAS . COMMAND) ...) in file order, upper case without
-  ;;; "C:". Invalid or repeated aliases are skipped. A missing file means no alias.
-  (defun Agl:AliasRead (/ csv ial icm ali cmd lst)
-    (setq csv (Agl:SuiteCsv (Agl:UserFile *agl:alias))
+  ;;; The rows of the Aliases.csv file fle: ((ALIAS . COMMAND) ...) in file order,
+  ;;; upper case without "C:", the renamed commands under their new name; COMMAND ""
+  ;;; for a row without command (a default alias the user removed, see Agl:AliasWrite).
+  ;;; Invalid or repeated aliases are skipped. A missing file means no row.
+  (defun Agl:AliasRows (fle / csv ial icm ali cmd lst)
+    (setq csv (Agl:SuiteCsv fle)
           ial (vl-position "ALIAS" (car csv))
           icm (vl-position "COMMAND" (car csv))
     )
@@ -1527,7 +1529,7 @@
               cmd (Agl:SuiteCmd (nth icm row))
               cmd (cond ((cdr (assoc cmd *agl:cmdrenamed*))) (cmd))
         )
-        (if (and (Agl:AliasName-p ali) (/= "" cmd) (/= ali cmd) (not (assoc ali lst)))
+        (if (and (Agl:AliasName-p ali) (/= ali cmd) (not (assoc ali lst)))
           (setq lst (cons (cons ali cmd) lst))
         )
       )
@@ -1535,18 +1537,55 @@
     (reverse lst)
   )
 
+  ;;; Read Aliases.csv: ((ALIAS . COMMAND) ...) in file order, upper case without
+  ;;; "C:". The user's copy (Agl-Suite saves it) is read in place of the default, and
+  ;;; gets the default aliases AggioCad added since (Samuel, 2026-12-18: a new alias
+  ;;; reaches the user, one they removed never comes back): a default alias whose name
+  ;;; the copy does not have, neither as an alias nor as a removed one (a row without
+  ;;; command), is added when its command has no alias in the copy (a copy saved
+  ;;; before the removed ones were kept does not say which it removed: an alias
+  ;;; given to a command it has aliases for could be one of them).
+  (defun Agl:AliasRead (/ usr rows own lst)
+    (setq usr  (Agl:UserFile *agl:alias)
+          rows (Agl:AliasRows usr)
+          own  (vl-remove-if '(lambda (p) (= "" (cdr p))) rows)
+          lst  own
+    )
+    (if (/= usr *agl:alias)
+      (foreach d (Agl:AliasRows *agl:alias)
+        (if (and (/= "" (cdr d))
+                 (not (assoc (car d) rows))
+                 (not (assoc (car d) lst))
+                 (not (rassoc (cdr d) own))
+            )
+          (setq lst (append lst (list d)))
+        )
+      )
+    )
+    lst
+  )
+
   ;;; Write Aliases.csv from a list in the Agl:AliasRead format, sorted by command
-  ;;; then alias. Returns T on success, nil if the file cannot be written:
+  ;;; then alias, then a row without command for each default alias the list does not
+  ;;; have (removed by the user: never added again, see Agl:AliasRead). Returns T on
+  ;;; success, nil if the file cannot be written:
   (defun Agl:AliasWrite (lst)
     (Agl:SuiteCsvDone
       (Agl:LM:writecsv
         (cons '("Alias" "Command")
-              (mapcar '(lambda (p) (list (strcat "C:" (car p)) (strcat "C:" (cdr p))))
-                      (vl-sort lst
-                               '(lambda (a b)
-                                  (if (= (cdr a) (cdr b)) (< (car a) (car b)) (< (cdr a) (cdr b)))
-                                )
-                      )
+              (append
+                (mapcar '(lambda (p) (list (strcat "C:" (car p)) (strcat "C:" (cdr p))))
+                        (vl-sort lst
+                                 '(lambda (a b)
+                                    (if (= (cdr a) (cdr b)) (< (car a) (car b)) (< (cdr a) (cdr b)))
+                                  )
+                        )
+                )
+                (mapcar '(lambda (d) (list (strcat "C:" (car d)) ""))
+                        (vl-remove-if '(lambda (d) (or (= "" (cdr d)) (assoc (car d) lst)))
+                                      (Agl:AliasRows *agl:alias)
+                        )
+                )
               )
         )
         (Agl:UserFileW *agl:alias)

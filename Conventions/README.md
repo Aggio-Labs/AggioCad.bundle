@@ -15,6 +15,7 @@ carries only the rules of its work.*
 | --- | --- |
 | [Modules](Modules.md) | What the host gives a module or a module asks of the host, or a file moved between them |
 | [Presets And Materials](PresetsAndMaterials.md) | Quick Draw, Quick Shape, the assemblies, the materials, the hatch presets, the groups, the previews of a hatch or the AggioCad data of an object |
+| [Catalogs](Catalogs.md) | The tool catalogs, their palettes, tools, components and sizes, or what shows them |
 | [Simulation](Simulation.md) | The simulation, its zones, its climates or what it shows |
 | [Project Files](ProjectFiles.md) | Data kept with a project (the revisions) |
 | [Versions And Updates](VersionsAndUpdates.md) | The version, a release, the setup or the uninstall, or a .NET plugin |
@@ -333,6 +334,20 @@ The rest:
 before changing Quick Draw, Quick Shape, the assemblies, the materials, the
 hatch presets, the groups, the previews of a hatch or the AggioCad data of an
 object.
+
+## Catalogs
+
+- The tool palette, the Gallery and the Components and Library tabs of the
+  Manager show the **tool catalogs**, AggioCad's replacement of the Tool
+  Palettes, Detail Component Manager and Content Browser of AutoCAD
+  Architecture: folders of CSV files read by column name
+  (`Installer\Core\Data\Catalog.cs`), never a database.
+- A component is a preset of a drawing tool with a table of sizes; the catalogs
+  are layered (AggioCad, the office, the user), and AggioCad writes only the
+  user's layer.
+
+The rest: [Conventions/Catalogs.md](Catalogs.md), read before changing the
+tool catalogs, their palettes, tools, components and sizes, or what shows them.
 
 ## Simulation
 

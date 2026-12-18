@@ -180,6 +180,33 @@ namespace AggioCad.Core.Tests
         }
 
         /// <summary>
+        /// A user copy gets the default aliases added since, never one the user removed:
+        /// </summary>
+        [Fact]
+        public void TheUserCopyGetsTheNewDefaultAliases()
+        {
+            using var dir = new TempBundle();
+            var b = dir.Bundle;
+            dir.Resource("Aliases.csv", "Alias;Command\nC:QD;C:AGL-QUICKDRAW\nC:QDG;C:AGL-GALLERY\nC:TLP;C:AGL-TOOLPALETTE\nC:GONE;C:AGL-SHRINKWRAP\nC:QD2;C:AGL-QUICKDRAW\n");
+            var usr = Path.Combine(b.User, "Resources", "Aliases.csv");
+            Directory.CreateDirectory(Path.GetDirectoryName(usr));
+
+            // QDG removed by the user, QD renamed MYQD; TLP is new, GONE was removed before the
+            // removed ones were kept (its command has no alias: added), QD2 belongs to a command
+            // the copy has an alias for (left out):
+            File.WriteAllText(usr, "Alias;Command\nC:MYQD;C:AGL-QUICKDRAW\nC:QDG;\n");
+            b.Store.Drop(null);
+            var als = Aliases.Read(b);
+            Assert.Equal(new[] { "MYQD=AGL-QUICKDRAW", "TLP=AGL-TOOLPALETTE", "GONE=AGL-SHRINKWRAP" }, als.Select(p => p.Key + "=" + p.Value));
+
+            // Saved without GONE: it and QDG are kept as removed, QD and QD2 too:
+            Assert.True(Aliases.Write(b, als.Where(p => p.Key != "GONE")));
+            Assert.Equal("Alias,Command\r\nC:MYQD,C:AGL-QUICKDRAW\r\nC:TLP,C:AGL-TOOLPALETTE\r\nC:QD,\r\nC:QDG,\r\nC:GONE,\r\nC:QD2,\r\n", File.ReadAllText(usr));
+            b.Store.Drop(null);
+            Assert.Equal(new[] { "MYQD=AGL-QUICKDRAW", "TLP=AGL-TOOLPALETTE" }, Aliases.Read(b).Select(p => p.Key + "=" + p.Value));
+        }
+
+        /// <summary>
         /// The specs of the C# are those of *agl:presetspecs* in the Lisp files:
         /// </summary>
         [Fact]
