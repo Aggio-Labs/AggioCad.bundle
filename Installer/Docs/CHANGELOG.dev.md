@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #132 Leave missing recent drawings out of the Start page
+
+- Start page: `StartPage.Recent` skips a recent drawing whose file is not found
+  (Recent File List of AutoCAD unchanged); `RecentDrawings.Tile` has no missing
+  state
+- `Agl-Diagnostics`: the `recent drawings:` line counts those left out
+
 ### #127 Add the console test bench (accoreconsole)
 
 - New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console
