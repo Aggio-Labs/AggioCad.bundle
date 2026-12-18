@@ -28,7 +28,9 @@
 //     references (not known) leaves it ByBlock;
 //   - an object on layer 0 (top level, or in a block reference on layer 0), or on a layer that
 //     does not plot (Plot off, or Defpoints), is shown as its rule says (Settings.Layer0,
-//     Settings.NoPlot): the colour of the mode, its own, or a colour chosen; layer 0 first.
+//     Settings.NoPlot): the colour of the mode, its own, or a colour chosen; layer 0 first;
+//   - a viewport of a layout is left to AutoCAD (IsApplicable): its border was drawn white
+//     with the traits set, and AutoCAD draws it in the colour of its layer (Samuel, 2026-12-18).
 // A text (an Mtext, a text, an attribute) sets its own colour when it draws, after
 // SetAttributes, and a multileader, a leader and a table the colours of their parts (a leader
 // draws its lines ByBlock, which AutoCAD resolves with its colour in the drawing): WorldDraw (Parts)
@@ -79,6 +81,15 @@ namespace AggioCad.DisplayColors
         /// The steps timed for DIAG-RECORD (Steps.cs):
         /// </summary>
         internal static readonly int Read = Steps.Name("display colors: blocks and dimensions read");
+
+        /// <summary>
+        /// Every object but a viewport: AutoCAD draws the border of a viewport white when its
+        /// colour is set here, and in the colour of its layer when it is left alone.
+        /// </summary>
+        /// <param name="overruledSubject">The object drawn.</param>
+        /// <returns>False for a viewport.</returns>
+        public override bool IsApplicable(RXObject overruledSubject) =>
+            !(overruledSubject is Autodesk.AutoCAD.DatabaseServices.Viewport);
 
         public override int SetAttributes(Drawable d, DrawableTraits traits)
         {

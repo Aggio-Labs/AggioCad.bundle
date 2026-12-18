@@ -20,6 +20,13 @@ commits.
 
 ## Next
 
+### #130 Fix the white border of viewports in Display colors
+
+- `Paints.IsApplicable` leaves `Viewport` to AutoCAD (`SetCustomFilter` in
+  `Plugin.Apply`): a viewport given a colour in `SetAttributes` drew its border
+  white; left alone, AutoCAD draws it in the colour of its layer.
+- `Explain.Shown` says a viewport keeps the colour AutoCAD gives it.
+
 ### #127 Add the console test bench (accoreconsole)
 
 - New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console
